@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Mon plan plus clair (Préparation 3.15 : réglages dans un menu « Réglages du plan ▾ » en bas de page, « Avant : » et les seules courses d'avant l'Objectif). Avant : panneau des boutons (design § 11).
+- Dernier lot : Ton des textes (Préférences 1.18, évolution 047 : coach proche, neutre ou exigeant, lu par les quatre textes IA ; à coller dans Supabase, puis redéployer `analyser-stats`, `proposer-seances`, `proposer-strategie`). Avant : Mon plan plus clair (Préparation 3.15).
 - En suspens : plafond de l'IA, droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : renforcement dans Mon plan, dans une autre discussion (`docs/README.md`, « Prochaines étapes »).

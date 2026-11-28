@@ -386,6 +386,7 @@ create table preferences (
   page_demarrage    text check (page_demarrage ~ '^[a-z-]+\.html$'), -- vide : l'Accueil (index.html)
   accueil_blocs     text[], -- blocs de l'Accueil, dans l'ordre ; vide : les blocs par défaut
   decouverte_vue    boolean not null default false, -- « J'ai compris » touché sur le bloc Découvrir MyRunTools (évolution 037)
+  ton_textes        text check (ton_textes in ('proche', 'neutre', 'exigeant')), -- ton des textes (évolution 047) ; vide : neutre
   foreign key (utilisateur, course_cap) references courses (utilisateur, id) on delete set null (course_cap)
 );
 

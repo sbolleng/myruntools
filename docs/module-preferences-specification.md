@@ -1,17 +1,17 @@
 # Préférences · spécification fonctionnelle
 
-Version 1.17 · 21 novembre 2026 · [Retour au sommaire](README.md) · Repasse de cohérence : section Compte (déconnexion) en haut de la page, « Espaces partagés avec moi », engrenage « Préférences ».
+Version 1.18 · 28 novembre 2026 · [Retour au sommaire](README.md) · Nouveau réglage « Ton des textes » (coach proche, neutre ou exigeant), lu par les textes générés par l'IA.
 
 ## 1. Objet
 
-La page Préférences rassemble les réglages du site de l'utilisateur connecté : thème, modules du menu, objectif principal de l'en-tête, partage, compte. Elle s'ouvre par l'engrenage (en-tête, ou barre fine), qui passe en Accent tant que la page est ouverte, comme l'onglet d'un module ; elle a la barre fine à la place de l'en-tête et n'est pas un module du menu.
+La page Préférences rassemble les réglages du site de l'utilisateur connecté : thème, ton des textes, modules du menu, objectif principal de l'en-tête, partage, compte. Elle s'ouvre par l'engrenage (en-tête, ou barre fine), qui passe en Accent tant que la page est ouverte, comme l'onglet d'un module ; elle a la barre fine à la place de l'en-tête et n'est pas un module du menu.
 
 - **Ce qu'elle ne contient pas** : les données du coureur (Profil) et son équipement (Matériel), pour qu'une donnée ne se saisisse qu'à un seul endroit.
 - **Hors périmètre** : la présentation visuelle (document de design).
 
 ## 2. Organisation
 
-**Compte** d'abord (le compte connecté, « Se déconnecter » et « Changer le mot de passe » : la déconnexion se trouve sans chercher, 21 nov. 2026), puis une section par réglage, de la plus utilisée à la moins utilisée : **Thème**, **Objectif principal**, **Menu**, **En un coup d'œil**, **Partage** ; un cadre pour toute la page, un filet entre deux sections (design, § 1).
+**Compte** d'abord (le compte connecté, « Se déconnecter » et « Changer le mot de passe » : la déconnexion se trouve sans chercher, 21 nov. 2026), puis une section par réglage, de la plus utilisée à la moins utilisée : **Thème**, **Ton des textes**, **Objectif principal**, **Menu**, **En un coup d'œil**, **Partage** ; un cadre pour toute la page, un filet entre deux sections (design, § 1).
 
 - **Enregistrement immédiat** : chaque changement est enregistré dès qu'il est fait, sans bouton « Enregistrer ». Un court message « Enregistré » apparaît sous le bloc ; en cas d'échec, « Enregistrement impossible pour l'instant », et le réglage revient à sa valeur précédente.
 - **Effet immédiat** : le thème et le menu de la page se mettent à jour sans recharger ; le cap se voit dans l'en-tête de la page de démarrage et dans la barre fine.
@@ -23,6 +23,32 @@ La page Préférences rassemble les réglages du site de l'utilisateur connecté
 - Chaque choix montre un petit aperçu de ses couleurs (fond et accent) ; Automatique, ses deux fonds (blanc et noir).
 - Choisir un thème recolore aussitôt la page.
 - Le thème ne se choisit qu'ici : une adresse ne l'impose pas. La page de connexion, avant que l'utilisateur soit connu, est dans le premier thème.
+
+## 3 bis. Ton des textes
+
+Le ton des textes que MyRunTools rédige pour le coureur : analyses, conseils, séances et stratégie proposées par l'IA. **Seul le ton change** : mêmes constats, mêmes chiffres, même vocabulaire (glossaire, design § 12). Tutoiement partout : le réglage ne propose pas le vouvoiement.
+
+Plan de page :
+
+```
+Ton des textes (1)
+(•) Coach neutre, factuel (2)   ( ) Coach proche, encourageant   ( ) Coach exigeant, direct
+┌───────────────────────────────────────────┐
+│ 12 km à 5:10/km, contre 8 km d'habitude.  │ (3)
+│ La charge dépasse ta moyenne … ensuite.   │
+└───────────────────────────────────────────┘
+```
+
+| N° | Élément | Exemple | Place | Style |
+| --- | --- | --- | --- | --- |
+| 1 | Titre de section | « Ton des textes » | Haut du bloc | Comme les autres sections |
+| 2 | Choix du ton | Coach proche, encourageant · Coach neutre, factuel · Coach exigeant, direct | Sous le texte d'aide, une ligne par choix | Mêmes lignes que le Thème |
+| 3 | Exemple du ton choisi | Deux phrases : le constat, puis ce que MyRunTools en tire (analyse, conseil) | Sous le choix | Cadre discret, filet d'Accent à gauche, `--t-second` |
+
+- **Par défaut : neutre** (rien d'enregistré). Enregistrement immédiat, comme les autres réglages (§ 2) ; l'exemple change au clic, textes écrits en dur (rien n'est généré).
+- **Ce que le ton touche** : les consignes des fonctions IA (séances proposées et analyse d'une séance, stratégie de course, analyse de Mes stats) ; les fonctions lisent le réglage dans la base, pour l'utilisateur connecté. Un ton inconnu vaut neutre. Les textes fixes de l'application ne changent pas.
+- Les trois tons : **proche** (commence par ce qui va bien, points faibles en pistes de progrès, sans flatterie) ; **neutre** (constats chiffrés, sobres, chaque chiffre suivi de sa signification) ; **exigeant** (droit au constat, écarts nommés sans détour, conseils à l'impératif, sans dureté ni imprudence).
+- Site partagé en lecture seule : comme le Thème (§ 7).
 
 ## 4 bis. En un coup d'œil
 
@@ -67,7 +93,7 @@ Quand l'utilisateur regarde l'espace d'un autre (bandeau « Lecture seule ») :
 
 - l'engrenage n'est plus affiché ; la page reste accessible par son adresse ;
 
-- les blocs Thème, Menu et Objectif principal ne sont pas modifiables ; à leur place : « Reviens à ton espace pour modifier tes réglages. » ;
+- les blocs Thème, Ton des textes, Menu et Objectif principal ne sont pas modifiables ; à leur place : « Reviens à ton espace pour modifier tes réglages. » ;
 - les blocs Partage et Compte restent les siens et fonctionnent normalement.
 
 ## 8. Contrôles
@@ -86,9 +112,10 @@ Résultats attendus :
 
 - L'engrenage ouvre la page ; elle a la barre fine (« Cap sur … » et l'engrenage), pas l'en-tête ; elle ne figure pas dans le menu.
 - Sans connexion, la page renvoie vers la connexion sans rien afficher.
-- Les blocs se suivent dans cet ordre : Compte, Thème, Objectif principal, Menu, En un coup d'œil, Partage ; aucun thème ne porte de mention.
+- Les blocs se suivent dans cet ordre : Compte, Thème, Ton des textes, Objectif principal, Menu, En un coup d'œil, Partage ; aucun thème ne porte de mention.
 - Thème : Bleu et orange est coché. Choisir Vert et rose : la page change de couleurs aussitôt, « Enregistré » apparaît ; recharger : Vert et rose est toujours coché, et l'accueil s'ouvre en vert et rose.
 - Page ouverte avec `?t=violet-turquoise` : sans effet, la page reste en vert et rose.
+- Ton des textes : Coach neutre est coché à l'ouverture, avec l'exemple « 12 km à 5:10/km, contre 8 km d'habitude. … » ; choisir Coach proche : l'exemple devient « Belle séance ! … », « Enregistré. » apparaît, la base garde `proche` ; recharger : Coach proche est toujours coché ; Coach exigeant : l'exemple finit par « pas d'exception. » ; aucun exemple ne vouvoie.
 - Menu : tous les modules sont cochés, dans l'ordre du catalogue ; les modules non construits sont grisés, « · bientôt » ; le menu de la page n'a que les modules construits : En un coup d'œil, Objectif, Calendrier, Courses à surveiller, Palmarès.
 - Monter Calendrier d'un rang : le menu de la page change aussitôt (Calendrier avant Objectif) ; recharger : l'ordre est conservé.
 - Décocher Calendrier : il disparaît du menu ; « Réinitialiser l'ordre » le fait revenir à sa place.
@@ -100,7 +127,7 @@ Résultats attendus :
 - Choisir « Par défaut » : l'en-tête affiche Trail des Crêtes.
 - Échec d'enregistrement (base injoignable) : « Enregistrement impossible pour l'instant », le réglage revient à sa valeur précédente.
 - Changer le mot de passe : actuel erroné → « Mot de passe actuel incorrect. » ; nouveau de 13 caractères refusé ; confirmation différente refusée ; 14 caractères identiques acceptés → « Mot de passe modifié. ».
-- Site partagé en lecture seule : Thème, Menu et Objectif principal affichent « Reviens à ton espace pour modifier tes réglages. » ; Partage et Compte restent utilisables.
+- Site partagé en lecture seule : Thème, Ton des textes, Menu et Objectif principal affichent « Reviens à ton espace pour modifier tes réglages. » ; Partage et Compte restent utilisables.
 - Téléphone : la page tient dans la largeur de l'écran, sans défilement horizontal.
 - Menu : pas de choix de page de démarrage ; « à l'ouverture » sur la ligne En un coup d'œil ; le décocher : la mention passe sur Objectif.
 - En un coup d'œil, sous le Menu : texte d'aide « Coche les blocs à afficher sur la page En un coup d'œil (« Réorganiser » change leur ordre). » ; cinq blocs, Pense-bête « · bientôt », Nutrition construit (affiché quand le module est au menu) ; cocher Dernière course : « Enregistré », elle s'ajoute en fin d'Accueil.

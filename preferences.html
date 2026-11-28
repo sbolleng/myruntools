@@ -45,6 +45,8 @@
   .pref-apercu { display: inline-flex; flex: none; }
   .pref-apercu span { width: 1rem; height: 1rem; border-radius: 50%; border: 1px solid var(--border); }
   .pref-apercu span + span { margin-left: -0.3rem; }
+  /* Ton des textes : mêmes lignes que le thème ; l'exemple du ton choisi dessous, dans un cadre discret. */
+  .pref-exemple { margin-top: 0.9rem; padding: 0.7rem 0.9rem; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius, 6px); font-size: var(--t-second); }
   /* Menu : case, nom, flèches. */
   .pref-modules li, .pref-blocs li { gap: 0.6rem; }
   .pref-revoir { margin-top: 0.8rem; }
@@ -93,6 +95,11 @@
   </section>
   <section class="mrt-section" id="bloc-theme">
     <h2 class="mrt-section-titre">Thème</h2>
+    <div class="pref-corps"></div>
+    <p class="pref-msg" aria-live="polite"></p>
+  </section>
+  <section class="mrt-section" id="bloc-ton">
+    <h2 class="mrt-section-titre">Ton des textes</h2>
     <div class="pref-corps"></div>
     <p class="pref-msg" aria-live="polite"></p>
   </section>
@@ -145,12 +152,19 @@
     { id: 'noir-orange', nom: 'Noir et orange' },
     { id: 'auto', nom: 'Automatique', note: 'blanc ou noir selon le réglage de l\'appareil' }
   ];
+  // Ton des textes : proposé à tous, sans effet sur les chiffres (seulement la façon de les dire) ; par défaut, neutre.
+  // Deux phrases par exemple : le constat, puis ce que MyRunTools en tire (analyse, conseil). Textes écrits en dur.
+  const TONS = [
+    { id: 'proche', nom: 'Coach proche, encourageant', exemple: 'Belle séance ! 12 km à 5:10/km, soit 4 km de plus que d\'habitude et à bonne allure. Cette charge est un vrai pas en avant : garde la prochaine séance facile pour bien l\'absorber.' },
+    { id: 'neutre', nom: 'Coach neutre, factuel', exemple: '12 km à 5:10/km, contre 8 km d\'habitude. La charge dépasse ta moyenne des 30 derniers jours : une séance facile est recommandée ensuite.' },
+    { id: 'exigeant', nom: 'Coach exigeant, direct', exemple: '12 km à 5:10/km, 4 km de plus que d\'habitude. La charge est nettement au-dessus de ta moyenne : prochaine séance facile, pas d\'exception.' }
+  ];
   // « 15 nov. 2026 », ou « août 2029 » si le jour n'est pas connu (formats communs, en-tete.js).
   const dateCourte = c => mrtFormat.date(c.date_approx ? c.date.slice(0, 7) : c.date);
 
   mrtPage({ courant: 'preferences.html' }).then(page => {
     afficherPartages(page);
-    const blocs = ['bloc-theme', 'bloc-menu', 'bloc-cap', 'bloc-accueil'].map(id => document.getElementById(id));
+    const blocs = ['bloc-theme', 'bloc-menu', 'bloc-cap', 'bloc-accueil', 'bloc-ton'].map(id => document.getElementById(id));
     if (page.lectureSeule) {
       blocs.forEach(b => { b.querySelector('.pref-corps').innerHTML = '<p class="pref-vide">Reviens à ton espace pour modifier tes réglages.</p>'; });
       return;
@@ -188,6 +202,19 @@
     blocTheme.addEventListener('change', e => {
       const avant = themeActuel();
       enregistrer(blocTheme, { theme: e.target.value }, () => { blocTheme.querySelector('input[value="' + avant + '"]').checked = true; });
+    });
+
+    // ----- Ton des textes : trois choix, un exemple dessous ; lu par les textes générés par l'IA (fonctions Supabase).
+    const blocTon = blocs[4], tonActuel = () => (TONS.find(t => t.id === prefs.ton_textes) || TONS[1]).id;
+    const exempleTon = id => esc(TONS.find(t => t.id === id).exemple);
+    blocTon.querySelector('.pref-corps').innerHTML = '<p class="pref-intro">Le ton des analyses, des conseils et des séances proposées ; les chiffres restent les mêmes.</p>' +
+      '<div role="radiogroup" aria-label="Ton des textes">' + TONS.map(t =>
+        '<label class="pref-theme"><input type="radio" name="ton" value="' + t.id + '"' + (t.id === tonActuel() ? ' checked' : '') + '><span>' + esc(t.nom) + '</span></label>').join('') + '</div>' +
+      '<p class="pref-exemple" id="ton-exemple" aria-live="polite">' + exempleTon(tonActuel()) + '</p>';
+    blocTon.addEventListener('change', e => {
+      const avant = tonActuel(), exemple = document.getElementById('ton-exemple');
+      exemple.innerHTML = exempleTon(e.target.value);
+      enregistrer(blocTon, { ton_textes: e.target.value }, () => { blocTon.querySelector('input[value="' + avant + '"]').checked = true; exemple.innerHTML = exempleTon(avant); });
     });
 
     // ----- Menu : les modules construits, dans l'ordre choisi, puis les autres ; les modules « bientôt » sur une ligne,

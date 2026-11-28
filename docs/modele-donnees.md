@@ -62,6 +62,7 @@ Ce document décrit les données que l'application range dans Supabase : les tab
 | `palmares_groupe` | Regroupement par type activé ou non | Oui |
 | `page_demarrage` | Plus utilisé : la page de démarrage est le premier module construit du menu | — |
 | `accueil_blocs` | Blocs affichés sur la page En un coup d'œil, dans l'ordre choisi | Prochaine course, Pense-bête, Bilan nutrition, D'ici là |
+| `ton_textes` | Ton des textes de l'IA : `proche`, `neutre` ou `exigeant` (évolution 047) | vide (neutre) |
 | `decouverte_vue` | « J'ai compris » touché sur le bloc Découvrir MyRunTools (faux pour un compte neuf ; vrai pour les comptes qui avaient déjà des courses) | vrai |
 
 Si la course du cap devient courue ou abandonnée, l'en-tête revient au cap par défaut.

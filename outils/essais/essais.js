@@ -738,9 +738,9 @@ const CONTROLES = {
     pb.push(egal([true, true, false, true], await p.evaluate(() => { const g = document.querySelector('.mrt-barre .mrt-gear');
       return [g.getAttribute('href').endsWith('preferences.html'), g.classList.contains('is-on'), !!document.querySelector('.mrt-header'), !!document.querySelector('.mrt-barre')]; }), 'engrenage dans la barre fine, page sans en-tête'));
     pb.push(egal(false, (await menu()).some(t => /Préférences/.test(t)), 'Préférences hors des modules du menu'));
-    pb.push(egal(['Compte', 'Thème', 'Objectif principal', 'Menu', 'En un coup d\'œil', 'Partage'], await p.evaluate(() => [...document.querySelectorAll('main h2')].map(h => h.textContent)), 'ordre des blocs'));
+    pb.push(egal(['Compte', 'Thème', 'Ton des textes', 'Objectif principal', 'Menu', 'En un coup d\'œil', 'Partage'], await p.evaluate(() => [...document.querySelectorAll('main h2')].map(h => h.textContent)), 'ordre des blocs'));
     pb.push(egal(['Bleu et orange', 'Vert et rose', 'Violet et turquoise', 'Blanc et orange', 'Noir et orange', 'Automatique · blanc ou noir selon le réglage de l\'appareil'],
-      await p.evaluate(() => [...document.querySelectorAll('.pref-theme')].map(l => l.textContent)), 'thèmes : trois en couleurs, blanc, noir, Automatique'));
+      await p.evaluate(() => [...document.querySelectorAll('#bloc-theme .pref-theme')].map(l => l.textContent)), 'thèmes : trois en couleurs, blanc, noir, Automatique'));
 
     // Thème
     pb.push(egal('bleu-orange', await q('input[name=theme]:checked', 'x.value'), 'thème coché à l\'ouverture'));
@@ -753,6 +753,19 @@ const CONTROLES = {
     pb.push(egal(true, await q('html', 'x.classList.contains("t-vert-rose")'), 'accueil en vert et rose'));
     await p.goto(RACINE + 'preferences.html?t=violet-turquoise'); await p.waitForSelector('html[data-mrt-donnees]'); await p.clock.runFor(1500);
     pb.push(egal(true, await q('html', 'x.classList.contains("t-vert-rose")'), '?t=… sans effet'));
+
+    // Ton des textes : neutre par défaut, un exemple de deux phrases dessous, enregistré, conservé, jamais de « vous ».
+    pb.push(egal(['Coach proche, encourageant', 'Coach neutre, factuel', 'Coach exigeant, direct'], await p.evaluate(() => [...document.querySelectorAll('#bloc-ton .pref-theme')].map(l => l.textContent)), 'ton : trois choix'));
+    pb.push(egal('neutre', await q('input[name=ton]:checked', 'x.value'), 'ton coché à l\'ouverture : neutre'));
+    const exemple = () => q('#ton-exemple', 'x.textContent');
+    pb.push(egal(true, /^12 km à 5:10\/km, contre 8 km/.test(await exemple()), 'ton neutre : exemple'));
+    await p.click('input[name=ton][value="proche"]'); await attendre();
+    pb.push(egal(true, /^Belle séance/.test(await exemple()), 'ton proche : exemple aussitôt'));
+    pb.push(egal(['proche', 'Enregistré.'], [db.preferences[0].ton_textes, await q('#bloc-ton .pref-msg', 'x.textContent')], 'ton : rangé, message'));
+    await recharger();
+    pb.push(egal('proche', await q('input[name=ton]:checked', 'x.value'), 'ton après rechargement'));
+    await p.click('input[name=ton][value="exigeant"]'); await attendre();
+    pb.push(egal(true, /pas d'exception\.$/.test(await exemple()) && !/\bvous\b|\bvotre\b/i.test(await exemple()), 'ton exigeant : exemple, au tutoiement'));
 
     // Menu
     pb.push(egal(["En un coup d'", true], await p.evaluate(() => [document.querySelector('.mrt-tab').textContent, !!document.querySelector('.mrt-tab .mrt-picto')]), 'menu : En un coup d\'œil en premier, « œil » en picto'));
@@ -818,8 +831,8 @@ const CONTROLES = {
     const autre = '00000000-0000-0000-0000-00000000000b';
     db.rpc = { partages_avec_moi: [{ id: autre, prenom: 'Autre', nom: 'Essai' }] };
     ({ p, ctx, erreurs } = await ouvrir(nav, 'preferences.html', 1200, db, { 'mrt-vue': autre }));
-    const corps = await p.evaluate(() => ['bloc-theme', 'bloc-menu', 'bloc-cap'].map(id => document.querySelector('#' + id + ' .pref-corps').textContent));
-    pb.push(egal(Array(3).fill('Reviens à ton espace pour modifier tes réglages.'), corps, 'lecture seule'));
+    const corps = await p.evaluate(() => ['bloc-theme', 'bloc-menu', 'bloc-cap', 'bloc-ton'].map(id => document.querySelector('#' + id + ' .pref-corps').textContent));
+    pb.push(egal(Array(4).fill('Reviens à ton espace pour modifier tes réglages.'), corps, 'lecture seule'));
     pb.push(egal(true, await p.locator('#form-partage input').isEditable(), 'lecture seule, partage utilisable'));
     await ctx.close();
 

@@ -50,6 +50,16 @@ const borner = t => {
   return fin > MAX_ANALYSE * 0.5 ? coupe.slice(0, fin + 1) : coupe.slice(0, MAX_ANALYSE - 1).trimEnd() + '…';
 };
 const repondre = (status, corps) => new Response(JSON.stringify(corps), { status, headers: ENTETES });
+// Ton des textes (Préférences, évolution 047) : lu dans la base pour l'utilisateur connecté, ajouté à la consigne ; vide ou inconnu : neutre.
+const TONS = {
+  proche: `Ton : coach proche et encourageant. Commence par ce qui va bien, présente les points faibles comme des pistes de progrès, reste chaleureux sans flatter : pas de « superbe » ni de « parfait » que les chiffres ne justifient pas. Mêmes constats et mêmes chiffres que dans n'importe quel autre ton ; seul le ton change.`,
+  neutre: `Ton : coach neutre et factuel. Constats chiffrés, formulations sobres, ni encouragements ni reproches ; chaque chiffre est suivi de ce qu'il signifie pour le coureur. Mêmes constats et mêmes chiffres que dans n'importe quel autre ton ; seul le ton change.`,
+  exigeant: `Ton : coach exigeant et direct. Va droit au constat, nomme les écarts à l'objectif sans détour, conseils à l'impératif ; jamais de dureté envers la personne, et la prudence reste la règle (aucun avis médical, aucune charge risquée). Mêmes constats et mêmes chiffres que dans n'importe quel autre ton ; seul le ton change.`
+};
+const consigneTon = async (sb, id) => {
+  const { data } = await sb.from('preferences').select('ton_textes').eq('utilisateur', id).maybeSingle();
+  return TONS[data && data.ton_textes] || TONS.neutre;
+};
 
 // Format imposé de la réponse : une recommandation pour le bloc, puis ses séances.
 const SCHEMA = {
@@ -117,7 +127,7 @@ Deno.serve(async req => {
       repA = await clientA.beta.messages.create({
         model: modeleA, max_tokens: 4000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
         output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA_ANALYSE } },
-        system: CONSIGNES_ANALYSE, messages: [{ role: 'user', content: 'Contexte :\n' + JSON.stringify(corps.contexte) }]
+        system: CONSIGNES_ANALYSE + '\n' + await consigneTon(sb, user.id), messages: [{ role: 'user', content: 'Contexte :\n' + JSON.stringify(corps.contexte) }]
       });
     } catch (e) { console.error(e); return repondre(502, { code: 'ia', message: e && e.message }); }
     if (repA.stop_reason === 'refusal') return repondre(502, { code: 'refus' });
@@ -152,7 +162,7 @@ Deno.serve(async req => {
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
       output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } },
-      system: CONSIGNES,
+      system: CONSIGNES + '\n' + await consigneTon(sb, user.id),
       messages: [{ role: 'user', content: demande }]
     });
   } catch (e) {
