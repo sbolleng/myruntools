@@ -102,24 +102,27 @@
     });
     return chargement;
   }
-  // zone : un élément vide ; points() rend les logements à montrer. Rend { maj() } pour redessiner les repères.
+  // Repères de la carte : le départ (drapeau à damier, Accent), un logement (maison : pleine si confirmé, en tirets si en option).
+  const DRAPEAU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5 3h14v10H5z" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"/><path d="M5 3h3.5v3.3H5zM12 3h3.5v3.3H12zM8.5 6.3H12v3.4H8.5zM15.5 6.3H19v3.4h-3.5zM5 9.7h3.5V13H5zM12 9.7h3.5V13H12z" fill="currentColor"/></svg>';
+  const MAISON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5V20a1 1 0 0 1-1 1H14v-5.5h-4V21H4.5a1 1 0 0 1-1-1z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  // zone : un élément vide ; points() rend les logements à montrer (avec _k). Rend { maj(), allumer(k) }.
   function plan(zone, c, points) {
-    let carte = null, couche = null, L = null;
+    let carte = null, couche = null, L = null, reperes = {};
+    const icone = (cls, svg, t) => L.divIcon({ className: 'lg-pin ' + cls, html: svg, iconSize: [t, t], iconAnchor: [t / 2, t - 2] });
     const dessiner = () => {
       if (!carte) return;
-      couche.clearLayers();
-      const v = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim(); // Leaflet dessine en SVG : couleurs du thème lues ici
+      couche.clearLayers(); reperes = {};
       const vus = [];
       if (c.latitude != null) {
-        L.circleMarker([c.latitude, c.longitude], { radius: 9, color: v('--accent'), fillColor: v('--accent'), fillOpacity: 1, weight: 2 }).bindTooltip('Départ de la course').addTo(couche);
+        L.marker([c.latitude, c.longitude], { icon: icone('is-course', DRAPEAU, 30), keyboard: false, zIndexOffset: 500 }).bindTooltip('Départ de la course').addTo(couche);
         vus.push([c.latitude, c.longitude]);
       }
       points().filter(l => l.latitude != null).forEach(l => {
-        L.circleMarker([l.latitude, l.longitude], { radius: 7, color: v('--text'), fillColor: confirme(l) ? v('--text') : v('--surface'), fillOpacity: 1, weight: 2 })
+        reperes[l._k] = L.marker([l.latitude, l.longitude], { icon: icone(confirme(l) ? 'is-confirme' : 'is-option', MAISON, 26), keyboard: false })
           .bindTooltip(esc(l.nom || 'Logement') + (l.prix != null ? ' · ' + euros(l.prix) : '')).addTo(couche);
         vus.push([l.latitude, l.longitude]);
       });
-      if (vus.length > 1) carte.fitBounds(vus, { padding: [30, 30], maxZoom: 15 });
+      if (vus.length > 1) carte.fitBounds(vus, { padding: [36, 36], maxZoom: 15 });
       else if (vus.length) carte.setView(vus[0], 14);
       zone.hidden = !vus.length;
     };
@@ -135,7 +138,11 @@
     const visibles = () => c.latitude != null || points().some(l => l.latitude != null);
     zone.hidden = !visibles();
     if (window.ResizeObserver) new ResizeObserver(() => ouvrir()).observe(zone); else ouvrir();
-    return { maj() { zone.hidden = !visibles(); if (carte) { carte.invalidateSize(); dessiner(); } else ouvrir(); } };
+    return {
+      maj() { zone.hidden = !visibles(); if (carte) { carte.invalidateSize(); dessiner(); } else ouvrir(); },
+      // Survol (ou toucher) d'un logement : son repère s'allume ; null : tous éteints.
+      allumer(k) { Object.entries(reperes).forEach(([x, m]) => { const e = m.getElement(); if (e) e.classList.toggle('is-allume', x === k); if (x === k) m.setZIndexOffset(1000); else m.setZIndexOffset(0); }); }
+    };
   }
 
   // ----- Adresse cliquable : menu Google Maps, Waze, application de l'appareil -----
@@ -178,22 +185,6 @@
     }
     return l;
   }
-  function ligneLogement(l, c) {
-    const fleche = lienSur(l.url) ? '<a class="lg-lien-nom mrt-lien" href="' + esc(l.url) + '" target="_blank" rel="noopener" aria-label="Ouvrir le lien du logement" title="Ouvrir le lien du logement">' + FLECHE + '</a>' : '';
-    const d = distance(km(c, l));
-    return '<div class="lg-ligne"><div class="lg-haut"><span class="lg-nom">' + esc(l.nom) + fleche + '</span>' + (l.prix != null ? '<span class="lg-prix">' + euros(l.prix) + '</span>' : '') + '</div>' +
-      (l.adresse ? '<div class="lg-bas">' + adresseCliquable(l.adresse) + (d ? '<span>' + d + ' du départ</span>' : '') + '</div>' : '') +
-      (l.arrivee ? '<div class="lg-bas"><span>Arrivée : ' + esc(quand(l.arrivee)) + '</span></div>' : '') +
-      (l.depart ? '<div class="lg-bas"><span>Départ : ' + esc(quand(l.depart)) + '</span></div>' : '') + '</div>';
-  }
-  function ligneTrajet(t) {
-    return '<div class="lg-ligne"><div class="lg-haut"><span class="lg-nom">' + esc(titreTrajet(t)) + (lienSur(t.url) ? '<a class="lg-lien-nom mrt-lien" href="' + esc(t.url) + '" target="_blank" rel="noopener" aria-label="Ouvrir la réservation" title="Ouvrir la réservation">' + FLECHE + '</a>' : '') + '</span>' +
-      (t.prix != null ? '<span class="lg-prix">' + euros(t.prix) + '</span>' : '') + '</div>' +
-      lignesTrajet(t).map(x => '<div class="lg-bas"><span>' + fleches(esc(x)) + '</span></div>').join('') + '</div>';
-  }
-  // « 1 logement en option (Gîte du Lac, 95 €) »
-  const enOption = (l, mot, motPl, nomDe) => (l.length ? '<p class="lg-options">' + l.length + ' ' + (l.length > 1 ? motPl : mot) + ' en option (' + l.map(x => esc(nomDe(x)) + (x.prix != null ? ', ' + euros(x.prix) : '')).join(' ; ') + ')</p>' : '');
-
   // ----- Matos -----
   const groupeDe = a => (a && GROUPES_COURTS[a.groupe] ? a.groupe : 'autres');
   function articlesDe(S) {
@@ -236,62 +227,6 @@
     voile.querySelector('[data-jj="fermer"]').focus();
   }
 
-  // ===================== Page de la course (lecture) =====================
-  const cache = {};
-  function html(c) {
-    return '<details class="pc-cellule mrt-deroule lg-cellule" id="logistique" data-lg="' + esc(c.id) + '"><summary>' + window.mrtIcone.chevron + 'Logistique</summary>' +
-      '<div class="pc-corps lg-corps"><p class="pc-vide">Chargement…</p></div></details>';
-  }
-  function corpsHtml(c, S) {
-    const total = totalDe(c, S), opt = optionsDe(S);
-    const parties = [['Dossard', Number(c.prix) || 0], ['Logement', somme(S.logements, confirme)], ['Transport', somme(S.trajets, confirme)]].filter(p => p[1] > 0);
-    const totalHtml = total > 0
-      ? '<div class="lg-total"><button type="button" class="mrt-lien" data-lg-act="detail" aria-expanded="' + S.detail + '">Total ' + euros(total) + '</button>' +
-        (S.detail ? '<div class="lg-detail">' + parties.map(p => '<span>' + p[0] + ' ' + euros(p[1]) + '</span>').join('') + (opt ? '<span class="lg-opt">En option : ' + euros(opt) + '</span>' : '') + '</div>' : '') + '</div>' : '';
-    const logC = S.logements.filter(confirme), logO = S.logements.filter(option), traC = S.trajets.filter(confirme), traO = S.trajets.filter(option);
-    const vide = !logC.length && !logO.length && !traC.length && !traO.length && !S.matos.length && !c.logistique;
-    const carte = (c.latitude != null || S.logements.some(l => l.latitude != null && !(l.statut === 'non_retenu'))) ? '<div class="lg-plan"></div>' : '';
-    const logements = logC.length || logO.length ? '<div class="lg-rubrique"><h4 class="lg-rub-titre">Logement</h4>' + logC.map(l => ligneLogement(l, c)).join('') + enOption(logO, 'logement', 'logements', x => x.nom) + carte + '</div>' : '';
-    const trajets = traC.length || traO.length ? '<div class="lg-rubrique"><h4 class="lg-rub-titre">Transport</h4>' + traC.map(ligneTrajet).join('') + enOption(traO, 'transport', 'transports', titreTrajet) + '</div>' : '';
-    const articles = articlesDe(S), pris = articles.filter(a => a.pris).length;
-    const matos = articles.length ? '<div class="lg-rubrique"><h4 class="lg-rub-titre lg-titre">Matos <span class="lg-compte">' + pris + ' / ' + articles.length + ' pris</span>' +
-      '<span class="lg-actions"><button type="button" class="mrt-btn" data-lg-act="jour-j">Jour J</button></span></h4>' + parGroupe(articles, a => ligneCoche(a, S, false)) + '</div>' : '';
-    const notes = c.logistique ? '<div class="lg-rubrique"><h4 class="lg-rub-titre">Notes</h4><p>' + esc(c.logistique).replace(/\n/g, '<br>') + '</p></div>' : '';
-    return totalHtml + logements + trajets + matos + notes + (vide ? '<p class="pc-vide">Rien de prévu : « Modifier la course » pour ajouter logement, transport et matos.</p>' : '');
-  }
-  function brancher(el, c) {
-    const cellule = el.querySelector('#logistique');
-    if (!cellule) return;
-    const corps = cellule.querySelector('.lg-corps');
-    const S = cache[c.id] || (cache[c.id] = { logements: [], trajets: [], catalogue: [], matos: [], equipements: [], charge: false });
-    S.detail = false;
-    let carte = null;
-    const dessiner = () => {
-      if (!S.charge) return;
-      corps.innerHTML = corpsHtml(c, S);
-      const t = totalDe(c, S);
-      cellule.dataset.total = t ? euros(t) : '';
-      const z = corps.querySelector('.lg-plan');
-      carte = z ? plan(z, c, () => S.logements.filter(l => l.statut !== 'non_retenu')) : null;
-    };
-    cellule.addEventListener('toggle', () => { if (carte) carte.maj(); });
-    corps.addEventListener('click', ev => {
-      const b = ev.target.closest('[data-lg-act]');
-      if (!b) return;
-      if (b.dataset.lgAct === 'detail') { S.detail = !S.detail; dessiner(); }
-      if (b.dataset.lgAct === 'jour-j') jourJ(c, S, dessiner);
-    });
-    corps.addEventListener('change', async ev => {
-      const t = ev.target, a = t.dataset.article, ligne = S.matos.find(m => m.article === a);
-      if (!ligne || t.dataset.champ !== 'pris') return;
-      ligne.pris = t.checked;
-      dessiner();
-      if (!await ecrire(sb().from('course_materiel').update({ pris: t.checked }).eq('course', c.id).eq('article', a))) { ligne.pris = !t.checked; dessiner(); }
-    });
-    dessiner();
-    charger(c.id).then(d => { Object.assign(S, d, { charge: true }); dessiner(); });
-  }
-
   // ===================== Autocomplétion (adresse, matos) =====================
   // wrap : l'élément .lg-auto qui contient le champ ; source(q, signal) rend [{ texte, aside, valeur }] (ou null : service absent) ;
   // choisir(item) ; la liste s'affiche sous le champ pendant la frappe ; flèches, Entrée, Échap.
@@ -332,74 +267,80 @@
     wrap.addEventListener('mousedown', e => { const l = e.target.closest('.lg-auto-l'); if (l) { e.preventDefault(); const x = items[+l.dataset.i]; fermer(); choisir(x); } });
   }
 
-  // ===================== Fiche « Modifier la course », bloc Logistique =====================
+  // ===================== Le bloc Logistique : le même sur la page de la course et dans la fiche =====================
+  // mode 'page' : chaque carte dépliée a son « Annuler · Enregistrer » (une seule dépliée à la fois), le matos s'enregistre aussitôt ;
+  // mode 'fiche' : tout part avec « Enregistrer » de la fiche (rend { valider, enregistrer }).
   const pastilles = (act, choix, v, extra) => '<span class="lg-pastilles">' + choix.map(([k, lib]) => '<button type="button" class="mrt-pastille' + (k === v ? ' is-on' : '') + '" aria-pressed="' + (k === v) + '" data-ed="' + act + '" data-v="' + k + '"' + (extra || '') + '>' + lib + '</button>').join('') + '</span>';
   const champE = (f, lib, v, type, extra, large) => '<div class="lg-champ' + (large ? ' lg-large' : '') + '"><label>' + lib + '</label><input class="mrt-champ" data-f="' + f + '" type="' + (type || 'text') + '" value="' + esc(v == null ? '' : v) + '"' + (extra || '') + '></div>';
   const quandE = (f, lib, v) => '<div class="lg-champ"><label>' + lib + '</label><span class="lg-duo"><input class="mrt-champ" type="date" data-f="' + f + ':d" value="' + esc(jourDe(v)) + '" aria-label="' + lib + ', jour"><input class="mrt-champ" type="time" data-f="' + f + ':h" value="' + esc(heureDe(v) === '00:00' ? '' : heureDe(v)) + '" aria-label="' + lib + ', heure"></span></div>';
-  // Réglages d'une carte : listes (Mode, État) et case Aller-retour, sur une ligne ; Replier et Supprimer en bas.
   const choixE = (k, lib, options, v) => '<label class="lg-reglage"><span>' + lib + '</span><select class="mrt-champ" data-ed-sel="' + k + '">' +
     options.map(([o, l]) => '<option value="' + o + '"' + (o === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>';
-  const piedE = (x, mot) => '<div class="lg-carte-pied">' + (x._nouveau ? '<span></span>' : '<button type="button" class="mrt-lien" data-ed="replier">Replier</button>') +
-    '<button type="button" class="mrt-lien is-danger" data-ed="supprimer">Supprimer ' + mot + '</button></div>';
   const etiquette = s => '<span class="lg-etat is-' + (s || 'confirme') + '">' + (STATUTS.find(x => x[0] === (s || 'confirme')) || [])[1] + '</span>';
+  const rond = (act, ico, lib, extra) => '<button type="button" class="mrt-rond lg-rond" data-ed="' + act + '" aria-label="' + lib + '" title="' + lib + '"' + (extra || '') + '>' + ico + '</button>';
+  const POUBELLE_RONDE = '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const cache = {};
 
-  function edition(zone, c) {
-    const E = { logements: [], trajets: [], catalogue: [], matos: [], equipements: [], suppr: { logement: new Set(), trajet: new Set() }, retires: new Set(), ouverts: new Set(), nonRetenus: { logement: false, trajet: false }, charge: false };
-    zone.innerHTML = '<div class="lg-ed"><p class="pc-vide">Chargement…</p></div>';
-    zone.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); }); // jamais « Enregistrer » la fiche par Entrée ici
+  function bloc(zone, c, mode) {
+    const page = mode === 'page';
+    const E = { logements: [], trajets: [], catalogue: [], matos: [], equipements: [], suppr: { logement: new Set(), trajet: new Set() }, retires: new Set(), ouverts: new Set(), nonRetenus: { logement: false, trajet: false },
+      matosOuvert: null, detail: false, avant: null, aRetirer: [], charge: false, matosAvant: new Set() };
+    zone.innerHTML = '<p class="pc-vide">Chargement…</p>';
+    zone.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') e.preventDefault(); });
     let carte = null;
     const liste = r => (r === 'logement' ? E.logements : E.trajets);
     const ouvert = x => E.ouverts.has(x._k);
-    const sommes = r => {
-      const l = liste(r).filter(x => !x._vide), c1 = somme(l, confirme), o = somme(l, option);
-      return [c1 ? 'Confirmé : ' + euros(c1) : '', o ? 'en option : ' + euros(o) : ''].filter(Boolean).join(' · ');
-    };
+    const vus = l => l.filter(x => x.statut !== 'non_retenu' || (!page && ouvert(x)));
 
-    // --- Cartes de logement ---
-    function carteLogement(l) {
-      const cls = 'lg-carte' + (option(l) ? ' is-option' : '') + (l.statut === 'non_retenu' ? ' is-non' : '');
-      if (!ouvert(l)) {
-        const d = distance(km(c, l));
-        return '<div class="' + cls + '" data-k="' + l._k + '"><div class="lg-resume" role="button" tabindex="0" data-ed="deplier" aria-expanded="false">' +
-          '<span class="lg-carte-h"><span class="lg-carte-nom">' + esc(l.nom || 'Logement') + '</span>' + etiquette(l.statut) + (l.prix != null ? '<span class="lg-prix">' + euros(l.prix) + '</span>' : '') + '</span>' +
-          (l.adresse ? '<span class="lg-carte-l">' + esc(l.adresse) + (d ? ' · ' + d + ' du départ' : '') + '</span>' : '') +
-          (l.arrivee || l.depart ? '<span class="lg-carte-l">' + fleches(esc([quand(l.arrivee), quand(l.depart)].filter(Boolean).join(' → '))) + '</span>' : '') + '</div></div>';
-      }
-      return '<div class="' + cls + ' is-ouverte" data-k="' + l._k + '"><div class="lg-reglages">' + choixE('statut', 'État', STATUTS, l.statut || 'confirme') + '</div>' +
+    // --- Lignes d'un logement et d'un transport (résumé), les mêmes en page et en fiche ---
+    function resume(x, r) {
+      const cls = 'lg-carte' + (option(x) ? ' is-option' : '') + (x.statut === 'non_retenu' ? ' is-non' : '');
+      const lien = lienSur(x.url) ? '<a class="lg-lien-nom mrt-lien" href="' + esc(x.url) + '" target="_blank" rel="noopener" aria-label="Ouvrir le lien" title="Ouvrir le lien">' + FLECHE + '</a>' : '';
+      const tete = '<div class="lg-carte-h"><span class="lg-carte-nom" data-ed="allumer">' + esc(r === 'logement' ? (x.nom || 'Logement') : titreTrajet(x)) + lien + '</span>' + etiquette(x.statut) +
+        (x.prix != null ? '<span class="lg-prix">' + euros(x.prix) + (r === 'trajet' && allerRetour(x) ? '' : '') + '</span>' : '') + rond('deplier', window.mrtIcone.crayon, r === 'logement' ? 'Modifier ce logement' : 'Modifier ce transport') + '</div>';
+      let corps = '';
+      if (r === 'logement') {
+        const d = distance(km(c, x));
+        corps = (x.adresse ? '<div class="lg-bas">' + adresseCliquable(x.adresse) + (d ? '<span>' + d + ' du départ</span>' : '') + '</div>' : '') +
+          (x.arrivee ? '<div class="lg-bas"><span>Arrivée : ' + esc(quand(x.arrivee)) + '</span></div>' : '') +
+          (x.depart ? '<div class="lg-bas"><span>Départ : ' + esc(quand(x.depart)) + '</span></div>' : '');
+      } else corps = lignesTrajet(x).map(t => '<div class="lg-bas"><span>' + fleches(esc(t)) + '</span></div>').join('');
+      return '<div class="' + cls + '" data-k="' + x._k + '">' + tete + corps + '</div>';
+    }
+    // --- Carte dépliée (saisie) ---
+    function pied(x, r) {
+      const mot = r === 'logement' ? 'ce logement' : 'ce transport';
+      const supprimer = '<button type="button" class="mrt-lien is-danger" data-ed="supprimer">Supprimer ' + mot + '</button>';
+      if (page) return '<div class="lg-carte-pied">' + (x._nouveau ? '<span></span>' : supprimer) + '<span class="lg-pied-d"><button type="button" class="mrt-btn" data-ed="annuler">Annuler</button><button type="button" class="mrt-btn is-principal" data-ed="enregistrer">Enregistrer</button></span></div>';
+      return '<div class="lg-carte-pied">' + (x._nouveau ? '<span></span>' : '<button type="button" class="mrt-lien" data-ed="replier">Replier</button>') + supprimer + '</div>';
+    }
+    function saisieLogement(l) {
+      return '<div class="lg-carte is-ouverte' + (option(l) ? ' is-option' : '') + '" data-k="' + l._k + '"><div class="lg-reglages">' + choixE('statut', 'État', STATUTS, l.statut || 'confirme') + '</div>' +
         '<div class="lg-grille">' + champE('nom', 'Nom', l.nom, 'text', ' maxlength="100"') + champE('url', 'Lien', l.url, 'url', ' maxlength="500" placeholder="https://"') +
         '<div class="lg-champ lg-large"><label>Adresse</label><div class="lg-auto"><input class="mrt-champ" data-f="adresse" type="text" value="' + esc(l.adresse || '') + '" maxlength="200" placeholder="Commence à taper l\'adresse"></div></div>' +
         quandE('arrivee', 'Arrivée', l.arrivee) + quandE('depart', 'Départ', l.depart) +
-        champE('prix', 'Prix (€)', l.prix != null ? String(l.prix).replace('.', ',') : '', 'text', ' inputmode="decimal"') + '</div>' + piedE(l, 'ce logement') + '</div>';
+        champE('prix', 'Prix (€)', l.prix != null ? String(l.prix).replace('.', ',') : '', 'text', ' inputmode="decimal"') + '</div>' + pied(l, 'logement') + '</div>';
     }
-    // --- Cartes de transport ---
-    function carteTrajet(t) {
-      const cls = 'lg-carte' + (option(t) ? ' is-option' : '') + (t.statut === 'non_retenu' ? ' is-non' : '');
-      if (!ouvert(t)) {
-        return '<div class="' + cls + '" data-k="' + t._k + '"><div class="lg-resume" role="button" tabindex="0" data-ed="deplier" aria-expanded="false">' +
-          '<span class="lg-carte-h"><span class="lg-carte-nom">' + esc(titreTrajet(t)) + '</span>' + etiquette(t.statut) + (t.prix != null ? '<span class="lg-prix">' + euros(t.prix) + '</span>' : '') + '</span>' +
-          lignesTrajet(t).map(x => '<span class="lg-carte-l">' + fleches(esc(x)) + '</span>').join('') + '</div></div>';
-      }
+    function saisieTrajet(t) {
       const voiture = t.type === 'voiture', ar = allerRetour(t);
       const sens = (pre, lib) => '<div class="lg-sens"><span class="lg-sens-t">' + lib + '</span><div class="lg-sens-l">' +
         '<div class="lg-champ"><label>De</label><input class="mrt-champ" data-f="' + pre + 'lieu_depart" value="' + esc(t[pre + 'lieu_depart'] || '') + '" maxlength="100"></div>' +
         (voiture ? '' : quandE(pre + 'depart', 'Départ', t[pre + 'depart'])) +
         '<div class="lg-champ"><label>À</label><input class="mrt-champ" data-f="' + pre + 'lieu_arrivee" value="' + esc(t[pre + 'lieu_arrivee'] || '') + '" maxlength="100"></div>' +
         (voiture ? '' : quandE(pre + 'arrivee', 'Arrivée', t[pre + 'arrivee'])) + '</div></div>';
-      return '<div class="' + cls + ' is-ouverte" data-k="' + t._k + '"><div class="lg-reglages">' + choixE('type', 'Mode', TYPES_TRAJET, t.type || 'train') +
+      return '<div class="lg-carte is-ouverte' + (option(t) ? ' is-option' : '') + '" data-k="' + t._k + '"><div class="lg-reglages">' + choixE('type', 'Mode', TYPES_TRAJET, t.type || 'train') +
         '<label class="lg-reglage lg-bascule"><span class="mrt-coche"><input type="checkbox" data-ed-coche="ar"' + (ar ? ' checked' : '') + '></span>Aller-retour</label>' +
         choixE('statut', 'État', STATUTS, t.statut || 'confirme') + '</div>' +
         sens('', ar ? 'Aller' : 'Trajet') + (ar ? sens('retour_', 'Retour') : '') +
         '<div class="lg-grille">' + champE('prix', ar ? 'Prix de l\'aller-retour (€)' : 'Prix (€)', t.prix != null ? String(t.prix).replace('.', ',') : '', 'text', ' inputmode="decimal"') +
-        champE('url', 'Lien de réservation', t.url, 'url', ' maxlength="500" placeholder="https://"') + '</div>' + piedE(t, 'ce transport') + '</div>';
+        champE('url', 'Lien de réservation', t.url, 'url', ' maxlength="500" placeholder="https://"') + '</div>' + pied(t, 'trajet') + '</div>';
     }
     function rubrique(r) {
       const box = zone.querySelector('.lg-cartes[data-r="' + r + '"]');
-      const f = r === 'logement' ? carteLogement : carteTrajet;
-      const l = liste(r), actifs = l.filter(x => x.statut !== 'non_retenu' || ouvert(x)), nr = l.filter(x => x.statut === 'non_retenu' && !ouvert(x));
+      const l = liste(r), actifs = vus(l), nr = l.filter(x => x.statut === 'non_retenu' && !ouvert(x));
+      const f = x => (ouvert(x) ? (r === 'logement' ? saisieLogement(x) : saisieTrajet(x)) : resume(x, r));
       box.innerHTML = actifs.map(f).join('') +
-        (nr.length ? '<button type="button" class="mrt-lien lg-replie" data-ed="non-retenus" aria-expanded="' + E.nonRetenus[r] + '">Non retenus (' + nr.length + ')</button>' + (E.nonRetenus[r] ? nr.map(f).join('') : '') : '') +
+        (!page && nr.length ? '<button type="button" class="mrt-lien lg-replie" data-ed="non-retenus" aria-expanded="' + E.nonRetenus[r] + '">Non retenus (' + nr.length + ')</button>' + (E.nonRetenus[r] ? nr.map(f).join('') : '') : '') +
         '<button type="button" class="mrt-btn lg-ajouter" data-ed="ajouter">' + (r === 'logement' ? 'Ajouter un logement' : 'Ajouter un transport') + '</button>';
-      zone.querySelector('.lg-somme[data-r="' + r + '"]').textContent = sommes(r);
       if (r === 'logement') {
         box.querySelectorAll('.lg-carte.is-ouverte').forEach(el => {
           const x = E.logements.find(y => y._k === el.dataset.k);
@@ -412,87 +353,181 @@
         });
         if (carte) carte.maj();
       }
+      total();
     }
 
-    // --- Matos ---
+    // --- Total (dossard + confirmés), le même en page et en fiche ---
+    function total() {
+      const z = zone.querySelector('.lg-total');
+      if (!z) return;
+      const t = totalDe(c, E), opt = optionsDe(E);
+      const parties = [['Dossard', Number(c.prix) || 0], ['Logement', somme(E.logements, confirme)], ['Transport', somme(E.trajets, confirme)]].filter(p => p[1] > 0);
+      z.innerHTML = t > 0 ? '<button type="button" class="mrt-lien" data-ed="detail" aria-expanded="' + E.detail + '">Total ' + euros(t) + '</button>' +
+        (E.detail ? '<div class="lg-detail">' + parties.map(p => '<span>' + p[0] + ' ' + euros(p[1]) + '</span>').join('') + (opt ? '<span class="lg-opt">En option : ' + euros(opt) + '</span>' : '') + '</div>' : '') : '';
+      if (page) { const cel = zone.closest('.lg-cellule'); if (cel) cel.dataset.total = t ? euros(t) : ''; }
+    }
+
+    // --- Matos : une ligne par article (case Pris, nom, Imposé, équipement, crayon, poubelle) ; le crayon ouvre ses réglages ---
     function matos() {
       const box = zone.querySelector('.lg-matos');
-      const articles = articlesDe(E);
+      const articles = articlesDe(E), pris = articles.filter(a => a.pris).length;
+      const cpt = zone.querySelector('.lg-matos-t .lg-compte');
+      if (cpt) cpt.textContent = articles.length ? pris + ' / ' + articles.length + ' pris' : '';
+      const jj = zone.querySelector('.lg-matos-t [data-ed="jour-j"]');
+      if (jj) jj.hidden = !articles.length;
       const ligne = m => {
+        const choisi = E.equipements.find(e => e.id === m.equipement);
+        const tete = '<div class="lg-art"><label class="lg-art-l"><span class="mrt-coche"><input type="checkbox" data-ed-coche="pris"' + (m.pris ? ' checked' : '') + '></span><span class="lg-art-nom">' + esc(m.fiche.nom) + '</span></label>' +
+          (m.impose ? '<span class="lg-impose">Imposé</span>' : '') + (choisi ? '<span class="lg-equip">' + esc(nomEquip(choisi)) + '</span>' : '') +
+          '<span class="lg-art-outils">' + rond('regler', window.mrtIcone.crayon, 'Modifier ' + m.fiche.nom, ' aria-expanded="' + (E.matosOuvert === m.article) + '"') + rond('retirer', POUBELLE_RONDE, 'Retirer ' + m.fiche.nom) + '</span></div>';
+        if (E.matosOuvert !== m.article) return '<div class="lg-art-b" data-article="' + esc(m.article) + '">' + tete + '</div>';
         const type = typeDe(m.fiche.nom), equips = type ? E.equipements.filter(e => e.type === type && e.actif !== false) : [];
-        return '<div class="lg-art" data-article="' + esc(m.article) + '"><span class="lg-art-nom">' + esc(m.fiche.nom) + '</span><span class="lg-outils">' +
+        return '<div class="lg-art-b is-ouvert" data-article="' + esc(m.article) + '">' + tete + '<div class="lg-art-reglages">' +
+          '<label class="lg-reglage"><span>Nom</span><input class="mrt-champ" data-ed-nom value="' + esc(m.fiche.nom) + '" maxlength="80"></label>' +
           pastilles('groupe', Object.entries(GROUPES_COURTS), groupeDe(m.fiche)) +
-          '<label class="lg-bascule"><span class="mrt-coche"><input type="checkbox" data-ed-coche="impose"' + (m.impose ? ' checked' : '') + '></span>Imposé</label>' +
+          '<label class="lg-reglage lg-bascule"><span class="mrt-coche"><input type="checkbox" data-ed-coche="impose"' + (m.impose ? ' checked' : '') + '></span>Imposé</label>' +
           (equips.length ? '<select class="mrt-champ" data-ed-equip aria-label="Équipement"><option value="">Équipement…</option>' + equips.map(e => '<option value="' + esc(e.id) + '"' + (e.id === m.equipement ? ' selected' : '') + '>' + esc(nomEquip(e)) + '</option>').join('') + '</select>' : '') +
-          '<button type="button" class="mrt-lien is-danger" data-ed="retirer">Retirer</button></span></div>';
+          '</div></div>';
       };
-      box.innerHTML = '<div class="lg-auto lg-auto-matos"><input class="mrt-champ" type="text" maxlength="80" placeholder="Ajouter un article : frontale, veste…" aria-label="Ajouter un article"></div>' +
-        parGroupe(articles, ligne);
+      box.innerHTML = '<div class="lg-auto lg-auto-matos"><input class="mrt-champ" type="text" maxlength="80" placeholder="Ajouter un article : frontale, veste…" aria-label="Ajouter un article"></div>' + parGroupe(articles, ligne);
       const dans = new Set(E.matos.map(m => m.article));
       autocompletion(box.querySelector('.lg-auto'), async q => {
         if (!q) return [];
         const s = sans(q);
-        const connus = E.catalogue.filter(a => !dans.has(a.id) && sans(a.nom).includes(s)).slice(0, 6)
-          .map(a => ({ texte: a.nom, html: esc(a.nom), aside: 'déjà dans ton matos', valeur: a }));
-        const exact = E.catalogue.some(a => sans(a.nom) === s);
-        return exact ? connus : connus.concat([{ texte: q, html: 'Ajouter « ' + esc(q) + ' » comme nouvel article', aside: 'Entrée', valeur: null }]);
-      }, it => {
+        const connus = E.catalogue.filter(a => !dans.has(a.id) && sans(a.nom).includes(s)).slice(0, 6).map(a => ({ texte: a.nom, html: esc(a.nom), aside: 'déjà dans ton matos', valeur: a }));
+        return E.catalogue.some(a => sans(a.nom) === s) ? connus : connus.concat([{ texte: q, html: 'Ajouter « ' + esc(q) + ' » comme nouvel article', aside: 'Entrée', valeur: null }]);
+      }, async it => {
         let a = it.valeur;
         if (!a) { a = { id: uuid(), nom: it.texte.slice(0, 80), groupe: 'autres', ordre: E.catalogue.length, _nouveau: true }; E.catalogue.push(a); }
         E.retires.delete(a.id);
-        E.matos.push({ article: a.id, impose: false, pris: false, equipement: null, _nouveau: !E.matosAvant.has(a.id) });
+        const m = { article: a.id, impose: false, pris: false, equipement: null, _nouveau: !E.matosAvant.has(a.id) };
+        E.matos.push(m);
+        if (page) {
+          let ok = true;
+          if (a._nouveau) { ok = await ecrire(sb().from('materiel_catalogue').insert({ id: a.id, nom: a.nom, groupe: a.groupe, categorie: 'Autre', ordre: a.ordre })); a._nouveau = false; }
+          if (ok) ok = await ecrire(sb().from('course_materiel').insert({ course: c.id, article: a.id, impose: false, pris: false, equipement: null }));
+          m._nouveau = false; E.matosAvant.add(a.id);
+          message(ok);
+        }
         matos();
         const champ = zone.querySelector('.lg-auto-matos input'); if (champ) champ.focus();
       });
     }
+    // Page : chaque réglage du matos s'enregistre aussitôt.
+    const majMatos = (m, patch) => (page ? ecrire(sb().from('course_materiel').update(patch).eq('course', c.id).eq('article', m.article)).then(message) : null);
+    const majArticle = (a, patch) => (page ? ecrire(sb().from('materiel_catalogue').update(patch).eq('id', a.id)).then(message) : null);
+    function message(ok) { const z = zone.querySelector('.lg-msg'); if (z) z.textContent = ok === false ? 'Enregistrement impossible. Réessaie dans un moment.' : ''; return ok; }
 
     function tout() {
-      zone.innerHTML = '<div class="lg-ed">' +
-        '<div class="lg-rubrique"><p class="lg-rub-t"><span class="pc-sous-titre">Logement</span><span class="lg-somme" data-r="logement"></span></p><div class="lg-plan"></div><div class="lg-cartes" data-r="logement"></div></div>' +
-        '<div class="lg-rubrique"><p class="lg-rub-t"><span class="pc-sous-titre">Transport</span><span class="lg-somme" data-r="trajet"></span></p><div class="lg-cartes" data-r="trajet"></div></div>' +
-        '<div class="lg-rubrique"><p class="lg-rub-t"><span class="pc-sous-titre">Matos</span></p><div class="lg-matos"></div></div></div>';
+      const notes = page && c.logistique ? '<div class="lg-rubrique"><h4 class="lg-rub-titre">Notes complémentaires</h4><p>' + esc(c.logistique).replace(/\n/g, '<br>') + '</p></div>' : '';
+      zone.innerHTML = '<div class="lg-ed" data-mode="' + mode + '"><div class="lg-total"></div><div class="lg-plan"></div>' +
+        '<div class="lg-rubrique"><h4 class="lg-rub-titre">Logement</h4><div class="lg-cartes" data-r="logement"></div></div>' +
+        '<div class="lg-rubrique"><h4 class="lg-rub-titre">Transport</h4><div class="lg-cartes" data-r="trajet"></div></div>' +
+        '<div class="lg-rubrique"><h4 class="lg-rub-titre lg-titre lg-matos-t">Matos <span class="lg-compte"></span>' + (page ? '<span class="lg-actions"><button type="button" class="mrt-btn" data-ed="jour-j">Jour J</button></span>' : '') + '</h4><div class="lg-matos"></div></div>' +
+        notes + '<p class="lg-msg" role="status"></p></div>';
       carte = plan(zone.querySelector('.lg-plan'), c, () => E.logements.filter(l => l.statut !== 'non_retenu'));
       rubrique('logement'); rubrique('trajet'); matos();
     }
+    async function recharger() {
+      const d = await charger(c.id);
+      const k = x => Object.assign({}, x, { _k: x.id });
+      E.logements = d.logements.map(k); E.trajets = d.trajets.map(k);
+      E.catalogue = d.catalogue.map(a => Object.assign({}, a)); E.matos = d.matos.map(m => Object.assign({}, m)); E.equipements = d.equipements;
+      E.matosAvant = new Set(d.matos.map(m => m.article));
+      E.charge = true;
+      if (page) cache[c.id] = d;
+      tout();
+      return d;
+    }
 
+    // --- Enregistrement d'une carte (page) ou de toutes (fiche) ---
+    const videLogement = l => !vide(l.nom) && !vide(l.adresse) && l.prix == null && !vide(l.url) && !l.arrivee && !l.depart;
+    const videTrajet = t => !vide(t.lieu_depart) && !vide(t.lieu_arrivee) && t.prix == null && !vide(t.url) && !t.depart && !t.arrivee;
+    async function ecrireLogement(l, id) {
+      if (vide(l.adresse) && l.latitude == null) { const s = await suggerer(l.adresse, c); if (s && s[0]) { l.latitude = s[0].latitude; l.longitude = s[0].longitude; } }
+      const p = { nom: String(l.nom).trim(), adresse: vide(l.adresse), url: vide(l.url), prix: l.prix == null ? null : Number(l.prix), arrivee: l.arrivee || null, depart: l.depart || null,
+        statut: l.statut || 'confirme', latitude: vide(l.adresse) ? l.latitude : null, longitude: vide(l.adresse) ? l.longitude : null };
+      return ecrire(l._nouveau ? sb().from('logements').insert(Object.assign({ course: id }, p)) : sb().from('logements').update(p).eq('id', l.id));
+    }
+    function ecrireTrajet(x, id) {
+      const ar = allerRetour(x), voiture = x.type === 'voiture';
+      const p = { type: x.type || 'train', sens: x.sens === 'retour' && !ar ? 'retour' : 'aller', prix_aller_retour: ar, statut: x.statut || 'confirme',
+        lieu_depart: vide(x.lieu_depart), lieu_arrivee: vide(x.lieu_arrivee), depart: voiture ? null : x.depart || null, arrivee: voiture ? null : x.arrivee || null,
+        retour_lieu_depart: ar ? vide(x.retour_lieu_depart) : null, retour_lieu_arrivee: ar ? vide(x.retour_lieu_arrivee) : null,
+        retour_depart: ar && !voiture ? x.retour_depart || null : null, retour_arrivee: ar && !voiture ? x.retour_arrivee || null : null,
+        url: vide(x.url), prix: x.prix == null ? null : Number(x.prix) };
+      return ecrire(x._nouveau ? sb().from('trajets').insert(Object.assign({ course: id }, p)) : sb().from('trajets').update(p).eq('id', x.id));
+    }
+    // Les options passées en Non retenu à la confirmation d'une autre (« Garder les autres options ? » : non).
+    const retirerOptions = async () => { let ok = true; for (const [r, x] of E.aRetirer) if (!x._nouveau) ok = (await ecrire(sb().from(r === 'logement' ? 'logements' : 'trajets').update({ statut: 'non_retenu' }).eq('id', x.id))) && ok; E.aRetirer = []; return ok; };
+
+    // --- Événements ---
     const element = el => { const k = el.closest('[data-k]'); if (!k) return null; return E.logements.find(x => x._k === k.dataset.k) || E.trajets.find(x => x._k === k.dataset.k); };
     const rubriqueDe = el => el.closest('.lg-cartes').dataset.r;
+    const articleDe = el => { const b = el.closest('[data-article]'); return b && E.matos.find(m => m.article === b.dataset.article); };
+    // Page : une seule carte dépliée ; la quitter sans enregistrer rend ses valeurs d'avant.
+    const fermerOuverte = () => {
+      if (!page || !E.avant) return;
+      const [r, x, copie] = E.avant;
+      if (x._nouveau) { const l = liste(r); l.splice(l.indexOf(x), 1); } else Object.keys(x).forEach(k => delete x[k]), Object.assign(x, copie);
+      E.aRetirer.forEach(([, y, s]) => { y.statut = s; }); E.aRetirer = [];
+      E.ouverts.delete(x._k); E.avant = null;
+    };
     zone.addEventListener('click', async ev => {
       const b = ev.target.closest('[data-ed]');
       if (!b || !zone.contains(b)) return;
       const act = b.dataset.ed;
-      if (act === 'groupe') {
-        const a = E.catalogue.find(x => x.id === b.closest('[data-article]').dataset.article);
-        if (a) { a.groupe = b.dataset.v; a._groupe = true; matos(); }
-        return;
-      }
+      if (act === 'detail') { E.detail = !E.detail; total(); return; }
+      if (act === 'jour-j') { jourJ(c, E, () => matos()); return; }
+      if (act === 'allumer') { if (carte) carte.allumer(b.closest('[data-k]').dataset.k); return; }
+      // Matos
+      if (act === 'groupe') { const m = articleDe(b), a = m && E.catalogue.find(x => x.id === m.article); if (a) { a.groupe = b.dataset.v; a._groupe = true; majArticle(a, { groupe: a.groupe }); matos(); } return; }
+      if (act === 'regler') { const m = articleDe(b); E.matosOuvert = E.matosOuvert === m.article ? null : m.article; matos(); return; }
       if (act === 'retirer') {
-        const id = b.closest('[data-article]').dataset.article;
-        E.matos = E.matos.filter(m => m.article !== id);
-        if (E.matosAvant.has(id)) E.retires.add(id);
+        const m = articleDe(b);
+        E.matos = E.matos.filter(y => y !== m);
+        if (page) { message(await ecrire(sb().from('course_materiel').delete().eq('course', c.id).eq('article', m.article))); E.matosAvant.delete(m.article); }
+        else if (E.matosAvant.has(m.article)) E.retires.add(m.article);
         matos(); return;
       }
       const r = b.closest('.lg-cartes') ? rubriqueDe(b) : null;
       if (act === 'ajouter') {
+        fermerOuverte(); if (page) { rubrique('logement'); rubrique('trajet'); }
         const x = r === 'logement' ? { _k: uuid(), _nouveau: true, statut: 'option' } : { _k: uuid(), _nouveau: true, statut: 'option', type: 'train', sens: 'aller', prix_aller_retour: false };
-        liste(r).push(x); E.ouverts.add(x._k); rubrique(r);
+        liste(r).push(x); E.ouverts.add(x._k); if (page) E.avant = [r, x, null];
+        rubrique(r);
         const champ = zone.querySelector('[data-k="' + x._k + '"] input[data-f]'); if (champ) champ.focus();
         return;
       }
       if (act === 'non-retenus') { E.nonRetenus[r] = !E.nonRetenus[r]; rubrique(r); return; }
       const x = element(b);
       if (!x) return;
-      if (act === 'deplier') { E.ouverts.add(x._k); rubrique(r); return; }
+      if (act === 'deplier') {
+        if (page) { fermerOuverte(); E.avant = [r, x, Object.assign({}, x)]; rubrique('logement'); rubrique('trajet'); }
+        E.ouverts.add(x._k); rubrique(r);
+        const champ = zone.querySelector('[data-k="' + x._k + '"] input[data-f], [data-k="' + x._k + '"] select'); if (champ) champ.focus({ preventScroll: true });
+        return;
+      }
       if (act === 'replier') { E.ouverts.delete(x._k); rubrique(r); return; }
+      if (act === 'annuler') { fermerOuverte(); rubrique('logement'); rubrique('trajet'); return; }
+      if (act === 'enregistrer') {
+        if (r === 'logement' && !vide(x.nom)) { const champ = zone.querySelector('[data-k="' + x._k + '"] [data-f="nom"]'); champ.setAttribute('aria-invalid', 'true'); champ.focus(); message(); zone.querySelector('.lg-msg').textContent = 'Indique le nom du logement.'; return; }
+        b.disabled = true;
+        const ok = (await (r === 'logement' ? ecrireLogement(x, c.id) : ecrireTrajet(x, c.id))) && (await retirerOptions());
+        E.avant = null; E.ouverts.clear();
+        await recharger(); message(ok);
+        return;
+      }
       if (act === 'supprimer') {
         if (!x._nouveau && !await window.mrtConfirmer({ texte: r === 'logement' ? 'Supprimer ce logement ?' : 'Supprimer ce transport ?', action: 'Supprimer', danger: true })) return;
+        if (page) { E.avant = null; E.ouverts.clear(); message(await ecrire(sb().from(r === 'logement' ? 'logements' : 'trajets').delete().eq('id', x.id))); await recharger(); return; }
         if (!x._nouveau) E.suppr[r].add(x.id);
         const l = liste(r); l.splice(l.indexOf(x), 1); rubrique(r);
       }
     });
-    zone.addEventListener('keydown', ev => {
-      if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('.lg-resume')) { ev.preventDefault(); ev.target.click(); }
-    });
+    // Survol d'un logement : son repère s'allume sur la carte.
+    zone.addEventListener('mouseover', ev => { const k = ev.target.closest('.lg-cartes[data-r="logement"] [data-k]'); if (carte) carte.allumer(k ? k.dataset.k : null); });
+    zone.addEventListener('mouseleave', () => { if (carte) carte.allumer(null); });
     zone.addEventListener('input', ev => {
       const f = ev.target.dataset.f, x = f && element(ev.target);
       if (!x) return;
@@ -502,38 +537,39 @@
       } else if (f === 'prix') x.prix = num(ev.target.value);
       else x[f] = ev.target.value;
       if (f === 'adresse') { x.latitude = null; x.longitude = null; } // saisie à la main : coordonnées cherchées à l'enregistrement
-      if (f === 'nom' || f === 'prix') zone.querySelector('.lg-somme[data-r="' + rubriqueDe(ev.target) + '"]').textContent = sommes(rubriqueDe(ev.target));
+      if (f === 'prix') total();
     });
-    // Réglages d'une carte (Mode, État, Aller-retour) : la carte est redessinée (champs de la voiture, bloc Retour).
-    zone.addEventListener('change', ev => {
-      const t = ev.target, k = t.dataset.edSel || (t.dataset.edCoche === 'ar' ? 'ar' : null), x = k && element(t);
+    zone.addEventListener('change', async ev => {
+      const t = ev.target;
+      // Matos : Pris, Imposé, équipement, nom.
+      const m = articleDe(t);
+      if (m && t.dataset.edCoche === 'pris') { m.pris = t.checked; majMatos(m, { pris: m.pris }); matos(); return; }
+      if (m && t.dataset.edCoche === 'impose') { m.impose = t.checked; majMatos(m, { impose: m.impose }); matos(); return; }
+      if (m && t.hasAttribute('data-ed-equip')) { m.equipement = t.value || null; majMatos(m, { equipement: m.equipement }); matos(); return; }
+      if (m && t.hasAttribute('data-ed-nom')) {
+        const a = E.catalogue.find(y => y.id === m.article), nom = t.value.trim().slice(0, 80);
+        if (a && nom && nom !== a.nom) { a.nom = nom; a._nom = true; majArticle(a, { nom }); }
+        matos(); return;
+      }
+      // Réglages d'une carte : Mode, État, Aller-retour (la carte est redessinée).
+      const k = t.dataset.edSel || (t.dataset.edCoche === 'ar' ? 'ar' : null), x = k && element(t);
       if (!x) return;
+      const r = rubriqueDe(t);
       if (k === 'ar') {
         x.prix_aller_retour = t.checked;
-        // Retour présaisi à l'envers, tant qu'il est vide.
         if (x.prix_aller_retour) { if (!x.retour_lieu_depart) x.retour_lieu_depart = x.lieu_arrivee || ''; if (!x.retour_lieu_arrivee) x.retour_lieu_arrivee = x.lieu_depart || ''; }
       } else x[k] = t.value;
-      rubrique(rubriqueDe(t));
-    });
-    zone.addEventListener('change', ev => {
-      const art = ev.target.closest('[data-article]'), m = art && E.matos.find(y => y.article === art.dataset.article);
-      if (!m) return;
-      if (ev.target.dataset.edCoche === 'impose') m.impose = ev.target.checked;
-      if (ev.target.hasAttribute('data-ed-equip')) m.equipement = ev.target.value || null;
-    });
-
-    charger(c.id).then(d => {
-      const k = x => Object.assign({}, x, { _k: x.id });
-      E.logements = d.logements.map(k); E.trajets = d.trajets.map(k);
-      E.catalogue = d.catalogue.map(a => Object.assign({}, a)); E.matos = d.matos.map(m => Object.assign({}, m)); E.equipements = d.equipements;
-      E.matosAvant = new Set(d.matos.map(m => m.article));
-      E.charge = true;
-      tout();
+      // Confirmer : les autres options de la rubrique restent-elles ? Non : elles passent en Non retenu (visibles dans la fiche seulement).
+      if (k === 'statut' && t.value === 'confirme') {
+        const autres = liste(r).filter(y => y !== x && option(y));
+        if (autres.length && await window.mrtConfirmer({ texte: (r === 'logement' ? 'Passer les autres logements en option' : 'Passer les autres transports en option') + ' en Non retenu ?', action: 'Passer en Non retenu', annuler: 'Les garder' })) {
+          autres.forEach(y => { E.aRetirer.push([r, y, y.statut]); y.statut = 'non_retenu'; });
+        }
+      }
+      rubrique(r);
     });
 
-    // Contrôle avant d'enregistrer la course : un logement a un nom.
-    const videLogement = l => !vide(l.nom) && !vide(l.adresse) && l.prix == null && !vide(l.url) && !l.arrivee && !l.depart;
-    const videTrajet = t => !vide(t.lieu_depart) && !vide(t.lieu_arrivee) && t.prix == null && !vide(t.url) && !t.depart && !t.arrivee;
+    // Fiche : contrôle puis enregistrement de tout, après celui de la course.
     function valider() {
       if (!E.charge) return null;
       const manque = E.logements.find(l => !(l._nouveau && videLogement(l)) && !vide(l.nom));
@@ -542,45 +578,45 @@
       const champ = zone.querySelector('[data-k="' + manque._k + '"] [data-f="nom"]'); if (champ) { champ.setAttribute('aria-invalid', 'true'); champ.focus(); }
       return 'Indique le nom de chaque logement.';
     }
-    // Enregistrement, après celui de la course (id : la course, neuve ou non). Rend vrai si tout est enregistré.
     async function enregistrer(id) {
       if (!E.charge) return true;
       let ok = true;
-      const t = async p => { ok = (await ecrire(p)) && ok; };
-      for (const x of E.suppr.logement) await t(sb().from('logements').delete().eq('id', x));
-      for (const x of E.suppr.trajet) await t(sb().from('trajets').delete().eq('id', x));
-      for (const l of E.logements) {
-        if (l._nouveau && videLogement(l)) continue;
-        if (vide(l.adresse) && l.latitude == null) {
-          const s = await suggerer(l.adresse, c);
-          if (s && s[0]) { l.latitude = s[0].latitude; l.longitude = s[0].longitude; }
-        }
-        const p = { nom: String(l.nom).trim(), adresse: vide(l.adresse), url: vide(l.url), prix: l.prix == null ? null : Number(l.prix), arrivee: l.arrivee || null, depart: l.depart || null,
-          statut: l.statut || 'confirme', latitude: vide(l.adresse) ? l.latitude : null, longitude: vide(l.adresse) ? l.longitude : null };
-        await t(l._nouveau ? sb().from('logements').insert(Object.assign({ course: id }, p)) : sb().from('logements').update(p).eq('id', l.id));
-      }
-      for (const x of E.trajets) {
-        if (x._nouveau && videTrajet(x)) continue;
-        const ar = allerRetour(x), voiture = x.type === 'voiture';
-        const p = { type: x.type || 'train', sens: x.sens === 'retour' && !ar ? 'retour' : 'aller', prix_aller_retour: ar, statut: x.statut || 'confirme',
-          lieu_depart: vide(x.lieu_depart), lieu_arrivee: vide(x.lieu_arrivee), depart: voiture ? null : x.depart || null, arrivee: voiture ? null : x.arrivee || null,
-          retour_lieu_depart: ar ? vide(x.retour_lieu_depart) : null, retour_lieu_arrivee: ar ? vide(x.retour_lieu_arrivee) : null,
-          retour_depart: ar && !voiture ? x.retour_depart || null : null, retour_arrivee: ar && !voiture ? x.retour_arrivee || null : null,
-          url: vide(x.url), prix: x.prix == null ? null : Number(x.prix) };
-        await t(x._nouveau ? sb().from('trajets').insert(Object.assign({ course: id }, p)) : sb().from('trajets').update(p).eq('id', x.id));
-      }
+      const t = async p => { ok = (await p) && ok; };
+      E.aRetirer = E.aRetirer.filter(([, y]) => !E.suppr.logement.has(y.id) && !E.suppr.trajet.has(y.id));
+      for (const x of E.suppr.logement) await t(ecrire(sb().from('logements').delete().eq('id', x)));
+      for (const x of E.suppr.trajet) await t(ecrire(sb().from('trajets').delete().eq('id', x)));
+      for (const l of E.logements) if (!(l._nouveau && videLogement(l))) await t(ecrireLogement(l, id));
+      for (const x of E.trajets) if (!(x._nouveau && videTrajet(x))) await t(ecrireTrajet(x, id));
+      E.aRetirer = [];
       const nouveaux = E.catalogue.filter(a => a._nouveau && E.matos.some(m => m.article === a.id));
-      if (nouveaux.length) await t(sb().from('materiel_catalogue').insert(nouveaux.map(a => ({ id: a.id, nom: a.nom, groupe: a.groupe, categorie: 'Autre', ordre: a.ordre }))));
-      for (const a of E.catalogue.filter(y => y._groupe && !y._nouveau)) await t(sb().from('materiel_catalogue').update({ groupe: a.groupe }).eq('id', a.id));
-      for (const a of E.retires) await t(sb().from('course_materiel').delete().eq('course', id).eq('article', a));
+      if (nouveaux.length) await t(ecrire(sb().from('materiel_catalogue').insert(nouveaux.map(a => ({ id: a.id, nom: a.nom, groupe: a.groupe, categorie: 'Autre', ordre: a.ordre })))));
+      for (const a of E.catalogue.filter(y => (y._groupe || y._nom) && !y._nouveau)) await t(ecrire(sb().from('materiel_catalogue').update({ groupe: a.groupe, nom: a.nom }).eq('id', a.id)));
+      for (const a of E.retires) await t(ecrire(sb().from('course_materiel').delete().eq('course', id).eq('article', a)));
       const neufs = E.matos.filter(m => m._nouveau);
-      if (neufs.length) await t(sb().from('course_materiel').insert(neufs.map(m => ({ course: id, article: m.article, impose: !!m.impose, pris: false, equipement: m.equipement || null }))));
-      for (const m of E.matos.filter(y => !y._nouveau)) await t(sb().from('course_materiel').update({ impose: !!m.impose, equipement: m.equipement || null }).eq('course', id).eq('article', m.article));
+      if (neufs.length) await t(ecrire(sb().from('course_materiel').insert(neufs.map(m => ({ course: id, article: m.article, impose: !!m.impose, pris: !!m.pris, equipement: m.equipement || null })))));
+      for (const m of E.matos.filter(y => !y._nouveau)) await t(ecrire(sb().from('course_materiel').update({ impose: !!m.impose, pris: !!m.pris, equipement: m.equipement || null }).eq('course', id).eq('article', m.article)));
       delete cache[id];
       return ok;
     }
-    return { valider, enregistrer };
+    const pret = recharger();
+    return { valider, enregistrer, pret, a: () => E.logements.length || E.trajets.length || E.matos.length };
   }
+
+  // ===================== Page de la course =====================
+  // Le bloc Logistique est ouvert d'office quand il contient quelque chose (logement, transport, matos ou notes).
+  function html(c) {
+    return '<details class="pc-cellule mrt-deroule lg-cellule" id="logistique" data-lg="' + esc(c.id) + '"><summary>' + window.mrtIcone.chevron + 'Logistique</summary>' +
+      '<div class="pc-corps lg-corps"></div></details>';
+  }
+  function brancher(el, c) {
+    const cellule = el.querySelector('#logistique');
+    if (!cellule) return;
+    const premier = el.dataset.lgVu !== c.id;
+    el.dataset.lgVu = c.id;
+    const b = bloc(cellule.querySelector('.lg-corps'), c, 'page');
+    b.pret.then(() => { if (premier && (b.a() || c.logistique)) cellule.open = true; });
+  }
+  function edition(zone, c) { return bloc(zone, c, 'fiche'); }
 
   // ===================== En un coup d'œil : « Ta course approche » (J-5) =====================
   function approche(zone, c) {

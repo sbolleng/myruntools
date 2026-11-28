@@ -321,6 +321,16 @@
   // Logistique (spécification Logistique) : logements, trajets, matos, total ; jamais en lecture seule (partage). Sans le composant : le texte seul.
   const logistiqueHtml = (c, edition) => (!edition ? '' : window.mrtLogistique ? window.mrtLogistique.html(c) : cellule('Logistique', texte(c.logistique)));
 
+  // Zone de la page regardée (texte déplié le plus visible) → bloc de la fiche à ouvrir au crayon.
+  const BLOC_DE = { inscription: 'dossard', parcours: 'parcours', preparation: 'preparation', logistique: 'logistique' };
+  function zoneVue(el) {
+    let meilleur = null, vu = 0;
+    el.querySelectorAll('details.pc-cellule[open][id]').forEach(d => {
+      const r = d.getBoundingClientRect(), h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+      if (h > vu && BLOC_DE[d.id]) { vu = h; meilleur = BLOC_DE[d.id]; }
+    });
+    return meilleur;
+  }
   let parcoursOuvert = null;
   // Parcours (n° 25), à venir comme courue : carte et profil du GPX (26, 32), téléchargement (27), puis la stratégie (16) ;
   // sans GPX, « Importer un GPX » (28), sauf en lecture seule.
@@ -462,7 +472,7 @@
         (prec ? '<a class="is-precedente" href="' + pageCourse(prec) + '"><span>' + window.mrtIcone.gauche + 'Course précédente</span><b>' + esc(nom(prec)) + '</b></a>' : '') +
         (suiv ? '<a class="is-suivante" href="' + pageCourse(suiv) + '"><span>Course suivante' + window.mrtIcone.droite + '</span><b>' + esc(nom(suiv)) + '</b></a>' : '') +
       '</nav>';
-    brancher(el, Object.assign({ fermer: ctx.modale.fermer, agenda: () => ajouterAgenda(c) }, edition && { modifier: () => edition.modifier(c.id), retenir: () => edition.retenir(c.id), marquer: () => edition.marquer(c.id),
+    brancher(el, Object.assign({ fermer: ctx.modale.fermer, agenda: () => ajouterAgenda(c) }, edition && { modifier: () => { window.mrtBlocVise = zoneVue(el); edition.modifier(c.id); }, retenir: () => edition.retenir(c.id), marquer: () => edition.marquer(c.id),
       importer: () => el.querySelector('.tr-fichier').click() }));
     replierCellules(el);
     el.querySelectorAll('.pc-cellule').forEach(d => { if (ouverts.includes(d.querySelector('summary').textContent.trim())) d.open = true; });
@@ -555,7 +565,7 @@
         (prec ? '<a class="is-precedente" href="' + pageCourse(prec) + '"><span>' + window.mrtIcone.gauche + 'Course précédente</span><b>' + esc(nom(prec)) + '</b></a>' : '') +
         (suiv ? '<a class="is-suivante" href="' + pageCourse(suiv) + '"><span>Course suivante' + window.mrtIcone.droite + '</span><b>' + esc(nom(suiv)) + '</b></a>' : '') +
       '</nav>';
-    brancher(el, Object.assign({ fermer: ctx.modale.fermer }, edition && { modifier: () => edition.modifier(c.id), importer: () => el.querySelector('.tr-fichier').click() }));
+    brancher(el, Object.assign({ fermer: ctx.modale.fermer }, edition && { modifier: () => { window.mrtBlocVise = zoneVue(el); edition.modifier(c.id); }, importer: () => el.querySelector('.tr-fichier').click() }));
     replierCellules(el);
     el.querySelectorAll('.pc-cellule').forEach(d => { if (ouverts.includes(d.querySelector('summary').textContent.trim())) d.open = true; });
     el.dataset.pcId = id;

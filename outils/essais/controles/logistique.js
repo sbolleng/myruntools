@@ -35,43 +35,100 @@ module.exports = {
       await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche');
       await ouvrirBloc(p, 'logistique'); await p.waitForSelector('.fc-logistique .lg-cartes');
     };
-    const Z = '.fc-logistique ';
-    const carte = (p, n) => p.locator(Z + '.lg-carte.is-ouverte').nth(n);
+    const P = '#logistique ', Z = '.fc-logistique ';
+    const ouverte = (p, zone) => p.locator(zone + '.lg-carte.is-ouverte').first();
+    const contient = (p, sel, re) => p.evaluate(([s, r]) => new RegExp(r).test((document.querySelector(s) || {}).textContent || ''), [sel, re]);
+    const attendreListe = async (p, sel, re) => { for (let i = 0; i < 20 && !(await contient(p, sel, re)); i++) await pause(); };
 
-    // 1. Page de la course, rien de prévu : aucune saisie possible ici.
+    // 1. Page de la course : Logistique ouverte d'office (les Notes complémentaires sont remplies), modifiable ici.
     let o = await ouvrir(nav, 'course.html?id=' + GORGES, 1200, db, {}, PARIS);
     await simuler(o.ctx);
-    await o.p.click('#logistique > summary'); await pause();
-    pb.push(egal([true, 0], [/Total 58 €.*Notes ?Navette depuis le stade/i.test((await texte(o.p, '#logistique .lg-corps'))[0]), await o.p.locator('#logistique [data-ed], #logistique [data-lg-act="editer"], #logistique .mrt-rond').count()],
-      'page de la course : lecture seule, ni crayon ni « Ajouter »'));
+    await o.p.waitForSelector(P + '.lg-ed'); await pause();
+    pb.push(egal([true, ['Logement', 'Transport', 'Matos Jour J', 'Notes complémentaires'], ['Ajouter un logement', 'Ajouter un transport']],
+      [await o.p.evaluate(() => document.querySelector('#logistique').open), await texte(o.p, P + '.lg-rub-titre'), await texte(o.p, P + '.lg-ajouter')], 'page : Logistique ouverte d\'office, titres, « Ajouter » sous chaque rubrique'));
 
-    // 2. Fiche « Modifier la course », bloc Logistique : un seul bouton principal.
-    await fiche(o.p);
-    pb.push(egal(1, await o.p.locator('.fc-fiche .mrt-btn.is-principal').count(), 'fiche : un seul bouton principal (Enregistrer de la fiche)'));
-    pb.push(egal(['Ajouter un logement', 'Ajouter un transport'], await o.p.$$eval(Z + '.lg-ajouter', l => l.map(x => x.textContent)), 'fiche : « Ajouter » sous chaque rubrique'));
-
-    // 3. Logement confirmé, adresse par autocomplétion (les plus proches du départ d'abord, avec la distance).
-    await o.p.click(Z + '.lg-cartes[data-r="logement"] [data-ed="ajouter"]');
-    pb.push(egal(['option', 'État', 'Supprimer ce logement'], [await o.p.inputValue(Z + '.lg-carte.is-ouverte [data-ed-sel="statut"]'), (await o.p.textContent(Z + '.lg-carte.is-ouverte .lg-reglage span')).trim(), (await o.p.textContent(Z + '.lg-carte.is-ouverte .lg-carte-pied [data-ed="supprimer"]')).trim()], 'nouveau logement : État en liste (Option par défaut), « Supprimer ce logement » en bas'));
-    await carte(o.p, 0).locator('[data-f="nom"]').fill('Gîte des Crêtes');
-    await carte(o.p, 0).locator('[data-f="adresse"]').pressSequentially('rue des Crê');
-    await o.p.waitForSelector(Z + '.lg-auto-liste');
+    // 2. Logement ajouté sur la page : une seule carte dépliée, son « Annuler · Enregistrer » ; adresse par autocomplétion.
+    await o.p.click(P + '.lg-cartes[data-r="logement"] [data-ed="ajouter"]');
+    pb.push(egal([1, 'option', 1], [await o.p.locator(P + '.lg-carte.is-ouverte').count(), await o.p.inputValue(P + '.lg-carte.is-ouverte [data-ed-sel="statut"]'), await o.p.locator('.mc-panneau .mrt-btn.is-principal').count()],
+      'page : nouvelle carte dépliée, en Option, un seul bouton principal'));
+    const c1 = ouverte(o.p, P);
+    await c1.locator('[data-f="nom"]').fill('Gîte des Crêtes');
+    await c1.locator('[data-f="adresse"]').pressSequentially('rue des Crê');
+    await o.p.waitForSelector(P + '.lg-auto-liste');
     pb.push(egal([['rue des Crê', '45', '4'], ['12 Rue des Crêtes, 42000 Mont-Clair|à 1 km du départ', 'Rue des Crêtes, 69000 Ville-Haute|à 100 km du départ']],
-      [demandes[demandes.length - 1], await o.p.$$eval(Z + '.lg-auto-l', l => l.map(x => x.querySelector('span').textContent + '|' + x.querySelector('small').textContent))], 'adresse : propositions pendant la frappe, près du départ, avec la distance'));
-    await carte(o.p, 0).locator('[data-f="adresse"]').press('Enter');
-    pb.push(egal(['12 Rue des Crêtes, 42000 Mont-Clair', 0], [await carte(o.p, 0).locator('[data-f="adresse"]').inputValue(), await o.p.locator(Z + '.lg-auto-liste').count()], 'adresse : Entrée choisit la première proposition'));
-    await carte(o.p, 0).locator('[data-f="arrivee:d"]').fill('2027-03-05'); await carte(o.p, 0).locator('[data-f="arrivee:h"]').fill('17:00');
-    await carte(o.p, 0).locator('[data-f="depart:d"]').fill('2027-03-07'); await carte(o.p, 0).locator('[data-f="depart:h"]').fill('10:00');
-    await carte(o.p, 0).locator('[data-f="prix"]').fill('180'); await carte(o.p, 0).locator('[data-f="url"]').fill('https://example.org/gite');
-    await carte(o.p, 0).locator('[data-ed-sel="statut"]').selectOption('confirme');
-    // 4. Logement en option, adresse saisie à la main : coordonnées cherchées à l'enregistrement.
-    await o.p.click(Z + '.lg-cartes[data-r="logement"] [data-ed="ajouter"]');
-    await carte(o.p, 1).locator('[data-f="nom"]').fill('Gîte du Lac');
-    await carte(o.p, 1).locator('[data-f="adresse"]').fill('quai du Lac');
-    await carte(o.p, 1).locator('[data-f="prix"]').fill('95');
-    pb.push(egal('Confirmé : 180 € · en option : 95 €', (await o.p.textContent(Z + '.lg-somme[data-r="logement"]')).trim(), 'rubrique Logement : confirmé et option à part'));
+      [demandes[demandes.length - 1], await o.p.$$eval(P + '.lg-auto-l', l => l.map(x => x.querySelector('span').textContent + '|' + x.querySelector('small').textContent))], 'adresse : propositions pendant la frappe, près du départ, avec la distance'));
+    await c1.locator('[data-f="adresse"]').press('Enter');
+    await c1.locator('[data-f="arrivee:d"]').fill('2027-03-05'); await c1.locator('[data-f="arrivee:h"]').fill('17:00');
+    await c1.locator('[data-f="depart:d"]').fill('2027-03-07'); await c1.locator('[data-f="depart:h"]').fill('10:00');
+    await c1.locator('[data-f="prix"]').fill('180'); await c1.locator('[data-f="url"]').fill('https://example.org/gite');
+    await c1.locator('[data-ed="enregistrer"]').click(); await o.p.waitForSelector(P + '.lg-carte:not(.is-ouverte)'); await pause();
+    pb.push(egal([['Gîte des Crêtes', 'option', 180, 45.005, '2027-03-05T17:00']], db.logements.map(l => [l.nom, l.statut, l.prix, l.latitude, l.arrivee]), 'page : logement enregistré par sa carte'));
+    // 3. Second logement en option, adresse à la main (coordonnées cherchées) ; logement sans nom refusé.
+    await o.p.click(P + '.lg-cartes[data-r="logement"] [data-ed="ajouter"]');
+    await ouverte(o.p, P).locator('[data-f="adresse"]').fill('quai du Lac');
+    await ouverte(o.p, P).locator('[data-ed="enregistrer"]').click();
+    pb.push(egal(['Indique le nom du logement.', 1], [(await o.p.textContent(P + '.lg-msg')).trim(), db.logements.length], 'page : logement sans nom refusé'));
+    await ouverte(o.p, P).locator('[data-f="nom"]').fill('Gîte du Lac'); await ouverte(o.p, P).locator('[data-f="prix"]').fill('95');
+    await ouverte(o.p, P).locator('[data-ed="enregistrer"]').click(); await pause(); await pause();
+    pb.push(egal([['Gîte du Lac', 'option', 44.99]], db.logements.slice(1).map(l => [l.nom, l.statut, l.latitude]), 'page : second logement, coordonnées cherchées'));
+    pb.push(egal([2, 0, 2], [await o.p.locator(P + '.lg-cartes[data-r="logement"] .lg-carte.is-option').count(), await o.p.locator(P + '.lg-options').count(), await o.p.locator(P + '.lg-cartes[data-r="logement"] [data-ed="deplier"]').count()],
+      'page : les options en cartes en tirets (plus de ligne « en option »), un crayon chacune'));
+    // 4. Carte : drapeau du départ, deux maisons ; survol d'un logement : son repère s'allume.
+    await o.p.waitForSelector(P + '.lg-pin.is-course');
+    pb.push(egal([1, 2], [await o.p.locator(P + '.lg-pin.is-course').count(), await o.p.locator(P + '.lg-pin.is-option').count()], 'carte : drapeau du départ, logements en maisons'));
+    await o.p.hover(P + '.lg-cartes[data-r="logement"] .lg-carte:nth-child(2)');
+    pb.push(egal(1, await o.p.locator(P + '.lg-pin.is-allume').count(), 'survol d\'un logement : son repère s\'allume'));
+    // 5. Confirmer un logement : « Passer les autres … en Non retenu ? » ; « Les garder » : l'option reste, en tirets.
+    await o.p.click(P + '.lg-cartes[data-r="logement"] .lg-carte:nth-child(1) [data-ed="deplier"]');
+    await o.p.selectOption(P + '.lg-carte.is-ouverte [data-ed-sel="statut"]', 'confirme');
+    pb.push(egal('Passer les autres logements en option en Non retenu ?', await repondre(o.p, false), 'confirmer : la question des autres options'));
+    await o.p.click(P + '.lg-carte.is-ouverte [data-ed="enregistrer"]'); await pause();
+    pb.push(egal([['confirme', 'option'], '238 €', 1], [db.logements.map(l => l.statut), await attr(o.p), await o.p.locator(P + '.lg-cartes[data-r="logement"] .lg-carte.is-option').count()], 'garder les options : confirmé + option en tirets ; total 238 €'));
+    // 6. Annuler une carte dépliée : rien ne change.
+    await o.p.click(P + '.lg-cartes[data-r="logement"] .lg-carte:nth-child(2) [data-ed="deplier"]');
+    await ouverte(o.p, P).locator('[data-f="prix"]').fill('999');
+    await ouverte(o.p, P).locator('[data-ed="annuler"]').click();
+    pb.push(egal([95, 0], [db.logements[1].prix, await o.p.locator(P + '.lg-carte.is-ouverte').count()], 'Annuler : la carte se replie, rien n\'est enregistré'));
 
-    // 5. Transport : avion aller-retour, retour présaisi à l'envers, un seul prix ; voiture : sans heures.
+    // 7. Matos sur la page : autocomplétion, une ligne (case, nom, crayon, poubelle) ; le crayon ouvre ses réglages.
+    const mat = P + '.lg-auto-matos input';
+    await o.p.locator(mat).pressSequentially('fron'); await attendreListe(o.p, P + '.lg-auto-matos .lg-auto-liste', '« fron »');
+    pb.push(egal(['Frontale|déjà dans ton matos', 'Ajouter « fron » comme nouvel article|Entrée'], await o.p.$$eval(P + '.lg-auto-matos .lg-auto-l', l => l.map(x => x.querySelector('span').textContent + '|' + x.querySelector('small').textContent)), 'matos : autocomplétion sur le catalogue'));
+    await o.p.locator(mat).press('Enter'); await pause();
+    await o.p.locator(mat).pressSequentially('Gants'); await attendreListe(o.p, P + '.lg-auto-matos .lg-auto-liste', '« Gants »'); await o.p.locator(mat).press('Enter'); await pause();
+    const gants = (db.materiel_catalogue.find(a => a.nom === 'Gants') || {}).id;
+    pb.push(egal([['art-1', gants], 4, 0], [db.course_materiel.map(m => m.article), await o.p.locator(P + '.lg-art-outils .mrt-rond').count(), await o.p.locator(P + '[data-ed-coche="impose"]').count()],
+      'matos : ajoutés aussitôt ; crayon et poubelle par ligne, réglages repliés'));
+    await o.p.click(P + '[data-article="art-1"] [data-ed="regler"]');
+    await o.p.click(P + '[data-article="art-1"] [data-ed="groupe"][data-v="en_course"]');
+    await o.p.check(P + '[data-article="art-1"] [data-ed-coche="impose"]');
+    await o.p.selectOption(P + '[data-article="art-1"] [data-ed-equip]', 'eq-fr'); await pause();
+    await o.p.click(P + '[data-article="' + gants + '"] [data-ed="regler"]');
+    await o.p.fill(P + '[data-article="' + gants + '"] [data-ed-nom]', 'Gants chauds'); await o.p.press(P + '[data-article="' + gants + '"] [data-ed-nom]', 'Tab'); await pause();
+    pb.push(egal(['en_course', ['art-1', true, 'eq-fr'], 'Gants chauds'], [db.materiel_catalogue[0].groupe, (m => [m.article, m.impose, m.equipement])(db.course_materiel[0]), (db.materiel_catalogue.find(a => a.id === gants) || {}).nom],
+      'matos : groupe, imposé, équipement et nom enregistrés aussitôt'));
+    await o.p.click(P + '[data-article="' + gants + '"] [data-ed="retirer"]'); await pause();
+    await o.p.check(P + '[data-article="art-1"] [data-ed-coche="pris"]'); await pause();
+    pb.push(egal([[['art-1', true]], true, 'Matos 1 / 1 pris'], [db.course_materiel.map(m => [m.article, m.pris]), db.materiel_catalogue.some(a => a.id === gants), (await texte(o.p, P + '.lg-matos-t'))[0].replace('Jour J', '').trim()],
+      'matos : poubelle (gardé au catalogue) ; case Pris enregistrée'));
+    pb.push(egal(['En course', ['FrontaleImposéPetzl Actik']], [(await texte(o.p, P + '.lg-cat'))[0], await texte(o.p, P + '.lg-art')], 'matos : la ligne montre Imposé et l\'équipement'));
+    await o.p.click(P + '[data-ed="jour-j"]');
+    pb.push(egal([true, '1 / 1 pris'], [await o.p.evaluate(() => document.querySelector('.lg-jourj .lg-art').getBoundingClientRect().height >= 44), (await texte(o.p, '.lg-jourj .lg-compte'))[0]], 'jour J : grandes lignes, compteur'));
+    await o.p.click('.lg-jourj [data-jj="fermer"]');
+    pb.push(egal([], o.erreurs, 'Logistique, page : erreurs JavaScript'));
+    if (CAPTURES) {
+      await o.p.setViewportSize({ width: 1200, height: 4000 }); await o.p.waitForTimeout(600);
+      await o.p.locator('#logistique').screenshot({ path: path.join(DOSSIER, 'captures', 'logistique-course.png') });
+      await o.p.setViewportSize({ width: 1200, height: 900 });
+    }
+
+    // 8. Crayon de la page (C5) : la fiche s'ouvre sur la zone regardée (Logistique), le même bloc.
+    await o.p.locator(P + '.lg-rub-titre').first().scrollIntoViewIfNeeded();
+    await o.p.click('[data-ob="modifier"]'); await o.p.waitForSelector('.fc-fiche'); await o.p.waitForSelector(Z + '.lg-cartes .lg-carte');
+    pb.push(egal(['true', ['Logement', 'Transport', 'Matos 1 / 1 pris'], 'Notes complémentaires'], [await o.p.getAttribute('.fc-bloc-titre[data-bloc="logistique"]', 'aria-expanded'), await texte(o.p, Z + '.lg-rub-titre'),
+      (await o.p.textContent('.fc-champ:has([data-k="logistique"]) label')).trim()], 'crayon : la fiche s\'ouvre sur Logistique ; mêmes titres ; « Notes complémentaires »'));
+    pb.push(egal(1, await o.p.locator('.fc-fiche .mrt-btn.is-principal').count(), 'fiche : un seul bouton principal (Enregistrer de la fiche)'));
+    // 9. Fiche : deux transports en option, confirmer l'avion et passer l'autre en Non retenu ; voiture sans heures ; tout part avec la fiche.
     await o.p.click(Z + '.lg-cartes[data-r="trajet"] [data-ed="ajouter"]');
     const tr = () => o.p.locator(Z + '.lg-cartes[data-r="trajet"] .lg-carte.is-ouverte').nth(0);
     await tr().locator('[data-ed-sel="type"]').selectOption('avion');
@@ -80,102 +137,44 @@ module.exports = {
     await tr().locator('[data-f="depart:d"]').fill('2027-03-06'); await tr().locator('[data-f="depart:h"]').fill('08:12');
     await tr().locator('[data-ed-coche="ar"]').check();
     pb.push(egal(['Aéroport de Nice', 'Aéroport de Lyon', 'Prix de l\'aller-retour (€)'], [await tr().locator('[data-f="retour_lieu_depart"]').inputValue(), await tr().locator('[data-f="retour_lieu_arrivee"]').inputValue(),
-      (await tr().locator('.lg-grille .lg-champ label').first().textContent()).trim()], 'aller-retour (avion) : retour présaisi à l\'envers, un seul prix'));
+      (await tr().locator('.lg-grille .lg-champ label').first().textContent()).trim()], 'aller-retour : retour présaisi à l\'envers, un seul prix'));
     await tr().locator('[data-f="retour_depart:d"]').fill('2027-03-08'); await tr().locator('[data-f="retour_depart:h"]').fill('18:00');
-    await tr().locator('[data-f="prix"]').fill('100'); await tr().locator('[data-ed-sel="statut"]').selectOption('confirme');
+    await tr().locator('[data-f="prix"]').fill('100');
     await o.p.click(Z + '.lg-cartes[data-r="trajet"] [data-ed="ajouter"]');
     const tr2 = () => o.p.locator(Z + '.lg-cartes[data-r="trajet"] .lg-carte.is-ouverte').nth(1);
     await tr2().locator('[data-ed-sel="type"]').selectOption('voiture');
     pb.push(egal([0, 2], [await tr2().locator('input[type="date"], input[type="time"]').count(), await tr2().locator('[data-f="lieu_depart"], [data-f="lieu_arrivee"]').count()], 'voiture : De, À et prix, sans heures'));
+    await tr2().locator('[data-f="lieu_depart"]').fill('Lyon'); await tr2().locator('[data-f="prix"]').fill('70');
+    await tr().locator('[data-ed-sel="statut"]').selectOption('confirme');
+    pb.push(egal('Passer les autres transports en option en Non retenu ?', await repondre(o.p, true), 'confirmer un transport : la question des autres options'));
+    await o.p.click('.fc-fiche .fc-plein'); await o.p.waitForSelector('.fc-fiche', { state: 'detached' }); await pause(); await pause();
+    pb.push(egal([['avion', true, 'confirme', 'Aéroport de Nice', 100], ['voiture', false, 'non_retenu', null, 70]], db.trajets.map(t => [t.type, t.prix_aller_retour, t.statut, t.retour_lieu_depart, t.prix]), 'fiche : transports enregistrés, l\'autre option passée en Non retenu'));
 
-    // 6. Matos : autocomplétion sur le catalogue, nouvel article, groupe, imposé, équipement.
-    const mat = Z + '.lg-auto-matos input';
-    await o.p.locator(mat).pressSequentially('fron'); for (let i = 0; i < 20 && !(await o.p.evaluate(() => /« fron »/.test((document.querySelector('.fc-logistique .lg-auto-matos .lg-auto-liste') || {}).textContent || ''))); i++) await pause();
-    pb.push(egal(['Frontale|déjà dans ton matos', 'Ajouter « fron » comme nouvel article|Entrée'], await o.p.$$eval(Z + '.lg-auto-matos .lg-auto-l', l => l.map(x => x.querySelector('span').textContent + '|' + x.querySelector('small').textContent)), 'matos : autocomplétion sur le catalogue'));
-    await o.p.locator(mat).press('Enter');
-    await o.p.locator(mat).pressSequentially('Gants'); await o.p.waitForSelector(Z + '.lg-auto-matos .lg-auto-liste'); await o.p.locator(mat).press('Enter');
-    pb.push(egal([['Autres'], ['Frontale', 'Gants']], [await o.p.$$eval(Z + '.lg-matos .lg-cat', l => l.map(x => x.textContent)), await o.p.$$eval(Z + '.lg-matos .lg-art-nom', l => l.map(x => x.textContent))], 'matos : articles ajoutés, groupe Autres par défaut'));
-    await o.p.click(Z + '.lg-art[data-article="art-1"] [data-ed="groupe"][data-v="en_course"]');
-    await o.p.check(Z + '.lg-art[data-article="art-1"] [data-ed-coche="impose"]');
-    await o.p.selectOption(Z + '.lg-art[data-article="art-1"] select', 'eq-fr');
-    pb.push(egal(['En course', 'Autres'], await o.p.$$eval(Z + '.lg-matos .lg-cat', l => l.map(x => x.textContent)), 'matos : groupe choisi par pastille'));
-
-    pb.push(egal([], await o.p.evaluate(() => { const z = document.querySelector('.fc-logistique').getBoundingClientRect().right;
-      return [...document.querySelectorAll('.fc-logistique *:not(.lg-plan *)')].filter(e => e.getBoundingClientRect().right > z + 1).map(e => (e.className || e.tagName) + ' ' + Math.round(e.getBoundingClientRect().right - z)).slice(0, 6); }), 'fiche : rien ne dépasse du bloc Logistique'));
-    if (CAPTURES) { // fenêtre assez haute pour toute la fiche, puis retour à la taille d'essai
+    // 10. Page : le non retenu n'apparaît pas ; total, détail, lignes, menu d'itinéraires.
+    await o.p.waitForSelector(P + '.lg-cartes[data-r="trajet"] .lg-carte'); await pause();
+    pb.push(egal(['338 €', 1], [await attr(o.p), await o.p.locator(P + '.lg-cartes[data-r="trajet"] .lg-carte').count()], 'page : total 338 € ; le transport non retenu n\'apparaît pas'));
+    await o.p.click(P + '[data-ed="detail"]');
+    pb.push(egal(['Dossard 58 €', 'Logement 180 €', 'Transport 100 €', 'En option : 95 €'], await texte(o.p, P + '.lg-detail span'), 'détail du total, options à part'));
+    pb.push(egal([['Aller : Aéroport de Lyon 8 h 12 Aéroport de Nice, sam. 6 mars', 'Retour : Aéroport de Nice 18 h Aéroport de Lyon, lun. 8 mars'], 2],
+      [await texte(o.p, P + '.lg-cartes[data-r="trajet"] .lg-bas'), await o.p.locator(P + '.lg-cartes[data-r="trajet"] .lg-bas .mrt-ico').count()], 'aller-retour : aller et retour, flèches dessinées'));
+    pb.push(egal(['12 Rue des Crêtes, 42000 Mont-Clair', 'à 1 km du départ', 'Arrivée : ven. 5 mars · 17 h', 'Départ : dim. 7 mars · 10 h'],
+      await texte(o.p, P + '.lg-cartes[data-r="logement"] .lg-carte:nth-child(1) .lg-adr > .mrt-lien, ' + P + '.lg-cartes[data-r="logement"] .lg-carte:nth-child(1) .lg-bas > span:not(.lg-adr)'), 'logement : adresse cliquable, distance, arrivée et départ'));
+    await o.p.click(P + '.lg-adr > .mrt-lien >> nth=0');
+    pb.push(egal(['Google Maps', 'Waze', 'OpenStreetMap'], await o.p.$$eval('.lg-adr .mrt-menu:not([hidden]) .mrt-menu-l', l => l.map(a => a.textContent)), 'adresse : menu d\'itinéraires'));
+    await o.p.click(P + '.lg-rub-titre >> nth=0');
+    pb.push(egal(true, await o.p.evaluate(() => [...document.querySelectorAll('.lg-adr .mrt-menu')].every(m => m.hidden)), 'adresse : un toucher ailleurs referme le menu'));
+    // 11. Fiche : le non retenu, seulement là.
+    await fiche(o.p);
+    pb.push(egal(['Non retenus (1)'], await texte(o.p, Z + '.lg-replie'), 'fiche : les non retenus, regroupés'));
+    if (CAPTURES) {
       await o.p.setViewportSize({ width: 1200, height: 6000 }); await o.p.waitForTimeout(400);
       await o.p.locator('.fc-logistique').screenshot({ path: path.join(DOSSIER, 'captures', 'logistique-fiche.png') });
       await o.p.setViewportSize({ width: 1200, height: 900 });
     }
-    // 7. Enregistrer la fiche : tout est rangé.
-    await o.p.click('.fc-fiche .fc-plein'); await o.p.waitForSelector('.fc-fiche', { state: 'detached' }); await pause();
-    const L = db.logements.map(l => [l.nom, l.statut, l.prix, l.latitude, l.arrivee]);
-    pb.push(egal([['Gîte des Crêtes', 'confirme', 180, 45.005, '2027-03-05T17:00'], ['Gîte du Lac', 'option', 95, 44.99, null]], L, 'logements enregistrés (coordonnées : choisies ou cherchées)'));
-    pb.push(egal([['avion', true, 'confirme', 'Aéroport de Nice', '2027-03-08T18:00', 100]], db.trajets.map(t => [t.type, t.prix_aller_retour, t.statut, t.retour_lieu_depart, t.retour_depart, t.prix]), 'transport : une ligne aller-retour ; la voiture vide est ignorée'));
-    pb.push(egal([['en_course', 'autres'], [['art-1', true, 'eq-fr'], [(db.materiel_catalogue.find(a => a.nom === 'Gants') || {}).id, false, null]]],
-      [[db.materiel_catalogue[0].groupe, (db.materiel_catalogue.find(a => a.nom === 'Gants') || {}).groupe], db.course_materiel.map(m => [m.article, m.impose, m.equipement])], 'matos enregistré (groupe au catalogue, imposé et équipement par course)'));
-
-    // 8. Page de la course : confirmés seulement, options en une ligne, total, carte.
-    await o.p.click('#logistique > summary'); await o.p.waitForSelector('#logistique .lg-ligne');
-    pb.push(egal('338 €', await attr(o.p), 'total : dossard + confirmés (58 + 180 + 100)'));
-    pb.push(egal([['Logement', 'Transport', 'Matos 0 / 2 prisJour J', 'Notes'], true], [await texte(o.p, '#logistique .lg-rub-titre'), await o.p.evaluate(() => { const r = document.querySelector('#logistique .lg-rubrique'); return r.lastElementChild.classList.contains('lg-plan') && getComputedStyle(r.nextElementSibling).borderTopStyle === 'solid'; })], 'page : vrais titres de rubrique, filet entre elles, carte sous le logement'));
-    await o.p.click('[data-lg-act="detail"]');
-    pb.push(egal(['Dossard 58 €', 'Logement 180 €', 'Transport 100 €', 'En option : 95 €'], await texte(o.p, '.lg-detail span'), 'détail du total : une ligne par poste, options à part'));
-    pb.push(egal(['Gîte des Crêtes180 €', 'Avion · aller-retour100 €'], await texte(o.p, '#logistique .lg-ligne .lg-haut'), 'lignes confirmées'));
-    pb.push(egal(['1 logement en option (Gîte du Lac, 95 €)'], await texte(o.p, '#logistique .lg-options'), 'logement en option : une ligne'));
-    const ligneN = (n, sel) => o.p.evaluate(([i, q]) => [...document.querySelectorAll('#logistique .lg-ligne')[i].querySelectorAll(q)].map(e => e.textContent.replace(/\s+/g, ' ').trim()), [n, sel]);
-    pb.push(egal(['12 Rue des Crêtes, 42000 Mont-Clair', 'à 1 km du départ', 'Arrivée : ven. 5 mars · 17 h', 'Départ : dim. 7 mars · 10 h'],
-      await ligneN(0, '.lg-adr > .mrt-lien, .lg-bas > span:not(.lg-adr)'), 'logement : adresse cliquable, distance, arrivée et départ'));
-    pb.push(egal([['Aller : Aéroport de Lyon 8 h 12 Aéroport de Nice, sam. 6 mars', 'Retour : Aéroport de Nice 18 h Aéroport de Lyon, lun. 8 mars'], 2], [await ligneN(1, '.lg-bas'), await o.p.locator('#logistique .lg-bas .mrt-ico').count()], 'aller-retour : aller et retour, flèches dessinées'));
-    await o.p.waitForSelector('#logistique .lg-plan .leaflet-interactive');
-    pb.push(egal(3, await o.p.locator('#logistique .lg-plan .leaflet-interactive').count(), 'carte : départ et deux logements (confirmé, option)'));
-    await o.p.click('.lg-adr > .mrt-lien');
-    pb.push(egal(['Google Maps', 'Waze', 'OpenStreetMap'], await o.p.$$eval('.lg-adr .mrt-menu:not([hidden]) .mrt-menu-l', l => l.map(a => a.textContent)), 'adresse : menu d\'itinéraires'));
-    await o.p.click('.lg-nom');
-    pb.push(egal(true, await o.p.evaluate(() => document.querySelector('.lg-adr .mrt-menu').hidden), 'adresse : un toucher ailleurs referme le menu'));
-
-    // 9. Matos à cocher, jour J, et le cochage gardé.
-    pb.push(egal(['En course', 'Autres'], await texte(o.p, '#logistique .lg-cat'), 'matos : par groupe'));
-    pb.push(egal(['FrontaleImposéPetzl Actik', 'Gants'], await texte(o.p, '#logistique .lg-art'), 'matos : imposé et équipement affichés'));
-    await o.p.click('[data-lg-act="jour-j"]');
-    pb.push(egal(true, await o.p.evaluate(() => document.querySelector('.lg-jourj .lg-art').getBoundingClientRect().height >= 44), 'jour J : lignes assez hautes pour le doigt'));
-    await o.p.check('.lg-jourj [data-article="art-1"]'); await pause();
-    pb.push(egal('1 / 2 pris', (await texte(o.p, '.lg-jourj .lg-compte'))[0], 'jour J : compteur'));
-    await o.p.click('.lg-jourj [data-jj="fermer"]');
-    pb.push(egal(['1 / 2 pris', true], [(await texte(o.p, '#logistique .lg-compte'))[0], db.course_materiel.find(m => m.article === 'art-1').pris], 'cocher est enregistré, le compteur du bloc suit'));
-    pb.push(egal([], o.erreurs, 'Logistique : erreurs JavaScript'));
-    if (CAPTURES) {
-      await o.p.setViewportSize({ width: 1200, height: 4000 }); await o.p.waitForTimeout(600);
-      await o.p.locator('#logistique').screenshot({ path: path.join(DOSSIER, 'captures', 'logistique-course.png') });
-      await o.p.setViewportSize({ width: 1200, height: 900 });
-    }
-    await o.ctx.close();
-
-    // 10. Non retenu : plus sur la page, regroupé dans la fiche ; supprimer avec confirmation ; nom obligatoire.
-    o = await ouvrir(nav, 'course.html?id=' + GORGES, 1200, db, {}, PARIS);
-    await simuler(o.ctx);
-    await fiche(o.p);
-    pb.push(egal([2, 0], [await o.p.locator(Z + '.lg-cartes[data-r="logement"] .lg-resume').count(), await o.p.locator(Z + '.lg-carte.is-ouverte').count()], 'fiche : cartes enregistrées repliées à l\'ouverture'));
-    await o.p.click(Z + '.lg-cartes[data-r="logement"] .lg-carte:nth-child(2) .lg-resume');
-    await o.p.selectOption(Z + '.lg-carte.is-ouverte [data-ed-sel="statut"]', 'non_retenu');
-    await o.p.click(Z + '.lg-carte.is-ouverte [data-ed="replier"]');
-    pb.push(egal(['Non retenus (1)'], await texte(o.p, Z + '.lg-replie'), 'fiche : non retenus regroupés'));
-    await o.p.click(Z + '.lg-cartes[data-r="logement"] [data-ed="ajouter"]');
-    await carte(o.p, 0).locator('[data-f="adresse"]').fill('rue sans nom');
-    await o.p.click('.fc-fiche .fc-plein');
-    pb.push(egal(['Indique le nom de chaque logement.', 1], [(await o.p.textContent('.fc-msg')).trim(), await o.p.locator('.fc-fiche').count()], 'logement sans nom : la fiche reste ouverte, le message dit pourquoi'));
-    await carte(o.p, 0).locator('[data-ed="supprimer"]').click();
-    await o.p.click(Z + '.lg-cartes[data-r="trajet"] .lg-resume');
-    await o.p.click(Z + '.lg-cartes[data-r="trajet"] [data-ed="supprimer"]');
-    pb.push(egal('Supprimer ce transport ?', await repondre(o.p, true), 'supprimer un transport enregistré : confirmation'));
-    await o.p.click('.fc-fiche .fc-plein'); await o.p.waitForSelector('.fc-fiche', { state: 'detached' }); await pause();
-    pb.push(egal([[['Gîte des Crêtes', 'confirme'], ['Gîte du Lac', 'non_retenu']], 0], [db.logements.map(l => [l.nom, l.statut]), db.trajets.length], 'non retenu enregistré ; transport supprimé ; nouvelle carte retirée non enregistrée'));
-    await o.p.click('#logistique > summary'); await pause();
-    pb.push(egal([0, '238 €'], [await o.p.locator('#logistique .lg-options').count(), await attr(o.p)], 'page : un non retenu n\'apparaît pas'));
     pb.push(egal([], o.erreurs, 'Logistique, fiche : erreurs JavaScript'));
     await o.ctx.close();
 
-    // 11. En un coup d'œil : « Ta course approche », 5 jours avant la course (Trail du Lac, 15 nov.).
+    // 12. En un coup d'œil : « Ta course approche », 5 jours avant la course (Trail du Lac, 15 nov.).
     const LAC = id(1);
     db.logements.push({ id: 'lg-lac', utilisateur: moi, course: LAC, nom: 'Chalet du Lac', statut: 'confirme', arrivee: '2026-11-14T18:00:00', prix: 60 });
     db.course_materiel.push({ utilisateur: moi, course: LAC, article: 'art-2', impose: false, pris: false, equipement: null });
@@ -194,7 +193,10 @@ module.exports = {
     // Téléphone : la fiche, bloc Logistique ouvert, sans débordement.
     o = await ouvrir(nav, 'course.html?id=' + GORGES, 390, db, {}, PARIS);
     await simuler(o.ctx);
-    await fiche(o.p); await o.p.click(Z + '.lg-cartes[data-r="trajet"] [data-ed="ajouter"]'); await o.p.click(Z + '.lg-cartes[data-r="logement"] .lg-resume >> nth=0');
+    await o.p.waitForSelector(P + '.lg-cartes .lg-carte'); await o.p.click(P + '.lg-cartes[data-r="logement"] [data-ed="deplier"] >> nth=0');
+    pb.push(egal([false, []], await o.p.evaluate(() => [document.documentElement.scrollWidth > innerWidth, [...document.querySelectorAll('#logistique *:not(.lg-plan *)')].filter(e => e.getBoundingClientRect().right > innerWidth + 1).map(e => e.className || e.tagName).slice(0, 5)]), 'téléphone : page, carte dépliée, sans débordement'));
+    await o.p.click(P + '[data-ed="annuler"]');
+    await fiche(o.p); await o.p.click(Z + '.lg-cartes[data-r="trajet"] [data-ed="ajouter"]'); await o.p.click(Z + '.lg-cartes[data-r="logement"] [data-ed="deplier"] >> nth=0');
     pb.push(egal([false, []], await o.p.evaluate(() => [document.documentElement.scrollWidth > innerWidth, [...document.querySelectorAll('.fc-logistique *:not(.lg-plan *)')].filter(e => e.getBoundingClientRect().right > innerWidth + 1).map(e => e.className || e.tagName).slice(0, 5)]), 'téléphone : fiche sans débordement'));
     await o.ctx.close();
 
