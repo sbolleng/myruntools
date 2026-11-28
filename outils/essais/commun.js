@@ -152,6 +152,31 @@ function simulerBase(ctx, db) {
   });
 }
 
+// Open-Meteo simulé. Archives : 1° à 9° à toute heure selon le jour (un jour sur dix de chaque valeur), pluie (2 mm/h) trois jours
+// sur dix, vent 15 km/h. Prévision : couvert, 4° (ressenti 0°), pluie 40 % à 10 h, 90 % à 12 h, 10 % sinon, vent 20 km/h, rafales 45.
+// Avec une altitude (sommet) : 6° de moins, vent 45 km/h. db.meteo.erreur : réponse 503. db.meteo.appels : adresses demandées.
+function meteoSimulee(url, db) {
+  const u = new URL(url), m = (db && db.meteo) || {};
+  if (db) { db.meteo = m; (m.appels = m.appels || []).push(url); }
+  if (m.erreur) return { status: 503, body: '' };
+  const haut = u.searchParams.has('elevation'), debut = u.searchParams.get('start_date'), fin = u.searchParams.get('end_date');
+  const time = [], H = {};
+  const ajout = (k, v) => (H[k] = H[k] || []).push(v);
+  for (let d = new Date(debut + 'T00:00:00Z'); d <= new Date(fin + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1)) {
+    const iso = d.toISOString().slice(0, 10), n = Math.round(d.getTime() / 864e5);
+    for (let h = 0; h < 24; h++) {
+      time.push(iso + 'T' + String(h).padStart(2, '0') + ':00');
+      if (/archive/.test(u.host)) {
+        ajout('temperature_2m', 1 + (n % 9) - (haut ? 6 : 0)); ajout('precipitation', n % 10 < 3 ? 2 : 0); ajout('wind_speed_10m', 15);
+      } else {
+        ajout('temperature_2m', haut ? -3 : 4); ajout('apparent_temperature', haut ? -8 : 0); ajout('precipitation_probability', h === 10 ? 40 : h === 12 ? 90 : 10);
+        ajout('weather_code', 3); ajout('wind_speed_10m', haut ? 45 : 20); ajout('wind_gusts_10m', 45);
+      }
+    }
+  }
+  return { status: 200, contentType: 'application/json', body: JSON.stringify({ hourly: Object.assign({ time }, H) }) };
+}
+
 // Ouvre une page du site, connecté, à la largeur demandée.
 // stockage : valeurs posées dans localStorage avant d'ouvrir la page.
 // opts : { fuseau, maintenant } pour un jeu d'essai daté à une heure précise ; { hauteur } pour un téléphone tenu en largeur.
@@ -167,6 +192,8 @@ async function ouvrir(navigateur, page, largeur, db, stockage = {}, opts = {}) {
     r.fulfill({ body: fs.readFileSync(path.join(path.dirname(require.resolve('leaflet/package.json')), 'dist', f), 'utf8'), contentType: f.endsWith('css') ? 'text/css' : 'application/javascript' });
   });
   await ctx.route(/tile\.opentopomap\.org/, r => r.fulfill({ body: TUILE, contentType: 'image/png' }));
+  // Météo (Open-Meteo) simulée, sans réseau : db.meteo = { erreur, appels } (meteoSimulee).
+  await ctx.route(/open-meteo\.com/, r => r.fulfill(meteoSimulee(r.request().url(), db)));
   // Réglages du site remplacés (donnees/supabase.js), le temps d'un essai : db.reglages (ex. { plafondIA: 4 }).
   if (db && db.reglages) await ctx.addInitScript(`(() => { let v; Object.defineProperty(window, 'MRT_SUPABASE', { configurable: true, get: () => v, set: x => { v = Object.assign(x, ${JSON.stringify(db.reglages)}); } }); })()`);
   await simulerBase(ctx, db);

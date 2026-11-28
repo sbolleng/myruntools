@@ -82,7 +82,7 @@
       // Cinq jours avant (Logistique) : « Ta course approche », avec logement, transport et matos sous la carte.
       const proche = !c.date_approx && joursAvant(c.date) <= 5;
       return bloc('prochaine', proche ? 'Ta course approche' : 'Prochaine course', ['objectif.html', 'Ma saison'],
-        carteCompacte(c) + (proche ? '<div class="lg-approche" data-course="' + esc(c.id) + '"></div>' : '') + puis(route, c));
+        carteCompacte(c) + (window.mrtMeteo ? window.mrtMeteo.html(c) : '') + (proche ? '<div class="lg-approche" data-course="' + esc(c.id) + '"></div>' : '') + puis(route, c));
     },
     // Demain, puis les sept prochains jours (l'ancien « Cette semaine ») : séances et courses, dépliés par « 7 jours ».
     demain: (courses, prefs, nutrition) => {
@@ -275,6 +275,9 @@
       if (x && c.checked && window.mrtPreparation && window.mrtPreparation.feuilleRetour) window.mrtPreparation.feuilleRetour({ courses, seances: nutrition.seances || [], actualiser: async () => {} }, Object.assign({}, x, { faite: true }),
         () => { c.checked = false; x.faite = false; });
     }));
+    // Météo de la prochaine course (Objectif, § 5.4) : lue ensuite, sans retenir la page.
+    const meteo = el.querySelector('.mt-meteo');
+    if (meteo && window.mrtMeteo) window.mrtMeteo.remplir(meteo, courses.find(c => c.id === meteo.dataset.course));
     const approche = el.querySelector('.lg-approche');
     if (approche) {
       // Jamais sur un espace partagé (la logistique ne se partage pas).

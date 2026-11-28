@@ -1,0 +1,8 @@
+/* ===== Météo d'une course (meteo.js) · Objectif, § 5.4 ===== */
+/* Sous la carte Prochaine course : un titre en libellé, une ligne par repère (libellé discret, valeurs en Texte), la fiabilité en Texte discret. */
+.mt-meteo:empty { display: none; }
+.mt-meteo { display: flex; flex-direction: column; gap: 0.2rem; margin-top: 0.7rem; padding-top: 0.6rem; border-top: 1px solid var(--border); font-size: var(--t-second); }
+.mt-titre { margin-bottom: 0.1rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.mt-l { color: var(--text); }
+.mt-lib { color: var(--muted); }
+.mt-fiab { font-size: var(--t-petit); color: var(--muted); }
