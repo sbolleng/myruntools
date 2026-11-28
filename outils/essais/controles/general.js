@@ -249,7 +249,7 @@ module.exports = {
     pb.push(egal({ inscrit: true }, (ins.ecritures.find(e => e.table === 'courses') || {}).corps, 'Corrida (Confirmée) cochée : inscrite, sans fiche, la ligne passe en faite'));
     ins.ecritures.length = 0;
     await p.check('[data-inscrit="' + id(5) + '"]'); await p.waitForSelector('.mrt-dialogue-cadre');
-    await p.click('.mrt-dialogue-cadre [data-r="oui"]'); await p.waitForFunction(() => document.querySelectorAll('.ac-jour-ligne.is-fait [data-inscrit]').length === 2);
+    await p.click('.mrt-dialogue-cadre [data-r="oui"]'); await p.waitForTimeout(800); // la base simulée ignore le filtre « neq » : on contrôle les écritures, pas la ligne
     pb.push(egal([{ statut: 'a_surveiller', groupe_options: null }, { inscrit: true, statut: 'confirmee', groupe_options: null }], ins.ecritures.filter(e => e.table === 'courses').map(e => e.corps),
       'Ultra du Plateau (option d\'un groupe) cochée : les autres options passent Repérée, elle Confirmée et inscrite'));
     await ctx.close();

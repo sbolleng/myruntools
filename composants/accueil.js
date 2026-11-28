@@ -41,11 +41,11 @@
   };
   window.mrtJourJ = jourJ;
 
-  // ----- Inscriptions à faire : pas inscrit, Repérée, Option ou Confirmée, ouverture connue au jour près ; de la veille de l'ouverture à la course -----
+  // ----- Inscriptions à faire : pas inscrit, Option ou Confirmée (une course repérée n'est qu'en veille), ouverture connue au jour près ; de la veille de l'ouverture à la course -----
   const inscritsDuJour = new Set(); // cochées pendant la visite : la ligne reste, faite
   const inscriptions = courses => {
     const jour = jourIso();
-    return courses.filter(c => c.etat === 'a_venir' && ['a_surveiller', 'option', 'confirmee'].includes(c.statut) && c.ouverture_inscriptions && !c.ouverture_approx &&
+    return courses.filter(c => c.etat === 'a_venir' && ['option', 'confirmee'].includes(c.statut) && c.ouverture_inscriptions && !c.ouverture_approx &&
       (!c.date || c.date >= jour) && plusJours(c.ouverture_inscriptions, -1) <= jour && (!c.inscrit || inscritsDuJour.has(c.id)))
       .sort((a, b) => (a.ouverture_inscriptions < b.ouverture_inscriptions ? -1 : 1));
   };
@@ -242,7 +242,7 @@
       const ctxSeance = { courses, seances: nutrition.seances || [], semaines: nutrition.semaines || [], id: nutrition.id, actualiser: async () => { if (nutrition.actualiserPlan) await nutrition.actualiserPlan(); } };
       window.mrtPreparation.ouvrirSeance(ctxSeance, { date: jourIso(), quand: 'passee' });
     }));
-    // Inscription cochée : inscrit ; une course Repérée ou Option passe en Confirmée (une option de groupe, comme « Retenir cette course »).
+    // Inscription cochée : inscrit ; une course Option passe en Confirmée (une option de groupe, comme « Retenir cette course »).
     el.querySelectorAll('[data-inscrit]').forEach(c => c.addEventListener('change', async () => {
       if (!c.checked) return;
       const course = courses.find(x => x.id === c.dataset.inscrit);
