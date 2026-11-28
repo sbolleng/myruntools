@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 0.88 · 27 novembre 2026 · [Retour au sommaire](README.md) · Une course passée sans résultat : à faire dans « Aujourd'hui » (case qui ouvre la fiche du résultat), bandeau « À faire » sur sa page, plus « Prochaine course ».
+Version 0.89 · 28 novembre 2026 · [Retour au sommaire](README.md) · Météo précisée (§ 5.4) : « D'habitude » (10 années passées) dès qu'une course est datée, prévision à J-15, ligne du sommet pour un trail avec tracé ; dans la carte Prochaine course d'En un coup d'œil et dans la fiche de la course.
 
 ## 1. Rôle
 
@@ -635,14 +635,19 @@ Aucune lecture automatique des résultats officiels : les sites de chronométrag
 
 ### 5.4 Météo du jour J
 
-S'active pour toute course qui a des coordonnées et une heure de départ.
+Un seul composant, à deux places : la carte **Prochaine course** d'En un coup d'œil ([spécification générale](specification-generale.md), § 5 bis, n° 21 à 25) et la **fiche de la course**, sous le compte à rebours (13) ; un toucher l'y déplie en heure par heure sur la durée prévue (décidé le 28 nov. 2026). Le jour J, elle est ouverte d'office (§ 5 ter de la spécification générale).
 
-- **Source** : Open-Meteo (gratuit, sans clé ; inclut le modèle européen ECMWF, référence à courte échéance).
-- **Contenu** : ciel et température à l'heure du départ, vent, et la plus forte probabilité de pluie sur la durée prévue de la course. La date et l'heure de la prévision sont indiquées.
-- **Disponibilité** : seulement quand la date de course entre dans l'horizon de prévision du service ; avant, la carte l'indique.
-- **Mise en cache** : 15 minutes, pour ne pas interroger le service à chaque affichage.
-- **Après la course** : « Course passée ».
-- **Erreur** : « Météo indisponible pour l'instant ».
+- **Conditions** : une course à venir, datée au jour (pas « mois seulement »), avec ses coordonnées. Sans heure de départ : la journée (« Météo du jour », températures mini et maxi). Sans coordonnées : rien, pas de trou.
+- **Source** : Open-Meteo, gratuit, sans clé : prévision (modèle européen ECMWF quand il couvre l'échéance) et archives (réanalyse ERA5, depuis 1940).
+- **D'habitude** (23) : dès que la course remplit les conditions, quelle que soit l'échéance. Les 10 dernières années complètes, à la même date à trois jours près (70 jours), à l'heure du départ : « le plus souvent entre 1° et 9° » (températures entre le 10e et le 90e centile), « pluie 3 jours sur 10 » (jours avec au moins 1 mm sur la durée prévue), vent moyen. Ces chiffres ne changent pas : calculés une fois, gardés sur l'appareil (`mrt-meteo-hab`, par course, date et coordonnées) ; recalculés si la date ou le lieu changent.
+- **Prévue** (22) : à partir de **J-15** (horizon du service). Ciel (picto), température et ressentie à l'heure du départ, plus forte probabilité de pluie sur la durée prévue, vent moyen et rafales.
+- **Durée prévue** : l'objectif quand c'est un temps (« 02:45:00 ») ; sinon l'heure du départ seule.
+- **Au sommet** (25) : pour une course avec tracé GPX dont le point le plus haut dépasse le départ de 300 m ou plus : « Au sommet (2 100 m) », température et vent prévus (ou d'habitude avant J-15) à ce point et à cette altitude, à l'heure du départ. Le point le plus haut est lu une fois dans le tracé et gardé sur l'appareil.
+- **Fiabilité** (24), en Texte discret : de J-15 à J-8 « Tendance à 12 jours, encore incertaine » (le nombre de jours suit l'échéance) ; de J-7 à J-2 « Prévision du jeu. 3 déc. à 14 h » ; J-1 et jour J « Mise à jour à 7 h 40 ».
+- **Mise en cache** : prévision gardée 15 minutes ; d'habitude, voir plus haut.
+- **Après la course** : rien sur En un coup d'œil ; sur la page de la course, « Course passée ».
+- **Erreur** : « Météo indisponible pour l'instant » (« D'habitude » reste s'il est déjà gardé).
+- **Site partagé** : affichée (rien de personnel).
 
 ### 5.5 Badges UTMB
 
@@ -697,6 +702,14 @@ Jeu d'essai, données fictives, à la date du 20 octobre 2026 à 10 h, heure de 
 | 10 | Semi de San Sebastián | 4 oct. 2026 | Semi-marathon | 21,1 km | Confirmée, Préparatoire, Courue | — | — | — |
 
 Trail des Gorges a aussi : rôle dans la préparation « Répétition générale du matériel et de la nutrition. », stratégie « Partir prudemment jusqu'au premier ravitaillement. », logistique « Navette depuis le stade à 6 h 30. », description « Boucle par les crêtes et les gorges. », site officiel, site d'inscription et résultats en direct. Corrida de Noël n'a que son site officiel.
+
+Météo (§ 5.4), service simulé : Trail du Lac a des coordonnées et un tracé (point le plus haut à 1 450 m, départ à 900 m) ; Corrida de Noël n'a pas de coordonnées.
+
+- Le 20 oct. (J-26) : « Météo au départ · 9 h », « D'habitude » seul, pas de « Prévue » ni de fiabilité ; ligne « Au sommet (1 450 m) » en d'habitude ; un second affichage n'interroge pas les archives.
+- Le 31 oct. (J-15) : « Prévue » apparaît, « Tendance à 15 jours, encore incertaine » ; le 9 nov. (J-6) : « Prévision du … » ; le 14 nov. : « Mise à jour à … ».
+- Durée prévue de Trail du Lac : 2 h 45 (son objectif) ; la probabilité de pluie affichée est la plus forte entre 9 h et 11 h 45.
+- Corrida de Noël : aucune ligne météo, ni sur sa page ni ailleurs. Service en erreur : « Météo indisponible pour l'instant », « D'habitude » gardé reste affiché.
+- Course en « mois seulement » (Trail de la Forêt) : pas de météo.
 
 Résultats attendus, saison :
 
