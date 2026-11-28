@@ -686,6 +686,8 @@
         if (manque) { $('.fc-msg').textContent = manque; return; }
       }
       if (marquer) champs.etat = 'courue';
+      // Lieu changé : ses coordonnées (carte, distances, météo) seront recherchées d'après le nouveau lieu.
+      if (existe && 'lieu' in champs && (champs.lieu || '') !== (c.lieu || '')) { champs.latitude = null; champs.longitude = null; }
       const btn = $('.fc-plein');
       btn.disabled = true;
       $('.fc-msg').textContent = 'Enregistrement…';

@@ -232,7 +232,7 @@
   // choisir(item) ; la liste s'affiche sous le champ pendant la frappe ; flèches, Entrée, Échap.
   function autocompletion(wrap, source, choisir, attente) {
     const champ = wrap.querySelector('input');
-    let liste = null, items = [], actif = -1, minuteur = null, ctrl = null, pour = null; // pour : le texte des propositions affichées
+    let liste = null, items = [], actif = -1, minuteur = null, ctrl = null, pour = null, fermeture = null; // pour : le texte des propositions affichées
     const fermer = () => { if (liste) liste.remove(); liste = null; items = []; actif = -1; pour = null; champ.setAttribute('aria-expanded', 'false'); };
     const montrer = () => {
       if (!items.length) { fermer(); return; }
@@ -250,7 +250,7 @@
     };
     champ.setAttribute('autocomplete', 'off');
     champ.setAttribute('aria-autocomplete', 'list');
-    champ.addEventListener('input', () => { clearTimeout(minuteur); minuteur = setTimeout(chercher, attente || 0); });
+    champ.addEventListener('input', () => { clearTimeout(fermeture); clearTimeout(minuteur); if (attente) minuteur = setTimeout(chercher, attente); else chercher(); });
     champ.addEventListener('keydown', e => {
       if (e.key === 'Enter') {
         e.preventDefault();
@@ -263,7 +263,9 @@
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); actif = (actif + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; montrer(); }
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fermer(); }
     });
-    champ.addEventListener('blur', () => setTimeout(fermer, 150));
+    // Fermeture différée (le temps d'un toucher sur une proposition), annulée si l'on revient dans le champ.
+    champ.addEventListener('blur', () => { fermeture = setTimeout(fermer, 150); });
+    champ.addEventListener('focus', () => clearTimeout(fermeture));
     wrap.addEventListener('mousedown', e => { const l = e.target.closest('.lg-auto-l'); if (l) { e.preventDefault(); const x = items[+l.dataset.i]; fermer(); choisir(x); } });
   }
 
@@ -283,7 +285,7 @@
   function bloc(zone, c, mode) {
     const page = mode === 'page';
     const E = { logements: [], trajets: [], catalogue: [], matos: [], equipements: [], suppr: { logement: new Set(), trajet: new Set() }, retires: new Set(), ouverts: new Set(), nonRetenus: { logement: false, trajet: false },
-      matosOuvert: null, detail: false, avant: null, aRetirer: [], charge: false, matosAvant: new Set() };
+      matosOuvert: null, ranger: 'autres', imposeAjout: false, detail: false, avant: null, aRetirer: [], charge: false, matosAvant: new Set() };
     zone.innerHTML = '<p class="pc-vide">Chargement…</p>';
     zone.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') e.preventDefault(); });
     let carte = null;
@@ -389,7 +391,9 @@
           (equips.length ? '<select class="mrt-champ" data-ed-equip aria-label="Équipement"><option value="">Équipement…</option>' + equips.map(e => '<option value="' + esc(e.id) + '"' + (e.id === m.equipement ? ' selected' : '') + '>' + esc(nomEquip(e)) + '</option>').join('') + '</select>' : '') +
           '</div></div>';
       };
-      box.innerHTML = '<div class="lg-auto lg-auto-matos"><input class="mrt-champ" type="text" maxlength="80" placeholder="Ajouter un article : frontale, veste…" aria-label="Ajouter un article"></div>' + parGroupe(articles, ligne);
+      box.innerHTML = '<div class="lg-ranger"><span class="lg-reglage"><span>Ranger dans</span>' + pastilles('ranger', Object.entries(GROUPES_COURTS), E.ranger) + '</span>' +
+        '<label class="lg-reglage lg-bascule"><span class="mrt-coche"><input type="checkbox" data-ed-coche="impose-ajout"' + (E.imposeAjout ? ' checked' : '') + '></span>Imposé</label></div>' +
+        '<div class="lg-auto lg-auto-matos"><input class="mrt-champ" type="text" maxlength="80" placeholder="Ajouter un article : frontale, veste…" aria-label="Ajouter un article"></div>' + parGroupe(articles, ligne);
       const dans = new Set(E.matos.map(m => m.article));
       autocompletion(box.querySelector('.lg-auto'), async q => {
         if (!q) return [];
@@ -398,14 +402,15 @@
         return E.catalogue.some(a => sans(a.nom) === s) ? connus : connus.concat([{ texte: q, html: 'Ajouter « ' + esc(q) + ' » comme nouvel article', aside: 'Entrée', valeur: null }]);
       }, async it => {
         let a = it.valeur;
-        if (!a) { a = { id: uuid(), nom: it.texte.slice(0, 80), groupe: 'autres', ordre: E.catalogue.length, _nouveau: true }; E.catalogue.push(a); }
+        if (!a) { a = { id: uuid(), nom: it.texte.slice(0, 80), groupe: E.ranger, ordre: E.catalogue.length, _nouveau: true }; E.catalogue.push(a); }
+        else if (a.groupe !== E.ranger) { a.groupe = E.ranger; a._groupe = true; majArticle(a, { groupe: a.groupe }); } // rangé dans le groupe choisi, pour les autres courses aussi
         E.retires.delete(a.id);
-        const m = { article: a.id, impose: false, pris: false, equipement: null, _nouveau: !E.matosAvant.has(a.id) };
+        const m = { article: a.id, impose: E.imposeAjout, pris: false, equipement: null, _nouveau: !E.matosAvant.has(a.id) };
         E.matos.push(m);
         if (page) {
           let ok = true;
           if (a._nouveau) { ok = await ecrire(sb().from('materiel_catalogue').insert({ id: a.id, nom: a.nom, groupe: a.groupe, categorie: 'Autre', ordre: a.ordre })); a._nouveau = false; }
-          if (ok) ok = await ecrire(sb().from('course_materiel').insert({ course: c.id, article: a.id, impose: false, pris: false, equipement: null }));
+          if (ok) ok = await ecrire(sb().from('course_materiel').insert({ course: c.id, article: a.id, impose: m.impose, pris: false, equipement: null }));
           m._nouveau = false; E.matosAvant.add(a.id);
           message(ok);
         }
@@ -430,6 +435,7 @@
     }
     async function recharger() {
       const d = await charger(c.id);
+
       const k = x => Object.assign({}, x, { _k: x.id });
       E.logements = d.logements.map(k); E.trajets = d.trajets.map(k);
       E.catalogue = d.catalogue.map(a => Object.assign({}, a)); E.matos = d.matos.map(m => Object.assign({}, m)); E.equipements = d.equipements;
@@ -437,6 +443,17 @@
       E.charge = true;
       if (page) cache[c.id] = d;
       tout();
+      // Départ sans coordonnées : cherchées d'après le lieu (Photon), après l'affichage ; rangées avec la course (page seulement).
+      if (c.latitude == null && vide(c.lieu) && !c._situee) {
+        c._situee = true;
+        suggerer(c.lieu, null).then(s => {
+          if (!s || !s[0]) return;
+          c.latitude = s[0].latitude; c.longitude = s[0].longitude;
+          if (carte) carte.maj();
+          zone.querySelectorAll('.lg-cartes').forEach(b => rubrique(b.dataset.r)); // distances au départ
+          if (page) ecrire(sb().from('courses').update({ latitude: c.latitude, longitude: c.longitude }).eq('id', c.id));
+        });
+      }
       return d;
     }
 
@@ -481,6 +498,7 @@
       if (act === 'jour-j') { jourJ(c, E, () => matos()); return; }
       if (act === 'allumer') { if (carte) carte.allumer(b.closest('[data-k]').dataset.k); return; }
       // Matos
+      if (act === 'ranger') { E.ranger = b.dataset.v; matos(); const champ = zone.querySelector('.lg-auto-matos input'); if (champ) champ.focus(); return; }
       if (act === 'groupe') { const m = articleDe(b), a = m && E.catalogue.find(x => x.id === m.article); if (a) { a.groupe = b.dataset.v; a._groupe = true; majArticle(a, { groupe: a.groupe }); matos(); } return; }
       if (act === 'regler') { const m = articleDe(b); E.matosOuvert = E.matosOuvert === m.article ? null : m.article; matos(); return; }
       if (act === 'retirer') {
@@ -542,6 +560,7 @@
     zone.addEventListener('change', async ev => {
       const t = ev.target;
       // Matos : Pris, Imposé, équipement, nom.
+      if (t.dataset.edCoche === 'impose-ajout') { E.imposeAjout = t.checked; return; }
       const m = articleDe(t);
       if (m && t.dataset.edCoche === 'pris') { m.pris = t.checked; majMatos(m, { pris: m.pris }); matos(); return; }
       if (m && t.dataset.edCoche === 'impose') { m.impose = t.checked; majMatos(m, { impose: m.impose }); matos(); return; }

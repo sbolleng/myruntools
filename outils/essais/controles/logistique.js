@@ -95,9 +95,14 @@ module.exports = {
 
     // 7. Matos sur la page : autocomplétion, une ligne (case, nom, crayon, poubelle) ; le crayon ouvre ses réglages.
     const mat = P + '.lg-auto-matos input';
+    // « Ranger dans » et « Imposé » avant la saisie : valent pour les articles ajoutés ensuite.
+    pb.push(egal(['En course', 'Avant-après', 'Autres'], await texte(o.p, P + '.lg-ranger .mrt-pastille'), 'matos : « Ranger dans » au-dessus du champ'));
+    await o.p.click(P + '.lg-ranger [data-ed="ranger"][data-v="en_course"]'); await o.p.check(P + '[data-ed-coche="impose-ajout"]');
     await o.p.locator(mat).pressSequentially('fron'); await attendreListe(o.p, P + '.lg-auto-matos .lg-auto-liste', '« fron »');
     pb.push(egal(['Frontale|déjà dans ton matos', 'Ajouter « fron » comme nouvel article|Entrée'], await o.p.$$eval(P + '.lg-auto-matos .lg-auto-l', l => l.map(x => x.querySelector('span').textContent + '|' + x.querySelector('small').textContent)), 'matos : autocomplétion sur le catalogue'));
     await o.p.locator(mat).press('Enter'); await pause();
+    pb.push(egal([true, 'en_course'], [(db.course_materiel.find(m => m.article === 'art-1') || {}).impose, db.materiel_catalogue[0].groupe], 'matos : ajouté dans le groupe choisi, imposé'));
+    await o.p.click(P + '.lg-ranger [data-ed="ranger"][data-v="autres"]'); await o.p.uncheck(P + '[data-ed-coche="impose-ajout"]');
     await o.p.locator(mat).pressSequentially('Gants'); await attendreListe(o.p, P + '.lg-auto-matos .lg-auto-liste', '« Gants »'); await o.p.locator(mat).press('Enter'); await pause();
     const gants = (db.materiel_catalogue.find(a => a.nom === 'Gants') || {}).id;
     pb.push(egal([['art-1', gants], 4, 0], [db.course_materiel.map(m => m.article), await o.p.locator(P + '.lg-art-outils .mrt-rond').count(), await o.p.locator(P + '[data-ed-coche="impose"]').count()],
@@ -175,6 +180,13 @@ module.exports = {
       await o.p.setViewportSize({ width: 1200, height: 900 });
     }
     pb.push(egal([], o.erreurs, 'Logistique, fiche : erreurs JavaScript'));
+    await o.ctx.close();
+
+    // 11 bis. Départ sans coordonnées (Trail du Lac, lieu Mont-Clair) : cherchées d'après le lieu, le drapeau sur la carte.
+    o = await ouvrir(nav, 'course.html?id=' + id(1), 1200, db, {}, PARIS);
+    await simuler(o.ctx); await o.p.reload(); await o.p.waitForSelector('.mc-panneau .pc-barre'); await pause();
+    await o.p.click('#logistique > summary'); await o.p.waitForSelector(P + '.lg-pin.is-course');
+    pb.push(egal([true, 1], [demandes.some(d => d[0] === 'Mont-Clair' && d[1] === null), await o.p.locator(P + '.lg-pin.is-course').count()], 'départ sans coordonnées : cherchées d\'après le lieu, drapeau sur la carte'));
     await o.ctx.close();
 
     // 12. En un coup d'œil : « Ta course approche », 5 jours avant la course (Trail du Lac, 15 nov.).

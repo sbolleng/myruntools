@@ -161,3 +161,7 @@
 /* La carte reste dans son cadre : Leaflet pose ses calques à z-index 400 et plus ; un contexte d'empilement propre les garde
    sous la barre fixe de la feuille d'une course (crayon, croix). */
 .lg-plan { position: relative; z-index: 0; isolation: isolate; }
+
+/* « Ranger dans » et « Imposé » au-dessus du champ d'ajout du matos : le choix vaut pour les articles ajoutés ensuite. */
+.lg-ranger { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.2rem; margin-bottom: 0.5rem; }
+.lg-ranger .lg-reglage { flex-wrap: wrap; }
