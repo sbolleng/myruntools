@@ -7,8 +7,16 @@
 .ac-vide { font-size: var(--t-second); color: var(--muted); }
 /* Bloc pas encore construit : grisé, comme un module « bientôt » du menu. */
 .ac-bloc.is-bientot { opacity: 0.5; border-style: dashed; background: transparent; }
-/* Prochaine course : la carte de la feuille de route, sans son propre cadre. */
-.ac-carte .ob-carte { margin: 0; padding: 0; background: none; border: none; }
+/* Prochaine course : carte compacte, toute la carte est un lien vers la course ; « Puis : » dessous. */
+.ac-course { display: flex; flex-direction: column; gap: 0.2rem; color: var(--text); text-decoration: none; }
+.ac-course-l1 { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; }
+.ac-course-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-texte); font-weight: 600; }
+.ac-course-j { flex: none; font-family: 'Space Mono', monospace; font-size: var(--t-second); color: var(--accent); }
+.ac-course-l2, .ac-course-l3 { font-size: var(--t-second); color: var(--muted); }
+.ac-course-l3 { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.3rem; color: var(--text); }
+.ac-course-l3 .ob-ins { font-size: inherit; }
+.ac-course:hover .ac-course-nom { color: var(--accent); }
+.ac-puis { margin-top: 0.6rem; font-size: var(--t-second); color: var(--muted); }
 /* D'ici là : une ligne par étape, le nom en lien ; l'Objectif principal en Accent. */
 .ac-etapes { display: flex; flex-direction: column; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: var(--t-texte); }
 .ac-etape { font-size: inherit; color: var(--text); }
@@ -28,27 +36,33 @@
 
 /* Aujourd'hui : en tête, sur toute la largeur ; les séances et la course du jour, puis les saisies rapides. */
 .ac-aujourdhui { grid-column: 1 / -1; }
-.ac-jour { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 0.8rem; font-size: var(--t-texte); }
+.ac-jour { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 0; font-size: var(--t-texte); }
 .ac-jour-ligne label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
 .ac-jour-ligne { display: flex; align-items: center; gap: 0.5rem; }
 .ac-jour-type { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-/* Compteur fait / à faire, à droite du titre ; ligne faite : en bas, estompée ; Jour J : en tête, en Accent. */
-.ac-compte { font-family: 'Space Mono', monospace; font-size: var(--t-second); font-weight: 400; color: var(--muted); white-space: nowrap; }
-.ac-jour-ligne { flex-wrap: wrap; row-gap: 0.1rem; min-height: 2rem; } /* zone de toucher (design, § 1) */
+/* Une ligne : la case, puis le nom (une ligne, coupé au besoin) et, dessous, « type · état » en petit et discret. */
+.ac-jour-ligne { align-items: flex-start; min-height: 2rem; } /* zone de toucher (design, § 1) */
+.ac-jour-ligne > label { display: flex; align-items: flex-start; gap: 0.5rem; width: 100%; min-width: 0; cursor: pointer; }
+.ac-jour-corps { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 0.05rem; }
+.ac-jour-nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-jour-nom a { color: inherit; }
+.ac-jour-meta { font-size: var(--t-petit); color: var(--muted); }
+.ac-jour-meta .ob-ins { display: inline; font-size: inherit; }
 .ac-jour-ligne.is-fait { opacity: 0.55; }
-.ac-jour-ligne.is-fait label, .ac-jour-ligne.is-fait > a { text-decoration: line-through; }
+.ac-jour-ligne.is-fait .ac-jour-nom { text-decoration: line-through; }
+.ac-compte { font-family: 'Space Mono', monospace; font-size: var(--t-second); font-weight: 400; color: var(--muted); white-space: nowrap; margin-left: 0.3rem; }
+.ac-jourj { align-items: center; }
 .ac-jourj a { display: inline-flex; align-items: center; gap: 0.2rem; color: var(--accent); font-weight: 600; }
 .ac-jourj .ac-jour-type { color: var(--accent); }
-.ac-ouvre { font-size: var(--t-petit); color: var(--muted); }
-.ac-jour-ligne .ob-ins { font-size: var(--t-petit); }
 
 /* Demain et 7 jours : une ligne, puis les sept prochains jours dépliés par « 7 jours ». */
 .ac-demain-l { font-size: var(--t-texte); }
 .ac-7j[aria-expanded="true"] svg { transform: rotate(90deg); }
+.ac-semaine[hidden] { display: none; }
 .ac-semaine { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.7rem; padding: 0; list-style: none; font-size: var(--t-second); }
 .ac-semaine .ac-jour-type { margin-right: 0.3rem; }
 
-/* Liens du bas de page (D'ici là, Dernière course), quand leur bloc n'est pas choisi. */
+/* Lien du bas de page (Dernière course), quand son bloc n'est pas choisi. */
 .ac-liens { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.3rem; color: var(--muted); font-size: var(--t-second); }
 
 /* Barre d'ajout : en haut à droite sur ordinateur ; collée en bas, sous le pouce, sur téléphone. */
@@ -56,7 +70,8 @@
 .ac-barre .mrt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; }
 @media (max-width: 600px) {
   .ac-barre { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; margin: 0; padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--border); }
-  .ac-barre .mrt-btn { flex: 1 1 0; min-height: 2.75rem; }
+  .ac-barre .mrt-btn { flex: 1 1 0; min-height: 2.75rem; padding-inline: 0.6rem; white-space: nowrap; }
+  .ac-barre .mrt-btn svg { display: none; } /* sans « + » ni picto : le texte tient sur une ligne */
   body.ac-avec-barre { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
 }
 
@@ -81,5 +96,5 @@
 .ac-au-menu input { accent-color: var(--accent); margin: 0; }
 .ac-options { margin: 1rem 0 0.6rem; }
 /* Case « faite » : celle du site (Calendrier, Nutrition), en Accent. */
-.ac-jour-ligne input[type="checkbox"] { flex: none; width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.ac-jour-ligne input[type="checkbox"] { flex: none; width: 1.05rem; height: 1.05rem; margin: 0.15rem 0 0; accent-color: var(--accent); cursor: pointer; }
 .ac-retard { font-size: var(--t-petit); color: var(--red); }

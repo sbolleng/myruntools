@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Préparation 3.22, enregistrer des phases refait tout le plan. Avant : En un coup d'œil construit (générale 0.47) ; Préparation 3.21, trajectoire du plan (lot 8, `proposer-seances` recollée).
+- Dernier lot : En un coup d'œil resserré pour le téléphone (générale 0.48, Nutrition 1.53) : lignes sur deux niveaux, Calendrier ›, carte compacte avec « Puis », P G L en texte ; D'ici là supprimé. Avant : Préparation 3.22, enregistrer des phases refait tout le plan.
 - En suspens : plafond de l'IA, droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : refaire et comparer le plan d'un pilote (n° 25) ; la météo d'En un coup d'œil (lot 2 du n° 23 d) ; FC et plan (n° 22).

@@ -197,21 +197,21 @@ module.exports = {
     pb.push(egal([true, 'En un coup d\'œil'], [await p.evaluate(() => !!document.querySelector('.mrt-header')), await p.getAttribute('.mrt-tab.is-on', 'aria-label')], 'En un coup d\'œil : grand en-tête, onglet actif'));
     pb.push(egal(['aujourdhui', 'demain', 'prochaine', 'decouvrir'], await blocs(p), 'Accueil, ordre proposé : « Aujourd\'hui » en tête, Demain, Prochaine course (Nutrition absent du menu), aucun bloc « bientôt », puis « Pour aller plus loin »'));
     pb.push(egal([['activite'], 'Aujourd\'hui · mar. 20 oct.'], [await p.evaluate(() => [...document.querySelectorAll('.ac-barre [data-rapide]')].map(b => b.dataset.rapide)),
-      (await p.textContent('.ac-aujourdhui .ac-titre span')).replace(/[  ]/g, ' ')], 'barre d\'ajout : sans Nutrition, « Ajouter une séance » seul ; date du jour dans le titre'));
+      (await p.textContent('.ac-titre-t')).replace(/[  ]/g, ' ')], 'barre d\'ajout : sans Nutrition, « Ajouter une séance » seul ; date du jour dans le titre'));
     pb.push(egal([], await p.evaluate(() => [...document.querySelectorAll('.ac-barre .is-principal')].map(b => b.dataset.rapide)), 'Premiers pas là (profil incomplet) : les boutons de la barre en secondaire'));
-    pb.push(egal('D\'ici là · Dernière course', (await p.innerText('.ac-liens')).replace(/\s+/g, ' ').trim(), 'D\'ici là et Dernière course : des liens en bas de page'));
-    pb.push(egal('Trail du Lac · Le Tour du Lac', (await p.textContent('[data-bloc="prochaine"] .ob-nom a')).replace(/[  ]/g, ' ').trim(), 'prochaine course : la carte de la feuille de route'));
-    pb.push(egal(['INSCRIPTION Ultra du Plateau · Le 55 Inscription ouverte', '0 / 1'], [(await p.innerText('.ac-jour-ligne:has([data-inscrit])')).replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim(), await p.textContent('.ac-compte')],
+    pb.push(egal(['Dernière course', 'Calendrier', 0], [(await p.innerText('.ac-liens')).replace(/\s+/g, ' ').trim(), (await p.textContent('.ac-aujourdhui .ac-titre a')).trim(), await p.locator('[data-bloc="dicila"]').count()], 'Dernière course : un lien en bas de page ; « Calendrier › » dans le titre d\'Aujourd\'hui ; plus de D\'ici là'));
+    pb.push(egal('Trail du Lac · Le Tour du Lac', (await p.textContent('.ac-course-nom')).replace(/[  ]/g, ' ').trim(), 'prochaine course : la carte compacte'));
+    pb.push(egal(['26 j', 'dim. 15 nov. · 9 h · Mont-Clair', '24 km · 650 m D+ · 02:45:00 · Inscrit · n° 412', 'Puis : Corrida de Noël'], await p.evaluate(() => ['.ac-course-j', '.ac-course-l2', '.ac-course-l3', '.ac-puis'].map(q => document.querySelector(q).innerText.replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim())),
+      'carte compacte : compte à rebours en jours, date heure lieu, chiffres et inscription sur une ligne, « Puis : » la course suivante'));
+    pb.push(egal(['Ultra du Plateau · Le 55 Inscription · Inscription ouverte', '0/1'], [(await p.innerText('.ac-jour-ligne:has([data-inscrit])')).replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim(), await p.textContent('.ac-compte')],
       'inscriptions à faire : l\'option ouverte depuis le 1er sept., compteur fait / à faire'));
     pb.push(egal([], erreurs, 'Accueil : erreurs JavaScript'));
     await ctx.close();
     // Blocs choisis dans les Préférences : ordre et Dernière course.
-    const choix = JSON.parse(JSON.stringify(db)); choix.preferences[0].accueil_blocs = ['derniere', 'prochaine', 'dicila'];
+    const choix = JSON.parse(JSON.stringify(db)); choix.preferences[0].accueil_blocs = ['derniere', 'prochaine', 'dicila']; // « dicila » (retiré) est ignoré
     ({ p, ctx } = await ouvrir(nav, 'index.html', 390, choix, {}, PARIS));
-    pb.push(egal(['aujourdhui', 'derniere', 'prochaine', 'dicila', 'decouvrir'], await blocs(p), 'blocs choisis, dans l\'ordre choisi (« Pour aller plus loin » toujours en dernier)'));
-    pb.push(egal(0, await p.locator('.ac-liens').count(), 'D\'ici là et Dernière course choisis : plus de liens en bas'));
-    const etapes = await p.evaluate(() => [...document.querySelectorAll('.ac-etape')].map(e => e.textContent + (e.classList.contains('is-cap') ? ' (cap)' : '')));
-    pb.push(egal('Trail des Crêtes (cap)', etapes[etapes.length - 1], 'd\'ici là : jusqu\'au cap compris, en Accent'));
+    pb.push(egal(['aujourdhui', 'derniere', 'prochaine', 'decouvrir'], await blocs(p), 'blocs choisis, dans l\'ordre choisi (« Pour aller plus loin » toujours en dernier)'));
+    pb.push(egal(0, await p.locator('.ac-liens').count(), 'Dernière course choisie : plus de lien en bas'));
     pb.push(egal(['fixed', true], await p.evaluate(() => { const b = document.querySelector('.ac-barre').getBoundingClientRect(); return [getComputedStyle(document.querySelector('.ac-barre')).position, Math.abs(b.bottom - innerHeight) < 2]; }),
       'téléphone : la barre d\'ajout est collée en bas de l\'écran'));
     pb.push(egal(true, /Course.+Date.+Temps\s*\d{2}:\d{2}:\d{2}/.test(await p.textContent('[data-bloc="derniere"]')), 'dernière course : nom, date, temps en hh:mm:ss'));
@@ -222,13 +222,13 @@ module.exports = {
     jourJ.ecritures = [];
     ({ p, ctx } = await ouvrir(nav, 'index.html', 1200, jourJ, {}, PARIS));
     await p.waitForSelector('.ac-jour-ligne');
-    pb.push(egal([['Course à pied 8×400 m'], ['activite', 'repas'], 'aujourdhui'], [await p.evaluate(() => [...document.querySelectorAll('.ac-jour-ligne:has([data-faite])')].map(l => l.textContent.replace(/\s+/g, ' ').trim())),
+    pb.push(egal([['8×400 m Course à pied'], ['activite', 'repas'], 'aujourdhui'], [await p.evaluate(() => [...document.querySelectorAll('.ac-jour-ligne:has([data-faite])')].map(l => l.innerText.replace(/\s+/g, ' ').trim())),
       await p.evaluate(() => [...document.querySelectorAll('.ac-barre [data-rapide]')].map(b => b.dataset.rapide)), (await blocs(p))[0]],
       'Aujourd\'hui : la séance du jour seulement, bloc en tête ; barre : « Ajouter une séance » et « Ajouter un repas »'));
-    pb.push(egal([['aujourdhui', 'demain', 'nutrition', 'prochaine'], 'Footing 45 min', true], [(await blocs(p)).slice(0, 4), (await p.textContent('.ac-demain-l')).trim(), await p.evaluate(() => document.querySelector('.ac-semaine').hidden)],
+    pb.push(egal([['aujourdhui', 'demain', 'nutrition', 'prochaine'], 'Footing 45 min', true], [(await blocs(p)).slice(0, 4), (await p.textContent('.ac-demain-l')).trim(), !(await p.isVisible('.ac-semaine'))],
       'Nutrition au menu : son bloc sous Demain ; Demain : la séance du lendemain ; 7 jours replié'));
     await p.click('.ac-7j');
-    pb.push(egal([false, true], [await p.evaluate(() => document.querySelector('.ac-semaine').hidden), /21 oct\..*Footing 45 min/.test((await p.textContent('.ac-semaine')).replace(/[  ]/g, ' '))], '« 7 jours » déplie les sept prochains jours'));
+    pb.push(egal([false, true], [!(await p.isVisible('.ac-semaine')), /21 oct\..*Footing 45 min/.test((await p.textContent('.ac-semaine')).replace(/[  ]/g, ' '))], '« 7 jours » déplie les sept prochains jours'));
     await p.check('[data-faite="se-a"]'); await p.waitForTimeout(300);
     pb.push(egal(1, await p.locator('.cal-feuille-retour').count(), 'Aujourd\'hui : cocher « faite » ouvre la feuille « Effort et sensations »'));
     pb.push(egal(true, jourJ.ecritures.length > 0 && jourJ.ecritures[0].corps && jourJ.ecritures[0].corps.faite === true, 'Aujourd\'hui : la case « faite » est rangée'));
@@ -241,15 +241,15 @@ module.exports = {
     const ins = JSON.parse(JSON.stringify(db)); ins.ecritures = [];
     const lignesIns = p => p.evaluate(() => [...document.querySelectorAll('.ac-jour-ligne:has([data-inscrit])')].map(l => l.innerText.replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim()));
     ({ p, ctx } = await ouvrir(nav, 'index.html', 1200, ins, {}, { fuseau: 'Europe/Paris', maintenant: new Date('2026-10-31T10:00:00+01:00') }));
-    pb.push(egal(true, (await lignesIns(p)).some(l => /Corrida de Noël ouvre demain$/.test(l)), 'la veille de l\'ouverture : « Corrida de Noël · ouvre demain »'));
+    pb.push(egal(true, (await lignesIns(p)).some(l => /Corrida de Noël Inscription · ouvre demain$/.test(l)), 'la veille de l\'ouverture : « Corrida de Noël · ouvre demain »'));
     await ctx.close();
     ({ p, ctx } = await ouvrir(nav, 'index.html', 1200, ins, {}, { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-01T10:00:00+01:00') }));
-    pb.push(egal([true, false], [(await lignesIns(p)).some(l => /Corrida de Noël Inscription ouverte$/.test(l)), (await lignesIns(p)).some(l => /Cimes/.test(l))], 'le jour de l\'ouverture : « Inscription ouverte » ; Trail des Cimes (janvier) absent'));
+    pb.push(egal([true, false], [(await lignesIns(p)).some(l => /Corrida de Noël Inscription · Inscription ouverte$/.test(l)), (await lignesIns(p)).some(l => /Cimes/.test(l))], 'le jour de l\'ouverture : « Inscription ouverte » ; Trail des Cimes (janvier) absent'));
     await p.check('[data-inscrit="' + id(2) + '"]'); await p.waitForSelector('.ac-jour-ligne.is-fait [data-inscrit]');
     pb.push(egal({ inscrit: true }, (ins.ecritures.find(e => e.table === 'courses') || {}).corps, 'Corrida (Confirmée) cochée : inscrite, sans fiche, la ligne passe en faite'));
     ins.ecritures.length = 0;
     await p.check('[data-inscrit="' + id(5) + '"]'); await p.waitForSelector('.mrt-dialogue-cadre');
-    await p.click('.mrt-dialogue-cadre [data-r="oui"]'); await p.waitForFunction(() => document.querySelectorAll('.ac-jour-ligne.is-fait [data-inscrit]').length === 2);
+    await p.click('.mrt-dialogue-cadre [data-r="oui"]'); await p.waitForTimeout(800); // la base simulée ignore le filtre « neq » : on contrôle les écritures, pas la ligne
     pb.push(egal([{ statut: 'a_surveiller', groupe_options: null }, { inscrit: true, statut: 'confirmee', groupe_options: null }], ins.ecritures.filter(e => e.table === 'courses').map(e => e.corps),
       'Ultra du Plateau (option d\'un groupe) cochée : les autres options passent Repérée, elle Confirmée et inscrite'));
     await ctx.close();
@@ -275,11 +275,11 @@ module.exports = {
     await ctx.close();
     // Course passée non saisie : à faire dans « Aujourd'hui » tant que le résultat n'est pas enregistré ; plus « Prochaine course ».
     const retard = JSON.parse(JSON.stringify(db)); retard.courses.find(c => c.id === id(1)).date = '2026-10-10';
-    retard.preferences[0].accueil_blocs = ['prochaine', 'dicila']; retard.ecritures = [];
+    retard.preferences[0].accueil_blocs = ['prochaine']; retard.ecritures = [];
     ({ p, ctx } = await ouvrir(nav, 'index.html', 1200, retard, {}, PARIS));
     await p.waitForSelector('.ac-jour-ligne');
-    pb.push(egal(['COURSE Trail du Lac · Le Tour du Lac en retard · 10 oct. 2026 · saisis ton résultat'], await p.evaluate(() => [...document.querySelectorAll('.ac-jour-ligne:has([data-course-faite])')].map(l => l.innerText.replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim())), 'Aujourd\'hui : la course passée à saisir, avec son retard'));
-    pb.push(egal(['Corrida de Noël', 'Trail des Gorges'], [(await p.textContent('[data-bloc="prochaine"] .ob-nom')).replace(/[  ]/g, ' ').trim(), (await p.locator('[data-bloc="dicila"] .ac-etape').nth(1).textContent())].slice(0, 1).concat((await p.locator('[data-bloc="dicila"] .ac-etape').nth(1).textContent())), 'Prochaine course : la suivante ; D\'ici là : sans la course passée'));
+    pb.push(egal(['Trail du Lac · Le Tour du Lac Course · en retard · 10 oct. 2026 · saisis ton résultat'], await p.evaluate(() => [...document.querySelectorAll('.ac-jour-ligne:has([data-course-faite])')].map(l => l.innerText.replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim())), 'Aujourd\'hui : la course passée à saisir, avec son retard'));
+    pb.push(egal('Corrida de Noël', (await p.textContent('.ac-course-nom')).replace(/[  ]/g, ' ').trim(), 'Prochaine course : la suivante, sans la course passée'));
     await p.click('[data-course-faite]'); await p.waitForSelector('.fc-fiche');
     pb.push(egal([false, 'Marquer comme courue'], [await p.isChecked('[data-course-faite]'), (await p.textContent('#fc-titre')).trim()], 'cocher : la fiche du résultat s\'ouvre, la case reste vide'));
     await ctx.close();
@@ -316,8 +316,8 @@ module.exports = {
     pb.push(egal(['Les courses'], await ouverture(), 'En un coup d\'œil décoché : Les courses s\'ouvre en arrivant'));
     await p.check('.pref-modules label:has-text("En un coup") input');
     await p.waitForSelector('#bloc-menu .pref-msg:has-text("Enregistré")');
-    pb.push(egal([['Demain et 7 jours ✓', 'Nutrition ✓', 'Prochaine course ✓', 'D\'ici là', 'Dernière course'], 'Bientôt : Pense-bête.'], await p.evaluate(() => [[...document.querySelectorAll('.pref-blocs label')].map(l => l.textContent.trim() + (l.querySelector('input').checked ? ' ✓' : '')),
-      document.querySelector('#bloc-accueil .pref-bientot').textContent]), 'page d\'accueil : l\'ordre proposé (D\'ici là et Dernière course décochés), puis les blocs « bientôt » sur une ligne'));
+    pb.push(egal([['Demain et 7 jours ✓', 'Nutrition ✓', 'Prochaine course ✓', 'Dernière course'], 'Bientôt : Pense-bête.'], await p.evaluate(() => [[...document.querySelectorAll('.pref-blocs label')].map(l => l.textContent.trim() + (l.querySelector('input').checked ? ' ✓' : '')),
+      document.querySelector('#bloc-accueil .pref-bientot').textContent]), 'page d\'accueil : l\'ordre proposé (Dernière course décochée), puis les blocs « bientôt » sur une ligne'));
     await p.uncheck('.pref-blocs label:has-text("Prochaine course") input');
     await p.waitForSelector('#bloc-accueil .pref-msg:has-text("Enregistré")');
     pb.push(egal(['demain', 'nutrition', 'pensebete'], db.preferences[0].accueil_blocs, 'Prochaine course décochée : enregistrée, les blocs « bientôt » gardés pour leur arrivée'));
@@ -326,13 +326,12 @@ module.exports = {
     await ctx.close();
     // Pour aller plus loin : Préparation et Nutrition, décochées par défaut, s'ajoutent au menu d'un toucher (design, § 12 ; E1)
     {
-      const neuf = jeuObjectif(db0).db; neuf.ecritures = []; neuf.preferences[0].accueil_blocs = ['prochaine', 'dicila'];
+      const neuf = jeuObjectif(db0).db; neuf.ecritures = []; 
       const o = await ouvrir(nav, 'index.html', 1200, neuf, {}, PARIS);
       pb.push(egal([['Mon plan', 'Ma nutrition', 'Mes stats', 'Guide'], ['Ajouter au menu', 'Ajouter au menu', 'Ajouter au menu', 'Ajouter au menu'], 'Pour aller plus loin', ['En un coup d\'œil', 'Les courses', 'Ma saison', 'Calendrier', 'Mon palmarès', 'Mon profil']],
         await o.p.evaluate(() => [[...document.querySelectorAll('.ac-decouvrir .ac-module b')].map(b => b.textContent), [...document.querySelectorAll('.ac-decouvrir button')].map(b => b.textContent),
           document.querySelector('.ac-decouvrir .ac-titre').textContent, [...document.querySelectorAll('.mrt-tab')].map(t => t.getAttribute('aria-label') || t.textContent)]),
         'Pour aller plus loin : une ligne et son bouton par module absent du menu'));
-      pb.push(egal(0, await o.p.locator('[data-bloc="dicila"] .ac-titre a').count(), 'D\'ici là : pas de lien tant que Préparation n\'est pas au menu'));
       await o.p.click('.ac-decouvrir [data-module="Préparation"]');
       await o.p.waitForSelector('.mrt-tab:has-text("Mon plan")');
       const e = neuf.ecritures.filter(x => x.table === 'preferences')[0];
@@ -340,8 +339,6 @@ module.exports = {
       pb.push(egal([['Ma nutrition', 'Mes stats', 'Guide'], ['En un coup d\'œil', 'Les courses', 'Ma saison', 'Mon plan', 'Calendrier', 'Mon palmarès', 'Mon profil']],
         await o.p.evaluate(() => [[...document.querySelectorAll('.ac-decouvrir .ac-module b')].map(b => b.textContent), [...document.querySelectorAll('.mrt-tab')].map(t => t.getAttribute('aria-label') || t.textContent)]),
         'après l\'ajout : l\'onglet Mon plan apparaît, sa ligne disparaît'));
-      pb.push(egal(['Mon plan', 'preparation.html'], await o.p.evaluate(() => { const l = document.querySelector('[data-bloc="dicila"] .ac-titre a'); return [l && l.textContent.trim(), l && l.getAttribute('href')]; }),
-        'D\'ici là : lien vers Préparation une fois le module au menu'));
       await o.p.click('.ac-decouvrir [data-module="Nutrition"]');
       await o.p.waitForSelector('.mrt-tab:has-text("Nutrition")');
       await o.p.click('.ac-decouvrir [data-module="Stats"]');
