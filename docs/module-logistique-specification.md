@@ -1,13 +1,13 @@
 # Logistique d'une course · spécification fonctionnelle
 
-Version 0.7 · 28 novembre 2026 · [Retour au sommaire](README.md) · Cartes d'édition : Mode et État en listes, Aller-retour en case à cocher, sur une ligne ; « Supprimer ce logement / ce transport » en bas ; page de la course : vrais titres de rubrique, filet entre elles, carte sous le logement.
+Version 0.8 · 28 novembre 2026 · [Retour au sommaire](README.md) · Un seul bloc, le même sur la page de la course et dans la fiche : modifiable aux deux endroits, carte d'office (drapeau du départ, maisons des logements, repère allumé au survol), options en cartes en tirets, « garder les autres options ? » à la confirmation, matos sur une ligne (crayon, poubelle), « Notes complémentaires », crayon de la page vers la zone regardée.
 
 ## 1. Rôle
 
 Le bloc **Logistique** rassemble ce qu'il faut organiser autour du jour de course : où dormir, comment s'y rendre, quoi emporter, et ce que cela coûte.
 
-- On **saisit** dans la fiche « Modifier la course » (bloc Logistique) : on y garde toutes les pistes (logements et transports en option, confirmés, non retenus).
-- On **consulte** sur la page de la course : ce qui est confirmé, les options en une ligne, la carte, le total ; on y coche le matos (« Pris ») et on ouvre le mode « Jour J ».
+- On **saisit** sur la page de la course comme dans la fiche « Modifier la course » : le même bloc aux deux endroits. On y garde toutes les pistes (logements et transports en option, confirmés, non retenus).
+- Sur la page, on coche aussi le matos (« Pris ») et on ouvre le mode « Jour J » ; les non retenus ne se voient que dans la fiche.
 - **Cinq jours avant**, En un coup d'œil le rappelle (« Ta course approche »).
 
 Hors périmètre (décidé le 27 nov. 2026) : message de recommandation nutrition, kilométrage des chaussures calculé depuis le Palmarès et Strava, liste du règlement proposée par l'IA, correspondances d'un trajet.
@@ -28,109 +28,72 @@ Hors périmètre (décidé le 27 nov. 2026) : message de recommandation nutritio
 
 Maquette : [`docs/maquettes/logistique.html`](maquettes/logistique.html) (A édition, B consultation, C En un coup d'œil).
 
-### 3.1 Fiche « Modifier la course », bloc Logistique
+### 3.1 Le bloc Logistique, le même sur la page et dans la fiche
 
-Un seul « Annuler · Enregistrer », celui de la fiche : rien ne s'enregistre dans le bloc, tout part avec la course.
+Le bloc a **exactement la même présentation** sur la page de la course et dans la fiche « Modifier la course » : mêmes cartes, mêmes titres, mêmes filets. Il est modifiable aux deux endroits :
+
+- **Page de la course** : chaque carte se déplie par son crayon, avec son « Annuler · Enregistrer » (une seule carte dépliée à la fois, donc un seul bouton principal) ; le matos s'enregistre aussitôt. Le bloc est ouvert d'office quand il contient quelque chose.
+- **Fiche** : tout part avec « Enregistrer » de la fiche ; une carte dépliée a « Replier » à la place de « Annuler · Enregistrer ». Les non retenus n'apparaissent que dans la fiche, regroupés (« Non retenus (n) »).
 
 ```
-› LOGISTIQUE
-  LOGEMENT                              (49) Confirmé : 180 € · en option : 95 €
-  (50) ┌ carte : départ de la course, logements confirmés (●) et en option (○) ┐
-  (27) ┌ Gîte des Crêtes            [CONFIRMÉ]   180 € ┐   carte enregistrée : repliée,
-       │ 12 rue des Crêtes, Mont-Clair · à 1 km du départ │   un toucher la déplie
-       └ ven. 5 mars · 17 h → dim. 7 mars · 10 h        ┘
-  (27) ┌                                   (55) État [Option ▾]  ┐  carte dépliée
-       │ (29) Nom [        ]           (34) Lien [https://… ]      │
-       │ (30) Adresse [quai du La|                             ]   │
-       │ (31) ┌ 4 Quai du Lac, 42000 Mont-Clair   à 1,8 km du départ ┐
-       │ (32) Arrivée [jour][heure]     Départ [jour][heure]        │
-       │ (33) Prix [  ] €                                             │
-       │ (51) Replier                    (56) Supprimer ce logement   │
-  (48) Non retenus (1)
-  (35) [Ajouter un logement]
-
-  TRANSPORT                             Confirmé : 100 €
-  ┌ (53) Mode [Train ▾]  (54) [x] Aller-retour   (55) État [Confirmé ▾] ┐
-  │ (38) ALLER   De [      ] Départ [jour][heure]                 │
-  │              À  [      ] Arrivée [jour][heure]                │
-  │ (39) RETOUR  De [présaisi] …   À [présaisi] …                 │
-  │ (40) Prix de l'aller-retour [  ] €   Lien de réservation [  ] │
-  │ (51) Replier                         (56) Supprimer ce transport │
-  (41) [Ajouter un transport]
-
-  MATOS
-  (42) [Ajouter un article : frontale, veste…         ]
-       ┌ Frontale                    déjà dans ton matos ┐
-       └ Ajouter « fron » comme nouvel article    Entrée ┘
-  EN COURSE
-   Frontale  (43) (En course)(Avant-après)(Autres)  (44) [x] Imposé  (45) [Petzl Actik ▾]  (46) Retirer
-  AUTRES
-   Gants        (Autres) …
-
-  (25) NOTES [texte libre]
+Total 251 € ▾                                   (1, 2)
+(50) ┌ carte : 🏁 départ (Accent) · ⌂ confirmé (plein) · ⌂ option (tirets) ┐
+Logement                                         (57) titre
+(27) ┌ L'écrin du Moustier ↗      [CONFIRMÉ]  73 €   (✎) ┐   résumé ; survol ou toucher
+     │ 12 rue … → menu (26) · à 1 km du départ          │   du nom : repère allumé
+     │ Arrivée : ven. 4 déc. · 15 h                      │
+     │ Départ : dim. 6 déc. · 11 h                       │
+     └───────────────────────────────────────────────────┘
+(27) ┆ Gîte du Lac                [OPTION]    95 €   (✎) ┆   option : tirets
+(35) [Ajouter un logement]
+──────────────────────────────────────────── (58) filet
+Transport
+(27) ┌ Train · aller-retour ↗     [CONFIRMÉ]  92 €   (✎) ┐
+     │ Aller : Paris 6 h 28 › Montauban 12 h 53, ven. 4 déc. │
+     └───────────────────────────────────────────────────┘
+(41) [Ajouter un transport]
+────────────────────────────────────────────
+Matos  1 / 2 pris                            [Jour J] (19, page)
+(42) [Ajouter un article : frontale, veste…   ]
+EN COURSE
+ [x] Frontale  IMPOSÉ  Petzl Actik              (✎) (🗑)   (59, 60)
+     (crayon : Nom [ ] · (En course)(Avant-après)(Autres) · [x] Imposé · [Équipement ▾])
+────────────────────────────────────────────
+Notes complémentaires                            (25)
 ```
 
-Sur téléphone : même ordre, une colonne ; les pastilles passent à la ligne.
+Carte dépliée (crayon) :
+
+```
+┌ (53) Mode [Train ▾]  (54) [x] Aller-retour      (55) État [Confirmé ▾] ┐
+│ ALLER   De [ ] Départ [jour][heure]   À [ ] Arrivée [jour][heure]       │
+│ RETOUR  De [présaisi] …               À [présaisi] …                    │
+│ Prix de l'aller-retour [ ] €          Lien de réservation [ ]           │
+│ page :  Supprimer ce transport                 [Annuler] [Enregistrer]  │
+│ fiche : Replier                                 Supprimer ce transport  │
+└─────────────────────────────────────────────────────────────────────────┘
+```
 
 | N° | Élément | Rôle |
 | --- | --- | --- |
-| 27 | Carte (logement ou transport) | Enregistrée : repliée à l'ouverture de la fiche (résumé : nom ou mode, état, prix, adresse et distance, dates) ; un toucher la déplie. Nouvelle : dépliée. Option : contour en tirets. |
-| 28 | (remplacé par 56) | |
-| 29–34 | Champs du logement | Nom, adresse, arrivée et départ (jour et heure), prix, lien. |
-| 30–31 | Adresse et autocomplétion | Propositions sous le champ pendant la frappe (dès 3 lettres) : Photon (OpenStreetMap), les plus proches du départ d'abord, avec la distance ; flèches, Entrée, Échap. Une adresse saisie à la main reçoit ses coordonnées à l'enregistrement (première proposition). |
-| 35, 41 | Ajouter un logement, Ajouter un transport | Bouton secondaire, sous la dernière carte ; la nouvelle carte est en Option. |
-| 36, 37 | (remplacés par 53, 54) | |
-| 42 | Ajouter un article | Autocomplétion sur le catalogue de l'utilisateur ; « Ajouter « … » comme nouvel article » s'il n'existe pas. |
-| 43 | Groupe | Pastilles En course, Avant-après, Autres ; le groupe est celui de l'article (catalogue), donc le même d'une course à l'autre. Aucun rangement imposé : Autres par défaut. |
-| 44–46 | Imposé, équipement, retirer | L'équipement n'est proposé que si Mon matériel en a un du type évoqué par le nom (Chaussures, Frontale, Bâtons, Sac, Montre). |
-| 47 | (remplacé par 55) | |
-| 48 | Non retenus | Regroupés en une ligne « Non retenus (n) » ; un toucher les montre. |
-| 49 | Sommes de la rubrique | Confirmé et en option, à part. |
-| 50 | Carte des logements | Plan OpenStreetMap, centré sur le départ (ses coordonnées) ; repères : départ (Accent), confirmé (plein), option (vide) ; non retenus absents. Absente sans aucune coordonnée. |
-| 51 | Replier | Referme une carte enregistrée dépliée. |
-| 53 | Mode | Liste : Train, Avion, Voiture, Bus, Autre. Voiture : De, À et prix seulement (pas de jours ni d'heures). |
-| 54 | Aller-retour | Case à cocher, pour tous les modes : bloc Retour (39), lieux présaisis à l'envers, **un seul prix** (40). Une seule ligne en base. |
-| 55 | État | Liste : Option, Confirmé, Non retenu ; à droite de la ligne de réglages (seule sur la ligne pour un logement). |
-| 56 | Supprimer ce logement, Supprimer ce transport | Lien en Alerte, en bas à droite de la carte (« Replier » en bas à gauche) ; confirmation pour une carte enregistrée ; effectif à « Enregistrer ». Le bouton Danger reste réservé à « Supprimer la course », seul en bas de la fiche. |
+| 1, 2 | Total et détail | Dossard + confirmés ; un clic sur « Total » donne le détail, une ligne par poste, les options à part (« En option : … »). |
+| 25 | Notes complémentaires | Texte libre (le champ de la fiche) ; sur la page, en dernière rubrique. |
+| 26 | Menu d'itinéraires | Un toucher sur l'adresse : Google Maps, Waze et l'application de l'appareil (Plans sur iPhone et iPad, au choix sur Android, OpenStreetMap sur ordinateur). |
+| 27 | Carte (logement, transport) | Résumé : nom ou mode, lien ↗, état, prix, crayon ; logement : adresse, distance au départ, arrivée, départ ; transport : aller (et retour). Option : contour en tirets. |
+| 29–34, 38–40 | Champs | Logement : nom, lien, adresse (autocomplétion Photon, les plus proches du départ d'abord, avec la distance ; une adresse saisie à la main reçoit ses coordonnées à l'enregistrement), arrivée, départ, prix. Transport : aller, retour (aller-retour), prix, lien. Voiture : De, À et prix seulement. |
+| 35, 41 | Ajouter un logement, un transport | Bouton secondaire ; la nouvelle carte, dépliée, est en Option. |
+| 42 | Ajouter un article | Autocomplétion sur le catalogue ; « Ajouter « … » comme nouvel article » s'il n'existe pas. |
+| 48 | Non retenus | Fiche seulement : « Non retenus (n) », un toucher les montre. |
+| 50 | Carte des logements | Plan OpenStreetMap, d'office en tête du bloc, centré sur le départ : drapeau à damier (Accent) pour le départ, maison pour un logement (pleine : confirmé ; en tirets : option) ; les non retenus n'y sont pas. Survol d'une carte de logement, ou toucher de son nom : son repère grossit et passe en Accent. |
+| 53, 54, 55 | Mode, Aller-retour, État | Listes et case à cocher, sur une ligne. |
+| 56 | Supprimer ce logement, ce transport | Lien en Alerte, après confirmation. Page : effectif aussitôt ; fiche : à « Enregistrer ». |
+| 57, 58 | Titres et filets | Titres de section (gras) ; un filet entre deux rubriques. |
+| 59 | Ligne d'un article | Case « Pris », nom, « Imposé » s'il l'est, équipement choisi, crayon, poubelle (« Retirer » : sort de la course, reste au catalogue). |
+| 60 | Réglages d'un article | Au crayon : nom (renommer l'article au catalogue), groupe (En course, Avant-après, Autres), Imposé, équipement (s'il en existe un du type évoqué par le nom). |
 
-Contrôle avant d'enregistrer : chaque logement a un nom (« Indique le nom de chaque logement. », la fiche reste ouverte). Une carte neuve laissée vide est ignorée.
+**Confirmer** (État → Confirmé) quand d'autres cartes de la rubrique sont en Option : « Passer les autres logements en option en Non retenu ? ». « Passer en Non retenu » : elles disparaissent de la page (visibles dans la fiche, récupérables) ; « Les garder » (choisi d'office, Échap) : elles restent, en tirets. Plusieurs cartes confirmées sont possibles.
 
-### 3.2 Page de la course (consultation)
-
-```
-⌄ Logistique                                          (1) 338 €
-  (2) Total 338 € ▾ → Dossard 58 € / Logement 180 € / Transport 100 € / En option : 95 €
-  (57) Logement
-  (5) Gîte des Crêtes (8) ↗                              (7) 180 €
-  (6) 12 rue des Crêtes, Mont-Clair → menu (26) · à 1 km du départ
-  (9) Arrivée : ven. 5 mars · 17 h
-  (10) Départ : dim. 7 mars · 10 h
-  (52) 1 logement en option (Gîte du Lac, 95 €)
-  (50) carte
-  ──────────────────────────────────────────── (58) filet
-  (57) Transport
-  (14) Avion · aller-retour ↗                              100 €
-  (15) Aller : Aéroport de Lyon 8 h 12 → Aéroport de Nice, sam. 6 mars
-       Retour : Aéroport de Nice 18 h → Aéroport de Lyon, lun. 8 mars
-  ────────────────────────────────────────────
-  (57) Matos (18) 1 / 2 pris                                 (19) [Jour J]
-  EN COURSE   [x] Frontale  IMPOSÉ  Petzl Actik
-  AUTRES      [ ] Gants
-  ────────────────────────────────────────────
-  (57) Notes (25)
-```
-
-Aucun crayon, aucun « Ajouter » : on modifie par « Modifier la course ». Seuls les éléments confirmés sont détaillés ; les options tiennent en une ligne (52) ; les non retenus n'apparaissent pas. Rien de saisi : « Rien de prévu : « Modifier la course » pour ajouter logement, transport et matos. »
-
-| N° | Élément | Rôle |
-| --- | --- | --- |
-| 1, 2 | Total et détail | Dossard + confirmés ; un clic sur « Total » donne le détail, une ligne par poste, les options à part. |
-| 6, 26 | Adresse et menu d'itinéraires | Un toucher ouvre Google Maps, Waze et l'application de l'appareil (Plans sur iPhone et iPad, au choix sur Android, OpenStreetMap sur ordinateur). |
-| 8 | Lien | Flèche juste à côté du nom (logement : l'annonce ; transport : la réservation). |
-| 18, 19, 21 | Matos | Cases « Pris » enregistrées aussitôt, par groupe (imposés d'abord) ; « Jour J » : la liste seule, plein écran, grandes cases. |
-| 52 | Options | « n logement(s) en option (nom, prix) », de même pour les transports. |
-| 57 | Titres de rubrique | Logement, Transport, Matos, Notes : titres de section (taille du texte courant, gras, Texte), plus de petit libellé en capitales. |
-| 58 | Filet | Un filet fin (Bordure) et un espace au-dessus de chaque rubrique, sauf la première ; la carte vient sous les lignes du logement. |
+**Crayon de la page (C5)** : la fiche s'ouvre sur la zone qu'on regardait (le texte déplié le plus visible : Inscription, Parcours, Préparation, Logistique), bloc ouvert et placé à l'écran.
 
 ### 3.3 En un coup d'œil : « Ta course approche »
 
@@ -159,23 +122,24 @@ Règles d'accès : chaque ligne appartient à l'utilisateur. **Le partage en lec
 
 ## 6. Jeu d'essai et résultats attendus
 
-Banc d'essai, groupe `logistique` : course « Trail des Gorges » (dossard 58 €, départ connu), catalogue de cinq articles, deux équipements ; Photon et le plan OpenStreetMap simulés.
+Banc d'essai, groupe `logistique` : course « Trail des Gorges » (dossard 58 €, départ connu, Notes remplies), catalogue de cinq articles, deux équipements ; Photon et le plan OpenStreetMap simulés.
 
-1. Page de la course : lecture seule, ni crayon ni « Ajouter » ; total 58 € et Notes.
-2. Fiche « Modifier la course » : un seul bouton principal ; « Ajouter un logement » et « Ajouter un transport » sous leurs rubriques.
-3. Nouveau logement : en Option ; taper « rue des Crê » : deux propositions, la plus proche d'abord, « à 1 km du départ » ; Entrée choisit la première.
-4. Second logement en option, adresse saisie à la main : la rubrique affiche « Confirmé : 180 € · en option : 95 € » ; à l'enregistrement, ses coordonnées sont cherchées.
-5. Transport Avion, aller-retour : retour présaisi à l'envers, « Prix de l'aller-retour » ; Voiture : De, À, prix, sans jours ni heures ; la carte Voiture laissée vide est ignorée.
-6. Matos : « fron » propose « Frontale » (déjà dans ton matos) et « Ajouter « fron » comme nouvel article » ; « Gants » créé ; groupe Autres par défaut ; Frontale en En course, imposée, Petzl Actik.
-7. Enregistrer la fiche : deux logements (confirmé, option, coordonnées), un transport aller-retour en une ligne, le matos rangé.
-8. Page de la course : total 338 € ; détail Dossard 58 €, Logement 180 €, Transport 100 €, En option : 95 € ; « 1 logement en option (Gîte du Lac, 95 €) » ; aller et retour ; carte : trois repères ; menu d'itinéraires sur l'adresse, refermé au toucher ailleurs.
-9. Matos par groupe ; « Jour J » : lignes d'au moins 44 px ; cocher : « 1 / 2 pris », enregistré.
-10. Fiche rouverte : cartes repliées ; passer « Gîte du Lac » en Non retenu : « Non retenus (1) » ; un logement sans nom : « Indique le nom de chaque logement. », fiche ouverte ; supprimer le transport : « Supprimer ce transport ? » ; page : plus d'option affichée, total 238 €.
-11. En un coup d'œil le 10 nov. (Trail du Lac le 15) : « Ta course approche », « Logement : Chalet du Lac · arrivée sam. 14 nov. · 18 h », « Matos : 0 / 1 pris », « Jour J » ouvre la liste ; le 20 oct. : « Prochaine course », rien de la logistique.
-12. Téléphone : fiche, bloc Logistique ouvert, sans débordement.
-13. Mon profil, Mon matériel : kilomètres sur les chaussures seulement ; ajout de bâtons.
-14. Espace partagé : la page de la course s'affiche sans Logistique.
-15. Un autre compte ne voit rien de ces tables (règles par ligne : à vérifier dans Supabase, la base simulée n'en a pas).
+1. Page de la course : Logistique ouverte d'office ; titres Logement, Transport, Matos, Notes complémentaires ; « Ajouter » sous Logement et Transport.
+2. Page, « Ajouter un logement » : une carte dépliée, en Option, un seul bouton principal ; « rue des Crê » : deux propositions, la plus proche d'abord, « à 1 km du départ » ; Entrée choisit ; « Enregistrer » range le logement.
+3. Logement sans nom : « Indique le nom du logement. » ; second logement (adresse à la main) : coordonnées cherchées ; les deux options en cartes en tirets, plus de ligne « en option ».
+4. Carte : un drapeau, deux maisons ; survol d'un logement : son repère s'allume.
+5. Confirmer le premier : « Passer les autres logements en option en Non retenu ? » ; « Les garder » : confirmé + option ; total 238 €.
+6. « Annuler » une carte modifiée : rien n'est enregistré.
+7. Matos : autocomplétion ; « Frontale » et « Gants » ajoutés aussitôt ; crayon et poubelle par ligne ; au crayon, groupe, Imposé, équipement, nom (« Gants chauds ») enregistrés aussitôt ; poubelle : sorti de la course, gardé au catalogue ; case Pris enregistrée ; « Jour J ».
+8. Crayon de la page, Logistique à l'écran : la fiche s'ouvre sur Logistique ; mêmes titres ; « Notes complémentaires » ; un seul bouton principal.
+9. Fiche : avion aller-retour (retour présaisi, un seul prix) et voiture (sans heures) en option ; confirmer l'avion, « Passer en Non retenu » ; « Enregistrer » : avion confirmé, voiture non retenue.
+10. Page : total 338 €, détail avec « En option : 95 € » ; la voiture n'apparaît pas ; aller et retour avec flèches dessinées ; adresse, distance, arrivée et départ ; menu d'itinéraires, refermé au toucher ailleurs.
+11. Fiche : « Non retenus (1) ».
+12. En un coup d'œil le 10 nov. (Trail du Lac le 15) : « Ta course approche », logement, « Matos : 0 / 1 pris », « Jour J » ; le 20 oct. : rien de la logistique.
+13. Téléphone : page (carte dépliée) et fiche sans débordement.
+14. Mon profil, Mon matériel : kilomètres sur les chaussures seulement ; ajout de bâtons.
+15. Espace partagé : la page de la course s'affiche sans Logistique.
+16. Un autre compte ne voit rien de ces tables (règles par ligne : à vérifier dans Supabase).
 
 ## 7. Questions ouvertes
 

@@ -115,7 +115,7 @@
     ['ravitaillements_km', 'Ravitaillements (km)', 'kms', 'parcours'],
     ['strategie', 'Stratégie de course', 'long', 'parcours'],
     ['pourquoi', 'Pourquoi cette course', 'long', 'preparation'],
-    ['logistique', 'Notes', 'long', 'logistique'],
+    ['logistique', 'Notes complémentaires', 'long', 'logistique'],
     // Résultat, puis classements : un seul bloc. Général et sexe : deux champs sur toute la largeur ; catégorie : trois.
     ['temps', 'Temps', 'duree', 'resultat', true],
     ['dnf', 'DNF', 'case', 'resultat'],
@@ -284,7 +284,9 @@
     };
     // Blocs ouverts : les mêmes pour une course nouvelle ou existante, les titres des autres restent visibles d'un coup d'œil :
     // à venir, Course et Place dans le plan ; courue, Course et Résultat. Un champ en erreur ouvre son bloc.
-    const ouvert = b => b === 'course' || b === (venir ? 'plan' : 'resultat');
+    // Bloc visé (crayon de la page d'une course : la zone qu'on regardait) : ouvert, et la fiche s'y place.
+    const vise = window.mrtBlocVise || null; window.mrtBlocVise = null;
+    const ouvert = b => b === 'course' || b === (venir ? 'plan' : 'resultat') || b === vise;
     const titreForm = marquer ? 'Marquer comme courue' : existe ? 'Modifier la course' : 'Ajouter une course';
     // Feuille à elle seule (Palmarès, « + Ajouter une course ») : la même que celle d'une course (modale-course.css).
     const seule = !dans;
@@ -325,6 +327,7 @@
     val('course').focus({ preventScroll: true });
     // Logistique (spécification Logistique) : logements, transports, matos, saisis ici et enregistrés avec la course.
     const lg = $('.fc-logistique') ? window.mrtLogistique.edition($('.fc-logistique'), c) : null;
+    if (vise) { const t = racine.querySelector('.fc-bloc-titre[data-bloc="' + vise + '"]'); if (t) requestAnimationFrame(() => t.scrollIntoView({ block: 'start' })); }
 
     // Fin : la feuille à elle seule se ferme ; la feuille d'une course reprend la main (fin).
     let finie = false;

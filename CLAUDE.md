@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Ton des textes (Préférences 1.18, évolution 055 : coach proche, neutre ou exigeant, lu par les quatre textes IA ; à coller dans Supabase, puis redéployer `analyser-stats`, `proposer-seances`, `proposer-strategie`). Avant : Logistique 0.7, lisibilité.
+- Dernier lot : Logistique 0.8, un seul bloc modifiable sur la page et dans la fiche (carte d'office, options en tirets, « garder les autres options ? », matos sur une ligne, crayon vers la zone regardée). Avant : Logistique 0.7 et 0.6 (évolution 054) ; plus d'« Autres sports » (052, 053).
 - En suspens : plafond de l'IA, droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : priorité n° 22 (FC et plan), puis pas à pas ludique (n° 23) ; renforcement dans Mon plan (`docs/README.md`).
