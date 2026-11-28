@@ -60,4 +60,4 @@ Spécification → validation → modèle de données si besoin → construction
 
 - Dernier lot : En un coup d'œil construit (liste du jour avec inscriptions, Demain et 7 jours, barre d'ajout, Jour J ; spécification générale 0.47). Avant : Préparation 3.21, trajectoire du plan (lot 8 ; `proposer-seances` à recoller).
 - En suspens : plafond de l'IA, droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : recoller `proposer-seances`, refaire et comparer le plan d'un pilote (n° 25) ; la météo d'En un coup d'œil (lot 2 du n° 23 d) ; FC et plan (n° 22).
+- Prochaine étape : refaire et comparer le plan d'un pilote (n° 25) ; la météo d'En un coup d'œil (lot 2 du n° 23 d) ; FC et plan (n° 22).
