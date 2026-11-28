@@ -227,6 +227,97 @@
     return suivante ? { phase: 'entretien', saison: null, vers: suivante } : null;
   }
 
+  // ----- Trajectoire du plan (spécification Préparation, § 4.1) -----
+  // Pour chaque semaine de la saison, à partir de la semaine en cours : volume (km), sortie longue (km) et son D+ (m), calculés par
+  // des règles (jamais par l'IA), que l'IA suit bloc après bloc et que les garde-fous vérifient. Rien n'est rangé.
+  const SL_PART = 0.8;                       // sortie longue visée : 80 % de la distance de l'Objectif
+  const HAUSSE = 1.1;                        // une séance : au plus 110 % de la plus longue des 30 jours d'avant
+  const ALLEGEMENT = 0.7;                    // allègement : 70 % de la semaine de charge d'avant
+  const AFFUTAGE = [0.58, 0.40];             // affûtage : part de la référence fixe, 1re semaine puis semaine du jour J
+  // Plafond de durée de la sortie longue, en minutes, selon le format de l'Objectif.
+  const PLAFOND_SL = { route_5km: 180, route_10km: 180, route_20km: 180, route_semi: 180, trail_court: 180, route_marathon: 240, trail_long: 240, route_100km: 300, trail_ultra: 300 };
+  const plafondSL = c => PLAFOND_SL[c && c.format] || 240;
+  // D+ maximal d'une sortie selon le terrain du profil (sans terrain : pas de plafond).
+  const PLAFOND_DPLUS = { plat: 0, cotes: 50, vallonne: 500, montagne: Infinity };
+  // Part de la sortie longue dans le volume de la semaine, selon le nombre de sorties.
+  const partSL = n => (!n || n <= 3 ? 0.5 : n === 4 ? 0.4 : 1 / 3);
+  // Bornes basses des tranches du profil, quand aucune séance faite ne dit mieux : volume en km, plus longue sortie en minutes.
+  const V0_TRANCHE = { inconnu: 10, '0-20': 10, '20-40': 20, '40-60': 40, '60-80': 60, '80+': 80 };
+  const SL0_TRANCHE = { '-1h': 45, '1h-1h30': 60, '1h30-2h': 90, '2-3h': 120, '3h+': 180 };
+  const bas05 = x => Math.floor(x * 2 + 1e-9) / 2, pres05 = x => Math.round(x * 2) / 2, d10 = x => Math.round(x / 10) * 10;
+  // Vitesse d'endurance (km/h) d'après le repère d'allure : 65 % de la VMA ; VMA estimée d'un temps de course
+  // (10 km à 90 %, semi à 85 %, marathon à 80 % de la VMA) ; sans repère, 8 km/h.
+  function vitesseEndurance(pr) {
+    pr = pr || {};
+    const v = (km, s, part) => (s > 0 ? km / (s / 3600) / part : null);
+    const vma = pr.allure_type === 'vma' ? Number(pr.vma) : pr.allure_type === '10km' ? v(10, pr.temps_10km_s, 0.9) : pr.allure_type === 'semi' ? v(21.0975, pr.temps_semi_s, 0.85) : pr.allure_type === 'marathon' ? v(42.195, pr.temps_marathon_s, 0.8) : null;
+    return vma > 0 ? vma * 0.65 : 8;
+  }
+  // Distance de course d'une séance (réalisé s'il est saisi) ; 0 pour ce qui n'est pas de la course à pied.
+  const kmDe = s => (s && s.type === 'run' ? Number(reel(s).distance_km) || 0 : 0);
+  // Semaines d'affûtage de fin de préparation : la suite des dernières semaines en Affûtage ; une autre se calcule en Allègement.
+  function affutageFinal(sx) {
+    const ws = sx.semaines, fin = new Set();
+    for (let i = ws.length - 1; i >= 0 && ws[i].phase === 'affutage'; i--) fin.add(ws[i].lundi);
+    return fin;
+  }
+  const affutageHorsFin = sx => { const fin = affutageFinal(sx); return sx.semaines.filter(w => w.phase === 'affutage' && !fin.has(w.lundi)); };
+
+  // ctx : { courses, seances, profil } ; sx : une saison de planSaison ; aujourdhui : 'AAAA-MM-JJ' (par défaut, aujourd'hui).
+  // Rend { slPic, plafondMin, densite, reference, depart, sl0, v0, semaines: Map lundi → { lundi, phase, volume, sortieLongue, dplus, qualite, course } }.
+  function trajectoire(ctx, sx, aujourdhui) {
+    const pr = ctx.profil || {}, auj = aujourdhui || iso(new Date()), depart = lundiDe(auj);
+    const obj = sx.course, R = Number(obj.distance) || 0, densite = R > 0 ? (Number(obj.dplus) || 0) / R : 0;
+    const trail = String(obj.format || '').startsWith('trail');
+    const slPic = pres05(SL_PART * R), plafondMin = plafondSL(obj), plafondD = PLAFOND_DPLUS[pr.terrain] != null ? PLAFOND_DPLUS[pr.terrain] : Infinity;
+    const faites = (ctx.seances || []).filter(s => s.faite && s.date < depart);
+    // Départ : la plus longue des 30 derniers jours et la moyenne des 4 dernières semaines, sinon les tranches du profil.
+    const sl0Fait = Math.max(0, ...faites.filter(s => s.date >= addDays(depart, -30)).map(kmDe));
+    const v0Fait = faites.filter(s => s.date >= addDays(depart, -28)).reduce((t, s) => t + kmDe(s), 0) / 4;
+    const sl0 = sl0Fait > 0 ? sl0Fait : bas05((SL0_TRANCHE[pr.sortie_tranche] || 60) / 60 * vitesseEndurance(pr));
+    const v0 = v0Fait > 0 ? v0Fait : (V0_TRANCHE[pr.volume_tranche] || 10);
+    const fin = affutageFinal(sx);
+    const phaseCalc = w => (w.phase === 'affutage' && !fin.has(w.lundi) ? 'deload' : w.phase);
+    const ws = sx.semaines.filter(w => w.lundi >= depart);
+    const charges = ws.filter(w => ['base', 'developpement'].includes(phaseCalc(w))).map(w => w.lundi), K = charges.length;
+    const prepaDe = l => ctx.courses.find(c => c.statut === 'confirmee' && c.etat === 'a_venir' && c.date && lundiDe(c.date) === l && roleDe(c) === 'preparatoire');
+    const out = new Map(), sls = [];   // sls : sorties longues des semaines calculées, dans l'ordre
+    let charge = null;                 // dernière semaine de charge : { volume, sortieLongue, facteur }
+    // Volume réel d'une semaine passée (référence d'affûtage quand elle précède le départ).
+    const volumeFait = l => (ctx.seances || []).filter(s => s.faite && lundiDe(s.date) === l).reduce((t, s) => t + kmDe(s), 0);
+    const premierAff = sx.semaines.find(w => fin.has(w.lundi));
+    let reference = null;
+    ws.forEach(w => {
+      const ph = phaseCalc(w), avant = sls.slice(-4), M = Math.max(sl0, ...avant);
+      let sl, vol, facteur, qualite;
+      if (ph === 'base' || ph === 'developpement') {
+        const j = charges.indexOf(w.lundi) + 1, lin = sl0 + (slPic - sl0) * j / K;
+        sl = Math.max(0, Math.min(slPic, bas05(HAUSSE * M), bas05(lin)));
+        facteur = 0.5 + 0.5 * j / K;
+        vol = Math.min(pres05(sl / partSL(pr.nb_sorties)), bas05(HAUSSE * (charge ? charge.volume : v0)));
+        qualite = ph === 'base' ? 0 : 1;
+      } else if (ph === 'deload') {
+        const ref = charge || { volume: v0, sortieLongue: sl0, facteur: 0.5 };
+        sl = bas05(ALLEGEMENT * ref.sortieLongue); vol = bas05(ALLEGEMENT * ref.volume); facteur = ref.facteur; qualite = 0;
+      } else { // affûtage de fin de préparation
+        if (reference == null) {
+          const k = sx.semaines.indexOf(premierAff), prec = sx.semaines.slice(Math.max(0, k - 3), k).map(x => (out.has(x.lundi) ? out.get(x.lundi).volume : volumeFait(x.lundi)));
+          reference = prec.length ? prec.reduce((a, b) => a + b, 0) / prec.length : v0;
+        }
+        const derniere = w.lundi === lundiDe(sx.jourJ);
+        vol = bas05((derniere ? AFFUTAGE[1] : AFFUTAGE[0]) * reference);
+        sl = derniere ? 0 : bas05(0.5 * slPic); facteur = 1; qualite = 1;
+      }
+      let dplus = Math.min(plafondD, d10(sl * densite * facteur));
+      const prepa = prepaDe(w.lundi);
+      if (prepa) { sl = Number(prepa.distance) || sl; dplus = Number(prepa.dplus) || 0; }
+      const x = { lundi: w.lundi, phase: ph, volume: vol, sortieLongue: sl, dplus, qualite, cotes: trail && ph === 'developpement', course: prepa ? 'preparatoire' : null };
+      out.set(w.lundi, x); sls.push(sl);
+      if (ph === 'base' || ph === 'developpement') charge = { volume: vol, sortieLongue: sl, facteur };
+    });
+    return { slPic, plafondMin, densite, reference, depart, sl0, v0, semaines: out };
+  }
+
   // Repères d'un jour : allégé (avant une Préparatoire), repos (veille d'une Plaisir), récupération (après une course).
   const reperesDuJour = (ps, jour) => ps.reperes.flatMap(r => [
     r.allegeDebut && jour >= r.allegeDebut && jour <= r.allegeFin ? { type: 'allege', course: r.course } : null,
@@ -859,6 +950,8 @@
       corps.innerHTML = '<label class="cal-champ cal-duree"><span>Durée en semaines</span><input class="mrt-champ" type="number" min="1" max="52" name="duree" value="' + draft.duree + '"></label>' +
         '<p class="cal-plan-dates">Début : ' + longue(plan.premier) + ' ; jour J : ' + longue(c.date) + (c.prepaFormat ? ' · durée du format : ' + c.prepaFormat + ' sem.' : '') + '</p>' +
         frise(plan, true) +
+        // Affûtage réglé hors fin de préparation : calculé en Allègement par la trajectoire (§ 4.1).
+        affutageHorsFin(plan).map(w => '<p class="cal-plan-dates">Affûtage seulement en fin de préparation : la semaine ' + w.n + ' sera allégée.</p>').join('') +
         '<div class="cal-tab">' + plan.semaines.map(w => '<div class="cal-tab-l"><span class="cal-tab-sem">Semaine ' + w.n + '<small>' + F.semaine(w.lundi) + '</small></span>' +
           '<select class="mrt-champ is-compact" data-sem="' + w.lundi + '" aria-label="Phase de la semaine ' + w.n + '">' + PHASES.map(p => '<option value="' + p[0] + '"' + (p[0] === w.phase ? ' selected' : '') + '>' + p[1] + '</option>').join('') + '</select></div>').join('') + '</div>';
     }
@@ -953,6 +1046,6 @@
   }
 
   window.mrtPreparation = { traits, lisere, reel, allure, deplacable, NOMS, NOM_RENFO, AUTRES, sansDistance, avecIntensite, nomsDuType, lireLibelle, MOIS, JOURS, PHASES, NOM_PHASE, TYPES, INTENSITES, nombre, fenetre, barre, titreFenetre, iso, parse, addDays, lundiDe, jourCourt, dateCourte, longue, courte, esc, famille, lienCourse,
-    ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, rubrique, brancher, ouvrirPreparer, REGLAGES,
+    ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, HAUSSE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, rubrique, brancher, ouvrirPreparer, REGLAGES,
     fenetreConseillee, minimumDe, texteAlerte, avisCourse, avisHtml, commentaireAvis, raisonAvis, sourcesHtml, suggestion, placeHtml, NIVEAUX };
 })();

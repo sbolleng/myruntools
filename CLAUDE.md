@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Préparation 3.20, trajectoire du plan spécifiée (§ 4.1). Avant : plan d'En un coup d'œil pour le téléphone (générale 0.47) et météo (Objectif 0.89), validés, non construits ; Logistique 0.9.
+- Dernier lot : Préparation 3.21, trajectoire du plan construite (lot 8 ; fonction `proposer-seances` à recoller). Avant : sa spécification (3.20) ; plan d'En un coup d'œil pour le téléphone et météo, validés, non construits.
 - En suspens : plafond de l'IA, droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : valider les chiffres de la trajectoire (Préparation § 9) puis la construire (n° 25) ; construire En un coup d'œil (n° 23 d), puis la météo ; FC et plan (n° 22).
+- Prochaine étape : recoller `proposer-seances`, refaire et comparer le plan d'un pilote (n° 25) ; construire En un coup d'œil (n° 23 d), puis la météo ; FC et plan (n° 22).

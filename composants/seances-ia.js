@@ -48,6 +48,12 @@
     if (s.type === 'run' && P.allure(r.duree_min, Number(r.distance_km))) o.allure = P.allure(r.duree_min, Number(r.distance_km));
     return { realise: o };
   };
+  // Trajectoire (spécification, § 4.1) de la saison qui couvre une semaine ; null hors saison.
+  function trajectoireDe(ctx, ps, l) {
+    const x = P.phaseDe(ps, l);
+    return x && x.saison ? P.trajectoire(ctx, x.saison) : null;
+  }
+  const kmTxt = v => Math.round(v * 10) / 10;
   function contexte(ctx, lundi) {
     const ps = P.planSaison(ctx), pr = ctx.profil || {}, fin = addDays(lundi, 7 * BLOC - 1);
     const semaines = [];
@@ -58,7 +64,14 @@
         const cs = coursesDuJour(ctx, j).map(c => ({ role: ROLES[P.roleDe(c)] || c.role, format: c.formatLibelle || c.format, distance_km: c.distance != null ? Number(c.distance) : null, dplus_m: c.dplus != null ? Number(c.dplus) : null }));
         jours.push(Object.assign({ date: j, jour: NOMS_JOURS[parse(j).getDay()], possible: possibles(pr, j) }, rep.length ? { reperes: rep } : {}, cs.length ? { course: cs } : {}));
       }
-      semaines.push({ lundi: l, phase: x ? NOM_PHASE[x.phase] : 'Entretien', semaine_de_saison: x && x.saison ? (x.saison.semaines.findIndex(w => w.lundi === l) + 1) + ' sur ' + x.saison.semaines.length : null, jours });
+      // Trajectoire de la semaine (§ 4.1) : les chiffres à suivre, vérifiés par les garde-fous.
+      const t = x && x.saison ? P.trajectoire(ctx, x.saison) : null, w = t && t.semaines.get(l);
+      const traj = w ? Object.assign({ volume_km: kmTxt(w.volume), sortie_longue_km: kmTxt(w.sortieLongue) },
+        w.sortieLongue > 0 ? { sortie_longue_dplus_m: w.dplus } : { sortie_longue: 'aucune' },
+        w.course ? { note: 'la course Préparatoire de la semaine tient lieu de sortie longue' } : {},
+        w.qualite ? { seances_de_qualite: 'au moins une (intensité modérée ou intense)' + (w.phase === 'affutage' ? ', courte' : '') + (w.cotes ? ' ; une sur deux en côtes' : '') } : {},
+        w.phase === 'deload' && x.phase === 'affutage' ? { note: 'affûtage réglé hors fin de préparation : semaine allégée' } : {}) : null;
+      semaines.push(Object.assign({ lundi: l, phase: x ? NOM_PHASE[x.phase] : 'Entretien', semaine_de_saison: x && x.saison ? (x.saison.semaines.findIndex(w => w.lundi === l) + 1) + ' sur ' + x.saison.semaines.length : null, jours }, traj ? { trajectoire: traj } : {}));
     }
     const sx = ps.saisons.find(s => s.jourJ >= lundi);
     const historique = ctx.seances.filter(s => s.date >= addDays(lundi, -28) && s.date < lundi).sort((a, b) => (a.date < b.date ? -1 : 1))
@@ -68,7 +81,8 @@
       .map(s => ({ date: s.date, type: s.type, libelle: s.libelle, commentaire: s.commentaire }));
     return {
       aujourd_hui: iso(new Date()), bloc: { debut: lundi, fin },
-      objectif_de_saison: sx ? { date: sx.jourJ, format: sx.course.formatLibelle || sx.course.format, distance_km: Number(sx.course.distance) || null, dplus_m: Number(sx.course.dplus) || null } : null,
+      objectif_de_saison: sx ? Object.assign({ date: sx.jourJ, format: sx.course.formatLibelle || sx.course.format, distance_km: Number(sx.course.distance) || null, dplus_m: Number(sx.course.dplus) || null },
+        (t => ({ sortie_longue_visee_km: t.slPic, plafond_sortie_longue_min: t.plafondMin }))(P.trajectoire(ctx, sx))) : null,
       semaines,
       profil: {
         niveau: (window.mrtProfil && window.mrtProfil.libelleDe('niveau', pr.niveau)) || null, je_cours_depuis: LIBELLES.anciennete[pr.anciennete] || null,
@@ -123,17 +137,34 @@
       if (pr.nb_sorties && nb[l].run > pr.nb_sorties) err.push('semaine du ' + longue(l) + ' : ' + nb[l].run + ' sorties, ' + pr.nb_sorties + ' au plus');
       if (nb[l].renfo > (pr.nb_renfo || 0)) err.push('semaine du ' + longue(l) + ' : ' + nb[l].renfo + ' renforcements, ' + (pr.nb_renfo || 0) + ' au plus');
     });
-    // Affûtage : volume réduit de 41 à 60 % par rapport aux 3 semaines d'avant (séances de la proposition, ou déjà saisies avec leur durée).
-    const volume = l => (vol[l] != null && l >= lundi ? vol[l] : ctx.seances.filter(s => lundiDe(s.date) === l && s.duree_min).reduce((t, s) => t + s.duree_min, 0));
-    const affutage = [];
-    for (let i = 0; i < BLOC; i++) { const l = addDays(lundi, 7 * i), x = P.phaseDe(ps, l); if (x && x.phase === 'affutage') affutage.push(l); }
-    if (affutage.length) {
-      const avant = [1, 2, 3].map(k => volume(addDays(affutage[0], -7 * k)));
-      if (avant.every(v => v > 0)) {
-        const moy = avant.reduce((a, b) => a + b, 0) / 3;
-        affutage.forEach(l => { const r = volume(l) / moy; if (r < 0.40 || r > 0.59) err.push('semaine d\'affûtage du ' + longue(l) + ' : volume à ' + Math.round(r * 100) + ' % des 3 semaines d\'avant, il faut entre 40 et 59 %'); });
+    // Trajectoire (§ 4.1) : volume, sortie longue et son D+, hausse d'une séance, qualité, affûtage sur sa référence fixe.
+    // Les semaines avec une course, des jours repères (récupération, allégés, repos) ou une blessure en cours ne sont pas comparées.
+    const remplacees = new Set(ctx.seances.filter(x => x.origine === 'ia' && !x.faite).map(x => x.id));
+    const restent = ctx.seances.filter(x => !remplacees.has(x.id));
+    const km = x => (x.type === 'run' ? Number(P.reel(x).distance_km) || 0 : 0);
+    const intense = x => x.type === 'run' && ['moderee', 'intense'].includes(P.reel(x).intensite || x.intensite);
+    const lundis = [...new Set(seances.filter(x => /^\d{4}-\d\d-\d\d$/.test(String(x.date))).map(x => lundiDe(x.date)))].sort();
+    lundis.forEach(l => {
+      const t = trajectoireDe(ctx, ps, l), w = t && t.semaines.get(l);
+      if (!w || pr.blessure) return;
+      const jours = [0, 1, 2, 3, 4, 5, 6].map(k => addDays(l, k));
+      if (jours.some(j => coursesDuJour(ctx, j).length || P.reperesDuJour(ps, j).length)) return;
+      const sem = seances.filter(x => lundiDe(String(x.date)) === l).concat(restent.filter(x => lundiDe(x.date) === l));
+      const quand = 'semaine du ' + longue(l), vol = sem.reduce((a, x) => a + km(x), 0);
+      if (w.phase === 'affutage') {
+        if (t.reference > 0) { const r = vol / t.reference; if (r < 0.40 || r > 0.59) err.push(quand + ' (affûtage) : ' + kmTxt(vol) + ' km, il faut entre 40 et 59 % de ' + kmTxt(t.reference) + ' km (moyenne des 3 semaines avant l\'affûtage)'); }
+      } else if (w.volume > 0 && Math.abs(vol - w.volume) > 0.1 * w.volume) err.push(quand + ' : ' + kmTxt(vol) + ' km, il faut ' + kmTxt(w.volume) + ' km à 10 % près');
+      const runs = sem.filter(x => x.type === 'run'), sl = runs.reduce((m, x) => (!m || km(x) > km(m) ? x : m), null);
+      if (w.sortieLongue > 0 && sl) {
+        const d = km(sl), plafond = (Number(sl.duree_min) || 0) >= t.plafondMin - 5;
+        if (d > 1.05 * w.sortieLongue || (d < 0.85 * w.sortieLongue && !plafond)) err.push(quand + ' : sortie longue de ' + kmTxt(d) + ' km, il faut ' + kmTxt(w.sortieLongue) + ' km (- 15 % à + 5 %, ou ' + t.plafondMin + ' min au plus)');
+        if (w.dplus > 0 && (Number(sl.denivele_m) || 0) < 0.8 * w.dplus) err.push(quand + ' : sortie longue avec ' + (Number(sl.denivele_m) || 0) + ' m de D+, il faut au moins ' + Math.round(0.8 * w.dplus) + ' m (80 % de ' + w.dplus + ' m)');
+        const avant = ctx.seances.filter(x => x.date < sl.date && x.date >= addDays(sl.date, -30)).concat(seances.filter(x => String(x.date) < sl.date && String(x.date) >= addDays(sl.date, -30)));
+        const M = Math.max(0, ...avant.map(km)) || t.sl0;
+        if (M > 0 && d > P.HAUSSE * M + 0.25) err.push(quand + ' : sortie longue de ' + kmTxt(d) + ' km, plus de 110 % de la plus longue des 30 jours d\'avant (' + kmTxt(M) + ' km)');
       }
-    }
+      if (w.qualite && !sem.some(intense)) err.push(quand + ' : au moins une séance d\'intensité modérée ou intense');
+    });
     return err;
   }
 
@@ -177,7 +208,7 @@
   async function accepter(ctx, prop, lundis) {
     const lignes = seancesDe(prop.reponse).filter(s => lundis.includes(lundiDe(s.date))).map(s => ({
       date: s.date, type: s.type, libelle: String(s.libelle).trim().slice(0, 100), duree_min: s.duree_min,
-      distance_km: Number(s.distance_km) > 0 ? Math.round(Number(s.distance_km) * 10) / 10 : null, intensite: s.intensite, description: String(s.description || '').trim().slice(0, 800) || null, origine: 'ia', etat: 'acceptee', course: null }));
+      distance_km: Number(s.distance_km) > 0 ? Math.round(Number(s.distance_km) * 10) / 10 : null, denivele_m: Number(s.denivele_m) >= 1 && Number(s.denivele_m) < 10000 ? Math.round(Number(s.denivele_m)) : null, intensite: s.intensite, description: String(s.description || '').trim().slice(0, 800) || null, origine: 'ia', etat: 'acceptee', course: null }));
     // Remplacer, pas ajouter : les séances de l'IA non faites de ces semaines partent avant l'écriture des nouvelles.
     const anciennes = aRemplacer(ctx, lundis).map(s => s.id);
     if (lignes.length && anciennes.length) { const { error } = await sb().from('seances').delete().in('id', anciennes); if (error) return error; }

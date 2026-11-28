@@ -37,6 +37,20 @@ module.exports = {
           const affutage = new Set(((corps.contexte && corps.contexte.semaines) || []).filter(w => w.phase === 'Affûtage').flatMap(w => w.jours.map(j => j.date)));
           r = Object.assign({}, r, { seances: r.seances.map(x => { const date = new Date(Date.parse(x.date) + decal * 864e5).toISOString().slice(0, 10); return Object.assign({}, x, { date }, affutage.has(date) ? { duree_min: Math.max(1, Math.round(x.duree_min * 0.45)) } : {}); }).filter(x => !interdits.has(x.date)) });
         }
+        // Comme la vraie IA : chaque semaine qui porte une trajectoire (§ 4.1) la suit (sortie longue et son D+, volume, qualité).
+        const trajs = ((corps.contexte && corps.contexte.semaines) || []).filter(w => w.trajectoire);
+        if (trajs.length && Array.isArray(r.seances)) {
+          r = Object.assign({}, r, { seances: r.seances.map(x => Object.assign({}, x)) });
+          trajs.forEach(w => {
+            const t = w.trajectoire, fin = new Date(Date.parse(w.lundi) + 6 * 864e5).toISOString().slice(0, 10);
+            const runs = r.seances.filter(x => x.type === 'run' && x.date >= w.lundi && x.date <= fin);
+            if (!runs.length) return;
+            const sl = runs[runs.length - 1], autres = runs.slice(0, -1), slKm = t.sortie_longue_km || 0;
+            if (slKm > 0 && autres.length) { sl.distance_km = slKm; sl.denivele_m = t.sortie_longue_dplus_m || 0; autres.forEach(x => { x.distance_km = Math.round((t.volume_km - slKm) / autres.length * 10) / 10; }); }
+            else runs.forEach(x => { x.distance_km = Math.round(t.volume_km / runs.length * 10) / 10; x.denivele_m = 0; });
+            if (t.seances_de_qualite) runs[0].intensite = 'moderee';
+          });
+        }
         const id = 'prop-' + d.appels.length;
         d.propositions.push({ id, utilisateur: moi, cree: '2026-10-20T10:00:00Z', bloc: corps.bloc, essai: corps.essai, statut: 'brute', motif: corps.motif || 'proposer', reponse: r });
         return { status: 200, body: { id, reponse: r } };
@@ -260,6 +274,59 @@ module.exports = {
       pb.push(egal([1, 0, []], [d8.analyses.length, await c8.p.locator('.cal-analyse-texte, .cal-msg:not(:empty)').count(), c8.erreurs], 'compte non pilote : analyse refusée, feuille refermée sans message'));
       await c8.ctx.close();
     }
+    return pb;
+  },
+
+  // Trajectoire du plan (spécification Préparation, § 4.1, jeu d'essai § 10) : Trail des Gorges, 3 sorties, Montagne, SL₀ 15 km, V₀ 30 km.
+  async preparationTrajectoire(nav, db0) {
+    const pb = [];
+    const { db, id } = jeuObjectif(db0);
+    const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.seances = []; d.propositions = []; d.profil_entrainement = [];
+    const { p, ctx, erreurs } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS);
+    await p.waitForSelector('.ps-saison');
+    const calc = (profil, modifs) => p.evaluate(([profil, modifs]) => {
+      const P = window.mrtPreparation, base = document.getElementById('saison').__ctx;
+      // 4 semaines avant le 19 octobre : 2 sorties de 15 km par semaine (V₀ 30 km, SL₀ 15 km).
+      const seances = [0, 1, 2, 3].flatMap(k => [2, 5].map(j => ({ id: 'f' + k + j, type: 'run', faite: true, date: P.addDays('2026-09-21', 7 * k + j), distance_km: 15 })));
+      const c = Object.assign({}, base, { profil, seances, semaines: modifs || [] });
+      const sx = P.planSaison(c).saisons.find(x => x.course.course === 'Trail des Gorges'), t = P.trajectoire(c, sx, '2026-10-20');
+      const ws = [...t.semaines.values()];
+      return { pic: t.slPic, ref: t.reference, sl: ws.map(w => w.sortieLongue), dplus: ws.map(w => w.dplus), vol: ws.map(w => w.volume), phases: ws.map(w => w.phase), hors: P.affutageHorsFin(sx).map(w => w.n) };
+    }, [profil, modifs]);
+    const r = await calc({ nb_sorties: 3, terrain: 'montagne' });
+    pb.push(egal([36, 61.5, [16.5, 18, 19.5, 13.5, 21, 23, 25, 17.5, 27.5, 30, 32, 22, 34, 36, 18, 0],
+      [420, 500, 580, 400, 670, 780, 900, 630, 1050, 1210, 1360, 930, 1510, 1680, 840, 0],
+      [33, 36, 39, 27, 42, 46, 50, 35, 55, 60, 64, 44.5, 68, 72, 35.5, 24.5]], [r.pic, r.ref, r.sl, r.dplus, r.vol],
+      'trajectoire du Trail des Gorges : sorties longues, D+, volumes, SLpic 36 km, référence d\'affûtage 61,5 km'));
+    const v = await calc({ nb_sorties: 3, terrain: 'vallonne' }), plat = await calc({ nb_sorties: 3, terrain: 'plat' }), q4 = await calc({ nb_sorties: 4, terrain: 'montagne' });
+    pb.push(egal([500, 0, [33, 36]], [Math.max(...v.dplus), Math.max(...plat.dplus), q4.vol.slice(0, 2)], 'terrain Vallonné : D+ à 500 m au plus ; Pas de dénivelé : 0 ; 4 sorties : 33 puis 36 km'));
+    // S4 réglée à la main en Affûtage : calculée en Allègement, signalée dans « Régler les phases ».
+    const modif = [{ course: id(3) || null, lundi: '2026-12-07', phase: 'affutage' }];
+    const m = await p.evaluate(m => { const c = document.getElementById('saison').__ctx; const g = c.courses.find(x => x.course === 'Trail des Gorges'); return m.map(x => Object.assign({}, x, { course: g.id })); }, modif);
+    const a = await calc({ nb_sorties: 3, terrain: 'montagne' }, m);
+    pb.push(egal(['deload', [4], 13.5], [a.phases[3], a.hors, a.sl[3]], 'affûtage en S4 : calculé en Allègement'));
+    await p.evaluate(m => { const c = document.getElementById('saison').__ctx; c.semaines = m; window.mrtPreparation.ouvrirPreparer(c, m[0].course); }, m);
+    await p.waitForSelector('.cal-preparer');
+    pb.push(egal(true, sansInsecable(await p.textContent('.cal-preparer')).includes('Affûtage seulement en fin de préparation : la semaine 4 sera allégée.'), '« Régler les phases » : message de l\'affûtage hors fin de préparation'));
+    // Garde-fous de la trajectoire, au 20 octobre (bloc du 16 novembre au 13 décembre ; S6 : 21 au 27 décembre, hors bloc).
+    const gf = await p.evaluate(() => {
+      const P = window.mrtPreparation, base = document.getElementById('saison').__ctx;
+      const seances = [0, 1, 2, 3].flatMap(k => [2, 5].map(j => ({ id: 'f' + k + j, type: 'run', faite: true, date: P.addDays('2026-09-21', 7 * k + j), distance_km: 15 })));
+      const c = Object.assign({}, base, { profil: Object.assign({}, base.profil || {}, { nb_sorties: 3, terrain: 'montagne', jours_course: [2, 4, 7], jours_renfo: [] }), seances });
+      const s = (date, km, dplus, intensite) => ({ date, type: 'run', libelle: km > 15 ? 'Sortie longue' : 'Endurance', duree_min: Math.round(km * 6), distance_km: km, denivele_m: dplus, intensite: intensite || 'facile' });
+      // Semaine du 21 décembre (S6, Base, hors récupérations) : 46 km, sortie longue de 23 km et 780 m ; 21 km le 6 décembre (30 jours d'avant).
+      c.seances = seances.concat([{ id: 'p6', type: 'run', faite: false, origine: 'saisie', date: '2026-12-06', distance_km: 21 }]);
+      const g = l => window.mrtSeancesIA.gardeFous({ recommandation: '', seances: l }, c, '2026-12-14');
+      const r1 = g([s('2026-12-22', 11.5), s('2026-12-24', 11.5), s('2026-12-27', 23, 780)]);
+      const r2 = g([s('2026-12-22', 11.5), s('2026-12-24', 11.5), s('2026-12-27', 23, 300)]);
+      const r3 = g([s('2026-12-22', 17), s('2026-12-24', 17), s('2026-12-27', 23, 780)]);
+      const r4 = g([s('2026-12-22', 10), s('2026-12-24', 10), s('2026-12-27', 26, 880)]);
+      return [r1, r2, r3, r4];
+    });
+    pb.push(egal([0, true, true, true], [gf[0].length, gf[1].some(x => /D\+/.test(x)), gf[2].some(x => /km, il faut 46 km/.test(x)), gf[3].some(x => /plus de 110 %/.test(x))],
+      'garde-fous : semaine conforme acceptée ; D+ trop faible, volume hors des 10 %, sortie longue au-delà de 110 % refusés'));
+    pb.push(egal([], erreurs, 'trajectoire, erreurs JavaScript'));
+    await ctx.close();
     return pb;
   },
 };

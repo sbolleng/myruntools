@@ -8,7 +8,7 @@
 //   Une réadaptation (relancée par l'utilisateur après l'analyse d'une séance) ne compte pas dans le plafond.
 //   POST { mode: 'analyse', contexte: {…} } : l'analyse d'une séance faite (fiche complète, retour de l'utilisateur, 4 dernières semaines) ;
 //     → 200 { analyse: 'texte de 1 000 caractères au plus', adapter: true | false } ; rien n'est rangé dans « propositions », rien ne compte dans le plafond.
-//     → 200 { id, reponse: { recommandation, seances: [{ date, type, libelle, duree_min, distance_km, intensite }] } }
+//     → 200 { id, reponse: { recommandation, seances: [{ date, type, libelle, duree_min, distance_km, denivele_m, intensite }] } }
 //     → 401 (pas connecté), 403 { code: 'reserve' } (pas pilote), 429 { code: 'plafond', prochaine }, 502 { code: 'ia' | 'refus' }
 // Réglages (secrets de la fonction, dans le tableau de bord de Supabase ; jamais dans le dépôt) :
 //   ANTHROPIC_API_KEY  la clé de l'API d'Anthropic
@@ -73,7 +73,7 @@ const SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['date', 'type', 'libelle', 'duree_min', 'distance_km', 'intensite', 'description'],
+        required: ['date', 'type', 'libelle', 'duree_min', 'distance_km', 'denivele_m', 'intensite', 'description'],
         properties: {
           date: { type: 'string', description: 'AAAA-MM-JJ' },
           type: { type: 'string', enum: ['run', 'renfo'] },
@@ -81,6 +81,7 @@ const SCHEMA = {
           description: { type: 'string', description: 'Déroulé de la séance, une étape par ligne, 800 caractères au plus ; toujours renseigné (au moins trois lignes pour une endurance simple)' },
           duree_min: { type: 'integer' },
           distance_km: { type: 'number', description: '0 pour une séance sans distance (renforcement)' },
+          denivele_m: { type: 'integer', description: 'Dénivelé positif prévu en mètres ; 0 sans dénivelé' },
           intensite: { type: 'string', enum: ['facile', 'moderee', 'intense'] }
         }
       }
@@ -89,15 +90,17 @@ const SCHEMA = {
 };
 
 const CONSIGNES = `Tu es un entraîneur de course à pied et de trail. Tu proposes les séances d'un bloc de 4 semaines pour un coureur, en français.
-Le contexte (JSON) donne : la phase de chaque semaine (base, développement, affûtage, allègement, récupération, entretien), calculée par des règles que tu ne changes jamais ; les repères de certains jours ; les courses du bloc (rôle Objectif, Préparatoire ou Plaisir ; format, distance, D+) ; le profil du coureur ; ses séances des 4 dernières semaines.
+Le contexte (JSON) donne : la phase de chaque semaine (base, développement, affûtage, allègement, récupération, entretien) et sa trajectoire (volume, sortie longue et son D+, séances de qualité), calculées par des règles que tu ne changes jamais ; les repères de certains jours ; les courses du bloc (rôle Objectif, Préparatoire ou Plaisir ; format, distance, D+) ; le profil du coureur ; ses séances des 4 dernières semaines.
 Règles impératives :
 - Une séance seulement les jours disponibles du profil ; aucune séance le jour d'une course ni un jour de repos.
 - Les jours de récupération : seulement des séances d'intensité facile.
 - Les jours allégés : une séance courte et facile au plus.
-- Semaines d'affûtage : volume (somme des durées) réduit de 41 à 60 % par rapport à la moyenne des 3 semaines d'avant, intensité et nombre de séances maintenus.
+- Semaines d'affûtage : volume réduit de 41 à 60 % par rapport à la moyenne des 3 semaines qui précèdent l'affûtage (la trajectoire le chiffre), intensité et nombre de séances maintenus.
 - Semaines d'allègement : volume nettement réduit. Base : surtout de l'endurance facile. Développement : une à deux séances de qualité par semaine. Entretien : volume stable, une séance de qualité.
 - Respecte le nombre de séances de renforcement par semaine du profil ; la sortie longue le jour prévu par le profil.
-- Pars du volume récent du coureur et progresse prudemment.
+- Trajectoire : chaque semaine du contexte peut porter sa « trajectoire », calculée par des règles que tu ne changes jamais. Respecte-la : volume de la semaine (somme des distances de course) à 10 % près ; sortie longue à la distance indiquée (de - 15 % à + 5 %), avec au moins 80 % de son D+ (en côte ou sur un parcours vallonné ; marche active en montée possible) ; sans dépasser le plafond de durée de la sortie longue de l'Objectif (si la distance ne tient pas dans ce plafond, raccourcis-la au plafond) ; les séances de qualité demandées (affûtage : courtes, rappel d'allure de course au plus tard 3 jours avant). Une sortie ne dépasse jamais de plus de 10 % la plus longue des 30 jours d'avant.
+- Sans trajectoire (hors préparation) : pars du volume récent du coureur et progresse prudemment.
+- denivele_m : le D+ prévu de chaque séance de course ; 0 pour le renforcement.
 - distance_km : 0 pour une séance de renforcement.
 - description : le déroulé de la séance, une étape par ligne, 800 caractères au plus, sans numéro (le site les numérote), par exemple « Courir 20 min en endurance facile », « 3 x 12 min à allure semi, 5 min de récupération entre chaque », « 5 min de retour au calme ». Donne une allure ou une fréquence cardiaque seulement si le profil fournit un repère (VMA, temps sur 10 km, semi ou marathon, FC max) pour la calculer ; sinon décris l'effort (facile, soutenu, dur). Toujours renseignée, jamais vide : même une endurance simple a au moins trois lignes (par exemple « 5 min de footing très lent pour s'échauffer », « Courir 35 min en endurance facile, à une allure où tu peux parler », « 5 min de retour au calme et étirements légers ») ; un renforcement liste ses exercices avec séries et répétitions.
 - Le libellé commence toujours par un de ces noms, écrit exactement ainsi : Endurance, Décrassage, Sortie longue, Seuil, Fractionné, Côtes (course à pied) ou Renforcement (renforcement) ; le détail éventuel suit après « : » (ex. « Fractionné : 6 x 800 m »). Aucun autre nom.
