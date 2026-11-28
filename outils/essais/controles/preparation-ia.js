@@ -308,6 +308,10 @@ module.exports = {
     await p.evaluate(m => { const c = document.getElementById('saison').__ctx; c.semaines = m; window.mrtPreparation.ouvrirPreparer(c, m[0].course); }, m);
     await p.waitForSelector('.cal-preparer');
     pb.push(egal(true, sansInsecable(await p.textContent('.cal-preparer')).includes('Affûtage seulement en fin de préparation : la semaine 4 sera allégée.'), '« Régler les phases » : message de l\'affûtage hors fin de préparation'));
+    // Enregistrer les phases : la saison a changé (plan_maj), tout le plan sera refait.
+    await p.click('.cal-preparer [data-act="enregistrer"]');
+    await p.waitForFunction(() => !document.querySelector('.cal-preparer'));
+    pb.push(egal(true, d.ecritures.some(x => x.table === 'preferences' && x.corps && x.corps.plan_maj), 'phases enregistrées : la saison a changé, le plan sera refait en entier'));
     // Garde-fous de la trajectoire, au 20 octobre (bloc du 16 novembre au 13 décembre ; S6 : 21 au 27 décembre, hors bloc).
     const gf = await p.evaluate(() => {
       const P = window.mrtPreparation, base = document.getElementById('saison').__ctx;
