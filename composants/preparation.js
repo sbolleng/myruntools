@@ -305,7 +305,8 @@
           reference = prec.length ? prec.reduce((a, b) => a + b, 0) / prec.length : v0;
         }
         const derniere = w.lundi === lundiDe(sx.jourJ);
-        vol = bas05((derniere ? AFFUTAGE[1] : AFFUTAGE[0]) * reference);
+        // Semaine du jour J : arrondi au 0,5 km supérieur, pour rester à 40 % au moins de la référence.
+        vol = derniere ? Math.ceil(AFFUTAGE[1] * reference * 2 - 1e-9) / 2 : bas05(AFFUTAGE[0] * reference);
         sl = derniere ? 0 : bas05(0.5 * slPic); facteur = 1; qualite = 1;
       }
       let dplus = Math.min(plafondD, d10(sl * densite * facteur));
