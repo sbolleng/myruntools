@@ -99,18 +99,16 @@
 .nu-repas-d { display: flex; align-items: center; gap: 0.5rem; }
 
 /* Bloc Nutrition d'En un coup d'œil : bilan, barre, puis trois jauges simplifiées sur une ligne */
-.nu-ac-bilan { margin: 0 0 0.4rem; white-space: nowrap; font-size: var(--t-texte); color: var(--muted); }
+.nu-ac-bilan { margin: 0 0 0.4rem; font-size: var(--t-texte); color: var(--muted); }
 .nu-ac-kcal { font-family: 'Space Mono', monospace; font-size: var(--t-nom); font-weight: 700; color: var(--accent); }
 .nu-ac-bilan[data-etat="alerte"] .nu-ac-kcal { color: var(--red); }
 .nu-ac-barre { display: block; height: 0.5rem; overflow: hidden; background: var(--champ); border-radius: 999px; }
 .nu-ac-barre span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
 .nu-ac-barre span.is-alerte { background: var(--red); }
-.nu-ac-ligne { display: flex; align-items: center; gap: 0.8rem; }
-.nu-ac-ligne .nu-ac-bilan { flex: none; margin: 0; }
-.nu-ac-ligne .nu-ac-barre { flex: 1; min-width: 3rem; }
-.nu-ac-macros { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; margin-top: 0.6rem; font-size: var(--t-second); color: var(--text); }
-.nu-ac-macro abbr { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); color: var(--muted); text-decoration: none; }
-.nu-ac-macro[data-etat="alerte"] { color: var(--red); }
+.nu-ac-anneaux { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.9rem; }
+.nu-ac-anneaux .nu-anneau { width: 64px; height: 64px; }
+.nu-ac-anneaux .nu-anneau-v { font-size: var(--t-second); }
+.nu-ac-anneaux .nu-jauge-besoin { display: none; }
 
 /* L'activité se détache des repas : un espace et un filet plein avant elle. */
 .nu-journal .nu-activites { margin-top: 1.6rem; padding-top: 1rem; border-top: 2px solid var(--border); }

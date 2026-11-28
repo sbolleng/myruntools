@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 0.89 · 28 novembre 2026 · [Retour au sommaire](README.md) · Météo précisée (§ 5.4) : « D'habitude » (10 années passées) dès qu'une course est datée, prévision à J-15, ligne du sommet pour un trail avec tracé ; dans la carte Prochaine course d'En un coup d'œil et dans la fiche de la course.
+Version 0.90 · 28 novembre 2026 · [Retour au sommaire](README.md) · Météo construite dans la carte Prochaine course d'En un coup d'œil (§ 5.4) ; la fiche de la course suivra.
 
 ## 1. Rôle
 
@@ -635,12 +635,12 @@ Aucune lecture automatique des résultats officiels : les sites de chronométrag
 
 ### 5.4 Météo du jour J
 
-Un seul composant, à deux places : la carte **Prochaine course** d'En un coup d'œil ([spécification générale](specification-generale.md), § 5 bis, n° 21 à 25) et la **fiche de la course**, sous le compte à rebours (13) ; un toucher l'y déplie en heure par heure sur la durée prévue (décidé le 28 nov. 2026). Le jour J, elle est ouverte d'office (§ 5 ter de la spécification générale).
+Un seul composant, à deux places : la carte **Prochaine course** d'En un coup d'œil ([spécification générale](specification-generale.md), § 5 bis, n° 21 à 25) et la **fiche de la course**, sous le compte à rebours (13) ; un toucher l'y déplie en heure par heure sur la durée prévue (décidé le 28 nov. 2026). Le jour J, elle est ouverte d'office (§ 5 ter de la spécification générale). **Construite** (28 nov. 2026, `composants/meteo.js`) dans la carte d'En un coup d'œil, sous ses trois lignes, après un filet ; la fiche de la course est le lot suivant.
 
 - **Conditions** : une course à venir, datée au jour (pas « mois seulement »), avec ses coordonnées. Sans heure de départ : la journée (« Météo du jour », températures mini et maxi). Sans coordonnées : rien, pas de trou.
 - **Source** : Open-Meteo, gratuit, sans clé : prévision (modèle européen ECMWF quand il couvre l'échéance) et archives (réanalyse ERA5, depuis 1940).
 - **D'habitude** (23) : dès que la course remplit les conditions, quelle que soit l'échéance. Les 10 dernières années complètes, à la même date à trois jours près (70 jours), à l'heure du départ : « le plus souvent entre 1° et 9° » (températures entre le 10e et le 90e centile), « pluie 3 jours sur 10 » (jours avec au moins 1 mm sur la durée prévue), vent moyen. Ces chiffres ne changent pas : calculés une fois, gardés sur l'appareil (`mrt-meteo-hab`, par course, date et coordonnées) ; recalculés si la date ou le lieu changent.
-- **Prévue** (22) : à partir de **J-15** (horizon du service). Ciel (picto), température et ressentie à l'heure du départ, plus forte probabilité de pluie sur la durée prévue, vent moyen et rafales.
+- **Prévue** (22) : à partir de **J-15** (horizon du service). Le ciel en un mot (« Couvert », « Averses »), température et ressentie (si elle diffère) à l'heure du départ, plus forte probabilité de pluie sur la durée prévue, vent moyen, et les rafales quand elles dépassent le vent de plus de 10 km/h. Sans heure de départ : la journée (températures mini et maxi, vent moyen).
 - **Durée prévue** : l'objectif quand c'est un temps (« 02:45:00 ») ; sinon l'heure du départ seule.
 - **Au sommet** (25) : pour une course avec tracé GPX dont le point le plus haut dépasse le départ de 300 m ou plus : « Au sommet (2 100 m) », température et vent prévus (ou d'habitude avant J-15) à ce point et à cette altitude, à l'heure du départ. Le point le plus haut est lu une fois dans le tracé et gardé sur l'appareil.
 - **Fiabilité** (24), en Texte discret : de J-15 à J-8 « Tendance à 12 jours, encore incertaine » (le nombre de jours suit l'échéance) ; de J-7 à J-2 « Prévision du jeu. 3 déc. à 14 h » ; J-1 et jour J « Mise à jour à 7 h 40 ».

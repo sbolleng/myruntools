@@ -31,7 +31,7 @@ La liste de tous les outils et services de MyRunTools : à quoi chacun sert, où
 | Google Fonts | `fonts.googleapis.com`, `fonts.gstatic.com` | Polices Space Grotesk et Space Mono | Utilisé |
 | jsDelivr | `cdn.jsdelivr.net` | Bibliothèque `supabase-js` (version 2.45.4) | Utilisé |
 | cdnjs | `cdnjs.cloudflare.com` | Leaflet 1.9.4 (carte) | Utilisé |
-| Open-Meteo | `open-meteo.com` | Météo du jour J (gratuit, sans clé) | Prévu |
+| Open-Meteo | `open-meteo.com` | Météo d'une course : prévision à J-15 (`api.open-meteo.com`), archives sur 10 ans (`archive-api.open-meteo.com`) ; gratuit, sans clé | En service (En un coup d'œil) |
 
 Les crédits et licences sont dans les mentions légales ([spécification générale](specification-generale.md), § 11 bis, M8).
 

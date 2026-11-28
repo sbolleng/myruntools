@@ -186,7 +186,7 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 | Bloc | Contenu | Par défaut |
 | --- | --- | --- |
 | Demain et 7 jours | Une ligne « Demain · » et la première séance du lendemain (ou « rien de prévu »), puis le lien « 7 jours › », qui déplie la synthèse des sept prochains jours (ancien « Cette semaine ») | Affiché |
-| Nutrition | Seulement quand le module Nutrition est au menu : calories (mangé / besoin) et leur jauge sur une ligne, puis protéines, glucides et lipides en texte sur une ligne (27 : « P 6/98 g · G 76/265 g · L 1/59 g », mangé / minimum de la cible, au-delà du maximum en Alerte) ; « Détail › » vers la page | Affiché |
+| Nutrition | Seulement quand le module Nutrition est au menu : calories (mangé / besoin) et leur jauge sur une ligne, puis protéines, glucides et lipides en petits anneaux, sur une ligne (27, [Nutrition](module-nutrition-specification.md), § 4.7) ; « Détail › » vers la page | Affiché |
 | Prochaine course | Carte compacte de la prochaine course confirmée datée d'aujourd'hui ou plus tard (une course passée sans résultat attend dans Aujourd'hui), toute la carte en lien vers la course : nom et compte à rebours (« 17 j », « Aujourd'hui ») ; date, heure et lieu ; distance, D+, objectif et inscription sur une ligne ; puis « Puis : » et la course confirmée suivante, en lien (28) ; **météo** ([Objectif](module-objectif-specification.md), § 5.4) ; logistique sur une ligne (logement, transport, matos x / n) ; de J-5 au jour de la course, « Ta course approche » ([Logistique](module-logistique-specification.md), § 3.3) | Affiché |
 | Dernière course | Nom, date, temps (hh:mm:ss) et allure de la dernière course courue ; son nom ouvre son résultat ; lien vers le Palmarès. Non choisi : un lien « Dernière course › » en bas de page (son résultat) | Lien |
 | Pense-bête | Notes perso · bientôt : jamais affiché avant d'être construit (les rappels d'inscription sont dans Aujourd'hui) | — |
@@ -214,7 +214,7 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 │ (9) Fractionné 10×400 · 1 h              │
 ├──────────────────────────────────────────┤
 │ (11) 1 450 / 2 300 kcal ▬▬▬░  Détail ›   │  Nutrition au menu seulement
-│ (27) P 60/98 g · G 180/265 g · L 40/59 g │
+│ (27) ◯ Protéines  ◯ Glucides  ◯ Lipides  │
 ├──────────────────────────────────────────┤
 │ (13) Prochaine course        Ma saison › │
 │ (14) Trail du Lac · Le Tour du Lac  17 j │
@@ -246,7 +246,7 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 | 21–25 | Météo | Voir [Objectif](module-objectif-specification.md), § 5.4 | Dans la carte, sous 15 | Libellé ; valeurs en Texte ; 24 en Texte discret |
 | 17 | Lien | « Dernière course › » (sans son bloc) | Bas de page | `mrt-lien` |
 | 26 | Calendrier | « Calendrier › » | Titre d'Aujourd'hui, à droite | `mrt-lien` |
-| 27 | Protéines, glucides, lipides | « P 6/98 g · G 76/265 g · L 1/59 g » | Bloc Nutrition, sous les calories | Lettre en libellé, valeurs en Texte ; Alerte au-delà du maximum |
+| 27 | Protéines, glucides, lipides | Trois petits anneaux, « Reste 92 g » | Bloc Nutrition, sous les calories | Anneaux de la page Nutrition, 64 px |
 | 28 | Puis | « Puis : Corrida de Noël › » | Sous la carte Prochaine course | Texte discret, nom en `mrt-lien` |
 | 18, 19 | Barre d'ajout | « Ajouter une séance », « Ajouter un repas » | Collée en bas (téléphone) | Secondaire et principal ; fond de la page, filet Bordure en haut |
 
