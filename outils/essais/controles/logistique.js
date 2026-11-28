@@ -76,6 +76,9 @@ module.exports = {
     // 4. Carte : drapeau du départ, deux maisons ; survol d'un logement : son repère s'allume.
     await o.p.waitForSelector(P + '.lg-pin.is-course');
     pb.push(egal([1, 2], [await o.p.locator(P + '.lg-pin.is-course').count(), await o.p.locator(P + '.lg-pin.is-option').count()], 'carte : drapeau du départ, logements en maisons'));
+    // La carte passe sous la barre fixe de la feuille (crayon, croix), jamais dessus.
+    await o.p.evaluate(() => { const b = document.querySelector('.pc-barre'), m = document.querySelector('#logistique .lg-plan'); m.scrollIntoView({ block: 'start' }); document.querySelector('.mc-panneau').scrollBy(0, -10); });
+    pb.push(egal(true, await o.p.evaluate(() => { const b = document.querySelector('.pc-barre .pc-fermer').getBoundingClientRect(); const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!e && !!e.closest('.pc-barre'); }), 'carte : sous la barre fixe (la croix reste au-dessus)'));
     await o.p.hover(P + '.lg-cartes[data-r="logement"] .lg-carte:nth-child(2)');
     pb.push(egal(1, await o.p.locator(P + '.lg-pin.is-allume').count(), 'survol d\'un logement : son repère s\'allume'));
     // 5. Confirmer un logement : « Passer les autres … en Non retenu ? » ; « Les garder » : l'option reste, en tirets.
