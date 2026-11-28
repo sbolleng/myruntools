@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Dossard « Ouverture à renseigner » (lien vers la fiche). Avant : Logistique 0.8, un seul bloc modifiable sur la page et dans la fiche (carte d'office, options en tirets, « garder les autres options ? », matos sur une ligne, crayon vers la zone regardée). Avant : Logistique 0.7 et 0.6 (évolution 054) ; plus d'« Autres sports » (052, 053).
+- Dernier lot : Préparation 3.20, trajectoire du plan spécifiée (§ 4.1 : volume, sortie longue et D+ par semaine, calculés par le site ; affûtage sur référence fixe). Avant : Dossard « Ouverture à renseigner » ; Logistique 0.8.
 - En suspens : plafond de l'IA, droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : priorité n° 22 (FC et plan), puis pas à pas ludique (n° 23) ; renforcement dans Mon plan (`docs/README.md`).
+- Prochaine étape : valider les chiffres de la trajectoire (Préparation § 9) puis la construire (n° 24) ; ensuite FC et plan (n° 22), pas à pas ludique (n° 23).

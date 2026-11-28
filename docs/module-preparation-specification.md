@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.19 · 27 novembre 2026 · [Retour au sommaire](README.md) · Feuille « Effort et sensations » aérée (ressenti d'abord, réalisé, commentaire ; FC repliée) ; une séance prise d'avance se marque faite aujourd'hui.
+Version 3.20 · 28 novembre 2026 · [Retour au sommaire](README.md) · Trajectoire du plan calculée par le site (§ 4.1) : volume, sortie longue et D+ de chaque semaine, que l'IA suit bloc après bloc ; affûtage sur une référence fixe, avec une séance de qualité maintenue.
 
 ## 1. Rôle
 
@@ -51,8 +51,11 @@ Le rôle Objectif intermédiaire disparaît : les courses qui l'avaient passent 
 | Récupération après une course | Un jour sans séance intense par mile couru (1,609 km), arrondi au jour le plus proche, pour tous les rôles | [Trainingplan.dev](https://www.trainingplan.dev/blog/posts/post-race-recovery), [Marathon Handbook](https://marathonhandbook.com/how-many-days-to-take-off-after-a-half-marathon/) |
 | Distance d'un trail | En **km-effort** : distance + D+ / 100 | Proposition du module, validée le 8 novembre 2026 (aucune règle publiée trouvée) |
 | Espacement de deux Objectifs | 12 semaines au moins ; une à deux grandes courses par an (un à trois ultras) | [Coach Parry](https://blog.coachparry.com/how-many-marathons-should-you-run-in-a-year-the-truth/), [CTS Trainright](https://trainright.com/how-many-ultramarathons-should-your-race/) |
+| Hausse d'une séance (trajectoire, § 4.1) | Une séance ne dépasse pas de plus de 10 % la plus longue des 30 jours d'avant | [Frandsen, Nielsen et al., BJSM 2025](https://blogs.bmj.com/bjsm/?p=11751) (5 205 coureurs : risque de blessure accru au-delà ; la hausse d'une semaine à l'autre et le rapport charge aiguë / chronique prédisent mal) ; étude d'observation |
+| Plus longue sortie d'une préparation | 80 % de la distance de l'Objectif ; plafond de durée selon le format (§ 4.1) | Plans publiés de 30 km : 70 à 90 % de la distance, ou 2 h 30 à 3 h ([Runnea](https://www.runnea.co.uk/articles/running-training/trail-running-training-plan-kilometers-16098/), [TrainingPeaks](https://www.trainingpeaks.com/training-plans/running/trail/tp-576795/30k-trail-running-training-plan-competitive-28w-en), [U-Trail](https://www2.u-trail.com/entrainement-30km/)) ; 80 % retenu au milieu de la fourchette, **à valider** |
+| D+ de la sortie longue | Tendre vers la densité de D+ de la course (m par km) à l'approche de la course | [Higher Running](https://higherrunning.substack.com/p/training-considerations-for-mountain), [UltraRunning](https://ultrarunning.com/featured/planning-for-race-season/) (aucun pourcentage publié) |
 
-Seul l'affûtage repose sur des études scientifiques ; les autres valeurs viennent de sites d'entraîneurs. Ce sont des points de départ, à ajuster à l'usage.
+Seuls l'affûtage et la hausse d'une séance reposent sur des études scientifiques ; les autres valeurs viennent de sites d'entraîneurs ou de choix du module (§ 4.1). Ce sont des points de départ, à ajuster à l'usage.
 
 ### 3.3 Récupération
 
@@ -116,6 +119,31 @@ La distance est celle de la course (les sources parlent en kilomètres réels, p
 - **Saison raccourcie** (Objectifs trop proches) : elle garde son affûtage, puis le allègement, puis le développement ; la base est réduite en premier.
 - **Phases hors préparation** : **Récupération** (§ 3.3) et **Entretien** ; deux phases nouvelles, à côté de Base, Développement, Affûtage et Allègement. Récupération a sa couleur (fond, liseré, légende du Calendrier) ; Entretien n'en a pas : pas de fond au Calendrier, nommée seulement dans la frise et les semaines de la page. Après le dernier Objectif et sa récupération, plus de phase.
 - **Insertion des courses** : un mini-affûtage, un repos la veille ou une récupération ne changent pas la phase de la semaine ; ils s'appliquent aux jours concernés, et l'IA en tient compte (§ 6).
+
+### 4.1 Trajectoire du plan (28 novembre 2026)
+
+**Pourquoi.** L'IA écrit le plan par blocs de 4 semaines ; chaque bloc ne voit que les 4 semaines d'avant. Sans fil conducteur, un plan peut atteindre son plus gros volume dès la semaine 3, puis redémarrer plus bas, garder des sorties longues trop courtes à l'approche de la course et ne jamais travailler le dénivelé. La **trajectoire** fixe, pour toute la préparation, les chiffres de chaque semaine ; l'IA remplit ensuite chaque bloc en les suivant (§ 6). Elle se calcule par des règles, sans IA, et n'est jamais rangée.
+
+**Entrées** : la distance R (km) et le D+ de l'Objectif ; les phases de sa préparation (§ 4) ; du profil (§ 5.2), le nombre de sorties par semaine et les terrains d'entraînement ; des séances faites, la plus longue des 30 derniers jours (SL₀, km) et la distance moyenne des 4 dernières semaines (V₀). À défaut de séances faites : SL₀ et V₀ tirés des tranches du profil, à la borne basse (« 20 à 40 km » : 20 km ; « 1 h 30 à 2 h » : 1 h 30 à l'allure d'endurance du repère d'allure, ou à 8 km/h sans repère).
+
+**Pour chaque semaine** : volume (km), sortie longue (km) et son D+ (m). Arrondis : distances à 0,5 km inférieur, D+ à 10 m.
+
+| Règle | Valeur | Origine |
+|---|---|---|
+| Sortie longue visée (SLpic) | 80 % de R, arrondi à 0,5 km | § 3.2 |
+| Plafond de durée de la sortie longue | Trail court, 10 km, semi : 3 h ; Trail long, marathon : 4 h ; Ultra-trail : 5 h | Choix du module, **à valider** (3 h publié pour un 30 km ; au-delà, aucune source) |
+| Semaine de charge (Base, Développement) | Sortie longue : la plus petite de trois valeurs : SLpic ; 110 % de la plus longue des 4 semaines d'avant (faite ou visée) ; la progression linéaire de SL₀ à SLpic, atteint la dernière semaine de charge avant l'affûtage | § 3.2 (10 % sur 30 jours) |
+| D+ de la sortie longue | Sortie longue × densité de D+ de la course (D+ / R) × un facteur qui monte de 50 % (première semaine de charge) à 100 % (dernière) ; plafonné par le terrain du profil : Pas de dénivelé 0, Petites côtes 50 m, Vallonné 500 m, Montagne sans plafond | § 3.2 ; facteur : choix du module, **à valider** |
+| Volume d'une semaine de charge | Sortie longue / part de la sortie longue : 50 % pour 3 sorties ou moins, 40 % pour 4, 33 % pour 5 ou plus ; jamais plus de 110 % de la semaine de charge d'avant (de V₀ pour la première) | Choix du module, **à valider** (repère : plans publiés de 33 km à 3 sorties, sortie longue de la moitié du volume) |
+| Allègement | Volume et sortie longue : 70 % de la semaine de charge d'avant ; même facteur de D+ | Choix du module, **à valider** |
+| Affûtage | Référence fixe : moyenne des volumes des 3 semaines **qui précèdent la première semaine d'affûtage** (plus de moyenne glissante, qui faisait s'additionner les baisses). 1re semaine : 58 % de la référence, sortie longue de 50 % de SLpic ; semaine du jour J : 40 % de la référence, course non comptée, pas de sortie longue | § 3.2 (Bosquet : réduction de 41 à 60 %, intensité et fréquence maintenues) |
+| Affûtage hors fin de préparation | Une semaine réglée à la main en Affûtage qui n'appartient pas à la suite des dernières semaines se calcule comme un Allègement ; « Régler les phases » le signale (« Affûtage seulement en fin de préparation : cette semaine sera allégée. ») | Choix du module |
+| Séances de qualité | Développement : une à deux par semaine ; trail : au moins une sur deux en côtes. Affûtage : **une** séance de qualité courte par semaine, la semaine du jour J comprise (rappel d'allure, au plus 3 jours avant) | § 3.2 (intensité maintenue) |
+| Course dans le plan | Une Préparatoire compte comme la sortie longue de sa semaine (sa distance, son D+) ; une Plaisir n'en tient pas lieu | Choix du module |
+
+**Revue et mise à jour** : à chaque revue (§ 6), la trajectoire se recalcule depuis la semaine en cours avec les séances faites (SL₀ et V₀ réels) ; une semaine manquée ne se rattrape pas, la progression repart de ce qui a été fait. Les semaines passées ne changent pas.
+
+**Exemple** (illustration, pas une donnée d'essai) : trail de 33 km et 1 100 m de D+, 15 semaines (Développement, allègement en S3, S7, S11, affûtage S14 et S15), 3 sorties, terrain Montagne, SL₀ 18 km, V₀ 30 km. SLpic 26,5 km ; sorties longues 18,5 · 19,5 · 13,5 · 20,5 · 21 · 22 · 15 · 23 · 23,5 · 24,5 · 17 · 25,5 · **26,5** (S13, 880 m D+) · 13 · course ; volume de 33 km (S1) à 53 km (S13), puis 26,5 et 18 km.
 
 ## 5. Page Mon plan
 
@@ -374,14 +402,16 @@ Trois blocs (ressenti, réalisé, commentaire) séparés d'un filet.
 - **Unité** : un bloc de 4 semaines par appel. Le plan est proposé **en entier**, bloc après bloc, de la semaine en cours à la semaine de l'Objectif (6 blocs au plus, la revue ajoute la suite) : chaque bloc s'écrit aussitôt et sert d'historique au suivant (ses séances à venir sont signalées « prévue, pas encore passée »). Seule la première proposition compte pour le plafond ; les suivantes sont de motif « readaptation » (hors plafond). L'attente se passe sur le récapitulatif de « Construire mon plan » (« MyRunTools prépare tes séances… (bloc 2 sur 5) »). Si un bloc échoue, le plan s'arrête là avec le message habituel ; les blocs manquants sont proposés à la prochaine arrivée sur Mon plan. Quitter la page en route laisse le bloc en cours « en attente » : à l'arrivée suivante il est écrit sans nouvel appel, puis les blocs manquants sont proposés.
 - **Revue** (20 novembre 2026) : à l'arrivée sur Mon plan, quand la proposition qui couvre la semaine en cours date de 4 semaines ou plus, les 4 prochaines semaines sont refaites avec ce qui a été fait (réadaptation, hors plafond ; « MyRunTools révise tes prochaines semaines… ») ; les séances saisies et les faites ne bougent pas.
 - **Mise à jour** (20 novembre 2026, remplace « Refaire ») : quand la **saison** (un rôle donné, une course ajoutée ou retirée : date `plan_maj` des préférences) ou le **profil d'entraînement** (date `maj`) a changé après la dernière proposition, le plan est refait **en entier**, de la semaine en cours à l'Objectif, bloc après bloc (« MyRunTools met à jour ton plan… (bloc 2 sur 5) »), à l'arrivée sur Mon plan ; depuis Mon plan, après un ajout de course ou à la fermeture de la feuille Mon profil. Hors plafond (motif « readaptation ») ; les séances saisies et les faites ne bougent jamais. Une seule tentative par état (saison, profil) : un échec ne se rejoue pas en boucle ; le message habituel s'affiche. Pendant que la feuille Mon profil est ouverte, rien ne se lance : une seule mise à jour à la fermeture.
-- **Ce qui est envoyé** : la trame du bloc (phases, jours de mini-affûtage, de repos et de récupération), les courses du bloc avec leur rôle, le profil, les séances des 4 semaines passées (faites ou non). Ni nom, ni adresse, ni nom de course ; les courses sont désignées par leur format, leur distance, leur D+ et leur rôle.
+- **Ce qui est envoyé** : la trame du bloc (phases, jours de mini-affûtage, de repos et de récupération), la **trajectoire** de ses semaines (§ 4.1 : volume, sortie longue et son D+, séances de qualité attendues) et la sortie longue visée de l'Objectif, les courses du bloc avec leur rôle, le profil, les séances des 4 semaines passées (faites ou non). Ni nom, ni adresse, ni nom de course ; les courses sont désignées par leur format, leur distance, leur D+ et leur rôle.
 - **Ce qui revient** : dans un format imposé, une recommandation pour le bloc (deux phrases courtes au plus ; le site n'en montre jamais plus de deux) et la liste des séances (date, type, libellé, durée, distance, intensité).
 - **Garde-fous** (des règles, vérifiées par le site avant d'afficher) :
   - dates dans le bloc, type connu, libellé de 1 à 100 caractères, durée de 1 à 1 440 minutes ;
   - une course seulement un jour possible pour courir, un renforcement seulement un jour possible pour le renforcement ; pas plus de sorties ni de renforcements par semaine que prévu ; aucune séance un jour de course ni la veille d'une Plaisir (repos) ;
   - durées maximales respectées (séance, semaine) ;
   - séances faciles seulement pendant une récupération ;
-  - volume des semaines d'affûtage entre 40 et 59 % de la moyenne des 3 semaines d'avant (une réduction de 41 à 60 %), quand ces 3 semaines ont des durées connues.
+  - volume des semaines d'affûtage entre 40 et 59 % de la référence fixe de la trajectoire (§ 4.1 : moyenne des 3 semaines qui précèdent l'affûtage), et non plus des 3 semaines d'avant chacune ;
+  - trajectoire (§ 4.1, 28 novembre 2026), comparée en distance : volume de la semaine à ± 10 % du visé ; sortie longue à − 15 % / + 5 % de la visée, sauf si son plafond de durée est atteint ; jamais plus de 110 % de la plus longue séance des 30 jours d'avant ; D+ de la sortie longue au moins 80 % du visé ;
+  - au moins une séance d'intensité modérée ou intense par semaine d'affûtage et de développement.
 
   Les règles non respectées sont renvoyées à l'IA, en phrases courtes, pour qu'elle corrige.
 
@@ -410,7 +440,7 @@ Trois blocs (ressenti, réalisé, commentaire) séparés d'un filet.
 | Séance enrichie : durée (min), distance (km), intensité (facile, modérée, intense) ; origine (saisie, IA) ; état (proposée, acceptée) | Table `seances`, nouvelles colonnes (les séances existantes : saisies, acceptées) | Créée (évolution 024) |
 | Propositions : date, bloc, essai, modèle, jetons, statut, réponse | Table `propositions`, écrite par la fonction, lue par le site et la fonction (plafond) | Créée (évolution 025) |
 
-Ce qui se calcule n'est jamais rangé : préparations, phases non modifiées, jours de récupération, alertes.
+Ce qui se calcule n'est jamais rangé : préparations, phases non modifiées, jours de récupération, alertes, trajectoire (§ 4.1).
 
 ### 7.1 Remise à zéro d'un compte pilote
 
@@ -449,6 +479,7 @@ Irréversible : l'effort, les sensations, le réalisé et les analyses de l'IA p
 5. **Profil du coureur** (page « Mon profil », un onglet de plus : mesures, niveau, ma semaine, santé, connexions ; temps de référence saisi ou tiré du Palmarès).
 6. **Adaptation**. 6a **construit** (12 novembre 2026) : retour sur une séance, déplacer avec un conseil, détail dans les vues (§ 5.5), blessure en cours dans Mon profil, mention des données de santé ; évolution `034-retour-seance.sql`. 6b **construit** (12 novembre 2026) : réadaptation et historique (§ 6) ; évolution `035-motif-proposition.sql` ; fonction `proposer-seances` à recoller (motif, plafond hors réadaptation, consigne des retours).
 7. **Refonte de Mon plan, étape 1 : construire mon plan** (17 novembre 2026, construit) : parcours `composants/plan-parcours.js` (§ 5.0), niveau dans Mon profil, repère sur marathon, rôle Objectif donné dans Mon plan seulement, « Cap sur » le dernier Objectif ; évolution `038-construire-mon-plan.sql`. Étapes suivantes : la vue d'ensemble du plan, ajouter une course préparatoire, ajouter le renforcement.
+8. **Trajectoire du plan** (§ 4.1, spécifiée le 28 novembre 2026, à construire) : calcul dans `composants/preparation.js` (sans IA), envoi avec chaque bloc et nouveaux garde-fous dans `composants/seances-ia.js`, consigne de `proposer-seances` (suivre la trajectoire, D+ en sortie longue, qualité en affûtage ; fonction à recoller), message de « Régler les phases » ; sans évolution de la base. Contrôles : nouveau groupe du banc d'essai.
 
 ## 9. Questions ouvertes
 
@@ -459,7 +490,8 @@ Irréversible : l'effort, les sensations, le réalisé et les analyses de l'IA p
 - [x] **Plafond** : 4 propositions par mois (retenu le 8 novembre 2026).
 - [x] **Phases Récupération et Entretien** : Récupération en rose, Entretien sans fond (retenu le 8 novembre 2026, [design](design.md), § 10).
 - [x] **Place dans le menu** : à cocher dans les Préférences, comme Nutrition (retenu le 8 novembre 2026).
-- [ ] **Progression du volume** d'une semaine à l'autre : pas de garde-fou chiffré tant qu'aucune source solide n'est trouvée (la règle des 10 % courante n'est pas établie).
+- [x] **Progression** : plus de règle sur le volume d'une semaine à l'autre (la règle des 10 % n'est pas établie) ; la hausse se borne par séance, à 110 % de la plus longue des 30 jours d'avant (Frandsen, Nielsen et al., 2025), et suit la trajectoire (§ 4.1, retenu le 28 novembre 2026).
+- [ ] **Chiffres de la trajectoire à valider** (§ 4.1) : sortie longue à 80 % de la distance ; plafonds de durée par format ; facteur de D+ de 50 à 100 % ; part de la sortie longue dans le volume selon le nombre de sorties ; allègement à 70 % ; SL₀ et V₀ à la borne basse des tranches.
 - [x] **Un seul plan** : page « Mon plan », phases réglées sur l'Objectif, avis des courses, préparatoire conseillée, « Passer en Plaisir » (retenu le 12 novembre 2026).
 - [x] **Sources de la préparatoire conseillée** : vérifiées sur les pages entières (12 novembre 2026).
 - [ ] **Préparatoire avant un ultra** : bornes de distance à fournir (« environ 50 km », « environ 80 km ») ; en attendant, Plaisir.
@@ -489,6 +521,21 @@ Résultats attendus, trame :
 - Trail des Cimes confirmé et avancé au sam. 14 août 2027 : alertes « Préparatoire trop proche » (14 jours avant un ultra-trail) et « Récupération dans un affûtage ».
 - Trail des Crêtes avancé au dim. 2 mai 2027 : alerte « Objectifs trop proches » (8 semaines) avec la suggestion de passer l'un en Préparatoire ; la seconde saison commence le lun. 8 mars, raccourcie.
 - Calendrier : le mardi 20 octobre sans fond (Entretien) ; le lun. 30 novembre en Base (préparation du Trail des Gorges), plus en affûtage de la Corrida de Noël.
+
+Résultats attendus, trajectoire (§ 4.1), préparation du Trail des Gorges (45 km, 2 100 m ; Base S1-S3, S5-S6 ; Allègement S4, S8, S12 ; Développement S7, S9-S11, S13-S14 ; Affûtage S15-S16), profil : 3 sorties, terrain Montagne, SL₀ 15 km, V₀ 30 km :
+
+| Semaine | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Sortie longue (km) | 16,5 | 18 | 19,5 | 13,5 | 21 | 23 | 25 | 17,5 | 27,5 | 30 | 32 | 22 | 34 | 36 | 18 | — |
+| D+ (m) | 420 | 500 | 580 | 400 | 670 | 780 | 900 | 630 | 1 050 | 1 210 | 1 360 | 930 | 1 510 | 1 680 | 840 | — |
+| Volume (km) | 33 | 36 | 39 | 27 | 42 | 46 | 50 | 35 | 55 | 60 | 64 | 44,5 | 68 | 72 | 35,5 | 24,5 |
+
+- SLpic 36 km ; référence d'affûtage 61,5 km (44,5, 68, 72).
+- Terrain Vallonné : D+ plafonné à 500 m dès la semaine 2. Terrain Pas de dénivelé : D+ à 0, au moins une séance de côtes par semaine de développement reste demandée.
+- 4 sorties : volume = sortie longue / 0,4, borné à 110 % de la semaine de charge d'avant (S1 : 33 km, S2 : 36 km, comme pour 3 sorties).
+- S4 réglée à la main en Affûtage : calculée en Allègement, message dans « Régler les phases ».
+- Garde-fous : une sortie longue de 26 km en S6 est refusée (plus de 110 % de la plus longue des 30 jours d'avant, 21 km) ; une semaine 15 sans séance d'intensité modérée ou intense est refusée ; la semaine 16 à 24,5 km passe, à 37 km elle est refusée (plus de 59 % de 61,5 km).
+- Sortie longue de 36 km au-delà de 4 h à l'allure du coureur : acceptée plus courte, à 4 h.
 
 Résultats attendus, vue d'ensemble (§ 5.1, depuis le 19 nov. 2026 ; ils remplacent ceux de la page d'avant ci-dessous, gardés pour les règles) :
 
