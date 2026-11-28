@@ -148,7 +148,9 @@
       const t = trajectoireDe(ctx, ps, l), w = t && t.semaines.get(l);
       if (!w || pr.blessure) return;
       const jours = [0, 1, 2, 3, 4, 5, 6].map(k => addDays(l, k));
-      if (jours.some(j => coursesDuJour(ctx, j).length || P.reperesDuJour(ps, j).length)) return;
+      // L'Objectif de la saison n'empêche pas la comparaison : sa semaine est celle de l'affûtage final.
+      const sx = (P.phaseDe(ps, l) || {}).saison;
+      if (jours.some(j => coursesDuJour(ctx, j).some(c => !sx || c.id !== sx.course.id) || P.reperesDuJour(ps, j).length)) return;
       const sem = seances.filter(x => lundiDe(String(x.date)) === l).concat(restent.filter(x => lundiDe(x.date) === l));
       const quand = 'semaine du ' + longue(l), vol = sem.reduce((a, x) => a + km(x), 0);
       if (w.phase === 'affutage') {

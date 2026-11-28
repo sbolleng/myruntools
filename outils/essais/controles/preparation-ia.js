@@ -296,7 +296,7 @@ module.exports = {
     const r = await calc({ nb_sorties: 3, terrain: 'montagne' });
     pb.push(egal([36, 61.5, [16.5, 18, 19.5, 13.5, 21, 23, 25, 17.5, 27.5, 30, 32, 22, 34, 36, 18, 0],
       [420, 500, 580, 400, 670, 780, 900, 630, 1050, 1210, 1360, 930, 1510, 1680, 840, 0],
-      [33, 36, 39, 27, 42, 46, 50, 35, 55, 60, 64, 44.5, 68, 72, 35.5, 24.5]], [r.pic, r.ref, r.sl, r.dplus, r.vol],
+      [33, 36, 39, 27, 42, 46, 50, 35, 55, 60, 64, 44.5, 68, 72, 35.5, 25]], [r.pic, r.ref, r.sl, r.dplus, r.vol],
       'trajectoire du Trail des Gorges : sorties longues, D+, volumes, SLpic 36 km, référence d\'affûtage 61,5 km'));
     const v = await calc({ nb_sorties: 3, terrain: 'vallonne' }), plat = await calc({ nb_sorties: 3, terrain: 'plat' }), q4 = await calc({ nb_sorties: 4, terrain: 'montagne' });
     pb.push(egal([500, 0, [33, 36]], [Math.max(...v.dplus), Math.max(...plat.dplus), q4.vol.slice(0, 2)], 'terrain Vallonné : D+ à 500 m au plus ; Pas de dénivelé : 0 ; 4 sorties : 33 puis 36 km'));
@@ -325,10 +325,14 @@ module.exports = {
       const r2 = g([s('2026-12-22', 11.5), s('2026-12-24', 11.5), s('2026-12-27', 23, 300)]);
       const r3 = g([s('2026-12-22', 17), s('2026-12-24', 17), s('2026-12-27', 23, 780)]);
       const r4 = g([s('2026-12-22', 10), s('2026-12-24', 10), s('2026-12-27', 26, 880)]);
-      return [r1, r2, r3, r4];
+      // Semaine du jour J (1er au 7 mars 2027) : 40 à 59 % de 61,5 km, la course comptée à part.
+      const j = l => window.mrtSeancesIA.gardeFous({ recommandation: '', seances: l }, c, '2027-02-22').filter(x => /affûtage/.test(x));
+      const r5 = j([s('2027-03-02', 12.5, 0, 'moderee'), s('2027-03-04', 12.5)]), r6 = j([s('2027-03-02', 18.5, 0, 'moderee'), s('2027-03-04', 18.5)]);
+      return [r1, r2, r3, r4, r5, r6];
     });
     pb.push(egal([0, true, true, true], [gf[0].length, gf[1].some(x => /D\+/.test(x)), gf[2].some(x => /km, il faut 46 km/.test(x)), gf[3].some(x => /plus de 110 %/.test(x))],
       'garde-fous : semaine conforme acceptée ; D+ trop faible, volume hors des 10 %, sortie longue au-delà de 110 % refusés'));
+    pb.push(egal([0, true], [gf[4].length, gf[5].some(x => /il faut entre 40 et 59 %/.test(x))], 'semaine du jour J : 25 km accepté, 37 km refusé (affûtage contrôlé malgré la course Objectif)'));
     pb.push(egal([], erreurs, 'trajectoire, erreurs JavaScript'));
     await ctx.close();
     return pb;
