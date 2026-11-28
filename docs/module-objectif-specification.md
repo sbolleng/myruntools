@@ -499,7 +499,7 @@ Pas d'autre bouton : quitter la page sans « OK » abandonne la proposition ; (5
 
 La météo du jour J (§ 5.4) s'y ajoutera quand elle sera construite.
 
-**Consignes à l'IA** (tutoiement, vocabulaire du glossaire, chiffres tirés du contexte seulement) :
+**Consignes à l'IA** (tutoiement, vocabulaire du glossaire, chiffres tirés du contexte seulement, ton choisi dans les [Préférences](module-preferences-specification.md), § 3 bis) :
 
 - **Stratégie** : l'allure ou l'effort par tronçon (allure en min:s par km sur route, effort et allure-effort en trail), les temps de passage aux ravitaillements quand ils sont connus, la gestion des montées (marche au-delà d'une pente, d'après le niveau) et des descentes, le départ, le moment de relancer ; l'objectif est jugé réaliste ou non d'après les temps estimés et le Palmarès, et dit simplement.
 - **Boire et manger** : glucides et eau par heure, puis quoi et quand. Les aliments favoris qui conviennent en course passent d'abord (portion et glucides) ; sinon des familles d'aliments, jamais une marque. Ni avis médical.
