@@ -57,14 +57,32 @@
     return url ? '<a class="ob-ins is-ouvert" href="' + esc(url) + '" target="_blank" rel="noopener">Inscription ouverte ' + C.FLECHE + '</a>' : '<span class="ob-ins is-ouvert">Inscription ouverte</span>';
   };
 
+  // Carte compacte de la prochaine course (n° 13 à 15) : nom et compte à rebours, date et lieu, chiffres et inscription ; toute la carte ouvre la course.
+  function carteCompacte(c) {
+    const C = window.mrtCartes, n = c.date_approx ? null : joursAvant(c.date);
+    const j = n == null ? '' : n === 0 ? 'Aujourd\'hui' : n + ' j'; // compte à rebours des pages : « 26 j » (glossaire)
+    const quand = [c.date_approx ? F.date(c.date.slice(0, 7)) : jourCourt(c.date), c.heure && !c.date_approx ? F.heure(String(c.heure).slice(0, 5)) : '', c.lieu].filter(Boolean).join(' · ');
+    // L'inscription sans lien : la carte entière est déjà un lien.
+    const ins = C.dossardHtml(c, true).replace(/<a [^>]*>/, '<span class="ob-ins is-saisie">').replace('</a>', '</span>');
+    const chiffres = [C.distance(c), c.objectif ? '<span class="ob-cible">' + esc(c.objectif) + '</span>' : ''].filter(Boolean).join(' · ');
+    return '<a class="ac-course" href="' + pageCourse(c) + '"><span class="ac-course-l1"><b class="ac-course-nom">' + esc(window.mrtNomCourse(c)) + '</b>' + (j ? '<span class="ac-course-j">' + esc(j) + '</span>' : '') + '</span>' +
+      '<span class="ac-course-l2">' + esc(quand) + '</span><span class="ac-course-l3">' + (chiffres ? chiffres + ' · ' : '') + ins + '</span></a>';
+  }
+  // « Puis : » (n° 28) : la course confirmée suivante de la saison, en lien.
+  function puis(route, c) {
+    const s = route.filter(x => x.statut === 'confirmee' && x.date > c.date)[0];
+    return s ? '<p class="ac-puis">Puis : <a class="mrt-lien" href="' + pageCourse(s) + '">' + esc(window.mrtNomCourse(s)) + window.mrtIcone.droite + '</a></p>' : '';
+  }
+
   const BLOCS = {
     // La prochaine course confirmée de la feuille de route.
     prochaine: courses => {
-      const c = window.mrtCoursesRoute(courses).find(x => x.statut === 'confirmee' && x.date >= jourIso());
+      const route = window.mrtCoursesRoute(courses), c = route.find(x => x.statut === 'confirmee' && x.date >= jourIso());
+      if (!c) return bloc('prochaine', 'Prochaine course', ['objectif.html', 'Ma saison'], vide('Aucune course confirmée à venir.'));
       // Cinq jours avant (Logistique) : « Ta course approche », avec logement, transport et matos sous la carte.
-      const proche = c && !c.date_approx && joursAvant(c.date) <= 5;
+      const proche = !c.date_approx && joursAvant(c.date) <= 5;
       return bloc('prochaine', proche ? 'Ta course approche' : 'Prochaine course', ['objectif.html', 'Ma saison'],
-        c ? '<div class="ac-carte" data-course="' + esc(c.id) + '"></div>' + (proche ? '<div class="lg-approche" data-course="' + esc(c.id) + '"></div>' : '') : vide('Aucune course confirmée à venir.'));
+        carteCompacte(c) + (proche ? '<div class="lg-approche" data-course="' + esc(c.id) + '"></div>' : '') + puis(route, c));
     },
     // Demain, puis les sept prochains jours (l'ancien « Cette semaine ») : séances et courses, dépliés par « 7 jours ».
     demain: (courses, prefs, nutrition) => {
@@ -82,21 +100,6 @@
     // Le bilan du jour et l'ajout en une touche (nutrition.js, renderNutritionAccueil).
     // « Détail → » : le lien de titre commun (comme « Feuille de route → »), vers la page Nutrition.
     nutrition: () => '<section class="ac-bloc" data-bloc="nutrition"><h2 class="ac-titre"><span>Nutrition</span><a class="mrt-lien" href="nutrition.html">Détail' + window.mrtIcone.droite + '</a></h2><div class="nu-accueil"></div></section>',
-    // Les étapes de la feuille de route jusqu'au cap compris.
-    dicila: (courses, prefs) => {
-      // Une course passée non saisie n'est plus une étape : elle attend dans « Aujourd'hui ».
-      const avenir = courses.filter(c => !enRetard(c));
-      const cap = window.mrtCap(avenir, prefs), etapes = [];
-      for (const e of window.mrtEtapes(avenir)) {
-        const avecCap = e.course ? e.course === cap : e.candidats.includes(cap);
-        // Une ligne par étape : le nom en lien vers la course (une pastille sert à choisir, pas à naviguer : design, § 11) ; l'Objectif principal en Accent.
-        etapes.push('<li>' + (e.course
-          ? '<a class="mrt-lien ac-etape' + (avecCap ? ' is-cap' : '') + '" href="' + pageCourse(e.course) + '">' + esc(e.course.course) + '</a>'
-          : '<span class="ac-etape is-groupe' + (avecCap ? ' is-cap' : '') + '">' + esc(e.groupe) + '</span>') + '</li>');
-        if (avecCap) break;
-      }
-      return bloc('dicila', 'D\'ici là', window.mrtModulesAffiches(prefs).some(m => m.nom === 'Préparation') ? ['preparation.html', 'Mon plan'] : null, etapes.length ? '<ol class="ac-etapes">' + etapes.join('') + '</ol>' : vide('Aucune course à venir.'));
-    },
     // La dernière course courue ; son nom ouvre son résultat (la page de la course, en modale).
     derniere: courses => {
       const c = courses.filter(x => x.etat === 'courue' && x.date).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
@@ -115,27 +118,30 @@
     const nu = nutrition || {}, lecture = !nutrition || !!nutrition.lectureSeule;
     const jour = jourIso();
     const case_ = (attr, fait, label) => (lecture ? '' : '<input type="checkbox" ' + attr + (fait ? ' checked' : '') + ' aria-label="' + label + '">');
-    const ligne = (contenu, fait) => '<li class="ac-jour-ligne' + (fait ? ' is-fait' : '') + '">' + contenu + '</li>';
+    // Une ligne : la case, puis le nom (une ligne, coupé au besoin) et, dessous, « type · état » en petit.
+    const corps = (nom, meta) => '<span class="ac-jour-corps"><span class="ac-jour-nom">' + nom + '</span><span class="ac-jour-meta">' + meta + '</span></span>';
+    const ligne = (contenu, fait, label) => '<li class="ac-jour-ligne' + (fait ? ' is-fait' : '') + '">' + (label ? '<label>' + contenu + '</label>' : contenu) + '</li>';
     const tete = [], aFaire = [], faits = [];
     const j = lecture ? null : jourJ(courses);
     if (j) tete.push('<li class="ac-jour-ligne ac-jourj"><span class="ac-jour-type">Jour J</span><a href="' + pageCourse(j) + '">' + esc(window.mrtNomCourse(j)) + window.mrtIcone.droite + '</a></li>');
     courses.filter(enRetard).sort((a, b) => (a.date < b.date ? -1 : 1)).forEach(c => aFaire.push(ligne(case_('data-course-faite="' + esc(c.id) + '"', false, 'Marquer comme courue') +
-      '<span class="ac-jour-type">Course</span><a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a><span class="ac-retard">en retard · ' + esc(dateCourte(c.date)) + ' · saisis ton résultat</span>')));
+      corps('<a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>', 'Course · <span class="ac-retard">en retard · ' + esc(dateCourte(c.date)) + ' · saisis ton résultat</span>'))));
     courses.filter(c => c.etat === 'a_venir' && c.date === jour && !c.date_approx && c.statut !== 'a_surveiller')
-      .forEach(c => tete.push(ligne('<span class="ac-jour-type">Course</span><a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>')));
+      .forEach(c => tete.push(ligne(corps('<a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>', 'Course · aujourd\'hui'))));
     if (!lecture) inscriptions(courses).forEach(c => {
       const fait = inscritsDuJour.has(c.id);
       (fait ? faits : aFaire).push(ligne(case_('data-inscrit="' + esc(c.id) + '"' + (fait ? ' disabled' : ''), fait, 'Inscrit') +
-        '<span class="ac-jour-type">Inscription</span><a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>' + (fait ? '<span class="ac-ouvre">inscrit</span>' : etatInscription(c)), fait));
+        corps('<a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>', 'Inscription · ' + (fait ? 'inscrit' : etatInscription(c))), fait));
     });
     (lecture ? [] : (nu.seances || []).filter(x => x.date === jour && x.etat !== 'proposee')).forEach(x => {
-      const fait = !!x.faite;
-      (fait ? faits : aFaire).push(ligne('<label>' + case_('data-faite="' + esc(x.id) + '"', fait, 'Faite') + ' <span class="ac-jour-type">' + esc((window.mrtPreparation && window.mrtPreparation.TYPES && window.mrtPreparation.TYPES[x.type]) || x.type) + '</span> ' +
-        esc(x.libelle || '') + (x.duree_min ? ' · ' + esc(dureeTxt(x.duree_min)) : '') + '</label>', fait));
+      const fait = !!x.faite, P = window.mrtPreparation;
+      (fait ? faits : aFaire).push(ligne(case_('data-faite="' + esc(x.id) + '"', fait, 'Faite') +
+        corps(esc(x.libelle || (P && P.TYPES && P.TYPES[x.type]) || x.type), esc((P && P.TYPES && P.TYPES[x.type]) || x.type) + (x.duree_min ? ' · ' + esc(dureeTxt(x.duree_min)) : '')), fait, true));
     });
     const lignes = tete.concat(aFaire, faits), total = aFaire.length + faits.length;
-    return '<section class="ac-bloc ac-aujourdhui" data-bloc="aujourdhui"><h2 class="ac-titre"><span>Aujourd\'hui · ' + esc(jourCourt(jour)) + '</span>' +
-      (total && !lecture ? '<span class="ac-compte" aria-label="' + faits.length + ' fait sur ' + total + '">' + faits.length + ' / ' + total + '</span>' : '') + '</h2>' +
+    return '<section class="ac-bloc ac-aujourdhui" data-bloc="aujourdhui"><h2 class="ac-titre"><span><span class="ac-titre-t">Aujourd\'hui · ' + esc(jourCourt(jour)) + '</span>' +
+      (total && !lecture ? ' <span class="ac-compte" aria-label="' + faits.length + ' fait sur ' + total + '">' + faits.length + '/' + total + '</span>' : '') + '</span>' +
+      '<a class="mrt-lien" href="calendrier.html">Calendrier' + window.mrtIcone.droite + '</a></h2>' +
       (lignes.length ? '<ul class="ac-jour">' + lignes.join('') + '</ul>' : vide('Rien de prévu aujourd\'hui.')) + '</section>';
   }
 
@@ -148,10 +154,9 @@
       (avecNutrition ? '<button type="button" class="mrt-btn is-principal" data-rapide="repas">' + plus + 'Ajouter un repas' + (N.PICTO_ASSIETTE || '') + '</button>' : '') + '</div>';
   }
 
-  // Liens du bas de page (n° 17) : D'ici là et Dernière course, quand leur bloc n'est pas choisi.
+  // Lien du bas de page (n° 17) : Dernière course, quand son bloc n'est pas choisi.
   function liens(courses, blocs) {
     const ids = blocs.map(b => b.id), l = [];
-    if (!ids.includes('dicila') && window.mrtCoursesRoute(courses).length) l.push('<a class="mrt-lien" href="objectif.html">D\'ici là' + window.mrtIcone.droite + '</a>');
     const der = courses.filter(x => x.etat === 'courue' && x.date).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
     if (!ids.includes('derniere') && der) l.push('<a class="mrt-lien" href="' + pageCourse(der) + '">Dernière course' + window.mrtIcone.droite + '</a>');
     return l.length ? '<p class="ac-liens">' + l.join('<span aria-hidden="true"> · </span>') + '</p>' : '';
@@ -216,7 +221,7 @@
   // nutrition : { ..., lectureSeule, ajouterModule(nom) } ; ajouterModule enregistre le choix et redessine la page.
   window.renderAccueil = function (el, courses, prefs, nutrition) {
     // Aucune course : les blocs qui en montrent une (Prochaine course, D'ici là, Dernière course) attendent la première.
-    const SANS = ['prochaine', 'dicila', 'derniere'];
+    const SANS = ['prochaine', 'derniere'];
     const blocs = window.mrtBlocsAffiches(prefs).filter(b => courses.length || !SANS.includes(b.id));
     // Compte neuf (aucune course) : les Premiers pas et la découverte seuls ; le reste de la page vient avec la première course.
     // La découverte, tant qu'elle est là, tient lieu de « Pour aller plus loin ».
@@ -270,8 +275,6 @@
       if (x && c.checked && window.mrtPreparation && window.mrtPreparation.feuilleRetour) window.mrtPreparation.feuilleRetour({ courses, seances: nutrition.seances || [], actualiser: async () => {} }, Object.assign({}, x, { faite: true }),
         () => { c.checked = false; x.faite = false; });
     }));
-    const carte = el.querySelector('.ac-carte');
-    if (carte) window.renderCarteCourse(carte, courses.find(c => c.id === carte.dataset.course));
     const approche = el.querySelector('.lg-approche');
     if (approche) {
       // Jamais sur un espace partagé (la logistique ne se partage pas).

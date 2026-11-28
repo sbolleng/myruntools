@@ -1,6 +1,6 @@
 # Nutrition · spécification fonctionnelle
 
-Version 1.52 · 27 novembre 2026 · [Retour au sommaire](README.md) · Mise en cohérence : le sport du jour vient des séances du Calendrier, lignes d'essai périmées remplacées.
+Version 1.53 · 28 novembre 2026 · [Retour au sommaire](README.md) · Bloc d'En un coup d'œil resserré : calories et jauge sur une ligne, protéines, glucides et lipides en texte sur une ligne (§ 4.7).
 
 ## 1. Rôle
 
@@ -166,23 +166,20 @@ Un seul formulaire, à deux endroits ; le module Profil complet viendra plus tar
 
 ### 4.7 Bloc Nutrition d'En un coup d'œil
 
-Deuxième bloc de la page (ordre par défaut ; évolution 029 pour les ordres déjà rangés). Revu le 10 nov. 2026 : protéines, glucides et lipides en petits anneaux, comme sur la page.
+Bloc de la page, après Demain (ordre par défaut ; évolution 029 pour les ordres déjà rangés). Revu le 28 nov. 2026 pour le téléphone : plus d'anneaux, deux lignes.
 
 ```
 ┌ Nutrition                               (43) Détail → ┐
-│ (40) 350 / 2 117 kcal                                 │
-│      ▓▓▓▓░░░░░░░░░░░░░░                               │
-│ (44)  PROTÉINES      GLUCIDES       LIPIDES           │
-│        ◯ 6 g          ◯ 76 g         ◯ 1 g            │
-│      Reste 92 g     Reste 189 g    Reste 58 g         │
+│ (40) 350 / 2 117 kcal  ▓▓▓▓░░░░░░░░░░░░░░             │
+│ (44) P 6/98 g · G 76/265 g · L 1/59 g                 │
 └───────────────────────────────────────────────────────┘
 ```
 
 | N° | Élément | Règle |
 | --- | --- | --- |
-| 40 | Bilan du jour | Calories mangées / besoin du jour (sport du jour compris), avec une barre ; chiffre et barre en rouge au-delà de 110 % du besoin. |
+| 40 | Bilan du jour | Calories mangées / besoin du jour (sport du jour compris), avec une barre sur la même ligne ; chiffre et barre en rouge au-delà de 110 % du besoin. |
 | 43 | Détail → | Lien de titre commun, comme « Feuille de route → » (0,8 rem, Texte discret), vers la page Nutrition. |
-| 44 | Anneaux | Protéines, glucides, lipides : les anneaux de la page en petit (64 px), nom, valeur, « Reste … » (ou « Dans la cible », « Dépassé de … ») ; les trois sur une ligne, téléphone compris. |
+| 44 | Protéines, glucides, lipides | En texte, sur une ligne, téléphone compris : l'initiale (en libellé ; le nom complet au survol), le mangé et le minimum de la cible (« 6/98 g ») ; au-delà du maximum, en Alerte. |
 
 - Le bloc n'apparaît que si le module Nutrition est dans le menu de l'utilisateur ; il se range et se décoche dans les Préférences comme les autres blocs.
 - Profil incomplet : « Complète ton profil sur la page Nutrition. » ; site partagé : « Les données de nutrition ne sont pas partagées. »

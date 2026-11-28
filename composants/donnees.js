@@ -26,12 +26,11 @@
   // Blocs de la page En un coup d'œil, dans l'ordre par défaut ; bientot : pas encore construit (jamais affiché sur la page,
   // annoncé dans les Préférences) ; masque : décoché par défaut.
   // Ordre proposé (spécification générale, § 5 bis, 28 nov. 2026) : Demain et 7 jours, Nutrition, Prochaine course ;
-  // D'ici là et Dernière course masqués par défaut : de simples liens en bas de page.
+  // Dernière course masquée par défaut : un simple lien en bas de page. D'ici là retiré le 28 nov. 2026 (le nombre est dans l'en-tête, la liste dans Ma saison).
   window.mrtBlocsAccueil = [
     { id: 'demain', nom: 'Demain et 7 jours' },
     { id: 'nutrition', nom: 'Nutrition', module: 'Nutrition' }, // affiché seulement si le module Nutrition est dans le menu
     { id: 'prochaine', nom: 'Prochaine course' },
-    { id: 'dicila', nom: 'D\'ici là', masque: true },
     { id: 'derniere', nom: 'Dernière course', masque: true },
     { id: 'pensebete', nom: 'Pense-bête', bientot: true }
   ];

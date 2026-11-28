@@ -667,10 +667,11 @@
     const etat = (v, min, max) => (v < min ? 'sous' : v <= max ? 'cible' : 'alerte');
     const barre = (v, max, e) => '<span class="nu-ac-barre"><span style="width:' + Math.min(100, v / (max * 1.15) * 100).toFixed(1) + '%"' + (e === 'alerte' ? ' class="is-alerte"' : '') + '></span></span>';
     const kcal = total(j.lignes, 'kcal'), eK = etat(kcal, r.kcal, r.kcal * TOLERANCE_KCAL);
-    // Les anneaux de la page Nutrition, en plus petit : nom, anneau, « Reste … » (le besoin est sur la page).
-    const anneau = (cle, nom, plageR) => jauge(cle, nom, total(j.lignes, cle === 'p' ? 'proteines' : cle === 'g' ? 'glucides' : 'lipides'), plageR[0], plageR[1], 'g', plage(plageR));
-    el.innerHTML = '<p class="nu-ac-bilan" data-etat="' + eK + '"><span class="nu-ac-kcal">' + n0(kcal) + '</span> / ' + n0(r.kcal) + ' kcal</p>' + barre(kcal, r.kcal * TOLERANCE_KCAL, eK) +
-      '<div class="nu-ac-anneaux">' + anneau('p', 'Protéines', r.proteines) + anneau('g', 'Glucides', r.glucides) + anneau('l', 'Lipides', r.lipides) + '</div>';
+    // Protéines, glucides, lipides sur une ligne (28 nov. 2026) : « P 6/98 g », le minimum de la cible ; au-delà du maximum en Alerte.
+    const macro = (cle, nom, plageR) => { const m = total(j.lignes, cle === 'p' ? 'proteines' : cle === 'g' ? 'glucides' : 'lipides');
+      return '<span class="nu-ac-macro" data-jauge="' + cle + '" data-etat="' + etat(m, plageR[0], plageR[1]) + '" title="' + nom + '"><abbr title="' + nom + '">' + nom[0] + '</abbr> ' + n0(m) + '/' + n0(plageR[0]) + ' g</span>'; };
+    el.innerHTML = '<div class="nu-ac-ligne"><p class="nu-ac-bilan" data-etat="' + eK + '"><span class="nu-ac-kcal">' + n0(kcal) + '</span> / ' + n0(r.kcal) + ' kcal</p>' + barre(kcal, r.kcal * TOLERANCE_KCAL, eK) + '</div>' +
+      '<p class="nu-ac-macros">' + macro('p', 'Protéines', r.proteines) + macro('g', 'Glucides', r.glucides) + macro('l', 'Lipides', r.lipides) + '</p>';
   };
 
   window.mrtNutrition = { phaseDuJour, chercherChezMoi, repasDe, activiteDuJour, PICTO_HALTERE, PICTO_ASSIETTE };

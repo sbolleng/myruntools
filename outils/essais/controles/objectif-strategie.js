@@ -69,7 +69,7 @@ module.exports = {
     pb.push(egal(true, await p.evaluate(() => !!document.querySelector('.cal-a-blocs') && !!document.querySelector('.mc-panneau')), 'Calendrier : modale au-dessus du calendrier'));
     await ctx.close();
     ({ p, ctx } = await ouvrir(nav, 'index.html', 1200, db, {}, PARIS));
-    await p.click('[data-bloc="prochaine"] .ob-nom a');
+    await p.click('.ac-course');
     await p.waitForSelector('.mc-panneau .pc-titre');
     pb.push(egal(true, await p.evaluate(() => !!document.querySelector('.ac-bloc') && !!document.querySelector('.mc-panneau')), 'Accueil : modale au-dessus de la page'));
     await ctx.close();
