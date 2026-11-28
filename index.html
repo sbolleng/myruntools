@@ -89,9 +89,20 @@
     }));
     dessiner();
     // Les séances du jour arrivent ensuite : le bloc « Aujourd'hui » se redessine avec elles.
-    if (!page.lectureSeule) page.relirePlan().then(p => { nutrition.seances = p.seances || []; renderAccueil(el, courses, page.preferences(), nutrition); }).catch(e => console.warn('Séances illisibles', e));
+    nutrition.actualiserPlan = async () => { const p = await page.relirePlan(); nutrition.seances = p.seances || []; nutrition.semaines = p.semaines || []; dessiner(); };
+    if (!page.lectureSeule) nutrition.actualiserPlan().catch(e => console.warn('Séances illisibles', e));
+    // Inscription cochée dans « Aujourd'hui » : les courses relues (en-tête compris), puis la page.
+    nutrition.relireCourses = async () => { courses = await page.relire(); dessiner(); };
     // La page d'une course s'ouvre en modale, par-dessus l'Accueil.
     mrtModaleCourse(page, { courses: () => courses, surMaj: liste => { courses = liste; renderAccueil(el, courses, page.preferences(), nutrition); } });
+    // Jour J (spécification générale, § 5 ter) : de la veille à 12 h au jour de la course, la page de la course s'ouvre d'office,
+    // une fois par jour (retenu sur l'appareil) ; la ligne « Jour J » d'Aujourd'hui la rouvre. Jamais sur un site partagé.
+    const j = !page.lectureSeule && mrtJourJ(courses);
+    if (j) {
+      const d = new Date(), cle = j.id + '|' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+      let vu = null; try { vu = localStorage.getItem('mrt-jourj'); } catch (e) { /* stockage indisponible */ }
+      if (vu !== cle) { try { localStorage.setItem('mrt-jourj', cle); } catch (e) { /* une ouverture de plus, sans gravité */ } mrtOuvrirCourse(j.id, ''); }
+    }
   });
 </script>
 </body>

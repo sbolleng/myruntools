@@ -285,7 +285,7 @@
 
   // Liste ordonnée : une case « affiché » et deux flèches dessinées par ligne (Menu, En un coup d'œil), puis la ligne « bientôt ».
   // reorg : les flèches et « Réinitialiser l'ordre » n'apparaissent qu'après « Réorganiser » (réglage rare, cases à cocher d'abord).
-  function listeOrdonnee(liste, classe, bientot, reorg) {
+  function listeOrdonnee(liste, classe, bientot, reorg, texteDefaut) {
     return '<ul class="pref-liste ' + classe + (reorg ? ' is-reorg' : '') + '">' + liste.map((m, i) =>
       '<li><label><input type="checkbox" data-i="' + i + '"' + (m.affiche ? ' checked' : '') + (m.seul ? ' disabled title="Au moins un module reste affiché"' : '') + '>' + esc(m.nom) +
       (m.ouverture ? ' <span class="pref-fixe pref-ouverture">à l\'ouverture</span>' : '') + '</label>' +
@@ -293,7 +293,7 @@
       '<button type="button" class="pref-rond mrt-rond" data-descendre="' + i + '" aria-label="Descendre ' + esc(m.nom) + '"' + (i === liste.length - 1 ? ' disabled' : '') + '>' + mrtIcone.bas + '</button></span>' : '') + '</li>').join('') +
       '</ul>' + (bientot ? '<p class="pref-bientot">' + esc(bientot) + '</p>' : '') +
       '<div class="pref-outils"><button type="button" class="pref-lien mrt-lien pref-reorg" aria-pressed="' + !!reorg + '">' + (reorg ? 'Terminé' : 'Réorganiser') + '</button>' +
-      (reorg ? '<button type="button" class="pref-lien mrt-lien pref-defaut">Réinitialiser l\'ordre</button>' : '') + '</div>';
+      (reorg ? '<button type="button" class="pref-lien mrt-lien pref-defaut">' + esc(texteDefaut || 'Réinitialiser l\'ordre') + '</button>' : '') + '</div>';
   }
 
   // Blocs de la page En un coup d'œil (spécification des Préférences, § 4 bis) ; la page de démarrage se choisit dans le Menu.
@@ -312,7 +312,7 @@
     let liste = depuisPrefs(), reorg = false;
     const dessiner = () => {
       blocAcc.querySelector('.pref-corps').innerHTML = '<p class="pref-intro">Coche les blocs à afficher (« Réorganiser » change leur ordre).</p>' +
-        listeOrdonnee(liste, 'pref-blocs', aVenir.length ? 'Bientôt : ' + aVenir.map(b => b.nom).join(', ') + '.' : '', reorg);
+        listeOrdonnee(liste, 'pref-blocs', aVenir.length ? 'Bientôt : ' + aVenir.map(b => b.nom).join(', ') + '.' : '', reorg, 'Revenir à l\'ordre proposé');
     };
     const changer = (nouvelle, valeur) => {
       const avant = liste;

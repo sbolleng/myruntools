@@ -180,7 +180,7 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 - **Aujourd'hui** : toujours affiché, en tête (décidé le 27 nov. 2026), même sans Nutrition au menu ; sur un site partagé en lecture seule, sans case ni saisie. Une seule liste à cocher, dans cet ordre : la ligne « Jour J » (§ 5 ter) ; les courses confirmées **passées sans résultat** (case vide, « Course », nom en lien, « en retard · date · saisis ton résultat » en Alerte, la plus ancienne en premier ; cocher ouvre la fiche « Marquer comme courue » ; la case reste vide, et la ligne affichée, tant que le résultat n'est pas enregistré) ; la course du jour ; les **inscriptions à faire** ; les séances du jour. Compteur « fait / à faire » à droite du titre ; une ligne faite descend en bas de la liste, estompée.
 - **Inscriptions à faire** (28 nov. 2026) : une course à venir, pas inscrite (`inscrit` faux), Repérée, Option ou Confirmée, dont l'ouverture des inscriptions est connue au jour près. La ligne apparaît **la veille** de l'ouverture (« Inscription · Ultra Y · ouvre demain à 12 h ») ; le jour même avant l'heure : « ouvre aujourd'hui à 12 h » ; ouverte : « Inscription ouverte ↗ » (l'exception du design, lien vers le site d'inscription s'il est connu). Elle reste jusqu'à l'inscription ou la date de la course. **Cocher** suffit, sans fiche : `inscrit` devient vrai ; une course Repérée ou Option passe en Confirmée, comme « Retenir cette course » ([Objectif](module-objectif-specification.md), § 3.6 pour un groupe d'options).
 - **Séance du jour** : cocher « faite » ouvre la feuille « Effort et sensations » ([Préparation](module-preparation-specification.md), § 5.5), comme partout.
-- **Barre d'ajout** (28 nov. 2026) : collée en bas de l'écran sur téléphone, sous le pouce ; en haut de la page sur ordinateur. « Ajouter un repas » (principal) et « Ajouter une séance » (secondaire) ; sans Nutrition au menu, « Ajouter une séance » seul, en principal. La séance ouvre le formulaire d'ajout du Calendrier, bascule présélectionnée sur **Faite** (les séances à faire arrivent par la liste du jour) ; le repas ouvre la feuille d'ajout de Nutrition. Absente d'un site partagé et tant que les Premiers pas sont là.
+- **Barre d'ajout** (28 nov. 2026) : collée en bas de l'écran sur téléphone, sous le pouce ; en haut de la page sur ordinateur. « Ajouter un repas » (principal) et « Ajouter une séance » (secondaire) ; sans Nutrition au menu, « Ajouter une séance » seul, en principal. La séance ouvre le formulaire d'ajout du Calendrier, bascule présélectionnée sur **Faite** (les séances à faire arrivent par la liste du jour) ; le repas ouvre la feuille d'ajout de Nutrition. Absente d'un site partagé et d'un compte sans course ; tant que les Premiers pas sont là, ses deux boutons passent en secondaire (le principal est celui des Premiers pas).
 - **En un coup d'œil** : des blocs, deux colonnes sur ordinateur, une sur téléphone, choisis et rangés dans les Préférences. Sans aucune course (compte neuf), les Premiers pas et Découvrir MyRunTools sont seuls sur la page ; tous les autres blocs viennent avec la première course :
 
 | Bloc | Contenu | Par défaut |
@@ -201,17 +201,15 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 
 ```
 ┌──────────────────────────────────────────┐
-│ (1) Sam. 28 nov.   (2) Trail du Lac J-17 │  barre fine (grand en-tête au démarrage)
-├──────────────────────────────────────────┤
-│ (3) AUJOURD'HUI                  (4) 1 / 4 │
+│ (3) AUJOURD'HUI · (1) SAM. 28 NOV.  (4) 1 / 4 │
 │ (20) Jour J · Trail du Lac ›             │  de la veille à 12 h au jour J
 │ (5) ☐ Trail X · en retard · saisis ton résultat │
 │ (6) ☐ Inscription · Ultra Y · ouvre demain à 12 h │
 │ (7) ☐ Séance · Footing 45 min            │
 │ (8) ☑ Séance · Renfo 20 min (estompé)    │
 ├──────────────────────────────────────────┤
-│ (9) DEMAIN · Fractionné 10×400           │
-│ (10) 7 jours ›                           │
+│ DEMAIN                       (10) 7 jours › │
+│ (9) Fractionné 10×400 · 1 h              │
 ├──────────────────────────────────────────┤
 │ (11) NUTRITION 1 450 / 2 300 kcal ▬▬▬░   │  Nutrition au menu seulement
 │ (12) [Café] [Banane] [Skyr] [Pâtes] →    │
@@ -235,10 +233,10 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 
 | N° | Élément | Exemple | Place | Style |
 | --- | --- | --- | --- | --- |
-| 1, 2 | Date du jour, prochaine course et J-x | « Sam. 28 nov. », « Trail du Lac J-17 » | Barre fine | Ceux de la barre fine |
+| 1 | Date du jour | « sam. 28 nov. » | Dans le titre d'Aujourd'hui | Titre de cadre (le J-x est dans la carte Prochaine course et l'en-tête) |
 | 3, 4 | Titre Aujourd'hui, compteur fait / à faire | « AUJOURD'HUI », « 1 / 4 » | Haut du bloc | Titre de cadre ; compteur en Texte discret |
 | 5–8, 20 | Lignes à cocher | Voir plus haut | Liste | Case `mrt-coche`, type en libellé, nom en Texte ; retard en Alerte ; faite : estompée, en bas |
-| 9, 10 | Demain, lien 7 jours | « Demain · Fractionné 10×400 », « 7 jours › » | Sous Aujourd'hui | Texte ; lien `mrt-lien` |
+| 9, 10 | Demain, lien 7 jours | « Fractionné 10×400 · 1 h », « 7 jours › » | Bloc Demain : la ligne sous le titre, le lien à droite du titre ; « 7 jours » déplie dessous un jour par ligne (jour en libellé, séances et courses) | Texte ; lien `mrt-lien` |
 | 11, 12 | Bilan nutrition, favoris et récents | « 1 450 / 2 300 kcal » | Bloc Nutrition | Jauge de Nutrition ; pastilles d'ajout de Nutrition (§ 4.7) |
 | 13–16 | Carte Prochaine course | « Trail du Lac · dim. 15 déc. · J-17 » | Bloc | Carte de la saison, compacte |
 | 21–25 | Météo | Voir [Objectif](module-objectif-specification.md), § 5.4 | Dans la carte, sous 15 | Libellé ; valeurs en Texte ; 24 en Texte discret |

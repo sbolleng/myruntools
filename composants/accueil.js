@@ -24,6 +24,39 @@
   // Jours entre aujourd'hui et une date ISO (0 : aujourd'hui).
   const joursAvant = iso => { const [a, m, j] = String(iso).split('-').map(Number), d = new Date(); return Math.round((Date.UTC(a, m - 1, j) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); };
 
+  const F = window.mrtFormat;
+  const plusJours = (iso, n) => { const [a, m, j] = String(iso).split('-').map(Number), d = new Date(a, m - 1, j + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const heureMaintenant = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+  const jourCourt = iso => F.date(iso, { semaine: true, annee: false });
+  const dureeTxt = m => (m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? pad(m % 60) : '') : m + ' min');
+  // Nom d'une séance sur une ligne : son libellé (ou son type), sa durée.
+  const nomSeance = x => { const P = window.mrtPreparation; return esc(x.libelle || (P && P.TYPES && P.TYPES[x.type]) || x.type || 'Séance') + (x.duree_min ? ' · ' + esc(dureeTxt(x.duree_min)) : ''); };
+
+  // ----- Jour J (spécification générale, § 5 ter) : de la veille à 12 h à la fin du jour de la prochaine course confirmée -----
+  const jourJ = courses => {
+    const jour = jourIso();
+    const c = window.mrtCoursesRoute(courses).find(x => x.statut === 'confirmee' && x.date >= jour && !x.date_approx);
+    if (!c) return null;
+    return c.date === jour || (plusJours(c.date, -1) === jour && heureMaintenant() >= '12:00') ? c : null;
+  };
+  window.mrtJourJ = jourJ;
+
+  // ----- Inscriptions à faire : pas inscrit, Repérée, Option ou Confirmée, ouverture connue au jour près ; de la veille de l'ouverture à la course -----
+  const inscritsDuJour = new Set(); // cochées pendant la visite : la ligne reste, faite
+  const inscriptions = courses => {
+    const jour = jourIso();
+    return courses.filter(c => c.etat === 'a_venir' && ['a_surveiller', 'option', 'confirmee'].includes(c.statut) && c.ouverture_inscriptions && !c.ouverture_approx &&
+      (!c.date || c.date >= jour) && plusJours(c.ouverture_inscriptions, -1) <= jour && (!c.inscrit || inscritsDuJour.has(c.id)))
+      .sort((a, b) => (a.ouverture_inscriptions < b.ouverture_inscriptions ? -1 : 1));
+  };
+  const etatInscription = c => {
+    const jour = jourIso(), o = c.ouverture_inscriptions, h = c.ouverture_heure ? String(c.ouverture_heure).slice(0, 5) : '';
+    if (o > jour) return '<span class="ac-ouvre">ouvre demain' + (h ? ' à ' + esc(F.heure(h)) : '') + '</span>';
+    if (o === jour && h && h > heureMaintenant()) return '<span class="ac-ouvre">ouvre aujourd\'hui à ' + esc(F.heure(h)) + '</span>';
+    const C = window.mrtCartes, url = C && C.lienSur(c.inscription) ? c.inscription : '';
+    return url ? '<a class="ob-ins is-ouvert" href="' + esc(url) + '" target="_blank" rel="noopener">Inscription ouverte ' + C.FLECHE + '</a>' : '<span class="ob-ins is-ouvert">Inscription ouverte</span>';
+  };
+
   const BLOCS = {
     // La prochaine course confirmée de la feuille de route.
     prochaine: courses => {
@@ -32,6 +65,18 @@
       const proche = c && !c.date_approx && joursAvant(c.date) <= 5;
       return bloc('prochaine', proche ? 'Ta course approche' : 'Prochaine course', ['objectif.html', 'Ma saison'],
         c ? '<div class="ac-carte" data-course="' + esc(c.id) + '"></div>' + (proche ? '<div class="lg-approche" data-course="' + esc(c.id) + '"></div>' : '') : vide('Aucune course confirmée à venir.'));
+    },
+    // Demain, puis les sept prochains jours (l'ancien « Cette semaine ») : séances et courses, dépliés par « 7 jours ».
+    demain: (courses, prefs, nutrition) => {
+      const nu = nutrition || {}, seances = nu.lectureSeule ? [] : (nu.seances || []).filter(x => x.etat !== 'proposee');
+      const duJour = iso => courses.filter(c => c.etat === 'a_venir' && c.date === iso && !c.date_approx && c.statut === 'confirmee').map(c => '<a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>')
+        .concat(seances.filter(x => x.date === iso).map(nomSeance));
+      const jour = jourIso(), demainIso = plusJours(jour, 1), lignes = [];
+      for (let i = 1; i <= 7; i++) { const iso = plusJours(jour, i), l = duJour(iso); if (l.length) lignes.push('<li><span class="ac-jour-type">' + esc(jourCourt(iso)) + '</span> ' + l.join(' · ') + '</li>'); }
+      const d = duJour(demainIso);
+      return '<section class="ac-bloc ac-demain" data-bloc="demain"><h2 class="ac-titre"><span>Demain</span><button type="button" class="mrt-lien ac-7j" aria-expanded="false">7 jours' + window.mrtIcone.droite + '</button></h2>' +
+        '<p class="ac-demain-l">' + (d.length ? d.join(' · ') : '<span class="ac-vide">Rien de prévu.</span>') + '</p>' +
+        '<ul class="ac-semaine" hidden>' + (lignes.length ? lignes.join('') : '<li class="ac-vide">Rien de prévu ces sept jours.</li>') + '</ul></section>';
     },
     pensebete: () => bloc('pensebete', 'Pense-bête', null, vide('Rappels tirés de tes courses (inscriptions, objectifs à fixer) et notes perso.'), true),
     // Le bilan du jour et l'ajout en une touche (nutrition.js, renderNutritionAccueil).
@@ -63,28 +108,53 @@
     }
   };
 
-  // ----- Aujourd'hui : en tête de page, les séances et la course du jour, puis trois saisies rapides -----
-  function aujourdhui(courses, nutrition, prefs) {
+  // ----- Aujourd'hui : en tête de page, une seule liste à cocher (spécification générale, § 5 bis) -----
+  // Jour J, courses en retard, course du jour, inscriptions à faire, séances du jour ; une ligne faite descend, estompée.
+  function aujourdhui(courses, nutrition) {
     // Toujours affiché (décidé le 27 nov. 2026) ; en lecture seule, sans case ni saisie.
     const nu = nutrition || {}, lecture = !nutrition || !!nutrition.lectureSeule;
-    const jour = jourIso(), P = window.mrtPreparation;
-    const retard = courses.filter(enRetard).sort((a, b) => (a.date < b.date ? -1 : 1));
-    const seances = lecture ? [] : (nu.seances || []).filter(x => x.date === jour && x.etat !== 'proposee');
-    const courseDuJour = courses.filter(c => c.etat === 'a_venir' && c.date === jour && !c.date_approx && c.statut !== 'a_surveiller');
-    const lignesRetard = retard.map(c => '<li class="ac-jour-ligne">' + (lecture ? '' : '<input type="checkbox" data-course-faite="' + esc(c.id) + '" aria-label="Marquer comme courue">') +
-      '<span class="ac-jour-type">Course</span><a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a><span class="ac-retard">en retard · ' + esc(dateCourte(c.date)) + ' · saisis ton résultat</span></li>');
-    const lignes = lignesRetard.concat(courseDuJour.map(c => '<li class="ac-jour-ligne"><span class="ac-jour-type">Course</span><a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a></li>').concat(seances.map(x =>
-      '<li class="ac-jour-ligne"><label><input type="checkbox" data-faite="' + esc(x.id) + '"' + (x.faite ? ' checked' : '') + '> <span class="ac-jour-type">' + esc((P && P.TYPES && P.TYPES[x.type]) || x.type) + '</span> ' +
-      esc(x.libelle || '') + (x.duree_min ? ' · ' + esc(x.duree_min >= 60 ? Math.floor(x.duree_min / 60) + ' h' + (x.duree_min % 60 ? pad(x.duree_min % 60) : '') : x.duree_min + ' min') : '') + '</label></li>')));
-    const avecNutrition = !lecture && window.mrtModulesAffiches(prefs).some(m => m.nom === 'Nutrition');
-    const plus = window.mrtIcone.plus;
-    // Comme les boutons « Repas » et « Séance » de la page Nutrition : un seul principal (repas), la séance en secondaire (design, § 11).
-    const N = window.mrtNutrition || {};
-    const saisies = (avecNutrition ? '<button type="button" class="mrt-btn is-principal" data-rapide="repas">' + plus + 'Ajouter un repas' + (N.PICTO_ASSIETTE || '') + '</button>' +
-      '<button type="button" class="mrt-btn" data-rapide="activite">' + plus + 'Ajouter une séance' + (N.PICTO_HALTERE || '') + '</button>' : '');
-    return '<section class="ac-bloc ac-aujourdhui" data-bloc="aujourdhui"><h2 class="ac-titre"><span>Aujourd\'hui</span><a class="mrt-lien" href="calendrier.html">Calendrier' + window.mrtIcone.droite + '</a></h2>' +
-      (lignes.length ? '<ul class="ac-jour">' + lignes.join('') + '</ul>' : vide('Rien de prévu aujourd\'hui.')) +
-      (saisies ? '<div class="ac-rapide">' + saisies + '</div>' : '') + '</section>';
+    const jour = jourIso();
+    const case_ = (attr, fait, label) => (lecture ? '' : '<input type="checkbox" ' + attr + (fait ? ' checked' : '') + ' aria-label="' + label + '">');
+    const ligne = (contenu, fait) => '<li class="ac-jour-ligne' + (fait ? ' is-fait' : '') + '">' + contenu + '</li>';
+    const tete = [], aFaire = [], faits = [];
+    const j = lecture ? null : jourJ(courses);
+    if (j) tete.push('<li class="ac-jour-ligne ac-jourj"><span class="ac-jour-type">Jour J</span><a href="' + pageCourse(j) + '">' + esc(window.mrtNomCourse(j)) + window.mrtIcone.droite + '</a></li>');
+    courses.filter(enRetard).sort((a, b) => (a.date < b.date ? -1 : 1)).forEach(c => aFaire.push(ligne(case_('data-course-faite="' + esc(c.id) + '"', false, 'Marquer comme courue') +
+      '<span class="ac-jour-type">Course</span><a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a><span class="ac-retard">en retard · ' + esc(dateCourte(c.date)) + ' · saisis ton résultat</span>')));
+    courses.filter(c => c.etat === 'a_venir' && c.date === jour && !c.date_approx && c.statut !== 'a_surveiller')
+      .forEach(c => tete.push(ligne('<span class="ac-jour-type">Course</span><a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>')));
+    if (!lecture) inscriptions(courses).forEach(c => {
+      const fait = inscritsDuJour.has(c.id);
+      (fait ? faits : aFaire).push(ligne(case_('data-inscrit="' + esc(c.id) + '"' + (fait ? ' disabled' : ''), fait, 'Inscrit') +
+        '<span class="ac-jour-type">Inscription</span><a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>' + (fait ? '<span class="ac-ouvre">inscrit</span>' : etatInscription(c)), fait));
+    });
+    (lecture ? [] : (nu.seances || []).filter(x => x.date === jour && x.etat !== 'proposee')).forEach(x => {
+      const fait = !!x.faite;
+      (fait ? faits : aFaire).push(ligne('<label>' + case_('data-faite="' + esc(x.id) + '"', fait, 'Faite') + ' <span class="ac-jour-type">' + esc((window.mrtPreparation && window.mrtPreparation.TYPES && window.mrtPreparation.TYPES[x.type]) || x.type) + '</span> ' +
+        esc(x.libelle || '') + (x.duree_min ? ' · ' + esc(dureeTxt(x.duree_min)) : '') + '</label>', fait));
+    });
+    const lignes = tete.concat(aFaire, faits), total = aFaire.length + faits.length;
+    return '<section class="ac-bloc ac-aujourdhui" data-bloc="aujourdhui"><h2 class="ac-titre"><span>Aujourd\'hui · ' + esc(jourCourt(jour)) + '</span>' +
+      (total && !lecture ? '<span class="ac-compte" aria-label="' + faits.length + ' fait sur ' + total + '">' + faits.length + ' / ' + total + '</span>' : '') + '</h2>' +
+      (lignes.length ? '<ul class="ac-jour">' + lignes.join('') + '</ul>' : vide('Rien de prévu aujourd\'hui.')) + '</section>';
+  }
+
+  // Barre d'ajout (n° 18, 19) : collée en bas sur téléphone, en haut de la page sur ordinateur. Un seul principal :
+  // le repas quand Nutrition est au menu, sinon la séance.
+  function barreAjout(prefs) {
+    const avecNutrition = window.mrtModulesAffiches(prefs).some(m => m.nom === 'Nutrition');
+    const plus = window.mrtIcone.plus, N = window.mrtNutrition || {};
+    return '<div class="ac-barre"><button type="button" class="mrt-btn' + (avecNutrition ? '' : ' is-principal') + '" data-rapide="activite">' + plus + 'Ajouter une séance' + (N.PICTO_HALTERE || '') + '</button>' +
+      (avecNutrition ? '<button type="button" class="mrt-btn is-principal" data-rapide="repas">' + plus + 'Ajouter un repas' + (N.PICTO_ASSIETTE || '') + '</button>' : '') + '</div>';
+  }
+
+  // Liens du bas de page (n° 17) : D'ici là et Dernière course, quand leur bloc n'est pas choisi.
+  function liens(courses, blocs) {
+    const ids = blocs.map(b => b.id), l = [];
+    if (!ids.includes('dicila') && window.mrtCoursesRoute(courses).length) l.push('<a class="mrt-lien" href="objectif.html">D\'ici là' + window.mrtIcone.droite + '</a>');
+    const der = courses.filter(x => x.etat === 'courue' && x.date).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+    if (!ids.includes('derniere') && der) l.push('<a class="mrt-lien" href="' + pageCourse(der) + '">Dernière course' + window.mrtIcone.droite + '</a>');
+    return l.length ? '<p class="ac-liens">' + l.join('<span aria-hidden="true"> · </span>') + '</p>' : '';
   }
 
   // nutrition : { profil, id, semaines, lectureSeule } pour le bloc Nutrition (page index.html).
@@ -151,9 +221,14 @@
     // Compte neuf (aucune course) : les Premiers pas et la découverte seuls ; le reste de la page vient avec la première course.
     // La découverte, tant qu'elle est là, tient lieu de « Pour aller plus loin ».
     const pas = premiers(courses, nutrition), dec = decouverteAffichee(prefs, nutrition) ? decouverte(prefs) : '';
-    el.innerHTML = '<div class="ac-grille">' + pas + dec + (pas && !courses.length ? '' : aujourdhui(courses, nutrition, prefs) + blocs.map(b => BLOCS[b.id](courses, prefs)).join('') + (dec ? '' : decouvrir(prefs, nutrition && nutrition.lectureSeule))) + '</div>';
-    // Un seul bouton principal par écran (design, § 11) : tant que les Premiers pas sont là, « Ajouter un repas » passe en secondaire.
-    if (pas) el.querySelectorAll('[data-rapide].is-principal').forEach(b => b.classList.remove('is-principal'));
+    const lecture = !nutrition || !!nutrition.lectureSeule, complet = !(pas && !courses.length);
+    // Barre d'ajout : absente d'un site partagé et d'un compte sans course ; tant que les Premiers pas sont là, ses boutons
+    // passent en secondaire (un seul principal par écran : celui des Premiers pas).
+    const barre = !lecture && complet ? (pas ? barreAjout(prefs).replace(/ is-principal/g, '') : barreAjout(prefs)) : '';
+    el.innerHTML = barre + '<div class="ac-grille">' + pas + dec + (complet ? aujourdhui(courses, nutrition) + blocs.map(b => BLOCS[b.id](courses, prefs, nutrition)).join('') + (courses.length ? liens(courses, blocs) : '') + (dec ? '' : decouvrir(prefs, nutrition && nutrition.lectureSeule)) : '') + '</div>';
+    document.body.classList.toggle('ac-avec-barre', !!barre);
+    const sept = el.querySelector('.ac-7j');
+    if (sept) sept.addEventListener('click', () => { const ul = el.querySelector('.ac-semaine'), ouvert = ul.hidden; ul.hidden = !ouvert; sept.setAttribute('aria-expanded', String(ouvert)); });
     el.querySelectorAll('[data-menu]').forEach(c => c.addEventListener('change', () => { c.disabled = true; nutrition.basculerModule(c.dataset.menu, c.checked); }));
     const compris = el.querySelector('[data-compris]');
     if (compris) compris.addEventListener('click', () => { compris.disabled = true; nutrition.decouverteVue(); });
@@ -161,9 +236,26 @@
       if (b.dataset.premier === 'profil') nutrition.ouvrirProfil(); else nutrition.ajouterCourse();
     }));
     el.querySelectorAll('[data-module]').forEach(b => b.addEventListener('click', () => { b.disabled = true; if (nutrition && nutrition.ajouterModule) nutrition.ajouterModule(b.dataset.module); }));
+    // « Ajouter un repas » : la feuille d'ajout de Nutrition ; « Ajouter une séance » : le formulaire du Calendrier, sur « Faite ».
     el.querySelectorAll('[data-rapide]').forEach(b => b.addEventListener('click', () => {
-      const k = b.dataset.rapide;
-      location.href = 'nutrition.html?ajout=' + k;
+      if (b.dataset.rapide === 'repas') { location.href = 'nutrition.html?ajout=repas'; return; }
+      const ctxSeance = { courses, seances: nutrition.seances || [], semaines: nutrition.semaines || [], id: nutrition.id, actualiser: async () => { if (nutrition.actualiserPlan) await nutrition.actualiserPlan(); } };
+      window.mrtPreparation.ouvrirSeance(ctxSeance, { date: jourIso(), quand: 'passee' });
+    }));
+    // Inscription cochée : inscrit ; une course Repérée ou Option passe en Confirmée (une option de groupe, comme « Retenir cette course »).
+    el.querySelectorAll('[data-inscrit]').forEach(c => c.addEventListener('change', async () => {
+      if (!c.checked) return;
+      const course = courses.find(x => x.id === c.dataset.inscrit);
+      if (!course) return;
+      const groupe = course.statut === 'option' && course.groupe_options;
+      if (groupe && !(await window.mrtConfirmer({ texte: 'Inscrit à cette course ? Les autres options de « ' + course.groupe_options + ' » passeront au statut Repérée.', action: 'Confirmer' }))) { c.checked = false; return; }
+      c.disabled = true;
+      const db = () => window.mrtSupabase.from('courses');
+      const autres = groupe ? await db().update({ statut: 'a_surveiller', groupe_options: null }).eq('groupe_options', course.groupe_options).eq('statut', 'option').neq('id', course.id) : {};
+      const r = autres.error ? autres : await db().update(Object.assign({ inscrit: true }, course.statut === 'confirmee' ? {} : { statut: 'confirmee', groupe_options: null })).eq('id', course.id);
+      if (r.error) { console.warn(r.error); c.checked = false; c.disabled = false; window.mrtConfirmer({ texte: 'Enregistrement impossible pour l\'instant.', action: 'Fermer', seul: true }); return; }
+      inscritsDuJour.add(course.id);
+      if (nutrition.relireCourses) nutrition.relireCourses();
     }));
     // Course passée : cocher ouvre la fiche du résultat ; la case reste vide tant que rien n'est enregistré.
     el.querySelectorAll('[data-course-faite]').forEach(c => c.addEventListener('change', () => {
