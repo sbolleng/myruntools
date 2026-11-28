@@ -1008,6 +1008,8 @@
       if (!r.error) r = await sb.from('plan_semaines').delete().eq('course', id);
       if (!r.error && lignes.length) r = await sb.from('plan_semaines').insert(lignes);
       if (r.error) { msg.textContent = 'Enregistrement impossible pour l\'instant.'; btn.disabled = false; console.warn(r.error); return; }
+      // Les phases font partie de la saison : le plan est refait en entier (spécification Préparation, § 6, mise à jour).
+      if (ctx.saisonChangee) await ctx.saisonChangee();
       v.fermer(); ctx.actualiser();
     });
   }
