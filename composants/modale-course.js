@@ -107,6 +107,7 @@
         // Déjà ouverte (précédente, suivante, autre candidate) : l'entrée d'historique est remplacée, pas ajoutée.
         if (ctx && o.toutOuvert != null) ctx.toutOuvert = !!o.toutOuvert;
         if (ctx && i !== id) { if (poussee) historique('replaceState', i, ancre); afficher(i, ancre); }
+        else if (ctx && ancre === '#ouverture' && edition && !saisie) edition.modifier(i, { champ: 'ouverture_inscriptions' });
         return;
       }
       titreAvant = document.title;
@@ -145,7 +146,7 @@
       // Retenir : celui d'Objectif (mrtEdition) ; modifier et marquer basculent la feuille en édition, une course courue
       // dans sa fiche de résultat (seul le crayon s'y affiche). Rien en lecture seule.
       const saisieObjectif = window.mrtEdition(page, () => (ctx ? ctx.courses : opts.courses()), () => ctx && ctx.actualiser());
-      edition = saisieObjectif && { retenir: saisieObjectif.retenir, modifier: () => editer({ mode: courue ? 'courue' : 'a_venir' }), marquer: () => editer({ mode: 'courue', marquer: true }) };
+      edition = saisieObjectif && { retenir: saisieObjectif.retenir, modifier: (_, extra) => editer(Object.assign({ mode: courue ? 'courue' : 'a_venir' }, extra)), marquer: () => editer({ mode: 'courue', marquer: true }) };
       afficher(i, ancre);
       // Ouverte depuis la case « Aujourd'hui » de l'accueil : directement la fiche du résultat.
       if (o.marquer && edition && edition.marquer) edition.marquer();

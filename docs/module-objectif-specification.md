@@ -200,6 +200,7 @@ Sur la saison et sur la page de la course : un point, puis l'état. L'état se d
 | Inscription ouverte | Pas inscrit, ouverture passée ou du jour (le jour même, avec une heure d'ouverture : une fois l'heure atteinte) | ● plein et texte en Alerte, souligné : « Inscription ouverte ↗ », lien vers le site d'inscription s'il est connu |
 | Ouvre bientôt | Pas inscrit, date d'ouverture connue et pas encore atteinte | ○ vide en Accent : « Ouvre le 10 janv. 2027 », « à 12 h » si l'heure est connue (formats du site) ; mois seul : « Ouverture : janvier 2027 » ([Courses à surveiller](module-courses-a-surveiller-specification.md), § 5) |
 | Ouverture à venir | Pas inscrit, date d'ouverture inconnue | ○ vide en Texte discret : « Ouverture à venir » |
+| Ouverture à renseigner | Option ou Confirmée, pas inscrite, date d'ouverture inconnue | ○ vide en Accent, souligné comme « Inscription ouverte » : « Ouverture à renseigner » ; le clic ouvre la fiche d'édition, curseur sur « Ouverture des inscriptions » ; les autres statuts gardent « Ouverture à venir » |
 
 ### 3.6 Groupe d'options (course à choisir)
 
@@ -706,7 +707,7 @@ Résultats attendus, saison :
 - Trail des Gorges : rôle OBJECTIF INTERMÉDIAIRE en Accent, pastille pleine en Accent ; compteur `137 j` ; OBJECTIF 06:30:00.
 - Printemps 2027 : une seule carte, en pointillé ; « Printemps 2027 », puis « PRÉPARATOIRE • 2 CANDIDATS » ; Trail des Cimes (30 MAI 2027, INSCRIPTION ○ Ouvre le 10 janv. 2027), puis Ultra du Plateau · Le 55 (26 JUIN 2027, INSCRIPTION ● Inscription ouverte ↗, en Alerte) ; ni rôle, ni objectif, ni compteur pour les options.
 - Trail des Cimes sorti du groupe (groupe vidé dans ses données) : la carte Printemps 2027 affiche « • 1 option », Trail des Cimes devient une option isolée, et l'en-tête affiche « 6 courses ».
-- Trail de la Forêt : cadre en pointillé, pastille vide ; rôle PRÉPARATOIRE, sans le mot « Option » ; date JUILLET 2027 ; pas de compteur ; pas de ligne Objectif ; INSCRIPTION ○ Ouverture à venir.
+- Trail de la Forêt : cadre en pointillé, pastille vide ; rôle PRÉPARATOIRE, sans le mot « Option » ; date JUILLET 2027 ; pas de compteur ; pas de ligne Objectif ; INSCRIPTION ○ Ouverture à renseigner.
 - Trail des Crêtes : rôle OBJECTIF PRINCIPAL en Accent, cadre en Accent, pastille cerclée ; compteur `311 j` ; OBJECTIF Finisher ; INSCRIPTION ● Inscrit · n° 88.
 - Une seconde plus tard, les secondes de chaque compteur sont passées à 59 (`25 j 23 h 59 min 59 s` pour Trail du Lac).
 - Au 15 novembre 2026 à 9 h, le compteur du Trail du Lac affiche « Course courue ».

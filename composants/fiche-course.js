@@ -195,7 +195,7 @@
   //   defauts  valeurs préremplies d'une nouvelle course (ex. { statut: 'a_surveiller' })
   //   preparation  { semaines, courses } (mode à venir) : phases modifiées à la main et autres courses ; la place de la course
   //                dans la saison s'affiche en tête du bloc Préparation (lecture) ; les phases se règlent dans Mon plan
-  window.mrtFicheCourse = function ({ course, references, apres, mode, groupes, marquer, preparation, dans, fin, defauts }) {
+  window.mrtFicheCourse = function ({ course, references, apres, mode, groupes, marquer, preparation, dans, fin, defauts, champ: champVise }) {
     const existe = !!(course && course.id);
     const c = Object.assign({}, defauts, course || {}); // defauts : valeurs d'une nouvelle course (ex. statut Repérée)
     mode = mode || 'courue';
@@ -325,6 +325,14 @@
     const val = k => racine.querySelector('[data-k="' + k + '"]');
     const avant = document.activeElement;
     val('course').focus({ preventScroll: true });
+    // Champ visé (lien « Ouverture à renseigner ») : son bloc s'ouvre, le curseur s'y place.
+    const visee = champVise && val(champVise);
+    if (visee) {
+      const titreBloc = racine.querySelector('[data-bloc="' + (CHAMPS.find(f => f[0] === champVise) || [])[3] + '"]');
+      if (titreBloc) { titreBloc.setAttribute('aria-expanded', 'true'); titreBloc.nextElementSibling.hidden = false; }
+      visee.focus({ preventScroll: true });
+      visee.scrollIntoView({ block: 'center' });
+    }
     // Logistique (spécification Logistique) : logements, transports, matos, saisis ici et enregistrés avec la course.
     const lg = $('.fc-logistique') ? window.mrtLogistique.edition($('.fc-logistique'), c) : null;
     if (vise) { const t = racine.querySelector('.fc-bloc-titre[data-bloc="' + vise + '"]'); if (t) requestAnimationFrame(() => t.scrollIntoView({ block: 'start' })); }
