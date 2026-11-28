@@ -32,9 +32,33 @@
 .ac-jour-ligne label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
 .ac-jour-ligne { display: flex; align-items: center; gap: 0.5rem; }
 .ac-jour-type { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.ac-rapide { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
-.ac-rapide .mrt-btn { display: inline-flex; align-items: center; gap: 0.35rem; }
-@media (max-width: 600px) { .ac-rapide .mrt-btn { flex: 1 1 100%; justify-content: center; } }
+/* Compteur fait / à faire, à droite du titre ; ligne faite : en bas, estompée ; Jour J : en tête, en Accent. */
+.ac-compte { font-family: 'Space Mono', monospace; font-size: var(--t-second); font-weight: 400; color: var(--muted); white-space: nowrap; }
+.ac-jour-ligne { flex-wrap: wrap; row-gap: 0.1rem; min-height: 2rem; } /* zone de toucher (design, § 1) */
+.ac-jour-ligne.is-fait { opacity: 0.55; }
+.ac-jour-ligne.is-fait label, .ac-jour-ligne.is-fait > a { text-decoration: line-through; }
+.ac-jourj a { display: inline-flex; align-items: center; gap: 0.2rem; color: var(--accent); font-weight: 600; }
+.ac-jourj .ac-jour-type { color: var(--accent); }
+.ac-ouvre { font-size: var(--t-petit); color: var(--muted); }
+.ac-jour-ligne .ob-ins { font-size: var(--t-petit); }
+
+/* Demain et 7 jours : une ligne, puis les sept prochains jours dépliés par « 7 jours ». */
+.ac-demain-l { font-size: var(--t-texte); }
+.ac-7j[aria-expanded="true"] svg { transform: rotate(90deg); }
+.ac-semaine { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.7rem; padding: 0; list-style: none; font-size: var(--t-second); }
+.ac-semaine .ac-jour-type { margin-right: 0.3rem; }
+
+/* Liens du bas de page (D'ici là, Dernière course), quand leur bloc n'est pas choisi. */
+.ac-liens { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.3rem; color: var(--muted); font-size: var(--t-second); }
+
+/* Barre d'ajout : en haut à droite sur ordinateur ; collée en bas, sous le pouce, sur téléphone. */
+.ac-barre { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.ac-barre .mrt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; }
+@media (max-width: 600px) {
+  .ac-barre { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; margin: 0; padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--border); }
+  .ac-barre .mrt-btn { flex: 1 1 0; min-height: 2.75rem; }
+  body.ac-avec-barre { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+}
 
 /* Premiers pas : un compte neuf ; en tête, sur toute la largeur, cadre en Accent ; une ligne par étape (numéro, nom et aide, bouton). */
 .ac-premiers { grid-column: 1 / -1; border-color: var(--accent); }

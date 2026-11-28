@@ -25,12 +25,15 @@
   window.mrtModules = MODULES;
   // Blocs de la page En un coup d'œil, dans l'ordre par défaut ; bientot : pas encore construit (jamais affiché sur la page,
   // annoncé dans les Préférences) ; masque : décoché par défaut.
+  // Ordre proposé (spécification générale, § 5 bis, 28 nov. 2026) : Demain et 7 jours, Nutrition, Prochaine course ;
+  // D'ici là et Dernière course masqués par défaut : de simples liens en bas de page.
   window.mrtBlocsAccueil = [
-    { id: 'prochaine', nom: 'Prochaine course' },
-    { id: 'pensebete', nom: 'Pense-bête', bientot: true },
+    { id: 'demain', nom: 'Demain et 7 jours' },
     { id: 'nutrition', nom: 'Nutrition', module: 'Nutrition' }, // affiché seulement si le module Nutrition est dans le menu
-    { id: 'dicila', nom: 'D\'ici là' },
-    { id: 'derniere', nom: 'Dernière course' }
+    { id: 'prochaine', nom: 'Prochaine course' },
+    { id: 'dicila', nom: 'D\'ici là', masque: true },
+    { id: 'derniere', nom: 'Dernière course', masque: true },
+    { id: 'pensebete', nom: 'Pense-bête', bientot: true }
   ];
   // Blocs affichés, dans l'ordre choisi ; sans choix enregistré : ceux qui ne sont pas masqués par défaut.
   // Un bloc « bientôt » n'apparaît qu'une fois construit, comme un module du menu : jamais de bloc vide sur la page.

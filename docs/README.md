@@ -85,7 +85,7 @@ En bref, dans l'ordre ; le détail de chaque ligne (et toutes les autres) : [tod
 12. **Logistique** : [spécification 0.9](module-logistique-specification.md) construite (évolution 054 passée) ; essai réel à faire ; ensuite message nutrition, kilomètres des chaussures (Palmarès, Strava), liste du règlement par l'IA.
 25. **Priorité : trajectoire du plan** (Préparation § 4.1) : construite ; recoller la fonction `proposer-seances`, puis refaire et comparer le plan d'un pilote.
 22. **Priorité : Mon plan et la fréquence cardiaque** : lier l'intensité du plan aux zones cardiaques (FC max, FC de repos).
-23. **Menu selon le parcours, suites** : pas à pas ludique ; **En un coup d'œil repensé** (spécification générale 0.47, § 5 bis et 5 ter ; météo : Objectif 0.89, § 5.4) : plan validé le 28 nov. 2026, à construire (liste du jour, barre d'ajout, Jour J, météo dans la carte Prochaine course, puis sur la page de la course).
+23. **Menu selon le parcours, suites** : pas à pas ludique ; **En un coup d'œil repensé** (spécification générale 0.47, § 5 bis et 5 ter ; météo : Objectif 0.89, § 5.4) : page et Jour J construits le 28 nov. 2026 ; reste la météo (carte Prochaine course, puis page de la course).
 1. **Préparation, refonte de Mon plan** : ajouter le renforcement (section Renforcement de Ma semaine dans le parcours, séances de renforcement dans le plan) ; voir aussi le n° 13.
 2. **Objectif** : essai réel du GPX à plusieurs tracés ; cap de l'en-tête depuis la page d'une course ; « Proposer une stratégie » construit (0.83, § 3.10) : évolution 044 et fonction `proposer-strategie` à passer dans Supabase.
 4. **Calendrier** : tranché le 27 nov. 2026 : une seule vue Mois (ex-Mois V2).

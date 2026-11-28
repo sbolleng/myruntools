@@ -863,7 +863,8 @@
         f.faite.checked = q === 'passee';
         f.faite.dispatchEvent(new Event('change'));
       };
-      regler(defaut());
+      // opts.quand : bascule imposée par la page qui ouvre (En un coup d'œil : « Faite »), qui ne suit plus la date.
+      if (opts.quand === 'passee' || opts.quand === 'avenir') { touchee = true; regler(opts.quand); } else regler(defaut());
       f.querySelector('.cal-quand').addEventListener('click', e => { const b = e.target.closest('[data-quand]'); if (b) { touchee = true; regler(b.dataset.quand); } });
       f.date.addEventListener('change', () => { if (!touchee) regler(defaut()); });
     }
