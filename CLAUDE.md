@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : plan d'En un coup d'œil pour le téléphone (spécification générale 0.47, § 5 bis, 5 ter) et météo (Objectif 0.89, § 5.4), validés, non construits. Avant : Logistique 0.9 (« Ranger dans » et « Imposé », coordonnées du départ d'après le lieu) ; Logistique 0.8.
+- Dernier lot : Préparation 3.20, trajectoire du plan spécifiée (§ 4.1). Avant : plan d'En un coup d'œil pour le téléphone (générale 0.47) et météo (Objectif 0.89), validés, non construits ; Logistique 0.9.
 - En suspens : plafond de l'IA, droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : construire En un coup d'œil (n° 23 d), puis la météo ; priorité n° 22 (FC et plan) ; renforcement dans Mon plan (`docs/README.md`).
+- Prochaine étape : valider les chiffres de la trajectoire (Préparation § 9) puis la construire (n° 25) ; construire En un coup d'œil (n° 23 d), puis la météo ; FC et plan (n° 22).
