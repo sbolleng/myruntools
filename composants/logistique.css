@@ -158,3 +158,6 @@
 .lg-pin.is-allume.is-confirme svg path { fill: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .lg-pin svg { transition: none; } }
 .lg-actions .mrt-btn[hidden] { display: none; }
+/* La carte reste dans son cadre : Leaflet pose ses calques à z-index 400 et plus ; un contexte d'empilement propre les garde
+   sous la barre fixe de la feuille d'une course (crayon, croix). */
+.lg-plan { position: relative; z-index: 0; isolation: isolate; }
