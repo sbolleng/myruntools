@@ -6,6 +6,7 @@ La plus récente en haut. Les décisions d'octobre 2026 sont dans l'[archive du 
 
 | Date | Sujet | Décision |
 | --- | --- | --- |
+| 28 nov. 2026 | Dossard | Option ou Confirmée sans date d'ouverture : « Ouverture à renseigner », en Accent et souligné (pas en Alerte, réservée à « Inscription ouverte »), lien vers la fiche d'édition, curseur sur la date ; les autres statuts : « Ouverture à venir ». |
 | 28 nov. 2026 | Vocabulaire | `vocabulaire.md` créé : « feuille » est le mot générique de ce qui s'ouvre par-dessus la page (page d'une course, fiche, petite feuille) ; « modale » technique seulement ; « fenêtre » réservé à Régler les phases. Écarts corrigés : accueil → En un coup d'œil, bouton Plan → Phases, Préparation → Mon plan. |
 | 28 nov. 2026 | Ton des textes | Nouveau réglage des Préférences (spécification 1.18, évolution 055) : Coach proche, neutre (défaut) ou exigeant ; tutoiement partout, pas de choix tu/vous. Mêmes constats et chiffres, seul le ton change ; exemple de deux phrases (constat, puis analyse et conseil) écrit en dur. Branché sur les quatre textes IA (séances, analyse d'une séance, stratégie, Mes stats) : les fonctions lisent `ton_textes` dans la base. |
 | 28 nov. 2026 | Banc d'essai, économie de jetons | Contrôles Objectif et Préparation redécoupés : `objectif.js`, `objectif-strategie.js` (fenêtre, stratégie, remplir), `objectif-saisie.js` ; `preparation.js` (saison, parcours, préparatoires), `preparation-profil.js`, `preparation-ia.js` (de 26 à 44 Ko chacun). |

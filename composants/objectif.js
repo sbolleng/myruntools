@@ -80,7 +80,8 @@
   function dossard(c) {
     if (c.inscrit) return { etat: 'inscrit', texte: 'Inscrit' + (c.dossard ? ' · n° ' + c.dossard : '') };
     const o = c.ouverture_inscriptions;
-    if (!o) return { etat: 'inconnu', texte: 'Ouverture à venir' };
+    // Option ou Confirmée : la date est à saisir (lien vers la fiche) ; sinon l'ouverture reste « à venir ».
+    if (!o) return c.statut === 'option' || c.statut === 'confirmee' ? { etat: 'inconnu', texte: 'Ouverture à renseigner', saisie: true } : { etat: 'inconnu', texte: 'Ouverture à venir' };
     const auj = aujourdhui(), ouvert = { etat: 'ouvert', texte: 'Inscription ouverte', lien: lienSur(c.inscription) };
     // Mois seul (évolution 017) : « Ouverture : janvier 2027 » tant que le mois n'est pas passé.
     if (c.ouverture_approx) return o.slice(0, 7) >= auj.slice(0, 7) ? { etat: 'bientot', texte: 'Ouverture : ' + F.date(o.slice(0, 7)) } : ouvert;
@@ -94,6 +95,8 @@
   function dossardHtml(c, sansLien) {
     const d = dossard(c);
     if (sansLien) d.lien = null;
+    // À renseigner : lien vers la fiche d'édition, le curseur sur la date d'ouverture (modale-course.js).
+    if (d.saisie) return '<a class="ob-ins is-saisie" href="' + pageCourse(c) + '#ouverture"><i></i>' + esc(d.texte) + '</a>';
     const html = '<i></i>' + esc(d.texte) + (d.lien ? ' ' + FLECHE : '');
     return d.lien
       ? '<a class="ob-ins is-ouvert" href="' + esc(d.lien) + '" target="_blank" rel="noopener">' + html + '</a>'
@@ -476,6 +479,11 @@
       const d = el.querySelector('#preparation');
       if (d) { d.open = true; d.scrollIntoView(); }
       ctx.ancreFaite = true;
+    }
+    // Adresse en #ouverture : la fiche d'édition s'ouvre sur la date d'ouverture des inscriptions, une seule fois.
+    if (ctx.ancre === '#ouverture' && !ctx.ancreFaite) {
+      ctx.ancreFaite = true;
+      if (edition && edition.modifier) edition.modifier(c.id, { champ: 'ouverture_inscriptions' });
     }
     couperNoms();
     lancerCompteurs();
