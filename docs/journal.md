@@ -6,6 +6,7 @@ La plus récente en haut. Les décisions d'octobre 2026 sont dans l'[archive du 
 
 | Date | Sujet | Décision |
 | --- | --- | --- |
+| 29 nov. 2026 | Retouches téléphone et ordinateur | « Matos » devient « Matériel » partout (textes) ; Logistique replié tant qu'il n'a ni logement, ni transport, ni matériel, ni notes (même ouvert depuis Les courses) ; Nutrition : Repas et Séance collés en bas sur téléphone ; Calendrier : vue Semaine resserrée sur téléphone ; Palmarès : invitation « Tourne ton téléphone » en cadre Accent ; menu qui tient sur ordinateur ; Mes stats : cartes d'une rangée de même hauteur, tuiles Progression sans débordement ; stratégie en blocs « ## Titre » + puces, style nominal (fonction `proposer-strategie` à recoller dans Supabase). |
 | 29 nov. 2026 | Mes stats | Fonction `analyser-stats` en place ; essai réel réussi (import de l'archive Strava d'un pilote, analyse de l'IA) : n° 21 clos. |
 | 29 nov. 2026 | Évolution 045 | Vérifiée passée dans Supabase (tables `activites` et `analyses_stats` présentes). |
 | 29 nov. 2026 | Todo | N° 5 (connexion, mot de passe du compte test Rome) et n° 17 (En un coup d'œil) clos. |

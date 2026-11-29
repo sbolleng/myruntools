@@ -43,8 +43,8 @@ const consigneTon = async (sb, id) => {
 const SCHEMA = {
   type: 'object', additionalProperties: false, required: ['strategie', 'boire_manger'],
   properties: {
-    strategie: { type: 'string', description: 'La stratégie à adopter, en français, 1 600 caractères au plus, paragraphes courts ou lignes commençant par « - », sans titre' },
-    boire_manger: { type: 'string', description: 'Quoi boire et manger, en français, 900 caractères au plus, paragraphes courts ou lignes commençant par « - », sans titre' }
+    strategie: { type: 'string', description: 'La stratégie à adopter, en français, 1 600 caractères au plus, en blocs séparés par une ligne vide ; chaque bloc : une ligne « ## Titre » puis des lignes commençant par « - », style nominal' },
+    boire_manger: { type: 'string', description: 'Quoi boire et manger, en français, 900 caractères au plus, en blocs séparés par une ligne vide ; chaque bloc : une ligne « ## Titre » puis des lignes commençant par « - », style nominal' }
   }
 };
 
@@ -55,7 +55,14 @@ Règles :
 - Deux parties. « strategie », la plus développée : le départ, puis la course par tronçons (sur route : allure en min:s par km et temps de passage ; en trail : effort, allure-effort, temps de passage aux ravitaillements quand ils sont connus), la gestion des montées (quand marcher, d'après la pente et le niveau) et des descentes, le moment de relancer, la fin de course ; dis simplement si l'objectif te paraît réaliste au vu du Palmarès, du repère d'allure et de l'entraînement. « boire_manger » : glucides en g par heure et eau en ml par heure, puis quoi et quand, aux ravitaillements et entre eux.
 - Repères pour boire et manger (positions de référence) : en dessous d'une heure de course, pas besoin de glucides ; de 1 h à 2 h 30, 30 à 60 g de glucides par heure ; au-delà de 2 h 30, jusqu'à 60 à 90 g par heure si l'estomac y est entraîné (position commune de l'Academy of Nutrition and Dietetics, des Dietitians of Canada et de l'ACSM, 2016) ; en ultra, 30 à 50 g de glucides et 5 à 10 g de protéines par heure, 450 à 750 ml d'eau par heure (environ 150 à 250 ml toutes les 20 minutes), davantage par forte chaleur, et du sodium au-delà de ce qu'apportent la plupart des boissons (position de l'ISSN sur l'ultra-marathon, 2019). Adapte au poids et à la durée prévue.
 - Aliments : propose d'abord ceux des favoris qui conviennent en course (gels, barres, compotes, boissons, fruits secs…), avec leur portion et leurs glucides quand ils sont donnés ; sinon des familles d'aliments, jamais une marque. Avant le départ : un mot sur le dernier repas et la boisson.
-- Phrases courtes et factuelles ; ni titre, ni gras, ni tableau ; une idée par ligne quand c'est une liste (lignes commençant par « - »). Ni avis médical : en cas de blessure en cours ou de point fragile, une prudence en une phrase. Ne cite ni appareil ni application.`;
+- Forme, pour « strategie » comme pour « boire_manger » : des blocs séparés par une ligne vide. Un bloc = une ligne « ## Titre » (« ## Bilan », « ## Départ · km 0 à 2,9 », « ## Montée · km 2,9 à 7,5 », « ## Avant le départ », « ## En course »…), puis 2 à 4 lignes commençant par « - ».
+- Ton de coach : la première ligne d'un bloc de tronçon donne les chiffres du terrain en style nominal et le passage visé (« - Descente de 131 m à -4,5 % ; passage visé : 17 min »). Les lignes suivantes sont des consignes qui s'adressent au coureur, à l'impératif, en le tutoyant, avec le pourquoi en quelques mots (« - Pars facile, 5:30 à 6:00 par km : rien à gagner ici, la course se joue dans la montée »). Chaque point fragile ou blessure du profil donne une consigne explicite qui le nomme (« - Ton genou droit est fragile : raccourcis la foulée, appuis légers. Si la douleur apparaît, ralentis »). Ni gras, ni tableau, pas de longues phrases.
+- Pour « strategie » : d'abord « ## Bilan » (objectif et allure moyenne requise, réalisme d'après le Palmarès et l'entraînement, et une phrase de coach pour conclure, par exemple « L'objectif est réaliste si tu gères les montées »), puis un bloc par tronçon du parcours, puis « ## Points de vigilance ». N'écris que ce que le contexte donne : le rôle de la course dans la saison ne se cite que s'il y figure.
+- Temps de passage : calcule-les en cumulant les temps de chaque tronçon d'après les allures que tu donnes (distance du tronçon × allure), jamais au jugé ; l'arrivée visée est le dernier passage cumulé, et reste cohérente avec l'objectif.
+- Marge : vise une arrivée 4 à 6 % sous le temps de l'objectif (pour 2 h 10, entre 2 h 04 et 2 h 06) et dis-le dans le bilan ; ne cale jamais le plan sur le temps exact de l'objectif. Dans une montée, prends une allure prudente (marche) dès que la pente dépasse 10 %.
+- Point fragile ou blessure du profil : nomme-le dans le bloc de chaque tronçon concerné (un genou dans chaque descente, par exemple) et n'y vise jamais une allure plus rapide que celle du plat.
+- Rôle de la course : cite-le seulement en phrase complète avec sa conséquence (« Course préparatoire : ne cherche pas à dépasser l'objectif »), jamais en mots isolés ; sinon, omets-le.
+- Ni avis médical : en cas de blessure en cours ou de point fragile, une prudence en une phrase. Ne cite ni appareil ni application.`;
 
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: ENTETES });

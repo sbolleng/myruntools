@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Préparation 3.26, trajectoire du plan validée sur le plan réel d'un pilote (n° 25 clos). Avant : faute d'année de l'IA ramenée dans le bloc ; raisons d'un refus rangées (évolution 056).
+- Dernier lot : retouches téléphone et ordinateur (Matériel, Logistique replié, Nutrition, Calendrier, Palmarès, menu, Mes stats, stratégie structurée en style coach ; fonction `proposer-strategie` recollée). Avant : Préparation 3.26, trajectoire du plan validée (n° 25 clos).
 - En suspens : plafond de l'IA, droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).

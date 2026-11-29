@@ -20,7 +20,7 @@ Hors périmètre (décidé le 27 nov. 2026) : message de recommandation nutritio
 | Transport | Un déplacement : mode (Train, Avion, Voiture, Bus, Autre), aller simple ou aller-retour, lieux, jours et heures, prix, lien de réservation, état. Plusieurs par course. |
 | État | **Option** (une piste), **Confirmé** (réservé), **Non retenu** (écarté, gardé pour mémoire). |
 | Article | Un élément du **catalogue du matos** de l'utilisateur (« Frontale »), avec son **groupe** : En course, Avant-après course ou Autres (par défaut). Mémorisé une fois, proposé ensuite. |
-| Matos d'une course | Les articles retenus pour une course, chacun avec **Imposé** (exigé par le règlement), **Pris** (case cochée) et, s'il y a lieu, l'équipement choisi. |
+| Matériel d'une course | Les articles retenus pour une course, chacun avec **Imposé** (exigé par le règlement), **Pris** (case cochée) et, s'il y a lieu, l'équipement choisi. |
 | Total de la course | Prix du dossard + logements confirmés + transports confirmés. Les options sont rappelées à part. |
 | Mon matériel | Les équipements durables, dans Mon profil : chaussures, bâtons, sac, frontale, montre (kilomètres pour les chaussures seulement). |
 
@@ -53,7 +53,7 @@ Transport
      └───────────────────────────────────────────────────┘
 (41) [Ajouter un transport]
 ────────────────────────────────────────────
-Matos  1 / 2 pris                            [Jour J] (19, page)
+Matériel  1 / 2 pris                            [Jour J] (19, page)
 (42) [Ajouter un article : frontale, veste…   ]
 Ranger dans (En course)(Avant-après)(Autres)  [ ] Imposé    (61)
 EN COURSE
@@ -132,19 +132,19 @@ Règles d'accès : chaque ligne appartient à l'utilisateur. **Le partage en lec
 
 Banc d'essai, groupe `logistique` : course « Trail des Gorges » (dossard 58 €, départ connu, Notes remplies), catalogue de cinq articles, deux équipements ; Photon et le plan OpenStreetMap simulés.
 
-1. Page de la course : Logistique ouverte d'office ; titres Logement, Transport, Matos, Notes complémentaires ; « Ajouter » sous Logement et Transport.
+1. Page de la course : Logistique ouverte d'office ; titres Logement, Transport, Matériel, Notes complémentaires ; « Ajouter » sous Logement et Transport.
 2. Page, « Ajouter un logement » : une carte dépliée, en Option, un seul bouton principal ; « rue des Crê » : deux propositions, la plus proche d'abord, « à 1 km du départ » ; Entrée choisit ; « Enregistrer » range le logement.
 3. Logement sans nom : « Indique le nom du logement. » ; second logement (adresse à la main) : coordonnées cherchées ; les deux options en cartes en tirets, plus de ligne « en option ».
 4. Carte : un drapeau, deux maisons ; survol d'un logement : son repère s'allume.
 5. Confirmer le premier : « Passer les autres logements en option en Non retenu ? » ; « Les garder » : confirmé + option ; total 238 €.
 6. « Annuler » une carte modifiée : rien n'est enregistré.
-7. Matos : « Ranger dans » En course et « Imposé » cochés avant la saisie : Frontale ajoutée en En course, imposée ; autocomplétion ; « Frontale » et « Gants » ajoutés aussitôt ; plus de crayon ni de poubelle par ligne ; toucher le nom ouvre la petite feuille : groupe, Imposé, équipement, nom (« Gants chauds ») enregistrés par « Enregistrer » ; Échap ferme la feuille seule ; « Retirer de la course », après confirmation : sorti de la course, gardé au catalogue ; case Pris enregistrée ; « Jour J ».
+7. Matériel : « Ranger dans » En course et « Imposé » cochés avant la saisie : Frontale ajoutée en En course, imposée ; autocomplétion ; « Frontale » et « Gants » ajoutés aussitôt ; plus de crayon ni de poubelle par ligne ; toucher le nom ouvre la petite feuille : groupe, Imposé, équipement, nom (« Gants chauds ») enregistrés par « Enregistrer » ; Échap ferme la feuille seule ; « Retirer de la course », après confirmation : sorti de la course, gardé au catalogue ; case Pris enregistrée ; « Jour J ».
 8. Crayon de la page, Logistique à l'écran : la fiche s'ouvre sur Logistique ; mêmes titres ; « Notes complémentaires » ; un seul bouton principal.
 9. Fiche : avion aller-retour (retour présaisi, un seul prix) et voiture (sans heures) en option ; confirmer l'avion, « Passer en Non retenu » ; « Enregistrer » : avion confirmé, voiture non retenue.
 10. Page : total 338 €, détail avec « En option : 95 € » ; la voiture n'apparaît pas ; aller et retour avec flèches dessinées ; adresse, distance, arrivée et départ ; menu d'itinéraires, refermé au toucher ailleurs.
 11. Fiche : « Non retenus (1) ».
 11 bis. Course sans coordonnées (lieu Mont-Clair) : cherchées d'après le lieu, drapeau sur la carte.
-12. En un coup d'œil le 10 nov. (Trail du Lac le 15) : « Ta course approche », logement, « Matos : 0 / 1 pris », « Jour J » ; le 20 oct. : rien de la logistique.
+12. En un coup d'œil le 10 nov. (Trail du Lac le 15) : « Ta course approche », logement, « Matériel : 0 / 1 pris », « Jour J » ; le 20 oct. : rien de la logistique.
 13. Téléphone : page (carte dépliée) et fiche sans débordement.
 14. Mon profil, Mon matériel : kilomètres sur les chaussures seulement ; ajout de bâtons.
 15. Espace partagé : la page de la course s'affiche sans Logistique.

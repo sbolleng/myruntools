@@ -185,7 +185,7 @@
     }
     return l;
   }
-  // ----- Matos -----
+  // ----- Matériel -----
   const groupeDe = a => (a && GROUPES_COURTS[a.groupe] ? a.groupe : 'autres');
   function articlesDe(S) {
     return S.matos.map(m => Object.assign({}, m, { fiche: S.catalogue.find(a => a.id === m.article) })).filter(m => m.fiche)
@@ -204,7 +204,7 @@
     const voile = document.createElement('div');
     voile.className = 'lg-jourj';
     voile.setAttribute('role', 'dialog');
-    voile.setAttribute('aria-label', 'Matos du jour J');
+    voile.setAttribute('aria-label', 'Matériel du jour J');
     const dessiner = () => {
       const articles = articlesDe(S), pris = articles.filter(a => a.pris).length;
       voile.innerHTML = '<div class="lg-jourj-haut"><span class="lg-jourj-titre">Jour J · <span class="lg-compte">' + pris + ' / ' + articles.length + ' pris</span></span>' +
@@ -391,7 +391,7 @@
       autocompletion(box.querySelector('.lg-auto'), async q => {
         if (!q) return [];
         const s = sans(q);
-        const connus = E.catalogue.filter(a => !dans.has(a.id) && sans(a.nom).includes(s)).slice(0, 6).map(a => ({ texte: a.nom, html: esc(a.nom), aside: 'déjà dans ton matos', valeur: a }));
+        const connus = E.catalogue.filter(a => !dans.has(a.id) && sans(a.nom).includes(s)).slice(0, 6).map(a => ({ texte: a.nom, html: esc(a.nom), aside: 'déjà dans ton matériel', valeur: a }));
         return E.catalogue.some(a => sans(a.nom) === s) ? connus : connus.concat([{ texte: q, html: 'Ajouter « ' + esc(q) + ' » comme nouvel article', aside: 'Entrée', valeur: null }]);
       }, async it => {
         let a = it.valeur;
@@ -459,7 +459,7 @@
       zone.innerHTML = '<div class="lg-ed" data-mode="' + mode + '"><div class="lg-total"></div><div class="lg-plan"></div>' +
         '<div class="lg-rubrique"><h4 class="lg-rub-titre">Logement</h4><div class="lg-cartes" data-r="logement"></div></div>' +
         '<div class="lg-rubrique"><h4 class="lg-rub-titre">Transport</h4><div class="lg-cartes" data-r="trajet"></div></div>' +
-        '<div class="lg-rubrique"><h4 class="lg-rub-titre lg-titre lg-matos-t">Matos <span class="lg-compte"></span>' + (page ? '<span class="lg-actions"><button type="button" class="mrt-btn" data-ed="jour-j">Jour J</button></span>' : '') + '</h4><div class="lg-matos"></div></div>' +
+        '<div class="lg-rubrique"><h4 class="lg-rub-titre lg-titre lg-matos-t">Matériel <span class="lg-compte"></span>' + (page ? '<span class="lg-actions"><button type="button" class="mrt-btn" data-ed="jour-j">Jour J</button></span>' : '') + '</h4><div class="lg-matos"></div></div>' +
         notes + '<p class="lg-msg" role="status"></p></div>';
       carte = plan(zone.querySelector('.lg-plan'), c, () => E.logements.filter(l => l.statut !== 'non_retenu'));
       rubrique('logement'); rubrique('trajet'); matos();
@@ -659,7 +659,8 @@
     const premier = el.dataset.lgVu !== c.id;
     el.dataset.lgVu = c.id;
     const b = bloc(cellule.querySelector('.lg-corps'), c, 'page');
-    b.pret.then(() => { if (premier && (b.a() || c.logistique)) cellule.open = true; });
+    // Vide (ni logement, transport, matériel ni notes) : replié et marqué « vide », comme les autres blocs sans contenu, même ouverte depuis la page Courses.
+    b.pret.then(() => { const plein = !!(b.a() || c.logistique); cellule.classList.toggle('is-vide', !plein); if (premier && plein) cellule.open = true; });
   }
   function edition(zone, c) { return bloc(zone, c, 'fiche'); }
 
@@ -673,7 +674,7 @@
       if (!lignes.length && !articles.length) { zone.hidden = true; return; }
       zone.innerHTML = lignes.map(x => '<p class="lg-approche-l">' + x + '</p>').join('') +
         (articles.length ? '<div class="lg-jauge" role="img" aria-label="' + pris + ' sur ' + articles.length + ' pris"><i style="width:' + Math.round(100 * pris / articles.length) + '%"></i></div>' +
-          '<p class="lg-approche-b"><span>Matos : ' + pris + ' / ' + articles.length + ' pris</span><button type="button" class="mrt-btn" data-lg-act="jour-j">Jour J</button></p>' : '');
+          '<p class="lg-approche-b"><span>Matériel : ' + pris + ' / ' + articles.length + ' pris</span><button type="button" class="mrt-btn" data-lg-act="jour-j">Jour J</button></p>' : '');
       const b = zone.querySelector('[data-lg-act="jour-j"]');
       if (b) b.addEventListener('click', () => jourJ(c, S, () => approche(zone, c)));
     });

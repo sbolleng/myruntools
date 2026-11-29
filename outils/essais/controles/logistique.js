@@ -44,7 +44,7 @@ module.exports = {
     let o = await ouvrir(nav, 'course.html?id=' + GORGES, 1200, db, {}, PARIS);
     await simuler(o.ctx);
     await o.p.waitForSelector(P + '.lg-ed'); await pause();
-    pb.push(egal([true, ['Logement', 'Transport', 'Matos Jour J', 'Notes complémentaires'], ['Ajouter un logement', 'Ajouter un transport']],
+    pb.push(egal([true, ['Logement', 'Transport', 'Matériel Jour J', 'Notes complémentaires'], ['Ajouter un logement', 'Ajouter un transport']],
       [await o.p.evaluate(() => document.querySelector('#logistique').open), await texte(o.p, P + '.lg-rub-titre'), await texte(o.p, P + '.lg-ajouter')], 'page : Logistique ouverte d\'office, titres, « Ajouter » sous chaque rubrique'));
 
     // 2. Logement ajouté sur la page : une seule carte dépliée, son « Annuler · Enregistrer » ; adresse par autocomplétion.
@@ -99,7 +99,7 @@ module.exports = {
     pb.push(egal(['En course', 'Avant-après', 'Autres'], await texte(o.p, P + '.lg-ranger .mrt-pastille'), 'matos : « Ranger dans » au-dessus du champ'));
     await o.p.click(P + '.lg-ranger [data-ed="ranger"][data-v="en_course"]'); await o.p.check(P + '[data-ed-coche="impose-ajout"]');
     await o.p.locator(mat).pressSequentially('fron'); await attendreListe(o.p, P + '.lg-auto-matos .lg-auto-liste', '« fron »');
-    pb.push(egal(['Frontale|déjà dans ton matos', 'Ajouter « fron » comme nouvel article|Entrée'], await o.p.$$eval(P + '.lg-auto-matos .lg-auto-l', l => l.map(x => x.querySelector('span').textContent + '|' + x.querySelector('small').textContent)), 'matos : autocomplétion sur le catalogue'));
+    pb.push(egal(['Frontale|déjà dans ton matériel', 'Ajouter « fron » comme nouvel article|Entrée'], await o.p.$$eval(P + '.lg-auto-matos .lg-auto-l', l => l.map(x => x.querySelector('span').textContent + '|' + x.querySelector('small').textContent)), 'matos : autocomplétion sur le catalogue'));
     await o.p.locator(mat).press('Enter'); await pause();
     pb.push(egal([true, 'en_course'], [(db.course_materiel.find(m => m.article === 'art-1') || {}).impose, db.materiel_catalogue[0].groupe], 'matos : ajouté dans le groupe choisi, imposé'));
     await o.p.click(P + '.lg-ranger [data-ed="ranger"][data-v="autres"]'); await o.p.uncheck(P + '[data-ed-coche="impose-ajout"]');
@@ -127,7 +127,7 @@ module.exports = {
     await o.p.click(P + '[data-article="' + gants + '"] .lg-art-ouvrir'); await o.p.waitForSelector('.lg-feuille form');
     await o.p.click('.lg-feuille [data-art-retirer]'); await o.p.waitForSelector('.mrt-dialogue-cadre'); await o.p.click('.mrt-dialogue-cadre [data-r="oui"]'); await pause();
     await o.p.check(P + '[data-article="art-1"] [data-ed-coche="pris"]'); await pause();
-    pb.push(egal([[['art-1', true]], true, 'Matos 1 / 1 pris'], [db.course_materiel.map(m => [m.article, m.pris]), db.materiel_catalogue.some(a => a.id === gants), (await texte(o.p, P + '.lg-matos-t'))[0].replace('Jour J', '').trim()],
+    pb.push(egal([[['art-1', true]], true, 'Matériel 1 / 1 pris'], [db.course_materiel.map(m => [m.article, m.pris]), db.materiel_catalogue.some(a => a.id === gants), (await texte(o.p, P + '.lg-matos-t'))[0].replace('Jour J', '').trim()],
       'matos : « Retirer de la course » après confirmation (gardé au catalogue) ; case Pris enregistrée'));
     pb.push(egal(['En course', ['FrontaleImposéPetzl Actik']], [(await texte(o.p, P + '.lg-cat'))[0], await texte(o.p, P + '.lg-art')], 'matos : la ligne montre Imposé et l\'équipement'));
     await o.p.click(P + '[data-ed="jour-j"]');
@@ -143,7 +143,7 @@ module.exports = {
     // 8. Crayon de la page (C5) : la fiche s'ouvre sur la zone regardée (Logistique), le même bloc.
     await o.p.locator(P + '.lg-rub-titre').first().scrollIntoViewIfNeeded();
     await o.p.click('[data-ob="modifier"]'); await o.p.waitForSelector('.fc-fiche'); await o.p.waitForSelector(Z + '.lg-cartes .lg-carte');
-    pb.push(egal(['true', ['Logement', 'Transport', 'Matos 1 / 1 pris'], 'Notes complémentaires'], [await o.p.getAttribute('.fc-bloc-titre[data-bloc="logistique"]', 'aria-expanded'), await texte(o.p, Z + '.lg-rub-titre'),
+    pb.push(egal(['true', ['Logement', 'Transport', 'Matériel 1 / 1 pris'], 'Notes complémentaires'], [await o.p.getAttribute('.fc-bloc-titre[data-bloc="logistique"]', 'aria-expanded'), await texte(o.p, Z + '.lg-rub-titre'),
       (await o.p.textContent('.fc-champ:has([data-k="logistique"]) label')).trim()], 'crayon : la fiche s\'ouvre sur Logistique ; mêmes titres ; « Notes complémentaires »'));
     pb.push(egal(1, await o.p.locator('.fc-fiche .mrt-btn.is-principal').count(), 'fiche : un seul bouton principal (Enregistrer de la fiche)'));
     // 9. Fiche : deux transports en option, confirmer l'avion et passer l'autre en Non retenu ; voiture sans heures ; tout part avec la fiche.
@@ -206,7 +206,7 @@ module.exports = {
     const j5 = { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-10T10:00:00+01:00') };
     o = await ouvrir(nav, 'index.html', 1200, db, {}, j5);
     await o.p.waitForSelector('.lg-approche .lg-approche-b');
-    pb.push(egal(['Ta course approche', ['Logement : Chalet du Lac · arrivée sam. 14 nov. · 18 h'], 'Matos : 0 / 1 pris'], [(await o.p.textContent('[data-bloc="prochaine"] .ac-titre span')).trim(), await texte(o.p, '.lg-approche-l'), (await o.p.textContent('.lg-approche-b span')).trim()],
+    pb.push(egal(['Ta course approche', ['Logement : Chalet du Lac · arrivée sam. 14 nov. · 18 h'], 'Matériel : 0 / 1 pris'], [(await o.p.textContent('[data-bloc="prochaine"] .ac-titre span')).trim(), await texte(o.p, '.lg-approche-l'), (await o.p.textContent('.lg-approche-b span')).trim()],
       'En un coup d\'œil à J-5 : « Ta course approche », logement et matos'));
     await o.p.click('.lg-approche [data-lg-act="jour-j"]');
     pb.push(egal(1, await o.p.locator('.lg-jourj').count(), 'En un coup d\'œil : « Jour J » ouvre la liste'));
