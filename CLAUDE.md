@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : météo dans la carte Prochaine course d'En un coup d'œil (Objectif 0.90, `meteo.js`, Open-Meteo) ; anneaux de Nutrition remis (1.54). Avant : En un coup d'œil resserré (générale 0.48).
+- Dernier lot : Préparation 3.23, trajectoire : course = sortie longue de sa semaine, lendemain en décrassage, alternance à 80 %, D+ sur les cartes (`proposer-seances` à recoller). Avant : En un coup d'œil resserré (générale 0.48).
 - En suspens : plafond de l'IA, droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : refaire et comparer le plan d'un pilote (n° 25) ; la météo dans la fiche de la course (n° 23 d) ; FC et plan (n° 22).

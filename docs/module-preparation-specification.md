@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.22 · 28 novembre 2026 · [Retour au sommaire](README.md) · Enregistrer des phases dans « Régler les phases » refait tout le plan, comme un changement de saison.
+Version 3.23 · 29 novembre 2026 · [Retour au sommaire](README.md) · Trajectoire : une course tient lieu de sortie longue de sa semaine, lendemain de course sans séance ou en décrassage, alternance à 80 % une fois la sortie longue visée atteinte ; D+ sur les cartes.
 
 ## 1. Rôle
 
@@ -139,7 +139,8 @@ La distance est celle de la course (les sources parlent en kilomètres réels, p
 | Affûtage | Référence fixe : moyenne des volumes des 3 semaines **qui précèdent la première semaine d'affûtage** (plus de moyenne glissante, qui faisait s'additionner les baisses). 1re semaine : 58 % de la référence, sortie longue de 50 % de SLpic ; semaine du jour J : 40 % de la référence, arrondi au 0,5 km supérieur, course non comptée, pas de sortie longue | § 3.2 (Bosquet : réduction de 41 à 60 %, intensité et fréquence maintenues) |
 | Affûtage hors fin de préparation | Une semaine réglée à la main en Affûtage qui n'appartient pas à la suite des dernières semaines se calcule comme un Allègement ; « Régler les phases » le signale (« Affûtage seulement en fin de préparation : cette semaine sera allégée. ») | Choix du module |
 | Séances de qualité | Développement : une à deux par semaine ; trail : au moins une sur deux en côtes. Affûtage : **une** séance de qualité courte par semaine, la semaine du jour J comprise (rappel d'allure, au plus 3 jours avant) | § 3.2 (intensité maintenue) |
-| Course dans le plan | Une Préparatoire compte comme la sortie longue de sa semaine (sa distance, son D+) ; une Plaisir n'en tient pas lieu | Choix du module |
+| Course dans le plan | Toute course confirmée de la semaine, autre que l'Objectif, tient lieu de sortie longue (sa distance, son D+) : aucune autre séance « Sortie longue » cette semaine-là. Le lendemain d'une course : aucune séance, ou un Décrassage seulement | Choix du module, validé le 29 nov. 2026 |
+| Alternance | Quand la sortie longue de la semaine de charge d'avant a atteint SLpic, celle-ci descend à 80 % de SLpic (une semaine sur deux) | Choix du module, validé le 29 nov. 2026 |
 
 **Revue et mise à jour** : à chaque revue (§ 6), la trajectoire se recalcule depuis la semaine en cours avec les séances faites (SL₀ et V₀ réels) ; une semaine manquée ne se rattrape pas, la progression repart de ce qui a été fait. Les semaines passées ne changent pas.
 
@@ -526,14 +527,17 @@ Résultats attendus, trajectoire (§ 4.1), préparation du Trail des Gorges (45 
 
 | Semaine | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Sortie longue (km) | 16,5 | 18 | 19,5 | 13,5 | 21 | 23 | 25 | 17,5 | 27,5 | 30 | 32 | 22 | 34 | 36 | 18 | — |
-| D+ (m) | 420 | 500 | 580 | 400 | 670 | 780 | 900 | 630 | 1 050 | 1 210 | 1 360 | 930 | 1 510 | 1 680 | 840 | — |
+| Sortie longue (km) | 16,5 | 18 | 19,5 | 10 | 21 | 23 | 25 | 17,5 | 27,5 | 30 | 32 | 22 | 34 | 36 | 18 | — |
+| D+ (m) | 420 | 500 | 580 | 40 | 670 | 780 | 900 | 630 | 1 050 | 1 210 | 1 360 | 930 | 1 510 | 1 680 | 840 | — |
 | Volume (km) | 33 | 36 | 39 | 27 | 42 | 46 | 50 | 35 | 55 | 60 | 64 | 44,5 | 68 | 72 | 35,5 | 25 |
 
-- SLpic 36 km ; référence d'affûtage 61,5 km (44,5, 68, 72).
-- Terrain Vallonné : D+ plafonné à 500 m dès la semaine 2. Terrain Pas de dénivelé : D+ à 0, au moins une séance de côtes par semaine de développement reste demandée.
+- SLpic 36 km ; référence d'affûtage 61,5 km (44,5, 68, 72). S4 : la Corrida de Noël (10 km, 40 m) tient lieu de sortie longue.
+- SL₀ de 40 km (visée atteinte d'emblée) : sorties longues 36 · 28,5 · 36 · 10 · 28,5 · 36 · 28,5 · 19,5 · 36 · 28,5 · 36 · 25 · 28,5 · 36 · 18.
+- Trail du Lac (dim. 15 novembre) : une Endurance le lundi 16 refusée, un Décrassage accepté ; une « Sortie longue » le samedi 14 refusée.
+- Calendrier, vue Mois et export : la carte d'une séance avec D+ porte « 620 m D+ » devant son détail.
+- Terrain Vallonné : D+ plafonné à 500 m dès la semaine 2. Terrain Pas de dénivelé : D+ à 0 (sauf une course de la semaine, son propre D+), au moins une séance de côtes par semaine de développement reste demandée.
 - 4 sorties : volume = sortie longue / 0,4, borné à 110 % de la semaine de charge d'avant (S1 : 33 km, S2 : 36 km, comme pour 3 sorties).
-- S4 réglée à la main en Affûtage : calculée en Allègement, message dans « Régler les phases ».
+- S4 réglée à la main en Affûtage : calculée en Allègement (sortie longue : la Corrida), message dans « Régler les phases ».
 - Garde-fous : une sortie longue de 26 km en S6 est refusée (plus de 110 % de la plus longue des 30 jours d'avant, 21 km) ; une semaine 15 sans séance d'intensité modérée ou intense est refusée ; la semaine 16 à 25 km passe (la course Objectif ne dispense pas du contrôle), à 37 km elle est refusée (plus de 59 % de 61,5 km).
 - Sortie longue de 36 km au-delà de 4 h à l'allure du coureur : acceptée plus courte, à 4 h.
 

@@ -99,6 +99,8 @@ Règles impératives :
 - Semaines d'allègement : volume nettement réduit. Base : surtout de l'endurance facile. Développement : une à deux séances de qualité par semaine. Entretien : volume stable, une séance de qualité.
 - Respecte le nombre de séances de renforcement par semaine du profil ; la sortie longue le jour prévu par le profil.
 - Trajectoire : chaque semaine du contexte peut porter sa « trajectoire », calculée par des règles que tu ne changes jamais. Respecte-la : volume de la semaine (somme des distances de course) à 10 % près ; sortie longue à la distance indiquée (de - 15 % à + 5 %), avec au moins 80 % de son D+ (en côte ou sur un parcours vallonné ; marche active en montée possible) ; sans dépasser le plafond de durée de la sortie longue de l'Objectif (si la distance ne tient pas dans ce plafond, raccourcis-la au plafond) ; les séances de qualité demandées (affûtage : courtes, rappel d'allure de course au plus tard 3 jours avant). Une sortie ne dépasse jamais de plus de 10 % la plus longue des 30 jours d'avant.
+- Course dans la semaine : elle tient lieu de sortie longue, aucune autre séance nommée Sortie longue cette semaine-là. Le lendemain d'une course : aucune séance, ou un Décrassage seulement.
+- Une fois la sortie longue visée atteinte, la trajectoire alterne d'elle-même : suis ses chiffres.
 - Sans trajectoire (hors préparation) : pars du volume récent du coureur et progresse prudemment.
 - denivele_m : le D+ prévu de chaque séance de course ; 0 pour le renforcement.
 - distance_km : 0 pour une séance de renforcement.
