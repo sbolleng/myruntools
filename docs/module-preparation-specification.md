@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.24 · 29 novembre 2026 · [Retour au sommaire](README.md) · Trajectoire : les courses comptent comme des séances (SL₀, contrôle des 110 %) ; en Base, une séance courte d'intensité modérée par semaine.
+Version 3.25 · 29 novembre 2026 · [Retour au sommaire](README.md) · Les raisons d'un refus des garde-fous sont rangées sur la proposition (évolution 056).
 
 ## 1. Rôle
 
@@ -414,7 +414,7 @@ Trois blocs (ressenti, réalisé, commentaire) séparés d'un filet.
   - trajectoire (§ 4.1, 28 novembre 2026), comparée en distance : volume de la semaine à ± 10 % du visé ; sortie longue à − 15 % / + 5 % de la visée, sauf si son plafond de durée est atteint ; jamais plus de 110 % de la plus longue séance des 30 jours d'avant (séances qui restent, proposition et courses ; pas les séances de l'IA du bloc, qui vont être remplacées) ; D+ de la sortie longue au moins 80 % du visé ;
   - au moins une séance d'intensité modérée ou intense par semaine de base, de développement et d'affûtage.
 
-  Les règles non respectées sont renvoyées à l'IA, en phrases courtes, pour qu'elle corrige.
+  Les règles non respectées sont renvoyées à l'IA, en phrases courtes, pour qu'elle corrige ; elles sont aussi rangées sur la proposition refusée (`propositions.corrections`, évolution 056), pour les relire sans console.
 
   Une proposition qui ne passe pas est refaite une fois automatiquement ; si elle échoue encore, le message « Proposition impossible à vérifier, réessaie plus tard. » s'affiche, sans rien décompter.
 - **Écrites d'office** (19 novembre 2026) : une proposition qui passe les garde-fous s'écrit aussitôt (origine IA), sans rien à accepter ; elle remplace les séances de l'IA non faites du bloc, jamais celles saisies ni les faites. L'IA propose : à « Construire mon plan » (tout le plan), à l'arrivée sur Mon plan pour les blocs qu'aucune proposition ne couvre encore (une fois par état de saison et de profil, s'il en reste ce mois-ci et que le profil est complet), et à chaque mise à jour (ci-dessous). Une proposition restée en attente d'avant s'écrit à l'arrivée.
@@ -439,7 +439,7 @@ Trois blocs (ressenti, réalisé, commentaire) séparés d'un filet.
 | Durée de prépa, phases modifiées à la main | `formats.prepa_semaines`, `courses.prepa_semaines`, `plan_semaines` | Existe (évolution 009) |
 | Profil d'entraînement (§ 5.2) | Table `profil_entrainement`, une ligne par utilisateur : tranches (`anciennete`, `volume_tranche`, `sortie_tranche`), `jours_course`, `jours_renfo`, `nb_sorties`, `nb_renfo`, `jour_long` (évolution 027 ; la semaine type de l'évolution 026 n'est plus employée), repère d'allure (`allure_type`, `vma` ou temps en secondes), `terrain`, `renfo_niveau`, `fc_max`, `fragiles` (antécédents et durée maximale supprimés, évolution 046) | Créée (évolution 024), en tranches (évolution 026, avec conversion du profil déjà saisi) |
 | Séance enrichie : durée (min), distance (km), intensité (facile, modérée, intense) ; origine (saisie, IA) ; état (proposée, acceptée) | Table `seances`, nouvelles colonnes (les séances existantes : saisies, acceptées) | Créée (évolution 024) |
-| Propositions : date, bloc, essai, modèle, jetons, statut, réponse | Table `propositions`, écrite par la fonction, lue par le site et la fonction (plafond) | Créée (évolution 025) |
+| Propositions : date, bloc, essai, modèle, jetons, statut, réponse, raisons d'un refus | Table `propositions`, écrite par la fonction, lue par le site et la fonction (plafond) ; `corrections` écrite par le site | Créée (évolution 025) ; `corrections` (évolution 056, à passer) |
 
 Ce qui se calcule n'est jamais rangé : préparations, phases non modifiées, jours de récupération, alertes, trajectoire (§ 4.1).
 

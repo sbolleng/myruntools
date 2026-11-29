@@ -185,6 +185,8 @@
   // Proposition en attente de validation pour ce bloc : la dernière « brute ».
   const enAttente = (ctx, lundi) => (ctx.propositions || []).filter(x => x.bloc === lundi && x.statut === 'brute').sort((a, b) => (a.cree < b.cree ? 1 : -1))[0] || null;
   const statut = (id, s) => sb().from('propositions').update({ statut: s }).eq('id', id);
+  // Raisons d'un refus des garde-fous, rangées sur la proposition (évolution 056) ; un échec d'écriture ne gêne rien.
+  const noter = async (id, err) => { const { error } = await sb().from('propositions').update({ corrections: err.slice(0, 30).map(x => String(x).slice(0, 300)) }).eq('id', id); if (error) console.warn(error); };
 
   // Appel de la fonction ; rend { data } ou { erreur : message pour l'utilisateur }.
   async function appel(corps) {
@@ -206,10 +208,11 @@
     const e1 = gardeFous(r1.data.reponse, ctx, lundi);
     if (!e1.length) return { id: r1.data.id, reponse: r1.data.reponse };
     const r2 = await appel({ bloc: lundi, essai: 2, motif: m, contexte: cx, corrections: e1 });
-    if (r2.erreur) { await statut(r1.data.id, 'echec'); return { message: r2.erreur }; }
+    if (r2.erreur) { await statut(r1.data.id, 'echec'); await noter(r1.data.id, e1); return { message: r2.erreur }; }
     const e2 = gardeFous(r2.data.reponse, ctx, lundi);
+    await noter(r1.data.id, e1);
     if (!e2.length) { await statut(r1.data.id, 'invalide'); return { id: r2.data.id, reponse: r2.data.reponse }; }
-    await statut(r1.data.id, 'echec'); await statut(r2.data.id, 'echec');
+    await statut(r1.data.id, 'echec'); await statut(r2.data.id, 'echec'); await noter(r2.data.id, e2);
     console.warn('garde-fous', e2);
     return { message: 'Proposition impossible à vérifier, réessaie plus tard.' };
   }

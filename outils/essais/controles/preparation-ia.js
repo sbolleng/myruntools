@@ -120,6 +120,9 @@ module.exports = {
     r = await lire(p);
     pb.push(egal(['Proposition impossible à vérifier, réessaie plus tard.', ['echec', 'echec'], null, 0, 2], [r.msg, d.propositions.map(x => x.statut), r.reste, d.seances.length, d.appels.length],
       'deux échecs : message, les deux appels en échec, rien de décompté ni d\'écrit, pas de nouvel essai'));
+    // Raisons du refus rangées sur les deux propositions (évolution 056).
+    const notes = (d.ecritures || []).filter(x => x.table === 'propositions' && x.corps && Array.isArray(x.corps.corrections));
+    pb.push(egal([2, true], [notes.length, notes.every(x => x.corps.corrections.some(c => /jour non prévu pour courir/.test(c)))], 'deux échecs : les raisons du refus rangées sur chaque proposition'));
     await ctx.close();
 
     // Une proposition restée en attente (d'avant) pour la semaine : écrite à l'arrivée, sans appel.
