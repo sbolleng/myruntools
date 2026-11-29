@@ -6,6 +6,7 @@ La plus récente en haut. Les décisions d'octobre 2026 sont dans l'[archive du 
 
 | Date | Sujet | Décision |
 | --- | --- | --- |
+| 29 nov. 2026 | Mes stats | Fonction `analyser-stats` en place ; essai réel réussi (import de l'archive Strava d'un pilote, analyse de l'IA) : n° 21 clos. |
 | 29 nov. 2026 | Évolution 045 | Vérifiée passée dans Supabase (tables `activites` et `analyses_stats` présentes). |
 | 29 nov. 2026 | Todo | N° 5 (connexion, mot de passe du compte test Rome) et n° 17 (En un coup d'œil) clos. |
 | 29 nov. 2026 | GPX à plusieurs tracés | Essai réel abandonné (pas de fichier à plusieurs tracés sous la main) ; la fonction reste couverte par le banc d'essai. |
