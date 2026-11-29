@@ -52,6 +52,18 @@ module.exports = {
     pb.push(egal('Mise à jour à 7 h 40', (await texte(p)).pop(), 'la veille : « Mise à jour à … »'));
     await ctx.close();
 
+    // Fiche de la course, le 9 nov. : ligne « Météo » sous « Départ dans », sans titre ; « Heure par heure » repliée (9 h, 10 h, 11 h).
+    ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(1), 390, jeu(), {}, quand('2026-11-09T10:00:00+01:00')));
+    await p.waitForSelector('.pc-fiche .mt-meteo .mt-l');
+    const libs = await p.evaluate(() => [...document.querySelectorAll('.pc-fiche > .ob-ligne > .ob-lib')].map(x => x.textContent.trim()));
+    pb.push(egal([true, 0, false, ['9 h Couvert · 4° · pluie 10 % · vent 20 km/h', '10 h Couvert · 4° · pluie 40 % · vent 20 km/h', '11 h Couvert · 4° · pluie 10 % · vent 20 km/h']],
+      [libs.indexOf('Météo') === libs.indexOf('Départ dans') + 1, await p.locator('.pc-fiche .mt-titre').count(), await p.evaluate(() => document.querySelector('.mt-heures').open),
+        await p.evaluate(() => [...document.querySelectorAll('.mt-heures li')].map(x => x.textContent.replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim()))],
+      'fiche : « Météo » sous « Départ dans », sans titre ; « Heure par heure » repliée, une ligne par heure de la course'));
+    await p.click('.mt-heures summary');
+    pb.push(egal([true, []], [await p.evaluate(() => document.querySelector('.mt-heures').open), erreurs], 'fiche : un toucher déplie l\'heure par heure ; pas d\'erreur'));
+    await ctx.close();
+
     // Service en erreur : « Météo indisponible pour l'instant », « D'habitude » gardé reste affiché.
     d = jeu(); d.meteo.erreur = true;
     ({ p, ctx } = await ouvrir(nav, 'index.html', 390, d, { 'mrt-meteo-hab': garde }, quand('2026-11-09T10:00:00+01:00')));

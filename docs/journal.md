@@ -6,6 +6,7 @@ La plus récente en haut. Les décisions d'octobre 2026 sont dans l'[archive du 
 
 | Date | Sujet | Décision |
 | --- | --- | --- |
+| 29 nov. 2026 | Météo dans la fiche de la course | Objectif 0.91 : ligne « Météo » sous « Départ dans », sans titre ; « Heure par heure » repliée (une ligne par heure de la durée prévue) dès qu'il y a une prévision ; `meteo.js` chargé par toutes les pages qui ouvrent une course ; après la course, plus de météo. |
 | 28 nov. 2026 | Météo construite (lot 2) | Objectif 0.90 : `meteo.js` dans la carte Prochaine course d'En un coup d'œil : « D'habitude » (10 ans, gardé sur l'appareil), « Prévue » à J-15 (gardée 15 min), « Au sommet » d'après le tracé (300 m au-dessus du départ), fiabilité, erreur ; ciel en un mot ; banc : Open-Meteo simulé, groupe « meteo ». La fiche de la course suit. |
 | 28 nov. 2026 | Nutrition d'En un coup d'œil | Retour aux petits anneaux (protéines, glucides, lipides) : préférés au texte « P G L » (Nutrition 1.54). |
 | 28 nov. 2026 | Trajectoire, semaine du jour J | Correctif : la semaine de l'Objectif n'échappait pas au contrôle d'affûtage (elle contient la course) ; elle est maintenant contrôlée, et son volume visé s'arrondit au 0,5 km supérieur pour rester à 40 % de la référence au moins. Constat sur un plan refait : 18 km la semaine du jour J (31 %). |

@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 0.90 · 28 novembre 2026 · [Retour au sommaire](README.md) · Météo construite dans la carte Prochaine course d'En un coup d'œil (§ 5.4) ; la fiche de la course suivra.
+Version 0.91 · 29 novembre 2026 · [Retour au sommaire](README.md) · Météo construite aussi dans la fiche de la course : ligne « Météo » sous « Départ dans », « Heure par heure » à déplier (§ 5.4).
 
 ## 1. Rôle
 
@@ -635,7 +635,7 @@ Aucune lecture automatique des résultats officiels : les sites de chronométrag
 
 ### 5.4 Météo du jour J
 
-Un seul composant, à deux places : la carte **Prochaine course** d'En un coup d'œil ([spécification générale](specification-generale.md), § 5 bis, n° 21 à 25) et la **fiche de la course**, sous le compte à rebours (13) ; un toucher l'y déplie en heure par heure sur la durée prévue (décidé le 28 nov. 2026). Le jour J, elle est ouverte d'office (§ 5 ter de la spécification générale). **Construite** (28 nov. 2026, `composants/meteo.js`) dans la carte d'En un coup d'œil, sous ses trois lignes, après un filet ; la fiche de la course est le lot suivant.
+Un seul composant, à deux places : la carte **Prochaine course** d'En un coup d'œil ([spécification générale](specification-generale.md), § 5 bis, n° 21 à 25) et la **fiche de la course**, sous le compte à rebours (13) ; un toucher l'y déplie en heure par heure sur la durée prévue (décidé le 28 nov. 2026). Le jour J, elle est ouverte d'office (§ 5 ter de la spécification générale). **Construite** (`composants/meteo.js`) : dans la carte d'En un coup d'œil (28 nov. 2026), sous ses trois lignes, après un filet, avec le titre « Météo au départ · 9 h » ; dans la fiche de la course (29 nov. 2026), une ligne « Météo » juste sous « Départ dans », sans titre (l'heure est sur la ligne Date / heure), puis « Heure par heure », repliée, une ligne par heure de la durée prévue (heure, ciel, température, pluie, vent), dès qu'il y a une prévision.
 
 - **Conditions** : une course à venir, datée au jour (pas « mois seulement »), avec ses coordonnées. Sans heure de départ : la journée (« Météo du jour », températures mini et maxi). Sans coordonnées : rien, pas de trou.
 - **Source** : Open-Meteo, gratuit, sans clé : prévision (modèle européen ECMWF quand il couvre l'échéance) et archives (réanalyse ERA5, depuis 1940).
@@ -645,7 +645,7 @@ Un seul composant, à deux places : la carte **Prochaine course** d'En un coup d
 - **Au sommet** (25) : pour une course avec tracé GPX dont le point le plus haut dépasse le départ de 300 m ou plus : « Au sommet (2 100 m) », température et vent prévus (ou d'habitude avant J-15) à ce point et à cette altitude, à l'heure du départ. Le point le plus haut est lu une fois dans le tracé et gardé sur l'appareil.
 - **Fiabilité** (24), en Texte discret : de J-15 à J-8 « Tendance à 12 jours, encore incertaine » (le nombre de jours suit l'échéance) ; de J-7 à J-2 « Prévision du jeu. 3 déc. à 14 h » ; J-1 et jour J « Mise à jour à 7 h 40 ».
 - **Mise en cache** : prévision gardée 15 minutes ; d'habitude, voir plus haut.
-- **Après la course** : rien sur En un coup d'œil ; sur la page de la course, « Course passée ».
+- **Après la course** : plus de météo, ni sur En un coup d'œil ni sur la page de la course.
 - **Erreur** : « Météo indisponible pour l'instant » (« D'habitude » reste s'il est déjà gardé).
 - **Site partagé** : affichée (rien de personnel).
 
@@ -710,6 +710,7 @@ Météo (§ 5.4), service simulé : Trail du Lac a des coordonnées et un tracé
 - Durée prévue de Trail du Lac : 2 h 45 (son objectif) ; la probabilité de pluie affichée est la plus forte entre 9 h et 11 h 45.
 - Corrida de Noël : aucune ligne météo, ni sur sa page ni ailleurs. Service en erreur : « Météo indisponible pour l'instant », « D'habitude » gardé reste affiché.
 - Course en « mois seulement » (Trail de la Forêt) : pas de météo.
+- Page du Trail du Lac, le 9 nov. : ligne « Météo » juste sous « Départ dans », sans titre ; « Heure par heure » repliée, trois lignes (9 h, 10 h, 11 h : la durée prévue de 2 h 45) ; un toucher la déplie.
 
 Résultats attendus, saison :
 
