@@ -158,7 +158,7 @@
   }
 
   // ----- Dessin -----
-  const ligne = (lib, html) => '<p class="mt-l"><span class="mt-lib">' + lib + '</span> ' + html + '</p>';
+  const ligne = (lib, html) => '<p class="mt-l">' + (lib ? '<span class="mt-lib">' + lib + '</span> ' : '') + html + '</p>';
   const temps = (p, h) => (h ? esc(degres(p.temp)) + (p.ressenti != null && Math.round(p.ressenti) !== Math.round(p.temp) ? ' <span class="mt-disc">(ressenti ' + esc(degres(p.ressenti)) + ')</span>' : '') : esc(degres(p.min) + ' à ' + degres(p.max)));
   const pluieVent = (pluie, vent, rafales) => '<span class="mt-v">' + icoPluie + esc(pluie) + '</span><span class="mt-v">' + icoVent + esc(kmh(vent)) +
     (rafales ? ' <span class="mt-disc">rafales ' + Math.round(rafales) + '</span>' : '') + '</span>';
@@ -191,7 +191,8 @@
     if (!el.isConnected || el.dataset.course !== c.id) return;
     const erreur = (avecPrev && !P) || (!P && !hab);
     // La ligne principale : soit « Prévue », soit « D'habitude » ; « Au sommet » toujours dessous.
-    const principale = (P ? ligne('Prévue', textePrevu(P, h)) : '') + (!P && hab ? ligne('D\'habitude', texteHab(hab)) : '');
+    // Carte d'En un coup d'œil : la prévision sans son libellé (l'icône du ciel suffit).
+    const principale = (P ? ligne(fiche ? 'Prévue' : '', textePrevu(P, h)) : '') + (!P && hab ? ligne('D\'habitude', texteHab(hab)) : '');
     const ligneSommet = pointHaut && sHaut ? ligne('Au sommet (' + esc(F().nombre(pointHaut.alt)) + ' m)', P ? texteSommet(sHaut, null) : texteSommet(null, sHaut)) : '';
     const notes = (P ? tendance(c) : '') + (erreur ? '<p class="mt-fiab">Météo indisponible pour l\'instant</p>' : '');
     const ouvert = !!el.querySelector('.mt-heures[open]');
@@ -200,7 +201,8 @@
     const html = fiche
       ? '<div class="mt-flex"><div class="mt-lignes">' + principale + notes + '</div>' + rond(c) + '</div>' + (P && P.heures && P.heures.length > 1 ? heureParHeure(P) : '') +
         (ligneSommet ? '<div class="mt-lignes mt-sommet">' + ligneSommet + '</div>' : '')
-      : '<div class="mt-flex"><div class="mt-lignes">' + principale + ligneSommet + notes + '</div>' + rond(c) + '</div>';
+      // Carte : les lignes et le rond en éléments de la grille de la carte (rond dans la colonne de droite, sans grandir les lignes).
+      : '<div class="mt-lignes">' + principale + ligneSommet + notes + '</div>' + rond(c);
     el.innerHTML = html;
     if (ouvert && el.querySelector('.mt-heures')) el.querySelector('.mt-heures').open = true;
     derniers.set(cleDessin, html);
