@@ -83,7 +83,6 @@ Chaque module suit le même cycle : spécification, validation, modèle de donn�
 En bref, dans l'ordre ; le détail de chaque ligne (et toutes les autres) : [todo.md](todo.md), même numéro.
 
 12. **Logistique** : [spécification 0.10](module-logistique-specification.md) construite (évolution 054 passée ; matos et Mon matériel en petite feuille) ; essai réel à faire ; ensuite message nutrition, kilomètres des chaussures (Palmarès, Strava), liste du règlement par l'IA.
-25. **Priorité : trajectoire du plan** (Préparation § 4.1) : construite, fonction recollée ; refaire et comparer le plan d'un pilote.
 22. **Priorité : Mon plan et la fréquence cardiaque** : lier l'intensité du plan aux zones cardiaques (FC max, FC de repos).
 23. **Menu selon le parcours, suites** : pas à pas ludique ; **En un coup d'œil repensé** (spécification générale 0.47, § 5 bis et 5 ter ; météo : Objectif 0.89, § 5.4) : page, Jour J et météo construits (carte Prochaine course le 28 nov., fiche de la course le 29 nov. 2026).
 1. **Préparation, refonte de Mon plan** : ajouter le renforcement (section Renforcement de Ma semaine dans le parcours, séances de renforcement dans le plan) ; voir aussi le n° 13.
