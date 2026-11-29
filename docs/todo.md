@@ -13,7 +13,6 @@ Dans l'ordre :
    - **Rappel : me trouver les règles** de la préparatoire avant un ultra (bornes de distance avant un trail de 60 à 129 km et de 130 km ou plus) ; en attendant, Plaisir. Piste trouvée le 19 nov. (extrait de recherche, à vérifier) : Run-Motion cite une course d'environ 50 km 6 à 8 semaines avant un 100 km, ou une sortie de 40 à 60 km avant un premier 100 km.
    - Plus tard : l'option « Me maintenir en forme » (affichée inactive en attendant).
 2. [ ] **Objectif** :
-   - **À essayer en réel** : « Remplacer » le GPX du Rock'Angel (fichier à plusieurs tracés : choix du bon tracé), puis « ↓ GPX ».
    - Plus tard, chacun décidé à son tour (ajouter ou non, toujours à la même place) : badges UTMB, suivi en course (météo du jour J construite le 28-29 nov. 2026, § 5.4).
    - **Page d'une course** : pouvoir choisir cette course comme cap de l'en-tête (pas depuis la saison ; aujourd'hui seulement dans les Préférences, `course_cap`).
    - **Proposer une stratégie** (§ 3.10, construit le 21 nov. 2026 ; évolution 044 passée (vérifiée le 29 nov. 2026) ; **à faire dans Supabase** : fonction `proposer-strategie` (à vérifier dans Edge Functions) ; puis essai réel ; Mes stats et météo à ajouter au contexte une fois construits) : bouton de la page d'une course, IA, stratégie puis boire et manger ; champ Ravitaillements (km) ; reprend la section stratégie, le calcul du plan de course et le nombre de ravitaillements ci-dessous.
