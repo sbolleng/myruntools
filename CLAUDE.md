@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : matos et Mon matériel en petite feuille (Logistique 0.10). Avant : Préparation 3.25, raisons d'un refus des garde-fous rangées (évolution 056 passée).
+- Dernier lot : Préparation 3.26, faute d'année de l'IA ramenée dans le bloc. Avant : 3.25, raisons d'un refus rangées (évolution 056 passée).
 - En suspens : plafond de l'IA, droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : refaire le plan d'un pilote et lire les raisons du refus du bloc du 21 décembre (n° 25) ; FC et plan (n° 22).
+- Prochaine étape : refaire le plan d'un pilote et le comparer (n° 25) ; FC et plan (n° 22).

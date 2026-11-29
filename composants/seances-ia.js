@@ -106,6 +106,19 @@
   // Réponse de l'IA : une recommandation et les séances du bloc ; une réponse plus ancienne, rangée par semaines (chacune avec
   // son explication), est lue de la même façon.
   const seancesDe = r => (!r ? [] : Array.isArray(r.seances) ? r.seances : (r.semaines || []).flatMap(w => w.seances || []));
+  // Faute d'année de l'IA (« 2012-12-31 » pour « 2026-12-31 ») : une date hors du bloc dont le jour et le mois ne tombent que sur un
+  // seul jour du bloc est ramenée à ce jour, avant les garde-fous et l'écriture. Rend la réponse, corrigée sur place.
+  function normaliser(r, lundi) {
+    const fin = addDays(lundi, 7 * BLOC - 1), jours = [];
+    for (let k = 0; k < 7 * BLOC; k++) jours.push(addDays(lundi, k));
+    seancesDe(r).forEach(x => {
+      const j = String(x.date || '');
+      if (!/^\d{4}-\d\d-\d\d$/.test(j) || (j >= lundi && j <= fin)) return;
+      const memes = jours.filter(d => d.slice(5) === j.slice(5));
+      if (memes.length === 1) x.date = memes[0];
+    });
+    return r;
+  }
   const recommandationDe = r => (!r ? '' : r.recommandation || (r.semaines || []).map(w => w.explication).filter(Boolean).join(' '));
 
   // Garde-fous (spécification, § 6) : rend la liste des règles non respectées, en phrases courtes (renvoyées à l'IA pour corriger).
@@ -205,10 +218,12 @@
     const cx = contexte(ctx, lundi), m = motif || 'proposer';
     const r1 = await appel({ bloc: lundi, essai: 1, motif: m, contexte: cx });
     if (r1.erreur) return { message: r1.erreur };
+    normaliser(r1.data.reponse, lundi);
     const e1 = gardeFous(r1.data.reponse, ctx, lundi);
     if (!e1.length) return { id: r1.data.id, reponse: r1.data.reponse };
     const r2 = await appel({ bloc: lundi, essai: 2, motif: m, contexte: cx, corrections: e1 });
     if (r2.erreur) { await statut(r1.data.id, 'echec'); await noter(r1.data.id, e1); return { message: r2.erreur }; }
+    normaliser(r2.data.reponse, lundi);
     const e2 = gardeFous(r2.data.reponse, ctx, lundi);
     await noter(r1.data.id, e1);
     if (!e2.length) { await statut(r1.data.id, 'invalide'); return { id: r2.data.id, reponse: r2.data.reponse }; }
@@ -221,6 +236,7 @@
   const aRemplacer = (ctx, lundis) => ctx.seances.filter(s => s.origine === 'ia' && !s.faite && lundis.includes(lundiDe(s.date)));
   // Séances retenues : écrites avec leur origine (IA) ; la proposition passe en « acceptée ».
   async function accepter(ctx, prop, lundis) {
+    if (prop.bloc || lundis[0]) normaliser(prop.reponse, prop.bloc || lundis[0]);
     const lignes = seancesDe(prop.reponse).filter(s => lundis.includes(lundiDe(s.date))).map(s => ({
       date: s.date, type: s.type, libelle: String(s.libelle).trim().slice(0, 100), duree_min: s.duree_min,
       distance_km: Number(s.distance_km) > 0 ? Math.round(Number(s.distance_km) * 10) / 10 : null, denivele_m: Number(s.denivele_m) >= 1 && Number(s.denivele_m) < 10000 ? Math.round(Number(s.denivele_m)) : null, intensite: s.intensite, description: String(s.description || '').trim().slice(0, 800) || null, origine: 'ia', etat: 'acceptee', course: null }));
@@ -296,5 +312,5 @@
   const STATUTS = { brute: 'En attente', acceptee: 'Acceptée', abandonnee: 'Abandonnée', echec: 'Impossible à vérifier' };
   const historique = ctx => (ctx.propositions || []).filter(x => x.statut !== 'invalide' && !(x.statut === 'echec' && x.essai === 2)).sort((a, b) => (a.cree < b.cree ? 1 : -1));
 
-  window.mrtSeancesIA = { analyser, readapter, historique, MOTIFS, STATUTS, PLAFOND, seancesDe, recommandationDe, contexte, gardeFous, restantes, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
+  window.mrtSeancesIA = { normaliser, analyser, readapter, historique, MOTIFS, STATUTS, PLAFOND, seancesDe, recommandationDe, contexte, gardeFous, restantes, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
 })();
