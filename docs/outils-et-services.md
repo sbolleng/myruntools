@@ -32,6 +32,7 @@ La liste de tous les outils et services de MyRunTools : à quoi chacun sert, où
 | jsDelivr | `cdn.jsdelivr.net` | Bibliothèque `supabase-js` (version 2.45.4) | Utilisé |
 | cdnjs | `cdnjs.cloudflare.com` | Leaflet 1.9.4 (carte) | Utilisé |
 | Open-Meteo | `open-meteo.com` | Météo d'une course : prévision à J-15 (`api.open-meteo.com`), archives sur 10 ans (`archive-api.open-meteo.com`) ; gratuit, sans clé | En service (En un coup d'œil) |
+| meteoblue | `meteoblue.com` | Lien « Prévisions détaillées » (rond de la météo) : la semaine au point du départ, dans un nouvel onglet ; aucun appel du site | En service (lien seulement) |
 
 Les crédits et licences sont dans les mentions légales ([spécification générale](specification-generale.md), § 11 bis, M8).
 
