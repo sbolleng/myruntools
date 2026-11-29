@@ -220,7 +220,6 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 │ (14) Trail du Lac · Le Tour du Lac  17 j │
 │      dim. 15 déc. · 9 h · Mont-Clair     │
 │ (15) 32 km · 1 400 m D+ · 02:45:00 · ● Inscrit │
-│ (21) MÉTÉO AU DÉPART · 8 h 30            │
 │ (22) Prévue ☁ 4° (ressenti 0°)  💧 40 %  ≋ 20 km/h │
 │ (25) Au sommet (2 100 m) −3° · vent 45 km/h │
 │ (23) D'habitude 1° à 9° · pluie 3 jours sur 10 │
@@ -243,7 +242,7 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 | 9, 10 | Demain, lien 7 jours | « Fractionné 10×400 · 1 h », « 7 jours › » | Bloc Demain : la ligne sous le titre, le lien à droite du titre ; « 7 jours » déplie dessous un jour par ligne (jour en libellé, séances et courses) | Texte ; lien `mrt-lien` |
 | 11 | Bilan nutrition | « 1 450 / 2 300 kcal » et sa jauge, sur une ligne | Bloc Nutrition | Chiffre mangé en Accent, jauge de Nutrition |
 | 13–16 | Carte Prochaine course | « Trail du Lac · Le Tour du Lac » et « 17 j » | Bloc | Nom en Texte 600, compte à rebours en Space Mono Accent ; date et lieu en Texte discret ; chiffres en Texte, objectif en Accent |
-| 21–25 | Météo | Voir [Objectif](module-objectif-specification.md), § 5.4 | Dans la carte, sous 15 | Libellé ; valeurs en Texte ; 24 en Texte discret |
+| 21–25 | Météo | Voir [Objectif](module-objectif-specification.md), § 5.4 | Dans la carte, juste sous la date (14), sans titre | Libellé ; icônes et valeurs en Texte ; 24 en Texte discret |
 | 17 | Lien | « Dernière course › » (sans son bloc) | Bas de page | `mrt-lien` |
 | 26 | Calendrier | « Calendrier › » | Titre d'Aujourd'hui, à droite | `mrt-lien` |
 | 27 | Protéines, glucides, lipides | Trois petits anneaux, « Reste 92 g » | Bloc Nutrition, sous les calories | Anneaux de la page Nutrition, 64 px |

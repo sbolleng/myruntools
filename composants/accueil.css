@@ -9,13 +9,14 @@
 .ac-bloc.is-bientot { opacity: 0.5; border-style: dashed; background: transparent; }
 /* Prochaine course : carte compacte, toute la carte est un lien vers la course ; « Puis : » dessous. */
 .ac-course { display: flex; flex-direction: column; gap: 0.2rem; color: var(--text); text-decoration: none; }
-.ac-course-l1 { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; }
+.ac-course { cursor: pointer; }
+.ac-course-l1 { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; color: inherit; text-decoration: none; }
 .ac-course-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-texte); font-weight: 600; }
 .ac-course-j { flex: none; font-family: 'Space Mono', monospace; font-size: var(--t-second); color: var(--accent); }
 .ac-course-l2, .ac-course-l3 { font-size: var(--t-second); color: var(--muted); }
 .ac-course-l3 { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.3rem; color: var(--text); }
 .ac-course-l3 .ob-ins { font-size: inherit; }
-.ac-course:hover .ac-course-nom { color: var(--accent); }
+.ac-course:hover .ac-course-nom, .ac-course-l1:focus-visible .ac-course-nom { color: var(--accent); }
 .ac-puis { margin-top: 0.6rem; font-size: var(--t-second); color: var(--muted); }
 /* D'ici là : une ligne par étape, le nom en lien ; l'Objectif principal en Accent. */
 .ac-etapes { display: flex; flex-direction: column; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: var(--t-texte); }

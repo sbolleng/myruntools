@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : météo retouchée (Objectif 0.92 : prévision ou d'habitude, icônes, rond meteoblue, heure par heure sur une ligne). Avant : météo dans la fiche de la course (0.91).
+- Dernier lot : météo sous la date, sans titre, aux deux places ; « Au sommet » dessous (Objectif 0.93). Avant : icônes, rond meteoblue (0.92).
 - En suspens : plafond de l'IA, droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : refaire et comparer le plan d'un pilote (n° 25) ; FC et plan (n° 22).

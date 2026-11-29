@@ -65,8 +65,9 @@
     // L'inscription sans lien : la carte entière est déjà un lien.
     const ins = C.dossardHtml(c, true).replace(/<a [^>]*>/, '<span class="ob-ins is-saisie">').replace('</a>', '</span>');
     const chiffres = [C.distance(c), c.objectif ? '<span class="ob-cible">' + esc(c.objectif) + '</span>' : ''].filter(Boolean).join(' · ');
-    return '<a class="ac-course" href="' + pageCourse(c) + '"><span class="ac-course-l1"><b class="ac-course-nom">' + esc(window.mrtNomCourse(c)) + '</b>' + (j ? '<span class="ac-course-j">' + esc(j) + '</span>' : '') + '</span>' +
-      '<span class="ac-course-l2">' + esc(quand) + '</span><span class="ac-course-l3">' + (chiffres ? chiffres + ' · ' : '') + ins + '</span></a>';
+    // Une carte (design, § 11) : tout le bloc ouvre la course ; le nom est le lien, la météo (avec son rond) se glisse sous la date.
+    return '<div class="ac-course"><a class="ac-course-l1" href="' + pageCourse(c) + '"><b class="ac-course-nom">' + esc(window.mrtNomCourse(c)) + '</b>' + (j ? '<span class="ac-course-j">' + esc(j) + '</span>' : '') + '</a>' +
+      '<span class="ac-course-l2">' + esc(quand) + '</span>' + (window.mrtMeteo ? window.mrtMeteo.html(c) : '') + '<span class="ac-course-l3">' + (chiffres ? chiffres + ' · ' : '') + ins + '</span></div>';
   }
   // « Puis : » (n° 28) : la course confirmée suivante de la saison, en lien.
   function puis(route, c) {
@@ -82,7 +83,7 @@
       // Cinq jours avant (Logistique) : « Ta course approche », avec logement, transport et matos sous la carte.
       const proche = !c.date_approx && joursAvant(c.date) <= 5;
       return bloc('prochaine', proche ? 'Ta course approche' : 'Prochaine course', ['objectif.html', 'Ma saison'],
-        carteCompacte(c) + (window.mrtMeteo ? window.mrtMeteo.html(c) : '') + (proche ? '<div class="lg-approche" data-course="' + esc(c.id) + '"></div>' : '') + puis(route, c));
+        carteCompacte(c) + (proche ? '<div class="lg-approche" data-course="' + esc(c.id) + '"></div>' : '') + puis(route, c));
     },
     // Demain, puis les sept prochains jours (l'ancien « Cette semaine ») : séances et courses, dépliés par « 7 jours ».
     demain: (courses, prefs, nutrition) => {
@@ -275,6 +276,8 @@
       if (x && c.checked && window.mrtPreparation && window.mrtPreparation.feuilleRetour) window.mrtPreparation.feuilleRetour({ courses, seances: nutrition.seances || [], actualiser: async () => {} }, Object.assign({}, x, { faite: true }),
         () => { c.checked = false; x.faite = false; });
     }));
+    // Carte Prochaine course : un toucher hors d'un lien ou d'un bouton ouvre la course (son nom est le lien).
+    el.querySelectorAll('.ac-course').forEach(k => k.addEventListener('click', e => { if (!e.target.closest('a, button, summary, details')) k.querySelector('.ac-course-l1').click(); }));
     // Météo de la prochaine course (Objectif, § 5.4) : lue ensuite, sans retenir la page.
     const meteo = el.querySelector('.mt-meteo');
     if (meteo && window.mrtMeteo) window.mrtMeteo.remplir(meteo, courses.find(c => c.id === meteo.dataset.course));
