@@ -1,6 +1,6 @@
 # Design
 
-Version 0.56 · 21 novembre 2026 · [Retour au sommaire](README.md) · Panneau des boutons : sept boutons, un sens chacun, et la règle pour en ajouter un
+Version 0.57 · 29 novembre 2026 · [Retour au sommaire](README.md) · En-tête resserré sur téléphone : « Cap sur » et le nom sur une ligne, compte à rebours sur une ligne, quatre indicateurs sur une rangée.
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -110,7 +110,7 @@ Sur la page de démarrage seulement (spécification générale, § 5 bis) ; les 
 - **Marges** : 1,5 rem en haut, 2 rem sur les côtés, 1,25 rem en bas ; indicateurs à 1,2 rem sous le titre, filet à 1,6 rem ; 1,25 rem en haut et sur les côtés, 1,1 rem en bas sur téléphone. Contenu centré, 960 px de large au plus.
 - **Nom de l'application et engrenage** : en haut à droite, leur haut aligné sur le haut de « Cap sur », à toutes les largeurs d'écran. L'engrenage est dessiné en trait fin (1,05 rem), comme les autres icônes : Texte discret, Texte au survol, Accent sur la page des Préférences ; sa zone de toucher déborde sans changer la mise en page.
 - **Ordinateur** : deux colonnes, 2 rem entre elles. À gauche le titre, puis les indicateurs, espacés de 2 rem, 1,5 rem sous le titre, qui passent à la ligne faute de place ; à droite, en haut le nom de l'application, en bas le compte à rebours et la prochaine course, alignés à droite, leur bas au niveau du bas des indicateurs.
-- **Téléphone** (600 px et moins) : une seule colonne, serrée, pour que la page commence dans le premier écran (environ 300 px d'en-tête). Le titre à 1,65 rem, sur toute la largeur, le nom de l'application et l'engrenage en haut à droite face à « Cap sur » ; juste sous le nom de la course, le compte à rebours sur une ligne (nombre de jours à 1,6 rem, « jours », les heures), dont il fait partie ; les indicateurs sur deux colonnes, 1 rem plus bas ; enfin la prochaine course, à part, sous un filet (Bordure), 0,75 rem, alignée à gauche.
+- **Téléphone** (600 px et moins), resserré le 29 nov. 2026 pour que la page commence dans le premier écran (environ 125 px d'en-tête au lieu de 250 à 330) : « Cap sur » (Texte discret, 500) et le nom de la course (Accent) sur une ligne, 1,25 rem, l'engrenage seul en haut à droite (le nom de l'application n'y figure plus) ; le compte à rebours sur une ligne (nombre de jours en 1 rem, Accent, puis « jours » et les heures) ; les quatre indicateurs sur une seule rangée, valeurs en 0,75 rem, libellés en 0,65 rem, sans le D+ (il est sur la carte de la course et dans Ma saison) ; enfin la prochaine course, à part, sous un filet (Bordure), 0,75 rem, alignée à gauche.
 - **« Cap sur »** ne se coupe jamais : il tient sur une ligne, le nom de la course dessous.
 - **Filet** : barre de 5 px, 1,6 rem sous le contenu (1,1 rem sur téléphone), d'un bord à l'autre de l'écran ; dégradé en bandes qui alterne Accent, Accent atténué (mêlé de Surface 2) et Surface 2, comme un profil de course.
 - Le filet ferme l'en-tête : il touche le menu, sans vide ni ligne fine entre les deux.
