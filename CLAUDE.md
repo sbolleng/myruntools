@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : en-tête resserré sur téléphone (design 0.57). Avant : carte Prochaine course en affiche (générale 0.50, Objectif 0.95).
+- Dernier lot : Préparation 3.24, trajectoire : courses comptées comme séances, qualité courte en Base (`proposer-seances` à recoller). Avant : météo retouchée (Objectif 0.92) ; Préparation 3.23.
 - En suspens : plafond de l'IA, droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : refaire et comparer le plan d'un pilote (n° 25) ; FC et plan (n° 22).
+- Prochaine étape : recoller `proposer-seances`, refaire et comparer le plan d'un pilote (n° 25) ; FC et plan (n° 22).

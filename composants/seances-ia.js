@@ -69,7 +69,8 @@
       const traj = w ? Object.assign({ volume_km: kmTxt(w.volume), sortie_longue_km: kmTxt(w.sortieLongue) },
         w.sortieLongue > 0 ? { sortie_longue_dplus_m: w.dplus } : { sortie_longue: 'aucune' },
         w.course ? { note: 'la course de la semaine tient lieu de sortie longue : aucune autre sortie longue' } : {},
-        w.qualite ? { seances_de_qualite: 'au moins une (intensité modérée ou intense)' + (w.phase === 'affutage' ? ', courte' : '') + (w.cotes ? ' ; une sur deux en côtes' : '') } : {},
+        // Une semaine avec des jours repères (récupération, allégés, repos) ne réclame pas de séance de qualité.
+        w.qualite && !jours.some(j => j.reperes) ? { seances_de_qualite: w.phase === 'base' ? 'une, courte, d\'intensité modérée (côtes courtes ou fartlek)' : 'au moins une (intensité modérée ou intense)' + (w.phase === 'affutage' ? ', courte' : '') + (w.cotes ? ' ; une sur deux en côtes' : '') } : {},
         w.phase === 'deload' && x.phase === 'affutage' ? { note: 'affûtage réglé hors fin de préparation : semaine allégée' } : {}) : null;
       semaines.push(Object.assign({ lundi: l, phase: x ? NOM_PHASE[x.phase] : 'Entretien', semaine_de_saison: x && x.saison ? (x.saison.semaines.findIndex(w => w.lundi === l) + 1) + ' sur ' + x.saison.semaines.length : null, jours }, traj ? { trajectoire: traj } : {}));
     }
@@ -145,7 +146,8 @@
     });
     // Trajectoire (§ 4.1) : volume, sortie longue et son D+, hausse d'une séance, qualité, affûtage sur sa référence fixe.
     // Les semaines avec une course, des jours repères (récupération, allégés, repos) ou une blessure en cours ne sont pas comparées.
-    const remplacees = new Set(ctx.seances.filter(x => x.origine === 'ia' && !x.faite).map(x => x.id));
+    // Séances qui vont être remplacées : celles de l'IA, non faites, dans les semaines du bloc seulement.
+    const remplacees = new Set(ctx.seances.filter(x => x.origine === 'ia' && !x.faite && x.date >= lundi && x.date <= fin).map(x => x.id));
     const restent = ctx.seances.filter(x => !remplacees.has(x.id));
     const km = x => (x.type === 'run' ? Number(P.reel(x).distance_km) || 0 : 0);
     const intense = x => x.type === 'run' && ['moderee', 'intense'].includes(P.reel(x).intensite || x.intensite);
@@ -167,7 +169,9 @@
         const d = km(sl), plafond = (Number(sl.duree_min) || 0) >= t.plafondMin - 5;
         if (d > 1.05 * w.sortieLongue || (d < 0.85 * w.sortieLongue && !plafond)) err.push(quand + ' : sortie longue de ' + kmTxt(d) + ' km, il faut ' + kmTxt(w.sortieLongue) + ' km (- 15 % à + 5 %, ou ' + t.plafondMin + ' min au plus)');
         if (w.dplus > 0 && (Number(sl.denivele_m) || 0) < 0.8 * w.dplus) err.push(quand + ' : sortie longue avec ' + (Number(sl.denivele_m) || 0) + ' m de D+, il faut au moins ' + Math.round(0.8 * w.dplus) + ' m (80 % de ' + w.dplus + ' m)');
-        const avant = ctx.seances.filter(x => x.date < sl.date && x.date >= addDays(sl.date, -30)).concat(seances.filter(x => String(x.date) < sl.date && String(x.date) >= addDays(sl.date, -30)));
+        // 30 jours d'avant : les séances qui restent (pas celles de l'IA qui vont être remplacées), la proposition, et les courses (leur distance).
+        const dans = x => String(x.date) < sl.date && String(x.date) >= addDays(sl.date, -30);
+        const avant = restent.filter(dans).concat(seances.filter(dans), ctx.courses.filter(c => c.date && (c.etat === 'courue' || (c.etat === 'a_venir' && c.statut === 'confirmee')) && dans(c)).map(c => ({ type: 'run', distance_km: Number(c.distance) || 0 })));
         const M = Math.max(0, ...avant.map(km)) || t.sl0;
         if (M > 0 && d > P.HAUSSE * M + 0.25) err.push(quand + ' : sortie longue de ' + kmTxt(d) + ' km, plus de 110 % de la plus longue des 30 jours d\'avant (' + kmTxt(M) + ' km)');
       }

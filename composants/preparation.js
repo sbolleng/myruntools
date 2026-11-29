@@ -273,7 +273,9 @@
     const slPic = pres05(SL_PART * R), plafondMin = plafondSL(obj), plafondD = PLAFOND_DPLUS[pr.terrain] != null ? PLAFOND_DPLUS[pr.terrain] : Infinity;
     const faites = (ctx.seances || []).filter(s => s.faite && s.date < depart);
     // Départ : la plus longue des 30 derniers jours et la moyenne des 4 dernières semaines, sinon les tranches du profil.
-    const sl0Fait = Math.max(0, ...faites.filter(s => s.date >= addDays(depart, -30)).map(kmDe));
+    // Les courses courues comptent comme des séances (leur distance).
+    const courues = (ctx.courses || []).filter(c => c.etat === 'courue' && c.date && c.date < depart && c.date >= addDays(depart, -30)).map(c => Number(c.distance) || 0);
+    const sl0Fait = Math.max(0, ...faites.filter(s => s.date >= addDays(depart, -30)).map(kmDe), ...courues);
     const v0Fait = faites.filter(s => s.date >= addDays(depart, -28)).reduce((t, s) => t + kmDe(s), 0) / 4;
     const sl0 = sl0Fait > 0 ? sl0Fait : bas05((SL0_TRANCHE[pr.sortie_tranche] || 60) / 60 * vitesseEndurance(pr));
     const v0 = v0Fait > 0 ? v0Fait : (V0_TRANCHE[pr.volume_tranche] || 10);
@@ -299,7 +301,7 @@
         if (charge && !charge.course && charge.sortieLongue >= slPic) sl = Math.min(sl, bas05(ALTERNANCE * slPic));
         facteur = 0.5 + 0.5 * j / K;
         vol = Math.min(pres05(sl / partSL(pr.nb_sorties)), bas05(HAUSSE * (charge ? charge.volume : v0)));
-        qualite = ph === 'base' ? 0 : 1;
+        qualite = 1; // Base : une séance courte (côtes courtes ou fartlek), d'intensité modérée
       } else if (ph === 'deload') {
         const ref = charge || { volume: v0, sortieLongue: sl0, facteur: 0.5 };
         sl = bas05(ALLEGEMENT * ref.sortieLongue); vol = bas05(ALLEGEMENT * ref.volume); facteur = ref.facteur; qualite = 0;
