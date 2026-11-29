@@ -26,8 +26,8 @@ module.exports = {
     let { p, ctx, erreurs } = await ouvrir(nav, 'index.html', 390, d, {}, quand('2026-10-20T10:00:00+02:00'));
     await p.waitForSelector('.mt-meteo .mt-l');
     pb.push(egal([['D\'habitude 1° à 9° [Pluie]3 jours sur 10 [Vent]15 km/h', 'Au sommet (1 450 m) −5° à 3°'], 0, true], [await texte(p), await p.locator('.mt-titre').count(),
-      await p.evaluate(() => { const m = document.querySelector('.ac-course .mt-meteo'); return !!m && m.previousElementSibling.classList.contains('ac-course-l2') && m.parentElement.firstElementChild.nextElementSibling.classList.contains('ac-course-l3'); })],
-      '26 jours avant : « D\'habitude » seul (pas de prévision avant J-15), « Au sommet » dessous ; sans titre, sous la date, elle-même sous les chiffres de la course'));
+      await p.evaluate(() => { const m = document.querySelector('.ac-course .mt-meteo'); return !!m && m.previousElementSibling.classList.contains('ac-inds'); })],
+      '26 jours avant : « D\'habitude » seul (pas de prévision avant J-15), « Au sommet » dessous ; tuile sans titre, sous les chiffres de la course'));
     pb.push(egal([20, 0], [d.meteo.appels.filter(u => /archive/.test(u)).length, d.meteo.appels.filter(u => /forecast/.test(u)).length], 'archives : 10 années, au départ et au sommet ; aucune prévision'));
     const garde = await p.evaluate(() => localStorage.getItem('mrt-meteo-hab'));
     await ctx.close();
@@ -42,11 +42,10 @@ module.exports = {
     d = jeu();
     ({ p, ctx } = await ouvrir(nav, 'index.html', 390, d, {}, quand('2026-10-31T10:00:00+01:00')));
     await p.waitForSelector('.mt-meteo .mt-fiab');
-    pb.push(egal([['[Couvert]4° (ressenti 0°) [Pluie]40 % [Vent]20 km/h rafales 45', 'Au sommet (1 450 m) −3° [Vent]45 km/h', 'Tendance à 15 jours, encore incertaine'], 0,
-      'https://www.meteoblue.com/fr/meteo/semaine/45.000N6.000E'], [await texte(p), d.meteo.appels.filter(u => /archive/.test(u)).length, await p.getAttribute('.mt-meteo .mt-rond', 'href')],
-      '15 jours avant : la prévision remplace « D\'habitude » (aucune archive lue), sans le mot « Prévue » sur la carte, icônes à la place des mots, pluie la plus forte sur la durée prévue, tendance ; rond vers les prévisions détaillées'));
-    pb.push(egal([true, true], await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), o = r('.ac-course .mt-rond'), d = r('.ac-course-l2'), m = r('.ac-course .mt-l');
-      return [o.left > Math.max(d.right, m.right) - 1, o.top >= d.top - 6 && o.bottom <= m.bottom + 6]; }), 'carte : le rond dans la colonne de droite, à la hauteur des lignes date et météo, sans les grandir'));
+    pb.push(egal([['[Couvert]4° ressenti 0° [Pluie]40 % [Vent]20 km/h rafales 45', 'Au sommet (1 450 m) −3° [Vent]45 km/h', 'Tendance à 15 jours, encore incertaine'], 0,
+      'https://www.meteoblue.com/fr/meteo/semaine/45.000N6.000E'], [await texte(p), d.meteo.appels.filter(u => /archive/.test(u)).length, await p.getAttribute('.mt-meteo .mt-tuile', 'href')],
+      '15 jours avant : la prévision remplace « D\'habitude » (aucune archive lue), sans le mot « Prévue » sur la carte, icônes à la place des mots, pluie la plus forte sur la durée prévue, tendance ; toute la tuile mène aux prévisions détaillées'));
+    pb.push(egal([0, 1], [await p.locator('.ac-course .mt-rond').count(), await p.locator('.ac-course .mt-grand .mt-ciel').count()], 'carte : plus de rond ; le ciel et la température en grand'));
     await ctx.close();
     // Le 9 nov. (6 j) : « Prévision du … » ; le 14 nov. : « Mise à jour à … ».
     ({ p, ctx } = await ouvrir(nav, 'index.html', 390, jeu(), {}, quand('2026-11-09T10:00:00+01:00')));

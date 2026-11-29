@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : carte Prochaine course revue (générale 0.49, Objectif 0.94 : un seul écart, chiffres sous le nom, rond météo à droite, « Puis » à droite). Avant : météo sous la date (0.93).
+- Dernier lot : carte Prochaine course en affiche (générale 0.50, Objectif 0.95 : chrono qui défile, trois chiffres, tuile météo). Avant : un seul écart, rond météo (0.49).
 - En suspens : plafond de l'IA, droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : refaire et comparer le plan d'un pilote (n° 25) ; FC et plan (n° 22).
