@@ -234,6 +234,7 @@
   const HAUSSE = 1.1;                        // une séance : au plus 110 % de la plus longue des 30 jours d'avant
   const ALLEGEMENT = 0.7;                    // allègement : 70 % de la semaine de charge d'avant
   const AFFUTAGE = [0.58, 0.40];             // affûtage : part de la référence fixe, 1re semaine puis semaine du jour J
+  const ALTERNANCE = 0.8;                    // une fois la sortie longue visée atteinte, une semaine de charge sur deux à 80 %
   // Plafond de durée de la sortie longue, en minutes, selon le format de l'Objectif.
   const PLAFOND_SL = { route_5km: 180, route_10km: 180, route_20km: 180, route_semi: 180, trail_court: 180, route_marathon: 240, trail_long: 240, route_100km: 300, trail_ultra: 300 };
   const plafondSL = c => PLAFOND_SL[c && c.format] || 240;
@@ -280,7 +281,8 @@
     const phaseCalc = w => (w.phase === 'affutage' && !fin.has(w.lundi) ? 'deload' : w.phase);
     const ws = sx.semaines.filter(w => w.lundi >= depart);
     const charges = ws.filter(w => ['base', 'developpement'].includes(phaseCalc(w))).map(w => w.lundi), K = charges.length;
-    const prepaDe = l => ctx.courses.find(c => c.statut === 'confirmee' && c.etat === 'a_venir' && c.date && lundiDe(c.date) === l && roleDe(c) === 'preparatoire');
+    // Une course de la semaine (autre que l'Objectif) tient lieu de sortie longue : sa distance, son D+.
+    const courseDe = l => ctx.courses.find(c => c.statut === 'confirmee' && c.etat === 'a_venir' && c.date && lundiDe(c.date) === l && c.id !== obj.id);
     const out = new Map(), sls = [];   // sls : sorties longues des semaines calculées, dans l'ordre
     let charge = null;                 // dernière semaine de charge : { volume, sortieLongue, facteur }
     // Volume réel d'une semaine passée (référence d'affûtage quand elle précède le départ).
@@ -293,6 +295,8 @@
       if (ph === 'base' || ph === 'developpement') {
         const j = charges.indexOf(w.lundi) + 1, lin = sl0 + (slPic - sl0) * j / K;
         sl = Math.max(0, Math.min(slPic, bas05(HAUSSE * M), bas05(lin)));
+        // Sortie longue visée atteinte la semaine de charge d'avant : une semaine sur deux à 80 % (alternance).
+        if (charge && !charge.course && charge.sortieLongue >= slPic) sl = Math.min(sl, bas05(ALTERNANCE * slPic));
         facteur = 0.5 + 0.5 * j / K;
         vol = Math.min(pres05(sl / partSL(pr.nb_sorties)), bas05(HAUSSE * (charge ? charge.volume : v0)));
         qualite = ph === 'base' ? 0 : 1;
@@ -310,11 +314,11 @@
         sl = derniere ? 0 : bas05(0.5 * slPic); facteur = 1; qualite = 1;
       }
       let dplus = Math.min(plafondD, d10(sl * densite * facteur));
-      const prepa = prepaDe(w.lundi);
-      if (prepa) { sl = Number(prepa.distance) || sl; dplus = Number(prepa.dplus) || 0; }
-      const x = { lundi: w.lundi, phase: ph, volume: vol, sortieLongue: sl, dplus, qualite, cotes: trail && ph === 'developpement', course: prepa ? 'preparatoire' : null };
+      const cs = courseDe(w.lundi);
+      if (cs) { sl = Number(cs.distance) || sl; dplus = Number(cs.dplus) || 0; }
+      const x = { lundi: w.lundi, phase: ph, volume: vol, sortieLongue: sl, dplus, qualite, cotes: trail && ph === 'developpement', course: cs ? (roleDe(cs) || 'course') : null };
       out.set(w.lundi, x); sls.push(sl);
-      if (ph === 'base' || ph === 'developpement') charge = { volume: vol, sortieLongue: sl, facteur };
+      if (ph === 'base' || ph === 'developpement') charge = { volume: vol, sortieLongue: sl, facteur, course: !!cs };
     });
     return { slPic, plafondMin, densite, reference, depart, sl0, v0, semaines: out };
   }

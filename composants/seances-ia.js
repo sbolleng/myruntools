@@ -68,7 +68,7 @@
       const t = x && x.saison ? P.trajectoire(ctx, x.saison) : null, w = t && t.semaines.get(l);
       const traj = w ? Object.assign({ volume_km: kmTxt(w.volume), sortie_longue_km: kmTxt(w.sortieLongue) },
         w.sortieLongue > 0 ? { sortie_longue_dplus_m: w.dplus } : { sortie_longue: 'aucune' },
-        w.course ? { note: 'la course Préparatoire de la semaine tient lieu de sortie longue' } : {},
+        w.course ? { note: 'la course de la semaine tient lieu de sortie longue : aucune autre sortie longue' } : {},
         w.qualite ? { seances_de_qualite: 'au moins une (intensité modérée ou intense)' + (w.phase === 'affutage' ? ', courte' : '') + (w.cotes ? ' ; une sur deux en côtes' : '') } : {},
         w.phase === 'deload' && x.phase === 'affutage' ? { note: 'affûtage réglé hors fin de préparation : semaine allégée' } : {}) : null;
       semaines.push(Object.assign({ lundi: l, phase: x ? NOM_PHASE[x.phase] : 'Entretien', semaine_de_saison: x && x.saison ? (x.saison.semaines.findIndex(w => w.lundi === l) + 1) + ' sur ' + x.saison.semaines.length : null, jours }, traj ? { trajectoire: traj } : {}));
@@ -126,6 +126,12 @@
       if (s.type === 'run' && !ok.includes('course')) err.push(quand + ' : jour non prévu pour courir');
       if (s.type === 'renfo' && !ok.includes('renforcement')) err.push(quand + ' : jour non prévu pour le renforcement');
       if (coursesDuJour(ctx, j).length) err.push(quand + ' : jour de course, aucune séance');
+      // Lendemain d'une course : aucune séance, ou un décrassage seulement.
+      if (coursesDuJour(ctx, addDays(j, -1)).length && !(s.type === 'run' && nomOk.nom === 'Décrassage')) err.push(quand + ' : lendemain de course, aucune séance ou un décrassage seulement');
+      // Semaine d'une course (autre que l'Objectif de la saison) : la course tient lieu de sortie longue.
+      const sxj = (P.phaseDe(ps, lundiDe(j)) || {}).saison;
+      if (s.type === 'run' && nomOk.nom === 'Sortie longue' && [0, 1, 2, 3, 4, 5, 6].some(k => coursesDuJour(ctx, addDays(lundiDe(j), k)).some(c => !sxj || c.id !== sxj.course.id)))
+        err.push(quand + ' : semaine de course, la course tient lieu de sortie longue');
       const reps = P.reperesDuJour(ps, j);
       if (reps.some(r => r.type === 'repos')) err.push(quand + ' : jour de repos (veille de course), aucune séance');
       if (reps.some(r => r.type === 'recup') && s.intensite !== 'facile') err.push(quand + ' : jour de récupération, séance facile seulement');

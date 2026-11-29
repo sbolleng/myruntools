@@ -11,7 +11,8 @@ module.exports = {
     const LUNDIS = ['2026-10-19', '2026-10-26', '2026-11-02', '2026-11-09'];
     const bonne = () => ({ recommandation: 'Entretien : deux footings et une sortie longue par semaine.', seances: LUNDIS.flatMap(l => [1, 3, 5].map(k => {
       const d = new Date(l + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + k); const j = d.toISOString().slice(0, 10);
-      return { date: j, type: k === 3 ? 'renfo' : 'run', libelle: k === 5 ? 'Sortie longue' : k === 3 ? 'Renforcement : Gainage' : 'Endurance', duree_min: k === 5 ? 90 : 45, distance_km: k === 3 ? 0 : k === 5 ? 15 : 8, intensite: 'facile' };
+      // Semaine du Trail du Lac (9 au 15 novembre) : la course tient lieu de sortie longue.
+      return { date: j, type: k === 3 ? 'renfo' : 'run', libelle: k === 5 && l !== '2026-11-09' ? 'Sortie longue' : k === 3 ? 'Renforcement : Gainage' : 'Endurance', duree_min: k === 5 ? 90 : 45, distance_km: k === 3 ? 0 : k === 5 ? 15 : 8, intensite: 'facile' };
     })) });
     // Le plan entier est déjà proposé (les 4 blocs après le premier) : seul le premier bloc reste à voir.
     const couvrir = x => { ['2026-11-16', '2026-12-14', '2027-01-11', '2027-02-08'].forEach((b, i) => x.propositions.push({ id: 'plan-' + i, utilisateur: moi, cree: '2026-10-19T10:00:00Z', bloc: b, essai: 1, statut: 'acceptee', motif: 'readaptation', reponse: { recommandation: 'Suite.', seances: [] } })); return x; };
@@ -294,17 +295,17 @@ module.exports = {
       return { pic: t.slPic, ref: t.reference, sl: ws.map(w => w.sortieLongue), dplus: ws.map(w => w.dplus), vol: ws.map(w => w.volume), phases: ws.map(w => w.phase), hors: P.affutageHorsFin(sx).map(w => w.n) };
     }, [profil, modifs]);
     const r = await calc({ nb_sorties: 3, terrain: 'montagne' });
-    pb.push(egal([36, 61.5, [16.5, 18, 19.5, 13.5, 21, 23, 25, 17.5, 27.5, 30, 32, 22, 34, 36, 18, 0],
-      [420, 500, 580, 400, 670, 780, 900, 630, 1050, 1210, 1360, 930, 1510, 1680, 840, 0],
+    pb.push(egal([36, 61.5, [16.5, 18, 19.5, 10, 21, 23, 25, 17.5, 27.5, 30, 32, 22, 34, 36, 18, 0],
+      [420, 500, 580, 40, 670, 780, 900, 630, 1050, 1210, 1360, 930, 1510, 1680, 840, 0],
       [33, 36, 39, 27, 42, 46, 50, 35, 55, 60, 64, 44.5, 68, 72, 35.5, 25]], [r.pic, r.ref, r.sl, r.dplus, r.vol],
       'trajectoire du Trail des Gorges : sorties longues, D+, volumes, SLpic 36 km, référence d\'affûtage 61,5 km'));
     const v = await calc({ nb_sorties: 3, terrain: 'vallonne' }), plat = await calc({ nb_sorties: 3, terrain: 'plat' }), q4 = await calc({ nb_sorties: 4, terrain: 'montagne' });
-    pb.push(egal([500, 0, [33, 36]], [Math.max(...v.dplus), Math.max(...plat.dplus), q4.vol.slice(0, 2)], 'terrain Vallonné : D+ à 500 m au plus ; Pas de dénivelé : 0 ; 4 sorties : 33 puis 36 km'));
+    pb.push(egal([500, 40, [33, 36]], [Math.max(...v.dplus), Math.max(...plat.dplus), q4.vol.slice(0, 2)], 'terrain Vallonné : D+ à 500 m au plus ; Pas de dénivelé : 0, sauf la Corrida de Noël (S4, sa course : 40 m) ; 4 sorties : 33 puis 36 km'));
     // S4 réglée à la main en Affûtage : calculée en Allègement, signalée dans « Régler les phases ».
     const modif = [{ course: id(3) || null, lundi: '2026-12-07', phase: 'affutage' }];
     const m = await p.evaluate(m => { const c = document.getElementById('saison').__ctx; const g = c.courses.find(x => x.course === 'Trail des Gorges'); return m.map(x => Object.assign({}, x, { course: g.id })); }, modif);
     const a = await calc({ nb_sorties: 3, terrain: 'montagne' }, m);
-    pb.push(egal(['deload', [4], 13.5], [a.phases[3], a.hors, a.sl[3]], 'affûtage en S4 : calculé en Allègement'));
+    pb.push(egal(['deload', [4], 10], [a.phases[3], a.hors, a.sl[3]], 'affûtage en S4 : calculé en Allègement (la Corrida de Noël tient lieu de sortie longue)'));
     await p.evaluate(m => { const c = document.getElementById('saison').__ctx; c.semaines = m; window.mrtPreparation.ouvrirPreparer(c, m[0].course); }, m);
     await p.waitForSelector('.cal-preparer');
     pb.push(egal(true, sansInsecable(await p.textContent('.cal-preparer')).includes('Affûtage seulement en fin de préparation : la semaine 4 sera allégée.'), '« Régler les phases » : message de l\'affûtage hors fin de préparation'));
@@ -333,6 +334,24 @@ module.exports = {
     pb.push(egal([0, true, true, true], [gf[0].length, gf[1].some(x => /D\+/.test(x)), gf[2].some(x => /km, il faut 46 km/.test(x)), gf[3].some(x => /plus de 110 %/.test(x))],
       'garde-fous : semaine conforme acceptée ; D+ trop faible, volume hors des 10 %, sortie longue au-delà de 110 % refusés'));
     pb.push(egal([0, true], [gf[4].length, gf[5].some(x => /il faut entre 40 et 59 %/.test(x))], 'semaine du jour J : 25 km accepté, 37 km refusé (affûtage contrôlé malgré la course Objectif)'));
+    // Alternance : SL₀ de 40 km, la sortie longue visée (36 km) est atteinte d'emblée ; la semaine de charge suivante descend à 80 % (28,5 km).
+    const alt = await p.evaluate(() => {
+      const P = window.mrtPreparation, base = document.getElementById('saison').__ctx;
+      const seances = [0, 1, 2, 3].flatMap(k => [2, 5].map(j => ({ id: 'a' + k + j, type: 'run', faite: true, date: P.addDays('2026-09-21', 7 * k + j), distance_km: 40 })));
+      const c = Object.assign({}, base, { profil: { nb_sorties: 3, terrain: 'montagne' }, seances });
+      const sx = P.planSaison(c).saisons.find(x => x.course.course === 'Trail des Gorges');
+      return [...P.trajectoire(c, sx, '2026-10-20').semaines.values()].map(w => w.sortieLongue);
+    });
+    pb.push(egal([36, 28.5, 36, 10, 28.5, 36, 28.5, 19.5, 36, 28.5, 36, 25, 28.5, 36, 18, 0], alt, 'alternance : visée atteinte, une semaine de charge sur deux à 80 % (28,5 km)'));
+    // Lendemain d'une course et semaine de course (Trail du Lac, dim. 15 novembre ; bloc du 9 novembre).
+    const lc = await p.evaluate(() => {
+      const c = Object.assign({}, document.getElementById('saison').__ctx, { profil: { nb_sorties: 3, jours_course: [1, 2, 4, 6], jours_renfo: [] }, seances: [] });
+      const s = (date, libelle) => ({ date, type: 'run', libelle, duree_min: 40, distance_km: 7, intensite: 'facile' });
+      const g = l => window.mrtSeancesIA.gardeFous({ recommandation: '', seances: l }, c, '2026-11-09');
+      return [g([s('2026-11-16', 'Endurance')]), g([s('2026-11-16', 'Décrassage')]), g([s('2026-11-14', 'Sortie longue')])];
+    });
+    pb.push(egal([true, false, true], [lc[0].some(x => /lendemain de course/.test(x)), lc[1].some(x => /lendemain de course/.test(x)), lc[2].some(x => /la course tient lieu de sortie longue/.test(x))],
+      'lendemain de course : endurance refusée, décrassage accepté ; sortie longue la semaine d\'une course refusée'));
     pb.push(egal([], erreurs, 'trajectoire, erreurs JavaScript'));
     await ctx.close();
     return pb;
