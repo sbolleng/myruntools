@@ -372,6 +372,9 @@ module.exports = {
     });
     pb.push(egal([true, false, true], [lc[0].some(x => /lendemain de course/.test(x)), lc[1].some(x => /lendemain de course/.test(x)), lc[2].some(x => /la course tient lieu de sortie longue/.test(x))],
       'lendemain de course : endurance refusée, décrassage accepté ; sortie longue la semaine d\'une course refusée'));
+    // Faute d'année de l'IA : « 2012-12-31 » ramené au 31 décembre 2026 (bloc du 21 décembre) ; hors de tout jour du bloc, laissé tel quel.
+    const nd = await p.evaluate(() => window.mrtSeancesIA.normaliser({ seances: [{ date: '2012-12-31' }, { date: '2012-03-15' }, { date: '2026-12-22' }] }, '2026-12-21').seances.map(x => x.date));
+    pb.push(egal(['2026-12-31', '2012-03-15', '2026-12-22'], nd, 'faute d\'année : date ramenée dans le bloc quand un seul jour correspond'));
     pb.push(egal([], erreurs, 'trajectoire, erreurs JavaScript'));
     await ctx.close();
     return pb;
