@@ -218,7 +218,7 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 ├──────────────────────────────────────────┤
 │ (13) Prochaine course    (31) Ma saison › │
 │                                          │
-│ (14) L'Hivernale des Templiers           │  1,15 rem, 600
+│ (14) L'Hivernale des Templiers           │  1 rem, 600
 │ (32) Le Rock'Angel · Trail découverte    │  Texte discret
 │ (29) sam. 5 déc. · 15 h 45 · Roquefort   │  Texte discret
 │ (34) [ 6 j ][ 03 h ][ 27 min ][ 13 s ]   │  chrono qui défile, cases en Accent
@@ -243,7 +243,7 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 | 5–8, 20 | Lignes à cocher | Voir plus haut | Liste | Case `mrt-coche` ; nom en Texte sur une ligne ; dessous « type · état » en petit, Texte discret ; retard en Alerte ; faite : estompée, barrée, en bas |
 | 9, 10 | Demain, lien 7 jours | « Fractionné 10×400 · 1 h », « 7 jours › » | Bloc Demain : la ligne sous le titre, le lien à droite du titre ; « 7 jours » déplie dessous un jour par ligne (jour en libellé, séances et courses) | Texte ; lien `mrt-lien` |
 | 11 | Bilan nutrition | « 1 450 / 2 300 kcal » et sa jauge, sur une ligne | Bloc Nutrition | Chiffre mangé en Accent, jauge de Nutrition |
-| 13–16, 29–36 | Carte Prochaine course (en affiche, 29 nov. 2026) | « L'Hivernale des Templiers », « 6 j 03 h 27 min 13 s » | Bloc ; titre (13) et lien (31) sur une ligne, 1 rem au-dessus de la carte | Nom (14) 1,15 rem 600 Texte ; parcours et format (32), date · heure · lieu (29) en Texte discret 0,8 rem ; chrono (34) : les cases de la page de la course, plus grandes (chiffres 1,3 rem, Accent), qui défilent à la seconde ; trois chiffres (35) en Space Mono 1 rem, libellés en dessous (l'objectif en Accent) ; tuile météo (36), cadre fin, toute entière lien vers meteoblue, ciel et température en grand ; en bas, l'inscription (15) seulement s'il reste quelque chose à faire, à gauche, et « Puis » (28) à droite |
+| 13–16, 29–36 | Carte Prochaine course (en affiche, 29 nov. 2026) | « L'Hivernale des Templiers », « 6 j 03 h 27 min 13 s » | Bloc ; titre (13) et lien (31) sur une ligne, 1 rem au-dessus de la carte | Nom (14) 1 rem 600 Texte ; parcours et format (32), date · heure · lieu (29) en Texte discret 0,8 rem ; chrono (34) : les cases de la page de la course, plus grandes (chiffres 1,3 rem, Accent), qui défilent à la seconde ; trois chiffres (35) en Space Mono 1 rem, libellés en dessous (l'objectif en Accent) ; tuile météo (36), cadre fin, toute entière lien vers meteoblue, ciel et température en grand ; en bas, l'inscription (15) seulement s'il reste quelque chose à faire, à gauche, et « Puis » (28) à droite |
 | 21–25 | Météo | Voir [Objectif](module-objectif-specification.md), § 5.4 | Dans la carte, juste sous la date (14), sans titre | Libellé ; icônes et valeurs en Texte ; 24 en Texte discret |
 | 17 | Lien | « Dernière course › » (sans son bloc) | Bas de page | `mrt-lien` |
 | 26 | Calendrier | « Calendrier › » | Titre d'Aujourd'hui, à droite | `mrt-lien` |

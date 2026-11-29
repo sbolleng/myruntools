@@ -11,7 +11,7 @@
 /* Carte en affiche : le nom en grand, le parcours et la date en Texte discret, le chrono en cases (Accent), trois chiffres, la tuile météo. */
 .ac-course { display: flex; flex-direction: column; gap: 0.2rem; color: var(--text); cursor: pointer; }
 .ac-course-l1 { color: inherit; text-decoration: none; }
-.ac-course-nom { display: block; font-size: 1.15rem; font-weight: 600; line-height: 1.25; }
+.ac-course-nom { display: block; font-size: var(--t-nom); font-weight: 600; line-height: 1.25; }
 .ac-course-sous, .ac-course-l2 { font-size: var(--t-second); color: var(--muted); }
 .ac-course:hover .ac-course-nom, .ac-course-l1:focus-visible .ac-course-nom { color: var(--accent); }
 .ac-course-cpt { margin-top: 0.8rem; }

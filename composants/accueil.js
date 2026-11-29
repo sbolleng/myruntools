@@ -70,7 +70,7 @@
     const ins = C.dossardEtat(c) === 'inscrit' ? '' : C.dossardHtml(c, true).replace(/<a [^>]*>/, '<span class="ob-ins is-saisie">').replace('</a>', '</span>');
     return '<div class="ac-course"><a class="ac-course-l1" href="' + pageCourse(c) + '"><b class="ac-course-nom">' + esc(c.course) + '</b></a>' +
       (sous ? '<span class="ac-course-sous">' + esc(sous) + '</span>' : '') + '<span class="ac-course-l2">' + esc(quand) + '</span>' +
-      (C.compteurHtml(c) ? '<div class="ac-course-cpt">' + C.compteurHtml(c) + '</div>' : '') +
+      (C.compteurHtml(c) ? '<div class="ac-course-cpt ac-grand">' + C.compteurHtml(c) + '</div>' : '') +
       (inds ? '<div class="ac-inds">' + inds + '</div>' : '') + (window.mrtMeteo ? window.mrtMeteo.html(c) : '') +
       (ins || suite ? '<div class="ac-course-bas"><span>' + ins + '</span>' + suite + '</div>' : '') + '</div>';
   }

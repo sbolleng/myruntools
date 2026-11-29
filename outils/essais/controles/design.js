@@ -213,7 +213,7 @@ module.exports = {
       const vu = new Set();
       document.querySelectorAll('main *, .mc-panneau *, .mrt-barre *, .mrt-nav *').forEach(e => {
         if (!e.getClientRects().length || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return;
-        if (e.closest('.mrt-header, .pc-titre, .pc-grand, .st-grand, .nu-kcal-val, .gd-titre, .connexion h1, .ml h1, .leaflet-container')) return;
+        if (e.closest('.mrt-header, .pc-titre, .pc-grand, .st-grand, .ac-grand, .nu-kcal-val, .gd-titre, .connexion h1, .ml h1, .leaflet-container')) return;
         vu.add(getComputedStyle(e).fontSize);
       });
       return [...vu].sort();

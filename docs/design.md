@@ -67,7 +67,7 @@ Pas de second accent : l'Accent 2, presque identique à l'Accent, a été retir�
 
 Taille de base du texte : 19 px sur ordinateur, 17 px sur téléphone.
 
-**Échelle** : sept tailles, en variables de la feuille commune, aucune autre dans les pages (contrôle « uniformite » du banc d'essai) : `--t-micro` 0,65 rem (axes, numéros de l'Année, noms des jours de la Semaine, frise), `--t-libelle` 0,7 rem, `--t-petit` 0,75 rem, `--t-second` 0,8 rem, `--t-texte` 0,85 rem, `--t-nom` 1 rem, `--t-titre` 1,4 à 2 rem. Hors échelle : l'en-tête (§ 4), les grands chiffres d'un résultat (1,5 rem) et le nom de l'application sur la page de connexion (2 rem). Marges intérieures : `--pad-cadre` 1 × 1,1 rem (0,8 rem sur téléphone) pour un cadre de page, `--pad-carte` 0,85 × 1 rem pour une carte ou un encadré.
+**Échelle** : sept tailles, en variables de la feuille commune, aucune autre dans les pages (contrôle « uniformite » du banc d'essai) : `--t-micro` 0,65 rem (axes, numéros de l'Année, noms des jours de la Semaine, frise), `--t-libelle` 0,7 rem, `--t-petit` 0,75 rem, `--t-second` 0,8 rem, `--t-texte` 0,85 rem, `--t-nom` 1 rem, `--t-titre` 1,4 à 2 rem. Hors échelle : l'en-tête (§ 4), les grands chiffres d'un résultat (1,5 rem), ceux du chrono de la carte Prochaine course d'En un coup d'œil (1,3 rem, `ac-grand`) et le nom de l'application sur la page de connexion (2 rem). Marges intérieures : `--pad-cadre` 1 × 1,1 rem (0,8 rem sur téléphone) pour un cadre de page, `--pad-carte` 0,85 × 1 rem pour une carte ou un encadré.
 
 **Tailles dans les pages** (sous l'en-tête et le menu) : fixées une fois pour toutes, à reprendre telles quelles dans chaque nouvelle page ou module.
 
