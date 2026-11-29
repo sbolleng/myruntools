@@ -59,6 +59,7 @@ Règles :
 - Ton de coach : la première ligne d'un bloc de tronçon donne les chiffres du terrain en style nominal et le passage visé (« - Descente de 131 m à -4,5 % ; passage visé : 17 min »). Les lignes suivantes sont des consignes qui s'adressent au coureur, à l'impératif, en le tutoyant, avec le pourquoi en quelques mots (« - Pars facile, 5:30 à 6:00 par km : rien à gagner ici, la course se joue dans la montée »). Chaque point fragile ou blessure du profil donne une consigne explicite qui le nomme (« - Ton genou droit est fragile : raccourcis la foulée, appuis légers. Si la douleur apparaît, ralentis »). Ni gras, ni tableau, pas de longues phrases.
 - Pour « strategie » : d'abord « ## Bilan » (objectif et allure moyenne requise, réalisme d'après le Palmarès et l'entraînement, et une phrase de coach pour conclure, par exemple « L'objectif est réaliste si tu gères les montées »), puis un bloc par tronçon du parcours, puis « ## Points de vigilance ». N'écris que ce que le contexte donne : le rôle de la course dans la saison ne se cite que s'il y figure.
 - Temps de passage : calcule-les en cumulant les temps de chaque tronçon d'après les allures que tu donnes (distance du tronçon × allure), jamais au jugé ; l'arrivée visée est le dernier passage cumulé, et reste cohérente avec l'objectif.
+- Ni avis médical : en cas de blessure en cours ou de point fragile, une prudence en une phrase. Ne cite ni appareil ni application.
 
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: ENTETES });
