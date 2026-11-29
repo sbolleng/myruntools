@@ -8,23 +8,27 @@
 /* Bloc pas encore construit : grisé, comme un module « bientôt » du menu. */
 .ac-bloc.is-bientot { opacity: 0.5; border-style: dashed; background: transparent; }
 /* Prochaine course : carte compacte, toute la carte est un lien vers la course ; « Puis : » dessous. */
-/* Une grille : un seul écart (0,3 rem) entre les lignes ; le rond de la météo (30) dans la colonne de droite, sur les lignes date et météo. */
-.ac-course { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.6rem; row-gap: 0.3rem; color: var(--text); cursor: pointer; }
-.ac-course-l1, .ac-course-l3 { grid-column: 1 / -1; }
-.ac-course-l2, .ac-course .mt-lignes { grid-column: 1; }
-.ac-course .mt-meteo { display: contents; }
-.ac-course .mt-lignes { display: flex; flex-direction: column; gap: 0.3rem; font-size: var(--t-second); }
-.ac-course .mt-rond { grid-column: 2; grid-row: 3 / span 2; align-self: start; } /* calé sur la date : la météo peut compter plusieurs lignes */
-.ac-course-l1 { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; color: inherit; text-decoration: none; }
-.ac-course-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-texte); font-weight: 600; }
-.ac-course-j { flex: none; font-family: 'Space Mono', monospace; font-size: var(--t-second); color: var(--accent); }
-.ac-course-l2 { font-size: var(--t-second); color: var(--muted); }
-.ac-course-l3 { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.3rem; font-size: var(--t-texte); color: var(--text); } /* sous le nom, à la taille du texte */
-.ac-course-l3 .ob-ins { font-size: inherit; }
+/* Carte en affiche : le nom en grand, le parcours et la date en Texte discret, le chrono en cases (Accent), trois chiffres, la tuile météo. */
+.ac-course { display: flex; flex-direction: column; gap: 0.2rem; color: var(--text); cursor: pointer; }
+.ac-course-l1 { color: inherit; text-decoration: none; }
+.ac-course-nom { display: block; font-size: 1.15rem; font-weight: 600; line-height: 1.25; }
+.ac-course-sous, .ac-course-l2 { font-size: var(--t-second); color: var(--muted); }
 .ac-course:hover .ac-course-nom, .ac-course-l1:focus-visible .ac-course-nom { color: var(--accent); }
+.ac-course-cpt { margin-top: 0.8rem; }
+.ac-course-cpt .ob-cpt { gap: 0.35rem; font-size: var(--t-second); }
+.ac-course-cpt .ob-cpt-case { padding: 0.15rem 0.55rem; }
+.ac-course-cpt .ob-cpt-case b { font-size: 1.3rem; font-weight: 700; }
+.ac-inds { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; margin-top: 0.9rem; }
+.ac-ind { display: flex; flex-direction: column; gap: 0.1rem; }
+.ac-ind b { font-family: 'Space Mono', monospace; font-size: var(--t-nom); font-weight: 700; color: var(--text); white-space: nowrap; }
+.ac-ind b.ob-cible { color: var(--accent); }
+.ac-ind span { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.ac-course .mt-meteo { margin-top: 0.9rem; }
+.ac-course-bas { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 1rem; margin-top: 0.8rem; font-size: var(--t-second); }
+.ac-course-bas .ob-ins { font-size: inherit; }
 /* Le titre (13) et son lien (31) sur une ligne, puis un écart plus grand avant la carte, qui forme un ensemble. */
 [data-bloc="prochaine"] .ac-titre { margin-bottom: 1rem; }
-.ac-puis { margin-top: 0.8rem; text-align: right; font-size: var(--t-second); color: var(--muted); } /* à droite, comme le lien du titre */
+.ac-puis { margin-left: auto; text-align: right; color: var(--muted); } /* à droite, comme le lien du titre */
 /* D'ici là : une ligne par étape, le nom en lien ; l'Objectif principal en Accent. */
 .ac-etapes { display: flex; flex-direction: column; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: var(--t-texte); }
 .ac-etape { font-size: inherit; color: var(--text); }

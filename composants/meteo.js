@@ -46,6 +46,7 @@
   const lienDetail = c => 'https://www.meteoblue.com/fr/meteo/semaine/' + Math.abs(Number(c.latitude)).toFixed(3) + (Number(c.latitude) >= 0 ? 'N' : 'S') +
     Math.abs(Number(c.longitude)).toFixed(3) + (Number(c.longitude) >= 0 ? 'E' : 'W');
   const NUAGE_ROND = '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="' + NUAGE + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const FLECHE = '<svg class="mt-fleche" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const rond = c => '<a class="mrt-rond mt-rond" href="' + esc(lienDetail(c)) + '" target="_blank" rel="noopener" aria-label="Prévisions détaillées (meteoblue)" title="Prévisions détaillées (meteoblue)">' + NUAGE_ROND + '</a>';
 
   const possible = c => !!c && c.etat === 'a_venir' && !!c.date && !c.date_approx && c.latitude != null && c.longitude != null && c.date >= aujourdhui();
@@ -201,8 +202,12 @@
     const html = fiche
       ? '<div class="mt-flex"><div class="mt-lignes">' + principale + notes + '</div>' + rond(c) + '</div>' + (P && P.heures && P.heures.length > 1 ? heureParHeure(P) : '') +
         (ligneSommet ? '<div class="mt-lignes mt-sommet">' + ligneSommet + '</div>' : '')
-      // Carte : les lignes et le rond en éléments de la grille de la carte (rond dans la colonne de droite, sans grandir les lignes).
-      : '<div class="mt-lignes">' + principale + ligneSommet + notes + '</div>' + rond(c);
+      // Carte d'En un coup d'œil : une tuile, toute entière lien vers les prévisions détaillées ; le ciel et la température en grand.
+      : '<a class="mt-tuile" href="' + esc(lienDetail(c)) + '" target="_blank" rel="noopener" title="Prévisions détaillées (meteoblue)"><span class="mt-lignes">' +
+        (P ? '<p class="mt-l mt-grand"><span class="mt-v mt-ciel">' + icoCiel(P.ciel) + '<b>' + esc(degres(h ? P.temp : P.max)) + '</b></span>' +
+          (h && P.ressenti != null && Math.round(P.ressenti) !== Math.round(P.temp) ? '<span class="mt-v mt-disc">ressenti ' + esc(degres(P.ressenti)) + '</span>' : '') +
+          pluieVent(Math.round(P.pluie) + '\u00a0%', P.vent, P.rafales > P.vent + 10 ? P.rafales : 0) + '</p>' : principale) +
+        ligneSommet + notes + '</span>' + FLECHE + '</a>';
     el.innerHTML = html;
     if (ouvert && el.querySelector('.mt-heures')) el.querySelector('.mt-heures').open = true;
     derniers.set(cleDessin, html);

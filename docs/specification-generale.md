@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.49 · 29 novembre 2026 · [Retour au sommaire](README.md) · Carte Prochaine course revue : chiffres sous le nom, puis date et météo, un seul écart entre les lignes, rond de la météo à droite, « Puis » à droite.
+Version 0.50 · 29 novembre 2026 · [Retour au sommaire](README.md) · Carte Prochaine course en affiche : nom en grand, chrono qui défile en cases, trois chiffres, tuile météo cliquable ; inscription seulement s'il reste à faire.
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -187,7 +187,7 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 | --- | --- | --- |
 | Demain et 7 jours | Une ligne « Demain · » et la première séance du lendemain (ou « rien de prévu »), puis le lien « 7 jours › », qui déplie la synthèse des sept prochains jours (ancien « Cette semaine ») | Affiché |
 | Nutrition | Seulement quand le module Nutrition est au menu : calories (mangé / besoin) et leur jauge sur une ligne, puis protéines, glucides et lipides en petits anneaux, sur une ligne (27, [Nutrition](module-nutrition-specification.md), § 4.7) ; « Détail › » vers la page | Affiché |
-| Prochaine course | Carte compacte de la prochaine course confirmée datée d'aujourd'hui ou plus tard (une course passée sans résultat attend dans Aujourd'hui), toute la carte ouvre la course (le nom est le lien) : nom et compte à rebours (« 17 j », « Aujourd'hui ») ; distance, D+, objectif et inscription sur une ligne ; date, heure et lieu ; la météo ; puis « Puis : » et la course confirmée suivante, en lien (28) ; **météo** ([Objectif](module-objectif-specification.md), § 5.4) ; logistique sur une ligne (logement, transport, matos x / n) ; de J-5 au jour de la course, « Ta course approche » ([Logistique](module-logistique-specification.md), § 3.3) | Affiché |
+| Prochaine course | Carte compacte de la prochaine course confirmée datée d'aujourd'hui ou plus tard (une course passée sans résultat attend dans Aujourd'hui), toute la carte ouvre la course (le nom est le lien) : nom, parcours et format, date · heure · lieu, chrono qui défile (jours, heures, minutes, secondes), distance, dénivelé et objectif en grand, tuile météo, puis l'inscription s'il reste à faire ; puis « Puis : » et la course confirmée suivante, en lien (28) ; **météo** ([Objectif](module-objectif-specification.md), § 5.4) ; logistique sur une ligne (logement, transport, matos x / n) ; de J-5 au jour de la course, « Ta course approche » ([Logistique](module-logistique-specification.md), § 3.3) | Affiché |
 | Dernière course | Nom, date, temps (hh:mm:ss) et allure de la dernière course courue ; son nom ouvre son résultat ; lien vers le Palmarès. Non choisi : un lien « Dernière course › » en bas de page (son résultat) | Lien |
 | Pense-bête | Notes perso · bientôt : jamais affiché avant d'être construit (les rappels d'inscription sont dans Aujourd'hui) | — |
 | Premiers pas | Pour un compte neuf, en tête de page, sur toute la largeur, cadre en Accent. Deux étapes numérotées : « Mon profil » (« Compléter » : le profil express, [Mon profil](module-profil-specification.md), § 1) et « Ma première course » (« Ajouter » : la fiche d'ajout d'une course). Une étape faite est cochée ✓, « Fait », sans bouton ; le profil est fait quand le profil express est rempli, la course dès qu'il y a une course (à venir, repérée ou courue). Le bloc disparaît quand les deux étapes sont faites ; ni choisi ni rangé dans les Préférences ; absent d'un site partagé | Affiché tant qu'une étape manque |
@@ -217,15 +217,17 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 │ (27) ◯ Protéines  ◯ Glucides  ◯ Lipides  │
 ├──────────────────────────────────────────┤
 │ (13) Prochaine course    (31) Ma saison › │
-│                                          │  écart plus grand
-│ (14) L'Hivernale des Templiers …    6 j  │
-│ (15) 17,9 km · 957 m D+ · Sub 2h10 · ● Inscrit │  taille du texte
-│ (29) sam. 5 déc. · 15 h 45 · Roquefort    (30)◯ │
-│ (22) ☀ 10° (ressenti 8°)  💧 0 %  ≋ 2 km/h      │  sans « Prévue »
-│ (25) Au sommet (2 100 m) −3° · ≋ 45 km/h │
-│ (24) Tendance à 12 jours, encore incertaine │
+│                                          │
+│ (14) L'Hivernale des Templiers           │  1,15 rem, 600
+│ (32) Le Rock'Angel · Trail découverte    │  Texte discret
+│ (29) sam. 5 déc. · 15 h 45 · Roquefort   │  Texte discret
+│ (34) [ 6 j ][ 03 h ][ 27 min ][ 13 s ]   │  chrono qui défile, cases en Accent
+│ (35) 17,9 km    957 m      Sub 2h10      │  Space Mono, grand
+│      DISTANCE   DÉNIVELÉ   OBJECTIF      │  libellés
+│ (36) ┌ ☀ 10°  ressenti 8°  💧0 %  ≋2 km/h  ↗ ┐ │  tuile météo : lien meteoblue
+│ (25)   Au sommet · (24) tendance (dans la tuile) │
+│ (15) ● Inscription ouverte   (28) Puis : … › │  inscription seulement s'il reste à faire
 │ (16) Logement ✓ · Transport — · Matos 3/12 │  à J-5 (Ta course approche)
-│                 (28) Puis : Corrida de Noël › │
 ├──────────────────────────────────────────┤
 │ (17) Dernière course ›                   │
 └──────────────────────────────────────────┘
@@ -241,12 +243,12 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 | 5–8, 20 | Lignes à cocher | Voir plus haut | Liste | Case `mrt-coche` ; nom en Texte sur une ligne ; dessous « type · état » en petit, Texte discret ; retard en Alerte ; faite : estompée, barrée, en bas |
 | 9, 10 | Demain, lien 7 jours | « Fractionné 10×400 · 1 h », « 7 jours › » | Bloc Demain : la ligne sous le titre, le lien à droite du titre ; « 7 jours » déplie dessous un jour par ligne (jour en libellé, séances et courses) | Texte ; lien `mrt-lien` |
 | 11 | Bilan nutrition | « 1 450 / 2 300 kcal » et sa jauge, sur une ligne | Bloc Nutrition | Chiffre mangé en Accent, jauge de Nutrition |
-| 13–16, 29–31 | Carte Prochaine course | « L'Hivernale des Templiers · Le Rock'Angel » et « 6 j » | Bloc ; titre (13) et lien (31) sur une ligne, puis un écart de 1 rem ; la carte forme un ensemble : un seul écart de 0,3 rem entre 14, 15, 29 et 22 | Nom (14) en Texte 600, compte à rebours en Space Mono Accent ; chiffres et inscription (15) sous le nom, à la taille du texte (0,85 rem) ; date · heure · lieu (29) en Texte discret 0,8 rem ; rond des prévisions détaillées (30) dans une colonne à droite, calé sur la date, sans grandir les lignes |
+| 13–16, 29–36 | Carte Prochaine course (en affiche, 29 nov. 2026) | « L'Hivernale des Templiers », « 6 j 03 h 27 min 13 s » | Bloc ; titre (13) et lien (31) sur une ligne, 1 rem au-dessus de la carte | Nom (14) 1,15 rem 600 Texte ; parcours et format (32), date · heure · lieu (29) en Texte discret 0,8 rem ; chrono (34) : les cases de la page de la course, plus grandes (chiffres 1,3 rem, Accent), qui défilent à la seconde ; trois chiffres (35) en Space Mono 1 rem, libellés en dessous (l'objectif en Accent) ; tuile météo (36), cadre fin, toute entière lien vers meteoblue, ciel et température en grand ; en bas, l'inscription (15) seulement s'il reste quelque chose à faire, à gauche, et « Puis » (28) à droite |
 | 21–25 | Météo | Voir [Objectif](module-objectif-specification.md), § 5.4 | Dans la carte, juste sous la date (14), sans titre | Libellé ; icônes et valeurs en Texte ; 24 en Texte discret |
 | 17 | Lien | « Dernière course › » (sans son bloc) | Bas de page | `mrt-lien` |
 | 26 | Calendrier | « Calendrier › » | Titre d'Aujourd'hui, à droite | `mrt-lien` |
 | 27 | Protéines, glucides, lipides | Trois petits anneaux, « Reste 92 g » | Bloc Nutrition, sous les calories | Anneaux de la page Nutrition, 64 px |
-| 28 | Puis | « Puis : Corrida de Noël › » | Sous la carte Prochaine course, à droite comme le lien du titre (31), 0,8 rem au-dessus | Texte discret, nom en `mrt-lien` |
+| 28 | Puis | « Puis : Corrida de Noël › » | Dernière ligne de la carte, à droite comme le lien du titre (31) | Texte discret, nom en `mrt-lien` |
 | 18, 19 | Barre d'ajout | « Ajouter une séance », « Ajouter un repas » | Collée en bas (téléphone) | Secondaire et principal ; fond de la page, filet Bordure en haut |
 
 Sur ordinateur : deux colonnes, Aujourd'hui, Demain et Nutrition à gauche, Prochaine course à droite ; la barre d'ajout en haut de la page, à droite du titre.
@@ -464,7 +466,7 @@ Résultats attendus :
 - Partager avec une adresse sans compte : « Aucun compte avec cette adresse ».
 - Chargement d'une page (En un coup d'œil, Mon palmarès, Préférences, Ma saison, page d'une course ; ordinateur, tablette, téléphone) : à l'instant où elle devient visible, le menu (et l'en-tête) est en place et le contenu n'a plus à bouger.
 - En un coup d'œil par défaut : grand en-tête, son onglet en premier, « œil » en picto ; blocs Demain, Prochaine course (Trail du Lac, 26 j), le lien Dernière course, puis Pour aller plus loin (Préparation et Nutrition, « Ajouter au menu » : l'onglet apparaît, la ligne disparaît) ; aucun bloc « bientôt » ; pas de ligne « prochaine course » dans l'en-tête.
-- En un coup d'œil, ordre proposé (28 nov. 2026), téléphone 375 px, le 20 oct. 2026 : Aujourd'hui (compteur « fait / à faire »), Demain et « 7 jours › », Prochaine course (Trail du Lac, 26 j, « D'habitude » seul : pas de prévision avant J-15), lien « Dernière course › », plus de D'ici là ; carte compacte « 26 j », « dim. 15 nov. · 9 h · Mont-Clair », « 24 km · 650 m D+ · 02:45:00 · Inscrit · n° 412 », « Puis : Corrida de Noël » ; « Calendrier › » dans le titre d'Aujourd'hui ; barre d'ajout collée en bas, « Ajouter une séance » seul en principal (Nutrition absent du menu) ; Nutrition au menu : bloc Nutrition sous Demain, « Ajouter un repas » principal et « Ajouter une séance » secondaire ; jamais deux principaux ; la barre ne masque pas la dernière ligne de la page.
+- En un coup d'œil, ordre proposé (28 nov. 2026), téléphone 375 px, le 20 oct. 2026 : Aujourd'hui (compteur « fait / à faire »), Demain et « 7 jours › », Prochaine course (Trail du Lac, 26 j, « D'habitude » seul : pas de prévision avant J-15), lien « Dernière course › », plus de D'ici là ; carte en affiche « Trail du Lac », « Le Tour du Lac · Trail court », « dim. 15 nov. · 9 h · Mont-Clair », chrono en quatre cases (j, h, min, s), « 24 km Distance · 650 m Dénivelé · 02:45:00 Objectif », pas d'inscription (inscrit), « Puis : Corrida de Noël » ; « Calendrier › » dans le titre d'Aujourd'hui ; barre d'ajout collée en bas, « Ajouter une séance » seul en principal (Nutrition absent du menu) ; Nutrition au menu : bloc Nutrition sous Demain, « Ajouter un repas » principal et « Ajouter une séance » secondaire ; jamais deux principaux ; la barre ne masque pas la dernière ligne de la page.
 - Inscriptions à faire : le 20 oct., « Inscription ouverte ↗ » pour l'Ultra du Plateau (Option, ouverte le 1er sept.) ; le 31 oct., « Inscription · Corrida de Noël · ouvre demain » ; le 1er nov., « Inscription ouverte ↗ » ; Trail des Cimes absent avant le 9 janv. 2027 ; Trail de la Forêt (ouverture inconnue) jamais. Cocher la Corrida : `inscrit` vrai, la ligne passe en faite, aucune fiche ; cocher l'Ultra du Plateau : `inscrit` vrai et la course passe en Confirmée.
 - Séance du jour cochée : la feuille « Effort et sensations » s'ouvre ; fermée sans effort, la case se décoche. « Ajouter une séance » : formulaire du Calendrier, bascule sur Faite.
 - Jour J (Trail du Lac, 15 nov. 9 h) : le 14 nov. à 11 h 59, rien ; à 12 h, la page de la course s'ouvre d'office sur En un coup d'œil, Départ dans, Météo, Objectif, Stratégie et Logistique ouverts, Pourquoi cette course et Préparation repliés ; la croix ramène à la page, la ligne « Jour J · Trail du Lac › » en tête d'Aujourd'hui la rouvre ; un second passage le même jour ne la rouvre pas d'office ; le 15 nov. au premier passage, de nouveau ; le 16, plus de ligne Jour J. Site partagé : jamais.

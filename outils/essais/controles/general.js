@@ -200,9 +200,11 @@ module.exports = {
       (await p.textContent('.ac-titre-t')).replace(/[  ]/g, ' ')], 'barre d\'ajout : sans Nutrition, « Ajouter une séance » seul ; date du jour dans le titre'));
     pb.push(egal([], await p.evaluate(() => [...document.querySelectorAll('.ac-barre .is-principal')].map(b => b.dataset.rapide)), 'Premiers pas là (profil incomplet) : les boutons de la barre en secondaire'));
     pb.push(egal(['Dernière course', 'Calendrier', 0], [(await p.innerText('.ac-liens')).replace(/\s+/g, ' ').trim(), (await p.textContent('.ac-aujourdhui .ac-titre a')).trim(), await p.locator('[data-bloc="dicila"]').count()], 'Dernière course : un lien en bas de page ; « Calendrier › » dans le titre d\'Aujourd\'hui ; plus de D\'ici là'));
-    pb.push(egal('Trail du Lac · Le Tour du Lac', (await p.textContent('.ac-course-nom')).replace(/[  ]/g, ' ').trim(), 'prochaine course : la carte compacte'));
-    pb.push(egal(['26 j', 'dim. 15 nov. · 9 h · Mont-Clair', '24 km · 650 m D+ · 02:45:00 · Inscrit · n° 412', 'Puis : Corrida de Noël'], await p.evaluate(() => ['.ac-course-j', '.ac-course-l2', '.ac-course-l3', '.ac-puis'].map(q => document.querySelector(q).innerText.replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim())),
-      'carte compacte : compte à rebours en jours, date heure lieu, chiffres et inscription sur une ligne, « Puis : » la course suivante'));
+    pb.push(egal(['Trail du Lac', 'Le Tour du Lac · Trail court', 'dim. 15 nov. · 9 h · Mont-Clair', 'j h min s', ['24 km Distance', '650 m Dénivelé', '02:45:00 Objectif'], 'Puis : Corrida de Noël', ''],
+      await p.evaluate(() => { const t = q => document.querySelector(q).textContent.replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim();
+        return [t('.ac-course-nom'), t('.ac-course-sous'), t('.ac-course-l2'), [...document.querySelectorAll('.ac-course-cpt .ob-cpt-case')].map(b => b.textContent.replace(/\d/g, '')).join(' '),
+          [...document.querySelectorAll('.ac-ind')].map(x => x.querySelector('b').textContent.replace(/[  ]/g, ' ') + ' ' + x.querySelector('span').textContent), t('.ac-puis'), t('.ac-course-bas > span:first-child')]; }),
+      'carte en affiche : nom, parcours et format, date, chrono en cases (jours, heures, minutes, secondes), trois chiffres, « Puis » ; pas d\'inscription quand on est inscrit'));
     pb.push(egal(['Ultra du Plateau · Le 55 Inscription · Inscription ouverte', '0/1'], [(await p.innerText('.ac-jour-ligne:has([data-inscrit])')).replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim(), await p.textContent('.ac-compte')],
       'inscriptions à faire : l\'option ouverte depuis le 1er sept., compteur fait / à faire'));
     pb.push(egal([], erreurs, 'Accueil : erreurs JavaScript'));

@@ -57,23 +57,27 @@
     return url ? '<a class="ob-ins is-ouvert" href="' + esc(url) + '" target="_blank" rel="noopener">Inscription ouverte ' + C.FLECHE + '</a>' : '<span class="ob-ins is-ouvert">Inscription ouverte</span>';
   };
 
-  // Carte compacte de la prochaine course (n° 13 à 15) : nom et compte à rebours, date et lieu, chiffres et inscription ; toute la carte ouvre la course.
-  function carteCompacte(c) {
-    const C = window.mrtCartes, n = c.date_approx ? null : joursAvant(c.date);
-    const j = n == null ? '' : n === 0 ? 'Aujourd\'hui' : n + ' j'; // compte à rebours des pages : « 26 j » (glossaire)
+  // Carte de la prochaine course, en affiche (29 nov. 2026) : nom (14), parcours et format (32), date · heure · lieu (29), chrono qui défile
+  // en cases (34, celui de la page de la course), trois chiffres (35), tuile météo (36), puis l'inscription s'il reste à faire (15) et « Puis » (28).
+  function carteCompacte(c, suite) {
+    const C = window.mrtCartes, N = F.nombre;
     const quand = [c.date_approx ? F.date(c.date.slice(0, 7)) : jourCourt(c.date), c.heure && !c.date_approx ? F.heure(String(c.heure).slice(0, 5)) : '', c.lieu].filter(Boolean).join(' · ');
-    // L'inscription sans lien : la carte entière est déjà un lien.
-    const ins = C.dossardHtml(c, true).replace(/<a [^>]*>/, '<span class="ob-ins is-saisie">').replace('</a>', '</span>');
-    const chiffres = [C.distance(c), c.objectif ? '<span class="ob-cible">' + esc(c.objectif) + '</span>' : ''].filter(Boolean).join(' · ');
-    // Une carte (design, § 11) : tout le bloc ouvre la course ; le nom est le lien, la météo (avec son rond) se glisse sous la date.
-    // Ordre (29 nov. 2026) : nom et compte à rebours (14), chiffres et inscription (15), date · heure · lieu (29), météo (22) avec son rond (30) à droite.
-    return '<div class="ac-course"><a class="ac-course-l1" href="' + pageCourse(c) + '"><b class="ac-course-nom">' + esc(window.mrtNomCourse(c)) + '</b>' + (j ? '<span class="ac-course-j">' + esc(j) + '</span>' : '') + '</a>' +
-      '<span class="ac-course-l3">' + (chiffres ? chiffres + ' · ' : '') + ins + '</span><span class="ac-course-l2">' + esc(quand) + '</span>' + (window.mrtMeteo ? window.mrtMeteo.html(c) : '') + '</div>';
+    const sous = [c.parcours, c.formatLibelle].filter(Boolean).join(' · ');
+    const ind = (v, lib, cls) => '<span class="ac-ind"><b' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(v) + '</b><span>' + lib + '</span></span>';
+    const inds = [c.distance != null ? ind(N(c.distance) + ' km', 'Distance') : '', c.dplus != null ? ind(N(c.dplus) + ' m', 'Dénivelé') : '',
+      c.objectif ? ind(c.objectif, 'Objectif', 'ob-cible') : ''].join('');
+    // L'inscription seulement s'il reste quelque chose à faire (ouverture à renseigner, inscription ouverte…), sans lien : la carte en est un.
+    const ins = C.dossardEtat(c) === 'inscrit' ? '' : C.dossardHtml(c, true).replace(/<a [^>]*>/, '<span class="ob-ins is-saisie">').replace('</a>', '</span>');
+    return '<div class="ac-course"><a class="ac-course-l1" href="' + pageCourse(c) + '"><b class="ac-course-nom">' + esc(c.course) + '</b></a>' +
+      (sous ? '<span class="ac-course-sous">' + esc(sous) + '</span>' : '') + '<span class="ac-course-l2">' + esc(quand) + '</span>' +
+      (C.compteurHtml(c) ? '<div class="ac-course-cpt">' + C.compteurHtml(c) + '</div>' : '') +
+      (inds ? '<div class="ac-inds">' + inds + '</div>' : '') + (window.mrtMeteo ? window.mrtMeteo.html(c) : '') +
+      (ins || suite ? '<div class="ac-course-bas"><span>' + ins + '</span>' + suite + '</div>' : '') + '</div>';
   }
   // « Puis : » (n° 28) : la course confirmée suivante de la saison, en lien.
   function puis(route, c) {
     const s = route.filter(x => x.statut === 'confirmee' && x.date > c.date)[0];
-    return s ? '<p class="ac-puis">Puis : <a class="mrt-lien" href="' + pageCourse(s) + '">' + esc(window.mrtNomCourse(s)) + window.mrtIcone.droite + '</a></p>' : '';
+    return s ? '<span class="ac-puis">Puis : <a class="mrt-lien" href="' + pageCourse(s) + '">' + esc(window.mrtNomCourse(s)) + window.mrtIcone.droite + '</a></span>' : '';
   }
 
   const BLOCS = {
@@ -84,7 +88,7 @@
       // Cinq jours avant (Logistique) : « Ta course approche », avec logement, transport et matos sous la carte.
       const proche = !c.date_approx && joursAvant(c.date) <= 5;
       return bloc('prochaine', proche ? 'Ta course approche' : 'Prochaine course', ['objectif.html', 'Ma saison'],
-        carteCompacte(c) + (proche ? '<div class="lg-approche" data-course="' + esc(c.id) + '"></div>' : '') + puis(route, c));
+        carteCompacte(c, puis(route, c)) + (proche ? '<div class="lg-approche" data-course="' + esc(c.id) + '"></div>' : ''));
     },
     // Demain, puis les sept prochains jours (l'ancien « Cette semaine ») : séances et courses, dépliés par « 7 jours ».
     demain: (courses, prefs, nutrition) => {
@@ -279,6 +283,8 @@
     }));
     // Carte Prochaine course : un toucher hors d'un lien ou d'un bouton ouvre la course (son nom est le lien).
     el.querySelectorAll('.ac-course').forEach(k => k.addEventListener('click', e => { if (!e.target.closest('a, button, summary, details')) k.querySelector('.ac-course-l1').click(); }));
+    // Chrono de la carte : les cases de la page de la course, qui défilent (objectif.js).
+    if (el.querySelector('.ac-course .ob-cpt')) window.mrtCartes.lancerCompteurs();
     // Météo de la prochaine course (Objectif, § 5.4) : lue ensuite, sans retenir la page.
     const meteo = el.querySelector('.mt-meteo');
     if (meteo && window.mrtMeteo) window.mrtMeteo.remplir(meteo, courses.find(c => c.id === meteo.dataset.course));

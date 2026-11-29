@@ -6,6 +6,7 @@ La plus récente en haut. Les décisions d'octobre 2026 sont dans l'[archive du 
 
 | Date | Sujet | Décision |
 | --- | --- | --- |
+| 29 nov. 2026 | Carte Prochaine course en affiche | Générale 0.50, Objectif 0.95 : nom en grand, parcours et date dessous, chrono qui défile (les cases de la page de la course, plus grandes), distance, dénivelé et objectif en grand, tuile météo toute entière lien vers meteoblue (plus de rond), inscription seulement s'il reste à faire, « Puis » en bas à droite. |
 | 29 nov. 2026 | Carte Prochaine course | Générale 0.49, Objectif 0.94 : titre et lien sur une ligne, écart de 1 rem avant la carte ; dans la carte, un seul écart de 0,3 rem : nom et compte à rebours, chiffres et inscription (à la taille du texte), date · heure · lieu, météo sans « Prévue » ; rond de la météo dans une colonne à droite, calé sur la date ; « Puis » à droite. |
 | 29 nov. 2026 | Météo, place | Objectif 0.93 : juste sous la date, sans titre, sur la carte d'En un coup d'œil (la carte devient un bloc dont le nom est le lien, pour y loger le rond) comme dans la fiche (avant « Départ dans ») ; « Au sommet » toujours sous la ligne principale, sous « Heure par heure » dans la fiche. |
 | 29 nov. 2026 | Météo, retouches | Objectif 0.92 : soit la prévision (dès J-15), soit « D'habitude » (avant, ou si la prévision manque) ; icônes dessinées à la place des mots (ciel, goutte, vent) ; plus d'horodatage (seule la tendance de J-15 à J-8 reste) ; heure par heure sur une ligne ; rond vers la semaine meteoblue au point du départ. |

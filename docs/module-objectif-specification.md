@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 0.94 · 29 novembre 2026 · [Retour au sommaire](README.md) · Météo de la carte d'En un coup d'œil : sans le mot « Prévue », rond dans la colonne de droite (§ 5.4).
+Version 0.95 · 29 novembre 2026 · [Retour au sommaire](README.md) · Météo de la carte d'En un coup d'œil en tuile : toute la tuile mène à meteoblue, ciel et température en grand (§ 5.4).
 
 ## 1. Rôle
 
@@ -635,7 +635,7 @@ Aucune lecture automatique des résultats officiels : les sites de chronométrag
 
 ### 5.4 Météo du jour J
 
-Un seul composant, à deux places : la carte **Prochaine course** d'En un coup d'œil ([spécification générale](specification-generale.md), § 5 bis, n° 21 à 25) et la **fiche de la course**, sous le compte à rebours (13) ; un toucher l'y déplie en heure par heure sur la durée prévue (décidé le 28 nov. 2026). Le jour J, elle est ouverte d'office (§ 5 ter de la spécification générale). **Construite** (`composants/meteo.js`). **Place** (29 nov. 2026) : juste sous la date, sans titre (l'heure de départ est sur la ligne de la date), aux deux places : dans la carte d'En un coup d'œil, sous la ligne date · heure · lieu (la dernière de la carte), sans le mot « Prévue » (l'icône du ciel suffit), le rond dans la colonne de droite de la carte ; dans la fiche de la course, une ligne « Météo » juste sous « Date / heure », avant « Départ dans ». Ordre : la ligne principale (« Prévue » ou « D'habitude »), la tendance, puis « Au sommet » ; dans la fiche, « Heure par heure » (repliée, une ligne par heure de la durée prévue : heure, icône du ciel, température, pluie, vent) vient avant « Au sommet ». Le rond des prévisions détaillées est à droite de la ligne principale.
+Un seul composant, à deux places : la carte **Prochaine course** d'En un coup d'œil ([spécification générale](specification-generale.md), § 5 bis, n° 21 à 25) et la **fiche de la course**, sous le compte à rebours (13) ; un toucher l'y déplie en heure par heure sur la durée prévue (décidé le 28 nov. 2026). Le jour J, elle est ouverte d'office (§ 5 ter de la spécification générale). **Construite** (`composants/meteo.js`). **Place** (29 nov. 2026) : juste sous la date, sans titre (l'heure de départ est sur la ligne de la date), aux deux places : dans la carte d'En un coup d'œil, une **tuile** (cadre fin) sous les chiffres de la course, sans le mot « Prévue » : le ciel en grande icône et la température en grand, puis ressenti, pluie et vent ; « Au sommet » et la tendance dessous ; toute la tuile ouvre meteoblue (flèche ↗), sans rond ; dans la fiche de la course, une ligne « Météo » juste sous « Date / heure », avant « Départ dans ». Ordre : la ligne principale (« Prévue » ou « D'habitude »), la tendance, puis « Au sommet » ; dans la fiche, « Heure par heure » (repliée, une ligne par heure de la durée prévue : heure, icône du ciel, température, pluie, vent) vient avant « Au sommet ». Le rond des prévisions détaillées est à droite de la ligne principale.
 
 - **Conditions** : une course à venir, datée au jour (pas « mois seulement »), avec ses coordonnées. Sans heure de départ : la journée (« Météo du jour », températures mini et maxi). Sans coordonnées : rien, pas de trou.
 - **Source** : Open-Meteo, gratuit, sans clé : prévision (modèle européen ECMWF quand il couvre l'échéance) et archives (réanalyse ERA5, depuis 1940).
@@ -645,7 +645,7 @@ Un seul composant, à deux places : la carte **Prochaine course** d'En un coup d
 - **Au sommet** (25) : pour une course avec tracé GPX dont le point le plus haut dépasse le départ de 300 m ou plus : « Au sommet (2 100 m) », température et vent prévus (ou d'habitude avant J-15) à ce point et à cette altitude, à l'heure du départ. Le point le plus haut est lu une fois dans le tracé et gardé sur l'appareil.
 - **Fiabilité** (24), en Texte discret : de J-15 à J-8 seulement, « Tendance à 12 jours, encore incertaine » ; ensuite, rien (plus d'heure de mise à jour).
 - **Icônes** (29 nov. 2026) : dessinées, en Texte discret, à la place des mots : ciel (soleil, éclaircies, nuage, brouillard, pluie, neige, orage), goutte pour la pluie (probabilité, ou « 3 jours sur 10 »), vent ; « rafales 45 » et « (ressenti 0°) » en Texte discret.
-- **Prévisions détaillées** : un rond (nuage dessiné), à droite de la ligne principale, ouvre la semaine de meteoblue au point du départ, dans un nouvel onglet.
+- **Prévisions détaillées** : dans la fiche, un rond (nuage dessiné) à droite de la ligne principale ; sur la carte d'En un coup d'œil, la tuile entière ; ouvre la semaine de meteoblue au point du départ, dans un nouvel onglet.
 - **Mise en cache** : prévision gardée 15 minutes ; d'habitude, voir plus haut.
 - **Après la course** : plus de météo, ni sur En un coup d'œil ni sur la page de la course.
 - **Erreur** : « Météo indisponible pour l'instant » (« D'habitude » reste s'il est déjà gardé).
