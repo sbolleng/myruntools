@@ -463,9 +463,9 @@
         (c.lieu ? ligne('Lieu', lieuHtml(c)) : '') +
         ligne('Date / heure', '<span class="pc-datelig"><span class="ob-val">' + esc([dateLongue(c, true), heureTxt(c)].filter(Boolean).join(' · ')) + '</span>' +
           (c.date && !c.date_approx ? '<button type="button" class="mrt-rond" data-ob="agenda" aria-label="Ajouter à l\'agenda" title="Ajouter à l\'agenda">' + AGENDA + '</button>' : '') + '</span>') +
-        (sansCompteur(c) || aFaire ? '' : ligne('Départ dans', compteurHtml(c))) +
-        // Météo (§ 5.4) : sous le compte à rebours, lue ensuite (meteo.js).
+        // Météo (§ 5.4) : juste sous la date, lue ensuite (meteo.js).
         (window.mrtMeteo && window.mrtMeteo.possible(c) ? ligne('Météo', window.mrtMeteo.html(c)) : '') +
+        (sansCompteur(c) || aFaire ? '' : ligne('Départ dans', compteurHtml(c))) +
         (enDirect ? ligne('Résultats', lienExterne(c.lien_resultats, 'En direct', 'is-direct')) : '') +
         (distanceFiche(c) ? ligne('Distance', '<span class="ob-val">' + esc(distanceFiche(c)) + '</span>') : '') +
         (c.objectif ? ligne('Objectif', '<span class="ob-cible">' + esc(c.objectif) + '</span>' + precisions(c)) : '') +

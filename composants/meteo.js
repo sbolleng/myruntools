@@ -190,16 +190,17 @@
     if (pointHaut) sHaut = await (P ? prevision(c, pointHaut) : habituel(c, pointHaut)).catch(() => null);
     if (!el.isConnected || el.dataset.course !== c.id) return;
     const erreur = (avecPrev && !P) || (!P && !hab);
-    const lignes = (P ? ligne('Prévue', textePrevu(P, h)) : '') +
-      (pointHaut && sHaut ? ligne('Au sommet (' + esc(F().nombre(pointHaut.alt)) + ' m)', P ? texteSommet(sHaut, null) : texteSommet(null, sHaut)) : '') +
-      (!P && hab ? ligne('D\'habitude', texteHab(hab)) : '') +
-      (P ? tendance(c) : '') +
-      (erreur ? '<p class="mt-fiab">Météo indisponible pour l\'instant</p>' : '');
+    // La ligne principale : soit « Prévue », soit « D'habitude » ; « Au sommet » toujours dessous.
+    const principale = (P ? ligne('Prévue', textePrevu(P, h)) : '') + (!P && hab ? ligne('D\'habitude', texteHab(hab)) : '');
+    const ligneSommet = pointHaut && sHaut ? ligne('Au sommet (' + esc(F().nombre(pointHaut.alt)) + ' m)', P ? texteSommet(sHaut, null) : texteSommet(null, sHaut)) : '';
+    const notes = (P ? tendance(c) : '') + (erreur ? '<p class="mt-fiab">Météo indisponible pour l\'instant</p>' : '');
     const ouvert = !!el.querySelector('.mt-heures[open]');
-    // Carte : le titre et le rond des prévisions détaillées sur une ligne ; fiche : pas de titre (l'heure est au-dessus), le rond à droite des lignes.
+    // Sans titre, aux deux places (l'heure de départ est sur la ligne de la date, juste au-dessus) ; le rond des prévisions détaillées à droite.
+    // Fiche de la course : « Au sommet » sous « Heure par heure ».
     const html = fiche
-      ? '<div class="mt-flex"><div class="mt-lignes">' + lignes + '</div>' + rond(c) + '</div>' + (P && P.heures && P.heures.length > 1 ? heureParHeure(P) : '')
-      : '<div class="mt-tete"><p class="mt-titre">' + (h ? 'Météo au départ · ' + esc(F().heure(String(c.heure).slice(0, 5))) : 'Météo du jour') + '</p>' + rond(c) + '</div>' + lignes;
+      ? '<div class="mt-flex"><div class="mt-lignes">' + principale + notes + '</div>' + rond(c) + '</div>' + (P && P.heures && P.heures.length > 1 ? heureParHeure(P) : '') +
+        (ligneSommet ? '<div class="mt-lignes mt-sommet">' + ligneSommet + '</div>' : '')
+      : '<div class="mt-flex"><div class="mt-lignes">' + principale + ligneSommet + notes + '</div>' + rond(c) + '</div>';
     el.innerHTML = html;
     if (ouvert && el.querySelector('.mt-heures')) el.querySelector('.mt-heures').open = true;
     derniers.set(cleDessin, html);

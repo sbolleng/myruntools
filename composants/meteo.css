@@ -1,7 +1,7 @@
 /* ===== Météo d'une course (meteo.js) · Objectif, § 5.4 ===== */
 /* Sous la carte Prochaine course : un titre en libellé, une ligne par repère (libellé discret, valeurs en Texte), la fiabilité en Texte discret. */
 .mt-meteo:empty { display: none; }
-.mt-meteo { display: flex; flex-direction: column; gap: 0.2rem; margin-top: 0.7rem; padding-top: 0.6rem; border-top: 1px solid var(--border); font-size: var(--t-second); }
+.mt-meteo { display: flex; flex-direction: column; gap: 0.2rem; margin: 0.15rem 0; font-size: var(--t-second); } /* sous la date, sans titre ni filet */
 .mt-tete { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
 .mt-titre { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .mt-l { color: var(--text); }
@@ -10,6 +10,7 @@
 /* Dans la fiche de la course : une ligne « Météo » comme les autres, sans filet ; « Heure par heure » repliée dessous. */
 .pc-fiche .mt-meteo { margin: 0; padding: 0; border: 0; }
 .mt-heures { margin-top: 0.2rem; }
+.mt-sommet { margin-top: 0.3rem; }
 .mt-heures summary { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 2rem; color: var(--muted); cursor: pointer; list-style: none; }
 .mt-heures summary::-webkit-details-marker { display: none; }
 .mt-heures ul { display: flex; flex-direction: column; gap: 0.15rem; margin: 0.2rem 0 0; padding: 0; list-style: none; color: var(--text); }
