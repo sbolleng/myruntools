@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.48 · 28 novembre 2026 · [Retour au sommaire](README.md) · En un coup d'œil resserré pour le téléphone : lignes du jour sur deux niveaux, lien Calendrier, carte Prochaine course compacte avec « Puis », Nutrition sur une ligne ; bloc D'ici là retiré.
+Version 0.49 · 29 novembre 2026 · [Retour au sommaire](README.md) · Carte Prochaine course revue : chiffres sous le nom, puis date et météo, un seul écart entre les lignes, rond de la météo à droite, « Puis » à droite.
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -187,7 +187,7 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 | --- | --- | --- |
 | Demain et 7 jours | Une ligne « Demain · » et la première séance du lendemain (ou « rien de prévu »), puis le lien « 7 jours › », qui déplie la synthèse des sept prochains jours (ancien « Cette semaine ») | Affiché |
 | Nutrition | Seulement quand le module Nutrition est au menu : calories (mangé / besoin) et leur jauge sur une ligne, puis protéines, glucides et lipides en petits anneaux, sur une ligne (27, [Nutrition](module-nutrition-specification.md), § 4.7) ; « Détail › » vers la page | Affiché |
-| Prochaine course | Carte compacte de la prochaine course confirmée datée d'aujourd'hui ou plus tard (une course passée sans résultat attend dans Aujourd'hui), toute la carte en lien vers la course : nom et compte à rebours (« 17 j », « Aujourd'hui ») ; date, heure et lieu ; distance, D+, objectif et inscription sur une ligne ; puis « Puis : » et la course confirmée suivante, en lien (28) ; **météo** ([Objectif](module-objectif-specification.md), § 5.4) ; logistique sur une ligne (logement, transport, matos x / n) ; de J-5 au jour de la course, « Ta course approche » ([Logistique](module-logistique-specification.md), § 3.3) | Affiché |
+| Prochaine course | Carte compacte de la prochaine course confirmée datée d'aujourd'hui ou plus tard (une course passée sans résultat attend dans Aujourd'hui), toute la carte ouvre la course (le nom est le lien) : nom et compte à rebours (« 17 j », « Aujourd'hui ») ; distance, D+, objectif et inscription sur une ligne ; date, heure et lieu ; la météo ; puis « Puis : » et la course confirmée suivante, en lien (28) ; **météo** ([Objectif](module-objectif-specification.md), § 5.4) ; logistique sur une ligne (logement, transport, matos x / n) ; de J-5 au jour de la course, « Ta course approche » ([Logistique](module-logistique-specification.md), § 3.3) | Affiché |
 | Dernière course | Nom, date, temps (hh:mm:ss) et allure de la dernière course courue ; son nom ouvre son résultat ; lien vers le Palmarès. Non choisi : un lien « Dernière course › » en bas de page (son résultat) | Lien |
 | Pense-bête | Notes perso · bientôt : jamais affiché avant d'être construit (les rappels d'inscription sont dans Aujourd'hui) | — |
 | Premiers pas | Pour un compte neuf, en tête de page, sur toute la largeur, cadre en Accent. Deux étapes numérotées : « Mon profil » (« Compléter » : le profil express, [Mon profil](module-profil-specification.md), § 1) et « Ma première course » (« Ajouter » : la fiche d'ajout d'une course). Une étape faite est cochée ✓, « Fait », sans bouton ; le profil est fait quand le profil express est rempli, la course dès qu'il y a une course (à venir, repérée ou courue). Le bloc disparaît quand les deux étapes sont faites ; ni choisi ni rangé dans les Préférences ; absent d'un site partagé | Affiché tant qu'une étape manque |
@@ -216,16 +216,16 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 │ (11) 1 450 / 2 300 kcal ▬▬▬░  Détail ›   │  Nutrition au menu seulement
 │ (27) ◯ Protéines  ◯ Glucides  ◯ Lipides  │
 ├──────────────────────────────────────────┤
-│ (13) Prochaine course        Ma saison › │
-│ (14) Trail du Lac · Le Tour du Lac  17 j │
-│      dim. 15 déc. · 9 h · Mont-Clair     │
-│ (15) 32 km · 1 400 m D+ · 02:45:00 · ● Inscrit │
-│ (22) Prévue ☁ 4° (ressenti 0°)  💧 40 %  ≋ 20 km/h │
-│ (25) Au sommet (2 100 m) −3° · vent 45 km/h │
-│ (23) D'habitude 1° à 9° · pluie 3 jours sur 10 │
+│ (13) Prochaine course    (31) Ma saison › │
+│                                          │  écart plus grand
+│ (14) L'Hivernale des Templiers …    6 j  │
+│ (15) 17,9 km · 957 m D+ · Sub 2h10 · ● Inscrit │  taille du texte
+│ (29) sam. 5 déc. · 15 h 45 · Roquefort    (30)◯ │
+│ (22) ☀ 10° (ressenti 8°)  💧 0 %  ≋ 2 km/h      │  sans « Prévue »
+│ (25) Au sommet (2 100 m) −3° · ≋ 45 km/h │
 │ (24) Tendance à 12 jours, encore incertaine │
 │ (16) Logement ✓ · Transport — · Matos 3/12 │  à J-5 (Ta course approche)
-│ (28) Puis : Corrida de Noël ›            │
+│                 (28) Puis : Corrida de Noël › │
 ├──────────────────────────────────────────┤
 │ (17) Dernière course ›                   │
 └──────────────────────────────────────────┘
@@ -241,12 +241,12 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 | 5–8, 20 | Lignes à cocher | Voir plus haut | Liste | Case `mrt-coche` ; nom en Texte sur une ligne ; dessous « type · état » en petit, Texte discret ; retard en Alerte ; faite : estompée, barrée, en bas |
 | 9, 10 | Demain, lien 7 jours | « Fractionné 10×400 · 1 h », « 7 jours › » | Bloc Demain : la ligne sous le titre, le lien à droite du titre ; « 7 jours » déplie dessous un jour par ligne (jour en libellé, séances et courses) | Texte ; lien `mrt-lien` |
 | 11 | Bilan nutrition | « 1 450 / 2 300 kcal » et sa jauge, sur une ligne | Bloc Nutrition | Chiffre mangé en Accent, jauge de Nutrition |
-| 13–16 | Carte Prochaine course | « Trail du Lac · Le Tour du Lac » et « 17 j » | Bloc | Nom en Texte 600, compte à rebours en Space Mono Accent ; date et lieu en Texte discret ; chiffres en Texte, objectif en Accent |
+| 13–16, 29–31 | Carte Prochaine course | « L'Hivernale des Templiers · Le Rock'Angel » et « 6 j » | Bloc ; titre (13) et lien (31) sur une ligne, puis un écart de 1 rem ; la carte forme un ensemble : un seul écart de 0,3 rem entre 14, 15, 29 et 22 | Nom (14) en Texte 600, compte à rebours en Space Mono Accent ; chiffres et inscription (15) sous le nom, à la taille du texte (0,85 rem) ; date · heure · lieu (29) en Texte discret 0,8 rem ; rond des prévisions détaillées (30) dans une colonne à droite, calé sur la date, sans grandir les lignes |
 | 21–25 | Météo | Voir [Objectif](module-objectif-specification.md), § 5.4 | Dans la carte, juste sous la date (14), sans titre | Libellé ; icônes et valeurs en Texte ; 24 en Texte discret |
 | 17 | Lien | « Dernière course › » (sans son bloc) | Bas de page | `mrt-lien` |
 | 26 | Calendrier | « Calendrier › » | Titre d'Aujourd'hui, à droite | `mrt-lien` |
 | 27 | Protéines, glucides, lipides | Trois petits anneaux, « Reste 92 g » | Bloc Nutrition, sous les calories | Anneaux de la page Nutrition, 64 px |
-| 28 | Puis | « Puis : Corrida de Noël › » | Sous la carte Prochaine course | Texte discret, nom en `mrt-lien` |
+| 28 | Puis | « Puis : Corrida de Noël › » | Sous la carte Prochaine course, à droite comme le lien du titre (31), 0,8 rem au-dessus | Texte discret, nom en `mrt-lien` |
 | 18, 19 | Barre d'ajout | « Ajouter une séance », « Ajouter un repas » | Collée en bas (téléphone) | Secondaire et principal ; fond de la page, filet Bordure en haut |
 
 Sur ordinateur : deux colonnes, Aujourd'hui, Demain et Nutrition à gauche, Prochaine course à droite ; la barre d'ajout en haut de la page, à droite du titre.

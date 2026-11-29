@@ -66,8 +66,9 @@
     const ins = C.dossardHtml(c, true).replace(/<a [^>]*>/, '<span class="ob-ins is-saisie">').replace('</a>', '</span>');
     const chiffres = [C.distance(c), c.objectif ? '<span class="ob-cible">' + esc(c.objectif) + '</span>' : ''].filter(Boolean).join(' · ');
     // Une carte (design, § 11) : tout le bloc ouvre la course ; le nom est le lien, la météo (avec son rond) se glisse sous la date.
+    // Ordre (29 nov. 2026) : nom et compte à rebours (14), chiffres et inscription (15), date · heure · lieu (29), météo (22) avec son rond (30) à droite.
     return '<div class="ac-course"><a class="ac-course-l1" href="' + pageCourse(c) + '"><b class="ac-course-nom">' + esc(window.mrtNomCourse(c)) + '</b>' + (j ? '<span class="ac-course-j">' + esc(j) + '</span>' : '') + '</a>' +
-      '<span class="ac-course-l2">' + esc(quand) + '</span>' + (window.mrtMeteo ? window.mrtMeteo.html(c) : '') + '<span class="ac-course-l3">' + (chiffres ? chiffres + ' · ' : '') + ins + '</span></div>';
+      '<span class="ac-course-l3">' + (chiffres ? chiffres + ' · ' : '') + ins + '</span><span class="ac-course-l2">' + esc(quand) + '</span>' + (window.mrtMeteo ? window.mrtMeteo.html(c) : '') + '</div>';
   }
   // « Puis : » (n° 28) : la course confirmée suivante de la saison, en lien.
   function puis(route, c) {

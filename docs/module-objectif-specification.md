@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 0.93 · 29 novembre 2026 · [Retour au sommaire](README.md) · Météo juste sous la date, sans titre, aux deux places ; « Au sommet » toujours sous la ligne principale (sous « Heure par heure » dans la fiche) (§ 5.4).
+Version 0.94 · 29 novembre 2026 · [Retour au sommaire](README.md) · Météo de la carte d'En un coup d'œil : sans le mot « Prévue », rond dans la colonne de droite (§ 5.4).
 
 ## 1. Rôle
 
@@ -635,7 +635,7 @@ Aucune lecture automatique des résultats officiels : les sites de chronométrag
 
 ### 5.4 Météo du jour J
 
-Un seul composant, à deux places : la carte **Prochaine course** d'En un coup d'œil ([spécification générale](specification-generale.md), § 5 bis, n° 21 à 25) et la **fiche de la course**, sous le compte à rebours (13) ; un toucher l'y déplie en heure par heure sur la durée prévue (décidé le 28 nov. 2026). Le jour J, elle est ouverte d'office (§ 5 ter de la spécification générale). **Construite** (`composants/meteo.js`). **Place** (29 nov. 2026) : juste sous la date, sans titre (l'heure de départ est sur la ligne de la date), aux deux places : dans la carte d'En un coup d'œil, entre la ligne date · heure · lieu et la ligne des chiffres ; dans la fiche de la course, une ligne « Météo » juste sous « Date / heure », avant « Départ dans ». Ordre : la ligne principale (« Prévue » ou « D'habitude »), la tendance, puis « Au sommet » ; dans la fiche, « Heure par heure » (repliée, une ligne par heure de la durée prévue : heure, icône du ciel, température, pluie, vent) vient avant « Au sommet ». Le rond des prévisions détaillées est à droite de la ligne principale.
+Un seul composant, à deux places : la carte **Prochaine course** d'En un coup d'œil ([spécification générale](specification-generale.md), § 5 bis, n° 21 à 25) et la **fiche de la course**, sous le compte à rebours (13) ; un toucher l'y déplie en heure par heure sur la durée prévue (décidé le 28 nov. 2026). Le jour J, elle est ouverte d'office (§ 5 ter de la spécification générale). **Construite** (`composants/meteo.js`). **Place** (29 nov. 2026) : juste sous la date, sans titre (l'heure de départ est sur la ligne de la date), aux deux places : dans la carte d'En un coup d'œil, sous la ligne date · heure · lieu (la dernière de la carte), sans le mot « Prévue » (l'icône du ciel suffit), le rond dans la colonne de droite de la carte ; dans la fiche de la course, une ligne « Météo » juste sous « Date / heure », avant « Départ dans ». Ordre : la ligne principale (« Prévue » ou « D'habitude »), la tendance, puis « Au sommet » ; dans la fiche, « Heure par heure » (repliée, une ligne par heure de la durée prévue : heure, icône du ciel, température, pluie, vent) vient avant « Au sommet ». Le rond des prévisions détaillées est à droite de la ligne principale.
 
 - **Conditions** : une course à venir, datée au jour (pas « mois seulement »), avec ses coordonnées. Sans heure de départ : la journée (« Météo du jour », températures mini et maxi). Sans coordonnées : rien, pas de trou.
 - **Source** : Open-Meteo, gratuit, sans clé : prévision (modèle européen ECMWF quand il couvre l'échéance) et archives (réanalyse ERA5, depuis 1940).
