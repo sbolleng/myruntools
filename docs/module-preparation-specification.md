@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.25 · 29 novembre 2026 · [Retour au sommaire](README.md) · Les raisons d'un refus des garde-fous sont rangées sur la proposition (évolution 056).
+Version 3.26 · 29 novembre 2026 · [Retour au sommaire](README.md) · Faute d'année de l'IA corrigée : une date hors du bloc dont le jour et le mois ne tombent que sur un seul jour du bloc y est ramenée.
 
 ## 1. Rôle
 
@@ -406,7 +406,7 @@ Trois blocs (ressenti, réalisé, commentaire) séparés d'un filet.
 - **Ce qui est envoyé** : la trame du bloc (phases, jours de mini-affûtage, de repos et de récupération), la **trajectoire** de ses semaines (§ 4.1 : volume, sortie longue et son D+, séances de qualité attendues) et la sortie longue visée de l'Objectif, les courses du bloc avec leur rôle, le profil, les séances des 4 semaines passées (faites ou non). Ni nom, ni adresse, ni nom de course ; les courses sont désignées par leur format, leur distance, leur D+ et leur rôle.
 - **Ce qui revient** : dans un format imposé, une recommandation pour le bloc (deux phrases courtes au plus ; le site n'en montre jamais plus de deux) et la liste des séances (date, type, libellé, durée, distance, D+, intensité).
 - **Garde-fous** (des règles, vérifiées par le site avant d'afficher) :
-  - dates dans le bloc, type connu, libellé de 1 à 100 caractères, durée de 1 à 1 440 minutes ;
+  - dates dans le bloc (une date hors du bloc dont le jour et le mois ne tombent que sur un seul jour du bloc y est d'abord ramenée : faute d'année de l'IA, « 2012-12-31 » pour « 2026-12-31 »), type connu, libellé de 1 à 100 caractères, durée de 1 à 1 440 minutes ;
   - une course seulement un jour possible pour courir, un renforcement seulement un jour possible pour le renforcement ; pas plus de sorties ni de renforcements par semaine que prévu ; aucune séance un jour de course ni la veille d'une Plaisir (repos) ;
   - durées maximales respectées (séance, semaine) ;
   - séances faciles seulement pendant une récupération ;
