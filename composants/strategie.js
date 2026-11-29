@@ -145,10 +145,7 @@
       if (!r.texte) return;
       texte = r.texte;
       const esc = s => String(s).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
-      cadre.querySelector('.st-texte').innerHTML = texte.split('\n\n').map(p => {
-        const l = p.split('\n'), titre = l[0] === 'Stratégie' || l[0] === 'Boire et manger';
-        return (titre ? '<p class="pc-sous-titre">' + esc(l.shift()) + '</p>' : '') + '<p>' + l.map(esc).join('<br>') + '</p>';
-      }).join('');
+      cadre.querySelector('.st-texte').innerHTML = window.mrtTexteStrategie ? window.mrtTexteStrategie(texte) : '<p>' + esc(texte).replace(/\n/g, '<br>') + '</p>';
       cadre.hidden = false;
       bouton.hidden = true;
     });

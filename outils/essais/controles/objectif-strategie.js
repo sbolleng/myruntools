@@ -120,6 +120,10 @@ module.exports = {
     const texte = 'Stratégie\n' + REPONSE.strategie + '\n\nBoire et manger\n' + REPONSE.boire_manger;
     e = await etat(p);
     pb.push(egal([texte, false, false, true], [d.courses.find(c => c.id === id(3)).strategie, e.proposition, e.bouton[2], e.parcours], '« OK » : la stratégie remplacée et rangée ; la proposition fermée, le bouton revenu, Parcours ouvert'));
+    // Texte structuré : « ## Titre » en gras, lignes « - » en liste, un ancien texte inchangé.
+    const rendu = await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = window.mrtTexteStrategie('Stratégie\n## Départ · km 0 à 2,9\n- Descente de 131 m\n- Effort facile\n\nBoire et manger\n## Avant le départ\n- Dernier repas 3 h avant\n\nPartir prudemment.');
+      return [[...d.querySelectorAll('.pc-st-partie')].map(x => x.textContent), [...d.querySelectorAll('.pc-st-titre')].map(x => x.textContent), [...d.querySelectorAll('li')].length, d.lastChild.tagName + ':' + d.lastChild.textContent]; });
+    pb.push(egal([['Stratégie', 'Boire et manger'], ['Départ · km 0 à 2,9', 'Avant le départ'], 3, 'P:Partir prudemment.'], rendu, 'stratégie structurée : titres de partie et de tronçon, liste à puces, ancien texte inchangé'));
     pb.push(egal([], erreurs, 'proposer une stratégie, erreurs JavaScript'));
     await ctx.close();
 

@@ -295,6 +295,23 @@
   const VIDE = '<p class="pc-vide">Non renseigné</p>';
   const cellule = (titreCellule, html, ancre, vide) => (html || montrerVides || vide ? '<details class="pc-cellule mrt-deroule' + (html ? '' : ' is-vide') + '"' + (ancre ? ' id="' + ancre + '"' : '') + '><summary>' + CHEVRON + titreCellule + '</summary><div class="pc-corps">' + (html || VIDE) + '</div></details>' : '');
   const texte = t => (t ? '<p>' + esc(t).replace(/\n/g, '<br>') + '</p>' : '');
+  // Stratégie : blocs séparés par une ligne vide ; un bloc = « Stratégie » ou « Boire et manger » (titre de partie), ou « ## Titre » (titre de tronçon, en gras), puis des lignes « - » (liste) ou du texte.
+  // Un ancien texte sans titre ni liste s'affiche comme avant.
+  const TITRES_PARTIE = ['Stratégie', 'Boire et manger'];
+  function texteStrategie(t) {
+    if (!t) return '';
+    return String(t).split(/\n{2,}/).map(bloc => {
+      const l = bloc.split('\n').filter(x => x.trim()), sortie = [];
+      if (l.length && TITRES_PARTIE.includes(l[0].trim())) sortie.push('<p class="pc-sous-titre pc-st-partie">' + esc(l.shift().trim()) + '</p>');
+      if (l.length && /^##\s/.test(l[0])) sortie.push('<p class="pc-st-titre">' + esc(l.shift().replace(/^##\s+/, '')) + '</p>');
+      let puces = [], txt = [];
+      const vider = () => { if (puces.length) sortie.push('<ul class="pc-st-liste">' + puces.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>'); if (txt.length) sortie.push('<p>' + txt.map(esc).join('<br>') + '</p>'); puces = []; txt = []; };
+      l.forEach(x => { if (/^-\s/.test(x)) { if (txt.length) vider(); puces.push(x.replace(/^-\s+/, '')); } else { if (puces.length) vider(); txt.push(x); } });
+      vider();
+      return sortie.join('');
+    }).join('');
+  }
+  window.mrtTexteStrategie = texteStrategie;
   // Lien externe écrit en toutes lettres, suivi de la flèche dessinée.
   const lienExterne = (url, txt, classe) => '<a class="mrt-lien pc-ext' + (classe ? ' ' + classe : '') + '" href="' + esc(url) + '" target="_blank" rel="noopener">' + txt + ' ' + FLECHE + '</a>';
   // Bloc Inscription d'une course à venir (fermé à l'ouverture) : ouverture des inscriptions, dossard, prix, site d'inscription.
@@ -347,7 +364,7 @@
     const kms = Array.isArray(c.ravitaillements_km) && c.ravitaillements_km.length ? c.ravitaillements_km : null;
     const ravitos = kms ? '<p class="pc-ravitos"><span class="ob-lib">Ravitaillements</span> <span>km ' + kms.map(x => esc(nombre(x))).join(' · ') + '</span></p>' : '';
     const proposer = edition && c.etat === 'a_venir' && window.mrtStrategie ? window.mrtStrategie.html(c) : '';
-    return cellule('Parcours', trace + ravitos + (c.strategie ? '<div class="pc-strategie"><p class="pc-sous-titre">Stratégie de course</p>' + texte(c.strategie) + '</div>' : '') + proposer, 'parcours');
+    return cellule('Parcours', trace + ravitos + (c.strategie ? '<div class="pc-strategie"><p class="pc-sous-titre">Stratégie de course</p>' + texteStrategie(String(c.strategie).replace(/^Stratégie\n/, '')) + '</div>' : '') + proposer, 'parcours');
   }
   // Tracé : dessiné à la première ouverture de Parcours (la carte a besoin de sa taille) ; import depuis la consultation.
   function brancherParcours(el, c, ctx) {
@@ -401,7 +418,7 @@
   // affichés fermés.
   function toutOuvrir(el, ctx, premier) {
     if (!ctx || !ctx.toutOuvert || !premier) return;
-    el.querySelectorAll('details.pc-cellule:not(.is-vide), details.is-montre:not(.is-vide)').forEach(d => { d.open = true; });
+    el.querySelectorAll('details.pc-cellule:not(.is-vide):not(.lg-cellule), details.is-montre:not(.is-vide)').forEach(d => { d.open = true; });
   }
 
   // ctx : données de préparation (séances, phases : composants/preparation.js), ancre demandée (ctx.ancre) et

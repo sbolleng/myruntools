@@ -144,6 +144,13 @@ html.mrt-fondu main { animation: mrt-fondu 0.2s ease-out; }
 
 .mrt-nav-inner { max-width: 960px; margin: 0 auto; display: flex; overflow-x: auto; scrollbar-width: none; }
 .mrt-nav-inner::-webkit-scrollbar { display: none; }
+/* Ordinateur : tout le menu tient quand l'écran le permet (plus étroit que large : défile) ; centré sans rien couper à gauche (marges automatiques, pas justify-content). */
+@media (min-width: 601px) {
+  .mrt-nav-inner { max-width: none; padding-inline: 0.5rem; }
+  .mrt-nav-inner > .mrt-tab { padding-inline: 0.75rem; }
+  .mrt-nav-inner > .mrt-tab:first-child { margin-left: auto; }
+  .mrt-nav-inner > .mrt-tab:last-child { margin-right: auto; }
+}
 .mrt-tab {
   padding: 0.85rem 1.1rem;
   font-family: 'Space Grotesk', sans-serif;

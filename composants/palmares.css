@@ -101,7 +101,9 @@
   .pv2-table td { white-space: nowrap; }
 }
 @media (max-width: 600px) and (orientation: portrait) {
-  .pv2-paysage { display: block; }
+  /* Bien en vue : cadre et picto en Accent, texte plein (design, § 1 : un seul accent). */
+  .pv2-paysage { display: flex; align-items: center; gap: 0.6rem; margin: 0.3rem 0 0.9rem; padding: 0.6rem 0.8rem; font-size: var(--t-texte); font-weight: 600; color: var(--text); background: var(--case); border: 1px solid var(--accent); border-radius: 8px; }
+  .pv2-paysage-ico { flex: none; width: 1.6rem; height: 1.6rem; color: var(--accent); }
 }
 /* Groupe : le titre repliable commun (0,85 rem, 600, Texte, chevron discret) ; le nombre de courses en Texte discret. */
 .pv2-table tr.pv2-group-row th { text-align: left; padding: 1rem 0 0.35rem; border-bottom: 1px solid var(--border); }

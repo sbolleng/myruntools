@@ -137,3 +137,10 @@
 .nu-feuille .nu-quantite { gap: 0.9rem; margin-bottom: 0.5rem; }
 .nu-apercu { margin: 0 0 1.5rem; font-size: var(--t-second); color: var(--muted); }
 .nu-feuille .nu-repas-choix { margin: 0 0 2rem; }
+
+/* Téléphone : Repas et Séance collés en bas, sous le pouce, comme la barre d'En un coup d'œil. */
+@media (max-width: 600px) {
+  .nu-tuiles { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; margin: 0; padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--border); }
+  .nu-tuile { min-height: 2.75rem; }
+  body:has(.nu-tuiles) { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+}

@@ -194,6 +194,13 @@
   .cal-a-sn .n-long { display: none; }
   .cal-a-sn .n-court { display: inline; }
   .cal-s-ligne { grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0.6rem; padding-right: 2.4rem; }
+  /* Semaine : vues remontées pour que les sept jours tiennent à l'écran (le vendredi se perdait) : barre, filet, lien et lignes resserrés. */
+  .cal-haut { padding-bottom: 0.4rem; }
+  .cal-sep { margin: 0.4rem 0 0.5rem; }
+  .cal-passees { margin: 0 auto 0.5rem; }
+  .cal-s-semaine + .cal-s-semaine { margin-top: 1rem; }
+  .cal-s-titre { margin-bottom: 0.35rem; }
+  .cal-s-ligne { min-height: 2.6rem; padding-block: 0.25rem; }
 }
 /* Séance faite sans effort noté : « à noter », en Accent, qui rouvre la feuille « Effort et sensations ». */
 

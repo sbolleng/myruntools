@@ -227,7 +227,7 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 │ (36) ┌ ☀ 10°  ressenti 8°  💧0 %  ≋2 km/h  ↗ ┐ │  tuile météo : lien meteoblue
 │ (25)   Au sommet · (24) tendance (dans la tuile) │
 │ (15) ● Inscription ouverte   (28) Puis : … › │  inscription seulement s'il reste à faire
-│ (16) Logement ✓ · Transport — · Matos 3/12 │  à J-5 (Ta course approche)
+│ (16) Logement ✓ · Transport — · Matériel 3/12 │  à J-5 (Ta course approche)
 ├──────────────────────────────────────────┤
 │ (17) Dernière course ›                   │
 └──────────────────────────────────────────┘

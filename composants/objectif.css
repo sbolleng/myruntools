@@ -136,6 +136,11 @@ details.pc-section:not([open]) > summary { margin-bottom: 0; }
 .pc-fiche-bas > .pc-cellule > summary, .pc-sous-titre { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .pc-sous-titre { margin-bottom: 0.3rem; }
 .pc-strategie { margin-top: 0.2rem; }
+/* Stratégie structurée : titre de partie (sous-titre commun), titre de tronçon en gras, listes à puces serrées. */
+.pc-st-partie:not(:first-child), .pc-strategie .pc-st-partie { margin-top: 1rem; }
+.pc-st-titre { margin: 0.8rem 0 0.2rem; font-weight: 600; color: var(--text); }
+.pc-st-liste { margin: 0 0 0.3rem; padding-left: 1.1rem; list-style: disc; }
+.pc-st-liste li { margin: 0.15rem 0; }
 /* Préparation : le rôle dans la préparation en tête, puis le plan. */
 .pc-role { margin-bottom: 0.9rem; }
 /* Textes : une liste séparée par des filets ; un toucher sur le titre les ouvre ou les ferme. */

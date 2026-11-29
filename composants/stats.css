@@ -9,7 +9,7 @@
 .st-texte p:last-child { margin-bottom: 0; }
 .st-msg { margin: 0 0 0.4rem; font-size: var(--t-petit); color: var(--red); }
 .st-msg:empty { display: none; }
-.st-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; align-items: start; }
+.st-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; align-items: stretch; } /* deux cartes d'une rangée de même hauteur : plus de vide sous la plus courte */
 .st-grille > * { min-width: 0; }
 @media (max-width: 860px) { .st-grille { grid-template-columns: 1fr; } }
 .st-titre { margin-bottom: 0.6rem; }
@@ -20,7 +20,7 @@
 .st-aide { margin: 0.6rem 0 0; font-size: var(--t-second); color: var(--muted); }
 .st-vide { margin: 0; font-size: var(--t-texte); color: var(--muted); }
 .st-vide + .mrt-btn { margin-top: 0.8rem; }
-.st-tuiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
+.st-tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.8rem; } /* trois tuiles quand la place y est, sinon deux puis une : « +12 pas/min » ne déborde plus */
 .st-tuile { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
 .st-tuile-l { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .st-grand { font-size: 1.5rem; font-weight: 600; line-height: 1.2; color: var(--text); white-space: nowrap; } /* grands chiffres d'un résultat (design, § 3) */
