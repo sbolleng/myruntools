@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Préparation 3.25, raisons d'un refus des garde-fous rangées (évolution 056 à passer). Avant : 3.24, courses comptées comme séances, qualité courte en Base.
+- Dernier lot : matos et Mon matériel en petite feuille (Logistique 0.10). Avant : en-tête resserré sur téléphone (design 0.57).
 - En suspens : plafond de l'IA, droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : passer l'évolution 056, refaire le plan d'un pilote et lire les raisons du refus du bloc du 21 décembre (n° 25) ; FC et plan (n° 22).

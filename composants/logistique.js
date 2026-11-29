@@ -377,19 +377,12 @@
       if (cpt) cpt.textContent = articles.length ? pris + ' / ' + articles.length + ' pris' : '';
       const jj = zone.querySelector('.lg-matos-t [data-ed="jour-j"]');
       if (jj) jj.hidden = !articles.length;
+      // Une ligne : la case Pris, puis le nom, Imposé et l'équipement ; toucher le nom (chevron ›) ouvre la petite feuille de l'article.
       const ligne = m => {
         const choisi = E.equipements.find(e => e.id === m.equipement);
-        const tete = '<div class="lg-art"><label class="lg-art-l"><span class="mrt-coche"><input type="checkbox" data-ed-coche="pris"' + (m.pris ? ' checked' : '') + '></span><span class="lg-art-nom">' + esc(m.fiche.nom) + '</span></label>' +
-          (m.impose ? '<span class="lg-impose">Imposé</span>' : '') + (choisi ? '<span class="lg-equip">' + esc(nomEquip(choisi)) + '</span>' : '') +
-          '<span class="lg-art-outils">' + rond('regler', window.mrtIcone.crayon, 'Modifier ' + m.fiche.nom, ' aria-expanded="' + (E.matosOuvert === m.article) + '"') + rond('retirer', POUBELLE_RONDE, 'Retirer ' + m.fiche.nom) + '</span></div>';
-        if (E.matosOuvert !== m.article) return '<div class="lg-art-b" data-article="' + esc(m.article) + '">' + tete + '</div>';
-        const type = typeDe(m.fiche.nom), equips = type ? E.equipements.filter(e => e.type === type && e.actif !== false) : [];
-        return '<div class="lg-art-b is-ouvert" data-article="' + esc(m.article) + '">' + tete + '<div class="lg-art-reglages">' +
-          '<label class="lg-reglage"><span>Nom</span><input class="mrt-champ" data-ed-nom value="' + esc(m.fiche.nom) + '" maxlength="80"></label>' +
-          pastilles('groupe', Object.entries(GROUPES_COURTS), groupeDe(m.fiche)) +
-          '<label class="lg-reglage lg-bascule"><span class="mrt-coche"><input type="checkbox" data-ed-coche="impose"' + (m.impose ? ' checked' : '') + '></span>Imposé</label>' +
-          (equips.length ? '<select class="mrt-champ" data-ed-equip aria-label="Équipement"><option value="">Équipement…</option>' + equips.map(e => '<option value="' + esc(e.id) + '"' + (e.id === m.equipement ? ' selected' : '') + '>' + esc(nomEquip(e)) + '</option>').join('') + '</select>' : '') +
-          '</div></div>';
+        return '<div class="lg-art-b" data-article="' + esc(m.article) + '"><div class="lg-art"><label class="lg-art-case"><span class="mrt-coche"><input type="checkbox" data-ed-coche="pris"' + (m.pris ? ' checked' : '') + ' aria-label="Pris : ' + esc(m.fiche.nom) + '"></span></label>' +
+          '<span class="lg-art-ouvrir" role="button" tabindex="0" data-ed="regler" aria-label="Modifier ' + esc(m.fiche.nom) + '"><span class="lg-art-nom">' + esc(m.fiche.nom) + '</span>' +
+          (m.impose ? '<span class="lg-impose">Imposé</span>' : '') + (choisi ? '<span class="lg-equip">' + esc(nomEquip(choisi)) + '</span>' : '') + '<span class="lg-art-chev">' + window.mrtIcone.droite + '</span></span></div></div>';
       };
       box.innerHTML = '<div class="lg-ranger"><span class="lg-reglage"><span>Ranger dans</span>' + pastilles('ranger', Object.entries(GROUPES_COURTS), E.ranger) + '</span>' +
         '<label class="lg-reglage lg-bascule"><span class="mrt-coche"><input type="checkbox" data-ed-coche="impose-ajout"' + (E.imposeAjout ? ' checked' : '') + '></span>Imposé</label></div>' +
@@ -416,6 +409,44 @@
         }
         matos();
         const champ = zone.querySelector('.lg-auto-matos input'); if (champ) champ.focus();
+      });
+    }
+    // Petite feuille d'un article (59, 60, 62, 63) : nom, Ranger dans, Imposé, équipement ; « Enregistrer » (page : aussitôt en base ;
+    // fiche : avec la fiche) ; « Retirer de la course » seul en bas, avec confirmation (l'article reste au catalogue).
+    async function retirerArticle(m) {
+      E.matos = E.matos.filter(y => y !== m);
+      if (page) { message(await ecrire(sb().from('course_materiel').delete().eq('course', c.id).eq('article', m.article))); E.matosAvant.delete(m.article); }
+      else if (E.matosAvant.has(m.article)) E.retires.add(m.article);
+      matos();
+    }
+    function feuilleArticle(m) {
+      const a = E.catalogue.find(y => y.id === m.article) || { nom: m.fiche.nom };
+      const type = typeDe(a.nom), equips = type ? E.equipements.filter(e => e.type === type && e.actif !== false) : [];
+      let groupe = groupeDe(a);
+      const f = feuille('Modifier l\'article', '<form class="lg-form lg-form-art" id="lg-feuille-form" novalidate>' +
+        '<div class="lg-champ"><label for="lg-art-nom">Nom</label><input class="mrt-champ" id="lg-art-nom" name="nom" maxlength="80" value="' + esc(a.nom) + '"></div>' +
+        '<div class="lg-champ"><span class="fc-libelle">Ranger dans</span>' + pastilles('groupe', Object.entries(GROUPES_COURTS), groupe) + '</div>' +
+        '<label class="lg-bascule"><span class="mrt-coche"><input type="checkbox" name="impose"' + (m.impose ? ' checked' : '') + '></span>Imposé</label>' +
+        (equips.length ? '<div class="lg-champ"><label for="lg-art-eq">Équipement</label><select class="mrt-champ" id="lg-art-eq" name="equipement"><option value="">—</option>' +
+          equips.map(e => '<option value="' + esc(e.id) + '"' + (e.id === m.equipement ? ' selected' : '') + '>' + esc(nomEquip(e)) + '</option>').join('') + '</select></div>' : '') +
+        '<div class="lg-bas-seul"><button type="button" class="mrt-btn is-danger" data-art-retirer>' + POUBELLE + 'Retirer de la course</button></div></form>');
+      const form = f.el.querySelector('form');
+      form.addEventListener('click', async ev => {
+        const g = ev.target.closest('[data-ed="groupe"]');
+        if (g) { groupe = g.dataset.v; form.querySelectorAll('[data-ed="groupe"]').forEach(x => { x.setAttribute('aria-pressed', String(x === g)); x.classList.toggle('is-on', x === g); }); return; }
+        if (ev.target.closest('[data-art-retirer]')) {
+          if (!await window.mrtConfirmer({ texte: 'Retirer « ' + a.nom + ' » de cette course ? Il reste dans ton catalogue.', action: 'Retirer', danger: true })) return;
+          f.fermer(); retirerArticle(m);
+        }
+      });
+      form.addEventListener('submit', ev => {
+        ev.preventDefault();
+        const nom = form.nom.value.trim().slice(0, 80);
+        if (a.id && nom && nom !== a.nom) { a.nom = nom; a._nom = true; majArticle(a, { nom }); }
+        if (a.id && groupe !== groupeDe(a)) { a.groupe = groupe; a._groupe = true; majArticle(a, { groupe }); }
+        const impose = form.impose.checked, equipement = form.equipement ? form.equipement.value || null : m.equipement;
+        if (impose !== !!m.impose || equipement !== m.equipement) { m.impose = impose; m.equipement = equipement; majMatos(m, { impose, equipement }); }
+        f.fermer(); matos();
       });
     }
     // Page : chaque réglage du matos s'enregistre aussitôt.
@@ -490,6 +521,8 @@
       E.aRetirer.forEach(([, y, s]) => { y.statut = s; }); E.aRetirer = [];
       E.ouverts.delete(x._k); E.avant = null;
     };
+    // Ligne d'un article : Entrée ou Espace ouvrent sa feuille, comme un toucher.
+    zone.addEventListener('keydown', ev => { const o = ev.target.closest('.lg-art-ouvrir'); if (o && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); o.click(); } });
     zone.addEventListener('click', async ev => {
       const b = ev.target.closest('[data-ed]');
       if (!b || !zone.contains(b)) return;
@@ -500,14 +533,7 @@
       // Matos
       if (act === 'ranger') { E.ranger = b.dataset.v; matos(); const champ = zone.querySelector('.lg-auto-matos input'); if (champ) champ.focus(); return; }
       if (act === 'groupe') { const m = articleDe(b), a = m && E.catalogue.find(x => x.id === m.article); if (a) { a.groupe = b.dataset.v; a._groupe = true; majArticle(a, { groupe: a.groupe }); matos(); } return; }
-      if (act === 'regler') { const m = articleDe(b); E.matosOuvert = E.matosOuvert === m.article ? null : m.article; matos(); return; }
-      if (act === 'retirer') {
-        const m = articleDe(b);
-        E.matos = E.matos.filter(y => y !== m);
-        if (page) { message(await ecrire(sb().from('course_materiel').delete().eq('course', c.id).eq('article', m.article))); E.matosAvant.delete(m.article); }
-        else if (E.matosAvant.has(m.article)) E.retires.add(m.article);
-        matos(); return;
-      }
+      if (act === 'regler') { const m = articleDe(b); if (m) feuilleArticle(m); return; }
       const r = b.closest('.lg-cartes') ? rubriqueDe(b) : null;
       if (act === 'ajouter') {
         fermerOuverte(); if (page) { rubrique('logement'); rubrique('trajet'); }
@@ -653,6 +679,48 @@
     });
   }
 
+  // ----- Petite feuille (29 nov. 2026) : glisse du bas sur téléphone, centrée sur ordinateur ; croix, Échap, toucher à côté ou retour la ferment -----
+  // Sert à modifier un article du matos et un équipement de Mon matériel, par-dessus la liste (qui garde sa place).
+  function feuille(titre, corps) {
+    const voile = document.createElement('div');
+    voile.className = 'mc-voile lg-voile';
+    voile.innerHTML = '<div class="mc-panneau mc-etroit mc-court lg-feuille" role="dialog" aria-modal="true" aria-label="' + esc(titre) + '" tabindex="-1"><div class="mc-corps">' +
+      // « Enregistrer » en haut, à côté de la croix (comme la fiche d'une course) : l'action Danger reste seule en bas.
+      '<div class="pc-barre"><h2 class="lg-feuille-t">' + esc(titre) + '</h2><span class="lg-feuille-act"><button type="submit" form="lg-feuille-form" class="mrt-btn is-principal">Enregistrer</button>' +
+      '<button type="button" class="mrt-rond is-fermer" data-feuille-fermer aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></span></div>' +
+      '<div class="lg-feuille-c">' + corps + '</div></div></div>';
+    document.body.appendChild(voile);
+    window.mrtFeuilleOuverte = true;
+    const avant = document.documentElement.classList.contains('mc-ouvert');
+    document.documentElement.classList.add('mc-ouvert');
+    let ouverte = true;
+    // Échap ferme la feuille seule (pas la page de la course dessous) ; le retour du téléphone aussi.
+    const echap = e => { if (e.key === 'Escape' && !document.querySelector('.mrt-dialogue')) { e.stopImmediatePropagation(); e.preventDefault(); fermer(); } };
+    // Le retour du téléphone ne ferme que la feuille (la page de la course dessous l'ignore tant que la feuille est ouverte).
+    const retour = () => fermer(true);
+    const fermer = parRetour => {
+      if (!ouverte) return; ouverte = false; window.mrtFeuilleOuverte = false;
+      voile.remove();
+      if (!avant) document.documentElement.classList.remove('mc-ouvert');
+      window.removeEventListener('keydown', echap, true); window.removeEventListener('popstate', retour, true);
+      // Fermée autrement (croix, Échap, Enregistrer) : son entrée d'historique est retirée, sans que la page dessous ne réagisse.
+      if (!parRetour) {
+        try {
+          if (history.state && history.state.lgFeuille) {
+            window.mrtRetourAvale = true; // la page de la course (modale-course.js) ne réagit pas à ce retour
+            history.back();
+          }
+        } catch (e) { /* adresse inchangée */ }
+      }
+    };
+    window.addEventListener('keydown', echap, true);
+    try { history.pushState(Object.assign({}, history.state, { lgFeuille: true }), ''); window.addEventListener('popstate', retour, true); } catch (e) { /* sans historique : croix et Échap */ }
+    voile.addEventListener('mousedown', e => { if (e.target === voile) fermer(); });
+    voile.addEventListener('click', e => { if (e.target.closest('[data-feuille-fermer]')) fermer(); });
+    voile.querySelector('.mc-panneau').focus({ preventScroll: true });
+    return { el: voile, fermer };
+  }
+
   // Champs de « Mon matériel » : libellé au-dessus, champ commun mrt-champ.
   const champ = (nom, lib, valeur, type, extra) => '<div class="lg-champ"><label>' + lib + '</label><input class="mrt-champ" name="' + nom + '" type="' + (type || 'text') + '" value="' + esc(valeur) + '"' + (extra || '') + '></div>';
   const liste = (nom, lib, options, valeur) => '<div class="lg-champ"><label>' + lib + '</label><select class="mrt-champ" name="' + nom + '">' +
@@ -660,58 +728,61 @@
 
   // ===================== Mon matériel (Mon profil) =====================
   let equipements = [];
-  function equipHtml(e, mode) {
-    if (mode === e.id) return formEquip(e);
+  // Une ligne par équipement : toucher la ligne (chevron ›) ouvre sa petite feuille.
+  function equipHtml(e) {
     const type = (TYPES_EQUIP.find(t => t[0] === e.type) || [])[1] || e.type;
     const km = e.type === 'chaussures' ? [Number(e.km_depart) ? 'départ ' + nombre(e.km_depart) + ' km' : '', e.km_limite ? 'limite ' + nombre(e.km_limite) + ' km' : ''].filter(Boolean).join(' · ') : '';
-    return '<div class="st-connexion"><span>' + esc(nomEquip(e) || type) + '<small>' + esc([type, km, e.actif === false ? 'retiré' : ''].filter(Boolean).join(' · ')) + '</small></span>' +
-      '<button type="button" class="mrt-rond" data-mm-act="modifier" data-id="' + esc(e.id) + '" aria-label="Modifier l\'équipement" title="Modifier l\'équipement">' + window.mrtIcone.crayon + '</button></div>';
+    return '<div class="st-connexion lg-eq-l" role="button" tabindex="0" data-mm-act="modifier" data-id="' + esc(e.id) + '" aria-label="Modifier ' + esc(nomEquip(e) || type) + '"><span>' + esc(nomEquip(e) || type) + '<small>' + esc([type, km, e.actif === false ? 'retiré' : ''].filter(Boolean).join(' · ')) + '</small></span>' +
+      '<span class="lg-art-chev">' + window.mrtIcone.droite + '</span></div>';
   }
   function formEquip(e) {
     e = e || {};
     const km = e.type === 'chaussures' || !e.id;
-    return '<form class="lg-form lg-form-eq" autocomplete="off">' + liste('type', 'Type', TYPES_EQUIP, e.type || 'chaussures') + champ('marque', 'Marque', e.marque, 'text', ' maxlength="60"') +
+    return '<form class="lg-form lg-form-eq" id="lg-feuille-form" autocomplete="off">' + liste('type', 'Type', TYPES_EQUIP, e.type || 'chaussures') + champ('marque', 'Marque', e.marque, 'text', ' maxlength="60"') +
       champ('modele', 'Modèle', e.modele, 'text', ' maxlength="60"') + champ('surnom', 'Surnom', e.surnom, 'text', ' maxlength="40" placeholder="les rouges"') +
       '<div class="lg-champ lg-km"' + (km ? '' : ' hidden') + '><label>Kilomètres au départ</label><input class="mrt-champ" name="km_depart" type="text" inputmode="decimal" value="' + esc(e.km_depart != null ? String(e.km_depart).replace('.', ',') : '') + '"></div>' +
       '<div class="lg-champ lg-km"' + (km ? '' : ' hidden') + '><label>Limite (km)</label><input class="mrt-champ" name="km_limite" type="text" inputmode="decimal" value="' + esc(e.km_limite != null ? String(e.km_limite).replace('.', ',') : '') + '"></div>' +
       '<label class="lg-bascule lg-actif"><span class="mrt-coche"><input type="checkbox" name="actif"' + (e.actif === false ? '' : ' checked') + '></span>En service</label>' +
-      '<div class="lg-pied"><button type="button" class="mrt-btn" data-mm-act="annuler">Annuler</button><button type="submit" class="mrt-btn is-principal">Enregistrer</button></div>' +
       (e.id ? '<div class="lg-bas-seul"><button type="button" class="mrt-btn is-danger" data-mm-act="supprimer" data-id="' + esc(e.id) + '">' + POUBELLE + 'Supprimer</button></div>' : '') + '</form>';
   }
 
   // Section de la page Mon profil : « zone » est l'élément <section> ; redessinée sans attendre depuis le cache.
   function materiel(zone) {
     if (!zone) return;
-    let mode = null; // null | 'nouveau' | id
     const dessiner = () => {
       zone.innerHTML = '<h2 class="mrt-section-titre ps-section-t">Mon matériel</h2><div class="ps-groupe-l">' +
-        (equipements.length ? equipements.map(e => equipHtml(e, mode)).join('') : '<p class="pc-vide lg-vide-eq">Aucun équipement.</p>') +
-        (mode === 'nouveau' ? formEquip(null) : '<div class="st-connexion"><button type="button" class="mrt-btn" data-mm-act="ajouter">+ Ajouter un équipement</button></div>') + '</div>';
+        (equipements.length ? equipements.map(e => equipHtml(e)).join('') : '<p class="pc-vide lg-vide-eq">Aucun équipement.</p>') +
+        '<div class="st-connexion"><button type="button" class="mrt-btn" data-mm-act="ajouter">+ Ajouter un équipement</button></div></div>';
     };
     const recharger = async () => { equipements = await lire('equipements', null, 'marque'); dessiner(); };
-    zone.addEventListener('click', async ev => {
+    // Ajouter ou modifier : la petite feuille, par-dessus la liste.
+    function ouvrir(e) {
+      const f = feuille(e ? 'Modifier l\'équipement' : 'Ajouter un équipement', formEquip(e));
+      const form = f.el.querySelector('form');
+      form.addEventListener('change', ev => { if (ev.target.name === 'type') form.querySelectorAll('.lg-km').forEach(x => { x.hidden = ev.target.value !== 'chaussures'; }); });
+      form.addEventListener('click', async ev => {
+        if (!ev.target.closest('[data-mm-act="supprimer"]')) return;
+        if (!await window.mrtConfirmer({ texte: 'Supprimer cet équipement ?', action: 'Supprimer', danger: true })) return;
+        await ecrire(sb().from('equipements').delete().eq('id', e.id));
+        f.fermer(); await recharger();
+      });
+      form.addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const d = Object.fromEntries(new FormData(form)), vide = v => (String(v || '').trim() || null);
+        const ligne = { type: d.type, marque: vide(d.marque), modele: vide(d.modele), surnom: vide(d.surnom), actif: d.actif === 'on',
+          km_depart: d.type === 'chaussures' ? (num(d.km_depart) || 0) : 0, km_limite: d.type === 'chaussures' ? num(d.km_limite) : null };
+        if (!ligne.marque && !ligne.modele && !ligne.surnom) { form.querySelector('[name="marque"]').focus(); return; }
+        await ecrire(e ? sb().from('equipements').update(ligne).eq('id', e.id) : sb().from('equipements').insert(Object.assign({ id: uuid() }, ligne)));
+        f.fermer(); await recharger();
+      });
+    }
+    zone.addEventListener('click', ev => {
       const b = ev.target.closest('[data-mm-act]');
       if (!b) return;
-      const act = b.dataset.mmAct;
-      if (act === 'ajouter') { mode = 'nouveau'; dessiner(); } else if (act === 'modifier') { mode = b.dataset.id; dessiner(); } else if (act === 'annuler') { mode = null; dessiner(); } else if (act === 'supprimer') {
-        if (!await window.mrtConfirmer({ texte: 'Supprimer cet équipement ?', action: 'Supprimer', danger: true })) return;
-        await ecrire(sb().from('equipements').delete().eq('id', b.dataset.id));
-        mode = null; await recharger();
-      }
+      if (b.dataset.mmAct === 'ajouter') ouvrir(null);
+      else if (b.dataset.mmAct === 'modifier') ouvrir(equipements.find(x => x.id === b.dataset.id));
     });
-    zone.addEventListener('change', ev => {
-      if (ev.target.name !== 'type') return;
-      zone.querySelectorAll('.lg-km').forEach(x => { x.hidden = ev.target.value !== 'chaussures'; });
-    });
-    zone.addEventListener('submit', async ev => {
-      ev.preventDefault();
-      const d = Object.fromEntries(new FormData(ev.target)), vide = v => (String(v || '').trim() || null);
-      const ligne = { type: d.type, marque: vide(d.marque), modele: vide(d.modele), surnom: vide(d.surnom), actif: d.actif === 'on',
-        km_depart: d.type === 'chaussures' ? (num(d.km_depart) || 0) : 0, km_limite: d.type === 'chaussures' ? num(d.km_limite) : null };
-      if (!ligne.marque && !ligne.modele && !ligne.surnom) { ev.target.querySelector('[name="marque"]').focus(); return; }
-      await ecrire(mode === 'nouveau' ? sb().from('equipements').insert(Object.assign({ id: uuid() }, ligne)) : sb().from('equipements').update(ligne).eq('id', mode));
-      mode = null; await recharger();
-    });
+    zone.addEventListener('keydown', ev => { const l = ev.target.closest('.lg-eq-l'); if (l && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); l.click(); } });
     dessiner();
     recharger();
   }

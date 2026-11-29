@@ -261,7 +261,7 @@ Mêmes couleurs dans tous les thèmes (tons moyens, contraste ≥ 3:1 sur blanc 
 | Réglage discret | `mrt-choix` | Un choix en texte (durée de l'Année : 3, 6, 12 mois) |
 | En-tête triable | `mrt-tri` | Trier une colonne (Palmarès, tableau des Courses) |
 | Tuile de choix | `ps-choix`, `ps-ligne-q` | Une question, une ligne par réponse (Mon profil, parcours de Mon plan) |
-| Carte, case, point | `ob-carte`, `cal-carte`, `ps-sem`, `mg-pt`, `ac-course` (carte Prochaine course d'En un coup d'œil), `mt-tuile` (tuile météo de cette carte, lien vers meteoblue) | Tout le bloc s'ouvre d'un toucher |
+| Carte, case, point | `ob-carte`, `cal-carte`, `ps-sem`, `mg-pt`, `ac-course` (carte Prochaine course d'En un coup d'œil), `mt-tuile` (tuile météo de cette carte, lien vers meteoblue), `lg-art-ouvrir` et `lg-eq-l` (ligne d'un article du matos, d'un équipement : ouvre sa petite feuille) | Tout le bloc s'ouvre d'un toucher |
 | Case à cocher | `mrt-coche` | « Faite » d'une séance, « Au menu » |
 | Confirmation | `mrtConfirmer` | Encadré sur le voile : question, « Annuler » (ou « Continuer »), l'action (en Alerte pour Supprimer, Abandonner) |
 
