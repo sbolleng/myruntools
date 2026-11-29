@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.23 · 29 novembre 2026 · [Retour au sommaire](README.md) · Trajectoire : une course tient lieu de sortie longue de sa semaine, lendemain de course sans séance ou en décrassage, alternance à 80 % une fois la sortie longue visée atteinte ; D+ sur les cartes.
+Version 3.24 · 29 novembre 2026 · [Retour au sommaire](README.md) · Trajectoire : les courses comptent comme des séances (SL₀, contrôle des 110 %) ; en Base, une séance courte d'intensité modérée par semaine.
 
 ## 1. Rôle
 
@@ -124,7 +124,7 @@ La distance est celle de la course (les sources parlent en kilomètres réels, p
 
 **Pourquoi.** L'IA écrit le plan par blocs de 4 semaines ; chaque bloc ne voit que les 4 semaines d'avant. Sans fil conducteur, un plan peut atteindre son plus gros volume dès la semaine 3, puis redémarrer plus bas, garder des sorties longues trop courtes à l'approche de la course et ne jamais travailler le dénivelé. La **trajectoire** fixe, pour toute la préparation, les chiffres de chaque semaine ; l'IA remplit ensuite chaque bloc en les suivant (§ 6). Elle se calcule par des règles, sans IA, et n'est jamais rangée.
 
-**Entrées** : la distance R (km) et le D+ de l'Objectif ; les phases de sa préparation (§ 4) ; du profil (§ 5.2), le nombre de sorties par semaine et les terrains d'entraînement ; des séances faites, la plus longue des 30 derniers jours (SL₀, km) et la distance moyenne des 4 dernières semaines (V₀). À défaut de séances faites : SL₀ et V₀ tirés des tranches du profil, à la borne basse (« 20 à 40 km » : 20 km ; « 0 à 20 km » et « Aucune idée » : 10 km ; « 1 h 30 à 2 h » : 1 h 30, « Moins de 1 h » : 45 min, à la vitesse d'endurance). Vitesse d'endurance : 65 % de la VMA ; VMA tirée d'un temps de course (10 km couru à 90 % de la VMA, semi à 85 %, marathon à 80 %) ; sans repère, 8 km/h. Le calcul part de la semaine en cours.
+**Entrées** : la distance R (km) et le D+ de l'Objectif ; les phases de sa préparation (§ 4) ; du profil (§ 5.2), le nombre de sorties par semaine et les terrains d'entraînement ; des séances faites et des courses courues, la plus longue des 30 derniers jours (SL₀, km) et la distance moyenne des 4 dernières semaines (V₀). À défaut de séances faites : SL₀ et V₀ tirés des tranches du profil, à la borne basse (« 20 à 40 km » : 20 km ; « 0 à 20 km » et « Aucune idée » : 10 km ; « 1 h 30 à 2 h » : 1 h 30, « Moins de 1 h » : 45 min, à la vitesse d'endurance). Vitesse d'endurance : 65 % de la VMA ; VMA tirée d'un temps de course (10 km couru à 90 % de la VMA, semi à 85 %, marathon à 80 %) ; sans repère, 8 km/h. Le calcul part de la semaine en cours.
 
 **Pour chaque semaine** : volume (km), sortie longue (km) et son D+ (m). Arrondis : distances à 0,5 km inférieur, D+ à 10 m.
 
@@ -138,7 +138,7 @@ La distance est celle de la course (les sources parlent en kilomètres réels, p
 | Allègement | Volume et sortie longue : 70 % de la semaine de charge d'avant ; même facteur de D+ | Choix du module |
 | Affûtage | Référence fixe : moyenne des volumes des 3 semaines **qui précèdent la première semaine d'affûtage** (plus de moyenne glissante, qui faisait s'additionner les baisses). 1re semaine : 58 % de la référence, sortie longue de 50 % de SLpic ; semaine du jour J : 40 % de la référence, arrondi au 0,5 km supérieur, course non comptée, pas de sortie longue | § 3.2 (Bosquet : réduction de 41 à 60 %, intensité et fréquence maintenues) |
 | Affûtage hors fin de préparation | Une semaine réglée à la main en Affûtage qui n'appartient pas à la suite des dernières semaines se calcule comme un Allègement ; « Régler les phases » le signale (« Affûtage seulement en fin de préparation : cette semaine sera allégée. ») | Choix du module |
-| Séances de qualité | Développement : une à deux par semaine ; trail : au moins une sur deux en côtes. Affûtage : **une** séance de qualité courte par semaine, la semaine du jour J comprise (rappel d'allure, au plus 3 jours avant) | § 3.2 (intensité maintenue) |
+| Séances de qualité | Base : une séance courte d'intensité modérée (côtes courtes ou fartlek), validé le 29 nov. 2026. Développement : une à deux par semaine ; trail : au moins une sur deux en côtes. Une semaine avec des jours repères (récupération, allégés, repos) n'en réclame pas. Affûtage : **une** séance de qualité courte par semaine, la semaine du jour J comprise (rappel d'allure, au plus 3 jours avant) | § 3.2 (intensité maintenue) |
 | Course dans le plan | Toute course confirmée de la semaine, autre que l'Objectif, tient lieu de sortie longue (sa distance, son D+) : aucune autre séance « Sortie longue » cette semaine-là. Le lendemain d'une course : aucune séance, ou un Décrassage seulement | Choix du module, validé le 29 nov. 2026 |
 | Alternance | Quand la sortie longue de la semaine de charge d'avant a atteint SLpic, celle-ci descend à 80 % de SLpic (une semaine sur deux) | Choix du module, validé le 29 nov. 2026 |
 
@@ -411,8 +411,8 @@ Trois blocs (ressenti, réalisé, commentaire) séparés d'un filet.
   - durées maximales respectées (séance, semaine) ;
   - séances faciles seulement pendant une récupération ;
   - volume des semaines d'affûtage entre 40 et 59 % de la référence fixe de la trajectoire (§ 4.1 : moyenne des 3 semaines qui précèdent l'affûtage), et non plus des 3 semaines d'avant chacune ;
-  - trajectoire (§ 4.1, 28 novembre 2026), comparée en distance : volume de la semaine à ± 10 % du visé ; sortie longue à − 15 % / + 5 % de la visée, sauf si son plafond de durée est atteint ; jamais plus de 110 % de la plus longue séance des 30 jours d'avant ; D+ de la sortie longue au moins 80 % du visé ;
-  - au moins une séance d'intensité modérée ou intense par semaine d'affûtage et de développement.
+  - trajectoire (§ 4.1, 28 novembre 2026), comparée en distance : volume de la semaine à ± 10 % du visé ; sortie longue à − 15 % / + 5 % de la visée, sauf si son plafond de durée est atteint ; jamais plus de 110 % de la plus longue séance des 30 jours d'avant (séances qui restent, proposition et courses ; pas les séances de l'IA du bloc, qui vont être remplacées) ; D+ de la sortie longue au moins 80 % du visé ;
+  - au moins une séance d'intensité modérée ou intense par semaine de base, de développement et d'affûtage.
 
   Les règles non respectées sont renvoyées à l'IA, en phrases courtes, pour qu'elle corrige.
 
@@ -523,22 +523,22 @@ Résultats attendus, trame :
 - Trail des Crêtes avancé au dim. 2 mai 2027 : alerte « Objectifs trop proches » (8 semaines) avec la suggestion de passer l'un en Préparatoire ; la seconde saison commence le lun. 8 mars, raccourcie.
 - Calendrier : le mardi 20 octobre sans fond (Entretien) ; le lun. 30 novembre en Base (préparation du Trail des Gorges), plus en affûtage de la Corrida de Noël.
 
-Résultats attendus, trajectoire (§ 4.1), préparation du Trail des Gorges (45 km, 2 100 m ; Base S1-S3, S5-S6 ; Allègement S4, S8, S12 ; Développement S7, S9-S11, S13-S14 ; Affûtage S15-S16), profil : 3 sorties, terrain Montagne, SL₀ 15 km, V₀ 30 km :
+Résultats attendus, trajectoire (§ 4.1), préparation du Trail des Gorges (45 km, 2 100 m ; Base S1-S3, S5-S6 ; Allègement S4, S8, S12 ; Développement S7, S9-S11, S13-S14 ; Affûtage S15-S16), profil : 3 sorties, terrain Montagne ; séances faites : 15 km au plus, V₀ 30 km ; SL₀ 21,1 km (le semi couru le 4 octobre) :
 
 | Semaine | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Sortie longue (km) | 16,5 | 18 | 19,5 | 10 | 21 | 23 | 25 | 17,5 | 27,5 | 30 | 32 | 22 | 34 | 36 | 18 | — |
-| D+ (m) | 420 | 500 | 580 | 40 | 670 | 780 | 900 | 630 | 1 050 | 1 210 | 1 360 | 930 | 1 510 | 1 680 | 840 | — |
-| Volume (km) | 33 | 36 | 39 | 27 | 42 | 46 | 50 | 35 | 55 | 60 | 64 | 44,5 | 68 | 72 | 35,5 | 25 |
+| Sortie longue (km) | 22 | 23,5 | 25 | 10 | 26,5 | 27,5 | 29 | 20 | 30,5 | 31,5 | 33 | 23 | 34,5 | 36 | 18 | — |
+| D+ (m) | 560 | 650 | 740 | 40 | 840 | 930 | 1 050 | 720 | 1 160 | 1 270 | 1 400 | 980 | 1 540 | 1 680 | 840 | — |
+| Volume (km) | 33 | 36 | 39,5 | 27,5 | 43 | 47 | 51,5 | 36 | 56,5 | 62 | 66 | 46 | 69 | 72 | 36 | 25 |
 
-- SLpic 36 km ; référence d'affûtage 61,5 km (44,5, 68, 72). S4 : la Corrida de Noël (10 km, 40 m) tient lieu de sortie longue.
+- SLpic 36 km ; référence d'affûtage 62,3 km (46, 69, 72). Avec une course courue de 24 km le 11 octobre et aucune séance faite : SL₀ 24 km, sortie longue de 25 km en S1. S4 : la Corrida de Noël (10 km, 40 m) tient lieu de sortie longue.
 - SL₀ de 40 km (visée atteinte d'emblée) : sorties longues 36 · 28,5 · 36 · 10 · 28,5 · 36 · 28,5 · 19,5 · 36 · 28,5 · 36 · 25 · 28,5 · 36 · 18.
 - Trail du Lac (dim. 15 novembre) : une Endurance le lundi 16 refusée, un Décrassage accepté ; une « Sortie longue » le samedi 14 refusée.
 - Calendrier, vue Mois et export : la carte d'une séance avec D+ porte « 620 m D+ » devant son détail.
 - Terrain Vallonné : D+ plafonné à 500 m dès la semaine 2. Terrain Pas de dénivelé : D+ à 0 (sauf une course de la semaine, son propre D+), au moins une séance de côtes par semaine de développement reste demandée.
 - 4 sorties : volume = sortie longue / 0,4, borné à 110 % de la semaine de charge d'avant (S1 : 33 km, S2 : 36 km, comme pour 3 sorties).
 - S4 réglée à la main en Affûtage : calculée en Allègement (sortie longue : la Corrida), message dans « Régler les phases ».
-- Garde-fous : une sortie longue de 26 km en S6 est refusée (plus de 110 % de la plus longue des 30 jours d'avant, 21 km) ; une semaine 15 sans séance d'intensité modérée ou intense est refusée ; la semaine 16 à 25 km passe (la course Objectif ne dispense pas du contrôle), à 37 km elle est refusée (plus de 59 % de 61,5 km).
+- Garde-fous, semaine S6 (47 km, sortie longue de 27,5 km et 930 m ; 26 km saisis le 6 décembre) : conforme, acceptée ; D+ de 300 m, 61,5 km, ou sortie longue de 30 km refusés ; sans séance modérée, refusée ; les 26 km en séance de l'IA du bloc (remplacée) ne comptent pas, une course courue de 26 km le 5 décembre compte. La semaine 16 à 25 km passe (la course Objectif ne dispense pas du contrôle), à 37 km elle est refusée (plus de 59 % de 62,3 km).
 - Sortie longue de 36 km au-delà de 4 h à l'allure du coureur : acceptée plus courte, à 4 h.
 
 Résultats attendus, vue d'ensemble (§ 5.1, depuis le 19 nov. 2026 ; ils remplacent ceux de la page d'avant ci-dessous, gardés pour les règles) :
