@@ -2,7 +2,8 @@
 /* Sous la carte Prochaine course : un titre en libellé, une ligne par repère (libellé discret, valeurs en Texte), la fiabilité en Texte discret. */
 .mt-meteo:empty { display: none; }
 .mt-meteo { display: flex; flex-direction: column; gap: 0.2rem; margin-top: 0.7rem; padding-top: 0.6rem; border-top: 1px solid var(--border); font-size: var(--t-second); }
-.mt-titre { margin-bottom: 0.1rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.mt-tete { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.mt-titre { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .mt-l { color: var(--text); }
 .mt-lib { color: var(--muted); }
 .mt-fiab { font-size: var(--t-petit); color: var(--muted); }
@@ -12,3 +13,12 @@
 .mt-heures summary { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 2rem; color: var(--muted); cursor: pointer; list-style: none; }
 .mt-heures summary::-webkit-details-marker { display: none; }
 .mt-heures ul { display: flex; flex-direction: column; gap: 0.15rem; margin: 0.2rem 0 0; padding: 0; list-style: none; color: var(--text); }
+/* Valeurs : icône dessinée puis chiffre, sans mot ; groupes séparés d'un espace, jamais coupés. */
+.mt-l { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.55rem; row-gap: 0.1rem; }
+.mt-v { display: inline-flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
+.mt-ico { flex: none; width: 1rem; height: 1rem; color: var(--muted); }
+.mt-disc { color: var(--muted); }
+.mt-flex { display: flex; align-items: flex-start; gap: 0.6rem; }
+.mt-lignes { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+.mt-heures li { display: flex; align-items: center; column-gap: 0.75rem; white-space: nowrap; }
+.mt-heures li .mt-lib { min-width: 2.4rem; }

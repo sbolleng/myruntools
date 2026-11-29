@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Préparation 3.23, trajectoire : course = sortie longue de sa semaine, lendemain en décrassage, alternance à 80 %, D+ sur les cartes (`proposer-seances` à recoller). Avant : météo dans la fiche de la course (Objectif 0.91).
+- Dernier lot : météo retouchée (Objectif 0.92 : prévision ou d'habitude, icônes, rond meteoblue, heure par heure sur une ligne). Avant : météo dans la fiche de la course (0.91).
 - En suspens : plafond de l'IA, droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : recoller `proposer-seances`, refaire et comparer le plan d'un pilote (n° 25) ; FC et plan (n° 22).

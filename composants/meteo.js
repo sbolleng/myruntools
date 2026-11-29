@@ -4,7 +4,8 @@
 // n° 21 à 25) et la fiche de la course, sous « Départ dans » (sans titre ; « Heure par heure » à déplier). Source : Open-Meteo, gratuit, sans clé.
 //   mrtMeteo.possible(c)      vrai pour une course à venir, datée au jour, avec ses coordonnées
 //   mrtMeteo.html(c)          la place de la météo (vide si elle n'est pas possible)
-//   mrtMeteo.remplir(el, c, { fiche })   lit et dessine : « D'habitude » (10 années passées), « Prévue » à partir de J-15, « Au sommet »
+//   mrtMeteo.remplir(el, c, { fiche })   lit et dessine : « Prévue » à partir de J-15, sinon « D'habitude » (10 années passées) ; « Au sommet » ;
+//                                         rond vers les prévisions détaillées (meteoblue)
 // Style : composants/meteo.css.
 (function () {
   const PREVISION = 'https://api.open-meteo.com/v1/forecast', ARCHIVES = 'https://archive-api.open-meteo.com/v1/archive';
@@ -20,9 +21,32 @@
   const degres = v => (Math.round(v) < 0 ? '−' + Math.abs(Math.round(v)) : String(Math.round(v))) + '°';
   const kmh = v => Math.round(v) + '\u00a0km/h'; // espaces insécables : « 20 km/h » ne se coupe pas
 
-  // Ciel en un mot, d'après le code météo (WMO) d'Open-Meteo.
-  const ciel = code => (code == null ? '' : code === 0 ? 'Ciel dégagé' : code <= 2 ? 'Peu nuageux' : code === 3 ? 'Couvert' : code <= 48 ? 'Brouillard' : code <= 57 ? 'Bruine'
-    : code <= 67 ? 'Pluie' : code <= 77 ? 'Neige' : code <= 82 ? 'Averses' : code <= 86 ? 'Averses de neige' : 'Orage');
+  // Icônes dessinées (trait fin, couleur du texte), à la place des mots : le nom reste lu par les lecteurs d'écran et au survol.
+  const NUAGE = 'M4.5 12h7a2.5 2.5 0 0 0 .3-5A3.5 3.5 0 0 0 5 6.2 2.9 2.9 0 0 0 4.5 12z';
+  const NUAGE_HAUT = 'M4.5 9.5h7a2.3 2.3 0 0 0 .2-4.6A3.3 3.3 0 0 0 5.3 4.1 2.7 2.7 0 0 0 4.5 9.5z';
+  const TRACES = {
+    soleil: 'M11 8a3 3 0 1 1-6 0a3 3 0 1 1 6 0M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9',
+    eclaircies: 'M5.5 1.8v1M2 5.3h1M3 2.8l.7.7M8 2.8l-.7.7M3.8 7a2 2 0 0 1 3.4-2.3' + 'M5.5 13.5h6.2a2.2 2.2 0 0 0 .3-4.4A3.1 3.1 0 0 0 6.2 8.3 2.6 2.6 0 0 0 5.5 13.5z',
+    nuage: NUAGE,
+    brouillard: 'M3 5.5h10M2 8.5h12M4 11.5h8',
+    pluie: NUAGE_HAUT + 'M6 12l-.8 2M9 12l-.8 2M12 12l-.8 2',
+    neige: NUAGE_HAUT + 'M6 12.5v.01M9 13.5v.01M12 12.5v.01',
+    orage: NUAGE_HAUT + 'M9 10.5l-1.6 2.3h2.2l-1.6 2.2',
+    goutte: 'M8 2.2c2.6 3 4 5 4 7a4 4 0 0 1-8 0c0-2 1.4-4 4-7z',
+    vent: 'M2 6h8.5a2 2 0 1 0-2-2M2 10h10a2 2 0 1 1-2 2M2 8h5'
+  };
+  const ico = (nom, titre) => '<svg class="mt-ico" viewBox="0 0 16 16" role="img" aria-label="' + esc(titre) + '"><title>' + esc(titre) + '</title><path d="' + TRACES[nom] +
+    '" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // Ciel d'après le code météo (WMO) d'Open-Meteo : son icône, son nom en titre.
+  const ciel = code => (code == null ? null : code === 0 ? ['soleil', 'Ciel dégagé'] : code <= 2 ? ['eclaircies', 'Peu nuageux'] : code === 3 ? ['nuage', 'Couvert'] : code <= 48 ? ['brouillard', 'Brouillard']
+    : code <= 57 ? ['pluie', 'Bruine'] : code <= 67 ? ['pluie', 'Pluie'] : code <= 77 ? ['neige', 'Neige'] : code <= 82 ? ['pluie', 'Averses'] : code <= 86 ? ['neige', 'Averses de neige'] : ['orage', 'Orage']);
+  const icoCiel = c => (c ? ico(c[0], c[1]) : '');
+  const icoPluie = ico('goutte', 'Pluie'), icoVent = ico('vent', 'Vent');
+  // Prévisions détaillées, sur un site extérieur : au point du départ.
+  const lienDetail = c => 'https://www.meteoblue.com/fr/meteo/semaine/' + Math.abs(Number(c.latitude)).toFixed(3) + (Number(c.latitude) >= 0 ? 'N' : 'S') +
+    Math.abs(Number(c.longitude)).toFixed(3) + (Number(c.longitude) >= 0 ? 'E' : 'W');
+  const NUAGE_ROND = '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="' + NUAGE + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const rond = c => '<a class="mrt-rond mt-rond" href="' + esc(lienDetail(c)) + '" target="_blank" rel="noopener" aria-label="Prévisions détaillées (meteoblue)" title="Prévisions détaillées (meteoblue)">' + NUAGE_ROND + '</a>';
 
   const possible = c => !!c && c.etat === 'a_venir' && !!c.date && !c.date_approx && c.latitude != null && c.longitude != null && c.date >= aujourdhui();
 
@@ -134,21 +158,20 @@
   }
 
   // ----- Dessin -----
-  const ligne = (lib, txt, classe) => '<p class="mt-l' + (classe ? ' ' + classe : '') + '"><span class="mt-lib">' + lib + '</span> <span>' + txt + '</span></p>';
-  const textePrevu = (p, h) => [p.ciel, h ? degres(p.temp) + (p.ressenti != null && Math.round(p.ressenti) !== Math.round(p.temp) ? ' (ressenti ' + degres(p.ressenti) + ')' : '') : degres(p.min) + ' à ' + degres(p.max),
-    'pluie ' + Math.round(p.pluie) + '\u00a0%', 'vent ' + kmh(p.vent) + (p.rafales > p.vent + 10 ? ', rafales\u00a0' + Math.round(p.rafales) : '')].filter(Boolean).map(esc).join(' · ');
-  const texteHab = r => esc('le plus souvent ' + degres(r.min) + ' à ' + degres(r.max)) + ' · pluie ' + r.pluie + ' jour' + (r.pluie > 1 ? 's' : '') + ' sur 10 · vent ' + esc(kmh(r.vent));
-  const texteSommet = (p, r) => (p ? esc(degres(p.temp != null ? p.temp : p.min) + ' · vent ' + kmh(p.vent)) : r ? esc('le plus souvent ' + degres(r.min) + ' à ' + degres(r.max)) : '');
-  function fiabilite(c, p) {
-    const n = joursAvant(c.date), q = new Date(p.quand), heure = F().heure(pad(q.getHours()) + ':' + pad(q.getMinutes()));
-    if (n >= 8) return 'Tendance à ' + n + ' jours, encore incertaine';
-    if (n >= 2) return 'Prévision du ' + F().date(isoDe(q), { semaine: true, annee: false }) + ' à ' + heure;
-    return 'Mise à jour à ' + heure;
-  }
-
+  const ligne = (lib, html) => '<p class="mt-l"><span class="mt-lib">' + lib + '</span> ' + html + '</p>';
+  const temps = (p, h) => (h ? esc(degres(p.temp)) + (p.ressenti != null && Math.round(p.ressenti) !== Math.round(p.temp) ? ' <span class="mt-disc">(ressenti ' + esc(degres(p.ressenti)) + ')</span>' : '') : esc(degres(p.min) + ' à ' + degres(p.max)));
+  const pluieVent = (pluie, vent, rafales) => '<span class="mt-v">' + icoPluie + esc(pluie) + '</span><span class="mt-v">' + icoVent + esc(kmh(vent)) +
+    (rafales ? ' <span class="mt-disc">rafales ' + Math.round(rafales) + '</span>' : '') + '</span>';
+  const textePrevu = (p, h) => '<span class="mt-v">' + icoCiel(p.ciel) + temps(p, h) + '</span>' + pluieVent(Math.round(p.pluie) + ' %', p.vent, p.rafales > p.vent + 10 ? p.rafales : 0);
+  const texteHab = r => '<span class="mt-v">' + esc(degres(r.min) + ' à ' + degres(r.max)) + '</span>' + pluieVent(r.pluie + ' jour' + (r.pluie > 1 ? 's' : '') + ' sur 10', r.vent, 0);
+  const texteSommet = (p, r) => (p ? '<span class="mt-v">' + esc(degres(p.temp != null ? p.temp : p.min)) + '</span><span class="mt-v">' + icoVent + esc(kmh(p.vent)) + '</span>'
+    : r ? '<span class="mt-v">' + esc(degres(r.min) + ' à ' + degres(r.max)) + '</span>' : '');
+  // Seule la tendance (J-15 à J-8) est signalée ; ensuite, la prévision se lit sans mention.
+  const tendance = c => { const n = joursAvant(c.date); return n >= 8 ? '<p class="mt-fiab">Tendance à ' + n + ' jours, encore incertaine</p>' : ''; };
   // « Heure par heure » (fiche de la course) : une ligne par heure de la course, repliée.
   const heureParHeure = P => '<details class="mt-heures mrt-deroule"><summary>' + window.mrtIcone.chevron + 'Heure par heure</summary><ul>' +
-    P.heures.map(x => '<li><span class="mt-lib">' + esc(F().heure(pad(x.h) + ':00')) + '</span> ' + esc([x.ciel, degres(x.temp), 'pluie ' + Math.round(x.pluie) + '\u00a0%', 'vent ' + kmh(x.vent)].join(' · ')) + '</li>').join('') + '</ul></details>';
+    P.heures.map(x => '<li><span class="mt-lib">' + esc(F().heure(pad(x.h) + ':00')) + '</span><span class="mt-v">' + icoCiel(x.ciel) + esc(degres(x.temp)) + '</span>' +
+      pluieVent(Math.round(x.pluie) + ' %', x.vent, 0) + '</li>').join('') + '</ul></details>';
 
   const derniers = new Map(); // dernier dessin par course et par place : une page redessinée ne repart pas de rien
   async function remplir(el, c, opts) {
@@ -156,28 +179,27 @@
     const fiche = !!(opts && opts.fiche), cleDessin = c.id + (fiche ? '|fiche' : '');
     if (derniers.has(cleDessin)) el.innerHTML = derniers.get(cleDessin);
     const h = heures(c), depart = { lat: Number(c.latitude), lon: Number(c.longitude), alt: null };
-    // Dans la fiche, l'heure de départ est sur la ligne du dessus : pas de titre.
-    const titre = fiche ? '' : '<p class="mt-titre">' + (h ? 'Météo au départ · ' + esc(F().heure(String(c.heure).slice(0, 5))) : 'Météo du jour') + '</p>';
     el.dataset.course = c.id;
     const avecPrev = joursAvant(c.date) <= HORIZON;
-    const [hab, prev, haut] = await Promise.allSettled([habituel(c, depart), avecPrev ? prevision(c, depart) : Promise.resolve(null), sommet(c).catch(() => null)]);
+    // Soit la prévision (à partir de J-15), soit « D'habitude » : les archives ne servent qu'avant, ou si la prévision manque.
+    const [prev, haut] = await Promise.allSettled([avecPrev ? prevision(c, depart) : Promise.resolve(null), sommet(c).catch(() => null)]);
+    const P = prev.status === 'fulfilled' ? prev.value : null;
+    const hab = P ? null : await habituel(c, depart).catch(() => null);
     const pointHaut = haut.status === 'fulfilled' ? haut.value : null;
-    let habHaut = null, prevHaut = null;
-    if (pointHaut) {
-      const r = await Promise.allSettled([avecPrev ? prevision(c, pointHaut) : Promise.resolve(null), avecPrev ? Promise.resolve(null) : habituel(c, pointHaut)]);
-      prevHaut = r[0].status === 'fulfilled' ? r[0].value : null; habHaut = r[1].status === 'fulfilled' ? r[1].value : null;
-    }
+    let sHaut = null;
+    if (pointHaut) sHaut = await (P ? prevision(c, pointHaut) : habituel(c, pointHaut)).catch(() => null);
     if (!el.isConnected || el.dataset.course !== c.id) return;
-    const H = hab.status === 'fulfilled' ? hab.value : null, P = prev.status === 'fulfilled' ? prev.value : null;
-    const erreur = (avecPrev && !P) || (!avecPrev && !H);
-    const ouvert = !!el.querySelector('.mt-heures[open]');
-    const html = titre +
-      (P ? ligne('Prévue', textePrevu(P, h)) : '') +
-      (pointHaut && (prevHaut || habHaut) ? ligne('Au sommet (' + esc(F().nombre(pointHaut.alt)) + ' m)', texteSommet(prevHaut, habHaut)) : '') +
-      (H ? ligne('D\'habitude', texteHab(H)) : '') +
-      (P ? '<p class="mt-fiab">' + esc(fiabilite(c, P)) + '</p>' : '') +
-      (fiche && P && P.heures && P.heures.length > 1 ? heureParHeure(P) : '') +
+    const erreur = (avecPrev && !P) || (!P && !hab);
+    const lignes = (P ? ligne('Prévue', textePrevu(P, h)) : '') +
+      (pointHaut && sHaut ? ligne('Au sommet (' + esc(F().nombre(pointHaut.alt)) + ' m)', P ? texteSommet(sHaut, null) : texteSommet(null, sHaut)) : '') +
+      (!P && hab ? ligne('D\'habitude', texteHab(hab)) : '') +
+      (P ? tendance(c) : '') +
       (erreur ? '<p class="mt-fiab">Météo indisponible pour l\'instant</p>' : '');
+    const ouvert = !!el.querySelector('.mt-heures[open]');
+    // Carte : le titre et le rond des prévisions détaillées sur une ligne ; fiche : pas de titre (l'heure est au-dessus), le rond à droite des lignes.
+    const html = fiche
+      ? '<div class="mt-flex"><div class="mt-lignes">' + lignes + '</div>' + rond(c) + '</div>' + (P && P.heures && P.heures.length > 1 ? heureParHeure(P) : '')
+      : '<div class="mt-tete"><p class="mt-titre">' + (h ? 'Météo au départ · ' + esc(F().heure(String(c.heure).slice(0, 5))) : 'Météo du jour') + '</p>' + rond(c) + '</div>' + lignes;
     el.innerHTML = html;
     if (ouvert && el.querySelector('.mt-heures')) el.querySelector('.mt-heures').open = true;
     derniers.set(cleDessin, html);

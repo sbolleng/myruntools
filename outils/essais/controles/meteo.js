@@ -7,7 +7,10 @@ const TRACE = '<?xml version="1.0"?><gpx version="1.1" creator="essai"><trk><trk
   [[45.0, 6.0, 900], [45.01, 6.0, 1100], [45.02, 6.01, 1450], [45.01, 6.02, 1200], [45.0, 6.0, 900]].map(p => '<trkpt lat="' + p[0] + '" lon="' + p[1] + '"><ele>' + p[2] + '</ele></trkpt>').join('') +
   '</trkseg></trk></gpx>';
 const quand = iso => ({ fuseau: 'Europe/Paris', maintenant: new Date(iso) });
-const texte = p => p.evaluate(() => [...document.querySelectorAll('.mt-meteo p')].map(x => x.innerText.replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim()));
+// Texte d'une ligne : chaque icône lue par son nom entre crochets, chaque valeur séparée d'une espace.
+const lu = sel => p => p.evaluate(s => [...document.querySelectorAll(s)].map(x => { const c = x.cloneNode(true); c.querySelectorAll('svg').forEach(v => v.replaceWith('[' + (v.getAttribute('aria-label') || '') + ']')); c.querySelectorAll('.mt-v, .mt-lib').forEach(v => v.append(' '));
+  return c.textContent.replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim(); }), sel);
+const texte = lu('.mt-meteo p'), heures = lu('.mt-heures li');
 
 module.exports = {
   async meteo(nav, db0) {
@@ -22,7 +25,7 @@ module.exports = {
     let d = jeu();
     let { p, ctx, erreurs } = await ouvrir(nav, 'index.html', 390, d, {}, quand('2026-10-20T10:00:00+02:00'));
     await p.waitForSelector('.mt-meteo .mt-l');
-    pb.push(egal(['MÉTÉO AU DÉPART · 9 H', 'Au sommet (1 450 m) le plus souvent −5° à 3°', 'D\'habitude le plus souvent 1° à 9° · pluie 3 jours sur 10 · vent 15 km/h'], await texte(p),
+    pb.push(egal(['Météo au départ · 9 h', 'Au sommet (1 450 m) −5° à 3°', 'D\'habitude 1° à 9° [Pluie]3 jours sur 10 [Vent]15 km/h'], await texte(p),
       '26 jours avant : « D\'habitude » seul (pas de prévision avant J-15), au départ et au sommet'));
     pb.push(egal([20, 0], [d.meteo.appels.filter(u => /archive/.test(u)).length, d.meteo.appels.filter(u => /forecast/.test(u)).length], 'archives : 10 années, au départ et au sommet ; aucune prévision'));
     const garde = await p.evaluate(() => localStorage.getItem('mrt-meteo-hab'));
@@ -38,30 +41,31 @@ module.exports = {
     d = jeu();
     ({ p, ctx } = await ouvrir(nav, 'index.html', 390, d, {}, quand('2026-10-31T10:00:00+01:00')));
     await p.waitForSelector('.mt-meteo .mt-fiab');
-    const t = await texte(p);
-    pb.push(egal(['Prévue Couvert · 4° (ressenti 0°) · pluie 40 % · vent 20 km/h, rafales 45', 'Au sommet (1 450 m) −3° · vent 45 km/h', 'Tendance à 15 jours, encore incertaine'], [t[1], t[2], t[4]],
-      '15 jours avant : prévision au départ et au sommet, pluie la plus forte sur la durée prévue, tendance'));
+    pb.push(egal([['Météo au départ · 9 h', 'Prévue [Couvert]4° (ressenti 0°) [Pluie]40 % [Vent]20 km/h rafales 45', 'Au sommet (1 450 m) −3° [Vent]45 km/h', 'Tendance à 15 jours, encore incertaine'], 0,
+      'https://www.meteoblue.com/fr/meteo/semaine/45.000N6.000E'], [await texte(p), d.meteo.appels.filter(u => /archive/.test(u)).length, await p.getAttribute('.mt-meteo .mt-rond', 'href')],
+      '15 jours avant : la prévision remplace « D\'habitude » (aucune archive lue), icônes à la place des mots, pluie la plus forte sur la durée prévue, tendance ; rond vers les prévisions détaillées'));
     await ctx.close();
     // Le 9 nov. (6 j) : « Prévision du … » ; le 14 nov. : « Mise à jour à … ».
     ({ p, ctx } = await ouvrir(nav, 'index.html', 390, jeu(), {}, quand('2026-11-09T10:00:00+01:00')));
-    await p.waitForSelector('.mt-meteo .mt-fiab');
-    pb.push(egal('Prévision du lun. 9 nov. à 10 h', (await texte(p)).pop(), '6 jours avant : « Prévision du … »'));
+    await p.waitForSelector('.mt-meteo .mt-l');
+    pb.push(egal([0, 0], [await p.locator('.mt-meteo .mt-fiab').count(), await p.locator('.mt-meteo p:has-text("habitude")').count()], '6 jours avant : ni horodatage ni « D\'habitude »'));
     await ctx.close();
     ({ p, ctx } = await ouvrir(nav, 'index.html', 390, jeu(), { 'mrt-jourj': id(1) + '|2026-11-14' }, quand('2026-11-14T07:40:00+01:00')));
-    await p.waitForSelector('.mt-meteo .mt-fiab');
-    pb.push(egal('Mise à jour à 7 h 40', (await texte(p)).pop(), 'la veille : « Mise à jour à … »'));
+    await p.waitForSelector('.mt-meteo .mt-l');
+    pb.push(egal([0, 0], [await p.locator('.mt-meteo .mt-fiab').count(), await p.locator('.mt-meteo p:has-text("habitude")').count()], 'la veille : la prévision seule, sans horodatage'));
     await ctx.close();
 
     // Fiche de la course, le 9 nov. : ligne « Météo » sous « Départ dans », sans titre ; « Heure par heure » repliée (9 h, 10 h, 11 h).
     ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(1), 390, jeu(), {}, quand('2026-11-09T10:00:00+01:00')));
     await p.waitForSelector('.pc-fiche .mt-meteo .mt-l');
     const libs = await p.evaluate(() => [...document.querySelectorAll('.pc-fiche > .ob-ligne > .ob-lib')].map(x => x.textContent.trim()));
-    pb.push(egal([true, 0, false, ['9 h Couvert · 4° · pluie 10 % · vent 20 km/h', '10 h Couvert · 4° · pluie 40 % · vent 20 km/h', '11 h Couvert · 4° · pluie 10 % · vent 20 km/h']],
+    pb.push(egal([true, 0, false, ['9 h [Couvert]4° [Pluie]10 % [Vent]20 km/h', '10 h [Couvert]4° [Pluie]40 % [Vent]20 km/h', '11 h [Couvert]4° [Pluie]10 % [Vent]20 km/h'], 1],
       [libs.indexOf('Météo') === libs.indexOf('Départ dans') + 1, await p.locator('.pc-fiche .mt-titre').count(), await p.evaluate(() => document.querySelector('.mt-heures').open),
-        await p.evaluate(() => [...document.querySelectorAll('.mt-heures li')].map(x => x.textContent.replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim()))],
+        await heures(p), await p.locator('.pc-fiche .mt-rond').count()],
       'fiche : « Météo » sous « Départ dans », sans titre ; « Heure par heure » repliée, une ligne par heure de la course'));
     await p.click('.mt-heures summary');
-    pb.push(egal([true, []], [await p.evaluate(() => document.querySelector('.mt-heures').open), erreurs], 'fiche : un toucher déplie l\'heure par heure ; pas d\'erreur'));
+    pb.push(egal([true, true, []], [await p.evaluate(() => document.querySelector('.mt-heures').open), await p.evaluate(() => [...document.querySelectorAll('.mt-heures li')].every(l => l.getBoundingClientRect().height < 30)), erreurs],
+      'fiche : un toucher déplie l\'heure par heure, une ligne par heure sur téléphone ; pas d\'erreur'));
     await ctx.close();
 
     // Service en erreur : « Météo indisponible pour l'instant », « D'habitude » gardé reste affiché.
