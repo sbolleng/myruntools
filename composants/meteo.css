@@ -6,3 +6,9 @@
 .mt-l { color: var(--text); }
 .mt-lib { color: var(--muted); }
 .mt-fiab { font-size: var(--t-petit); color: var(--muted); }
+/* Dans la fiche de la course : une ligne « Météo » comme les autres, sans filet ; « Heure par heure » repliée dessous. */
+.pc-fiche .mt-meteo { margin: 0; padding: 0; border: 0; }
+.mt-heures { margin-top: 0.2rem; }
+.mt-heures summary { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 2rem; color: var(--muted); cursor: pointer; list-style: none; }
+.mt-heures summary::-webkit-details-marker { display: none; }
+.mt-heures ul { display: flex; flex-direction: column; gap: 0.15rem; margin: 0.2rem 0 0; padding: 0; list-style: none; color: var(--text); }

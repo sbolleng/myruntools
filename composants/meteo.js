@@ -1,10 +1,10 @@
 // ===== Météo d'une course (Objectif, § 5.4) =====
 //
 // Un seul composant, à deux places : la carte Prochaine course d'En un coup d'œil (spécification générale, § 5 bis,
-// n° 21 à 25) et, plus tard, la fiche de la course. Source : Open-Meteo, gratuit, sans clé.
+// n° 21 à 25) et la fiche de la course, sous « Départ dans » (sans titre ; « Heure par heure » à déplier). Source : Open-Meteo, gratuit, sans clé.
 //   mrtMeteo.possible(c)      vrai pour une course à venir, datée au jour, avec ses coordonnées
 //   mrtMeteo.html(c)          la place de la météo (vide si elle n'est pas possible)
-//   mrtMeteo.remplir(el, c)   lit et dessine : « D'habitude » (10 années passées), « Prévue » à partir de J-15, « Au sommet »
+//   mrtMeteo.remplir(el, c, { fiche })   lit et dessine : « D'habitude » (10 années passées), « Prévue » à partir de J-15, « Au sommet »
 // Style : composants/meteo.css.
 (function () {
   const PREVISION = 'https://api.open-meteo.com/v1/forecast', ARCHIVES = 'https://archive-api.open-meteo.com/v1/archive';
@@ -104,7 +104,9 @@
         min: Math.min(...vals('temperature_2m')), max: Math.max(...vals('temperature_2m')),
         pluie: Math.max(...vals('precipitation_probability')),
         vent: dep != null ? H.wind_speed_10m[dep] : vals('wind_speed_10m').reduce((s, v) => s + v, 0) / dans.length,
-        rafales: Math.max(...vals('wind_gusts_10m'))
+        rafales: Math.max(...vals('wind_gusts_10m')),
+        // Heure par heure, sur la durée prévue (la journée sans heure de départ).
+        heures: dans.map(i => ({ h: Number(H.time[i].slice(11, 13)), ciel: ciel(H.weather_code[i]), temp: H.temperature_2m[i], pluie: H.precipitation_probability[i], vent: H.wind_speed_10m[i] }))
       };
     });
     prevues.set(cle, { quand: Date.now(), promesse });
@@ -144,12 +146,18 @@
     return 'Mise à jour à ' + heure;
   }
 
-  const derniers = new Map(); // dernier dessin par course : une page redessinée ne repart pas de rien
-  async function remplir(el, c) {
+  // « Heure par heure » (fiche de la course) : une ligne par heure de la course, repliée.
+  const heureParHeure = P => '<details class="mt-heures mrt-deroule"><summary>' + window.mrtIcone.chevron + 'Heure par heure</summary><ul>' +
+    P.heures.map(x => '<li><span class="mt-lib">' + esc(F().heure(pad(x.h) + ':00')) + '</span> ' + esc([x.ciel, degres(x.temp), 'pluie ' + Math.round(x.pluie) + '\u00a0%', 'vent ' + kmh(x.vent)].join(' · ')) + '</li>').join('') + '</ul></details>';
+
+  const derniers = new Map(); // dernier dessin par course et par place : une page redessinée ne repart pas de rien
+  async function remplir(el, c, opts) {
     if (!el || !possible(c)) { if (el) el.remove(); return; }
-    if (derniers.has(c.id)) el.innerHTML = derniers.get(c.id);
+    const fiche = !!(opts && opts.fiche), cleDessin = c.id + (fiche ? '|fiche' : '');
+    if (derniers.has(cleDessin)) el.innerHTML = derniers.get(cleDessin);
     const h = heures(c), depart = { lat: Number(c.latitude), lon: Number(c.longitude), alt: null };
-    const titre = '<p class="mt-titre">' + (h ? 'Météo au départ · ' + esc(F().heure(String(c.heure).slice(0, 5))) : 'Météo du jour') + '</p>';
+    // Dans la fiche, l'heure de départ est sur la ligne du dessus : pas de titre.
+    const titre = fiche ? '' : '<p class="mt-titre">' + (h ? 'Météo au départ · ' + esc(F().heure(String(c.heure).slice(0, 5))) : 'Météo du jour') + '</p>';
     el.dataset.course = c.id;
     const avecPrev = joursAvant(c.date) <= HORIZON;
     const [hab, prev, haut] = await Promise.allSettled([habituel(c, depart), avecPrev ? prevision(c, depart) : Promise.resolve(null), sommet(c).catch(() => null)]);
@@ -162,14 +170,17 @@
     if (!el.isConnected || el.dataset.course !== c.id) return;
     const H = hab.status === 'fulfilled' ? hab.value : null, P = prev.status === 'fulfilled' ? prev.value : null;
     const erreur = (avecPrev && !P) || (!avecPrev && !H);
+    const ouvert = !!el.querySelector('.mt-heures[open]');
     const html = titre +
       (P ? ligne('Prévue', textePrevu(P, h)) : '') +
       (pointHaut && (prevHaut || habHaut) ? ligne('Au sommet (' + esc(F().nombre(pointHaut.alt)) + ' m)', texteSommet(prevHaut, habHaut)) : '') +
       (H ? ligne('D\'habitude', texteHab(H)) : '') +
       (P ? '<p class="mt-fiab">' + esc(fiabilite(c, P)) + '</p>' : '') +
+      (fiche && P && P.heures && P.heures.length > 1 ? heureParHeure(P) : '') +
       (erreur ? '<p class="mt-fiab">Météo indisponible pour l\'instant</p>' : '');
     el.innerHTML = html;
-    derniers.set(c.id, html);
+    if (ouvert && el.querySelector('.mt-heures')) el.querySelector('.mt-heures').open = true;
+    derniers.set(cleDessin, html);
   }
 
   window.mrtMeteo = {
