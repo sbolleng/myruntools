@@ -43,6 +43,22 @@
 .lg-impose { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
 .lg-equip { font-size: var(--t-second); color: var(--muted); }
 @media (hover: hover) { .lg-art-l:hover .lg-art-nom { color: var(--accent); } }
+/* Liste du matos (29 nov. 2026) : la case Pris seule, puis le nom (et Imposé, l'équipement) ; toucher le nom ouvre la petite feuille (chevron ›). */
+.lg-art-case { display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; min-height: 2rem; margin-left: -0.4rem; cursor: pointer; }
+.lg-art-ouvrir { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.7rem; min-height: 2rem; cursor: pointer; }
+.lg-art-ouvrir .lg-art-chev { margin-left: auto; }
+.lg-art-chev { flex: none; display: inline-flex; color: var(--muted); }
+.lg-art-chev .mrt-ico { width: 0.85rem; height: 0.85rem; }
+@media (hover: hover) { .lg-art-ouvrir:hover .lg-art-nom, .lg-eq-l:hover > span:first-child { color: var(--accent); } }
+.lg-art-ouvrir:focus-visible, .lg-eq-l:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.lg-eq-l { cursor: pointer; }
+/* Petite feuille d'un article ou d'un équipement : titre et croix en haut, champs, « Enregistrer », puis l'action Danger seule en bas. */
+.lg-feuille .pc-barre { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.lg-feuille-t { font-size: var(--t-nom); font-weight: 600; }
+.lg-feuille-c { padding-top: 0.4rem; }
+.lg-feuille .lg-form { display: flex; flex-direction: column; gap: 0.8rem; margin: 0; padding: 0; background: none; }
+.lg-feuille-act { display: inline-flex; align-items: center; gap: 0.5rem; }
+.lg-feuille .lg-bas-seul { margin-top: 0.8rem; }
 
 /* Mode jour J : la liste seule, plein écran, grandes cases (au-dessus de la feuille d'une course, sous les confirmations). */
 .lg-jourj { position: fixed; inset: 0; z-index: 300; display: flex; flex-direction: column; background: var(--bg); color: var(--text); }

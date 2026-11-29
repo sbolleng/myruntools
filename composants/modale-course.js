@@ -164,6 +164,8 @@
 
     // Retour du navigateur ou du téléphone : ferme la modale ; en avant, la rouvre.
     window.addEventListener('popstate', e => {
+      // Une petite feuille (logistique.js) est ouverte, ou vient de retirer son entrée d'historique : ce retour est le sien.
+      if (window.mrtFeuilleOuverte || window.mrtRetourAvale) { window.mrtRetourAvale = false; return; }
       const etat = e.state;
       // En édition, le retour fait comme « Annuler » : la feuille reste, son entrée d'historique est remise.
       if (voile && saisie) { if (poussee) historique('pushState', id, ''); saisie.annuler(); return; }

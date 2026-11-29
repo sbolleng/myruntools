@@ -1,6 +1,6 @@
 # Logistique d'une course · spécification fonctionnelle
 
-Version 0.9 · 28 novembre 2026 · [Retour au sommaire](README.md) · Matos : « Ranger dans » (groupe) et « Imposé » choisis au-dessus du champ, avant l'ajout ; départ sans coordonnées : cherchées d'après le lieu ; la carte reste sous la barre fixe de la feuille.
+Version 0.10 · 29 novembre 2026 · [Retour au sommaire](README.md) · Matos et Mon matériel : plus de crayon ni de poubelle par ligne ; toucher la ligne ouvre une petite feuille (Enregistrer en haut, Retirer ou Supprimer seul en bas).
 
 ## 1. Rôle
 
@@ -57,8 +57,12 @@ Matos  1 / 2 pris                            [Jour J] (19, page)
 (42) [Ajouter un article : frontale, veste…   ]
 Ranger dans (En course)(Avant-après)(Autres)  [ ] Imposé    (61)
 EN COURSE
- [x] Frontale  IMPOSÉ  Petzl Actik              (✎) (🗑)   (59, 60)
-     (crayon : Nom [ ] · (En course)(Avant-après)(Autres) · [x] Imposé · [Équipement ▾])
+ [x] Frontale  IMPOSÉ  Petzl Actik                     ›   (59) toucher le nom : la petite feuille (62)
+
+(62) Petite feuille « Modifier l'article »          [Enregistrer] (×)
+     (60) Nom [ Frontale ] · Ranger dans (En course)(Avant-après)(Autres)
+          [x] Imposé · Équipement [ Petzl Actik ▾ ]
+     (63) [🗑 Retirer de la course]   seul en bas
 ────────────────────────────────────────────
 Notes complémentaires                            (25)
 ```
@@ -90,8 +94,10 @@ Carte dépliée (crayon) :
 | 53, 54, 55 | Mode, Aller-retour, État | Listes et case à cocher, sur une ligne. |
 | 56 | Supprimer ce logement, ce transport | Lien en Alerte, après confirmation. Page : effectif aussitôt ; fiche : à « Enregistrer ». |
 | 57, 58 | Titres et filets | Titres de section (gras) ; un filet entre deux rubriques. |
-| 59 | Ligne d'un article | Case « Pris », nom, « Imposé » s'il l'est, équipement choisi, crayon, poubelle (« Retirer » : sort de la course, reste au catalogue). |
-| 60 | Réglages d'un article | Au crayon : nom (renommer l'article au catalogue), groupe (En course, Avant-après, Autres), Imposé, équipement (s'il en existe un du type évoqué par le nom). |
+| 59 | Ligne d'un article | Case « Pris » (seule cible pour cocher), puis le nom, « Imposé » s'il l'est, l'équipement choisi et un chevron › ; toucher le nom (ou Entrée) ouvre la petite feuille de l'article (29 nov. 2026 : plus de crayon ni de poubelle par ligne). |
+| 60 | Réglages d'un article | Dans la petite feuille : nom (renommer l'article au catalogue), Ranger dans (En course, Avant-après, Autres), Imposé, équipement (s'il en existe un du type évoqué par le nom). |
+| 62 | Petite feuille d'un article | Glisse du bas sur téléphone, centrée sur ordinateur, par-dessus la liste, qui garde sa place. Titre « Modifier l'article », « Enregistrer » (principal) et la croix en haut. Page : enregistré aussitôt en base ; fiche : avec la fiche. Se ferme par la croix, Échap, un toucher à côté ou le retour du téléphone, sans fermer la page de la course. |
+| 63 | Retirer de la course | Bouton Danger, seul en bas de la feuille ; confirmation « Retirer « Frontale » de cette course ? Il reste dans ton catalogue. ». |
 
 **Confirmer** (État → Confirmé) quand d'autres cartes de la rubrique sont en Option : « Passer les autres logements en option en Non retenu ? ». « Passer en Non retenu » : elles disparaissent de la page (visibles dans la fiche, récupérables) ; « Les garder » (choisi d'office, Échap) : elles restent, en tirets. Plusieurs cartes confirmées sont possibles.
 
@@ -103,7 +109,7 @@ De J-5 au jour de la course, le bloc « Prochaine course » s'intitule **Ta cour
 
 ### 3.4 Mon matériel (dans Mon profil)
 
-Une section de la page Mon profil : chaussures, bâtons, sac, frontale, montre ; une ligne par équipement (marque, modèle, surnom, en service ou retiré). Chaque ligne a un crayon (rond) qui l'ouvre en modification ; sous la liste, à gauche, « + Ajouter un équipement » (bouton secondaire). Kilomètres seulement pour les chaussures (`km_depart`, `km_limite`) ; le cumul depuis le Palmarès et Strava viendra plus tard.
+Une section de la page Mon profil : chaussures, bâtons, sac, frontale, montre ; une ligne par équipement (marque, modèle, surnom, en service ou retiré). Toucher une ligne (chevron ›) ouvre la même petite feuille que le matos, « Modifier l'équipement » : type, marque, modèle, surnom, kilomètres, en service, « Enregistrer » en haut, « Supprimer » seul en bas (avec confirmation) ; sous la liste, à gauche, « + Ajouter un équipement » (bouton secondaire) ouvre la feuille « Ajouter un équipement ». Kilomètres seulement pour les chaussures (`km_depart`, `km_limite`) ; le cumul depuis le Palmarès et Strava viendra plus tard.
 
 ## 4. Catalogue de départ
 
@@ -132,7 +138,7 @@ Banc d'essai, groupe `logistique` : course « Trail des Gorges » (dossard 58 �
 4. Carte : un drapeau, deux maisons ; survol d'un logement : son repère s'allume.
 5. Confirmer le premier : « Passer les autres logements en option en Non retenu ? » ; « Les garder » : confirmé + option ; total 238 €.
 6. « Annuler » une carte modifiée : rien n'est enregistré.
-7. Matos : « Ranger dans » En course et « Imposé » cochés avant la saisie : Frontale ajoutée en En course, imposée ; autocomplétion ; « Frontale » et « Gants » ajoutés aussitôt ; crayon et poubelle par ligne ; au crayon, groupe, Imposé, équipement, nom (« Gants chauds ») enregistrés aussitôt ; poubelle : sorti de la course, gardé au catalogue ; case Pris enregistrée ; « Jour J ».
+7. Matos : « Ranger dans » En course et « Imposé » cochés avant la saisie : Frontale ajoutée en En course, imposée ; autocomplétion ; « Frontale » et « Gants » ajoutés aussitôt ; plus de crayon ni de poubelle par ligne ; toucher le nom ouvre la petite feuille : groupe, Imposé, équipement, nom (« Gants chauds ») enregistrés par « Enregistrer » ; Échap ferme la feuille seule ; « Retirer de la course », après confirmation : sorti de la course, gardé au catalogue ; case Pris enregistrée ; « Jour J ».
 8. Crayon de la page, Logistique à l'écran : la fiche s'ouvre sur Logistique ; mêmes titres ; « Notes complémentaires » ; un seul bouton principal.
 9. Fiche : avion aller-retour (retour présaisi, un seul prix) et voiture (sans heures) en option ; confirmer l'avion, « Passer en Non retenu » ; « Enregistrer » : avion confirmé, voiture non retenue.
 10. Page : total 338 €, détail avec « En option : 95 € » ; la voiture n'apparaît pas ; aller et retour avec flèches dessinées ; adresse, distance, arrivée et départ ; menu d'itinéraires, refermé au toucher ailleurs.

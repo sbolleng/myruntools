@@ -105,20 +105,30 @@ module.exports = {
     await o.p.click(P + '.lg-ranger [data-ed="ranger"][data-v="autres"]'); await o.p.uncheck(P + '[data-ed-coche="impose-ajout"]');
     await o.p.locator(mat).pressSequentially('Gants'); await attendreListe(o.p, P + '.lg-auto-matos .lg-auto-liste', '« Gants »'); await o.p.locator(mat).press('Enter'); await pause();
     const gants = (db.materiel_catalogue.find(a => a.nom === 'Gants') || {}).id;
-    pb.push(egal([['art-1', gants], 4, 0], [db.course_materiel.map(m => m.article), await o.p.locator(P + '.lg-art-outils .mrt-rond').count(), await o.p.locator(P + '[data-ed-coche="impose"]').count()],
-      'matos : ajoutés aussitôt ; crayon et poubelle par ligne, réglages repliés'));
-    await o.p.click(P + '[data-article="art-1"] [data-ed="regler"]');
-    await o.p.click(P + '[data-article="art-1"] [data-ed="groupe"][data-v="en_course"]');
-    await o.p.check(P + '[data-article="art-1"] [data-ed-coche="impose"]');
-    await o.p.selectOption(P + '[data-article="art-1"] [data-ed-equip]', 'eq-fr'); await pause();
-    await o.p.click(P + '[data-article="' + gants + '"] [data-ed="regler"]');
-    await o.p.fill(P + '[data-article="' + gants + '"] [data-ed-nom]', 'Gants chauds'); await o.p.press(P + '[data-article="' + gants + '"] [data-ed-nom]', 'Tab'); await pause();
+    pb.push(egal([['art-1', gants], 0, 2, 0], [db.course_materiel.map(m => m.article), await o.p.locator(P + '.lg-art .mrt-rond').count(), await o.p.locator(P + '.lg-art-ouvrir').count(), await o.p.locator(P + '[name="impose"]').count()],
+      'matos : ajoutés aussitôt ; plus de crayon ni de poubelle par ligne, toucher le nom ouvre la feuille'));
+    // Petite feuille d'un article : groupe, Imposé, équipement, puis « Enregistrer » ; la liste reste derrière.
+    await o.p.click(P + '[data-article="art-1"] .lg-art-ouvrir'); await o.p.waitForSelector('.lg-feuille form');
+    pb.push(egal(['Modifier l\'article', 'Frontale', 1, 1], [await o.p.textContent('.lg-feuille-t'), await o.p.inputValue('.lg-feuille [name="nom"]'), await o.p.locator('.lg-feuille .is-principal').count(), await o.p.locator('.lg-feuille .is-danger').count()],
+      'feuille de l\'article : titre, nom, un seul « Enregistrer », « Retirer de la course » seul en bas'));
+    await o.p.click('.lg-feuille [data-ed="groupe"][data-v="en_course"]');
+    await o.p.check('.lg-feuille [name="impose"]');
+    await o.p.selectOption('.lg-feuille [name="equipement"]', 'eq-fr');
+    await o.p.click('.lg-feuille [type="submit"]'); await o.p.waitForSelector('.lg-feuille', { state: 'detached' }); await pause();
+    await o.p.click(P + '[data-article="' + gants + '"] .lg-art-ouvrir'); await o.p.waitForSelector('.lg-feuille form');
+    await o.p.fill('.lg-feuille [name="nom"]', 'Gants chauds'); await o.p.click('.lg-feuille [type="submit"]'); await pause();
     pb.push(egal(['en_course', ['art-1', true, 'eq-fr'], 'Gants chauds'], [db.materiel_catalogue[0].groupe, (m => [m.article, m.impose, m.equipement])(db.course_materiel[0]), (db.materiel_catalogue.find(a => a.id === gants) || {}).nom],
-      'matos : groupe, imposé, équipement et nom enregistrés aussitôt'));
-    await o.p.click(P + '[data-article="' + gants + '"] [data-ed="retirer"]'); await pause();
+      'matos : groupe, imposé, équipement et nom enregistrés depuis la feuille'));
+    // Échap ferme la feuille seule, la page de la course reste ouverte.
+    await o.p.click(P + '[data-article="' + gants + '"] .lg-art-ouvrir'); await o.p.waitForSelector('.lg-feuille form');
+    await o.p.keyboard.press('Escape'); await pause();
+    pb.push(egal([0, true], [await o.p.locator('.lg-feuille').count(), await o.p.locator('#logistique').count() > 0], 'Échap ferme la feuille, la course reste ouverte'));
+    // Retirer de la course : confirmation, gardé au catalogue.
+    await o.p.click(P + '[data-article="' + gants + '"] .lg-art-ouvrir'); await o.p.waitForSelector('.lg-feuille form');
+    await o.p.click('.lg-feuille [data-art-retirer]'); await o.p.waitForSelector('.mrt-dialogue-cadre'); await o.p.click('.mrt-dialogue-cadre [data-r="oui"]'); await pause();
     await o.p.check(P + '[data-article="art-1"] [data-ed-coche="pris"]'); await pause();
     pb.push(egal([[['art-1', true]], true, 'Matos 1 / 1 pris'], [db.course_materiel.map(m => [m.article, m.pris]), db.materiel_catalogue.some(a => a.id === gants), (await texte(o.p, P + '.lg-matos-t'))[0].replace('Jour J', '').trim()],
-      'matos : poubelle (gardé au catalogue) ; case Pris enregistrée'));
+      'matos : « Retirer de la course » après confirmation (gardé au catalogue) ; case Pris enregistrée'));
     pb.push(egal(['En course', ['FrontaleImposéPetzl Actik']], [(await texte(o.p, P + '.lg-cat'))[0], await texte(o.p, P + '.lg-art')], 'matos : la ligne montre Imposé et l\'équipement'));
     await o.p.click(P + '[data-ed="jour-j"]');
     pb.push(egal([true, '1 / 1 pris'], [await o.p.evaluate(() => document.querySelector('.lg-jourj .lg-art').getBoundingClientRect().height >= 44), (await texte(o.p, '.lg-jourj .lg-compte'))[0]], 'jour J : grandes lignes, compteur'));
@@ -219,13 +229,17 @@ module.exports = {
     o = await ouvrir(nav, 'profil.html', 1200, db, {}, PARIS);
     await o.p.waitForSelector('#materiel .st-connexion'); await pause();
     pb.push(egal(['Salomon Speedcross (les rouges)Chaussures · départ 120 km · limite 800 km', 'Petzl ActikFrontale'], (await texte(o.p, '#materiel .st-connexion span')).filter(Boolean).slice(0, 2), 'Mon matériel : kilomètres sur les chaussures seulement'));
-    pb.push(egal([true, '+ Ajouter un équipement'], await o.p.evaluate(() => [[...document.querySelectorAll('#materiel [data-mm-act="modifier"]')].every(b => b.classList.contains('mrt-rond') && b.getAttribute('aria-label') === "Modifier l'équipement"), document.querySelector('#materiel [data-mm-act="ajouter"]').textContent]), 'Mon matériel : crayon pour modifier, ajout nommé'));
-    await o.p.click('[data-mm-act="ajouter"]');
-    await o.p.selectOption('#materiel [name="type"]', 'batons');
-    pb.push(egal(true, await o.p.evaluate(() => [...document.querySelectorAll('#materiel .lg-km')].every(x => x.hidden)), 'Mon matériel : pas de kilomètres pour des bâtons'));
-    await o.p.fill('#materiel [name="marque"]', 'Leki'); await o.p.fill('#materiel [name="modele"]', 'Micro Vario');
-    await o.p.click('#materiel [type="submit"]'); await pause();
-    pb.push(egal(['batons', 'Leki', 0], (({ type, marque, km_depart }) => [type, marque, km_depart])(db.equipements[2] || {}), 'Mon matériel : un équipement ajouté'));
+    pb.push(egal([0, true, '+ Ajouter un équipement'], await o.p.evaluate(() => [document.querySelectorAll('#materiel .mrt-rond').length, [...document.querySelectorAll('#materiel .lg-eq-l')].every(l => l.dataset.mmAct === 'modifier'), document.querySelector('#materiel [data-mm-act="ajouter"]').textContent]),
+      'Mon matériel : plus de crayon, toucher la ligne ouvre la feuille'));
+    await o.p.click('#materiel .lg-eq-l'); await o.p.waitForSelector('.lg-feuille form');
+    pb.push(egal(['Modifier l\'équipement', 'Salomon'], [await o.p.textContent('.lg-feuille-t'), await o.p.inputValue('.lg-feuille [name="marque"]')], 'Mon matériel : la feuille d\'un équipement, remplie'));
+    await o.p.click('.lg-feuille [data-feuille-fermer]'); await o.p.waitForSelector('.lg-feuille', { state: 'detached' });
+    await o.p.click('[data-mm-act="ajouter"]'); await o.p.waitForSelector('.lg-feuille form');
+    await o.p.selectOption('.lg-feuille [name="type"]', 'batons');
+    pb.push(egal(true, await o.p.evaluate(() => [...document.querySelectorAll('.lg-feuille .lg-km')].every(x => x.hidden)), 'Mon matériel : pas de kilomètres pour des bâtons'));
+    await o.p.fill('.lg-feuille [name="marque"]', 'Leki'); await o.p.fill('.lg-feuille [name="modele"]', 'Micro Vario');
+    await o.p.click('.lg-feuille [type="submit"]'); await pause();
+    pb.push(egal(['batons', 'Leki', 0, 0], (({ type, marque, km_depart }) => [type, marque, km_depart])(db.equipements[2] || {}).concat(await o.p.locator('.lg-feuille').count()), 'Mon matériel : un équipement ajouté depuis la feuille, qui se ferme'));
     pb.push(egal([], o.erreurs, 'Mon matériel : erreurs JavaScript'));
     await o.ctx.close();
 
