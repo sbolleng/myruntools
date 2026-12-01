@@ -244,3 +244,6 @@
 .pp-role.is-discret { color: var(--muted); font-weight: 400; }
 .pp-deux { flex-wrap: wrap; gap: 0.6rem; }
 .pp .pp-alerte span { min-width: 0; }
+
+/* Téléphone : liens de Mon plan à 2 rem touchables (audit du 1er déc. 2026). */
+@media (max-width: 600px) { .ps-titre a { display: inline-block; padding-block: 0.4rem; margin-block: -0.4rem; } }

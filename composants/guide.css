@@ -87,3 +87,6 @@
 .gd-legende i.gd-discret { background: var(--muted); }
 .gd-legende i.gd-plage { background: color-mix(in srgb, var(--accent) 35%, var(--case)); }
 .gd-legende i.gd-plein { background: var(--accent); }
+
+/* Téléphone : liens de sources à 2 rem touchables (audit du 1er déc. 2026). */
+@media (max-width: 600px) { .gd-sources a { padding-block: 0.4rem; margin-block: -0.4rem; } }

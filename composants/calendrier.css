@@ -339,3 +339,6 @@ b.cal-m2-nom { font-size: var(--t-second); }
 .cal-s-ligne.we.ph-affutage { background: color-mix(in srgb, var(--ph-affutage) 52%, var(--surface)); }
 .cal-s-ligne.we.ph-deload { background: color-mix(in srgb, var(--ph-deload) 52%, var(--surface)); }
 .cal-s-ligne.we.ph-recuperation { background: color-mix(in srgb, var(--ph-recuperation) 52%, var(--surface)); }
+
+/* Téléphone : rendez-vous d'une journée à 2 rem touchables (audit du 1er déc. 2026). */
+@media (max-width: 600px) { .cal-v-rdv { padding-block: 0.4rem; margin-block: -0.4rem; } }
