@@ -110,3 +110,9 @@
 /* Case « faite » : celle du site (Calendrier, Nutrition), en Accent. */
 .ac-jour-ligne input[type="checkbox"] { flex: none; width: 1.05rem; height: 1.05rem; margin: 0.15rem 0 0; accent-color: var(--accent); cursor: pointer; }
 .ac-retard { font-size: var(--t-petit); color: var(--red); }
+
+/* Téléphone : liens et case de l'accueil à 2 rem touchables (audit du 1er déc. 2026). */
+@media (max-width: 600px) {
+  .ac-course-l1 { display: inline-block; padding-block: 0.4rem; margin-block: -0.4rem; }
+  .ac-jour-ligne > input[type="checkbox"] { box-sizing: content-box; padding: 0.4rem; margin: -0.4rem 0.1rem -0.4rem -0.4rem; }
+}

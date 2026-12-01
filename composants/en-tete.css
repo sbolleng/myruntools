@@ -370,3 +370,14 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
 .mrt-menu-l .mrt-ico { color: var(--muted); }
 .mrt-menu-l:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 @media (hover: hover) { .mrt-menu-l:hover { background: var(--case); } }
+
+/* Téléphone : audit ergonomie du 1er déc. 2026. Zones de toucher d'au moins 2 rem (design, § 1), sans changer le dessin ; menu à 0,75 rem (plus de 12 px). */
+@media (max-width: 600px) {
+  .mrt-tab { font-size: var(--t-petit); }
+  .mrt-gear { padding: 0.6rem; margin: -0.6rem; }
+  .mrt-barre-cap { padding-block: 0.55rem; margin-block: -0.55rem; }
+  .mrt-lien::after { inset: -0.6rem -0.15rem; } /* liens d'action : 2 rem et plus touchables, même sur une ligne de 15 px */
+  .mrt-rond.is-petit::after { inset: -0.5rem; } /* « + » d'un jour : 2,5 rem touchables pour 1,5 rem dessinés */
+  /* Cases à cocher et leurs lignes : la ligne entière se touche. */
+  label:has(> input[type="checkbox"]) { min-height: 2rem; align-items: center; }
+}
