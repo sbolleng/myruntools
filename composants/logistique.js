@@ -207,9 +207,13 @@
     voile.setAttribute('aria-label', 'Matériel du jour J');
     const dessiner = () => {
       const articles = articlesDe(S), pris = articles.filter(a => a.pris).length;
+      const ancienne = voile.querySelector('.lg-jourj-liste'), defile = ancienne ? ancienne.scrollTop : 0, focus = document.activeElement && voile.contains(document.activeElement) ? document.activeElement.dataset.article : null;
       voile.innerHTML = '<div class="lg-jourj-haut"><span class="lg-jourj-titre">Jour J · <span class="lg-compte">' + pris + ' / ' + articles.length + ' pris</span></span>' +
         '<button type="button" class="mrt-rond is-fermer" data-jj="fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div><div class="lg-jourj-liste">' +
         parGroupe(articles, a => ligneCoche(a, S, true)) + '</div>';
+      // Le redessin recrée la liste : on remet le défilement (et le focus) là où il était.
+      voile.querySelector('.lg-jourj-liste').scrollTop = defile;
+      if (focus) { const r = [...voile.querySelectorAll('[data-article]')].find(x => x.dataset.article === focus); if (r) r.focus({ preventScroll: true }); }
     };
     const fermer = () => { document.removeEventListener('keydown', clavier, true); voile.remove(); redessiner(); };
     const clavier = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); fermer(); } };
