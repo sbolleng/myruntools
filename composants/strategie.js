@@ -163,13 +163,72 @@
     });
   }
 
+  // Empreinte du texte de la stratégie : un résumé fait d'après un autre texte est à refaire.
+  const empreinte = t => { let h = 5381; for (const ch of String(t || '')) h = ((h << 5) + h + ch.charCodeAt(0)) | 0; return String(h >>> 0); };
+  const resumeAJour = c => !!(c.strategie_course && c.strategie_course.source === empreinte(c.strategie));
+
   // Le bouton se montre pour une course à venir, hors lecture seule ; grisé sans distance ou sans format.
+  // Avec une stratégie : « Mode course » (si son résumé existe) et « Préparer le mode course » (§ 3.11).
   function html(c) {
     const manque = !(num(c.distance) > 0) || !c.format;
+    const avecTexte = !!String(c.strategie || '').trim(), resume = c.strategie_course, ajour = resumeAJour(c);
+    const course = avecTexte ? '<p class="st-actions st-course">' + (resume ? '<button type="button" class="mrt-btn" data-st="mode-course">Mode course</button>' : '') +
+      '<button type="button" class="mrt-btn" data-st="resumer">' + (resume ? 'Refaire le résumé' : 'Préparer le mode course') + '</button></p>' +
+      (resume && !ajour ? '<p class="st-msg st-a-refaire">La stratégie a changé : refais le résumé du mode course.</p>' : '') : '';
     return '<div class="st-zone"><p class="st-actions"><button type="button" class="mrt-btn" data-st="proposer"' + (manque ? ' disabled' : '') + '>Proposer une stratégie</button></p>' +
       '<p class="st-msg" aria-live="polite">' + (manque ? MSG.manque : '') + '</p>' +
-      '<div class="st-proposition" hidden><div class="st-texte"></div><p class="st-ok"><button type="button" class="mrt-btn" data-st="ok">OK</button></p></div></div>';
+      '<div class="st-proposition" hidden><div class="st-texte"></div><p class="st-ok"><button type="button" class="mrt-btn" data-st="ok">OK</button></p></div>' +
+      course + '<p class="st-msg st-msg-resume" aria-live="polite"></p>' +
+      '<div class="st-proposition st-resume" hidden><div class="st-texte"></div><p class="st-ok"><button type="button" class="mrt-btn" data-st="ok-resume">OK</button></p></div></div>';
   }
 
-  window.mrtStrategie = { html, brancher, contexte, troncons, comparables, MSG };
+  // Résumé pour le mode course (§ 3.11) : l'IA reprend le texte de la stratégie, sans rien ajouter ; rend { resume } ou { message }.
+  async function resumer(c) {
+    const course = Object.fromEntries(Object.entries({ distance_km: num(c.distance), objectif: c.objectif || null, heure_depart: c.heure ? String(c.heure).slice(0, 5) : null,
+      ravitaillements_km: c.ravitaillements_km || null }).filter(([, v]) => v != null));
+    const { data, error } = await sb().functions.invoke('proposer-strategie', { body: { mode: 'resume', strategie: c.strategie, course } });
+    if (error) {
+      let code = null;
+      try { code = (await error.context.json()).code; } catch (e) { /* réponse sans corps lisible */ }
+      if (code !== 'reserve') console.warn(error);
+      return { message: code === 'reserve' ? MSG.reserve : MSG.panne };
+    }
+    if (!data || !Array.isArray(data.passages) || !data.passages.length) return { message: 'Pas de passage trouvé dans ta stratégie : refais-la ou complète-la.' };
+    return { resume: { passages: data.passages, eau_ml_h: data.eau_ml_h == null ? null : data.eau_ml_h, glucides: data.glucides || '', consigne: data.consigne || '', source: empreinte(c.strategie) } };
+  }
+  const apercu = r => {
+    const esc = s => String(s).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+    return '<p class="fc-libelle">Mode course</p><ul class="st-passages">' + r.passages.map(x => '<li><span>km ' + esc(String(x.km).replace('.', ',')) + '</span> <b>' + esc(x.nom) + '</b> <span>' + esc(x.temps || '—') + '</span></li>').join('') + '</ul>' +
+      '<p>' + [r.eau_ml_h != null ? 'Eau : ' + r.eau_ml_h + ' ml par heure' : '', r.glucides ? 'Glucides : ' + esc(r.glucides) : ''].filter(Boolean).join(' · ') + '</p>' + (r.consigne ? '<p>« ' + esc(r.consigne) + ' »</p>' : '');
+  };
+  function brancherResume(el, c, apres) {
+    const zone = el.querySelector('.st-zone');
+    if (!zone) return;
+    const b = zone.querySelector('[data-st="resumer"]'), msg = zone.querySelector('.st-msg-resume'), cadre = zone.querySelector('.st-resume');
+    const mc = zone.querySelector('[data-st="mode-course"]');
+    if (mc) mc.addEventListener('click', () => { if (window.mrtModeCourse) window.mrtModeCourse.ouvrir(c); });
+    if (!b) return;
+    let resume = null;
+    b.addEventListener('click', async () => {
+      b.disabled = true; msg.textContent = 'Résumé en cours…';
+      const r = await resumer(c);
+      b.disabled = false; msg.textContent = r.message || '';
+      if (!r.resume) return;
+      resume = r.resume;
+      cadre.querySelector('.st-texte').innerHTML = apercu(resume);
+      cadre.hidden = false;
+    });
+    cadre.querySelector('[data-st="ok-resume"]').addEventListener('click', async e => {
+      const ok = e.currentTarget;
+      ok.disabled = true;
+      const { error } = await sb().from('courses').update({ strategie_course: resume }).eq('id', c.id);
+      ok.disabled = false;
+      if (error) { console.warn(error); msg.textContent = 'Enregistrement impossible pour l\'instant.'; return; }
+      c.strategie_course = resume;
+      cadre.hidden = true; msg.textContent = '';
+      if (apres) await apres();
+    });
+  }
+
+  window.mrtStrategie = { html, brancher: (el, c, ctx, apres) => { brancher(el, c, ctx, apres); brancherResume(el, c, apres); }, contexte, troncons, comparables, MSG, empreinte };
 })();

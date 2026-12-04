@@ -6,6 +6,8 @@
 // l'utilisateur connecté et la liste des pilotes, demande la stratégie à Claude dans un format imposé et la rend ; rien n'est rangé.
 //   POST { contexte: {…} }
 //     → 200 { strategie: 'texte', boire_manger: 'texte' }
+//   POST { mode: 'resume', strategie: 'texte', course: { distance_km, objectif, heure_depart, ravitaillements_km } }   (mode course, § 3.11)
+//     → 200 { passages: [{ km, nom, temps }], eau_ml_h, glucides, consigne }
 //     → 401 (pas connecté), 403 { code: 'reserve' } (pas pilote), 502 { code: 'ia' | 'refus' }
 // Réglages (secrets de la fonction, dans le tableau de bord de Supabase ; jamais dans le dépôt) :
 //   ANTHROPIC_API_KEY  la clé de l'API d'Anthropic
@@ -64,6 +66,55 @@ Règles :
 - Rôle de la course : cite-le seulement en phrase complète avec sa conséquence (« Course préparatoire : ne cherche pas à dépasser l'objectif »), jamais en mots isolés ; sinon, omets-le.
 - Ni avis médical : en cas de blessure en cours ou de point fragile, une prudence en une phrase. Ne cite ni appareil ni application.`;
 
+// ----- Mode course (§ 3.11) : le résumé de la stratégie déjà écrite, pour un écran de téléphone lu en courant -----
+const SCHEMA_RESUME = {
+  type: 'object', additionalProperties: false, required: ['passages', 'eau_ml_h', 'glucides', 'consigne'],
+  properties: {
+    passages: {
+      type: 'array', description: 'Les passages visés, dans l\'ordre : ravitaillements et arrivée, tels que le texte les donne',
+      items: {
+        type: 'object', additionalProperties: false, required: ['km', 'nom', 'temps'],
+        properties: {
+          km: { type: 'number', description: 'Kilomètre du passage' },
+          nom: { type: 'string', description: 'Nom court : « Ravito 1 », « Ravito 2 », « Arrivée », 20 caractères au plus' },
+          temps: { type: 'string', description: 'Temps de course visé à ce passage, au format h:mm (« 1:28 ») ; chaîne vide si le texte ne le donne pas' }
+        }
+      }
+    },
+    eau_ml_h: { type: ['number', 'null'], description: 'Eau à boire par heure, en millilitres, si le texte la donne ; sinon null' },
+    glucides: { type: 'string', description: 'Le rythme des glucides en quelques mots (« 30 g toutes les 30 min »), 40 caractères au plus ; chaîne vide si le texte ne le donne pas' },
+    consigne: { type: 'string', description: 'La consigne la plus importante du texte, à l\'impératif, 60 caractères au plus' }
+  }
+};
+const CONSIGNES_RESUME = `Tu résumes, en français, la stratégie de course d'un coureur pour un écran de téléphone qu'il lira en courant.
+Règles :
+- Ne reprends que ce que dit le texte de la stratégie ; n'ajoute ni passage, ni temps, ni quantité. Une donnée absente du texte reste vide (ou null).
+- Passages : chaque ravitaillement et l'arrivée, dans l'ordre des kilomètres, avec le temps de course visé tel que le texte le donne (format h:mm). Les kilomètres des ravitaillements donnés dans le contexte de la course servent à nommer les passages (« Ravito 1 », « Ravito 2 »…), jamais à inventer un temps.
+- Eau et glucides : le rythme donné par la partie « Boire et manger », en chiffres.
+- Consigne : la phrase la plus utile en course, courte, à l'impératif, en tutoyant.`;
+async function resumer(corps, client, modele) {
+  const strategie = String(corps.strategie || '').slice(0, 4000);
+  if (!strategie.trim()) return repondre(400, { message: 'stratégie manquante' });
+  let rep;
+  try {
+    rep = await client.beta.messages.create({
+      model: modele, max_tokens: 4000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+      output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA_RESUME } },
+      system: CONSIGNES_RESUME,
+      messages: [{ role: 'user', content: 'Course :\n' + JSON.stringify(corps.course || {}) + '\n\nStratégie :\n' + strategie }]
+    });
+  } catch (e) { console.error(e); return repondre(502, { code: 'ia', message: e && e.message }); }
+  if (rep.stop_reason === 'refusal') return repondre(502, { code: 'refus' });
+  try {
+    const r = JSON.parse((rep.content || []).filter(b => b.type === 'text').map(b => b.text).join(''));
+    const passages = (Array.isArray(r.passages) ? r.passages : []).slice(0, 12)
+      .filter(x => Number.isFinite(Number(x.km)))
+      .map(x => ({ km: Math.round(Number(x.km) * 10) / 10, nom: String(x.nom || '').slice(0, 20), temps: /^\d{1,2}:\d{2}$/.test(String(x.temps || '').trim()) ? String(x.temps).trim() : '' }));
+    return repondre(200, { passages, eau_ml_h: Number.isFinite(Number(r.eau_ml_h)) && r.eau_ml_h !== null ? Math.round(Number(r.eau_ml_h)) : null,
+      glucides: String(r.glucides || '').slice(0, 40), consigne: String(r.consigne || '').slice(0, 60) });
+  } catch (e) { return repondre(502, { code: 'ia', message: 'réponse illisible' }); }
+}
+
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: ENTETES });
   if (req.method !== 'POST') return repondre(405, { message: 'POST seulement' });
@@ -76,10 +127,10 @@ Deno.serve(async req => {
 
   let corps;
   try { corps = await req.json(); } catch (e) { return repondre(400, { message: 'corps illisible' }); }
-  if (!corps || !corps.contexte) return repondre(400, { message: 'contexte manquant' });
-
   const modele = Deno.env.get('MODELE') || 'claude-sonnet-5-5';
   const client = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') });
+  if (corps && corps.mode === 'resume') return resumer(corps, client, modele);
+  if (!corps || !corps.contexte) return repondre(400, { message: 'contexte manquant' });
   let rep;
   try {
     rep = await client.beta.messages.create({
