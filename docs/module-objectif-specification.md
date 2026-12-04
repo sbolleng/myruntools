@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 0.95 · 29 novembre 2026 · [Retour au sommaire](README.md) · Météo de la carte d'En un coup d'œil en tuile : toute la tuile mène à meteoblue, ciel et température en grand (§ 5.4).
+Version 0.96 · 4 décembre 2026 · [Retour au sommaire](README.md) · Mode course (§ 3.11) : la stratégie résumée par l'IA en passages, rythme de boire et manger et consigne, sur un seul écran de téléphone, en Blanc et orange, avec top départ.
 
 ## 1. Rôle
 
@@ -530,6 +530,57 @@ La météo du jour J (§ 5.4) s'y ajoutera quand elle sera construite.
 
 **Données** : colonne `ravitaillements_km` (liste de nombres, 50 au plus) sur `courses`, évolution `044-ravitaillements.sql` ; la stratégie reste le champ texte `strategie`. Construit le 21 nov. 2026 : `composants/strategie.js` (contexte, appel, bouton), `supabase/functions/proposer-strategie`.
 
+### 3.11 Mode course
+
+**Principe** (4 déc. 2026) : en course, on ouvre le téléphone et on lit la stratégie d'un coup d'œil, sur **un seul écran, sans défilement, en gros**. Le texte de la stratégie (16) est trop long pour ça : l'IA le **résume une fois**, avant la course, en passages, rythme de boire et manger et une consigne, sans rien y ajouter ; le résumé est validé par « OK » et rangé avec la course. En course, plus rien n'est demandé au réseau.
+
+**Préparer** : dans Parcours, sous la stratégie (16), pour une course à venir qui a une stratégie :
+
+| N° | Élément | Contenu | Style |
+|---|---|---|---|
+| 57 | Préparer le mode course | Envoie le texte de la stratégie (et distance, objectif, heure, ravitaillements) à la fonction `proposer-strategie`, mode `resume` ; « Résumé en cours… » ; « Refaire le résumé » une fois le résumé rangé | Bouton commun |
+| 58 | Aperçu du résumé | Les passages (km, nom, temps visé), eau et glucides, la consigne ; « OK » le range (`strategie_course`, évolution 057) | Encadré en tirets, comme la proposition (54) |
+| 59 | Mode course | Ouvre l'écran (60 à 68) ; présent dès qu'un résumé est rangé | Bouton commun |
+| 69 | Résumé à refaire | « La stratégie a changé : refais le résumé du mode course. » : le résumé a été fait d'après un autre texte (empreinte du texte gardée avec le résumé) | Texte discret |
+
+**Résumé** (rendu par l'IA, vérifié par la fonction) : jusqu'à 12 passages `{ km, nom (« Ravito 1 », « Arrivée »), temps (h:mm, vide si le texte ne le donne pas) }`, `eau_ml_h` (ou rien), `glucides` (« 30 g toutes les 30 min », 40 caractères au plus), `consigne` (60 caractères au plus). Rien d'inventé : une donnée absente du texte reste vide. Sans aucun passage : « Pas de passage trouvé dans ta stratégie : refais-la ou complète-la. ».
+
+**L'écran** (plein écran, toujours en **Blanc et orange**, lisible en plein soleil, quel que soit le thème ; l'écran du téléphone reste allumé tant qu'il est ouvert) :
+
+```
+┌──────────────────────────────────────┐
+│ (60) Trail du Lac · 02:45:00     (×) │
+├──────────────────────────────────────┤
+│ (61) 1:27:16          10 h 27        │  temps de course · heure
+│      EN COURSE        MAINTENANT     │
+│ (62) ┌ PROCHAIN : RAVITO 2 ──────────┐│
+│      │ km 12,5 → 1:28                ││  Accent, très grand
+│      │ 10 h 28 · dans 1 min          ││
+│ (63) │ 1 min d'avance au Ravito 1    ││
+│      └───────────────────────────────┘│
+│ (64) km 6     Ravito 1     0:42 ✓    │  touché : passé, estompé
+│      km 12,5  Ravito 2     1:28      │  le prochain, en Accent
+│      km 18    Ravito 3     2:05      │
+│      km 24    Arrivée      2:38      │
+├──────────────────────────────────────┤
+│ (65) 💧 500 ml/h   ⚡ 30 g toutes les 30 min │
+│ (66) « Marche dès que la pente dépasse 15 % » │
+│ (67) [ Top départ ]                  │  puis « Parti à 9 h 02 · Refaire le top départ »
+└──────────────────────────────────────┘
+```
+
+| N° | Élément | Règle |
+|---|---|---|
+| 60 | Barre | Nom de la course, objectif (Accent), croix (ou Échap) qui ramène à la page de la course |
+| 61 | Chronos | Temps de course depuis le **top départ** (67), sinon depuis le départ prévu (date et heure de la course) ; avant le départ, « −0:12:30 · Avant le départ » ; l'heure qu'il est. Chiffres en Space Mono, très grands (hors échelle, comme les grands chiffres d'un résultat) |
+| 62 | Prochain passage | Le premier passage non touché : nom, km, temps visé, heure visée (départ + temps visé), « dans 6 min » ou « visé il y a 3 min » ; tous touchés : « Arrivée ! » |
+| 63 | Écart | Au dernier passage touché : son heure réelle contre son temps visé, « 1 min d'avance » (Texte) ou « 3 min de retard » (Alerte) |
+| 64 | Passages | Une ligne par passage, zone de toucher d'au moins 2,75 rem ; **toucher** = « j'y suis » (l'heure est retenue), retoucher l'annule ; passés estompés, le prochain en Accent |
+| 65 | Boire et manger | Eau par heure et glucides, avec pictos |
+| 66 | Consigne | Une phrase, en italique |
+| 67 | Top départ | Bouton principal ; touché, le chrono part de maintenant et les passages touchés sont remis à zéro ; ensuite « Parti à 9 h 02 » et le lien « Refaire le top départ » (avec confirmation) |
+| 68 | Hors ligne | Tout est déjà sur l'appareil : chronos, passages et top départ marchent sans réseau (`mrt-top-<course>`, `mrt-passages-<course>`) |
+
 ## 4. Données d'une course
 
 | Groupe | Champs | Sert à |
@@ -704,6 +755,14 @@ Jeu d'essai, données fictives, à la date du 20 octobre 2026 à 10 h, heure de 
 | 10 | Semi de San Sebastián | 4 oct. 2026 | Semi-marathon | 21,1 km | Confirmée, Préparatoire, Courue | — | — | — |
 
 Trail des Gorges a aussi : rôle dans la préparation « Répétition générale du matériel et de la nutrition. », stratégie « Partir prudemment jusqu'au premier ravitaillement. », logistique « Navette depuis le stade à 6 h 30. », description « Boucle par les crêtes et les gorges. », site officiel, site d'inscription et résultats en direct. Corrida de Noël n'a que son site officiel.
+
+Mode course (§ 3.11), Trail du Lac (15 nov. 2026, 9 h) avec une stratégie, ravitaillements km 6, 12,5 et 18 ; fonction simulée qui rend 4 passages (0:42, 1:28, 2:05, Arrivée 2:38), 500 ml/h, « 30 g toutes les 30 min », « Marche dès que la pente dépasse 15 % » :
+
+- Sans résumé : « Préparer le mode course », pas de « Mode course » ; touché : le texte de la stratégie part en mode `resume`, l'aperçu montre 4 passages ; « OK » range `strategie_course` avec son empreinte ; « Mode course » apparaît.
+- Résumé fait d'après un autre texte : « La stratégie a changé : refais le résumé du mode course. ».
+- Le 15 nov. à 10 h 27, sans top départ : écran en Blanc et orange (fond blanc), sans défilement à 390 × 750, « 1:27:… EN COURSE », « Prochain : Ravito 1 », 4 passages, « 500 ml/h », la consigne.
+- Toucher Ravito 1 : passé, « 45 min de retard au Ravito 1 » (1:27 contre 0:42), « Prochain : Ravito 2 ».
+- « Top départ » : « 0:00:00 », plus aucun passage touché, « Parti à 10 h 27 ». La croix ferme l'écran, la page de la course reste.
 
 Météo (§ 5.4), service simulé : Trail du Lac a des coordonnées et un tracé (point le plus haut à 1 450 m, départ à 900 m) ; Corrida de Noël n'a pas de coordonnées.
 

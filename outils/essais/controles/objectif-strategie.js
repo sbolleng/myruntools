@@ -196,6 +196,56 @@ module.exports = {
     return pb;
   },
   // Objectif, § 3.9 : Remplir depuis la page de la course ; la fonction « lire-page-course » est remplacée par une réponse fixe.
+  // Mode course (§ 3.11) : résumé de la stratégie par l'IA (« OK » le range), puis l'écran unique en Blanc et orange, top départ, passages.
+  async modeCourse(nav, db0) {
+    const pb = [];
+    const { db, id } = jeuObjectif(db0);
+    const lac = db.courses.find(c => c.id === id(1));
+    lac.strategie = 'Stratégie\n## Bilan\n- Objectif 2:45, arrivée visée 2:38.\n\nBoire et manger\n- 500 ml d\'eau par heure.';
+    lac.ravitaillements_km = [6, 12.5, 18];
+    const RESUME = { passages: [{ km: 6, nom: 'Ravito 1', temps: '0:42' }, { km: 12.5, nom: 'Ravito 2', temps: '1:28' }, { km: 18, nom: 'Ravito 3', temps: '2:05' }, { km: 24, nom: 'Arrivée', temps: '2:38' }],
+      eau_ml_h: 500, glucides: '30 g toutes les 30 min', consigne: 'Marche dès que la pente dépasse 15 %' };
+    const d = JSON.parse(JSON.stringify(db)); d.persister = true; d.ecritures = []; d.appels = [];
+    d.relais = corps => { d.appels.push(corps); return { status: 200, body: RESUME }; };
+    const quand = iso => ({ fuseau: 'Europe/Paris', maintenant: new Date(iso), hauteur: 750 });
+
+    // 1. Page de la course : « Préparer le mode course » (pas encore de « Mode course ») ; le résumé, puis « OK ».
+    let { p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(1), 390, d, {}, quand('2026-11-14T18:00:00+01:00'));
+    await p.waitForSelector('[data-st="resumer"]');
+    pb.push(egal(['Préparer le mode course', 0], [(await p.textContent('[data-st="resumer"]')).trim(), await p.locator('[data-st="mode-course"]').count()], 'stratégie sans résumé : « Préparer le mode course », pas de « Mode course »'));
+    await p.click('[data-st="resumer"]'); await p.waitForSelector('.st-resume:not([hidden])');
+    pb.push(egal(['resume', lac.strategie, 4], [d.appels[0] && d.appels[0].mode, d.appels[0] && d.appels[0].strategie, await p.locator('.st-resume .st-passages li').count()],
+      'le texte de la stratégie est envoyé à résumer ; l\'aperçu montre les quatre passages'));
+    await p.click('[data-st="ok-resume"]'); await p.waitForSelector('[data-st="mode-course"]');
+    const range = (d.ecritures.find(e => e.table === 'courses' && e.corps && e.corps.strategie_course) || {}).corps;
+    pb.push(egal([4, 500, true], [range && range.strategie_course.passages.length, range && range.strategie_course.eau_ml_h, !!(range && range.strategie_course.source)], '« OK » range le résumé avec la course (avec l\'empreinte du texte)'));
+    await ctx.close();
+
+    // 2. L'écran, le jour de la course, avant le top départ : un seul écran (pas de défilement), fond blanc, chrono sur l'heure prévue.
+    const avec = JSON.parse(JSON.stringify(db)); avec.courses.find(c => c.id === id(1)).strategie_course = Object.assign({ source: 'autre' }, RESUME);
+    ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(1), 390, avec, {}, quand('2026-11-15T10:27:15+01:00')));
+    await p.waitForSelector('[data-st="mode-course"]');
+    pb.push(egal(1, await p.locator('.st-a-refaire').count(), 'stratégie changée depuis le résumé : « refais le résumé »'));
+    await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco');
+    const ecran = await p.evaluate(() => { const m = document.querySelector('.mco'), t = s => (m.querySelector(s) || {}).textContent;
+      return [m.classList.contains('t-blanc-orange'), getComputedStyle(m).backgroundColor, m.scrollHeight <= innerHeight + 1, t('.mco-chronos .mco-grand').trim().slice(0, 5), t('.mco-prochain .mco-lib').trim(),
+        [...m.querySelectorAll('.mco-passage')].length, t('.mco-nutri').replace(/\s+/g, ' ').trim(), t('.mco-consigne').trim()]; });
+    pb.push(egal([true, 'rgb(255, 255, 255)', true, '1:27:', 'Prochain : Ravito 1', 4, '500 ml/h30 g toutes les 30 min', '« Marche dès que la pente dépasse 15 % »'], ecran,
+      'mode course : Blanc et orange, un seul écran, temps de course depuis le départ prévu (9 h), prochain passage, passages, boire et manger, consigne'));
+    // Toucher un passage : passé ; l'écart s'affiche ; le prochain devient le suivant.
+    await p.click('[data-mco-passage="0"]');
+    pb.push(egal(['Prochain : Ravito 2', true, true], await p.evaluate(() => [document.querySelector('.mco-prochain .mco-lib').textContent.trim(), document.querySelector('[data-mco-passage="0"]').classList.contains('is-passe'),
+      /de retard au Ravito 1/.test(document.querySelector('.mco-ecart').textContent)]), 'toucher un passage : passé, retard calculé (1:27 contre 0:42), le prochain avance'));
+    // Top départ : le chrono repart de zéro, les passages sont remis à zéro.
+    await p.click('[data-mco="top"]'); await p.waitForTimeout(100);
+    pb.push(egal(['0:00:00', 0, true], await p.evaluate(() => [document.querySelector('.mco-chronos .mco-grand').textContent, document.querySelectorAll('.mco-passage.is-passe').length,
+      /^Parti à/.test(document.querySelector('.mco-top span').textContent)]), 'top départ : le chrono repart de maintenant, plus de passage touché'));
+    await p.click('[data-mco="fermer"]');
+    pb.push(egal([0, true, []], [await p.locator('.mco').count(), await p.locator('.mc-voile .pc-titre').count() > 0, erreurs], 'la croix ferme le mode course, la page de la course reste'));
+    await ctx.close();
+    return pb;
+  },
+
   async remplir(nav, db0) {
     const pb = [];
     const { db, id } = jeuObjectif(db0);

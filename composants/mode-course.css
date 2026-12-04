@@ -1,0 +1,34 @@
+/* ===== Mode course (mode-course.js) · Objectif, § 3.11 =====
+   Un écran de téléphone, sans défilement, lu en courant : toujours en Blanc et orange (lisible en plein soleil), très grands
+   chiffres (hors échelle, comme les grands chiffres d'un résultat : design, § 3), tailles calées sur la hauteur de l'écran. */
+.mco { position: fixed; inset: 0; z-index: 320; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; padding: 0 1rem env(safe-area-inset-bottom);
+  background: var(--bg); color: var(--text); font-size: clamp(0.85rem, 2.1vh, 1.05rem); }
+.mco-barre { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+.mco-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.mco-nom b { color: var(--accent); }
+.mco-vivant { display: flex; flex-direction: column; gap: 1.2vh; padding: 1.4vh 0; }
+.mco-grand { font-family: 'Space Mono', monospace; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.mco-chronos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.mco-chronos > div, .mco-prochain { display: flex; flex-direction: column; gap: 0.2rem; }
+.mco-chronos .mco-grand { font-size: clamp(1.6rem, 5.2vh, 2.6rem); }
+.mco-chronos span, .mco-lib { font-family: 'Space Mono', monospace; font-size: 0.75em; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.mco-prochain { padding: 1.2vh 0.9rem; border: 2px solid var(--accent); border-radius: 10px; }
+.mco-prochain .mco-grand { font-size: clamp(1.5rem, 4.6vh, 2.3rem); color: var(--accent); }
+.mco-ecart { font-weight: 600; }
+.mco-ecart.is-avance { color: var(--text); }
+.mco-ecart.is-retard { color: var(--red); }
+/* Passages : une ligne chacun, à toucher au passage ; passés estompés, le prochain en Accent. */
+.mco-passages { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 0.5vh; margin: 0; padding: 0; list-style: none; overflow: hidden; }
+.mco-passage { display: grid; grid-template-columns: 4.6em 1fr auto; align-items: center; gap: 0.6rem; min-height: max(2.75rem, 5.5vh); padding: 0 0.4rem;
+  border-bottom: 1px solid var(--border); font-size: 1.15em; cursor: pointer; }
+.mco-passage > span:last-child { font-family: 'Space Mono', monospace; font-weight: 700; }
+.mco-passage.is-passe { opacity: 0.45; }
+.mco-passage.is-prochain { color: var(--accent); }
+.mco-passage:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mco-bas { display: flex; flex-direction: column; gap: 0.8vh; padding: 1vh 0 1.4vh; border-top: 1px solid var(--border); }
+.mco-nutri { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; font-size: 1.15em; font-weight: 600; }
+.mco-nutri span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.mco-ico { width: 1.2em; height: 1.2em; color: var(--accent); }
+.mco-consigne { font-style: italic; }
+.mco-top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; color: var(--muted); }
+.mco-top .is-principal { width: 100%; min-height: 2.75rem; }

@@ -13,6 +13,7 @@ Dans l'ordre :
    - **Rappel : me trouver les règles** de la préparatoire avant un ultra (bornes de distance avant un trail de 60 à 129 km et de 130 km ou plus) ; en attendant, Plaisir. Piste trouvée le 19 nov. (extrait de recherche, à vérifier) : Run-Motion cite une course d'environ 50 km 6 à 8 semaines avant un 100 km, ou une sortie de 40 à 60 km avant un premier 100 km.
    - Plus tard : l'option « Me maintenir en forme » (affichée inactive en attendant).
 2. [ ] **Objectif** :
+   - **Mode course** (§ 3.11, construit le 4 déc. 2026) : **à faire dans Supabase** : évolution `057-mode-course.sql`, puis recoller la fonction `proposer-strategie` (nouveau mode `resume`) ; essai réel : « Préparer le mode course » sur une course avec stratégie, puis l'écran le jour J.
    - **À essayer en réel** (en attente d'un fichier, 29 nov. 2026) : importer un GPX qui contient plusieurs tracés (toutes les distances d'une épreuve) : la liste s'affiche, le bon tracé est proposé, seul celui-ci est gardé ; puis « ↓ GPX ». Les fichiers essayés jusqu'ici n'avaient qu'un tracé.
    - Plus tard, chacun décidé à son tour (ajouter ou non, toujours à la même place) : badges UTMB, suivi en course (météo du jour J construite le 28-29 nov. 2026, § 5.4).
    - **Page d'une course** : pouvoir choisir cette course comme cap de l'en-tête (pas depuis la saison ; aujourd'hui seulement dans les Préférences, `course_cap`).

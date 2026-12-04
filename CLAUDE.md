@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : audit ergonomie téléphone (menu à 12 px, zones de toucher à 2 rem). Avant : retouches téléphone et ordinateur, stratégie structurée en style coach (fonction `proposer-strategie` recollée).
+- Dernier lot : mode course (Objectif 0.96, § 3.11 ; évolution 057 et fonction `proposer-strategie` à passer dans Supabase). Avant : matos et Mon matériel en petite feuille (Logistique 0.10).
 - En suspens : plafond de l'IA, droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).

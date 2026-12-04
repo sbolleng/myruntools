@@ -22,6 +22,7 @@ Dossier `composants/` : chaque composant a son fichier `.js` et sa feuille de st
 | `seances-ia` | Séances proposées par l'IA |
 | `logistique` | Logistique d'une course : lecture sur la page de la course (`html`, `brancher`), saisie dans la fiche « Modifier la course » (`edition` : `valider`, `enregistrer`), « Ta course approche » d'En un coup d'œil (`approche`), « Mon matériel » de Mon profil (`materiel`) ; autocomplétion Photon, carte Leaflet |
 | `meteo` | Météo d'une course (Objectif, § 5.4) : `possible`, `html`, `remplir` ; Open-Meteo (prévision à J-15, archives sur 10 ans, point le plus haut du tracé) ; gardée sur l'appareil (`mrt-meteo-hab`, `mrt-meteo-sommet`) ; style `meteo.css` |
+| `mode-course` | Mode course (Objectif, § 3.11) : `ouvrir(c)`, plein écran en Blanc et orange d'après `courses.strategie_course` (chronos, prochain passage, passages à toucher, boire et manger, consigne, top départ) ; écran gardé allumé ; style `mode-course.css` |
 | `strategie` | « Proposer une stratégie » sur la page d'une course (Objectif, § 3.10) : contexte envoyé à l'IA, tronçons du tracé, bouton, proposition et « OK » ; chargé partout où s'ouvre la page d'une course |
 | `guide` | Guide (page `guide.html`, module facultatif en fin de menu : mise en page seulement) |
 | `profil` | Mon profil (page `profil.html`) et feuille commune de Mon plan et Nutrition |
