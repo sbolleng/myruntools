@@ -71,6 +71,9 @@
     return { nom: def ? def.nom : nom, detail, def, abr: def ? def.abr : nom };
   }
   // Nombre saisi (virgule acceptée) ; vide : null ; illisible : NaN.
+  // Durée en minutes : « 90 », « 1:30 » ou « 1h30 » (clavier complet pour taper « : » ou « h »).
+  const minutes = v => { const t = String(v == null ? '' : v).trim().toLowerCase().replace(/\s/g, '').replace(/min$/, ''), m = t.match(/^(\d+)[:h](\d{1,2})?$/);
+    return m ? Number(m[1]) * 60 + Number(m[2] || 0) : nombre(t); };
   const nombre = v => { const t = String(v == null ? '' : v).trim().replace(',', '.'); return t === '' ? null : /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; };
 
   // Dates en heure locale, au format 'AAAA-MM-JJ' : comparables comme du texte.
@@ -573,7 +576,7 @@
   function realiseHtml(x, replier) {
     const fcRemplie = x.fc_moyenne != null || x.fc_max != null;
     return '<p class="fc-libelle cal-realise-titre">Réalisé</p>' +
-    '<div class="cal-champs3"><label class="cal-champ"><span>Durée (min)</span><input class="mrt-champ" name="duree_reelle" inputmode="numeric" placeholder="' + esc(x.duree_min != null ? x.duree_min : '') + '" value="' + esc(x.duree_reelle_min != null ? x.duree_reelle_min : '') + '"></label>' +
+    '<div class="cal-champs3"><label class="cal-champ"><span>Durée (min)</span><input class="mrt-champ" name="duree_reelle" inputmode="text" placeholder="' + esc(x.duree_min != null ? x.duree_min : '') + '" value="' + esc(x.duree_reelle_min != null ? x.duree_reelle_min : '') + '"></label>' +
     '<label class="cal-champ cal-seul-course"><span>Distance (km)</span><input class="mrt-champ" name="distance_reelle" inputmode="decimal" placeholder="' + esc(x.distance_km != null ? String(x.distance_km).replace('.', ',') : '') + '" value="' + esc(x.distance_reelle_km != null ? String(x.distance_reelle_km).replace('.', ',') : '') + '"></label>' +
     '<label class="cal-champ cal-seul-course"><span>D+ (m)</span><input class="mrt-champ" name="denivele_reel" inputmode="numeric" placeholder="' + esc(x.denivele_m != null ? x.denivele_m : '') + '" value="' + esc(x.denivele_reel_m != null ? x.denivele_reel_m : '') + '"></label></div>' +
     '<p class="cal-allure" aria-live="polite"></p>' +
@@ -655,7 +658,7 @@
     voile.addEventListener('mousedown', e => { if (e.target === voile) fermer(); });
     voile.addEventListener('click', e => { if (e.target.closest('[data-fermer]')) fermer(); });
     const f = voile.querySelector('form'), sansDist = sansDistance(s.type);
-    const dureeCh = () => (nombre(f.duree_reelle.value) != null ? nombre(f.duree_reelle.value) : (s.duree_min || null));
+    const dureeCh = () => (minutes(f.duree_reelle.value) != null ? minutes(f.duree_reelle.value) : (s.duree_min || null));
     const lire = brancherRetour(f, () => dureeCh() || (reel(s).duree_min || null));
     if (sansDist) f.querySelectorAll('.cal-seul-course').forEach(x => { x.hidden = true; });
     f.querySelector('[data-fc]').addEventListener('click', e => { e.currentTarget.hidden = true; f.querySelector('.cal-fc').hidden = false; f.fc_moyenne.focus(); });
@@ -671,7 +674,7 @@
       e.preventDefault();
       const m = voile.querySelector('.cal-msg');
       // Réalisé : mêmes bornes que dans la fenêtre de la séance ; envoyé s'il y en a un (ou s'il y en avait un).
-      const dureeR = nombre(f.duree_reelle.value), distR = nombre(f.distance_reelle.value), denivR = nombre(f.denivele_reel.value), fcM = nombre(f.fc_moyenne.value), fcX = nombre(f.fc_max.value);
+      const dureeR = minutes(f.duree_reelle.value), distR = nombre(f.distance_reelle.value), denivR = nombre(f.denivele_reel.value), fcM = nombre(f.fc_moyenne.value), fcX = nombre(f.fc_max.value);
       if (dureeR !== null && !(Number.isInteger(dureeR) && dureeR >= 1 && dureeR <= 1440)) return void (m.textContent = 'La durée réalisée doit être un nombre de minutes entre 1 et 1 440.');
       if (!sansDist && distR !== null && !(distR >= 0.1 && distR < 1000)) return void (m.textContent = 'La distance réalisée doit être comprise entre 0,1 et 999 km.');
       if (!sansDist && denivR !== null && !(Number.isInteger(denivR) && denivR >= 1 && denivR < 10000)) return void (m.textContent = 'Le dénivelé réalisé doit être un nombre de mètres entre 1 et 9 999.');
@@ -799,7 +802,7 @@
     const champNom = '<label class="cal-champ"><span>Séance</span><select class="mrt-champ" name="nom"></select></label>';
     const champPrecisions = '<label class="cal-champ"><span>Précisions</span><input class="mrt-champ" name="detail" maxlength="80" placeholder="ex. 8 x 1 min en côte" value="' + esc(lu.detail) + '"></label>';
     const champsPrevu = '<label class="cal-champ"><span>Description</span><textarea class="mrt-champ" name="description" maxlength="800" rows="4" placeholder="1. 20 min d\'échauffement&#10;2. 3 x 12 min à allure semi, 5 min de récupération&#10;3. 5 min de retour au calme">' + esc(s && s.description ? s.description : '') + '</textarea><small class="cal-compteur">' + (s && s.description ? s.description.length : 0) + '/800</small></label>' +
-      '<div class="cal-champs3"><label class="cal-champ"><span>Durée (min)</span><input class="mrt-champ" name="duree" inputmode="numeric" value="' + esc(s && s.duree_min != null ? s.duree_min : '') + '"></label>' +
+      '<div class="cal-champs3"><label class="cal-champ"><span>Durée (min)</span><input class="mrt-champ" name="duree" inputmode="text" value="' + esc(s && s.duree_min != null ? s.duree_min : '') + '"></label>' +
       '<label class="cal-champ cal-seul-course"><span>Distance (km)</span><input class="mrt-champ" name="distance" inputmode="decimal" value="' + esc(s && s.distance_km != null ? String(s.distance_km).replace('.', ',') : '') + '"></label>' +
       '<label class="cal-champ cal-seul-course"><span>D+ (m)</span><input class="mrt-champ" name="denivele" inputmode="numeric" value="' + esc(s && s.denivele_m != null ? s.denivele_m : '') + '"></label></div>';
     const champIntensite = '<label class="cal-champ cal-intensite"><span>Intensité</span><select class="mrt-champ" name="intensite"><option value="">—</option>' + Object.keys(INTENSITES).map(k => '<option value="' + k + '"' + (s && s.intensite === k ? ' selected' : '') + '>' + INTENSITES[k] + '</option>').join('') + '</select></label>';
@@ -829,7 +832,7 @@
       v = fenetre('<form novalidate>' + barre('<button type="submit" class="mrt-btn is-principal">Enregistrer</button>') +
         titreFenetre(s ? '' : 'Ajouter une séance') + champs + '</form>', 'cal-seance');
     }
-    const f = v.querySelector('form'), msg = v.querySelector('.cal-msg'), retour = brancherRetour(f, () => { const d = nombre(f.duree_reelle.value) != null ? nombre(f.duree_reelle.value) : nombre(f.duree.value); return Number.isInteger(d) ? d : null; });
+    const f = v.querySelector('form'), msg = v.querySelector('.cal-msg'), retour = brancherRetour(f, () => { const d = minutes(f.duree_reelle.value) != null ? minutes(f.duree_reelle.value) : minutes(f.duree.value); return Number.isInteger(d) ? d : null; });
     // Le choix de séance : la liste des courses, puis Renforcement ; un nom libre d'avant la liste reste proposé tel quel (avec son type).
     // Le type s'en déduit ; Renforcement n'a ni distance ni dénivelé.
     const typeOuvert = s ? s.type : (opts.type && TYPES[opts.type] ? opts.type : 'run'); // type proposé par la page qui ouvre la fenêtre (Nutrition)
@@ -851,7 +854,7 @@
     montrer();
     // Allure moyenne du réalisé (ou du prévu à défaut), mise à jour à la frappe.
     const majAllure = () => {
-      const m = nombre(f.duree_reelle.value) != null ? nombre(f.duree_reelle.value) : nombre(f.duree.value), k = nombre(f.distance_reelle.value) != null ? nombre(f.distance_reelle.value) : nombre(f.distance.value);
+      const m = minutes(f.duree_reelle.value) != null ? minutes(f.duree_reelle.value) : minutes(f.duree.value), k = nombre(f.distance_reelle.value) != null ? nombre(f.distance_reelle.value) : nombre(f.distance.value);
       const a = moyenne(typeDe(), m, k);
       f.querySelector('.cal-allure').textContent = a;
     };
@@ -905,13 +908,13 @@
       if (!date) return void (msg.textContent = 'Choisis une date.');
       const passee = !s && quand === 'passee';
       if (passee && date > aujourdhui) return void (msg.textContent = 'Une séance passée ne peut pas être datée dans le futur : choisis « À faire » ou une autre date.');
-      const duree = nombre(f.duree.value), distance = nombre(f.distance.value);
+      const duree = minutes(f.duree.value), distance = nombre(f.distance.value);
       if (duree !== null && !(Number.isInteger(duree) && duree >= 1 && duree <= 1440)) return void (msg.textContent = 'La durée doit être un nombre de minutes entre 1 et 1 440.');
       if (!sansDistance(typeDe()) && distance !== null && !(distance >= 0.1 && distance < 1000)) return void (msg.textContent = 'La distance doit être comprise entre 0,1 et 999 km.');
       const type = typeDe(), sansDist = sansDistance(type), deniv = nombre(f.denivele.value);
       if (!sansDist && deniv !== null && !(Number.isInteger(deniv) && deniv >= 1 && deniv < 10000)) return void (msg.textContent = 'Le dénivelé doit être un nombre de mètres entre 1 et 9 999.');
       // Réalisé : seulement d'une séance faite ; envoyé s'il y en a un (ou s'il y en avait un) : la base peut ne pas avoir ses colonnes (évolution 042).
-      const faiteCochee = f.faite.checked, dureeR = nombre(f.duree_reelle.value), distR = nombre(f.distance_reelle.value), denivR = nombre(f.denivele_reel.value), fcM = nombre(f.fc_moyenne.value), fcX = nombre(f.fc_max.value);
+      const faiteCochee = f.faite.checked, dureeR = minutes(f.duree_reelle.value), distR = nombre(f.distance_reelle.value), denivR = nombre(f.denivele_reel.value), fcM = nombre(f.fc_moyenne.value), fcX = nombre(f.fc_max.value);
       if (faiteCochee) {
         if (!(s && s.faite) && !retour().ressenti) return void (msg.textContent = 'Note ton effort perçu pour marquer la séance faite.');
         if (dureeR !== null && !(Number.isInteger(dureeR) && dureeR >= 1 && dureeR <= 1440)) return void (msg.textContent = 'La durée réalisée doit être un nombre de minutes entre 1 et 1 440.');
