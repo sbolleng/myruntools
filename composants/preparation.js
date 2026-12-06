@@ -782,10 +782,15 @@
   const datePrevue = (s, jour) => { const o = s.date_prevue || s.date; return o === jour ? null : o; };
   // Déplacer une séance (glisser) : à la main de l'utilisateur, dans la semaine en cours seulement (du lundi au dimanche soir).
   const semaineEnCours = jour => lundiDe(jour) === lundiDe(iso(new Date()));
-  const deplacable = (s, jour) => !!s && semaineEnCours(s.date) && (jour == null || semaineEnCours(jour));
+  // Une séance à venir (pas encore faite) se déplace aussi d'une semaine à l'autre, vers aujourd'hui ou plus tard.
+  const deplacable = (s, jour) => !!s && ((semaineEnCours(s.date) && (jour == null || semaineEnCours(jour))) ||
+    (!s.faite && s.date >= iso(new Date()) && (jour == null || jour >= iso(new Date()))));
   async function deplacer(ctx, id, jour) {
     const s = ctx.seances.find(x => x.id === id);
     if (!s || s.date === jour || ctx.lectureSeule || !deplacable(s, jour)) return;
+    // Confirmation avant de déplacer : « Déplacer Sortie longue du samedi 12 déc. au dimanche 13 déc. ? »
+    const quand = j => F.date(j, { semaine: true, annee: false });
+    if (!(await window.mrtConfirmer({ texte: 'Déplacer « ' + lireLibelle(s.libelle).nom + ' » du ' + quand(s.date) + ' au ' + quand(jour) + ' ?', action: 'Déplacer', annuler: 'Annuler' }))) { ctx.actualiser(); return; }
     const { error } = await window.mrtSupabase.from('seances').update({ date: jour, date_prevue: datePrevue(s, jour) }).eq('id', id);
     if (error) { console.warn(error); return; }
     await conseiller(ctx, Object.assign({}, s, { date: jour }), s);

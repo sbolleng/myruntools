@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.26 · 29 novembre 2026 · [Retour au sommaire](README.md) · Faute d'année de l'IA corrigée : une date hors du bloc dont le jour et le mois ne tombent que sur un seul jour du bloc y est ramenée.
+Version 3.27 · 6 décembre 2026 · [Retour au sommaire](README.md) · Glisser une séance à venir d'une semaine à l'autre, avec confirmation avant de déplacer.
 
 ## 1. Rôle
 
@@ -393,7 +393,7 @@ Trois blocs (ressenti, réalisé, commentaire) séparés d'un filet.
   | 10 | Sprint maximal | Effort absolu, intenable plus de quelques secondes |
 
 - **Charge** (méthode de Foster) : ressenti × durée en minutes, en unités arbitraires (UA) ; affichée avec le libellé quand la durée est connue (« Charge : 420 UA. ») et envoyée à l'IA avec le libellé du niveau (`charge_ua`, `ressenti`).
-- **Déplacer** : librement, par la date de la fenêtre ou en glissant la séance d'une case à l'autre (ordinateur : Mois, Semaine, grille de Mon plan). Le jour d'origine est gardé (`date_prevue`), effacé si la séance y revient.
+- **Déplacer** : librement, par la date de la fenêtre ou en glissant la séance d'une case à l'autre (ordinateur : Mois, Semaine, grille de Mon plan). Une séance à venir (non faite) se glisse aussi d'une semaine à l'autre, vers aujourd'hui ou plus tard ; une séance faite ne se déplace que dans sa semaine. Le glisser demande une confirmation (« Déplacer « Seuil » du mer. 21 oct. au ven. 23 oct. ? ») avant d'écrire ; « Annuler » laisse la séance en place. Le jour d'origine est gardé (`date_prevue`), effacé si la séance y revient.
 - **Conseil** (10) : après un déplacement qui enfreint une règle des garde-fous (§ 6 : jour de course ; veille d'une Plaisir ; jour de récupération, séance facile seulement ; jour non prévu dans Mon profil ; plus de séances dans la semaine que prévu), la confirmation du site : « Conseil : c'est la veille d'une course Plaisir : repos conseillé. », « Garder ce jour » ou « Revenir au jour d'avant ». Le déplacement est fait d'abord : rien n'est bloqué.
 - **Vues** : sous le libellé, durée et distance (« 1 h · 11 km ») ; devant le type, un point à la couleur de l'intensité (facile, modérée, intense) ; un picto quand la séance a un commentaire. Le retour sur une séance n'est jamais montré sur le site partagé.
 - **Données de santé** : ressenti, douleur, fatigue, commentaire et blessure en cours ([Mon profil](module-profil-specification.md)) ; la page des mentions dit ce qui est recueilli, pourquoi, qui y accède et ce qui est envoyé à l'IA.

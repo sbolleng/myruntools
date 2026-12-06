@@ -220,7 +220,7 @@ module.exports = {
       { id: 'se-f', utilisateur: x.profils[0].id, date: '2026-10-28', type: 'run', libelle: 'Endurance', faite: false, course: null, duree_min: 45, distance_km: 8, intensite: 'facile', origine: 'saisie', etat: 'acceptee' }]; });
     ({ p, ctx, erreurs } = await ouvrir(nav, 'calendrier.html', 1200, d, {}, PARIS));
     await p.waitForSelector('[data-drag="se-r"]');
-    pb.push(egal([1, 0], [await p.locator('[data-carte="se-f"]').count(), await p.locator('[data-drag="se-f"]').count()], 'séance d\'une semaine suivante : toute la tuile cliquable, sans glisser'));
+    pb.push(egal([1, 1], [await p.locator('[data-carte="se-f"]').count(), await p.locator('[data-drag="se-f"]').count()], 'séance à venir d\'une semaine suivante : tuile cliquable et glissable'));
     pb.push(egal(['SeuilCourse à pied · 1 h · 11 km', 1, 0], await p.evaluate(() => { const e = document.querySelector('[data-drag="se-r"]'); return [e.textContent.replace(/\s+/g, ' ').trim(), e.querySelectorAll('.cal-int.i-intense .on').length === 3 ? 1 : 0, e.querySelectorAll('.cal-v-com').length]; }),
       'vue en carte : le nom, dessous le type, la durée et la distance ; trois traits d\'intensité (intense), pas de picto sans commentaire'));
     await p.click('[data-edit="se-r"]'); await p.waitForSelector('.cal-seance .cal-retour');
@@ -254,13 +254,17 @@ module.exports = {
     pb.push(egal(['Conseil : c\'est la veille d\'une course Plaisir : repos conseillé.', [{ date: '2026-12-12', date_prevue: '2026-10-21' }, { date: '2026-10-21', date_prevue: null }]],
       [question, ecrit().map(c => ({ date: c.date, date_prevue: c.date_prevue }))], 'déplacement contraire à une règle : conseil, puis « Revenir au jour d\'avant »'));
     // Glisser la séance au vendredi 23 (aucune règle enfreinte) : déplacée, jour d'origine gardé, pas de conseil.
-    question = null; d.ecritures = [];
+    // Une confirmation est demandée avant tout déplacement ; refusée, rien n'est écrit.
+    question = null; reponse = false; d.ecritures = [];
     await p.dragAndDrop('[data-drag="se-r"]', '[data-jour-ligne="2026-10-23"]'); await pause(); await pause();
-    pb.push(egal([null, [{ date: '2026-10-23', date_prevue: '2026-10-21' }]], [question, ecrit().map(c => ({ date: c.date, date_prevue: c.date_prevue }))], 'glisser : séance déplacée, jour d\'origine gardé, pas de conseil'));
-    // Glisser vers la semaine suivante : refusé (on ne déplace que dans la semaine en cours, du lundi au dimanche).
-    d.ecritures = [];
-    await p.dragAndDrop('[data-drag="se-r"]', '[data-jour-ligne="2026-10-27"]'); await pause();
-    pb.push(egal(0, ecrit().length, 'glisser hors de la semaine en cours : refusé, aucune écriture'));
+    pb.push(egal([true, 0], [/^Déplacer\s«\sSeuil\s»\sdu\s/.test(question || ''), ecrit().length], 'glisser : confirmation demandée, refusée : aucune écriture'));
+    question = null; reponse = true; d.ecritures = [];
+    await p.dragAndDrop('[data-drag="se-r"]', '[data-jour-ligne="2026-10-23"]'); await pause(); await pause();
+    pb.push(egal([true, [{ date: '2026-10-23', date_prevue: '2026-10-21' }]], [/^Déplacer/.test(question || ''), ecrit().map(c => ({ date: c.date, date_prevue: c.date_prevue }))], 'glisser : confirmée, séance déplacée, jour d\'origine gardé'));
+    // Séance à venir d'une semaine suivante (non faite) : glissable aussi, avec confirmation ; une séance faite ne passe pas à la semaine suivante.
+    question = null; d.ecritures = [];
+    await p.dragAndDrop('[data-drag="se-f"]', '[data-jour-ligne="2026-10-30"]'); await pause(); await pause();
+    pb.push(egal([true, [{ date: '2026-10-30', date_prevue: '2026-10-28' }]], [/^Déplacer/.test(question || ''), ecrit().map(c => ({ date: c.date, date_prevue: c.date_prevue }))], 'glisser vers la semaine suivante : séance à venir déplacée après confirmation'));
     // Cocher « faite » dans la vue : la feuille « Effort et sensations » ; l'effort déjà noté, la croix laisse la séance faite ; puis effort et sensations enregistrés.
     await p.evaluate(() => { const c = document.querySelector('[data-fait="se-r"]'); if (c.checked) { c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); } }); await pause();
     d.ecritures = [];
