@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : mode course (Objectif 0.96, § 3.11 ; évolution 057 et fonction `proposer-strategie` à passer dans Supabase). Avant : matos et Mon matériel en petite feuille (Logistique 0.10).
+- Dernier lot : glisser une séance à venir d'une semaine à l'autre, avec confirmation (Préparation 3.27) ; catégories groupées et clavier complet de la fiche course. Avant : mode course (Objectif 0.96 ; évolution 057 et fonction `proposer-strategie` à passer dans Supabase).
 - En suspens : plafond de l'IA, droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).
