@@ -67,6 +67,8 @@ Dans l'ordre :
 26. [ ] **Liste logistique réutilisable** (noté le 6 déc. 2026) : pouvoir réutiliser une liste de logistique d'une course à l'autre (matos, logements, transports : lesquels, à décider) ; à cadrer avec la [spécification Logistique](module-logistique-specification.md) avant tout plan de page.
 27. [ ] **Agent qui surveille les ouvertures de dossards** (noté le 6 déc. 2026) : un agent qui suit les courses repérées et prévient quand les inscriptions ouvrent ; à cadrer (source de l'information, fréquence, forme de l'alerte ; lien avec la date d'ouverture déjà saisie et le Catalogue des courses, n° 9).
 28. [ ] **Stratégie en fond d'écran + pages** (noté le 6 déc. 2026) : générer un fond d'écran de téléphone qui porte la stratégie de course (Objectif, § 3.10), pour l'avoir sous les yeux le jour J ; « + pages » à préciser (pages de la stratégie ? un fond par page ?) ; lien avec le mode course (§ 3.11) ; plan de page d'abord (visuel : demander avant de produire une image).
+29. [ ] **Veille : RunIQ** (noté le 6 déc. 2026, vu dans un magazine) : application qui prédit le temps de course à partir du parcours GPX, du dénivelé, de la météo et des données d'entraînement (temps par segment, affiné après chaque sortie), et annonce des stratégies de course et de nutrition ; à suivre pour comparer avec la stratégie d'Objectif et la nutrition.
+30. [ ] **Veille : MomenGo** (noté le 6 déc. 2026, vu dans un magazine) : application météo pour les activités outdoor : score sur 10, meilleurs créneaux, pluie, vent, température, UV, humidité des sols, pollen ; à suivre pour comparer avec la météo de la page d'une course (Objectif, § 5.4).
 
 ## Questions ouvertes
 
