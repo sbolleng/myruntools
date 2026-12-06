@@ -149,7 +149,7 @@
   const CATEGORIES = [['CA', 'Cadet (CA)'], ['JU', 'Junior (JU)'], ['ES', 'Espoir (ES)'], ['SE', 'Senior (SE)']]
     .concat(Array.from({ length: 11 }, (_, i) => ['M' + i, 'Master ' + i + ' (M' + i + ', ' + (35 + 5 * i) + (i < 10 ? '-' + (39 + 5 * i) : ' et plus') + ' ans)']))
     // Regroupements utilisés par certaines courses (classements « S-M0 », « M1-M2 »…).
-    .concat([['S-M0', 'Senior à Master 0 (S-M0)'], ['M1-M2', 'Master 1-2 (M1-M2)'], ['M3-M4', 'Master 3-4 (M3-M4)'], ['M5-M6', 'Master 5-6 (M5-M6)'], ['M7-M8', 'Master 7-8 (M7-M8)']]);
+    .concat([['S-M0', 'Senior à Master 0 (S-M0)'], ['M1-M2', 'Master 1-2 (M1-M2)'], ['M3-M4', 'Master 3-4 (M3-M4)'], ['M5-M6', 'Master 5-6 (M5-M6)'], ['M7-M8', 'Master 7-8 (M7-M8)'], ['M9-M10', 'Master 9-10 (M9-M10)']]);
   const STATUTS = [['confirmee', 'Confirmée'], ['option', 'Option'], ['a_surveiller', 'Repérée']];
   const APPROX = 'Date approximative : préparation prévue pour le début du mois ; elle sera recalculée une fois la date précise saisie.';
   const DEFAUT = { statut: 'confirmee' }; // le rôle se donne dans Mon plan (vide : hors plan)
