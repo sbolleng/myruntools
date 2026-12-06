@@ -287,7 +287,7 @@
     // Blocs ouverts : les mêmes pour une course nouvelle ou existante, les titres des autres restent visibles d'un coup d'œil :
     // à venir, Course et Place dans le plan ; courue, Course et Résultat. Un champ en erreur ouvre son bloc.
     // Bloc visé (crayon de la page d'une course : la zone qu'on regardait) : ouvert, et la fiche s'y place.
-    const vise = window.mrtBlocVise || null; window.mrtBlocVise = null;
+    const vise = window.mrtBlocVise || (marquer ? 'resultat' : null); window.mrtBlocVise = null; // « Marquer comme courue » : la fiche s'ouvre sur le Résultat
     const ouvert = b => b === 'course' || b === (venir ? 'plan' : 'resultat') || b === vise;
     const titreForm = marquer ? 'Marquer comme courue' : existe ? 'Modifier la course' : 'Ajouter une course';
     // Feuille à elle seule (Palmarès, « + Ajouter une course ») : la même que celle d'une course (modale-course.css).
