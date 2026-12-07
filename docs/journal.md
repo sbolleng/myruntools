@@ -6,6 +6,7 @@ La plus récente en haut. Les décisions d'octobre 2026 sont dans l'[archive du 
 
 | Date | Sujet | Décision |
 | --- | --- | --- |
+| 7 déc. 2026 | Ouverture de l'IA | Préparation 3.28 (§ 6) : secret `IA_OUVERTE` ; à « oui », tout compte a l'IA, avec un plafond par mois civil pour les comptes non pilotes (6 propositions de séances, 10 stratégies, 10 lectures de page, 30 analyses de séance ; Mes stats : 3 par jour) ; pilotes sans plafond. Table `usage_ia` (évolution 059), 4 fonctions à recoller. Pas encore ouverte. |
 | 7 déc. 2026 | Mode course, Supabase | Évolution 057 passée et fonction `proposer-strategie` (mode `resume`) recollée. |
 | 6 déc. 2026 | Glisser une séance | Préparation 3.27 (§ 5.5) : une séance à venir se glisse d'une semaine à l'autre (aujourd'hui ou plus tard) ; confirmation avant tout déplacement par glisser ; une séance faite reste dans sa semaine. |
 | 4 déc. 2026 | Mode course | Objectif 0.96 (§ 3.11) : l'IA résume une fois la stratégie déjà écrite (passages, eau, glucides, consigne ; rien d'ajouté), « OK » le range (`strategie_course`, évolution 057) ; écran unique sans défilement, toujours en Blanc et orange, écran gardé allumé ; chronos depuis le top départ (sinon le départ prévu), passages touchés « j'y suis » pour l'écart d'avance ou de retard ; marche hors ligne une fois ouvert. |

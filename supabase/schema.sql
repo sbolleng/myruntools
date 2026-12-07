@@ -267,6 +267,15 @@ create table analyses_stats (
 );
 create index analyses_stats_utilisateur_cree on analyses_stats (utilisateur, cree);
 
+-- Usage de l'IA des fonctions sans compteur propre (évolution 059) : lu et ajouté par le compte, jamais modifié ni supprimé.
+create table usage_ia (
+  id          uuid primary key default gen_random_uuid(),
+  utilisateur uuid not null default auth.uid() references profils (id) on delete cascade,
+  cree        timestamptz not null default now(),
+  usage       text not null check (usage in ('strategie', 'lecture', 'analyse'))
+);
+create index usage_ia_utilisateur_cree on usage_ia (utilisateur, usage, cree);
+
 
 -- ----- Préparation : profil d'entraînement, une ligne par utilisateur (évolution 024)
 create table profil_entrainement (
@@ -483,6 +492,7 @@ alter table repas_lignes     enable row level security;
 alter table sport_jour       enable row level security;
 alter table activites        enable row level security;
 alter table analyses_stats   enable row level security;
+alter table usage_ia         enable row level security;
 
 create policy "son profil" on profils for all to authenticated
   using (id = (select auth.uid())) with check (id = (select auth.uid()));
@@ -508,6 +518,10 @@ create policy "ses activités" on activites for all to authenticated
   using (utilisateur = (select auth.uid())) with check (utilisateur = (select auth.uid()));
 create policy "ses analyses" on analyses_stats for all to authenticated
   using (utilisateur = (select auth.uid())) with check (utilisateur = (select auth.uid()));
+create policy "son usage lu" on usage_ia for select to authenticated
+  using (utilisateur = (select auth.uid()));
+create policy "son usage ajouté" on usage_ia for insert to authenticated
+  with check (utilisateur = (select auth.uid()));
 create policy "son sport" on sport_jour for all to authenticated
   using (utilisateur = (select auth.uid())) with check (utilisateur = (select auth.uid()));
 create policy "son équipement" on equipements for all to authenticated

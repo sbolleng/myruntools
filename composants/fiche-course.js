@@ -186,7 +186,8 @@
   const RP_MAX = 30000;
   const RP_MSG = {
     attente: 'Lecture du texte…', rien: 'Aucune information à ajouter n\'a été trouvée dans ce texte.',
-    reserve: 'Réservé aux comptes pilotes pour l\'instant.', panne: 'La lecture n\'a pas abouti. Réessaie dans un moment, ou remplis la fiche à la main.',
+    reserve: 'Réservé aux comptes pilotes pour l\'instant.', plafond: 'Plus de lecture de page ce mois-ci : remplis la fiche à la main, ou réessaie le 1er du mois prochain.',
+    panne: 'La lecture n\'a pas abouti. Réessaie dans un moment, ou remplis la fiche à la main.',
     fait: n => n + (n > 1 ? ' champs remplis' : ' champ rempli') + ' : vérifie-les avant d\'enregistrer.'
   };
 
@@ -745,9 +746,9 @@
         try {
           const r = await window.mrtSupabase.functions.invoke('lire-page-course', { body: corps });
           data = r.data;
-          if (r.error) { panne = true; try { code = (await r.error.context.json()).code; } catch (e) { /* réponse sans corps lisible */ } if (code !== 'reserve') console.warn(r.error); }
+          if (r.error) { panne = true; try { code = (await r.error.context.json()).code; } catch (e) { /* réponse sans corps lisible */ } if (code !== 'reserve' && code !== 'plafond') console.warn(r.error); }
         } catch (e) { panne = true; console.warn(e); }
-        if (panne) { msg.textContent = code === 'reserve' ? RP_MSG.reserve : RP_MSG.panne; btn.disabled = !texte.value.trim(); return; }
+        if (panne) { msg.textContent = code === 'reserve' ? RP_MSG.reserve : code === 'plafond' ? RP_MSG.plafond : RP_MSG.panne; btn.disabled = !texte.value.trim(); return; }
         const liste = (data && Array.isArray(data.parcours) ? data.parcours : []).filter(p => p && typeof p === 'object');
         if (liste.length <= 1) { appliquer(liste[0] || {}); return; }
         // Plusieurs parcours : un bouton par parcours (nom, distance, D+ s'ils sont connus).
