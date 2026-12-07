@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.28 · 7 décembre 2026 · [Retour au sommaire](README.md) · L'IA peut s'ouvrir à tous les comptes, avec un plafond par mois civil pour les comptes non pilotes (§ 6).
+Version 3.29 · 7 décembre 2026 · [Retour au sommaire](README.md) · Contrôle des 110 % : SL₀ de la trajectoire compte aussi, comme au calcul de la trajectoire.
 
 ## 1. Rôle
 
@@ -411,7 +411,7 @@ Trois blocs (ressenti, réalisé, commentaire) séparés d'un filet.
   - durées maximales respectées (séance, semaine) ;
   - séances faciles seulement pendant une récupération ;
   - volume des semaines d'affûtage entre 40 et 59 % de la référence fixe de la trajectoire (§ 4.1 : moyenne des 3 semaines qui précèdent l'affûtage), et non plus des 3 semaines d'avant chacune ;
-  - trajectoire (§ 4.1, 28 novembre 2026), comparée en distance : volume de la semaine à ± 10 % du visé ; sortie longue à − 15 % / + 5 % de la visée, sauf si son plafond de durée est atteint ; jamais plus de 110 % de la plus longue séance des 30 jours d'avant (séances qui restent, proposition et courses ; pas les séances de l'IA du bloc, qui vont être remplacées) ; D+ de la sortie longue au moins 80 % du visé ;
+  - trajectoire (§ 4.1, 28 novembre 2026), comparée en distance : volume de la semaine à ± 10 % du visé ; sortie longue à − 15 % / + 5 % de la visée, sauf si son plafond de durée est atteint ; jamais plus de 110 % de la plus longue séance des 30 jours d'avant (séances qui restent, proposition, courses, et SL₀ de la trajectoire ; pas les séances de l'IA du bloc, qui vont être remplacées) ; D+ de la sortie longue au moins 80 % du visé ;
   - au moins une séance d'intensité modérée ou intense par semaine de base, de développement et d'affûtage.
 
   Les règles non respectées sont renvoyées à l'IA, en phrases courtes, pour qu'elle corrige ; elles sont aussi rangées sur la proposition refusée (`propositions.corrections`, évolution 056), pour les relire sans console.

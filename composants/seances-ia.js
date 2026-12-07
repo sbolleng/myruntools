@@ -185,7 +185,8 @@
         // 30 jours d'avant : les séances qui restent (pas celles de l'IA qui vont être remplacées), la proposition, et les courses (leur distance).
         const dans = x => String(x.date) < sl.date && String(x.date) >= addDays(sl.date, -30);
         const avant = restent.filter(dans).concat(seances.filter(dans), ctx.courses.filter(c => c.date && (c.etat === 'courue' || (c.etat === 'a_venir' && c.statut === 'confirmee')) && dans(c)).map(c => ({ type: 'run', distance_km: Number(c.distance) || 0 })));
-        const M = Math.max(0, ...avant.map(km)) || t.sl0;
+        // Même départ que la trajectoire : SL₀ (séances faites, courses courues, sinon la tranche du profil) compte aussi.
+        const M = Math.max(t.sl0 || 0, ...avant.map(km));
         if (M > 0 && d > P.HAUSSE * M + 0.25) err.push(quand + ' : sortie longue de ' + kmTxt(d) + ' km, plus de 110 % de la plus longue des 30 jours d\'avant (' + kmTxt(M) + ' km)');
       }
       if (w.qualite && !sem.some(intense)) err.push(quand + ' : au moins une séance d\'intensité modérée ou intense');
