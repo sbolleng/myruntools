@@ -5,9 +5,10 @@
 // et, pour le motif « actualiser » (plus envoyé par le site depuis la version 0.4), trois fois par jour au plus ; demande l'analyse à Claude, la range dans « analyses_stats » et la rend.
 //   POST { motif: 'import' | 'actualiser' | 'premiere', periode: '12mois' | 'annee' | 'tout', contexte: {…} }
 //     → 200 { texte: '1 500 caractères au plus', cree }
-//     → 401 (pas connecté), 403 { code: 'reserve' } (pas pilote), 429 { code: 'plafond' }, 502 { code: 'ia' | 'refus' }
+//     → 401 (pas connecté), 403 { code: 'reserve' } (pas pilote, IA fermée), 429 { code: 'plafond' }, 502 { code: 'ia' | 'refus' }
 // Réglages (secrets de la fonction, dans le tableau de bord de Supabase ; jamais dans le dépôt) :
 //   ANTHROPIC_API_KEY  la clé de l'API d'Anthropic
+//   IA_OUVERTE         « oui » : l'IA est ouverte à tout compte connecté (plafonds mensuels pour les non-pilotes) ; absent : réservée aux pilotes
 //   PILOTES            les identifiants des comptes autorisés, séparés par des virgules
 //   MODELE             facultatif, claude-sonnet-5-5 par défaut
 // Écrit en JavaScript (valide en TypeScript).
@@ -22,6 +23,10 @@ const ENTETES = {
 };
 const MAX = 1500, MAX_ACTUALISER = 3;
 const repondre = (status, corps) => new Response(JSON.stringify(corps), { status, headers: ENTETES });
+
+// IA ouverte à tous les comptes quand le secret IA_OUVERTE vaut « oui » ; sinon réservée aux pilotes (PILOTES).
+// Plafond par mois civil et par compte, pour les comptes non pilotes seulement ; les pilotes n'en ont pas (docs/module-preparation-specification.md, § 6).
+const OUVERTE = ['oui', 'true', '1'].includes(String(Deno.env.get('IA_OUVERTE') || '').trim().toLowerCase());
 // Ton des textes (Préférences, évolution 055) : lu dans la base pour l'utilisateur connecté, ajouté à la consigne ; vide ou inconnu : neutre.
 const TONS = {
   proche: `Ton : coach proche et encourageant. Commence par ce qui va bien, présente les points faibles comme des pistes de progrès, reste chaleureux sans flatter : pas de « superbe » ni de « parfait » que les chiffres ne justifient pas. Mêmes constats et mêmes chiffres que dans n'importe quel autre ton ; seul le ton change.`,
@@ -60,7 +65,8 @@ Deno.serve(async req => {
   const { data: { user } } = await sb.auth.getUser(auth.replace(/^Bearer /, ''));
   if (!user) return repondre(401, { message: 'connexion requise' });
   const pilotes = String(Deno.env.get('PILOTES') || '').split(',').map(x => x.trim()).filter(Boolean);
-  if (!pilotes.includes(user.id)) return repondre(403, { code: 'reserve' });
+  const pilote = pilotes.includes(user.id);
+  if (!pilote && !OUVERTE) return repondre(403, { code: 'reserve' });
 
   let corps;
   try { corps = await req.json(); } catch (e) { return repondre(400, { message: 'corps illisible' }); }

@@ -12,6 +12,8 @@
   const arrondi = (v, n) => Math.round(v * 10 ** n) / 10 ** n;
   const MSG = {
     reserve: 'Réservé aux comptes pilotes pour l\'instant.',
+    plafond: 'Plus de proposition de stratégie ce mois-ci : la prochaine le 1er du mois prochain.',
+    plafondResume: 'Plus de résumé ce mois-ci : le prochain le 1er du mois prochain.',
     panne: 'La proposition n\'a pas abouti. Réessaie dans un moment.',
     manque: 'Indique d\'abord la distance et le format de la course.'
   };
@@ -121,8 +123,8 @@
     if (error) {
       let code = null;
       try { code = (await error.context.json()).code; } catch (e) { /* réponse sans corps lisible */ }
-      if (code !== 'reserve') console.warn(error);
-      return { message: code === 'reserve' ? MSG.reserve : MSG.panne };
+      if (code !== 'reserve' && code !== 'plafond') console.warn(error);
+      return { message: code === 'reserve' ? MSG.reserve : code === 'plafond' ? MSG.plafond : MSG.panne };
     }
     const s = String((data && data.strategie) || '').trim(), b = String((data && data.boire_manger) || '').trim();
     if (!s) return { message: MSG.panne };
@@ -190,8 +192,8 @@
     if (error) {
       let code = null;
       try { code = (await error.context.json()).code; } catch (e) { /* réponse sans corps lisible */ }
-      if (code !== 'reserve') console.warn(error);
-      return { message: code === 'reserve' ? MSG.reserve : MSG.panne };
+      if (code !== 'reserve' && code !== 'plafond') console.warn(error);
+      return { message: code === 'reserve' ? MSG.reserve : code === 'plafond' ? MSG.plafondResume : MSG.panne };
     }
     if (!data || !Array.isArray(data.passages) || !data.passages.length) return { message: 'Pas de passage trouvé dans ta stratégie : refais-la ou complète-la.' };
     return { resume: { passages: data.passages, eau_ml_h: data.eau_ml_h == null ? null : data.eau_ml_h, glucides: data.glucides || '', consigne: data.consigne || '', source: empreinte(c.strategie) } };

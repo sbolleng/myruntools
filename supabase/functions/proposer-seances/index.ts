@@ -9,9 +9,10 @@
 //   POST { mode: 'analyse', contexte: {…} } : l'analyse d'une séance faite (fiche complète, retour de l'utilisateur, 4 dernières semaines) ;
 //     → 200 { analyse: 'texte de 1 000 caractères au plus', adapter: true | false } ; rien n'est rangé dans « propositions », rien ne compte dans le plafond.
 //     → 200 { id, reponse: { recommandation, seances: [{ date, type, libelle, duree_min, distance_km, denivele_m, intensite }] } }
-//     → 401 (pas connecté), 403 { code: 'reserve' } (pas pilote), 429 { code: 'plafond', prochaine }, 502 { code: 'ia' | 'refus' }
+//     → 401 (pas connecté), 403 { code: 'reserve' } (pas pilote, IA fermée), 429 { code: 'plafond', prochaine }, 502 { code: 'ia' | 'refus' }
 // Réglages (secrets de la fonction, dans le tableau de bord de Supabase ; jamais dans le dépôt) :
 //   ANTHROPIC_API_KEY  la clé de l'API d'Anthropic
+//   IA_OUVERTE         « oui » : l'IA est ouverte à tout compte connecté (plafonds mensuels pour les non-pilotes) ; absent : réservée aux pilotes
 //   PILOTES            les identifiants des comptes autorisés, séparés par des virgules (Authentication → Users)
 //   MODELE             facultatif, claude-sonnet-5-5 par défaut
 //   PLAFOND            facultatif : propositions par mois et par compte ; absent ou 0, sans limite (essais des pilotes)
@@ -50,6 +51,25 @@ const borner = t => {
   return fin > MAX_ANALYSE * 0.5 ? coupe.slice(0, fin + 1) : coupe.slice(0, MAX_ANALYSE - 1).trimEnd() + '…';
 };
 const repondre = (status, corps) => new Response(JSON.stringify(corps), { status, headers: ENTETES });
+
+// IA ouverte à tous les comptes quand le secret IA_OUVERTE vaut « oui » ; sinon réservée aux pilotes (PILOTES).
+// Plafond par mois civil et par compte, pour les comptes non pilotes seulement ; les pilotes n'en ont pas (docs/module-preparation-specification.md, § 6).
+const OUVERTE = ['oui', 'true', '1'].includes(String(Deno.env.get('IA_OUVERTE') || '').trim().toLowerCase());
+const PLAFONDS = { strategie: 10, lecture: 10, analyse: 30 };
+const PLAFOND_INVITE = 6; // propositions de séances par mois civil, comptes non pilotes ; les pilotes : PLAFOND (secret, facultatif)
+// Rend null si l'appel est permis (il est alors noté dans « usage_ia », évolution 059), sinon la réponse d'erreur à renvoyer.
+async function compter(sb, pilote, usage) {
+  const now = new Date(), debut = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+  const prochaine = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString().slice(0, 10);
+  if (!pilote) {
+    const { count, error } = await sb.from('usage_ia').select('id', { count: 'exact', head: true }).eq('usage', usage).gte('cree', debut);
+    if (error) return repondre(500, { message: error.message });
+    if ((count || 0) >= PLAFONDS[usage]) return repondre(429, { code: 'plafond', prochaine });
+  }
+  const { error: ecriture } = await sb.from('usage_ia').insert({ usage });
+  if (ecriture && !pilote) return repondre(500, { message: ecriture.message });
+  return null;
+}
 // Ton des textes (Préférences, évolution 055) : lu dans la base pour l'utilisateur connecté, ajouté à la consigne ; vide ou inconnu : neutre.
 const TONS = {
   proche: `Ton : coach proche et encourageant. Commence par ce qui va bien, présente les points faibles comme des pistes de progrès, reste chaleureux sans flatter : pas de « superbe » ni de « parfait » que les chiffres ne justifient pas. Mêmes constats et mêmes chiffres que dans n'importe quel autre ton ; seul le ton change.`,
@@ -118,13 +138,16 @@ Deno.serve(async req => {
   const { data: { user } } = await sb.auth.getUser(auth.replace(/^Bearer /, ''));
   if (!user) return repondre(401, { message: 'connexion requise' });
   const pilotes = String(Deno.env.get('PILOTES') || '').split(',').map(x => x.trim()).filter(Boolean);
-  if (!pilotes.includes(user.id)) return repondre(403, { code: 'reserve' });
+  const pilote = pilotes.includes(user.id);
+  if (!pilote && !OUVERTE) return repondre(403, { code: 'reserve' });
 
   let corps;
   try { corps = await req.json(); } catch (e) { return repondre(400, { message: 'corps illisible' }); }
-  // Analyse d'une séance faite : ni bloc ni plafond, rien n'est rangé.
+  // Analyse d'une séance faite : hors plafond des propositions (elle a le sien, « analyse »), rien n'est rangé.
   if (corps.mode === 'analyse') {
     if (!corps.contexte) return repondre(400, { message: 'contexte manquant' });
+    const limiteA = await compter(sb, pilote, 'analyse');
+    if (limiteA) return limiteA;
     const modeleA = Deno.env.get('MODELE') || 'claude-sonnet-5-5';
     const clientA = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') });
     let repA;
@@ -152,7 +175,8 @@ Deno.serve(async req => {
   if (e1) return repondre(500, { message: e1.message });
   const horsReadaptation = mois.filter(x => x.motif !== 'readaptation');
   const comptees = horsReadaptation.filter(x => x.essai === 1 && x.statut !== 'echec').length, reprises = horsReadaptation.filter(x => x.essai === 2).length;
-  if (PLAFOND && motif !== 'readaptation' && ((essai === 1 && comptees >= PLAFOND) || (essai === 2 && reprises >= PLAFOND))) return repondre(429, { code: 'plafond', prochaine });
+  const plafond = pilote ? PLAFOND : PLAFOND_INVITE;
+  if (plafond && motif !== 'readaptation' && ((essai === 1 && comptees >= plafond) || (essai === 2 && reprises >= plafond))) return repondre(429, { code: 'plafond', prochaine });
 
   // Appel à Claude : format imposé ; repli côté serveur si le modèle décline (fallbacks « default »).
   const modele = Deno.env.get('MODELE') || 'claude-sonnet-5-5';

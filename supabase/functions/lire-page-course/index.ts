@@ -7,9 +7,10 @@
 //   POST { texte: '…', aujourdhui: 'AAAA-MM-JJ', types: [{ id, libelle }], formats: [{ id, libelle, type }] }
 //     → 200 { parcours: [{ course, parcours, date, heure, lieu, type, format, distance, dplus, dmoins, description,
 //                          lien, ouverture_inscriptions, ouverture_heure, inscription, prix }] } (chaîne vide : absent)
-//     → 400 (corps illisible), 401 (pas connecté), 403 { code: 'reserve' } (pas pilote), 502 { code: 'ia' | 'refus' }
+//     → 400 (corps illisible), 401 (pas connecté), 403 { code: 'reserve' } (pas pilote, IA fermée), 429 { code: 'plafond', prochaine }, 502 { code: 'ia' | 'refus' }
 // Réglages (secrets de la fonction, dans le tableau de bord de Supabase ; jamais dans le dépôt) :
 //   ANTHROPIC_API_KEY  la clé de l'API d'Anthropic
+//   IA_OUVERTE         « oui » : l'IA est ouverte à tout compte connecté (plafonds mensuels pour les non-pilotes) ; absent : réservée aux pilotes
 //   PILOTES            les identifiants des comptes autorisés, séparés par des virgules (Authentication → Users)
 //   MODELE_LECTURE     facultatif, claude-haiku-5-5 par défaut (un modèle rapide suffit)
 // Écrit en JavaScript (valide en TypeScript).
@@ -23,6 +24,24 @@ const ENTETES = {
   'Content-Type': 'application/json'
 };
 const repondre = (status, corps) => new Response(JSON.stringify(corps), { status, headers: ENTETES });
+
+// IA ouverte à tous les comptes quand le secret IA_OUVERTE vaut « oui » ; sinon réservée aux pilotes (PILOTES).
+// Plafond par mois civil et par compte, pour les comptes non pilotes seulement ; les pilotes n'en ont pas (docs/module-preparation-specification.md, § 6).
+const OUVERTE = ['oui', 'true', '1'].includes(String(Deno.env.get('IA_OUVERTE') || '').trim().toLowerCase());
+const PLAFONDS = { strategie: 10, lecture: 10, analyse: 30 };
+// Rend null si l'appel est permis (il est alors noté dans « usage_ia », évolution 059), sinon la réponse d'erreur à renvoyer.
+async function compter(sb, pilote, usage) {
+  const now = new Date(), debut = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+  const prochaine = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString().slice(0, 10);
+  if (!pilote) {
+    const { count, error } = await sb.from('usage_ia').select('id', { count: 'exact', head: true }).eq('usage', usage).gte('cree', debut);
+    if (error) return repondre(500, { message: error.message });
+    if ((count || 0) >= PLAFONDS[usage]) return repondre(429, { code: 'plafond', prochaine });
+  }
+  const { error: ecriture } = await sb.from('usage_ia').insert({ usage });
+  if (ecriture && !pilote) return repondre(500, { message: ecriture.message });
+  return null;
+}
 const MAX_TEXTE = 30000;
 
 const CHAMPS = {
@@ -72,12 +91,15 @@ Deno.serve(async req => {
   const { data: { user } } = await sb.auth.getUser(auth.replace(/^Bearer /, ''));
   if (!user) return repondre(401, { message: 'connexion requise' });
   const pilotes = String(Deno.env.get('PILOTES') || '').split(',').map(x => x.trim()).filter(Boolean);
-  if (!pilotes.includes(user.id)) return repondre(403, { code: 'reserve' });
+  const pilote = pilotes.includes(user.id);
+  if (!pilote && !OUVERTE) return repondre(403, { code: 'reserve' });
 
   let corps;
   try { corps = await req.json(); } catch (e) { return repondre(400, { message: 'corps illisible' }); }
   const texte = String((corps && corps.texte) || '').slice(0, MAX_TEXTE).trim();
   if (!texte) return repondre(400, { message: 'texte manquant' });
+  const limite = await compter(sb, pilote, 'lecture');
+  if (limite) return limite;
   const contexte = { aujourdhui: corps.aujourdhui || '', types: corps.types || [], formats: corps.formats || [] };
 
   const client = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') });

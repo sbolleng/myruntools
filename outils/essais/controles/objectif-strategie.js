@@ -128,7 +128,7 @@ module.exports = {
     await ctx.close();
 
     // 2. Compte non pilote, panne : message, stratégie inchangée.
-    for (const [rep, msg] of [[{ status: 403, body: { code: 'reserve' } }, 'Réservé aux comptes pilotes pour l\'instant.'], [{ status: 502, body: { code: 'ia' } }, 'La proposition n\'a pas abouti. Réessaie dans un moment.']]) {
+    for (const [rep, msg] of [[{ status: 403, body: { code: 'reserve' } }, 'Réservé aux comptes pilotes pour l\'instant.'], [{ status: 429, body: { code: 'plafond', prochaine: '2026-11-01' } }, 'Plus de proposition de stratégie ce mois-ci : la prochaine le 1er du mois prochain.'], [{ status: 502, body: { code: 'ia' } }, 'La proposition n\'a pas abouti. Réessaie dans un moment.']]) {
       d = copie(rep);
       ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(3), 1200, d, {}, PARIS));
       await p.waitForSelector('[data-st="proposer"]');
@@ -333,6 +333,7 @@ module.exports = {
       'mois seul : « Seul le mois est connu » coché, sans heure (date et ouverture)'));
     await ctx.close();
     for (const [rep, texte] of [[{ status: 200, body: { parcours: [] } }, 'Aucune information à ajouter n\'a été trouvée dans ce texte.'], [{ status: 403, body: { code: 'reserve' } }, 'Réservé aux comptes pilotes pour l\'instant.'],
+      [{ status: 429, body: { code: 'plafond', prochaine: '2026-11-01' } }, 'Plus de lecture de page ce mois-ci : remplis la fiche à la main, ou réessaie le 1er du mois prochain.'],
       [{ status: 502, body: { code: 'ia' } }, 'La lecture n\'a pas abouti. Réessaie dans un moment, ou remplis la fiche à la main.']]) {
       d = copie(rep);
       ({ p, ctx, erreurs } = await ajouter(1200, d));

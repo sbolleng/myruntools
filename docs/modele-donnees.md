@@ -228,6 +228,10 @@ Une ligne par activité importée de l'export Strava ; la trace elle-même n'est
 | `seance` | Séance rattachée ; vidé si la séance est supprimée | Non |
 | `importe_le` | Date de l'import | Oui (d'office) |
 
+### `usage_ia`
+
+Une ligne par appel accepté à l'IA des fonctions sans compteur propre : `utilisateur`, `cree`, `usage` (`strategie`, `lecture`, `analyse` ; le résumé du mode course compte comme `analyse`). Le compte la lit et y ajoute ; il ne peut ni la modifier ni la supprimer (sinon le plafond mensuel se contournerait). Les séances proposées se comptent dans `propositions`, l'analyse de Mes stats dans `analyses_stats`. Évolution 059.
+
 ### `analyses_stats`
 
 Une ligne par analyse de l'IA de la page Mes stats : `cree`, `motif` (`import`, `actualiser`, `premiere`), `periode`, `texte` (1 500 caractères au plus), `modele`, jetons. La plus récente s'affiche ; « Actualiser » compte celles du jour.

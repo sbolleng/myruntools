@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : glisser une séance à venir d'une semaine à l'autre, avec confirmation (Préparation 3.27) ; catégories groupées et clavier complet de la fiche course. Avant : mode course (Objectif 0.96 ; évolution 057 et fonction `proposer-strategie` à passer dans Supabase).
-- En suspens : plafond de l'IA, droits RGPD, polices (`docs/todo.md`, n° 6).
+- Dernier lot : ouverture possible de l'IA à tous les comptes, plafonds mensuels hors pilotes (Préparation 3.28 ; évolution 059 et 4 fonctions à passer dans Supabase, puis secret `IA_OUVERTE`). Avant : glisser une séance (3.27).
+- En suspens : ouvrir l'IA (secret `IA_OUVERTE`), droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).
