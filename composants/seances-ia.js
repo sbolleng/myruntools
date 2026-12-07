@@ -230,7 +230,7 @@
     if (!e2.length) { await statut(r1.data.id, 'invalide'); return { id: r2.data.id, reponse: r2.data.reponse }; }
     await statut(r1.data.id, 'echec'); await statut(r2.data.id, 'echec'); await noter(r2.data.id, e2);
     console.warn('garde-fous', e2);
-    return { message: 'Proposition impossible à vérifier, réessaie plus tard.' };
+    return { message: 'Proposition impossible à vérifier, réessaie plus tard.', garde: true };
   }
 
   // Séances de l'IA déjà acceptées, pas encore faites, dans ces semaines : une nouvelle acceptation les remplace (jamais celles saisies à la main, ni les faites).

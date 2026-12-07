@@ -133,7 +133,8 @@ module.exports = {
       ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(3), 1200, d, {}, PARIS));
       await p.waitForSelector('[data-st="proposer"]');
       await p.click('[data-st="proposer"]');
-      await p.waitForFunction(m => (document.querySelector('.st-msg') || {}).textContent === m, msg);
+      // Espaces insécables posés par la typographie du site : comparés comme des espaces simples.
+      await p.waitForFunction(m => ((document.querySelector('.st-msg') || {}).textContent || '').replace(/[\u00a0\u202f]/g, ' ') === m, msg);
       e = await etat(p);
       pb.push(egal([msg, false, 'Partir prudemment jusqu\'au premier ravitaillement.'], [e.msg, e.proposition, d.courses.find(c => c.id === id(3)).strategie], 'réponse ' + rep.status + ' : message, stratégie inchangée'));
       await ctx.close();
@@ -338,7 +339,7 @@ module.exports = {
       d = copie(rep);
       ({ p, ctx, erreurs } = await ajouter(1200, d));
       await coller(p, 'texte');
-      await p.waitForFunction(t => (document.querySelector('.fc-rp-msg') || {}).textContent === t, texte);
+      await p.waitForFunction(t => ((document.querySelector('.fc-rp-msg') || {}).textContent || '').replace(/[\u00a0\u202f]/g, ' ') === t, texte);
       pb.push(egal([texte, ''], [await msg(p), await v(p, 'course')], 'réponse ' + rep.status + (rep.body.code ? ' ' + rep.body.code : ' vide') + ' : message, fiche inchangée'));
       await ctx.close();
     }
