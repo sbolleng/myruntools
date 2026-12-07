@@ -86,7 +86,7 @@ En bref, dans l'ordre ; le détail de chaque ligne (et toutes les autres) : [tod
 22. **Priorité : Mon plan et la fréquence cardiaque** : lier l'intensité du plan aux zones cardiaques (FC max, FC de repos).
 23. **Menu selon le parcours, suites** : pas à pas ludique ; **En un coup d'œil repensé** (spécification générale 0.47, § 5 bis et 5 ter ; météo : Objectif 0.89, § 5.4) : page, Jour J et météo construits (carte Prochaine course le 28 nov., fiche de la course le 29 nov. 2026).
 1. **Préparation, refonte de Mon plan** : ajouter le renforcement (section Renforcement de Ma semaine dans le parcours, séances de renforcement dans le plan) ; voir aussi le n° 13.
-2. **Objectif** : cap de l'en-tête depuis la page d'une course ; « Proposer une stratégie » construit (0.83, § 3.10) : évolution 044 passée ; fonction `proposer-strategie` à vérifier dans Supabase, puis essai réel. **Mode course** construit (0.96, § 3.11) : évolution 057 et fonction `proposer-strategie` (mode résumé) à passer dans Supabase, puis essai réel.
+2. **Objectif** : cap de l'en-tête depuis la page d'une course ; « Proposer une stratégie » construit (0.83, § 3.10) : évolution 044 passée ; fonction `proposer-strategie` à vérifier dans Supabase, puis essai réel. **Mode course** construit (0.96, § 3.11) : évolution 057 passée, fonction recollée ; essai réel à faire.
 4. **Calendrier** : tranché le 27 nov. 2026 : une seule vue Mois (ex-Mois V2).
 6. **Ouverture à tous, suites** : plafond de l'IA à remettre, essai d'un compte non pilote, droits RGPD dans les Préférences, polices hébergées.
 15. **Nutrition** : vue Semaine ; choix de l'unité dans la feuille d'ajout (en attente de décision) ; Ciqual.
