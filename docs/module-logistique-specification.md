@@ -1,6 +1,6 @@
 # Logistique d'une course · spécification fonctionnelle
 
-Version 0.10 · 29 novembre 2026 · [Retour au sommaire](README.md) · Matos et Mon matériel : plus de crayon ni de poubelle par ligne ; toucher la ligne ouvre une petite feuille (Enregistrer en haut, Retirer ou Supprimer seul en bas).
+Version 0.11 · 7 décembre 2026 · [Retour au sommaire](README.md) · Carte des logements : un bandeau discret de 110 px, inerte, qui s'agrandit en plein écran avec la liste des logements.
 
 ## 1. Rôle
 
@@ -90,7 +90,7 @@ Carte dépliée (crayon) :
 | 42 | Ajouter un article | Autocomplétion sur le catalogue ; « Ajouter « … » comme nouvel article » s'il n'existe pas. |
 | 61 | Ranger dans, Imposé | Au-dessus du champ d'ajout : pastilles En course, Avant-après, Autres (Autres par défaut) et case Imposé. Le choix vaut pour les articles ajoutés ensuite, tant qu'on ne le change pas ; un article du catalogue ajouté dans un autre groupe y est rangé (pour les autres courses aussi). |
 | 48 | Non retenus | Fiche seulement : « Non retenus (n) », un toucher les montre. |
-| 50 | Carte des logements | Plan OpenStreetMap, d'office en tête du bloc, centré sur le départ : drapeau à damier (Accent) pour le départ, maison pour un logement (pleine : confirmé ; en tirets : option) ; les non retenus n'y sont pas. Survol d'une carte de logement, ou toucher de son nom : son repère grossit et passe en Accent. | Départ sans coordonnées : cherchées d'après le lieu de la course (Photon), puis rangées avec la course ; un lieu modifié dans la fiche les fait rechercher. La carte reste sous la barre fixe de la feuille (crayon, croix).
+| 50 | Carte des logements | **Bandeau** de 110 px (pleine largeur), d'office en tête du bloc, plus pâle que la carte du tracé (tuiles estompées), inerte (ni glisser, ni zoom, ni boutons) et légendé « Départ et logements · Agrandir » : on ne le confond pas avec la carte du tracé. Centré sur le départ : drapeau à damier (Accent) pour le départ, maison pour un logement (pleine : confirmé ; en tirets : option) ; les non retenus n'y sont pas. **Un toucher** n'importe où l'agrandit en **plein écran** (navigateur, sinon la page entière sur iPhone) : carte déplaçable et zoomable, croix en haut à droite, liste des logements en bas (nom, distance au départ, prix) ; toucher un nom centre la carte sur son repère et l'allume. Croix ou Échap : retour au bandeau (Échap ne ferme pas la page de la course). Survol d'une carte de logement, ou toucher de son nom : son repère grossit et passe en Accent. | Départ sans coordonnées : cherchées d'après le lieu de la course (Photon), puis rangées avec la course ; un lieu modifié dans la fiche les fait rechercher. Le bandeau reste sous la barre fixe de la feuille (crayon, croix).
 | 53, 54, 55 | Mode, Aller-retour, État | Listes et case à cocher, sur une ligne. |
 | 56 | Supprimer ce logement, ce transport | Lien en Alerte, après confirmation. Page : effectif aussitôt ; fiche : à « Enregistrer ». |
 | 57, 58 | Titres et filets | Titres de section (gras) ; un filet entre deux rubriques. |

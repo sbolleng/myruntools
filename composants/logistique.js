@@ -107,7 +107,7 @@
   const MAISON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5V20a1 1 0 0 1-1 1H14v-5.5h-4V21H4.5a1 1 0 0 1-1-1z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   // zone : un élément vide ; points() rend les logements à montrer (avec _k). Rend { maj(), allumer(k) }.
   function plan(zone, c, points) {
-    let carte = null, couche = null, L = null, reperes = {};
+    let carte = null, couche = null, L = null, reperes = {}, zoom = null, pleine = false;
     const icone = (cls, svg, t) => L.divIcon({ className: 'lg-pin ' + cls, html: svg, iconSize: [t, t], iconAnchor: [t / 2, t - 2] });
     const dessiner = () => {
       if (!carte) return;
@@ -130,19 +130,61 @@
       if (carte || !zone.offsetWidth) { if (carte) carte.invalidateSize(); return; }
       try { L = await leaflet(); } catch (e) { zone.hidden = true; return; }
       if (carte) return;
-      carte = L.map(zone, { scrollWheelZoom: false, attributionControl: true });
+      // Bandeau : inerte (ni glisser, ni zoom, ni boutons) ; un toucher l'agrandit en plein écran.
+      carte = L.map(zone, { scrollWheelZoom: false, attributionControl: true, zoomControl: false, dragging: false, touchZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false });
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(carte);
       couche = L.layerGroup().addTo(carte);
+      zoom = L.control.zoom({ position: 'topleft' });
       dessiner();
     };
     const visibles = () => c.latitude != null || points().some(l => l.latitude != null);
+    // Habillage : légende du bandeau (dit ce que montre la carte et qu'elle s'agrandit), puis, en plein écran, la croix et la liste des logements.
+    const habillage = document.createElement('div');
+    habillage.className = 'lg-plan-hab';
+    zone.appendChild(habillage);
+    const liste = () => {
+      const l = points().filter(x => x.latitude != null);
+      return l.map(x => '<button type="button" class="lg-plan-l" data-lg-plan="' + esc(x._k) + '"><span>' + esc(x.nom || 'Logement') + '</span><span>' + esc(distance(km(c, x)) || '') + (x.prix != null ? ' · ' + euros(x.prix) : '') + '</span></button>').join('');
+    };
+    const habiller = () => {
+      habillage.innerHTML = pleine
+        ? '<button type="button" class="mrt-rond is-fermer lg-plan-x" data-lg-plan-x aria-label="Quitter le plein écran" title="Quitter le plein écran">' + window.mrtIcone.fermer + '</button><div class="lg-plan-liste">' + liste() + '</div>'
+        : '<span class="lg-plan-leg">Départ et logements · Agrandir</span>';
+    };
+    function basculer(on) {
+      if (!carte || on === pleine) return;
+      pleine = on;
+      zone.classList.toggle('is-pleine', on);
+      document.documentElement.classList.toggle('lg-plein-ouvert', on);
+      ['dragging', 'touchZoom', 'doubleClickZoom', 'boxZoom', 'scrollWheelZoom', 'keyboard'].forEach(k => carte[k][on ? 'enable' : 'disable']());
+      if (on) zoom.addTo(carte); else zoom.remove();
+      // Vrai plein écran quand le navigateur le permet ; sinon (iPhone), la carte posée sur toute la page par la feuille de style.
+      if (on) { if (zone.requestFullscreen) zone.requestFullscreen().catch(() => {}); }
+      else if (document.fullscreenElement === zone) document.exitFullscreen().catch(() => {});
+      habiller();
+      setTimeout(() => { carte.invalidateSize(); dessiner(); }, 80);
+    }
+    habillage.addEventListener('click', e => {
+      e.stopPropagation();
+      if (e.target.closest('[data-lg-plan-x]')) { basculer(false); return; }
+      const b = e.target.closest('[data-lg-plan]');
+      if (b && reperes[b.dataset.lgPlan]) { api.allumer(b.dataset.lgPlan); carte.setView(reperes[b.dataset.lgPlan].getLatLng(), Math.max(carte.getZoom(), 15)); }
+    });
+    // Échap, dans un vrai plein écran, est pris par le navigateur : la carte suit.
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && pleine) basculer(false); });
+    // Échap ne ferme que le plein écran, pas la feuille qui contient la carte.
+    window.addEventListener('keydown', e => { if (e.key === 'Escape' && pleine) { e.stopImmediatePropagation(); e.preventDefault(); basculer(false); } }, true);
+    // Un toucher n'importe où sur le bandeau (repères compris) l'agrandit.
+    zone.addEventListener('click', () => { if (!pleine) basculer(true); });
+    habiller();
     zone.hidden = !visibles();
     if (window.ResizeObserver) new ResizeObserver(() => ouvrir()).observe(zone); else ouvrir();
-    return {
-      maj() { zone.hidden = !visibles(); if (carte) { carte.invalidateSize(); dessiner(); } else ouvrir(); },
+    const api = {
+      maj() { zone.hidden = !visibles(); if (carte) { carte.invalidateSize(); dessiner(); if (pleine) habiller(); } else ouvrir(); },
       // Survol (ou toucher) d'un logement : son repère s'allume ; null : tous éteints.
       allumer(k) { Object.entries(reperes).forEach(([x, m]) => { const e = m.getElement(); if (e) e.classList.toggle('is-allume', x === k); if (x === k) m.setZIndexOffset(1000); else m.setZIndexOffset(0); }); }
     };
+    return api;
   }
 
   // ----- Adresse cliquable : menu Google Maps, Waze, application de l'appareil -----

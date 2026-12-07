@@ -364,7 +364,15 @@
     const kms = Array.isArray(c.ravitaillements_km) && c.ravitaillements_km.length ? c.ravitaillements_km : null;
     const ravitos = kms ? '<p class="pc-ravitos"><span class="ob-lib">Ravitaillements</span> <span>km ' + kms.map(x => esc(nombre(x))).join(' · ') + '</span></p>' : '';
     const proposer = edition && c.etat === 'a_venir' && window.mrtStrategie ? window.mrtStrategie.html(c) : '';
-    return cellule('Parcours', trace + ravitos + (c.strategie ? '<div class="pc-strategie"><p class="pc-sous-titre">Stratégie de course</p>' + texteStrategie(String(c.strategie).replace(/^Stratégie\n/, '')) + '</div>' : '') + proposer, 'parcours');
+    // Stratégie : course à venir → le digest du résumé (passages, boire et manger, consigne), le texte complet replié ; le bouton « Mode course » à droite du titre.
+    // Course courue : le texte, comme avant.
+    const texteStrat = c.strategie ? texteStrategie(String(c.strategie).replace(/^Stratégie\n/, '')) : '';
+    const avenir = c.etat === 'a_venir' && window.mrtStrategie;
+    const strategie = !c.strategie ? '' : !avenir ? '<div class="pc-strategie"><p class="pc-sous-titre">Stratégie de course</p>' + texteStrat + '</div>'
+      : '<div class="pc-strategie"><div class="pc-st-tete"><p class="pc-sous-titre">Stratégie de course</p>' + (edition ? window.mrtStrategie.entete(c) : '') + '</div>' +
+        (edition ? window.mrtStrategie.digest(c) : '') +
+        '<details class="pc-st-complet mrt-deroule"><summary>' + CHEVRON + 'Lire la stratégie complète</summary><div class="pc-st-texte">' + texteStrat + '</div></details></div>';
+    return cellule('Parcours', trace + ravitos + strategie + proposer, 'parcours');
   }
   // Tracé : dessiné à la première ouverture de Parcours (la carte a besoin de sa taille) ; import depuis la consultation.
   function brancherParcours(el, c, ctx) {

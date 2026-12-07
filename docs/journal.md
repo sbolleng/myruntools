@@ -6,6 +6,7 @@ La plus récente en haut. Les décisions d'octobre 2026 sont dans l'[archive du 
 
 | Date | Sujet | Décision |
 | --- | --- | --- |
+| 7 déc. 2026 | Mode course : lot 2 | Objectif 3.11 : plus de résumé à demander (préparé au premier toucher de « Mode course », sans aperçu ni OK, refait si la stratégie change) ; bouton dans le titre de la stratégie ; digest du résumé par défaut, texte complet replié ; ordinateur : fenêtre de 390 px, téléphone : pleine page ; le jour J, En un coup d'œil : carte « C'est aujourd'hui » avec le mode course. Logistique : carte en bandeau de 110 px, inerte, plein écran avec liste des logements (option 1 retenue, au choix de l'assistant). |
 | 7 déc. 2026 | IA ouverte | Évolution 059 passée, 4 fonctions recollées, secret `IA_OUVERTE` = oui : l'IA est ouverte à tous les comptes, plafonds mensuels hors pilotes. Contrôles réels réussis (table, compte pilote, compte non pilote). |
 | 7 déc. 2026 | Ouverture de l'IA | Préparation 3.28 (§ 6) : secret `IA_OUVERTE` ; à « oui », tout compte a l'IA, avec un plafond par mois civil pour les comptes non pilotes (6 propositions de séances, 10 stratégies, 10 lectures de page, 30 analyses de séance ; Mes stats : 3 par jour) ; pilotes sans plafond. Table `usage_ia` (évolution 059), 4 fonctions à recoller. Pas encore ouverte. |
 | 7 déc. 2026 | Mode course, Supabase | Évolution 057 passée et fonction `proposer-strategie` (mode `resume`) recollée. |

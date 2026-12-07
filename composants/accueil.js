@@ -82,12 +82,15 @@
 
   const BLOCS = {
     // La prochaine course confirmée de la feuille de route.
-    prochaine: courses => {
+    prochaine: (courses, prefs, nutrition) => {
       const route = window.mrtCoursesRoute(courses), c = route.find(x => x.statut === 'confirmee' && x.date >= jourIso());
       if (!c) return bloc('prochaine', 'Prochaine course', ['objectif.html', 'Ma saison'], vide('Aucune course confirmée à venir.'));
       // Cinq jours avant (Logistique) : « Ta course approche », avec logement, transport et matos sous la carte.
       const proche = !c.date_approx && joursAvant(c.date) <= 5;
-      return bloc('prochaine', proche ? 'Ta course approche' : 'Prochaine course', ['objectif.html', 'Ma saison'],
+      // Le jour de la course, avec un résumé de stratégie (préparé depuis la page de la course) : le mode course est là, sans bouton (Objectif, § 3.11).
+      const jourJ = !c.date_approx && c.date === jourIso() && !(nutrition && nutrition.lectureSeule) && c.strategie_course && Array.isArray(c.strategie_course.passages) && c.strategie_course.passages.length;
+      return bloc('prochaine', jourJ ? 'C\'est aujourd\'hui' : proche ? 'Ta course approche' : 'Prochaine course', ['objectif.html', 'Ma saison'],
+        (jourJ ? '<div class="ac-mode-course" data-course="' + esc(c.id) + '"></div>' : '') +
         carteCompacte(c, puis(route, c)) + (proche ? '<div class="lg-approche" data-course="' + esc(c.id) + '"></div>' : ''));
     },
     // Demain, puis les sept prochains jours (l'ancien « Cette semaine ») : séances et courses, dépliés par « 7 jours ».
@@ -288,6 +291,8 @@
     // Météo de la prochaine course (Objectif, § 5.4) : lue ensuite, sans retenir la page.
     const meteo = el.querySelector('.mt-meteo');
     if (meteo && window.mrtMeteo) window.mrtMeteo.remplir(meteo, courses.find(c => c.id === meteo.dataset.course));
+    const modeCourse = el.querySelector('.ac-mode-course');
+    if (modeCourse && window.mrtModeCourse) window.mrtModeCourse.integrer(modeCourse, courses.find(c => c.id === modeCourse.dataset.course));
     const approche = el.querySelector('.lg-approche');
     if (approche) {
       // Jamais sur un espace partagé (la logistique ne se partage pas).

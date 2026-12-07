@@ -32,3 +32,11 @@
 .mco-consigne { font-style: italic; }
 .mco-top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; color: var(--muted); }
 .mco-top .is-principal { width: 100%; min-height: 2.75rem; }
+
+/* Ordinateur : l'écran du téléphone, en fenêtre centrée sur un fond assombri (la croix ou Échap le ferme). */
+.mco-fond { position: fixed; inset: 0; z-index: 319; background: rgba(0, 0, 0, 0.6); }
+.mco.mco-fenetre { inset: auto; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 390px; height: min(844px, calc(100dvh - 2rem)); border-radius: 18px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); }
+/* Dans une carte de la page (le jour de la course) : même contenu, sans plein écran ni hauteur imposée. */
+.mco.mco-integre { position: static; z-index: auto; height: auto; padding: 0 1rem 1rem; border: 1px solid var(--border); border-radius: 10px; font-size: 1rem; }
+.mco-integre .mco-passages { flex: none; }
+.mco-integre .mco-passage { min-height: 2.75rem; }

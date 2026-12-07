@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 0.96 · 4 décembre 2026 · [Retour au sommaire](README.md) · Mode course (§ 3.11) : la stratégie résumée par l'IA en passages, rythme de boire et manger et consigne, sur un seul écran de téléphone, en Blanc et orange, avec top départ.
+Version 0.97 · 7 décembre 2026 · [Retour au sommaire](README.md) · Mode course : plus de résumé à demander (préparé au premier toucher), bouton dans le titre de la stratégie, digest du résumé par défaut avec le texte complet replié, fenêtre de téléphone sur ordinateur, carte « C'est aujourd'hui » le jour J.
 
 ## 1. Rôle
 
@@ -534,14 +534,33 @@ La météo du jour J (§ 5.4) s'y ajoutera quand elle sera construite.
 
 **Principe** (4 déc. 2026) : en course, on ouvre le téléphone et on lit la stratégie d'un coup d'œil, sur **un seul écran, sans défilement, en gros**. Le texte de la stratégie (16) est trop long pour ça : l'IA le **résume une fois**, avant la course, en passages, rythme de boire et manger et une consigne, sans rien y ajouter ; le résumé est validé par « OK » et rangé avec la course. En course, plus rien n'est demandé au réseau.
 
-**Préparer** : dans Parcours, sous la stratégie (16), pour une course à venir qui a une stratégie :
+**Préparer** : rien à demander. Le résumé se prépare **au premier toucher** de « Mode course » (59) : la fonction `proposer-strategie`, mode `resume`, reçoit le texte de la stratégie (et distance, objectif, heure, ravitaillements) ; « Préparation du mode course… » le temps de l'attente, puis le résumé est rangé avec la course (`strategie_course`, évolution 057, avec l'empreinte du texte) et l'écran s'ouvre, sans aperçu ni « OK ». Un résumé fait d'après un autre texte (empreinte différente) est refait de la même façon au toucher suivant. Si la mise à jour échoue (plafond mensuel, compte réservé, panne) : le message en dessous du titre ; un ancien résumé s'ouvre quand même (en course, pas toujours de réseau), sans ancien résumé l'écran ne s'ouvre pas.
+
+**Sur la page de la course** (course à venir qui a une stratégie), dans Parcours :
+
+```
+STRATÉGIE DE COURSE                              (59) [ Mode course ]
+(70) km 6    Ravito 1   0:42
+     km 12,5 Ravito 2   1:28          ← digest du résumé (à jour)
+     km 24   Arrivée    2:38
+(71) Eau : 500 ml par heure · Glucides : 30 g toutes les 30 min
+(72) « Marche dès que la pente dépasse 15 % »
+(73) ▸ Lire la stratégie complète                ← replié
+```
 
 | N° | Élément | Contenu | Style |
 |---|---|---|---|
-| 57 | Préparer le mode course | Envoie le texte de la stratégie (et distance, objectif, heure, ravitaillements) à la fonction `proposer-strategie`, mode `resume` ; « Résumé en cours… » ; « Refaire le résumé » une fois le résumé rangé | Bouton commun |
-| 58 | Aperçu du résumé | Les passages (km, nom, temps visé), eau et glucides, la consigne ; « OK » le range (`strategie_course`, évolution 057) | Encadré en tirets, comme la proposition (54) |
-| 59 | Mode course | Ouvre l'écran (60 à 68) ; présent dès qu'un résumé est rangé | Bouton commun |
-| 69 | Résumé à refaire | « La stratégie a changé : refais le résumé du mode course. » : le résumé a été fait d'après un autre texte (empreinte du texte gardée avec le résumé) | Texte discret |
+| 59 | Mode course | À droite du titre « Stratégie de course » (16), visible texte replié ; prépare le résumé s'il manque, puis ouvre l'écran (60 à 68) | Bouton commun |
+| 70 | Passages | Un par ligne : km, nom, temps visé (Space Mono) ; seulement si le résumé est à jour (pas de digest périmé) | Texte, filets fins |
+| 71 | Boire et manger | Eau par heure et glucides du résumé | Texte |
+| 72 | Consigne | La consigne du résumé | Texte |
+| 73 | Lire la stratégie complète | Le texte entier (parties « Stratégie » et « Boire et manger »), replié d'emblée ; un toucher le déplie | Titre repliable, Texte discret |
+
+Course courue : le texte de la stratégie comme avant, sans digest ni bouton. Site partagé : ni digest ni bouton.
+
+**Selon l'appareil** : sur téléphone (moins de 600 px ou écran tactile) l'écran s'ouvre en **pleine page** ; sur ordinateur, en **fenêtre de 390 px de large** (au plus 844 px de haut), centrée sur un fond assombri, avec la croix ou Échap.
+
+**Le jour de la course** : dans En un coup d'œil, la carte « Prochaine course » devient **« C'est aujourd'hui »** et contient le mode course (60 à 67), sans bouton pour l'ouvrir ; un bouton « Plein écran » dans sa barre ouvre l'écran ci-dessous. Elle est mise au-dessus de la carte de la course, qui garde chrono, météo et « Ta course approche ». Sans résumé préparé la veille, la carte reste « Prochaine course ». Jamais sur un site partagé. (La bascule « Jour J » de la [spécification générale](specification-generale.md), § 5 ter, ouvre toujours d'office la page de la course une fois par jour : le mode course est derrière.)
 
 **Résumé** (rendu par l'IA, vérifié par la fonction) : jusqu'à 12 passages `{ km, nom (« Ravito 1 », « Arrivée »), temps (h:mm, vide si le texte ne le donne pas) }`, `eau_ml_h` (ou rien), `glucides` (« 30 g toutes les 30 min », 40 caractères au plus), `consigne` (60 caractères au plus). Rien d'inventé : une donnée absente du texte reste vide. Sans aucun passage : « Pas de passage trouvé dans ta stratégie : refais-la ou complète-la. ».
 
@@ -758,8 +777,11 @@ Trail des Gorges a aussi : rôle dans la préparation « Répétition générale
 
 Mode course (§ 3.11), Trail du Lac (15 nov. 2026, 9 h) avec une stratégie, ravitaillements km 6, 12,5 et 18 ; fonction simulée qui rend 4 passages (0:42, 1:28, 2:05, Arrivée 2:38), 500 ml/h, « 30 g toutes les 30 min », « Marche dès que la pente dépasse 15 % » :
 
-- Sans résumé : « Préparer le mode course », pas de « Mode course » ; touché : le texte de la stratégie part en mode `resume`, l'aperçu montre 4 passages ; « OK » range `strategie_course` avec son empreinte ; « Mode course » apparaît.
-- Résumé fait d'après un autre texte : « La stratégie a changé : refais le résumé du mode course. ».
+- Sans résumé : « Mode course » dans le titre, ni « Préparer » ni digest, texte complet replié ; touché : « Préparation du mode course… », le texte de la stratégie part en mode `resume`, `strategie_course` est rangé avec son empreinte (sans « OK »), l'écran s'ouvre ; fermé, la page montre le digest (4 passages).
+- Ordinateur (1280 px) : fenêtre de 390 px sur un fond assombri ; Échap la ferme avec son fond.
+- Résumé fait d'après un autre texte : pas de digest périmé ; au toucher, le résumé est refait (un appel).
+- Plafond mensuel atteint, sans résumé : « Plus de résumé ce mois-ci : le prochain le 1er du mois prochain. », pas d'écran ; avec un ancien résumé : il s'ouvre.
+- Le 15 nov. (jour J, En un coup d'œil, 1200 px) : « C'est aujourd'hui » avec les 4 passages dans la carte, sans bouton « Mode course » ; « Plein écran » ouvre l'écran. La veille : « Prochaine course », sans mode course.
 - Le 15 nov. à 10 h 27, sans top départ : écran en Blanc et orange (fond blanc), sans défilement à 390 × 750, « 1:27:… EN COURSE », « Prochain : Ravito 1 », 4 passages, « 500 ml/h », la consigne.
 - Toucher Ravito 1 : passé, « 45 min de retard au Ravito 1 » (1:27 contre 0:42), « Prochain : Ravito 2 ».
 - « Top départ » : « 0:00:00 », plus aucun passage touché, « Parti à 10 h 27 ». La croix ferme l'écran, la page de la course reste.

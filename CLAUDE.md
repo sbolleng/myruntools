@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : IA ouverte à tous les comptes, plafonds mensuels hors pilotes (Préparation 3.28 ; évolution 059 passée, secret `IA_OUVERTE` = oui). Avant : glisser une séance (3.27).
+- Dernier lot : mode course sans résumé à demander, digest de la stratégie, fenêtre sur ordinateur, carte « C'est aujourd'hui » le jour J (Objectif 3.11) ; carte des logements en bandeau avec plein écran (Logistique). Avant : IA ouverte à tous (3.28).
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
 - Prochaine étape : FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).
