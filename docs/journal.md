@@ -6,6 +6,7 @@ La plus récente en haut. Les décisions d'octobre 2026 sont dans l'[archive du 
 
 | Date | Sujet | Décision |
 | --- | --- | --- |
+| 7 déc. 2026 | Contrôle des 110 %, départ commun | Préparation 3.29 : le contrôle prend aussi SL₀ de la trajectoire (séances faites, courses courues, sinon la tranche du profil). Constat : compte neuf, sortie longue visée de 6 km (tranche du profil) refusée faute de séance longue enregistrée, puis l'IA a raccourci à 3 km et le bloc a été refusé pour sortie trop courte. |
 | 7 déc. 2026 | IA ouverte | Évolution 059 passée, 4 fonctions recollées, secret `IA_OUVERTE` = oui : l'IA est ouverte à tous les comptes, plafonds mensuels hors pilotes. Contrôles réels réussis (table, compte pilote, compte non pilote). |
 | 7 déc. 2026 | Ouverture de l'IA | Préparation 3.28 (§ 6) : secret `IA_OUVERTE` ; à « oui », tout compte a l'IA, avec un plafond par mois civil pour les comptes non pilotes (6 propositions de séances, 10 stratégies, 10 lectures de page, 30 analyses de séance ; Mes stats : 3 par jour) ; pilotes sans plafond. Table `usage_ia` (évolution 059), 4 fonctions à recoller. Pas encore ouverte. |
 | 7 déc. 2026 | Mode course, Supabase | Évolution 057 passée et fonction `proposer-strategie` (mode `resume`) recollée. |
