@@ -19,6 +19,9 @@
     surMaj: e => { ctx.profil = e.entrainement; ctx.mesures = e.mesures; ctx.redessiner(); }, surFermer: () => { ctx.profilOuvert = false; if (ctx.majPlan) ctx.majPlan(); } }); };
   const IA = () => window.mrtSeancesIA;
   const lundisDu = lundi => [0, 1, 2, 3].map(i => addDays(lundi, 7 * i));
+  // « du 4 au 31 janv. », « du 28 déc. au 24 janv. » : une suite de semaines.
+  const periode = (a, b) => { const F = window.mrtFormat, [, ma, ja] = a.split('-').map(Number), [, mb, jb] = b.split('-').map(Number);
+    return 'du ' + F.jour(ja) + (ma === mb ? '' : ' ' + F.MOIS[ma - 1]) + ' au ' + F.jour(jb) + ' ' + F.MOIS[mb - 1]; };
   // La recommandation en deux phrases au plus (§ 5.1, n° 9).
   const deuxPhrases = t => String(t || '').split(/(?<=[.!?])\s+/).slice(0, 2).join(' ');
   // La proposition qui couvre une semaine : la plus récente en attente ou acceptée dont le bloc de 4 semaines la contient.
@@ -220,13 +223,17 @@
     async function proposerPlan(lundi, opts) {
       const tout = !!(opts && opts.tout);
       const { lundis, fin } = blocsDuPlan(lundi), ecrire = l => lundisDu(l).filter(x => x <= fin);
-      const couvert = l => (ctx.propositions || []).some(x => x.statut === 'acceptee' && x.bloc <= l && l < addDays(x.bloc, 7 * BLOC));
+      // Couvert : une proposition acceptée depuis le dernier changement de saison ou de profil (un bloc resté à l'ancien plan est reproposé).
+      const depuis = [String((ctx.prefs || {}).plan_maj || ''), String((ctx.profil || {}).maj || '')].sort().pop();
+      const couvert = l => (ctx.propositions || []).some(x => x.statut === 'acceptee' && x.bloc <= l && l < addDays(x.bloc, 7 * BLOC) && String(x.cree) > depuis);
       const enAttenteDe = l => (ctx.propositions || []).filter(x => x.statut === 'brute' && x.bloc === l).sort((a, b) => (a.cree < b.cree ? 1 : -1))[0];
-      const aFaire = tout ? lundis : lundis.filter(l => !couvert(l));
+      const aFaire = tout ? lundis : lundis.filter(l => !couvert(l)), manques = [];
       for (let i = 0; i < aFaire.length; i++) {
         ctx.ia = { encours: true, bloc: i + 1, blocs: aFaire.length, maj: tout }; dessiner();
         const att = tout ? null : enAttenteDe(aFaire[i]);
         const r = att ? { id: att.id, reponse: att.reponse } : await IA().proposer(ctx, aFaire[i], !tout && i === 0 ? 'proposer' : 'readaptation');
+        // Bloc refusé par les garde-fous : on passe au suivant ; il sera reproposé à la prochaine visite. Toute autre erreur arrête le plan.
+        if (r.message && r.garde) { manques.push(ecrire(aFaire[i])); continue; }
         if (r.message) { ctx.ia = { message: r.message }; break; }
         if (r.id) {
           const err = await IA().accepter(ctx, r, ecrire(aFaire[i]));
@@ -235,6 +242,9 @@
         await IA().lirePropositions(ctx); await ctx.actualiser();
       }
       if (ctx.ia.encours) ctx.ia = {};
+      // Aucun bloc écrit : le message général ; sinon les semaines restées à l'ancien plan ou sans séances.
+      if (manques.length && manques.length === aFaire.length && !ctx.ia.message) ctx.ia = { message: 'Proposition impossible à vérifier, réessaie plus tard.' };
+      else if (manques.length && !ctx.ia.message) ctx.ia = { message: 'Semaines ' + manques.map(ls => periode(ls[0], addDays(ls[ls.length - 1], 6))).join(' et ') + ' : séances pas encore à jour, nouvel essai à ta prochaine visite.' };
       await recharger();
     }
     async function appliquer(r, bloc) {

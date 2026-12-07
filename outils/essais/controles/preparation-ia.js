@@ -118,11 +118,25 @@ module.exports = {
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
     await fini(p); await pause();
     r = await lire(p);
-    pb.push(egal(['Proposition impossible à vérifier, réessaie plus tard.', ['echec', 'echec'], null, 0, 2], [r.msg, d.propositions.map(x => x.statut), r.reste, d.seances.length, d.appels.length],
-      'deux échecs : message, les deux appels en échec, rien de décompté ni d\'écrit, pas de nouvel essai'));
-    // Raisons du refus rangées sur les deux propositions (évolution 056).
+    pb.push(egal(['Proposition impossible à vérifier, réessaie plus tard.', 10, true, null, 0, 10], [r.msg, d.propositions.length, d.propositions.every(x => x.statut === 'echec'), r.reste, d.seances.length, d.appels.length],
+      'deux échecs à chaque bloc : chaque bloc tenté (5 blocs, 2 essais), tous en échec, message général, rien de décompté ni d\'écrit'));
+    // Raisons du refus rangées sur chaque proposition (évolution 056).
     const notes = (d.ecritures || []).filter(x => x.table === 'propositions' && x.corps && Array.isArray(x.corps.corrections));
-    pb.push(egal([2, true], [notes.length, notes.every(x => x.corps.corrections.some(c => /jour non prévu pour courir/.test(c)))], 'deux échecs : les raisons du refus rangées sur chaque proposition'));
+    pb.push(egal([10, true], [notes.length, notes.every(x => x.corps.corrections.some(c => /jour non prévu pour courir/.test(c)))], 'deux échecs : les raisons du refus rangées sur chaque proposition'));
+    await ctx.close();
+
+    // Premier bloc refusé deux fois, les suivants acceptés : la suite est écrite, le message nomme les semaines ; à la visite suivante, le bloc manquant est reproposé.
+    d = copie([mauvaise(), mauvaise(), bonne()]);
+    ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
+    await p.waitForFunction(() => /prochaine visite|impossible/.test((document.querySelector('.ps-ia-msg') || {}).textContent || ''));
+    r = await lire(p);
+    const suite = [r.msg, d.appels.length, d.propositions.filter(x => x.statut === 'acceptee').map(x => x.bloc)];
+    await ctx.close();
+    ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
+    await fini(p); await pause(); await pause();
+    pb.push(egal(['Semaines du 19 oct. au 15 nov. : séances pas encore à jour, nouvel essai à ta prochaine visite.', 6, ['2026-11-16', '2026-12-14', '2027-01-11', '2027-02-08'], 7, true],
+      suite.concat([d.appels.length, d.propositions.some(x => x.statut === 'acceptee' && x.bloc === '2026-10-19')]),
+      'bloc refusé : la suite est écrite, message des semaines manquantes ; visite suivante : le bloc manquant reproposé et écrit'));
     await ctx.close();
 
     // Une proposition restée en attente (d'avant) pour la semaine : écrite à l'arrivée, sans appel.
