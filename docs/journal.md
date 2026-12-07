@@ -6,6 +6,7 @@ La plus récente en haut. Les décisions d'octobre 2026 sont dans l'[archive du 
 
 | Date | Sujet | Décision |
 | --- | --- | --- |
+| 7 déc. 2026 | Mode course, Supabase | Évolution 057 passée et fonction `proposer-strategie` (mode `resume`) recollée. |
 | 6 déc. 2026 | Glisser une séance | Préparation 3.27 (§ 5.5) : une séance à venir se glisse d'une semaine à l'autre (aujourd'hui ou plus tard) ; confirmation avant tout déplacement par glisser ; une séance faite reste dans sa semaine. |
 | 4 déc. 2026 | Mode course | Objectif 0.96 (§ 3.11) : l'IA résume une fois la stratégie déjà écrite (passages, eau, glucides, consigne ; rien d'ajouté), « OK » le range (`strategie_course`, évolution 057) ; écran unique sans défilement, toujours en Blanc et orange, écran gardé allumé ; chronos depuis le top départ (sinon le départ prévu), passages touchés « j'y suis » pour l'écart d'avance ou de retard ; marche hors ligne une fois ouvert. |
 | 1 déc. 2026 | Audit ergonomie téléphone | Audit automatique à 390 px (12 pages) : pas de défilement en largeur, champs à 16 px et plus. Corrigé : menu à 12 px, zones de toucher d'au moins 2 rem sans changer le dessin (engrenage, « Cap sur », « + » d'un jour à 2,5 rem, liens d'action, lien d'inscription, rendez-vous du Calendrier, liens de Mon plan et du Guide, lignes de cases à cocher). Restent à 31 px touchables, à 2 rem près : ronds de 32 px (Filtres, Phases, Légende, crayons du Palmarès). |
