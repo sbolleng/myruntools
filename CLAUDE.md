@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : ouverture possible de l'IA à tous les comptes, plafonds mensuels hors pilotes (Préparation 3.28 ; évolution 059 et 4 fonctions à passer dans Supabase, puis secret `IA_OUVERTE`). Avant : glisser une séance (3.27).
-- En suspens : ouvrir l'IA (secret `IA_OUVERTE`), droits RGPD, polices (`docs/todo.md`, n° 6).
+- Dernier lot : IA ouverte à tous les comptes, plafonds mensuels hors pilotes (Préparation 3.28 ; évolution 059 passée, secret `IA_OUVERTE` = oui). Avant : glisser une séance (3.27).
+- En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
 - Prochaine étape : FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).

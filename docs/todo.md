@@ -39,7 +39,7 @@ Dans l'ordre :
    - **Plus tard** : import des séances depuis une application, avec durée, distance, D+ et ressenti facultatifs ; génération des séances d'un plan par IA (les phases restent calculées par les règles générales, jamais par IA).
 5. [x] **Refonte login et mot de passe** : en ligne le 30 oct. 2026 ; essais réels réussis ; premier mot de passe du compte test Rome fait (29 nov. 2026).
 6. [ ] **Ouverture à tous, suites** (inscription ouverte le 20 nov. 2026, parcours complet vérifié ; trace dans le [journal](journal.md)) :
-   - **Plafond de l'IA** (7 déc. 2026) : construit pour les comptes non pilotes (évolution 059 et 4 fonctions à passer dans Supabase, puis secret `IA_OUVERTE` = oui pour ouvrir). Reste décidé : les pilotes sans plafond, donc `plafondIA` du site et secret `PLAFOND` restent à 0 / absents.
+   - **Plafond de l'IA** (7 déc. 2026) : **en place et ouverte** (évolution 059, fonctions recollées, `IA_OUVERTE` = oui, contrôles réels réussis). Reste décidé : les pilotes sans plafond, donc `plafondIA` du site et secret `PLAFOND` restent à 0 / absents.
    - **Tester avec un compte non pilote** le message « Réservé aux comptes pilotes pour l'instant. » (Mon plan), maintenant possible avec un compte créé par l'inscription.
    - **Droits RGPD dans les Préférences** : « Exporter mes données » et « Supprimer mon compte » (fonction côté serveur pour la suppression) ; d'ici là, par e-mail au contact.
    - **Polices hébergées sur le site** (plus de Google Fonts) ; mettre à jour la politique de confidentialité (P7).
