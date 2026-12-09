@@ -69,6 +69,12 @@ Dans l'ordre :
 28. [ ] **Stratégie en fond d'écran + pages** (noté le 6 déc. 2026) : générer un fond d'écran de téléphone qui porte la stratégie de course (Objectif, § 3.10), pour l'avoir sous les yeux le jour J ; « + pages » à préciser (pages de la stratégie ? un fond par page ?) ; lien avec le mode course (§ 3.11) ; plan de page d'abord (visuel : demander avant de produire une image).
 29. [ ] **Veille : RunIQ** (noté le 6 déc. 2026, vu dans un magazine) : application qui prédit le temps de course à partir du parcours GPX, du dénivelé, de la météo et des données d'entraînement (temps par segment, affiné après chaque sortie), et annonce des stratégies de course et de nutrition ; à suivre pour comparer avec la stratégie d'Objectif et la nutrition.
 30. [ ] **Veille : MomenGo** (noté le 6 déc. 2026, vu dans un magazine) : application météo pour les activités outdoor : score sur 10, meilleurs créneaux, pluie, vent, température, UV, humidité des sols, pollen ; à suivre pour comparer avec la météo de la page d'une course (Objectif, § 5.4).
+31. [ ] **Principe : un outil simple, tout du bout des doigts** (noté le 9 déc. 2026) : ce que l'utilisateur veut faire se fait en quelques touchers, sans chercher ; Claude fait le reste. Sert de critère aux trois lignes suivantes et à toute retouche d'ergonomie.
+32. [ ] **Menu et En un coup d'œil** (noté le 9 déc. 2026, dans l'ordre) :
+   - **Calendrier le plus tôt possible dans le menu** : à préciser : seulement pour ton compte (Préférences, « Réorganiser ») ou aussi dans l'ordre par défaut des nouveaux comptes.
+   - **En un coup d'œil plus « sharp »** (plus net, plus direct) : à préciser avec toi (ce qui gêne aujourd'hui : trop de blocs, ordre, textes ?) ; plan de page d'abord.
+   - **Revoir le tuto et le pas à pas de la première arrivée** : tu as déjà l'idée ; à me la donner ; en lien avec le n° 23 (pas à pas ludique, menu selon le parcours).
+33. [ ] **Vidéo de présentation, puis diffusion** (noté le 9 déc. 2026, après le n° 32) : produire une vidéo du site, puis la publier sur LinkedIn, sur le site, et sur Strava ; faire aussi connaître le site (à préciser : lien dans chaque publication, page d'accueil publique ?). Avant toute production : dire ce que ce sera (durée, écrans montrés, sous-titres) et demander confirmation (consigne « travail long » du projet). Tenir à jour la politique de confidentialité si la vidéo montre des données réelles : utiliser le compte d'essai et des données fictives.
 
 ## Questions ouvertes
 
