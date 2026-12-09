@@ -82,6 +82,9 @@ Chaque module suit le même cycle : spécification, validation, modèle de donn�
 
 En bref, dans l'ordre ; le détail de chaque ligne (et toutes les autres) : [todo.md](todo.md), même numéro.
 
+31. **Principe** : un outil simple, tout du bout des doigts (critère des deux lignes suivantes).
+32. **Menu et En un coup d'œil** : Calendrier le plus tôt possible dans le menu ; En un coup d'œil plus « sharp » ; revoir le tuto et le pas à pas de la première arrivée (idée à me donner).
+33. **Vidéo de présentation**, puis diffusion : LinkedIn, le site, Strava ; faire connaître le site.
 12. **Logistique** : [spécification 0.10](module-logistique-specification.md) construite (évolution 054 passée ; matos et Mon matériel en petite feuille) ; essai réel à faire ; ensuite message nutrition, kilomètres des chaussures (Palmarès, Strava), liste du règlement par l'IA.
 22. **Priorité : Mon plan et la fréquence cardiaque** : lier l'intensité du plan aux zones cardiaques (FC max, FC de repos).
 23. **Menu selon le parcours, suites** : pas à pas ludique ; **En un coup d'œil repensé** (spécification générale 0.47, § 5 bis et 5 ter ; météo : Objectif 0.89, § 5.4) : page, Jour J et météo construits (carte Prochaine course le 28 nov., fiche de la course le 29 nov. 2026).
