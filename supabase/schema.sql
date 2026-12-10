@@ -327,7 +327,8 @@ create table aliments (
   glucides      numeric(5,1) not null default 0 check (glucides >= 0),
   lipides       numeric(5,1) not null default 0 check (lipides >= 0),
   favori        boolean not null default false,
-  dernier_usage timestamptz
+  dernier_usage timestamptz,
+  unites        jsonb not null default '[]'::jsonb check (jsonb_typeof(unites) = 'array' and jsonb_array_length(unites) <= 6)  -- [{nom, g}], évolution 061
 );
 create index aliments_utilisateur on aliments (utilisateur);
 
@@ -342,7 +343,9 @@ create table repas_lignes (
   kcal        numeric(7,1) not null check (kcal >= 0),                        -- totaux de la ligne, figés
   proteines   numeric(6,1) not null default 0 check (proteines >= 0),
   glucides    numeric(6,1) not null default 0 check (glucides >= 0),
-  lipides     numeric(6,1) not null default 0 check (lipides >= 0)
+  lipides     numeric(6,1) not null default 0 check (lipides >= 0),
+  saisie_quantite numeric(6,2) check (saisie_quantite is null or saisie_quantite > 0),   -- ce qui a été saisi, évolution 061
+  saisie_unite    text check (saisie_unite is null or char_length(saisie_unite) between 1 and 30)
 );
 create index repas_lignes_utilisateur_date on repas_lignes (utilisateur, date);
 

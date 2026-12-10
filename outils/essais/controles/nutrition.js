@@ -159,7 +159,7 @@ module.exports = {
     let [st, d] = await demander({ q: 'yaourt na' });
     pb.push(egal([200, 'search', ['Yaourt nature · Marque C', 'Yaourt au lait entier nature · Marque E']], [st, d.source, d.produits.map(p => p.nom + ' · ' + p.marque)], '« yaourt na » : les marques « NA » écartées, puis sans le dernier mot, filtré sur « na »'),
       egal(['search.openfoodfacts.org yaourt na', 'search.openfoodfacts.org yaourt'], appels, 'deux demandes : ce qui est tapé, puis sans le mot commencé'));
-    pb.push(egal({ nom: 'Yaourt nature', marque: 'Marque C', kcal: 53, proteines: 4, glucides: 5, lipides: 1.5, portionG: 100 }, d.produits[0], 'produit : valeurs pour 100 g, portion de 100 g sans portion habituelle'));
+    pb.push(egal({ nom: 'Yaourt nature', marque: 'Marque C', kcal: 53, proteines: 4, glucides: 5, lipides: 1.5, portionG: 100, unite: null }, d.produits[0], 'produit : valeurs pour 100 g, portion de 100 g sans portion habituelle, sans unité'));
     pb.push(egal(true, m.correspond({ nom: 'Œufs au plat', marque: '' }, 'oeuf au pl'), 'sans accent ni pluriel, mot commencé'));
     const panne = async () => new Response('saturé', { status: 503 });
     [st, d] = await demander({ q: 'skyr' }, panne);

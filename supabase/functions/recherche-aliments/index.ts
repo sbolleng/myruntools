@@ -6,7 +6,10 @@
 // au plus huit produits, valeurs pour 100 g. Le moteur ne complète pas un mot commencé (« yaourt na » cherche « na »,
 // qui ramène des marques « NA ») : on ne garde que les produits dont le nom ou la marque contient tous les mots tapés,
 // même commencés ; s'il en reste moins de trois, on recommence sans le dernier mot.
-//   POST { q: 'riz basmati' }  →  { produits: [{ nom, marque, kcal, proteines, glucides, lipides, portionG }], source }
+// Unité du produit (nutrition, § 4.6) : lue dans serving_size (texte) et serving_quantity (grammes), sans rien inventer
+// (« 1 bar (40 g) » : barre, 40 g ; « 42 g (2 barres) » : barre, 21 g ; « 110g » : portion, 110 g) ; sinon aucune.
+//   POST { q: 'riz basmati' }  →  { produits: [{ nom, marque, kcal, proteines, glucides, lipides, portionG, unite }], source }
+//   unite : { nom, g } ou null
 // Réservé aux utilisateurs connectés (vérification du jeton par Supabase, réglage par défaut). Aucune donnée rangée.
 // Écrit en JavaScript (valide en TypeScript) : le banc d'essai le rejoue aussi dans Node.
 
@@ -18,9 +21,41 @@ const ENTETES = {
 };
 // Open Food Facts demande un nom d'application et un contact dans chaque appel.
 const AGENT = 'MyRunTools/1.0 (contact@myruntools.fr)';
-const CHAMPS = 'code,product_name,product_name_fr,brands,nutriments,serving_quantity';
+const CHAMPS = 'code,product_name,product_name_fr,brands,nutriments,serving_quantity,serving_size';
 
 const arrondi = x => Math.round(x * 10) / 10;
+
+// Noms d'unités d'Open Food Facts (souvent en anglais) → le mot français ; un mot inconnu reste tel que lu.
+export const TRADUCTIONS = {
+  bar: 'barre', slice: 'tranche', piece: 'pièce', serving: 'portion', portion: 'portion', cookie: 'biscuit', biscuit: 'biscuit',
+  can: 'boîte', box: 'boîte', bottle: 'bouteille', glass: 'verre', cup: 'tasse', jar: 'pot', pot: 'pot', pack: 'paquet', packet: 'paquet',
+  bag: 'sachet', sachet: 'sachet', egg: 'œuf', tablespoon: 'c. à soupe', tbsp: 'c. à soupe', teaspoon: 'c. à café', tsp: 'c. à café'
+};
+const PAS_UN_MOT = new Set(['g', 'gr', 'gramme', 'gram', 'kg', 'ml', 'cl', 'l', 'oz', 'environ', 'about', 'soit', 'approx']);
+const singulier = m => (m.length > 3 && /s$/.test(m) && !/ss$/.test(m) ? m.slice(0, -1) : m);
+const nomUnite = m => { const x = singulier(m.toLowerCase()); return TRADUCTIONS[x] || x; };
+
+// serving_size (texte) et serving_quantity (grammes) → { nom, g } ou null.
+//   « 1 mot (N g) », « N g (1 mot) » : mot, N g ; « N g (k mots) », « k mots (N g) », k entier de 2 à 12 : mot, N ÷ k g ;
+//   un poids sans mot reconnu (« 110g », « 1 serving (100 g) » : portion) : « portion », N g ; en millilitres, ou sans
+//   poids de 5 à 1 000 g : aucune unité.
+export function unite(serving_size, serving_quantity) {
+  const q = Number(serving_quantity), t = String(serving_size || '').toLowerCase().replace(/,/g, '.').trim();
+  if (!t || !(q >= 5 && q <= 1000) || /\b\d+(\.\d+)?\s*(ml|cl|l)\b/.test(t)) return null;
+  const MOT = '([a-zà-ÿœ]+)';
+  if (/^\d+\s*\/\s*\d/.test(t)) return null; // une fraction (« 1/2 barre ») : pas d'unité
+  let m = t.match(new RegExp('^\\d+(?:\\.\\d+)?\\s*(?:g|gr|gramme|grammes|gram|grams)\\b\\s*\\(\\s*(?:(\\d+(?:\\.\\d+)?)\\s*)?' + MOT));  // N g (k mots)
+  let k = 1, mot = null;
+  if (m && !PAS_UN_MOT.has(m[2])) { k = m[1] ? Number(m[1]) : 1; mot = m[2]; }
+  else {
+    m = t.match(new RegExp('^(?:(\\d+(?:\\.\\d+)?)\\s*)?' + MOT + '\\s*\\('));                                              // k mots (N g)
+    if (m && !PAS_UN_MOT.has(m[2])) { k = m[1] ? Number(m[1]) : 1; mot = m[2]; }
+  }
+  if (!mot) return { nom: 'portion', g: arrondi(q) };
+  if (!Number.isInteger(k) || k < 1 || k > 12) return null;
+  const nom = nomUnite(mot), g = arrondi(q / k);
+  return g >= 0.5 && nom.length <= 30 ? { nom, g } : null;
+}
 
 // Un produit d'Open Food Facts → un résultat ; null s'il n'a pas de nom ou pas de calories plausibles.
 export function produit(p) {
@@ -33,7 +68,7 @@ export function produit(p) {
   const sq = Number(p.serving_quantity);
   if (!nom || !Number.isFinite(kcal) || kcal < 0 || kcal > 1000) return null;
   return { nom, marque, kcal: arrondi(kcal), proteines: v('proteins_100g'), glucides: v('carbohydrates_100g'), lipides: v('fat_100g'),
-    portionG: sq >= 5 && sq <= 1000 ? Math.round(sq) : 100 };
+    portionG: sq >= 5 && sq <= 1000 ? Math.round(sq) : 100, unite: unite(p.serving_size, p.serving_quantity) };
 }
 
 // Mots utiles, sans accent ni pluriel (« Œufs » → « oeuf ») ; les petits mots (au, de, la…) ne comptent pas.

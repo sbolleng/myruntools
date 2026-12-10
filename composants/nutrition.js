@@ -32,6 +32,11 @@
   const repasDe = d => { const h = d.getHours(); return h < 10 ? 'petit_dej' : h < 15 ? 'midi' : h < 18 ? 'encas' : 'soir'; };
   // Un aliment donné pour 100 g se dose en grammes ; les autres en portions.
   const enGrammes = a => a.portion === '100 g';
+  // Unités d'un aliment donné pour 100 g (§ 4.6) : { nom, g }, six au plus ; le gramme est toujours là.
+  const unitesDe = a => (a && enGrammes(a) && Array.isArray(a.unites) ? a.unites : []);
+  const uniteDe = (a, nom) => unitesDe(a).find(u => u.nom === nom) || null;
+  // « 2 pièces » : le pluriel ajoute « s » sauf après s, x, z ; « c. à café » et « c. à soupe » restent tels quels.
+  const nomPluriel = (nom, n) => (n > 1 && !/[sxz]$/.test(nom) && !/^c\. à /.test(nom) ? nom + 's' : nom);
 
   function uuid() {
     const b = crypto.getRandomValues(new Uint8Array(16));
@@ -78,9 +83,10 @@
     return B.seancesQuiComptent(seances, jour, aujourdhui).map(x => B.activiteSeance(x, vma)).filter(Boolean).concat(autres);
   }
   // Une ligne du journal (valeurs figées), puis le dernier usage de l'aliment (il remonte dans Récents).
-  async function ajouterLigne(aliment, jour, repas, quantite) {
+  async function ajouterLigne(aliment, jour, repas, quantite, saisie) {
     const ligne = { id: uuid(), date: jour, repas, aliment: aliment.id, nom: aliment.nom, quantite: Math.round(quantite * 100) / 100,
       kcal: arrondi(quantite * aliment.kcal), proteines: arrondi(quantite * aliment.proteines), glucides: arrondi(quantite * aliment.glucides), lipides: arrondi(quantite * aliment.lipides) };
+    if (saisie) { ligne.saisie_quantite = saisie.quantite; ligne.saisie_unite = saisie.unite; } // ce qui a été saisi (évolution 061)
     const r1 = await sb().from('repas_lignes').insert(ligne);
     if (r1.error) throw r1.error;
     const quand = new Date().toISOString();
@@ -123,6 +129,23 @@
   }
   // Chaque mot tapé, même commencé, commence un mot du nom ou de la marque (« yaourt na » : « Yaourt nature », pas la marque « NA »).
   const repond = (r, q) => { const n = mots(r.nom + ' ' + r.marque); return mots(q).every(m => n.some(x => x.startsWith(m))); };
+  // L'unité d'un produit (même règle que le relais, supabase/functions/recherche-aliments) : { nom, g } ou null.
+  const TRADUCTIONS = { bar: 'barre', slice: 'tranche', piece: 'pièce', serving: 'portion', portion: 'portion', cookie: 'biscuit', biscuit: 'biscuit', can: 'boîte', box: 'boîte',
+    bottle: 'bouteille', glass: 'verre', cup: 'tasse', jar: 'pot', pot: 'pot', pack: 'paquet', packet: 'paquet', bag: 'sachet', sachet: 'sachet', egg: 'œuf',
+    tablespoon: 'c. à soupe', tbsp: 'c. à soupe', teaspoon: 'c. à café', tsp: 'c. à café' };
+  const PAS_UN_MOT = ['g', 'gr', 'gramme', 'gram', 'kg', 'ml', 'cl', 'l', 'oz', 'environ', 'about', 'soit', 'approx'];
+  function uniteOff(texte, quantite) {
+    const q = Number(quantite), t = String(texte || '').toLowerCase().replace(/,/g, '.').trim(), MOT = '([a-zà-ÿœ]+)';
+    if (/^\d+\s*\/\s*\d/.test(t)) return null; // une fraction (« 1/2 barre ») : pas d'unité
+    if (!t || !(q >= 5 && q <= 1000) || /\b\d+(\.\d+)?\s*(ml|cl|l)\b/.test(t)) return null;
+    let k = 1, mot = null, m = t.match(new RegExp('^\\d+(?:\\.\\d+)?\\s*(?:g|gr|gramme|grammes|gram|grams)\\b\\s*\\(\\s*(?:(\\d+(?:\\.\\d+)?)\\s*)?' + MOT));
+    if (!(m && !PAS_UN_MOT.includes(m[2]))) m = t.match(new RegExp('^(?:(\\d+(?:\\.\\d+)?)\\s*)?' + MOT + '\\s*\\('));
+    if (m && !PAS_UN_MOT.includes(m[2])) { k = m[1] ? Number(m[1]) : 1; mot = m[2]; }
+    if (!mot) return { nom: 'portion', g: arrondi(q) };
+    if (!Number.isInteger(k) || k < 1 || k > 12) return null;
+    const x = mot.length > 3 && /s$/.test(mot) && !/ss$/.test(mot) ? mot.slice(0, -1) : mot, nom = TRADUCTIONS[x] || x, g = arrondi(q / k);
+    return g >= 0.5 && nom.length <= 30 ? { nom, g } : null;
+  }
   function normaliser(liste, q) {
     const vus = new Set(), sortie = [];
     for (const p of liste || []) {
@@ -135,14 +158,14 @@
       const r = { nom, marque };
       if (q && !repond(r, q)) continue;
       vus.add(cle);
-      sortie.push({ nom, marque, kcal: arrondi(kcal), proteines: v('proteins_100g'), glucides: v('carbohydrates_100g'), lipides: v('fat_100g'), portionG: sq >= 5 && sq <= 1000 ? Math.round(sq) : 100 });
+      sortie.push({ nom, marque, kcal: arrondi(kcal), proteines: v('proteins_100g'), glucides: v('carbohydrates_100g'), lipides: v('fat_100g'), portionG: sq >= 5 && sq <= 1000 ? Math.round(sq) : 100, unite: uniteOff(p.serving_size, p.serving_quantity) });
       if (sortie.length === 8) break;
     }
     return sortie;
   }
   async function ancienMoteur(texte) {
     const q = new URLSearchParams({ search_terms: texte, search_simple: '1', action: 'process', json: '1', page_size: '20', sort_by: 'unique_scans_n', lc: 'fr', cc: 'fr',
-      fields: 'code,product_name,product_name_fr,brands,nutriments,serving_quantity' });
+      fields: 'code,product_name,product_name_fr,brands,nutriments,serving_quantity,serving_size' });
     for (let essai = 0; essai < 2; essai++) {
       if (essai) await new Promise(r => setTimeout(r, 800));
       try {
@@ -280,9 +303,11 @@
         '<button type="submit" class="mrt-btn">Chercher</button></form><div class="nu-resultats"><div class="nu-mes">' + htmlMes() + '</div><div class="nu-produits">' + htmlProduits() + '</div></div>';
     }
     // Aperçu de la quantité saisie : calories et macros, comme elles seront figées à l'ajout.
-    function apercu(a, q0) {
+    // Grammes d'une quantité saisie dans l'unité `unite` (null : le gramme).
+    const grammesDe = (a, q0, unite) => { const u = uniteDe(a, unite); return u ? q0 * u.g : q0; };
+    function apercu(a, q0, unite) {
       if (!(q0 > 0)) return null;
-      const k = enGrammes(a) ? q0 / 100 : q0, v = c => Math.round((Number(a[c]) || 0) * k);
+      const k = enGrammes(a) ? grammesDe(a, q0, unite) / 100 : q0, v = c => Math.round((Number(a[c]) || 0) * k);
       return { kcal: v('kcal'), p: v('proteines'), g: v('glucides'), l: v('lipides') };
     }
     const texteApercu = x => x ? n0(x.kcal) + ' kcal · P ' + x.p + ' g · G ' + x.g + ' g · L ' + x.l + ' g' : '';
@@ -290,25 +315,44 @@
     function majApercu() {
       const a = choisi(), z = zoneAjout();
       if (!a || !z || !z.querySelector('.nu-apercu')) return;
-      const x = apercu(a, lireQuantite());
+      const x = apercu(a, lireQuantite(), S.choix.unite);
       z.querySelector('.nu-apercu').textContent = texteApercu(x);
       z.querySelector('.nu-ajouter').textContent = texteAjouter(x);
+      const e = z.querySelector('.nu-equiv'), u = uniteDe(a, S.choix.unite), q = lireQuantite();
+      if (e && u && q > 0) e.textContent = '= ' + virgule(arrondi(q * u.g)) + ' g';
     }
     function htmlChoix() {
       const a = choisi();
       if (!a) return '';
-      const g = enGrammes(a), x = apercu(a, S.choix.quantite);
+      if (S.panneau) return htmlUnites(a);
+      const u = uniteDe(a, S.choix.unite), g = enGrammes(a) && !u, x = apercu(a, S.choix.quantite, S.choix.unite), us = unitesDe(a);
       return '<div class="nu-choix"><div class="nu-choix-tete"><div><p class="nu-choix-nom">' + detail(a) + '</p><p class="nu-choix-k">' + kcalDe(a) + '</p></div>' +
         '<button type="button" class="mrt-rond nu-fav" data-act="favori" aria-pressed="' + !!a.favori + '" aria-label="Favori" title="Favori">' + (a.favori ? '★' : '☆') + '</button></div>' +
         '<p class="nu-choix-l">Quantité</p>' +
         '<div class="nu-quantite"><button type="button" class="mrt-rond" data-act="moins" aria-label="Moins">' + mrtIcone.moins + '</button>' +
-        '<span class="nu-unite"><input class="mrt-champ nu-qte" name="quantite" type="text" inputmode="decimal" aria-label="Quantité" value="' + virgule(S.choix.quantite) + '">' + (g ? 'g' : 'portion' + (S.choix.quantite > 1 ? 's' : '')) + '</span>' +
+        '<span class="nu-unite"><input class="mrt-champ nu-qte" name="quantite" type="text" inputmode="decimal" aria-label="Quantité" value="' + virgule(S.choix.quantite) + '">' + (g ? 'g' : u ? esc(nomPluriel(u.nom, S.choix.quantite)) : 'portion' + (S.choix.quantite > 1 ? 's' : '')) + '</span>' +
         '<button type="button" class="mrt-rond" data-act="plus" aria-label="Plus">' + mrtIcone.plus + '</button></div>' +
+        (us.length ? '<div class="nu-unites">' + [{ nom: '', texte: 'g' }].concat(us.map(x => ({ nom: x.nom, texte: x.nom }))).map(x =>
+          '<button type="button" class="mrt-pastille" data-act="unite" data-u="' + esc(x.nom) + '" aria-pressed="' + ((S.choix.unite || '') === x.nom) + '">' + esc(x.texte) + '</button>').join('') + '</div>' : '') +
+        (u ? '<p class="nu-equiv">= ' + virgule(arrondi(S.choix.quantite * u.g)) + ' g</p>' : '') +
+        (enGrammes(a) ? '<button type="button" class="mrt-lien nu-unites-lien" data-act="unites">Unités ›</button>' : '') +
         '<p class="nu-apercu" aria-live="polite">' + texteApercu(x) + '</p>' +
         '<p class="nu-choix-l">Repas</p>' +
         '<div class="nu-repas-choix">' + REPAS.map(r => '<button type="button" class="mrt-pastille" data-act="repas" data-repas="' + r[0] + '" aria-pressed="' + (S.repas === r[0]) + '">' + r[1] + '</button>').join('') + '</div>' +
         '</div><p class="nu-msg" role="alert">' + esc(S.msg) + '</p>' +
         '<div class="mc-pied"><button type="button" class="mrt-btn is-principal nu-ajouter" data-act="ajouter">' + texteAjouter(x) + '</button></div>';
+    }
+    // Panneau des unités (54) : les unités de l'aliment choisi, et de quoi en ajouter une.
+    function htmlUnites(a) {
+      const us = unitesDe(a);
+      return '<div class="nu-choix"><p class="nu-choix-nom">' + esc(a.nom) + '</p>' +
+        (us.length ? '<ul class="nu-lignes nu-unites-liste">' + us.map((x, i) => '<li><div class="nu-unite-ligne"><span>' + esc(x.nom) + ' · ' + virgule(x.g) + ' g</span>' +
+          '<button type="button" class="mrt-rond is-petit" data-act="unite-suppr" data-i="' + i + '" aria-label="Supprimer l\'unité ' + esc(x.nom) + '">' + mrtIcone.fermer + '</button></div></li>').join('') + '</ul>' : '<p class="nu-vide">Aucune unité.</p>') +
+        '<form class="nu-unite-form" id="nu-unite-form" novalidate><div class="nu-grille">' +
+        '<label class="nu-champ"><span class="pf-libelle">Nom</span><input class="mrt-champ" name="nom" maxlength="30" placeholder="pièce, c. à café…" autocomplete="off"></label>' +
+        '<label class="nu-champ"><span class="pf-libelle">Poids (g)</span><input class="mrt-champ" name="poids" type="text" inputmode="decimal" autocomplete="off"></label></div></form>' +
+        '</div><p class="nu-msg" role="alert">' + esc(S.msg) + '</p>' +
+        '<div class="mc-pied"><button type="submit" form="nu-unite-form" class="mrt-btn is-principal">Enregistrer l\'unité</button></div>';
     }
     function htmlAjout() {
       // Étape 2 : l'aliment choisi (quantité, favori, repas, Ajouter) ; « ‹ » ramène à l'étape 1.
@@ -319,7 +363,12 @@
         corps = '<form class="nu-libre" id="nu-libre" novalidate>' +
           '<div class="nu-champ"><label class="pf-libelle" for="nu-libre-nom">Nom</label><div class="nu-nom-fav"><input class="mrt-champ" id="nu-libre-nom" name="nom" maxlength="100" autocomplete="off">' +
           '<label class="mrt-rond nu-fav nu-favori-case" title="Favori"><input type="checkbox" name="favori" class="mrt-sr" aria-label="Favori"><span class="nu-etoile-v" aria-hidden="true">☆</span><span class="nu-etoile-p" aria-hidden="true">★</span></label></div></div>' +
-          '<label class="nu-champ"><span class="pf-libelle">Portion</span><input class="mrt-champ" name="portion" maxlength="50" placeholder="1 pièce, 100 g…" autocomplete="off"></label>' +
+          '<div class="nu-champ"><span class="pf-libelle">Valeurs pour</span><input type="hidden" name="pour" value="portion"><div class="nu-pour">' +
+          '<button type="button" class="mrt-pastille" data-act="pour" data-pour="portion" aria-pressed="true">1 portion</button>' +
+          '<button type="button" class="mrt-pastille" data-act="pour" data-pour="100g" aria-pressed="false">100 g</button></div></div>' +
+          '<label class="nu-champ nu-bloc-portion"><span class="pf-libelle">Portion</span><input class="mrt-champ" name="portion" maxlength="50" placeholder="1 pièce, 100 g…" autocomplete="off"></label>' +
+          '<div class="nu-grille nu-bloc-cent" hidden><label class="nu-champ"><span class="pf-libelle">Unité (facultatif)</span><input class="mrt-champ" name="unite_nom" maxlength="30" placeholder="pièce, c. à café…" autocomplete="off"></label>' +
+          '<label class="nu-champ"><span class="pf-libelle">Poids de l\'unité (g)</span><input class="mrt-champ" name="unite_poids" type="text" inputmode="decimal" autocomplete="off"></label></div>' +
           '<div class="nu-grille">' + [['kcal', 'Calories (kcal)'], ['proteines', 'Protéines (g)'], ['glucides', 'Glucides (g)'], ['lipides', 'Lipides (g)']].map(c =>
             '<label class="nu-champ"><span class="pf-libelle">' + c[1] + '</span><input class="mrt-champ" name="' + c[0] + '" type="text" inputmode="decimal" autocomplete="off"></label>').join('') + '</div>' +
           '</form>';
@@ -335,7 +384,7 @@
     }
     // ----- Carte 3 : journal du jour -----
     // Journal : les quatre repas, puis l'activité ; chaque ligne se touche pour la modifier ou la supprimer ; un « + » par section.
-    const qteLigne = l => { const a = trouver(l.aliment); return a && enGrammes(a) ? n0(Number(l.quantite) * 100) + ' g' : Number(l.quantite) !== 1 ? virgule(Number(l.quantite)) + ' portions' : ''; };
+    const qteLigne = l => { if (l.saisie_unite) return virgule(Number(l.saisie_quantite)) + ' ' + esc(nomPluriel(l.saisie_unite, Number(l.saisie_quantite))); const a = trouver(l.aliment); return a && enGrammes(a) ? n0(Number(l.quantite) * 100) + ' g' : Number(l.quantite) !== 1 ? virgule(Number(l.quantite)) + ' portions' : ''; };
     function htmlJournal() {
       const tete = (nom, droite, plus) => '<p class="nu-repas-t"><span>' + nom + '</span><span class="nu-repas-d">' + droite + plus + '</span></p>';
       const plus = (act, repas, nom) => '<button type="button" class="mrt-rond is-petit" data-act="' + act + '"' + (repas ? ' data-repas="' + repas + '"' : '') + ' aria-label="Ajouter : ' + nom + '">' + mrtIcone.plus + '</button>';
@@ -387,7 +436,7 @@
       if (feuille.etape && feuille.etape !== etape) glisser(etape === 2 ? 'avant' : 'retour');
       feuille.etape = etape;
       z.innerHTML = htmlAjout();
-      barreFeuille('Ajouter un aliment', etape === 2);
+      barreFeuille(S.panneau && choisi() ? 'Unités' : 'Ajouter un aliment', etape === 2);
     };
     // Feuille Activité : directement l'écran d'une séance (celui du Calendrier, dans la feuille) : « Ajouter une séance », ou « Modifier la séance »
     // d'une séance du journal. Pas de liste : le journal du jour montre déjà les séances ; enregistrer ou supprimer ferme la feuille.
@@ -421,7 +470,7 @@
       feuille.voile.remove();
       document.documentElement.classList.remove('mc-ouvert');
       feuille = null;
-      S.msg = '';
+      S.msg = ''; S.panneau = false;
       chiffres();
     }
     // Échap ferme la feuille (une seule écoute, même quand la page se redessine).
@@ -442,7 +491,7 @@
       tout();
     }
     function pas(sens) {
-      const a = choisi(), g = enGrammes(a), q = lireQuantite(), p = g ? 10 : 0.5;
+      const a = choisi(), g = enGrammes(a) && !uniteDe(a, S.choix.unite), q = lireQuantite(), p = g ? 10 : 0.5;
       const base = Number.isFinite(q) ? q : S.choix.quantite;
       S.choix.quantite = Math.max(p, Math.round((base + sens * p) / p) * p);
       if (!g) S.choix.quantite = Math.round(S.choix.quantite * 10) / 10;
@@ -451,43 +500,94 @@
     async function ajouter() {
       const a = choisi();
       if (!a) return;
-      const g = enGrammes(a), q0 = lireQuantite();
-      if (!(q0 > 0 && q0 <= (g ? 5000 : 50))) return refus(g ? 'La quantité doit être comprise entre 1 et 5 000 g.' : 'La quantité doit être comprise entre 0,1 et 50 portions.');
+      const u = uniteDe(a, S.choix.unite), g = enGrammes(a) && !u, q0 = lireQuantite();
+      if (u) {
+        if (!(q0 >= 0.1 && q0 <= 50)) return refus('La quantité doit être comprise entre 0,1 et 50 ' + nomPluriel(u.nom, 2) + '.');
+        if (!(q0 * u.g >= 1 && q0 * u.g <= 5000)) return refus('Le total doit être compris entre 1 et 5 000 g.');
+      } else if (!(q0 > 0 && q0 <= (g ? 5000 : 50))) return refus(g ? 'La quantité doit être comprise entre 1 et 5 000 g.' : 'La quantité doit être comprise entre 0,1 et 50 portions.');
       let al = a;
       // Un produit trouvé par la recherche devient un aliment de l'utilisateur (une seule fois) : il revient dans Récents.
       if (S.choix.aliment) {
         al = S.aliments.find(x => x.nom === a.nom && x.portion === '100 g') || null;
         if (!al) {
           al = { id: uuid(), nom: a.nom, portion: '100 g', kcal: a.kcal, proteines: a.proteines, glucides: a.glucides, lipides: a.lipides, favori: !!a.favori, dernier_usage: null };
+          if (unitesDe(a).length) al.unites = a.unites.slice();
           const r0 = await sb().from('aliments').insert(al);
           if (r0.error) return echec(r0.error, 'aliment non créé');
           S.aliments.push(al);
+        } else if (u && !uniteDe(al, u.nom) && unitesDe(al).length < 6) { // l'aliment existe déjà sans cette unité : il la reçoit
+          const liste = unitesDe(al).concat([u]), r0 = await sb().from('aliments').update({ unites: liste }).eq('id', al.id);
+          if (r0.error) return echec(r0.error, 'unité non rangée');
+          al.unites = liste;
         }
       }
-      try { S.lignes.push(await ajouterLigne(al, S.jour, S.repas, g ? q0 / 100 : q0)); }
+      try { S.lignes.push(await ajouterLigne(al, S.jour, S.repas, enGrammes(a) ? (u ? q0 * u.g : q0) / 100 : q0, u ? { quantite: q0, unite: u.nom } : null)); }
       catch (err) { return echec(err, 'ajout impossible'); }
       S.choix = null; S.msg = '';
       chiffres(); dessinerAjout(); dessinerJournal();
     }
+    // Ce qu'on ouvre d'office : la première unité de l'aliment (1), sinon des grammes (100) ou une portion.
+    const debutChoix = a => { const u = unitesDe(a)[0]; return u ? { unite: u.nom, quantite: 1 } : { unite: null, quantite: enGrammes(a) ? 100 : 1 }; };
+    // Une unité saisie (nom, poids en g) → { unite } ou { erreur } ; `existantes` : celles de l'aliment.
+    function nouvelleUnite(nom, poids, existantes) {
+      nom = String(nom).trim();
+      const g = nombre(poids);
+      if (!nom) return { erreur: 'Écris le nom de l\'unité.' };
+      if (!(g >= 0.5 && g <= 5000)) return { erreur: 'Le poids doit être compris entre 0,5 et 5 000 g.' };
+      if (existantes.length >= 6) return { erreur: 'Six unités au plus.' };
+      if (existantes.some(x => x.nom.toLowerCase() === nom.toLowerCase())) return { erreur: 'Cette unité existe déjà.' };
+      return { unite: { nom, g: arrondi(g) } };
+    }
+    // Range la liste des unités de l'aliment choisi (un produit pas encore ajouté la garde en mémoire).
+    async function rangerUnites(a, liste) {
+      if (!S.choix.aliment) {
+        const { error } = await sb().from('aliments').update({ unites: liste }).eq('id', a.id);
+        if (error) return echec(error, 'unités non rangées');
+      }
+      a.unites = liste; S.msg = '';
+      return true;
+    }
+    async function ajouterUnite(form) {
+      const a = choisi();
+      if (!a) return;
+      const r = nouvelleUnite(form.nom.value, form.poids.value, unitesDe(a));
+      if (r.erreur) { S.msg = r.erreur; return dessinerAjout(); }
+      if (!(await rangerUnites(a, unitesDe(a).concat([r.unite])))) return;
+      S.choix.unite = r.unite.nom; S.choix.quantite = 1;
+      dessinerAjout();
+    }
+    async function supprimerUnite(i) {
+      const a = choisi(), liste = unitesDe(a).slice(), [partie] = liste.splice(i, 1);
+      if (!partie || !(await rangerUnites(a, liste))) return;
+      if (S.choix.unite === partie.nom) { S.choix.unite = null; S.choix.quantite = 100; }
+      dessinerAjout();
+    }
     async function creer(form) {
       const v = n => form[n].value;
-      const nom = v('nom').trim(), portion = v('portion').trim();
+      const cent = v('pour') === '100g', nom = v('nom').trim(), portion = cent ? '100 g' : v('portion').trim();
       const val = {}, plafond = { kcal: 5000, proteines: 999, glucides: 999, lipides: 999 };
       const LIB = { kcal: 'calories', proteines: 'protéines', glucides: 'glucides', lipides: 'lipides' };
       if (!nom) return refus('Écris le nom de l\'aliment.');
       if (!portion) return refus('Indique la portion (1 pièce, 100 g…).');
       for (const c of ['kcal', 'proteines', 'glucides', 'lipides']) {
         const brut = v(c).trim();
-        if (c === 'kcal' && brut === '') return refus('Indique les calories pour une portion.');
+        if (c === 'kcal' && brut === '') return refus(cent ? 'Indique les calories pour 100 g.' : 'Indique les calories pour une portion.');
         const n = brut === '' ? 0 : nombre(brut);
         if (!(n >= 0 && n <= plafond[c])) return refus('Valeur impossible : ' + LIB[c] + ' (de 0 à ' + plafond[c] + ').');
         val[c] = arrondi(n);
       }
+      let unites = [];
+      if (cent && (v('unite_nom').trim() || v('unite_poids').trim())) {
+        const u = nouvelleUnite(v('unite_nom'), v('unite_poids'), []);
+        if (u.erreur) return refus(u.erreur);
+        unites = [u.unite];
+      }
       const aliment = Object.assign({ id: uuid(), nom, portion, favori: form.favori.checked, dernier_usage: null }, val);
+      if (unites.length) aliment.unites = unites;
       const { error } = await sb().from('aliments').insert(aliment);
       if (error) return refus(ERREUR);
       S.aliments.push(aliment);
-      S.choix = { id: aliment.id, quantite: enGrammes(aliment) ? 100 : 1 }; S.source = aliment.favori ? 'favoris' : 'recents'; S.msg = '';
+      S.choix = Object.assign({ id: aliment.id }, debutChoix(aliment)); S.source = aliment.favori ? 'favoris' : 'recents'; S.msg = '';
       dessinerAjout();
     }
     async function basculerFavori() {
@@ -565,17 +665,28 @@
     function modifierLigne(id) {
       const l = S.lignes.find(x => x.id === id);
       if (!l) return;
-      const a = trouver(l.aliment), g = !!a && enGrammes(a), pasQ = g ? 10 : 0.5;
-      const valeur = g ? Math.round(Number(l.quantite) * 100) : Number(l.quantite);
+      const a = trouver(l.aliment), g0 = !!a && enGrammes(a), us = unitesDe(a);
+      // L'unité saisie à l'origine, si l'aliment l'a encore ; sinon le gramme.
+      let u = l.saisie_unite && uniteDe(a, l.saisie_unite) ? l.saisie_unite : null;
+      const valeur = u ? Number(l.saisie_quantite) : g0 ? Math.round(Number(l.quantite) * 100) : Number(l.quantite);
+      const etiquette = n => (u ? esc(nomPluriel(u, n)) : g0 ? 'g' : 'portions');
       const corps = '<div class="cal-champ"><span>Quantité</span><div class="nu-quantite"><button type="button" class="mrt-rond" data-q="-1" aria-label="Moins">' + mrtIcone.moins + '</button>' +
-        '<span class="nu-unite"><input class="mrt-champ nu-qte" name="quantite" type="text" inputmode="decimal" aria-label="Quantité" value="' + virgule(valeur) + '">' + (g ? 'g' : 'portions') + '</span>' +
-        '<button type="button" class="mrt-rond" data-q="1" aria-label="Plus">' + mrtIcone.plus + '</button></div></div>' + listeRepas(l.repas);
+        '<span class="nu-unite"><input class="mrt-champ nu-qte" name="quantite" type="text" inputmode="decimal" aria-label="Quantité" value="' + virgule(valeur) + '"><span class="nu-u">' + etiquette(valeur) + '</span></span>' +
+        '<button type="button" class="mrt-rond" data-q="1" aria-label="Plus">' + mrtIcone.plus + '</button></div>' +
+        (us.length ? '<div class="nu-unites">' + [{ nom: '' }].concat(us).map(x => '<button type="button" class="mrt-pastille" data-uni="' + esc(x.nom) + '" aria-pressed="' + ((u || '') === x.nom) + '">' + esc(x.nom || 'g') + '</button>').join('') + '</div>' : '') +
+        '</div>' + listeRepas(l.repas);
+      const pasQ = () => (g0 && !u ? 10 : 0.5);
       const form = fenetreModifier(l.nom, corps, async f => {
-        const q0 = nombre(f.quantite.value);
-        if (!(q0 > 0 && q0 <= (g ? 5000 : 50))) return g ? 'La quantité doit être comprise entre 1 et 5 000 g.' : 'La quantité doit être comprise entre 0,1 et 50 portions.';
-        const q = g ? q0 / 100 : q0, k = q / Number(l.quantite);
+        const q0 = nombre(f.quantite.value), uo = uniteDe(a, u), g = g0 && !uo;
+        if (uo) {
+          if (!(q0 >= 0.1 && q0 <= 50)) return 'La quantité doit être comprise entre 0,1 et 50 ' + nomPluriel(uo.nom, 2) + '.';
+          if (!(q0 * uo.g >= 1 && q0 * uo.g <= 5000)) return 'Le total doit être compris entre 1 et 5 000 g.';
+        } else if (!(q0 > 0 && q0 <= (g ? 5000 : 50))) return g ? 'La quantité doit être comprise entre 1 et 5 000 g.' : 'La quantité doit être comprise entre 0,1 et 50 portions.';
+        const q = g0 ? (uo ? q0 * uo.g : q0) / 100 : q0, k = q / Number(l.quantite);
         // Les valeurs restent celles figées à la saisie, à la nouvelle quantité.
-        const champs = { repas: f.repas.value, quantite: Math.round(q * 100) / 100, kcal: arrondi(l.kcal * k), proteines: arrondi(l.proteines * k), glucides: arrondi(l.glucides * k), lipides: arrondi(l.lipides * k) };
+        const champs = { repas: f.repas.value, quantite: Math.round(q * 100) / 100, kcal: arrondi(l.kcal * k), proteines: arrondi(l.proteines * k), glucides: arrondi(l.glucides * k), lipides: arrondi(l.lipides * k),
+          };
+        if (uo || l.saisie_unite) { champs.saisie_quantite = uo ? q0 : null; champs.saisie_unite = uo ? uo.nom : null; } // ce qui a été saisi (évolution 061)
         const { error } = await sb().from('repas_lignes').update(champs).eq('id', l.id);
         if (error) { console.warn('Nutrition : ligne non modifiée', error); return ERREUR; }
         Object.assign(l, champs);
@@ -587,8 +698,13 @@
         chiffres(); dessinerJournal();
       }, 'Supprimer cette ligne ?');
       form.addEventListener('click', e => {
-        const q = e.target.closest('[data-q]');
-        if (q) { const v = nombre(form.quantite.value), base = Number.isFinite(v) ? v : valeur; form.quantite.value = virgule(Math.max(pasQ, Math.round((base + Number(q.dataset.q) * pasQ) / pasQ) * pasQ)); }
+        const q = e.target.closest('[data-q]'), p = e.target.closest('[data-uni]');
+        if (q) { const v = nombre(form.quantite.value), base = Number.isFinite(v) ? v : valeur, st = pasQ(); form.quantite.value = virgule(Math.max(st, Math.round((base + Number(q.dataset.q) * st) / st) * st)); form.querySelector('.nu-u').innerHTML = etiquette(nombre(form.quantite.value)); }
+        if (p) {
+          u = p.dataset.uni || null; form.quantite.value = u ? '1' : '100';
+          form.querySelectorAll('[data-uni]').forEach(x => x.setAttribute('aria-pressed', String(x === p)));
+          form.querySelector('.nu-u').innerHTML = etiquette(1);
+        }
       });
     }
     // ----- Branchements -----
@@ -599,7 +715,16 @@
       // Mon profil : la feuille commune (composants/profil.js) ; ses mesures servent au calcul.
       if (act === 'profil') window.mrtProfil.feuille({ etat: { id: ctx.id, mesures: ctx.profil, courses: ctx.courses }, surMaj: e => redessiner(e.mesures) });
       else if (act === 'fermer') fermerFeuille();
-      else if (act === 'retour') { S.choix = null; S.msg = ''; dessinerAjout(); }
+      else if (act === 'retour') { if (S.panneau) S.panneau = false; else S.choix = null; S.msg = ''; dessinerAjout(); }
+      else if (act === 'unites') { const q = lireQuantite(); if (Number.isFinite(q)) S.choix.quantite = q; S.panneau = true; S.msg = ''; dessinerAjout(); }
+      else if (act === 'unite') { S.choix.unite = b.dataset.u || null; S.choix.quantite = S.choix.unite ? 1 : 100; dessinerAjout(); }
+      else if (act === 'unite-suppr') supprimerUnite(Number(b.dataset.i));
+      else if (act === 'pour') {
+        const f = b.closest('form'), cent = b.dataset.pour === '100g';
+        f.pour.value = b.dataset.pour;
+        f.querySelectorAll('[data-act="pour"]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        f.querySelector('.nu-bloc-portion').hidden = cent; f.querySelector('.nu-bloc-cent').hidden = !cent;
+      }
       else if (act === 'activite') ecranSeance({ date: S.jour, type: 'run' });
       else if (act === 'ajout-repas') { S.repas = b.dataset.repas || repasDe(new Date()); ouvrirFeuille('repas'); }
       else if (act === 'veille') changerDeJour(decaler(S.jour, -1));
@@ -607,11 +732,13 @@
       else if (act === 'aujourdhui') changerDeJour(aujourdhui);
       else if (act === 'seance') { const x = S.seances.find(y => y.id === b.dataset.id); if (x) ecranSeance({ seance: x }); }
       else if (act === 'source') { S.source = b.dataset.source; S.msg = ''; dessinerAjout(); }
-      else if (act === 'choisir') { const a = trouver(b.dataset.id); S.choix = { id: a.id, quantite: enGrammes(a) ? 100 : 1 }; S.msg = ''; dessinerAjout(); }
+      else if (act === 'choisir') { const a = trouver(b.dataset.id); S.choix = Object.assign({ id: a.id }, debutChoix(a)); S.panneau = false; S.msg = ''; dessinerAjout(); }
       else if (act === 'resultat') {
         const p = S.recherche.resultats[Number(b.dataset.i)];
-        S.choix = { aliment: { nom: p.nom + (p.marque ? ' · ' + p.marque : ''), portion: '100 g', kcal: p.kcal, proteines: p.proteines, glucides: p.glucides, lipides: p.lipides, favori: false }, quantite: p.portionG };
-        S.msg = ''; dessinerAjout();
+        const un = p.unite && p.unite.nom && p.unite.g > 0 ? { nom: String(p.unite.nom), g: Number(p.unite.g) } : null;
+        S.choix = { aliment: { nom: p.nom + (p.marque ? ' · ' + p.marque : ''), portion: '100 g', kcal: p.kcal, proteines: p.proteines, glucides: p.glucides, lipides: p.lipides, favori: false, unites: un ? [un] : [] },
+          quantite: un ? 1 : p.portionG, unite: un ? un.nom : null };
+        S.panneau = false; S.msg = ''; dessinerAjout();
       }
       else if (act === 'moins') pas(-1);
       else if (act === 'plus') pas(1);
@@ -624,6 +751,7 @@
       e.preventDefault();
       if (e.target.classList.contains('nu-libre')) creer(e.target);
       else if (e.target.classList.contains('nu-recherche')) lancerRecherche(e.target.q.value);
+      else if (e.target.classList.contains('nu-unite-form')) ajouterUnite(e.target);
     };
     // Case « faite » d'une séance : rangée dans le Calendrier.
     async function cocher(id, faite) {
