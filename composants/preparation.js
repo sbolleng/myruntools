@@ -71,9 +71,11 @@
     return { nom: def ? def.nom : nom, detail, def, abr: def ? def.abr : nom };
   }
   // Nombre saisi (virgule acceptée) ; vide : null ; illisible : NaN.
-  // Durée en minutes : « 90 », « 1:30 » ou « 1h30 » (clavier complet pour taper « : » ou « h »).
-  const minutes = v => { const t = String(v == null ? '' : v).trim().toLowerCase().replace(/\s/g, '').replace(/min$/, ''), m = t.match(/^(\d+)[:h](\d{1,2})?$/);
-    if (m) return Number(m[1]) * 60 + Number(m[2] || 0);
+  // Durée en minutes : « 90 », « 28,57 » (arrondi), « 1h30 », « 1:30 » (h:mm si le 1er nombre est < 10), « 28:57 » (min:s sinon), « 1:30:00 » (h:mm:ss).
+  const minutes = v => { const t = String(v == null ? '' : v).trim().toLowerCase().replace(/\s/g, '').replace(/min$/, ''), h = t.match(/^(\d+)h(\d{1,2})?$/), c = t.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
+    if (h) return Number(h[1]) * 60 + Number(h[2] || 0);
+    if (c && c[3] !== undefined) return Math.round((Number(c[1]) * 3600 + Number(c[2]) * 60 + Number(c[3])) / 60);
+    if (c) return Number(c[1]) < 10 ? Number(c[1]) * 60 + Number(c[2]) : Math.round((Number(c[1]) * 60 + Number(c[2])) / 60);
     const n = nombre(t); return n === null || isNaN(n) ? n : Math.round(n); };  // « 28,57 » : arrondi à la minute
   const nombre = v => { const t = String(v == null ? '' : v).trim().replace(',', '.'); return t === '' ? null : /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; };
 
