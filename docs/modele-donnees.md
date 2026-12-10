@@ -186,6 +186,7 @@ Voir la [spécification Logistique](module-logistique-specification.md), § 5. T
 | `proteines`, `glucides`, `lipides` | Grammes pour une portion | Non (0) |
 | `favori` | Épinglé par l'utilisateur | Non (non) |
 | `dernier_usage` | Date du dernier ajout à un repas (sert aux « Récents ») | Non |
+| `unites` | Unités de l'aliment donné pour 100 g : liste de `{nom, g}` (six au plus), ex. pièce · 75 g (évolution 057) | Non (vide) |
 
 ### `repas_lignes`
 
@@ -195,6 +196,7 @@ Voir la [spécification Logistique](module-logistique-specification.md), § 5. T
 | `aliment` | Lien vers l'aliment ; vidé si l'aliment est supprimé | Non |
 | `nom` | Nom de l'aliment, figé à la saisie | Oui |
 | `quantite` | Nombre de portions | Oui |
+| `saisie_quantite`, `saisie_unite` | Ce qui a été saisi (« 2 », « pièce »), pour l'affichage ; vides si saisi en grammes ou en portions (évolution 057) | Non |
 | `kcal`, `proteines`, `glucides`, `lipides` | Totaux de la ligne (quantité × portion), figés à la saisie | `kcal` oui |
 
 ### `sport_jour`
