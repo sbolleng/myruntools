@@ -73,7 +73,8 @@
   // Nombre saisi (virgule acceptée) ; vide : null ; illisible : NaN.
   // Durée en minutes : « 90 », « 1:30 » ou « 1h30 » (clavier complet pour taper « : » ou « h »).
   const minutes = v => { const t = String(v == null ? '' : v).trim().toLowerCase().replace(/\s/g, '').replace(/min$/, ''), m = t.match(/^(\d+)[:h](\d{1,2})?$/);
-    return m ? Number(m[1]) * 60 + Number(m[2] || 0) : nombre(t); };
+    if (m) return Number(m[1]) * 60 + Number(m[2] || 0);
+    const n = nombre(t); return n === null || isNaN(n) ? n : Math.round(n); };  // « 28,57 » : arrondi à la minute
   const nombre = v => { const t = String(v == null ? '' : v).trim().replace(',', '.'); return t === '' ? null : /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; };
 
   // Dates en heure locale, au format 'AAAA-MM-JJ' : comparables comme du texte.
