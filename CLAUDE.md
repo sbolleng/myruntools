@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : audit ergonomie téléphone (menu à 12 px, zones de toucher à 2 rem). Avant : retouches téléphone et ordinateur, stratégie structurée en style coach (fonction `proposer-strategie` recollée).
+- Dernier lot : Nutrition, unités d'un aliment (pièce, cuillère…, évolution 057 passée ; fonction `recherche-aliments` à recoller). Avant : audit ergonomie téléphone (menu à 12 px, zones de toucher à 2 rem).
 - En suspens : plafond de l'IA, droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).

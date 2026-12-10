@@ -144,3 +144,13 @@
   .nu-tuile { min-height: 2.75rem; }
   body:has(.nu-tuiles) { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
 }
+
+/* Unités d'un aliment (spécification § 4.8) */
+.nu-unites { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0 0.3rem; }
+.nu-equiv { margin: 0.2rem 0 0; font-size: var(--t-petit); color: var(--muted); }
+.nu-unites-lien { display: inline-block; margin-top: 0.3rem; padding: 0.4rem 0; }
+.nu-unite-ligne { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; min-height: 2.75rem; }
+.nu-unites-liste { margin-bottom: 0.8rem; }
+.nu-bloc-cent[hidden], .nu-bloc-portion[hidden] { display: none; }
+.nu-pour { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.3rem 0 0.2rem; }
+.nu-modifier .nu-unites { margin-top: 0.7rem; }
