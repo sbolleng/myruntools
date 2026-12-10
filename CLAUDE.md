@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : durées en `hh:mm:ss` partout (saisie par chiffres seuls, `mrtFormat.ATTR_DUREE`) ; séances en secondes, évolution 060 à coller dans Supabase AVANT la mise en ligne (en attente, branche de la session). Avant : Préparation 3.30.
+- Dernier lot : durées en `hh:mm:ss` partout (saisie par chiffres seuls, `mrtFormat.ATTR_DUREE`) ; séances en secondes, évolution 060 passée dans Supabase, en ligne le 10 déc. Avant : Préparation 3.30.
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
 - Prochaine étape : FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).
