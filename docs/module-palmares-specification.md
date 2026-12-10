@@ -104,7 +104,7 @@ Toutes les colonnes affichées se filtrent, selon leur type de donnée :
 | Date | Une année (pastilles « Toutes », 2026, 2025…), ou une période du … au … | Les courses de 2025 |
 | Texte | Le champ contient le texte tapé, sans tenir compte des majuscules ni des accents | « sete » trouve « Sète » |
 | Choix | Une ou plusieurs pastilles choisies, parmi les valeurs présentes dans le tableau | Trail découverte et Trail court |
-| Nombre et durée | Minimum, maximum, ou les deux ; une durée s'écrit 2h, 1h30, 00:49:18… | Temps sous 2 h |
+| Nombre et durée | Minimum, maximum, ou les deux ; un temps s'écrit `hh:mm:ss` (chiffres seuls, `000000` en fond), une allure `m:ss` | Temps sous 02:00:00 |
 
 - **Panneau de filtres** : un bouton rond « Filtres » (trois traits), au-dessus du tableau, ouvre un panneau qui se déplie au-dessus du tableau : d'abord « Trier par » (une pastille par colonne affichée ; toucher celle du tri en cours inverse le sens, ↓ ou ↑), puis un réglage par colonne affichée. Les choix se font par pastilles (choisie : pleine) et s'appliquent aussitôt. Le bouton porte le nombre de filtres actifs en pastille. Le même bouton, ou le rond « Réduire » (chevron vers le haut) en haut à droite du panneau, le replie ; les filtres restent actifs.
 - À côté des boutons, seulement quand un filtre est actif : le nombre de courses affichées, par exemple « 4 courses sur 7 », et une action unique qui les efface tous. Sans filtre, rien n'est affiché.

@@ -8,6 +8,7 @@ Ce document décrit l'apparence commune à toute l'application : couleurs, typog
 
 - Une seule mise en page pour tous ; seules les couleurs changent d'un thème à l'autre.
 - Fond sombre, ou blanc pour la lecture claire (thème Blanc et orange) ; chiffres en police à chasse fixe, libellés en petites capitales.
+- Une durée se saisit toujours en `hh:mm:ss` (« 00:28:57 ») : champ numérique, chiffres seuls rangés par la droite, « : » ajoutés, `00:00:00` en fond du champ (`mrtFormat.ATTR_DUREE`, `en-tete.js`) ; même forme à l'affichage. Les allures restent en `m:ss` par km.
 - Toute couleur passe par un rôle (§ 2) : aucune couleur écrite en dur dans un module.
 - Les effets de survol ne s'appliquent qu'aux appareils avec une souris : sur écran tactile, un toucher les laisserait « collés » (un bouton resterait en couleur d'accent).
 

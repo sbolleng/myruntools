@@ -28,9 +28,9 @@
   const plusJours = (iso, n) => { const [a, m, j] = String(iso).split('-').map(Number), d = new Date(a, m - 1, j + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
   const heureMaintenant = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
   const jourCourt = iso => F.date(iso, { semaine: true, annee: false });
-  const dureeTxt = m => (m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? pad(m % 60) : '') : m + ' min');
+  const dureeTxt = sec => window.mrtFormat.duree(sec);
   // Nom d'une séance sur une ligne : son libellé (ou son type), sa durée.
-  const nomSeance = x => { const P = window.mrtPreparation; return esc(x.libelle || (P && P.TYPES && P.TYPES[x.type]) || x.type || 'Séance') + (x.duree_min ? ' · ' + esc(dureeTxt(x.duree_min)) : ''); };
+  const nomSeance = x => { const P = window.mrtPreparation; return esc(x.libelle || (P && P.TYPES && P.TYPES[x.type]) || x.type || 'Séance') + (x.duree_s ? ' · ' + esc(dureeTxt(x.duree_s)) : ''); };
 
   // ----- Jour J (spécification générale, § 5 ter) : de la veille à 12 h à la fin du jour de la prochaine course confirmée -----
   const jourJ = courses => {
@@ -142,7 +142,7 @@
     (lecture ? [] : (nu.seances || []).filter(x => x.date === jour && x.etat !== 'proposee')).forEach(x => {
       const fait = !!x.faite, P = window.mrtPreparation;
       (fait ? faits : aFaire).push(ligne(case_('data-faite="' + esc(x.id) + '"', fait, 'Faite') +
-        corps(esc(x.libelle || (P && P.TYPES && P.TYPES[x.type]) || x.type), esc((P && P.TYPES && P.TYPES[x.type]) || x.type) + (x.duree_min ? ' · ' + esc(dureeTxt(x.duree_min)) : '')), fait, true));
+        corps(esc(x.libelle || (P && P.TYPES && P.TYPES[x.type]) || x.type), esc((P && P.TYPES && P.TYPES[x.type]) || x.type) + (x.duree_s ? ' · ' + esc(dureeTxt(x.duree_s)) : '')), fait, true));
     });
     const lignes = tete.concat(aFaire, faits), total = aFaire.length + faits.length;
     return '<section class="ac-bloc ac-aujourdhui" data-bloc="aujourdhui"><h2 class="ac-titre"><span><span class="ac-titre-t">Aujourd\'hui · ' + esc(jourCourt(jour)) + '</span>' +

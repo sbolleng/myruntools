@@ -171,7 +171,7 @@ module.exports = {
     await p.click('.cal-seance button[type="submit"]');
     await p.waitForFunction(() => !document.querySelector('.cal-voile'));
     const s = d.seances[d.seances.length - 1];
-    pb.push(egal({ libelle: 'Endurance', duree_min: 45, distance_km: 8.5, intensite: 'facile' }, s && { libelle: s.libelle, duree_min: s.duree_min, distance_km: s.distance_km, intensite: s.intensite },
+    pb.push(egal({ libelle: 'Endurance', duree_s: 2700, distance_km: 8.5, intensite: 'facile' }, s && { libelle: s.libelle, duree_s: s.duree_s, distance_km: s.distance_km, intensite: s.intensite },
       'séance : durée, distance (virgule acceptée) et intensité enregistrées'));
     await ctx.close();
     // Ajout d'une séance (27 nov. 2026) : bascule Faite / À faire d'après la date ; faite = le réalisé saisi une fois, sans prévu.
@@ -194,8 +194,8 @@ module.exports = {
     await p.fill('.cal-seance .cal-curseur', '4'); await p.click('.cal-seance button[type="submit"]');
     await p.waitForFunction(() => !document.querySelector('.cal-voile'));
     const sv = d.seances[d.seances.length - 1];
-    pb.push(egal({ type: 'velo', libelle: 'Vélo', faite: true, duree_min: 90, duree_reelle_min: 90, distance_km: 31.5, distance_reelle_km: 31.5, intensite: null, fc_moyenne: 130 },
-      sv && { type: sv.type, libelle: sv.libelle, faite: sv.faite, duree_min: sv.duree_min, duree_reelle_min: sv.duree_reelle_min, distance_km: sv.distance_km, distance_reelle_km: sv.distance_reelle_km, intensite: sv.intensite, fc_moyenne: sv.fc_moyenne },
+    pb.push(egal({ type: 'velo', libelle: 'Vélo', faite: true, duree_s: 5400, duree_reelle_s: 5400, distance_km: 31.5, distance_reelle_km: 31.5, intensite: null, fc_moyenne: 130 },
+      sv && { type: sv.type, libelle: sv.libelle, faite: sv.faite, duree_s: sv.duree_s, duree_reelle_s: sv.duree_reelle_s, distance_km: sv.distance_km, distance_reelle_km: sv.distance_reelle_km, intensite: sv.intensite, fc_moyenne: sv.fc_moyenne },
       'séance passée de vélo : le réalisé saisi une fois (faite, sans intensité prévue)'));
     // Natation faite : l'intensité se demande (elle compte pour la dépense) ; le crossfit fait : non.
     await p.click('[data-ajout="2026-10-22"]'); await p.waitForSelector('.cal-seance [data-quand]');
@@ -213,11 +213,11 @@ module.exports = {
     await p.click('.cal-seance button[type="submit"]');
     await p.waitForFunction(() => !document.querySelector('.cal-voile'));
     const sd = d.seances[d.seances.length - 1];
-    pb.push(egal({ type: 'danse', libelle: 'Danse', faite: false, duree_min: 60, distance_km: null }, sd && { type: sd.type, libelle: sd.libelle, faite: sd.faite, duree_min: sd.duree_min, distance_km: sd.distance_km }, 'séance de danse à venir : type danse, 60 min'));
+    pb.push(egal({ type: 'danse', libelle: 'Danse', faite: false, duree_s: 3600, distance_km: null }, sd && { type: sd.type, libelle: sd.libelle, faite: sd.faite, duree_s: sd.duree_s, distance_km: sd.distance_km }, 'séance de danse à venir : type danse, 60 min'));
     await ctx.close();
     // Retour sur une séance (lot 6a) : faite, ressenti, douleur (et où), fatigue, commentaire ; durée et distance dans la vue, picto du commentaire.
-    d = copie(x => { x.seances = [{ id: 'se-r', utilisateur: x.profils[0].id, date: '2026-10-21', type: 'run', libelle: 'Seuil', faite: false, course: null, duree_min: 60, distance_km: 11, intensite: 'intense', origine: 'saisie', etat: 'acceptee' },
-      { id: 'se-f', utilisateur: x.profils[0].id, date: '2026-10-28', type: 'run', libelle: 'Endurance', faite: false, course: null, duree_min: 45, distance_km: 8, intensite: 'facile', origine: 'saisie', etat: 'acceptee' }]; });
+    d = copie(x => { x.seances = [{ id: 'se-r', utilisateur: x.profils[0].id, date: '2026-10-21', type: 'run', libelle: 'Seuil', faite: false, course: null, duree_s: 3600, distance_km: 11, intensite: 'intense', origine: 'saisie', etat: 'acceptee' },
+      { id: 'se-f', utilisateur: x.profils[0].id, date: '2026-10-28', type: 'run', libelle: 'Endurance', faite: false, course: null, duree_s: 2700, distance_km: 8, intensite: 'facile', origine: 'saisie', etat: 'acceptee' }]; });
     ({ p, ctx, erreurs } = await ouvrir(nav, 'calendrier.html', 1200, d, {}, PARIS));
     await p.waitForSelector('[data-drag="se-r"]');
     pb.push(egal([1, 1], [await p.locator('[data-carte="se-f"]').count(), await p.locator('[data-drag="se-f"]').count()], 'séance à venir d\'une semaine suivante : tuile cliquable et glissable'));

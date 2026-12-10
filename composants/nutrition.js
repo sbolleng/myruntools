@@ -224,7 +224,7 @@
     const seancesDuJour = () => S.seances.filter(x => x.date === S.jour && x.etat !== 'proposee');
     const compte = x => S.jour >= aujourdhui || x.faite;
     const P = window.mrtPreparation;
-    const texteSeance = x => [x.libelle, P.TYPES[x.type], x.duree_min ? duree(x.duree_min / 60) : '', x.distance_km ? virgule(Number(x.distance_km)) + ' km' : ''].filter(Boolean).filter((v, i, t) => t.indexOf(v) === i).join(' · ');
+    const texteSeance = x => [x.libelle, P.TYPES[x.type], x.duree_s ? window.mrtFormat.duree(x.duree_s) : '', x.distance_km ? virgule(Number(x.distance_km)) + ' km' : ''].filter(Boolean).filter((v, i, t) => t.indexOf(v) === i).join(' · ');
     // La fenêtre de séance du Calendrier, ouverte depuis Nutrition ; après un enregistrement, les séances sont relues.
     const calendrier = { get seances() { return S.seances; }, courses: ctx.courses, semaines: ctx.semaines, id: ctx.id, actualiser: async () => {
       try { S.seances = (await window.mrtLirePlan(ctx.id)).seances; } catch (err) { console.warn('Nutrition : séances illisibles', err); }

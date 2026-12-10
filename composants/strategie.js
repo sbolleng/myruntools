@@ -80,8 +80,8 @@
     faites.forEach(s => {
       const m = s.date.slice(0, 7), km = num(s.distance_km) || 0;
       mois[m] = mois[m] || { mois: m, seances: 0, km: 0, dplus_m: 0, duree_min: 0 };
-      mois[m].seances++; mois[m].km += km; mois[m].dplus_m += num(s.denivele_m) || 0; mois[m].duree_min += num(s.duree_min) || 0;
-      if (!longue || km > longue.distance_km) longue = { date: s.date, distance_km: km, dplus_m: num(s.denivele_m), duree_min: num(s.duree_min) };
+      mois[m].seances++; mois[m].km += km; mois[m].dplus_m += num(s.denivele_m) || 0; mois[m].duree_min += Math.round((num(s.duree_s) || 0) / 60);
+      if (!longue || km > longue.distance_km) longue = { date: s.date, distance_km: km, dplus_m: num(s.denivele_m), duree_min: s.duree_s == null ? null : Math.round(num(s.duree_s) / 60) };
     });
     return { par_mois: Object.values(mois).sort((a, b) => (a.mois < b.mois ? -1 : 1)).map(m => Object.assign(m, { km: arrondi(m.km, 1) })), plus_longue_sortie: longue };
   }

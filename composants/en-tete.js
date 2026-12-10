@@ -41,6 +41,7 @@
   //   mrtFormat.heure('07:30:00')                 « 7 h 30 » ; « 9 h »
   //   mrtFormat.semaine('2026-10-26', { annee })  « du 26 oct. au 1er nov. » ; annee : l'année de fin, si ce n'est pas l'année en cours
   //   mrtFormat.duree(6965), allure(330)          « 01:56:05 », « 5:30 /km »
+  //   mrtFormat.ATTR_DUREE, masqueDuree('2857'), parseDuree('00:28:57')   saisie d'une durée : toujours hh:mm:ss (« 00:28:57 »)
   //   mrtFormat.nombre(2100)                      « 2 100 » (espace insécable ordinaire : l'espace fine d'Intl se voit à peine en Space Grotesk)
   const MOIS_COURT = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
   const JOURS_COURT = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
@@ -62,9 +63,27 @@
         (o && o.annee && b.getFullYear() !== new Date().getFullYear() ? ' ' + b.getFullYear() : '');
     },
     duree: s => pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60),
+    // Durée saisie : un seul format, hh:mm:ss. Les champs portent ATTR_DUREE : on tape les chiffres seuls, ils se rangent par la droite
+    // (2857 → 00:28:57) et les « : » s'ajoutent. parseDuree : secondes, null si vide, NaN si illisible.
+    ATTR_DUREE: 'data-duree inputmode="numeric" autocomplete="off" placeholder="00:00:00"',
+    masqueDuree(t) { const c = String(t == null ? '' : t).replace(/\D/g, '').slice(-6); return c ? c.padStart(6, '0').replace(/^(\d\d)(\d\d)(\d\d)$/, '$1:$2:$3') : ''; },
+    parseDuree(t) {
+      const v = String(t == null ? '' : t).trim();
+      if (!v) return null;
+      const m = v.match(/^(\d{2}):([0-5]\d):([0-5]\d)$/);
+      return m ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) : NaN;
+    },
     allure: s => Math.floor(s / 60) + ':' + pad(s % 60) + ' /km',
     nombre: n => nf.format(Number(n)).replace(/ /g, ' ')
   };
+
+  // Champs de durée (ATTR_DUREE) : le masque s'applique à la frappe, y compris sur les champs créés après coup.
+  document.addEventListener('input', e => {
+    const c = e.target;
+    if (!c || !c.matches || !c.matches('input[data-duree]')) return;
+    const v = window.mrtFormat.masqueDuree(c.value);
+    if (v !== c.value) c.value = v;
+  }, true);  // en capture : le masque passe avant les écouteurs des pages
 
   // ===== Date en trois champs (design, § 11) : Jour, Mois (liste), Année ; pour une date connue par cœur (date de naissance),
   // sans calendrier à faire défiler. html(nom, '1979-06-08') ; lire(conteneur, nom) : '1979-06-08', '' (tout vide) ou null (incomplète

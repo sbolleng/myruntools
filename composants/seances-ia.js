@@ -21,7 +21,7 @@
   const LIBELLES = {
     anciennete: { debut: 'débute', '1-3': '1 à 3 ans', '3-6': '3 à 6 ans', '6-10': '6 à 10 ans', '10+': 'plus de 10 ans' },
     volume_tranche: { inconnu: 'inconnue (rester prudent)', '0-20': '0 à 20 km', '20-40': '20 à 40 km', '40-60': '40 à 60 km', '60-80': '60 à 80 km', '80+': 'plus de 80 km' },
-    sortie_tranche: { '-1h': 'moins de 1 h', '1h-1h30': '1 h à 1 h 30', '1h30-2h': '1 h 30 à 2 h', '2-3h': '2 à 3 h', '3h+': 'plus de 3 h' },
+    sortie_tranche: { '-1h': 'moins de 01:00:00', '1h-1h30': '01:00:00 à 01:30:00', '1h30-2h': '01:30:00 à 02:00:00', '2-3h': '02:00:00 à 03:00:00', '3h+': 'plus de 03:00:00' },
     terrain: { plat: 'pas de dénivelé', cotes: 'petites côtes (moins de 50 m de D+)', vallonne: 'vallonné (50 à 500 m de D+)', montagne: 'montagne (plus de 500 m de D+)' }
   };
   const sb = () => window.mrtSupabase;
@@ -36,16 +36,16 @@
   // Retour sur une séance (lot 6a) : seulement ce qui est renseigné.
   const DOUL = { aucune: 'aucune', legere: 'légère', forte: 'forte' };
   const retour = s => Object.fromEntries(Object.entries({ ressenti_sur_10: s.ressenti, ressenti: s.ressenti ? (P.niveauRessenti(s.ressenti) || [])[1] : null,
-    charge_ua: P.charge(s.ressenti, P.reel(s).duree_min), douleur: s.douleur ? DOUL[s.douleur] + (s.douleur_ou ? ' (' + s.douleur_ou + ')' : '') : null,
+    charge_ua: P.charge(s.ressenti, P.reel(s).duree_s), douleur: s.douleur ? DOUL[s.douleur] + (s.douleur_ou ? ' (' + s.douleur_ou + ')' : '') : null,
     sensations: s.sensations ? ['très bonnes', 'bonnes', 'moyennes', 'pas bonnes', 'très mauvaises'][s.sensations - 1] : null,
     fatigue_sur_5: s.fatigue, commentaire: s.commentaire, deplacee_du: s.date_prevue }).filter(([, v]) => v != null && v !== ''));
   // Réalisé d'une séance faite (seulement ce qui est saisi) : durée, distance, dénivelé, FC, allure.
   const realise = s => {
     if (!s.faite) return {};
-    const r = P.reel(s), o = Object.fromEntries(Object.entries({ duree_min: s.duree_reelle_min, distance_km: s.distance_reelle_km == null ? null : Number(s.distance_reelle_km), denivele_m: s.denivele_reel_m,
+    const r = P.reel(s), o = Object.fromEntries(Object.entries({ duree_min: enMin(s.duree_reelle_s), distance_km: s.distance_reelle_km == null ? null : Number(s.distance_reelle_km), denivele_m: s.denivele_reel_m,
       fc_moyenne: s.fc_moyenne, fc_max: s.fc_max }).filter(([, v]) => v != null));
     if (!Object.keys(o).length) return {};
-    if (s.type === 'run' && P.allure(r.duree_min, Number(r.distance_km))) o.allure = P.allure(r.duree_min, Number(r.distance_km));
+    if (s.type === 'run' && P.allure(r.duree_s, Number(r.distance_km))) o.allure = P.allure(r.duree_s, Number(r.distance_km));
     return { realise: o };
   };
   // Trajectoire (spécification, § 4.1) de la saison qui couvre une semaine ; null hors saison.
@@ -76,7 +76,7 @@
     }
     const sx = ps.saisons.find(s => s.jourJ >= lundi);
     const historique = ctx.seances.filter(s => s.date >= addDays(lundi, -28) && s.date < lundi).sort((a, b) => (a.date < b.date ? -1 : 1))
-      .map(s => Object.assign({ date: s.date, type: s.type, libelle: s.libelle, duree_min: s.duree_min == null ? null : s.duree_min, distance_km: s.distance_km == null ? null : Number(s.distance_km), intensite: s.intensite || null, faite: !!s.faite }, s.date >= iso(new Date()) ? { prevue_pas_encore_passee: true } : {}, retour(s)));
+      .map(s => Object.assign({ date: s.date, type: s.type, libelle: s.libelle, duree_min: enMin(s.duree_s), distance_km: s.distance_km == null ? null : Number(s.distance_km), intensite: s.intensite || null, faite: !!s.faite }, s.date >= iso(new Date()) ? { prevue_pas_encore_passee: true } : {}, retour(s)));
     // Séances à venir qui portent un commentaire (une contrainte, une envie : « pas disponible jeudi »).
     const commentaires_a_venir = ctx.seances.filter(s => s.date >= lundi && s.date <= fin && s.commentaire && !s.faite).sort((a, b) => (a.date < b.date ? -1 : 1))
       .map(s => ({ date: s.date, type: s.type, libelle: s.libelle, commentaire: s.commentaire }));
@@ -179,7 +179,7 @@
       } else if (w.volume > 0 && Math.abs(vol - w.volume) > 0.1 * w.volume) err.push(quand + ' : ' + kmTxt(vol) + ' km, il faut ' + kmTxt(w.volume) + ' km à 10 % près');
       const runs = sem.filter(x => x.type === 'run'), sl = runs.reduce((m, x) => (!m || km(x) > km(m) ? x : m), null);
       if (w.sortieLongue > 0 && sl) {
-        const d = km(sl), plafond = (Number(sl.duree_min) || 0) >= t.plafondMin - 5;
+        const d = km(sl), plafond = (Number(sl.duree_min) || Number(sl.duree_s) / 60 || 0) >= t.plafondMin - 5;
         if (d > 1.05 * w.sortieLongue || (d < 0.85 * w.sortieLongue && !plafond)) err.push(quand + ' : sortie longue de ' + kmTxt(d) + ' km, il faut ' + kmTxt(w.sortieLongue) + ' km (- 15 % à + 5 %, ou ' + t.plafondMin + ' min au plus)');
         if (w.dplus > 0 && (Number(sl.denivele_m) || 0) < 0.8 * w.dplus) err.push(quand + ' : sortie longue avec ' + (Number(sl.denivele_m) || 0) + ' m de D+, il faut au moins ' + Math.round(0.8 * w.dplus) + ' m (80 % de ' + w.dplus + ' m)');
         // 30 jours d'avant : les séances qui restent (pas celles de l'IA qui vont être remplacées), la proposition, et les courses (leur distance).
@@ -239,7 +239,7 @@
   async function accepter(ctx, prop, lundis) {
     if (prop.bloc || lundis[0]) normaliser(prop.reponse, prop.bloc || lundis[0]);
     const lignes = seancesDe(prop.reponse).filter(s => lundis.includes(lundiDe(s.date))).map(s => ({
-      date: s.date, type: s.type, libelle: String(s.libelle).trim().slice(0, 100), duree_min: s.duree_min,
+      date: s.date, type: s.type, libelle: String(s.libelle).trim().slice(0, 100), duree_s: s.duree_min * 60,
       distance_km: Number(s.distance_km) > 0 ? Math.round(Number(s.distance_km) * 10) / 10 : null, denivele_m: Number(s.denivele_m) >= 1 && Number(s.denivele_m) < 10000 ? Math.round(Number(s.denivele_m)) : null, intensite: s.intensite, description: String(s.description || '').trim().slice(0, 800) || null, origine: 'ia', etat: 'acceptee', course: null }));
     // Remplacer, pas ajouter : les séances de l'IA non faites de ces semaines partent avant l'écriture des nouvelles.
     const anciennes = aRemplacer(ctx, lundis).map(s => s.id);
@@ -272,6 +272,8 @@
     const err = await accepter(c, { id: r.id, reponse: r.reponse }, [0, 1, 2, 3].map(i => addDays(lundi, 7 * i)));
     return err ? { message: 'Enregistrement impossible pour l\'instant.' } : { id: r.id };
   }
+  // Les durées sont en secondes dans la base ; la fonction IA parle en minutes (champ « duree_min » de ses échanges).
+  const enMin = sec => (sec == null ? null : Math.round(sec / 60));
   // ----- Analyse d'une séance faite (fonction « proposer-seances », mode « analyse ») -----
   // Contexte : la fiche de la séance et le retour de l'utilisateur (effort, sensations, douleur, commentaire), la phase du plan, la prochaine
   // course (sans son nom), le profil utile et les séances des 4 semaines d'avant avec leur retour. Rien n'est rangé dans « propositions ».
@@ -279,10 +281,10 @@
     const ps = P.planSaison(ctx), x = P.phaseDe(ps, lundiDe(s.date)), l = P.lireLibelle(s.libelle);
     const prochaine = ctx.courses.filter(c => c.statut === 'confirmee' && c.etat === 'a_venir' && c.date >= s.date).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
     const fiche = Object.assign({ date: s.date, jour: NOMS_JOURS[parse(s.date).getDay()], type: TYPES[s.type] || s.type, nom: l.nom, detail: l.detail || null,
-      duree_min: s.duree_min == null ? null : s.duree_min, distance_km: s.distance_km == null ? null : Number(s.distance_km), denivele_m: s.denivele_m == null ? null : Number(s.denivele_m),
+      duree_min: enMin(s.duree_s), distance_km: s.distance_km == null ? null : Number(s.distance_km), denivele_m: s.denivele_m == null ? null : Number(s.denivele_m),
       intensite_prevue: s.intensite ? P.INTENSITES[s.intensite] : null, description: s.description || null }, realise(s), retour(Object.assign({}, s, { commentaire: s.commentaire })));
     const historique = ctx.seances.filter(y => y.id !== s.id && y.date >= addDays(s.date, -28) && y.date < s.date).sort((a, b) => (a.date < b.date ? -1 : 1))
-      .map(y => Object.assign({ date: y.date, type: y.type, libelle: y.libelle, duree_min: y.duree_min == null ? null : y.duree_min, distance_km: y.distance_km == null ? null : Number(y.distance_km),
+      .map(y => Object.assign({ date: y.date, type: y.type, libelle: y.libelle, duree_min: enMin(y.duree_s), distance_km: y.distance_km == null ? null : Number(y.distance_km),
         intensite: y.intensite || null, faite: !!y.faite }, y.faite ? Object.assign(realise(y), retour(y)) : {}));
     return {
       aujourd_hui: iso(new Date()), seance: fiche,
