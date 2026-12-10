@@ -275,6 +275,12 @@ module.exports = {
     ({ p, ctx } = await ouvrir(nav, 'index.html', 390, db, {}, { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-16T09:00:00+01:00') }));
     pb.push(egal(0, await p.locator('.ac-jourj').count(), 'le lendemain de la course : plus de ligne Jour J'));
     await ctx.close();
+    // Course avec un résumé de stratégie : pas d'ouverture d'office (le mode course est dans la carte), la ligne « Jour J » reste.
+    const avecResume = JSON.parse(JSON.stringify(db)); avecResume.courses.find(c => c.id === id(1)).strategie_course = { source: 'x', passages: [{ km: 6, nom: 'Ravito 1', temps: '0:42' }], eau_ml_h: null, glucides: '', consigne: '' };
+    ({ p, ctx } = await ouvrir(nav, 'index.html', 390, avecResume, {}, { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-14T12:00:00+01:00') }));
+    await p.waitForSelector('.ac-jourj'); await p.waitForTimeout(300);
+    pb.push(egal([0, 1, null], [await p.locator('.mc-voile').count(), await p.locator('.ac-jourj').count(), await p.evaluate(() => localStorage.getItem('mrt-jourj'))], 'Jour J avec un résumé de stratégie : pas d\'ouverture d\'office, la ligne « Jour J » reste'));
+    await ctx.close();
     // Course passée non saisie : à faire dans « Aujourd'hui » tant que le résultat n'est pas enregistré ; plus « Prochaine course ».
     const retard = JSON.parse(JSON.stringify(db)); retard.courses.find(c => c.id === id(1)).date = '2026-10-10';
     retard.preferences[0].accueil_blocs = ['prochaine']; retard.ecritures = [];

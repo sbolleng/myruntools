@@ -101,8 +101,9 @@
     mrtModaleCourse(page, { courses: () => courses, surMaj: liste => { courses = liste; renderAccueil(el, courses, page.preferences(), nutrition); } });
     // Jour J (spécification générale, § 5 ter) : de la veille à 12 h au jour de la course, la page de la course s'ouvre d'office,
     // une fois par jour (retenu sur l'appareil) ; la ligne « Jour J » d'Aujourd'hui la rouvre. Jamais sur un site partagé.
-    const j = !page.lectureSeule && mrtJourJ(courses);
-    if (j) {
+    // Pas d'ouverture d'office quand la course a un résumé de stratégie : le mode course est dans la carte « C'est aujourd'hui » (la ligne « Jour J » reste).
+    const j = !page.lectureSeule && mrtJourJ(courses), avecResume = j && j.strategie_course && Array.isArray(j.strategie_course.passages) && j.strategie_course.passages.length;
+    if (j && !avecResume) {
       const d = new Date(), cle = j.id + '|' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
       let vu = null; try { vu = localStorage.getItem('mrt-jourj'); } catch (e) { /* stockage indisponible */ }
       if (vu !== cle) { try { localStorage.setItem('mrt-jourj', cle); } catch (e) { /* une ouverture de plus, sans gravité */ } mrtOuvrirCourse(j.id, ''); }
