@@ -256,7 +256,7 @@ Sur ordinateur : deux colonnes, Aujourd'hui, Demain et Nutrition à gauche, Proc
 ## 5 ter. Jour J
 
 - **Quand** : de **la veille à 12 h** jusqu'à la fin du jour de la course (prochaine course confirmée, datée au jour). Jamais sur un site partagé.
-- **Bascule** : à la première arrivée sur le site dans cette période (page de démarrage), la page de la course s'ouvre d'office par-dessus En un coup d'œil, **une fois par jour** (retenu sur l'appareil, `mrt-jourj` : identifiant de la course et date) ; la croix ramène à En un coup d'œil. En tête d'Aujourd'hui, la ligne **« Jour J · Trail du Lac › »** (20), sans case, la rouvre à tout moment.
+- **Bascule** : à la première arrivée sur le site dans cette période (page de démarrage), la page de la course s'ouvre d'office par-dessus En un coup d'œil, **une fois par jour** (sauf quand la course a un résumé de stratégie : le mode course est alors dans la carte « C'est aujourd'hui », et seule la ligne « Jour J » reste) (retenu sur l'appareil, `mrt-jourj` : identifiant de la course et date) ; la croix ramène à En un coup d'œil. En tête d'Aujourd'hui, la ligne **« Jour J · Trail du Lac › »** (20), sans case, la rouvre à tout moment.
 - **Page de la course ce jour-là** : ouvertes d'office, Départ dans (13), date et heure (34), lieu avec l'itinéraire (33), Météo, Objectif (11) et Stratégie (16), Logistique (matos x / n et « Jour J », logement et transport), Résultats en direct (31) ; repliés : Pourquoi cette course, Préparation, À propos. Après l'heure de départ, « Marquer comme courue » passe en premier des boutons de la page.
 
 ## 6. Thèmes
