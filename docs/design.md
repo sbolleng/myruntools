@@ -265,7 +265,7 @@ Mêmes couleurs dans tous les thèmes (tons moyens, contraste ≥ 3:1 sur blanc 
 | Case à cocher | `mrt-coche` | « Faite » d'une séance, « Au menu » |
 | Confirmation | `mrtConfirmer` | Encadré sur le voile : question, « Annuler » (ou « Continuer »), l'action (en Alerte pour Supprimer, Abandonner) |
 
-**Exception unique** : « Inscription ouverte » reste un lien souligné en Alerte, parce qu'elle signale un état (on peut s'inscrire).
+**Exceptions** : « Inscription ouverte » reste un lien souligné en Alerte, parce qu'elle signale un état (on peut s'inscrire) ; le bouton officiel « Connect with Strava » (`mrt-strava`, image fournie par Strava, imposée par sa charte), dans Mon profil seulement ([Connexion Strava](module-strava-specification.md), § 7).
 
 **Avant tout nouveau bouton** : chercher dans les sept celui qui a le même sens et le reprendre tel quel. Si aucun ne convient, on en discute avant d'en créer un huitième. Le banc d'essai (groupe « boutons ») vérifie qu'aucun bouton n'est hors de ces classes, qu'il n'y a jamais deux boutons principaux sur un écran, et que « Supprimer » est seul en bas.
 

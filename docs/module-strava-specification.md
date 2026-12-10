@@ -1,6 +1,6 @@
 # Connexion Strava · spécification fonctionnelle
 
-Version 0.1 · 10 décembre 2026 · [Retour au sommaire](README.md) · Première version : connexion directe à Strava, synchronisation des activités, règles de l'accord d'utilisation de l'API.
+Version 0.2 · 10 décembre 2026 · [Retour au sommaire](README.md) · Décisions prises : données de la connexion exclues de l'IA en attendant l'accord écrit de Strava, bouton officiel de Strava.
 
 ## 1. Rôle
 
@@ -26,7 +26,7 @@ Section **Connexions** de Mon profil, qui devient :
 | N° | Élément | Contenu |
 |---|---|---|
 | 1 | Section | Section commune de Mon profil, après Santé |
-| 2 | Connecter | Bouton secondaire ; ouvre la page d'autorisation de Strava (voir § 7, logo imposé) |
+| 2 | Connecter | **Bouton officiel de Strava** « Connect with Strava » (§ 7) ; ouvre la page d'autorisation de Strava |
 | 3 | État | « Connecté · synchronisé le … » ; « Connecté · jamais synchronisé » ; « Connexion expirée : reconnecte Strava. » (en Alerte, avec « Connecter ») |
 | 4 | Synchroniser | Bouton secondaire ; « Synchronisation… » pendant l'appel |
 | 5 | Déconnecter | Lien (action mineure) ; confirmation « Déconnecter Strava ? Les séances déjà reçues restent. » |
@@ -89,8 +89,12 @@ Valeurs reprises : identifiant, date et heure de départ (heure locale), nom, te
 Accord de l'API Strava (en vigueur au 1er juin 2026), à relire avant la mise en ligne :
 
 - **Montré à son seul propriétaire** : une donnée reçue de Strava ne s'affiche qu'au coureur lui-même. Sur le site partagé en lecture seule, une séance dont le réalisé vient de la connexion s'affiche **sans son réalisé** ; les activités ne sont jamais partagées (Mes stats ne l'est déjà pas).
-- **IA** : l'accord interdit l'entraînement de modèles avec les données Strava, et demande de **cesser tout usage dans un outil d'IA et d'obtenir l'accord écrit de Strava** avant de continuer. **Décision à prendre** (§ 9).
-- **Marque** : bouton « Connect with Strava » et mention « Powered by Strava » imposés par la charte de Strava : un élément hors des sept boutons du panneau, **à discuter** avant la construction (design, § 11).
+- **IA** : l'accord interdit l'entraînement de modèles avec les données Strava, et demande de **cesser tout usage dans un outil d'IA et d'obtenir l'accord écrit de Strava** avant de continuer. Décision : on écrit à Strava, et d'ici sa réponse **rien de ce qui vient de la connexion n'est envoyé à l'IA** :
+  - séances de Mon plan (proposition, réadaptation, retour sur une séance) : une séance dont le réalisé vient de la connexion part **faite, sans son réalisé** ; le retour saisi par le coureur (effort, sensations, douleur, commentaire) part, il ne vient pas de Strava ;
+  - une séance hors plan créée par la connexion n'est pas envoyée ;
+  - analyse de Mes stats : les valeurs envoyées sont calculées **sans** les activités de provenance `connexion` (la page, elle, les affiche toutes).
+  Avec l'accord écrit de Strava, ces exclusions sont levées (une seule règle à retirer, dans un composant partagé).
+- **Marque** : le bouton officiel « Connect with Strava » (image fournie par Strava, non modifiée, 48 px de haut, version claire ou sombre selon le thème) et la mention « Powered by Strava » sous la section Connexions et en pied de Mes stats quand Strava est connecté. Seule exception au panneau des boutons (design, § 11), classe `mrt-strava` ; le contrôle « boutons » du banc l'accepte, et seulement elle.
 - **Quotas** : nombre d'appels limité par quart d'heure et par jour, largement suffisant pour quelques comptes ; à surveiller à l'ouverture à tous.
 
 ## 8. Contrôles
@@ -115,8 +119,11 @@ Réponse fictive de `strava-synchro` : trois activités, une course de 10,2 km l
 | « Déconnecter » puis confirmer | État « Non connecté » ; la séance du 15 octobre reste faite |
 | Site partagé en lecture seule | La séance du 15 octobre s'affiche sans réalisé |
 | Lecture de `connexions_strava` depuis le navigateur | Les colonnes des jetons sont refusées |
+| Envoi à `proposer-seances` après la synchronisation | La séance du 15 octobre part faite, sans distance, durée, D+ ni FC ; la randonnée du 17 octobre n'est pas envoyée |
+| Envoi à `analyser-stats` | Les valeurs mensuelles d'octobre ne comptent ni les 10,2 km ni les 12 km reçus de Strava |
+| Bouton « Connecter » | Image officielle de Strava, classe `mrt-strava` ; « Powered by Strava » affiché une fois connecté ; contrôle « boutons » au vert |
 
-## 9. Décisions en attente
+## 9. Décisions
 
-1. **IA et données Strava** : (a) écrire à Strava (adresse développeurs) pour obtenir l'accord écrit, et construire en attendant en **excluant de tout envoi à l'IA** ce qui vient de la connexion (analyse de Mes stats, réadaptation et séances de Mon plan) ; (b) attendre la réponse avant de construire ; (c) envoyer quand même (risque de retrait de l'accès). Recommandation : (a).
-2. **Logo et bouton de Strava** (§ 7) : accepter un huitième élément, réservé à ce bouton, ou demander à Strava si un bouton du site suffit avec le logo à côté.
+1. **IA et données Strava** (10 déc. 2026) : écrire à Strava (adresse développeurs) pour obtenir l'accord écrit ; construire en attendant, avec les exclusions du § 7.
+2. **Bouton de Strava** (10 déc. 2026) : le bouton officiel « Connect with Strava », seule exception au panneau des boutons.
