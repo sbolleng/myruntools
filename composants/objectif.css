@@ -136,16 +136,22 @@ details.pc-section:not([open]) > summary { margin-bottom: 0; }
 .pc-fiche-bas > .pc-cellule > summary, .pc-sous-titre { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .pc-sous-titre { margin-bottom: 0.3rem; }
 .pc-strategie { margin-top: 0.2rem; }
-/* Stratégie à venir : titre et « Mode course » sur une ligne ; le digest du résumé ; le texte complet replié. */
+/* Stratégie à venir : titre et « Refaire avec l'IA » (lien) sur une ligne ; le texte complet dans une zone encadrée repliée ; la carte « Mode course »
+   (fond Case, bord Accent) avec son digest et son unique pastille. */
 .pc-st-tete { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.3rem; }
 .pc-st-tete .pc-sous-titre { margin-bottom: 0; }
+.pc-st-complet { border: 1px solid var(--border); border-radius: 8px; padding: 0 0.8rem; }
+.pc-st-complet > summary { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: var(--t-texte); color: var(--text); list-style: none; cursor: pointer; }
+.pc-st-complet > summary::-webkit-details-marker { display: none; }
+.pc-st-texte { padding: 0.2rem 0 0.7rem; }
+.pc-mode-course { margin-top: 1rem; padding: 0.7rem 0.8rem; background: var(--case); border-left: 3px solid var(--accent); border-radius: 8px; }
+.pc-mode-course .pc-sous-titre { margin-bottom: 0.4rem; }
 .st-digest .st-passages { margin: 0 0 0.5rem; padding: 0; list-style: none; }
 .st-digest .st-passages li { display: grid; grid-template-columns: 4.6em 1fr auto; gap: 0.6rem; min-height: 2rem; align-items: center; border-bottom: 1px solid var(--border); }
 .st-digest .st-passages li > span:last-child { font-family: 'Space Mono', monospace; font-weight: 700; }
-.st-digest p { margin: 0 0 0.3rem; }
-.pc-st-complet > summary { display: flex; align-items: center; gap: 0.5rem; min-height: 2rem; font-size: var(--t-second); color: var(--muted); list-style: none; cursor: pointer; }
-.pc-st-complet > summary::-webkit-details-marker { display: none; }
-.pc-st-texte { padding-top: 0.4rem; }
+.st-digest p, .st-aide { margin: 0 0 0.3rem; }
+.st-aide { color: var(--muted); font-size: var(--t-second); }
+.st-ouvrir { display: flex; justify-content: flex-end; margin-top: 0.6rem; }
 /* Stratégie structurée : titre de partie (sous-titre commun), titre de tronçon en gras, listes à puces serrées. */
 .pc-st-partie:not(:first-child), .pc-strategie .pc-st-partie { margin-top: 1rem; }
 .pc-st-titre { margin: 0.8rem 0 0.2rem; font-weight: 600; color: var(--text); }

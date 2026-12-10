@@ -101,7 +101,7 @@ const SCHEMA_RESUME = {
       }
     },
     eau_ml_h: { type: ['number', 'null'], description: 'Eau à boire par heure, en millilitres, si le texte la donne ; sinon null' },
-    glucides: { type: 'string', description: 'Le rythme des glucides en quelques mots (« 30 g toutes les 30 min »), 40 caractères au plus ; chaîne vide si le texte ne le donne pas' },
+    glucides: { type: 'string', description: 'Le rythme des glucides en quelques mots (« 30 g toutes les 30 min »), 60 caractères au plus ; chaîne vide si le texte ne le donne pas' },
     consigne: { type: 'string', description: 'La consigne la plus importante du texte, à l\'impératif, 60 caractères au plus' }
   }
 };
@@ -130,7 +130,7 @@ async function resumer(corps, client, modele) {
       .filter(x => Number.isFinite(Number(x.km)))
       .map(x => ({ km: Math.round(Number(x.km) * 10) / 10, nom: String(x.nom || '').slice(0, 20), temps: /^\d{1,2}:\d{2}$/.test(String(x.temps || '').trim()) ? String(x.temps).trim() : '' }));
     return repondre(200, { passages, eau_ml_h: Number.isFinite(Number(r.eau_ml_h)) && r.eau_ml_h !== null ? Math.round(Number(r.eau_ml_h)) : null,
-      glucides: String(r.glucides || '').slice(0, 40), consigne: String(r.consigne || '').slice(0, 60) });
+      glucides: String(r.glucides || '').slice(0, 60), consigne: String(r.consigne || '').slice(0, 60) });
   } catch (e) { return repondre(502, { code: 'ia', message: 'réponse illisible' }); }
 }
 

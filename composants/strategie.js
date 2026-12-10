@@ -135,7 +135,7 @@
   function brancher(el, c, ctx, apres) {
     const zone = el.querySelector('.st-zone');
     if (!zone) return;
-    const bouton = zone.querySelector('[data-st="proposer"]'), msg = zone.querySelector('.st-msg'), cadre = zone.querySelector('.st-proposition');
+    const bouton = el.querySelector('[data-st="proposer"]'), msg = zone.querySelector('.st-msg'), cadre = zone.querySelector('.st-proposition');
     if (!bouton || bouton.disabled) return;
     let texte = null;
     bouton.addEventListener('click', async () => {
@@ -169,20 +169,24 @@
   const empreinte = t => { let h = 5381; for (const ch of String(t || '')) h = ((h << 5) + h + ch.charCodeAt(0)) | 0; return String(h >>> 0); };
   const resumeAJour = c => !!(c.strategie_course && c.strategie_course.source === empreinte(c.strategie));
 
-  // Le bouton se montre pour une course à venir, hors lecture seule ; grisé sans distance ou sans format.
+  // Zone de la proposition (message, encadré, « OK »), pour une course à venir hors lecture seule. Sans stratégie : la pastille « Proposer une stratégie »
+  // (grisée sans distance ou sans format) ; avec une stratégie : le lien « Refaire avec l'IA » (lien()), dans la ligne du titre.
+  const manque = c => !(num(c.distance) > 0) || !c.format;
+  const avecTexte = c => !!String(c.strategie || '').trim();
   function html(c) {
-    const manque = !(num(c.distance) > 0) || !c.format;
-    return '<div class="st-zone"><p class="st-actions"><button type="button" class="mrt-btn" data-st="proposer"' + (manque ? ' disabled' : '') + '>Proposer une stratégie</button></p>' +
-      '<p class="st-msg" aria-live="polite">' + (manque ? MSG.manque : '') + '</p>' +
+    return '<div class="st-zone">' + (avecTexte(c) ? '' : '<p class="st-actions"><button type="button" class="mrt-btn" data-st="proposer"' + (manque(c) ? ' disabled' : '') + '>Proposer une stratégie</button></p>') +
+      '<p class="st-msg" aria-live="polite">' + (manque(c) ? MSG.manque : '') + '</p>' +
       '<div class="st-proposition" hidden><div class="st-texte"></div><p class="st-ok"><button type="button" class="mrt-btn" data-st="ok">OK</button></p></div></div>';
   }
-  // Mode course (§ 3.11) : le bouton, à droite du titre « Stratégie de course » ; le résumé se prépare à son premier toucher.
-  const entete = c => (String(c.strategie || '').trim() ? '<button type="button" class="mrt-btn" data-st="mode-course">Mode course</button>' : '');
-  // Digest : le résumé à jour (passages, eau, glucides, consigne), lu d'un coup d'œil ; le texte complet reste replié dessous.
-  function digest(c) {
-    const r = c.strategie_course;
-    if (!r || !resumeAJour(c)) return '<p class="st-msg-resume" aria-live="polite"></p>';
-    return '<p class="st-msg-resume" aria-live="polite"></p><div class="st-digest">' + apercu(r) + '</div>';
+  const lien = c => (avecTexte(c) ? '<button type="button" class="mrt-lien" data-st="proposer"' + (manque(c) ? ' disabled' : '') + '>Refaire avec l\'IA</button>' : '');
+  // Carte « Mode course » (§ 3.11), sous la stratégie : le digest du résumé à jour (passages, eau, glucides, consigne) et l'unique pastille « Ouvrir le mode course » ;
+  // le résumé se prépare à son premier toucher. Un seul passage (l'arrivée) : pas de tableau.
+  function carte(c) {
+    if (!avecTexte(c)) return '';
+    const r = c.strategie_course, ajour = r && resumeAJour(c);
+    return '<div class="pc-mode-course"><p class="pc-sous-titre">Mode course</p><p class="st-msg-resume" aria-live="polite"></p>' +
+      (ajour ? '<div class="st-digest">' + apercu(r) + '</div>' : '<p class="st-aide">Passages, boire et manger et consigne, à lire d\'un coup d\'œil en course.</p>') +
+      '<p class="st-actions st-ouvrir"><button type="button" class="mrt-btn" data-st="mode-course">Ouvrir le mode course</button></p></div>';
   }
 
   // Résumé pour le mode course (§ 3.11) : l'IA reprend le texte de la stratégie, sans rien ajouter ; rend { resume } ou { message }.
@@ -201,7 +205,7 @@
   }
   const apercu = r => {
     const esc = s => String(s).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
-    return '<ul class="st-passages">' + r.passages.map(x => '<li><span>km ' + esc(String(x.km).replace('.', ',')) + '</span> <b>' + esc(x.nom) + '</b> <span>' + esc(x.temps || '—') + '</span></li>').join('') + '</ul>' +
+    return (r.passages.length > 1 ? '<ul class="st-passages">' + r.passages.map(x => '<li><span>km ' + esc(String(x.km).replace('.', ',')) + '</span> <b>' + esc(x.nom) + '</b> <span>' + esc(x.temps || '—') + '</span></li>').join('') + '</ul>' : '') +
       '<p>' + [r.eau_ml_h != null ? 'Eau : ' + r.eau_ml_h + ' ml par heure' : '', r.glucides ? 'Glucides : ' + esc(r.glucides) : ''].filter(Boolean).join(' · ') + '</p>' + (r.consigne ? '<p>« ' + esc(r.consigne) + ' »</p>' : '');
   };
   // « Mode course » : sans résumé à jour, l'IA le prépare au premier toucher (rangé avec la course, sans aperçu ni OK), puis l'écran s'ouvre.
@@ -227,5 +231,5 @@
     });
   }
 
-  window.mrtStrategie = { html, brancher: (el, c, ctx, apres) => { brancher(el, c, ctx, apres); brancherResume(el, c, apres); }, contexte, troncons, comparables, MSG, empreinte, entete, digest };
+  window.mrtStrategie = { html, brancher: (el, c, ctx, apres) => { brancher(el, c, ctx, apres); brancherResume(el, c, apres); }, contexte, troncons, comparables, MSG, empreinte, lien, carte };
 })();

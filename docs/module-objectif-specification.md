@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 0.97 · 7 décembre 2026 · [Retour au sommaire](README.md) · Mode course : plus de résumé à demander (préparé au premier toucher), bouton dans le titre de la stratégie, digest du résumé par défaut avec le texte complet replié, fenêtre de téléphone sur ordinateur, carte « C'est aujourd'hui » le jour J.
+Version 0.98 · 10 décembre 2026 · [Retour au sommaire](README.md) · Stratégie de la page d'une course : texte complet dans une zone repliée, « Refaire avec l'IA » en lien, carte « Mode course » avec son digest et une seule pastille.
 
 ## 1. Rôle
 
@@ -536,33 +536,41 @@ La météo du jour J (§ 5.4) s'y ajoutera quand elle sera construite.
 
 **Préparer** : rien à demander. Le résumé se prépare **au premier toucher** de « Mode course » (59) : la fonction `proposer-strategie`, mode `resume`, reçoit le texte de la stratégie (et distance, objectif, heure, ravitaillements) ; « Préparation du mode course… » le temps de l'attente, puis le résumé est rangé avec la course (`strategie_course`, évolution 057, avec l'empreinte du texte) et l'écran s'ouvre, sans aperçu ni « OK ». Un résumé fait d'après un autre texte (empreinte différente) est refait de la même façon au toucher suivant. Si la mise à jour échoue (plafond mensuel, compte réservé, panne) : le message en dessous du titre ; un ancien résumé s'ouvre quand même (en course, pas toujours de réseau), sans ancien résumé l'écran ne s'ouvre pas.
 
-**Sur la page de la course** (course à venir qui a une stratégie), dans Parcours :
+**Sur la page de la course** (course à venir qui a une stratégie), dans Parcours : deux blocs, la stratégie (un texte) et le mode course (un outil), pour qu'une zone ne se confonde pas avec un bouton. Règle : une zone est à plat (filets, titre en capitales) et ne porte pas de pastille ; une pastille n'est qu'une action, **au plus une par zone** ; les actions secondaires sont des liens.
 
 ```
-STRATÉGIE DE COURSE                              (59) [ Mode course ]
-(70) km 6    Ravito 1   0:42
-     km 12,5 Ravito 2   1:28          ← digest du résumé (à jour)
-     km 24   Arrivée    2:38
-(71) Eau : 500 ml par heure · Glucides : 30 g toutes les 30 min
-(72) « Marche dès que la pente dépasse 15 % »
-(73) ▸ Lire la stratégie complète                ← replié
+STRATÉGIE DE COURSE                          (74) Refaire avec l'IA
+(73) ┌──────────────────────────────────────────────┐
+     │ ▸ Stratégie complète · 2 parties             │   zone encadrée, repliée
+     └──────────────────────────────────────────────┘
+
+MODE COURSE
+(60') ┌ bord Accent, fond Case ──────────────────────┐
+      │ (70) km 6   Ravito 1   0:42                  │
+      │      km 24  Arrivée    2:38                  │   digest du résumé
+      │ (71) Eau : 475 ml par heure · Glucides : …   │
+      │ (72) « Pars à 7:00 par km »                  │
+      │                  (59) [ Ouvrir le mode course ] │
+      └──────────────────────────────────────────────┘
 ```
 
 | N° | Élément | Contenu | Style |
 |---|---|---|---|
-| 59 | Mode course | À droite du titre « Stratégie de course » (16), visible texte replié ; prépare le résumé s'il manque, puis ouvre l'écran (60 à 68) | Bouton commun |
-| 70 | Passages | Un par ligne : km, nom, temps visé (Space Mono) ; seulement si le résumé est à jour (pas de digest périmé) | Texte, filets fins |
+| 74 | Refaire avec l'IA | Lien à droite du titre « Stratégie de course » (16) quand une stratégie existe : ouvre la proposition (§ 3.10, 53 à 55). Sans stratégie, c'est la pastille « Proposer une stratégie » (53), l'état vide | Lien commun ; grisé sans distance ou sans format |
+| 73 | Stratégie complète | Le texte entier, replié d'emblée ; « Stratégie complète · 2 parties » (nombre de parties titrées) ; un toucher le déplie | Zone encadrée (Bordure, coins de 8 px), titre repliable |
+| 60' | Carte Mode course | Titre « Mode course », digest, pastille 59 | Fond Case, bord gauche Accent |
+| 70 | Passages | Un par ligne : km, nom, temps visé (Space Mono) ; seulement si le résumé est à jour (pas de digest périmé) et s'il y a **plus d'un passage** (l'arrivée seule n'est pas un tableau) | Texte, filets fins |
 | 71 | Boire et manger | Eau par heure et glucides du résumé | Texte |
 | 72 | Consigne | La consigne du résumé | Texte |
-| 73 | Lire la stratégie complète | Le texte entier (parties « Stratégie » et « Boire et manger »), replié d'emblée ; un toucher le déplie | Titre repliable, Texte discret |
+| 59 | Ouvrir le mode course | Prépare le résumé s'il manque, puis ouvre l'écran (60 à 68). Sans résumé à jour, la carte dit « Passages, boire et manger et consigne, à lire d'un coup d'œil en course. » | Bouton commun, seule pastille de la carte, à droite |
 
-Course courue : le texte de la stratégie comme avant, sans digest ni bouton. Site partagé : ni digest ni bouton.
+Course courue : le texte de la stratégie comme avant, sans carte ni lien. Site partagé : ni carte ni lien.
 
 **Selon l'appareil** : sur téléphone (moins de 600 px ou écran tactile) l'écran s'ouvre en **pleine page** ; sur ordinateur, en **fenêtre de 390 px de large** (au plus 844 px de haut), centrée sur un fond assombri, avec la croix ou Échap.
 
 **Le jour de la course** : dans En un coup d'œil, la carte « Prochaine course » devient **« C'est aujourd'hui »** et contient le mode course (60 à 67), sans bouton pour l'ouvrir ; un bouton « Plein écran » dans sa barre ouvre l'écran ci-dessous. Elle est mise au-dessus de la carte de la course, qui garde chrono, météo et « Ta course approche ». Sans résumé préparé la veille, la carte reste « Prochaine course ». Jamais sur un site partagé. La bascule « Jour J » ([spécification générale](specification-generale.md), § 5 ter) n'ouvre plus d'office la page de la course quand un résumé existe : la carte est visible d'emblée, la ligne « Jour J » reste.
 
-**Résumé** (rendu par l'IA, vérifié par la fonction) : jusqu'à 12 passages `{ km, nom (« Ravito 1 », « Arrivée »), temps (h:mm, vide si le texte ne le donne pas) }`, `eau_ml_h` (ou rien), `glucides` (« 30 g toutes les 30 min », 40 caractères au plus), `consigne` (60 caractères au plus). Rien d'inventé : une donnée absente du texte reste vide. Sans aucun passage : « Pas de passage trouvé dans ta stratégie : refais-la ou complète-la. ».
+**Résumé** (rendu par l'IA, vérifié par la fonction) : jusqu'à 12 passages `{ km, nom (« Ravito 1 », « Arrivée »), temps (h:mm, vide si le texte ne le donne pas) }`, `eau_ml_h` (ou rien), `glucides` (« 30 g toutes les 30 min », 60 caractères au plus), `consigne` (60 caractères au plus). Rien d'inventé : une donnée absente du texte reste vide. Sans aucun passage : « Pas de passage trouvé dans ta stratégie : refais-la ou complète-la. ».
 
 **L'écran** (plein écran, toujours en **Blanc et orange**, lisible en plein soleil, quel que soit le thème ; l'écran du téléphone reste allumé tant qu'il est ouvert) :
 
@@ -777,7 +785,8 @@ Trail des Gorges a aussi : rôle dans la préparation « Répétition générale
 
 Mode course (§ 3.11), Trail du Lac (15 nov. 2026, 9 h) avec une stratégie, ravitaillements km 6, 12,5 et 18 ; fonction simulée qui rend 4 passages (0:42, 1:28, 2:05, Arrivée 2:38), 500 ml/h, « 30 g toutes les 30 min », « Marche dès que la pente dépasse 15 % » :
 
-- Sans résumé : « Mode course » dans le titre, ni « Préparer » ni digest, texte complet replié ; touché : « Préparation du mode course… », le texte de la stratégie part en mode `resume`, `strategie_course` est rangé avec son empreinte (sans « OK »), l'écran s'ouvre ; fermé, la page montre le digest (4 passages).
+- Sans résumé : la carte « Mode course » avec « Ouvrir le mode course », ni « Préparer » ni digest, texte complet replié dans sa zone ; touché : « Préparation du mode course… », le texte de la stratégie part en mode `resume`, `strategie_course` est rangé avec son empreinte (sans « OK »), l'écran s'ouvre ; fermé, la page montre le digest (4 passages).
+- Résumé à jour d'un seul passage (l'arrivée) : pas de tableau, mais eau, glucides (« 40 à 60 g par heure, toutes les 20-30 min » entier) et consigne ; « Refaire avec l'IA » est un lien (aucune pastille dans la stratégie), la carte a une pastille.
 - Ordinateur (1280 px) : fenêtre de 390 px sur un fond assombri ; Échap la ferme avec son fond.
 - Résumé fait d'après un autre texte : pas de digest périmé ; au toucher, le résumé est refait (un appel).
 - Plafond mensuel atteint, sans résumé : « Plus de résumé ce mois-ci : le prochain le 1er du mois prochain. », pas d'écran ; avec un ancien résumé : il s'ouvre.
