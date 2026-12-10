@@ -122,7 +122,7 @@ module.exports = {
     const moi = base.profils[0].id;
     base.seances = [
       { id: 'se-1', utilisateur: moi, date: '2026-10-19', type: 'renfo', libelle: 'Renforcement : Gainage 30 min', faite: true, course: null },
-      { id: 'se-2', utilisateur: moi, date: '2026-10-20', type: 'run', libelle: 'Fractionné : 8×400 m', intensite: 'intense', duree_min: 60, faite: false, course: null },
+      { id: 'se-2', utilisateur: moi, date: '2026-10-20', type: 'run', libelle: 'Fractionné : 8×400 m', intensite: 'intense', duree_s: 3600, faite: false, course: null },
       { id: 'se-3', utilisateur: moi, date: '2026-10-22', type: 'run', libelle: 'Endurance', intensite: 'facile', distance_km: 7, faite: false, course: null },
       { id: 'se-4', utilisateur: moi, date: '2026-10-24', type: 'run', libelle: 'Sortie longue', intensite: 'moderee', distance_km: 12.5, denivele_m: 620, faite: false, course: null }];
     base.plan_semaines = [];
@@ -151,7 +151,7 @@ module.exports = {
         egal(['Mois', ['Semaine', 'Mois *', '3 mois', '6 mois', 'Année'], 'Octobre 2026'], [r.vue, r.menu, r.titre], nom + ', menu « Vue » : Mois V2 à côté de Mois, mois en cours'),
         egal([['', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'], ['2026-09-28', '2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26'], ['2026-09-28', '2026-09-29', '2026-09-30', '2026-11-01'], ['28', '29', '30']],
           [r.tete, r.lignes, r.hors, r.nums], nom + ', une ligne par semaine (cinq), jours des mois voisins atténués, numéro du jour dans chaque case'),
-        egal([['2026-10-19', 'l-renfo', 'Renforcement', undefined, 'Gainage 30 min', true, 0], ['2026-10-20', 'l-frac', '1 h', 'Fractionné', '8×400 m', false, 3],
+        egal([['2026-10-19', 'l-renfo', 'Renforcement', undefined, 'Gainage 30 min', true, 0], ['2026-10-20', 'l-frac', '01:00:00', 'Fractionné', '8×400 m', false, 3],
           ['2026-10-22', 'l-neutre', '7 km', 'Endurance', '', false, 1], ['2026-10-24', 'l-sl', '12,5 km', 'Sortie longue', '620 m D+', false, 2]], r.cartes,
           nom + ', cartes : liseré du type de séance (Renforcement, Fractionné, Endurance neutre, Sortie longue), traits de l\'intensité, mesure en gras (distance, sinon durée, sinon le nom), nom, détail (D+ prévu devant)'),
         egal([], r.repos, nom + ', plus de « Repos » : un jour vide reste vide'),
@@ -287,10 +287,10 @@ module.exports = {
     // Séance de l'IA : prévu en lecture seule, sans « Modifier cette séance » (seule la date se change) ; séance faite : réalisé (durée, distance, D+, FC), allure calculée.
     {
       const dI = copie();
-      dI.seances.push({ id: 'se-ia', utilisateur: moi, date: '2026-10-21', type: 'run', libelle: 'Seuil : 3 x 8 min', description: '20 min en endurance facile\n3 x 8 min à allure seuil, 3 min de récupération\n5 min de retour au calme', duree_min: 55, distance_km: 10, denivele_m: 120, intensite: 'moderee', origine: 'ia', etat: 'acceptee', faite: false, course: null });
+      dI.seances.push({ id: 'se-ia', utilisateur: moi, date: '2026-10-21', type: 'run', libelle: 'Seuil : 3 x 8 min', description: '20 min en endurance facile\n3 x 8 min à allure seuil, 3 min de récupération\n5 min de retour au calme', duree_s: 3300, distance_km: 10, denivele_m: 120, intensite: 'moderee', origine: 'ia', etat: 'acceptee', faite: false, course: null });
       const o = await ouvrir(nav, 'calendrier.html#mois', 1200, dI, {}, PARIS);
       await o.p.click('[data-edit="se-ia"]'); await o.p.waitForSelector('.cal-seance');
-      pb.push(egal([1, ['Seuil', '3 x 8 min'], ['Durée55min', 'Distance10km', 'D+120m', 'IntensitéModérée'], true, 0, 2],
+      pb.push(egal([1, ['Seuil', '3 x 8 min'], ['Durée00:55:00', 'Distance10km', 'D+120m', 'IntensitéModérée'], true, 0, 2],
         [await o.p.locator('.cal-prevu-lecture').count(), await o.p.evaluate(() => [document.querySelector('.cal-prevu-nom').textContent, document.querySelector('.cal-prevu-detail').textContent]),
           await o.p.evaluate(() => [...document.querySelectorAll('.cal-prevu-stats > div')].map(e => e.textContent.replace(/\s+/g, ''))),
           await o.p.evaluate(() => document.querySelector('.cal-prevu-champs').hidden), await o.p.locator('.cal-prevu-lecture input, .cal-prevu-lecture select').count(), await o.p.locator('.cal-prevu-stats .cal-int.i-moderee .on').count()],
@@ -300,8 +300,8 @@ module.exports = {
       pb.push(egal([0, 0], [await o.p.locator('.cal-prevu-lecture .fc-libelle').count(), await o.p.locator('[data-act="modifier"]').count()], 'séance de l\'IA : ni « Proposée par MyRunTools », ni « Modifier cette séance »'));
       await o.p.check('.cal-seance [name="faite"]');
       await o.p.fill('.cal-seance .cal-curseur', '5');
-      pb.push(egal([true, '55', '10'], [await o.p.isVisible('.cal-seance [name="duree_reelle"]'), await o.p.getAttribute('.cal-seance [name="duree_reelle"]', 'placeholder'), await o.p.getAttribute('.cal-seance [name="distance_reelle"]', 'placeholder')], 'séance faite : bloc « Réalisé », le prévu en repère'));
-      await o.p.fill('.cal-seance [name="duree_reelle"]', '50'); await o.p.fill('.cal-seance [name="distance_reelle"]', '8,2'); await o.p.fill('.cal-seance [name="denivele_reel"]', '95');
+      pb.push(egal([true, '00:55:00', '10'], [await o.p.isVisible('.cal-seance [name="duree_reelle"]'), await o.p.getAttribute('.cal-seance [name="duree_reelle"]', 'placeholder'), await o.p.getAttribute('.cal-seance [name="distance_reelle"]', 'placeholder')], 'séance faite : bloc « Réalisé », le prévu en repère'));
+      await o.p.fill('.cal-seance [name="duree_reelle"]', '005000'); await o.p.fill('.cal-seance [name="distance_reelle"]', '8,2'); await o.p.fill('.cal-seance [name="denivele_reel"]', '95');
       await o.p.fill('.cal-seance [name="fc_moyenne"]', '152'); await o.p.fill('.cal-seance [name="fc_max"]', '171');
       pb.push(egal('Allure moyenne : 6\'06"/km', await o.p.textContent('.cal-allure'), 'allure calculée du réalisé (50 min, 8,2 km)'));
       await o.p.fill('.cal-seance [name="fc_moyenne"]', '180');
@@ -312,10 +312,10 @@ module.exports = {
       await o.p.click('.cal-seance button[type="submit"]');
       await o.p.waitForSelector('.cal-seance', { state: 'detached' }); await pause();
       const w = (dI.ecritures.find(e => e.table === 'seances' && e.methode === 'PATCH') || {}).corps || {};
-      pb.push(egal([{ duree_reelle_min: 50, distance_reelle_km: 8.2, denivele_reel_m: 95, fc_moyenne: 152, fc_max: 171, duree_min: 55, distance_km: 10 }, true],
-        [(({ duree_reelle_min, distance_reelle_km, denivele_reel_m, fc_moyenne, fc_max, duree_min, distance_km }) => ({ duree_reelle_min, distance_reelle_km, denivele_reel_m, fc_moyenne, fc_max, duree_min, distance_km }))(w), w.faite === true],
+      pb.push(egal([{ duree_reelle_s: 3000, distance_reelle_km: 8.2, denivele_reel_m: 95, fc_moyenne: 152, fc_max: 171, duree_s: 3300, distance_km: 10 }, true],
+        [(({ duree_reelle_s, distance_reelle_km, denivele_reel_m, fc_moyenne, fc_max, duree_s, distance_km }) => ({ duree_reelle_s, distance_reelle_km, denivele_reel_m, fc_moyenne, fc_max, duree_s, distance_km }))(w), w.faite === true],
         'séance faite : réalisé enregistré à côté du prévu, la séance reste une séance de l\'IA'));
-      pb.push(egal([8.2, 55, 10], await o.p.evaluate(() => { const r = window.mrtPreparation.reel; return [r({ faite: true, distance_km: 10, distance_reelle_km: 8.2 }).distance_km, r({ faite: true, duree_min: 55 }).duree_min, r({ faite: false, distance_km: 10, distance_reelle_km: 8.2 }).distance_km]; }), 'réalisé prioritaire quand il est saisi, sinon le prévu'));
+      pb.push(egal([8.2, 3300, 10], await o.p.evaluate(() => { const r = window.mrtPreparation.reel; return [r({ faite: true, distance_km: 10, distance_reelle_km: 8.2 }).distance_km, r({ faite: true, duree_s: 3300 }).duree_s, r({ faite: false, distance_km: 10, distance_reelle_km: 8.2 }).distance_km]; }), 'réalisé prioritaire quand il est saisi, sinon le prévu'));
       pb.push(egal([], o.erreurs, 'séance de l\'IA et réalisé : erreurs JavaScript'));
       await o.ctx.close();
     }

@@ -82,7 +82,7 @@ Aucune table nouvelle. Évolution `033-mon-profil.sql` (à coller dans l'éditeu
 Jeu d'essai : données fictives du banc d'essai au mardi 20 octobre 2026 ; profil : sexe Homme seulement ; Palmarès : 10 km de Montauban (29 mars 2026, 49:18) et Semi de San Sebastián (4 oct. 2026, 1:56:05).
 
 - Mon plan : « Profil à compléter : niveau, distance moyenne par semaine, plus longue séance récente, ma semaine, repère d'allure. », bouton « Mon profil » ; la feuille : quatre sections, « Moi 3 sur 7 », « Mon niveau 0 sur 4 », « Ma semaine 0 sur 1 », Santé sans compte ; 20 lignes, 9 « À renseigner » ; Pointure et FC de repos en « — ».
-- Repère du Palmarès : « Semi en 1:56:05 · Semi de San Sebastián, dim. 4 oct. 2026 » ; 10 km en 45:30 saisi, puis « Reprendre » : semi en 6 965 secondes, la suggestion disparaît.
+- Repère du Palmarès : « Semi en 1:56:05 · Semi de San Sebastián, dim. 4 oct. 2026 » ; 10 km en 00:45:30 saisi, puis « Reprendre » : semi en 6 965 secondes, la suggestion disparaît.
 - Même taille pour la liste et chaque question sur ordinateur, glissement à l'ouverture et au retour.
 - Ma semaine : mardi, jeudi, samedi ; 3 séances, longue le samedi ; renforcement mardi et jeudi, 1 : « mar., jeu., sam. · 3 séances, longue le samedi », « mar., jeu. · 1 séance » ; 8 refusé.
 - Refus : VMA 35, FC max 250, naissance en 2031, 31 février 1985, pointure 42,3 ; acceptés : FC max 186, FC de repos 52, pointure 42,5, poids 72,4 (virgule), taille 178, activité Peu actif ; mesures écrites dans `profils`, FC max et points fragiles avec le niveau ; « Moi 7 sur 7 » ; Mon plan : « Profil complet. ».

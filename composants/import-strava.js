@@ -253,11 +253,11 @@
 
   // Réalisé d'une séance, tiré d'une activité (bornes de la table seances).
   const realise = a => {
-    const km = a.distance_m ? Math.round(a.distance_m / 100) / 10 : null, min = a.duree_s ? Math.max(1, Math.round(a.duree_s / 60)) : null;
-    return { duree_reelle_min: min && min <= 1440 ? min : null, distance_reelle_km: km > 0 && km < 1000 ? km : null, denivele_reel_m: a.denivele_m >= 1 && a.denivele_m < 10000 ? a.denivele_m : null,
+    const km = a.distance_m ? Math.round(a.distance_m / 100) / 10 : null, sec = a.duree_s ? Math.max(1, Math.round(a.duree_s)) : null;
+    return { duree_reelle_s: sec && sec <= 86400 ? sec : null, distance_reelle_km: km > 0 && km < 1000 ? km : null, denivele_reel_m: a.denivele_m >= 1 && a.denivele_m < 10000 ? a.denivele_m : null,
       fc_moyenne: a.fc_moyenne >= 30 && a.fc_moyenne <= 250 ? a.fc_moyenne : null, fc_max: a.fc_max >= 30 && a.fc_max <= 250 ? a.fc_max : null };
   };
-  const aUnRealise = s => ['duree_reelle_min', 'distance_reelle_km', 'denivele_reel_m', 'fc_moyenne', 'fc_max'].some(k => s[k] != null);
+  const aUnRealise = s => ['duree_reelle_s', 'distance_reelle_km', 'denivele_reel_m', 'fc_moyenne', 'fc_max'].some(k => s[k] != null);
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
   const ligneActivite = (a, seance) => ({ id: uuid(), strava_id: a.strava_id.slice(0, 40), debut: a.debut ? a.debut.toISOString() : null, date: a.date, pratique: a.pratique,
     duree_s: a.duree_s, distance_m: a.distance_m, denivele_m: a.denivele_m, fc_moyenne: realise(a).fc_moyenne, fc_max: realise(a).fc_max,
@@ -269,7 +269,7 @@
     const seancesNeuves = prep.nouvelles.map(a => {
       const r = realise(a);
       return Object.assign({ id: uuid(), date: a.date, type: 'run', libelle: (a.nom || 'Course à pied').slice(0, 100), faite: true, origine: 'import',
-        duree_min: r.duree_reelle_min, distance_km: r.distance_reelle_km, denivele_m: r.denivele_reel_m }, r);
+        duree_s: r.duree_reelle_s, distance_km: r.distance_reelle_km, denivele_m: r.denivele_reel_m }, r);
     });
     const activites = prep.nouvelles.map((a, i) => ligneActivite(a, seancesNeuves[i].id)).concat(prep.rattachees.map(x => ligneActivite(x.activite, x.seance.id)));
     const ids = seancesNeuves.map(s => s.id);

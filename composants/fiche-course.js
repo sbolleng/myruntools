@@ -19,9 +19,10 @@
   const pad = n => String(n).padStart(2, '0');
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 
-  // Durées en secondes. Accepte 49:18, 1:56:05, 1h56'05, 1h56, 56'05, et les
-  // chiffres seuls lus par la droite (4918 = 49:18, 15605 = 1:56:05).
-  function parseDuree(str) {
+  // Durée : un seul format, hh:mm:ss (en-tete.js) ; secondes, null si vide, NaN si illisible.
+  const parseDuree = str => window.mrtFormat.parseDuree(str);
+  // Allure (par km) en secondes. Accepte 5:24 ou les chiffres seuls lus par la droite (524 = 5:24).
+  function parseAllure(str) {
     const s = String(str || '').trim().toLowerCase().replace(/\s+/g, '').replace(/"$/, '');
     if (!s) return null;
     let m = s.match(/^(\d{3,6})$/);
@@ -65,22 +66,16 @@
     return pad(+m[1]) + ':' + pad(+(m[2] || 0));
   }
 
-  // Objectif : une durée (rangée en hh:mm:ss), « Finisher », ou « Sub » suivi d'une durée en heures et minutes.
+  // Objectif : une durée (rangée en hh:mm:ss), « Finisher », ou « Sub » suivi d'une durée en hh:mm:ss (« Sub 03:00:00 »).
   // Rend le texte rangé, null si vide, NaN si illisible.
   function parseObjectif(str) {
     const s = String(str || '').trim().replace(/\s+/g, ' ');
     if (!s) return null;
     if (/^finisher$/i.test(s)) return 'Finisher';
     const sub = s.match(/^sub\s*(.+)$/i);
-    if (sub) {
-      const r = sub[1].toLowerCase().replace(/\s+/g, '');
-      let m = r.match(/^(\d+)h(\d{1,2})?$/);
-      if (m) return m[2] !== undefined && +m[2] > 59 ? NaN : 'Sub ' + +m[1] + 'h' + (m[2] === undefined ? '' : pad(+m[2]));
-      m = r.match(/^(\d+)(?:min|mn|')?$/);
-      return m && +m[1] > 0 ? 'Sub ' + +m[1] + ' min' : NaN;
-    }
+    if (sub) { const d = parseDuree(sub[1]); return d == null || Number.isNaN(d) || d === 0 ? NaN : 'Sub ' + fmtDuree(d); }
     const d = parseDuree(s);
-    return d == null || Number.isNaN(d) || d === 0 ? NaN : pad(Math.floor(d / 3600)) + ':' + pad(Math.floor(d % 3600 / 60)) + ':' + pad(d % 60);
+    return d == null || Number.isNaN(d) || d === 0 ? NaN : fmtDuree(d);
   }
 
   // Champs : clé de la base, libellé, genre (date, dateLibre, heure, texte, long, url, objectif, choix, groupe,
@@ -154,20 +149,23 @@
   const APPROX = 'Date approximative : préparation prévue pour le début du mois ; elle sera recalculée une fois la date précise saisie.';
   const DEFAUT = { statut: 'confirmee' }; // le rôle se donne dans Mon plan (vide : hors plan)
   const NOUVEAU = '__nouveau__';
-  // Objectif : une liste à choix unique, puis une durée quand le choix en demande une. Rangé comme avant : « Finisher », « Sub 3h », « 02:45:00 ».
+  // Objectif : une liste à choix unique, puis une durée quand le choix en demande une. Rangé : « Finisher », « Sub 03:00:00 », « 02:45:00 ».
   const OBJECTIFS = [['', '— Aucun'], ['finisher', 'Finisher (terminer)'], ['sub', 'Moins de… (Sub)'], ['temps', 'Temps précis']];
-  const AIDE_OBJECTIF = { sub: 'ex. 3h, 1h30 ou 45 min', temps: 'ex. 02:45:00' };
+  const AIDE_OBJECTIF = { sub: 'ex. 03:00:00', temps: 'ex. 02:45:00' };
   const decouperObjectif = o => { const t = String(o || '').trim(), m = t.match(/^Sub\s+(.+)$/i);
-    return !t ? { type: '', val: '' } : /^finisher$/i.test(t) ? { type: 'finisher', val: '' } : m ? { type: 'sub', val: m[1] } : { type: 'temps', val: t }; };
+    return !t ? { type: '', val: '' } : /^finisher$/i.test(t) ? { type: 'finisher', val: '' } : m ? { type: 'sub', val: ancienneDuree(m[1]) } : { type: 'temps', val: t }; };
+  // Anciens « Sub 3h », « Sub 1h30 », « Sub 45 min » : relus en hh:mm:ss à l'ouverture de la fiche.
+  const ancienneDuree = v => { const r = String(v).toLowerCase().replace(/\s+/g, ''), h = r.match(/^(\d+)h(\d{1,2})?$/), n = r.match(/^(\d+)(?:min|mn|')?$/);
+    return h ? fmtDuree(+h[1] * 3600 + +(h[2] || 0) * 60) : n ? fmtDuree(+n[1] * 60) : v; };
   // Exemples affichés dans les champs vides.
   const AIDE = {
     course: 'ex. Forez Trails', parcours: 'ex. L\'Olmetoise (facultatif)', distance: 'ex. 24,4', dplus: 'ex. 933', dmoins: 'ex. 930',
     heure: 'ex. 07:30', ouverture_heure: 'ex. 12:00', lieu: 'ex. Mont-Clair',
     description: 'Texte libre pour donner des détails sur la course : ex. boucle par les crêtes, 3 ravitaillements, barrière horaire au km 30, descente technique', objectif: 'ex. 02:45:00, Finisher ou Sub 3h', objectif_precisions: 'ex. Partir prudemment, sous 4 h dans tous les cas', dossard: 'ex. 412', prix: 'ex. 85',
     inscription: 'ex. https://…', lien: 'ex. https://…', lien_resultats: 'ex. https://…', groupe_nouveau: 'ex. Printemps 2027', ravitaillements_km: 'ex. 12, 25, 38',
-    temps: 'ex. 49:18 ou 4918', allure: 'ex. 5:24 ou 524',
+    temps: 'ex. 00:00:00', allure: 'ex. 5:24 ou 524',
     place: 'ex. 99', effectif: 'ex. 873', place_categorie: 'ex. 12', effectif_categorie: 'ex. 140', place_sexe: 'ex. 15', effectif_sexe: 'ex. 310',
-    montre_distance: 'ex. 24,1', montre_dplus: 'ex. 932', montre_dmoins: 'ex. 935', montre_temps: 'ex. 3:00:23 ou 30023', montre_allure: 'ex. 7:18 ou 718', fc_moyenne: 'ex. 163'
+    montre_distance: 'ex. 24,1', montre_dplus: 'ex. 932', montre_dmoins: 'ex. 935', montre_temps: 'ex. 00:00:00', montre_allure: 'ex. 7:18 ou 718', fc_moyenne: 'ex. 163'
   };
   // Textes limités, avec un compteur sous le champ.
   const LONGUEURS = { description: 1000, objectif_precisions: 100 };
@@ -246,8 +244,8 @@
         const o = decouperObjectif(valeur), avec = o.type === 'sub' || o.type === 'temps';
         input = '<div class="fc-objectif"><select class="mrt-champ" id="fc-objectif_type" data-k="objectif_type" aria-label="Type d\'objectif">' +
           OBJECTIFS.map(([v, l]) => '<option value="' + v + '"' + (v === o.type ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>' +
-          '<input class="mrt-champ" type="text" id="' + id + '" data-k="' + k + '" value="' + esc(o.val) + '" autocomplete="off" aria-label="Durée de l\'objectif"' +
-          (avec ? ' placeholder="' + AIDE_OBJECTIF[o.type] + '"' : ' hidden') + '></div>';
+          '<input class="mrt-champ" type="text" id="' + id + '" data-k="' + k + '" value="' + esc(o.val) + '" ' + window.mrtFormat.ATTR_DUREE + ' aria-label="Durée de l\'objectif"' +
+          (avec ? '' : ' hidden') + '></div>';
       } else if (genre === 'groupe') {
         const noms = (groupes || []).slice();
         if (valeur && !noms.includes(valeur)) noms.push(valeur);
@@ -268,9 +266,9 @@
           : genre === 'kms' ? fmtKms(valeur)
           : valeur == null ? '' : genre === 'nombre' ? String(valeur).replace('.', ',') : String(valeur);
         const type = genre === 'date' ? (venir && c.date_approx ? 'month' : 'date') : genre === 'dateLibre' ? (c.ouverture_approx ? 'month' : 'date') : 'text';
-        const saisie = genre === 'nombre' || genre === 'kms' ? ' inputmode="decimal"' : genre === 'entier' ? ' inputmode="numeric"' : genre === 'url' ? ' inputmode="url"' : '';
+        const saisie = genre === 'duree' ? ' ' + window.mrtFormat.ATTR_DUREE : genre === 'nombre' || genre === 'kms' ? ' inputmode="decimal"' : genre === 'entier' ? ' inputmode="numeric"' : genre === 'url' ? ' inputmode="url"' : '';
         const borne = genre !== 'date' ? '' : venir ? ' min="' + (c.date_approx ? today().slice(0, 7) : today()) + '"' : ' max="' + today() + '"';
-        input = '<input class="mrt-champ" type="' + type + '" id="' + id + '" data-k="' + k + '" value="' + esc(v) + '"' + saisie + borne + (AIDE[k] ? ' placeholder="' + AIDE[k] + '"' : '') + ' autocomplete="off">';
+        input = '<input class="mrt-champ" type="' + type + '" id="' + id + '" data-k="' + k + '" value="' + esc(v) + '"' + saisie + borne + (AIDE[k] && genre !== 'duree' ? ' placeholder="' + AIDE[k] + '"' : '') + ' autocomplete="off">';
       }
       // « Date approximative » reste à droite de la date, même sur téléphone.
       // Course courue : la case n'a pas de sens, sa place reste vide, pour que les champs suivants ne remontent pas.
@@ -472,7 +470,7 @@
       const t = val('objectif_type').value, d = val('objectif'), avec = t === 'sub' || t === 'temps';
       d.hidden = !avec;
       d.value = '';
-      if (avec) { d.placeholder = AIDE_OBJECTIF[t]; d.focus(); } else erreur('objectif', '');
+      if (avec) d.focus(); else erreur('objectif', '');
     });
     // Étoiles : une course repérée n'a pas besoin de date ni de distance ; une course DNF, pas de temps.
     function majOblig() {
@@ -625,7 +623,7 @@
           if (Number.isNaN(v)) { msg = 'Indique les km séparés par des virgules.'; v = null; }
           else if (v && v.some((x, i) => x <= 0 || (dist > 0 && x >= dist) || (i && x <= v[i - 1]))) { msg = 'Des km dans l\'ordre, entre le départ et l\'arrivée.'; v = null; }
         } else if (genre === 'duree' || genre === 'allure') {
-          v = parseDuree(el.value);
+          v = genre === 'duree' ? parseDuree(el.value) : parseAllure(el.value);
           if (Number.isNaN(v)) msg = 'Durée illisible (' + AIDE[k] + ').';
           else if (v === 0) msg = 'La durée doit être positive.';
         } else {

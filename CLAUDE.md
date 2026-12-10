@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : mode course sans résumé à demander, digest de la stratégie, fenêtre sur ordinateur, carte « C'est aujourd'hui » le jour J (Objectif 3.11) ; carte des logements en bandeau avec plein écran (Logistique). Avant : spécification Connexion Strava 0.2.
+- Dernier lot : durées en `hh:mm:ss` partout (saisie par chiffres seuls, `mrtFormat.ATTR_DUREE`) ; séances en secondes, évolution 060 passée dans Supabase, en ligne le 10 déc. Avant : mode course (digest, « C'est aujourd'hui »), carte des logements.
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
 - Prochaine étape : Connexion Strava (n° 34 : application chez Strava, lettre à Strava, construction) ; FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).

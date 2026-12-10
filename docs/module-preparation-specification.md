@@ -272,7 +272,7 @@ Dans la feuille d'une course (§ 5.3). Une liste de questions courtes, une par l
           Distance par semaine               Aucune idée      ›
           Plus longue séance récente         À renseigner     ›   (Accent)
           Ma semaine                         3 sorties, 1 renforcement ›
-          Repère d'allure                    10 km en 45:30   ›
+          Repère d'allure                    10 km en 00:45:30   ›
 (M4) POUR AFFINER (FACULTATIF)
           Terrains d'entraînement            Vallonné         ›
           Niveau en renforcement             —                ›
@@ -296,7 +296,7 @@ Dans la feuille d'une course (§ 5.3). Une liste de questions courtes, une par l
 |---|---|---|
 | Niveau (17 nov. 2026, remplace « Je cours depuis ») | Débutant · Intermédiaire · Confirmé · Expert, chacun avec sa ligne (§ 5.0, écran 3) | Oui |
 | Distance moyenne par semaine | Aucune idée · 0 à 20 km · 20 à 40 km · 40 à 60 km · 60 à 80 km · Plus de 80 km | Oui |
-| Plus longue séance récente | Moins de 1 h · 1 h à 1 h 30 · 1 h 30 à 2 h · 2 à 3 h · Plus de 3 h | Oui |
+| Plus longue séance récente | Moins de 01:00:00 · 01:00:00 à 01:30:00 · 01:30:00 à 02:00:00 · 02:00:00 à 03:00:00 · Plus de 03:00:00 | Oui |
 | Ma semaine | Sur un écran, cinq questions enregistrées à chaque toucher, « ‹ Retour » à la fin : jours possibles pour courir (plusieurs) ; nombre de sorties par semaine (champ texte, un chiffre de 0 à 7, sinon « Un chiffre de 0 à 7. ») ; jour à privilégier pour la sortie longue (un des jours de course, ou Peu importe) ; jours possibles pour le renforcement (plusieurs, un même jour que la course possible : le volume est adapté) ; nombre de renforcements par semaine (même champ, 0 à 7). Retirer un jour ramène la sortie longue à « Peu importe » si besoin. Complète avec au moins un jour pour courir et un nombre de sorties | Oui |
 | Repère d'allure | VMA · Temps sur 10 km · Temps sur semi-marathon · Temps sur marathon · Je ne sais pas ; puis la valeur (VMA de 8 à 30 km/h ; 10 km de 20:00 à 2:00:00 ; semi de 50:00 à 4:00:00 ; marathon de 1:50:00 à 8:00:00), « Valider » | Oui |
 | Terrains d'entraînement | Pas de dénivelé · Petites côtes (moins de 50 m de D+) · Vallonné (50 à 500 m) · Montagne (plus de 500 m) | Non |
@@ -362,7 +362,7 @@ La rubrique Préparation de la page d'une course ([Objectif](module-objectif-spe
 (E9) DOULEUR  (Aucune)(Légère)(Forte)
 ──────────────────────────────────────
 (E10) RÉALISÉ
-(E11) Durée (min) [  ]   Distance (km) [  ]
+(E11) Durée (hh:mm:ss) [00:00:00]   Distance (km) [  ]
       D+ (m) [  ]
 (E12) Allure moyenne : 6'15"/km
 (E13) + Fréquence cardiaque                     replié, sauf si déjà remplie
@@ -576,7 +576,7 @@ Résultats attendus, profil :
 - « Je cours depuis » : cinq tranches ; « 3 à 6 ans » s'enregistre aussitôt, retour à la liste, « 1 sur 5 ».
 - La fenêtre est la feuille d'une course : croix ronde, aucun bouton « Fermer ». Sur ordinateur : même taille pour la liste et les neuf questions, glissement vers la droite à l'ouverture d'une question, vers la gauche au retour.
 - Ma semaine : jours pour courir mardi, jeudi, samedi, dimanche ; « 8 » sorties refusé (« Un chiffre de 0 à 7. ») ; 3 sorties, sortie longue le dimanche, puis le dimanche retiré : sortie longue « peu importe » ; sortie longue le samedi, renforcement mardi et jeudi ; 7 renforcements, puis 1 ; rien n'est enregistré avant le bouton « Enregistrer » (en haut à droite, « Annuler » à gauche), qui range tout et revient à la liste ; « 8 » refusé, rien d'enregistré.
-- Repère d'allure : VMA à 35 refusée (« La VMA doit être comprise entre 8 et 30 km/h. ») ; 10 km en 45:30 : 2 730 secondes. Puis « 5 sur 5 », résumés « 10 km en 45:30 », « 3 sorties, 1 renforcement », « Aucune idée ».
+- Repère d'allure : VMA à 35 refusée (« La VMA doit être comprise entre 8 et 30 km/h. ») ; 10 km en 00:45:30 : 2 730 secondes. Puis « 5 sur 5 », résumés « 10 km en 00:45:30 », « 3 sorties, 1 renforcement », « Aucune idée ».
 - Facultatif : 1 h 30, Vallonné ; FC max à 250 refusée, 186 acceptée. Sur la page : « Profil complet. ».
 - Séance : distance à 0 refusée ; 45 min, 8,5 km, Facile enregistrés.
 - Site partagé : ni bouton ni état du profil. Téléphone : liste et semaine type sans débordement.

@@ -62,7 +62,7 @@
   const metVelo = kmh => (kmh >= 22 ? 10 : kmh >= 19 ? 7 : 5);
   const metCourse = kmh => (0.2 * (kmh * 1000 / 60) + 3.5) / 3.5;
   // Une séance faite compte avec son réalisé quand il est saisi, sinon avec le prévu.
-  const dureeDe = s => (s.faite && s.duree_reelle_min != null ? s.duree_reelle_min : s.duree_min);
+  const dureeDe = s => (s.faite && s.duree_reelle_s != null ? s.duree_reelle_s / 60 : s.duree_s / 60);  // en minutes
   const distanceDe = s => (s.faite && s.distance_reelle_km != null ? s.distance_reelle_km : s.distance_km);
   function vitesseSeance(s, vma) {
     const h = Number(dureeDe(s)) / 60, d = Number(distanceDe(s));

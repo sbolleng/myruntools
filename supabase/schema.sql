@@ -121,7 +121,7 @@ create table courses (
   ouverture_approx       boolean not null default false, -- vrai si seul le mois d'ouverture est connu (date rangée au 1er du mois)
 
   -- Préparation
-  objectif   text, -- normé : temps visé (« 02:45:00 »), « Finisher » ou « Sub 3h » / « Sub 45 min »
+  objectif   text, -- normé : temps visé (« 02:45:00 »), « Finisher » ou « Sub 03:00:00 »
   objectif_precisions text check (char_length(objectif_precisions) <= 100), -- texte libre qui accompagne l'objectif
   pourquoi   text, -- rôle dans la préparation
   strategie  text,
@@ -192,7 +192,7 @@ create table seances (
   libelle     text not null check (char_length(libelle) between 1 and 100),
   faite       boolean not null default false,
   course      uuid,
-  duree_min   integer check (duree_min between 1 and 1440),
+  duree_s     integer check (duree_s between 1 and 86400),          -- durée prévue, en secondes (évolution 060)
   distance_km numeric(5,1) check (distance_km > 0 and distance_km < 1000),
   denivele_m  integer check (denivele_m >= 1 and denivele_m < 10000),  -- dénivelé positif en mètres (évolution 039)
   intensite   seance_intensite,
@@ -205,7 +205,7 @@ create table seances (
   sensations  smallint check (sensations between 1 and 5),         -- 1 très bien … 5 très mal (évolution 036)
   commentaire text check (char_length(commentaire) <= 300),
   description text check (char_length(description) <= 800),   -- déroulé de la séance, une étape par ligne (évolution 043)
-  duree_reelle_min    integer  check (duree_reelle_min between 1 and 1440),      -- réalisé d'une séance faite (évolution 042)
+  duree_reelle_s      integer  check (duree_reelle_s between 1 and 86400),       -- réalisé d'une séance faite, en secondes (évolutions 042 et 060)
   distance_reelle_km  numeric(5,1) check (distance_reelle_km > 0 and distance_reelle_km < 1000),
   denivele_reel_m     integer  check (denivele_reel_m >= 1 and denivele_reel_m < 10000),
   fc_moyenne          smallint check (fc_moyenne between 30 and 250),

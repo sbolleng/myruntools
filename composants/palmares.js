@@ -57,7 +57,7 @@
   // Ordre de tri au premier appui sur un en-tête ; le second appui l'inverse.
   const FIRST_DIR = { date: 'desc', text: 'asc', choice: 'asc', number: 'asc', duration: 'asc' };
   const UNIT = { km: 'km', m: 'm', bpm: 'bpm', kmh: 'km/h', rank: 'place' };
-  const HINT = { time: 'ex. 02:00:00', pace: 'ex. 5:30' };
+  const HINT = { time: '00:00:00', pace: 'ex. 5:30' };
   // Pas d'entonnoir parmi les emojis : on le dessine, comme les flèches, plus
   // lisibles en icônes qu'en caractères.
   // Boutons ronds (regroupement, ajout) et crayon : icônes dessinées, dans les nuances des flèches de tri.
@@ -79,8 +79,8 @@
   const nf1 = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const nf0 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
 
-  // Durées en secondes. Données : '1:59:39', '49:18', '5:30'. Au filtre, on
-  // accepte aussi 2h, 1h30, 1h59'39, 49'18, ou des minutes seules (120).
+  // Durées en secondes. Données : '1:59:39', '49:18', '5:30'. Au filtre d'une allure, on
+  // accepte aussi 49'18 ; au filtre d'un temps : hh:mm:ss seulement (en-tete.js).
   function parseDuration(str) {
     const s = String(str == null ? '' : str).trim().toLowerCase().replace(/\s+/g, '');
     if (!s) return null;
@@ -292,10 +292,11 @@
             '<label class="pv2-check mrt-pastille"><input type="checkbox" data-f="' + c.key + '" data-part="set" value="' + esc(v) + '"' +
               (f.set && f.set.has(v) ? ' checked' : '') + '> ' + esc(v) + '</label>').join('') : '<span>Aucune valeur</span>';
         } else {
-          const hint = c.kind === 'duration' ? HINT[c.fmt] : (UNIT[c.fmt] || '');
+          const hms = c.kind === 'duration' && c.fmt === 'time', hint = c.kind === 'duration' ? HINT[c.fmt] : (UNIT[c.fmt] || '');
+          const attr = hms ? ' ' + window.mrtFormat.ATTR_DUREE : ' placeholder="' + hint + '" inputmode="' + (c.kind === 'number' ? 'decimal' : 'text') + '"';
           body =
-            '<span>min</span><input type="text" class="mrt-champ pv2-num" data-f="' + c.key + '" data-part="min" value="' + esc(f.minRaw || '') + '" placeholder="' + hint + '" inputmode="' + (c.kind === 'number' ? 'decimal' : 'text') + '" aria-label="' + esc(c.label) + ' minimum">' +
-            '<span>max</span><input type="text" class="mrt-champ pv2-num" data-f="' + c.key + '" data-part="max" value="' + esc(f.maxRaw || '') + '" placeholder="' + hint + '" inputmode="' + (c.kind === 'number' ? 'decimal' : 'text') + '" aria-label="' + esc(c.label) + ' maximum">';
+            '<span>min</span><input type="text" class="mrt-champ pv2-num" data-f="' + c.key + '" data-part="min" value="' + esc(f.minRaw || '') + '"' + attr + ' aria-label="' + esc(c.label) + ' minimum">' +
+            '<span>max</span><input type="text" class="mrt-champ pv2-num" data-f="' + c.key + '" data-part="max" value="' + esc(f.maxRaw || '') + '"' + attr + ' aria-label="' + esc(c.label) + ' maximum">';
         }
         const content = c.kind === 'date' ? body : '<div class="pv2-row">' + body + '</div>';
         return '<fieldset class="pv2-field"><legend class="pv2-legend">' + esc(c.label) + '</legend>' + content + '</fieldset>';
@@ -526,7 +527,8 @@
         f.set = f.set || new Set();
         if (el.checked) f.set.add(el.value); else f.set.delete(el.value);
       } else if (part === 'min' || part === 'max') {
-        const val = col.kind === 'duration' ? parseDuration(el.value) : parseNumber(el.value);
+        const hms = col.kind === 'duration' && col.fmt === 'time', brut = hms ? window.mrtFormat.parseDuree(el.value) : null;
+        const val = hms ? (Number.isNaN(brut) ? null : brut) : col.kind === 'duration' ? parseDuration(el.value) : parseNumber(el.value);
         const bad = el.value.trim() !== '' && val == null;
         el.setAttribute('aria-invalid', String(bad));
         f[part] = bad ? null : val;

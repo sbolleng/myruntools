@@ -188,8 +188,8 @@
       const val = st.allureVal != null ? st.allureVal : t === 'vma' ? PRf.virgule(pr.vma) : champ ? PRf.enTemps(pr[champ]) : '';
       const LIB = [['vma', 'VMA'], ['10km', '10 km'], ['semi', 'Semi'], ['marathon', 'Marathon'], ['inconnu', 'Je ne sais pas']];
       return '<div class="ps-coches pp-types">' + LIB.map(([v, l]) => pastille('data-allure', v, t === v, l)).join('') + '</div>' +
-        (t && t !== 'inconnu' ? '<form class="ps-valeur pp-form" novalidate><label class="cal-champ"><span>' + (t === 'vma' ? 'VMA (km/h)' : 'Temps') + '</span><input class="mrt-champ" name="valeur" inputmode="' + (t === 'vma' ? 'decimal' : 'text') +
-          '" placeholder="' + (t === 'vma' ? 'ex. 15,5' : t === '10km' ? 'ex. 45:30' : t === 'semi' ? 'ex. 1:42:00' : 'ex. 3:45:00') + '" value="' + esc(val) + '"></label>' +
+        (t && t !== 'inconnu' ? '<form class="ps-valeur pp-form" novalidate><label class="cal-champ"><span>' + (t === 'vma' ? 'VMA (km/h)' : 'Temps') + '</span><input class="mrt-champ" name="valeur" ' + (t === 'vma' ? 'inputmode="decimal" placeholder="ex. 15,5"' : window.mrtFormat.ATTR_DUREE) +
+          ' value="' + esc(val) + '"></label>' +
           (st.palmares && st.palmares.type === t ? '<p class="pp-note">Palmarès · ' + window.mrtFormat.date(st.palmares.course.date, { annee: true }) + '</p>' : '') + '</form>' +
           '<p class="pp-note">Ton niveau d\'aujourd\'hui, pas un ancien record.</p>' + continuer : '');
     }

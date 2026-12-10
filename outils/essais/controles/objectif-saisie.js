@@ -22,10 +22,15 @@ module.exports = {
     let { p, ctx } = await neuve(1200, PAGE);
     const lectures = await p.evaluate(() => {
       const f = window.mrtFicheCourse;
-      return ['2:45:00', '2h45', '24500', 'finisher', 'FINISHER', 'sub 3h', 'Sub 1h30', 'sub1h5', 'SUB 45 min', 'sub 45', 'sub', 'rapide', '0', '1h70'].map(x => f.parseObjectif(x))
+      return ['02:45:00', '2h45', '24500', 'finisher', 'FINISHER', 'sub 03:00:00', 'Sub 01:30:00', 'sub1h5', 'SUB 45 min', 'sub 45', 'sub', 'rapide', '0', '1h70'].map(x => f.parseObjectif(x))
         .concat(['07:30', '7h30', '730', '0730', '7h', '7', '25:00', '7:75', 'tôt'].map(x => f.parseHeure(x)));
     });
-    pb.push(egal(['02:45:00', '02:45:00', '02:45:00', 'Finisher', 'Finisher', 'Sub 3h', 'Sub 1h30', 'Sub 1h05', 'Sub 45 min', 'Sub 45 min', null, null, null, null,
+    // Durée : un seul format, hh:mm:ss ; chiffres seuls rangés par la droite, « : » ajoutés ; le reste est refusé.
+    const durees = await p.evaluate(() => { const F = window.mrtFormat; return [['2857', '002857'].map(x => F.masqueDuree(x)), ['1:30:00', '28,57', 'abc', '', '0123456'].map(x => F.masqueDuree(x)),
+      ['00:28:57', '02:45:00', '', '28:57', '00:60:00', '00:00:60', '1h30'].map(x => F.parseDuree(x))]; });
+    pb.push(egal([['00:28:57', '00:28:57'], ['01:30:00', '00:28:57', '', '', '12:34:56'], [1737, 9900, null, null, null, null, null]],
+      [durees[0], durees[1], durees[2].map(x => (x !== x ? null : x))], 'durée : masque hh:mm:ss (chiffres seuls rangés par la droite) et lecture stricte'));
+    pb.push(egal(['02:45:00', null, null, 'Finisher', 'Finisher', 'Sub 03:00:00', 'Sub 01:30:00', null, null, null, null, null, null, null,
       '07:30', '07:30', '07:30', '07:30', '07:00', '07:00', null, null, null],
       lectures.map(x => (x !== x ? null : x)), 'lecture de l\'objectif et de l\'heure'));
     await ctx.close();
@@ -64,12 +69,12 @@ module.exports = {
     await p.selectOption('#fc-type', 'trail');
     await p.fill('#fc-distance', '28,5');
     await p.fill('#fc-heure', '25h');
-    await deplier(p); await p.selectOption('#fc-objectif_type', 'sub'); await p.fill('#fc-objectif', 'rapide');
+    await deplier(p); await p.selectOption('#fc-objectif_type', 'sub'); await p.fill('#fc-objectif', '000099');
     await poser(p, 'lien', 'www.exemple.org');
     await poser(p, 'prix', '-3');
     await p.click('.fc-plein');
     const e1 = await erreursChamps(p);
-    pb.push(egal({ date: 'La date d\'une course à venir ne peut pas être dans le passé.', heure: 'Heure illisible (ex. 07:30).', objectif: 'Durée illisible (ex. 3h, 1h30 ou 45 min).',
+    pb.push(egal({ date: 'La date d\'une course à venir ne peut pas être dans le passé.', heure: 'Heure illisible (ex. 07:30).', objectif: 'Durée illisible (ex. 03:00:00).',
       lien: 'Lien attendu : il commence par http:// ou https://.', prix: 'Le nombre doit être positif.' }, { date: e1.date, heure: e1.heure, objectif: e1.objectif, lien: e1.lien, prix: e1.prix }, 'contrôles : date passée, heure, objectif, lien, prix'));
     pb.push(egal([true, true, true], await p.evaluate(() => ['objectif', 'lien', 'prix'].map(k => !document.getElementById('fc-' + k).closest('.fc-grille').hidden)), 'un champ en erreur déplie son bloc'));
     pb.push(egal('trail_court', await lire(p, '#fc-format'), 'trail : format proposé d\'après la distance'));
@@ -89,7 +94,7 @@ module.exports = {
     await p.fill('#fc-parcours', 'La Grande Boucle');
     await p.fill('#fc-lieu', 'Mont-Clair');
     await p.fill('#fc-dplus', '1200');
-    await p.selectOption('#fc-objectif_type', 'sub'); await p.fill('#fc-objectif', '6h');
+    await p.selectOption('#fc-objectif_type', 'sub'); await p.fill('#fc-objectif', '060000');
     await p.fill('#fc-lien', 'https://example.org/lacs');
     await p.fill('#fc-prix', '45,5');
     await p.check('#fc-inscrit');
@@ -99,7 +104,7 @@ module.exports = {
     const w = o.copie.ecritures[0];
     pb.push(egal(['POST', 'courses'], [w.methode, w.table], 'enregistrement : une insertion'));
     pb.push(egal({ etat: 'a_venir', course: 'Trail des Lacs', parcours: 'La Grande Boucle', date: '2027-06-12', date_approx: false, heure: '07:30', lieu: 'Mont-Clair', format: 'trail_court',
-      distance: 28.5, dplus: 1200, dmoins: null, objectif: 'Sub 6h', objectif_precisions: 'Partir prudemment.', description: 'Boucle autour du lac.', lien: 'https://example.org/lacs', statut: 'confirmee', role: null, groupe_options: null,
+      distance: 28.5, dplus: 1200, dmoins: null, objectif: 'Sub 06:00:00', objectif_precisions: 'Partir prudemment.', description: 'Boucle autour du lac.', lien: 'https://example.org/lacs', statut: 'confirmee', role: null, groupe_options: null,
       ouverture_inscriptions: null, ouverture_heure: null, ouverture_approx: false, inscrit: true, inscription: null, dossard: '77', prix: 45.5, ravitaillements_km: null, strategie: null, pourquoi: null, logistique: null, lien_resultats: null, id: w.corps.id }, w.corps, 'enregistrement : champs écrits'));
     await ctx.close();
 
@@ -204,12 +209,12 @@ module.exports = {
     pb.push(egal({ date: '2027-03-07', heure: '07:30', course: 'Trail des Gorges', lieu: 'Mont-Clair', format: 'trail_long', dplus: '2100', dmoins: '2100', role: 'objectif', objectif: '06:30:00',
       dossard: '1287', prix: '58', logistique: 'Navette depuis le stade à 6 h 30.', lien: 'https://example.org/gorges', inscription: 'https://example.org/gorges/inscription', lien_resultats: 'https://example.org/gorges/resultats' }, rempli, 'modifier : valeurs de la course'));
     pb.push(egal(true, await p.locator('#fc-inscrit').isChecked(), 'modifier : inscrit coché'));
-    await p.selectOption('#fc-objectif_type', 'sub'); await p.fill('#fc-objectif', '6h30');
+    await p.selectOption('#fc-objectif_type', 'sub'); await p.fill('#fc-objectif', '063000');
     await p.fill('#fc-date', '2027-03-08');
     await p.click('.fc-plein');
     await p.waitForSelector('.fc-fiche', { state: 'detached' });
     const m = o.copie.ecritures[0];
-    pb.push(egal(['PATCH', '?id=eq.' + id(3), 'Sub 6h30', '2027-03-08'], [m.methode, m.filtres, m.corps.objectif, m.corps.date], 'modifier : mise à jour de la course'));
+    pb.push(egal(['PATCH', '?id=eq.' + id(3), 'Sub 06:30:00', '2027-03-08'], [m.methode, m.filtres, m.corps.objectif, m.corps.date], 'modifier : mise à jour de la course'));
     pb.push(egal(true, !m.corps.etat, 'modifier : l\'état n\'est pas touché'));
     pb.push(egal([false, 1], [m.corps.prepa_semaines !== undefined, o.copie.ecritures.length], 'modifier : une seule écriture, durée et phases du plan non touchées'));
     // Pas de bouton « Retenir » ni « Marquer » sur une confirmée à venir

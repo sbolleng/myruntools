@@ -30,14 +30,14 @@ module.exports = {
       egal(r0(B.calculer(A, jour([], 'train')).kcal), r0(B.calculer(A, jour([{ type: 'inconnu', heures: 2 }, { type: 'm', heures: 0 }], 'train')).kcal), 'sport inconnu ou de durée nulle : ignoré'),
       // Séances du Calendrier : équation de course de l'ACSM, la même pour tous.
       egal(['10.52', '12.43'], [B.metCourse(10).toFixed(2), B.metCourse(12).toFixed(2)], 'ACSM : 10,5 MET à 10 km/h, 12,4 à 12 km/h'),
-      egal([10, 9.75, 9.5], [B.vitesseSeance({ duree_min: 60, distance_km: 10 }, 15), B.vitesseSeance({ duree_min: 45, intensite: 'facile' }, 15), B.vitesseSeance({ duree_min: 45, intensite: 'facile' }, null)], 'vitesse : distance ÷ durée ; sinon 65 % de la VMA (facile) ; sinon 9,5 km/h'),
-      egal([{ met: 3, heures: 0.5 }, null], [B.activiteSeance({ type: 'renfo', duree_min: 30 }), B.activiteSeance({ type: 'run', distance_km: 10 })], 'renforcement : 3 MET ; séance sans durée : rien'),
+      egal([10, 9.75, 9.5], [B.vitesseSeance({ duree_s: 3600, distance_km: 10 }, 15), B.vitesseSeance({ duree_s: 2700, intensite: 'facile' }, 15), B.vitesseSeance({ duree_s: 2700, intensite: 'facile' }, null)], 'vitesse : distance ÷ durée ; sinon 65 % de la VMA (facile) ; sinon 9,5 km/h'),
+      egal([{ met: 3, heures: 0.5 }, null], [B.activiteSeance({ type: 'renfo', duree_s: 1800 }), B.activiteSeance({ type: 'run', distance_km: 10 })], 'renforcement : 3 MET ; séance sans durée : rien'),
       // Vélo et danse (27 nov. 2026) : vélo par palier de vitesse (5 / 7 / 10 MET) ou, sans distance, par l'intensité (7 sans rien) ; danse 5 MET.
-      egal([5, 7, 10, 5, 10, 7, 5], [B.activiteSeance({ type: 'velo', duree_min: 60, distance_km: 15 }), B.activiteSeance({ type: 'velo', duree_min: 60, distance_km: 20 }), B.activiteSeance({ type: 'velo', duree_min: 60, distance_km: 25 }),
-        B.activiteSeance({ type: 'velo', duree_min: 60, intensite: 'facile' }), B.activiteSeance({ type: 'velo', duree_min: 60, intensite: 'intense' }), B.activiteSeance({ type: 'velo', duree_min: 60 }), B.activiteSeance({ type: 'danse', duree_min: 60 })].map(x => x.met), 'vélo : MET selon la vitesse, sinon l\'intensité ; danse : 5 MET'),
+      egal([5, 7, 10, 5, 10, 7, 5], [B.activiteSeance({ type: 'velo', duree_s: 3600, distance_km: 15 }), B.activiteSeance({ type: 'velo', duree_s: 3600, distance_km: 20 }), B.activiteSeance({ type: 'velo', duree_s: 3600, distance_km: 25 }),
+        B.activiteSeance({ type: 'velo', duree_s: 3600, intensite: 'facile' }), B.activiteSeance({ type: 'velo', duree_s: 3600, intensite: 'intense' }), B.activiteSeance({ type: 'velo', duree_s: 3600 }), B.activiteSeance({ type: 'danse', duree_s: 3600 })].map(x => x.met), 'vélo : MET selon la vitesse, sinon l\'intensité ; danse : 5 MET'),
       // Natation, marche, crossfit (27 nov. 2026, les anciens « autres sports » devenus séances).
-      egal([6, 6, 9, 9, 3, 3, 4, 9], [B.activiteSeance({ type: 'natation', duree_min: 60 }), B.activiteSeance({ type: 'natation', duree_min: 60, intensite: 'facile' }), B.activiteSeance({ type: 'natation', duree_min: 60, intensite: 'moderee' }), B.activiteSeance({ type: 'natation', duree_min: 60, intensite: 'intense' }),
-        B.activiteSeance({ type: 'marche', duree_min: 60 }), B.activiteSeance({ type: 'marche', duree_min: 60, distance_km: 5 }), B.activiteSeance({ type: 'marche', duree_min: 60, distance_km: 5.5 }), B.activiteSeance({ type: 'crossfit', duree_min: 60 })].map(x => x.met), 'natation 6 (facile) ou 9 ; marche 3 sous 5,5 km/h, 4 au-dessus ; crossfit 9'),
+      egal([6, 6, 9, 9, 3, 3, 4, 9], [B.activiteSeance({ type: 'natation', duree_s: 3600 }), B.activiteSeance({ type: 'natation', duree_s: 3600, intensite: 'facile' }), B.activiteSeance({ type: 'natation', duree_s: 3600, intensite: 'moderee' }), B.activiteSeance({ type: 'natation', duree_s: 3600, intensite: 'intense' }),
+        B.activiteSeance({ type: 'marche', duree_s: 3600 }), B.activiteSeance({ type: 'marche', duree_s: 3600, distance_km: 5 }), B.activiteSeance({ type: 'marche', duree_s: 3600, distance_km: 5.5 }), B.activiteSeance({ type: 'crossfit', duree_s: 3600 })].map(x => x.met), 'natation 6 (facile) ou 9 ; marche 3 sous 5,5 km/h, 4 au-dessus ; crossfit 9'),
       egal(['a', 'c'], B.seancesQuiComptent([{ id: 'a', date: '2026-10-20', faite: false, etat: 'acceptee' }, { id: 'b', date: '2026-10-20', etat: 'proposee' }, { id: 'c', date: '2026-10-19', faite: true }, { id: 'd', date: '2026-10-19', faite: false }], '2026-10-20', '2026-10-20').map(x => x.id).concat(B.seancesQuiComptent([{ id: 'c', date: '2026-10-19', faite: true }, { id: 'd', date: '2026-10-19', faite: false }], '2026-10-19', '2026-10-20').map(x => x.id)), 'qui compte : aujourd\'hui, faite ou non, sans les propositions de l\'IA ; un jour passé, faite seulement'));
     return pb;
   },
@@ -429,12 +429,12 @@ module.exports = {
     await ouvrirActivite(p);
     pb.push(egal(['Ajouter une séance', 0, false], [norm(await p.locator('#nu-feuille-titre').textContent()), await p.locator('.nu-sports, .nu-sport-l').count(), await p.locator('.nu-retour').isVisible()], 'bouton Séance : directement « Ajouter une séance » (plus de page-liste, plus d\'« Autres sports »)'));
     pb.push(egal(['Renforcement', 'Vélo', 'Danse', 'Natation', 'Marche', 'Crossfit'], await p.locator('.nu-feuille [name="nom"] option').allTextContents().then(l => l.slice(-6)), 'choix de séance : Renforcement, Vélo, Danse, Natation, Marche, Crossfit'));
-    await p.selectOption('.nu-feuille [name="nom"]', 'Natation'); await p.fill('.nu-feuille [name="duree"]', '60');
+    await p.selectOption('.nu-feuille [name="nom"]', 'Natation'); await p.fill('.nu-feuille [name="duree"]', '010000');
     pb.push(egal([0, true], [await p.locator('.nu-feuille .cal-seul-course:visible').count(), await p.locator('.nu-feuille .cal-intensite').isVisible()], 'natation : durée et intensité, ni distance ni D+'));
     await p.click('.nu-feuille button[type="submit"]');
     await ecrit(d, e => e.table === 'seances' && e.methode === 'POST');
     const sn = d.ecritures.filter(e => e.table === 'seances' && e.methode === 'POST').pop().corps;
-    pb.push(egal([{ type: 'natation', libelle: 'Natation', duree_min: 60, intensite: 'facile', faite: false }, '2 537 kcal'], [{ type: sn.type, libelle: sn.libelle, duree_min: sn.duree_min, intensite: sn.intensite, faite: sn.faite }, await kcal(p)], 'séance de natation : rangée dans le Calendrier, comptée dans le besoin (6 MET × 70 kg × 1 h)'));
+    pb.push(egal([{ type: 'natation', libelle: 'Natation', duree_s: 3600, intensite: 'facile', faite: false }, '2 537 kcal'], [{ type: sn.type, libelle: sn.libelle, duree_s: sn.duree_s, intensite: sn.intensite, faite: sn.faite }, await kcal(p)], 'séance de natation : rangée dans le Calendrier, comptée dans le besoin (6 MET × 70 kg × 1 h)'));
     await ctx.close();
 
     // Toucher une ligne : Modifier (quantité, repas) ; Annuler ne range rien.
@@ -486,15 +486,15 @@ module.exports = {
 
     // Séances du Calendrier : elles font l'activité (course à pied, renforcement) ; la fenêtre de séance du Calendrier pour les ajouter ou les modifier.
     const SEANCES = () => [
-      { id: ID(6), utilisateur: U, date: '2026-10-20', type: 'run', libelle: 'Footing', duree_min: 60, distance_km: 10, intensite: null, faite: false, etat: 'acceptee', origine: 'saisie', course: null },
-      { id: ID(7), utilisateur: U, date: '2026-10-20', type: 'renfo', libelle: 'Gainage', duree_min: 30, distance_km: null, intensite: null, faite: false, etat: 'acceptee', origine: 'saisie', course: null },
-      { id: 'seance-ia', utilisateur: U, date: '2026-10-20', type: 'run', libelle: 'Proposition', duree_min: 60, distance_km: 12, intensite: null, faite: false, etat: 'proposee', origine: 'ia', course: null },
-      { id: 'seance-19', utilisateur: U, date: '2026-10-19', type: 'run', libelle: 'Sortie oubliée', duree_min: 60, distance_km: 10, intensite: null, faite: false, etat: 'acceptee', origine: 'saisie', course: null },
-      { id: 'seance-18', utilisateur: U, date: '2026-10-18', type: 'run', libelle: 'Footing de dimanche', duree_min: 45, distance_km: null, intensite: 'facile', faite: true, etat: 'acceptee', origine: 'saisie', course: null }];
+      { id: ID(6), utilisateur: U, date: '2026-10-20', type: 'run', libelle: 'Footing', duree_s: 3600, distance_km: 10, intensite: null, faite: false, etat: 'acceptee', origine: 'saisie', course: null },
+      { id: ID(7), utilisateur: U, date: '2026-10-20', type: 'renfo', libelle: 'Gainage', duree_s: 1800, distance_km: null, intensite: null, faite: false, etat: 'acceptee', origine: 'saisie', course: null },
+      { id: 'seance-ia', utilisateur: U, date: '2026-10-20', type: 'run', libelle: 'Proposition', duree_s: 3600, distance_km: 12, intensite: null, faite: false, etat: 'proposee', origine: 'ia', course: null },
+      { id: 'seance-19', utilisateur: U, date: '2026-10-19', type: 'run', libelle: 'Sortie oubliée', duree_s: 3600, distance_km: 10, intensite: null, faite: false, etat: 'acceptee', origine: 'saisie', course: null },
+      { id: 'seance-18', utilisateur: U, date: '2026-10-18', type: 'run', libelle: 'Footing de dimanche', duree_s: 2700, distance_km: null, intensite: 'facile', faite: true, etat: 'acceptee', origine: 'saisie', course: null }];
     d = base(); d.seances = SEANCES();
     ({ p, ctx } = await ouvrirN(d));
     const activites = () => p.locator('.nu-activites .nu-ligne-nom').allTextContents().then(l => l.map(norm));
-    pb.push(egal(['2 959 kcal', ['Footing · Course à pied · 1 h · 10 km', 'Gainage · Renforcement · 30 min']], [await kcal(p), await activites()], 'séances du jour : comptées (ACSM : 10 km en 1 h ; renforcement 3 MET), sans la proposition de l\'IA'));
+    pb.push(egal(['2 959 kcal', ['Footing · Course à pied · 01:00:00 · 10 km', 'Gainage · Renforcement · 00:30:00']], [await kcal(p), await activites()], 'séances du jour : comptées (ACSM : 10 km en 1 h ; renforcement 3 MET), sans la proposition de l\'IA'));
     await ouvrirActivite(p);
     // Ajouter une séance : l'écran s'ouvre d'emblée (champs de la fenêtre du Calendrier), au jour de la page ; pas de page-liste (27 nov. 2026).
     d.ecritures.length = 0;
@@ -519,12 +519,12 @@ module.exports = {
       if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'seance-telephone.png') });
       await p.setViewportSize(vp);
     }
-    await p.selectOption('.nu-feuille [name="nom"]', 'Fractionné'); await p.fill('.nu-feuille [name="duree"]', '40'); await p.fill('.nu-feuille [name="distance"]', '8');
+    await p.selectOption('.nu-feuille [name="nom"]', 'Fractionné'); await p.fill('.nu-feuille [name="duree"]', '004000'); await p.fill('.nu-feuille [name="distance"]', '8');
     await p.click('.nu-feuille .mc-pied [type="submit"]');
     await p.waitForSelector('.nu-feuille .cal-seance', { state: 'detached' });
     await p.waitForFunction(() => /3\s539/.test(document.querySelector('.nu-kcal').textContent));
     await p.waitForFunction(() => /Fractionné/.test(document.querySelector('.nu-activites').textContent));
-    pb.push(egal([['POST', 'seances', { course: null, date: '2026-10-20', type: 'run', libelle: 'Fractionné', duree_min: 40, distance_km: 8, intensite: 'intense', faite: false, ressenti: null, sensations: null, douleur: null, douleur_ou: null, commentaire: null }], '3 539 kcal', 0],
+    pb.push(egal([['POST', 'seances', { course: null, date: '2026-10-20', type: 'run', libelle: 'Fractionné', duree_s: 2400, distance_km: 8, intensite: 'intense', faite: false, ressenti: null, sensations: null, douleur: null, douleur_ou: null, commentaire: null }], '3 539 kcal', 0],
       [[d.ecritures[0].methode, d.ecritures[0].table, d.ecritures[0].corps], await kcal(p), await p.locator('.nu-feuille').count()], 'séance ajoutée : rangée dans le Calendrier, besoin recalculé (8 km en 40 min), feuille fermée, la séance au journal'));
     // Toucher une séance du journal : la feuille Activité s'ouvre sur cette séance ; Supprimer avec la question du site.
     d.ecritures.length = 0;
@@ -539,7 +539,7 @@ module.exports = {
     // La veille : une séance non faite ne compte pas ; cochée « faite », elle compte.
     await p.click('[data-act="veille"]');
     await p.waitForFunction(() => /Lundi 19 octobre/.test(document.querySelector('.nu-jour-t').textContent));
-    pb.push(egal(['2 117 kcal', ['Sortie oubliée · Course à pied · 1 h · 10 km'], 'non faite'], [await kcal(p), await activites(), norm(await p.locator('.nu-activites .nu-ligne-k').textContent())], 'la veille : la séance non faite ne compte pas'));
+    pb.push(egal(['2 117 kcal', ['Sortie oubliée · Course à pied · 01:00:00 · 10 km'], 'non faite'], [await kcal(p), await activites(), norm(await p.locator('.nu-activites .nu-ligne-k').textContent())], 'la veille : la séance non faite ne compte pas'));
     d.ecritures.length = 0;
     await p.click('.nu-activites .nu-faite');
     await p.waitForSelector('.cal-feuille-retour'); await p.fill('.cal-feuille-retour .cal-curseur', '4'); await p.click('.cal-feuille-retour .mc-pied .is-principal');

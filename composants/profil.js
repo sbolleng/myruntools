@@ -16,14 +16,9 @@
   const nombre = v => { const t = String(v == null ? '' : v).trim().replace(',', '.'); return t === '' ? null : /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; };
   const virgule = v => (v == null ? '' : String(v).replace('.', ','));
   const pad2 = n => String(n).padStart(2, '0');
-  const enTemps = s => (s == null ? '' : (s >= 3600 ? Math.floor(s / 3600) + ':' + pad2(Math.floor(s % 3600 / 60)) : Math.floor(s / 60)) + ':' + pad2(s % 60));
-  // Temps : « 45:30 » ou « 1:42:00 » → secondes ; vide → null ; illisible → NaN.
-  function secondes(v) {
-    const t = String(v || '').trim();
-    if (!t) return null;
-    const m = t.match(/^(?:(\d+):)?([0-5]?\d):([0-5]\d)$/);
-    return m ? (Number(m[1] || 0) * 3600 + Number(m[2]) * 60 + Number(m[3])) : NaN;
-  }
+  // Temps : toujours hh:mm:ss (« 00:45:30 ») ; vide : null ; illisible : NaN (en-tete.js).
+  const enTemps = s => (s == null ? '' : window.mrtFormat.duree(s));
+  const secondes = v => window.mrtFormat.parseDuree(v);
   const iso = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
 
   const ECHELLES = {
@@ -33,7 +28,7 @@
     niveau: [['debutant', 'Débutant', 'Tu cours depuis peu, jusqu\'à 10 km.'], ['intermediaire', 'Intermédiaire', 'Tu cours chaque semaine, jusqu\'au semi ou à un trail court.'],
       ['confirme', 'Confirmé', 'Marathon ou trails de plus de 40 km, entraînement suivi.'], ['expert', 'Expert', 'Entraînement structuré depuis des années, tu vises la performance.']],
     volume_tranche: [['inconnu', 'Aucune idée'], ['0-20', '0 à 20 km'], ['20-40', '20 à 40 km'], ['40-60', '40 à 60 km'], ['60-80', '60 à 80 km'], ['80+', 'Plus de 80 km']],
-    sortie_tranche: [['-1h', 'Moins de 1 h'], ['1h-1h30', '1 h à 1 h 30'], ['1h30-2h', '1 h 30 à 2 h'], ['2-3h', '2 à 3 h'], ['3h+', 'Plus de 3 h']],
+    sortie_tranche: [['-1h', 'Moins de 01:00:00'], ['1h-1h30', '01:00:00 à 01:30:00'], ['1h30-2h', '01:30:00 à 02:00:00'], ['2-3h', '02:00:00 à 03:00:00'], ['3h+', 'Plus de 03:00:00']],
     terrain: [['plat', 'Pas de dénivelé'], ['cotes', 'Petites côtes (moins de 50 m de D+)'], ['vallonne', 'Vallonné (50 à 500 m de D+)'], ['montagne', 'Montagne (plus de 500 m de D+)']],
     renfo_niveau: [['debutant', 'Débutant'], ['intermediaire', 'Intermédiaire'], ['confirme', 'Confirmé'], ['expert', 'Expert']],
     allure_type: [['vma', 'VMA'], ['10km', 'Temps sur 10 km'], ['semi', 'Temps sur semi-marathon'], ['marathon', 'Temps sur marathon'], ['inconnu', 'Je ne sais pas']]
@@ -111,8 +106,8 @@
   const CHAMP_TEMPS = { '10km': 'temps_10km_s', semi: 'temps_semi_s', marathon: 'temps_marathon_s' };
   const NOM_TEMPS = { '10km': '10 km', semi: 'Semi', marathon: 'Marathon' };
   // Bornes du temps de chaque distance, en secondes, et le message d'un temps refusé.
-  const BORNES_TEMPS = { '10km': [1200, 7200, 'Le temps sur 10 km s\'écrit 45:30 (entre 20:00 et 2:00:00).'], semi: [3000, 14400, 'Le temps sur semi s\'écrit 1:42:00 (entre 50:00 et 4:00:00).'],
-    marathon: [6600, 28800, 'Le temps sur marathon s\'écrit 3:45:00 (entre 1:50:00 et 8:00:00).'] };
+  const BORNES_TEMPS = { '10km': [1200, 7200, 'Le temps sur 10 km s\'écrit 00:45:30 (entre 00:20:00 et 02:00:00).'], semi: [3000, 14400, 'Le temps sur semi s\'écrit 01:42:00 (entre 00:50:00 et 04:00:00).'],
+    marathon: [6600, 28800, 'Le temps sur marathon s\'écrit 03:45:00 (entre 01:50:00 et 08:00:00).'] };
   const repereDe = sg => ({ allure_type: sg.type, [CHAMP_TEMPS[sg.type]]: sg.s });
   // Repère tiré du Palmarès : la dernière course courue sur 10 km ou semi-marathon (route), de moins de 12 mois, avec un temps.
   function duPalmares(etat) {
@@ -288,11 +283,11 @@
     function allure(type) {
       versQuestion();
       const t = type || e().allure_type;
-      const saisie = t === 'vma' ? ['VMA (km/h)', virgule(e().vma), 'ex. 15,5', 'decimal'] : t === '10km' ? ['Temps sur 10 km', enTemps(e().temps_10km_s), 'ex. 45:30', 'text'] :
-        t === 'semi' ? ['Temps sur semi-marathon', enTemps(e().temps_semi_s), 'ex. 1:42:00', 'text'] : t === 'marathon' ? ['Temps sur marathon', enTemps(e().temps_marathon_s), 'ex. 3:45:00', 'text'] : null;
+      const saisie = t === 'vma' ? ['VMA (km/h)', virgule(e().vma), 'ex. 15,5', 'decimal'] : t === '10km' ? ['Temps sur 10 km', enTemps(e().temps_10km_s), '', 'duree'] :
+        t === 'semi' ? ['Temps sur semi-marathon', enTemps(e().temps_semi_s), '', 'duree'] : t === 'marathon' ? ['Temps sur marathon', enTemps(e().temps_marathon_s), '', 'duree'] : null;
       corps.innerHTML = barre('Repère d\'allure', true) + '<div class="ps-groupe-l">' + ECHELLES.allure_type.map(([k, lib]) =>
         '<button type="button" class="ps-choix' + (t === k ? ' is-on' : '') + '" data-type="' + k + '">' + lib + '<i aria-hidden="true">✓</i></button>').join('') + '</div>' +
-        (saisie ? '<form class="ps-valeur" novalidate><label class="cal-champ"><span>' + saisie[0] + '</span><input class="mrt-champ" name="valeur" inputmode="' + saisie[3] + '" placeholder="' + saisie[2] + '" value="' + esc(saisie[1]) + '"></label>' +
+        (saisie ? '<form class="ps-valeur" novalidate><label class="cal-champ"><span>' + saisie[0] + '</span><input class="mrt-champ" name="valeur" ' + (saisie[3] === 'duree' ? window.mrtFormat.ATTR_DUREE : 'inputmode="' + saisie[3] + '" placeholder="' + saisie[2] + '"') + ' value="' + esc(saisie[1]) + '"></label>' +
           '<button type="submit" class="mrt-btn is-principal">Enregistrer</button></form>' : '');
       corps.querySelectorAll('[data-type]').forEach(b => b.addEventListener('click', () => {
         if (b.dataset.type === 'inconnu') garder('entrainement', { allure_type: 'inconnu' }); else allure(b.dataset.type);

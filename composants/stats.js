@@ -44,7 +44,8 @@
   // Valeurs d'une séance : réalisé, sinon prévu ; pratique, cadence et meilleurs temps de son activité.
   function valeurs(s, act) {
     const v = (r, p) => (s[r] != null ? Number(s[r]) : s[p] != null ? Number(s[p]) : null);
-    return { date: s.date, duree: v('duree_reelle_min', 'duree_min'), dist: v('distance_reelle_km', 'distance_km'), dplus: v('denivele_reel_m', 'denivele_m') || 0,
+    return { date: s.date, duree: (d => (d == null ? null : d / 60))(v('duree_reelle_s', 'duree_s')),  // en minutes
+      dist: v('distance_reelle_km', 'distance_km'), dplus: v('denivele_reel_m', 'denivele_m') || 0,
       fc: s.fc_moyenne != null ? Number(s.fc_moyenne) : null, pratique: act ? act.pratique : 'course', cadence: act && act.cadence ? Number(act.cadence) : null,
       meilleurs: act && act.meilleurs, libelle: s.libelle };
   }
