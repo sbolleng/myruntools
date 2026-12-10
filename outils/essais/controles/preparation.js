@@ -194,12 +194,12 @@ module.exports = {
     await p.click('.pp [data-pp="continuer"]'); await vers(p, 'allure');
     pb.push(egal([true, true], [contGrise, contActif], 'écran 5 : « Continuer » grisé tant qu\'une des deux n\'est pas choisie, actif ensuite ; aucun passage automatique'));
     const allure0 = await p.evaluate(() => [document.querySelector('.pp [data-allure][aria-pressed="true"]').textContent, document.querySelector('.pp-form [name="valeur"]').value, document.querySelector('.pp-form .pp-note').textContent]);
-    pb.push(egal(['volume', ['Semi', '1:56:05', 'Palmarès · 4 oct. 2026']], [resteVolume, allure0], 'écran 5 : « Continuer » ; écran 6 : le semi du Palmarès prérempli'));
+    pb.push(egal(['volume', ['Semi', '01:56:05', 'Palmarès · 4 oct. 2026']], [resteVolume, allure0], 'écran 5 : « Continuer » ; écran 6 : le semi du Palmarès prérempli'));
     await p.click('.pp [data-allure="marathon"]'); await pause();
-    await p.fill('.pp-form [name="valeur"]', '1:40:00'); await p.click('.pp [data-pp="continuer"]'); await pause();
+    await p.fill('.pp-form [name="valeur"]', '014000'); await p.click('.pp [data-pp="continuer"]'); await pause();
     const m2 = await msg(p);
-    await p.fill('.pp-form [name="valeur"]', '3:45:00'); await p.click('.pp [data-pp="continuer"]'); await vers(p, 'semaine');
-    pb.push(egal('Le temps sur marathon s\'écrit 3:45:00 (entre 1:50:00 et 8:00:00).', m2, 'repère sur marathon : 1:40:00 refusé'));
+    await p.fill('.pp-form [name="valeur"]', '034500'); await p.click('.pp [data-pp="continuer"]'); await vers(p, 'semaine');
+    pb.push(egal('Le temps sur marathon s\'écrit 03:45:00 (entre 01:50:00 et 08:00:00).', m2, 'repère sur marathon : 1:40:00 refusé'));
     pb.push(egal([0, 'Course'], [await p.locator('.pp [name="nb_renfo"]').count(), await p.textContent('.pp .mrt-section-titre')], 'écran 7 : Ma semaine, section Course seulement'));
     await p.click('.pp [data-jc="2"]'); await p.click('.pp [data-jc="4"]'); await p.fill('.pp [name="nb_sorties"]', '3');
     await p.click('.pp [data-pp="continuer"]'); await pause();
@@ -213,14 +213,14 @@ module.exports = {
     const recap = await p.evaluate(() => [document.querySelector('.pp .ps-titre').textContent, document.querySelector('.pp .ps-sous').textContent,
       [...document.querySelectorAll('.pp-recap .ps-ligne-q')].map(b => b.children[0].textContent + ' | ' + b.children[1].textContent)]);
     pb.push(egal([['Plan de 16 semaines Recommandéeà partir du lun. 16 nov. 2026', 'Plan de 19 semainesà partir du lun. 26 oct. 2026', 'PersonnaliserRégler les phases semaine par semaine'],
-      ['Trail des Gorges', 'dim. 7 mars 2027 · 16 semaines · 45 km', ['Niveau | Intermédiaire', 'Blessures | En ce moment : entorse de la cheville droite', 'Volume | 20 à 40 km · 1 h 30 à 2 h', 'Repère d\'allure | Marathon en 3:45:00', 'Ma semaine | mar., jeu., dim. · 3 séances, longue le dimanche', 'Début | lun. 16 nov. 2026 · 16 semaines']]],
+      ['Trail des Gorges', 'dim. 7 mars 2027 · 16 semaines · 45 km', ['Niveau | Intermédiaire', 'Blessures | En ce moment : entorse de la cheville droite', 'Volume | 20 à 40 km · 01:30:00 à 02:00:00', 'Repère d\'allure | Marathon en 03:45:00', 'Ma semaine | mar., jeu., dim. · 3 séances, longue le dimanche', 'Début | lun. 16 nov. 2026 · 16 semaines']]],
       [debuts, recap], 'écran 8 : « Plan de 16 semaines » (recommandé), « Plan de 19 semaines » (dès lundi), personnaliser, la date seule dessous ; écran 9 : le récapitulatif'));
     if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'parcours-recap.png') });
     // Le récapitulatif ramène à une question, puis revient.
     await p.click('[data-recap="volume"]'); await vers(p, 'volume');
     const contVol = await p.locator('.pp [data-pp="continuer"]').count();
     await p.click('.pp [data-vol="volume_tranche|40-60"]'); await pause(); await p.click('.pp [data-pp="continuer"]'); await vers(p, 'recap');
-    pb.push(egal([1, '40 à 60 km · 1 h 30 à 2 h', 'Mon volume actuel'], [contVol, await p.evaluate(() => document.querySelector('[data-recap="volume"] .ps-rep').textContent), 'Mon volume actuel'],
+    pb.push(egal([1, '40 à 60 km · 01:30:00 à 02:00:00', 'Mon volume actuel'], [contVol, await p.evaluate(() => document.querySelector('[data-recap="volume"] .ps-rep').textContent), 'Mon volume actuel'],
       'récapitulatif, volume : « Continuer » (deux questions), il range et ramène au récapitulatif'));
     await p.click('[data-recap="niveau"]'); await vers(p, 'niveau');
     await p.click('.pp [data-val="confirme"]'); await vers(p, 'recap');

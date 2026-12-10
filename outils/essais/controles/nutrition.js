@@ -429,7 +429,7 @@ module.exports = {
     await ouvrirActivite(p);
     pb.push(egal(['Ajouter une séance', 0, false], [norm(await p.locator('#nu-feuille-titre').textContent()), await p.locator('.nu-sports, .nu-sport-l').count(), await p.locator('.nu-retour').isVisible()], 'bouton Séance : directement « Ajouter une séance » (plus de page-liste, plus d\'« Autres sports »)'));
     pb.push(egal(['Renforcement', 'Vélo', 'Danse', 'Natation', 'Marche', 'Crossfit'], await p.locator('.nu-feuille [name="nom"] option').allTextContents().then(l => l.slice(-6)), 'choix de séance : Renforcement, Vélo, Danse, Natation, Marche, Crossfit'));
-    await p.selectOption('.nu-feuille [name="nom"]', 'Natation'); await p.fill('.nu-feuille [name="duree"]', '60');
+    await p.selectOption('.nu-feuille [name="nom"]', 'Natation'); await p.fill('.nu-feuille [name="duree"]', '010000');
     pb.push(egal([0, true], [await p.locator('.nu-feuille .cal-seul-course:visible').count(), await p.locator('.nu-feuille .cal-intensite').isVisible()], 'natation : durée et intensité, ni distance ni D+'));
     await p.click('.nu-feuille button[type="submit"]');
     await ecrit(d, e => e.table === 'seances' && e.methode === 'POST');
@@ -494,7 +494,7 @@ module.exports = {
     d = base(); d.seances = SEANCES();
     ({ p, ctx } = await ouvrirN(d));
     const activites = () => p.locator('.nu-activites .nu-ligne-nom').allTextContents().then(l => l.map(norm));
-    pb.push(egal(['2 959 kcal', ['Footing · Course à pied · 1 h · 10 km', 'Gainage · Renforcement · 30 min']], [await kcal(p), await activites()], 'séances du jour : comptées (ACSM : 10 km en 1 h ; renforcement 3 MET), sans la proposition de l\'IA'));
+    pb.push(egal(['2 959 kcal', ['Footing · Course à pied · 01:00:00 · 10 km', 'Gainage · Renforcement · 00:30:00']], [await kcal(p), await activites()], 'séances du jour : comptées (ACSM : 10 km en 1 h ; renforcement 3 MET), sans la proposition de l\'IA'));
     await ouvrirActivite(p);
     // Ajouter une séance : l'écran s'ouvre d'emblée (champs de la fenêtre du Calendrier), au jour de la page ; pas de page-liste (27 nov. 2026).
     d.ecritures.length = 0;
@@ -519,7 +519,7 @@ module.exports = {
       if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'seance-telephone.png') });
       await p.setViewportSize(vp);
     }
-    await p.selectOption('.nu-feuille [name="nom"]', 'Fractionné'); await p.fill('.nu-feuille [name="duree"]', '40'); await p.fill('.nu-feuille [name="distance"]', '8');
+    await p.selectOption('.nu-feuille [name="nom"]', 'Fractionné'); await p.fill('.nu-feuille [name="duree"]', '004000'); await p.fill('.nu-feuille [name="distance"]', '8');
     await p.click('.nu-feuille .mc-pied [type="submit"]');
     await p.waitForSelector('.nu-feuille .cal-seance', { state: 'detached' });
     await p.waitForFunction(() => /3\s539/.test(document.querySelector('.nu-kcal').textContent));
@@ -539,7 +539,7 @@ module.exports = {
     // La veille : une séance non faite ne compte pas ; cochée « faite », elle compte.
     await p.click('[data-act="veille"]');
     await p.waitForFunction(() => /Lundi 19 octobre/.test(document.querySelector('.nu-jour-t').textContent));
-    pb.push(egal(['2 117 kcal', ['Sortie oubliée · Course à pied · 1 h · 10 km'], 'non faite'], [await kcal(p), await activites(), norm(await p.locator('.nu-activites .nu-ligne-k').textContent())], 'la veille : la séance non faite ne compte pas'));
+    pb.push(egal(['2 117 kcal', ['Sortie oubliée · Course à pied · 01:00:00 · 10 km'], 'non faite'], [await kcal(p), await activites(), norm(await p.locator('.nu-activites .nu-ligne-k').textContent())], 'la veille : la séance non faite ne compte pas'));
     d.ecritures.length = 0;
     await p.click('.nu-activites .nu-faite');
     await p.waitForSelector('.cal-feuille-retour'); await p.fill('.cal-feuille-retour .cal-curseur', '4'); await p.click('.cal-feuille-retour .mc-pied .is-principal');

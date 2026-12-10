@@ -237,8 +237,11 @@ async function reglage(p, sel) {
   await p.waitForSelector('[data-reglages]');
   // « Mon profil » n'est pas au menu quand le bandeau invite à le compléter (un seul accès) : le lien du bandeau.
   if (!(await p.locator('#ps-reglages-menu ' + sel).count()) && (await p.locator('.ps-ia-aide ' + sel).count())) return p.click('.ps-ia-aide ' + sel);
-  if (await p.locator('#ps-reglages-menu').isHidden()) await p.click('[data-reglages]');
-  await p.click('#ps-reglages-menu ' + sel);
+  // Un redessin de la page peut refermer le menu entre l'ouverture et le clic : on rouvre et on recommence.
+  for (let essai = 0; ; essai++) {
+    if (await p.locator('#ps-reglages-menu').isHidden()) await p.click('[data-reglages]');
+    try { return await p.click('#ps-reglages-menu ' + sel, { timeout: 4000 }); } catch (e) { if (essai >= 4) throw e; }
+  }
 }
 
 // Aucun saut au chargement : à l'instant où la page devient visible, le menu (et l'en-tête,
