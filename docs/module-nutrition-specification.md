@@ -261,7 +261,7 @@ Tables créées par l'évolution 019 ([modèle de données](modele-donnees.md), 
 | 6 | Recherche d'aliments : Open Food Facts (construit le 6 nov. 2026, crédits dans les mentions légales ; relais Supabase `recherche-aliments` le 8 nov., à créer dans le tableau de bord : Edge Functions, puis coller `supabase/functions/recherche-aliments/index.ts`) ; Ciqual (ANSES, aliments génériques, import unique, licence ouverte) dès que le site de l'ANSES sort de maintenance ; code-barres plus tard |
 | 7 | Bloc Nutrition d'En un coup d'œil (construit le 6 nov. 2026, § 4.7) ; historique par mois, repères glucides et eau par heure partagés avec la stratégie de course d'[Objectif](module-objectif-specification.md) |
 | 8 | Import Strava (après validation de l'application par Strava pour d'autres coureurs) |
-| 9 | Unités d'un aliment (§ 4.8), construit le 10 déc. 2026 : évolution 061 (passée), relais `recherche-aliments` (champ `unite`, **fonction à recoller** dans le tableau de bord), feuille d'ajout, Modifier, journal, essais (groupes `uniteOff` et `nutritionUnites`) |
+| 9 | Unités d'un aliment (§ 4.8), construit le 10 déc. 2026 : évolution 061 (passée), relais `recherche-aliments` (champ `unite`, fonction recollée le 10 déc. 2026), feuille d'ajout, Modifier, journal, essais (groupes `uniteOff` et `nutritionUnites`) |
 
 ## 9. Questions ouvertes
 
