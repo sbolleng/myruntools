@@ -81,6 +81,17 @@ module.exports = {
     pb.push(egal(true, await o.p.evaluate(() => { const b = document.querySelector('.pc-barre .pc-fermer').getBoundingClientRect(); const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!e && !!e.closest('.pc-barre'); }), 'carte : sous la barre fixe (la croix reste au-dessus)'));
     await o.p.hover(P + '.lg-cartes[data-r="logement"] .lg-carte:nth-child(2)');
     pb.push(egal(1, await o.p.locator(P + '.lg-pin.is-allume').count(), 'survol d\'un logement : son repère s\'allume'));
+    // 4 bis. Carte : un bandeau discret (110 px, inerte, légende) ; un toucher l'agrandit en plein écran, avec la liste des logements ; la croix ou Échap le ferme.
+    pb.push(egal([110, true, 0, 'Départ et logements · Agrandir'], await o.p.evaluate(() => { const z = document.querySelector('#logistique .lg-plan');
+      return [Math.round(z.getBoundingClientRect().height), !!z.querySelector('.lg-plan-leg'), z.querySelectorAll('.leaflet-control-zoom').length, z.querySelector('.lg-plan-leg').textContent]; }), 'carte : bandeau de 110 px, sans boutons de zoom, avec sa légende'));
+    await o.p.click(P + '.lg-plan .lg-pin.is-course', { force: true }); await o.p.waitForSelector(P + '.lg-plan.is-pleine');
+    pb.push(egal([true, 1, 2, true], await o.p.evaluate(() => { const z = document.querySelector('#logistique .lg-plan'), r = z.getBoundingClientRect();
+      return [r.width >= innerWidth - 1 && r.height >= innerHeight - 20, z.querySelectorAll('.leaflet-control-zoom').length, z.querySelectorAll('.lg-plan-l').length, !!z.querySelector('[data-lg-plan-x]')]; }),
+      'carte : un toucher l\'ouvre en plein écran, avec le zoom, la liste des deux logements et la croix'));
+    await o.p.click(P + '.lg-plan-l:nth-child(1)'); await o.p.waitForTimeout(150);
+    pb.push(egal(1, await o.p.locator(P + '.lg-plan .lg-pin.is-allume').count(), 'plein écran : toucher un logement de la liste allume son repère'));
+    await o.p.keyboard.press('Escape'); await o.p.waitForTimeout(150);
+    pb.push(egal([0, 1], [await o.p.locator(P + '.lg-plan.is-pleine').count(), await o.p.locator('.mc-panneau').count()], 'Échap ferme le plein écran de la carte, pas la page de la course'));
     // 5. Confirmer un logement : « Passer les autres … en Non retenu ? » ; « Les garder » : l'option reste, en tirets.
     await o.p.click(P + '.lg-cartes[data-r="logement"] .lg-carte:nth-child(1) [data-ed="deplier"]');
     await o.p.selectOption(P + '.lg-carte.is-ouverte [data-ed-sel="statut"]', 'confirme');

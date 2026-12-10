@@ -2,7 +2,8 @@
 // Un seul écran de téléphone, sans défilement, lu en courant : les chronos, le prochain passage, les passages, boire et manger,
 // une consigne. Les chiffres viennent du résumé de la stratégie (courses.strategie_course), fait une fois avant la course :
 // rien n'est demandé au réseau une fois l'écran ouvert. Toujours en Blanc et orange (lisible en plein soleil) ; l'écran reste allumé.
-//   mrtModeCourse.ouvrir(c)
+//   mrtModeCourse.ouvrir(c)         l'écran : pleine page sur téléphone, fenêtre de la taille d'un téléphone sur ordinateur
+//   mrtModeCourse.integrer(el, c)   le même contenu dans une carte de la page (le jour de la course, En un coup d'œil)
 // Sur l'appareil : « mrt-top-<course> » (heure du top départ) et « mrt-passages-<course> » (heure de chaque passage touché).
 // Style : composants/mode-course.css.
 (function () {
@@ -21,18 +22,28 @@
   // Départ prévu : la date et l'heure de la course (heure locale) ; sans heure : null.
   const departPrevu = c => (c.date && c.heure && !c.date_approx ? new Date(c.date + 'T' + String(c.heure).slice(0, 5) + ':00').getTime() : null);
 
-  function ouvrir(c) {
+  const ICO_PLEIN = '<svg class="mco-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // Téléphone (ou écran tactile) : pleine page ; ordinateur : une fenêtre de la taille d'un téléphone, au-dessus d'un fond assombri.
+  const sansFenetre = () => window.matchMedia('(max-width: 600px), (pointer: coarse)').matches;
+
+  // hote : un élément de la page (carte « C'est aujourd'hui ») ; sans hôte, l'écran se pose au-dessus de la page.
+  function lancer(c, hote) {
     const r = c && c.strategie_course;
     if (!r || !Array.isArray(r.passages) || !r.passages.length) return;
+    const integre = !!hote, fenetre = !integre && !sansFenetre();
     const cleTop = 'mrt-top-' + c.id, clePass = 'mrt-passages-' + c.id;
-    const voile = document.createElement('div');
-    voile.className = 'mco t-blanc-orange';
-    voile.setAttribute('role', 'dialog'); voile.setAttribute('aria-modal', 'true'); voile.setAttribute('aria-label', 'Mode course');
-    document.body.appendChild(voile);
-    document.documentElement.classList.add('mc-ouvert');
+    const voile = integre ? hote : document.createElement('div');
+    voile.classList.add('mco', 't-blanc-orange'); if (integre) voile.classList.add('mco-integre'); else if (fenetre) voile.classList.add('mco-fenetre');
+    const fond = fenetre ? document.createElement('div') : null;
+    if (!integre) {
+      voile.setAttribute('role', 'dialog'); voile.setAttribute('aria-modal', 'true'); voile.setAttribute('aria-label', 'Mode course');
+      if (fond) { fond.className = 'mco-fond'; document.body.appendChild(fond); }
+      document.body.appendChild(voile);
+      document.documentElement.classList.add('mc-ouvert');
+    }
     let verrou = null, minuteur = null;
-    // L'écran reste allumé tant que le mode course est ouvert (repris au retour sur l'onglet).
-    const garderAllume = async () => { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') verrou = await navigator.wakeLock.request('screen'); } catch (e) { /* refusé : l'écran suit ses réglages */ } };
+    // L'écran reste allumé tant que le mode course est ouvert (repris au retour sur l'onglet) ; pas dans la carte d'une page.
+    const garderAllume = async () => { try { if (!integre && 'wakeLock' in navigator && document.visibilityState === 'visible') verrou = await navigator.wakeLock.request('screen'); } catch (e) { /* refusé : l'écran suit ses réglages */ } };
     const visible = () => { if (document.visibilityState === 'visible') garderAllume(); };
     document.addEventListener('visibilitychange', visible);
     garderAllume();
@@ -48,7 +59,8 @@
       const ecart = d != null && t0 != null && secondes(r.passages[d].temps) != null ? (passes[d] - t0) / 1000 - secondes(r.passages[d].temps) : null;
       const avant = ecoule != null && ecoule < 0;
       const barre = '<div class="mco-barre"><span class="mco-nom">' + esc(window.mrtNomCourse ? window.mrtNomCourse(c) : c.course) + (c.objectif ? ' · <b>' + esc(c.objectif) + '</b>' : '') + '</span>' +
-          '<button type="button" class="mrt-rond is-fermer" data-mco="fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>';
+          (integre ? '<button type="button" class="mrt-rond" data-mco="plein" aria-label="Plein écran" title="Plein écran">' + ICO_PLEIN + '</button>'
+            : '<button type="button" class="mrt-rond is-fermer" data-mco="fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button>') + '</div>';
       const vivant = '<div class="mco-chronos"><div><b class="mco-grand">' + (ecoule == null ? '—' : avant ? '−' + duree(-ecoule) : duree(ecoule)) + '</b><span>' + (avant ? 'Avant le départ' : 'En course') + '</span></div>' +
           '<div><b class="mco-grand">' + esc(heure(maintenant)) + '</b><span>Maintenant</span></div></div>' +
         (prochain ? '<div class="mco-prochain"><span class="mco-lib">Prochain : ' + esc(prochain.nom) + '</span>' +
@@ -70,14 +82,17 @@
       document.removeEventListener('visibilitychange', visible);
       document.removeEventListener('keydown', echap, true);
       try { if (verrou) verrou.release(); } catch (e) { /* déjà relâché */ }
+      if (integre) { voile.innerHTML = ''; return; }
       voile.remove();
+      if (fond) fond.remove();
       if (!document.querySelector('.mc-voile')) document.documentElement.classList.remove('mc-ouvert');
     };
     const echap = e => { if (e.key === 'Escape' && !document.querySelector('.mrt-dialogue')) { e.stopImmediatePropagation(); fermer(); } };
-    document.addEventListener('keydown', echap, true);
+    if (!integre) document.addEventListener('keydown', echap, true);
     voile.addEventListener('click', async e => {
       const b = e.target.closest('[data-mco]'), p = e.target.closest('[data-mco-passage]');
       if (b && b.dataset.mco === 'fermer') { fermer(); return; }
+      if (b && b.dataset.mco === 'plein') { ouvrir(c); return; }
       if (b && b.dataset.mco === 'top') {
         if (lire(cleTop) && !(await window.mrtConfirmer({ texte: 'Refaire le top départ ? Le chrono repart de maintenant.', action: 'Refaire' }))) return;
         ecrire(cleTop, Date.now()); ecrire(clePass, null); dessiner(); return;
@@ -87,9 +102,12 @@
     });
     voile.addEventListener('keydown', e => { const p = e.target.closest('[data-mco-passage]'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); p.click(); } });
     dessiner();
-    minuteur = setInterval(() => dessiner(true), 1000);
+    // Dans une carte de la page : le minuteur s'arrête quand la carte quitte la page.
+    minuteur = setInterval(() => { if (integre && !voile.isConnected) { fermer(); return; } dessiner(true); }, 1000);
     return { fermer };
   }
+  const ouvrir = c => lancer(c);
+  const integrer = (el, c) => lancer(c, el);
 
-  window.mrtModeCourse = { ouvrir };
+  window.mrtModeCourse = { ouvrir, integrer };
 })();

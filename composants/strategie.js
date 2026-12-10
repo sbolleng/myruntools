@@ -170,18 +170,19 @@
   const resumeAJour = c => !!(c.strategie_course && c.strategie_course.source === empreinte(c.strategie));
 
   // Le bouton se montre pour une course à venir, hors lecture seule ; grisé sans distance ou sans format.
-  // Avec une stratégie : « Mode course » (si son résumé existe) et « Préparer le mode course » (§ 3.11).
   function html(c) {
     const manque = !(num(c.distance) > 0) || !c.format;
-    const avecTexte = !!String(c.strategie || '').trim(), resume = c.strategie_course, ajour = resumeAJour(c);
-    const course = avecTexte ? '<p class="st-actions st-course">' + (resume ? '<button type="button" class="mrt-btn" data-st="mode-course">Mode course</button>' : '') +
-      '<button type="button" class="mrt-btn" data-st="resumer">' + (resume ? 'Refaire le résumé' : 'Préparer le mode course') + '</button></p>' +
-      (resume && !ajour ? '<p class="st-msg st-a-refaire">La stratégie a changé : refais le résumé du mode course.</p>' : '') : '';
     return '<div class="st-zone"><p class="st-actions"><button type="button" class="mrt-btn" data-st="proposer"' + (manque ? ' disabled' : '') + '>Proposer une stratégie</button></p>' +
       '<p class="st-msg" aria-live="polite">' + (manque ? MSG.manque : '') + '</p>' +
-      '<div class="st-proposition" hidden><div class="st-texte"></div><p class="st-ok"><button type="button" class="mrt-btn" data-st="ok">OK</button></p></div>' +
-      course + '<p class="st-msg st-msg-resume" aria-live="polite"></p>' +
-      '<div class="st-proposition st-resume" hidden><div class="st-texte"></div><p class="st-ok"><button type="button" class="mrt-btn" data-st="ok-resume">OK</button></p></div></div>';
+      '<div class="st-proposition" hidden><div class="st-texte"></div><p class="st-ok"><button type="button" class="mrt-btn" data-st="ok">OK</button></p></div></div>';
+  }
+  // Mode course (§ 3.11) : le bouton, à droite du titre « Stratégie de course » ; le résumé se prépare à son premier toucher.
+  const entete = c => (String(c.strategie || '').trim() ? '<button type="button" class="mrt-btn" data-st="mode-course">Mode course</button>' : '');
+  // Digest : le résumé à jour (passages, eau, glucides, consigne), lu d'un coup d'œil ; le texte complet reste replié dessous.
+  function digest(c) {
+    const r = c.strategie_course;
+    if (!r || !resumeAJour(c)) return '<p class="st-msg-resume" aria-live="polite"></p>';
+    return '<p class="st-msg-resume" aria-live="polite"></p><div class="st-digest">' + apercu(r) + '</div>';
   }
 
   // Résumé pour le mode course (§ 3.11) : l'IA reprend le texte de la stratégie, sans rien ajouter ; rend { resume } ou { message }.
@@ -200,37 +201,31 @@
   }
   const apercu = r => {
     const esc = s => String(s).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
-    return '<p class="fc-libelle">Mode course</p><ul class="st-passages">' + r.passages.map(x => '<li><span>km ' + esc(String(x.km).replace('.', ',')) + '</span> <b>' + esc(x.nom) + '</b> <span>' + esc(x.temps || '—') + '</span></li>').join('') + '</ul>' +
+    return '<ul class="st-passages">' + r.passages.map(x => '<li><span>km ' + esc(String(x.km).replace('.', ',')) + '</span> <b>' + esc(x.nom) + '</b> <span>' + esc(x.temps || '—') + '</span></li>').join('') + '</ul>' +
       '<p>' + [r.eau_ml_h != null ? 'Eau : ' + r.eau_ml_h + ' ml par heure' : '', r.glucides ? 'Glucides : ' + esc(r.glucides) : ''].filter(Boolean).join(' · ') + '</p>' + (r.consigne ? '<p>« ' + esc(r.consigne) + ' »</p>' : '');
   };
+  // « Mode course » : sans résumé à jour, l'IA le prépare au premier toucher (rangé avec la course, sans aperçu ni OK), puis l'écran s'ouvre.
+  // Si la mise à jour échoue mais qu'un ancien résumé existe, c'est lui qui s'ouvre (en course, il n'y a pas toujours de réseau).
   function brancherResume(el, c, apres) {
-    const zone = el.querySelector('.st-zone');
-    if (!zone) return;
-    const b = zone.querySelector('[data-st="resumer"]'), msg = zone.querySelector('.st-msg-resume'), cadre = zone.querySelector('.st-resume');
-    const mc = zone.querySelector('[data-st="mode-course"]');
-    if (mc) mc.addEventListener('click', () => { if (window.mrtModeCourse) window.mrtModeCourse.ouvrir(c); });
-    if (!b) return;
-    let resume = null;
-    b.addEventListener('click', async () => {
-      b.disabled = true; msg.textContent = 'Résumé en cours…';
-      const r = await resumer(c);
-      b.disabled = false; msg.textContent = r.message || '';
-      if (!r.resume) return;
-      resume = r.resume;
-      cadre.querySelector('.st-texte').innerHTML = apercu(resume);
-      cadre.hidden = false;
-    });
-    cadre.querySelector('[data-st="ok-resume"]').addEventListener('click', async e => {
-      const ok = e.currentTarget;
-      ok.disabled = true;
-      const { error } = await sb().from('courses').update({ strategie_course: resume }).eq('id', c.id);
-      ok.disabled = false;
-      if (error) { console.warn(error); msg.textContent = 'Enregistrement impossible pour l\'instant.'; return; }
-      c.strategie_course = resume;
-      cadre.hidden = true; msg.textContent = '';
-      if (apres) await apres();
+    const mc = el.querySelector('[data-st="mode-course"]'), msg = el.querySelector('.st-msg-resume');
+    if (!mc) return;
+    mc.addEventListener('click', async () => {
+      let refait = false;
+      if (!c.strategie_course || !resumeAJour(c)) {
+        mc.disabled = true; if (msg) msg.textContent = 'Préparation du mode course…';
+        const r = await resumer(c);
+        if (r.resume) {
+          const { error } = await sb().from('courses').update({ strategie_course: r.resume }).eq('id', c.id);
+          if (error) { console.warn(error); if (msg) msg.textContent = 'Enregistrement impossible pour l\'instant.'; }
+          else { c.strategie_course = r.resume; refait = true; if (msg) msg.textContent = ''; }
+        } else if (msg) msg.textContent = r.message || '';
+        mc.disabled = false;
+        if (!c.strategie_course) return;
+      }
+      if (refait && apres) await apres();
+      if (window.mrtModeCourse) window.mrtModeCourse.ouvrir(c);
     });
   }
 
-  window.mrtStrategie = { html, brancher: (el, c, ctx, apres) => { brancher(el, c, ctx, apres); brancherResume(el, c, apres); }, contexte, troncons, comparables, MSG, empreinte };
+  window.mrtStrategie = { html, brancher: (el, c, ctx, apres) => { brancher(el, c, ctx, apres); brancherResume(el, c, apres); }, contexte, troncons, comparables, MSG, empreinte, entete, digest };
 })();
