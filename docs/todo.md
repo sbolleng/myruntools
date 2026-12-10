@@ -96,4 +96,4 @@ Une vue de l'année d'un seul tenant, pour voir le planning en un coup d'œil, p
 - **Prototype en ligne** depuis le 13 oct. 2026 sur l'ancien site du profil route, onglet Planning (composant `composants/planning.js`), avec des durées provisoires et deux vues : 12 mois glissants, ou jusqu'à l'objectif.
 
 Durée de prépa, période et module à part sont tranchés dans la spécification du module ; le liseré de récupération est remplacé par la phase Deload.
-34. [ ] **Connexion Strava** ([spécification 0.1](module-strava-specification.md), 10 déc. 2026) : à valider ; deux décisions en attente (IA et données Strava, bouton et logo de Strava, § 9) ; puis créer l'application chez Strava, écrire à Strava pour l'usage par l'IA, évolution 060, fonctions `strava-connexion` et `strava-synchro`, contrôles.
+34. [ ] **Connexion Strava** ([spécification 0.2](module-strava-specification.md), validée le 10 déc. 2026 : données exclues de l'IA en attendant l'accord écrit, bouton officiel de Strava) ; à faire : créer l'application chez Strava, écrire à Strava pour l'usage par l'IA, évolution 060, fonctions `strava-connexion` et `strava-synchro`, contrôles.
