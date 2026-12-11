@@ -319,10 +319,11 @@ module.exports = {
     await p.waitForFunction(() => /Aucun résultat/.test(document.querySelector('.nu-resultats').textContent));
     pb.push(egal('Aucun résultat.', norm(await p.locator('.nu-resultats').textContent()), 'recherche sans résultat'));
     reponse = { status: 503, body: {} };
+    await p.clock.runFor(3000); await p.waitForTimeout(200); // les recherches d'unité d'office en cours se terminent avant le compte
     const avant = demandes.length;
     await p.fill('.nu-recherche [name="q"]', 'pain'); await p.press('.nu-recherche [name="q"]', 'Enter');
     for (let i = 0; i < 20 && !/saturé/.test(await p.locator('.nu-resultats').textContent()); i++) await p.clock.runFor(500);
-    pb.push(egal(['Open Food Facts est saturé, réessaie dans un instant.', 2], [norm(await p.locator('.nu-resultats').textContent()), demandes.length - avant], 'sans relais, ancien moteur saturé : un nouvel essai, puis le message'));
+    pb.push(egal(['Open Food Facts est saturé, réessaie dans un instant.', 2], [norm(await p.locator('.nu-resultats').textContent()), demandes.slice(avant).filter(u => new URL(u).searchParams.get('search_terms') === 'pain').length], 'sans relais, ancien moteur saturé : un nouvel essai, puis le message'));
 
     // Relais Supabase « recherche-aliments » : la voie normale ; l'ancien moteur n'est pas appelé ; recherche gardée.
     {

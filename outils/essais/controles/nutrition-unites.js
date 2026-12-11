@@ -160,6 +160,21 @@ module.exports = {
       [w.map(e => (e.table === 'repas_lignes' ? 'POST' : e.methode)), sansId(w[0])], 'produit ajouté : l\'aliment garde l\'unité'),
       egal({ date: '2026-10-20', repas: 'midi', aliment: w[0].corps.id, nom: 'Barre croquante · Marque Z', quantite: 0.42, kcal: 168, proteines: 2.1, glucides: 25.2, lipides: 4.2, saisie_quantite: 2, saisie_unite: 'barre' }, sansId(w[1]), 'produit ajouté : la ligne garde ce qui a été saisi'));
     await ctx.close();
+    // ----- Unité d'office d'un aliment existant (ancien moteur simulé : une tentative, même nom, même marque, mêmes calories) -----
+    d = base(); d.aliments.push({ id: ID(4), utilisateur: U, nom: 'Pain test · Marque Q', portion: '100 g', kcal: 250, proteines: 8, glucides: 45, lipides: 3, favori: false, dernier_usage: '2026-10-20T08:00:00Z' });
+    ({ p, ctx } = await ouvrir(nav, 'nutrition.html', 390, d, {}, {}));
+    const appels = [];
+    await ctx.route('https://world.openfoodfacts.org/**', r => { appels.push(1); r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ products: [
+      { code: '7', product_name: 'Pain test', brands: 'Marque R', serving_size: '1 tranche (30 g)', serving_quantity: 30, nutriments: { 'energy-kcal_100g': 250 } },
+      { code: '8', product_name: 'Pain test', brands: 'Marque Q', serving_size: '1 slice (40 g)', serving_quantity: 40, nutriments: { 'energy-kcal_100g': 250 } }] }) }); });
+    await p.waitForSelector('.nu-jauge'); await ouvrirFeuille(p); d.ecritures.length = 0;
+    await choisir(p, 'Pain test');
+    await p.waitForSelector('.nu-unites');
+    pb.push(egal([['g', 'tranche*'], ['1', 'tranche'], '= 40 g'], [await pastilles(p), await etat(p), norm(await p.locator('.nu-equiv').textContent())], 'aliment existant sans unité : l\'unité d\'Open Food Facts s\'ouvre d\'office (même produit, mêmes calories)'),
+      egal([['PATCH', 'aliments', { unites: [{ nom: 'tranche', g: 40 }] }]], ecr(d), 'l\'unité est rangée avec l\'aliment'));
+    await p.click('[data-act="retour"]'); const avant = appels.length; await choisir(p, 'Pain test');
+    pb.push(egal(avant, appels.length, 'une seule recherche par aliment'));
+    await ctx.close();
     return pb;
   }
 };

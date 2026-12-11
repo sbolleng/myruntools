@@ -528,6 +528,25 @@
     }
     // Ce qu'on ouvre d'office : la première unité de l'aliment (1), sinon des grammes (100) ou une portion.
     const debutChoix = a => { const u = unitesDe(a)[0]; return u ? { unite: u.nom, quantite: 1 } : { unite: null, quantite: enGrammes(a) ? 100 : 1 }; };
+    // Un aliment donné pour 100 g, sans unité : on cherche le même produit dans Open Food Facts (même nom, même marque, mêmes
+    // calories à 1 kcal près) ; s'il a une portion lisible, elle devient l'unité de l'aliment (une tentative par aliment et par visite).
+    const essayees = new Set();
+    async function uniteDOffice(a) {
+      if (!enGrammes(a) || unitesDe(a).length || essayees.has(a.id) || S.choix.aliment) return;
+      essayees.add(a.id);
+      let trouve = null;
+      try {
+        const produits = await chercherProduits(a.nom.split(' · ')[0], false);
+        trouve = produits.find(p => p.unite && p.nom + (p.marque ? ' · ' + p.marque : '') === a.nom && Math.abs(p.kcal - a.kcal) <= 1);
+      } catch (err) { return; }
+      if (!trouve || unitesDe(a).length) return;
+      const liste = [{ nom: trouve.unite.nom, g: Number(trouve.unite.g) }];
+      const { error } = await sb().from('aliments').update({ unites: liste }).eq('id', a.id);
+      if (error) return console.warn('Nutrition : unité d\'office non rangée', error);
+      a.unites = liste;
+      // L'aliment est encore ouvert, quantité d'office non touchée : il s'ouvre dans son unité.
+      if (S.choix && S.choix.id === a.id && !S.panneau && !S.choix.unite && zoneAjout() && lireQuantite() === S.choix.quantite) { S.choix.unite = liste[0].nom; S.choix.quantite = 1; dessinerAjout(); }
+    }
     // Une unité saisie (nom, poids en g) → { unite } ou { erreur } ; `existantes` : celles de l'aliment.
     function nouvelleUnite(nom, poids, existantes) {
       nom = String(nom).trim();
@@ -732,7 +751,7 @@
       else if (act === 'aujourdhui') changerDeJour(aujourdhui);
       else if (act === 'seance') { const x = S.seances.find(y => y.id === b.dataset.id); if (x) ecranSeance({ seance: x }); }
       else if (act === 'source') { S.source = b.dataset.source; S.msg = ''; dessinerAjout(); }
-      else if (act === 'choisir') { const a = trouver(b.dataset.id); S.choix = Object.assign({ id: a.id }, debutChoix(a)); S.panneau = false; S.msg = ''; dessinerAjout(); }
+      else if (act === 'choisir') { const a = trouver(b.dataset.id); S.choix = Object.assign({ id: a.id }, debutChoix(a)); S.panneau = false; S.msg = ''; dessinerAjout(); uniteDOffice(a); }
       else if (act === 'resultat') {
         const p = S.recherche.resultats[Number(b.dataset.i)];
         const un = p.unite && p.unite.nom && p.unite.g > 0 ? { nom: String(p.unite.nom), g: Number(p.unite.g) } : null;
