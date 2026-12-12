@@ -39,7 +39,7 @@ module.exports = {
     const sansId = e => { const c = { ...e.corps }; delete c.id; return c; };
     const ecr = d => d.ecritures.map(e => [e.methode, e.table, e.corps ? sansId(e) : undefined]);
     const lignes = p => p.evaluate(() => [...document.querySelectorAll('.nu-ligne-nom')].map(x => x.textContent.replace(/\s+/g, ' ')));
-    const pastilles = p => p.evaluate(() => [...document.querySelectorAll('.nu-unites .mrt-pastille')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')));
+    const pastilles = p => p.evaluate(() => [...document.querySelectorAll('.nu-unites:not(.nu-suggestions) .mrt-pastille:not(.nu-unite-plus)')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')));
     const etat = async p => [norm(await p.inputValue('.nu-qte')), norm(await p.locator('.nu-quantite .nu-unite').textContent()).replace(/^[\d,]+ /, '')];
     const ouvrirFeuille = async p => { await p.click('.nu-tuile[data-act="ajout-repas"]'); await p.waitForSelector('.nu-feuille .nu-sources'); };
     const choisir = async (p, nom) => { await p.locator('.nu-source .nu-aliment', { hasText: nom }).click(); await p.waitForSelector('.nu-choix'); };
@@ -128,6 +128,23 @@ module.exports = {
     pb.push(egal(['Six unités au plus.', 0], [await msg(p), d.ecritures.length], 'septième unité : refusée'));
     await ctx.close();
 
+    // ----- Sans unité : la pastille « + Unité » est là, avec des noms proposés d'un toucher -----
+    d = base(); d.aliments.push({ id: ID(5), utilisateur: U, nom: 'Kiwi test', portion: '100 g', kcal: 60, proteines: 1, glucides: 14, lipides: 0.5, favori: false, dernier_usage: '2026-10-20T09:00:00Z' });
+    ({ p, ctx } = await ouvrir(nav, 'nutrition.html', 390, d, {}, {}));
+    await ctx.route('https://world.openfoodfacts.org/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ products: [] }) }));
+    await p.waitForSelector('.nu-jauge'); await ouvrirFeuille(p); await choisir(p, 'Kiwi test');
+    pb.push(egal(['g*', '+ Unité'], await p.evaluate(() => [...document.querySelectorAll('.nu-unites .mrt-pastille')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))), 'aliment sans unité : « g » et « + Unité » visibles à côté de la quantité'));
+    await p.click('.nu-unite-plus'); await p.waitForSelector('.nu-unite-form');
+    pb.push(egal(['pièce', 'c. à café', 'c. à soupe'], await p.evaluate(() => [...document.querySelectorAll('.nu-suggestions .mrt-pastille')].map(b => b.textContent)), 'panneau : trois noms proposés'));
+    await p.click('.nu-suggestions [data-nom="pièce"]');
+    pb.push(egal('pièce', await p.inputValue('.nu-unite-form [name="nom"]'), 'un nom proposé touché : le nom est rempli'));
+    await p.fill('.nu-unite-form [name="poids"]', '75'); d.ecritures.length = 0;
+    await p.click('.nu-feuille [form="nu-unite-form"]'); await p.waitForFunction(() => document.querySelectorAll('.nu-unite-ligne').length === 1);
+    pb.push(egal([['PATCH', 'aliments', { unites: [{ nom: 'pièce', g: 75 }] }]], ecr(d), 'nom proposé et poids saisi : unité rangée'));
+    await p.click('[data-act="retour"]');
+    pb.push(egal([['g', 'pièce*'], ['1', 'pièce'], '= 75 g'], [await pastilles(p), await etat(p), norm(await p.locator('.nu-equiv').textContent())], 'retour : « pièce » choisie'));
+    await ctx.close();
+
     // ----- Aliment libre « pour 100 g », avec une unité -----
     d = base(); ({ p, ctx } = await ouvrir(nav, 'nutrition.html', 390, d, {}, {}));
     await p.waitForSelector('.nu-jauge'); await ouvrirFeuille(p); await p.click('[data-source="libre"]');
@@ -169,7 +186,7 @@ module.exports = {
       { code: '8', product_name: 'Pain test', brands: 'Marque Q', serving_size: '1 slice (40 g)', serving_quantity: 40, nutriments: { 'energy-kcal_100g': 250 } }] }) }); });
     await p.waitForSelector('.nu-jauge'); await ouvrirFeuille(p); d.ecritures.length = 0;
     await choisir(p, 'Pain test');
-    await p.waitForSelector('.nu-unites');
+    await p.waitForSelector('.nu-unites [data-u="tranche"]');
     pb.push(egal([['g', 'tranche*'], ['1', 'tranche'], '= 40 g'], [await pastilles(p), await etat(p), norm(await p.locator('.nu-equiv').textContent())], 'aliment existant sans unité : l\'unité d\'Open Food Facts s\'ouvre d\'office (même produit, mêmes calories)'),
       egal([['PATCH', 'aliments', { unites: [{ nom: 'tranche', g: 40 }] }]], ecr(d), 'l\'unité est rangée avec l\'aliment'));
     await p.click('[data-act="retour"]'); const avant = appels.length; await choisir(p, 'Pain test');
