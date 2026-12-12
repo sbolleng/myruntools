@@ -35,6 +35,23 @@
   // Unités d'un aliment donné pour 100 g (§ 4.6) : { nom, g }, six au plus ; le gramme est toujours là.
   const unitesDe = a => (a && enGrammes(a) && Array.isArray(a.unites) ? a.unites : []);
   const uniteDe = (a, nom) => unitesDe(a).find(u => u.nom === nom) || null;
+  // Poids de référence proposés dans le panneau des unités (spécification § 4.6) : source USDA FoodData Central (SR Legacy), partie
+  // comestible, pièce moyenne ; l'utilisateur les accepte d'un toucher, rien n'est ajouté sans lui. Mots du nom sans accent ni pluriel.
+  const POIDS_REFERENCE = [
+    [['kiwi'], [['pièce', 69]]], [['banane'], [['pièce', 118]]], [['pomme'], [['pièce', 182]]], [['pomme', 'terre'], [['pièce', 213]]], [['orange'], [['pièce', 131]]],
+    [['poire'], [['pièce', 178]]], [['clementine'], [['pièce', 74]]], [['abricot'], [['pièce', 35]]], [['tomate'], [['pièce', 123]]], [['carotte'], [['pièce', 61]]],
+    [['courgette'], [['pièce', 196]]], [['oignon'], [['pièce', 110]]], [['oeuf'], [['pièce', 50]]], [['sucre'], [['c. à café', 4.2]]],
+    [['huile', 'olive'], [['c. à café', 4.5], ['c. à soupe', 13.5]]], [['miel'], [['c. à soupe', 21]]], [['beurre'], [['c. à soupe', 14.2]]], [['sel'], [['c. à café', 6], ['c. à soupe', 18]]]];
+  // Préparations et produits transformés : pas de poids de pièce (« jus d'orange », « compote de pomme »…).
+  const SANS_REFERENCE = ['jus', 'compote', 'confiture', 'puree', 'sauce', 'soupe', 'chips', 'frite', 'biscuit', 'gateau', 'yaourt', 'glace', 'boisson', 'sirop', 'tarte', 'cake', 'salade', 'pate'];
+  // Les poids proposés pour un aliment : la référence dont tous les mots sont dans son nom (la plus précise gagne).
+  function referencesPour(a) {
+    const n = mots(a.nom.split(' · ')[0]);
+    if (n.some(m => SANS_REFERENCE.includes(m))) return [];
+    let meilleure = null;
+    for (const r of POIDS_REFERENCE) if (r[0].every(m => n.includes(m)) && (!meilleure || r[0].length > meilleure[0].length)) meilleure = r;
+    return meilleure ? meilleure[1].map(u => ({ nom: u[0], g: u[1] })) : [];
+  }
   // « 2 pièces » : le pluriel ajoute « s » sauf après s, x, z ; « c. à café » et « c. à soupe » restent tels quels.
   const nomPluriel = (nom, n) => (n > 1 && !/[sxz]$/.test(nom) && !/^c\. à /.test(nom) ? nom + 's' : nom);
 
@@ -345,10 +362,11 @@
     const NOMS_UNITES = ['pièce', 'c. à café', 'c. à soupe']; // noms proposés d'un toucher ; le poids reste à saisir
     // Panneau des unités (54) : les unités de l'aliment choisi, et de quoi en ajouter une.
     function htmlUnites(a) {
-      const us = unitesDe(a);
+      const us = unitesDe(a), refs = referencesPour(a).filter(r => !us.some(x => x.nom.toLowerCase() === r.nom));
       return '<div class="nu-choix"><p class="nu-choix-nom">' + esc(a.nom) + '</p>' +
         (us.length ? '<ul class="nu-lignes nu-unites-liste">' + us.map((x, i) => '<li><div class="nu-unite-ligne"><span>' + esc(x.nom) + ' · ' + virgule(x.g) + ' g</span>' +
           '<button type="button" class="mrt-rond is-petit" data-act="unite-suppr" data-i="' + i + '" aria-label="Supprimer l\'unité ' + esc(x.nom) + '">' + mrtIcone.fermer + '</button></div></li>').join('') + '</ul>' : '<p class="nu-vide">Aucune unité.</p>') +
+        (refs.length ? '<p class="nu-sous-t">Poids de référence · USDA</p><div class="nu-unites">' + refs.map((r, i) => '<button type="button" class="mrt-pastille nu-ref" data-act="unite-ref" data-i="' + i + '">' + esc(r.nom) + ' · ' + virgule(r.g) + ' g</button>').join('') + '</div>' : '') +
         '<div class="nu-unites nu-suggestions">' + NOMS_UNITES.filter(n => !us.some(x => x.nom.toLowerCase() === n)).map(n => '<button type="button" class="mrt-pastille" data-act="unite-nom" data-nom="' + n + '">' + n + '</button>').join('') + '</div>' +
         '<form class="nu-unite-form" id="nu-unite-form" novalidate><div class="nu-grille">' +
         '<label class="nu-champ"><span class="pf-libelle">Nom</span><input class="mrt-champ" name="nom" maxlength="30" placeholder="pièce, c. à café…" autocomplete="off"></label>' +
@@ -739,6 +757,10 @@
       else if (act === 'retour') { if (S.panneau) S.panneau = false; else S.choix = null; S.msg = ''; dessinerAjout(); }
       else if (act === 'unites') { const q = lireQuantite(); if (Number.isFinite(q)) S.choix.quantite = q; S.panneau = true; S.msg = ''; dessinerAjout(); }
       else if (act === 'unite') { S.choix.unite = b.dataset.u || null; S.choix.quantite = S.choix.unite ? 1 : 100; dessinerAjout(); }
+      else if (act === 'unite-ref') {
+        const a = choisi(), r = referencesPour(a).filter(x => !unitesDe(a).some(y => y.nom.toLowerCase() === x.nom))[Number(b.dataset.i)];
+        if (r) { const f = b.closest('.nu-ajout, .mc-ecran').querySelector('.nu-unite-form'); f.nom.value = r.nom; f.poids.value = virgule(r.g); ajouterUnite(f); }
+      }
       else if (act === 'unite-nom') { const f = b.closest('.nu-ajout, .mc-ecran').querySelector('.nu-unite-form'); f.nom.value = b.dataset.nom; f.poids.focus(); }
       else if (act === 'unite-suppr') supprimerUnite(Number(b.dataset.i));
       else if (act === 'pour') {
