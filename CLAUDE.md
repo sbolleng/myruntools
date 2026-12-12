@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : association construite (Mes stats 0.5, composant `association`, évolution 060 à coller) : séances importées en hors plan, « Associer » d'un toucher, « Dissocier ». Avant : spécification Connexion Strava 0.4.
+- Dernier lot : boutons de la stratégie (zone repliée, « Refaire avec l'IA » en lien, carte « Mode course » ; Objectif 3.11) ; fonction `proposer-strategie` à recoller (glucides 60 caractères). Avant : association construite (Mes stats 0.5, évolution 060 à coller).
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
 - Prochaine étape : Connexion Strava (n° 34 : application chez Strava, lettre à Strava, construction) ; FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).
