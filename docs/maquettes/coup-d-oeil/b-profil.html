@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>Maquette B · En un coup d'œil · profil de saison</title>
+<title>Maquette B · En un coup d'œil · profil de saison, avec l'en-tête</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
@@ -12,10 +12,22 @@
 <link rel="stylesheet" href="../../../composants/accueil.css">
 <link rel="stylesheet" href="maquette.css">
 <style>
-  /* B : la saison dessinée comme un profil de course, d'un bord à l'autre (il remplace le filet de l'en-tête) :
-     un sommet par course, sa hauteur selon la distance ; l'avatar sur la pente à aujourd'hui ; le drapeau au sommet du cap. */
-  .b-hero { position: relative; padding-top: 2.6rem; }
-  .b-profil { position: relative; height: 150px; }
+  /* B, retenue le 12 déc. 2026 : l'en-tête garde le cap (39), son bas devient le profil de la saison (37), à la place du filet et du compte à rebours ;
+     puis la navigation (40 : onglets sur ordinateur, « Menu ▾ » sur téléphone), puis le contenu. Un seul J-n par course, dans le profil. */
+  .b-tete { padding-top: 1.5rem; }
+  .b-tete-in { display: flex; justify-content: space-between; gap: 2rem; max-width: 960px; margin: 0 auto; padding: 0 2rem; }
+  .b-titre { font-size: clamp(1.9rem, 4.2vw, 3.1rem); font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: var(--text); }
+  .b-titre em { display: block; font-style: normal; color: var(--accent); }
+  .b-inds { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; margin-top: 1.4rem; }
+  .b-ind { display: flex; flex-direction: column; gap: 0.15rem; }
+  .b-ind b { font-family: 'Space Mono', monospace; font-size: 1.1rem; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .b-ind b small { font-size: 0.8rem; font-weight: 400; color: var(--muted); }
+  .b-ind span { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .b-ind.is-tel { display: none; }
+  .b-droite { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; }
+  .b-marque { display: flex; align-items: center; gap: 0.9rem; }
+  /* Profil : d'un bord à l'autre, il ferme l'en-tête et touche la navigation. */
+  .b-profil { position: relative; height: 150px; margin-top: 3.2rem; }
   .b-profil svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .b-mk { position: absolute; transform: translate(-50%, 50%); width: 9px; height: 9px; border-radius: 50%; background: var(--bg); border: 2px solid var(--muted); box-sizing: border-box; }
   .b-mk.is-proch { width: 14px; height: 14px; border: 3px solid var(--accent); }
@@ -26,70 +38,95 @@
   .b-lab.is-cap { transform: translateX(-88%); text-align: right; padding-bottom: 2.1rem; }
   .b-avatar { position: absolute; width: 2.3rem; height: 2.3rem; transform: translate(-50%, 2px); color: var(--accent); }
   .b-drapeau { position: absolute; width: 1.5rem; height: 1.95rem; transform: translate(-3px, 1px); color: var(--accent); }
-  .b-auj { position: absolute; transform: translate(-50%, 100%); bottom: 0; padding-top: 0.2rem; font-family: 'Space Mono', monospace; font-size: var(--t-micro); color: var(--accent); }
-  /* Deux repères en cartes, côte à côte, même sur téléphone. */
-  .b-cartes { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
-  .b-carte { display: flex; flex-direction: column; gap: 0.2rem; color: var(--text); text-decoration: none; padding: var(--pad-carte); }
-  .b-carte-t { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.15rem; }
-  .b-carte-t b { font-family: 'Space Mono', monospace; font-size: 1.3rem; line-height: 1; color: var(--accent); }
+  /* Navigation sous le profil, collée en haut au défilement. */
+  .b-nav { justify-content: center; padding-top: 0; padding-bottom: 0; }
+  .b-nav .mq-onglets a { padding-top: 0.85rem; padding-bottom: calc(0.85rem - 2px); margin-bottom: -1px; }
+  .b-nav .mq-menu, .b-nav .mrt-gear { display: none; }
+  /* Prochaine course (38) : une carte, toute la carte ouvre la course. */
+  .b-proch { display: flex; flex-direction: column; gap: 0.2rem; color: var(--text); text-decoration: none; }
+  .b-proch .ac-titre { margin-bottom: 0.55rem; }
+  .b-proch .ac-titre .mrt-ico { width: 0.85rem; height: 0.85rem; color: var(--muted); }
   .b-nom { font-size: var(--t-nom); font-weight: 600; }
-  .b-carte.is-cap .b-nom { color: var(--accent); }
   .b-info { font-size: var(--t-second); color: var(--muted); }
-  .b-chif { font-family: 'Space Mono', monospace; font-size: var(--t-second); }
+  .b-chif { margin-top: 0.15rem; font-family: 'Space Mono', monospace; font-size: var(--t-second); }
   .b-chif em { font-style: normal; color: var(--accent); }
-  .b-haut { display: flex; justify-content: flex-end; margin-bottom: 1rem; }
+  main { padding-top: 1.25rem; }
   @media (max-width: 600px) {
-    .b-hero { padding-top: 3rem; }
-    .b-avatar { width: 1.8rem; height: 1.8rem; }
-    .b-carte-t { flex-direction: column; gap: 0.25rem; }
-    .b-lieu { display: none; }
-    .b-profil { height: 92px; }
+    .b-tete { padding-top: 1rem; }
+    .b-tete-in { display: block; padding: 0 0.8rem; }
+    .b-titre { font-size: 1.25rem; letter-spacing: 0; white-space: nowrap; }
+    .b-titre .b-cap { font-weight: 500; color: var(--muted); }
+    .b-titre em { display: inline; }
+    .b-inds { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0.5rem; margin-top: 0.75rem; }
+    .b-ind b { font-size: 0.75rem; }
+    .b-ind b small { display: none; }
+    .b-ind span { font-size: var(--t-micro); }
+    .b-ind.is-tel { display: flex; }
+    .b-marque { display: none; }
+    .b-profil { height: 92px; margin-top: 2.6rem; }
     .b-lab b { font-size: 0.95rem; }
     .b-lab span { display: none; }
-    .b-cartes { gap: 0.6rem; margin-bottom: 0.8rem; }
-    .b-carte { padding: 0.7rem 0.75rem; }
-    .b-carte-t b { font-size: 1.05rem; }
+    .b-lab.is-cap { transform: translateX(calc(-100% - 0.35rem)); padding-bottom: 0.9rem; }
+    .b-avatar { width: 1.8rem; height: 1.8rem; }
+    .b-nav { justify-content: space-between; padding: 0.45rem 0.8rem; }
+    .b-nav .mq-menu, .b-nav .mrt-gear { display: inline-flex; }
+    .b-nav .mrt-gear { margin-left: 0; }
     .b-nom { font-size: var(--t-texte); }
-    .b-info, .b-chif { font-size: var(--t-petit); }
-    .b-haut { margin: 0; }
   }
 </style>
 <script src="maquette.js"></script>
 </head>
-<body class="t-bleu-orange avec-onglets">
-<header class="mq-barre" data-mq="barre"></header>
-<section class="b-hero">
-  <h1 class="mrt-sr">En un coup d'œil</h1>
-  <div class="b-profil" id="profil"></div>
-</section>
-<main>
-  <div class="b-haut"><div class="mq-ajout" data-mq="ajout"></div></div>
-  <div class="b-cartes">
-    <a class="ac-bloc b-carte" href="#">
-      <span class="b-carte-t"><span class="mq-lib">Prochaine course</span><b>J-26</b></span>
-      <span class="b-nom">Trail du Lac</span>
-      <span class="b-info">dim. 15 nov. · 9 h<span class="b-lieu"> · Mont-Clair</span></span>
-      <span class="b-chif">24 km · 650 m D+</span>
-      <span class="b-chif"><em>02:45:00</em></span>
-    </a>
-    <a class="ac-bloc b-carte is-cap" href="#">
-      <span class="b-carte-t"><span class="mq-lib">Cap</span><b>J-311</b></span>
-      <span class="b-nom">Trail des Crêtes</span>
-      <span class="b-info">sam. 28 août 2027</span>
-      <span class="b-chif">60 km · 3 500 m D+</span>
-      <span class="b-chif"><em>Finisher</em></span>
-    </a>
+<body class="t-bleu-orange">
+<header class="b-tete">
+  <div class="b-tete-in">
+    <div>
+      <h1 class="b-titre"><span class="b-cap">Cap sur</span> <em>Trail des Crêtes</em></h1>
+      <div class="b-inds">
+        <div class="b-ind"><b>60 km<small> / 3 500 m D+</small></b><span>Distance</span></div>
+        <div class="b-ind is-tel"><b>3 500 m</b><span>D+</span></div>
+        <div class="b-ind"><b>28 août 2027</b><span>Date</span></div>
+        <div class="b-ind"><b>Finisher</b><span>Objectif</span></div>
+      </div>
+    </div>
+    <div class="b-droite">
+      <div class="b-marque"><span class="mq-app">MyRunTools</span><a class="mrt-gear" href="#" aria-label="Préférences" id="roue"></a></div>
+      <div class="mq-ajout" data-mq="ajout"></div>
+    </div>
   </div>
+  <div class="b-profil" id="profil"></div>
+</header>
+<nav class="mq-barre b-nav" id="nav"></nav>
+<main>
   <div class="mq-grille">
     <div class="mq-col"><section data-mq="aujourdhui"></section></div>
-    <div class="mq-col"><section data-mq="nutrition"></section></div>
+    <div class="mq-col">
+      <a class="ac-bloc b-proch" href="#">
+        <span class="ac-titre"><span>Prochaine course</span><span id="chev"></span></span>
+        <span class="b-nom">Trail du Lac</span>
+        <span class="b-info">dim. 15 nov. · 9 h · Mont-Clair</span>
+        <span class="b-chif">24 km · 650 m D+ · <em>02:45:00</em></span>
+      </a>
+      <section data-mq="nutrition"></section>
+    </div>
   </div>
   <div data-mq="pied"></div>
 </main>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+  // Navigation : les onglets (ordinateur) ; pour le téléphone, « Menu ▾ » et l'engrenage dans la même barre.
+  MQ.barre(document.getElementById('nav'));
+  document.querySelector('#nav .mq-app').remove();
+  document.getElementById('roue').innerHTML = document.querySelector('#nav .mrt-gear').innerHTML;
+  document.getElementById('chev').innerHTML = MQ.DROITE;
+  // Sur téléphone, une seule colonne : Prochaine course, Aujourd'hui, Nutrition.
+  if (matchMedia('(max-width: 600px)').matches) {
+    const col = document.querySelector('.mq-col');
+    col.prepend(document.querySelector('.b-proch'));
+    col.append(document.querySelector('[data-mq="nutrition"]'));
+  }
+
+  // Profil de la saison : un sommet par course (hauteur selon la distance), l'avatar à aujourd'hui, le drapeau au cap.
   const { DEBUT, AUJ, ETAPES, jour } = MQ.saison;
-  // Domaine : 10 jours avant la dernière course courue, 25 jours après le cap (le sommet du cap entier).
   const d0 = jour(DEBUT) - 10, d1 = jour('2027-08-28') + 25, X = d => (jour(d) - d0) / (d1 - d0);
   const pics = ETAPES.map(e => ({ ...e, x: X(e.date), h: 0.8 * e.km / 60, w: e.km > 40 ? 0.04 : 0.02 }));
   const f = x => Math.min(0.96, 0.1 + 0.03 * Math.sin(2 * Math.PI * x * 5.3 + 0.7) + 0.018 * Math.sin(2 * Math.PI * x * 13.1 + 2) +
@@ -100,15 +137,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const aire = a => 'M' + (a[0][0] * 1000) + ',100 L' + a.map(P).join(' L') + ' L' + (a[a.length - 1][0] * 1000) + ',100 Z';
   const trait = a => 'M' + a.map(P).join(' L');
   let h = '<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">' +
-    '<path d="' + aire(reste) + '" fill="var(--surface)"/>' +
-    '<path d="' + aire(fait) + '" fill="var(--surface2)"/>' +
+    '<path d="' + aire(reste) + '" fill="var(--surface)"/><path d="' + aire(fait) + '" fill="var(--surface2)"/>' +
     '<path d="' + trait(reste) + '" fill="none" stroke="var(--border)" stroke-width="2" vector-effect="non-scaling-stroke"/>' +
     '<path d="' + trait(fait) + '" fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>';
   const at = (x, y) => 'left:' + (x * 100) + '%;bottom:' + (y * 100) + '%';
   for (const p of pics) {
     const y = f(p.x);
     if (p.cls === 'is-cap') h += '<span class="b-drapeau" style="' + at(p.x, y) + '">' + MQ.DRAPEAU + '</span><span class="b-lab is-cap" style="' + at(p.x, y) + '"><b>J-311</b><span>Trail des Crêtes · 28 août</span></span>';
-    else if (p.cls !== 'is-fait') h += '<span class="b-mk ' + p.cls + '" style="' + at(p.x, y) + '"></span>';
+    else h += '<span class="b-mk ' + p.cls + '" style="' + at(p.x, y) + '"></span>';
     if (p.cls === 'is-proch') h += '<span class="b-lab" style="' + at(p.x, y) + '"><b>J-26</b><span>Trail du Lac · 15 nov.</span></span>';
     if (p.cls === '' || p.cls === 'is-obj') h += '<span class="b-lab" style="' + at(p.x, y) + '"><span>' + p.nom + ' · ' + p.court + '</span></span>';
   }
