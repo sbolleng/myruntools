@@ -351,4 +351,11 @@ const sansInsecable = x => JSON.stringify(x).replace(/[\u00a0\u202f]/g, ' ');
 const egal = (attendu, obtenu, quoi) => (sansInsecable(attendu) === sansInsecable(obtenu) ? null : quoi + ' : attendu ' + JSON.stringify(attendu) + ', obtenu ' + JSON.stringify(obtenu));
 const DOSSIER = __dirname; // dossier du banc : captures/ s'y range
 
-module.exports = { chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };
+// Comme ouvrir, puis les zones de la page d'une course dépliées : à l'arrivée elles sont toutes repliées, les contrôles qui agissent dans une zone la déplient d'abord.
+const deplier = p => p.evaluate(() => document.querySelectorAll('details.pc-cellule').forEach(d => { d.open = true; }));
+async function ouvrirDeplie(...a) {
+  const r = await ouvrir(...a);
+  await deplier(r.p);
+  return r;
+}
+module.exports = { ouvrirDeplie, deplier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };

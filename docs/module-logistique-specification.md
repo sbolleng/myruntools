@@ -1,6 +1,6 @@
 # Logistique d'une course · spécification fonctionnelle
 
-Version 0.11 · 7 décembre 2026 · [Retour au sommaire](README.md) · Carte des logements : un bandeau discret de 110 px, inerte, qui s'agrandit en plein écran avec la liste des logements.
+Version 0.12 · 12 décembre 2026 · [Retour au sommaire](README.md) · Page de la course : Logistique repliée à l'arrivée, comme les autres zones.
 
 ## 1. Rôle
 
@@ -32,7 +32,7 @@ Maquette : [`docs/maquettes/logistique.html`](maquettes/logistique.html) (A édi
 
 Le bloc a **exactement la même présentation** sur la page de la course et dans la fiche « Modifier la course » : mêmes cartes, mêmes titres, mêmes filets. Il est modifiable aux deux endroits :
 
-- **Page de la course** : chaque carte se déplie par son crayon, avec son « Annuler · Enregistrer » (une seule carte dépliée à la fois, donc un seul bouton principal) ; le matos s'enregistre aussitôt. Le bloc est ouvert d'office quand il contient quelque chose.
+- **Page de la course** : chaque carte se déplie par son crayon, avec son « Annuler · Enregistrer » (une seule carte dépliée à la fois, donc un seul bouton principal) ; le matos s'enregistre aussitôt. Le bloc est replié à l'arrivée sur la page, comme les autres zones (« vide » s'il ne contient rien).
 - **Fiche** : tout part avec « Enregistrer » de la fiche ; une carte dépliée a « Replier » à la place de « Annuler · Enregistrer ». Les non retenus n'apparaissent que dans la fiche, regroupés (« Non retenus (n) »).
 
 ```
@@ -132,7 +132,7 @@ Règles d'accès : chaque ligne appartient à l'utilisateur. **Le partage en lec
 
 Banc d'essai, groupe `logistique` : course « Trail des Gorges » (dossard 58 €, départ connu, Notes remplies), catalogue de cinq articles, deux équipements ; Photon et le plan OpenStreetMap simulés.
 
-1. Page de la course : Logistique ouverte d'office ; titres Logement, Transport, Matériel, Notes complémentaires ; « Ajouter » sous Logement et Transport.
+1. Page de la course : Logistique repliée ; dépliée d'un toucher : titres Logement, Transport, Matériel, Notes complémentaires ; « Ajouter » sous Logement et Transport.
 2. Page, « Ajouter un logement » : une carte dépliée, en Option, un seul bouton principal ; « rue des Crê » : deux propositions, la plus proche d'abord, « à 1 km du départ » ; Entrée choisit ; « Enregistrer » range le logement.
 3. Logement sans nom : « Indique le nom du logement. » ; second logement (adresse à la main) : coordonnées cherchées ; les deux options en cartes en tirets, plus de ligne « en option ».
 4. Carte : un drapeau, deux maisons ; survol d'un logement : son repère s'allume.

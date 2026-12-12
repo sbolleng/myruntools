@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : boutons de la stratégie (zone repliée, « Refaire avec l'IA » en lien, carte « Mode course » ; Objectif 3.11) ; fonction `proposer-strategie` recollée (glucides 60 caractères). Avant : association construite (Mes stats 0.5, évolution 060 passée).
+- Dernier lot : zones de la page d'une course toutes repliées à l'arrivée (Objectif 3.4) ; avant : boutons de la stratégie (zone repliée, « Refaire avec l'IA » en lien, carte « Mode course » ; Objectif 3.11) (fonction recollée) ; association construite (Mes stats 0.5).
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
 - Prochaine étape : Connexion Strava (n° 34 : application chez Strava, lettre à Strava, construction) ; FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).

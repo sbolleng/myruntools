@@ -163,12 +163,12 @@ module.exports = {
     await vue(p, 'surveiller');
     await p.click('.cs-site[href]');
     pb.push(egal(0, await p.locator('.fc-fiche').count(), 'le lien « Site officiel » n\'ouvre pas la fiche'));
-    const ouverts = () => p.evaluate(() => ({ ferme: document.querySelectorAll('.mc-panneau details.pc-cellule:not([open]):not(.is-vide), .mc-panneau details.is-montre:not([open]):not(.is-vide)').length,
+    const ouverts = () => p.evaluate(() => ({ ouvert: document.querySelectorAll('.mc-panneau details.pc-cellule[open], .mc-panneau details.is-montre[open]').length, ferme: document.querySelectorAll('.mc-panneau details.pc-cellule:not([open]):not(.is-vide), .mc-panneau details.is-montre:not([open]):not(.is-vide)').length,
       vides: [...document.querySelectorAll('.mc-panneau details.is-vide')].filter(d => !d.open && /Non renseigné/.test(d.textContent)).length, total: document.querySelectorAll('.mc-panneau details.pc-cellule, .mc-panneau details.is-montre').length }));
     await p.locator('.cs-carte').nth(0).click(); await p.waitForSelector('.mc-panneau .pc-titre');
     pb.push(egal(['Marathon de la Baie', 0], [await t(p, '.pc-titre'), await p.locator('.fc-fiche').count()], 'toucher la carte : la page de la course, pas la fiche'));
     let ov = await ouverts();
-    pb.push(egal([0, true, true], [ov.ferme, ov.total > 0, ov.vides > 0], 'page ouverte depuis Courses : blocs renseignés ouverts, blocs vides affichés fermés (« Non renseigné »)'));
+    pb.push(egal([0, true, true], [ov.ouvert, ov.total > 0, ov.vides > 0], 'page ouverte depuis Courses : toutes les zones repliées à l\'arrivée, blocs vides affichés (« Non renseigné »)'));
     // Rond « Ajouter à l'agenda » à droite de la date : un fichier .ics.
     const [tel] = await Promise.all([p.waitForEvent('download'), p.click('[data-ob="agenda"]')]);
     const ics = require('fs').readFileSync(await tel.path(), 'utf8');
@@ -180,7 +180,7 @@ module.exports = {
     await vue(p, 'courue');
     await p.locator('.cs-carte').nth(0).click(); await p.waitForSelector('.mc-panneau .pc-titre');
     ov = await ouverts();
-    pb.push(egal(['Semi de San Sebastián', 0], [await t(p, '.pc-titre'), ov.ferme], 'course courue : sa page, Résultat, Montre et blocs renseignés ouverts'));
+    pb.push(egal(['Semi de San Sebastián', 0], [await t(p, '.pc-titre'), ov.ouvert], 'course courue : sa page, Résultat visible, Montre et zones repliées à l\'arrivée'));
     await p.click('[data-ob="fermer"]'); await pause();
     // Le crayon de la page ouvre la fiche de modification.
     await vue(p, 'surveiller');
