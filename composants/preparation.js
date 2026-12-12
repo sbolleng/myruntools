@@ -646,7 +646,7 @@
       '<p class="fc-libelle">' + esc(TYPES[s.type] || '') + ' · ' + esc(jourPrevu) + '</p>' +
       '<h2 class="cal-retour-nom" id="cal-retour-nom">' + esc(nom.charAt(0).toUpperCase() + nom.slice(1)) + '</h2>' +
       (detail ? '<p class="cal-retour-detail">' + esc(detail.charAt(0).toUpperCase() + detail.slice(1)) + '</p>' : '') + '<p class="cal-msg" role="alert"></p>' +
-      '<form class="cal-ecran" novalidate>' + (aVenir ? '<div class="cal-champ cal-jour-fait"><span>Faite</span>' +
+      '<form class="cal-ecran" novalidate><div class="cal-strava" hidden></div>' + (aVenir ? '<div class="cal-champ cal-jour-fait"><span>Faite</span>' +
         pastilles('jour_fait', [[aujourdhui, 'Aujourd\'hui'], [s.date, jourPrevu.charAt(0).toUpperCase() + jourPrevu.slice(1)]], aujourdhui).replace('data-groupe="jour_fait"', 'data-groupe="jour_fait" data-requis') + '</div>' : '') +
         '<div class="cal-bloc">' + champsRetour(s) + '</div><div class="cal-bloc">' + realiseHtml(s, true) + '</div><div class="cal-bloc">' + champCommentaire(s) + '</div>' +
       '<div class="mc-pied"><button type="submit" class="mrt-btn is-principal">Enregistrer</button></div></form></div></div>';
@@ -677,9 +677,51 @@
     };
     f.addEventListener('input', majAllure); majAllure();
     voile.querySelector('.mc-panneau').focus({ preventScroll: true });
+    // Ta séance sur Strava (Mes stats, § 6.1, 52 à 54) : les séances hors plan importées à 3 jours au plus, la plus probable choisie ;
+    // le réalisé vient alors d'elle (en lecture) ; « Saisir à la main » rend les champs. Rien à proposer : la feuille d'avant.
+    let liste = [], choisie = null;
+    const CHAMPS = { duree_reelle: x => (x.duree_reelle_s ? window.mrtFormat.duree(x.duree_reelle_s) : ''), distance_reelle: x => (x.distance_reelle_km != null ? String(x.distance_reelle_km).replace('.', ',') : ''),
+      denivele_reel: x => (x.denivele_reel_m != null ? String(x.denivele_reel_m) : ''), fc_moyenne: x => (x.fc_moyenne != null ? String(x.fc_moyenne) : ''), fc_max: x => (x.fc_max != null ? String(x.fc_max) : '') };
+    const avant = {}; Object.keys(CHAMPS).forEach(k => { avant[k] = f[k].value; });
+    const appliquer = id => {
+      choisie = liste.find(h => h.id === id) || null;
+      f.querySelectorAll('.cal-strava .ps-choix').forEach(b => { const on = b.dataset.id === (choisie ? choisie.id : ''); b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
+      Object.keys(CHAMPS).forEach(k => { f[k].value = choisie ? CHAMPS[k](choisie) : avant[k]; f[k].readOnly = !!choisie; });
+      if (choisie && (choisie.fc_moyenne != null || choisie.fc_max != null)) { f.querySelector('[data-fc]').hidden = true; f.querySelector('.cal-fc').hidden = false; }
+      majAllure();
+    };
+    if (window.mrtAssociation && s.origine !== 'import') window.mrtAssociation.aCocher(ctx, s).then(l => {
+      liste = l;
+      if (!liste.length || !voile.isConnected) return;
+      const A = window.mrtAssociation, z = f.querySelector('.cal-strava');
+      z.innerHTML = '<p class="fc-libelle">Ta séance sur Strava</p><div class="ps-groupe-l" role="radiogroup">' + liste.map(h => {
+        const det = [A.km(h), A.duree(h)].filter(Boolean).join(' · ');
+        return '<button type="button" class="ps-choix" role="radio" aria-checked="false" data-id="' + esc(h.id) + '"><span class="ps-choix-t">' + esc(A.DATE(h.date) + ' · ' + h.libelle) +
+          (det ? '<small>' + esc(det) + '</small>' : '') + '</span><i aria-hidden="true">✓</i></button>';
+      }).join('') + '<button type="button" class="ps-choix" role="radio" aria-checked="false" data-id=""><span class="ps-choix-t">Saisir à la main</span><i aria-hidden="true">✓</i></button></div>';
+      z.hidden = false;
+      z.querySelectorAll('.ps-choix').forEach(b => b.addEventListener('click', () => appliquer(b.dataset.id)));
+      appliquer(liste[0].id);
+    });
     f.addEventListener('submit', async e => {
       e.preventDefault();
       const m = voile.querySelector('.cal-msg');
+      // Séance Strava choisie : elle est associée (réalisé, activité), puis le retour s'enregistre ; son réalisé ne part pas à l'IA.
+      if (choisie) {
+        const champs = lire();
+        if (!champs.ressenti) return void (m.textContent = 'Note ton effort perçu pour enregistrer la séance faite.');
+        ['sensations', 'douleur', 'douleur_ou', 'commentaire'].forEach(k => { if (champs[k] == null && choisie[k] != null) delete champs[k]; }); // un retour déjà saisi sur la séance Strava la suit
+        const jf = f.querySelector('[data-groupe="jour_fait"] [aria-pressed="true"]');
+        if (jf && jf.dataset.val !== s.date) Object.assign(champs, { date: jf.dataset.val, date_prevue: datePrevue(s, jf.dataset.val) });
+        if (!await window.mrtAssociation.associer(s, choisie)) return void (m.textContent = 'Enregistrement impossible pour l\'instant.');
+        const { error } = await window.mrtSupabase.from('seances').update(champs).eq('id', s.id);
+        if (error) { m.textContent = 'Enregistrement impossible pour l\'instant.'; console.warn(error); return; }
+        range = true;
+        if (ctx.actualiser) await ctx.actualiser();
+        const sansReel = Object.assign({}, s, champs, { realise_provenance: choisie.realise_provenance || 'export' });
+        if (analysable(s, champs)) analyseDans(voile, ctx, sansReel, fermer); else fermer();
+        return;
+      }
       // Réalisé : mêmes bornes que dans la fenêtre de la séance ; envoyé s'il y en a un (ou s'il y en avait un).
       const dureeR = hms(f.duree_reelle.value), distR = nombre(f.distance_reelle.value), denivR = nombre(f.denivele_reel.value), fcM = nombre(f.fc_moyenne.value), fcX = nombre(f.fc_max.value);
       if (erreurDuree(dureeR, 'réalisée')) return void (m.textContent = erreurDuree(dureeR, 'réalisée'));
@@ -1054,8 +1096,6 @@
       root.addEventListener('drop', e => { const c = cible(e); if (!c || !glisse) return; e.preventDefault(); const id = glisse; glisse = null; nettoyer(); deplacer(ctx, id, c.dataset.jour || c.dataset.jourLigne); });
     }
     root.addEventListener('click', e => {
-      const refus = e.target.closest('[data-refuser]');
-      if (refus && window.mrtAssociation) return void window.mrtAssociation.refuser(ctx, refus.dataset.refuser);
       const assoc = e.target.closest('[data-associer]');
       if (assoc && window.mrtAssociation) return void window.mrtAssociation.agir(ctx, assoc.dataset.associer, assoc.dataset.avec);
       const ajout = e.target.closest('[data-ajout]'), edit = e.target.closest('[data-edit]'), prep = e.target.closest('[data-preparer]');

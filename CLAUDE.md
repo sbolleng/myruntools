@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Nutrition, unités d'un aliment (« + Unité » visible, unité d'office d'Open Food Facts, 18 poids de référence USDA validés ; évolution 061 passée). Avant : association plus naturelle (Mes stats 0.6, évolution 063).
+- Dernier lot : association en cochant (Mes stats 0.7 : la feuille « Effort et sensations » propose d'abord les séances Strava à 3 jours près ; analyse sans le réalisé Strava ; carte hors plan distincte, « FAITE » au lieu du texte barré). Avant : Nutrition, unités d'un aliment (évolution 061 passée).
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
 - Prochaine étape : Connexion Strava (n° 34 : essai réel de l'association, lettre à Strava) ; FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).
