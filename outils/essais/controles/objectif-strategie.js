@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : un groupe par fonction, tiré du jeu d'essai de la spécification.
-const { chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
+const { ouvrirDeplie, deplier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
 
 module.exports = {
   // Objectif : la page d'une course en modale (module-objectif-specification.md, § 3.4 et § 10).
@@ -99,7 +99,7 @@ module.exports = {
 
     // 1. Trail des Gorges : ravitaillements, bouton sous la stratégie ; la proposition, puis « OK ».
     let d = copie();
-    let { p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(3), 1200, d, {}, PARIS);
+    let { p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(3), 1200, d, {}, PARIS);
     await p.waitForSelector('.pc-titre');
     let e = await etat(p);
     pb.push(egal({ ravitos: 'Ravitaillements km 12 · 25 · 38', strategie: 'Stratégie de courseRefaire avec l\'IAStratégie complètePartir prudemment jusqu\'au premier ravitaillement.', bouton: ['Refaire avec l\'IA', false, false], msg: '', proposition: false, parcours: true },
@@ -130,7 +130,7 @@ module.exports = {
     // 2. Compte non pilote, panne : message, stratégie inchangée.
     for (const [rep, msg] of [[{ status: 403, body: { code: 'reserve' } }, 'Réservé aux comptes pilotes pour l\'instant.'], [{ status: 429, body: { code: 'plafond', prochaine: '2026-11-01' } }, 'Plus de proposition de stratégie ce mois-ci : la prochaine le 1er du mois prochain.'], [{ status: 502, body: { code: 'ia' } }, 'La proposition n\'a pas abouti. Réessaie dans un moment.']]) {
       d = copie(rep);
-      ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(3), 1200, d, {}, PARIS));
+      ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(3), 1200, d, {}, PARIS));
       await p.waitForSelector('[data-st="proposer"]');
       await p.click('[data-st="proposer"]');
       // Espaces insécables posés par la typographie du site : comparés comme des espaces simples.
@@ -142,11 +142,11 @@ module.exports = {
 
     // 3. Course courue : pas de bouton ; course sans format : bouton grisé et message.
     const courue = db.courses.find(c => c.etat === 'courue').id;
-    ({ p, ctx } = await ouvrir(nav, 'course.html?id=' + courue, 1200, copie(), {}, PARIS));
+    ({ p, ctx } = await ouvrirDeplie(nav, 'course.html?id=' + courue, 1200, copie(), {}, PARIS));
     await p.waitForSelector('.pc-titre');
     pb.push(egal(0, await p.locator('[data-st="proposer"]').count(), 'course courue : pas de bouton'));
     await ctx.close();
-    ({ p, ctx } = await ouvrir(nav, 'course.html?id=' + id(2), 1200, copie(), {}, PARIS));
+    ({ p, ctx } = await ouvrirDeplie(nav, 'course.html?id=' + id(2), 1200, copie(), {}, PARIS));
     await p.waitForSelector('.pc-titre');
     e = await etat(p);
     pb.push(egal([['Proposer une stratégie', true, false], 'Indique d\'abord la distance et le format de la course.', null], [e.bouton, e.msg, e.ravitos], 'Corrida de Noël sans format : bouton grisé, message ; pas de ravitaillements'));
@@ -154,7 +154,7 @@ module.exports = {
 
     // 4. Fiche d'édition : « Ravitaillements (km) » dans Parcours.
     d = copie();
-    ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(3), 1200, d, {}, PARIS));
+    ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(3), 1200, d, {}, PARIS));
     await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche');
     await ouvrirBloc(p, 'parcours');
     const lib = await p.evaluate(() => { const c = document.getElementById('fc-ravitaillements_km'); return [c.closest('.fc-champ').querySelector('label').textContent.trim(), c.value, c.getAttribute('placeholder')]; });
@@ -168,13 +168,13 @@ module.exports = {
     await p.click('.fc-plein');
     await p.waitForSelector('.fc-fiche', { state: 'detached' });
     pb.push(egal([10, 20.5, 30], d.courses.find(c => c.id === id(3)).ravitaillements_km, 'fiche : « 10; 20,5, 30 » rangé'));
-    await p.waitForSelector('.pc-ravitos');
+    await deplier(p); await p.waitForSelector('.pc-ravitos');
     pb.push(egal('Ravitaillements km 10 · 20,5 · 30', (await p.textContent('.pc-ravitos')).replace(/\s+/g, ' ').trim(), 'page : les nouveaux ravitaillements'));
     pb.push(egal([], erreurs, 'fiche, ravitaillements, erreurs JavaScript'));
     await ctx.close();
 
     // 5. Tracé en tronçons : une montée de 200 m sur 2 km, puis la descente.
-    ({ p, ctx } = await ouvrir(nav, 'course.html?id=' + id(3), 1200, copie(), {}, PARIS));
+    ({ p, ctx } = await ouvrirDeplie(nav, 'course.html?id=' + id(3), 1200, copie(), {}, PARIS));
     await p.waitForSelector('.pc-titre');
     const tr = await p.evaluate(() => {
       const pts = [];
@@ -186,7 +186,7 @@ module.exports = {
     await ctx.close();
 
     // 6. Téléphone : la proposition sur toute la largeur, rien ne dépasse.
-    ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(3), 390, copie(), {}, PARIS));
+    ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(3), 390, copie(), {}, PARIS));
     await p.waitForSelector('[data-st="proposer"]');
     await p.click('[data-st="proposer"]');
     await p.waitForSelector('.st-proposition:not([hidden])');
@@ -212,7 +212,7 @@ module.exports = {
 
     // 1. Page de la course : le bouton « Mode course » est là d'emblée (à droite du titre), le texte complet replié ; au premier toucher, le résumé est préparé
     //    (envoyé à la fonction, rangé avec son empreinte, sans aperçu ni OK), le digest apparaît et l'écran s'ouvre.
-    let { p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(1), 390, d, {}, quand('2026-11-14T18:00:00+01:00'));
+    let { p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(1), 390, d, {}, quand('2026-11-14T18:00:00+01:00'));
     await p.waitForSelector('[data-st="mode-course"]');
     pb.push(egal([0, 0, 1, false], [await p.locator('[data-st="resumer"]').count(), await p.locator('.st-digest').count(), await p.locator('.pc-mode-course [data-st="mode-course"]').count(),
       await p.evaluate(() => document.querySelector('.pc-st-complet').open)], 'stratégie sans résumé : « Ouvrir le mode course » dans sa carte, ni « Préparer », ni digest, texte complet replié'));
@@ -226,7 +226,7 @@ module.exports = {
 
     // 1 bis. Ordinateur : la fenêtre de la taille d'un téléphone sur un fond assombri ; Échap la ferme.
     const deja = JSON.parse(JSON.stringify(db)); deja.courses.find(c => c.id === id(1)).strategie_course = Object.assign({ source: '0' }, RESUME);
-    ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(1), 1280, deja, {}, quand('2026-11-14T18:00:00+01:00')));
+    ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(1), 1280, deja, {}, quand('2026-11-14T18:00:00+01:00')));
     await p.waitForSelector('[data-st="mode-course"]');
     await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco');
     pb.push(egal([true, 390, 1], await p.evaluate(() => { const m = document.querySelector('.mco'), r = m.getBoundingClientRect(); return [m.classList.contains('mco-fenetre'), Math.round(r.width), document.querySelectorAll('.mco-fond').length]; }),
@@ -238,7 +238,7 @@ module.exports = {
     // 1 ter. Résumé à jour : le digest dans la carte « Mode course ». Un seul passage (l'arrivée) : pas de tableau, mais eau, glucides et consigne ; avec une stratégie, « Refaire avec l'IA » est un lien.
     const emp = t => { let h = 5381; for (const ch of String(t || '')) h = ((h << 5) + h + ch.charCodeAt(0)) | 0; return String(h >>> 0); };
     const un = JSON.parse(JSON.stringify(db)); un.courses.find(c => c.id === id(1)).strategie_course = { source: emp(lac.strategie), passages: [{ km: 24, nom: 'Arrivée', temps: '2:38' }], eau_ml_h: 475, glucides: '40 à 60 g par heure, toutes les 20-30 min', consigne: 'Pars à 7:00 par km' };
-    ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(1), 1200, un, {}, quand('2026-11-14T18:00:00+01:00')));
+    ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(1), 1200, un, {}, quand('2026-11-14T18:00:00+01:00')));
     await p.waitForSelector('.pc-mode-course .st-digest');
     pb.push(egal([0, true, 'Refaire avec l\'IA', 'mrt-lien', 0, 1], await p.evaluate(() => { const b = document.querySelector('[data-st="proposer"]');
       return [document.querySelectorAll('.st-digest .st-passages').length, /475 ml par heure/.test(document.querySelector('.st-digest').textContent) && /40 à 60 g par heure, toutes les 20-30 min/.test(document.querySelector('.st-digest').textContent),
@@ -250,7 +250,7 @@ module.exports = {
     //    Résumé fait d'après un autre texte : il est refait au toucher (une seule fois).
     const avec = JSON.parse(JSON.stringify(db)); avec.persister = true; avec.ecritures = []; avec.appels = []; avec.relais = corps => { avec.appels.push(corps); return { status: 200, body: RESUME }; };
     avec.courses.find(c => c.id === id(1)).strategie_course = Object.assign({ source: 'autre' }, RESUME);
-    ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(1), 390, avec, {}, quand('2026-11-15T10:27:15+01:00')));
+    ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(1), 390, avec, {}, quand('2026-11-15T10:27:15+01:00')));
     await p.waitForSelector('[data-st="mode-course"]');
     pb.push(egal(0, await p.locator('.st-digest').count(), 'stratégie changée depuis le résumé : pas de digest périmé'));
     await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco');
@@ -274,20 +274,20 @@ module.exports = {
 
     // 3. Mise à jour impossible (plafond) : sans ancien résumé, le message et pas d'écran ; avec un ancien résumé, c'est lui qui s'ouvre.
     const plaf = JSON.parse(JSON.stringify(db)); plaf.relais = () => ({ status: 429, body: { code: 'plafond' } });
-    ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(1), 390, plaf, {}, quand('2026-11-14T18:00:00+01:00')));
+    ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(1), 390, plaf, {}, quand('2026-11-14T18:00:00+01:00')));
     await p.waitForSelector('[data-st="mode-course"]'); await p.click('[data-st="mode-course"]');
     for (let i = 0; i < 80 && !/Plus de résumé/.test(await p.textContent('.st-msg-resume')); i++) await p.waitForTimeout(100);
     pb.push(egal([0, true], [await p.locator('.mco').count(), /Plus de résumé ce mois-ci/.test(await p.textContent('.st-msg-resume'))], 'plafond atteint, pas de résumé : message, pas d\'écran'));
     await ctx.close();
     const ancien = JSON.parse(JSON.stringify(plaf)); ancien.courses.find(c => c.id === id(1)).strategie_course = Object.assign({ source: 'autre' }, RESUME);
-    ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(1), 390, ancien, {}, quand('2026-11-15T09:30:00+01:00')));
+    ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(1), 390, ancien, {}, quand('2026-11-15T09:30:00+01:00')));
     await p.waitForSelector('[data-st="mode-course"]'); await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco');
     pb.push(egal(4, await p.locator('.mco-passage').count(), 'plafond atteint, ancien résumé : il s\'ouvre quand même'));
     await ctx.close();
 
     // 4. Le jour de la course, En un coup d'œil : « C'est aujourd'hui » porte le mode course dans la carte, sans bouton ; « Plein écran » ouvre l'écran.
     const jourJ = JSON.parse(JSON.stringify(db)); jourJ.courses.find(c => c.id === id(1)).strategie_course = Object.assign({ source: 'autre' }, RESUME);
-    ({ p, ctx, erreurs } = await ouvrir(nav, 'index.html', 1200, jourJ, { 'mrt-jourj': id(1) + '|2026-11-15' }, quand('2026-11-15T10:27:15+01:00')));
+    ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'index.html', 1200, jourJ, { 'mrt-jourj': id(1) + '|2026-11-15' }, quand('2026-11-15T10:27:15+01:00')));
     await p.waitForSelector('.ac-mode-course.mco .mco-passage');
     pb.push(egal(['C\'est aujourd\'hui', 4, 0], [(await p.textContent('[data-bloc="prochaine"] .ac-titre span')).trim(), await p.locator('.ac-mode-course .mco-passage').count(),
       await p.locator('.ac-mode-course [data-st="mode-course"]').count()], 'jour J : « C\'est aujourd\'hui », les quatre passages dans la carte, pas de bouton'));
@@ -296,7 +296,7 @@ module.exports = {
     await ctx.close();
 
     // 4 bis. La veille : la carte reste « Prochaine course », sans mode course.
-    ({ p, ctx, erreurs } = await ouvrir(nav, 'index.html', 1200, jourJ, { 'mrt-jourj': id(1) + '|2026-11-14' }, quand('2026-11-14T10:27:15+01:00')));
+    ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'index.html', 1200, jourJ, { 'mrt-jourj': id(1) + '|2026-11-14' }, quand('2026-11-14T10:27:15+01:00')));
     await p.waitForTimeout(800);
     pb.push(egal(0, await p.locator('.ac-mode-course').count(), 'la veille : pas de mode course dans la carte'));
     await ctx.close();

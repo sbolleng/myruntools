@@ -694,7 +694,7 @@
   }
 
   // ===================== Page de la course =====================
-  // Le bloc Logistique est ouvert d'office quand il contient quelque chose (logement, transport, matos ou notes).
+  // Le bloc Logistique est replié à l'arrivée sur la page, comme les autres zones ; « vide » (ni logement, transport, matos ni notes) s'il ne contient rien.
   function html(c) {
     return '<details class="pc-cellule mrt-deroule lg-cellule" id="logistique" data-lg="' + esc(c.id) + '"><summary>' + window.mrtIcone.chevron + 'Logistique</summary>' +
       '<div class="pc-corps lg-corps"></div></details>';
@@ -702,11 +702,10 @@
   function brancher(el, c) {
     const cellule = el.querySelector('#logistique');
     if (!cellule) return;
-    const premier = el.dataset.lgVu !== c.id;
     el.dataset.lgVu = c.id;
     const b = bloc(cellule.querySelector('.lg-corps'), c, 'page');
     // Vide (ni logement, transport, matériel ni notes) : replié et marqué « vide », comme les autres blocs sans contenu, même ouverte depuis la page Courses.
-    b.pret.then(() => { const plein = !!(b.a() || c.logistique); cellule.classList.toggle('is-vide', !plein); if (premier && plein) cellule.open = true; });
+    b.pret.then(() => { const plein = !!(b.a() || c.logistique); cellule.classList.toggle('is-vide', !plein); });
   }
   function edition(zone, c) { return bloc(zone, c, 'fiche'); }
 

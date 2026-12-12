@@ -263,6 +263,7 @@ module.exports = {
     await p.waitForSelector('.mc-voile .pc-titre');
     const vuJ = await p.evaluate(() => localStorage.getItem('mrt-jourj'));
     pb.push(egal([true, id(1) + '|2026-11-14'], [/Trail du Lac/.test(await p.textContent('.mc-voile .pc-titre')), vuJ], 'Jour J, la veille à 12 h : la page de la course s\'ouvre d\'office, retenue sur l\'appareil'));
+    pb.push(egal(0, await p.locator('.mc-panneau details.pc-cellule[open]').count(), 'Jour J : la page ouverte d\'office a toutes ses zones repliées, comme à chaque arrivée'));
     await p.click('.mc-voile [data-ob="fermer"]'); await p.waitForSelector('.mc-voile', { state: 'detached' });
     pb.push(egal('JOUR J Trail du Lac · Le Tour du Lac', (await p.innerText('.ac-jourj')).replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^Jour J/i, 'JOUR J'), 'la croix ramène à la page ; la ligne « Jour J » en tête d\'Aujourd\'hui'));
     await p.click('.ac-jourj a'); await p.waitForSelector('.mc-voile .pc-titre');

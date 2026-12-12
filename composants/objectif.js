@@ -404,13 +404,11 @@
     if (window.mrtStrategie) window.mrtStrategie.brancher(el, c, ctx, async () => { parcoursOuvert = c.id; if (ctx.actualiser) await ctx.actualiser(); });
     if (parcoursOuvert === c.id && !c.gpx) { parcoursOuvert = null; parcours.open = true; }
     else if (parcoursOuvert === c.id && c.gpx) { parcoursOuvert = null; parcours.open = true; T.dessiner(parcours.querySelector('.tr-zone'), c); }
-    // Parcours renseigné (tracé GPX ou stratégie) : ouvert d'emblée, à l'ouverture de la course (les autres textes restent repliés).
-    // Course courue sans tracé : Parcours reste refermé (le bouton d'import s'y trouve), même avec une stratégie.
-    else if ((c.gpx || (c.strategie && c.etat !== 'courue')) && el.dataset.pcOuvert !== c.id) { parcours.open = true; } // le tracé se dessine à l'ouverture (toggle)
+    // À l'arrivée sur la page, Parcours reste replié comme les autres zones, renseigné ou non (il ne s'ouvre seul qu'après une action de sa part : import du tracé, stratégie rangée).
     el.dataset.pcOuvert = c.id;
   }
 
-  // Tous les textes repliés à l'ouverture, sur ordinateur comme sur téléphone, sauf Parcours quand il est renseigné.
+  // Toutes les zones repliées à l'arrivée sur la page d'une course, sur ordinateur comme sur téléphone, quelle que soit la page d'origine et le jour.
   const telephone = window.matchMedia('(max-width: 600px)');
   let replier = null;
   function replierCellules(el) {
@@ -422,19 +420,11 @@
     telephone.addEventListener('change', regler);
   }
 
-  // Ouverte depuis la page Courses (ctx.toutOuvert) : les blocs renseignés sont ouverts à l'ouverture de la course, les vides
-  // affichés fermés.
-  function toutOuvrir(el, ctx, premier) {
-    if (!ctx || !ctx.toutOuvert || !premier) return;
-    el.querySelectorAll('details.pc-cellule:not(.is-vide):not(.lg-cellule), details.is-montre:not(.is-vide)').forEach(d => { d.open = true; });
-  }
-
   // ctx : données de préparation (séances, phases : composants/preparation.js), ancre demandée (ctx.ancre) et
   // modale (ctx.modale = { fermer } : modale-course.js).
   window.renderPageCourse = function (el, courses, id, edition, ctx) {
     majCap(courses);
     el.classList.add('pc');
-    const premier = el.dataset.pcId !== id;
     // Même course redessinée (séance ajoutée, plan paramétré, tracé importé) : les textes ouverts le restent.
     const ouverts = el.dataset.pcId === id ? [...el.querySelectorAll('.pc-cellule[open] > summary')].map(s => s.textContent.trim()) : [];
     // Barre du haut de la modale (modale-course.js) : « Modifier » et la croix, à droite.
@@ -509,7 +499,6 @@
     el.dataset.pcId = id;
     brancherParcours(el, c, ctx);
     if (edition && window.mrtLogistique) window.mrtLogistique.brancher(el, c);
-    toutOuvrir(el, ctx, premier);
     if (ctx && !el.__prepBranche) { el.__prepBranche = true; window.mrtPreparation.brancher(el, ctx, c.id); }
     // Adresse en #preparation : la rubrique s'ouvre et se place en haut de l'écran, une seule fois.
     if (ctx.ancre === '#preparation' && !ctx.ancreFaite) {
@@ -542,7 +531,6 @@
   // ctx.ordre() : identifiants des courses du Palmarès, dans l'ordre du tableau (précédente et suivante).
   window.renderPageCourseCourue = function (el, courses, id, edition, ctx) {
     el.classList.add('pc');
-    const premier = el.dataset.pcId !== id;
     const ouverts = el.dataset.pcId === id ? [...el.querySelectorAll('.pc-cellule[open] > summary')].map(s => s.textContent.trim()) : [];
     const barre = '<div class="pc-barre">' + (edition ? rond('modifier', 'Modifier la course', CRAYON) : '') +
       '<button type="button" class="pc-fermer mrt-rond is-fermer" data-ob="fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>';
@@ -608,7 +596,6 @@
     el.dataset.pcId = id;
     brancherParcours(el, c, ctx);
     if (edition && window.mrtLogistique) window.mrtLogistique.brancher(el, c);
-    toutOuvrir(el, ctx, premier);
     couperNoms();
     return c;
   };
