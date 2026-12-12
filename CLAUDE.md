@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Nutrition, unités d'un aliment (pièce, cuillère…, évolution 061 et fonction recollées) et unité d'office pour les aliments existants (11 déc.). Avant : durées en `hh:mm:ss` partout, séances en secondes (évolution 060).
+- Dernier lot : spécification Connexion Strava 0.3 (données de Strava marquées et effaçables, IA exclue, bouton officiel, risque de coupure accepté). Avant : Préparation 3.30.
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
 - Prochaine étape : Connexion Strava (n° 34 : application chez Strava, lettre à Strava, construction) ; FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).

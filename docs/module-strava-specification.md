@@ -1,6 +1,6 @@
 # Connexion Strava · spécification fonctionnelle
 
-Version 0.2 · 10 décembre 2026 · [Retour au sommaire](README.md) · Décisions prises : données de la connexion exclues de l'IA en attendant l'accord écrit de Strava, bouton officiel de Strava.
+Version 0.3 · 12 décembre 2026 · [Retour au sommaire](README.md) · Connexion conçue pour être retirée proprement : réalisé marqué par provenance, effacement à la déconnexion ou à la coupure, suppressions de Strava reprises.
 
 ## 1. Rôle
 
@@ -64,13 +64,23 @@ Refus ou annulation sur Strava : « Connexion à Strava annulée. » ; permissio
 
 Valeurs reprises : identifiant, date et heure de départ (heure locale), nom, temps de déplacement, distance, D+, FC moyenne et maximale, cadence moyenne (sous 120 : une seule jambe, doublée). **Meilleurs temps** (1 km, 5 km, 10 km, semi, marathon) : lus dans le détail de chaque nouvelle activité gardée (un appel de plus par activité).
 
-**Activité modifiée ou supprimée sur Strava** après son arrivée : rien ne change dans le site (le coureur corrige la séance à la main).
+**Activité supprimée sur Strava** : chaque synchronisation relit les 30 derniers jours ; une activité de provenance `connexion` qui n'y figure plus est effacée (§ 5 bis). **Activité modifiée** sur Strava : rien ne change dans le site (le coureur corrige la séance à la main).
 
 **Erreurs** : Strava indisponible ou quota atteint : « Synchronisation impossible pour l'instant. », rien n'est enregistré ; accès retiré depuis Strava : état « Connexion expirée » (3).
 
 ## 5. Déconnexion
 
-« Déconnecter » retire l'accès chez Strava, puis efface les jetons. Les séances et activités déjà reçues restent. Supprimer son compte du site efface aussi la connexion.
+« Déconnecter » retire l'accès chez Strava, efface les jetons, puis **efface tout ce qui vient de la connexion** (§ 5 bis). Confirmation : « Déconnecter Strava ? Les séances reçues de Strava perdent leur réalisé ; ce que tu as saisi reste. » Supprimer son compte du site efface aussi la connexion.
+
+## 5 bis. Effacement de ce qui vient de Strava
+
+Tout ce qui arrive par la connexion est **marqué** (provenance `connexion`), pour pouvoir l'effacer sans toucher au reste. Effacer, c'est :
+
+- supprimer les activités de provenance `connexion` ;
+- supprimer les séances hors plan créées par la connexion, sauf si le coureur y a saisi un retour (effort, sensations, douleur, commentaire) : la séance reste alors, faite, sans réalisé ;
+- vider le réalisé des séances du plan **rempli par la connexion** (la séance reste faite) ; un réalisé saisi par le coureur n'est jamais touché.
+
+**Quand** : à la déconnexion ; quand l'accès est retiré depuis Strava (constaté à la synchronisation suivante) ; pour une activité supprimée sur Strava (§ 4) ; et pour tous les coureurs si Strava coupe l'accès de l'application, **dans les 30 jours** (commande prévue pour l'administrateur). Le coureur reçoit la confirmation : « Les données reçues de Strava sont effacées. »
 
 ## 6. Données
 
@@ -78,15 +88,17 @@ Valeurs reprises : identifiant, date et heure de départ (heure locale), nom, te
 
 - Table **`connexions_strava`** (une ligne par utilisateur) : identifiant de l'athlète Strava, jeton d'accès, jeton de renouvellement, expiration, permissions accordées, date de la dernière synchronisation. Règles par ligne ; le navigateur ne lit que l'état (connecté, permissions, dernière synchronisation), jamais les jetons (droits par colonne) ; seules les fonctions écrivent.
 - `activites` : nouvelle colonne **`provenance`** (`export` par défaut, ou `connexion`).
+- `seances` : nouvelle colonne **`realise_provenance`** (`saisie` par défaut, `export` ou `connexion`), pour savoir quel réalisé effacer (§ 5 bis) ; une séance hors plan créée par la connexion a l'origine `import` et cette provenance.
 - Remise à zéro d'un compte pilote (Préparation, § 7.1) : efface aussi sa ligne de `connexions_strava`.
 
 **Fonctions Supabase** : `strava-connexion` (échange du code, déconnexion) et `strava-synchro` ; secrets `STRAVA_CLIENT_ID` et `STRAVA_CLIENT_SECRET`, jamais dans le dépôt.
 
-**À faire chez Strava** : créer l'application (site développeurs de Strava), domaine de retour = domaine du site ; vérifier le nombre d'athlètes qu'elle peut relier (une nouvelle application peut être limitée à son seul propriétaire : demander la validation pour les deux pilotes, puis pour tous).
+**À faire chez Strava** : créer l'application (site développeurs de Strava), domaine de retour = domaine du site ; capacité de départ : 1 athlète, portée à 10 sans examen depuis les réglages de l'API (niveau standard, abonnement Strava exigé du développeur ou de certains utilisateurs) ; au-delà de 10, demande à Strava, examinée à sa discrétion, sans délai garanti (Politique de l'API, § 3.3 et 3.6).
 
 ## 7. Règles de l'accord d'utilisation de Strava
 
-Accord de l'API Strava (en vigueur au 1er juin 2026), à relire avant la mise en ligne :
+Accord de l'API Strava (9 octobre 2025) et Politique de l'API (1er juin 2026), à relire avant la mise en ligne. **Risque accepté** (12 déc. 2026) : la Politique limite la conservation à 7 jours et interdit l'analyse ; comme d'autres applications d'entraînement branchées sur Strava, on garde les séances reçues ; si Strava s'y oppose ou coupe l'accès, on efface ce qui vient de la connexion (§ 5 bis), le reste du site n'est pas touché.
+
 
 - **Montré à son seul propriétaire** : une donnée reçue de Strava ne s'affiche qu'au coureur lui-même. Sur le site partagé en lecture seule, une séance dont le réalisé vient de la connexion s'affiche **sans son réalisé** ; les activités ne sont jamais partagées (Mes stats ne l'est déjà pas).
 - **IA** : l'accord interdit l'entraînement de modèles avec les données Strava, et demande de **cesser tout usage dans un outil d'IA et d'obtenir l'accord écrit de Strava** avant de continuer. Décision : on écrit à Strava, et d'ici sa réponse **rien de ce qui vient de la connexion n'est envoyé à l'IA** :
@@ -116,7 +128,9 @@ Réponse fictive de `strava-synchro` : trois activités, une course de 10,2 km l
 | Ouverture d'une page, synchronisée il y a moins d'une heure | Aucun appel |
 | Réponse « accès retiré » | « Connexion expirée : reconnecte Strava. » |
 | Réponse en panne | « Synchronisation impossible pour l'instant. » ; rien n'est enregistré |
-| « Déconnecter » puis confirmer | État « Non connecté » ; la séance du 15 octobre reste faite |
+| « Déconnecter » puis confirmer | État « Non connecté » ; la séance du 15 octobre reste faite, sans réalisé ; la randonnée du 17 octobre (hors plan, sans retour saisi) est supprimée ; « Les données reçues de Strava sont effacées. » |
+| Séance du 15 octobre avec un réalisé saisi avant la synchronisation, puis « Déconnecter » | Son réalisé saisi reste intact |
+| Synchronisation où l'activité du 17 octobre n'est plus chez Strava | La randonnée du 17 octobre est supprimée |
 | Site partagé en lecture seule | La séance du 15 octobre s'affiche sans réalisé |
 | Lecture de `connexions_strava` depuis le navigateur | Les colonnes des jetons sont refusées |
 | Envoi à `proposer-seances` après la synchronisation | La séance du 15 octobre part faite, sans distance, durée, D+ ni FC ; la randonnée du 17 octobre n'est pas envoyée |
@@ -127,3 +141,4 @@ Réponse fictive de `strava-synchro` : trois activités, une course de 10,2 km l
 
 1. **IA et données Strava** (10 déc. 2026) : écrire à Strava (adresse développeurs) pour obtenir l'accord écrit ; construire en attendant, avec les exclusions du § 7.
 2. **Bouton de Strava** (10 déc. 2026) : le bouton officiel « Connect with Strava », seule exception au panneau des boutons.
+3. **Conservation** (12 déc. 2026) : séances reçues gardées, risque accepté ; tout ce qui vient de Strava est marqué et effaçable (§ 5 bis).
