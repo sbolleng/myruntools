@@ -1054,6 +1054,8 @@
       root.addEventListener('drop', e => { const c = cible(e); if (!c || !glisse) return; e.preventDefault(); const id = glisse; glisse = null; nettoyer(); deplacer(ctx, id, c.dataset.jour || c.dataset.jourLigne); });
     }
     root.addEventListener('click', e => {
+      const refus = e.target.closest('[data-refuser]');
+      if (refus && window.mrtAssociation) return void window.mrtAssociation.refuser(ctx, refus.dataset.refuser);
       const assoc = e.target.closest('[data-associer]');
       if (assoc && window.mrtAssociation) return void window.mrtAssociation.agir(ctx, assoc.dataset.associer, assoc.dataset.avec);
       const ajout = e.target.closest('[data-ajout]'), edit = e.target.closest('[data-edit]'), prep = e.target.closest('[data-preparer]');
