@@ -34,8 +34,8 @@ Une discussion par lot ; en ouvrir une nouvelle plutôt que de compacter une lon
 
 | Document | Contenu | État |
 | --- | --- | --- |
-| [Spécification générale](specification-generale.md) | Structure commune, en-tête, menu, page de connexion, thèmes, modules, préférences utilisateur, partage en lecture seule, données, e-mail de connexion, mesures communes (km-effort, allure-effort) | Version 0.51 |
-| [Design](design.md) | Règles communes (un seul accent, capitales, cadres, boutons, pastilles, champ, fenêtres, titres repliables, confirmations, zones de toucher, formats), échelle de sept tailles, couleurs des thèmes, typographies, tailles et disposition de l'en-tête, de la page de connexion et du menu, formulaires, bandeau, barre du Palmarès, panneau des boutons | Version 0.58 |
+| [Spécification générale](specification-generale.md) | Structure commune, en-tête, menu, page de connexion, thèmes, modules, préférences utilisateur, partage en lecture seule, données, e-mail de connexion, mesures communes (km-effort, allure-effort) | Version 0.52 |
+| [Design](design.md) | Règles communes (un seul accent, capitales, cadres, boutons, pastilles, champ, fenêtres, titres repliables, confirmations, zones de toucher, formats), échelle de sept tailles, couleurs des thèmes, typographies, tailles et disposition de l'en-tête, de la page de connexion et du menu, formulaires, bandeau, barre du Palmarès, panneau des boutons | Version 0.59 |
 | [Modèle de données](modele-donnees.md) | Tables Supabase, champs, liens, règles d'accès, partage, ce qui est calculé | Version 0.27 |
 | [Module Objectif](module-objectif-specification.md) | Premier module : la saison (feuille de route des courses), page d'une course, comptes à rebours, difficulté, suivi en course, météo | Version 1.1 |
 | [Préférences](module-preferences-specification.md) | Thème, ton des textes, modules du menu et leur ordre, cap de l'en-tête, partage, compte | Version 1.19 |
@@ -84,7 +84,7 @@ Chaque module suit le même cycle : spécification, validation, modèle de donn�
 En bref, dans l'ordre ; le détail de chaque ligne (et toutes les autres) : [todo.md](todo.md), même numéro.
 
 31. **Principe** : un outil simple, tout du bout des doigts (critère des deux lignes suivantes).
-32. **Menu et En un coup d'œil** : Calendrier le plus tôt possible dans le menu ; **En un coup d'œil repensé : spécifié le 12 déc. 2026** (profil de la saison au bas de l'en-tête, « Menu ▾ » sur téléphone ; spécification générale 0.51, § 4, 5 et 5 bis ; design 0.58), à construire ; revoir le tuto et le pas à pas de la première arrivée (idée à me donner).
+32. **Menu et En un coup d'œil** : Calendrier le plus tôt possible dans le menu ; **En un coup d'œil repensé : construit le 12 déc. 2026** (profil de la saison au bas de l'en-tête, « Menu ▾ » sur téléphone ; spécification générale 0.52, § 4, 5 et 5 bis ; design 0.59) ; revoir le tuto et le pas à pas de la première arrivée (idée à me donner).
 33. **Vidéo de présentation**, puis diffusion : LinkedIn, le site, Strava ; faire connaître le site.
 35. **Version bêta** : préciser que MyRunTools est en bêta (endroits, forme et texte à décider ; avant la vidéo du n° 33).
 12. **Logistique** : [spécification 0.10](module-logistique-specification.md) construite (évolution 054 passée ; matos et Mon matériel en petite feuille) ; essai réel à faire ; ensuite message nutrition, kilomètres des chaussures (Palmarès, Strava), liste du règlement par l'IA.

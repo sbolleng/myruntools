@@ -1,9 +1,9 @@
 // ===== Accueil : la page en un coup d'œil =====
 //
-// Décrit par docs/specification-generale.md (§ 6) ; style : composants/accueil.css.
-// renderAccueil(el, courses, prefs) dessine les blocs choisis dans les Préférences
-// (preferences.accueil_blocs, dans l'ordre ; vide : les blocs par défaut, mrtBlocsAccueil).
-// La carte de la prochaine course est celle de la feuille de route (renderCarteCourse, objectif.js).
+// Décrit par docs/specification-generale.md (§ 5 bis) ; style : composants/accueil.css.
+// renderAccueil(el, courses, prefs) dessine Aujourd'hui (toujours en tête, Demain en dernière ligne), puis les blocs choisis
+// dans les Préférences (preferences.accueil_blocs, dans l'ordre ; vide : les blocs par défaut, mrtBlocsAccueil) :
+// deux colonnes sur ordinateur (Aujourd'hui à gauche, les blocs à droite), une sur téléphone.
 (function () {
   const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   // Dates, durées, allures : les formats communs (en-tete.js).
@@ -57,53 +57,35 @@
     return url ? '<a class="ob-ins is-ouvert" href="' + esc(url) + '" target="_blank" rel="noopener">Inscription ouverte ' + C.FLECHE + '</a>' : '<span class="ob-ins is-ouvert">Inscription ouverte</span>';
   };
 
-  // Carte de la prochaine course, en affiche (29 nov. 2026) : nom (14), parcours et format (32), date · heure · lieu (29), chrono qui défile
-  // en cases (34, celui de la page de la course), trois chiffres (35), tuile météo (36), puis l'inscription s'il reste à faire (15) et « Puis » (28).
-  function carteCompacte(c, suite) {
+  // Carte de la prochaine course (12 déc. 2026) : titre (13) et chevron, nom (14), date · heure · lieu (29), distance · D+ · objectif (35) ;
+  // puis, s'il y a lieu, l'inscription (15) et la tuile météo (36, à partir de J-15). Ni chrono (les jours sont sur le profil de la saison),
+  // ni « Puis » (le profil montre la suite), ni parcours et format (sur la page de la course). Toute la carte ouvre la course.
+  function carteCourse(c, titre) {
     const C = window.mrtCartes, N = F.nombre;
     const quand = [c.date_approx ? F.date(c.date.slice(0, 7)) : jourCourt(c.date), c.heure && !c.date_approx ? F.heure(String(c.heure).slice(0, 5)) : '', c.lieu].filter(Boolean).join(' · ');
-    const sous = [c.parcours, c.formatLibelle].filter(Boolean).join(' · ');
-    const ind = (v, lib, cls) => '<span class="ac-ind"><b' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(v) + '</b><span>' + lib + '</span></span>';
-    const inds = [c.distance != null ? ind(N(c.distance) + ' km', 'Distance') : '', c.dplus != null ? ind(N(c.dplus) + ' m', 'Dénivelé') : '',
-      c.objectif ? ind(c.objectif, 'Objectif', 'ob-cible') : ''].join('');
+    const chiffres = [c.distance != null ? esc(N(c.distance) + ' km') : '', c.dplus != null ? esc(N(c.dplus) + ' m D+') : '',
+      c.objectif ? '<em class="ob-cible">' + esc(c.objectif) + '</em>' : ''].filter(Boolean).join(' · ');
     // L'inscription seulement s'il reste quelque chose à faire (ouverture à renseigner, inscription ouverte…), sans lien : la carte en est un.
     const ins = C.dossardEtat(c) === 'inscrit' ? '' : C.dossardHtml(c, true).replace(/<a [^>]*>/, '<span class="ob-ins is-saisie">').replace('</a>', '</span>');
-    return '<div class="ac-course"><a class="ac-course-l1" href="' + pageCourse(c) + '"><b class="ac-course-nom">' + esc(c.course) + '</b></a>' +
-      (sous ? '<span class="ac-course-sous">' + esc(sous) + '</span>' : '') + '<span class="ac-course-l2">' + esc(quand) + '</span>' +
-      (C.compteurHtml(c) ? '<div class="ac-course-cpt ac-grand">' + C.compteurHtml(c) + '</div>' : '') +
-      (inds ? '<div class="ac-inds">' + inds + '</div>' : '') + (window.mrtMeteo ? window.mrtMeteo.html(c) : '') +
-      (ins || suite ? '<div class="ac-course-bas"><span>' + ins + '</span>' + suite + '</div>' : '') + '</div>';
-  }
-  // « Puis : » (n° 28) : la course confirmée suivante de la saison, en lien.
-  function puis(route, c) {
-    const s = route.filter(x => x.statut === 'confirmee' && x.date > c.date)[0];
-    return s ? '<span class="ac-puis">Puis : <a class="mrt-lien" href="' + pageCourse(s) + '">' + esc(window.mrtNomCourse(s)) + window.mrtIcone.droite + '</a></span>' : '';
+    const meteo = window.mrtMeteo && !c.date_approx && joursAvant(c.date) <= 15 ? window.mrtMeteo.html(c) : '';
+    return '<div class="ac-course"><h2 class="ac-titre"><span>' + esc(titre) + '</span>' + window.mrtIcone.droite + '</h2>' +
+      '<a class="ac-course-l1" href="' + pageCourse(c) + '"><b class="ac-course-nom">' + esc(c.course) + '</b></a>' +
+      '<span class="ac-course-l2">' + esc(quand) + '</span>' + (chiffres ? '<span class="ac-chiffres">' + chiffres + '</span>' : '') +
+      (ins ? '<span class="ac-course-ins">' + ins + '</span>' : '') + meteo + '</div>';
   }
 
   const BLOCS = {
     // La prochaine course confirmée de la feuille de route.
     prochaine: (courses, prefs, nutrition) => {
-      const route = window.mrtCoursesRoute(courses), c = route.find(x => x.statut === 'confirmee' && x.date >= jourIso());
+      const c = window.mrtCoursesRoute(courses).find(x => x.statut === 'confirmee' && x.date >= jourIso());
       if (!c) return bloc('prochaine', 'Prochaine course', ['objectif.html', 'Ma saison'], vide('Aucune course confirmée à venir.'));
       // Cinq jours avant (Logistique) : « Ta course approche », avec logement, transport et matos sous la carte.
       const proche = !c.date_approx && joursAvant(c.date) <= 5;
       // Le jour de la course, avec un résumé de stratégie (préparé depuis la page de la course) : le mode course est là, sans bouton (Objectif, § 3.11).
       const jourJ = !c.date_approx && c.date === jourIso() && !(nutrition && nutrition.lectureSeule) && c.strategie_course && Array.isArray(c.strategie_course.passages) && c.strategie_course.passages.length;
-      return bloc('prochaine', jourJ ? 'C\'est aujourd\'hui' : proche ? 'Ta course approche' : 'Prochaine course', ['objectif.html', 'Ma saison'],
-        (jourJ ? '<div class="ac-mode-course" data-course="' + esc(c.id) + '"></div>' : '') +
-        carteCompacte(c, puis(route, c)) + (proche ? '<div class="lg-approche" data-course="' + esc(c.id) + '"></div>' : ''));
-    },
-    // Demain, puis les sept prochains jours (l'ancien « Cette semaine ») : séances et courses, dépliés par « 7 jours ».
-    demain: (courses, prefs, nutrition) => {
-      const nu = nutrition || {}, seances = nu.lectureSeule ? [] : (nu.seances || []).filter(x => x.etat !== 'proposee');
-      const duJour = iso => courses.filter(c => c.etat === 'a_venir' && c.date === iso && !c.date_approx && c.statut === 'confirmee').map(c => '<a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>')
-        .concat(seances.filter(x => x.date === iso).map(nomSeance));
-      const jour = jourIso(), demainIso = plusJours(jour, 1), lignes = [];
-      for (let i = 1; i <= 7; i++) { const iso = plusJours(jour, i), l = duJour(iso); if (l.length) lignes.push('<li><span class="ac-jour-type">' + esc(jourCourt(iso)) + '</span> ' + l.join(' · ') + '</li>'); }
-      const d = duJour(demainIso);
-      return '<section class="ac-bloc ac-demain" data-bloc="demain"><h2 class="ac-titre"><span>Demain</span><button type="button" class="mrt-lien ac-7j" aria-expanded="false">7 jours' + window.mrtIcone.droite + '</button></h2>' +
-        '<p class="ac-demain-l">' + (d.length ? d.join(' · ') : '<span class="ac-vide">Rien de prévu.</span>') + '</p>' +
-        '<ul class="ac-semaine" hidden>' + (lignes.length ? lignes.join('') : '<li class="ac-vide">Rien de prévu ces sept jours.</li>') + '</ul></section>';
+      return '<section class="ac-bloc" data-bloc="prochaine">' + (jourJ ? '<div class="ac-mode-course" data-course="' + esc(c.id) + '"></div>' : '') +
+        carteCourse(c, jourJ ? 'C\'est aujourd\'hui' : proche ? 'Ta course approche' : 'Prochaine course') +
+        (proche ? '<div class="lg-approche" data-course="' + esc(c.id) + '"></div>' : '') + '</section>';
     },
     pensebete: () => bloc('pensebete', 'Pense-bête', null, vide('Rappels tirés de tes courses (inscriptions, objectifs à fixer) et notes perso.'), true),
     // Le bilan du jour et l'ajout en une touche (nutrition.js, renderNutritionAccueil).
@@ -151,10 +133,25 @@
     return '<section class="ac-bloc ac-aujourdhui" data-bloc="aujourdhui"><h2 class="ac-titre"><span><span class="ac-titre-t">Aujourd\'hui · ' + esc(jourCourt(jour)) + '</span>' +
       (total && !lecture ? ' <span class="ac-compte" aria-label="' + faits.length + ' fait sur ' + total + '">' + faits.length + '/' + total + '</span>' : '') + '</span>' +
       '<a class="mrt-lien" href="calendrier.html">Calendrier' + window.mrtIcone.droite + '</a></h2>' +
-      (lignes.length ? '<ul class="ac-jour">' + lignes.join('') + '</ul>' : vide('Rien de prévu aujourd\'hui.')) + '</section>';
+      (lignes.length ? '<ul class="ac-jour">' + lignes.join('') + '</ul>' : vide('Rien de prévu aujourd\'hui.')) + demain(courses, nu, lecture) + '</section>';
   }
 
-  // Barre d'ajout (n° 18, 19) : collée en bas sur téléphone, en haut de la page sur ordinateur. Un seul principal :
+  // Demain (9, 10 ; 12 déc. 2026) : la dernière ligne d'Aujourd'hui, sous un filet ; « 7 jours › » déplie dessous les sept prochains jours
+  // (séances et courses, un jour par ligne).
+  function demain(courses, nu, lecture) {
+    const seances = lecture ? [] : (nu.seances || []).filter(x => x.etat !== 'proposee');
+    const duJour = iso => courses.filter(c => c.etat === 'a_venir' && c.date === iso && !c.date_approx && c.statut === 'confirmee').map(c => '<a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>')
+      .concat(seances.filter(x => x.date === iso).map(nomSeance));
+    const jour = jourIso(), lignes = [];
+    for (let i = 1; i <= 7; i++) { const iso = plusJours(jour, i), l = duJour(iso); if (l.length) lignes.push('<li><span class="ac-jour-type">' + esc(jourCourt(iso)) + '</span> ' + l.join(' · ') + '</li>'); }
+    const d = duJour(plusJours(jour, 1));
+    return '<div class="ac-demain"><p class="ac-demain-l"><span class="ac-jour-type">Demain</span><span class="ac-demain-v">' + (d.length ? d.join(' · ') : '<span class="ac-vide">Rien de prévu</span>') + '</span>' +
+      '<button type="button" class="mrt-lien ac-7j" aria-expanded="false">7 jours' + window.mrtIcone.droite + '</button></p>' +
+      '<ul class="ac-semaine" hidden>' + (lignes.length ? lignes.join('') : '<li class="ac-vide">Rien de prévu ces sept jours.</li>') + '</ul></div>';
+  }
+
+  // Barre d'ajout (n° 18, 19) : collée en bas sur téléphone ; sur ordinateur, en bas à droite du grand en-tête (en haut de la page
+  // quand En un coup d'œil n'est pas la page de démarrage). Un seul principal :
   // le repas quand Nutrition est au menu, sinon la séance.
   function barreAjout(prefs) {
     const avecNutrition = window.mrtModulesAffiches(prefs).some(m => m.nom === 'Nutrition');
@@ -163,26 +160,18 @@
       (avecNutrition ? '<button type="button" class="mrt-btn is-principal" data-rapide="repas">' + plus + 'Ajouter un repas' + (N.PICTO_ASSIETTE || '') + '</button>' : '') + '</div>';
   }
 
-  // Lien du bas de page (n° 17) : Dernière course, quand son bloc n'est pas choisi.
-  function liens(courses, blocs) {
+  // Liens du bas de page : Dernière course (17), quand son bloc n'est pas choisi ; Ajouter des modules (43, ordinateur ; sur téléphone,
+  // la dernière ligne du menu), tant qu'un module à cocher manque au menu : il ouvre la section Menu des Préférences. Pas sur le site d'un autre,
+  // ni tant que Découvrir MyRunTools est là (il en tient lieu).
+  function liens(courses, blocs, prefs, plusModules) {
     const ids = blocs.map(b => b.id), l = [];
     const der = courses.filter(x => x.etat === 'courue' && x.date).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
     if (!ids.includes('derniere') && der) l.push('<a class="mrt-lien" href="' + pageCourse(der) + '">Dernière course' + window.mrtIcone.droite + '</a>');
-    return l.length ? '<p class="ac-liens">' + l.join('<span aria-hidden="true"> · </span>') + '</p>' : '';
-  }
-
-  // nutrition : { profil, id, semaines, lectureSeule } pour le bloc Nutrition (page index.html).
-  // Pour aller plus loin : un module à cocher (Préparation, Nutrition) qui n'est pas au menu, avec son bouton « Ajouter au menu » ;
-  // le bloc disparaît quand tous sont au menu, et sur le site d'un autre.
-  const decouvrir = (prefs, lectureSeule) => {
-    if (lectureSeule) return '';
     const affiches = window.mrtModulesAffiches(prefs).map(m => m.nom);
-    const absents = window.mrtModules.filter(m => m.page && m.defaut === false && !affiches.includes(m.nom));
-    if (!absents.length) return '';
-    return '<section class="ac-bloc ac-decouvrir" data-bloc="decouvrir"><h2 class="ac-titre"><span>Pour aller plus loin</span></h2><ul>' + absents.map(m =>
-      '<li><span class="ac-module"><b>' + esc(m.libelle || m.nom) + '</b><span>' + esc(m.aide || '') + '</span></span>' +
-      '<button type="button" class="mrt-btn" data-module="' + esc(m.nom) + '">Ajouter au menu</button></li>').join('') + '</ul></section>';
-  };
+    if (plusModules && window.mrtModules.some(m => m.page && m.defaut === false && !affiches.includes(m.nom)))
+      l.push('<a class="mrt-lien ac-plus-modules" href="preferences.html#bloc-menu">Ajouter des modules' + window.mrtIcone.droite + '</a>');
+    return l.length ? '<p class="ac-liens">' + l.join('') + '</p>' : '';
+  }
 
   // ----- Premiers pas : un compte neuf, en tête de page ; deux étapes, cochées une fois faites ; le bloc disparaît quand les deux le sont -----
   // nutrition.entrainement : la ligne de profil_entrainement (undefined tant qu'elle n'est pas lue : pas de bloc) ;
@@ -227,19 +216,26 @@
       DECOUVRIR.map(x => (x ? ligne(x) : '</ul><p class="fc-libelle ac-options">Options</p><ul>')).join('') + '</ul></section>';
   };
 
-  // nutrition : { ..., lectureSeule, ajouterModule(nom) } ; ajouterModule enregistre le choix et redessine la page.
+  // nutrition : { profil, id, seances, semaines, lectureSeule, … } (page index.html).
   window.renderAccueil = function (el, courses, prefs, nutrition) {
-    // Aucune course : les blocs qui en montrent une (Prochaine course, D'ici là, Dernière course) attendent la première.
+    // Aucune course : les blocs qui en montrent une (Prochaine course, Dernière course) attendent la première.
     const SANS = ['prochaine', 'derniere'];
     const blocs = window.mrtBlocsAffiches(prefs).filter(b => courses.length || !SANS.includes(b.id));
     // Compte neuf (aucune course) : les Premiers pas et la découverte seuls ; le reste de la page vient avec la première course.
-    // La découverte, tant qu'elle est là, tient lieu de « Pour aller plus loin ».
+    // La découverte, tant qu'elle est là, tient lieu d'« Ajouter des modules ».
     const pas = premiers(courses, nutrition), dec = decouverteAffichee(prefs, nutrition) ? decouverte(prefs) : '';
     const lecture = !nutrition || !!nutrition.lectureSeule, complet = !(pas && !courses.length);
     // Barre d'ajout : absente d'un site partagé et d'un compte sans course ; tant que les Premiers pas sont là, ses boutons
     // passent en secondaire (un seul principal par écran : celui des Premiers pas).
     const barre = !lecture && complet ? (pas ? barreAjout(prefs).replace(/ is-principal/g, '') : barreAjout(prefs)) : '';
-    el.innerHTML = barre + '<div class="ac-grille">' + pas + dec + (complet ? aujourdhui(courses, nutrition) + blocs.map(b => BLOCS[b.id](courses, prefs, nutrition)).join('') + (courses.length ? liens(courses, blocs) : '') + (dec ? '' : decouvrir(prefs, nutrition && nutrition.lectureSeule)) : '') + '</div>';
+    // Sur ordinateur, la barre va en bas à droite du grand en-tête (sa place, .mrt-ajout) ; sans grand en-tête, en haut de la page.
+    document.querySelectorAll('.ac-barre').forEach(b => b.remove());
+    const place = document.querySelector('.mrt-header .mrt-ajout');
+    if (place) place.innerHTML = barre;
+    // Deux colonnes : Aujourd'hui à gauche, les blocs choisis à droite ; sans bloc, Aujourd'hui sur toute la largeur.
+    const droite = complet ? blocs.map(b => BLOCS[b.id](courses, prefs, nutrition)).join('') : '';
+    el.innerHTML = (place ? '' : barre) + '<div class="ac-grille">' + pas + dec + (complet ? '<div class="ac-col' + (droite ? '' : ' is-large') + '">' + aujourdhui(courses, nutrition) + '</div>' +
+      (droite ? '<div class="ac-col">' + droite + '</div>' : '') + liens(courses, blocs, prefs, !lecture && !dec) : '') + '</div>';
     document.body.classList.toggle('ac-avec-barre', !!barre);
     const sept = el.querySelector('.ac-7j');
     if (sept) sept.addEventListener('click', () => { const ul = el.querySelector('.ac-semaine'), ouvert = ul.hidden; ul.hidden = !ouvert; sept.setAttribute('aria-expanded', String(ouvert)); });
@@ -249,9 +245,8 @@
     el.querySelectorAll('[data-premier]').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.premier === 'profil') nutrition.ouvrirProfil(); else nutrition.ajouterCourse();
     }));
-    el.querySelectorAll('[data-module]').forEach(b => b.addEventListener('click', () => { b.disabled = true; if (nutrition && nutrition.ajouterModule) nutrition.ajouterModule(b.dataset.module); }));
     // « Ajouter un repas » : la feuille d'ajout de Nutrition ; « Ajouter une séance » : le formulaire du Calendrier, sur « Faite ».
-    el.querySelectorAll('[data-rapide]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.ac-barre [data-rapide]').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.rapide === 'repas') { location.href = 'nutrition.html?ajout=repas'; return; }
       const ctxSeance = { courses, seances: nutrition.seances || [], semaines: nutrition.semaines || [], id: nutrition.id, actualiser: async () => { if (nutrition.actualiserPlan) await nutrition.actualiserPlan(); } };
       window.mrtPreparation.ouvrirSeance(ctxSeance, { date: jourIso(), quand: 'passee' });
@@ -286,8 +281,6 @@
     }));
     // Carte Prochaine course : un toucher hors d'un lien ou d'un bouton ouvre la course (son nom est le lien).
     el.querySelectorAll('.ac-course').forEach(k => k.addEventListener('click', e => { if (!e.target.closest('a, button, summary, details')) k.querySelector('.ac-course-l1').click(); }));
-    // Chrono de la carte : les cases de la page de la course, qui défilent (objectif.js).
-    if (el.querySelector('.ac-course .ob-cpt')) window.mrtCartes.lancerCompteurs();
     // Météo de la prochaine course (Objectif, § 5.4) : lue ensuite, sans retenir la page.
     const meteo = el.querySelector('.mt-meteo');
     if (meteo && window.mrtMeteo) window.mrtMeteo.remplir(meteo, courses.find(c => c.id === meteo.dataset.course));

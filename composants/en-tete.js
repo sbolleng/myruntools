@@ -6,11 +6,11 @@
 // config :
 //   theme      'bleu-orange' | 'vert-rose' | 'violet-turquoise'
 //   objectif   { nom, distance (km), dplus (m, si connu), date
-//                ('AAAA-MM-JJ', ou 'AAAA-MM' si le jour est inconnu), heure
-//                (heure de départ 'HH:MM', si connue), dIciLa
-//                (nombre de courses avant l'objectif), cible (texte libre) }
-//   prochaine  { nom, date: 'AAAA-MM-JJ' } ou rien
+//                ('AAAA-MM-JJ', ou 'AAAA-MM' si le jour est inconnu), cible (texte libre) }
+//   saison     courses du profil de la saison (spécification générale, § 4) : [{ nom, date 'AAAA-MM-JJ' (au 1er du mois
+//                si approx), approx, effort (km-effort, ou null), objectif (rôle Objectif), cap }], dans l'ordre des dates
 //   modules    [{ nom, page }] dans l'ordre du menu ; page absente = pas encore construit
+//   ajouterModules  un module à cocher manque au menu : « Ajouter des modules » en bas du menu du téléphone
 //   courant    page ouverte, pour mettre son onglet en avant
 //   maintenant date du jour imposée (contrôles) ; sinon l'heure réelle
 //   racine     préfixe des liens, pour une page rangée dans un sous-dossier
@@ -171,7 +171,6 @@
     return Math.round((b - a) / DAY);
   }
   const dash = '—';
-  let minuteur = null;
 
   // Thème venu des préférences ; inconnu ou absent : le premier. Retenu sur l'appareil : la page suivante le pose
   // dès son chargement (script en tête de chaque page), sans montrer d'abord un autre fond.
@@ -183,12 +182,103 @@
   };
   if (sombre && sombre.addEventListener) sombre.addEventListener('change', () => { if (choisi === 'auto') window.appliquerTheme('auto'); });
 
+  // ===== Profil de la saison (spécification générale, § 4 ; design, § 4) =====
+  // La saison à l'échelle du temps : bord gauche 30 jours avant aujourd'hui, sommet du cap à 93 % de la largeur. Un sommet par course
+  // (plus haut et plus large selon son km-effort), sur un terrain vallonné toujours le même (un décor) ; le trait en Accent jusqu'à
+  // aujourd'hui ; l'avatar à aujourd'hui ; un anneau par course à venir, le drapeau au cap ; les jours sur la prochaine course et près du drapeau.
+  // Le dessin s'étire sur toute la largeur (SVG sans proportions fixes) ; repères et noms en HTML, placés en %.
+  const COUREUR = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+    '<circle cx="15.5" cy="3.6" r="2.1" fill="currentColor" stroke="none"/><path d="M13.6 7.4l-2.8 6.1"/><path d="M13.6 7.4l3.3 3.1 2.6-1.2"/>' +
+    '<path d="M13.6 7.4l-4 .7-2.1 3"/><path d="M10.8 13.5l3.6 2.7-1.2 5"/><path d="M10.8 13.5l-2.9 4.1-3.9.2"/></svg>';
+  const DRAPEAU = '<svg viewBox="0 0 20 26" aria-hidden="true"><path d="M3 25V2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 2.5h13l-3 4.5 3 4.5H3z" fill="currentColor"/></svg>';
+  const jourNum = iso => { const p = String(iso).split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2] || 1) / DAY; };
+  const isoDe = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  function profilSaison(cfg, o, maintenant, lien) {
+    const liste = cfg.saison || [], cap = liste.find(c => c.cap);
+    if (!o.nom || !cap) return '';
+    const auj = jourNum(isoDe(maintenant)), d0 = auj - 30, dc = Math.max(jourNum(cap.date), auj + 1);
+    const X = j => Math.max(0, (j - d0) / (dc - d0) * 0.93);
+    const courses = liste.filter(c => jourNum(c.date) >= d0 && jourNum(c.date) <= dc);
+    const max = Math.max(0, ...courses.map(c => c.effort || 0));
+    const pics = courses.map(c => {
+      const part = c.effort && max ? c.effort / max : 0;
+      return Object.assign({}, c, { j: jourNum(c.date), x: X(jourNum(c.date)), h: part ? 0.8 * part : 0.15, w: 0.012 + 0.024 * part });
+    });
+    // Le profil : un terrain de fond (deux ondulations, toujours les mêmes) et un sommet arrondi par course.
+    const f = x => Math.min(0.96, 0.1 + 0.03 * Math.sin(2 * Math.PI * x * 5.3 + 0.7) + 0.018 * Math.sin(2 * Math.PI * x * 13.1 + 2) +
+      pics.reduce((s, p) => s + p.h * Math.exp(-(((x - p.x) / p.w) ** 2)), 0));
+    const xa = X(auj), N = 400, pts = [...Array(N + 1)].map((_, i) => [i / N, f(i / N)]);
+    const P = ([x, y]) => (x * 1000).toFixed(1) + ',' + ((1 - y) * 100).toFixed(2);
+    const fait = pts.filter(p => p[0] < xa).concat([[xa, f(xa)]]), reste = [[xa, f(xa)]].concat(pts.filter(p => p[0] > xa));
+    const aire = a => 'M' + (a[0][0] * 1000).toFixed(1) + ',100 L' + a.map(P).join(' L') + ' L' + (a[a.length - 1][0] * 1000).toFixed(1) + ',100 Z';
+    const trait = a => 'M' + a.map(P).join(' L');
+    const at = (x, y) => 'left:' + (x * 100).toFixed(2) + '%;bottom:' + (y * 100).toFixed(2) + '%';
+    // Jours : « 26 j » ; le jour même, « Aujourd'hui » ; après, « Course courue ». Date courte : sans l'année dans les douze mois.
+    const jours = c => { const n = c.j - auj; return n > 0 ? nf.format(n) + '\u00a0j' : n === 0 ? 'Aujourd\'hui' : 'Course courue'; };
+    const quand = c => (c.approx ? window.mrtFormat.date(c.date.slice(0, 7)) : window.mrtFormat.date(c.date, { annee: c.j - auj <= 365 ? false : undefined }));
+    const aVenir = pics.filter(c => c.j >= auj), prochaine = aVenir[0];
+    let h = '<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path d="' + aire(reste) + '" fill="var(--surface)"/>' + (fait.length > 1 ? '<path d="' + aire(fait) + '" fill="var(--surface2)"/>' : '') +
+      '<path d="' + trait(reste) + '" fill="none" stroke="var(--border)" stroke-width="2" vector-effect="non-scaling-stroke"/>' +
+      (fait.length > 1 ? '<path d="' + trait(fait) + '" fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>' : '') + '</svg>';
+    pics.forEach(c => {
+      if (c.j < auj) return; // courue dans les 30 derniers jours : son sommet, sans repère
+      const y = f(c.x), nom = esc(c.nom) + ' · ' + esc(quand(c));
+      if (c.cap) h += '<span class="mrt-pf-drapeau" style="' + at(c.x, y) + '">' + DRAPEAU + '</span>' +
+        '<span class="mrt-pf-lab is-cap is-garde" style="' + at(c.x, y) + '"><b>' + esc(jours(c)) + '</b><span>' + nom + '</span></span>';
+      else {
+        const proch = c === prochaine;
+        h += '<span class="mrt-pf-mk' + (proch ? ' is-proch' : c.objectif ? ' is-obj' : '') + '" style="' + at(c.x, y) + '"></span>' +
+          '<span class="mrt-pf-lab' + (proch ? ' is-proch is-garde' : '') + '" style="' + at(c.x, y) + '">' + (proch ? '<b>' + esc(jours(c)) + '</b>' : '') + '<span>' + nom + '</span></span>';
+      }
+    });
+    h += '<span class="mrt-pf-avatar" style="' + at(xa, f(xa)) + '">' + COUREUR + '</span>';
+    // Lecteurs d'écran : une phrase ; tout le profil ouvre Ma saison.
+    const dire = c => { const n = c.j - auj; return esc(c.nom) + (n > 0 ? ' dans ' + nf.format(n) + ' jour' + (n > 1 ? 's' : '') : n === 0 ? ' aujourd\'hui' : ' courue'); };
+    return '<a class="mrt-profil" href="' + lien('objectif.html') + '" aria-label="Ma saison : ' + aVenir.map(dire).join(', ') + '.">' + h + '</a>';
+  }
+  // Noms du profil : de gauche à droite, un nom qui chevauche un nom déjà gardé se masque ; ceux de la prochaine course et du cap passent d'abord.
+  function demeler(profil) {
+    const labs = [...profil.querySelectorAll('.mrt-pf-lab')];
+    labs.forEach(l => l.classList.remove('is-cache'));
+    const gardes = [];
+    const boite = l => { const s = l.querySelector('span'); return s && s.offsetParent ? s.getBoundingClientRect() : null; };
+    const touche = (a, b) => a.left < b.right + 8 && b.left < a.right + 8 && a.top < b.bottom && b.top < a.bottom;
+    labs.filter(l => l.classList.contains('is-garde')).concat(labs.filter(l => !l.classList.contains('is-garde'))).forEach(l => {
+      const b = boite(l);
+      if (!b) return;
+      if (gardes.some(g => touche(b, g))) { if (!l.classList.contains('is-garde')) l.classList.add('is-cache'); return; }
+      gardes.push(b);
+    });
+  }
+
+  // ===== Menu du téléphone : « Menu ▾ » ouvre la liste ; un toucher ailleurs (ou Échap) la ferme =====
+  function menuTelephone(nav) {
+    const btn = nav.querySelector('.mrt-nav-menu'), liste = nav.querySelector('.mrt-nav-liste');
+    if (!btn || !liste) return;
+    let voile = null;
+    const fermer = () => {
+      liste.hidden = true; btn.setAttribute('aria-expanded', 'false');
+      if (voile) { voile.remove(); voile = null; }
+      document.removeEventListener('keydown', clavier, true);
+    };
+    function clavier(e) { if (e.key === 'Escape') { e.preventDefault(); fermer(); btn.focus(); } }
+    btn.addEventListener('click', () => {
+      if (!liste.hidden) { fermer(); return; }
+      liste.hidden = false; btn.setAttribute('aria-expanded', 'true');
+      voile = document.createElement('div');
+      voile.className = 'mrt-voile';
+      voile.addEventListener('click', fermer);
+      document.body.appendChild(voile);
+      document.addEventListener('keydown', clavier, true);
+    });
+  }
+
   window.renderEnTete = function (cfg) {
     const o = cfg.objectif || {};
     const now = () => (cfg.maintenant ? parseDate(cfg.maintenant) : new Date());
     // Redessiné (Préférences) : l'ancien en-tête et son compte à rebours disparaissent.
-    document.querySelectorAll('.mrt-header, .mrt-barre, .mrt-nav').forEach(e => e.remove());
-    clearInterval(minuteur);
+    document.querySelectorAll('.mrt-header, .mrt-barre, .mrt-nav, .mrt-voile').forEach(e => e.remove());
     window.appliquerTheme(cfg.theme);
     const lien = href => (cfg.racine || '') + href;
 
@@ -196,12 +286,13 @@
       // Le dénivelé, quand il est connu, suit la distance en texte discret.
       ['Distance', esc(o.distance != null ? nf.format(o.distance) + ' km' : dash) +
         (o.dplus != null ? '<span class="mrt-stat-dplus"> / ' + esc(nf.format(o.dplus)) + ' m D+</span>' : '')],
+      // Téléphone : le dénivelé devient un indicateur à part, juste après Distance (masqué sur ordinateur).
+      o.dplus != null ? ['D+', esc(nf.format(o.dplus) + ' m'), 'is-tel'] : null,
       ['Date', esc(o.date ? fmtDate(o.date) : dash)],
-      ['Objectif', esc(o.cible || dash)],
-      ["D'ici là", esc(o.dIciLa != null ? o.dIciLa + (o.dIciLa > 1 ? ' courses' : ' course') : dash)]
-    ];
+      ['Objectif', esc(o.cible || dash)]
+    ].filter(Boolean);
 
-    // Nom de l'application (vers l'Accueil) et engrenage (vers les Préférences), dessiné : il prend l'Accent sur les Préférences.
+    // Nom de l'application (vers la page de démarrage) et engrenage (vers les Préférences), dessiné : il prend l'Accent sur les Préférences.
     // Site partagé en lecture seule : pas d'engrenage, les Préférences sont celles du visiteur, pas du site regardé.
     const ROUE = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="2.356 2.356"/>' +
       '<circle cx="8" cy="8" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
@@ -227,16 +318,13 @@
         '<div class="mrt-gauche">' +
           '<h1><span class="mrt-cap">Cap sur</span><em>' + esc(o.nom || dash) + '</em></h1>' +
           '<div class="mrt-stats">' + stats.map(s =>
-            '<div class="mrt-stat"><span class="mrt-stat-val">' + s[1] + '</span><span class="mrt-stat-label">' + esc(s[0]) + '</span></div>').join('') + '</div>' +
+            '<div class="mrt-stat' + (s[2] ? ' ' + s[2] : '') + '"><span class="mrt-stat-val">' + s[1] + '</span><span class="mrt-stat-label">' + esc(s[0]) + '</span></div>').join('') + '</div>' +
         '</div>' +
-        '<div class="mrt-droite">' +
-          marque +
-          '<div class="mrt-bas"><div class="mrt-count">' +
-            '<span class="mrt-days">—</span><span class="mrt-days-label">jours</span>' +
-            '<div class="mrt-hms"></div></div><div class="mrt-next"></div></div>' +
-        '</div>' +
+        // En bas à droite, la barre d'ajout d'En un coup d'œil, posée par la page (accueil.js) ; vide ailleurs.
+        '<div class="mrt-droite">' + marque + '<div class="mrt-ajout"></div></div>' +
       '</div>' +
-      '<div class="mrt-bar"></div>';
+      // Le profil de la saison ferme l'en-tête ; sans course à venir, le filet.
+      (profilSaison(cfg, o, now(), lien) || '<div class="mrt-bar"></div>');
 
     const nav = document.createElement('nav');
     nav.className = 'mrt-nav';
@@ -254,7 +342,21 @@
       if (!m.page) return '<span class="mrt-tab is-soon" title="Bientôt">' + nomOnglet(m) + '</span>';
       const on = m.page === cfg.courant;
       return '<a class="mrt-tab' + (on ? ' is-on' : '') + '" href="' + lien(m.page) + '"' + titre + (on ? ' aria-current="page"' : '') + '>' + nomOnglet(m) + '</a>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' +
+      // Téléphone (spécification générale, § 5) : « Menu ▾ » à gauche, l'engrenage à droite ; sur les pages sans en-tête,
+      // « Cap sur … » entre les deux (la barre fine ne fait qu'une avec elle). La liste : une ligne par module, le nom complet,
+      // puis « Ajouter des modules » quand un module à cocher manque au menu.
+      '<div class="mrt-nav-tel"><button type="button" class="mrt-btn mrt-nav-menu" aria-expanded="false" aria-controls="mrt-menu-site">Menu' + window.mrtIcone.chevronBas + '</button>' +
+      (cfg.sansEnTete ? '<a class="mrt-barre-cap" href="' + lien(cfg.accueil || 'index.html') + '">' +
+        (!o.nom && cfg.bienvenue != null ? 'Bienvenue' + (cfg.bienvenue ? ', <b>' + esc(cfg.bienvenue) + '</b>' : '') : 'Cap sur <b>' + esc(o.nom || dash) + '</b>') + '</a>' : '') +
+      engrenage +
+      '<div class="mrt-menu mrt-nav-liste" id="mrt-menu-site" role="menu" hidden>' + modules.filter(m => m.page).map(m => {
+        const on = m.page === cfg.courant;
+        return '<a class="mrt-menu-l' + (on ? ' is-on' : '') + '" role="menuitem" href="' + lien(m.page) + '"' + (on ? ' aria-current="page"' : '') + '>' + esc(m.picto ? m.nom : m.libelle || m.nom) + '</a>';
+      }).join('') +
+      (cfg.ajouterModules && !cfg.partage ? '<a class="mrt-menu-l mrt-menu-plus" role="menuitem" href="' + lien('preferences.html#bloc-menu') + '">' + window.mrtIcone.plus + 'Ajouter des modules</a>' : '') +
+      '</div></div>';
+    menuTelephone(nav);
     // Téléphone : le menu défile ; l'onglet de la page ouverte est ramené dans l'écran (au centre), une fois la barre posée dans la page.
     const ramener = () => { const dedans = nav.querySelector('.mrt-nav-inner'), ici = nav.querySelector('.mrt-tab.is-on');
       if (dedans && ici && dedans.scrollWidth > dedans.clientWidth) dedans.scrollLeft = Math.max(0, ici.offsetLeft - (dedans.clientWidth - ici.offsetWidth) / 2); };
@@ -291,30 +393,9 @@
       bar.scrollLeft = onTab.offsetLeft - (bar.clientWidth - onTab.offsetWidth) / 2;
     }
 
-    const $ = sel => header.querySelector(sel);
-    const target = o.date ? parseDate(o.date, o.heure) : null;
-    const next = cfg.prochaine;
-    function tick() {
-      const t = now();
-      if (!target) { $('.mrt-days').textContent = dash; $('.mrt-days-label').textContent = ''; }
-      else if (target - t <= 0) {
-        $('.mrt-days').textContent = 'Course courue';
-        $('.mrt-days').style.fontSize = '1.4rem';
-        $('.mrt-days-label').textContent = '';
-        $('.mrt-hms').textContent = '';
-      } else {
-        const ms = target - t;
-        const d = Math.floor(ms / DAY), h = Math.floor(ms % DAY / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000);
-        $('.mrt-days').textContent = d;
-        $('.mrt-days-label').textContent = d > 1 ? 'jours' : 'jour';
-        $('.mrt-hms').textContent = pad(h) + ' h ' + pad(m) + ' min ' + pad(s) + ' s'; // comme les cartes : « h », « min », « s »
-      }
-      const left = next && next.date ? daysBetween(t, parseDate(next.date)) : -1;
-      $('.mrt-next').innerHTML = left >= 0 ? 'prochaine course · <b>' + esc(next.nom) + '</b> · J-' + left : '';
-    }
-    if (cfg.sansEnTete || bienvenue) return;
-    tick();
-    if (!cfg.maintenant) minuteur = setInterval(tick, 1000);
+    // Profil de la saison : les noms qui se chevauchent se masquent (ceux de la prochaine course et du cap restent), à chaque largeur.
+    const profil = header.querySelector('.mrt-profil');
+    if (profil && !cfg.sansEnTete) { requestAnimationFrame(() => demeler(profil)); window.addEventListener('resize', () => demeler(profil)); }
   };
 
   // ===== Rechargement automatique =====

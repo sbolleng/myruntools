@@ -42,15 +42,19 @@ module.exports = {
     pb.push(egal(['Semi de San Sebastián', 'Résultat'], [(await p.textContent('.pc-titre')).trim(), (await resultat(p)).sur], 'En un coup d\'œil, Dernière course : son nom ouvre son résultat'));
     await ctx.close();
 
-    // N3 : sur téléphone, le menu défile et l'onglet de la page ouverte est ramené dans l'écran (23 nov. 2026).
-    for (const w of [375, 390]) for (const pg of ['index.html', 'palmares.html']) {
+    // N3 : sur téléphone (375 et 390 px), « Menu ▾ » à la place des onglets, sur toutes les pages (12 déc. 2026) : la liste des modules construits,
+    // la page ouverte en Accent, dans l'écran ; l'engrenage à droite de la barre.
+    for (const w of [375, 390]) for (const [pg, ici] of [['index.html', 'En un coup d\'œil'], ['palmares.html', 'Mon palmarès']]) {
       ({ p, ctx } = await ouvrir(nav, pg, w, copie(), {}, PARIS));
-      pb.push(egal({ onglets: ['En un coup d\'œil', 'Les courses', 'Ma saison', 'Calendrier', 'Mon palmarès', 'Mon profil'], visibles: true }, await p.evaluate(async () => {
-        await new Promise(r => setTimeout(r, 300));
-        const bar = document.querySelector('.mrt-nav-inner'), t = [...document.querySelectorAll('.mrt-tab')], on = t.filter(x => x.classList.contains('is-on'));
-        return { onglets: t.map(x => x.getAttribute('aria-label') || x.textContent),
-          visibles: on.length === 1 && on.every(x => x.offsetLeft - bar.scrollLeft >= 0 && x.offsetLeft - bar.scrollLeft + x.offsetWidth <= bar.clientWidth) };
-      }), 'menu à ' + w + ' px, ' + pg + ' : les modules construits, l\'onglet ouvert est dans l\'écran'));
+      await p.click('.mrt-nav-menu');
+      pb.push(egal({ onglets: 0, liste: ['En un coup d\'œil', 'Les courses', 'Ma saison', 'Calendrier', 'Mon palmarès', 'Mon profil', 'Ajouter des modules'], ici: [ici], accent: true, dedans: true, engrenage: true },
+        await p.evaluate(() => {
+          const l = [...document.querySelectorAll('.mrt-nav-liste .mrt-menu-l')], on = l.filter(x => x.classList.contains('is-on')), r = document.querySelector('.mrt-nav-liste').getBoundingClientRect();
+          const g = document.querySelector('.mrt-nav-tel .mrt-gear').getBoundingClientRect(), b = document.querySelector('.mrt-nav-menu').getBoundingClientRect();
+          return { onglets: [...document.querySelectorAll('.mrt-tab')].filter(t => t.offsetParent).length, liste: l.map(x => x.textContent.trim()), ici: on.map(x => x.textContent.trim()),
+            accent: on.length === 1 && getComputedStyle(on[0]).color === getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().replace(/^#ffb700$/i, 'rgb(255, 183, 0)'),
+            dedans: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, engrenage: g.left > b.right && Math.round(innerWidth - g.right) < 20 };
+        }), 'menu à ' + w + ' px, ' + pg + ' : « Menu ▾ », la liste des modules (page ouverte en Accent) dans l\'écran, l\'engrenage à droite'));
       await ctx.close();
     }
 
@@ -190,7 +194,7 @@ module.exports = {
     pb.push(egal(COMMUN, await champs(p), 'Préférences : champs communs'));
     await ctx.close();
     ({ p, ctx } = await ouvrir(nav, 'index.html', 1200, copie(), {}, PARIS));
-    pb.push(egal(['Space Mono', 'Space Mono'], await p.evaluate(() => ['.mrt-stat-label', '.mrt-days-label'].map(s => getComputedStyle(document.querySelector(s)).fontFamily.split(',')[0].replace(/"/g, ''))), 'en-tête : libellés en Space Mono'));
+    pb.push(egal(['Space Mono', 'Space Mono'], await p.evaluate(() => ['.mrt-stat-label', '.mrt-pf-lab b'].map(s => getComputedStyle(document.querySelector(s)).fontFamily.split(',')[0].replace(/"/g, ''))), 'en-tête : libellés et jours du profil en Space Mono'));
     await ctx.close();
     const anonyme = await nav.newContext({ viewport: { width: 1200, height: 900 } });
     await anonyme.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ body: LIB, contentType: 'application/javascript' }));
