@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.1 · 12 décembre 2026 · [Retour au sommaire](README.md) · Météo : sur En un coup d'œil, la tuile n'apparaît qu'à partir de J-15 (la prévision) ; « D'habitude » reste sur la page de la course.
+Version 1.2 · 12 décembre 2026 · [Retour au sommaire](README.md) · Stratégie d'une course : ses actions à droite de son titre (rond « Refaire avec l'IA », pastille « Mode course »), plus de carte d'aperçu ; « Préparation du mode course… » dans l'écran du mode course.
 
 ## 1. Rôle
 
@@ -466,11 +466,10 @@ Téléphone : le même ordre, l'encart sur toute la largeur.
 (25) ⌄ Parcours
      (26) carte · (32) profil · (27) ↓ GPX
      (52) Ravitaillements : km 12 · 25 · 38
-     (16) STRATÉGIE DE COURSE
+     (16) STRATÉGIE DE COURSE              (53) [ Proposer une stratégie ]
           texte actuel (absent si vide)
-     (53) [ Proposer une stratégie ]
 
-Après (53) : la proposition s'affiche sous le bouton
+Après (53) : la proposition s'affiche sous la stratégie
      (54) ┌──────────────────────────────────────────┐
           │ STRATÉGIE                                 │
           │ Départ, tronçons (km, allure, temps visé),│
@@ -485,7 +484,7 @@ Après (53) : la proposition s'affiche sous le bouton
 | N° | Élément | Contenu | Style |
 |---|---|---|---|
 | 52 | Ravitaillements | « Ravitaillements : km 12 · 25 · 38 » (F57) | Libellé, puis valeurs en Texte ; absent si vide |
-| 53 | Proposer une stratégie | Envoie le contexte à l'IA ; « Proposition en cours… » pendant l'attente (bouton grisé) ; masqué tant que la proposition (54) est affichée | Bouton commun |
+| 53 | Proposer une stratégie | Sans stratégie, à droite du titre (16) ; avec une stratégie, c'est le rond « Refaire avec l'IA » (74, § 3.11). Envoie le contexte à l'IA ; « Proposition en cours… » sous la stratégie pendant l'attente (bouton grisé) ; masqué tant que la proposition (54) est affichée | Bouton commun |
 | 54 | Proposition | Deux parties titrées « Stratégie » (1 600 caractères au plus) et « Boire et manger » (900), en texte simple (paragraphes courts, tirets) ; rangée telle quelle, titres compris | Encadré en tirets fins (Bordure), coins de 8 px : pas de cadre dans le cadre des textes ; titres en libellé ; texte `--t-texte` |
 | 55 | OK | Range la proposition à la place de la stratégie (16), aussitôt, sans confirmation ; la proposition se ferme, 16 montre le nouveau texte, (53) revient | Bouton commun, à droite |
 
@@ -540,37 +539,34 @@ La météo du jour J (§ 5.4) s'y ajoutera quand elle sera construite.
 
 **Principe** (4 déc. 2026) : en course, on ouvre le téléphone et on lit la stratégie d'un coup d'œil, sur **un seul écran, sans défilement, en gros**. Le texte de la stratégie (16) est trop long pour ça : l'IA le **résume une fois**, avant la course, en passages, rythme de boire et manger et une consigne, sans rien y ajouter ; le résumé est validé par « OK » et rangé avec la course. En course, plus rien n'est demandé au réseau.
 
-**Préparer** : rien à demander. Le résumé se prépare **au premier toucher** de « Mode course » (59) : la fonction `proposer-strategie`, mode `resume`, reçoit le texte de la stratégie (et distance, objectif, heure, ravitaillements) ; « Préparation du mode course… » le temps de l'attente, puis le résumé est rangé avec la course (`strategie_course`, évolution 057, avec l'empreinte du texte) et l'écran s'ouvre, sans aperçu ni « OK ». Un résumé fait d'après un autre texte (empreinte différente) est refait de la même façon au toucher suivant. Si la mise à jour échoue (plafond mensuel, compte réservé, panne) : le message en dessous du titre ; un ancien résumé s'ouvre quand même (en course, pas toujours de réseau), sans ancien résumé l'écran ne s'ouvre pas.
+**Préparer** : rien à demander. Le résumé se prépare **au premier toucher** de « Mode course » (59) : l'écran s'ouvre aussitôt et dit « Préparation du mode course… » au milieu, sous sa barre (croix comprise) ; la fonction `proposer-strategie`, mode `resume`, reçoit le texte de la stratégie (et distance, objectif, heure, ravitaillements) ; le résumé est rangé avec la course (`strategie_course`, évolution 057, avec l'empreinte du texte) et l'écran se dessine, sans aperçu ni « OK ». Un résumé fait d'après un autre texte (empreinte différente) est refait de la même façon au toucher suivant. Si la mise à jour échoue (plafond mensuel, compte réservé, panne) : un ancien résumé s'ouvre quand même (en course, pas toujours de réseau) ; sans ancien résumé, le message reste au milieu de l'écran, la croix le ferme. Résumé fait mais pas rangé (réseau) : il sert pour cette ouverture.
 
-**Sur la page de la course** (course à venir qui a une stratégie), dans Parcours : deux blocs, la stratégie (un texte) et le mode course (un outil), pour qu'une zone ne se confonde pas avec un bouton. Règle : une zone est à plat (filets, titre en capitales) et ne porte pas de pastille ; une pastille n'est qu'une action, **au plus une par zone** ; les actions secondaires sont des liens.
+**Sur la page de la course** (course à venir qui a une stratégie), dans Parcours : un seul bloc, la stratégie, ses actions **à droite de son titre** ; pas d'aperçu du mode course sur la page (l'écran se suffit, et le résumé ne se lit qu'en course). Règle : une pastille n'est qu'une action, **au plus une par zone** ; une action connue par son icône est un rond.
 
 ```
-STRATÉGIE DE COURSE                          (74) Refaire avec l'IA
-(73) ┌──────────────────────────────────────────────┐
-     │ ▸ Stratégie complète · 2 parties             │   zone encadrée, repliée
-     └──────────────────────────────────────────────┘
+Ordinateur
+STRATÉGIE DE COURSE                        (74) (⟳)  (59) [ ⏱ Mode course ]
+(73) ┌──────────────────────────────────────────────────────────────┐
+     │ ▸ Stratégie complète · 2 parties                             │   zone encadrée, repliée
+     └──────────────────────────────────────────────────────────────┘
 
-MODE COURSE
-(60') ┌ bord Accent, fond Case ──────────────────────┐
-      │ (70) km 6   Ravito 1   0:42                  │
-      │      km 24  Arrivée    2:38                  │   digest du résumé
-      │ (71) Eau : 475 ml par heure · Glucides : …   │
-      │ (72) « Pars à 7:00 par km »                  │
-      │                  (59) [ Ouvrir le mode course ] │
-      └──────────────────────────────────────────────┘
+Téléphone (trop étroit : les actions passent sous le titre, toujours à droite)
+STRATÉGIE DE COURSE
+                         (74) (⟳)  (59) [ ⏱ Mode course ]
+(73) ┌───────────────────────────────────────────┐
+     │ ▸ Stratégie complète · 2 parties          │
+     └───────────────────────────────────────────┘
 ```
 
 | N° | Élément | Contenu | Style |
 |---|---|---|---|
-| 74 | Refaire avec l'IA | Lien à droite du titre « Stratégie de course » (16) quand une stratégie existe : ouvre la proposition (§ 3.10, 53 à 55). Sans stratégie, c'est la pastille « Proposer une stratégie » (53), l'état vide | Lien commun ; grisé sans distance ou sans format |
+| 74 | Refaire avec l'IA | Rond à droite du titre « Stratégie de course » (16) quand une stratégie existe, nommé « Refaire la stratégie avec l'IA » : ouvre la proposition (§ 3.10, 53 à 55), qui s'affiche sous la stratégie. Sans stratégie, c'est la pastille « Proposer une stratégie » (53), l'état vide, à la même place | Rond commun, icône de deux flèches en cercle ; grisé sans distance ou sans format |
+| 59 | Mode course | À droite du rond 74 : ouvre l'écran (60 à 68), qui prépare d'abord le résumé s'il manque ou n'est plus à jour | Bouton commun, icône de chrono à gauche ; seule pastille de la zone |
 | 73 | Stratégie complète | Le texte entier, replié d'emblée ; « Stratégie complète · 2 parties » (nombre de parties titrées) ; un toucher le déplie | Zone encadrée (Bordure, coins de 8 px), titre repliable |
-| 60' | Carte Mode course | Titre « Mode course », digest, pastille 59 | Fond Case, bord gauche Accent |
-| 70 | Passages | Un par ligne : km, nom, temps visé (Space Mono) ; seulement si le résumé est à jour (pas de digest périmé) et s'il y a **plus d'un passage** (l'arrivée seule n'est pas un tableau) | Texte, filets fins |
-| 71 | Boire et manger | Eau par heure et glucides du résumé | Texte |
-| 72 | Consigne | La consigne du résumé | Texte |
-| 59 | Ouvrir le mode course | Prépare le résumé s'il manque, puis ouvre l'écran (60 à 68). Sans résumé à jour, la carte dit « Passages, boire et manger et consigne, à lire d'un coup d'œil en course. » | Bouton commun, seule pastille de la carte, à droite |
 
-Course courue : le texte de la stratégie comme avant, sans carte ni lien. Site partagé : ni carte ni lien.
+Retirés le 12 déc. 2026 : la carte Mode course (60'), son aperçu du résumé (70 à 72) et le bouton « Ouvrir le mode course » ; leurs numéros ne servent plus.
+
+Course courue : le texte de la stratégie comme avant, sans action. Site partagé : le texte, sans action.
 
 **Selon l'appareil** : sur téléphone (moins de 600 px ou écran tactile) l'écran s'ouvre en **pleine page** ; sur ordinateur, en **fenêtre de 390 px de large** (au plus 844 px de haut), centrée sur un fond assombri, avec la croix ou Échap.
 
@@ -791,11 +787,11 @@ Trail des Gorges a aussi : rôle dans la préparation « Répétition générale
 
 Mode course (§ 3.11), Trail du Lac (15 nov. 2026, 9 h) avec une stratégie, ravitaillements km 6, 12,5 et 18 ; fonction simulée qui rend 4 passages (0:42, 1:28, 2:05, Arrivée 2:38), 500 ml/h, « 30 g toutes les 30 min », « Marche dès que la pente dépasse 15 % » :
 
-- Sans résumé : la carte « Mode course » avec « Ouvrir le mode course », ni « Préparer » ni digest, texte complet replié dans sa zone ; touché : « Préparation du mode course… », le texte de la stratégie part en mode `resume`, `strategie_course` est rangé avec son empreinte (sans « OK »), l'écran s'ouvre ; fermé, la page montre le digest (4 passages).
-- Résumé à jour d'un seul passage (l'arrivée) : pas de tableau, mais eau, glucides (« 40 à 60 g par heure, toutes les 20-30 min » entier) et consigne ; « Refaire avec l'IA » est un lien (aucune pastille dans la stratégie), la carte a une pastille.
+- Sans résumé (390 px) : « Mode course » à droite du titre de la stratégie (calé à droite), ni carte ni aperçu, texte complet replié dans sa zone ; touché : l'écran s'ouvre aussitôt sur « Préparation du mode course… » (avec la croix), le texte de la stratégie part en mode `resume`, `strategie_course` est rangé avec son empreinte (sans « OK »), l'écran se dessine (4 passages) ; fermé, la page sans aperçu ; retouché, l'écran s'ouvre sans nouvel appel.
+- Résumé à jour d'un seul passage (l'arrivée) : « Refaire » est un rond nommé « Refaire la stratégie avec l'IA », une seule pastille (« Mode course ») ; l'écran s'ouvre sans appel, un passage, eau et glucides (« 40 à 60 g par heure, toutes les 20-30 min » entier).
 - Ordinateur (1280 px) : fenêtre de 390 px sur un fond assombri ; Échap la ferme avec son fond.
-- Résumé fait d'après un autre texte : pas de digest périmé ; au toucher, le résumé est refait (un appel).
-- Plafond mensuel atteint, sans résumé : « Plus de résumé ce mois-ci : le prochain le 1er du mois prochain. », pas d'écran ; avec un ancien résumé : il s'ouvre.
+- Résumé fait d'après un autre texte : au toucher, le résumé est refait (un appel).
+- Plafond mensuel atteint, sans résumé : « Plus de résumé ce mois-ci : le prochain le 1er du mois prochain. » au milieu de l'écran du mode course, sans passages ; la croix le ferme, la page de la course reste ; avec un ancien résumé : il s'ouvre.
 - Le 15 nov. (jour J, En un coup d'œil, 1200 px) : « C'est aujourd'hui » avec les 4 passages dans la carte, sans bouton « Mode course » ; « Plein écran » ouvre l'écran. La veille : « Prochaine course », sans mode course.
 - Le 15 nov. à 10 h 27, sans top départ : écran en Blanc et orange (fond blanc), sans défilement à 390 × 750, « 1:27:… EN COURSE », « Prochain : Ravito 1 », 4 passages, « 500 ml/h », la consigne.
 - Toucher Ravito 1 : passé, « 45 min de retard au Ravito 1 » (1:27 contre 0:42), « Prochain : Ravito 2 ».
@@ -941,11 +937,11 @@ Résultats attendus, remplir depuis la page de la course (§ 3.9) ; réponse de 
 **Proposer une stratégie (§ 3.10)** : Trail des Gorges, ravitaillements « 12, 25, 38 » ; fonction simulée.
 
 - Fiche d'édition, Parcours : « Ravitaillements (km) » sous le GPX, « 12, 25, 38 », exemple « ex. 12, 25, 38 » ; « 12, 50 » et « 25, 12 » refusés (« Des km dans l'ordre, entre le départ et l'arrivée. ») ; « douze » refusé (« Indique les km séparés par des virgules. ») ; « 10; 20,5, 30 » rangé [10, 20.5, 30], la page montre « km 10 · 20,5 · 30 ».
-- Page : « Ravitaillements : km 12 · 25 · 38 » au-dessus de la stratégie ; « Proposer une stratégie » sous « Partir prudemment jusqu'au premier ravitaillement. ».
+- Page (1200 px) : « Ravitaillements : km 12 · 25 · 38 » au-dessus de la stratégie ; à droite du titre, sur sa ligne, le rond « Refaire la stratégie avec l'IA » puis la pastille « Mode course » ; dessous, « Stratégie complète » (« Partir prudemment jusqu'au premier ravitaillement. »).
 - Contexte envoyé : un appel ; format Trail long, distance 45 km, D+ 2 100 m, objectif 06:30:00, départ 07:30, ravitaillements ; profil (FC max 182, points fragiles « genou ») ; un seul aliment, le favori « Gel coco » (1 pièce, 90 kcal, 22 g de glucides) ; ni « Trail des Gorges », ni « Mont-Clair », ni le nom du coureur.
-- Réponse simulée : « Proposition en cours… », puis l'encadré avec « Stratégie », « Boire et manger » et « OK » ; le bouton (53) masqué.
+- Réponse simulée (le rond 74 touché) : « Proposition en cours… », puis l'encadré avec « Stratégie », « Boire et manger » et « OK » ; le rond masqué.
 - « OK » : la stratégie affichée est la proposition, rangée en base ; le cadre fermé, le bouton revenu.
 - Réponse 403 `reserve` : « Réservé aux comptes pilotes pour l'instant. » ; 502 : « La proposition n'a pas abouti. Réessaie dans un moment. » ; stratégie inchangée.
-- Course courue : pas de bouton. Corrida de Noël, format effacé : bouton grisé, « Indique d'abord la distance et le format de la course. », pas de ligne Ravitaillements.
+- Course courue : pas de bouton. Corrida de Noël, format effacé, sans stratégie : le titre « Stratégie de course » et, à sa droite, « Proposer une stratégie » grisé, « Indique d'abord la distance et le format de la course. », pas de ligne Ravitaillements.
 - Tronçons d'un tracé qui monte de 500 à 700 m en 2 km puis redescend : 4 tronçons, pente du premier 9,9 % (altitude lissée), une montée de 0 à 2 km et une descente de 2 à 4 km, de 198 m chacune.
 - Téléphone (390 px) : l'encadré sur toute la largeur, rien ne dépasse.

@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : En un coup d'œil repensé, spécifié (profil de la saison au bas de l'en-tête, seul compte à rebours ; « Menu ▾ » sur téléphone ; Demain dans Aujourd'hui ; météo à J-15 ; spécification générale 0.51, design 0.58 ; maquettes `docs/maquettes/coup-d-oeil/`). Avant : fiche d'une course en bandeau (Objectif 1.0).
+- Dernier lot : stratégie d'une course (Objectif 1.2 : rond « Refaire avec l'IA » et pastille « Mode course » à droite du titre, plus de carte d'aperçu, « Préparation du mode course… » dans l'écran ; fonction `proposer-strategie` à recoller dans Supabase). Avant : En un coup d'œil repensé, spécifié (profil de la saison au bas de l'en-tête, « Menu ▾ » sur téléphone ; maquettes `docs/maquettes/coup-d-oeil/`).
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
 - Prochaine étape : construire En un coup d'œil repensé (n° 32) ; Connexion Strava (n° 34 : essai réel de l'association, lettre à Strava) ; FC et plan (n° 22).
