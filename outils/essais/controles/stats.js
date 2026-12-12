@@ -70,15 +70,16 @@ module.exports = {
     let db = jeu();
     let o = await ouvrir(nav, 'stats.html', 1200, db, {}, PARIS);
     pb.push(egal('Mes stats', (await o.p.textContent('.mrt-tab.is-on')).trim(), 'onglet « Mes stats »'));
-    pb.push(egal(['6 activités : 4 nouvelles, 1 rattachée à une séance du plan, 1 ignorée', '', false], await importer(o.p, ZIP), 'import : bilan avant enregistrement'));
+    pb.push(egal(['6 activités : 5 nouvelles, 1 ignorée', '', false], await importer(o.p, ZIP), 'import : bilan avant enregistrement'));
     await o.p.click('.st-import [data-importer]');
     await o.p.waitForSelector('.st-info');
-    pb.push(egal('4 séances ajoutées, 1 rattachée.', await o.p.textContent('.st-info'), 'import : message de fin'));
+    pb.push(egal('5 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier.', await o.p.textContent('.st-info'), 'import : message de fin'));
     const plan = db.seances.find(s => s.id === 's-plan');
-    pb.push(egal([true, 12, 3600, 60, 152], [plan.faite, plan.distance_reelle_km, plan.duree_reelle_s, plan.denivele_reel_m, plan.fc_moyenne], 'import : la séance du plan du 15 octobre remplie'));
+    pb.push(egal([false, undefined], [plan.faite, plan.distance_reelle_km], 'import : la séance du plan du 15 octobre n\'est pas remplie toute seule'));
     pb.push(egal([168, 164, 172, 170], db.activites.map(a => a.cadence).filter(Boolean), 'import : cadences doublées'));
     pb.push(egal(['course', 'trail', 'tapis', 'randonnee', 'course'], db.activites.map(a => a.pratique), 'import : pratiques (le vélo est ignoré)'));
-    pb.push(egal(['Course du matin', 'Trail des bois', 'Tapis', 'Rando, "belle" journée'], db.seances.filter(s => s.origine === 'import').map(s => s.libelle), 'import : séances hors plan, au nom de l\'activité'));
+    pb.push(egal(['Course du matin', 'Trail des bois', 'Tapis', 'Rando, "belle" journée', 'Endurance du soir'], db.seances.filter(s => s.origine === 'import').map(s => s.libelle), 'import : séances hors plan, au nom de l\'activité'));
+    pb.push(egal('Endurance du soir', (db.activites.find(a => a.strava_id === '106') || {}).nom, 'import : nom de l\'activité gardé'));
     let r = await resultat(o.p);
     pb.push(egal([['2026-08', 10], ['2026-09', 28], ['2026-10', 32]], parMois(r, 'volume'), 'volume mensuel'));
     pb.push(egal([['2026-08', 100], ['2026-09', 600], ['2026-10', 900]], parMois(r, 'dplus'), 'D+ mensuel'));
@@ -116,13 +117,47 @@ module.exports = {
     if (CAPTURES) { await o.p.selectOption('[data-periode]', '12mois'); await o.p.screenshot({ path: path.join(DOSSIER, 'captures', 'stats.png'), fullPage: true }); }
     await o.ctx.close();
 
-    // Rattachement sans écraser un réalisé saisi.
-    db = jeu(d => Object.assign(d.seances[0], { faite: true, distance_reelle_km: 11 }));
-    o = await ouvrir(nav, 'stats.html', 1200, db, {}, PARIS);
-    await importer(o.p, ZIP);
-    await o.p.click('.st-import [data-importer]');
-    await o.p.waitForSelector('.st-info');
-    pb.push(egal([11, null, 170], [db.seances[0].distance_reelle_km, db.seances[0].duree_reelle_s || null, (db.activites.find(a => a.seance === 's-plan') || {}).cadence], 'rattachement : le réalisé saisi est gardé, la cadence rattachée'));
+    // Association (§ 6.1) : proposition dans le Calendrier, un toucher ; feuille ; dissocier ; sans écraser un réalisé saisi.
+    const hors = d => {
+      d.seances.push({ id: 's-imp', utilisateur: U, date: '2026-10-15', type: 'run', libelle: 'Endurance du soir', faite: true, origine: 'import', distance_km: 12, duree_s: 3600,
+        distance_reelle_km: 12, duree_reelle_s: 3600, denivele_reel_m: 60, fc_moyenne: 152, commentaire: 'Bonnes jambes' });
+      d.activites = [{ id: 'a-106', utilisateur: U, strava_id: '106', nom: 'Endurance du soir', date: '2026-10-15', pratique: 'course', duree_s: 3600, distance_m: 12000, denivele_m: 60, fc_moyenne: 152, cadence: 170, seance: 's-imp' }];
+    };
+    db = jeu(hors);
+    o = await ouvrir(nav, 'calendrier.html#semaines=2026-10-12', 1200, db, {}, PARIS);
+    await o.p.waitForSelector('.as-prop');
+    pb.push(egal('Séance du jour hors plan : 12 km · Associer', (await o.p.textContent('.as-prop')).trim(), 'association : proposition sous la séance du plan'));
+    pb.push(egal(true, (await o.p.textContent('[data-carte="s-imp"] .cal-carte-det')).includes('Strava'), 'association : séance hors plan marquée « Strava »'));
+    await o.p.click('.as-prop [data-associer]');
+    await o.p.waitForFunction(() => !document.querySelector('.as-prop'));
+    let pl = db.seances.find(x => x.id === 's-plan');
+    pb.push(egal([true, 12, 3600, 60, 152, 'Bonnes jambes', false, 's-plan'], [pl.faite, pl.distance_reelle_km, pl.duree_reelle_s, pl.denivele_reel_m, pl.fc_moyenne, pl.commentaire,
+      db.seances.some(x => x.id === 's-imp'), db.activites[0].seance], 'association : séance du plan remplie, séance hors plan supprimée, activité rattachée'));
+    await o.p.click('[data-carte="s-plan"] [data-edit]');
+    await o.p.waitForSelector('[data-dissocier]');
+    await o.p.click('[data-dissocier]');
+    await o.p.click('.mrt-dialogue [data-r="oui"]');
+    await o.p.waitForFunction(() => { const c = document.querySelector('[data-carte="s-plan"] input[data-fait]'); return c && !c.checked; });
+    pl = db.seances.find(x => x.id === 's-plan');
+    const revenue = db.seances.find(x => x.origine === 'import');
+    pb.push(egal([false, null, null, 'Endurance du soir', 12, 'Bonnes jambes', revenue && revenue.id], [pl.faite, pl.distance_reelle_km, pl.commentaire, revenue && revenue.libelle, revenue && revenue.distance_reelle_km,
+      revenue && revenue.commentaire, db.activites[0].seance], 'dissocier : la séance hors plan revient, la séance du plan n\'est plus faite'));
+    pb.push(egal([], o.erreurs, 'association : erreurs JavaScript'));
+    await o.ctx.close();
+    // Feuille « Associer une séance » depuis la fenêtre d'une autre séance du plan (17 octobre), sans écraser un réalisé saisi.
+    db = jeu(d => { hors(d); d.seances.push({ id: 's-plan2', utilisateur: U, date: '2026-10-17', type: 'run', libelle: 'Footing', faite: false, distance_km: 8, distance_reelle_km: 11, origine: 'saisie' }); });
+    o = await ouvrir(nav, 'calendrier.html#semaines=2026-10-12', 1200, db, {}, PARIS);
+    await o.p.click('[data-carte="s-plan2"] [data-edit]');
+    await o.p.waitForSelector('[data-associer-f]');
+    await o.p.click('[data-associer-f]');
+    await o.p.waitForSelector('.as-feuille');
+    pb.push(egal(['Footing · sam. 17 oct.', 1, true], [(await o.p.textContent('.as-rappel')).trim(), await o.p.locator('.as-feuille .ps-choix').count(), await o.p.isDisabled('[data-associer-ok]')], 'feuille : rappel, une séance hors plan dans les 7 jours, « Associer » inactif'));
+    await o.p.click('.as-feuille .ps-choix');
+    await o.p.click('[data-associer-ok]');
+    await o.p.waitForFunction(() => !document.querySelector('.as-feuille'));
+    pl = db.seances.find(x => x.id === 's-plan2');
+    pb.push(egal([true, 11, 170], [pl.faite, pl.distance_reelle_km, (db.activites.find(a => a.seance === 's-plan2') || {}).cadence], 'association sans écraser : le réalisé saisi est gardé, la cadence rattachée'));
+    pb.push(egal([], o.erreurs, 'feuille d\'association : erreurs JavaScript'));
     await o.ctx.close();
 
     // Sans le semi : temps estimés d'après la VMA ; sans FC de repos : le lien vers Mon profil ; sans Objectif : pas d'écart de spécificité.
@@ -179,7 +214,7 @@ module.exports = {
     db.activites.forEach(a => { a.importe_le = '2026-10-20T08:00:00Z'; });
     await o.p.click('.st-import [data-importer]');
     await o.p.waitForFunction(() => /ajout/.test(document.querySelector('#connexions small').textContent));
-    pb.push(egal(true, (await o.p.textContent('#connexions small')).includes('4 séances ajoutées, 1 rattachée.'), 'Mon profil : import depuis Connexions'));
+    pb.push(egal(true, (await o.p.textContent('#connexions small')).includes('5 séances hors plan ajoutées'), 'Mon profil : import depuis Connexions'));
     pb.push(egal([], o.erreurs, 'Mon profil : erreurs JavaScript'));
     await o.ctx.close();
     return pb;

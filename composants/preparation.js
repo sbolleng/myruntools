@@ -902,6 +902,8 @@
       if (etatSaisie() !== saisieDepart && !(await window.mrtConfirmer(ABANDON))) return;
       v.fermer();
     });
+    // Associer, Dissocier, Voir sur Strava (Mes stats, § 6.1).
+    if (s && window.mrtAssociation) window.mrtAssociation.fenetre(f, ctx, s, () => v.fermer());
     if (s) v.querySelector('[data-act="supprimer"]').addEventListener('click', async e => {
       e.stopPropagation();
       if (!(await window.mrtConfirmer({ texte: 'Supprimer cette séance ?', action: 'Supprimer', danger: true }))) return;
@@ -1045,6 +1047,8 @@
       root.addEventListener('drop', e => { const c = cible(e); if (!c || !glisse) return; e.preventDefault(); const id = glisse; glisse = null; nettoyer(); deplacer(ctx, id, c.dataset.jour || c.dataset.jourLigne); });
     }
     root.addEventListener('click', e => {
+      const assoc = e.target.closest('[data-associer]');
+      if (assoc && window.mrtAssociation) return void window.mrtAssociation.agir(ctx, assoc.dataset.associer, assoc.dataset.avec);
       const ajout = e.target.closest('[data-ajout]'), edit = e.target.closest('[data-edit]'), prep = e.target.closest('[data-preparer]');
       // Toute la carte d'une séance ouvre sa fenêtre, sauf la case « faite » et les liens.
       const carte = !edit && !ajout && !prep && e.target.closest('[data-carte]');

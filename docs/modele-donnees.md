@@ -217,11 +217,12 @@ Le besoin du jour et les cibles se calculent (§ 7), ils ne sont pas rangés.
 
 ### `activites`
 
-Une ligne par activité importée de l'export Strava ; la trace elle-même n'est jamais rangée. Chaque activité est rattachée à une séance : celle du plan du même jour, ou une séance hors plan créée à l'import (origine `import`).
+Une ligne par activité importée de l'export Strava ; la trace elle-même n'est jamais rangée. Chaque activité est rattachée à une séance : sa séance hors plan, ou la séance du plan à laquelle le coureur l'a associée ([Mes stats](module-stats-specification.md), § 6.1) créée à l'import (origine `import`).
 
 | Champ | Contenu | Obligatoire |
 | --- | --- | --- |
 | `strava_id` | Identifiant de l'activité dans l'export ; unique par utilisateur (un second import ne la reprend pas) | Oui |
+| `nom` | Nom de l'activité, pour recréer la séance hors plan à la dissociation (évolution 060) | Non |
 | `debut`, `date` | Heure de départ ; jour (heure locale) | `date` oui |
 | `pratique` | `course`, `trail`, `tapis`, `marche`, `randonnee` | Oui |
 | `duree_s`, `distance_m`, `denivele_m` | Temps de déplacement, distance, D+ | Non |

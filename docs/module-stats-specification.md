@@ -178,7 +178,7 @@ Ni FC de repos ni FC max (elles servent aux zones et restent dans Mon profil) ; 
 **Doublons et rattachement**
 
 - Une activité déjà importée (même identifiant) n'est pas reprise ; réimporter le même fichier ne change rien.
-- Chaque activité gardée devient une **séance hors plan**, faite, de type Course à pied (Marche pour la marche et la randonnée), au libellé du nom de l'activité (100 caractères au plus), avec son réalisé. Elle s'affiche dans le Calendrier comme toute séance, et compte partout (Nutrition, Mes stats, En un coup d'œil) ; sa ligne discrète finit par « Strava ».
+- Chaque activité gardée devient une **séance hors plan**, faite, de type Course à pied, au libellé du nom de l'activité (100 caractères au plus), avec son réalisé. Elle s'affiche dans le Calendrier comme toute séance, et compte partout (Nutrition, Mes stats, En un coup d'œil) ; sa ligne discrète finit par « Strava ».
 - Rien n'est rempli tout seul : le coureur **associe** la séance hors plan à la séance du plan (§ 6.1).
 
 ### 6.1 Associer une séance hors plan à une séance du plan
@@ -188,7 +188,7 @@ CARTE D'UNE SÉANCE DU PLAN, pas faite, une séance hors plan importée le même
 ┌────────────────────────────────────────────────────────┐
 │▌(1) Allure semi : 1 500 m  ┆┆┆                     (2) ☐ │
 │▌(3) Course à pied · 42 min · 7 km                        │
-│▌(40) Séance du jour hors plan : 6,4 km · Associer ›      │
+│▌(40) Séance du jour hors plan : 6,4 km · Associer      │
 └────────────────────────────────────────────────────────┘
 
 PETITE FEUILLE « ASSOCIER UNE SÉANCE »
@@ -204,13 +204,15 @@ PETITE FEUILLE « ASSOCIER UNE SÉANCE »
 
 | N° | Élément | Contenu |
 |---|---|---|
-| 40 | Proposition | Lien, sous la ligne discrète d'une séance du plan **pas faite** (Calendrier, Mon plan), quand une séance hors plan importée et non associée tombe le même jour : « Séance du jour hors plan : 6,4 km · Associer › » ; un toucher associe aussitôt. Plusieurs ce jour-là : « 2 séances du jour hors plan · Associer › », qui ouvre la feuille (41) |
+| 40 | Proposition | Lien, sous la ligne discrète d'une séance du plan **pas faite** (Calendrier, Mon plan), quand une séance hors plan importée et non associée tombe le même jour : « Séance du jour hors plan : 6,4 km · Associer » ; un toucher associe aussitôt. Plusieurs ce jour-là : « 2 séances du jour hors plan · Associer », qui ouvre la feuille (41) |
 | 41 | Feuille | Petite feuille ; s'ouvre aussi depuis la fenêtre d'une séance du plan, bouton secondaire « Associer une séance » |
 | 42 | Rappel | La séance du plan et sa date |
 | 43 | Liste | Tuiles de choix : les séances hors plan importées non associées des 7 jours avant et après la séance, la plus proche en date d'abord ; date et heure, libellé, distance, durée |
 | 44 | Associer | Bouton principal, collé en bas, inactif tant que rien n'est choisi |
 
 **Associer** : la séance du plan devient faite et reçoit le réalisé (durée, distance, D+, FC), sauf si elle a déjà un réalisé saisi (la saisie l'emporte) ; l'activité lui est rattachée (cadence, meilleurs temps) ; un retour saisi sur la séance hors plan (effort, sensations, douleur, commentaire) passe sur elle ; la séance hors plan est **supprimée** (elle ne compte pas deux fois). « Associé. »
+
+**Voir sur Strava ↗** : lien de la fenêtre d'une séance hors plan importée, vers l'activité sur strava.com.
 
 **Dissocier** : lien de la fenêtre d'une séance associée ; confirmation « Dissocier cette séance ? » ; la séance hors plan revient (valeurs de l'activité, retour compris), la séance du plan perd le réalisé venu de l'activité et n'est plus faite.
 
@@ -220,7 +222,7 @@ PETITE FEUILLE « ASSOCIER UNE SÉANCE »
 
 ## 7. Données
 
-Évolution `045-mes-stats.sql` ([modèle de données](modele-donnees.md), § 5 ter) : tables **`activites`** et **`analyses_stats`**, valeur `import` pour l'origine d'une séance ; règles par ligne (chacun ne lit et n'écrit que ses lignes). Préférences : clé de menu « Stats ».
+Évolutions `045-mes-stats.sql` et `060-association.sql` ([modèle de données](modele-donnees.md), § 5 ter) : tables **`activites`** et **`analyses_stats`**, valeur `import` pour l'origine d'une séance ; règles par ligne (chacun ne lit et n'écrit que ses lignes). Préférences : clé de menu « Stats ». L'évolution 060 ajoute le nom de l'activité (`activites.nom`), pour recréer la séance hors plan à la dissociation.
 
 **À faire dans Supabase** : coller l'évolution 045 ; créer la fonction `analyser-stats` (`supabase/functions/analyser-stats/index.ts`), avec les secrets `ANTHROPIC_API_KEY` et `PILOTES` déjà en place.
 
@@ -241,7 +243,7 @@ Export fictif (`export-fictif.zip`, données fictives, traces à allure réguli�
 
 Résultats attendus :
 
-- **Import** : bilan « 6 activités : 5 nouvelles, 1 ignorée » ; après « Importer » : « 5 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier. » ; la séance du plan du 15 octobre n'est pas faite et montre « Séance du jour hors plan : 12,0 km · Associer › » ; cadences enregistrées 168, 164, 172, 170.
+- **Import** : bilan « 6 activités : 5 nouvelles, 1 ignorée » ; après « Importer » : « 5 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier. » ; la séance du plan du 15 octobre n'est pas faite et montre « Séance du jour hors plan : 12,0 km · Associer » ; cadences enregistrées 168, 164, 172, 170.
 - **Associer** : toucher la proposition : la séance du 15 octobre est faite, réalisé 12,0 km, 1:00:00, 60 m, FC 152 ; la séance hors plan du 15 octobre a disparu ; « Associer une séance » depuis la fenêtre d'une autre séance du plan liste les séances hors plan des 7 jours autour. **Dissocier** : la séance hors plan revient, la séance du 15 octobre n'est plus faite. Second import du même fichier : « 6 activités : 0 nouvelle, 5 déjà importées, 1 ignorée », « Importer » grisé, rien d'écrit. Un fichier texte : « Ce fichier n'est pas un export Strava. »
 - **Association sans écraser** : avec un réalisé saisi (11,0 km) sur la séance du 15 octobre avant l'import, puis Associer : il reste à 11,0 km ; la cadence 170 lui est rattachée.
 - **Volume** : août 10,0 ; sept. 28,0 ; oct. 32,0 km. **D+** : 100 ; 600 ; 900 m (le vélo n'y est pas).

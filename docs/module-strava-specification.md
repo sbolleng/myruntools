@@ -122,7 +122,7 @@ Réponse fictive de `strava-synchro` : trois activités, une course de 10,2 km l
 | Retour avec un code | `strava-connexion` appelée une fois ; état « Connecté » ; une synchronisation suit |
 | Retour avec un jeton de contrôle différent | Rien n'est appelé ; « Connexion à Strava annulée. » |
 | Retour sans la permission de lecture | « Sans l'accès à tes activités, rien ne peut être synchronisé. » |
-| « Synchroniser » | Bilan « 3 activités : 2 nouvelles, 1 ignorée » ; deux séances hors plan (15 et 17 octobre), cadence enregistrée 170, provenance `connexion` ; la séance du plan du 15 octobre montre « Séance du jour hors plan : 10,2 km · Associer › » |
+| « Synchroniser » | Bilan « 3 activités : 2 nouvelles, 1 ignorée » ; deux séances hors plan (15 et 17 octobre), cadence enregistrée 170, provenance `connexion` ; la séance du plan du 15 octobre montre « Séance du jour hors plan : 10,2 km · Associer » |
 | Toucher « Associer » | La séance du 15 octobre est faite, 10,2 km, réalisé de provenance `connexion` ; la séance hors plan du 15 octobre a disparu |
 | « Synchroniser » une deuxième fois, même réponse | « Rien de nouveau. » ; aucune ligne ajoutée |
 | Activité déjà importée par l'export (même identifiant) | Ignorée comme doublon |
