@@ -332,22 +332,24 @@
         '<div class="nu-quantite"><button type="button" class="mrt-rond" data-act="moins" aria-label="Moins">' + mrtIcone.moins + '</button>' +
         '<span class="nu-unite"><input class="mrt-champ nu-qte" name="quantite" type="text" inputmode="decimal" aria-label="Quantité" value="' + virgule(S.choix.quantite) + '">' + (g ? 'g' : u ? esc(nomPluriel(u.nom, S.choix.quantite)) : 'portion' + (S.choix.quantite > 1 ? 's' : '')) + '</span>' +
         '<button type="button" class="mrt-rond" data-act="plus" aria-label="Plus">' + mrtIcone.plus + '</button></div>' +
-        (us.length ? '<div class="nu-unites">' + [{ nom: '', texte: 'g' }].concat(us.map(x => ({ nom: x.nom, texte: x.nom }))).map(x =>
-          '<button type="button" class="mrt-pastille" data-act="unite" data-u="' + esc(x.nom) + '" aria-pressed="' + ((S.choix.unite || '') === x.nom) + '">' + esc(x.texte) + '</button>').join('') + '</div>' : '') +
+        (enGrammes(a) ? '<div class="nu-unites">' + [{ nom: '', texte: 'g' }].concat(us.map(x => ({ nom: x.nom, texte: x.nom }))).map(x =>
+          '<button type="button" class="mrt-pastille" data-act="unite" data-u="' + esc(x.nom) + '" aria-pressed="' + ((S.choix.unite || '') === x.nom) + '">' + esc(x.texte) + '</button>').join('') +
+          '<button type="button" class="mrt-pastille nu-unite-plus" data-act="unites">+ Unité</button></div>' : '') +
         (u ? '<p class="nu-equiv">= ' + virgule(arrondi(S.choix.quantite * u.g)) + ' g</p>' : '') +
-        (enGrammes(a) ? '<button type="button" class="mrt-lien nu-unites-lien" data-act="unites">Unités ›</button>' : '') +
         '<p class="nu-apercu" aria-live="polite">' + texteApercu(x) + '</p>' +
         '<p class="nu-choix-l">Repas</p>' +
         '<div class="nu-repas-choix">' + REPAS.map(r => '<button type="button" class="mrt-pastille" data-act="repas" data-repas="' + r[0] + '" aria-pressed="' + (S.repas === r[0]) + '">' + r[1] + '</button>').join('') + '</div>' +
         '</div><p class="nu-msg" role="alert">' + esc(S.msg) + '</p>' +
         '<div class="mc-pied"><button type="button" class="mrt-btn is-principal nu-ajouter" data-act="ajouter">' + texteAjouter(x) + '</button></div>';
     }
+    const NOMS_UNITES = ['pièce', 'c. à café', 'c. à soupe']; // noms proposés d'un toucher ; le poids reste à saisir
     // Panneau des unités (54) : les unités de l'aliment choisi, et de quoi en ajouter une.
     function htmlUnites(a) {
       const us = unitesDe(a);
       return '<div class="nu-choix"><p class="nu-choix-nom">' + esc(a.nom) + '</p>' +
         (us.length ? '<ul class="nu-lignes nu-unites-liste">' + us.map((x, i) => '<li><div class="nu-unite-ligne"><span>' + esc(x.nom) + ' · ' + virgule(x.g) + ' g</span>' +
           '<button type="button" class="mrt-rond is-petit" data-act="unite-suppr" data-i="' + i + '" aria-label="Supprimer l\'unité ' + esc(x.nom) + '">' + mrtIcone.fermer + '</button></div></li>').join('') + '</ul>' : '<p class="nu-vide">Aucune unité.</p>') +
+        '<div class="nu-unites nu-suggestions">' + NOMS_UNITES.filter(n => !us.some(x => x.nom.toLowerCase() === n)).map(n => '<button type="button" class="mrt-pastille" data-act="unite-nom" data-nom="' + n + '">' + n + '</button>').join('') + '</div>' +
         '<form class="nu-unite-form" id="nu-unite-form" novalidate><div class="nu-grille">' +
         '<label class="nu-champ"><span class="pf-libelle">Nom</span><input class="mrt-champ" name="nom" maxlength="30" placeholder="pièce, c. à café…" autocomplete="off"></label>' +
         '<label class="nu-champ"><span class="pf-libelle">Poids (g)</span><input class="mrt-champ" name="poids" type="text" inputmode="decimal" autocomplete="off"></label></div></form>' +
@@ -737,6 +739,7 @@
       else if (act === 'retour') { if (S.panneau) S.panneau = false; else S.choix = null; S.msg = ''; dessinerAjout(); }
       else if (act === 'unites') { const q = lireQuantite(); if (Number.isFinite(q)) S.choix.quantite = q; S.panneau = true; S.msg = ''; dessinerAjout(); }
       else if (act === 'unite') { S.choix.unite = b.dataset.u || null; S.choix.quantite = S.choix.unite ? 1 : 100; dessinerAjout(); }
+      else if (act === 'unite-nom') { const f = b.closest('.nu-ajout, .mc-ecran').querySelector('.nu-unite-form'); f.nom.value = b.dataset.nom; f.poids.focus(); }
       else if (act === 'unite-suppr') supprimerUnite(Number(b.dataset.i));
       else if (act === 'pour') {
         const f = b.closest('form'), cent = b.dataset.pour === '100g';
