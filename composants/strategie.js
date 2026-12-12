@@ -197,9 +197,9 @@
       ravitaillements_km: c.ravitaillements_km || null }).filter(([, v]) => v != null));
     const { data, error } = await sb().functions.invoke('proposer-strategie', { body: { mode: 'resume', strategie: c.strategie, course } });
     if (error) {
-      let code = null;
-      try { code = (await error.context.json()).code; } catch (e) { /* réponse sans corps lisible */ }
-      if (code !== 'reserve' && code !== 'plafond') console.warn(error);
+      let code = null, corps = null;
+      try { corps = await error.context.json(); code = corps.code; } catch (e) { /* réponse sans corps lisible */ }
+      if (code !== 'reserve' && code !== 'plafond') console.warn(error, corps); // la raison renvoyée par la fonction (code, message), pour le diagnostic
       return { message: code === 'reserve' ? MSG.reserve : code === 'plafond' ? MSG.plafondResume : MSG.panne };
     }
     if (!data || !Array.isArray(data.passages) || !data.passages.length) return { message: 'Pas de passage trouvé dans ta stratégie : refais-la ou complète-la.' };
