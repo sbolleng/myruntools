@@ -126,17 +126,20 @@
 .nu-feuille .nu-choix { padding-top: 0; border-top: 0; }
 .nu-modifier .nu-quantite { margin-bottom: 0; }
 
-/* Étape 2 de l'ajout : des blocs aérés, chacun sous son libellé. */
-.nu-choix-tete { display: flex; align-items: flex-start; gap: 0.8rem; margin-bottom: 1.5rem; }
-.nu-choix-tete > div { flex: 1; min-width: 0; }
-.nu-feuille .nu-choix-nom { margin: 0 0 0.3rem; }
-.nu-choix-k { margin: 0; font-size: var(--t-second); color: var(--muted); }
+/* Étape 2 de l'ajout (spécification § 4.8) : tout centré, en haut de la feuille ; Ajouter en bas. */
+.nu-feuille .nu-choix { display: flex; flex-direction: column; align-items: center; gap: 1.6rem; padding-top: 0.6rem; }
+.nu-choix-tete { position: relative; width: 100%; text-align: center; }
+.nu-feuille .nu-choix-nom { margin: 0 2.6rem; font-size: var(--t-nom); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.nu-choix-tete .nu-fav { position: absolute; top: 50%; right: 0; transform: translateY(-50%); }
 .nu-fav { flex: none; font-size: var(--t-nom); }
 .nu-fav[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
-.nu-choix-l { margin: 0 0 0.5rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.nu-feuille .nu-quantite { gap: 0.9rem; margin-bottom: 0.5rem; }
-.nu-apercu { margin: 0 0 1.5rem; font-size: var(--t-second); color: var(--muted); }
-.nu-feuille .nu-repas-choix { margin: 0 0 2rem; }
+.nu-dose { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; }
+.nu-feuille .nu-quantite { gap: 1.25rem; margin: 0; }
+.nu-feuille .nu-quantite .mrt-rond { width: 2.75rem; height: 2.75rem; }
+.nu-feuille .nu-qte { width: 6rem; padding: 0.45rem; font-family: 'Space Mono', monospace; font-size: 1.5rem; font-weight: 700; }
+.nu-feuille .nu-repas-choix { justify-content: center; margin: 0; }
+.nu-estompe { opacity: 0.35; }
+.nu-estompe :disabled { opacity: 1; } /* l'estompe suffit : pas deux fois */
 
 /* Téléphone : Repas et Séance collés en bas, sous le pouce, comme la barre d'En un coup d'œil. */
 @media (max-width: 600px) {
@@ -145,11 +148,15 @@
   body:has(.nu-tuiles) { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
 }
 
-/* Unités d'un aliment (spécification § 4.8) */
+/* Unités d'un aliment (spécification § 4.8) : pastilles (52) et « + » (53), équivalence (56), ligne d'édition (57). */
 .nu-unites { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0 0.3rem; }
-.nu-equiv { margin: 0.2rem 0 0; font-size: var(--t-petit); color: var(--muted); }
-.nu-unite-ligne { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; min-height: 2.75rem; }
-.nu-unites-liste { margin-bottom: 0.8rem; }
+.nu-feuille .nu-unites { justify-content: center; align-items: center; margin: 0; }
+.nu-equiv { display: flex; align-items: center; gap: 0.4rem; margin: 0; font-size: var(--t-petit); color: var(--muted); }
+.nu-unite-form { display: flex; align-items: center; gap: 0.45rem; width: 100%; }
+.nu-unite-nom { flex: 1; min-width: 0; }
+.nu-unite-g { flex: none; width: 4.5rem; text-align: center; }
+.nu-unite-ok { color: var(--accent); border-color: var(--accent); }
+.nu-unite-suppr { margin-top: -0.8rem; }
 .nu-bloc-cent[hidden], .nu-bloc-portion[hidden] { display: none; }
 .nu-pour { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.3rem 0 0.2rem; }
 .nu-modifier .nu-unites { margin-top: 0.7rem; }

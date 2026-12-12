@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : fiche d'une course remise en ordre (Objectif 1.0 : distance, D+, D− et objectif en bandeau en tête de la fiche, lieu sous le titre, un seul interligne, météo réordonnée). Avant : association en cochant (Mes stats 0.7) ; Nutrition, poids de référence USDA.
+- Dernier lot : Nutrition 1.60, étape 2 de l'ajout refaite (tout centré ; unité choisie en pastille, poids de référence compris ; « + » et ✎ : création et modification d'une unité en ligne). Avant : fiche d'une course remise en ordre (Objectif 1.0) ; association en cochant (Mes stats 0.7).
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
 - Prochaine étape : Connexion Strava (n° 34 : essai réel de l'association, lettre à Strava) ; FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).

@@ -39,8 +39,11 @@ module.exports = {
     const sansId = e => { const c = { ...e.corps }; delete c.id; return c; };
     const ecr = d => d.ecritures.map(e => [e.methode, e.table, e.corps ? sansId(e) : undefined]);
     const lignes = p => p.evaluate(() => [...document.querySelectorAll('.nu-ligne-nom')].map(x => x.textContent.replace(/\s+/g, ' ')));
-    const pastilles = p => p.evaluate(() => [...document.querySelectorAll('.nu-unites:not(.nu-suggestions) .mrt-pastille:not(.nu-unite-plus)')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')));
-    const etat = async p => [norm(await p.inputValue('.nu-qte')), norm(await p.locator('.nu-quantite .nu-unite').textContent()).replace(/^[\d,]+ /, '')];
+    const pastilles = p => p.evaluate(() => [...document.querySelectorAll('.nu-choix .nu-unites .mrt-pastille')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')));
+    // La quantité et l'unité choisie (la pastille enfoncée).
+    const etat = async p => [norm(await p.inputValue('.nu-qte')), norm(await p.locator('.nu-choix .nu-unites [aria-pressed="true"]').textContent())];
+    const equiv = async p => ((await p.locator('.nu-equiv').count()) ? norm(await p.locator('.nu-equiv').textContent()) : '');
+    const bouton = async p => norm(await p.locator('.nu-ajouter').textContent());
     const ouvrirFeuille = async p => { await p.click('.nu-tuile[data-act="ajout-repas"]'); await p.waitForSelector('.nu-feuille .nu-sources'); };
     const choisir = async (p, nom) => { await p.locator('.nu-source .nu-aliment', { hasText: nom }).click(); await p.waitForSelector('.nu-choix'); };
     const msg = async p => norm(await p.locator('.nu-feuille .nu-msg').textContent());
@@ -49,12 +52,12 @@ module.exports = {
     let d = base(), { p, ctx } = await ouvrir(nav, 'nutrition.html', 390, d, {}, {});
     await p.waitForSelector('.nu-jauge');
     await ouvrirFeuille(p); await choisir(p, 'Fruit test');
-    pb.push(egal([['g', 'pièce*'], ['1', 'pièce'], '= 80 g', '40 kcal · P 1 g · G 10 g · L 0 g'], [await pastilles(p), await etat(p), norm(await p.locator('.nu-equiv').textContent()), norm(await p.locator('.nu-apercu').textContent())],
-      'aliment à unités : pastilles « g » et « pièce » (ouverte d\'office), 1, équivalent en grammes, aperçu'));
+    pb.push(egal([['g', 'pièce*'], ['1', 'pièce'], '1 pièce = 80 g', 'Ajouter · 40 kcal', 1], [await pastilles(p), await etat(p), await equiv(p), await bouton(p), await p.locator('.nu-unite-plus').count()],
+      'aliment à unités : pastilles « g » et « pièce » (ouverte d\'office), 1, « 1 pièce = 80 g », total dans le bouton, « + » à la fin'));
     await p.fill('.nu-qte', '2');
-    pb.push(egal(['= 160 g', '80 kcal · P 2 g · G 19 g · L 0 g', 'Ajouter · 80 kcal'], [norm(await p.locator('.nu-equiv').textContent()), norm(await p.locator('.nu-apercu').textContent()), norm(await p.locator('.nu-ajouter').textContent())], '2 pièces : 160 g, valeurs recalculées à la frappe'));
+    pb.push(egal(['1 pièce = 80 g', 'Ajouter · 80 kcal'], [await equiv(p), await bouton(p)], '2 pièces : total recalculé à la frappe, l\'équivalence ne bouge pas'));
     await p.click('[data-act="plus"]');
-    pb.push(egal(['2,5', 'pièces'], await etat(p), 'le « + » : pas de 0,5, pluriel'));
+    pb.push(egal(['2,5', 'pièce'], await etat(p), 'le « + » : pas de 0,5'));
     await p.fill('.nu-qte', '2');
     d.ecritures.length = 0;
     await p.click('[data-act="ajouter"]'); await p.waitForSelector('.nu-choix', { state: 'detached' });
@@ -63,7 +66,7 @@ module.exports = {
     // En grammes.
     await choisir(p, 'Fruit test').catch(async () => { await p.click('[data-source="recents"]'); await choisir(p, 'Fruit test'); });
     await p.click('.nu-unites [data-u=""]');
-    pb.push(egal([['g*', 'pièce'], ['100', 'g'], 0], [await pastilles(p), await etat(p), await p.locator('.nu-equiv').count()], 'pastille « g » : 100 g, pas d\'équivalent'));
+    pb.push(egal([['g*', 'pièce'], ['100', 'g'], ''], [await pastilles(p), await etat(p), await equiv(p)], 'pastille « g » : 100 g, pas d\'équivalence'));
     await p.fill('.nu-qte', '150'); d.ecritures.length = 0;
     await p.click('[data-act="ajouter"]'); await p.waitForSelector('.nu-choix', { state: 'detached' });
     pb.push(egal({ quantite: 1.5, kcal: 75 }, (({ quantite, kcal }) => ({ quantite, kcal }))(sansId(d.ecritures[0])), '150 g'),
@@ -88,32 +91,40 @@ module.exports = {
       egal(['Fruit test · 240 g', 'Fruit test · 150 g'], await lignes(p), 'journal : « 240 g »'));
     await ctx.close();
 
-    // ----- Panneau des unités : erreurs, ajout, suppression, six au plus -----
+    // ----- Créer, modifier, supprimer une unité en ligne ; six au plus -----
     d = base(); ({ p, ctx } = await ouvrir(nav, 'nutrition.html', 390, d, {}, {}));
     await p.waitForSelector('.nu-jauge'); await ouvrirFeuille(p); await choisir(p, 'Fruit test');
-    await p.click('[data-act="unites"]'); await p.waitForSelector('.nu-unite-form');
-    pb.push(egal(['Unités', ['pièce · 80 g']], [norm(await p.locator('#nu-feuille-titre').textContent()), await p.evaluate(() => [...document.querySelectorAll('.nu-unite-ligne span')].map(x => x.textContent.replace(/\s+/g, ' ')))], 'panneau : titre « Unités » et la liste'));
-    const enreg = async (nom, poids) => { await p.fill('.nu-unite-form [name="nom"]', nom); await p.fill('.nu-unite-form [name="poids"]', poids); await p.click('.nu-feuille [form="nu-unite-form"]'); };
+    await p.click('[data-act="unite-creer"]'); await p.waitForSelector('.nu-unite-form');
+    pb.push(egal(['Ajouter un aliment', 0, true, true, true, 'nom', ''], [norm(await p.locator('#nu-feuille-titre').textContent()), await p.locator('.nu-choix .nu-unites').count(), await p.locator('.nu-ajouter').isDisabled(),
+      await p.locator('.nu-repas-choix .mrt-pastille >> nth=0').isDisabled(), await p.evaluate(() => document.querySelector('.nu-dose').classList.contains('nu-estompe')), await p.evaluate(() => document.activeElement.name), await equiv(p)],
+      '« + » : la rangée des unités devient nom, g, ✓, ✕ ; le reste estompé et inactif ; le curseur dans le nom'));
+    const enreg = async (nom, poids) => { await p.fill('.nu-unite-form [name="nom"]', nom); await p.fill('.nu-unite-form [name="poids"]', poids); await p.click('.nu-unite-ok'); };
     d.ecritures.length = 0;
-    await p.click('.nu-feuille [form="nu-unite-form"]'); pb.push(egal('Écris le nom de l\'unité.', await msg(p), 'unité sans nom'));
+    await p.click('.nu-unite-ok'); pb.push(egal('Écris le nom de l\'unité.', await msg(p), 'unité sans nom'));
     await enreg('c. à café', '0'); pb.push(egal('Le poids doit être compris entre 0,5 et 5 000 g.', await msg(p), 'poids « 0 »'));
-    await enreg('Pièce', '80'); pb.push(egal(['Cette unité existe déjà.', 0], [await msg(p), d.ecritures.length], 'même nom (sans tenir compte des majuscules) : refusé, rien d\'écrit'));
-    await enreg('c. à café', '5');
-    await p.waitForSelector('.nu-unite-form', { state: 'detached' }).catch(() => {});
-    await p.waitForFunction(() => document.querySelectorAll('.nu-unite-ligne').length === 2);
-    pb.push(egal([['PATCH', 'aliments', { unites: [{ nom: 'pièce', g: 80 }, { nom: 'c. à café', g: 5 }] }]], ecr(d), 'unité enregistrée avec l\'aliment'));
-    await p.click('[data-act="retour"]');
-    pb.push(egal([['g', 'pièce', 'c. à café*'], ['1', 'c. à café'], '= 5 g'], [await pastilles(p), await etat(p), norm(await p.locator('.nu-equiv').textContent())], 'retour : la nouvelle unité est choisie, 1 c. à café'));
+    await enreg('Pièce', '80'); pb.push(egal(['Cette unité existe déjà.', 0, 'Pièce'], [await msg(p), d.ecritures.length, await p.inputValue('.nu-unite-form [name="nom"]')], 'même nom (sans tenir compte des majuscules) : refusé, rien d\'écrit, la saisie reste'));
+    await p.fill('.nu-unite-form [name="nom"]', 'c. à café'); await p.fill('.nu-unite-form [name="poids"]', '5'); await p.press('.nu-unite-form [name="poids"]', 'Enter');
+    await p.waitForSelector('.nu-unite-form', { state: 'detached' });
+    pb.push(egal([['PATCH', 'aliments', { unites: [{ nom: 'pièce', g: 80 }, { nom: 'c. à café', g: 5 }] }]], ecr(d), 'Entrée vaut ✓ : unité enregistrée avec l\'aliment'),
+      egal([['g', 'pièce', 'c. à café*'], ['1', 'c. à café'], '1 c. à café = 5 g', ''], [await pastilles(p), await etat(p), await equiv(p), await msg(p)], 'l\'unité créée est choisie, 1 c. à café'));
     await p.fill('.nu-qte', '2'); await p.click('[data-act="ajouter"]'); await p.waitForSelector('.nu-choix', { state: 'detached' });
     pb.push(egal(['Fruit test · 2 c. à café'], await lignes(p), 'journal : « c. à café » ne prend pas de « s »'));
+    // ✎ : la ligne préremplie ; le poids change, la quantité saisie reste.
     await choisir(p, 'Fruit test').catch(async () => { await p.click('[data-source="recents"]'); await choisir(p, 'Fruit test'); });
-    await p.click('[data-act="unites"]'); await p.waitForSelector('.nu-unite-form'); d.ecritures.length = 0;
-    await p.click('.nu-unite-ligne >> nth=1 >> button');
-    await p.waitForFunction(() => document.querySelectorAll('.nu-unite-ligne').length === 1);
-    pb.push(egal([['PATCH', 'aliments', { unites: [{ nom: 'pièce', g: 80 }] }]], ecr(d), 'unité supprimée'));
-    await p.click('[data-act="retour"]');
-    pb.push(egal(['g', 'pièce*'], await pastilles(p), 'après suppression : les unités restantes'));
-    await p.click('[data-act="retour"]'); await p.click('.nu-feuille [data-act="fermer"]'); await p.waitForSelector('.nu-feuille', { state: 'detached' });
+    await p.fill('.nu-qte', '3'); await p.click('[data-act="unite-modifier"]'); await p.waitForSelector('.nu-unite-form');
+    pb.push(egal(['pièce', '80', 'poids', 1], [await p.inputValue('.nu-unite-form [name="nom"]'), await p.inputValue('.nu-unite-form [name="poids"]'), await p.evaluate(() => document.activeElement.name), await p.locator('.nu-unite-suppr').count()],
+      '✎ : nom et poids préremplis, le curseur dans le poids, « Supprimer l\'unité » proposé'));
+    d.ecritures.length = 0; await enreg('pièce', '85'); await p.waitForSelector('.nu-unite-form', { state: 'detached' });
+    pb.push(egal([['PATCH', 'aliments', { unites: [{ nom: 'pièce', g: 85 }, { nom: 'c. à café', g: 5 }] }]], ecr(d), 'unité modifiée : rangée à sa place'),
+      egal([['3', 'pièce'], '1 pièce = 85 g'], [await etat(p), await equiv(p)], 'unité modifiée : la quantité saisie reste'));
+    // ✕ : rien d'écrit.
+    d.ecritures.length = 0; await p.click('[data-act="unite-creer"]'); await p.fill('.nu-unite-form [name="nom"]', 'bol'); await p.click('[data-act="unite-annuler"]');
+    pb.push(egal([0, ['g', 'pièce*', 'c. à café'], false], [d.ecritures.length, await pastilles(p), await p.locator('.nu-ajouter').isDisabled()], '✕ : retour aux pastilles, rien d\'écrit'));
+    // Supprimer l'unité choisie : l'aliment s'ouvre dans la suivante.
+    await p.click('.nu-unites [data-u="c. à café"]'); await p.click('[data-act="unite-modifier"]'); await p.click('.nu-unite-suppr'); await p.waitForSelector('.nu-unite-form', { state: 'detached' });
+    pb.push(egal([['PATCH', 'aliments', { unites: [{ nom: 'pièce', g: 85 }] }]], ecr(d), 'unité supprimée'),
+      egal([['g', 'pièce*'], ['1', 'pièce']], [await pastilles(p), await etat(p)], 'après suppression : l\'unité restante, choisie'));
+    await p.click('.nu-feuille [data-act="fermer"]'); await p.waitForSelector('.nu-feuille', { state: 'detached' });
     // Une unité supprimée : la ligne la garde au journal ; Modifier ouvre en grammes.
     await p.click('.nu-ligne >> text=2 c. à café'); await p.waitForSelector('.nu-modifier');
     pb.push(egal(['10', 'g', 'g*'], [norm(await p.inputValue('.nu-modifier .nu-qte')), norm(await p.locator('.nu-modifier .nu-u').textContent()), (await p.evaluate(() => [...document.querySelectorAll('.nu-modifier .nu-unites .mrt-pastille')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))))[0]],
@@ -122,51 +133,52 @@ module.exports = {
     await ctx.close();
     d = base(); ({ p, ctx } = await ouvrir(nav, 'nutrition.html', 390, d, {}, {}));
     await p.waitForSelector('.nu-jauge'); await ouvrirFeuille(p); await choisir(p, 'Six unités');
-    await p.click('[data-act="unites"]'); await p.waitForSelector('.nu-unite-form');
-    await p.fill('.nu-unite-form [name="nom"]', 'g7'); await p.fill('.nu-unite-form [name="poids"]', '5'); d.ecritures.length = 0;
-    await p.click('.nu-feuille [form="nu-unite-form"]');
+    await p.click('[data-act="unite-creer"]'); await p.waitForSelector('.nu-unite-form'); d.ecritures.length = 0;
+    await enreg('g7', '5');
     pb.push(egal(['Six unités au plus.', 0], [await msg(p), d.ecritures.length], 'septième unité : refusée'));
     await ctx.close();
 
-    // ----- Sans unité : la pastille « + Unité » est là, avec des noms proposés d'un toucher -----
-    d = base(); d.aliments.push({ id: ID(5), utilisateur: U, nom: 'Kiwi test', portion: '100 g', kcal: 60, proteines: 1, glucides: 14, lipides: 0.5, favori: false, dernier_usage: '2026-10-20T09:00:00Z' });
-    ({ p, ctx } = await ouvrir(nav, 'nutrition.html', 390, d, {}, {}));
-    await ctx.route('https://world.openfoodfacts.org/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ products: [] }) }));
-    await p.waitForSelector('.nu-jauge'); await ouvrirFeuille(p); await choisir(p, 'Kiwi test');
-    pb.push(egal(['g*', '+ Unité'], await p.evaluate(() => [...document.querySelectorAll('.nu-unites .mrt-pastille')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))), 'aliment sans unité : « g » et « + Unité » visibles à côté de la quantité'));
-    await p.click('.nu-unite-plus'); await p.waitForSelector('.nu-unite-form');
-    pb.push(egal(['pièce', 'c. à café', 'c. à soupe'], await p.evaluate(() => [...document.querySelectorAll('.nu-suggestions .mrt-pastille')].map(b => b.textContent)), 'panneau : trois noms proposés'));
-    await p.click('.nu-suggestions [data-nom="pièce"]');
-    pb.push(egal('pièce', await p.inputValue('.nu-unite-form [name="nom"]'), 'un nom proposé touché : le nom est rempli'));
-    await p.fill('.nu-unite-form [name="poids"]', '75'); d.ecritures.length = 0;
-    await p.click('.nu-feuille [form="nu-unite-form"]'); await p.waitForFunction(() => document.querySelectorAll('.nu-unite-ligne').length === 1);
-    pb.push(egal([['PATCH', 'aliments', { unites: [{ nom: 'pièce', g: 75 }] }]], ecr(d), 'nom proposé et poids saisi : unité rangée'));
-    await p.click('[data-act="retour"]');
-    pb.push(egal([['g', 'pièce*'], ['1', 'pièce'], '= 75 g'], [await pastilles(p), await etat(p), norm(await p.locator('.nu-equiv').textContent())], 'retour : « pièce » choisie'));
-    await ctx.close();
-
-    // ----- Poids de référence proposés (USDA), acceptés d'un toucher -----
+    // ----- Poids de référence (USDA) en pastilles : ouverts d'office, rangés avec l'aliment à l'ajout seulement -----
     d = base();
-    for (const [i, nom] of ['Œufs frais', 'Pommes de terre', 'Jus d\'orange', 'Huile d\'olive', 'Pomme', 'Riz'].entries()) d.aliments.push({ id: ID(6 + i), utilisateur: U, nom, portion: '100 g', kcal: 100, proteines: 1, glucides: 1, lipides: 1, favori: false, dernier_usage: '2026-10-20T0' + i + ':00:00Z' });
+    for (const [i, nom] of ['Œufs frais', 'Pommes de terre', 'Jus d\'orange', 'Huile d\'olive', 'Pomme', 'Riz', 'Kiwi test'].entries()) d.aliments.push({ id: ID(5 + i), utilisateur: U, nom, portion: '100 g', kcal: nom === 'Kiwi test' ? 60 : 100, proteines: 1, glucides: nom === 'Kiwi test' ? 14 : 1, lipides: nom === 'Kiwi test' ? 0.5 : 1, favori: false, dernier_usage: '2026-10-20T0' + i + ':00:00Z' });
     ({ p, ctx } = await ouvrir(nav, 'nutrition.html', 390, d, {}, {}));
     await ctx.route('https://world.openfoodfacts.org/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ products: [] }) }));
     await p.waitForSelector('.nu-jauge');
-    const refs = async nom => { await p.click('.nu-tuile[data-act="ajout-repas"]'); await p.waitForSelector('.nu-feuille .nu-sources, .nu-feuille .nu-choix'); if (await p.locator('.nu-feuille .nu-choix').count()) await p.click('[data-act="retour"]'); await p.waitForSelector('.nu-feuille .nu-sources'); await p.locator('.nu-source .nu-aliment', { has: p.locator('span', { hasText: new RegExp('^' + nom + '$') }) }).click(); await p.waitForSelector('.nu-choix'); await p.click('.nu-unite-plus'); await p.waitForSelector('.nu-unite-form'); const r = await p.evaluate(() => [...document.querySelectorAll('.nu-ref')].map(b => b.textContent)); return r; };
-    pb.push(egal(['pièce · 50 g'], await refs('Œufs frais'), 'référence : œuf, pièce de 50 g'));
-    await p.click('.nu-feuille [data-act="fermer"]');
-    pb.push(egal(['pièce · 213 g'], await refs('Pommes de terre'), 'référence : « pomme de terre » l\'emporte sur « pomme »'));
-    await p.click('.nu-feuille [data-act="fermer"]');
-    pb.push(egal([], await refs('Jus d\'orange'), 'référence : pas de poids de pièce pour un jus'));
-    await p.click('.nu-feuille [data-act="fermer"]');
-    pb.push(egal(['c. à café · 4,5 g', 'c. à soupe · 13,5 g'], await refs('Huile d\'olive'), 'référence : huile d\'olive, deux cuillères'));
+    const refs = async nom => {
+      await p.click('.nu-tuile[data-act="ajout-repas"]'); await p.waitForSelector('.nu-feuille .nu-sources, .nu-feuille .nu-choix');
+      if (await p.locator('.nu-feuille .nu-choix').count()) await p.click('[data-act="retour"]');
+      await p.waitForSelector('.nu-feuille .nu-sources');
+      await p.locator('.nu-source .nu-aliment', { has: p.locator('span', { hasText: new RegExp('^' + nom + '$') }) }).click(); await p.waitForSelector('.nu-choix');
+      return [await pastilles(p), await equiv(p)];
+    };
+    const fermer = async () => { await p.click('.nu-feuille [data-act="fermer"]'); await p.waitForSelector('.nu-feuille', { state: 'detached' }); };
     d.ecritures.length = 0;
-    await p.click('.nu-ref >> nth=1'); await p.waitForFunction(() => document.querySelectorAll('.nu-unite-ligne').length === 1);
-    pb.push(egal([['PATCH', 'aliments', { unites: [{ nom: 'c. à soupe', g: 13.5 }] }]], ecr(d), 'un poids de référence touché : l\'unité est rangée'),
-      egal(['c. à café · 4,5 g'], await p.evaluate(() => [...document.querySelectorAll('.nu-ref')].map(b => b.textContent)), 'la référence acceptée ne se propose plus'));
-    await p.click('.nu-feuille [data-act="fermer"]');
-    pb.push(egal(['pièce · 182 g'], await refs('Pomme'), 'référence : pomme'));
-    await p.click('.nu-feuille [data-act="fermer"]');
-    pb.push(egal([], await refs('Riz'), 'référence : aliment inconnu, rien de proposé'));
+    pb.push(egal([['g', 'pièce*'], '1 pièce = 50 g'], await refs('Œufs frais'), 'référence : œuf, pièce de 50 g, ouverte d\'office'),
+      egal(0, d.ecritures.length, 'référence : rien d\'écrit à l\'ouverture'));
+    await fermer();
+    pb.push(egal([['g', 'pièce*'], '1 pièce = 213 g'], await refs('Pommes de terre'), 'référence : « pomme de terre » l\'emporte sur « pomme »'));
+    await fermer();
+    pb.push(egal([['g*'], ''], await refs('Jus d\'orange'), 'référence : pas de poids de pièce pour un jus'));
+    await fermer();
+    pb.push(egal([['g', 'c. à café*', 'c. à soupe'], '1 c. à café = 4,5 g'], await refs('Huile d\'olive'), 'référence : huile d\'olive, deux cuillères'));
+    await p.click('.nu-unites [data-u="c. à soupe"]'); await p.fill('.nu-qte', '2'); d.ecritures.length = 0;
+    await p.click('[data-act="ajouter"]'); await p.waitForSelector('.nu-choix', { state: 'detached' });
+    pb.push(egal(['PATCH', 'aliments', { unites: [{ nom: 'c. à soupe', g: 13.5 }] }], ecr(d)[0], 'une référence ajoutée : l\'unité est rangée avec l\'aliment'),
+      egal({ quantite: 0.27, saisie_quantite: 2, saisie_unite: 'c. à soupe' }, (({ quantite, saisie_quantite, saisie_unite }) => ({ quantite, saisie_quantite, saisie_unite }))(sansId(d.ecritures[1])), '2 c. à soupe : 27 g'));
+    await fermer();
+    pb.push(egal([['g', 'c. à soupe*', 'c. à café'], '1 c. à soupe = 13,5 g'], await refs('Huile d\'olive'), 'l\'unité rangée d\'abord, puis la référence restante'));
+    await fermer();
+    pb.push(egal([['g', 'pièce*'], '1 pièce = 182 g'], await refs('Pomme'), 'référence : pomme'));
+    await fermer();
+    pb.push(egal([['g*'], '', 1], (await refs('Riz')).concat([await p.locator('.nu-unite-plus').count()]), 'aliment inconnu : le gramme et « + » seulement'));
+    await fermer();
+    pb.push(egal([['g', 'pièce*'], '1 pièce = 69 g', 'Ajouter · 41 kcal'], (await refs('Kiwi test')).concat([await bouton(p)]), 'kiwi : 1 pièce de 69 g, 41 kcal'));
+    // ✎ sur une référence : la modifier la range aussitôt, sans « Supprimer l'unité ».
+    await p.click('[data-act="unite-modifier"]'); await p.waitForSelector('.nu-unite-form');
+    pb.push(egal(['pièce', '69', 0], [await p.inputValue('.nu-unite-form [name="nom"]'), await p.inputValue('.nu-unite-form [name="poids"]'), await p.locator('.nu-unite-suppr').count()], '✎ sur une référence : préremplie, rien à supprimer'));
+    d.ecritures.length = 0; await enreg('pièce', '75'); await p.waitForSelector('.nu-unite-form', { state: 'detached' });
+    pb.push(egal([['PATCH', 'aliments', { unites: [{ nom: 'pièce', g: 75 }] }]], ecr(d), 'référence modifiée : rangée avec l\'aliment'),
+      egal([['g', 'pièce*'], '1 pièce = 75 g'], [await pastilles(p), await equiv(p)], 'référence modifiée : 75 g'));
     await ctx.close();
 
     // ----- Aliment libre « pour 100 g », avec une unité -----
@@ -183,7 +195,7 @@ module.exports = {
     await p.fill('.nu-libre [name="unite_poids"]', '150'); d.ecritures.length = 0;
     await p.click('.nu-feuille [form="nu-libre"]'); await p.waitForSelector('.nu-choix');
     pb.push(egal([['POST', 'aliments', { nom: 'Poire', portion: '100 g', favori: false, dernier_usage: null, kcal: 55, proteines: 0, glucides: 0, lipides: 0, unites: [{ nom: 'pièce', g: 150 }] }]], ecr(d), 'aliment libre pour 100 g : créé avec son unité'),
-      egal([['g', 'pièce*'], ['1', 'pièce'], '= 150 g'], [await pastilles(p), await etat(p), norm(await p.locator('.nu-equiv').textContent())], 'prêt à ajouter : 1 pièce'));
+      egal([['g', 'pièce*'], ['1', 'pièce'], '1 pièce = 150 g'], [await pastilles(p), await etat(p), await equiv(p)], 'prêt à ajouter : 1 pièce'));
     await ctx.close();
 
     // ----- Produit d'Open Food Facts avec unité (ancien moteur simulé : serving_size lu par la page) -----
@@ -193,7 +205,7 @@ module.exports = {
     await p.waitForSelector('.nu-jauge'); await ouvrirFeuille(p);
     await p.fill('.nu-recherche [name="q"]', 'barre'); await p.press('.nu-recherche [name="q"]', 'Enter');
     await p.waitForSelector('.nu-off .nu-aliment'); await p.click('.nu-off .nu-aliment >> nth=0');
-    pb.push(egal([['g', 'barre*'], ['1', 'barre'], '= 21 g'], [await pastilles(p), await etat(p), norm(await p.locator('.nu-equiv').textContent())], 'produit : l\'unité « barre » (42 g pour 2) ouverte d\'office'));
+    pb.push(egal([['g', 'barre*'], ['1', 'barre'], '1 barre = 21 g'], [await pastilles(p), await etat(p), await equiv(p)], 'produit : l\'unité « barre » (42 g pour 2) ouverte d\'office'));
     await p.fill('.nu-qte', '2'); d.ecritures.length = 0;
     await p.click('[data-act="ajouter"]'); await p.waitForSelector('.nu-choix', { state: 'detached' });
     const w = d.ecritures;
@@ -211,7 +223,7 @@ module.exports = {
     await p.waitForSelector('.nu-jauge'); await ouvrirFeuille(p); d.ecritures.length = 0;
     await choisir(p, 'Pain test');
     await p.waitForSelector('.nu-unites [data-u="tranche"]');
-    pb.push(egal([['g', 'tranche*'], ['1', 'tranche'], '= 40 g'], [await pastilles(p), await etat(p), norm(await p.locator('.nu-equiv').textContent())], 'aliment existant sans unité : l\'unité d\'Open Food Facts s\'ouvre d\'office (même produit, mêmes calories)'),
+    pb.push(egal([['g', 'tranche*'], ['1', 'tranche'], '1 tranche = 40 g'], [await pastilles(p), await etat(p), await equiv(p)], 'aliment existant sans unité : l\'unité d\'Open Food Facts s\'ouvre d\'office (même produit, mêmes calories)'),
       egal([['PATCH', 'aliments', { unites: [{ nom: 'tranche', g: 40 }] }]], ecr(d), 'l\'unité est rangée avec l\'aliment'));
     await p.click('[data-act="retour"]'); const avant = appels.length; await choisir(p, 'Pain test');
     pb.push(egal(avant, appels.length, 'une seule recherche par aliment'));
