@@ -213,6 +213,7 @@ create table seances (
   analyse_ia  text check (char_length(analyse_ia) <= 1500),                        -- analyse de la séance faite par l'IA (évolution 041)
   date_prevue date,                                                -- jour d'origine d'une séance déplacée
   realise_provenance text not null default 'saisie' check (realise_provenance in ('saisie', 'export', 'connexion')),  -- évolution 062
+  hors_plan_garde boolean not null default false,                -- séance hors plan importée gardée hors plan : plus de question d'association (évolution 063)
   foreign key (utilisateur, course) references courses (utilisateur, id) on delete set null (course)
 );
 create index seances_utilisateur_date on seances (utilisateur, date);

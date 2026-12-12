@@ -4,7 +4,8 @@
 // (origine « import ») ; rien n'est rempli tout seul. Le coureur l'associe à la séance du plan : la séance du plan devient
 // faite et reçoit le réalisé (sauf un réalisé saisi), le retour saisi la suit, l'activité lui est rattachée, la séance hors
 // plan est supprimée. « Dissocier » fait l'inverse.
-//   mrtAssociation.ligneHtml(ctx, s)          proposition sous la carte d'une séance du plan pas faite (Calendrier, Mon plan)
+//   mrtAssociation.ligneHtml(ctx, s)          question sous la carte d'une séance du plan pas faite ou d'une séance hors plan importée
+//   mrtAssociation.refuser(ctx, id)           « Non » : la séance hors plan reste hors plan
 //   mrtAssociation.agir(ctx, id, avec)        toucher la proposition : associe « avec », sinon ouvre la feuille
 //   mrtAssociation.feuille(ctx, plan)         petite feuille « Associer une séance »
 //   mrtAssociation.fenetre(conteneur, ctx, s, fermer)   liens de la fenêtre d'une séance (Associer, Dissocier, Voir sur Strava)
@@ -35,14 +36,44 @@
   const km = s => { const v = s.distance_reelle_km != null ? s.distance_reelle_km : s.distance_km; return Number(v) > 0 ? String(v).replace('.', ',') + ' km' : ''; };
   const duree = s => { const v = s.duree_reelle_s != null ? s.duree_reelle_s : s.duree_s; return Number(v) > 0 ? window.mrtFormat.duree(Number(v)) : ''; };
   const mesure = s => km(s) || duree(s);
+  const DATE = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
 
-  // Proposition (40) : sous une séance du plan pas faite, quand une séance hors plan importée tombe le même jour.
+  // Séance du plan la plus probable pour une séance hors plan importée (pas gardée hors plan) : une séance du plan à pied, pas faite,
+  // à 3 jours au plus ; le même jour d'abord, puis la plus proche en date, puis la distance prévue la plus proche du réalisé.
+  const PROCHE = 3;
+  const kmDe = s => Number(s.distance_reelle_km != null ? s.distance_reelle_km : s.distance_km) || 0;
+  const meilleur = (ctx, hors) => {
+    if (!importee(hors) || hors.hors_plan_garde) return null;
+    const ecart = p => Math.abs(jourNum(p.date) - jourNum(hors.date));
+    return seances(ctx).filter(p => duPlan(p) && !p.faite && p.type === 'run' && ecart(p) <= PROCHE)
+      .sort((x, y) => ecart(x) - ecart(y) || Math.abs(kmDe(x) - kmDe(hors)) - Math.abs(kmDe(y) - kmDe(hors)) || (x.date < y.date ? -1 : 1))[0] || null;
+  };
+  // Séance hors plan proposée sous une séance du plan : celles dont c'est la meilleure séance du plan, la plus proche en date.
+  const pourPlan = (ctx, p) => seances(ctx).filter(h => importee(h) && meilleur(ctx, h) === p)
+    .sort((x, y) => Math.abs(jourNum(x.date) - jourNum(p.date)) - Math.abs(jourNum(y.date) - jourNum(p.date)))[0] || null;
+  const boutons = (plan, hors) => ' <button type="button" class="mrt-lien" data-associer="' + esc(plan.id) + '" data-avec="' + esc(hors.id) + '">Associer</button>' +
+    ' <button type="button" class="mrt-lien" data-refuser="' + esc(hors.id) + '">Non</button>';
+
+  // Question (40 et 45) : sous une séance du plan pas faite, « Faite le ven. 11 déc. ? 6,4 km sur Strava · Associer · Non » ;
+  // sous une séance hors plan importée, « C'est ta séance Endurance du mer. 9 déc. ? · Associer · Non ». Un toucher associe ; « Non » la garde hors plan.
   function ligneHtml(ctx, s) {
-    if (!ctx || ctx.lectureSeule || !duPlan(s) || s.faite) return '';
-    const j = duJour(ctx, s);
-    if (!j.length) return '';
-    const txt = j.length === 1 ? 'Séance du jour hors plan' + (mesure(j[0]) ? ' : ' + mesure(j[0]) : '') : j.length + ' séances du jour hors plan';
-    return '<p class="as-prop">' + esc(txt) + ' · <button type="button" class="mrt-lien" data-associer="' + esc(s.id) + '"' + (j.length === 1 ? ' data-avec="' + esc(j[0].id) + '"' : '') + '>Associer</button></p>';
+    if (!ctx || ctx.lectureSeule || !s) return '';
+    if (duPlan(s) && !s.faite) {
+      const h = pourPlan(ctx, s);
+      if (!h) return '';
+      const txt = (h.date === s.date ? 'Faite ce jour-là ?' : 'Faite le ' + DATE(h.date) + ' ?') + (mesure(h) ? ' ' + mesure(h) + ' sur Strava' : ' Séance sur Strava');
+      return '<p class="as-prop">' + esc(txt) + boutons(s, h) + '</p>';
+    }
+    const p = meilleur(ctx, s);
+    if (!p) return '';
+    return '<p class="as-prop">' + esc('C\'est ta séance ' + window.mrtPreparation.lireLibelle(p.libelle).nom + ' du ' + DATE(p.date) + ' ?') + boutons(p, s) + '</p>';
+  }
+
+  // « Non » : la séance hors plan reste hors plan, la question ne revient plus (évolution 063) ; « Associer une séance » reste possible.
+  async function refuser(ctx, id) {
+    const { error } = await sb().from('seances').update({ hors_plan_garde: true }).eq('id', id);
+    if (error) { console.warn('Refus non enregistré', error); if (window.mrtConfirmer) window.mrtConfirmer({ texte: 'Enregistrement impossible pour l\'instant.', action: 'Fermer', seul: true }); return; }
+    if (ctx.actualiser) await ctx.actualiser();
   }
 
   // Associer : la séance du plan prend le réalisé (sauf un réalisé saisi) et le retour de la séance hors plan, puis celle-ci disparaît.
@@ -76,7 +107,6 @@
     return true;
   }
 
-  const DATE = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
   const heure = iso => (iso ? new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '');
 
   // Petite feuille « Associer une séance » (41) : rappel (42), séances hors plan des 7 jours autour (43), « Associer » (44).
@@ -164,5 +194,5 @@
     }
   }
 
-  window.mrtAssociation = { ligneHtml, agir, feuille, fenetre, associer, dissocier, candidats, realise, aUnRealise, REALISE, RETOUR };
+  window.mrtAssociation = { ligneHtml, agir, refuser, meilleur, feuille, fenetre, associer, dissocier, candidats, realise, aUnRealise, REALISE, RETOUR };
 })();

@@ -125,10 +125,10 @@ module.exports = {
     };
     db = jeu(hors);
     o = await ouvrir(nav, 'calendrier.html#semaines=2026-10-12', 1200, db, {}, PARIS);
-    await o.p.waitForSelector('.as-prop');
-    pb.push(egal('Séance du jour hors plan : 12 km · Associer', (await o.p.textContent('.as-prop')).trim(), 'association : proposition sous la séance du plan'));
-    pb.push(egal(true, (await o.p.textContent('[data-carte="s-imp"] .cal-carte-det')).includes('Strava'), 'association : séance hors plan marquée « Strava »'));
-    await o.p.click('.as-prop [data-associer]');
+    await o.p.waitForSelector('[data-carte="s-plan"] + .as-prop');
+    pb.push(egal('Faite ce jour-là ? 12 km sur Strava Associer Non', (await o.p.textContent('[data-carte="s-plan"] + .as-prop')).trim(), 'association : question sous la séance du plan'));
+    pb.push(egal([true, 'Hors plan'], [(await o.p.textContent('[data-carte="s-imp"] .cal-carte-det')).startsWith('Strava'), (await o.p.textContent('[data-carte="s-imp"] .cal-carte-etat')).trim()], 'association : séance hors plan marquée « Strava », « Hors plan »'));
+    await o.p.click('[data-carte="s-plan"] + .as-prop [data-associer]');
     await o.p.waitForFunction(() => !document.querySelector('.as-prop'));
     let pl = db.seances.find(x => x.id === 's-plan');
     pb.push(egal([true, 12, 3600, 60, 152, 'Bonnes jambes', false, 's-plan'], [pl.faite, pl.distance_reelle_km, pl.duree_reelle_s, pl.denivele_reel_m, pl.fc_moyenne, pl.commentaire,
