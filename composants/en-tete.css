@@ -53,7 +53,7 @@ th { text-align: left; padding: 0.6rem 0.75rem; font-family: 'Space Mono', monos
 td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
 
 /* ----- En-tête ----- */
-/* La bande dégradée ferme l'en-tête : collée au menu, d'un bord à l'autre, sans filet ni vide dessous. */
+/* Le profil de la saison (ou, sans course à venir, la bande dégradée) ferme l'en-tête : collé au menu, d'un bord à l'autre, sans filet ni vide dessous. */
 .mrt-header { padding: 1.5rem 2rem 0; }
 .mrt-brand {
   grid-area: marque;
@@ -91,7 +91,7 @@ html.mrt-fondu main { animation: mrt-fondu 0.2s ease-out; }
 @media (prefers-reduced-motion: reduce) { html.mrt-fondu main { animation: none; } }
 @keyframes mrt-deploie { from { max-height: 2.6rem; padding-top: 0.55rem; padding-bottom: 0.55rem; opacity: 0.5; } to { max-height: 30rem; } }
 /* Deux colonnes : à gauche le titre et les indicateurs ; à droite le nom de l'application
-   en haut, aligné sur « Cap sur », et le compteur en bas, aligné sur le bas des indicateurs. */
+   en haut, aligné sur « Cap sur », et la barre d'ajout d'En un coup d'œil en bas, alignée sur le bas des indicateurs. */
 .mrt-grid {
   max-width: 960px;
   margin: 0 auto;
@@ -99,7 +99,9 @@ html.mrt-fondu main { animation: mrt-fondu 0.2s ease-out; }
   grid-template-columns: 1fr auto;
   column-gap: 2rem;
 }
-.mrt-droite { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; }
+.mrt-droite { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+.mrt-ajout:empty { display: none; }
+.mrt-ajout .ac-barre { margin: 0; }
 .mrt-header h1 {
   grid-area: titre;
   font-size: clamp(1.9rem, 4.5vw, 3.1rem);
@@ -115,12 +117,22 @@ html.mrt-fondu main { animation: mrt-fondu 0.2s ease-out; }
 .mrt-stat-val { font-family: 'Space Mono', monospace; font-size: 1.1rem; font-weight: 700; color: var(--text); }
 .mrt-stat-dplus { font-size: 0.8rem; font-weight: 400; color: var(--muted); }
 .mrt-stat-label { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
-.mrt-bas { text-align: right; }
-.mrt-days { display: block; font-family: 'Space Mono', monospace; font-size: 3.1rem; font-weight: 700; color: var(--accent); line-height: 1; }
-.mrt-days-label { font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.mrt-hms { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 0.15rem; }
-.mrt-next { font-size: var(--t-petit); color: var(--muted); margin-top: 0.2rem; }
-.mrt-next b { color: var(--text); font-weight: 600; }
+.mrt-stat.is-tel { display: none; } /* le D+ à part : téléphone seulement */
+/* Profil de la saison (design, § 4) : d'un bord à l'autre, 150 px ; le dessin s'étire, repères et noms placés en %. Tout le profil ouvre Ma saison. */
+.mrt-profil { position: relative; display: block; height: 150px; margin: 3.2rem -2rem 0; color: inherit; text-decoration: none; }
+.mrt-profil:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mrt-profil svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.mrt-pf-mk { position: absolute; box-sizing: border-box; width: 9px; height: 9px; transform: translate(-50%, 50%); border-radius: 50%; background: var(--bg); border: 2px solid var(--muted); }
+.mrt-pf-mk.is-proch { width: 14px; height: 14px; border: 3px solid var(--accent); }
+.mrt-pf-mk.is-obj { border-color: var(--accent); }
+.mrt-pf-lab { position: absolute; transform: translateX(-50%); padding-bottom: 0.55rem; text-align: center; white-space: nowrap; line-height: 1.15; }
+.mrt-pf-lab b { display: block; font-family: 'Space Mono', monospace; font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+.mrt-pf-lab > span { font-size: var(--t-petit); color: var(--muted); }
+.mrt-pf-lab.is-cache > span { visibility: hidden; } /* nom qui chevauche un autre */
+.mrt-pf-lab.is-cap { transform: translateX(calc(-100% - 0.35rem)); padding-bottom: 0.9rem; text-align: right; } /* à gauche du drapeau : loin de la barre d'ajout */
+.mrt-pf-avatar { position: absolute; width: 2.3rem; height: 2.3rem; transform: translate(-50%, 2px); color: var(--accent); }
+.mrt-pf-drapeau { position: absolute; width: 1.5rem; height: 1.95rem; transform: translate(-3px, 1px); color: var(--accent); }
+.mrt-pf-avatar svg, .mrt-pf-drapeau svg { display: block; width: 100%; height: 100%; }
 /* Filet en bandes, comme un profil de course : Accent, Accent atténué (mêlé de Surface 2) et Surface 2. */
 .mrt-bar {
   --accent-doux: color-mix(in srgb, var(--accent) 45%, var(--surface2));
@@ -165,34 +177,43 @@ html.mrt-fondu main { animation: mrt-fondu 0.2s ease-out; }
 .mrt-tab.is-on { color: var(--accent); border-bottom-color: var(--accent); }
 .mrt-tab.is-soon { opacity: 0.45; cursor: default; }
 .mrt-picto { display: inline-block; width: 1.15em; height: 0.8em; margin-left: 0.1em; vertical-align: -0.05em; }
+/* Téléphone : « Menu ▾ » à la place des onglets (design, § 8) ; masqué sur ordinateur. */
+.mrt-nav-tel { display: none; }
+.mrt-nav-liste { left: 0.8rem; top: 100%; margin-top: 0.15rem; }
+.mrt-nav-liste .mrt-menu-l { text-decoration: none; }
+.mrt-nav-liste .mrt-menu-l.is-on { color: var(--accent); font-weight: 600; }
+.mrt-menu-plus { margin-top: 0.35rem; padding-top: 0.75rem; border-top: 1px solid var(--border); color: var(--muted); }
+.mrt-voile { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.25); }
 
 @media (max-width: 600px) {
   body { font-size: 17px; }
   main { padding: 1.25rem; }
-  /* Téléphone : en-tête resserré (29 nov. 2026), pour que la page commence dans le premier écran : « Cap sur » et le nom sur une ligne,
-     l'engrenage à droite (sans le nom de l'application) ; le compte à rebours sur une ligne ; les quatre indicateurs sur une rangée, en petit. */
-  .mrt-header { padding: 0.9rem 1rem 0; }
-  .mrt-barre { padding: 0.5rem 1.25rem; }
-  /* Onglets resserrés : les modules construits tiennent dans l'écran (375 px et plus). */
-  .mrt-tab { padding: 0.85rem 0.3rem; font-size: var(--t-libelle); }
-  .mrt-gauche, .mrt-droite, .mrt-bas { display: contents; }
-  .mrt-grid { position: relative; grid-template-columns: minmax(0, 1fr); grid-template-areas: "titre" "compteur" "stats" "prochaine"; }
-  .mrt-header .mrt-brand { position: absolute; top: 0; right: 0; }
-  .mrt-header .mrt-brand > a:not(.mrt-gear) { display: none; }
-  .mrt-header h1 { padding-right: 2rem; font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.01em; }
+  /* Téléphone : en-tête resserré, pour que la page commence dans le premier écran : « Cap sur » et le nom sur une ligne,
+     sans le nom de l'application ni l'engrenage (il est dans la barre du menu) ; les quatre indicateurs sur une rangée, en petit ; puis le profil. */
+  .mrt-header { padding: 1rem 0.8rem 0; }
+  .mrt-grid { display: block; }
+  .mrt-droite, .mrt-ajout { display: contents; }
+  .mrt-header .mrt-brand { display: none; }
+  .mrt-header h1 { font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.01em; }
   .mrt-header h1 .mrt-cap { margin-right: 0.35rem; font-weight: 500; color: var(--muted); }
   .mrt-header h1 em { display: inline; }
-  .mrt-stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0.2rem 0.6rem; margin-top: 0.6rem; }
-  .mrt-stat { gap: 0.05rem; }
+  .mrt-stats { flex-wrap: nowrap; justify-content: space-between; gap: 0.6rem; margin-top: 0.75rem; }
+  .mrt-stat { gap: 0.05rem; min-width: 0; }
+  .mrt-stat.is-tel { display: flex; }
   .mrt-stat-val { font-size: var(--t-petit); white-space: nowrap; }
   .mrt-stat-dplus { display: none; }
   .mrt-stat-label { font-size: var(--t-micro); letter-spacing: 0.08em; }
-  .mrt-count { grid-area: compteur; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.4rem; margin-top: 0.3rem; text-align: left; }
-  .mrt-days { display: inline; font-size: var(--t-nom); }
-  .mrt-hms { margin-top: 0; }
-  .mrt-next { grid-area: prochaine; text-align: left; margin-top: 0.6rem; padding-top: 0.5rem; border-top: 1px solid var(--border); }
-  .mrt-next:empty { display: none; }
-  .mrt-bar { margin: 0.8rem -1rem 0; }
+  .mrt-profil { height: 92px; margin: 2.6rem -0.8rem 0; }
+  .mrt-pf-lab b { font-size: 0.95rem; }
+  .mrt-pf-lab > span { display: none; } /* les jours seuls */
+  .mrt-pf-avatar { width: 1.8rem; height: 1.8rem; }
+  .mrt-bar { margin: 1.1rem -0.8rem 0; }
+  /* Menu : une barre « Menu ▾ » et l'engrenage ; sur les pages sans en-tête, « Cap sur … » entre les deux (la barre fine s'y fond). */
+  .mrt-barre { display: none; }
+  .mrt-nav-inner { display: none; }
+  .mrt-nav-tel { position: relative; display: flex; align-items: center; gap: 0.8rem; padding: 0.45rem 0.8rem; }
+  .mrt-nav-tel .mrt-barre-cap { flex: 1; min-width: 0; }
+  .mrt-nav-tel .mrt-gear { margin-left: auto; margin-right: -0.6rem; }
 }
 
 /* Téléphone tenu en largeur : la taille de texte et les marges du téléphone. */
@@ -373,7 +394,6 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
 
 /* Téléphone : audit ergonomie du 1er déc. 2026. Zones de toucher d'au moins 2 rem (design, § 1), sans changer le dessin ; menu à 0,75 rem (plus de 12 px). */
 @media (max-width: 600px) {
-  .mrt-tab { font-size: var(--t-petit); }
   .mrt-gear { padding: 0.6rem; margin: -0.6rem; }
   .mrt-barre-cap { padding-block: 0.55rem; margin-block: -0.55rem; }
   .mrt-lien::after { inset: -0.6rem -0.15rem; } /* liens d'action : 2 rem et plus touchables, même sur une ligne de 15 px */

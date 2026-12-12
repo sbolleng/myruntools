@@ -1,6 +1,6 @@
 # Design
 
-Version 0.58 · 12 décembre 2026 · [Retour au sommaire](README.md) · Profil de la saison au bas de l'en-tête (seul compte à rebours) ; « Menu ▾ » sur téléphone ; carte Prochaine course resserrée ; météo : libellés en colonne.
+Version 0.59 · 12 décembre 2026 · [Retour au sommaire](README.md) · Profil de la saison : les jours du cap à gauche du drapeau, partout (au-dessus, ils touchaient la barre d'ajout sur un écran de 1 200 px).
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -112,7 +112,7 @@ Sur la page de démarrage seulement (spécification générale, § 5 bis) ; les 
 - **Téléphone** (600 px et moins) : « Cap sur » (Texte discret, 500) et le nom de la course (Accent) sur une ligne, 1,25 rem ; ni nom de l'application ni engrenage (il est dans la barre du menu, § 8) ; les quatre indicateurs (Distance, D+, Date, Objectif) sur une seule rangée, répartis sur la largeur, valeurs en 0,75 rem, libellés en 0,65 rem ; puis le profil.
 - **« Cap sur »** ne se coupe jamais : il tient sur une ligne, le nom de la course dessous.
 - **Filet**, seulement sans profil (aucune course à venir) : barre de 5 px, 1,6 rem sous le contenu (1,1 rem sur téléphone), d'un bord à l'autre de l'écran ; dégradé en bandes qui alterne Accent, Accent atténué (mêlé de Surface 2) et Surface 2, comme un profil de course.
-- **Profil de la saison** (spécification générale, § 4) : d'un bord à l'autre de l'écran, 150 px de haut (92 px sur téléphone). Sous le trait, Surface (Surface 2 pour le chemin parcouru) ; trait de 2 px en Bordure, de 2,5 px en Accent pour le chemin parcouru. Avatar : un coureur dessiné en trait, comme les icônes, en Accent, 2,3 rem (1,8 rem sur téléphone), les pieds sur le trait. Repères, sur le fond de la page : anneau de 14 px, 3 px d'Accent pour la prochaine course ; 9 px pour les autres, contour Accent pour une course Objectif, Texte discret sinon. Drapeau plein en Accent, 1,5 × 1,95 rem, son mât au sommet du cap. Jours à 0,55 rem au-dessus de leur sommet ; ceux du cap au-dessus du drapeau (à sa gauche sur téléphone).
+- **Profil de la saison** (spécification générale, § 4) : d'un bord à l'autre de l'écran, 150 px de haut (92 px sur téléphone). Sous le trait, Surface (Surface 2 pour le chemin parcouru) ; trait de 2 px en Bordure, de 2,5 px en Accent pour le chemin parcouru. Avatar : un coureur dessiné en trait, comme les icônes, en Accent, 2,3 rem (1,8 rem sur téléphone), les pieds sur le trait. Repères, sur le fond de la page : anneau de 14 px, 3 px d'Accent pour la prochaine course ; 9 px pour les autres, contour Accent pour une course Objectif, Texte discret sinon. Drapeau plein en Accent, 1,5 × 1,95 rem, son mât au sommet du cap. Jours à 0,55 rem au-dessus de leur sommet ; ceux du cap à gauche du drapeau, leur bas à 0,9 rem au-dessus du sommet (au-dessus du drapeau, ils toucheraient la barre d'ajout). Noms qui se chevauchent : masqués de gauche à droite, ceux de la prochaine course et du cap restent.
 - Le profil (ou le filet) ferme l'en-tête : il touche le menu, sans vide ni ligne fine entre les deux.
 
 ## 5. Page de connexion

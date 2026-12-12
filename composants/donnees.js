@@ -25,12 +25,12 @@
   window.mrtModules = MODULES;
   // Blocs de la page En un coup d'œil, dans l'ordre par défaut ; bientot : pas encore construit (jamais affiché sur la page,
   // annoncé dans les Préférences) ; masque : décoché par défaut.
-  // Ordre proposé (spécification générale, § 5 bis, 28 nov. 2026) : Demain et 7 jours, Nutrition, Prochaine course ;
-  // Dernière course masquée par défaut : un simple lien en bas de page. D'ici là retiré le 28 nov. 2026 (le nombre est dans l'en-tête, la liste dans Ma saison).
+  // Ordre proposé (spécification générale, § 5 bis, 12 déc. 2026) : Prochaine course, Nutrition (Aujourd'hui, Demain compris, est toujours
+  // en tête, hors liste) ; Dernière course masquée par défaut : un simple lien en bas de page. D'ici là retiré (les courses jusqu'au cap
+  // sont sur le profil de la saison) ; Demain n'a plus son bloc (12 déc. 2026) : un identifiant « demain » encore enregistré est ignoré.
   window.mrtBlocsAccueil = [
-    { id: 'demain', nom: 'Demain et 7 jours' },
-    { id: 'nutrition', nom: 'Nutrition', module: 'Nutrition' }, // affiché seulement si le module Nutrition est dans le menu
     { id: 'prochaine', nom: 'Prochaine course' },
+    { id: 'nutrition', nom: 'Nutrition', module: 'Nutrition' }, // affiché seulement si le module Nutrition est dans le menu
     { id: 'derniere', nom: 'Dernière course', masque: true },
     { id: 'pensebete', nom: 'Pense-bête', bientot: true }
   ];
@@ -69,6 +69,7 @@
 
   const pad = n => String(n).padStart(2, '0');
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const plusJoursIso = (iso, n) => { const p = iso.split('-').map(Number), d = new Date(p[0], p[1] - 1, p[2] + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 
   // Listes de référence (types, formats) : elles ne changent presque jamais ; lues une fois par visite et gardées
   // dans l'onglet (sessionStorage), sous la version du site : une nouvelle version du site les relit.
@@ -164,31 +165,34 @@
     const aVenir = window.mrtCoursesCap(courses);
     prefs = prefs || {};
     const cap = window.mrtCap(courses, prefs);
-    let objectif = {};
+    let objectif = {}, saison = [];
     if (cap) {
-      const avant = aVenir.filter(c => c.id !== cap.id && c.date < cap.date);
-      // Un bloc par course confirmée ou option isolée, un par groupe d'options.
-      const blocs = new Set(avant.map(c => (c.statut === 'option' && c.groupe_options ? 'g:' + c.groupe_options : c.id)));
       objectif = {
         nom: cap.parcours || cap.course,
         distance: cap.distance != null ? Number(cap.distance) : null,
         dplus: cap.dplus != null ? cap.dplus : null,
         date: cap.date_approx ? cap.date.slice(0, 7) : cap.date,
-        heure: cap.date_approx ? null : cap.heure, // le compte à rebours vise l'heure de départ quand elle est connue
-        dIciLa: blocs.size,
         cible: cap.objectif
       };
+      // Profil de la saison (spécification générale, § 4) : les courses Confirmées (une course courue garde son sommet) entre
+      // 30 jours avant aujourd'hui et le cap ; datée au mois seulement : au 1er du mois. Le cap, quel que soit son statut.
+      const debut = plusJoursIso(today(), -30), jour = c => (c.date_approx ? c.date.slice(0, 7) + '-01' : c.date);
+      const effort = c => (c.distance != null ? Number(c.distance) + (c.dplus != null ? Number(c.dplus) / 100 : 0) : null);
+      saison = courses.filter(c => c.id === cap.id || (c.date && (c.statut === 'confirmee' || c.etat === 'courue') && c.etat !== 'abandonnee' &&
+        jour(c) >= debut && jour(c) <= jour(cap)))
+        .map(c => ({ nom: c.id === cap.id ? objectif.nom : c.course, date: jour(c), approx: !!c.date_approx, effort: effort(c),
+          objectif: c.role === 'objectif' || c.role === 'objectif_intermediaire', cap: c.id === cap.id }))
+        .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.cap ? 1 : b.cap ? -1 : 0));
     }
-    // Prochaine course (sous le compte à rebours) : absente quand la page de démarrage la montre déjà (la feuille de route,
-    // ou l'Accueil avec son bloc Prochaine course) : un seul compte à rebours pour une même course.
-    const demarrage = window.mrtDemarrage(prefs);
-    const dejaMontree = demarrage === 'objectif.html' || (demarrage === 'index.html' && window.mrtBlocsAffiches(prefs).some(b => b.id === 'prochaine'));
-    const prochaine = dejaMontree ? null : aVenir.find(c => c.statut === 'confirmee' && c !== cap) || null;
+    // « Ajouter des modules » (spécification générale, § 5) : un module à cocher manque au menu ; pas tant que Découvrir MyRunTools est là.
+    const affiches = modulesAffiches(prefs).map(m => m.nom);
+    const ajouterModules = prefs.decouverte_vue !== false && MODULES.some(m => m.page && m.defaut === false && !affiches.includes(m.nom));
     return {
       theme: prefs.theme,
       objectif,
-      prochaine: prochaine ? { nom: prochaine.course, date: prochaine.date } : null, // le nom de la course, pas du parcours
+      saison,
       modules: modulesAffiches(prefs),
+      ajouterModules,
       accueil: window.mrtDemarrage(prefs) // « Cap sur … » et le nom de l'application y mènent
     };
   }

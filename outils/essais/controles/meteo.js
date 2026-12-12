@@ -21,19 +21,24 @@ module.exports = {
     db.fichiers = Object.assign({}, db.fichiers, { ['traces/' + lac.gpx]: TRACE });
     const jeu = () => { const d = JSON.parse(JSON.stringify(db)); d.meteo = { appels: [] }; return d; };
 
-    // Le 20 oct. (26 j) : « D'habitude » seul, au départ et au sommet ; un second affichage n'interroge plus les archives.
+    // Le 20 oct. (26 j) : pas de tuile sur En un coup d'œil (avant J-15), aucun appel ; sur la page de la course, « D'habitude » seul, au départ
+    // et au sommet ; un second affichage n'interroge plus les archives.
     let d = jeu();
     let { p, ctx, erreurs } = await ouvrir(nav, 'index.html', 390, d, {}, quand('2026-10-20T10:00:00+02:00'));
-    await p.waitForSelector('.mt-meteo .mt-l');
-    pb.push(egal([['D\'habitude 1° à 9° [Pluie]3 jours sur 10 [Vent]15 km/h', 'Au sommet (1 450 m) −5° à 3°'], 0, true], [await texte(p), await p.locator('.mt-titre').count(),
-      await p.evaluate(() => { const m = document.querySelector('.ac-course .mt-meteo'); return !!m && m.previousElementSibling.classList.contains('ac-inds'); })],
-      '26 jours avant : « D\'habitude » seul (pas de prévision avant J-15), « Au sommet » dessous ; tuile sans titre, sous les chiffres de la course'));
+    await p.waitForSelector('.ac-course');
+    pb.push(egal([0, 0], [await p.locator('.mt-meteo').count(), d.meteo.appels.length], '26 jours avant : pas de tuile météo sur En un coup d\'œil (à partir de J-15), aucun appel'));
+    await ctx.close();
+    d = jeu();
+    ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(1), 390, d, {}, quand('2026-10-20T10:00:00+02:00')));
+    await p.waitForSelector('.pc-fiche .mt-meteo .mt-l');
+    pb.push(egal([['D\'habitude 1° à 9° [Pluie]3 jours sur 10 [Vent]15 km/h', 'Au sommet (1 450 m) −5° à 3°'], 0], [await lu('.pc-fiche .mt-meteo p')(p), await p.locator('.mt-titre').count()],
+      '26 jours avant, page de la course : « D\'habitude » seul (pas de prévision avant J-15), « Au sommet » dessous, sans titre'));
     pb.push(egal([20, 0], [d.meteo.appels.filter(u => /archive/.test(u)).length, d.meteo.appels.filter(u => /forecast/.test(u)).length], 'archives : 10 années, au départ et au sommet ; aucune prévision'));
     const garde = await p.evaluate(() => localStorage.getItem('mrt-meteo-hab'));
     await ctx.close();
     d = jeu();
-    ({ p, ctx } = await ouvrir(nav, 'index.html', 390, d, { 'mrt-meteo-hab': garde, 'mrt-meteo-sommet': JSON.stringify({ [lac.gpx]: { lat: 45.02, lon: 6.01, alt: 1450 } }) }, quand('2026-10-20T10:00:00+02:00')));
-    await p.waitForSelector('.mt-meteo .mt-l');
+    ({ p, ctx } = await ouvrir(nav, 'course.html?id=' + id(1), 390, d, { 'mrt-meteo-hab': garde, 'mrt-meteo-sommet': JSON.stringify({ [lac.gpx]: { lat: 45.02, lon: 6.01, alt: 1450 } }) }, quand('2026-10-20T10:00:00+02:00')));
+    await p.waitForSelector('.pc-fiche .mt-meteo .mt-l');
     pb.push(egal(0, d.meteo.appels.length, 'second affichage : « D\'habitude » et le sommet gardés sur l\'appareil, rien n\'est redemandé'));
     pb.push(egal([], erreurs, 'météo : erreurs JavaScript'));
     await ctx.close();
@@ -42,10 +47,23 @@ module.exports = {
     d = jeu();
     ({ p, ctx } = await ouvrir(nav, 'index.html', 390, d, {}, quand('2026-10-31T10:00:00+01:00')));
     await p.waitForSelector('.mt-meteo .mt-fiab');
-    pb.push(egal([['[Couvert]4° ressenti 0° [Pluie]40 % [Vent]20 km/h rafales 45', 'Au sommet (1 450 m) −3° [Vent]45 km/h', 'Tendance à 15 jours, encore incertaine'], 0,
+    pb.push(egal([['[Couvert]4° ressenti 0° [Pluie]40 % [Vent]20 km/h rafales 45', 'Au sommet 1 450 m −3° [Vent]45 km/h', 'Tendance à 15 jours, encore incertaine'], 0,
       'https://www.meteoblue.com/fr/meteo/semaine/45.000N6.000E'], [await texte(p), d.meteo.appels.filter(u => /archive/.test(u)).length, await p.getAttribute('.mt-meteo .mt-tuile', 'href')],
       '15 jours avant : la prévision remplace « D\'habitude » (aucune archive lue), sans le mot « Prévue » sur la carte, icônes à la place des mots, pluie la plus forte sur la durée prévue, tendance ; toute la tuile mène aux prévisions détaillées'));
     pb.push(egal([0, 1], [await p.locator('.ac-course .mt-rond').count(), await p.locator('.ac-course .mt-grand .mt-ciel').count()], 'carte : plus de rond ; le ciel et la température en grand'));
+    // Tuile (design, § 9) : sous les chiffres de la carte ; libellés dans une colonne commune, en Space Mono ; valeurs alignées sur un même bord ;
+    // un seul écart de 0,3 rem entre deux lignes.
+    pb.push(egal({ sousChiffres: true, police: 'Space Mono', aligne: true, ecarts: [5, 5] }, await p.evaluate(() => {
+      const m = document.querySelector('.ac-course .mt-meteo'), v = [...m.querySelectorAll('.mt-vals')].map(e => Math.round(e.getBoundingClientRect().left));
+      const l = [...m.querySelectorAll('.mt-cols > *')].map(e => e.getBoundingClientRect());
+      return { sousChiffres: m.previousElementSibling.classList.contains('ac-chiffres'), police: getComputedStyle(m.querySelector('.mt-lib')).fontFamily.split(',')[0].replace(/"/g, ''),
+        aligne: v.length === 2 && v[0] === v[1], ecarts: l.slice(1).map((b, i) => Math.round(b.top - l[i].bottom)) };
+    }), 'tuile : sous les chiffres, libellés en colonne, valeurs alignées, un seul écart entre les lignes'));
+    await ctx.close();
+    // Le 30 oct. (16 j) : pas encore de tuile.
+    ({ p, ctx } = await ouvrir(nav, 'index.html', 390, jeu(), {}, quand('2026-10-30T10:00:00+01:00')));
+    await p.waitForSelector('.ac-course');
+    pb.push(egal(0, await p.locator('.mt-meteo').count(), '16 jours avant : pas de tuile'));
     await ctx.close();
     // Le 9 nov. (6 j) : « Prévision du … » ; le 14 nov. : « Mise à jour à … ».
     ({ p, ctx } = await ouvrir(nav, 'index.html', 390, jeu(), {}, quand('2026-11-09T10:00:00+01:00')));

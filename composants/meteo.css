@@ -35,3 +35,13 @@
 .mt-grand .mt-ciel .mt-ico { width: 1.6rem; height: 1.6rem; color: var(--text); }
 .mt-grand .mt-ciel b { font-family: 'Space Mono', monospace; font-size: var(--t-nom); font-weight: 700; }
 .mt-fleche { flex: none; width: 0.8rem; height: 0.8rem; color: var(--muted); }
+/* Tuile : une colonne de libellés (Space Mono, capitales), une colonne de valeurs ; un seul écart de 0,3 rem entre deux lignes, qu'une ligne
+   passe à la ligne ou non (design, § 9). Chaque ligne reprend les deux colonnes de la tuile (subgrid). */
+.mt-cols { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.8rem; row-gap: 0.3rem; align-items: baseline; line-height: 1.5; }
+.mt-cols:not(:has(.mt-lib)) { grid-template-columns: minmax(0, 1fr); } /* la prévision seule : pas de colonne vide */
+.mt-cols > .mt-l { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; }
+.mt-cols > .mt-fiab { line-height: 1.3; }
+.mt-cols .mt-vals, .mt-cols > .mt-fiab { grid-column: -2 / -1; }
+.mt-cols .mt-vals { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.55rem; row-gap: 0.3rem; }
+.mt-cols .mt-lib { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.3; }
+.mt-cols .mt-lib small { display: block; font-size: var(--t-micro); letter-spacing: 0; text-transform: none; }

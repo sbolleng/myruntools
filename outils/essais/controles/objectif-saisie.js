@@ -268,7 +268,9 @@ module.exports = {
     const noms = await p.evaluate(() => [...document.querySelectorAll('.ob-et > .ob-carte > .ob-nom, .ob-et > .ob-carte > h3')].map(e => e.textContent.replace(/[  ]/g, ' ').replace(/\s*↗/, '').trim()));
     pb.push(egal(['Trail du Lac · Le Tour du Lac', 'Corrida de Noël', 'Trail des Gorges', 'Printemps 2027', 'Trail de la Forêt', 'Trail des Crêtes'], noms, 'passée : en tête de la feuille de route'));
     pb.push(egal('Course courue', await p.locator('.ob-et').first().locator('.ob-cpt').textContent(), 'passée : compteur Course courue'));
-    pb.push(egal('4 courses', (await p.locator('.mrt-stat-val').last().textContent()).trim(), 'passée : l\'en-tête ne la compte pas'));
+    // Profil de la saison : la course passée (10 oct.) garde son sommet, sans repère ni jours ; les jours vont à la suivante (Corrida, 54 j).
+    pb.push(egal([2, '54 j'], await p.evaluate(() => [document.querySelectorAll('.mrt-pf-mk').length, document.querySelector('.mrt-pf-lab b').textContent.replace(/[\u00a0\u202f]/g, ' ')]),
+      'passée : l\'en-tête ne la compte pas (profil : sans repère, les jours sur la course suivante)'));
     await ctx.close();
     o = await neuve(1200, COURSE(1), passee); ({ p, ctx } = o);
     pb.push(egal(1, await p.locator('[data-ob="marquer"]').count(), 'passée : Marquer comme courue sur sa page'));

@@ -6,8 +6,8 @@ Dossier `composants/` : chaque composant a son fichier `.js` et sa feuille de st
 
 | Composant | Rôle |
 | --- | --- |
-| `accueil` | En un coup d'œil (page `index.html`) |
-| `en-tete` | En-tête, menu, thèmes et éléments communs : boutons `mrt-btn` (`is-principal`, `is-danger`), `mrt-rond` (`is-fermer`), lien `mrt-lien`, pastille `mrt-pastille`, champ `mrt-champ` (`mrt-mdp` et son œil pour un mot de passe ; date en trois champs `mrtDateTrois`), section `mrt-section`, déroulé `mrtDeroule` et `details.mrt-deroule` |
+| `accueil` | En un coup d'œil (page `index.html`) : Aujourd'hui (Demain en dernière ligne, `ac-demain`), les blocs choisis (`mrtBlocsAccueil`, `donnees.js`) dans une seconde colonne (`ac-col`), carte Prochaine course `ac-course` ; la barre d'ajout `ac-barre` va dans `.mrt-ajout` du grand en-tête |
+| `en-tete` | En-tête (profil de la saison `mrt-profil` : repères `mrt-pf-mk`, jours et noms `mrt-pf-lab`, avatar `mrt-pf-avatar`, drapeau `mrt-pf-drapeau` ; courses fournies par `donnees.js`, `cfg.saison`), menu (onglets `mrt-tab` sur ordinateur ; téléphone : barre `mrt-nav-tel`, bouton `mrt-nav-menu`, liste `mrt-nav-liste`, voile `mrt-voile`, « Ajouter des modules » `mrt-menu-plus`), thèmes et éléments communs : boutons `mrt-btn` (`is-principal`, `is-danger`), `mrt-rond` (`is-fermer`), lien `mrt-lien`, pastille `mrt-pastille`, champ `mrt-champ` (`mrt-mdp` et son œil pour un mot de passe ; date en trois champs `mrtDateTrois`), section `mrt-section`, déroulé `mrtDeroule` et `details.mrt-deroule` |
 | `session`, `donnees` | Session et site partagé ; `donnees.js` lit les données de l'utilisateur connecté (courses, en-tête, menu) |
 | `palmares` | Palmarès |
 | `fiche-course` | Fiche d'une course |

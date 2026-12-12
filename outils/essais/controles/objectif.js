@@ -44,8 +44,9 @@ module.exports = {
     let k = await cartes(p);
     pb.push(egal(['Trail du Lac · Le Tour du Lac', 'Corrida de Noël', 'Trail des Gorges', 'Printemps 2027', 'Trail de la Forêt', 'Trail des Crêtes'], k.map(x => x.nom), 'étapes, dans l\'ordre'));
     pb.push(egal(false, await p.evaluate(() => /Collines|Sommets|San Sebasti/.test(document.querySelector('#feuille-de-route').textContent)), 'ni abandonnée, ni à surveiller, ni courue'));
-    pb.push(egal(['Trail des Crêtes', "5 courses | D'ici là", ''], await p.evaluate(() => [document.querySelector('h1 em').textContent,
-      [...document.querySelectorAll('.mrt-stat')].map(s => s.querySelector('.mrt-stat-val').textContent + ' | ' + s.querySelector('.mrt-stat-label').textContent)[3], document.querySelector('.mrt-next').textContent]), 'en-tête (feuille de route en page de démarrage : pas de ligne « prochaine course »)'));
+    pb.push(egal(['Trail des Crêtes', ['Distance', 'Date', 'Objectif'], 0], await p.evaluate(() => [document.querySelector('h1 em').textContent,
+      [...document.querySelectorAll('.mrt-stat')].filter(s => s.offsetParent).map(s => s.querySelector('.mrt-stat-label').textContent), document.querySelectorAll('.mrt-next, .mrt-days').length]),
+      'en-tête (feuille de route en page de démarrage) : plus de D\'ici là ni de compte à rebours ; le profil de la saison'));
     const [lac, corrida, gorges, groupe, foret, cretes] = k;
     pb.push(egal({ role: 'Confirmée · Préparatoire', compteur: '26j', date: '15 nov. 2026', info: 'Mont-Clair · Trail court',
       lignes: ['Distance | 24 km · 650 m D+', 'Objectif | 02:45:00', 'Inscription | Inscrit · n° 412'] },
@@ -63,14 +64,16 @@ module.exports = {
       { opt: /is-opt/.test(foret.classes), role: foret.role, date: foret.date, compteur: foret.compteur, lignes: foret.lignes }, 'Trail de la Forêt'));
     pb.push(egal({ obj: true, role: 'Confirmée · Objectif', compteur: '311j', objectif: 'Objectif | Finisher', dossard: 'Inscription | Inscrit · n° 88' },
       { obj: /is-obj/.test(cretes.classes), role: cretes.role, compteur: cretes.compteur, objectif: cretes.lignes[1], dossard: cretes.lignes[2] }, 'Trail des Crêtes'));
-    pb.push(egal(['311', '19 h 00 min 00 s'], await p.evaluate(() => [document.querySelector('.mrt-days').textContent, document.querySelector('.mrt-hms').textContent]), 'en-tête : compte à rebours jusqu\'à l\'heure de départ'));
+    // Profil de la saison : jours calendaires jusqu'au jour de la course (l'heure de départ ne compte que sur la carte et la page de la course).
+    pb.push(egal([['26 j', '312 j'], 0], await p.evaluate(() => [[...document.querySelectorAll('.mrt-pf-lab b')].map(b => b.textContent.replace(/[\u00a0\u202f]/g, ' ')), document.querySelectorAll('.mrt-hms').length]),
+      'en-tête : les jours du profil (calendaires), plus de compte à la seconde'));
     // Couleurs (thème bleu et orange) : nom en Texte, date en Texte discret, chiffres du compteur et objectif en Accent (un seul accent) ; libellés à 0,7 rem.
     pb.push(egal({ nom: 'rgb(238, 243, 250)', date: 'rgb(143, 168, 201)', compteur: 'rgb(255, 183, 0)', objectif: 'rgb(255, 183, 0)', libelle: '11.2px', indicateur: 'rgb(238, 243, 250)' },
       await p.evaluate(() => { const c = document.querySelector('.ob-carte'), st = s => getComputedStyle(c.querySelector(s));
         return { nom: st('.ob-nom').color, date: st('.ob-date').color, compteur: st('.ob-cpt-case b').color, objectif: st('.ob-cible').color, libelle: st('.ob-lib').fontSize,
           indicateur: getComputedStyle(document.querySelector('.mrt-stat-val')).color }; }), 'couleurs et libellés'));
     await figer(p, 1000);
-    pb.push(egal(['25j', '18 h 59 min 59 s'], [(await cartes(p))[0].compteur, await p.textContent('.mrt-hms')], 'une seconde plus tard : la carte garde ses jours, l\'en-tête compte les secondes'));
+    pb.push(egal(['25j', '26 j'], [(await cartes(p))[0].compteur, (await p.textContent('.mrt-pf-lab b')).replace(/[\u00a0\u202f]/g, ' ')], 'une seconde plus tard : la carte compte jusqu\'au départ, le profil garde ses jours calendaires'));
     // Liens : inscription au-dessus du lien de la carte ; pas de site officiel sur la carte ; la carte ouvre la page de la course.
     pb.push(egal([true], await p.evaluate(() => ['.ob-ins.is-ouvert'].map(sel => {
       const a = document.querySelector(sel);
@@ -314,12 +317,12 @@ module.exports = {
       pb.push(egal(['Course introuvable.', ['fermer']], [r.vide, r.barre], 'course introuvable (' + n + '), la croix seule'));
     }
 
-    // Trail des Cimes sorti du groupe : « • 1 candidat », 6 courses d'ici là.
+    // Trail des Cimes sorti du groupe : « • 1 candidat » (plus d'indicateur D'ici là : les courses jusqu'au cap sont sur le profil de la saison).
     const seul = JSON.parse(JSON.stringify(db));
     seul.courses.find(c => c.id === id(4)).groupe_options = null;
     ({ p, ctx } = await ouvrir(nav, 'objectif.html', 1200, seul, {}, PARIS));
     k = await cartes(p);
-    pb.push(egal(['Préparatoire • 1 option', "6 courses"], [k.find(x => x.nom === 'Printemps 2027').role, await p.evaluate(() => document.querySelectorAll('.mrt-stat-val')[3].textContent)], 'groupe d\'un seul candidat'));
+    pb.push(egal('Préparatoire • 1 option', k.find(x => x.nom === 'Printemps 2027').role, 'groupe d\'un seul candidat'));
     await ctx.close();
 
     // Course et parcours trop longs pour une ligne : le parcours passe à la ligne, sans le point.

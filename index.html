@@ -63,15 +63,6 @@
     let courses = page.courses;
     // Bloc Nutrition : le profil de l'utilisateur connecté ; rien sur un site partagé.
     const nutrition = { profil: page.session.profil || {}, id: page.session.id, lectureSeule: page.lectureSeule, seances: [] };
-    // « Ajouter au menu » (bloc Pour aller plus loin) : enregistre la liste des modules, redessine le menu puis la page.
-    nutrition.ajouterModule = async nom => {
-      const prefs = page.preferences(), modules = mrtModulesAvec(prefs, nom);
-      const { error } = await mrtSupabase.from('preferences').upsert({ utilisateur: page.session.id, modules });
-      if (error) { console.warn(error); renderAccueil(el, courses, prefs, nutrition); return; }
-      Object.assign(prefs, { modules });
-      page.redessiner(prefs);
-      renderAccueil(el, courses, prefs, nutrition);
-    };
     const dessiner = () => renderAccueil(el, courses, page.preferences(), nutrition);
     // Découvrir MyRunTools : la case « Au menu » ajoute ou retire le module ; « J'ai compris » range le bloc (Préférences : « Revoir la découverte »).
     const garderPrefs = async champs => {
@@ -99,7 +90,7 @@
     if (!page.lectureSeule) nutrition.actualiserPlan().catch(e => console.warn('Séances illisibles', e));
     // Inscription cochée dans « Aujourd'hui » : les courses relues (en-tête compris), puis la page.
     nutrition.relireCourses = async () => { courses = await page.relire(); dessiner(); };
-    // La page d'une course s'ouvre en modale, par-dessus l'Accueil.
+    // La page d'une course s'ouvre en modale, par-dessus En un coup d'œil.
     mrtModaleCourse(page, { courses: () => courses, surMaj: liste => { courses = liste; renderAccueil(el, courses, page.preferences(), nutrition); } });
     // Jour J (spécification générale, § 5 ter) : de la veille à 12 h au jour de la course, la page de la course s'ouvre d'office,
     // une fois par jour (retenu sur l'appareil) ; la ligne « Jour J » d'Aujourd'hui la rouvre. Jamais sur un site partagé.
