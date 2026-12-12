@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>MyRunTools</title>
+  <rect width="512" height="512" rx="112" fill="#060b14"/>
+  <g fill="none" stroke="#ffb700" stroke-width="40" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M66 336V176l54 92 54-92v160"/>
+    <path d="M232 336V176h44a46 46 0 0 1 0 92h-44M274 268l44 68"/>
+    <path d="M366 176h80M406 176v160"/>
+  </g>
+</svg>
