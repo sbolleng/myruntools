@@ -145,6 +145,30 @@ module.exports = {
     pb.push(egal([['g', 'pièce*'], ['1', 'pièce'], '= 75 g'], [await pastilles(p), await etat(p), norm(await p.locator('.nu-equiv').textContent())], 'retour : « pièce » choisie'));
     await ctx.close();
 
+    // ----- Poids de référence proposés (USDA), acceptés d'un toucher -----
+    d = base();
+    for (const [i, nom] of ['Œufs frais', 'Pommes de terre', 'Jus d\'orange', 'Huile d\'olive', 'Pomme', 'Riz'].entries()) d.aliments.push({ id: ID(6 + i), utilisateur: U, nom, portion: '100 g', kcal: 100, proteines: 1, glucides: 1, lipides: 1, favori: false, dernier_usage: '2026-10-20T0' + i + ':00:00Z' });
+    ({ p, ctx } = await ouvrir(nav, 'nutrition.html', 390, d, {}, {}));
+    await ctx.route('https://world.openfoodfacts.org/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ products: [] }) }));
+    await p.waitForSelector('.nu-jauge');
+    const refs = async nom => { await p.click('.nu-tuile[data-act="ajout-repas"]'); await p.waitForSelector('.nu-feuille .nu-sources, .nu-feuille .nu-choix'); if (await p.locator('.nu-feuille .nu-choix').count()) await p.click('[data-act="retour"]'); await p.waitForSelector('.nu-feuille .nu-sources'); await p.locator('.nu-source .nu-aliment', { has: p.locator('span', { hasText: new RegExp('^' + nom + '$') }) }).click(); await p.waitForSelector('.nu-choix'); await p.click('.nu-unite-plus'); await p.waitForSelector('.nu-unite-form'); const r = await p.evaluate(() => [...document.querySelectorAll('.nu-ref')].map(b => b.textContent)); return r; };
+    pb.push(egal(['pièce · 50 g'], await refs('Œufs frais'), 'référence : œuf, pièce de 50 g'));
+    await p.click('.nu-feuille [data-act="fermer"]');
+    pb.push(egal(['pièce · 213 g'], await refs('Pommes de terre'), 'référence : « pomme de terre » l\'emporte sur « pomme »'));
+    await p.click('.nu-feuille [data-act="fermer"]');
+    pb.push(egal([], await refs('Jus d\'orange'), 'référence : pas de poids de pièce pour un jus'));
+    await p.click('.nu-feuille [data-act="fermer"]');
+    pb.push(egal(['c. à café · 4,5 g', 'c. à soupe · 13,5 g'], await refs('Huile d\'olive'), 'référence : huile d\'olive, deux cuillères'));
+    d.ecritures.length = 0;
+    await p.click('.nu-ref >> nth=1'); await p.waitForFunction(() => document.querySelectorAll('.nu-unite-ligne').length === 1);
+    pb.push(egal([['PATCH', 'aliments', { unites: [{ nom: 'c. à soupe', g: 13.5 }] }]], ecr(d), 'un poids de référence touché : l\'unité est rangée'),
+      egal(['c. à café · 4,5 g'], await p.evaluate(() => [...document.querySelectorAll('.nu-ref')].map(b => b.textContent)), 'la référence acceptée ne se propose plus'));
+    await p.click('.nu-feuille [data-act="fermer"]');
+    pb.push(egal(['pièce · 182 g'], await refs('Pomme'), 'référence : pomme'));
+    await p.click('.nu-feuille [data-act="fermer"]');
+    pb.push(egal([], await refs('Riz'), 'référence : aliment inconnu, rien de proposé'));
+    await ctx.close();
+
     // ----- Aliment libre « pour 100 g », avec une unité -----
     d = base(); ({ p, ctx } = await ouvrir(nav, 'nutrition.html', 390, d, {}, {}));
     await p.waitForSelector('.nu-jauge'); await ouvrirFeuille(p); await p.click('[data-source="libre"]');
