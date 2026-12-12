@@ -127,6 +127,10 @@
     haut: icone('M8 12.5V3.5M4.5 7L8 3.5 11.5 7'),
     // Chevron d'un bouton Menu (design, § 11) : vers le bas, il tourne quand le menu est ouvert.
     chevronBas: icone('M4 6l4 4 4-4'),
+    // Deux flèches en cercle : refaire avec l'IA (stratégie d'une course).
+    refaire: icone('M13.3 7.3a5.3 5.3 0 0 0-9.5-3.3L2.7 5.3M2.7 2.3v3h3M2.7 8.7a5.3 5.3 0 0 0 9.5 3.3l1.1-1.3M13.3 13.7v-3h-3'),
+    // Chrono : ouvrir le mode course.
+    chrono: icone('M8 4a5 5 0 1 1 0 10a5 5 0 1 1 0-10zM8 9V6.6M6.5 1.7h3M8 1.7V4M12.4 4.6l.9-.9'),
     // Crayon : modifier une course (page d'une course, Palmarès).
     crayon: icone('M11.3 1.9l2.8 2.8-8.6 8.6-3.4.6.6-3.4z'),
     // Repère d'une course dans la frise de Mon plan : triangle plein.

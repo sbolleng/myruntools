@@ -92,20 +92,26 @@ module.exports = {
     const etat = p => p.evaluate(() => {
       const t = x => (x ? x.textContent.replace(/\s+/g, ' ').trim() : null), q = s => document.querySelector(s);
       const b = q('[data-st="proposer"]');
-      return { ravitos: t(q('.pc-ravitos')), strategie: t(q('.pc-strategie')), bouton: b ? [t(b), b.disabled, b.hidden] : null, msg: t(q('.st-msg')),
+      return { ravitos: t(q('.pc-ravitos')), strategie: [t(q('.pc-st-tete')), t(q('.pc-st-complet'))], bouton: b ? [b.getAttribute('aria-label') || t(b), b.disabled, b.hidden] : null, msg: t(q('.st-msg')),
         proposition: q('.st-proposition') ? !q('.st-proposition').hidden : null, titres: [...document.querySelectorAll('.st-texte .pc-sous-titre')].map(t),
         parcours: !!(q('#parcours') && q('#parcours').open) };
     });
 
-    // 1. Trail des Gorges : ravitaillements, bouton sous la stratégie ; la proposition, puis « OK ».
+    // 1. Trail des Gorges : ravitaillements ; à droite du titre de la stratégie, le rond « Refaire » et la pastille « Mode course » ; la proposition, puis « OK ».
     let d = copie();
     let { p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(3), 1200, d, {}, PARIS);
     await p.waitForSelector('.pc-titre');
     let e = await etat(p);
-    pb.push(egal({ ravitos: 'Ravitaillements km 12 · 25 · 38', strategie: 'Stratégie de courseRefaire avec l\'IAStratégie complètePartir prudemment jusqu\'au premier ravitaillement.', bouton: ['Refaire avec l\'IA', false, false], msg: '', proposition: false, parcours: true },
-      { ravitos: e.ravitos, strategie: e.strategie, bouton: e.bouton, msg: e.msg, proposition: e.proposition, parcours: e.parcours }, 'Trail des Gorges : ravitaillements, stratégie, puis le bouton, Parcours ouvert'));
-    const ordre = await p.evaluate(() => [...document.querySelector('#parcours .pc-corps').children].map(x => x.className).filter(c => !/^tr-/.test(c)));
-    pb.push(egal(['pc-ravitos', 'pc-strategie', 'st-zone', 'pc-mode-course'], ordre, 'Parcours : sous le tracé, ravitaillements, stratégie, zone de proposition, carte Mode course, dans cet ordre'));
+    pb.push(egal({ ravitos: 'Ravitaillements km 12 · 25 · 38', strategie: ['Stratégie de courseMode course', 'Stratégie complètePartir prudemment jusqu\'au premier ravitaillement.'], bouton: ['Refaire la stratégie avec l\'IA', false, false], msg: '', proposition: false, parcours: true },
+      { ravitos: e.ravitos, strategie: e.strategie, bouton: e.bouton, msg: e.msg, proposition: e.proposition, parcours: e.parcours }, 'Trail des Gorges : ravitaillements, titre et ses actions, texte complet, Parcours ouvert'));
+    const ordre = await p.evaluate(() => { const cl = el => [...el.children].map(x => x.className).filter(c => !/^tr-/.test(c));
+      return [cl(document.querySelector('#parcours .pc-corps')), cl(document.querySelector('.pc-strategie')), cl(document.querySelector('.st-act'))]; });
+    pb.push(egal([['pc-ravitos', 'pc-strategie'], ['pc-st-tete', 'pc-st-complet mrt-deroule', 'st-zone'], ['mrt-rond', 'mrt-btn']], ordre,
+      'Parcours : ravitaillements puis stratégie (titre, texte complet, zone de proposition) ; à droite du titre, le rond puis la pastille, plus de carte Mode course'));
+    // Ordinateur : les actions sur la ligne du titre, calées à droite.
+    pb.push(egal([true, true], await p.evaluate(() => { const t = document.querySelector('.pc-st-tete'), a = document.querySelector('.st-act'), h = t.querySelector('.pc-sous-titre');
+      const rt = t.getBoundingClientRect(), ra = a.getBoundingClientRect(), rh = h.getBoundingClientRect();
+      return [Math.abs(ra.right - rt.right) <= 1, Math.abs((ra.top + ra.bottom) / 2 - (rh.top + rh.bottom) / 2) <= 2]; }), 'ordinateur : les actions à droite du titre, sur sa ligne'));
     await p.click('[data-st="proposer"]');
     await p.waitForSelector('.st-proposition:not([hidden])');
     e = await etat(p);
@@ -116,7 +122,7 @@ module.exports = {
       (({ format, distance_km, dplus_m, objectif, ravitaillements_km, heure_depart }) => ({ format, distance_km, dplus_m, objectif, ravitaillements_km, heure_depart }))(cx.course), 'contexte : la course'));
     pb.push(egal([[{ nom: 'Gel coco', portion: '1 pièce', kcal: 90, glucides_g: 22 }], 182, 'genou'], [cx.aliments_favoris, cx.profil.fc_max, cx.profil.points_fragiles], 'contexte : favoris seulement, profil'));
     await p.click('[data-st="ok"]');
-    await p.waitForFunction(() => /Partir à l'économie/.test((document.querySelector('.pc-strategie') || {}).textContent || ''));
+    await p.waitForFunction(() => /Partir à l'économie/.test((document.querySelector('.pc-st-complet') || {}).textContent || ''));
     const texte = 'Stratégie\n' + REPONSE.strategie + '\n\nBoire et manger\n' + REPONSE.boire_manger;
     e = await etat(p);
     pb.push(egal([texte, false, false, true], [d.courses.find(c => c.id === id(3)).strategie, e.proposition, e.bouton[2], e.parcours], '« OK » : la stratégie remplacée et rangée ; la proposition fermée, le bouton revenu, Parcours ouvert'));
@@ -149,7 +155,8 @@ module.exports = {
     ({ p, ctx } = await ouvrirDeplie(nav, 'course.html?id=' + id(2), 1200, copie(), {}, PARIS));
     await p.waitForSelector('.pc-titre');
     e = await etat(p);
-    pb.push(egal([['Proposer une stratégie', true, false], 'Indique d\'abord la distance et le format de la course.', null], [e.bouton, e.msg, e.ravitos], 'Corrida de Noël sans format : bouton grisé, message ; pas de ravitaillements'));
+    pb.push(egal([['Proposer une stratégie', true, false], 'Indique d\'abord la distance et le format de la course.', null, ['Stratégie de courseProposer une stratégie', null]], [e.bouton, e.msg, e.ravitos, e.strategie],
+      'Corrida de Noël sans format, sans stratégie : le titre et la pastille grisée à sa droite, message ; pas de ravitaillements'));
     await ctx.close();
 
     // 4. Fiche d'édition : « Ravitaillements (km) » dans Parcours.
@@ -207,21 +214,30 @@ module.exports = {
     const RESUME = { passages: [{ km: 6, nom: 'Ravito 1', temps: '0:42' }, { km: 12.5, nom: 'Ravito 2', temps: '1:28' }, { km: 18, nom: 'Ravito 3', temps: '2:05' }, { km: 24, nom: 'Arrivée', temps: '2:38' }],
       eau_ml_h: 500, glucides: '30 g toutes les 30 min', consigne: 'Marche dès que la pente dépasse 15 %' };
     const d = JSON.parse(JSON.stringify(db)); d.persister = true; d.ecritures = []; d.appels = [];
-    d.relais = corps => { d.appels.push(corps); return { status: 200, body: RESUME }; };
+    d.relais = corps => { d.appels.push(corps); return { status: 200, body: RESUME, attente: 400 }; };
     const quand = iso => ({ fuseau: 'Europe/Paris', maintenant: new Date(iso), hauteur: 750 });
 
-    // 1. Page de la course : le bouton « Mode course » est là d'emblée (à droite du titre), le texte complet replié ; au premier toucher, le résumé est préparé
-    //    (envoyé à la fonction, rangé avec son empreinte, sans aperçu ni OK), le digest apparaît et l'écran s'ouvre.
+    // 1. Page de la course (téléphone) : la pastille « Mode course » à droite du titre de la stratégie, sans carte ni aperçu, le texte complet replié ;
+    //    au premier toucher, l'écran s'ouvre aussitôt sur « Préparation du mode course… », le résumé est préparé (envoyé à la fonction, rangé avec son empreinte,
+    //    sans aperçu ni OK), puis l'écran se dessine.
     let { p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(1), 390, d, {}, quand('2026-11-14T18:00:00+01:00'));
     await p.waitForSelector('[data-st="mode-course"]');
-    pb.push(egal([0, 0, 1, false], [await p.locator('[data-st="resumer"]').count(), await p.locator('.st-digest').count(), await p.locator('.pc-mode-course [data-st="mode-course"]').count(),
-      await p.evaluate(() => document.querySelector('.pc-st-complet').open)], 'stratégie sans résumé : « Ouvrir le mode course » dans sa carte, ni « Préparer », ni digest, texte complet replié'));
-    await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco');
-    pb.push(egal(['resume', lac.strategie], [d.appels[0] && d.appels[0].mode, d.appels[0] && d.appels[0].strategie], 'le premier toucher envoie le texte de la stratégie à résumer'));
+    pb.push(egal([0, 0, 'Mode course', false, true], await p.evaluate(() => { const b = document.querySelector('.pc-st-tete .st-act [data-st="mode-course"]'), t = document.querySelector('.pc-st-tete');
+      return [document.querySelectorAll('.pc-mode-course').length, document.querySelectorAll('.st-digest').length, b && b.textContent.trim(), document.querySelector('.pc-st-complet').open,
+        Math.abs(b.getBoundingClientRect().right - t.getBoundingClientRect().right) <= 1]; }),
+      'stratégie sans résumé : « Mode course » à droite du titre (calé à droite sur téléphone), ni carte ni aperçu, texte complet replié'));
+    await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco .mco-msg');
+    pb.push(egal(['Préparation du mode course…', 0, 1], [(await p.textContent('.mco .mco-msg')).trim(), await p.locator('.mco-passage').count(), await p.locator('.mco [data-mco="fermer"]').count()],
+      'au toucher, l\'écran du mode course s\'ouvre aussitôt sur « Préparation du mode course… », avec la croix'));
+    await p.waitForSelector('.mco-passage');
+    pb.push(egal(['resume', lac.strategie, 4, 0], [d.appels[0] && d.appels[0].mode, d.appels[0] && d.appels[0].strategie, await p.locator('.mco-passage').count(), await p.locator('.mco-msg').count()],
+      'le texte de la stratégie part à résumer, puis l\'écran se dessine : quatre passages, plus de message'));
     const range = (d.ecritures.find(e => e.table === 'courses' && e.corps && e.corps.strategie_course) || {}).corps;
     pb.push(egal([4, 500, true], [range && range.strategie_course.passages.length, range && range.strategie_course.eau_ml_h, !!(range && range.strategie_course.source)], 'le résumé est rangé avec la course (avec l\'empreinte du texte), sans « OK »'));
-    await p.click('[data-mco="fermer"]'); await p.waitForSelector('.st-digest');
-    pb.push(egal([4, 1], [await p.locator('.st-digest .st-passages li').count(), await p.locator('.st-digest').count()], 'à la fermeture, la page montre le digest : les quatre passages'));
+    await p.click('[data-mco="fermer"]'); await p.waitForTimeout(100);
+    pb.push(egal([0, 0, true], [await p.locator('.mco').count(), await p.locator('.st-digest').count(), await p.locator('.mc-voile .pc-titre').count() > 0], 'fermé : la page de la course, toujours sans aperçu'));
+    await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-passage');
+    pb.push(egal([1, 0, []], [d.appels.length, await p.locator('.mco-msg').count(), erreurs], 'second toucher : le résumé rangé s\'ouvre directement, sans nouvel appel'));
     await ctx.close();
 
     // 1 bis. Ordinateur : la fenêtre de la taille d'un téléphone sur un fond assombri ; Échap la ferme.
@@ -235,15 +251,18 @@ module.exports = {
     pb.push(egal([0, 0], [await p.locator('.mco').count(), await p.locator('.mco-fond').count()], 'Échap ferme la fenêtre et le fond'));
     await ctx.close();
 
-    // 1 ter. Résumé à jour : le digest dans la carte « Mode course ». Un seul passage (l'arrivée) : pas de tableau, mais eau, glucides et consigne ; avec une stratégie, « Refaire avec l'IA » est un lien.
+    // 1 ter. Résumé à jour d'un seul passage (l'arrivée) : « Refaire » est un rond, une seule pastille (« Mode course ») ; l'écran s'ouvre sans appel ni attente,
+    //       avec eau, glucides (entiers) et consigne.
     const emp = t => { let h = 5381; for (const ch of String(t || '')) h = ((h << 5) + h + ch.charCodeAt(0)) | 0; return String(h >>> 0); };
-    const un = JSON.parse(JSON.stringify(db)); un.courses.find(c => c.id === id(1)).strategie_course = { source: emp(lac.strategie), passages: [{ km: 24, nom: 'Arrivée', temps: '2:38' }], eau_ml_h: 475, glucides: '40 à 60 g par heure, toutes les 20-30 min', consigne: 'Pars à 7:00 par km' };
+    const un = JSON.parse(JSON.stringify(db)); un.appels = []; un.relais = corps => { un.appels.push(corps); return { status: 200, body: RESUME }; };
+    un.courses.find(c => c.id === id(1)).strategie_course = { source: emp(lac.strategie), passages: [{ km: 24, nom: 'Arrivée', temps: '2:38' }], eau_ml_h: 475, glucides: '40 à 60 g par heure, toutes les 20-30 min', consigne: 'Pars à 7:00 par km' };
     ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(1), 1200, un, {}, quand('2026-11-14T18:00:00+01:00')));
-    await p.waitForSelector('.pc-mode-course .st-digest');
-    pb.push(egal([0, true, 'Refaire avec l\'IA', 'mrt-lien', 0, 1], await p.evaluate(() => { const b = document.querySelector('[data-st="proposer"]');
-      return [document.querySelectorAll('.st-digest .st-passages').length, /475 ml par heure/.test(document.querySelector('.st-digest').textContent) && /40 à 60 g par heure, toutes les 20-30 min/.test(document.querySelector('.st-digest').textContent),
-        b.textContent.trim(), b.className, document.querySelectorAll('.pc-strategie .mrt-btn').length, document.querySelectorAll('.pc-mode-course .mrt-btn').length]; }),
-      'un seul passage : pas de tableau, eau, glucides et consigne ; « Refaire avec l\'IA » en lien (aucune pastille dans la stratégie), une pastille dans la carte'));
+    await p.waitForSelector('[data-st="mode-course"]');
+    pb.push(egal(['mrt-rond', 'Refaire la stratégie avec l\'IA', 1], await p.evaluate(() => { const b = document.querySelector('[data-st="proposer"]');
+      return [b.className, b.getAttribute('aria-label'), document.querySelectorAll('.pc-st-tete .mrt-btn').length]; }), 'avec une stratégie : « Refaire » en rond (nommé), une seule pastille'));
+    await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-passage');
+    pb.push(egal([0, 0, 1, true], [un.appels.length, await p.locator('.mco-msg').count(), await p.locator('.mco-passage').count(),
+      /475 ml\/h/.test(await p.textContent('.mco-nutri')) && /40 à 60 g par heure, toutes les 20-30 min/.test(await p.textContent('.mco-nutri'))], 'résumé à jour : l\'écran s\'ouvre sans appel ; un passage, eau et glucides entiers'));
     await ctx.close();
 
     // 2. L'écran, le jour de la course, avant le top départ : un seul écran (pas de défilement), fond blanc, chrono sur l'heure prévue.
@@ -252,8 +271,7 @@ module.exports = {
     avec.courses.find(c => c.id === id(1)).strategie_course = Object.assign({ source: 'autre' }, RESUME);
     ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(1), 390, avec, {}, quand('2026-11-15T10:27:15+01:00')));
     await p.waitForSelector('[data-st="mode-course"]');
-    pb.push(egal(0, await p.locator('.st-digest').count(), 'stratégie changée depuis le résumé : pas de digest périmé'));
-    await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco');
+    await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-passage');
     pb.push(egal(1, avec.appels.length, 'stratégie changée : le résumé est refait au toucher'));
     const ecran = await p.evaluate(() => { const m = document.querySelector('.mco'), t = s => (m.querySelector(s) || {}).textContent;
       return [m.classList.contains('t-blanc-orange'), getComputedStyle(m).backgroundColor, m.scrollHeight <= innerHeight + 1, t('.mco-chronos .mco-grand').trim().slice(0, 5), t('.mco-prochain .mco-lib').trim(),
@@ -272,16 +290,19 @@ module.exports = {
     pb.push(egal([0, true, []], [await p.locator('.mco').count(), await p.locator('.mc-voile .pc-titre').count() > 0, erreurs], 'la croix ferme le mode course, la page de la course reste'));
     await ctx.close();
 
-    // 3. Mise à jour impossible (plafond) : sans ancien résumé, le message et pas d'écran ; avec un ancien résumé, c'est lui qui s'ouvre.
+    // 3. Mise à jour impossible (plafond) : sans ancien résumé, le message dans l'écran du mode course (la croix le ferme) ; avec un ancien résumé, c'est lui qui s'ouvre.
     const plaf = JSON.parse(JSON.stringify(db)); plaf.relais = () => ({ status: 429, body: { code: 'plafond' } });
     ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(1), 390, plaf, {}, quand('2026-11-14T18:00:00+01:00')));
     await p.waitForSelector('[data-st="mode-course"]'); await p.click('[data-st="mode-course"]');
-    for (let i = 0; i < 80 && !/Plus de résumé/.test(await p.textContent('.st-msg-resume')); i++) await p.waitForTimeout(100);
-    pb.push(egal([0, true], [await p.locator('.mco').count(), /Plus de résumé ce mois-ci/.test(await p.textContent('.st-msg-resume'))], 'plafond atteint, pas de résumé : message, pas d\'écran'));
+    await p.waitForFunction(() => /Plus de résumé/.test((document.querySelector('.mco-msg') || {}).textContent || ''));
+    pb.push(egal(['Plus de résumé ce mois-ci : le prochain le 1er du mois prochain.', 0], [(await p.textContent('.mco-msg')).replace(/[\u00a0\u202f]/g, ' ').trim(), await p.locator('.mco-passage').count()],
+      'plafond atteint, pas de résumé : le message dans l\'écran du mode course, sans passages'));
+    await p.click('[data-mco="fermer"]'); await p.waitForTimeout(100);
+    pb.push(egal([0, true], [await p.locator('.mco').count(), await p.locator('.mc-voile .pc-titre').count() > 0], 'la croix ferme l\'écran, la page de la course reste'));
     await ctx.close();
     const ancien = JSON.parse(JSON.stringify(plaf)); ancien.courses.find(c => c.id === id(1)).strategie_course = Object.assign({ source: 'autre' }, RESUME);
     ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(1), 390, ancien, {}, quand('2026-11-15T09:30:00+01:00')));
-    await p.waitForSelector('[data-st="mode-course"]'); await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco');
+    await p.waitForSelector('[data-st="mode-course"]'); await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-passage');
     pb.push(egal(4, await p.locator('.mco-passage').count(), 'plafond atteint, ancien résumé : il s\'ouvre quand même'));
     await ctx.close();
 

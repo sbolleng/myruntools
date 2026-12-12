@@ -3,6 +3,8 @@
 // une consigne. Les chiffres viennent du résumé de la stratégie (courses.strategie_course), fait une fois avant la course :
 // rien n'est demandé au réseau une fois l'écran ouvert. Toujours en Blanc et orange (lisible en plein soleil) ; l'écran reste allumé.
 //   mrtModeCourse.ouvrir(c)         l'écran : pleine page sur téléphone, fenêtre de la taille d'un téléphone sur ordinateur
+//   mrtModeCourse.ouvrir(c, { preparer })   l'écran s'ouvre aussitôt sur « Préparation du mode course… » ; preparer() (async) range le résumé
+//                                   dans c.strategie_course et rend {} ou { message } : sans résumé au retour, le message reste à l'écran
 //   mrtModeCourse.integrer(el, c)   le même contenu dans une carte de la page (le jour de la course, En un coup d'œil)
 // Sur l'appareil : « mrt-top-<course> » (heure du top départ) et « mrt-passages-<course> » (heure de chaque passage touché).
 // Style : composants/mode-course.css.
@@ -26,10 +28,12 @@
   // Téléphone (ou écran tactile) : pleine page ; ordinateur : une fenêtre de la taille d'un téléphone, au-dessus d'un fond assombri.
   const sansFenetre = () => window.matchMedia('(max-width: 600px), (pointer: coarse)').matches;
 
+  const avecResume = c => { const r = c && c.strategie_course; return !!(r && Array.isArray(r.passages) && r.passages.length); };
+
   // hote : un élément de la page (carte « C'est aujourd'hui ») ; sans hôte, l'écran se pose au-dessus de la page.
-  function lancer(c, hote) {
-    const r = c && c.strategie_course;
-    if (!r || !Array.isArray(r.passages) || !r.passages.length) return;
+  // preparer : le résumé manque ou est à refaire ; l'écran attend, puis se dessine (ou montre pourquoi il ne peut pas).
+  function lancer(c, hote, preparer) {
+    if (!preparer && !avecResume(c)) return;
     const integre = !!hote, fenetre = !integre && !sansFenetre();
     const cleTop = 'mrt-top-' + c.id, clePass = 'mrt-passages-' + c.id;
     const voile = integre ? hote : document.createElement('div');
@@ -41,7 +45,7 @@
       document.body.appendChild(voile);
       document.documentElement.classList.add('mc-ouvert');
     }
-    let verrou = null, minuteur = null;
+    let verrou = null, minuteur = null, pret = !preparer, ferme = false;
     // L'écran reste allumé tant que le mode course est ouvert (repris au retour sur l'onglet) ; pas dans la carte d'une page.
     const garderAllume = async () => { try { if (!integre && 'wakeLock' in navigator && document.visibilityState === 'visible') verrou = await navigator.wakeLock.request('screen'); } catch (e) { /* refusé : l'écran suit ses réglages */ } };
     const visible = () => { if (document.visibilityState === 'visible') garderAllume(); };
@@ -49,8 +53,14 @@
     garderAllume();
 
     // Tout l'écran ; chaque seconde, seule la partie vivante (chronos, prochain passage) est redessinée : un toucher en cours n'est pas perdu.
+    const barre = () => '<div class="mco-barre"><span class="mco-nom">' + esc(window.mrtNomCourse ? window.mrtNomCourse(c) : c.course) + (c.objectif ? ' · <b>' + esc(c.objectif) + '</b>' : '') + '</span>' +
+        (integre ? '<button type="button" class="mrt-rond" data-mco="plein" aria-label="Plein écran" title="Plein écran">' + ICO_PLEIN + '</button>'
+          : '<button type="button" class="mrt-rond is-fermer" data-mco="fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button>') + '</div>';
+    // Écran d'attente : la barre (croix) et un message au milieu (préparation, ou ce qui l'empêche).
+    const attente = texte => { voile.innerHTML = barre() + '<div class="mco-attente"><p class="mco-msg" role="status" aria-live="polite">' + esc(texte) + '</p></div>'; };
     function dessiner(vivantSeul) {
-      const maintenant = Date.now(), top = lire(cleTop), t0 = top || departPrevu(c), passes = lire(clePass) || {};
+      if (!pret) return;
+      const r = c.strategie_course, maintenant = Date.now(), top = lire(cleTop), t0 = top || departPrevu(c), passes = lire(clePass) || {};
       const ecoule = t0 != null ? (maintenant - t0) / 1000 : null;
       const i = r.passages.findIndex((x, k) => !passes[k]), prochain = i >= 0 ? r.passages[i] : null;
       const vise = prochain ? secondes(prochain.temps) : null;
@@ -58,9 +68,6 @@
       const derniers = Object.keys(passes).map(Number).sort((a, b) => b - a), d = derniers.length ? derniers[0] : null;
       const ecart = d != null && t0 != null && secondes(r.passages[d].temps) != null ? (passes[d] - t0) / 1000 - secondes(r.passages[d].temps) : null;
       const avant = ecoule != null && ecoule < 0;
-      const barre = '<div class="mco-barre"><span class="mco-nom">' + esc(window.mrtNomCourse ? window.mrtNomCourse(c) : c.course) + (c.objectif ? ' · <b>' + esc(c.objectif) + '</b>' : '') + '</span>' +
-          (integre ? '<button type="button" class="mrt-rond" data-mco="plein" aria-label="Plein écran" title="Plein écran">' + ICO_PLEIN + '</button>'
-            : '<button type="button" class="mrt-rond is-fermer" data-mco="fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button>') + '</div>';
       const vivant = '<div class="mco-chronos"><div><b class="mco-grand">' + (ecoule == null ? '—' : avant ? '−' + duree(-ecoule) : duree(ecoule)) + '</b><span>' + (avant ? 'Avant le départ' : 'En course') + '</span></div>' +
           '<div><b class="mco-grand">' + esc(heure(maintenant)) + '</b><span>Maintenant</span></div></div>' +
         (prochain ? '<div class="mco-prochain"><span class="mco-lib">Prochain : ' + esc(prochain.nom) + '</span>' +
@@ -69,7 +76,7 @@
           (ecart != null ? '<span class="mco-ecart ' + (ecart <= 0 ? 'is-avance' : 'is-retard') + '">' + (ecart <= 0 ? minutes(ecart) + ' d\'avance' : minutes(ecart) + ' de retard') + ' au ' + esc(r.passages[d].nom) + '</span>' : '') + '</div>'
           : '<div class="mco-prochain"><b class="mco-grand">Arrivée !</b></div>');
       if (vivantSeul) { const z = voile.querySelector('.mco-vivant'); if (z) { z.innerHTML = vivant; return; } }
-      voile.innerHTML = barre + '<div class="mco-vivant">' + vivant + '</div>' +
+      voile.innerHTML = barre() + '<div class="mco-vivant">' + vivant + '</div>' +
         '<ul class="mco-passages">' + r.passages.map((x, k) => '<li class="mco-passage' + (passes[k] ? ' is-passe' : '') + (k === i ? ' is-prochain' : '') + '" role="button" tabindex="0" data-mco-passage="' + k + '" aria-pressed="' + !!passes[k] + '">' +
           '<span>km ' + esc(String(x.km).replace('.', ',')) + '</span><b>' + esc(x.nom) + '</b><span>' + esc(x.temps || '—') + (passes[k] ? ' ✓' : '') + '</span></li>').join('') + '</ul>' +
         '<div class="mco-bas">' + ((r.eau_ml_h != null || r.glucides) ? '<p class="mco-nutri">' + (r.eau_ml_h != null ? '<span>' + GOUTTE + esc(r.eau_ml_h) + ' ml/h</span>' : '') + (r.glucides ? '<span>' + ECLAIR + esc(r.glucides) + '</span>' : '') + '</p>' : '') +
@@ -78,6 +85,7 @@
     }
 
     const fermer = () => {
+      ferme = true;
       clearInterval(minuteur);
       document.removeEventListener('visibilitychange', visible);
       document.removeEventListener('keydown', echap, true);
@@ -101,12 +109,21 @@
       if (p) { const k = p.dataset.mcoPassage, passes = lire(clePass) || {}; if (passes[k]) delete passes[k]; else passes[k] = Date.now(); ecrire(clePass, passes); dessiner(); }
     });
     voile.addEventListener('keydown', e => { const p = e.target.closest('[data-mco-passage]'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); p.click(); } });
-    dessiner();
+    if (preparer) {
+      attente('Préparation du mode course…');
+      (async () => {
+        let res = {};
+        try { res = (await preparer()) || {}; } catch (e) { console.warn(e); res = { message: 'Le mode course n\'a pas pu être préparé. Réessaie dans un moment.' }; }
+        if (ferme) return;
+        // Un résumé (le nouveau, ou l'ancien si la mise à jour a échoué : en course, pas toujours de réseau) : l'écran se dessine.
+        if (avecResume(c)) { pret = true; dessiner(); } else attente(res.message || 'Le mode course n\'a pas pu être préparé. Réessaie dans un moment.');
+      })();
+    } else dessiner();
     // Dans une carte de la page : le minuteur s'arrête quand la carte quitte la page.
     minuteur = setInterval(() => { if (integre && !voile.isConnected) { fermer(); return; } dessiner(true); }, 1000);
     return { fermer };
   }
-  const ouvrir = c => lancer(c);
+  const ouvrir = (c, opts) => lancer(c, null, opts && opts.preparer);
   const integrer = (el, c) => lancer(c, el);
 
   window.mrtModeCourse = { ouvrir, integrer };

@@ -368,19 +368,21 @@
       ? '<div class="tr-zone"></div>'
       : edition ? '<p class="tr-actions"><button type="button" class="mrt-btn" data-ob="importer">Importer un GPX</button><input type="file" class="tr-fichier" accept=".gpx" hidden></p>' +
         '<div class="tr-choix-zone" hidden></div><p class="tr-erreur" aria-live="polite"></p>' : '';
-    // Ravitaillements (52) ; « Proposer une stratégie » (53, Objectif § 3.10) : course à venir, hors lecture seule.
+    // Ravitaillements (52).
     const kms = Array.isArray(c.ravitaillements_km) && c.ravitaillements_km.length ? c.ravitaillements_km : null;
     const ravitos = kms ? '<p class="pc-ravitos"><span class="ob-lib">Ravitaillements</span> <span>km ' + kms.map(x => esc(nombre(x))).join(' · ') + '</span></p>' : '';
-    const proposer = edition && c.etat === 'a_venir' && window.mrtStrategie ? window.mrtStrategie.html(c) : '';
-    // Stratégie à venir : le texte complet dans une zone encadrée repliée, « Refaire avec l'IA » (lien) à droite du titre ; puis la carte « Mode course » (digest du résumé,
-    // une seule pastille). Course courue : le texte, comme avant.
+    // Stratégie à venir (§ 3.11) : le titre, ses actions à droite (Proposer une stratégie ; ou Refaire avec l'IA et Mode course), hors lecture seule ;
+    // le texte complet dans une zone encadrée repliée ; sous le tout, le message et la proposition (53 à 55). Course courue : le texte, comme avant.
+    const S = window.mrtStrategie, avenir = c.etat === 'a_venir' && S, actions = edition && avenir;
     const texteStrat = c.strategie ? texteStrategie(String(c.strategie).replace(/^Stratégie\n/, '')) : '';
-    const avenir = c.etat === 'a_venir' && window.mrtStrategie;
     const parties = (String(c.strategie || '').match(/^(Stratégie|Boire et manger)$/gm) || []).length;
-    const strategie = !c.strategie ? '' : !avenir ? '<div class="pc-strategie"><p class="pc-sous-titre">Stratégie de course</p>' + texteStrat + '</div>'
-      : '<div class="pc-strategie"><div class="pc-st-tete"><p class="pc-sous-titre">Stratégie de course</p>' + (edition ? window.mrtStrategie.lien(c) : '') + '</div>' +
-        '<details class="pc-st-complet mrt-deroule"><summary>' + CHEVRON + 'Stratégie complète' + (parties > 1 ? ' · ' + parties + ' parties' : '') + '</summary><div class="pc-st-texte">' + texteStrat + '</div></details></div>';
-    return cellule('Parcours', trace + ravitos + strategie + proposer + (edition && avenir ? window.mrtStrategie.carte(c) : ''), 'parcours');
+    const titre = '<p class="pc-sous-titre">Stratégie de course</p>';
+    const strategie = !avenir ? (c.strategie ? '<div class="pc-strategie">' + titre + texteStrat + '</div>' : '')
+      : !c.strategie && !actions ? ''
+      : '<div class="pc-strategie"><div class="pc-st-tete">' + titre + (actions ? S.actions(c) : '') + '</div>' +
+        (c.strategie ? '<details class="pc-st-complet mrt-deroule"><summary>' + CHEVRON + 'Stratégie complète' + (parties > 1 ? ' · ' + parties + ' parties' : '') + '</summary><div class="pc-st-texte">' + texteStrat + '</div></details>' : '') +
+        (actions ? S.html(c) : '') + '</div>';
+    return cellule('Parcours', trace + ravitos + strategie, 'parcours');
   }
   // Tracé : dessiné à la première ouverture de Parcours (la carte a besoin de sa taille) ; import depuis la consultation.
   function brancherParcours(el, c, ctx) {

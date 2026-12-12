@@ -90,9 +90,11 @@ function simulerBase(ctx, db) {
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ Key: cle, Id: 'essai' }) });
     }
     // Fonctions Supabase (relais de recherche d'aliments) : db.relais(corps) rend { status, body } ; sans relais : absent (404).
+    // attente (ms, facultatif) : la réponse tarde, pour voir le message d'attente.
     if (u.pathname.startsWith('/functions/v1/')) {
       if (req.method() === 'OPTIONS') return route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, body: 'ok' });
       const r = db.relais ? db.relais(req.postDataJSON(), u.pathname.split('/').pop()) : { status: 404, body: { message: 'Function not found' } };
+      if (r.attente) await new Promise(f => setTimeout(f, r.attente));
       return route.fulfill({ status: r.status, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(r.body) });
     }
     if (u.pathname.startsWith('/rest/v1/rpc/')) {
