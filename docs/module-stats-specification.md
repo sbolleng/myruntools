@@ -1,6 +1,6 @@
 # Mes stats · spécification fonctionnelle
 
-Version 0.4 · 21 novembre 2026 · [Retour au sommaire](README.md) · Bloc d'analyse sans bouton « Actualiser » : refaite après chaque import seulement
+Version 0.5 · 12 décembre 2026 · [Retour au sommaire](README.md) · Association proposée : une activité importée devient une séance hors plan, que le coureur associe d'un toucher à la séance du plan
 
 ## 1. Rôle
 
@@ -157,8 +157,7 @@ Ni FC de repos ni FC max (elles servent aux zones et restent dans Mon profil) ; 
 │ Télécharger ou supprimer votre compte › Demander   │
 │ une archive ; Strava envoie un fichier ZIP.        │
 │ [Choisir le fichier ZIP]                           │
-│ (16) 6 activités : 4 nouvelles, 1 rattachée à une  │
-│      séance du plan, 1 ignorée                     │
+│ (16) 6 activités : 5 nouvelles, 1 ignorée           │
 │                         [Annuler] (17) [Importer]  │
 └───────────────────────────────────────────────────┘
 ```
@@ -166,8 +165,8 @@ Ni FC de repos ni FC max (elles servent aux zones et restent dans Mon profil) ; 
 | N° | Élément | Contenu |
 |---|---|---|
 | 15 | Feuille | Feuille commune, titre « Importer mes activités » ; aide en texte secondaire |
-| 16 | Bilan | Après lecture du fichier, avant tout enregistrement : nombre d'activités, nouvelles, rattachées, déjà importées, ignorées ; barre d'avancement pendant la lecture |
-| 17 | Importer | Enregistre ; puis « 4 séances ajoutées, 1 rattachée. », la feuille se ferme, la page se recalcule et l'analyse est refaite |
+| 16 | Bilan | Après lecture du fichier, avant tout enregistrement : nombre d'activités, nouvelles, déjà importées, ignorées ; barre d'avancement pendant la lecture |
+| 17 | Importer | Enregistre ; puis « 5 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier. », la feuille se ferme, la page se recalcule et l'analyse est refaite |
 
 **Lecture**, dans le navigateur : le fichier ZIP n'est jamais envoyé ; seules les valeurs ci-dessous sont enregistrées.
 
@@ -179,9 +178,41 @@ Ni FC de repos ni FC max (elles servent aux zones et restent dans Mon profil) ; 
 **Doublons et rattachement**
 
 - Une activité déjà importée (même identifiant) n'est pas reprise ; réimporter le même fichier ne change rien.
-- Une activité qui tombe le même jour qu'une séance de course du plan **pas encore faite, ou faite sans réalisé**, la remplit : faite, réalisé (durée, distance, D+, FC) recopié. Plusieurs séances ce jour-là : celle dont la distance prévue est la plus proche.
-- Une séance qui a déjà un réalisé saisi le garde (la saisie l'emporte) ; l'activité lui est seulement rattachée (cadence, meilleurs temps).
-- Sinon, l'activité devient une **séance hors plan**, faite, de type Course à pied, au libellé du nom de l'activité (100 caractères au plus), avec son réalisé.
+- Chaque activité gardée devient une **séance hors plan**, faite, de type Course à pied (Marche pour la marche et la randonnée), au libellé du nom de l'activité (100 caractères au plus), avec son réalisé. Elle s'affiche dans le Calendrier comme toute séance, et compte partout (Nutrition, Mes stats, En un coup d'œil) ; sa ligne discrète finit par « Strava ».
+- Rien n'est rempli tout seul : le coureur **associe** la séance hors plan à la séance du plan (§ 6.1).
+
+### 6.1 Associer une séance hors plan à une séance du plan
+
+```
+CARTE D'UNE SÉANCE DU PLAN, pas faite, une séance hors plan importée le même jour
+┌────────────────────────────────────────────────────────┐
+│▌(1) Allure semi : 1 500 m  ┆┆┆                     (2) ☐ │
+│▌(3) Course à pied · 42 min · 7 km                        │
+│▌(40) Séance du jour hors plan : 6,4 km · Associer ›      │
+└────────────────────────────────────────────────────────┘
+
+PETITE FEUILLE « ASSOCIER UNE SÉANCE »
+┌ (41) ASSOCIER UNE SÉANCE                             ✕ ┐
+│ (42) Allure semi : 1 500 m · mar. 1 déc.               │
+│ (43) ○ mar. 1 déc. 07:23 · Course en extérieur         │
+│        6,4 km · 39 min                                 │
+│      ○ jeu. 3 déc. 18:36 · Course en extérieur         │
+│        4,2 km · 24 min                                 │
+│ (44)                 [Associer]                        │
+└────────────────────────────────────────────────────────┘
+```
+
+| N° | Élément | Contenu |
+|---|---|---|
+| 40 | Proposition | Lien, sous la ligne discrète d'une séance du plan **pas faite** (Calendrier, Mon plan), quand une séance hors plan importée et non associée tombe le même jour : « Séance du jour hors plan : 6,4 km · Associer › » ; un toucher associe aussitôt. Plusieurs ce jour-là : « 2 séances du jour hors plan · Associer › », qui ouvre la feuille (41) |
+| 41 | Feuille | Petite feuille ; s'ouvre aussi depuis la fenêtre d'une séance du plan, bouton secondaire « Associer une séance » |
+| 42 | Rappel | La séance du plan et sa date |
+| 43 | Liste | Tuiles de choix : les séances hors plan importées non associées des 7 jours avant et après la séance, la plus proche en date d'abord ; date et heure, libellé, distance, durée |
+| 44 | Associer | Bouton principal, collé en bas, inactif tant que rien n'est choisi |
+
+**Associer** : la séance du plan devient faite et reçoit le réalisé (durée, distance, D+, FC), sauf si elle a déjà un réalisé saisi (la saisie l'emporte) ; l'activité lui est rattachée (cadence, meilleurs temps) ; un retour saisi sur la séance hors plan (effort, sensations, douleur, commentaire) passe sur elle ; la séance hors plan est **supprimée** (elle ne compte pas deux fois). « Associé. »
+
+**Dissocier** : lien de la fenêtre d'une séance associée ; confirmation « Dissocier cette séance ? » ; la séance hors plan revient (valeurs de l'activité, retour compris), la séance du plan perd le réalisé venu de l'activité et n'est plus faite.
 
 **Erreurs** : fichier qui n'est pas un ZIP, ou ZIP sans `activities.csv` : « Ce fichier n'est pas un export Strava. » ; panne d'enregistrement : « Import impossible pour l'instant. », rien n'est enregistré.
 
@@ -210,8 +241,9 @@ Export fictif (`export-fictif.zip`, données fictives, traces à allure réguli�
 
 Résultats attendus :
 
-- **Import** : bilan « 6 activités : 4 nouvelles, 1 rattachée à une séance du plan, 1 ignorée » ; après « Importer » : « 4 séances ajoutées, 1 rattachée. » ; la séance du 15 octobre est faite, réalisé 12,0 km, 1:00:00, 60 m, FC 152 ; cadences enregistrées 168, 164, 172, 170. Second import du même fichier : « 6 activités : 0 nouvelle, 5 déjà importées, 1 ignorée », « Importer » grisé, rien d'écrit. Un fichier texte : « Ce fichier n'est pas un export Strava. »
-- **Rattachement sans écraser** : avec un réalisé saisi (11,0 km) sur la séance du 15 octobre avant l'import, il reste à 11,0 km ; la cadence 170 lui est rattachée.
+- **Import** : bilan « 6 activités : 5 nouvelles, 1 ignorée » ; après « Importer » : « 5 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier. » ; la séance du plan du 15 octobre n'est pas faite et montre « Séance du jour hors plan : 12,0 km · Associer › » ; cadences enregistrées 168, 164, 172, 170.
+- **Associer** : toucher la proposition : la séance du 15 octobre est faite, réalisé 12,0 km, 1:00:00, 60 m, FC 152 ; la séance hors plan du 15 octobre a disparu ; « Associer une séance » depuis la fenêtre d'une autre séance du plan liste les séances hors plan des 7 jours autour. **Dissocier** : la séance hors plan revient, la séance du 15 octobre n'est plus faite. Second import du même fichier : « 6 activités : 0 nouvelle, 5 déjà importées, 1 ignorée », « Importer » grisé, rien d'écrit. Un fichier texte : « Ce fichier n'est pas un export Strava. »
+- **Association sans écraser** : avec un réalisé saisi (11,0 km) sur la séance du 15 octobre avant l'import, puis Associer : il reste à 11,0 km ; la cadence 170 lui est rattachée.
 - **Volume** : août 10,0 ; sept. 28,0 ; oct. 32,0 km. **D+** : 100 ; 600 ; 900 m (le vélo n'y est pas).
 - **Allure-effort** : août 5:00 ; sept. 5:00 ; oct. 5:00 /km-effort (la randonnée n'y entre pas).
 - **Cadence** : août 168 ; sept. 166 ; oct. 170. **Efficience cardiaque** : août 750 ; sept. 729 ; oct. 734.

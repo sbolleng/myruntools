@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : spécification Connexion Strava 0.3 (données de Strava marquées et effaçables, IA exclue, bouton officiel, risque de coupure accepté). Avant : Préparation 3.30.
+- Dernier lot : Connexion Strava 0.4 et Mes stats 0.5 (spécifications) : association proposée d'un toucher, données de Strava marquées et effaçables, IA exclue. Avant : Préparation 3.30.
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
 - Prochaine étape : Connexion Strava (n° 34 : application chez Strava, lettre à Strava, construction) ; FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).
