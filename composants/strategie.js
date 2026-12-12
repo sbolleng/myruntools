@@ -73,6 +73,8 @@
   // Entraînement des 12 dernières semaines (séances de course faites) : volume, D+, plus longue sortie, par mois.
   function entrainement(seances) {
     const P = window.mrtPreparation;
+    // Sans ce qui vient de la connexion Strava (docs/module-strava-specification.md, § 7).
+    if (window.mrtPourIA) seances = window.mrtPourIA.seances(seances);
     const faites = (seances || []).filter(s => s.faite && s.type === 'run' && s.date >= ilYa(84) && s.date <= iso(new Date())).map(s => (P ? P.reel(s) : s));
     if (!faites.length) return null;
     const mois = {};

@@ -115,15 +115,26 @@
   }
   window.mrtReferences = lireReferences;
 
+  // Ce qui vient de la connexion Strava (docs/module-strava-specification.md, § 7) : montré à son seul propriétaire, jamais
+  // envoyé à l'IA. Une séance hors plan reçue de Strava est retirée ; une séance dont le réalisé vient de Strava le perd.
+  // Avec l'accord écrit de Strava pour l'IA, il suffit que mrtPourIA rende les listes telles quelles.
+  const REALISE = ['duree_reelle_s', 'distance_reelle_km', 'denivele_reel_m', 'fc_moyenne', 'fc_max'];
+  const sansStrava = seances => (seances || []).filter(s => !(s.origine === 'import' && s.realise_provenance === 'connexion'))
+    .map(s => (s.realise_provenance === 'connexion' ? Object.assign({}, s, Object.fromEntries(REALISE.map(k => [k, null]))) : s));
+  window.mrtPartage = sansStrava;
+  window.mrtPourIA = { seances: sansStrava, activites: activites => (activites || []).filter(a => a.provenance !== 'connexion') };
+
   // Calendrier : séances et semaines dont la phase a été modifiée à la main (évolution 009).
+  // Site partagé (qui n'est pas l'utilisateur connecté) : sans ce qui vient de Strava.
   window.mrtLirePlan = async function (qui) {
     const db = window.mrtSupabase;
-    const [seances, semaines] = await Promise.all([
+    const [seances, semaines, moi] = await Promise.all([
       db.from('seances').select('*').eq('utilisateur', qui).order('date'),
-      db.from('plan_semaines').select('*').eq('utilisateur', qui)
+      db.from('plan_semaines').select('*').eq('utilisateur', qui),
+      window.mrtIdentifiant ? window.mrtIdentifiant() : null
     ]);
     for (const x of [seances, semaines]) if (x.error) throw x.error;
-    return { seances: seances.data, semaines: semaines.data };
+    return { seances: moi && qui !== moi ? sansStrava(seances.data) : seances.data, semaines: semaines.data };
   };
 
   // Nom affiché : « Course · Parcours », ou la course seule.
@@ -277,6 +288,8 @@
     };
     dessiner(prefs);
     if (proprietaire) bandeau(proprietaire.prenom);
+    // Connexion Strava : synchronisation discrète, au plus une fois par heure (strava.js), sur son propre site seulement.
+    else if (window.mrtStrava) setTimeout(() => window.mrtStrava.auto(), 1500);
     // La page s'affiche une fois que la suite de la page (then) a dessiné son contenu ; une page dont le contenu se lit ensuite
     // (Nutrition) le déclare par mrtAttendre(promesse) : elle s'affiche alors avec son fondu, comme les autres (filet : 6 s).
     window.mrtAttendre = promesse => { window.__mrtAttente = promesse; };

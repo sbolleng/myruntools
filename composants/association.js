@@ -48,7 +48,7 @@
   // Associer : la séance du plan prend le réalisé (sauf un réalisé saisi) et le retour de la séance hors plan, puis celle-ci disparaît.
   async function associer(plan, hors) {
     const maj = { faite: true };
-    if (!aUnRealise(plan)) REALISE.forEach(k => { if (hors[k] != null) maj[k] = hors[k]; });
+    if (!aUnRealise(plan) && aUnRealise(hors)) { REALISE.forEach(k => { if (hors[k] != null) maj[k] = hors[k]; }); maj.realise_provenance = hors.realise_provenance || 'export'; }
     RETOUR.forEach(k => { if (plan[k] == null && hors[k] != null) maj[k] = hors[k]; });
     let r = await sb().from('activites').update({ seance: plan.id }).eq('seance', hors.id);
     if (!r.error) r = await sb().from('seances').update(maj).eq('id', plan.id);
@@ -65,8 +65,8 @@
     const re = realise(a), id = uuid(), retour = {};
     RETOUR.forEach(k => { retour[k] = plan[k] != null ? plan[k] : null; });
     const hors = Object.assign({ id, date: a.date || plan.date, type: 'run', libelle: String(a.nom || 'Course à pied').slice(0, 100), faite: true, origine: 'import',
-      duree_s: re.duree_reelle_s, distance_km: re.distance_reelle_km, denivele_m: re.denivele_reel_m }, re, retour);
-    const maj = { faite: false };
+      duree_s: re.duree_reelle_s, distance_km: re.distance_reelle_km, denivele_m: re.denivele_reel_m, realise_provenance: a.provenance === 'connexion' ? 'connexion' : 'export' }, re, retour);
+    const maj = { faite: false, realise_provenance: 'saisie' };
     REALISE.forEach(k => { if (plan[k] != null && plan[k] === re[k]) maj[k] = null; }); // un réalisé saisi (autre valeur) reste
     RETOUR.forEach(k => { if (plan[k] != null) maj[k] = null; });
     let r = await sb().from('seances').insert(hors);

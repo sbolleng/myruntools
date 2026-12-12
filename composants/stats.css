@@ -33,7 +33,24 @@
 .st-avance { width: 100%; height: 6px; margin-bottom: 0.4rem; accent-color: var(--accent); }
 .st-avance[hidden] { display: none; }
 .st-boutons { display: flex; justify-content: space-between; gap: 0.6rem; margin-top: 0.8rem; }
+.st-synchro { margin: -0.4rem 0 0.8rem; font-size: var(--t-second); color: var(--muted); }
 /* Mon profil : section Connexions */
 .st-connexion { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.8rem; padding: 0.4rem 0.6rem; }
 .st-connexion span { color: var(--text); }
 .st-connexion small { display: block; font-size: var(--t-second); color: var(--muted); }
+/* Connexion Strava (docs/module-strava-specification.md, § 2 et 7) : bouton officiel de Strava (image non modifiée, 48 px), seule
+   exception au panneau des boutons ; sans l'image, son nom à sa place. « Powered by Strava » clair ou sombre selon le thème. */
+.st-connexion small.is-alerte { color: var(--red); }
+.st-strava-actions { display: flex; align-items: center; gap: 0.4rem 0.8rem; }
+.st-strava-bilan { flex-basis: 100%; margin: 0; font-size: var(--t-second); color: var(--text); }
+.mrt-strava { display: inline-flex; align-items: center; height: 48px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 4px; }
+.mrt-strava img { height: 48px; width: auto; display: block; }
+.mrt-strava:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mrt-strava.is-texte img { display: none; }
+.mrt-strava.is-texte::after { content: 'Connect with Strava'; padding: 0 1rem; line-height: 48px; border-radius: 4px; background: #fc5200; color: #fff; font-size: var(--t-texte); font-weight: 600; }
+.mrt-strava-mention { margin: 0.5rem 0.6rem 0; }
+.mrt-strava-mention img { height: 24px; width: auto; display: block; }
+.mrt-strava-clair, .t-blanc-orange .mrt-strava-sombre { display: none !important; }
+.t-blanc-orange .mrt-strava-clair { display: block !important; }
+.mrt-strava-mention.is-texte img { display: none !important; }
+.mrt-strava-mention.is-texte::after { content: 'Powered by Strava'; font-size: var(--t-second); color: var(--muted); }

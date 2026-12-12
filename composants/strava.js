@@ -1,0 +1,228 @@
+// ===== Connexion Strava (docs/module-strava-specification.md) =====
+//
+// Le coureur relie une fois son compte Strava ; ses activités arrivent ensuite d'elles-mêmes. Les jetons ne sont jamais lus
+// ici : les fonctions Supabase « strava-connexion » (échange du code, déconnexion) et « strava-synchro » (lecture chez Strava)
+// les gardent. Une activité reçue suit les règles de l'import de l'export (import-strava.js : pratiques, doublons, séance hors
+// plan), marquée « connexion » pour pouvoir l'effacer (§ 5 bis). Rien de ce qui vient de Strava ne part à l'IA (donnees.js, mrtPourIA).
+//   mrtStrava.ligneHtml()            ligne « Strava » de la section Connexions (Mon profil), après mrtStrava.lire()
+//   mrtStrava.brancher(el, redessiner)   boutons de la ligne ; traite le retour de Strava (code dans l'adresse)
+//   mrtStrava.lire()                 état de la connexion (null : non connecté ; { etat, derniere_synchro })
+//   mrtStrava.synchroniser()         → { bilan } | { rien } | { expire } | { panne } | { non }
+//   mrtStrava.auto()                 synchronisation discrète à l'ouverture d'une page, au plus une fois par heure (donnees.js)
+//   mrtStrava.effacer(ids)           efface ce qui vient de la connexion (ids : identifiants Strava ; rien : tout)
+//   mrtStrava.mentionHtml()          « Powered by Strava » (Mon profil, Mes stats) quand Strava est connecté
+(function () {
+  const CLIENT_ID = '306518'; // identifiant public de l'application chez Strava (le secret reste dans Supabase)
+  const AUTORISATION = 'https://www.strava.com/oauth/authorize';
+  const JETON = 'mrt-strava-jeton'; // jeton de contrôle à usage unique (sessionStorage)
+  const VU = 'mrt-strava-vu'; // dernier contrôle discret (localStorage), pour ne pas relire l'état à chaque page
+  const HEURE = 3600000, JOUR = 864e5;
+  const ICI = (document.currentScript && document.currentScript.src) || '';
+  const sb = () => window.mrtSupabase;
+  const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const REALISE = ['duree_reelle_s', 'distance_reelle_km', 'denivele_reel_m', 'fc_moyenne', 'fc_max'];
+  const RETOUR = ['ressenti', 'sensations', 'douleur', 'commentaire'];
+  const MSG = {
+    annulee: 'Connexion à Strava annulée.',
+    permission: 'Sans l\'accès à tes activités, rien ne peut être synchronisé.',
+    expire: 'Connexion expirée : reconnecte Strava.',
+    panne: 'Synchronisation impossible pour l\'instant.',
+    rien: 'Rien de nouveau.',
+    efface: 'Les données reçues de Strava sont effacées.',
+    connexion: 'Connexion impossible pour l\'instant.'
+  };
+  let etat = null, message = '', enCours = false;
+
+  // import-strava.js (règles de l'import) chargé à la demande sur les pages qui ne l'ont pas.
+  const chargerImport = () => (window.mrtImport ? Promise.resolve() : new Promise((ok, ko) => {
+    const s = document.createElement('script');
+    s.src = ICI ? ICI.replace(/strava\.js/, 'import-strava.js') : 'composants/import-strava.js';
+    s.onload = ok; s.onerror = ko;
+    document.head.appendChild(s);
+  }));
+  // Erreur d'une fonction : son corps ({ code }) quand il se lit.
+  async function appeler(nom, corps) {
+    try {
+      const { data, error } = await sb().functions.invoke(nom, { body: corps });
+      if (!error) return data || {};
+      let d = null;
+      if (error.context && typeof error.context.json === 'function') { try { d = await error.context.json(); } catch (x) { /* corps illisible */ } }
+      return Object.assign({ erreur: true }, d || {});
+    } catch (e) { return { erreur: true }; }
+  }
+
+  async function lire() {
+    try {
+      const { data, error } = await sb().from('connexions_strava').select('etat, derniere_synchro, permissions').maybeSingle();
+      etat = error ? null : data || null;
+    } catch (e) { etat = null; }
+    return etat;
+  }
+
+  // ----- Connexion (§ 3)
+  function connecter() {
+    const a = new Uint8Array(16); crypto.getRandomValues(a);
+    const jeton = [...a].map(x => x.toString(16).padStart(2, '0')).join('');
+    try { sessionStorage.setItem(JETON, jeton); } catch (e) { /* stockage indisponible */ }
+    const retour = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '') + 'profil.html';
+    const q = new URLSearchParams({ client_id: CLIENT_ID, redirect_uri: retour, response_type: 'code', approval_prompt: 'auto', scope: 'activity:read_all', state: jeton });
+    location.assign(AUTORISATION + '?' + q.toString());
+  }
+  // Retour de Strava sur Mon profil : ?state=…&code=…&scope=… (ou &error=access_denied).
+  async function retour() {
+    const p = new URLSearchParams(location.search);
+    if (!p.has('state') || !(p.has('code') || p.has('error'))) return null;
+    let attendu = null;
+    try { attendu = sessionStorage.getItem(JETON); sessionStorage.removeItem(JETON); } catch (e) { /* stockage indisponible */ }
+    history.replaceState(null, '', location.pathname + location.hash);
+    if (p.has('error') || !attendu || p.get('state') !== attendu) return MSG.annulee;
+    const scope = p.get('scope') || '';
+    if (!/(^|,)activity:read(_all)?(,|$)/.test(scope)) return MSG.permission;
+    const r = await appeler('strava-connexion', { action: 'echanger', code: p.get('code'), permissions: scope });
+    if (r.code === 'permission') return MSG.permission;
+    if (r.erreur || r.etat !== 'connecte') return MSG.connexion;
+    await lire();
+    const s = await synchroniser();
+    return texteSynchro(s);
+  }
+
+  // ----- Synchronisation (§ 4) ; une seule à la fois (la discrète de l'ouverture et le bouton se rejoignent).
+  let course = null;
+  function synchroniser() {
+    if (!course) course = faireSynchro().catch(e => { console.warn('Strava : synchronisation impossible', e); return { panne: true }; }).finally(() => { course = null; });
+    return course;
+  }
+  async function faireSynchro() {
+    if (!etat) await lire();
+    if (!etat) return { non: true };
+    if (etat.etat === 'expire') return { expire: true };
+    try { await chargerImport(); } catch (e) { return { panne: true }; }
+    // Fenêtre : dernière synchronisation moins deux jours ; la première fois, depuis le dernier import de l'export, sinon 30 jours.
+    let apres = null;
+    if (etat.derniere_synchro) apres = new Date(Date.parse(etat.derniere_synchro) - 2 * JOUR);
+    else { const d = await window.mrtImport.dernierImport(); apres = new Date(d ? Date.parse(d) : Date.now() - 30 * JOUR); }
+    const r = await appeler('strava-synchro', { apres: apres.toISOString() });
+    if (r.etat === 'non_connecte') { etat = null; return { non: true }; }
+    if (r.etat === 'expire') { await effacer(); etat = Object.assign({}, etat, { etat: 'expire' }); return { expire: true }; }
+    if (r.erreur || r.etat !== 'connecte' || !Array.isArray(r.activites)) return { panne: true };
+    const ex = await sb().from('activites').select('id, strava_id, provenance, debut');
+    if (ex.error) return { panne: true };
+    const existantes = ex.data || [];
+    // Activités supprimées sur Strava : reçues par la connexion, des 30 derniers jours, absentes de la liste rendue.
+    if (r.complet && Array.isArray(r.presentes) && r.depuis) {
+      const presentes = new Set(r.presentes.map(String)), borne = Date.parse(r.depuis) + HEURE;
+      const parties = existantes.filter(a => a.provenance === 'connexion' && a.debut && Date.parse(a.debut) > borne && !presentes.has(String(a.strava_id))).map(a => String(a.strava_id));
+      if (parties.length) await effacer(parties);
+    }
+    const acts = r.activites.map(a => Object.assign({}, a, { strava_id: String(a.strava_id), debut: a.debut ? new Date(a.debut) : null, cadence: window.mrtImport.cadenceDouble(a.cadence) }))
+      .filter(a => a.strava_id && /^\d{4}-\d\d-\d\d$/.test(String(a.date)));
+    const prep = window.mrtImport.preparer(acts, existantes);
+    if (prep.nouvelles.length && !await window.mrtImport.enregistrer(prep, 'connexion')) return { panne: true };
+    etat = Object.assign({}, etat, { derniere_synchro: new Date().toISOString() });
+    try { localStorage.setItem(VU, String(Date.now())); } catch (e) { /* stockage indisponible */ }
+    return prep.bilan.nouvelles ? { bilan: prep.bilan } : { rien: true };
+  }
+  const texteSynchro = s => (s.bilan ? window.mrtImport.bilanTexte(s.bilan) + ' · ' + window.mrtImport.finTexte({ ajoutees: s.bilan.nouvelles }) :
+    s.rien ? MSG.rien : s.expire ? MSG.expire : s.non ? '' : MSG.panne);
+
+  // À l'ouverture d'une page : au plus une fois par heure, sans rien afficher (une panne reste silencieuse).
+  async function auto() {
+    if (course || /[?&]state=/.test(location.search)) return;
+    try { const vu = Number(localStorage.getItem(VU)); if (vu && Date.now() - vu < HEURE && Date.now() >= vu) return; } catch (e) { /* stockage indisponible */ }
+    try { localStorage.setItem(VU, String(Date.now())); } catch (e) { /* stockage indisponible */ }
+    const e = await lire();
+    if (!e || e.etat !== 'connecte' || (e.derniere_synchro && Date.now() - Date.parse(e.derniere_synchro) < HEURE)) return;
+    const s = await synchroniser();
+    window.dispatchEvent(new CustomEvent('mrt-strava', { detail: s }));
+  }
+
+  // ----- Effacement (§ 5 bis) : activités de provenance « connexion » ; séances hors plan créées par elles (sauf un retour saisi :
+  // la séance reste, faite, sans réalisé) ; réalisé venu de la connexion sur une séance du plan (un réalisé saisi n'est jamais touché).
+  async function effacer(ids) {
+    const { data, error } = await sb().from('activites').select('id, strava_id, seance').eq('provenance', 'connexion');
+    if (error) return false;
+    const acts = (data || []).filter(a => !ids || ids.includes(String(a.strava_id)));
+    if (!acts.length) return true;
+    const sids = acts.map(a => a.seance).filter(Boolean);
+    let seances = [];
+    if (sids.length) {
+      const r = await sb().from('seances').select('*').in('id', sids);
+      if (r.error) return false;
+      seances = r.data || [];
+    }
+    const vides = Object.fromEntries(REALISE.map(k => [k, null]));
+    const aSupprimer = seances.filter(s => s.origine === 'import' && RETOUR.every(k => s[k] == null)).map(s => s.id);
+    const aVider = seances.filter(s => !aSupprimer.includes(s.id) && s.realise_provenance === 'connexion');
+    let r = await sb().from('activites').delete().in('id', acts.map(a => a.id));
+    if (!r.error && aSupprimer.length) r = await sb().from('seances').delete().in('id', aSupprimer);
+    for (const s of aVider) {
+      if (r.error) break;
+      r = await sb().from('seances').update(Object.assign({ realise_provenance: 'saisie' }, vides, s.origine === 'import' ? { duree_s: null, distance_km: null, denivele_m: null } : {})).eq('id', s.id);
+    }
+    if (r.error) { console.warn('Strava : effacement incomplet', r.error); return false; }
+    return true;
+  }
+
+  // ----- Déconnexion (§ 5)
+  async function deconnecter() {
+    if (!(await window.mrtConfirmer({ texte: 'Déconnecter Strava ? Les séances reçues de Strava perdent leur réalisé ; ce que tu as saisi reste.', action: 'Déconnecter' }))) return null;
+    const r = await appeler('strava-connexion', { action: 'deconnecter' });
+    if (r.erreur) return 'Déconnexion impossible pour l\'instant.';
+    etat = null;
+    try { localStorage.removeItem(VU); } catch (e) { /* stockage indisponible */ }
+    return (await effacer()) ? MSG.efface : 'Effacement incomplet : réessaie plus tard.';
+  }
+
+  // ----- Affichage (Mon profil, Connexions : § 2)
+  const quand = iso => { const d = new Date(iso); return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
+  const etatTexte = () => (!etat ? 'Non connecté' : etat.etat === 'expire' ? MSG.expire : 'Connecté · ' + (etat.derniere_synchro ? 'synchronisé le ' + quand(etat.derniere_synchro) : 'jamais synchronisé'));
+  const boutonConnecter = () => '<button type="button" class="mrt-strava" data-strava-connecter aria-label="Connect with Strava">' +
+    '<img src="composants/images/strava/connecter.svg" alt="Connect with Strava" height="48"></button>';
+  const mentionHtml = () => (etat && etat.etat === 'connecte' ? '<p class="mrt-strava-mention"><img class="mrt-strava-sombre" src="composants/images/strava/powered-by-blanc.svg" alt="Powered by Strava" height="24">' +
+    '<img class="mrt-strava-clair" src="composants/images/strava/powered-by-noir.svg" alt="Powered by Strava" height="24"></p>' : '');
+  function ligneHtml() {
+    const connecte = etat && etat.etat === 'connecte';
+    return '<div class="st-connexion st-strava" data-strava><span>Strava<small class="' + (etat && etat.etat === 'expire' ? 'is-alerte' : '') + '" data-strava-etat>' + esc(etatTexte()) + '</small></span>' +
+      (connecte ? '<span class="st-strava-actions"><button type="button" class="mrt-btn" data-strava-synchro' + (enCours ? ' disabled' : '') + '>' + (enCours ? 'Synchronisation…' : 'Synchroniser') + '</button>' +
+        '<button type="button" class="mrt-lien" data-strava-deconnecter>Déconnecter</button></span>' : boutonConnecter()) +
+      (message ? '<p class="st-strava-bilan" role="status">' + esc(message) + '</p>' : '') + '</div>';
+  }
+  // Image officielle absente : le nom du bouton s'affiche à sa place.
+  const secours = el => el.querySelectorAll('.mrt-strava img, .mrt-strava-mention img').forEach(i => {
+    const marquer = () => i.closest('.mrt-strava, .mrt-strava-mention').classList.add('is-texte');
+    if (i.complete && !i.naturalWidth && i.getAttribute('src')) marquer(); else i.addEventListener('error', marquer, { once: true });
+  });
+
+  let branche = null;
+  async function brancher(el, redessiner) {
+    const maj = () => { redessiner(); secours(el); };
+    if (branche !== el) {
+      branche = el;
+      el.addEventListener('click', async ev => {
+        if (ev.target.closest('[data-strava-connecter]')) { connecter(); return; }
+        if (ev.target.closest('[data-strava-synchro]')) {
+          enCours = true; message = ''; maj();
+          const s = await synchroniser();
+          enCours = false; message = texteSynchro(s); maj();
+          return;
+        }
+        if (ev.target.closest('[data-strava-deconnecter]')) {
+          const m = await deconnecter();
+          if (m == null) return;
+          message = m; maj();
+        }
+      });
+    }
+    secours(el);
+    // Synchronisation discrète finie pendant que la page est ouverte : l'état est redessiné (sans bilan).
+    if (!el.__mrtStrava) { el.__mrtStrava = true; window.addEventListener('mrt-strava', () => { if (!enCours) maj(); }); }
+    if (/[?&]state=/.test(location.search)) {
+      enCours = true; message = ''; maj();
+      const m = await retour();
+      enCours = false;
+      if (m != null) { message = m; maj(); }
+    }
+  }
+
+  window.mrtStrava = { lire, ligneHtml, brancher, synchroniser, auto, effacer, mentionHtml, connecter, texteSynchro, secours, etat: () => etat };
+})();

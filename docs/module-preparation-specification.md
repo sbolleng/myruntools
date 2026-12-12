@@ -465,6 +465,8 @@ begin
   delete from seances where utilisateur = u;
   -- Activités importées de Strava (sans cela, un nouvel import les voit « déjà importées »)
   delete from activites where utilisateur = u;
+  -- Connexion Strava (l'accès reste accordé chez Strava : « Connecter » le retrouve)
+  delete from connexions_strava where utilisateur = u;
   -- Courses sans rôle ni durée de préparation ; date du dernier changement de saison et cap par défaut
   update courses set role = null, prepa_semaines = null where utilisateur = u;
   update preferences set plan_maj = null, course_cap = null where utilisateur = u;

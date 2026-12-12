@@ -40,7 +40,7 @@ Les crédits et licences sont dans les mentions légales ([spécification géné
 
 | Nom | Adresse | Rôle |
 | --- | --- | --- |
-| Strava | `strava.com/developers` | Import automatique des séances, après validation de l'application par Strava |
+| Strava | `strava.com/developers` | Connexion Strava : application « MyRunTools » (identifiant public 306518, niveau standard, 10 athlètes) ; secret dans les secrets des fonctions Supabase (`STRAVA_CLIENT_SECRET`) ; au-delà de 10 coureurs, demande à Strava |
 | Ciqual (ANSES) | `ciqual.anses.fr` | Aliments génériques pour Nutrition |
 | RunMotion | `run-motion.com` | Référence : échelle de ressenti, calculette de nutrition ; outil de calcul de stratégie à récupérer (todo, Objectif) |
 | Le Sportif, Finishers | `finishers.com` (lien de recherche d'une course) | Catalogue des courses : partenariat envisagé, pas de récupération automatique de leurs pages |

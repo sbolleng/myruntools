@@ -207,14 +207,14 @@ module.exports = {
     await o.ctx.close();
     db = jeu();
     o = await ouvrir(nav, 'profil.html', 1200, db, {}, PARIS);
-    pb.push(egal('StravaJamais importé', (await o.p.textContent('#connexions .st-connexion span')).trim(), 'Mon profil : Connexions, jamais importé'));
+    pb.push(egal('Export StravaJamais importé', (await o.p.textContent('#connexions .st-connexion:not([data-strava]) span')).trim(), 'Mon profil : Connexions, jamais importé'));
     await o.p.click('#connexions [data-import]');
     await o.p.setInputFiles('.st-import input[type=file]', { name: 'export.zip', mimeType: 'application/zip', buffer: ZIP });
     await o.p.waitForFunction(() => /activit/.test((document.querySelector('.st-bilan') || {}).textContent || ''));
     db.activites.forEach(a => { a.importe_le = '2026-10-20T08:00:00Z'; });
     await o.p.click('.st-import [data-importer]');
-    await o.p.waitForFunction(() => /ajout/.test(document.querySelector('#connexions small').textContent));
-    pb.push(egal(true, (await o.p.textContent('#connexions small')).includes('5 séances hors plan ajoutées'), 'Mon profil : import depuis Connexions'));
+    await o.p.waitForFunction(() => /ajout/.test(document.querySelector('#connexions [data-export]').textContent));
+    pb.push(egal(true, (await o.p.textContent('#connexions [data-export]')).includes('5 séances hors plan ajoutées'), 'Mon profil : import depuis Connexions'));
     pb.push(egal([], o.erreurs, 'Mon profil : erreurs JavaScript'));
     await o.ctx.close();
     return pb;

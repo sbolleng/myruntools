@@ -20,6 +20,7 @@ Dossier `composants/` : chaque composant a son fichier `.js` et sa feuille de st
 | `plan-saison` | Page Mon plan (`preparation.html`) |
 | `plan-parcours` | Parcours « Construire mon plan » |
 | `seances-ia` | Séances proposées par l'IA |
+| `strava` | Connexion Strava (docs/module-strava-specification.md) : ligne « Strava » de Connexions (Mon profil), bouton officiel `mrt-strava`, « Powered by Strava », synchronisation (discrète à l'ouverture, au plus une fois par heure ; « Synchroniser »), déconnexion et effacement de ce qui vient de Strava ; chargé sur toutes les pages, charge `import-strava.js` à la demande |
 | `association` | Associer une séance hors plan importée à une séance du plan (Mes stats, § 6.1) : proposition sous la carte, petite feuille « Associer une séance », « Dissocier » et « Voir sur Strava ↗ » dans la fenêtre d'une séance |
 | `logistique` | Logistique d'une course : lecture sur la page de la course (`html`, `brancher`), saisie dans la fiche « Modifier la course » (`edition` : `valider`, `enregistrer`), « Ta course approche » d'En un coup d'œil (`approche`), « Mon matériel » de Mon profil (`materiel`) ; autocomplétion Photon, carte Leaflet |
 | `meteo` | Météo d'une course (Objectif, § 5.4) : `possible`, `html`, `remplir` ; Open-Meteo (prévision à J-15, archives sur 10 ans, point le plus haut du tracé) ; gardée sur l'appareil (`mrt-meteo-hab`, `mrt-meteo-sommet`) ; style `meteo.css` |

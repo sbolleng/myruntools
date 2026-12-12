@@ -356,11 +356,13 @@
       el.innerHTML = '<div class="mp-cadre">' + listeHtml(etat) + (window.mrtLogistique ? '<section class="mrt-section" id="materiel"></section>' : '') + connexionsHtml() + '</div>';
       if (window.mrtLogistique) window.mrtLogistique.materiel(el.querySelector('#materiel'));
     };
-    // Connexions (Mes stats, § 6) : l'import de l'export Strava, la même feuille que sur Mes stats.
+    // Connexions : la connexion Strava (strava.js, docs/module-strava-specification.md, § 2) et l'import de l'export Strava,
+    // la même feuille que sur Mes stats (Mes stats, § 6).
     let dernier = null;
     const connexionsHtml = () => (window.mrtImport ? '<section class="mrt-section" id="connexions"><h2 class="mrt-section-titre ps-section-t">Connexions</h2><div class="ps-groupe-l">' +
-      '<div class="st-connexion"><span>Strava<small>' + (dernier ? 'Dernier import le ' + window.mrtFormat.date(String(dernier).slice(0, 10)) : 'Jamais importé') + '</small></span>' +
-      '<button type="button" class="mrt-btn" data-import>Importer</button></div></div></section>' : '');
+      (window.mrtStrava ? window.mrtStrava.ligneHtml() : '') +
+      '<div class="st-connexion"><span>' + (window.mrtStrava ? 'Export Strava' : 'Strava') + '<small data-export>' + (dernier ? 'Dernier import le ' + window.mrtFormat.date(String(dernier).slice(0, 10)) : 'Jamais importé') + '</small></span>' +
+      '<button type="button" class="mrt-btn" data-import>Importer</button></div></div>' + (window.mrtStrava ? window.mrtStrava.mentionHtml() : '') + '</section>' : '');
     el.addEventListener('click', async ev => {
       if (ev.target.closest('[data-reprendre]')) {
         const sg = duPalmares(etat);
@@ -369,14 +371,16 @@
         return;
       }
       if (ev.target.closest('[data-import]')) {
-        window.mrtImport.feuille({ id: etat.id, surFin: async r => { dernier = await window.mrtImport.dernierImport(); dessiner(); const z = el.querySelector('#connexions small'); if (z) z.textContent += ' · ' + window.mrtImport.finTexte(r); } });
+        window.mrtImport.feuille({ id: etat.id, surFin: async r => { dernier = await window.mrtImport.dernierImport(); dessiner(); const z = el.querySelector('#connexions [data-export]'); if (z) z.textContent += ' · ' + window.mrtImport.finTexte(r); } });
         return;
       }
       const q = ev.target.closest('[data-q]');
       if (q && !justeFermee()) feuille({ etat, question: q.dataset.q, surMaj: dessiner });
     });
-    if (window.mrtImport) dernier = await window.mrtImport.dernierImport();
+    if (window.mrtImport) [dernier] = await Promise.all([window.mrtImport.dernierImport(), window.mrtStrava ? window.mrtStrava.lire() : null]);
     dessiner();
+    if (window.mrtStrava && window.mrtImport) window.mrtStrava.brancher(el, () => { const z = el.querySelector('[data-strava]'); if (z) z.outerHTML = window.mrtStrava.ligneHtml(); const m = el.querySelector('.mrt-strava-mention'), n = window.mrtStrava.mentionHtml();
+      if (m && !n) m.remove(); else if (!m && n) el.querySelector('#connexions').insertAdjacentHTML('beforeend', n); });
     if (location.hash) { const z = el.querySelector(location.hash); if (z) z.scrollIntoView(); }
   }
 
