@@ -1,6 +1,6 @@
 # Mes stats · spécification fonctionnelle
 
-Version 0.6 · 12 décembre 2026 · [Retour au sommaire](README.md) · Association plus naturelle : question sur les deux cartes à 3 jours près, « Non » retenu, séance hors plan reconnaissable, plus de texte barré
+Version 0.7 · 12 décembre 2026 · [Retour au sommaire](README.md) · Association en cochant la séance du plan : la feuille « Effort et sensations » propose d'abord les séances reçues de Strava
 
 ## 1. Rôle
 
@@ -183,17 +183,28 @@ Ni FC de repos ni FC max (elles servent aux zones et restent dans Mon profil) ; 
 
 ### 6.1 Associer une séance hors plan à une séance du plan
 
+L'association se fait **en cochant la séance du plan** : la feuille « Effort et sensations » propose d'abord les séances reçues de Strava, puis la saisie à la main.
+
 ```
 VUE SEMAINE (Calendrier) ET « CETTE SEMAINE » (Mon plan)
- 14 │▌(1) ▂▄ Endurance                                       (2) ☐  (+)
-MER.│▌(3) Course à pied · 32 min · 5 km · 30 m D+
-    │ (40) Faite le ven. 16 oct. ? 6,4 km sur Strava  Associer  Non
  15 │▌     ▂▄ Endurance                            (46) FAITE  ☑  (+)
 JEU.│▌(47) Course à pied · 48:08 · 8,9 km · 25 m D+ (prévu 32:00 · 5 km)
  16 │┆(48) Course en extérieur                  (49) HORS PLAN  ☑  (+)
 VEN.│┆     Strava · 38:36 · 6,4 km · 44 m D+
-    │ (45) C'est ta séance Endurance du mer. 14 oct. ?  Associer  Non
-```
+
+FEUILLE « EFFORT ET SENSATIONS », en cochant une séance du plan
+┌ (50) COURSE À PIED · MER. 9 DÉC.                      ✕ ┐
+│ (51) Endurance · 32 min · 5 km                          │
+│ (52) TA SÉANCE SUR STRAVA                               │
+│ (53) ◉ ven. 11 déc. · Course en extérieur               │
+│        6,4 km · 38:36                                   │
+│      ○ mer. 9 déc. · Footing                            │
+│ (54) ○ Saisir à la main                                 │
+│ (55) Effort perçu, sensations, douleur                  │
+│ (56) Réalisé (en lecture si une séance Strava est choisie)│
+│ (57) Commentaire                                        │
+│ (58)                 [Enregistrer]                      │
+└─────────────────────────────────────────────────────────┘
 
 PETITE FEUILLE « ASSOCIER UNE SÉANCE »
 ┌ (41) ASSOCIER UNE SÉANCE                             ✕ ┐
@@ -208,16 +219,17 @@ PETITE FEUILLE « ASSOCIER UNE SÉANCE »
 
 | N° | Élément | Contenu |
 |---|---|---|
-| 40 | Question sous la séance du plan | Sous une séance du plan à pied **pas faite**, quand une séance hors plan importée la désigne (règle ci-dessous) : « Faite le ven. 16 oct. ? 6,4 km sur Strava · Associer · Non » ; le même jour : « Faite ce jour-là ? … ». Plusieurs séances hors plan la désignent : la plus proche en date |
-| 45 | Question sous la séance hors plan | « C'est ta séance Endurance du mer. 14 oct. ? · Associer · Non ». « Associer » associe aussitôt ; « Non » garde la séance hors plan : plus de question pour elle (la feuille reste possible) |
 | 46 | État « faite » | « FAITE » devant la case cochée, nom lisible : **plus de texte barré**, nulle part (vues compactes : case cochée, ou « ✓ » devant quand il n'y a pas de case) |
 | 47 | Réalisé | Séance faite avec un réalisé : le réalisé d'abord, puis « (prévu …) » s'il diffère |
-| 48 | Carte d'une séance hors plan importée | Bord gauche en pointillés, ni traits d'intensité, son nom ; ligne discrète « Strava · durée · distance · D+ » |
+| 48 | Carte d'une séance hors plan importée | Bord gauche en pointillés, ni traits d'intensité, son nom ; ligne discrète « Strava · durée · distance · D+ » ; aucune question dessous |
 | 49 | Mention | « HORS PLAN » à la place de « FAITE » |
+| 50–51 | En-tête de la feuille | Type, jour, nom et détail de la séance du plan (inchangés) |
+| 52–53 | Ta séance sur Strava | Tuiles de choix : les séances hors plan importées, non associées, à **3 jours au plus** de la séance du plan ; la plus proche en date d'abord (puis la distance la plus proche du prévu), **déjà choisie** ; date, libellé, distance, durée. Aucune : la partie n'apparaît pas |
+| 54 | Saisir à la main | Dernière tuile ; rend les champs du réalisé vides et modifiables |
+| 55–57 | Retour | Inchangé ; le réalisé (56) est celui de la séance Strava choisie, en lecture |
+| 58 | Enregistrer | Séance Strava choisie : elle est **associée** (règle ci-dessous), puis le retour s'enregistre et l'analyse de la séance part, **sans le réalisé reçu de Strava** ([Connexion Strava](module-strava-specification.md), § 7) |
 
-**Séance du plan désignée** par une séance hors plan importée (pas gardée hors plan) : une séance du plan à pied, pas faite, à **3 jours au plus** ; le même jour d'abord, puis la plus proche en date, puis la distance prévue la plus proche du réalisé.
-
-| 41 | Feuille | Petite feuille ; s'ouvre aussi depuis la fenêtre d'une séance du plan, bouton secondaire « Associer une séance » |
+| 41 | Feuille « Associer une séance » | Petite feuille, pour associer après coup : bouton secondaire « Associer une séance » de la fenêtre d'une séance du plan pas faite |
 | 42 | Rappel | La séance du plan et sa date |
 | 43 | Liste | Tuiles de choix : les séances hors plan importées non associées des 7 jours avant et après la séance, la plus proche en date d'abord ; date et heure, libellé, distance, durée |
 | 44 | Associer | Bouton principal, collé en bas, inactif tant que rien n'est choisi |
@@ -234,7 +246,7 @@ PETITE FEUILLE « ASSOCIER UNE SÉANCE »
 
 ## 7. Données
 
-Évolutions `045-mes-stats.sql`, `060-association.sql` et `063-hors-plan-garde.sql` ([modèle de données](modele-donnees.md), § 5 ter) : tables **`activites`** et **`analyses_stats`**, valeur `import` pour l'origine d'une séance ; règles par ligne (chacun ne lit et n'écrit que ses lignes). Préférences : clé de menu « Stats ». L'évolution 060 ajoute le nom de l'activité (`activites.nom`), pour recréer la séance hors plan à la dissociation ; l'évolution 063, `seances.hors_plan_garde` (« Non » à la question d'association).
+Évolutions `045-mes-stats.sql`, `060-association.sql` et `063-hors-plan-garde.sql` ([modèle de données](modele-donnees.md), § 5 ter) : tables **`activites`** et **`analyses_stats`**, valeur `import` pour l'origine d'une séance ; règles par ligne (chacun ne lit et n'écrit que ses lignes). Préférences : clé de menu « Stats ». L'évolution 060 ajoute le nom de l'activité (`activites.nom`), pour recréer la séance hors plan à la dissociation ; l'évolution 063, `seances.hors_plan_garde` (« Non » de la version 0.6, plus proposé : une séance ainsi marquée n'est pas proposée en cochant).
 
 **À faire dans Supabase** : coller l'évolution 045 ; créer la fonction `analyser-stats` (`supabase/functions/analyser-stats/index.ts`), avec les secrets `ANTHROPIC_API_KEY` et `PILOTES` déjà en place.
 
@@ -255,9 +267,9 @@ Export fictif (`export-fictif.zip`, données fictives, traces à allure réguli�
 
 Résultats attendus :
 
-- **Import** : bilan « 6 activités : 5 nouvelles, 1 ignorée » ; après « Importer » : « 5 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier. » ; la séance du plan du 15 octobre n'est pas faite et montre « Faite ce jour-là ? 12 km sur Strava · Associer · Non » ; la séance hors plan porte « Strava » en tête et « Hors plan » ; cadences enregistrées 168, 164, 172, 170.
-- **Associer** : toucher la proposition : la séance du 15 octobre est faite, réalisé 12,0 km, 1:00:00, 60 m, FC 152 ; la séance hors plan du 15 octobre a disparu ; « Associer une séance » depuis la fenêtre d'une autre séance du plan liste les séances hors plan des 7 jours autour. **Dissocier** : la séance hors plan revient, la séance du 15 octobre n'est plus faite. Second import du même fichier : « 6 activités : 0 nouvelle, 5 déjà importées, 1 ignorée », « Importer » grisé, rien d'écrit. Un fichier texte : « Ce fichier n'est pas un export Strava. »
-- **Question à quelques jours** : séance du plan « Endurance » le 15 octobre, pas faite, et séance hors plan importée de 6,4 km le 17 : « Faite le sam. 17 oct. ? 6,4 km sur Strava · Associer · Non » sous la première, « C'est ta séance Endurance du jeu. 15 oct. ? · Associer · Non » sous la seconde ; « Non » : plus de question, la séance reste hors plan.
+- **Import** : bilan « 6 activités : 5 nouvelles, 1 ignorée » ; après « Importer » : « 5 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier. » ; la séance du plan du 15 octobre n'est pas faite et n'est pas faite ; la séance hors plan porte « Strava » en tête et « Hors plan » ; cadences enregistrées 168, 164, 172, 170.
+- **Associer** (en cochant) : la séance du 15 octobre est faite, réalisé 12,0 km, 1:00:00, 60 m, FC 152 ; la séance hors plan du 15 octobre a disparu ; « Associer une séance » depuis la fenêtre d'une autre séance du plan liste les séances hors plan des 7 jours autour. **Dissocier** : la séance hors plan revient, la séance du 15 octobre n'est plus faite. Second import du même fichier : « 6 activités : 0 nouvelle, 5 déjà importées, 1 ignorée », « Importer » grisé, rien d'écrit. Un fichier texte : « Ce fichier n'est pas un export Strava. »
+- **Cocher** : séance du plan « Endurance » le 15 octobre et séance hors plan importée de 12 km le même jour : aucune question sous les cartes ; cocher la séance du plan ouvre la feuille avec « Ta séance sur Strava » (la séance du 15 choisie, « Saisir à la main » en dernier), distance réalisée 12 en lecture ; effort 4, Enregistrer : associée. Avec « Saisir à la main » : champs vides et modifiables, la séance Strava reste hors plan.
 - **Carte faite** : après Associer, « FAITE », puis « Course à pied · 01:01:00 · 10,2 km · 60 m D+ (prévu 01:00:00 · 10 km) » ; aucun texte barré.
 - **Association sans écraser** : avec un réalisé saisi (11,0 km) sur la séance du 15 octobre avant l'import, puis Associer : il reste à 11,0 km ; la cadence 170 lui est rattachée.
 - **Volume** : août 10,0 ; sept. 28,0 ; oct. 32,0 km. **D+** : 100 ; 600 ; 900 m (le vélo n'y est pas).
