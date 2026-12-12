@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : En un coup d'œil repensé, construit (profil de la saison au bas de l'en-tête, « Menu ▾ » sur téléphone, Demain dans Aujourd'hui, météo à J-15 ; spécification générale 0.52, design 0.59). Avant : sa spécification.
+- Dernier lot : En un coup d'œil repensé, construit (profil de la saison au bas de l'en-tête, « Menu ▾ » sur téléphone, Demain dans Aujourd'hui, météo à J-15 ; spécification générale 0.52, design 0.59). Avant : Nutrition 1.60, étape 2 de l'ajout refaite.
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
 - Prochaine étape : retour de la testeuse sur En un coup d'œil ; Connexion Strava (n° 34 : essai réel de l'association, lettre à Strava) ; FC et plan (n° 22).

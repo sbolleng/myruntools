@@ -229,9 +229,9 @@ module.exports = {
     await p.click('.nu-aliment >> nth=0');
     pb.push(egal(['1', 'midi'], [await qte(), await p.locator('.nu-repas-choix [aria-pressed="true"]').getAttribute('data-repas')], 'choix : une portion, repas d\'après l\'heure'));
     await p.click('[data-act="plus"]'); await p.click('[data-act="plus"]'); await p.click('[data-act="moins"]'); await p.click('[data-act="plus"]');
-    pb.push(egal(['2', '2 portions'], [await qte(), norm(await p.locator('.nu-quantite .nu-unite').textContent()).replace(/^/, '2 ')], 'quantité par pas de 0,5'));
-    pb.push(egal(['180 kcal · P 2 g · G 40 g · L 1 g', 'Ajouter · 180 kcal', ['Quantité', 'Repas'], 1], [norm(await p.locator('.nu-apercu').textContent()), norm(await p.locator('.nu-ajouter').textContent()), (await p.locator('.nu-choix-l').allTextContents()).map(norm), await p.locator('.nu-choix-tete .nu-fav').count()],
-      'étape 2 : aperçu de la quantité, total dans le bouton, libellés Quantité et Repas, Favori à côté du nom'));
+    pb.push(egal(['2', 'portion', 1], [await qte(), norm(await p.locator('.nu-unites [aria-pressed="true"]').textContent()), await p.locator('.nu-unites .mrt-pastille').count()], 'quantité par pas de 0,5 ; aliment en portions : une seule pastille « portion »'));
+    pb.push(egal(['Ajouter · 180 kcal', 0, 0, 1], [norm(await p.locator('.nu-ajouter').textContent()), await p.locator('.nu-apercu').count(), await p.locator('.nu-choix-l').count(), await p.locator('.nu-choix-tete .nu-fav').count()],
+      'étape 2 : le total dans le bouton seulement, sans aperçu des macros ni libellés ; Favori à côté du nom'));
     if (CAPTURES) { const vp = p.viewportSize(); await p.setViewportSize({ width: 390, height: 844 }); await p.screenshot({ path: path.join(DOSSIER, 'captures', 'nutrition-ajout-etape2.png') }); await p.setViewportSize(vp); }
     {
       const vp = p.viewportSize();
@@ -266,14 +266,14 @@ module.exports = {
     d.ecritures.length = 0;
     await ouvrirRepas(p);
     await p.click('.nu-aliment:has-text("Riz cuit")');
-    pb.push(egal(['100', 'g'], [await qte(), norm(await p.locator('.nu-quantite .nu-unite').textContent())], 'aliment pour 100 g : quantité en grammes'));
+    pb.push(egal(['100', 'g'], [await qte(), norm(await p.locator('.nu-unites [aria-pressed="true"]').textContent())], 'aliment pour 100 g : quantité en grammes'));
     await p.fill('.nu-qte', '0'); await p.click('[data-act="ajouter"]');
     pb.push(egal(['La quantité doit être comprise entre 1 et 5 000 g.', 0], [norm(await p.locator('.nu-ajout .nu-msg').textContent()), d.ecritures.length], 'quantité nulle refusée'));
     await p.fill('.nu-qte', '200'); await p.click('[data-act="moins"]');
     pb.push(egal('190', await qte(), '« − » : 10 g de moins'));
-    pb.push(egal('247 kcal · P 5 g · G 53 g · L 1 g', norm(await p.locator('.nu-apercu').textContent()), 'aperçu de 190 g de riz'));
+    pb.push(egal('Ajouter · 247 kcal', norm(await p.locator('.nu-ajouter').textContent()), 'total de 190 g de riz dans le bouton'));
     await p.fill('.nu-qte', '200');
-    pb.push(egal(['260 kcal · P 5 g · G 56 g · L 1 g', 'Ajouter · 260 kcal'], [norm(await p.locator('.nu-apercu').textContent()), norm(await p.locator('.nu-ajouter').textContent())], 'aperçu à la frappe, sans redessiner'));
+    pb.push(egal('Ajouter · 260 kcal', norm(await p.locator('.nu-ajouter').textContent()), 'total à la frappe, sans redessiner'));
     await p.fill('.nu-qte', '190');
     await p.click('[data-act="ajouter"]');
     await p.waitForSelector('.nu-choix', { state: 'detached' });
