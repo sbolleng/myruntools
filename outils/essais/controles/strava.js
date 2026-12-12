@@ -91,12 +91,29 @@ module.exports = {
 
     // La séance du plan du 15 octobre propose la séance hors plan reçue ; « Associer ».
     o = await ouvrir(nav, 'calendrier.html#semaines=2026-10-12', 1200, db, CALME, PARIS);
-    await o.p.waitForSelector('.as-prop');
-    pb.push(egal('Séance du jour hors plan : 10,2 km · Associer', (await o.p.textContent('.as-prop')).trim(), 'proposition sous la séance du plan'));
-    await o.p.click('.as-prop [data-associer]');
+    await o.p.waitForSelector('[data-carte="s-plan"] + .as-prop');
+    pb.push(egal('Faite ce jour-là ? 10,2 km sur Strava Associer Non', (await o.p.textContent('[data-carte="s-plan"] + .as-prop')).trim(), 'question sous la séance du plan'));
+    await o.p.click('[data-carte="s-plan"] + .as-prop [data-associer]');
     await o.p.waitForFunction(() => !document.querySelector('.as-prop'));
     let pl = db.seances.find(x => x.id === 's-plan');
     pb.push(egal([true, 10.2, 'connexion', false], [pl.faite, pl.distance_reelle_km, pl.realise_provenance, db.seances.some(x => x.origine === 'import' && x.date === '2026-10-15')], 'Associer : réalisé de provenance connexion'));
+    // Carte faite : « Faite », le réalisé d'abord, le prévu entre parenthèses.
+    await o.p.waitForSelector('[data-carte="s-plan"] .cal-carte-etat');
+    pb.push(egal(['Faite', 'Course à pied · 01:01:00 · 10,2 km · 60 m D+ (prévu 01:00:00 · 10 km)'], [(await o.p.textContent('[data-carte="s-plan"] .cal-carte-etat')).trim(),
+      (await o.p.textContent('[data-carte="s-plan"] .cal-carte-det')).trim()], 'carte faite : « Faite », réalisé puis prévu'));
+    await o.ctx.close();
+
+    // Séance reçue deux jours après la séance du plan : la question sur les deux cartes ; « Non » la garde hors plan.
+    const decale = jeu({ maj: d => d.seances.push({ id: 'h17', utilisateur: U, date: '2026-10-17', type: 'run', libelle: 'Course en extérieur', faite: true, origine: 'import', realise_provenance: 'connexion',
+      distance_km: 6.4, distance_reelle_km: 6.4, duree_s: 2316, duree_reelle_s: 2316 }) });
+    o = await ouvrir(nav, 'calendrier.html#semaines=2026-10-12', 1200, decale, CALME, PARIS);
+    await o.p.waitForSelector('[data-carte="h17"] + .as-prop');
+    pb.push(egal(['Faite le sam. 17 oct. ? 6,4 km sur Strava Associer Non', 'C\'est ta séance Endurance du jeu. 15 oct. ? Associer Non'],
+      [(await o.p.textContent('[data-carte="s-plan"] + .as-prop')).trim(), (await o.p.textContent('[data-carte="h17"] + .as-prop')).trim()], 'à deux jours : question sur les deux cartes'));
+    await o.p.click('[data-carte="h17"] + .as-prop [data-refuser]');
+    await o.p.waitForFunction(() => !document.querySelector('.as-prop'));
+    pb.push(egal([true, false], [decale.seances.find(x => x.id === 'h17').hors_plan_garde, decale.seances.find(x => x.id === 's-plan').faite], '« Non » : gardée hors plan, plus de question'));
+    pb.push(egal([], o.erreurs, 'association à deux jours : erreurs JavaScript'));
     await o.ctx.close();
 
     // Site partagé en lecture seule : la séance du 15 octobre sans réalisé, la randonnée reçue de Strava absente.

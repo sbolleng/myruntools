@@ -56,7 +56,7 @@
 .cal-se-txt { min-width: 0; padding: 0; font: inherit; text-align: left; color: var(--text); background: none; border: 0; cursor: pointer; overflow-wrap: anywhere; }
 /* Type en toutes lettres sur sa ligne, jamais coupé au milieu d'un mot (« Renforcement ») ; coupé par « … » s'il ne tient pas. */
 .cal-se-txt b { display: block; overflow: hidden; font-family: 'Space Mono', monospace; font-size: var(--t-micro); font-weight: 400; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); }
-.cal-se.faite .cal-se-txt { color: var(--muted); text-decoration: line-through; }
+.cal-se.faite .cal-se-txt { color: var(--muted); }
 /* « + » : le petit rond commun (mrt-rond is-petit), en bas à droite du jour ou au bout de la ligne. */
 .cal-plus { position: absolute; right: 0.3rem; bottom: 0.25rem; }
 .cal-vide { color: var(--muted); }

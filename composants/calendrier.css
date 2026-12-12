@@ -62,7 +62,7 @@
 .cal-v-se input { flex: none; width: 0.8rem; height: 0.8rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .cal-v-se-txt { min-width: 0; padding: 0; font: inherit; text-align: left; color: var(--text); background: none; border: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .cal-v-se-txt b { font-family: 'Space Mono', monospace; font-size: var(--t-micro); font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.cal-v-se.faite .cal-v-se-txt span { color: var(--muted); text-decoration: line-through; }
+.cal-v-se.faite .cal-v-se-txt span { color: var(--muted); } /* faite : la case cochée le dit (plus de texte barré) */
 /* Durée et distance sous le libellé ; point de l'intensité devant le type ; picto du commentaire ; case visée pendant un glisser. */
 .cal-v-det { margin-left: 0.3rem; font-size: var(--t-micro); color: var(--muted); }
 /* Intensité : trois traits montants (comme un signal), un, deux ou trois allumés ; gris (facile), orange (modérée), rouge (intense). */
@@ -115,7 +115,8 @@
 .cal-a-sn { padding-left: 0.2rem; margin-right: 0.3rem; border-left: 3px solid var(--l); }
 .cal-a-sn .n-court { display: none; }
 .cal-k-se { background: var(--l); }
-.cal-a-se.faite { color: var(--muted); text-decoration: line-through; }
+.cal-a-se.faite { color: var(--muted); }
+.cal-a-se.faite::before { content: '✓ '; }
 .cal-a-j.c-route-v { background: var(--route); }
 .cal-a-j.c-trail-v { background: var(--trail); }
 .cal-a-j.c-route-n { background: color-mix(in srgb, var(--route) 50%, var(--border)); box-shadow: inset 0 0 0 1px var(--route); }
@@ -216,7 +217,10 @@
 .cal-carte-txt { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; padding: 0; font: inherit; text-align: left; color: var(--text); background: none; border: 0; cursor: pointer; }
 .cal-carte-nom { overflow: hidden; font-size: var(--t-texte); font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
 .cal-carte-det { font-size: var(--t-petit); color: var(--muted); }
-.cal-carte.faite .cal-carte-nom { color: var(--muted); text-decoration: line-through; }
+.cal-carte-etat { margin-left: auto; font-family: 'Space Mono', monospace; font-size: var(--t-micro); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.cal-carte-etat + .mrt-coche { margin-left: 0; }
+/* Séance hors plan importée (Mes stats, § 6.1, 48) : bord gauche en pointillés, en Texte discret. */
+.cal-carte.is-hors-plan { border-left: 4px dashed var(--muted); }
 .cal-carte[data-carte] { cursor: pointer; }
 .cal-carte[data-carte]:hover { border-color: var(--accent); }
 /* Légende des phases : l'Entretien en gris (ses jours gardent le fond ordinaire). */
@@ -253,7 +257,7 @@ b.cal-m2-nom { font-size: var(--t-second); }
 .cal-m2-det { max-width: 100%; overflow: hidden; font-size: var(--t-micro); line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); }
 .cal-m2 .n-court { display: none; }
 .cal-m2-se input { flex: none; width: 0.85rem; height: 0.85rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
-.cal-m2-se.faite .cal-m2-txt > * { color: var(--muted); text-decoration: line-through; }
+.cal-m2-se.faite .cal-m2-txt > * { color: var(--muted); }
 .cal-m2-se[draggable="true"] { cursor: grab; }
 /* Course : la carte à sa couleur, pleine si confirmée, à 50 % si option (comme dans toutes les vues). */
 .cal-m2-course { --l: var(--border); flex-direction: column; align-items: center; gap: 0; color: var(--text); text-decoration: none; }

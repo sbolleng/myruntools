@@ -61,7 +61,7 @@
 .ac-jour-meta { font-size: var(--t-petit); color: var(--muted); }
 .ac-jour-meta .ob-ins { display: inline; font-size: inherit; }
 .ac-jour-ligne.is-fait { opacity: 0.55; }
-.ac-jour-ligne.is-fait .ac-jour-nom { text-decoration: line-through; }
+.ac-jour-ligne.is-fait .ac-jour-nom::before { content: '✓ '; }
 .ac-compte { font-family: 'Space Mono', monospace; font-size: var(--t-second); font-weight: 400; color: var(--muted); white-space: nowrap; margin-left: 0.3rem; }
 .ac-jourj { align-items: center; }
 .ac-jourj a { display: inline-flex; align-items: center; gap: 0.2rem; color: var(--accent); font-weight: 600; }

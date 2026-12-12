@@ -46,8 +46,15 @@
     const rdvHtml = (c, court) => '<a class="cal-v-rdv" href="' + lienCourse(c.id) + '">◆ Ouverture des inscriptions · ' + esc(c.course) + '</a>';
     // La séance : glissable (ordinateur), son type, son libellé, puis durée et distance ; un point à la couleur de son intensité ;
     // un picto quand elle a un commentaire (jamais sur le site partagé : le retour sur une séance n'est pas partagé).
-    const detail = s => { const r = P.reel(s); return [r.duree_s ? window.mrtFormat.duree(r.duree_s) : '',
-      Number(r.distance_km) > 0 ? String(r.distance_km).replace('.', ',') + ' km' : '', Number(r.denivele_m) > 0 ? r.denivele_m + ' m D+' : ''].filter(Boolean).join(' · '); };
+    const valeurs = (sec, km, dplus) => [sec ? window.mrtFormat.duree(sec) : '', Number(km) > 0 ? String(km).replace('.', ',') + ' km' : '', Number(dplus) > 0 ? dplus + ' m D+' : ''].filter(Boolean);
+    const detail = s => { const r = P.reel(s); return valeurs(r.duree_s, r.distance_km, r.denivele_m).join(' · '); };
+    // Séance faite avec un réalisé (pas une séance hors plan) : le réalisé d'abord, puis le prévu entre parenthèses s'il diffère (Mes stats, § 6.1, 47).
+    const detailCarte = s => {
+      const reel = detail(s);
+      if (!s.faite || s.origine === 'import' || ![s.duree_reelle_s, s.distance_reelle_km, s.denivele_reel_m].some(v => v != null)) return reel;
+      const prevu = valeurs(s.duree_s, s.distance_km, s.denivele_m).join(' · ');
+      return prevu && prevu !== reel ? reel + ' (prévu ' + prevu + ')' : reel;
+    };
     const COMMENTAIRE = '<svg class="cal-v-com" viewBox="0 0 16 16" aria-label="Commentaire" role="img"><path d="M3 3.5h10v7H7l-3 2.5v-2.5H3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
     // Intensité : trois traits (comme un signal), un, deux ou trois allumés, du gris au rouge en passant par l'orange ; rien sans intensité.
     const traitsHtml = P.traits;
@@ -56,13 +63,16 @@
     // puis type, durée, distance et picto du commentaire ; la case « faite » à droite ; « à noter » ; toucher la carte ouvre sa fenêtre.
     const carteHtml = s => {
       const lib = String(s.libelle || ''), nom = P.lireLibelle(lib).nom; // nom de la liste (un ancien nom reconnu prend le nouveau)
-      const ligne2 = [TYPES[s.type], detail(s), s.origine === 'import' ? 'Strava' : ''].filter(Boolean).join(' · ');
-      return '<div class="cal-carte ' + P.lisere(s) + (s.faite ? ' faite' : '') + '"' + (!ctx.lectureSeule ? (P.deplacable(s) ? ' draggable="true" data-drag="' + esc(s.id) + '"' : '') + ' data-carte="' + esc(s.id) + '"' : '') + '>' +
+      // Séance hors plan importée (48) : « Strava » en tête, bord en pointillés, ni traits d'intensité ; « Hors plan » (49) à droite.
+      const hors = s.origine === 'import';
+      const ligne2 = (hors ? ['Strava', detail(s)] : [TYPES[s.type], detailCarte(s)]).filter(Boolean).join(' · ');
+      return '<div class="cal-carte ' + P.lisere(s) + (s.faite ? ' faite' : '') + (hors ? ' is-hors-plan' : '') + '"' + (!ctx.lectureSeule ? (P.deplacable(s) ? ' draggable="true" data-drag="' + esc(s.id) + '"' : '') + ' data-carte="' + esc(s.id) + '"' : '') + '>' +
         (!ctx.lectureSeule ? '<button type="button" class="cal-carte-txt" data-edit="' + esc(s.id) + '" title="' + esc(lib) + (s.intensite ? ' · ' + (P.INTENSITES[s.intensite] || '') : '') + '">' : '<span class="cal-carte-txt" title="' + esc(lib) + '">') +
-        '<span class="cal-carte-nom">' + traitsHtml(s.intensite) + esc(nom) + '</span>' +
+        '<span class="cal-carte-nom">' + (hors ? '' : traitsHtml(s.intensite)) + esc(hors ? lib : nom) + '</span>' +
         '<span class="cal-carte-det">' + esc(ligne2) + (s.commentaire && !ctx.lectureSeule ? COMMENTAIRE : '') + '</span>' + (!ctx.lectureSeule ? '</button>' : '</span>') +
+        (hors ? '<span class="cal-carte-etat">Hors plan</span>' : s.faite ? '<span class="cal-carte-etat">Faite</span>' : '') +
         '<label class="mrt-coche">' + '<input type="checkbox" data-fait="' + esc(s.id) + '"' + (s.faite ? ' checked' : '') + (!ctx.lectureSeule ? '' : ' disabled') + ' aria-label="Faite"></label></div>' +
-        (window.mrtAssociation ? window.mrtAssociation.ligneHtml(ctx, s) : ''); // « Séance du jour hors plan : … · Associer » (Mes stats, § 6.1)
+        (window.mrtAssociation ? window.mrtAssociation.ligneHtml(ctx, s) : ''); // question d'association (Mes stats, § 6.1, 40 et 45)
     };
     return { rdvDuJour, rdvHtml, courseHtml, plusHtml, carteHtml, detail };
   }
@@ -259,7 +269,7 @@
             if (c) { cls.push(couleur(c)); tip.push(c.nom + ' · ' + (c.courue ? 'courue' : c.validee ? 'confirmée' : 'en option')); }
             const ph = phaseDuJour(plans, j);
             if (ph) { cls.push('ph-' + ph); tip.push(NOM_PHASE[ph]); }
-            // Séances du jour : leur type en toutes lettres (« Course à pied · Renforcement »), atténué et barré quand elles sont faites ; une course l'emporte sur la case.
+            // Séances du jour : leur type en toutes lettres (« Course à pied · Renforcement »), atténué et précédé de « ✓ » quand elles sont faites ; une course l'emporte sur la case.
             const se = ctx.seances.filter(x => x.date === j);
             se.forEach(x => tip.push(TYPES[x.type] + ' ' + x.libelle + (x.faite ? ' (faite)' : '')));
             h += '<span class="' + cls.join(' ') + '" data-jour="' + j + '"' + (c ? ' data-course="' + esc(c.id) + '"' : '') + ' title="' + esc(tip.join(' · ')) + '"><i class="cal-a-ini" aria-hidden="true">' + INITIALE[sj] + '</i>' +
