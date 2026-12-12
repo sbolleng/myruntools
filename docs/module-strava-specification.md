@@ -1,10 +1,10 @@
 # Connexion Strava · spécification fonctionnelle
 
-Version 0.3 · 12 décembre 2026 · [Retour au sommaire](README.md) · Connexion conçue pour être retirée proprement : réalisé marqué par provenance, effacement à la déconnexion ou à la coupure, suppressions de Strava reprises.
+Version 0.4 · 12 décembre 2026 · [Retour au sommaire](README.md) · Association proposée, comme pour l'export : chaque activité reçue devient une séance hors plan, associée d'un toucher à la séance du plan.
 
 ## 1. Rôle
 
-Le coureur relie une fois son compte Strava ; ses activités arrivent ensuite d'elles-mêmes dans le site, sans export à demander. Une activité reçue suit **les mêmes règles que l'import de l'export** ([Mes stats](module-stats-specification.md), § 6) : mêmes pratiques gardées, même rattachement à la séance du plan du même jour, sinon séance hors plan, mêmes doublons (une activité a le même identifiant dans l'export et dans la connexion : l'une ne reprend jamais l'autre).
+Le coureur relie une fois son compte Strava ; ses activités arrivent ensuite d'elles-mêmes dans le site, sans export à demander. Une activité reçue suit **les mêmes règles que l'import de l'export** ([Mes stats](module-stats-specification.md), § 6) : mêmes pratiques gardées, chaque activité devient une séance hors plan que le coureur **associe** d'un toucher à la séance du plan (Mes stats, § 6.1), mêmes doublons (une activité a le même identifiant dans l'export et dans la connexion : l'une ne reprend jamais l'autre).
 
 L'import de l'export reste, pour l'historique ancien et pour qui ne se connecte pas.
 
@@ -20,7 +20,7 @@ Section **Connexions** de Mon profil, qui devient :
     connecté :
     │ Strava        (3) Connecté · synchronisé le 9 déc. à 18:42     │
     │               (4) [Synchroniser]   (5) Déconnecter             │
-    │ (6) 2 activités : 1 rattachée à une séance du plan, 1 hors plan │
+    │ (6) 2 séances hors plan ajoutées : associe-les depuis le Calendrier │
 ```
 
 | N° | Élément | Contenu |
@@ -30,7 +30,7 @@ Section **Connexions** de Mon profil, qui devient :
 | 3 | État | « Connecté · synchronisé le … » ; « Connecté · jamais synchronisé » ; « Connexion expirée : reconnecte Strava. » (en Alerte, avec « Connecter ») |
 | 4 | Synchroniser | Bouton secondaire ; « Synchronisation… » pendant l'appel |
 | 5 | Déconnecter | Lien (action mineure) ; confirmation « Déconnecter Strava ? Les séances déjà reçues restent. » |
-| 6 | Bilan | Après une synchronisation : le même bilan que l'import (nouvelles, rattachées, ignorées) ; « Rien de nouveau. » sinon |
+| 6 | Bilan | Après une synchronisation : le même bilan que l'import (nouvelles, ignorées) ; « Rien de nouveau. » sinon |
 
 Mes stats garde son bouton « Importer » ; quand Strava est connecté, une ligne discrète sous le titre : « Synchronisé avec Strava le 9 déc. à 18:42 ».
 
@@ -49,7 +49,7 @@ Refus ou annulation sur Strava : « Connexion à Strava annulée. » ; permissio
 
 **Fenêtre** : les activités commencées depuis la dernière synchronisation, moins deux jours (une activité envoyée en retard par la montre) ; la première fois, depuis le dernier import de l'export, sinon les 30 derniers jours. Au plus 200 activités par synchronisation ; au-delà, la suite vient à la synchronisation suivante.
 
-**Partage du travail** : la fonction `strava-synchro` renouvelle le jeton s'il a expiré, lit les activités chez Strava et rend une liste déjà mise au format d'une activité ; **le navigateur applique ensuite les règles de l'import** (même code que l'export : pratiques, doublons, rattachement, séance hors plan) et enregistre.
+**Partage du travail** : la fonction `strava-synchro` renouvelle le jeton s'il a expiré, lit les activités chez Strava et rend une liste déjà mise au format d'une activité ; **le navigateur applique ensuite les règles de l'import** (même code que l'export : pratiques, doublons, séance hors plan) et enregistre.
 
 **Correspondances** :
 
@@ -77,8 +77,8 @@ Valeurs reprises : identifiant, date et heure de départ (heure locale), nom, te
 Tout ce qui arrive par la connexion est **marqué** (provenance `connexion`), pour pouvoir l'effacer sans toucher au reste. Effacer, c'est :
 
 - supprimer les activités de provenance `connexion` ;
-- supprimer les séances hors plan créées par la connexion, sauf si le coureur y a saisi un retour (effort, sensations, douleur, commentaire) : la séance reste alors, faite, sans réalisé ;
-- vider le réalisé des séances du plan **rempli par la connexion** (la séance reste faite) ; un réalisé saisi par le coureur n'est jamais touché.
+- supprimer les séances hors plan créées par la connexion (non associées), sauf si le coureur y a saisi un retour (effort, sensations, douleur, commentaire) : la séance reste alors, faite, sans réalisé ;
+- vider le réalisé des séances du plan **rempli par une séance associée venue de la connexion** (la séance reste faite) ; un réalisé saisi par le coureur n'est jamais touché.
 
 **Quand** : à la déconnexion ; quand l'accès est retiré depuis Strava (constaté à la synchronisation suivante) ; pour une activité supprimée sur Strava (§ 4) ; et pour tous les coureurs si Strava coupe l'accès de l'application, **dans les 30 jours** (commande prévue pour l'administrateur). Le coureur reçoit la confirmation : « Les données reçues de Strava sont effacées. »
 
@@ -122,7 +122,8 @@ Réponse fictive de `strava-synchro` : trois activités, une course de 10,2 km l
 | Retour avec un code | `strava-connexion` appelée une fois ; état « Connecté » ; une synchronisation suit |
 | Retour avec un jeton de contrôle différent | Rien n'est appelé ; « Connexion à Strava annulée. » |
 | Retour sans la permission de lecture | « Sans l'accès à tes activités, rien ne peut être synchronisé. » |
-| « Synchroniser » | Bilan « 3 activités : 1 rattachée à une séance du plan, 1 hors plan, 1 ignorée » ; la séance du 15 octobre est faite, 10,2 km ; cadence enregistrée 170 ; provenance `connexion` |
+| « Synchroniser » | Bilan « 3 activités : 2 nouvelles, 1 ignorée » ; deux séances hors plan (15 et 17 octobre), cadence enregistrée 170, provenance `connexion` ; la séance du plan du 15 octobre montre « Séance du jour hors plan : 10,2 km · Associer › » |
+| Toucher « Associer » | La séance du 15 octobre est faite, 10,2 km, réalisé de provenance `connexion` ; la séance hors plan du 15 octobre a disparu |
 | « Synchroniser » une deuxième fois, même réponse | « Rien de nouveau. » ; aucune ligne ajoutée |
 | Activité déjà importée par l'export (même identifiant) | Ignorée comme doublon |
 | Ouverture d'une page, synchronisée il y a moins d'une heure | Aucun appel |
@@ -142,3 +143,4 @@ Réponse fictive de `strava-synchro` : trois activités, une course de 10,2 km l
 1. **IA et données Strava** (10 déc. 2026) : écrire à Strava (adresse développeurs) pour obtenir l'accord écrit ; construire en attendant, avec les exclusions du § 7.
 2. **Bouton de Strava** (10 déc. 2026) : le bouton officiel « Connect with Strava », seule exception au panneau des boutons.
 3. **Conservation** (12 déc. 2026) : séances reçues gardées, risque accepté ; tout ce qui vient de Strava est marqué et effaçable (§ 5 bis).
+4. **Association proposée** (12 déc. 2026) : rien n'est rempli tout seul ; chaque activité devient une séance hors plan, visible et comptée partout, associée d'un toucher à la séance du plan ; même règle pour l'import de l'export.
