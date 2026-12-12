@@ -1,6 +1,6 @@
 # Connexion Strava · spécification fonctionnelle
 
-Version 0.4 · 12 décembre 2026 · [Retour au sommaire](README.md) · Association proposée, comme pour l'export : chaque activité reçue devient une séance hors plan, associée d'un toucher à la séance du plan.
+Version 0.5 · 12 décembre 2026 · [Retour au sommaire](README.md) · Construite : évolution 062, fonctions `strava-connexion` et `strava-synchro`, composant `strava` ; l'effacement est fait par le navigateur.
 
 ## 1. Rôle
 
@@ -49,7 +49,7 @@ Refus ou annulation sur Strava : « Connexion à Strava annulée. » ; permissio
 
 **Fenêtre** : les activités commencées depuis la dernière synchronisation, moins deux jours (une activité envoyée en retard par la montre) ; la première fois, depuis le dernier import de l'export, sinon les 30 derniers jours. Au plus 200 activités par synchronisation ; au-delà, la suite vient à la synchronisation suivante.
 
-**Partage du travail** : la fonction `strava-synchro` renouvelle le jeton s'il a expiré, lit les activités chez Strava et rend une liste déjà mise au format d'une activité ; **le navigateur applique ensuite les règles de l'import** (même code que l'export : pratiques, doublons, séance hors plan) et enregistre.
+**Partage du travail** : la fonction `strava-synchro` renouvelle le jeton s'il a expiré, lit les activités chez Strava et rend une liste déjà mise au format d'une activité, avec les identifiants des activités des 30 derniers jours ; **le navigateur applique ensuite les règles de l'import** (même code que l'export : pratiques, doublons, cadence doublée, séance hors plan), enregistre et efface ce qui a été supprimé sur Strava. Une synchronisation à la fois : celle de l'ouverture et « Synchroniser » se rejoignent.
 
 **Correspondances** :
 
@@ -62,7 +62,7 @@ Refus ou annulation sur Strava : « Connexion à Strava annulée. » ; permissio
 | Randonnée (`Hike`) | randonnée |
 | Tout le reste (vélo, natation, renforcement…) | ignoré |
 
-Valeurs reprises : identifiant, date et heure de départ (heure locale), nom, temps de déplacement, distance, D+, FC moyenne et maximale, cadence moyenne (sous 120 : une seule jambe, doublée). **Meilleurs temps** (1 km, 5 km, 10 km, semi, marathon) : lus dans le détail de chaque nouvelle activité gardée (un appel de plus par activité).
+Valeurs reprises : identifiant, date et heure de départ (heure locale), nom, temps de déplacement, distance, D+, FC moyenne et maximale, cadence moyenne (sous 120 : une seule jambe, doublée). **Meilleurs temps** (1 km, 5 km, 10 km, 15 km, 20 km, semi, 30 km, marathon) : lus dans le détail de chaque nouvelle course ou trail (un appel de plus par activité, 60 au plus par synchronisation).
 
 **Activité supprimée sur Strava** : chaque synchronisation relit les 30 derniers jours ; une activité de provenance `connexion` qui n'y figure plus est effacée (§ 5 bis). **Activité modifiée** sur Strava : rien ne change dans le site (le coureur corrige la séance à la main).
 
@@ -74,7 +74,7 @@ Valeurs reprises : identifiant, date et heure de départ (heure locale), nom, te
 
 ## 5 bis. Effacement de ce qui vient de Strava
 
-Tout ce qui arrive par la connexion est **marqué** (provenance `connexion`), pour pouvoir l'effacer sans toucher au reste. Effacer, c'est :
+Tout ce qui arrive par la connexion est **marqué** (provenance `connexion`), pour pouvoir l'effacer sans toucher au reste. Un réalisé corrigé à la main devient « saisi » : il n'est plus effacé. Effacer, c'est :
 
 - supprimer les activités de provenance `connexion` ;
 - supprimer les séances hors plan créées par la connexion (non associées), sauf si le coureur y a saisi un retour (effort, sensations, douleur, commentaire) : la séance reste alors, faite, sans réalisé ;
@@ -84,14 +84,17 @@ Tout ce qui arrive par la connexion est **marqué** (provenance `connexion`), po
 
 ## 6. Données
 
-Évolution `060-connexion-strava.sql` ([modèle de données](modele-donnees.md)) :
+Évolution `062-connexion-strava.sql` ([modèle de données](modele-donnees.md)) :
 
 - Table **`connexions_strava`** (une ligne par utilisateur) : identifiant de l'athlète Strava, jeton d'accès, jeton de renouvellement, expiration, permissions accordées, date de la dernière synchronisation. Règles par ligne ; le navigateur ne lit que l'état (connecté, permissions, dernière synchronisation), jamais les jetons (droits par colonne) ; seules les fonctions écrivent.
 - `activites` : nouvelle colonne **`provenance`** (`export` par défaut, ou `connexion`).
 - `seances` : nouvelle colonne **`realise_provenance`** (`saisie` par défaut, `export` ou `connexion`), pour savoir quel réalisé effacer (§ 5 bis) ; une séance hors plan créée par la connexion a l'origine `import` et cette provenance.
+- Fonction SQL `effacer_donnees_strava(u, ids)`, réservée à la clé de service : le même effacement (§ 5 bis), pour l'administrateur (commande pour tous les coureurs en fin d'évolution). Le site, lui, efface depuis le navigateur.
 - Remise à zéro d'un compte pilote (Préparation, § 7.1) : efface aussi sa ligne de `connexions_strava`.
 
-**Fonctions Supabase** : `strava-connexion` (échange du code, déconnexion) et `strava-synchro` ; secrets `STRAVA_CLIENT_ID` et `STRAVA_CLIENT_SECRET`, jamais dans le dépôt.
+**Fonctions Supabase** : `strava-connexion` (échange du code, déconnexion) et `strava-synchro` ; secrets `STRAVA_CLIENT_ID` et `STRAVA_CLIENT_SECRET`, jamais dans le dépôt. L'identifiant de l'application (public) figure dans `composants/strava.js`.
+
+**Images officielles** (kit de Strava, non modifiées) dans `composants/images/strava/` : `connecter.svg` (« Connect with Strava », orange), `powered-by-blanc.svg` (thèmes sombres) et `powered-by-noir.svg` (thème blanc). Sans elles, le nom s'affiche à leur place.
 
 **À faire chez Strava** : créer l'application (site développeurs de Strava), domaine de retour = domaine du site ; capacité de départ : 1 athlète, portée à 10 sans examen depuis les réglages de l'API (niveau standard, abonnement Strava exigé du développeur ou de certains utilisateurs) ; au-delà de 10, demande à Strava, examinée à sa discrétion, sans délai garanti (Politique de l'API, § 3.3 et 3.6).
 
@@ -103,7 +106,8 @@ Accord de l'API Strava (9 octobre 2025) et Politique de l'API (1er juin 2026), �
 - **Montré à son seul propriétaire** : une donnée reçue de Strava ne s'affiche qu'au coureur lui-même. Sur le site partagé en lecture seule, une séance dont le réalisé vient de la connexion s'affiche **sans son réalisé** ; les activités ne sont jamais partagées (Mes stats ne l'est déjà pas).
 - **IA** : l'accord interdit l'entraînement de modèles avec les données Strava, et demande de **cesser tout usage dans un outil d'IA et d'obtenir l'accord écrit de Strava** avant de continuer. Décision : on écrit à Strava, et d'ici sa réponse **rien de ce qui vient de la connexion n'est envoyé à l'IA** :
   - séances de Mon plan (proposition, réadaptation, retour sur une séance) : une séance dont le réalisé vient de la connexion part **faite, sans son réalisé** ; le retour saisi par le coureur (effort, sensations, douleur, commentaire) part, il ne vient pas de Strava ;
-  - une séance hors plan créée par la connexion n'est pas envoyée ;
+  - une séance hors plan créée par la connexion n'est pas envoyée ; son analyse est refusée : « Les séances reçues de Strava ne sont pas envoyées à l'IA. » ;
+  - stratégie de course : l'entraînement des 12 dernières semaines est compté sans ce qui vient de la connexion ;
   - analyse de Mes stats : les valeurs envoyées sont calculées **sans** les activités de provenance `connexion` (la page, elle, les affiche toutes).
   Avec l'accord écrit de Strava, ces exclusions sont levées (une seule règle à retirer, dans un composant partagé).
 - **Marque** : le bouton officiel « Connect with Strava » (image fournie par Strava, non modifiée, 48 px de haut, version claire ou sombre selon le thème) et la mention « Powered by Strava » sous la section Connexions et en pied de Mes stats quand Strava est connecté. Seule exception au panneau des boutons (design, § 11), classe `mrt-strava` ; le contrôle « boutons » du banc l'accepte, et seulement elle.
@@ -127,15 +131,16 @@ Réponse fictive de `strava-synchro` : trois activités, une course de 10,2 km l
 | « Synchroniser » une deuxième fois, même réponse | « Rien de nouveau. » ; aucune ligne ajoutée |
 | Activité déjà importée par l'export (même identifiant) | Ignorée comme doublon |
 | Ouverture d'une page, synchronisée il y a moins d'une heure | Aucun appel |
+| Ouverture d'une page, synchronisée il y a trois heures | Une synchronisation, sans rien afficher |
 | Réponse « accès retiré » | « Connexion expirée : reconnecte Strava. » |
 | Réponse en panne | « Synchronisation impossible pour l'instant. » ; rien n'est enregistré |
 | « Déconnecter » puis confirmer | État « Non connecté » ; la séance du 15 octobre reste faite, sans réalisé ; la randonnée du 17 octobre (hors plan, sans retour saisi) est supprimée ; « Les données reçues de Strava sont effacées. » |
 | Séance du 15 octobre avec un réalisé saisi avant la synchronisation, puis « Déconnecter » | Son réalisé saisi reste intact |
 | Synchronisation où l'activité du 17 octobre n'est plus chez Strava | La randonnée du 17 octobre est supprimée |
 | Site partagé en lecture seule | La séance du 15 octobre s'affiche sans réalisé |
-| Lecture de `connexions_strava` depuis le navigateur | Les colonnes des jetons sont refusées |
-| Envoi à `proposer-seances` après la synchronisation | La séance du 15 octobre part faite, sans distance, durée, D+ ni FC ; la randonnée du 17 octobre n'est pas envoyée |
-| Envoi à `analyser-stats` | Les valeurs mensuelles d'octobre ne comptent ni les 10,2 km ni les 12 km reçus de Strava |
+| Lecture de `connexions_strava` depuis le navigateur | Les colonnes des jetons sont refusées (vérifié à la main dans Supabase : hors du banc) |
+| Envoi à `proposer-seances` après la synchronisation | La séance du 15 octobre part faite, sans son réalisé (distance, durée, D+ et FC réalisés) ; la randonnée du 17 octobre n'est pas envoyée |
+| Envoi à `analyser-stats` (avec une séance saisie de 8 km le 18 octobre) | Octobre : 18 km (8 saisis et les 10 prévus de la séance du 15), ni les 10,2 km ni les 12 km reçus de Strava |
 | Bouton « Connecter » | Image officielle de Strava, classe `mrt-strava` ; « Powered by Strava » affiché une fois connecté ; contrôle « boutons » au vert |
 
 ## 9. Décisions

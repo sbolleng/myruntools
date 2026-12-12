@@ -6,7 +6,8 @@
 //   mrtImport.feuille({ id, surFin })   la feuille « Importer mes activités » ; surFin({ ajoutees }) après un import
 //   mrtImport.lireZip(blob), lireCsv(texte), activitesDuCsv(texte), trace(octets, nom), meilleurs(t, d)   (banc d'essai)
 //   mrtImport.preparer(activites, existantes) → { bilan, nouvelles }
-//   mrtImport.dernierImport()           date du dernier import (Mon profil), ou null
+//   mrtImport.dernierImport()           date du dernier import de l'export (Mon profil), ou null
+//   mrtImport.enregistrer(prep, provenance)   séances hors plan et activités ('export' ou 'connexion' : connexion Strava, strava.js)
 (function () {
   const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const sb = () => window.mrtSupabase;
@@ -259,13 +260,14 @@
 
   // Enregistre : séances hors plan, puis les activités (rattachées à leur séance hors plan).
   // En cas de panne, les séances ajoutées sont retirées : rien ne reste à moitié.
-  async function enregistrer(prep) {
+  async function enregistrer(prep, provenance) {
+    provenance = provenance === 'connexion' ? 'connexion' : 'export';
     const seancesNeuves = prep.nouvelles.map(a => {
       const r = realise(a);
       return Object.assign({ id: uuid(), date: a.date, type: 'run', libelle: (a.nom || 'Course à pied').slice(0, 100), faite: true, origine: 'import',
-        duree_s: r.duree_reelle_s, distance_km: r.distance_reelle_km, denivele_m: r.denivele_reel_m }, r);
+        duree_s: r.duree_reelle_s, distance_km: r.distance_reelle_km, denivele_m: r.denivele_reel_m, realise_provenance: provenance }, r);
     });
-    const activites = prep.nouvelles.map((a, i) => ligneActivite(a, seancesNeuves[i].id));
+    const activites = prep.nouvelles.map((a, i) => Object.assign(ligneActivite(a, seancesNeuves[i].id), { provenance }));
     const ids = seancesNeuves.map(s => s.id);
     try {
       for (let i = 0; i < seancesNeuves.length; i += 200) { const { error } = await sb().from('seances').insert(seancesNeuves.slice(i, i + 200)); if (error) throw error; }
@@ -308,7 +310,7 @@
   }
 
   async function dernierImport() {
-    try { const { data } = await sb().from('activites').select('importe_le').order('importe_le', { ascending: false }).limit(1); return data && data[0] ? data[0].importe_le : null; } catch (e) { return null; }
+    try { const { data } = await sb().from('activites').select('importe_le').neq('provenance', 'connexion').order('importe_le', { ascending: false }).limit(1); return data && data[0] ? data[0].importe_le : null; } catch (e) { return null; }
   }
 
   // ----- La feuille « Importer mes activités »
@@ -362,5 +364,5 @@
   }
   const finTexte = r => pluriel(r.ajoutees, 'séance hors plan ajoutée', 'séances hors plan ajoutées') + (r.ajoutees ? ' : associe-' + (r.ajoutees > 1 ? 'les' : 'la') + ' à ton plan depuis le Calendrier.' : '.');
 
-  window.mrtImport = { feuille, lireZip, lireCsv, activitesDuCsv, trace, meilleurs, preparer, bilanTexte, finTexte, dernierImport, cadenceDouble, DISTANCES };
+  window.mrtImport = { feuille, lireZip, lireCsv, activitesDuCsv, trace, meilleurs, preparer, enregistrer, bilanTexte, finTexte, dernierImport, cadenceDouble, DISTANCES };
 })();

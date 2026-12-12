@@ -243,7 +243,7 @@
     const db = window.mrtSupabase;
     const [s, a, e, an] = await Promise.all([
       db.from('seances').select('*').eq('utilisateur', ctx.id).order('date'),
-      db.from('activites').select('id, seance, pratique, cadence, meilleurs, date'),
+      db.from('activites').select('id, seance, pratique, cadence, meilleurs, date, provenance'),
       db.from('profil_entrainement').select('*'),
       db.from('analyses_stats').select('*').order('cree', { ascending: false }).limit(1)
     ]);
@@ -265,13 +265,18 @@
     };
   }
 
+  const quandSynchro = v => { const d = new Date(v); return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
+
   async function page(el, ctx) {
     if (ctx.lectureSeule) { el.innerHTML = '<div class="card"><p class="st-vide">Les stats ne sont pas partagées.</p></div>'; return; }
-    let donnees = await lireTout(ctx);
+    let [donnees, strava] = await Promise.all([lireTout(ctx), window.mrtStrava ? window.mrtStrava.lire() : null]);
     let periode = PERIODES.some(p => p[0] === lire(CLE_PERIODE)) ? lire(CLE_PERIODE) : '12mois';
     let analyse = donnees.analyses[0] ? Object.assign({}, donnees.analyses[0], { texte: nettoyer(donnees.analyses[0].texte) }) : null, enCours = false, panne = false, reserve = false;
     const aujourdhui = () => new Date();
     const calc = () => calculer({ seances: donnees.seances, activites: donnees.activites, courses: ctx.courses, mesures: ctx.mesures, entrainement: donnees.entrainement, periode, aujourdhui: aujourdhui() });
+    // Ce qui part à l'IA : calculé sans ce qui vient de la connexion Strava (docs/module-strava-specification.md, § 7) ; la page, elle, montre tout.
+    const calcIA = () => calculer({ seances: window.mrtPourIA.seances(donnees.seances), activites: window.mrtPourIA.activites(donnees.activites), courses: ctx.courses, mesures: ctx.mesures,
+      entrainement: donnees.entrainement, periode, aujourdhui: aujourdhui() });
 
     const htmlAnalyse = () => {
       if (reserve || (!analyse && !enCours && !panne)) return '';
@@ -288,13 +293,15 @@
       el.innerHTML = '<div class="st-haut"><label class="st-periode"><span class="st-libelle">Période</span><select class="mrt-champ" data-periode>' +
         PERIODES.map(([v, l]) => '<option value="' + v + '"' + (v === periode ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
         '<button type="button" class="mrt-btn" data-importer>Importer</button></div>' +
+        (strava && strava.etat === 'connecte' && strava.derniere_synchro ? '<p class="st-synchro">Synchronisé avec Strava le ' + esc(quandSynchro(strava.derniere_synchro)) + '</p>' : '') +
         (message ? '<p class="st-info" role="status">' + esc(message) + '</p>' : '') +
         '<div class="st-zone-analyse">' + htmlAnalyse() + '</div>' +
         (r.vide ? '<div class="card"><p class="st-vide">Aucune séance faite pour l\'instant. Importe ton historique Strava ou note tes séances dans le Calendrier.</p>' +
           '<button type="button" class="mrt-btn is-principal" data-importer>Importer</button></div>' :
         '<div class="st-grille">' + t.meilleurs + t.estimes + t.allures + t.progression +
           '<div class="st-g" data-g="volume"></div><div class="st-g" data-g="dplus"></div><div class="st-g" data-g="allure"></div><div class="st-g" data-g="cadence"></div>' +
-          '<div class="st-g" data-g="efficience"></div>' + (r.specificite.masque ? '' : '<div class="st-g" data-g="specificite"></div>') + '</div>' + t.zones);
+          '<div class="st-g" data-g="efficience"></div>' + (r.specificite.masque ? '' : '<div class="st-g" data-g="specificite"></div>') + '</div>' + t.zones) + (window.mrtStrava ? window.mrtStrava.mentionHtml() : '');
+      if (window.mrtStrava) window.mrtStrava.secours(el);
       if (r.vide) return;
       const g = k => el.querySelector('[data-g="' + k + '"]');
       graphique(g('volume'), r, { champ: 'volume', titre: 'Volume mensuel', libelle: 'km', barres: true, fmt: v => virgule(v, 1) + ' km', fmtAxe: v => String(v), aide: AIDES.volume });
@@ -324,7 +331,7 @@
       majAnalyse();
       let res = null;
       try {
-        const { data, error } = await window.mrtSupabase.functions.invoke('analyser-stats', { body: { motif, periode, contexte: contexteIA(calc(), donnees.entrainement, periode) } });
+        const { data, error } = await window.mrtSupabase.functions.invoke('analyser-stats', { body: { motif, periode, contexte: contexteIA(calcIA(), donnees.entrainement, periode) } });
         let code = data && data.code;
         if (error && error.context && typeof error.context.json === 'function') { try { code = (await error.context.json()).code; } catch (x) { /* corps illisible */ } }
         if (code === 'reserve') reserve = true;
@@ -348,6 +355,8 @@
       } });
       else if (ev.target.closest('[data-profil]') && window.mrtProfil) window.mrtProfil.feuille({ etat: { id: ctx.id, mesures: ctx.mesures, courses: ctx.courses }, surFermer: async () => { donnees = await lireTout(ctx); dessiner(); } });
     });
+    // Synchronisation discrète de Strava (strava.js) qui a ajouté des séances : la page est relue.
+    window.addEventListener('mrt-strava', async e => { if (e.detail && e.detail.bilan) donnees = await lireTout(ctx); strava = window.mrtStrava.etat(); dessiner(); });
     dessiner();
     // Première visite d'un pilote avec des séances : une première analyse ; un compte non pilote est refusé sans frais (le bloc reste absent).
     if (!analyse && donnees.seances.some(s => s.type === 'run' && s.faite)) analyser('premiere');

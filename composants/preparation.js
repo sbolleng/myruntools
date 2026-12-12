@@ -36,6 +36,11 @@
   // Une séance faite compte avec son réalisé quand il est saisi, sinon avec le prévu (la séance elle-même n'est pas modifiée).
   const reel = s => (s && s.faite ? Object.assign({}, s, { duree_s: s.duree_reelle_s != null ? s.duree_reelle_s : s.duree_s,
     distance_km: s.distance_reelle_km != null ? s.distance_reelle_km : s.distance_km, denivele_m: s.denivele_reel_m != null ? s.denivele_reel_m : s.denivele_m }) : s);
+  // Réalisé changé à la main : il devient « saisi » (il ne s'efface plus avec ce qui vient de Strava, docs/module-strava-specification.md, § 5 bis).
+  const nb = v => (v == null || v === '' ? null : Number(v));
+  const realiseSaisi = (s, champs) => {
+    if (s && s.realise_provenance && s.realise_provenance !== 'saisie' && Object.keys(champs).some(k => nb(champs[k]) !== nb(s[k]))) champs.realise_provenance = 'saisie';
+  };
   // Allure moyenne en min/km (« 6'20"/km ») à partir de la durée en secondes ; vide sans durée ni distance.
   const allure = (sec, km) => { if (!(sec > 0 && km > 0)) return ''; const t = Math.round(sec / km); return Math.floor(t / 60) + '\'' + String(t % 60).padStart(2, '0') + '"/km'; };
   // Moyenne affichée sous le réalisé : allure à pied (min/km), vitesse à vélo (km/h) ; rien pour les autres séances.
@@ -684,6 +689,7 @@
       if (fcM !== null && fcX !== null && fcM > fcX) return void (m.textContent = 'La FC moyenne ne peut pas dépasser la FC max.');
       const brut = { duree_reelle_s: dureeR, distance_reelle_km: !sansDist && distR !== null ? Math.round(distR * 10) / 10 : null, denivele_reel_m: sansDist ? null : denivR, fc_moyenne: fcM, fc_max: fcX }, reelChamps = {};
       Object.keys(brut).forEach(k => { if (brut[k] !== null || s[k] != null) reelChamps[k] = brut[k]; });
+      realiseSaisi(s, reelChamps);
       const champs = Object.assign(lire(), reelChamps);
       if (!champs.ressenti) return void (m.textContent = 'Note ton effort perçu pour enregistrer la séance faite.');
       const jf = f.querySelector('[data-groupe="jour_fait"] [aria-pressed="true"]');
@@ -934,6 +940,7 @@
       }
       const reelChamps = {}, brut = { duree_reelle_s: faiteCochee ? dureeR : null, distance_reelle_km: faiteCochee && !sansDist && distR !== null ? Math.round(distR * 10) / 10 : null, denivele_reel_m: faiteCochee && !sansDist ? denivR : null, fc_moyenne: faiteCochee ? fcM : null, fc_max: faiteCochee ? fcX : null };
       Object.keys(brut).forEach(k => { if (brut[k] !== null || (s && s[k] != null)) reelChamps[k] = brut[k]; });
+      realiseSaisi(s, reelChamps);
       // Description : envoyée s'il y en a une (ou s'il y en avait une) : la base peut ne pas avoir sa colonne (évolution 043).
       const texte = f.description.value.trim(), descChamps = texte || (s && s.description) ? { description: texte || null } : {};
       // Séance passée saisie d'un coup : le réalisé est aussi le chiffre de la séance (comme une séance importée, sans plan) ; pas d'intensité (sauf natation et vélo).

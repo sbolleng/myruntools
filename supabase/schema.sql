@@ -212,6 +212,7 @@ create table seances (
   fc_max              smallint check (fc_max between 30 and 250),
   analyse_ia  text check (char_length(analyse_ia) <= 1500),                        -- analyse de la séance faite par l'IA (évolution 041)
   date_prevue date,                                                -- jour d'origine d'une séance déplacée
+  realise_provenance text not null default 'saisie' check (realise_provenance in ('saisie', 'export', 'connexion')),  -- évolution 062
   foreign key (utilisateur, course) references courses (utilisateur, id) on delete set null (course)
 );
 create index seances_utilisateur_date on seances (utilisateur, date);
@@ -250,10 +251,24 @@ create table activites (
   cadence     smallint check (cadence between 60 and 260),              -- pas par minute (deux jambes)
   meilleurs   jsonb,                                                    -- { "1000": secondes, "5000": …, "21097": … }
   seance      uuid references seances (id) on delete set null,
+  provenance  text not null default 'export' check (provenance in ('export', 'connexion')),  -- évolution 062
   importe_le  timestamptz not null default now(),
   unique (utilisateur, strava_id)
 );
 create index activites_utilisateur_date on activites (utilisateur, date);
+
+-- Connexion Strava (évolution 062) : jetons lisibles par les fonctions seulement ; fonction effacer_donnees_strava dans l'évolution.
+create table connexions_strava (
+  utilisateur      uuid primary key default auth.uid() references profils (id) on delete cascade,
+  athlete_id       bigint not null,
+  access_token     text,
+  refresh_token    text,
+  expire_le        timestamptz,
+  permissions      text check (char_length(permissions) <= 200),
+  etat             text not null default 'connecte' check (etat in ('connecte', 'expire')),
+  derniere_synchro timestamptz,
+  cree             timestamptz not null default now()
+);
 
 create table analyses_stats (
   id            uuid primary key default gen_random_uuid(),
@@ -495,6 +510,7 @@ alter table aliments         enable row level security;
 alter table repas_lignes     enable row level security;
 alter table sport_jour       enable row level security;
 alter table activites        enable row level security;
+alter table connexions_strava enable row level security;
 alter table analyses_stats   enable row level security;
 alter table usage_ia         enable row level security;
 
@@ -520,6 +536,10 @@ create policy "ses repas" on repas_lignes for all to authenticated
   using (utilisateur = (select auth.uid())) with check (utilisateur = (select auth.uid()));
 create policy "ses activités" on activites for all to authenticated
   using (utilisateur = (select auth.uid())) with check (utilisateur = (select auth.uid()));
+create policy "sa connexion Strava lue" on connexions_strava for select to authenticated
+  using (utilisateur = (select auth.uid()));
+revoke all on connexions_strava from anon, authenticated;
+grant select (utilisateur, athlete_id, permissions, etat, derniere_synchro, cree) on connexions_strava to authenticated;
 create policy "ses analyses" on analyses_stats for all to authenticated
   using (utilisateur = (select auth.uid())) with check (utilisateur = (select auth.uid()));
 create policy "son usage lu" on usage_ia for select to authenticated

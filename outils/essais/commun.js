@@ -92,7 +92,7 @@ function simulerBase(ctx, db) {
     // Fonctions Supabase (relais de recherche d'aliments) : db.relais(corps) rend { status, body } ; sans relais : absent (404).
     if (u.pathname.startsWith('/functions/v1/')) {
       if (req.method() === 'OPTIONS') return route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, body: 'ok' });
-      const r = db.relais ? db.relais(req.postDataJSON()) : { status: 404, body: { message: 'Function not found' } };
+      const r = db.relais ? db.relais(req.postDataJSON(), u.pathname.split('/').pop()) : { status: 404, body: { message: 'Function not found' } };
       return route.fulfill({ status: r.status, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(r.body) });
     }
     if (u.pathname.startsWith('/rest/v1/rpc/')) {
@@ -146,7 +146,9 @@ function simulerBase(ctx, db) {
     }
     const table = u.pathname.split('/').pop();
     const filtres = [...u.searchParams].filter(([k]) => !['select', 'order', 'limit', 'offset'].includes(k));
-    const lignes = (db[table] || []).filter(x => filtres.every(([k, v]) => String(x[k]) === v.replace(/^eq\./, '')));
+    // Filtres : eq. (et valeur nue), neq., in.(…)
+    const garde = (x, k, v) => (/^in\.\(/.test(v) ? v.slice(4, -1).split(',').includes(String(x[k])) : /^neq\./.test(v) ? String(x[k]) !== v.slice(4) : String(x[k]) === v.replace(/^eq\./, ''));
+    const lignes = (db[table] || []).filter(x => filtres.every(([k, v]) => garde(x, k, v)));
     const une = (req.headers()['accept'] || '').includes('vnd.pgrst.object');
     return route.fulfill({ contentType: 'application/json', body: JSON.stringify(une ? lignes[0] || null : lignes) });
   });

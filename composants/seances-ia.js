@@ -54,7 +54,10 @@
     return x && x.saison ? P.trajectoire(ctx, x.saison) : null;
   }
   const kmTxt = v => Math.round(v * 10) / 10;
+  // Rien de ce qui vient de la connexion Strava ne part à l'IA (docs/module-strava-specification.md, § 7 ; donnees.js, mrtPourIA).
+  const sansStrava = ctx => (window.mrtPourIA ? Object.assign({}, ctx, { seances: window.mrtPourIA.seances(ctx.seances || []) }) : ctx);
   function contexte(ctx, lundi) {
+    ctx = sansStrava(ctx);
     const ps = P.planSaison(ctx), pr = ctx.profil || {}, fin = addDays(lundi, 7 * BLOC - 1);
     const semaines = [];
     for (let i = 0; i < BLOC; i++) {
@@ -278,6 +281,8 @@
   // Contexte : la fiche de la séance et le retour de l'utilisateur (effort, sensations, douleur, commentaire), la phase du plan, la prochaine
   // course (sans son nom), le profil utile et les séances des 4 semaines d'avant avec leur retour. Rien n'est rangé dans « propositions ».
   function contexteAnalyse(ctx, s, pr) {
+    ctx = sansStrava(ctx);
+    if (window.mrtPourIA) s = window.mrtPourIA.seances([s])[0] || Object.assign({}, s, { duree_s: null, distance_km: null, denivele_m: null });
     const ps = P.planSaison(ctx), x = P.phaseDe(ps, lundiDe(s.date)), l = P.lireLibelle(s.libelle);
     const prochaine = ctx.courses.filter(c => c.statut === 'confirmee' && c.etat === 'a_venir' && c.date >= s.date).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
     const fiche = Object.assign({ date: s.date, jour: NOMS_JOURS[parse(s.date).getDay()], type: TYPES[s.type] || s.type, nom: l.nom, detail: l.detail || null,
@@ -299,6 +304,7 @@
   }
   // Rend { analyse, adapter } (le texte est rangé sur la séance), { reserve } (compte non pilote : rien à dire) ou { message }.
   async function analyser(ctx, s) {
+    if (s && s.origine === 'import' && s.realise_provenance === 'connexion') return { message: 'Les séances reçues de Strava ne sont pas envoyées à l\'IA.' };
     const c = Object.assign({ courses: [], seances: [], semaines: [] }, ctx);
     if (c.profil === undefined) { const { data } = await sb().from('profil_entrainement').select('*'); c.profil = (data && data[0]) || null; }
     const r = await appel({ mode: 'analyse', contexte: contexteAnalyse(c, s, c.profil) });
