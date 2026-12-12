@@ -1,6 +1,6 @@
 # Préférences · spécification fonctionnelle
 
-Version 1.18 · 28 novembre 2026 · [Retour au sommaire](README.md) · Nouveau réglage « Ton des textes » (coach proche, neutre ou exigeant), lu par les textes générés par l'IA.
+Version 1.19 · 12 décembre 2026 · [Retour au sommaire](README.md) · En un coup d'œil : plus de bloc Demain (il est dans Aujourd'hui) ; blocs Prochaine course, Nutrition, Dernière course.
 
 ## 1. Objet
 
@@ -54,7 +54,7 @@ Ton des textes (1)
 
 - Texte d'aide : « Coche les blocs à afficher (« Réorganiser » change leur ordre). »
 - Les blocs construits, chacun avec une case « affiché » ; les deux flèches dessinées n'apparaissent qu'après « Réorganiser » (qui devient « Terminé »), comme le Menu ; les blocs pas encore construits sur une ligne, « Bientôt : Pense-bête. », sans case ni flèches (gardés à la fin de la liste enregistrée : ils apparaîtront une fois construits ; jamais de bloc vide sur la page).
-- Par défaut : Prochaine course, D'ici là, Dernière course affichés. « Réinitialiser l'ordre » y revient.
+- Les blocs : Prochaine course, Nutrition (affiché quand le module est au menu), Dernière course (sinon un lien en bas de page) ; Demain fait partie d'Aujourd'hui, toujours en tête, qui ne se range pas. Par défaut : Prochaine course, Nutrition, puis le lien Dernière course. « Réinitialiser l'ordre » y revient.
 - « Revoir la découverte » (bouton à contour, sous la liste), une fois le bloc Découvrir MyRunTools rangé par « J'ai compris » : il revient sur En un coup d'œil.
 
 ## 4. Menu
@@ -130,4 +130,4 @@ Résultats attendus :
 - Site partagé en lecture seule : Thème, Ton des textes, Menu et Objectif principal affichent « Reviens à ton espace pour modifier tes réglages. » ; Partage et Compte restent utilisables.
 - Téléphone : la page tient dans la largeur de l'écran, sans défilement horizontal.
 - Menu : pas de choix de page de démarrage ; « à l'ouverture » sur la ligne En un coup d'œil ; le décocher : la mention passe sur Objectif.
-- En un coup d'œil, sous le Menu : texte d'aide « Coche les blocs à afficher sur la page En un coup d'œil (« Réorganiser » change leur ordre). » ; cinq blocs, Pense-bête « · bientôt », Nutrition construit (affiché quand le module est au menu) ; cocher Dernière course : « Enregistré », elle s'ajoute en fin d'Accueil.
+- En un coup d'œil, sous le Menu : texte d'aide « Coche les blocs à afficher sur la page En un coup d'œil (« Réorganiser » change leur ordre). » ; quatre blocs (Prochaine course, Nutrition, Dernière course, Pense-bête « · bientôt ») ; plus de Demain (il est dans Aujourd'hui) ; Nutrition construit (affiché quand le module est au menu) ; cocher Dernière course : « Enregistré », elle s'ajoute en fin de page.

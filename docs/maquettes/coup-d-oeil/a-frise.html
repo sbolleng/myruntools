@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Maquette A · En un coup d'œil · frise et deux repères</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<link rel="stylesheet" href="../../../composants/en-tete.css">
+<link rel="stylesheet" href="../../../composants/accueil.css">
+<link rel="stylesheet" href="maquette.css">
+<style>
+  /* A : le grand en-tête devient la frise de la saison ; dessous, deux repères : la prochaine course et le cap, chacun son J-n. */
+  .a-hero { padding: 1.5rem 2rem 1.4rem; border-bottom: 1px solid var(--border); }
+  .a-in { max-width: 896px; margin: 0 auto; }
+  .a-reperes { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 0.9rem; }
+  .a-rep { display: flex; flex-direction: column; gap: 0.2rem; color: var(--text); text-decoration: none; }
+  .a-rep.is-cap { text-align: right; align-items: flex-end; }
+  .a-j { font-family: 'Space Mono', monospace; font-size: 2.2rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.04em; color: var(--accent); margin: 0.15rem 0 0.1rem; }
+  .a-nom { font-size: var(--t-nom); font-weight: 600; }
+  .is-cap .a-nom { color: var(--accent); }
+  .a-info { font-size: var(--t-second); color: var(--muted); }
+  .a-chiffres { font-family: 'Space Mono', monospace; font-size: var(--t-second); color: var(--text); }
+  .a-chiffres em { font-style: normal; color: var(--accent); }
+  .a-fleche { display: inline-flex; align-items: center; gap: 0.3rem; }
+  .a-fleche .mrt-ico { width: 0.8rem; height: 0.8rem; color: var(--muted); }
+  .a-tete { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 0.4rem; }
+  .a-tete .mq-lib b { color: var(--text); font-weight: 400; }
+  .a-haut { display: flex; justify-content: flex-end; margin-bottom: 1rem; }
+  @media (max-width: 600px) {
+    .a-hero { padding: 0.9rem 0.8rem 1rem; }
+    .a-j { font-size: 1.7rem; }
+    .a-reperes { gap: 0.8rem; margin-top: 0.6rem; }
+    .a-nom { font-size: var(--t-texte); }
+    .a-info, .a-chiffres { font-size: var(--t-petit); }
+    .a-haut { margin: 0; }
+  }
+</style>
+<script src="maquette.js"></script>
+</head>
+<body class="t-bleu-orange avec-onglets">
+<header class="mq-barre" data-mq="barre"></header>
+<section class="a-hero">
+  <div class="a-in">
+    <h1 class="mrt-sr">En un coup d'œil</h1>
+    <div class="a-tete"><span></span><a class="mrt-lien" href="#">Ma saison<svg class="mrt-ico" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+    <div class="fr" data-mq="frise"></div>
+    <div class="a-reperes">
+      <a class="a-rep" href="#">
+        <span class="mq-lib">Prochaine course</span>
+        <span class="a-j">J-26</span>
+        <span class="a-nom">Trail du Lac</span>
+        <span class="a-info">dim. 15 nov. · 9 h · Mont-Clair</span>
+        <span class="a-chiffres">24 km · 650 m D+</span>
+        <span class="a-chiffres"><em>02:45:00</em></span>
+      </a>
+      <a class="a-rep is-cap" href="#">
+        <span class="mq-lib">Cap</span>
+        <span class="a-j">J-311</span>
+        <span class="a-nom">Trail des Crêtes</span>
+        <span class="a-info">sam. 28 août 2027</span>
+        <span class="a-chiffres">60 km · 3 500 m D+</span>
+        <span class="a-chiffres"><em>Finisher</em></span>
+      </a>
+    </div>
+  </div>
+</section>
+<main>
+  <div class="a-haut"><div class="mq-ajout" data-mq="ajout"></div></div>
+  <div class="mq-grille">
+    <div class="mq-col"><section data-mq="aujourdhui"></section></div>
+    <div class="mq-col"><section data-mq="nutrition"></section></div>
+  </div>
+  <div data-mq="pied"></div>
+</main>
+</body>
+</html>

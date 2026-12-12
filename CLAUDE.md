@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : fiche d'une course remise en ordre (Objectif 1.0 : distance, D+, D− et objectif en bandeau en tête de la fiche, lieu sous le titre, un seul interligne, météo réordonnée). Avant : association en cochant (Mes stats 0.7) ; Nutrition, poids de référence USDA.
+- Dernier lot : En un coup d'œil repensé, spécifié (profil de la saison au bas de l'en-tête, seul compte à rebours ; « Menu ▾ » sur téléphone ; Demain dans Aujourd'hui ; météo à J-15 ; spécification générale 0.51, design 0.58 ; maquettes `docs/maquettes/coup-d-oeil/`). Avant : fiche d'une course en bandeau (Objectif 1.0).
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
-- Prochaine étape : Connexion Strava (n° 34 : essai réel de l'association, lettre à Strava) ; FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).
+- Prochaine étape : construire En un coup d'œil repensé (n° 32) ; Connexion Strava (n° 34 : essai réel de l'association, lettre à Strava) ; FC et plan (n° 22).

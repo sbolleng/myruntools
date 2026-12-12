@@ -1,0 +1,90 @@
+/* ===== Maquettes « En un coup d'œil » repensé (déc. 2026) · données fictives du banc d'essai ===== */
+/* Reprend en-tete.css et accueil.css ; préfixe mq- pour ce qui n'existe pas encore sur le site. */
+body { margin: 0; padding-bottom: 0; }
+main { padding-top: 1.25rem; }
+
+/* --- Barre du haut : « Menu ▾ » à gauche (téléphone, et ordinateur dans la variante C), onglets au milieu (ordinateur), engrenage à droite --- */
+.mq-barre { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 1rem; padding: 0.5rem 2rem; background: var(--bg); border-bottom: 1px solid var(--border); }
+.mq-barre .mrt-gear { margin-left: auto; }
+.mq-app { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.mq-onglets { display: flex; margin: 0 auto; }
+.mq-onglets a { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.55rem 0.85rem; font-size: var(--t-second); font-weight: 500; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -0.55rem; padding-bottom: calc(0.55rem + 0.55rem - 2px); }
+.mq-onglets a.is-on { color: var(--accent); border-color: var(--accent); }
+.mq-onglets svg { width: 1.1em; height: 1.1em; }
+.mq-menu { padding: 0.35rem 0.9rem; }
+.mq-menu .mrt-ico { width: 0.8rem; height: 0.8rem; }
+.avec-onglets .mq-menu { display: none; }
+@media (max-width: 600px) {
+  .mq-barre { padding: 0.5rem 0.8rem; }
+  .mq-onglets, .mq-app { display: none; }
+  .avec-onglets .mq-menu { display: inline-flex; }
+  main { padding: 1rem 0.8rem 5.5rem; }
+}
+
+/* --- Barre d'ajout : en haut à droite sur ordinateur, collée en bas sur téléphone --- */
+.mq-ajout { display: flex; justify-content: flex-end; gap: 0.6rem; }
+.mq-ajout .mrt-btn { padding: 0.5rem 1.1rem; }
+.mq-ajout .mrt-ico { width: 0.85rem; height: 0.85rem; }
+@media (max-width: 600px) {
+  .mq-ajout { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding: 0.6rem 0.8rem 0.75rem; background: var(--bg); border-top: 1px solid var(--border); }
+  .mq-ajout .mrt-btn { flex: 1; padding: 0.65rem 0.5rem; }
+}
+
+/* --- Grille des blocs --- */
+.mq-grille { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; align-items: start; }
+.mq-col { display: grid; gap: 1rem; min-width: 0; }
+@media (max-width: 600px) { .mq-grille { grid-template-columns: minmax(0, 1fr); } }
+.ac-titre { margin-bottom: 0.75rem; }
+.mq-cpt { margin-left: 0.4rem; font-family: 'Space Mono', monospace; font-size: var(--t-petit); font-weight: 400; color: var(--muted); }
+
+/* --- Aujourd'hui : la liste à cocher, puis « Demain » sur une ligne, sous un filet --- */
+.mq-jour { display: flex; flex-direction: column; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.mq-jour li { display: flex; align-items: flex-start; gap: 0.65rem; }
+.mq-case { flex: none; width: 1.05rem; height: 1.05rem; margin-top: 0.1rem; border: 1.5px solid var(--muted); border-radius: 4px; }
+.mq-jour-corps { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.mq-jour-nom { font-size: var(--t-texte); color: var(--text); }
+.mq-jour-nom a { color: inherit; }
+.mq-jour-sous { font-size: var(--t-petit); color: var(--muted); }
+.mq-alerte { color: var(--red); text-decoration-color: var(--red); }
+.mq-demain { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: var(--t-second); color: var(--muted); }
+.mq-demain b { font-weight: 400; color: var(--text); }
+.mq-lib { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+/* --- Nutrition : calories et jauge sur une ligne, trois anneaux --- */
+.mq-kcal { display: flex; align-items: center; gap: 0.75rem; font-family: 'Space Mono', monospace; font-size: var(--t-second); color: var(--muted); white-space: nowrap; }
+.mq-kcal b { font-size: var(--t-nom); color: var(--accent); }
+.mq-jauge { flex: 1; height: 6px; border-radius: 3px; background: var(--case); overflow: hidden; }
+.mq-jauge span { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.mq-anneaux { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.85rem; text-align: center; }
+.mq-anneau { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
+.mq-anneau svg { width: 52px; height: 52px; }
+.mq-anneau small { font-size: var(--t-petit); color: var(--muted); }
+
+/* --- Lien bas de page et pied --- */
+.mq-pied { margin: 1.25rem 0 0; text-align: center; font-size: var(--t-petit); color: var(--muted); }
+.mq-pied a { color: var(--muted); }
+.mq-derniere { margin-top: 1rem; }
+
+/* --- Frise (variantes A et C) : une ligne de temps, l'avatar à aujourd'hui, un point par course --- */
+.fr { position: relative; height: 3.6rem; margin: 0 0.6rem; }
+.fr-ligne { position: absolute; left: 0; right: 0; bottom: 0.9rem; height: 3px; border-radius: 2px; background: var(--border); }
+.fr-fait { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--accent); }
+.fr-pt { position: absolute; bottom: calc(0.9rem + 1.5px); width: 10px; height: 10px; transform: translate(-50%, 50%); border-radius: 50%; background: var(--bg); border: 2px solid var(--muted); box-sizing: border-box; }
+.fr-pt.is-fait { width: 8px; height: 8px; background: var(--accent); border-color: var(--accent); }
+.fr-pt.is-obj { border-color: var(--accent); }
+.fr-pt.is-proch { width: 16px; height: 16px; border: 3px solid var(--accent); background: var(--bg); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+.fr-avatar { position: absolute; bottom: calc(0.9rem + 5px); width: 2rem; height: 2rem; transform: translateX(-50%); color: var(--accent); }
+.fr-drapeau { position: absolute; bottom: calc(0.9rem - 1px); width: 1.6rem; height: 2rem; transform: translateX(-3px); color: var(--accent); }
+.fr-date { position: absolute; top: 2.75rem; transform: translateX(-50%); font-family: 'Space Mono', monospace; font-size: var(--t-micro); color: var(--muted); white-space: nowrap; }
+.fr-date.is-fin { transform: translateX(-100%); }
+.fr-nom { position: absolute; top: 0.95rem; transform: translateX(-50%); font-size: var(--t-petit); color: var(--muted); white-space: nowrap; }
+@media (max-width: 600px) { .fr-date, .fr-nom { display: none; } .fr { margin: 0 0.4rem; } }
+
+/* --- Menu ouvert (planche de détails) --- */
+.mq-liste { top: 100%; left: 0.8rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+.mq-liste a { text-decoration: none; }
+.mq-liste .is-on { color: var(--accent); font-weight: 600; }
+.mq-liste hr { margin: 0.35rem 0; border: 0; border-top: 1px solid var(--border); }
+.mq-plus { color: var(--muted) !important; }
+.mq-voile { position: fixed; inset: 0; z-index: 6; background: rgba(0,0,0,.45); }
+.mq-barre { z-index: 7; }
