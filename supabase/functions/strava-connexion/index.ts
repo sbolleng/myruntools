@@ -26,7 +26,13 @@ const lecture = p => /(^|,)activity:read_all(,|$)/.test(String(p || '')) || /(^|
 async function jetons(corps) {
   const r = await fetch(JETON, { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(Object.assign({ client_id: Deno.env.get('STRAVA_CLIENT_ID'), client_secret: Deno.env.get('STRAVA_CLIENT_SECRET') }, corps)) });
-  if (!r.ok) return null;
+  if (!r.ok) {
+    // Réponse de Strava, sans secret (ex. { resource: 'Application', field: 'client_secret', code: 'invalid' }), lisible dans les Logs.
+    let detail = null;
+    try { detail = await r.json(); } catch (e) { /* corps illisible */ }
+    console.error('Strava refuse : ' + r.status + ' ' + JSON.stringify(detail));
+    return { refus: r.status, erreurs: (detail && detail.errors) || null };
+  }
   return r.json();
 }
 
@@ -46,7 +52,7 @@ Deno.serve(async req => {
     if (!code) return repondre(400, { message: 'code manquant' });
     if (!lecture(corps.permissions)) return repondre(400, { code: 'permission' });
     const t = await jetons({ code, grant_type: 'authorization_code' });
-    if (!t || !t.access_token || !t.athlete) return repondre(502, { code: 'strava' });
+    if (!t || !t.access_token || !t.athlete) return repondre(502, { code: 'strava', refus: t && t.refus, erreurs: t && t.erreurs });
     const { error } = await sb.from('connexions_strava').upsert({
       utilisateur: user.id, athlete_id: t.athlete.id, access_token: t.access_token, refresh_token: t.refresh_token,
       expire_le: new Date(t.expires_at * 1000).toISOString(), permissions: String(corps.permissions).slice(0, 200), etat: 'connecte'
