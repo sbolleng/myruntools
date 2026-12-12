@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Maquettes · En un coup d'œil · détails (menu, météo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<link rel="stylesheet" href="../../../composants/en-tete.css">
+<link rel="stylesheet" href="../../../composants/accueil.css">
+<link rel="stylesheet" href="../../../composants/meteo.css">
+<style>
+  body { font-size: 17px; padding: 1.5rem 2rem 2rem; }
+  .pl { display: grid; grid-template-columns: 390px 1fr; gap: 3rem; align-items: start; max-width: 1180px; }
+  .pl h2 { margin-bottom: 0.4rem; font-size: var(--t-nom); font-weight: 600; }
+  .pl p.leg { margin-bottom: 0.9rem; font-size: var(--t-second); color: var(--muted); line-height: 1.45; max-width: 46rem; }
+  iframe { width: 390px; height: 560px; border: 1px solid var(--border); border-radius: 18px; background: var(--bg); }
+  .duo { display: grid; grid-template-columns: repeat(2, 362px); gap: 2rem; }
+  .duo h3 { margin-bottom: 0.5rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .carte { width: 362px; padding: 0.8rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; }
+  .carte .nom { font-size: var(--t-nom); font-weight: 600; }
+  .carte .sous { margin: 0.15rem 0 0.7rem; font-size: var(--t-second); color: var(--muted); }
+  /* Après : un libellé à gauche (colonne commune), les valeurs à droite ; le même écart partout (0,3 rem), qu'une ligne passe à la ligne ou non. */
+  .apres .mt-lignes { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 0.75rem; row-gap: 0.3rem; align-items: baseline; }
+  .apres .mt-l { display: contents; }
+  .apres .mt-lib { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); line-height: 1.5; }
+  .apres .mt-vals { display: flex; flex-wrap: wrap; column-gap: 0.7rem; row-gap: 0.3rem; line-height: 1.5; }
+  .apres .mt-alt { display: block; font-size: var(--t-micro); }
+  .notes { margin-top: 1.2rem; font-size: var(--t-second); color: var(--muted); line-height: 1.5; max-width: 46rem; }
+  .notes li { margin-left: 1.1rem; margin-bottom: 0.25rem; }
+  .notes b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body class="t-bleu-orange">
+<div class="pl">
+  <div>
+    <h2>(40) Menu ouvert · téléphone</h2>
+    <p class="leg">« Menu ▾ » (bouton Menu du panneau) : la liste des modules, la page ouverte en Accent ; « Pour aller plus loin » devient une ligne en bas, « Ajouter des modules ».</p>
+    <iframe src="a-frise.html?menu=1" title="Menu ouvert"></iframe>
+  </div>
+  <div>
+    <h2>(41) Météo de la prochaine course : l'interligne</h2>
+    <p class="leg">Données du jeu d'essai Objectif (§ 5.4, le 20 oct., J-26). Avant : la première ligne passe à la ligne avec un écart de 0,1 rem, puis 0,2 rem avant « Au sommet » ; libellés en texte courant, valeurs qui ne s'alignent pas. Après : libellés en colonne (Space Mono, capitales, comme tous les libellés), valeurs alignées sur un même bord, un seul écart de 0,3 rem.</p>
+    <div class="duo">
+      <div>
+        <h3>Avant (en ligne)</h3>
+        <div class="carte">
+          <div class="nom">Trail du Lac</div><div class="sous">dim. 15 nov. · 9 h · Mont-Clair</div>
+          <div class="mt-meteo" id="avant"></div>
+        </div>
+      </div>
+      <div>
+        <h3>Après (proposé)</h3>
+        <div class="carte apres">
+          <div class="nom">Trail du Lac</div><div class="sous">dim. 15 nov. · 9 h · Mont-Clair</div>
+          <div class="mt-meteo" id="apres"></div>
+        </div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li><b>Quand</b> : sur En un coup d'œil, la météo n'apparaît qu'à partir de J-15 (la prévision) ; avant, « D'habitude » reste sur la page de la course. Une info de moins quand elle ne sert pas encore.</li>
+      <li><b>Où</b> : sous la prochaine course (A : sous son repère ; B : dans sa carte ; C : dans la bande « Ma saison »).</li>
+      <li><b>Même règle ailleurs</b> : tout libellé à gauche d'une valeur prend la colonne commune (fiche de la course comprise).</li>
+    </ul>
+  </div>
+</div>
+<script>
+  const ico = d => '<svg class="mt-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const GOUTTE = ico('M8 2.2c2.6 3 4 5 4 7a4 4 0 0 1-8 0c0-2 1.4-4 4-7z'), VENT = ico('M2 6h8.5a2 2 0 1 0-2-2M2 10h10a2 2 0 1 1-2 2M2 8h5');
+  const FLECHE = '<svg class="mt-fleche" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const vals = '<span class="mt-v">1° à 9°</span><span class="mt-v">' + GOUTTE + '3 jours sur 10</span><span class="mt-v">' + VENT + '15 km/h</span>';
+  // Avant : le HTML exact de meteo.js (tuile de la carte, sans prévision : « D'habitude », puis « Au sommet »).
+  document.getElementById('avant').innerHTML = '<a class="mt-tuile" href="#"><span class="mt-lignes"><p class="mt-l"><span class="mt-lib">D\'habitude</span> ' + vals + '</p>' +
+    '<p class="mt-l"><span class="mt-lib">Au sommet (1 450 m)</span> <span class="mt-v">−5° à 3°</span></p></span>' + FLECHE + '</a>';
+  // Après : libellé et valeurs séparés ; l'altitude du sommet sous son libellé.
+  document.getElementById('apres').innerHTML = '<a class="mt-tuile" href="#"><span class="mt-lignes"><p class="mt-l"><span class="mt-lib">D\'habitude</span><span class="mt-vals">' + vals + '</span></p>' +
+    '<p class="mt-l"><span class="mt-lib">Au sommet<span class="mt-alt">1 450 m</span></span><span class="mt-vals"><span class="mt-v">−5° à 3°</span></span></p></span>' + FLECHE + '</a>';
+</script>
+</body>
+</html>

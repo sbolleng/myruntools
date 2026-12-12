@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<title>Maquettes · En un coup d'œil · comparatif téléphone</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<link rel="stylesheet" href="../../../composants/en-tete.css">
+<style>
+  body { font-size: 17px; padding: 1.4rem 2rem 2rem; }
+  .rang { display: grid; grid-template-columns: repeat(4, 390px); gap: 2.2rem; }
+  h2 { font-size: var(--t-nom); font-weight: 600; } h2 b { color: var(--accent); }
+  p { margin: 0.3rem 0 0.8rem; min-height: 2.6rem; font-size: var(--t-second); color: var(--muted); line-height: 1.4; }
+  img { display: block; width: 390px; height: 844px; object-fit: cover; object-position: top; border: 1px solid var(--border); border-radius: 22px; }
+  iframe { width: 390px; height: 844px; border: 1px solid var(--border); border-radius: 22px; background: var(--bg); }
+</style>
+</head>
+<body class="t-bleu-orange">
+<div class="rang">
+  <div><h2>Actuel (en ligne)</h2><p>Même compte fictif, même jour (20 oct.) ; ici avec Premiers pas (profil incomplet), que A, B et C supposent fait.</p><img src="actuel-tel.png" alt="Page actuelle"></div>
+  <div><h2><b>A</b> · Frise et deux repères</h2><p>L'en-tête devient la frise de la saison ; la prochaine course et le cap, chacun son J-n.</p><iframe src="a-frise.html" title="A"></iframe></div>
+  <div><h2><b>B</b> · Profil de saison</h2><p>La saison en profil de course, un sommet par course ; deux cartes dessous.</p><iframe src="b-profil.html" title="B"></iframe></div>
+  <div><h2><b>C</b> · Aujourd'hui d'abord</h2><p>Ce qu'il y a à faire en premier ; la saison en bande compacte ; Nutrition resserrée.</p><iframe src="c-aujourdhui.html" title="C"></iframe></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Maquette C · En un coup d'œil · Aujourd'hui d'abord</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<link rel="stylesheet" href="../../../composants/en-tete.css">
+<link rel="stylesheet" href="../../../composants/accueil.css">
+<link rel="stylesheet" href="maquette.css">
+<style>
+  /* C : la page commence par ce qu'il y a à faire ; la saison en bande compacte dessous ; Nutrition resserrée (barres au lieu d'anneaux).
+     « Menu ▾ » aussi sur ordinateur : la même barre partout. */
+  .mq-barre .mq-app { position: absolute; left: 50%; transform: translateX(-50%); }
+  .c-bande { display: block; color: var(--text); text-decoration: none; }
+  .c-bouts { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+  .c-bout { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+  .c-bout.is-cap { text-align: right; align-items: flex-end; }
+  .c-l1 { display: flex; align-items: baseline; gap: 0.45rem; font-size: var(--t-texte); font-weight: 600; white-space: nowrap; }
+  .c-l1 b { font-family: 'Space Mono', monospace; font-size: var(--t-nom); color: var(--accent); }
+  .is-cap .c-l1 span { color: var(--accent); }
+  .c-l2 { font-size: var(--t-petit); color: var(--muted); }
+  .c-chif { font-family: 'Space Mono', monospace; color: var(--text); }
+  .c-bande .fr { height: 2.6rem; margin-bottom: -0.35rem; }
+  .c-bande .fr-date, .c-bande .fr-nom { display: none; }
+  /* Nutrition resserrée : trois barres fines. */
+  .c-macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; margin-top: 0.8rem; }
+  .c-macro { display: flex; flex-direction: column; gap: 0.25rem; }
+  .c-macro .mq-jauge { flex: none; height: 4px; }
+  .c-macro b { font-family: 'Space Mono', monospace; font-size: var(--t-second); font-weight: 400; color: var(--text); }
+  .c-macro small { font-size: var(--t-petit); color: var(--muted); }
+  .c-haut { display: flex; justify-content: flex-end; margin-bottom: 1rem; }
+  @media (max-width: 600px) { .c-haut { margin: 0; } }
+</style>
+<script src="maquette.js"></script>
+</head>
+<body class="t-bleu-orange">
+<header class="mq-barre" data-mq="barre" data-arg="1"></header>
+<main>
+  <h1 class="mrt-sr">En un coup d'œil</h1>
+  <div class="c-haut"><div class="mq-ajout" data-mq="ajout"></div></div>
+  <div class="mq-grille">
+    <div class="mq-col"><section data-mq="aujourdhui"></section></div>
+    <div class="mq-col">
+      <a class="ac-bloc c-bande" href="#">
+        <h2 class="ac-titre"><span>Ma saison</span></h2>
+        <div class="c-bouts">
+          <span class="c-bout"><span class="c-l1"><b>J-26</b><span>Trail du Lac</span></span><span class="c-l2">dim. 15 nov.</span><span class="c-l2 c-chif">24 km · 650 m D+</span></span>
+          <span class="c-bout is-cap"><span class="c-l1"><span>Trail des Crêtes</span><b>J-311</b></span><span class="c-l2">sam. 28 août 2027</span><span class="c-l2 c-chif">60 km · 3 500 m D+</span></span>
+        </div>
+        <div class="fr" data-mq="frise"></div>
+      </a>
+      <section class="ac-bloc">
+        <h2 class="ac-titre"><span>Nutrition</span><a class="mrt-lien" href="#">Détail<svg class="mrt-ico" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></h2>
+        <div class="mq-kcal"><span><b>350</b> / 2 117 kcal</span><span class="mq-jauge"><span style="width:16.5%"></span></span></div>
+        <div class="c-macros">
+          <span class="c-macro"><span class="mq-lib">Protéines</span><b>6 g</b><span class="mq-jauge"><span style="width:6%"></span></span><small>Reste 92 g</small></span>
+          <span class="c-macro"><span class="mq-lib">Glucides</span><b>76 g</b><span class="mq-jauge"><span style="width:29%"></span></span><small>Reste 189 g</small></span>
+          <span class="c-macro"><span class="mq-lib">Lipides</span><b>1 g</b><span class="mq-jauge"><span style="width:2%"></span></span><small>Reste 58 g</small></span>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div data-mq="pied"></div>
+</main>
+</body>
+</html>
