@@ -1,6 +1,6 @@
 # Nutrition · spécification fonctionnelle
 
-Version 1.57 · 11 décembre 2026 · [Retour au sommaire](README.md) · Unité d'office pour les aliments existants, cherchée dans Open Food Facts (§ 4.6).
+Version 1.58 · 12 décembre 2026 · [Retour au sommaire](README.md) · Pastille « + Unité » toujours visible, avec des noms proposés (§ 4.8).
 
 ## 1. Rôle
 
@@ -113,9 +113,9 @@ Numéros stables : 1 à 19 ceux de la première version (6 à 13 et 2 retirés),
 | 49 | Section Activité | « ACTIVITÉ » et son « + » | En fin de journal, après Soir, détachée des repas (un espace et un filet plein de 2 px avant elle) | Le « + » ouvre la saisie d'une séance (feuille) |
 | 50 | Ligne de séance | « Footing · Course à pied · 1 h · 10 km » | Section 49 | Une séance du jour, avec sa case « faite » ; se touche (Modifier la séance, 51) |
 | 51 | Feuille Modifier | « Riz cuit » | Par-dessus la page | La feuille de saisie rapide (comme 47) : titre = nom de la ligne, croix ; quantité (−, champ, +) et repas en liste à choix unique (aliment), ou, pour une séance, l'écran de séance du Calendrier ; « Supprimer » à contour Alerte, poubelle, en fin de contenu ; « Enregistrer » collé en bas ; question « Supprimer cette ligne ? » (« … cette séance ? ») |
-| 52 | Choix de l'unité | « g · pièce · c. à café » | Étape 2 de l'ajout et feuille Modifier (51), sous la ligne de quantité (15) ; seulement pour un aliment donné pour 100 g qui a au moins une unité | Pastilles à choix unique, la même famille que les pastilles de repas |
-| 53 | Lien « Unités » | « Unités › » | Étape 2, sous la quantité, pour un aliment donné pour 100 g | Lien d'action (0,8 rem) ; ouvre le panneau des unités (54) |
-| 54 | Panneau des unités | « pièce · 75 g (✕) », « + Unité » | Écran de la feuille d'ajout, au-dessus du 53 revenu (« ‹ » pour revenir) | Lignes comme celles d'un aliment, champs `mrt-champ` Nom et Poids (g), bouton « Enregistrer l'unité » (`mrt-btn`) |
+| 52 | Choix de l'unité | « g · pièce · c. à café » | Étape 2 de l'ajout, sous la ligne de quantité (15), pour tout aliment donné pour 100 g, même sans unité ; feuille Modifier (51), seulement s'il a au moins une unité | Pastilles à choix unique, la même famille que les pastilles de repas |
+| 53 | Pastille « + Unité » | « + Unité » | Dernière pastille du choix de l'unité (52), pour un aliment donné pour 100 g | Pastille commune ; ouvre le panneau des unités (54) |
+| 54 | Panneau des unités | « pièce · 75 g (✕) », noms proposés (pièce, c. à café, c. à soupe), Nom et Poids | Écran de la feuille d'ajout, au-dessus du 53 revenu (« ‹ » pour revenir) | Lignes comme celles d'un aliment, champs `mrt-champ` Nom et Poids (g), bouton « Enregistrer l'unité » (`mrt-btn`) |
 | 48 | « + » d'un repas | Rond à droite de PETIT-DÉJ, MIDI, ENCAS, SOIR | Journal | Petit rond commun ; ouvre la feuille d'ajout sur ce repas |
 | 20 | Modifier le profil (retiré le 10 nov. 2026) | « Modifier » | En haut à droite de la carte 1 | `mrt-btn` ; ouvre la fenêtre du profil (§ 4.5) |
 | 21 | Profil du calcul | « Calculé pour F · 59 kg · 163 cm · sédentaire › » (H pour un homme) | Sous la phase, centré | Lien d'action (0,8 rem) ; ouvre la fenêtre du profil (§ 4.5) |
@@ -162,7 +162,7 @@ Un seul formulaire, à deux endroits ; le module Profil complet viendra plus tar
 - **Unités** (15, 52 à 54 ; 10 déc. 2026) : un aliment donné pour 100 g peut avoir des **unités**, chacune un nom et un poids en grammes (« pièce · 75 g », « c. à café · 5 g », six au plus, nom de 1 à 30 caractères, poids de 0,5 à 5 000 g). Le gramme est toujours là. Avec au moins une unité, les pastilles (52) offrent « g » et les unités ; l'unité ouverte d'office est la première de la liste, avec 1 pour quantité (en grammes : 100). Changer de pastille remet la quantité d'office (1 ou 100) et recalcule l'aperçu ; en unités, le pas est 0,5 et la quantité va de 0,1 à 50, avec dessous l'équivalent « = 160 g » ; le total doit rester de 1 à 5 000 g. Le pluriel ajoute « s » sauf si le nom finit par s, x ou z ; « c. à café » et « c. à soupe » ne prennent jamais de « s ». **Aucun poids n'est préchargé** : une unité vient d'Open Food Facts ou de l'utilisateur. Un aliment qui n'est pas donné pour 100 g (« 1 pièce » à X kcal) garde ses portions, sans unités.
 - **Unités d'Open Food Facts** : le relais lit `serving_size` (texte) et `serving_quantity` (grammes) et rend, en plus de `portionG`, une `unite` (nom, grammes) quand il peut la déduire sans rien inventer ; sinon rien, et le produit reste en grammes. Règles : sans poids entre 5 et 1 000 g, aucune unité ; « 1 mot (N g) » ou « N g (1 mot) » : unité « mot », N g ; « N g (k mots) », k entier de 2 à 12 : unité « mot », N ÷ k g (« 42 g (2 barres) » : barre, 21 g) ; un poids sans mot reconnu (« 110g ») : unité « portion », le poids de `serving_quantity` ; une fraction (« 1/2 barre »), des millilitres, ou un `serving_size` vide : aucune unité ; le nom est en minuscules, au singulier (« tranches » : « tranche »), puis **traduit** d'après la liste du relais : bar, barre ; slice, tranche ; piece, pièce ; serving et portion, portion ; cookie et biscuit, biscuit ; can et box, boîte ; bottle, bouteille ; glass, verre ; cup, tasse ; jar et pot, pot ; pack et packet, paquet ; bag et sachet, sachet ; egg, œuf ; tablespoon et tbsp, c. à soupe ; teaspoon et tsp, c. à café ; un mot absent de la liste reste tel que lu. À « Ajouter » d'un produit, l'unité est rangée avec l'aliment ; l'unité ouverte d'office est celle du produit.
 - **Unité d'office** (11 déc. 2026) : quand on ouvre un aliment donné pour 100 g **sans unité** (créé avant les unités, ou produit sans portion), la page cherche le même produit dans Open Food Facts (même nom et même marque, calories à 1 kcal près) ; si le produit a une unité (règles ci-dessus), elle est rangée avec l'aliment et l'aliment s'ouvre dans cette unité, tant que la quantité d'office n'a pas été touchée. Une seule tentative par aliment et par visite ; sans réponse ou sans produit identique, rien ne change.
-- **Saisir ses unités** (53, 54) : « Unités › » ouvre le panneau : liste des unités avec ✕ (supprimer ; les lignes déjà au journal gardent leur texte), puis Nom et Poids (g) et « Enregistrer l'unité » ; erreurs « Écris le nom de l'unité. », « Le poids doit être compris entre 0,5 et 5 000 g. », « Six unités au plus. » ; rien n'est écrit en cas d'erreur. **Aliment libre** : une case « Valeurs pour » à deux pastilles, « 1 portion » (d'office, comme avant) ou « 100 g » ; en « 100 g », la saisie propose une unité facultative (nom et poids), les suivantes se saisissent dans le panneau (54) ; calories, protéines, glucides et lipides se lisent alors pour 100 g.
+- **Saisir ses unités** (53, 54) : « + Unité » (53) ouvre le panneau : liste des unités avec ✕ (supprimer ; les lignes déjà au journal gardent leur texte), trois noms proposés d'un toucher (pièce, c. à café, c. à soupe ; ceux déjà pris disparaissent) qui remplissent le Nom, puis Nom et Poids (g) et « Enregistrer l'unité » ; erreurs « Écris le nom de l'unité. », « Le poids doit être compris entre 0,5 et 5 000 g. », « Six unités au plus. » ; rien n'est écrit en cas d'erreur. **Aliment libre** : une case « Valeurs pour » à deux pastilles, « 1 portion » (d'office, comme avant) ou « 100 g » ; en « 100 g », la saisie propose une unité facultative (nom et poids), les suivantes se saisissent dans le panneau (54) ; calories, protéines, glucides et lipides se lisent alors pour 100 g.
 - **Ligne au journal avec unité** (18, 51) : la ligne garde ce que l'utilisateur a saisi (« Kiwi · 2 pièces · 80 kcal », « Sucre · 1 c. à café · 20 kcal ») ; les calculs partent des grammes (quantité en portions = grammes ÷ 100, comme avant). « Modifier » rouvre l'unité saisie si l'aliment l'a encore, sinon le gramme (la quantité en grammes d'après la ligne) ; changer d'unité y fonctionne comme à l'ajout. Les lignes d'avant restent « 190 g » ou « 2 portions ».
 - **Ajout rapide** (14 à 16) : Récents (les 8 derniers aliments utilisés), Favoris, « + Aliment libre » (nom, portion, calories obligatoires ; protéines, glucides, lipides à 0 si vides ; étoile Favori en rond à droite du nom ; « Ajouter l'aliment »). Repas proposé d'après l'heure (avant 10 h petit-déj, avant 15 h midi, avant 18 h encas, sinon soir), changé en un toucher.
 - **Ajout en deux étapes** (47) : étape 1, la recherche et les listes (Récents, Favoris, Aliment libre) ; toucher un aliment ouvre l'étape 2 à la place, en blocs aérés : nom et calories, avec le Favori en rond étoile à droite (Accent quand il est coché) ; sous le libellé « Quantité », −, champ et + (ronds de taille commune), puis l'aperçu de la quantité saisie (« 180 kcal · P 2 g · G 40 g · L 1 g »), recalculé à chaque toucher ou frappe ; sous le libellé « Repas », les quatre pastilles ; « Ajouter · 180 kcal », le total dans le bouton ; un rond « ‹ » en haut à gauche revient à l'étape 1, recherche et résultats gardés ; après « Ajouter », retour à l'étape 1.
@@ -206,8 +206,8 @@ Plan retenu le 10 déc. 2026 ; schéma de l'étape 2 de l'ajout (téléphone ; s
 │      50 kcal / 100 g                                    │
 │ QUANTITÉ                                                │
 │  (−)  [ 2 ] pièces  (+)                                 │
-│  (52) ( g )(●pièce)( c. à café )                        │  ← 52 : seulement s'il y a des unités
-│  = 160 g                       (53) Unités ›            │  ← équivalent en grammes, discret
+│  (52) ( g )(●pièce)( c. à café )(53)( + Unité )         │  ← 53 : toujours là (aliment pour 100 g)
+│  = 160 g                                                │  ← équivalent en grammes, discret
 │  80 kcal · P 1 g · G 18 g · L 0 g                       │
 │ REPAS   ( Petit-déj ) ( Midi ) ( Encas ) ( Soir )       │
 │ [ Ajouter · 80 kcal ]                                   │
@@ -217,12 +217,13 @@ Plan retenu le 10 déc. 2026 ; schéma de l'étape 2 de l'ajout (téléphone ; s
 ┌ Unités de « Kiwi » ──────────────────────────────── (‹) ┐
 │  pièce · 75 g                                       (✕) │
 │  c. à café · 5 g                                    (✕) │
+│  ( pièce ) ( c. à café ) ( c. à soupe )   ← noms proposés│
 │  Nom [ pièce            ]   Poids (g) [ 75 ]            │
 │  [ Enregistrer l'unité ]                                │
 └─────────────────────────────────────────────────────────┘
 ```
 
-Ordre inchangé sur téléphone. Un aliment sans unité garde l'étape 2 actuelle : pas de pastilles (52), le lien « Unités › » (53) seul sous la quantité en grammes.
+Ordre inchangé sur téléphone. Un aliment sans unité montre « g » et « + Unité » (53) : l'unité se crée d'un toucher, sans chercher un lien caché.
 
 ## 5. Aliments : favoris, récents, saisie libre
 
