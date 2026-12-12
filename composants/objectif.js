@@ -335,8 +335,16 @@
   }
   // Heure de départ, « 7 h 30 » ; vide (ou date au mois seul) : rien, la date reste seule.
   const heureTxt = c => (c.date_approx || !c.heure ? '' : F.heure(c.heure));
-  // Distance (n° 9) : « 45 km · 2 100 m D+ · 2 100 m D− » ; le D− seulement s'il est connu.
-  const distanceFiche = c => [distance(c), c.dmoins != null ? nombre(c.dmoins) + ' m D−' : ''].filter(Boolean).join(' · ').replace(/ (m D|km)/g, '\u00a0$1');
+  // Chiffres de la course (n° 9) : distance, D+, D− et objectif (n° 11), en tête de la fiche, en grand, le libellé dessous ; chacun seulement s'il est connu.
+  // Milliers séparés d'une espace fine : en chasse fixe, l'espace ordinaire les écarte trop.
+  const chiffre = (v, unite, lib, suite = '', cls = '') => '<div class="pc-ch' + cls + '"><b class="pc-ch-v">' + v + (unite ? '<span class="pc-ch-u"> ' + unite + '</span>' : '') + '</b>' +
+    '<span class="ob-lib">' + lib + '</span>' + suite + '</div>';
+  function chiffresHtml(c) {
+    const n = x => esc(nombre(x)).replace(/\u00a0/g, '\u202f');
+    const html = (c.distance != null ? chiffre(n(c.distance), 'km', 'Distance') : '') + (c.dplus != null ? chiffre(n(c.dplus), 'm', 'D+') : '') +
+      (c.dmoins != null ? chiffre(n(c.dmoins), 'm', 'D−') : '') + (c.objectif ? chiffre(esc(c.objectif), '', 'Objectif', precisions(c), ' is-obj') : '');
+    return html ? '<div class="pc-chiffres">' + html + '</div>' : '';
+  }
 
   // Logistique (spécification Logistique) : logements, trajets, matos, total ; jamais en lecture seule (partage). Sans le composant : le texte seul.
   const logistiqueHtml = (c, edition) => (!edition ? '' : window.mrtLogistique ? window.mrtLogistique.html(c) : cellule('Logistique', texte(c.logistique)));
@@ -464,7 +472,8 @@
     el.innerHTML = barre(true) +
       '<p class="pc-sur"><span class="ob-role ' + classeRole(c) + '">' + libelle(c) + '</span>' + (rang ? ' <span class="ob-lib">· Étape ' + rang + ' sur ' + etapes.length + '</span>' : '') + '</p>' +
       '<div class="pc-haut"><h2 class="pc-titre">' + nomHtml(c) + '</h2></div>' +
-      (c.formatLibelle ? '<p class="pc-info">' + esc(c.formatLibelle) + '</p>' : '') +
+      // Sous le titre : le format, puis le lieu (n° 33), lien vers la carte.
+      (c.formatLibelle || c.lieu ? '<p class="pc-info">' + [c.formatLibelle ? esc(c.formatLibelle) : '', lieuHtml(c)].filter(Boolean).join(' · ') + '</p>' : '') +
       (autres.length ? '<p class="pc-groupe">' + esc(c.groupe_options) + ' · ' + (autres.length > 1 ? 'autres options' : 'autre option') + ' : ' +
         autres.map(x => '<a href="' + pageCourse(x) + '">' + esc(nom(x)) + '</a>').join(', ') + '</p>' : '') +
       (liensHaut.length ? '<p class="pc-liens-haut">' + liensHaut.join('') + '</p>' : '') +
@@ -472,18 +481,16 @@
       (edition && (retenable || marquable) ? '<div class="pc-actions">' +
         (retenable ? '<button type="button" class="mrt-btn" data-ob="retenir">Retenir cette course</button>' : '') +
         (marquable ? '<button type="button" class="mrt-btn" data-ob="marquer">Marquer comme courue</button>' : '') + '</div>' : '') +
-      // La fiche (n° 22) : lieu, date et heure, compteur, résultats en direct, distance, objectif, dossard ; « À propos de la course » (n° 18)
-      // repliée dans le même cadre, le site officiel à sa droite.
+      // La fiche (n° 22) : les chiffres de la course en tête, puis le jour J (date et heure, compteur, résultats en direct, météo) et l'inscription ;
+      // « À propos de la course » (n° 18) repliée dans le même cadre, sous un filet, le site officiel à sa droite. Les ronds (agenda, prévisions) à droite.
       '<div class="ob-lignes pc-fiche">' +
-        (c.lieu ? ligne('Lieu', lieuHtml(c)) : '') +
+        chiffresHtml(c) +
         ligne('Date / heure', '<span class="pc-datelig"><span class="ob-val">' + esc([dateLongue(c, true), heureTxt(c)].filter(Boolean).join(' · ')) + '</span>' +
           (c.date && !c.date_approx ? '<button type="button" class="mrt-rond" data-ob="agenda" aria-label="Ajouter à l\'agenda" title="Ajouter à l\'agenda">' + AGENDA + '</button>' : '') + '</span>') +
-        // Météo (§ 5.4) : juste sous la date, lue ensuite (meteo.js).
-        (window.mrtMeteo && window.mrtMeteo.possible(c) ? ligne('Météo', window.mrtMeteo.html(c)) : '') +
         (sansCompteur(c) || aFaire ? '' : ligne('Départ dans', compteurHtml(c))) +
         (enDirect ? ligne('Résultats', lienExterne(c.lien_resultats, 'En direct', 'is-direct')) : '') +
-        (distanceFiche(c) ? ligne('Distance', '<span class="ob-val">' + esc(distanceFiche(c)) + '</span>') : '') +
-        (c.objectif ? ligne('Objectif', '<span class="ob-cible">' + esc(c.objectif) + '</span>' + precisions(c)) : '') +
+        // Météo (§ 5.4) : sous le compteur, lue ensuite (meteo.js) ; sur téléphone, elle prend toute la largeur, sous son libellé.
+        (window.mrtMeteo && window.mrtMeteo.possible(c) ? '<div class="ob-ligne is-meteo"><span class="ob-lib">Météo</span>' + window.mrtMeteo.html(c) + '</div>' : '') +
         ligne('Inscription', dossardHtml(c, true)) +
         (c.description || officiel || montrerVides ? '<div class="pc-fiche-bas">' + cellule('À propos de la course', texte(c.description)) + officiel + '</div>' : '') +
       '</div>' +

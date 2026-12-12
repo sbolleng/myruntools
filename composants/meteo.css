@@ -7,10 +7,14 @@
 .mt-l { color: var(--text); }
 .mt-lib { color: var(--muted); }
 .mt-fiab { font-size: var(--t-petit); color: var(--muted); }
-/* Dans la fiche de la course : une ligne « Météo » comme les autres, sans filet ; « Heure par heure » repliée dessous. */
-.pc-fiche .mt-meteo { margin: 0; padding: 0; border: 0; }
-.mt-heures { margin-top: 0.2rem; }
-.mt-sommet { margin-top: 0.3rem; }
+/* Dans la fiche de la course : une ligne « Météo » comme les autres, à la taille de la fiche, sans filet ; « Heure par heure » repliée en dernier.
+   Un seul interligne entre toutes ses lignes (0,3 rem) ; le toucher de « Heure par heure » déborde sans grandir la ligne. */
+.pc-fiche .mt-meteo { gap: 0.3rem; margin: 0; padding: 0; font-size: inherit; border: 0; }
+.pc-fiche .mt-lignes { gap: 0.3rem; }
+.pc-fiche .mt-l { row-gap: 0.3rem; }
+.pc-fiche .mt-heures summary { position: relative; display: flex; width: max-content; min-height: 0; }
+.pc-fiche .mt-heures summary::after { content: ''; position: absolute; inset: -0.45rem -0.5rem; }
+.pc-fiche .mt-heures ul { gap: 0.3rem; margin-top: 0.3rem; }
 .mt-heures summary { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 2rem; color: var(--muted); cursor: pointer; list-style: none; }
 .mt-heures summary::-webkit-details-marker { display: none; }
 .mt-heures ul { display: flex; flex-direction: column; gap: 0.15rem; margin: 0.2rem 0 0; padding: 0; list-style: none; color: var(--text); }

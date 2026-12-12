@@ -41,7 +41,7 @@ module.exports = {
     // Enregistrer : la course est rangée, retour à la consultation mise à jour.
     await p.click('.fc-barre .fc-plein');
     await p.waitForSelector('.fc-fiche', { state: 'detached' }); await consultation(p);
-    await p.waitForFunction(() => /Ailleurs/.test(document.querySelector('.pc-fiche .pc-lieu').textContent));
+    await p.waitForFunction(() => /Ailleurs/.test(document.querySelector('.pc-info .pc-lieu').textContent));
     pb.push(egal(['PATCH', 'Ailleurs', 1], [d.ecritures[0].methode, d.ecritures[0].corps.lieu, await p.locator('.mc-voile').count()], 'Enregistrer : rangée, consultation mise à jour'));
     pb.push(egal([], erreurs, 'fiche, édition, erreurs JavaScript'));
     await ctx.close();

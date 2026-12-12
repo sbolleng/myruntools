@@ -100,7 +100,8 @@ const SCHEMA_RESUME = {
         }
       }
     },
-    eau_ml_h: { type: ['number', 'null'], description: 'Eau à boire par heure, en millilitres, si le texte la donne ; sinon null' },
+    // « Nombre ou null » en anyOf : la forme documentée des sorties structurées (un tableau de types n'en fait pas partie).
+    eau_ml_h: { anyOf: [{ type: 'number' }, { type: 'null' }], description: 'Eau à boire par heure, en millilitres, si le texte la donne ; sinon null' },
     glucides: { type: 'string', description: 'Le rythme des glucides en quelques mots (« 30 g toutes les 30 min »), 60 caractères au plus ; chaîne vide si le texte ne le donne pas' },
     consigne: { type: 'string', description: 'La consigne la plus importante du texte, à l\'impératif, 60 caractères au plus' }
   }

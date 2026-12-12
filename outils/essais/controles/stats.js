@@ -125,11 +125,17 @@ module.exports = {
     };
     db = jeu(hors);
     o = await ouvrir(nav, 'calendrier.html#semaines=2026-10-12', 1200, db, {}, PARIS);
-    await o.p.waitForSelector('[data-carte="s-plan"] + .as-prop');
-    pb.push(egal('Faite ce jour-là ? 12 km sur Strava Associer Non', (await o.p.textContent('[data-carte="s-plan"] + .as-prop')).trim(), 'association : question sous la séance du plan'));
-    pb.push(egal([true, 'Hors plan'], [(await o.p.textContent('[data-carte="s-imp"] .cal-carte-det')).startsWith('Strava'), (await o.p.textContent('[data-carte="s-imp"] .cal-carte-etat')).trim()], 'association : séance hors plan marquée « Strava », « Hors plan »'));
-    await o.p.click('[data-carte="s-plan"] + .as-prop [data-associer]');
-    await o.p.waitForFunction(() => !document.querySelector('.as-prop'));
+    await o.p.waitForSelector('[data-carte="s-imp"]');
+    pb.push(egal([0, true, 'Hors plan'], [await o.p.locator('.as-prop').count(), (await o.p.textContent('[data-carte="s-imp"] .cal-carte-det')).startsWith('Strava'), (await o.p.textContent('[data-carte="s-imp"] .cal-carte-etat')).trim()],
+      'association : aucune question sous les cartes ; séance hors plan marquée « Strava », « Hors plan »'));
+    // Cocher la séance du plan : « Ta séance sur Strava », la séance du jour choisie, le réalisé en lecture ; effort, Enregistrer.
+    await o.p.click('[data-carte="s-plan"] input[data-fait]');
+    await o.p.waitForSelector('.cal-feuille-retour .cal-strava:not([hidden]) .ps-choix.is-on');
+    pb.push(egal([2, 'Saisir à la main', '12', true], [await o.p.locator('.cal-strava .ps-choix').count(), (await o.p.textContent('.cal-strava .ps-choix:last-child .ps-choix-t')).trim(),
+      await o.p.inputValue('.cal-feuille-retour [name="distance_reelle"]'), await o.p.evaluate(() => document.querySelector('.cal-feuille-retour [name="distance_reelle"]').readOnly)], 'cocher : séance Strava proposée, réalisé en lecture'));
+    await o.p.fill('.cal-feuille-retour .cal-curseur', '4');
+    await o.p.click('.cal-feuille-retour .mc-pied .is-principal');
+    await o.p.waitForFunction(() => !document.querySelector('.cal-feuille-retour'));
     let pl = db.seances.find(x => x.id === 's-plan');
     pb.push(egal([true, 12, 3600, 60, 152, 'Bonnes jambes', false, 's-plan'], [pl.faite, pl.distance_reelle_km, pl.duree_reelle_s, pl.denivele_reel_m, pl.fc_moyenne, pl.commentaire,
       db.seances.some(x => x.id === 's-imp'), db.activites[0].seance], 'association : séance du plan remplie, séance hors plan supprimée, activité rattachée'));

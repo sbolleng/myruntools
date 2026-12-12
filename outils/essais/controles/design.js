@@ -208,12 +208,12 @@ module.exports = {
     const { db, id } = jeuObjectif(db0);
     const pb = [];
     const ECHELLE = ['10.4px', '11.2px', '12px', '12.8px', '13.6px', '16px'];
-    // Hors échelle permis : l'en-tête, le titre d'une page (1,4 à 2 rem) et les grands chiffres d'un résultat.
+    // Hors échelle permis : l'en-tête, la taille Titre (1,4 à 2 rem, variable selon l'écran : titre d'une page, chiffres de la fiche d'une course) et les grands chiffres d'un résultat.
     const tailles = p => p.evaluate(() => {
       const vu = new Set();
       document.querySelectorAll('main *, .mc-panneau *, .mrt-barre *, .mrt-nav *').forEach(e => {
         if (!e.getClientRects().length || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return;
-        if (e.closest('.mrt-header, .pc-titre, .pc-grand, .st-grand, .ac-grand, .nu-kcal-val, .gd-titre, .connexion h1, .ml h1, .leaflet-container')) return;
+        if (e.closest('.mrt-header, .pc-titre, .pc-ch-v, .pc-grand, .st-grand, .ac-grand, .nu-kcal-val, .gd-titre, .connexion h1, .ml h1, .leaflet-container')) return;
         vu.add(getComputedStyle(e).fontSize);
       });
       return [...vu].sort();

@@ -57,16 +57,25 @@ module.exports = {
     pb.push(egal([0, 0], [await p.locator('.mt-meteo .mt-fiab').count(), await p.locator('.mt-meteo p:has-text("habitude")').count()], 'la veille : la prévision seule, sans horodatage'));
     await ctx.close();
 
-    // Fiche de la course, le 9 nov. : ligne « Météo » sous « Départ dans », sans titre ; « Heure par heure » repliée (9 h, 10 h, 11 h).
+    // Fiche de la course, le 9 nov. : ligne « Météo » sous « Départ dans », sans titre ; « Heure par heure » repliée (9 h, 10 h, 11 h), en dernier.
     ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(1), 390, jeu(), {}, quand('2026-11-09T10:00:00+01:00')));
     await p.waitForSelector('.pc-fiche .mt-meteo .mt-l');
     const libs = await p.evaluate(() => [...document.querySelectorAll('.pc-fiche > .ob-ligne > .ob-lib')].map(x => x.textContent.trim()));
     pb.push(egal([true, true, 0, false, ['9 h [Couvert]4° [Pluie]10 % [Vent]20 km/h', '10 h [Couvert]4° [Pluie]40 % [Vent]20 km/h', '11 h [Couvert]4° [Pluie]10 % [Vent]20 km/h'], 1],
-      [libs.indexOf('Météo') === libs.indexOf('Date / heure') + 1, libs.indexOf('Départ dans') === libs.indexOf('Météo') + 1, await p.locator('.pc-fiche .mt-titre').count(), await p.evaluate(() => document.querySelector('.mt-heures').open),
+      [libs.indexOf('Départ dans') === libs.indexOf('Date / heure') + 1, libs.indexOf('Météo') === libs.indexOf('Départ dans') + 1, await p.locator('.pc-fiche .mt-titre').count(), await p.evaluate(() => document.querySelector('.mt-heures').open),
         await heures(p), await p.locator('.pc-fiche .mt-rond').count()],
-      'fiche : « Météo » juste sous la date, avant « Départ dans », sans titre ; « Heure par heure » repliée, une ligne par heure de la course'));
-    pb.push(egal([['Au sommet (1 450 m) −3° [Vent]45 km/h'], true], [await lu('.pc-fiche .mt-sommet p')(p), await p.evaluate(() => document.querySelector('.pc-fiche .mt-sommet').previousElementSibling.classList.contains('mt-heures'))],
-      'fiche : « Au sommet » sous « Heure par heure »'));
+      'fiche : « Météo » sous la date et « Départ dans », sans titre ; « Heure par heure » repliée, une ligne par heure de la course'));
+    pb.push(egal([['Au sommet (1 450 m) −3° [Vent]45 km/h'], true, true], [await lu('.pc-fiche p.mt-sommet')(p),
+      await p.evaluate(() => /^Prévue/.test(document.querySelector('.pc-fiche .mt-sommet').previousElementSibling.textContent)),
+      await p.evaluate(() => document.querySelector('.pc-fiche .mt-meteo').lastElementChild.classList.contains('mt-heures'))],
+      'fiche : « Au sommet » juste sous la prévision, « Heure par heure » en dernier'));
+    // Un seul interligne entre les lignes de la météo (0,3 rem), « Heure par heure » compris ; la ligne n'est pas grandie par le rond des prévisions.
+    pb.push(egal([true, true], await p.evaluate(() => {
+      const r = [...document.querySelectorAll('.pc-fiche .mt-l'), document.querySelector('.pc-fiche .mt-heures')].map(e => e.getBoundingClientRect());
+      const ecarts = r.slice(1).map((b, i) => Math.round(b.top - r[i].bottom));
+      const ligne = document.querySelector('.pc-fiche .is-meteo').getBoundingClientRect(), fin = r[r.length - 1].bottom;
+      return [ecarts.every(e => Math.abs(e - ecarts[0]) <= 1), Math.abs(ligne.bottom - fin) <= 1];
+    }), 'fiche : même interligne entre toutes les lignes de la météo, et la ligne s\'arrête à « Heure par heure »'));
     await p.click('.mt-heures summary');
     pb.push(egal([true, true, []], [await p.evaluate(() => document.querySelector('.mt-heures').open), await p.evaluate(() => [...document.querySelectorAll('.mt-heures li')].every(l => l.getBoundingClientRect().height < 30)), erreurs],
       'fiche : un toucher déplie l\'heure par heure, une ligne par heure sur téléphone ; pas d\'erreur'));
