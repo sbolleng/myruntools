@@ -159,7 +159,7 @@
   }
 
   // ----- Dessin -----
-  const ligne = (lib, html) => '<p class="mt-l">' + (lib ? '<span class="mt-lib">' + lib + '</span> ' : '') + html + '</p>';
+  const ligne = (lib, html, cls) => '<p class="mt-l' + (cls ? ' ' + cls : '') + '">' + (lib ? '<span class="mt-lib">' + lib + '</span> ' : '') + html + '</p>';
   const temps = (p, h) => (h ? esc(degres(p.temp)) + (p.ressenti != null && Math.round(p.ressenti) !== Math.round(p.temp) ? ' <span class="mt-disc">(ressenti ' + esc(degres(p.ressenti)) + ')</span>' : '') : esc(degres(p.min) + ' à ' + degres(p.max)));
   const pluieVent = (pluie, vent, rafales) => '<span class="mt-v">' + icoPluie + esc(pluie) + '</span><span class="mt-v">' + icoVent + esc(kmh(vent)) +
     (rafales ? ' <span class="mt-disc">rafales ' + Math.round(rafales) + '</span>' : '') + '</span>';
@@ -194,14 +194,13 @@
     // La ligne principale : soit « Prévue », soit « D'habitude » ; « Au sommet » toujours dessous.
     // Carte d'En un coup d'œil : la prévision sans son libellé (l'icône du ciel suffit).
     const principale = (P ? ligne(fiche ? 'Prévue' : '', textePrevu(P, h)) : '') + (!P && hab ? ligne('D\'habitude', texteHab(hab)) : '');
-    const ligneSommet = pointHaut && sHaut ? ligne('Au sommet (' + esc(F().nombre(pointHaut.alt)) + ' m)', P ? texteSommet(sHaut, null) : texteSommet(null, sHaut)) : '';
+    const ligneSommet = pointHaut && sHaut ? ligne('Au sommet (' + esc(F().nombre(pointHaut.alt)) + ' m)', P ? texteSommet(sHaut, null) : texteSommet(null, sHaut), 'mt-sommet') : '';
     const notes = (P ? tendance(c) : '') + (erreur ? '<p class="mt-fiab">Météo indisponible pour l\'instant</p>' : '');
     const ouvert = !!el.querySelector('.mt-heures[open]');
     // Sans titre, aux deux places (l'heure de départ est sur la ligne de la date, juste au-dessus) ; le rond des prévisions détaillées à droite.
-    // Fiche de la course : « Au sommet » sous « Heure par heure ».
+    // Fiche de la course : « Au sommet » juste sous la ligne principale, puis la tendance ; « Heure par heure » en dernier.
     const html = fiche
-      ? '<div class="mt-flex"><div class="mt-lignes">' + principale + notes + '</div>' + rond(c) + '</div>' + (P && P.heures && P.heures.length > 1 ? heureParHeure(P) : '') +
-        (ligneSommet ? '<div class="mt-lignes mt-sommet">' + ligneSommet + '</div>' : '')
+      ? '<div class="mt-flex"><div class="mt-lignes">' + principale + ligneSommet + notes + '</div>' + rond(c) + '</div>' + (P && P.heures && P.heures.length > 1 ? heureParHeure(P) : '')
       // Carte d'En un coup d'œil : une tuile, toute entière lien vers les prévisions détaillées ; le ciel et la température en grand.
       : '<a class="mt-tuile" href="' + esc(lienDetail(c)) + '" target="_blank" rel="noopener" title="Prévisions détaillées (meteoblue)"><span class="mt-lignes">' +
         (P ? '<p class="mt-l mt-grand"><span class="mt-v mt-ciel">' + icoCiel(P.ciel) + '<b>' + esc(degres(h ? P.temp : P.max)) + '</b></span>' +

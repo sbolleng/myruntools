@@ -90,9 +90,28 @@
 .pc-info, .pc-groupe { color: var(--muted); }
 .pc-groupe { margin-top: 0.3rem; font-size: var(--t-second); }
 /* Fiche : les lignes de la carte, dans un cadre comme elle (un bloc de données garde son cadre). */
-.pc-fiche { gap: 0.55rem; margin: 1.4rem 0 1.6rem; padding: var(--pad-cadre); font-size: var(--t-texte); color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.pc-fiche { gap: 0.75rem; margin: 1.4rem 0 1.6rem; padding: var(--pad-cadre); font-size: var(--t-texte); color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 .pc-fiche .ob-ligne { grid-template-columns: 6.6rem minmax(0, 1fr); }
 .pc-fiche .ob-cpt { font-size: var(--t-libelle); }
+/* Chiffres de la course (n° 9, 11) : en tête de la fiche, en grand (Space Mono 700, taille Titre), le libellé dessous, séparés d'un filet vertical ;
+   un filet les sépare du jour J. Téléphone : distance, D+ et D− sur une ligne, l'objectif sur la suivante. */
+.pc-chiffres { display: flex; flex-wrap: wrap; row-gap: 0.85rem; margin-bottom: 0.2rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.pc-ch { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; padding: 0.1rem 1.6rem; border-left: 1px solid var(--border); }
+.pc-ch:first-child { padding-left: 0; border-left: 0; }
+.pc-ch-v { font-family: 'Space Mono', monospace; font-size: var(--t-titre); font-weight: 700; line-height: 1.1; color: var(--text); white-space: nowrap; }
+.pc-ch-u { font-size: var(--t-texte); font-weight: 400; color: var(--muted); }
+.pc-ch.is-obj .pc-ch-v { color: var(--accent); }
+.pc-ch .pc-precisions { margin-top: 0; }
+@media (max-width: 600px) {
+  .pc-ch { flex: 1 1 0; padding: 0 0.7rem; }
+  .pc-ch.is-obj { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 0.7rem; padding: 0.85rem 0 0; border-left: 0; border-top: 1px solid var(--border); }
+  .pc-ch.is-obj:first-child { padding-top: 0; border-top: 0; }
+  .pc-ch.is-obj .pc-precisions { flex-basis: 100%; }
+  /* Météo : toute la largeur de la fiche, sous son libellé. */
+  .pc-fiche .ob-ligne.is-meteo { grid-template-columns: minmax(0, 1fr); row-gap: 0.3rem; }
+}
+/* Ronds de la fiche (agenda, prévisions) : à droite, sans grandir leur ligne. */
+.pc-fiche .ob-ligne .mrt-rond { margin: -0.3rem 0; }
 /* Course courue : Résultat et Montre (repliée) dans un cadre, comme la fiche d'une course à venir (B5). */
 .pc-resultats { margin: 1.4rem 0 1.6rem; padding: var(--pad-cadre); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 .pc-resultats > .pc-section:first-child { margin-top: 0; }
@@ -122,7 +141,7 @@ details.pc-section:not([open]) > summary { margin-bottom: 0; }
 .pc-fiche .pc-ext { font-size: inherit; }
 /* Description : repliée dans le cadre de la fiche, sous un filet. */
 /* Bas de la fiche : « À propos de la course » à gauche, le site officiel à droite, sur la même ligne. */
-.pc-fiche-bas { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; margin-top: 0.2rem; }
+.pc-fiche-bas { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; margin-top: 0.2rem; padding-top: 0.45rem; border-top: 1px solid var(--border); }
 /* Le texte déplié prend toute la largeur ; le lien se pose à droite du titre, sur la même ligne de base. */
 .pc-fiche-bas > .pc-cellule { grid-column: 1 / -1; grid-row: 1; }
 .pc-fiche-bas > .pc-officiel { grid-column: 2; grid-row: 1; justify-self: end; position: relative; z-index: 1; }
@@ -226,7 +245,7 @@ details.pc-section:not([open]) > summary { margin-bottom: 0; }
 }
 
 /* Date / heure d'une course à venir : le rond « Ajouter à l'agenda » à droite de la date. */
-.pc-datelig { display: flex; align-items: center; justify-content: flex-start; gap: 0.6rem; } /* le rond juste à droite de la date */
+.pc-datelig { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; } /* le rond à droite de la fiche, comme celui de la météo */
 .pc-datelig .mrt-rond .ob-ico { width: 0.95rem; height: 0.95rem; }
 @media (max-width: 600px) { .ob-carte .ob-role-plan { display: none; } } /* téléphone : le statut seul sur les cartes, pour tenir sur une ligne */
 /* Proposer une stratégie (Objectif, § 3.10) : ravitaillements (52), bouton (53), proposition (54) et « OK » (55), dans Parcours. */

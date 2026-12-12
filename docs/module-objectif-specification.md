@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 0.99 · 12 décembre 2026 · [Retour au sommaire](README.md) · Page d'une course : toutes les zones repliées à l'arrivée, quelle que soit la page d'origine et le jour.
+Version 1.0 · 12 décembre 2026 · [Retour au sommaire](README.md) · Page d'une course : les chiffres (distance, D+, D−, objectif) en bandeau en tête de la fiche, le lieu sous le titre, un seul interligne.
 
 ## 1. Rôle
 
@@ -117,18 +117,23 @@ Plan de page (option A, retenue le 31 oct. 2026 après essai de l'option B ; num
 │                                                  (5) ✎  (1) ×   │
 │ (2) OBJECTIF INTERMÉDIAIRE · ÉTAPE 3 SUR 6                        │
 │ (3) Course · Parcours                                            │
-│ (6) Format                                                       │
+│ (6) Format · (33) ⌖ Mont-Clair                                   │
 │ (7) Groupe · autres options : …                               │
 │ (29) S'inscrire ↗                                                │
 │ (8) [Retenir cette course]  [Marquer comme courue]               │
 │ ┌ (22) fiche ──────────────────────────────────────────────────┐ │
-│ │ (33) LIEU          ⌖ Mont-Clair                               │ │
-│ │ (34) DATE / HEURE  dim. 7 mars 2027 · 7 h 30                  │ │
+│ │ (9) 45 km   │ 2 100 m │ 2 100 m │ (11) 06:30:00               │ │
+│ │     DISTANCE│ D+      │ D−      │      OBJECTIF               │ │
+│ │                                 │      Sous 6 h 45 dans …     │ │
+│ │ ───────────────────────────────────────────────────────────── │ │
+│ │ (34) DATE / HEURE  dim. 7 mars 2027 · 7 h 30          (agenda)│ │
 │ │ (13) DÉPART DANS   [137 j][22 h][30 min][00 s]                │ │
 │ │ (31) RÉSULTATS     En direct ↗ (jour J)                       │ │
-│ │ (9)  DISTANCE      45 km · 2 100 m D+ · 2 100 m D−            │ │
-│ │ (11) OBJECTIF      06:30:00                                   │ │
-│ │ (12) INSCRIPTION       ● Inscrit · n° 1287                        │ │
+│ │ (75) MÉTÉO         Prévue ☁ 4° · 💧 40 % · 20 km/h    (nuage)│ │
+│ │                    Au sommet (1 450 m) −3° · 45 km/h          │ │
+│ │                    › Heure par heure                          │ │
+│ │ (12) INSCRIPTION   ● Inscrit · n° 1287                        │ │
+│ │ ───────────────────────────────────────────────────────────── │ │
 │ │ (18) › À PROPOS DE LA COURSE            (30) Site officiel ↗ │ │
 │ └───────────────────────────────────────────────────────────────┘ │
 │ ┌──────────────────────────────────────────────────────────────┐ │
@@ -147,20 +152,21 @@ Plan de page (option A, retenue le 31 oct. 2026 après essai de l'option B ; num
 | 2 | Rôle et rang | « Objectif · Étape 3 sur 6 » | Libellé ; rôle dans sa couleur (§ 3.1) |
 | 3 | Titre | Course · parcours | Seul titre de l'écran : Space Grotesk 700, Accent ; plus de flèche ↗ (4 remplacé par 30) |
 | 5 | Modifier | Crayon rond | Bouton rond, dans la barre du haut, à gauche de la croix ; absent en lecture seule |
-| 6 | Format | « Trail long » | Texte discret, sous le titre ; absent si vide (le lieu, la date et l'heure sont dans la fiche : 33, 34) |
+| 6 | Format | « Trail long » | Texte discret, sous le titre, suivi du lieu (33) après un point médian ; absent si vide (la date et l'heure sont dans la fiche : 34) |
 | 7 | Groupe d'options | Nom du groupe et liens vers les autres options | Option d'un groupe seulement |
 | 30 | Site officiel | « Site officiel ↗ » | Lien écrit en toutes lettres, nouvel onglet, en bas à droite de la fiche, sur la ligne de 18 ; seulement s'il est connu |
 | 29 | Inscription | « S'inscrire ↗ » | En tête, sous le format ; seulement si le site d'inscription est connu et que le dossard n'est pas à « Inscrit » ; en Alerte quand l'inscription est ouverte |
 | 8 | Actions | « Retenir cette course », « Marquer comme courue » | Boutons à contour (§ 3.7) |
-| 22 | Fiche | 33, 34, 13, 31, 9, 11, 12, puis 18 | Encadrée comme une carte ; libellé à gauche, valeur à droite ; une ligne sans valeur n'est pas affichée |
-| 33 | Lieu | « ⌖ Mont-Clair » | Première ligne de la fiche ; lien vers OpenStreetMap, nouvel onglet, sur les coordonnées si elles sont connues, sinon sur une recherche du nom ; absente si le lieu est vide |
-| 34 | Date / heure | « dim. 7 mars 2027 · 7 h 30 » | Heure vide (ou date au mois seul) : la date seule, sans tiret |
+| 22 | Fiche | Les chiffres (9, 11) en bandeau, un filet, puis 34, 13, 31, 75, 12, un filet, puis 18 | Encadrée comme une carte ; libellé à gauche, valeur à droite ; une ligne sans valeur n'est pas affichée. Un seul rythme : 0,75 rem entre deux lignes, 0,3 rem entre les lignes d'un même groupe (météo) ; les ronds (agenda, prévisions détaillées) à droite de la fiche, sans grandir leur ligne |
+| 33 | Lieu | « ⌖ Mont-Clair » | Sous le titre, après le format (6), en Texte discret, souligné ; lien vers OpenStreetMap, nouvel onglet, sur les coordonnées si elles sont connues, sinon sur une recherche du nom ; absent si le lieu est vide |
+| 34 | Date / heure | « dim. 7 mars 2027 · 7 h 30 » | Première ligne sous les chiffres ; heure vide (ou date au mois seul) : la date seule, sans tiret ; le rond « Ajouter à l'agenda » à droite de la fiche |
 | 13 | Départ dans | Compte à rebours (§ 5.1) | Quatre cases, j, h, min, s ; pas pour une option au mois seul |
 | 31 | Résultats en direct | Libellé RÉSULTATS, valeur « En direct ↗ » | Le jour de la course seulement, si le lien est connu ; ensuite, rien : le résultat est dans le Palmarès et dans la consultation de la course courue (§ 3.8) |
-| 9 | Distance | « 45 km · 2 100 m D+ · 2 100 m D− » | Valeur en Texte ; D− seulement s'il est connu (l'ancienne ligne D− (10) disparaît) |
-| 11 | Objectif | « 06:30:00 », dessous « Sous 6 h 45 dans tous les cas. » | Valeur en Accent, comme sur la carte ; dessous, les précisions de l'objectif, en Petit, Texte discret (depuis le 6 nov. 2026) |
+| 9 | Chiffres de la course | « 45 km » DISTANCE, « 2 100 m » D+, « 2 100 m » D− | En tête de la fiche, en bandeau : chaque chiffre en Space Mono 700, taille Titre, l'unité en Texte discret, le libellé dessous ; séparés d'un filet vertical ; chacun seulement s'il est connu (sans trou) ; milliers séparés d'une espace fine. Téléphone : les trois sur une ligne, l'objectif sur la suivante, sous un filet. Un filet sépare le bandeau du reste de la fiche ; sans aucun chiffre ni objectif, pas de bandeau |
+| 11 | Objectif | « 06:30:00 », dessous « Sous 6 h 45 dans tous les cas. » | Dernier du bandeau (9), même taille, en Accent ; libellé OBJECTIF dessous, puis les précisions de l'objectif, en Petit, Texte discret |
+| 75 | Météo | Ligne principale, « Au sommet », la tendance, « Heure par heure » | Sous le compte à rebours (13) ; à la taille de la fiche ; voir § 5.4. Téléphone : sous son libellé, sur toute la largeur de la fiche |
 | 12 | Inscription | Point et état (§ 3.5) | Le seul endroit de la page où l'état est écrit ; sur la page, sans lien (l'inscription passe par 29) |
-| 18 | À propos de la course | La description : quelques infos sur la course | En bas de la fiche, sous l'Inscription, sans filet ; titre en libellé (Space Mono, capitales, discret), comme INSCRIPTION, sur la même ligne de base que 30 ; dépliée, elle prend toute la largeur de la fiche ; repliée à l'ouverture ; absente si vide |
+| 18 | À propos de la course | La description : quelques infos sur la course | En bas de la fiche, sous l'Inscription, après un filet ; titre en libellé (Space Mono, capitales, discret), comme INSCRIPTION, sur la même ligne de base que 30 ; dépliée, elle prend toute la largeur de la fiche ; repliée à l'ouverture ; absente si vide |
 | 25 | Parcours | Carte (26), profil (32), téléchargement (27), puis la stratégie (16) | Zone du cadre des textes, **repliée à l'arrivée** comme toutes les autres (renseignée ou non, depuis n'importe quelle page, le jour J comme les autres jours : décidé le 12 déc. 2026) ; elle se déplie d'un toucher et garde son état tant qu'on reste sur la course (import d'un tracé, stratégie rangée) ; le titre « Parcours » remplace « Stratégie ou enchaînement » ; sans GPX : « Importer un GPX » (28) au-dessus de la stratégie, sauf en lecture seule ; sans GPX ni stratégie en lecture seule : absent |
 | 26 | Carte du tracé | Tracé du GPX sur fond topographique, départ et arrivée marqués | Leaflet (chargé à la première carte), fond OpenTopoMap, crédits en bas à droite ; tracé en Accent ; dessinée à la première ouverture de Parcours ; zoom par les boutons ou aux doigts (pas à la molette, qui fait défiler la page, sauf en plein écran) ; un repère (50) suit la position survolée sur le profil |
 | 32 | Profil altimétrique | Altitude selon la distance, tirée du GPX | Courbe et aire en Accent ; altitudes mini et maxi à gauche, « 0 km » et la longueur du tracé dessous, en Space Mono discret ; un tracé coupé en segments ne compte pas le saut entre deux segments ; absent si le GPX n'a pas d'altitudes |
@@ -713,7 +719,7 @@ Aucune lecture automatique des résultats officiels : les sites de chronométrag
 
 ### 5.4 Météo du jour J
 
-Un seul composant, à deux places : la carte **Prochaine course** d'En un coup d'œil ([spécification générale](specification-generale.md), § 5 bis, n° 21 à 25) et la **fiche de la course**, sous le compte à rebours (13) ; un toucher l'y déplie en heure par heure sur la durée prévue (décidé le 28 nov. 2026). Le jour J, elle est ouverte d'office (§ 5 ter de la spécification générale). **Construite** (`composants/meteo.js`). **Place** (29 nov. 2026) : juste sous la date, sans titre (l'heure de départ est sur la ligne de la date), aux deux places : dans la carte d'En un coup d'œil, une **tuile** (cadre fin) sous les chiffres de la course, sans le mot « Prévue » : le ciel en grande icône et la température en grand, puis ressenti, pluie et vent ; « Au sommet » et la tendance dessous ; toute la tuile ouvre meteoblue (flèche ↗), sans rond ; dans la fiche de la course, une ligne « Météo » juste sous « Date / heure », avant « Départ dans ». Ordre : la ligne principale (« Prévue » ou « D'habitude »), la tendance, puis « Au sommet » ; dans la fiche, « Heure par heure » (repliée, une ligne par heure de la durée prévue : heure, icône du ciel, température, pluie, vent) vient avant « Au sommet ». Le rond des prévisions détaillées est à droite de la ligne principale.
+Un seul composant, à deux places : la carte **Prochaine course** d'En un coup d'œil ([spécification générale](specification-generale.md), § 5 bis, n° 21 à 25) et la **fiche de la course**, sous le compte à rebours (13) ; un toucher l'y déplie en heure par heure sur la durée prévue (décidé le 28 nov. 2026). Le jour J, elle est ouverte d'office (§ 5 ter de la spécification générale). **Construite** (`composants/meteo.js`). **Place** (29 nov. 2026) : juste sous la date, sans titre (l'heure de départ est sur la ligne de la date), aux deux places : dans la carte d'En un coup d'œil, une **tuile** (cadre fin) sous les chiffres de la course, sans le mot « Prévue » : le ciel en grande icône et la température en grand, puis ressenti, pluie et vent ; « Au sommet » et la tendance dessous ; toute la tuile ouvre meteoblue (flèche ↗), sans rond ; dans la fiche de la course, une ligne « Météo » sous « Départ dans » (§ 3.4, n° 75). Ordre : la ligne principale (« Prévue » ou « D'habitude »), « Au sommet », puis la tendance ; dans la fiche, « Heure par heure » (repliée, une ligne par heure de la durée prévue : heure, icône du ciel, température, pluie, vent) vient en dernier. Dans la fiche, toutes ces lignes sont séparées du même interligne (0,3 rem), « Heure par heure » compris (son toucher déborde sans grandir la ligne). Le rond des prévisions détaillées est à droite de la fiche, sans grandir la ligne.
 
 - **Conditions** : une course à venir, datée au jour (pas « mois seulement »), avec ses coordonnées. Sans heure de départ : la journée (« Météo du jour », températures mini et maxi). Sans coordonnées : rien, pas de trou.
 - **Source** : Open-Meteo, gratuit, sans clé : prévision (modèle européen ECMWF quand il couvre l'échéance) et archives (réanalyse ERA5, depuis 1940).
@@ -802,7 +808,7 @@ Météo (§ 5.4), service simulé : Trail du Lac a des coordonnées et un tracé
 - Durée prévue de Trail du Lac : 2 h 45 (son objectif) ; la probabilité de pluie affichée est la plus forte entre 9 h et 11 h 45.
 - Corrida de Noël : aucune ligne météo, ni sur sa page ni ailleurs. Service en erreur : « Météo indisponible pour l'instant », « D'habitude » gardé reste affiché.
 - Course en « mois seulement » (Trail de la Forêt) : pas de météo.
-- Page du Trail du Lac, le 9 nov. : ligne « Météo » juste sous « Date / heure », avant « Départ dans », sans titre ; « Au sommet » sous « Heure par heure » ; « Heure par heure » repliée, trois lignes (9 h, 10 h, 11 h : la durée prévue de 2 h 45), chacune sur une ligne au téléphone ; un toucher la déplie ; le rond des prévisions détaillées à droite.
+- Page du Trail du Lac, le 9 nov. : ligne « Météo » sous « Date / heure » et « Départ dans », sans titre ; « Au sommet » juste sous la prévision, « Heure par heure » en dernier ; le même interligne entre toutes ces lignes ; « Heure par heure » repliée, trois lignes (9 h, 10 h, 11 h : la durée prévue de 2 h 45), chacune sur une ligne au téléphone ; un toucher la déplie ; le rond des prévisions détaillées à droite.
 
 Résultats attendus, saison :
 
@@ -837,9 +843,9 @@ Résultats attendus, graphique de difficulté :
 
 Résultats attendus, page d'une course :
 
-- Trail des Gorges : « Objectif · Étape 3 sur 6 » ; « Trail des Gorges », sans flèche ; « Trail long » ; pas de « S'inscrire » (inscrit) ; « Site officiel ↗ » en bas à droite de la fiche, sur la ligne d'« À PROPOS DE LA COURSE ».
-- Trail des Gorges, fiche encadrée : LIEU Mont-Clair (lien vers OpenStreetMap, nouvel onglet) ; DATE / HEURE dim. 7 mars 2027 · 7 h 30 ; DÉPART DANS `137 j` `22 h` `30 min` `00 s` ; DISTANCE 45 km · 2 100 m D+ · 2 100 m D− ; OBJECTIF 06:30:00 ; INSCRIPTION ● Inscrit · n° 1287 ; ni ligne D−, ni Prix, ni Précisions, ni Résultats en direct (pas le jour J). L'état du dossard n'est écrit qu'une fois sur la page.
-- Trail des Gorges : « À propos de la course » repliée dans le cadre de la fiche, sans filet ; puis un seul cadre : Parcours (la stratégie ; au lot GPX, « Importer un GPX »), Préparation, qui s'ouvre sur Pourquoi cette course, « Régler les phases », puis le plan de 16 semaines (durée par défaut du format Trail long ; Calendrier, § 5) ; Logistique en dernier ; pas de bloc Liens.
+- Trail des Gorges : « Objectif · Étape 3 sur 6 » ; « Trail des Gorges », sans flèche ; « Trail long · Mont-Clair » (le lieu, lien vers OpenStreetMap, nouvel onglet) ; pas de « S'inscrire » (inscrit) ; « Site officiel ↗ » en bas à droite de la fiche, sur la ligne d'« À PROPOS DE LA COURSE ».
+- Trail des Gorges, fiche encadrée : en bandeau « 45 km » DISTANCE, « 2 100 m » D+, « 2 100 m » D−, « 06:30:00 » OBJECTIF et « Sous 6 h 45 dans tous les cas. » ; puis DATE / HEURE dim. 7 mars 2027 · 7 h 30 ; DÉPART DANS `137 j` `22 h` `30 min` `00 s` ; INSCRIPTION ● Inscrit · n° 1287 ; ni Prix, ni Résultats en direct (pas le jour J). L'état du dossard n'est écrit qu'une fois sur la page.
+- Trail des Gorges : « À propos de la course » repliée dans le cadre de la fiche, sous un filet ; puis un seul cadre : Parcours (la stratégie ; au lot GPX, « Importer un GPX »), Préparation, qui s'ouvre sur Pourquoi cette course, « Régler les phases », puis le plan de 16 semaines (durée par défaut du format Trail long ; Calendrier, § 5) ; Logistique en dernier ; pas de bloc Liens.
 - Trail des Gorges avec un GPX (boucle fictive de 5,4 km, de 500 à 620 m) : Parcours replié à l'arrivée ; une fois déplié : la carte (tracé, départ, arrivée), le profil (620 m et 500 m à gauche, 0 km et 5,4 km dessous), « ↓ GPX » sous les distances du profil, puis la stratégie ; le bouton télécharge « Trail des Gorges.gpx ».
 - Même tracé : lignes d'altitude à 550 et 600 m (légende « 1 trait = 50 m »). Survol à 500 m du départ : « km 0,5 · 536 m · +7 % » et un repère sur la carte ; la souris sort : tout disparaît. Bouton plein écran : la carte s'agrandit, le bouton devient « Quitter le plein écran » ; Échap : retour à la page, la page de la course reste ouverte.
 - Importer la boucle fictive (5,4 km, 500 → 620 → 500 m) sur une course de 10 km : distance 5,4 km, D+ 120 m, D− 120 m, sur la page comme dans la fiche d'édition (où D+ corrigé à 125 puis « Enregistrer » garde 125). Altitudes 100, 102, 100, 101, 110, 108, 111, 105 : D+ 11 m, D− 6 m (le bruit de 3 m ou moins ne compte pas).
@@ -847,10 +853,10 @@ Résultats attendus, page d'une course :
 - Corrida de Noël, Parcours : « Importer un GPX » ; `notes.txt` : « Fichier .gpx attendu. » ; un GPX : rangé dans `traces/<utilisateur>/<course>.gpx`, chemin noté dans la course, Parcours rouvert avec la carte.
 - Trail du Lac, crayon : bloc Course, « Tracé GPX · Aucun tracé » ; un GPX choisi : « Nouveau tracé : lac.gpx (rangé à l'enregistrement) », rien de rangé ; « Enregistrer » : le fichier et le chemin ; crayon, « Supprimer », « Enregistrer » : fichier et chemin effacés.
 - Ultra du Plateau · Le 55 (pas inscrit, site d'inscription connu, pas d'heure) : « S'inscrire ↗ » en tête ; DATE / HEURE sam. 26 juin 2027 · — ; la ligne Inscription sans lien.
-- Course du jour (Trail du Lac placé au 20 oct. 2026, lien des résultats connu) : ligne RÉSULTATS « En direct ↗ » en tête de la fiche ; placée au 21 octobre, pas de ligne.
+- Course du jour (Trail du Lac placé au 20 oct. 2026, lien des résultats connu) : ligne RÉSULTATS « En direct ↗ » sous le compte à rebours ; placée au 21 octobre, pas de ligne.
 - Trail des Gorges, navigation : « ← course précédente · Corrida de Noël », « course suivante · Trail des Cimes → ».
-- Corrida de Noël : « Site officiel ↗ » ; fiche LIEU Ville-Haute, DATE / HEURE dim. 13 déc. 2026 · 18 h 30, DISTANCE 10 km · 40 m D+, OBJECTIF Sub 45 min, INSCRIPTION ○ Ouvre le 1er nov. 2026 ; seul texte : Préparation (plan de 8 semaines du format 10 km) ; pas de Parcours tant que le GPX n'est pas construit (ensuite, le seul « Importer un GPX »).
-- Ordinateur : modale dont le contenu a la largeur des autres pages (896 px), une colonne, deux cadres ; tous les textes repliés, un toucher sur le titre les ouvre. Téléphone (390 px) : rien ne dépasse ; le compte à rebours tient sur une ligne ; la fiche commence dans le premier écran ; tous les textes repliés ; toucher un titre ouvre le texte.
+- Corrida de Noël : « 10 km · Ville-Haute » sous le titre ; « Site officiel ↗ » ; bandeau « 10 km » DISTANCE, « 40 m » D+, « Sub 45 min » OBJECTIF (pas de case D−) ; puis DATE / HEURE dim. 13 déc. 2026 · 18 h 30, INSCRIPTION ○ Ouvre le 1er nov. 2026. Ultra du Plateau (sans objectif) : bandeau « 55 km », « 2 800 m » seuls ; seul texte : Préparation (plan de 8 semaines du format 10 km) ; pas de Parcours tant que le GPX n'est pas construit (ensuite, le seul « Importer un GPX »).
+- Ordinateur : modale dont le contenu a la largeur des autres pages (896 px), une colonne, deux cadres ; tous les textes repliés, un toucher sur le titre les ouvre. Téléphone (390 px) : rien ne dépasse ; le compte à rebours tient sur une ligne ; distance, D+ et D− sur une ligne, l'objectif dessous ; la fiche commence dans le premier écran ; tous les textes repliés ; toucher un titre ouvre le texte.
 - Trail des Cimes : « Préparatoire · Étape 4 sur 6 » ; « Printemps 2027 » et un lien vers l'autre option, Ultra du Plateau · Le 55.
 - Trail du Lac : pas de course précédente. Trail des Crêtes : pas de course suivante.
 - Adresse d'une course inconnue, d'un autre utilisateur, ou absente de la saison : « Course introuvable. » et la croix seule dans la modale ; la croix la ferme, la saison dessous (téléphone compris).
