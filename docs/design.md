@@ -1,6 +1,6 @@
 # Design
 
-Version 0.57 · 29 novembre 2026 · [Retour au sommaire](README.md) · En-tête resserré sur téléphone : « Cap sur » et le nom sur une ligne, compte à rebours sur une ligne, quatre indicateurs sur une rangée.
+Version 0.58 · 12 décembre 2026 · [Retour au sommaire](README.md) · Profil de la saison au bas de l'en-tête (seul compte à rebours) ; « Menu ▾ » sur téléphone ; carte Prochaine course resserrée ; météo : libellés en colonne.
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -68,7 +68,7 @@ Pas de second accent : l'Accent 2, presque identique à l'Accent, a été retir�
 
 Taille de base du texte : 19 px sur ordinateur, 17 px sur téléphone.
 
-**Échelle** : sept tailles, en variables de la feuille commune, aucune autre dans les pages (contrôle « uniformite » du banc d'essai) : `--t-micro` 0,65 rem (axes, numéros de l'Année, noms des jours de la Semaine, frise), `--t-libelle` 0,7 rem, `--t-petit` 0,75 rem, `--t-second` 0,8 rem, `--t-texte` 0,85 rem, `--t-nom` 1 rem, `--t-titre` 1,4 à 2 rem. Hors échelle : l'en-tête (§ 4), les grands chiffres d'un résultat (1,5 rem), ceux du chrono de la carte Prochaine course d'En un coup d'œil (1,3 rem, `ac-grand`), ceux du mode course (`mco-grand`, calés sur la hauteur de l'écran) et le nom de l'application sur la page de connexion (2 rem). Marges intérieures : `--pad-cadre` 1 × 1,1 rem (0,8 rem sur téléphone) pour un cadre de page, `--pad-carte` 0,85 × 1 rem pour une carte ou un encadré.
+**Échelle** : sept tailles, en variables de la feuille commune, aucune autre dans les pages (contrôle « uniformite » du banc d'essai) : `--t-micro` 0,65 rem (axes, numéros de l'Année, noms des jours de la Semaine, frise), `--t-libelle` 0,7 rem, `--t-petit` 0,75 rem, `--t-second` 0,8 rem, `--t-texte` 0,85 rem, `--t-nom` 1 rem, `--t-titre` 1,4 à 2 rem. Hors échelle : l'en-tête (§ 4), les grands chiffres d'un résultat (1,5 rem), ceux du mode course (`mco-grand`, calés sur la hauteur de l'écran) et le nom de l'application sur la page de connexion (2 rem). Marges intérieures : `--pad-cadre` 1 × 1,1 rem (0,8 rem sur téléphone) pour un cadre de page, `--pad-carte` 0,85 × 1 rem pour une carte ou un encadré.
 
 **Tailles dans les pages** (sous l'en-tête et le menu) : fixées une fois pour toutes, à reprendre telles quelles dans chaque nouvelle page ou module.
 
@@ -101,20 +101,19 @@ Sur la page de démarrage seulement (spécification générale, § 5 bis) ; les 
 | Valeur d'indicateur (15 rem de large au plus, va à la ligne au-delà) | Space Mono | 1,1 rem ; 0,95 rem sur téléphone | 700 | Texte |
 | Dénivelé dans Distance (« / 3 500 m D+ ») | Space Mono | 0,8 rem | Normale | Texte discret |
 | Libellé d'indicateur | Space Mono, capitales, espacement 0,1 em | 0,7 rem | Normale | Texte discret |
-| Nombre de jours | Space Mono, interligne 1 | 3,1 rem ; 1,6 rem sur téléphone | 700 | Accent |
-| « jours » | Space Mono, capitales, espacement 0,1 em | 0,7 rem | Normale | Texte discret |
-| Heures, minutes, secondes (« 18 h 59 min 58 s ») | Space Mono, chiffres à largeur fixe | 0,7 rem | Normale | Texte discret |
-| Prochaine course (absente quand la page de démarrage la montre déjà : En un coup d'œil avec son bloc Prochaine course, Objectif) | Space Grotesk | 0,75 rem | Normale | Texte discret |
+| Jours sur un sommet du profil (« 26 j ») | Space Mono | 1,15 rem ; 0,95 rem sur téléphone | 700 | Accent |
+| Nom et date sous les jours (ordinateur seulement) | Space Grotesk | 0,75 rem | Normale | Texte discret |
 
 ### Disposition
 
-- **Marges** : 1,5 rem en haut, 2 rem sur les côtés, 1,25 rem en bas ; indicateurs à 1,2 rem sous le titre, filet à 1,6 rem ; 1,25 rem en haut et sur les côtés, 1,1 rem en bas sur téléphone. Contenu centré, 960 px de large au plus.
-- **Nom de l'application et engrenage** : en haut à droite, leur haut aligné sur le haut de « Cap sur », à toutes les largeurs d'écran. L'engrenage est dessiné en trait fin (1,05 rem), comme les autres icônes : Texte discret, Texte au survol, Accent sur la page des Préférences ; sa zone de toucher déborde sans changer la mise en page.
-- **Ordinateur** : deux colonnes, 2 rem entre elles. À gauche le titre, puis les indicateurs, espacés de 2 rem, 1,5 rem sous le titre, qui passent à la ligne faute de place ; à droite, en haut le nom de l'application, en bas le compte à rebours et la prochaine course, alignés à droite, leur bas au niveau du bas des indicateurs.
-- **Téléphone** (600 px et moins), resserré le 29 nov. 2026 pour que la page commence dans le premier écran (environ 125 px d'en-tête au lieu de 250 à 330) : « Cap sur » (Texte discret, 500) et le nom de la course (Accent) sur une ligne, 1,25 rem, l'engrenage seul en haut à droite (le nom de l'application n'y figure plus) ; le compte à rebours sur une ligne (nombre de jours en 1 rem, Accent, puis « jours » et les heures) ; les quatre indicateurs sur une seule rangée, valeurs en 0,75 rem, libellés en 0,65 rem, sans le D+ (il est sur la carte de la course et dans Ma saison) ; enfin la prochaine course, à part, sous un filet (Bordure), 0,75 rem, alignée à gauche.
+- **Marges** : 1,5 rem en haut, 2 rem sur les côtés, 1,25 rem en bas ; indicateurs à 1,2 rem sous le titre, profil à 3,2 rem sous les indicateurs (2,6 rem sur téléphone : la place des jours et des noms) ; 1 rem en haut et 0,8 rem sur les côtés sur téléphone. Contenu centré, 960 px de large au plus ; le profil va d'un bord à l'autre de l'écran.
+- **Nom de l'application et engrenage** : en haut à droite, leur haut aligné sur le haut de « Cap sur » (ordinateur ; sur téléphone, l'engrenage est à droite de la barre du menu, § 8). L'engrenage est dessiné en trait fin (1,05 rem), comme les autres icônes : Texte discret, Texte au survol, Accent sur la page des Préférences ; sa zone de toucher déborde sans changer la mise en page.
+- **Ordinateur** : deux colonnes, 2 rem entre elles. À gauche le titre, puis les indicateurs, espacés de 2 rem, 1,5 rem sous le titre, qui passent à la ligne faute de place ; à droite, en haut le nom de l'application et l'engrenage, en bas la barre d'ajout d'En un coup d'œil (« Ajouter une séance », « Ajouter un repas »), alignée à droite, son bas au niveau du bas des indicateurs.
+- **Téléphone** (600 px et moins) : « Cap sur » (Texte discret, 500) et le nom de la course (Accent) sur une ligne, 1,25 rem ; ni nom de l'application ni engrenage (il est dans la barre du menu, § 8) ; les quatre indicateurs (Distance, D+, Date, Objectif) sur une seule rangée, répartis sur la largeur, valeurs en 0,75 rem, libellés en 0,65 rem ; puis le profil.
 - **« Cap sur »** ne se coupe jamais : il tient sur une ligne, le nom de la course dessous.
-- **Filet** : barre de 5 px, 1,6 rem sous le contenu (1,1 rem sur téléphone), d'un bord à l'autre de l'écran ; dégradé en bandes qui alterne Accent, Accent atténué (mêlé de Surface 2) et Surface 2, comme un profil de course.
-- Le filet ferme l'en-tête : il touche le menu, sans vide ni ligne fine entre les deux.
+- **Filet**, seulement sans profil (aucune course à venir) : barre de 5 px, 1,6 rem sous le contenu (1,1 rem sur téléphone), d'un bord à l'autre de l'écran ; dégradé en bandes qui alterne Accent, Accent atténué (mêlé de Surface 2) et Surface 2, comme un profil de course.
+- **Profil de la saison** (spécification générale, § 4) : d'un bord à l'autre de l'écran, 150 px de haut (92 px sur téléphone). Sous le trait, Surface (Surface 2 pour le chemin parcouru) ; trait de 2 px en Bordure, de 2,5 px en Accent pour le chemin parcouru. Avatar : un coureur dessiné en trait, comme les icônes, en Accent, 2,3 rem (1,8 rem sur téléphone), les pieds sur le trait. Repères, sur le fond de la page : anneau de 14 px, 3 px d'Accent pour la prochaine course ; 9 px pour les autres, contour Accent pour une course Objectif, Texte discret sinon. Drapeau plein en Accent, 1,5 × 1,95 rem, son mât au sommet du cap. Jours à 0,55 rem au-dessus de leur sommet ; ceux du cap au-dessus du drapeau (à sa gauche sur téléphone).
+- Le profil (ou le filet) ferme l'en-tête : il touche le menu, sans vide ni ligne fine entre les deux.
 
 ## 5. Page de connexion
 
@@ -162,19 +161,22 @@ Ils reprennent le style du site : rien de nouveau, des éléments déjà présen
 ## 8. Menu
 
 - Seuls les modules construits ont un onglet ; un module « bientôt » reste dans les Préférences.
-- Onglets en Space Grotesk, casse normale, 0,8 rem (0,7 rem sur téléphone), graisse 500 ; marges de 0,85 rem en haut et en bas, 1,1 rem sur les côtés (0,6 rem sur téléphone, pour que « Saison » tienne avec les autres : les quatre modules construits tiennent dans un écran de 375 px).
+- Onglets (ordinateur) en Space Grotesk, casse normale, 0,8 rem, graisse 500 ; marges de 0,85 rem en haut et en bas, 1,1 rem sur les côtés.
 - Onglet En un coup d'œil : « En un coup d' » suivi d'un picto d'œil (contour et pupille, couleur de l'onglet, 1,15 em de large) ; le nom complet en infobulle et pour les lecteurs d'écran.
 - Onglet ordinaire en Texte discret, Texte au survol ; onglet de la page ouverte en Accent, souligné de 2 px en Accent.
 - **Barre fine**, au-dessus du menu, sur les pages sans en-tête : « Cap sur » en Texte discret et le nom du cap en Accent, 600, comme le grand titre dont il prend le relais (0,8 rem, coupé par « … » s'il est trop long ; il mène à En un coup d'œil) à gauche ; l'engrenage à droite (§ 4 : dessiné, en Accent sur les Préférences). Marges de 0,55 rem en haut et en bas, filet (Bordure) dessous.
-- Barre sur le Fond, ligne fine (Bordure) dessous ; elle reste collée en haut de l'écran au défilement ; défilement horizontal sans barre visible sur téléphone.
+- Barre sur le Fond, ligne fine (Bordure) dessous ; elle reste collée en haut de l'écran au défilement.
+- **Téléphone** (600 px et moins) : à la place des onglets, une barre sur le Fond, marges de 0,45 rem en haut et en bas, 0,8 rem sur les côtés, ligne fine (Bordure) dessous, collée en haut au défilement : « Menu ▾ » (bouton Menu, § 11) à gauche, l'engrenage à droite ; sur les pages sans en-tête, « Cap sur … » entre les deux, comme la barre fine. La liste (`mrt-menu`) s'ouvre sous le bouton : une ligne par module (`mrt-menu-l`, le nom complet : « En un coup d'œil »), la page ouverte en Accent, 600 ; puis un filet (Bordure) et « Ajouter des modules » (icône + en Texte discret) ; un voile léger sur la page tant qu'elle est ouverte.
 
 ## 9. En un coup d'œil
 
 - Blocs dans un cadre (Surface, Bordure, coins de 8 px, marges 1 rem × 1,15 rem), deux colonnes sur ordinateur (écart 1 rem), une sur téléphone.
 - Titre de bloc : le titre de cadre commun (0,85 rem, 600, Texte) ; à droite, un lien « … → » en 0,75 rem, Texte discret.
 - Un bloc « bientôt » n'est jamais affiché sur la page (annoncé sur une ligne dans les Préférences) ; Dernière course : les libellés des cartes (Space Mono, capitales).
-- **Pour aller plus loin** : un bloc sur toute la largeur, toujours en dernier ; titre de cadre commun, une ligne par module absent du menu (nom en 0,85 rem Texte, phrase d'aide en 0,8 rem Texte discret, sous le nom), bouton à contour « Ajouter au menu » à droite (sous le texte sur téléphone). Il disparaît quand plus rien ne manque.
-- Prochaine course : la carte de la saison, sans son propre cadre (compte à rebours en jours). D'ici là : une ligne par étape, le nom en lien (`mrt-lien`), l'Objectif principal en Accent ; pas de pastille (elle sert à choisir, § 11).
+- **Ajouter des modules** (ordinateur) : un lien commun (`mrt-lien`) en bas de page, après « Dernière course › » ; sur téléphone, la dernière ligne du menu (§ 8).
+- **Prochaine course** : titre de cadre commun, chevron (`mrtIcone.droite`) en Texte discret à droite ; le nom en 1 rem, 600 ; date · heure · lieu en 0,8 rem, Texte discret ; distance · D+ · objectif sur une ligne, Space Mono 0,8 rem, l'objectif en Accent ; 0,2 rem entre les lignes. Toute la carte ouvre la course (§ 11).
+- **Ligne Demain** (dans Aujourd'hui) : sous un filet (Bordure), 0,75 rem au-dessus et au-dessous ; « Demain » en libellé, la séance en Texte 0,8 rem, « 7 jours › » à droite.
+- **Météo** (tuile de la carte et fiche de la course) : un libellé à gauche (« D'habitude », « Au sommet ») dans une colonne commune, en libellé (Space Mono, capitales, 0,7 rem, Texte discret) ; les valeurs à droite, alignées sur un même bord ; un seul écart de 0,3 rem entre deux lignes, qu'une ligne passe à la ligne ou non (interligne 1,5) ; l'altitude du sommet sous son libellé, en 0,65 rem. La prévision n'a pas de libellé : sa ligne commence dans la colonne des valeurs.
 - **Passage** grand en-tête ↔ barre fine : 0,45 s, ease-out ; la barre part de la hauteur de l'en-tête (5 rem de marge haute et basse), le nom du cap grossi 1,8 fois et en Accent, et se réduit ; l'en-tête part de la hauteur de la barre et se déplie. Aucun passage si l'utilisateur a demandé à réduire les animations.
 - **Sans page blanche** : pendant la visite, l'en-tête et le menu de la page précédente sont gardés ; la page suivante les dessine aussitôt (le passage commence tout de suite), seul le contenu attend la base, puis arrive en fondu (0,2 s).
 
@@ -262,7 +264,7 @@ Mêmes couleurs dans tous les thèmes (tons moyens, contraste ≥ 3:1 sur blanc 
 | Réglage discret | `mrt-choix` | Un choix en texte (durée de l'Année : 3, 6, 12 mois) |
 | En-tête triable | `mrt-tri` | Trier une colonne (Palmarès, tableau des Courses) |
 | Tuile de choix | `ps-choix`, `ps-ligne-q` | Une question, une ligne par réponse (Mon profil, parcours de Mon plan) |
-| Carte, case, point | `ob-carte`, `cal-carte`, `ps-sem`, `mg-pt`, `ac-course` (carte Prochaine course d'En un coup d'œil), `mt-tuile` (tuile météo de cette carte, lien vers meteoblue), `lg-art-ouvrir` et `lg-eq-l` (ligne d'un article du matos, d'un équipement : ouvre sa petite feuille) | Tout le bloc s'ouvre d'un toucher |
+| Carte, case, point | `ob-carte`, `cal-carte`, `ps-sem`, `mg-pt`, `ac-course` (carte Prochaine course d'En un coup d'œil), `mrt-profil` (profil de la saison de l'en-tête, vers Ma saison), `mt-tuile` (tuile météo de cette carte, lien vers meteoblue), `lg-art-ouvrir` et `lg-eq-l` (ligne d'un article du matos, d'un équipement : ouvre sa petite feuille) | Tout le bloc s'ouvre d'un toucher |
 | Case à cocher | `mrt-coche` | « Faite » d'une séance, « Au menu » |
 | Confirmation | `mrtConfirmer` | Encadré sur le voile : question, « Annuler » (ou « Continuer »), l'action (en Alerte pour Supprimer, Abandonner) |
 
@@ -289,7 +291,9 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Légende des points du graphique de Ma saison | **Course** (point plein), **Option** (point vide), **Objectif** (losange) | Course de préparation, Course en option |
 | Section du ressenti d'une séance faite | **Ressenti** | Retour sur la séance, « à noter » |
 | Type de séance très facile entre deux séances dures | **Décrassage** (abrégé « Décras. ») ; la phase garde le nom **Récupération** | Récupération (pour une séance) |
-| Compte à rebours | « 138 j » (pages), « 311 jours » (en-tête) | J-138 |
+| Compte à rebours | « 138 j » (pages et profil de la saison) | J-138, « 311 jours » |
+| Dessin de la saison au bas de l'en-tête | **profil de la saison** | frise (réservée à Mon plan), ligne de temps |
+| Modules absents du menu | **Ajouter des modules** (lien d'En un coup d'œil, ligne du menu) | Pour aller plus loin |
 | Préférences | **Préférences** (page, engrenage, infobulle) | Préférences utilisateur, Réglages |
 | Exporter | bouton **Exporter** (infobulle « Exporter : imprimer ou PDF ») | Exporter (imprimer ou PDF) comme libellé |
 | Flèches | icônes dessinées (`mrtIcone`), jamais un caractère tapé (→, ←, ↑, ▲) | |

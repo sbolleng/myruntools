@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="maquette.css">
 <style>
   /* B, retenue le 12 déc. 2026 : l'en-tête garde le cap (39), son bas devient le profil de la saison (37), à la place du filet et du compte à rebours ;
-     puis la navigation (40 : onglets sur ordinateur, « Menu ▾ » sur téléphone), puis le contenu. Un seul J-n par course, dans le profil. */
+     puis la navigation (40 : onglets sur ordinateur, « Menu ▾ » sur téléphone), puis le contenu. Un seul compte à rebours par course (« 26 j »), dans le profil. */
   .b-tete { padding-top: 1.5rem; }
   .b-tete-in { display: flex; justify-content: space-between; gap: 2rem; max-width: 960px; margin: 0 auto; padding: 0 2rem; }
   .b-titre { font-size: clamp(1.9rem, 4.2vw, 3.1rem); font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: var(--text); }
@@ -118,10 +118,10 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelector('#nav .mq-app').remove();
   document.getElementById('roue').innerHTML = document.querySelector('#nav .mrt-gear').innerHTML;
   document.getElementById('chev').innerHTML = MQ.DROITE;
-  // Sur téléphone, une seule colonne : Prochaine course, Aujourd'hui, Nutrition.
+  // Sur téléphone, une seule colonne : Aujourd'hui (toujours en tête), Prochaine course, Nutrition.
   if (matchMedia('(max-width: 600px)').matches) {
     const col = document.querySelector('.mq-col');
-    col.prepend(document.querySelector('.b-proch'));
+    col.append(document.querySelector('.b-proch'));
     col.append(document.querySelector('[data-mq="nutrition"]'));
   }
 
@@ -143,9 +143,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const at = (x, y) => 'left:' + (x * 100) + '%;bottom:' + (y * 100) + '%';
   for (const p of pics) {
     const y = f(p.x);
-    if (p.cls === 'is-cap') h += '<span class="b-drapeau" style="' + at(p.x, y) + '">' + MQ.DRAPEAU + '</span><span class="b-lab is-cap" style="' + at(p.x, y) + '"><b>J-311</b><span>Trail des Crêtes · 28 août</span></span>';
+    if (p.cls === 'is-cap') h += '<span class="b-drapeau" style="' + at(p.x, y) + '">' + MQ.DRAPEAU + '</span><span class="b-lab is-cap" style="' + at(p.x, y) + '"><b>311 j</b><span>Trail des Crêtes · 28 août</span></span>';
     else h += '<span class="b-mk ' + p.cls + '" style="' + at(p.x, y) + '"></span>';
-    if (p.cls === 'is-proch') h += '<span class="b-lab" style="' + at(p.x, y) + '"><b>J-26</b><span>Trail du Lac · 15 nov.</span></span>';
+    if (p.cls === 'is-proch') h += '<span class="b-lab" style="' + at(p.x, y) + '"><b>26 j</b><span>Trail du Lac · 15 nov.</span></span>';
     if (p.cls === '' || p.cls === 'is-obj') h += '<span class="b-lab" style="' + at(p.x, y) + '"><span>' + p.nom + ' · ' + p.court + '</span></span>';
   }
   h += '<span class="b-avatar" style="' + at(xa, f(xa)) + '">' + MQ.COUREUR + '</span>';

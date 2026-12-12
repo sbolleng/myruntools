@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : association plus naturelle (Mes stats 0.6 : question sur les deux cartes à 3 jours près, « Non » retenu, carte hors plan distincte, « FAITE » au lieu du texte barré ; évolution 063 passée). Avant : Connexion Strava construite ; zones de la page d'une course toutes repliées à l'arrivée (Objectif 3.4).
+- Dernier lot : En un coup d'œil repensé, spécifié (profil de la saison au bas de l'en-tête, seul compte à rebours ; « Menu ▾ » sur téléphone ; Demain dans Aujourd'hui ; météo à J-15 ; spécification générale 0.51, design 0.58 ; maquettes `docs/maquettes/coup-d-oeil/`). Avant : association plus naturelle (Mes stats 0.6).
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
-- Prochaine étape : Connexion Strava (n° 34 : essai réel de l'association, lettre à Strava) ; FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).
+- Prochaine étape : construire En un coup d'œil repensé (n° 32) ; Connexion Strava (n° 34 : essai réel de l'association, lettre à Strava) ; FC et plan (n° 22).

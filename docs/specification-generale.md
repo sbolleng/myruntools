@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.50 · 29 novembre 2026 · [Retour au sommaire](README.md) · Carte Prochaine course en affiche : nom en grand, chrono qui défile en cases, trois chiffres, tuile météo cliquable ; inscription seulement s'il reste à faire.
+Version 0.51 · 12 décembre 2026 · [Retour au sommaire](README.md) · En un coup d'œil repensé : l'en-tête se termine par le profil de la saison (un sommet par course confirmée, l'avatar à aujourd'hui), seul compte à rebours ; « Menu ▾ » sur téléphone ; Demain dans Aujourd'hui ; carte Prochaine course resserrée, météo à partir de J-15.
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -116,19 +116,19 @@ Règles transverses :
 
 ## 4. En-tête
 
-L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les Préférences ou depuis la page Objectif, par défaut la dernière de la page Objectif (la plus lointaine à venir) ; ses chiffres clés et le temps qui reste. Si cette course est courue ou abandonnée, l'en-tête revient au cap par défaut.
+L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les Préférences ou depuis la page Objectif, par défaut la dernière de la page Objectif (la plus lointaine à venir) ; ses chiffres clés, et le chemin jusqu'à lui : le profil de la saison (plus bas). Si cette course est courue ou abandonnée, l'en-tête revient au cap par défaut.
 
 ### Contenu
 
 | Élément | Règle |
 | --- | --- |
 | Titre | « Cap sur » sur une ligne, puis le nom officiel de la course objectif, en couleur d'accent, sur la ligne suivante |
-| Indicateurs | Une valeur, avec son libellé dessous. Dans l'ordre : Distance, Date, Objectif, D'ici là |
-| Compte à rebours | Nombre de jours en grand, « jours » dessous, puis heures, minutes et secondes ; mis à jour chaque seconde. Sur ordinateur, en bas à droite de l'en-tête, son bas au niveau du bas des indicateurs ; sur téléphone, sur une ligne, juste sous le nom de la course, à gauche |
-| Prochaine course | « prochaine course · nom de la course · J-n », sous le compte à rebours ; sur téléphone, à part, sous les indicateurs et un filet. Le nom est celui de la course, pas de son parcours (« L'Hivernale des Templiers », pas « Le Rock'Angel ») |
-| Nom de l'application | « MyRunTools », en petites capitales, en haut à droite, à la hauteur du titre |
-| Engrenage | Dessiné en trait fin, à droite du nom de l'application ; ouvre les Préférences (§ 8) ; en Accent sur la page des Préférences, comme l'onglet de la page ouverte |
-| Filet | Barre fine aux couleurs du thème, sous l'en-tête |
+| Indicateurs | Une valeur, avec son libellé dessous. Dans l'ordre : Distance, Date, Objectif ; sur téléphone, le D+ devient un indicateur à part, juste après Distance |
+| Profil de la saison (37) | Le bas de l'en-tête, d'un bord à l'autre de l'écran, à la place du filet : la saison à l'échelle du temps, un sommet par course confirmée, l'avatar à aujourd'hui, le drapeau au sommet du cap, les jours qui restent sur le sommet de la prochaine course et près du drapeau. C'est le seul compte à rebours de l'en-tête (règles : Profil de la saison, plus bas) |
+| Nom de l'application | « MyRunTools », en petites capitales, en haut à droite, à la hauteur du titre ; pas sur téléphone |
+| Engrenage | Dessiné en trait fin, à droite du nom de l'application ; ouvre les Préférences (§ 8) ; en Accent sur la page des Préférences, comme l'onglet de la page ouverte ; sur téléphone, à droite de la barre du menu (§ 5) |
+| Barre d'ajout | Sur En un coup d'œil, sur ordinateur : en bas à droite de l'en-tête, alignée sur le bas des indicateurs (§ 5 bis) |
+| Filet | Barre aux couleurs du thème, seulement quand il n'y a pas de profil (aucune course à venir) : elle ferme alors l'en-tête |
 
 **Barre fine**, sur les pages sans en-tête : « Cap sur » et le nom du cap à gauche, discrets, qui mènent à la page de démarrage ; l'engrenage à droite.
 
@@ -136,33 +136,47 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 
 | Libellé | Valeur | Source |
 | --- | --- | --- |
-| Distance | Distance officielle de la course objectif, suivie de son dénivelé positif quand il est connu (« 60 km / 3 500 m D+ ») ; sinon la distance seule | Course objectif |
+| Distance | Distance officielle de la course objectif, suivie de son dénivelé positif quand il est connu (« 60 km / 3 500 m D+ ») ; sinon la distance seule. Sur téléphone, la distance seule | Course objectif |
+| D+ (téléphone) | Dénivelé positif de la course objectif (« 3 500 m ») ; absent quand il n'est pas connu | Course objectif |
 | Date | Date de la course objectif | Course objectif |
 | Objectif | Temps visé ou intention (« Finisher », « Moins de 4 h »…) | Champ « objectif » de la course de l'en-tête, saisi sur la page Objectif |
-| D'ici là | Nombre de courses prévues avant l'objectif | Calculé : nombre de blocs de course de la page Objectif |
 
 ### Formats
 
 - **Distance** : kilomètres, virgule décimale, espace avant l'unité, autant de décimales que la distance officielle (« 60 km », « 42,195 km »). Dénivelé, s'il est connu : « / », puis les mètres avec une espace pour les milliers, puis « D+ » (« 60 km / 3 500 m D+ »).
-- **Compte à rebours** : les jours en grand, puis « 18 h 59 min 58 s » (les unités des cartes).
-- **Prochaine course** : absente quand la page de démarrage la montre déjà (En un coup d'œil avec son bloc Prochaine course, saison) : un seul compte à rebours pour une même course.
 - **Date** : jour, mois en toutes lettres, année (« 30 août 2029 »). Date approximative (seul le mois est connu) : mois et année seulement (« août 2029 »).
-- **D'ici là** : nombre suivi de « course » ou « courses » (« 1 course », « 12 courses »).
-- **J-n** : nombre de jours calendaires jusqu'à la prochaine course.
+- **Jours restants** (profil) : le nombre suivi de « j » (« 26 j », « 1 016 j », glossaire du design) : jours calendaires jusqu'au jour de la course.
 
 ### Règles
 
-- **Compte à rebours** : jusqu'à l'heure de départ de la course objectif quand elle est connue (heure locale de la course, comme les comptes à rebours de la page Objectif) ; sinon jusqu'au jour de la course, à minuit. Si seul le mois est connu, jusqu'au premier jour du mois, à minuit.
-- **Prochaine course** : la première course Confirmée à venir de la page Objectif, hors la course du cap. Une option non retenue ne compte pas.
+- **Jours restants** : jusqu'au jour de la course ; si seul le mois est connu, jusqu'au premier jour du mois. Le compte à rebours à la seconde (heure de départ comprise) reste sur la page de la course.
+- **Prochaine course** : la première course Confirmée à venir de la page Objectif ; son sommet porte ses jours. Une option non retenue ne compte pas.
 - **En attendant les modules concernés** : course de l'en-tête, objectif et prochaine course sont écrits en dur dans la page de démonstration.
 
 ### Cas limites
 
-- Aucune course à venir (compte neuf compris), sur son propre site : « Bienvenue, » et le prénom (en Accent ; « Bienvenue » seul sans prénom) à la place de « Cap sur », puis la phrase « Ajoute une course pour fixer ton cap. », sans indicateurs ni compte à rebours ; la barre fine dit « Bienvenue, prénom ». Site partagé : « Cap sur — », comme avant.
-- Aucune course à venir : la ligne « prochaine course » est masquée.
-- Aucune course avant l'objectif : D'ici là affiche « — ».
-- Objectif passé : le compteur affiche « Course courue » jusqu'à la définition d'un nouvel objectif.
+- Aucune course à venir (compte neuf compris), sur son propre site : « Bienvenue, » et le prénom (en Accent ; « Bienvenue » seul sans prénom) à la place de « Cap sur », puis la phrase « Ajoute une course pour fixer ton cap. », sans indicateurs ni profil (le filet ferme l'en-tête) ; la barre fine dit « Bienvenue, prénom ». Site partagé : « Cap sur — », comme avant.
+- Aucune course avant l'objectif : le profil n'a que le sommet du cap.
+- Objectif passé : près du drapeau, « Course courue » à la place des jours, jusqu'à la définition d'un nouvel objectif.
 - Valeur absente (pas d'objectif renseigné, distance inconnue) : l'indicateur affiche « — ».
+
+### Profil de la saison
+
+Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 déc. 2026) : on voit d'un coup d'œil où l'on en est, ce qu'on prépare ensuite et ce qui reste. Il remplace le compte à rebours de l'en-tête, sa ligne « prochaine course » et l'indicateur D'ici là.
+
+| Règle | En pratique |
+| --- | --- |
+| Échelle | Le temps : chaque jour a la même largeur. Bord gauche : 30 jours avant aujourd'hui ; le sommet du cap à 93 % de la largeur, pour qu'il se voie en entier. L'avatar avance ainsi vers la droite à mesure que le cap approche. |
+| Courses | Les courses **Confirmées** seulement (ni Option, ni Repérée), datées entre le bord gauche et le cap ; une course datée au mois seulement : au 1er du mois. Une course courue dans les 30 derniers jours garde son sommet, sans repère. |
+| Sommets | Un sommet arrondi par course, plus haut et plus large selon son km-effort (§ 12 bis) : le plus grand km-effort du profil prend 80 % de la hauteur ; sans distance, un petit sommet. Entre deux sommets, un terrain légèrement vallonné, toujours le même : un décor, pas une donnée. |
+| Chemin parcouru | Du bord gauche à aujourd'hui, le trait du profil en Accent ; au-delà, dans la couleur des bordures. |
+| Avatar | Un coureur dessiné, debout sur le profil, à la date du jour. |
+| Repères | Le cap : un drapeau à son sommet. La prochaine course : un anneau marqué. Une course Objectif : un anneau en Accent ; les autres : un anneau discret. |
+| Jours | « 26 j » au-dessus du sommet de la prochaine course, « 311 j » près du drapeau : les seuls comptes à rebours de la page. Quand la prochaine course est le cap : un seul nombre, près du drapeau. Le jour de la course : « Aujourd'hui ». |
+| Noms | Sur ordinateur, sous les jours, le nom et la date courte (« Trail du Lac · 15 nov. ») ; sur les autres sommets, le nom et la date en discret. Deux noms qui se chevauchent : ceux de la prochaine course et du cap restent, les autres se masquent. Sur téléphone : les jours seuls. |
+| Toucher | Tout le profil ouvre Ma saison (une carte : tout le bloc s'ouvre). Pour les lecteurs d'écran, une phrase : « Ma saison : Trail du Lac dans 26 jours, Corrida de Noël dans 54 jours, Trail des Crêtes dans 311 jours. » |
+| Passage | En quittant la page de démarrage, le profil se replie avec l'en-tête dans la barre fine (§ 5 bis). |
+| Cap très lointain | Tout se serre à gauche : c'est voulu, la route est longue ; les noms qui se chevauchent se masquent. |
 
 ## 5. Menu
 
@@ -170,64 +184,67 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 
 - Une barre d'onglets, sous l'en-tête quand il y en a un, sinon en haut de la page : un onglet par module choisi par l'utilisateur et déjà construit, dans l'ordre qu'il a choisi (§ 8). Un module « bientôt » n'a pas d'onglet : il reste dans les Préférences et entre dans le menu une fois construit. L'onglet de la page ouverte est mis en avant.
 - **Page hors du menu** (Mon plan ou Nutrition non cochés, ouverts par un lien) : son onglet s'ajoute au bout de la barre, actif, le temps de la visite, pour qu'on sache toujours où l'on est (21 nov. 2026). Le Guide et les Préférences n'en ont pas (l'engrenage est actif sur les Préférences).
-- Sur téléphone, la barre défile horizontalement ; l'onglet de la page ouverte y est ramené. Elle reste visible en haut de l'écran quand on fait défiler la page.
+- **Sur ordinateur**, la barre d'onglets, sous l'en-tête (sous le profil de la saison sur la page de démarrage) ; elle reste visible en haut de l'écran quand on fait défiler la page.
+- **Sur téléphone** (600 px et moins, décidé le 12 déc. 2026) : pas de rangée d'onglets, mais une barre collée en haut de l'écran (40) : « Menu ▾ » (le bouton Menu du design) à gauche, l'engrenage à droite ; sur les pages sans en-tête, elle ne fait qu'une avec la barre fine : « Menu ▾ », « Cap sur … », l'engrenage. « Menu ▾ » ouvre la liste des modules du menu, dans l'ordre choisi, la page ouverte en Accent (une page hors du menu s'y ajoute au bout, en Accent, le temps de la visite) ; un toucher ailleurs la ferme.
+- **Ajouter des modules** (43) : tant qu'un module « à cocher » manque au menu (Mon plan, Ma nutrition, Mes stats, Guide), la dernière ligne de la liste du menu (téléphone), ou le lien « Ajouter des modules › » en bas d'En un coup d'œil (ordinateur), ouvre la section Menu des Préférences. Il remplace le bloc « Pour aller plus loin ». Absent d'un site partagé.
 
 ## 5 bis. En un coup d'œil et page de démarrage
 
 - **Page de démarrage** : le premier module construit du menu, dans l'ordre choisi dans les Préférences ; rien d'autre à choisir. Par défaut En un coup d'œil. En arrivant sur le site (adresse tapée, nouvel onglet, retour du lien de connexion), on y arrive directement, avec le grand en-tête ; l'onglet En un coup d'œil, touché depuis le site, ouvre bien cette page.
-- **Grand en-tête** sur la page de démarrage seulement ; partout ailleurs, la barre fine (« Cap sur … » et l'engrenage). La page d'une course a toujours la barre fine.
+- **Grand en-tête**, avec le profil de la saison, sur la page de démarrage seulement ; partout ailleurs, la barre fine (« Cap sur … » et l'engrenage). La page d'une course a toujours la barre fine.
 - **Passage** : en quittant la page de démarrage, le grand en-tête se réduit en barre fine (0,45 s) ; en y revenant, il se déplie. Rien au premier affichage, ni quand l'utilisateur a demandé à réduire les animations.
-- **Aujourd'hui** : toujours affiché, en tête (décidé le 27 nov. 2026), même sans Nutrition au menu ; sur un site partagé en lecture seule, sans case ni saisie. Une seule liste à cocher, dans cet ordre : la ligne « Jour J » (§ 5 ter) ; les courses confirmées **passées sans résultat** (case vide, « Course », nom en lien, « en retard · date · saisis ton résultat » en Alerte, la plus ancienne en premier ; cocher ouvre la fiche « Marquer comme courue » ; la case reste vide, et la ligne affichée, tant que le résultat n'est pas enregistré) ; la course du jour ; les **inscriptions à faire** ; les séances du jour. Chaque ligne : la case, le nom sur une ligne (coupé au besoin), et dessous, en petit et en Texte discret, « type · état » (« Inscription · Inscription ouverte », « Course à pied · 50 min »). Titre : « Aujourd'hui · sam. 28 nov. », le compteur « fait/à faire » (« 0/3 ») juste après, et le lien « Calendrier › » (26) à droite. Une ligne faite descend en bas de la liste, estompée, barrée.
+- **Aujourd'hui** : toujours affiché, en tête (décidé le 27 nov. 2026), même sans Nutrition au menu ; sur un site partagé en lecture seule, sans case ni saisie. Une seule liste à cocher, dans cet ordre : la ligne « Jour J » (§ 5 ter) ; les courses confirmées **passées sans résultat** (case vide, « Course », nom en lien, « en retard · date · saisis ton résultat » en Alerte, la plus ancienne en premier ; cocher ouvre la fiche « Marquer comme courue » ; la case reste vide, et la ligne affichée, tant que le résultat n'est pas enregistré) ; la course du jour ; les **inscriptions à faire** ; les séances du jour. Chaque ligne : la case, le nom sur une ligne (coupé au besoin), et dessous, en petit et en Texte discret, « type · état » (« Inscription · Inscription ouverte », « Course à pied · 50 min »). Titre : « Aujourd'hui · sam. 28 nov. », le compteur « fait/à faire » (« 0/3 ») juste après, et le lien « Calendrier › » (26) à droite. Une ligne faite descend en bas de la liste, estompée, barrée. **Demain** (9, 10 ; 12 déc. 2026 : il n'a plus son bloc) : dernière ligne de la liste, sous un filet : « Demain », la première séance ou course du lendemain (ou « Rien de prévu »), et à droite « 7 jours › », qui déplie dessous la synthèse des sept prochains jours (ancien « Cette semaine »).
 - **Inscriptions à faire** (28 nov. 2026) : une course à venir, pas inscrite (`inscrit` faux), **Option ou Confirmée** (une course Repérée reste en veille, dans Les courses), dont l'ouverture des inscriptions est connue au jour près. La ligne apparaît **la veille** de l'ouverture (« Inscription · Ultra Y · ouvre demain à 12 h ») ; le jour même avant l'heure : « ouvre aujourd'hui à 12 h » ; ouverte : « Inscription ouverte ↗ » (l'exception du design, lien vers le site d'inscription s'il est connu). Elle reste jusqu'à l'inscription ou la date de la course. **Cocher** suffit, sans fiche : `inscrit` devient vrai ; une course Option passe en Confirmée, comme « Retenir cette course » ([Objectif](module-objectif-specification.md), § 3.6 pour un groupe d'options).
 - **Séance du jour** : cocher « faite » ouvre la feuille « Effort et sensations » ([Préparation](module-preparation-specification.md), § 5.5), comme partout.
-- **Barre d'ajout** (28 nov. 2026) : collée en bas de l'écran sur téléphone, sous le pouce ; en haut de la page sur ordinateur. « Ajouter un repas » (principal) et « Ajouter une séance » (secondaire) ; sans Nutrition au menu, « Ajouter une séance » seul, en principal. La séance ouvre le formulaire d'ajout du Calendrier, bascule présélectionnée sur **Faite** (les séances à faire arrivent par la liste du jour) ; le repas ouvre la feuille d'ajout de Nutrition. Absente d'un site partagé et d'un compte sans course ; tant que les Premiers pas sont là, ses deux boutons passent en secondaire (le principal est celui des Premiers pas).
+- **Barre d'ajout** (28 nov. 2026) : collée en bas de l'écran sur téléphone, sous le pouce ; sur ordinateur, en bas à droite du grand en-tête, alignée sur le bas des indicateurs (en haut de la page quand En un coup d'œil n'est pas la page de démarrage). « Ajouter un repas » (principal) et « Ajouter une séance » (secondaire) ; sans Nutrition au menu, « Ajouter une séance » seul, en principal. La séance ouvre le formulaire d'ajout du Calendrier, bascule présélectionnée sur **Faite** (les séances à faire arrivent par la liste du jour) ; le repas ouvre la feuille d'ajout de Nutrition. Absente d'un site partagé et d'un compte sans course ; tant que les Premiers pas sont là, ses deux boutons passent en secondaire (le principal est celui des Premiers pas).
 - **En un coup d'œil** : des blocs, deux colonnes sur ordinateur, une sur téléphone, choisis et rangés dans les Préférences. Sans aucune course (compte neuf), les Premiers pas et Découvrir MyRunTools sont seuls sur la page ; tous les autres blocs viennent avec la première course :
 
 | Bloc | Contenu | Par défaut |
 | --- | --- | --- |
-| Demain et 7 jours | Une ligne « Demain · » et la première séance du lendemain (ou « rien de prévu »), puis le lien « 7 jours › », qui déplie la synthèse des sept prochains jours (ancien « Cette semaine ») | Affiché |
 | Nutrition | Seulement quand le module Nutrition est au menu : calories (mangé / besoin) et leur jauge sur une ligne, puis protéines, glucides et lipides en petits anneaux, sur une ligne (27, [Nutrition](module-nutrition-specification.md), § 4.7) ; « Détail › » vers la page | Affiché |
-| Prochaine course | Carte compacte de la prochaine course confirmée datée d'aujourd'hui ou plus tard (une course passée sans résultat attend dans Aujourd'hui), toute la carte ouvre la course (le nom est le lien) : nom, parcours et format, date · heure · lieu, chrono qui défile (jours, heures, minutes, secondes), distance, dénivelé et objectif en grand, tuile météo, puis l'inscription s'il reste à faire ; puis « Puis : » et la course confirmée suivante, en lien (28) ; **météo** ([Objectif](module-objectif-specification.md), § 5.4) ; logistique sur une ligne (logement, transport, matos x / n) ; de J-5 au jour de la course, « Ta course approche » ([Logistique](module-logistique-specification.md), § 3.3) | Affiché |
+| Prochaine course | Carte de la prochaine course confirmée datée d'aujourd'hui ou plus tard (une course passée sans résultat attend dans Aujourd'hui) ; toute la carte ouvre la course. Titre « Prochaine course » (« Ta course approche » de J-5 au jour de la course, [Logistique](module-logistique-specification.md), § 3.3 ; « C'est aujourd'hui » le jour même), un chevron à droite ; le nom ; date · heure · lieu ; distance · D+ · objectif sur une ligne. Puis, seulement s'il y a lieu : l'inscription s'il reste à faire ; la **tuile météo, à partir de J-15** (la prévision, [Objectif](module-objectif-specification.md), § 5.4 ; avant, « D'habitude » reste sur la page de la course) ; de J-5 au jour de la course, la logistique sur une ligne (logement, transport, matos x / n). Ni chrono (les jours sont sur le profil de la saison), ni « Puis » (le profil montre la suite), ni parcours et format (sur la page de la course) | Affiché |
 | Dernière course | Nom, date, temps (hh:mm:ss) et allure de la dernière course courue ; son nom ouvre son résultat ; lien vers le Palmarès. Non choisi : un lien « Dernière course › » en bas de page (son résultat) | Lien |
 | Pense-bête | Notes perso · bientôt : jamais affiché avant d'être construit (les rappels d'inscription sont dans Aujourd'hui) | — |
 | Premiers pas | Pour un compte neuf, en tête de page, sur toute la largeur, cadre en Accent. Deux étapes numérotées : « Mon profil » (« Compléter » : le profil express, [Mon profil](module-profil-specification.md), § 1) et « Ma première course » (« Ajouter » : la fiche d'ajout d'une course). Une étape faite est cochée ✓, « Fait », sans bouton ; le profil est fait quand le profil express est rempli, la course dès qu'il y a une course (à venir, repérée ou courue). Le bloc disparaît quand les deux étapes sont faites ; ni choisi ni rangé dans les Préférences ; absent d'un site partagé | Affiché tant qu'une étape manque |
-| Découvrir MyRunTools | Pour un compte neuf, sous les Premiers pas, sur toute la largeur : chaque module dans l'ordre où il sert, son nom, une phrase et sa case « Au menu » (cochée : au menu ; la toucher ajoute le module à sa place du menu ou l'en retire, aussitôt). Courses (« Toutes les courses qui t'intéressent : repérées, en option, confirmées ou déjà courues. »), Saison (« Le chemin vers ta course principale, ton cap : les courses à venir, dans l'ordre. »), Mon profil (« Qui tu es, comment tu t'entraînes : il règle Mon plan et Nutrition. »), Mon plan (« Ta préparation en phases, et des séances proposées. »), Calendrier (« Tes séances et tes courses, jour par jour. ») ; puis, sous « Options », Palmarès (« Tes résultats et ta progression. ») et Nutrition (« Ton besoin du jour et ton journal des repas. »). « J'ai compris » le range pour de bon (retenu dans les préférences) ; « Revoir la découverte » (Préférences, En un coup d'œil) le ramène. Tant qu'il est là, il tient lieu de « Pour aller plus loin » ; absent d'un site partagé | Affiché pour un compte neuf, jusqu'à « J'ai compris » |
-| Pour aller plus loin | Une ligne par module « à cocher » absent du menu (Préparation, Nutrition) : son nom, une phrase d'aide et le bouton « Ajouter au menu », qui l'ajoute à sa place du menu (liste enregistrée dans les Préférences) et redessine le menu ; la ligne disparaît, puis tout le bloc quand les deux sont au menu. Sur toute la largeur, toujours en dernier, ni choisi ni rangé dans les Préférences ; absent d'un site partagé | Affiché tant qu'un module manque |
+| Découvrir MyRunTools | Pour un compte neuf, sous les Premiers pas, sur toute la largeur : chaque module dans l'ordre où il sert, son nom, une phrase et sa case « Au menu » (cochée : au menu ; la toucher ajoute le module à sa place du menu ou l'en retire, aussitôt). Courses (« Toutes les courses qui t'intéressent : repérées, en option, confirmées ou déjà courues. »), Saison (« Le chemin vers ta course principale, ton cap : les courses à venir, dans l'ordre. »), Mon profil (« Qui tu es, comment tu t'entraînes : il règle Mon plan et Nutrition. »), Mon plan (« Ta préparation en phases, et des séances proposées. »), Calendrier (« Tes séances et tes courses, jour par jour. ») ; puis, sous « Options », Palmarès (« Tes résultats et ta progression. ») et Nutrition (« Ton besoin du jour et ton journal des repas. »). « J'ai compris » le range pour de bon (retenu dans les préférences) ; « Revoir la découverte » (Préférences, En un coup d'œil) le ramène. Tant qu'il est là, il tient lieu d'« Ajouter des modules » (§ 5) ; absent d'un site partagé | Affiché pour un compte neuf, jusqu'à « J'ai compris » |
 
-**Ordre proposé** (28 nov. 2026) : Aujourd'hui, Demain et 7 jours, Nutrition, Prochaine course, puis le lien Dernière course. **D'ici là** est retiré (28 nov. 2026) : le nombre de courses jusqu'au cap est dans l'en-tête, la liste dans Ma saison, la suivante dans « Puis ». Les blocs restent à choisir et à ranger dans les Préférences ; « Revenir à l'ordre proposé » (lien) remet cet ordre.
+**Ordre proposé** (12 déc. 2026) : Aujourd'hui (toujours en tête, Demain compris), Prochaine course, Nutrition, puis le lien Dernière course. D'ici là reste retiré : les courses jusqu'au cap sont sur le profil de la saison. Les blocs restent à choisir et à ranger dans les Préférences ; « Revenir à l'ordre proposé » (lien) remet cet ordre.
 
-**Plan de page, téléphone** (28 nov. 2026 ; numéros stables) :
+**Plan de page, téléphone** (12 déc. 2026 ; numéros stables ; exemple tiré des données fictives du banc, le 20 oct. 2026 ; maquette : `docs/maquettes/coup-d-oeil/b-profil.html`) :
 
 ```
 ┌──────────────────────────────────────────┐
-│ (3) Aujourd'hui · (1) sam. 28 nov. (4) 1/4  (26) Calendrier › │
+│ (39) Cap sur Trail des Crêtes            │  grand en-tête
+│ 60 km     3 500 m   28 août 2027 Finisher│  quatre indicateurs
+│ DISTANCE  D+        DATE        OBJECTIF │
+│                              311 j ⚑     │
+│        26 j       ╱╲                ╱╲   │  (37) profil de la saison,
+│ ─🏃──╱╲─○─╱╲─────╱  ╲──────────────╱  ╲─ │  d'un bord à l'autre
+├──────────────────────────────────────────┤
+│ (40) [Menu ▾]                         ⚙  │  collée en haut au défilement
+├──────────────────────────────────────────┤
+│ (3) Aujourd'hui · (1) mar. 20 oct. (4) 0/2  (26) Calendrier › │
 │ (20) Jour J · Trail du Lac ›             │  de la veille à 12 h au jour J
 │ (5) ☐ Trail X                            │
 │       Course · en retard · saisis ton résultat │
-│ (6) ☐ Ultra Y · Le 55                    │
-│       Inscription · ouvre demain à 12 h  │
-│ (7) ☐ Endurance : footing facile 50 min  │
-│       Course à pied · 50 min             │
-│ (8) ☑ Renfo 20 min (estompé, barré)      │
+│ (6) ☐ Ultra du Plateau · Le 55           │
+│       Inscription · Inscription ouverte ↗│
+│ (7) ☐ 8×400 m                            │
+│       Course à pied                      │
+│ (8) ☑ Renforcement 20 min (estompé, barré) │
+│ ──────────────────────────────────────── │
+│ (9) DEMAIN  Rien de prévu   (10) 7 jours › │
 ├──────────────────────────────────────────┤
-│ DEMAIN                       (10) 7 jours › │
-│ (9) Fractionné 10×400 · 1 h              │
+│ (13) Prochaine course                  › │  toute la carte ouvre la course
+│ (14) Trail du Lac                        │
+│ (29) dim. 15 nov. · 9 h · Mont-Clair     │
+│ (35) 24 km · 650 m D+ · 02:45:00         │
+│ (15) Inscription ouverte ↗               │  s'il reste à faire
+│ (36) ┌ ciel, température, pluie, vent ┐  │  à partir de J-15
+│ (16) Logement ✓ · Transport — · Matériel 3/12 │  de J-5 au jour J
 ├──────────────────────────────────────────┤
-│ (11) 1 450 / 2 300 kcal ▬▬▬░  Détail ›   │  Nutrition au menu seulement
+│ (11) 350 / 2 117 kcal ▬▬░░░   Détail ›   │  Nutrition au menu seulement
 │ (27) ◯ Protéines  ◯ Glucides  ◯ Lipides  │
-├──────────────────────────────────────────┤
-│ (13) Prochaine course    (31) Ma saison › │
-│                                          │
-│ (14) L'Hivernale des Templiers           │  1 rem, 600
-│ (32) Le Rock'Angel · Trail découverte    │  Texte discret
-│ (29) sam. 5 déc. · 15 h 45 · Roquefort   │  Texte discret
-│ (34) [ 6 j ][ 03 h ][ 27 min ][ 13 s ]   │  chrono qui défile, cases en Accent
-│ (35) 17,9 km    957 m      Sub 2h10      │  Space Mono, grand
-│      DISTANCE   DÉNIVELÉ   OBJECTIF      │  libellés
-│ (36) ┌ ☀ 10°  ressenti 8°  💧0 %  ≋2 km/h  ↗ ┐ │  tuile météo : lien meteoblue
-│ (25)   Au sommet · (24) tendance (dans la tuile) │
-│ (15) ● Inscription ouverte   (28) Puis : … › │  inscription seulement s'il reste à faire
-│ (16) Logement ✓ · Transport — · Matériel 3/12 │  à J-5 (Ta course approche)
 ├──────────────────────────────────────────┤
 │ (17) Dernière course ›                   │
 └──────────────────────────────────────────┘
@@ -236,22 +253,43 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 ╚══════════════════════════════════════════╝
 ```
 
+**Plan de page, ordinateur** :
+
+```
+ (39) Cap sur                                              MYRUNTOOLS ⚙
+      Trail des Crêtes
+      60 km / 3 500 m D+    28 août 2027    Finisher
+      DISTANCE              DATE            OBJECTIF   (18) [Ajouter une séance] (19) [Ajouter un repas]
+                                                                          311 j
+       26 j                         Trail des Gorges · 7 mars       Trail des Crêtes · 28 août
+ (37) ─🏃─╱╲─○─╱╲───────────────╱    ╲──────────────────────────────╱    ╲─   d'un bord à l'autre
+ (40)       En un coup d'œil · Les courses · Ma saison · Calendrier · Mon palmarès · Mon profil
+      ┌ (3) Aujourd'hui …               ┐   ┌ (13) Prochaine course ┐
+      │ (9) Demain        (10) 7 jours › │   ├ (11) Nutrition        ┤
+      └──────────────────────────────────┘   └───────────────────────┘
+      (17) Dernière course ›   (43) Ajouter des modules ›
+```
+
 | N° | Élément | Exemple | Place | Style |
 | --- | --- | --- | --- | --- |
-| 1 | Date du jour | « sam. 28 nov. » | Dans le titre d'Aujourd'hui | Titre de cadre (le J-x est dans la carte Prochaine course et l'en-tête) |
-| 3, 4 | Titre Aujourd'hui, compteur fait / à faire | « AUJOURD'HUI », « 1 / 4 » | Haut du bloc | Titre de cadre ; compteur en Texte discret |
+| 39 | Cap | « Cap sur Trail des Crêtes » ; Distance, D+ (téléphone), Date, Objectif | Grand en-tête (§ 4) | Design, § 4 |
+| 37 | Profil de la saison | Sommets, avatar, « 26 j », « 311 j », drapeau | Bas du grand en-tête, d'un bord à l'autre (§ 4, Profil de la saison) | Design, § 4 |
+| 40 | Menu | « Menu ▾ » et l'engrenage | Téléphone : barre collée en haut, sous le profil ; ordinateur : les onglets (§ 5) | Bouton Menu (design, § 11) |
+| 1 | Date du jour | « mar. 20 oct. » | Dans le titre d'Aujourd'hui | Titre de cadre |
+| 3, 4 | Titre Aujourd'hui, compteur fait / à faire | « Aujourd'hui », « 0/2 » | Haut du bloc | Titre de cadre ; compteur en Texte discret |
 | 5–8, 20 | Lignes à cocher | Voir plus haut | Liste | Case `mrt-coche` ; nom en Texte sur une ligne ; dessous « type · état » en petit, Texte discret ; retard en Alerte ; faite : estompée, barrée, en bas |
-| 9, 10 | Demain, lien 7 jours | « Fractionné 10×400 · 1 h », « 7 jours › » | Bloc Demain : la ligne sous le titre, le lien à droite du titre ; « 7 jours » déplie dessous un jour par ligne (jour en libellé, séances et courses) | Texte ; lien `mrt-lien` |
-| 11 | Bilan nutrition | « 1 450 / 2 300 kcal » et sa jauge, sur une ligne | Bloc Nutrition | Chiffre mangé en Accent, jauge de Nutrition |
-| 13–16, 29–36 | Carte Prochaine course (en affiche, 29 nov. 2026) | « L'Hivernale des Templiers », « 6 j 03 h 27 min 13 s » | Bloc ; titre (13) et lien (31) sur une ligne, 1 rem au-dessus de la carte | Nom (14) 1 rem 600 Texte ; parcours et format (32), date · heure · lieu (29) en Texte discret 0,8 rem ; chrono (34) : les cases de la page de la course, plus grandes (chiffres 1,3 rem, Accent), qui défilent à la seconde ; trois chiffres (35) en Space Mono 1 rem, libellés en dessous (l'objectif en Accent) ; tuile météo (36), cadre fin, toute entière lien vers meteoblue, ciel et température en grand ; en bas, l'inscription (15) seulement s'il reste quelque chose à faire, à gauche, et « Puis » (28) à droite |
-| 21–25 | Météo | Voir [Objectif](module-objectif-specification.md), § 5.4 | Dans la carte, juste sous la date (14), sans titre | Libellé ; icônes et valeurs en Texte ; 24 en Texte discret |
-| 17 | Lien | « Dernière course › » (sans son bloc) | Bas de page | `mrt-lien` |
+| 9, 10 | Demain, lien 7 jours | « Demain · Rien de prévu », « 7 jours › » | Dernière ligne d'Aujourd'hui, sous un filet ; « 7 jours » déplie dessous un jour par ligne (jour en libellé, séances et courses) | « Demain » en libellé, la séance en Texte ; lien `mrt-lien` |
 | 26 | Calendrier | « Calendrier › » | Titre d'Aujourd'hui, à droite | `mrt-lien` |
-| 27 | Protéines, glucides, lipides | Trois petits anneaux, « Reste 92 g » | Bloc Nutrition, sous les calories | Anneaux de la page Nutrition, 64 px |
-| 28 | Puis | « Puis : Corrida de Noël › » | Dernière ligne de la carte, à droite comme le lien du titre (31) | Texte discret, nom en `mrt-lien` |
-| 18, 19 | Barre d'ajout | « Ajouter une séance », « Ajouter un repas » | Collée en bas (téléphone) | Secondaire et principal ; fond de la page, filet Bordure en haut |
+| 13–16, 29, 35 | Carte Prochaine course | « Trail du Lac », « dim. 15 nov. · 9 h · Mont-Clair », « 24 km · 650 m D+ · 02:45:00 » | Bloc | Titre de cadre (13) et chevron à droite ; nom (14) 1 rem 600 ; date · heure · lieu (29) en Texte discret 0,8 rem ; chiffres (35) en Space Mono 0,8 rem, l'objectif en Accent ; inscription (15), météo (36) et logistique (16) seulement s'il y a lieu |
+| 36, 21–25 | Tuile météo | Ciel, température, pluie, vent ; « Au sommet » | Dans la carte, sous les chiffres, à partir de J-15 | Libellés en colonne (design, § 9) ; toute la tuile ouvre meteoblue |
+| 11, 27 | Bilan nutrition, anneaux | « 350 / 2 117 kcal », « Reste 92 g » | Bloc Nutrition | Chiffre mangé en Accent, jauge de Nutrition ; anneaux de la page Nutrition, 64 px |
+| 17 | Lien | « Dernière course › » (sans son bloc) | Bas de page | `mrt-lien` |
+| 43 | Ajouter des modules | « Ajouter des modules › » | Ordinateur : bas de page, après « Dernière course › » ; téléphone : dernière ligne de la liste du menu | `mrt-lien` ; ligne de menu `mrt-menu-l` |
+| 18, 19 | Barre d'ajout | « Ajouter une séance », « Ajouter un repas » | Téléphone : collée en bas ; ordinateur : en bas à droite du grand en-tête | Secondaire et principal ; sur téléphone, fond de la page, filet Bordure en haut |
 
-Sur ordinateur : deux colonnes, Aujourd'hui, Demain et Nutrition à gauche, Prochaine course à droite ; la barre d'ajout en haut de la page, à droite du titre.
+Numéros retirés : 28 (« Puis »), 31 (lien du titre de la carte), 32 (parcours et format), 34 (chrono de la carte).
+
+Sur ordinateur : deux colonnes, Aujourd'hui à gauche, les autres blocs à droite dans l'ordre choisi (Prochaine course, Nutrition) ; la barre d'ajout en bas à droite du grand en-tête.
 
 ## 5 ter. Jour J
 
@@ -312,7 +350,7 @@ Un utilisateur peut montrer son site à un autre, par exemple pour avoir son avi
 
 - « Espaces partagés avec moi » : les personnes qui me partagent leur site, chacune avec « Voir son espace ».
 - Dans ce mode, sur toutes les pages, un bandeau sous le menu : « Lecture seule · espace de Prénom », avec « Revenir à mon espace ».
-- On voit son en-tête (cap, D'ici là, prochaine course), son menu, son thème et ses modules ; rien ne s'y ajoute, ne s'y modifie ni ne s'y supprime. Son thème s'applique sur toutes les pages, à la place de celui du visiteur, y compris en passant d'une page à l'autre.
+- On voit son en-tête (cap et profil de la saison), son menu, son thème et ses modules ; rien ne s'y ajoute, ne s'y modifie ni ne s'y supprime. Son thème s'applique sur toutes les pages, à la place de celui du visiteur, y compris en passant d'une page à l'autre.
 - Pas d'engrenage (Préférences) dans l'en-tête ni dans la barre fine : on en sort par « Revenir à mon espace ».
 - Le mode est retenu sur l'appareil jusqu'à « Revenir à mon espace ». Si l'accord est retiré, le site partagé disparaît de la liste et l'on revient à son propre site.
 
@@ -428,25 +466,25 @@ Jeu d'essai : un objectif de trail, « Trail des Crêtes », 60 km, 3 500 m D+, 
 Résultats attendus :
 
 - Titre : « Cap sur » puis « Trail des Crêtes » en couleur d'accent.
-- Indicateurs, dans l'ordre : « 60 km / 3 500 m D+ » Distance, « août 2029 » Date, « Finisher » Objectif, « 12 courses » D'ici là.
-- Le compte à rebours vise le 1er août 2029 à minuit.
-- Même objectif, départ connu le 30 août 2029 à 5 h : le compte à rebours vise le 30 août 2029 à 5 h.
-- Compte neuf (prénom « Essai », aucune course, profil vide) : en-tête « Bienvenue, Essai » et « Ajoute une course pour fixer ton cap. », sans indicateurs ni compteur ; les Premiers pas seuls ; étapes « Compléter » et « Ajouter » ; barre fine du Palmarès : « Bienvenue, Essai ».
+- Indicateurs, dans l'ordre : « 60 km / 3 500 m D+ » Distance, « août 2029 » Date, « Finisher » Objectif ; plus de D'ici là. Téléphone, sur une rangée : « 60 km » Distance, « 3 500 m » D+, « août 2029 » Date, « Finisher » Objectif.
+- Profil de la saison : bord gauche au 20 sept. 2026, l'avatar au 20 oct. ; « 26 j » au-dessus du sommet du Trail du Lac ; près du drapeau, « 1 016 j » (jusqu'au 1er août 2029), le sommet du cap à 93 % de la largeur ; aucun compte à rebours en heures, minutes et secondes dans l'en-tête. Ordinateur : « Trail du Lac · 15 nov. » sous « 26 j », « Trail des Crêtes · août 2029 » près du drapeau ; téléphone : les jours seuls. Toucher le profil : Ma saison. Lecteur d'écran : « Ma saison : Trail du Lac dans 26 jours, … Trail des Crêtes dans 1 016 jours. » Le 15 nov. : « Aujourd'hui » au-dessus du sommet du Trail du Lac.
+- Courses en Option (Trail des Cimes, Ultra du Plateau, Trail de la Forêt) : jamais de sommet ; une course Objectif avant le cap : anneau en Accent ; une course Plaisir (Corrida de Noël) : anneau discret.
+- Compte neuf (prénom « Essai », aucune course, profil vide) : en-tête « Bienvenue, Essai » et « Ajoute une course pour fixer ton cap. », sans indicateurs ni profil (le filet ferme l'en-tête) ; les Premiers pas seuls ; étapes « Compléter » et « Ajouter » ; barre fine du Palmarès : « Bienvenue, Essai ».
 - Profil express : « Sexe · 1 sur 4 », « Date de naissance · 2 sur 4 », « Poids · 3 sur 4 », « Taille · 4 sur 4 », sans retour à la liste, bouton « Continuer » en bas à droite ; Femme, 12 mai 1990, 62, 168 : quatre écritures dans `profils`, feuille fermée, étape cochée. Sexe et naissance déjà connus : reprise à « Poids · 3 sur 4 » ; la croix ferme, l'étape reste à faire. « Ajouter » ouvre la fiche d'ajout d'une course. Profil absent de la base : « Enregistrement impossible pour l'instant. », la question reste ouverte.
 - Découvrir MyRunTools (compte neuf) : sous les Premiers pas ; Courses, Saison, Mon profil, Mon plan, Calendrier, puis « Options » : Palmarès, Nutrition ; cochées : celles du menu par défaut ; Nutrition cochée : son onglet arrive à sa place (après Calendrier) ; Palmarès décoché : son onglet disparaît ; « J'ai compris » : enregistré, le bloc disparaît ; « Revoir la découverte » dans les Préférences le ramène.
 - Des courses, profil incomplet : seule l'étape du profil reste ; des courses et le profil express rempli : plus de Premiers pas, « Cap sur ».
-- Ligne sous le compteur, la page En un coup d'œil sans son bloc Prochaine course : « prochaine course · Trail du Lac · J-26 » ; avec le bloc : pas de ligne.
-- Disposition : « MyRunTools » en haut à droite, à la hauteur de « Cap sur » ; sur ordinateur, compte à rebours et prochaine course alignés à droite, leur bas au niveau du bas des indicateurs ; sur téléphone, sous les indicateurs, alignés à gauche, le nombre de jours et les heures sur une ligne.
-- Même objectif sans D+ (42,195 km) : Distance affiche « 42,195 km » seul ; l'en-tête garde 4 indicateurs.
-- Date connue au jour près (30 août 2029) : Date affiche « 30 août 2029 », le compteur vise le 30 août.
-- Une seule course avant l'objectif : « 1 course ».
+- Plus de ligne « prochaine course » dans l'en-tête, avec ou sans le bloc Prochaine course : ses jours sont sur le profil.
+- Disposition, ordinateur : « MyRunTools » et l'engrenage en haut à droite, à la hauteur de « Cap sur » ; la barre d'ajout en bas à droite, son bas au niveau du bas des indicateurs ; le profil d'un bord à l'autre de l'écran, il touche les onglets. Téléphone : ni nom de l'application ni engrenage dans l'en-tête ; sous le profil, la barre « Menu ▾ » et l'engrenage ; aucune rangée d'onglets.
+- Même objectif sans D+ (42,195 km) : Distance affiche « 42,195 km » seul ; ordinateur : 3 indicateurs ; téléphone : pas d'indicateur D+.
+- Date connue au jour près (30 août 2029) : Date affiche « 30 août 2029 », « 1 045 j » près du drapeau ; départ connu à 5 h : toujours « 1 045 j » (l'heure ne compte que sur la page de la course).
+- Aucune course avant l'objectif : le profil n'a que le sommet du cap.
 - Sans objectif renseigné : l'indicateur Objectif affiche « — ».
 - Thème changé : seules les couleurs changent, les positions et tailles restent identiques.
 - Blanc et orange : fond blanc, cadres `#f3f5f8`, contrôles du navigateur en clair ; le nom d'une course pleine en Encre ; Développement en `#946200`. Noir et orange : fond noir, cadres `#121212`.
 - Automatique : appareil en mode sombre, Noir et orange ; passé en mode clair, Blanc et orange, sans recharger ; la page suivante s'affiche d'emblée dans le bon thème.
-- L'engrenage (en-tête, ou barre fine) ouvre la page des Préférences ; le menu ne montre que les modules choisis, dans l'ordre choisi. Mon plan ouvert sans être au menu : un onglet « Mon plan », actif, au bout de la barre.
-- Par défaut, l'en-tête figure sur En un coup d'œil seulement ; Ma saison, Mon palmarès, les Préférences et la page d'une course ont la barre fine « Cap sur Trail des Crêtes » et l'engrenage.
-- Téléphone : le compte à rebours juste sous le nom de la course, au-dessus des indicateurs ; la prochaine course à part, sous les indicateurs.
+- L'engrenage (en-tête, ou barre fine) ouvre la page des Préférences ; le menu ne montre que les modules choisis, dans l'ordre choisi. Mon plan ouvert sans être au menu : un onglet « Mon plan », actif, au bout de la barre ; sur téléphone, « Mon plan » au bout de la liste du menu, en Accent.
+- Par défaut, l'en-tête figure sur En un coup d'œil seulement ; Ma saison, Mon palmarès, les Préférences et la page d'une course ont la barre fine « Cap sur Trail des Crêtes » et l'engrenage ; sur téléphone, sur la même ligne que « Menu ▾ ».
+- Téléphone : « Cap sur Trail des Crêtes » sur une ligne, les quatre indicateurs sur une rangée, le profil, puis la barre « Menu ▾ » ; « Menu ▾ » ouvre la liste (En un coup d'œil en Accent), un toucher à côté la ferme ; dernière ligne « Ajouter des modules » quand Mon plan ou Ma nutrition manquent au menu : elle ouvre la section Menu des Préférences.
 - Sans connexion, ouvrir En un coup d'œil, le Palmarès ou les Préférences renvoie vers la page de connexion, sans afficher leur contenu.
 - Page de connexion : ni en-tête ni menu ; adresse, mot de passe, œil, « Mot de passe oublié ? ».
 - Bon mot de passe : connecté, direction En un coup d'œil. Mauvais mot de passe ou adresse inconnue : le même message « Adresse ou mot de passe incorrect. ».
@@ -465,13 +503,14 @@ Résultats attendus :
 - A retire le partage : à sa visite suivante, B revient sur son propre site et A disparaît de sa liste.
 - Partager avec une adresse sans compte : « Aucun compte avec cette adresse ».
 - Chargement d'une page (En un coup d'œil, Mon palmarès, Préférences, Ma saison, page d'une course ; ordinateur, tablette, téléphone) : à l'instant où elle devient visible, le menu (et l'en-tête) est en place et le contenu n'a plus à bouger.
-- En un coup d'œil par défaut : grand en-tête, son onglet en premier, « œil » en picto ; blocs Demain, Prochaine course (Trail du Lac, 26 j), le lien Dernière course, puis Pour aller plus loin (Préparation et Nutrition, « Ajouter au menu » : l'onglet apparaît, la ligne disparaît) ; aucun bloc « bientôt » ; pas de ligne « prochaine course » dans l'en-tête.
-- En un coup d'œil, ordre proposé (28 nov. 2026), téléphone 375 px, le 20 oct. 2026 : Aujourd'hui (compteur « fait / à faire »), Demain et « 7 jours › », Prochaine course (Trail du Lac, 26 j, « D'habitude » seul : pas de prévision avant J-15), lien « Dernière course › », plus de D'ici là ; carte en affiche « Trail du Lac », « Le Tour du Lac · Trail court », « dim. 15 nov. · 9 h · Mont-Clair », chrono en quatre cases (j, h, min, s), « 24 km Distance · 650 m Dénivelé · 02:45:00 Objectif », pas d'inscription (inscrit), « Puis : Corrida de Noël » ; « Calendrier › » dans le titre d'Aujourd'hui ; barre d'ajout collée en bas, « Ajouter une séance » seul en principal (Nutrition absent du menu) ; Nutrition au menu : bloc Nutrition sous Demain, « Ajouter un repas » principal et « Ajouter une séance » secondaire ; jamais deux principaux ; la barre ne masque pas la dernière ligne de la page.
+- En un coup d'œil par défaut : grand en-tête avec le profil, son onglet en premier, « œil » en picto ; Aujourd'hui (Demain en dernière ligne), Prochaine course (Trail du Lac), le lien Dernière course ; pas de bloc « Pour aller plus loin » : sur ordinateur, le lien « Ajouter des modules › » après « Dernière course › » ouvre la section Menu des Préférences ; aucun bloc « bientôt ».
+- En un coup d'œil, ordre proposé (12 déc. 2026), téléphone 375 px, le 20 oct. 2026 : Aujourd'hui (compteur « fait / à faire », dernière ligne « Demain · Rien de prévu » et « 7 jours › »), Prochaine course, lien « Dernière course › » ; plus de bloc Demain ni de D'ici là ; carte « Prochaine course » avec un chevron, « Trail du Lac », « dim. 15 nov. · 9 h · Mont-Clair », « 24 km · 650 m D+ · 02:45:00 » ; ni chrono, ni « Puis », ni « Le Tour du Lac · Trail court » ; pas d'inscription (inscrit) ; pas de tuile météo (26 j : avant J-15) ; « Calendrier › » dans le titre d'Aujourd'hui ; barre d'ajout collée en bas, « Ajouter une séance » seul en principal (Nutrition absent du menu) ; Nutrition au menu : bloc Nutrition après Prochaine course, « Ajouter un repas » principal et « Ajouter une séance » secondaire ; jamais deux principaux ; la barre ne masque pas la dernière ligne de la page.
+- Météo dans la carte Prochaine course : le 30 oct. (16 j), pas de tuile ; le 31 oct. (15 j), la tuile sous les chiffres, libellés en colonne, toute la tuile ouvre meteoblue.
 - Inscriptions à faire : le 20 oct., « Inscription ouverte ↗ » pour l'Ultra du Plateau (Option, ouverte le 1er sept.) ; le 31 oct., « Inscription · Corrida de Noël · ouvre demain » ; le 1er nov., « Inscription ouverte ↗ » ; Trail des Cimes absent avant le 9 janv. 2027 ; Trail de la Forêt (ouverture inconnue) jamais. Cocher la Corrida : `inscrit` vrai, la ligne passe en faite, aucune fiche ; cocher l'Ultra du Plateau : `inscrit` vrai et la course passe en Confirmée.
 - Séance du jour cochée : la feuille « Effort et sensations » s'ouvre ; fermée sans effort, la case se décoche. « Ajouter une séance » : formulaire du Calendrier, bascule sur Faite.
 - Jour J (Trail du Lac, 15 nov. 9 h) : le 14 nov. à 11 h 59, rien ; à 12 h, la page de la course s'ouvre d'office sur En un coup d'œil, Départ dans, Météo, Objectif visibles et toutes les zones (Parcours, Préparation, Logistique…) repliées ; la croix ramène à la page, la ligne « Jour J · Trail du Lac › » en tête d'Aujourd'hui la rouvre ; un second passage le même jour ne la rouvre pas d'office ; le 15 nov. au premier passage, de nouveau ; le 16, plus de ligne Jour J. Site partagé : jamais.
 - Blocs choisis « Dernière course, Prochaine course » : dans cet ordre ; la dernière course montre son temps en hh:mm:ss ; toucher son nom ouvre son résultat par-dessus la page.
-- Menu, dans l'ordre du parcours (23 nov. 2026) : En un coup d'œil, Les courses (clé « Courses à surveiller »), Ma saison (clé « Objectif »), Mon plan (« Préparation », facultatif), Calendrier, Ma nutrition (facultatif), Mon palmarès, Mes stats (facultatif), Mon profil (pas d'onglet pour le Guide) ; par défaut : En un coup d'œil, Les courses, Ma saison, Calendrier, Mon palmarès, Mon profil ; les questions du profil se posent là où elles servent (inscription, Premiers pas, Ma nutrition, Mon plan), jamais d'un coup. Sur téléphone (375 et 390 px), le menu défile en largeur (les noms complets débordent de 48 px) et l'onglet de la page ouverte est ramené dans l'écran, sur toutes les pages (décision du 23 nov. 2026).
+- Menu, dans l'ordre du parcours (23 nov. 2026) : En un coup d'œil, Les courses (clé « Courses à surveiller »), Ma saison (clé « Objectif »), Mon plan (« Préparation », facultatif), Calendrier, Ma nutrition (facultatif), Mon palmarès, Mes stats (facultatif), Mon profil (pas d'onglet pour le Guide) ; par défaut : En un coup d'œil, Les courses, Ma saison, Calendrier, Mon palmarès, Mon profil ; les questions du profil se posent là où elles servent (inscription, Premiers pas, Ma nutrition, Mon plan), jamais d'un coup. Sur téléphone (375 et 390 px), « Menu ▾ » à la place des onglets, sur toutes les pages (12 déc. 2026).
 - L'engrenage est dessiné (pas d'emoji) ; en Accent sur les Préférences, en Texte discret ailleurs.
 - Retour du navigateur sur une fiche ouverte seule (« Ajouter une course ») : la fiche se ferme, la page reste ; après une saisie, « Abandonner les modifications ? » d'abord.
 - Objectif en tête du menu : ouvrir le site mène à Ma saison, avec le grand en-tête ; toucher Palmarès : barre fine, l'en-tête se réduit ; toucher En un coup d'œil : cette page, en barre fine ; revenir à Objectif : l'en-tête se déplie.
