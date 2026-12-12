@@ -228,3 +228,10 @@
 .cal-quand { display: flex; gap: 0.5rem; margin-bottom: 0.8rem; }
 .cal-quand .mrt-pastille { min-width: 5.5rem; justify-content: center; }
 .cal-prevu-bloc[hidden], .cal-retour[hidden] { display: none; }
+
+/* Association d'une séance hors plan importée (Mes stats, § 6.1) : proposition sous la carte, feuille, liens de la fenêtre. */
+.as-prop { margin: 0.2rem 0 0.4rem 0.9rem; font-size: var(--t-petit); color: var(--muted); }
+.as-rappel { margin: 0 0 0.8rem; font-size: var(--t-second); color: var(--muted); }
+.as-vide { margin: 0; font-size: var(--t-texte); color: var(--muted); }
+.as-msg { min-height: 1.2em; margin: 0.4rem 0 0; font-size: var(--t-petit); color: var(--red); }
+.as-fenetre:not(:empty) { margin: 1rem 0 0; }

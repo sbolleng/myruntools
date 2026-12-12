@@ -1,11 +1,11 @@
 // ===== Import de l'export Strava (Mes stats, § 6) =====
 //
 // docs/module-stats-specification.md. Tout se lit dans le navigateur : le fichier ZIP n'est jamais envoyé ; seules les valeurs
-// d'une activité (et ses meilleurs temps, tirés de sa trace) s'enregistrent. Une activité remplit la séance de course du même
-// jour, sinon elle devient une séance hors plan. Utilisé par Mes stats (stats.html) et Mon profil (section Connexions).
-//   mrtImport.feuille({ id, surFin })   la feuille « Importer mes activités » ; surFin({ ajoutees, rattachees }) après un import
+// d'une activité (et ses meilleurs temps, tirés de sa trace) s'enregistrent. Chaque activité devient une séance hors plan, que le
+// coureur associe ensuite à la séance du plan (association.js, § 6.1). Utilisé par Mes stats (stats.html) et Mon profil (Connexions).
+//   mrtImport.feuille({ id, surFin })   la feuille « Importer mes activités » ; surFin({ ajoutees }) après un import
 //   mrtImport.lireZip(blob), lireCsv(texte), activitesDuCsv(texte), trace(octets, nom), meilleurs(t, d)   (banc d'essai)
-//   mrtImport.preparer(activites, existantes, seances) → { bilan, nouvelles, rattachees }
+//   mrtImport.preparer(activites, existantes) → { bilan, nouvelles }
 //   mrtImport.dernierImport()           date du dernier import (Mon profil), ou null
 (function () {
   const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -229,26 +229,21 @@
   // Cadence : sous 120, c'est celle d'une jambe ; elle est doublée (pas par minute, deux jambes).
   const cadenceDouble = c => (c == null || !(c > 0) ? null : Math.round(c < 120 ? c * 2 : c));
 
-  // ----- Rattachement (Mes stats, § 6) : déjà importée (même identifiant), séance de course du même jour (la distance prévue
-  // la plus proche, pas encore rattachée), sinon nouvelle séance hors plan.
-  function preparer(activites, existantes, seances) {
-    const dejaIds = new Set(existantes.map(a => String(a.strava_id))), prises = new Set(existantes.map(a => a.seance).filter(Boolean));
-    const bilan = { total: activites.length, nouvelles: 0, rattachees: 0, deja: 0, ignorees: 0 }, nouvelles = [], rattachees = [];
+  // ----- Tri (Mes stats, § 6) : pratique ignorée, déjà importée (même identifiant), sinon nouvelle séance hors plan.
+  function preparer(activites, existantes) {
+    const dejaIds = new Set(existantes.map(a => String(a.strava_id)));
+    const bilan = { total: activites.length, nouvelles: 0, deja: 0, ignorees: 0 }, nouvelles = [];
     for (const a of activites) {
       if (!a.pratique) { bilan.ignorees++; continue; }
       if (dejaIds.has(a.strava_id)) { bilan.deja++; continue; }
       dejaIds.add(a.strava_id);
-      const km = (a.distance_m || 0) / 1000;
-      const s = seances.filter(x => x.type === 'run' && x.date === a.date && !prises.has(x.id))
-        .sort((x, y) => Math.abs((x.distance_km == null ? 1e6 : Number(x.distance_km)) - km) - Math.abs((y.distance_km == null ? 1e6 : Number(y.distance_km)) - km))[0];
-      if (s) { prises.add(s.id); bilan.rattachees++; rattachees.push({ activite: a, seance: s }); }
-      else { bilan.nouvelles++; nouvelles.push(a); }
+      bilan.nouvelles++; nouvelles.push(a);
     }
-    return { bilan, nouvelles, rattachees };
+    return { bilan, nouvelles };
   }
   const pluriel = (n, un, plusieurs) => n + ' ' + (n > 1 ? plusieurs : un);
   const bilanTexte = b => pluriel(b.total, 'activité', 'activités') + ' : ' + [pluriel(b.nouvelles, 'nouvelle', 'nouvelles')]
-    .concat(b.rattachees ? [pluriel(b.rattachees, 'rattachée', 'rattachées') + ' à une séance du plan'] : [], b.deja ? [pluriel(b.deja, 'déjà importée', 'déjà importées')] : [],
+    .concat(b.deja ? [pluriel(b.deja, 'déjà importée', 'déjà importées')] : [],
       b.ignorees ? [pluriel(b.ignorees, 'ignorée', 'ignorées')] : []).join(', ');
 
   // Réalisé d'une séance, tiré d'une activité (bornes de la table seances).
@@ -257,13 +252,12 @@
     return { duree_reelle_s: sec && sec <= 86400 ? sec : null, distance_reelle_km: km > 0 && km < 1000 ? km : null, denivele_reel_m: a.denivele_m >= 1 && a.denivele_m < 10000 ? a.denivele_m : null,
       fc_moyenne: a.fc_moyenne >= 30 && a.fc_moyenne <= 250 ? a.fc_moyenne : null, fc_max: a.fc_max >= 30 && a.fc_max <= 250 ? a.fc_max : null };
   };
-  const aUnRealise = s => ['duree_reelle_s', 'distance_reelle_km', 'denivele_reel_m', 'fc_moyenne', 'fc_max'].some(k => s[k] != null);
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
-  const ligneActivite = (a, seance) => ({ id: uuid(), strava_id: a.strava_id.slice(0, 40), debut: a.debut ? a.debut.toISOString() : null, date: a.date, pratique: a.pratique,
+  const ligneActivite = (a, seance) => ({ id: uuid(), strava_id: a.strava_id.slice(0, 40), nom: a.nom ? String(a.nom).slice(0, 100) : null, debut: a.debut ? a.debut.toISOString() : null, date: a.date, pratique: a.pratique,
     duree_s: a.duree_s, distance_m: a.distance_m, denivele_m: a.denivele_m, fc_moyenne: realise(a).fc_moyenne, fc_max: realise(a).fc_max,
     cadence: a.cadence >= 60 && a.cadence <= 260 ? a.cadence : null, meilleurs: a.meilleurs && Object.keys(a.meilleurs).length ? a.meilleurs : null, seance });
 
-  // Enregistre : séances hors plan, réalisés des séances rattachées (sans écraser une saisie), puis les activités.
+  // Enregistre : séances hors plan, puis les activités (rattachées à leur séance hors plan).
   // En cas de panne, les séances ajoutées sont retirées : rien ne reste à moitié.
   async function enregistrer(prep) {
     const seancesNeuves = prep.nouvelles.map(a => {
@@ -271,15 +265,10 @@
       return Object.assign({ id: uuid(), date: a.date, type: 'run', libelle: (a.nom || 'Course à pied').slice(0, 100), faite: true, origine: 'import',
         duree_s: r.duree_reelle_s, distance_km: r.distance_reelle_km, denivele_m: r.denivele_reel_m }, r);
     });
-    const activites = prep.nouvelles.map((a, i) => ligneActivite(a, seancesNeuves[i].id)).concat(prep.rattachees.map(x => ligneActivite(x.activite, x.seance.id)));
+    const activites = prep.nouvelles.map((a, i) => ligneActivite(a, seancesNeuves[i].id));
     const ids = seancesNeuves.map(s => s.id);
     try {
       for (let i = 0; i < seancesNeuves.length; i += 200) { const { error } = await sb().from('seances').insert(seancesNeuves.slice(i, i + 200)); if (error) throw error; }
-      for (const x of prep.rattachees) {
-        if (aUnRealise(x.seance)) continue; // la saisie l'emporte
-        const { error } = await sb().from('seances').update(Object.assign({ faite: true }, realise(x.activite))).eq('id', x.seance.id);
-        if (error) throw error;
-      }
       for (let i = 0; i < activites.length; i += 200) { const { error } = await sb().from('activites').insert(activites.slice(i, i + 200)); if (error) throw error; }
       return true;
     } catch (e) {
@@ -290,15 +279,15 @@
   }
 
   // Lit l'archive : activities.csv, puis la trace de chaque activité à importer (meilleurs temps, cadence manquante).
-  async function lireArchive(fichier, existantes, seances, avance) {
+  async function lireArchive(fichier, existantes, avance) {
     let zip;
     try { zip = await lireZip(fichier); } catch (e) { return { erreur: true }; }
     const nomCsv = zip.noms.find(n => /(^|\/)activities\.csv$/i.test(n));
     if (!nomCsv) return { erreur: true };
     const acts = activitesDuCsv(new TextDecoder().decode(await zip.lire(nomCsv)));
     if (!acts) return { erreur: true };
-    const prep = preparer(acts, existantes, seances);
-    const aLire = prep.nouvelles.concat(prep.rattachees.map(x => x.activite));
+    const prep = preparer(acts, existantes);
+    const aLire = prep.nouvelles;
     for (let k = 0; k < aLire.length; k++) {
       const a = aLire[k];
       if (avance) avance(k, aLire.length);
@@ -348,30 +337,30 @@
       if (!f) return;
       prep = null; $('[data-importer]').disabled = true; $('.st-msg').textContent = ''; $('.st-bilan').textContent = 'Lecture du fichier…';
       const barre = $('.st-avance');
-      let existantes = [], seances = [];
+      let existantes = [];
       try {
-        const [a, s] = await Promise.all([sb().from('activites').select('strava_id, seance'), sb().from('seances').select('*').eq('utilisateur', opts.id)]);
-        if (a.error || s.error) throw a.error || s.error;
-        existantes = a.data || []; seances = s.data || [];
+        const a = await sb().from('activites').select('strava_id');
+        if (a.error) throw a.error;
+        existantes = a.data || [];
       } catch (e) { $('.st-bilan').textContent = ''; $('.st-msg').textContent = 'Import impossible pour l\'instant.'; return; }
-      const r = await lireArchive(f, existantes, seances, (k, n) => { barre.hidden = n < 2; barre.max = Math.max(1, n); barre.value = k; });
+      const r = await lireArchive(f, existantes, (k, n) => { barre.hidden = n < 2; barre.max = Math.max(1, n); barre.value = k; });
       barre.hidden = true;
       if (r.erreur) { $('.st-bilan').textContent = ''; $('.st-msg').textContent = 'Ce fichier n\'est pas un export Strava.'; return; }
       prep = r.prep;
       $('.st-bilan').textContent = bilanTexte(prep.bilan);
-      $('[data-importer]').disabled = !(prep.bilan.nouvelles + prep.bilan.rattachees);
+      $('[data-importer]').disabled = !prep.bilan.nouvelles;
     });
     $('[data-importer]').addEventListener('click', async () => {
       if (!prep) return;
       const b = $('[data-importer]'); b.disabled = true;
       if (!await enregistrer(prep)) { $('.st-msg').textContent = 'Import impossible pour l\'instant.'; b.disabled = false; return; }
-      const res = { ajoutees: prep.bilan.nouvelles, rattachees: prep.bilan.rattachees };
+      const res = { ajoutees: prep.bilan.nouvelles };
       fermer();
       if (opts.surFin) opts.surFin(res);
     });
     $('.st-fichier').focus();
   }
-  const finTexte = r => pluriel(r.ajoutees, 'séance ajoutée', 'séances ajoutées') + ', ' + pluriel(r.rattachees, 'rattachée', 'rattachées') + '.';
+  const finTexte = r => pluriel(r.ajoutees, 'séance hors plan ajoutée', 'séances hors plan ajoutées') + (r.ajoutees ? ' : associe-' + (r.ajoutees > 1 ? 'les' : 'la') + ' à ton plan depuis le Calendrier.' : '.');
 
   window.mrtImport = { feuille, lireZip, lireCsv, activitesDuCsv, trace, meilleurs, preparer, bilanTexte, finTexte, dernierImport, cadenceDouble, DISTANCES };
 })();

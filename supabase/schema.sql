@@ -238,6 +238,7 @@ create table activites (
   id          uuid primary key default gen_random_uuid(),
   utilisateur uuid not null default auth.uid() references profils (id) on delete cascade,
   strava_id   text not null check (char_length(strava_id) <= 40),       -- identifiant de l'activité dans l'export
+  nom         text check (char_length(nom) <= 100),                     -- nom de l'activité (évolution 060)
   debut       timestamptz,
   date        date not null,
   pratique    text not null check (pratique in ('course', 'trail', 'tapis', 'marche', 'randonnee')),
