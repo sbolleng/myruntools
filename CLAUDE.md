@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : stratégie d'une course (Objectif 1.2 : rond « Refaire avec l'IA » et pastille « Mode course » à droite du titre, plus de carte d'aperçu, « Préparation du mode course… » dans l'écran ; fonction `proposer-strategie` à recoller dans Supabase). Avant : En un coup d'œil repensé, spécifié (profil de la saison au bas de l'en-tête, « Menu ▾ » sur téléphone ; maquettes `docs/maquettes/coup-d-oeil/`).
+- Dernier lot : Nutrition 1.60, étape 2 de l'ajout refaite (tout centré ; unité choisie en pastille, poids de référence compris ; « + » et ✎ : création et modification d'une unité en ligne). Avant : stratégie d'une course (Objectif 1.2 ; fonction `proposer-strategie` à recoller dans Supabase) ; En un coup d'œil repensé, spécifié.
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
 - Prochaine étape : construire En un coup d'œil repensé (n° 32) ; Connexion Strava (n° 34 : essai réel de l'association, lettre à Strava) ; FC et plan (n° 22).
