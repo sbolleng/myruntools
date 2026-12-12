@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr" class="t-blanc-orange">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Maquette · Nutrition, ajouter un aliment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<link rel="stylesheet" href="../../composants/en-tete.css">
+<style>
+  /* Maquette de l'étape 2 de « Ajouter un aliment » (Nutrition, plan A du 12 déc. 2026). Données fictives.
+     Trois états côte à côte : 1 l'aliment s'ouvre dans son unité ; 2 « + » crée une unité sur place ; 3 aliment sans unité. */
+  body { margin: 0; padding: 1.5rem; background: var(--surface2); font-family: 'Space Grotesk', sans-serif; }
+  .planche { display: flex; gap: 1.5rem; align-items: flex-start; padding: 0.5rem; }
+  .etat { width: 375px; }
+  .legende { margin: 0 0 0.6rem; font-size: var(--t-second); font-weight: 600; color: var(--text); text-align: center; }
+  .tel { position: relative; display: flex; flex-direction: column; height: 667px; background: var(--bg); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+  .barre { display: flex; justify-content: space-between; padding: 1rem 1rem 0; }
+  .corps { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1.6rem; padding: 1.4rem 1.25rem 0; }
+  .nom { position: relative; width: 100%; text-align: center; }
+  .nom p { margin: 0 2.6rem; font-size: var(--t-nom); font-weight: 600; color: var(--text); }
+  .nom .mrt-rond { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+  .qte { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; }
+  .pas { display: flex; align-items: center; gap: 1.25rem; }
+  .pas .mrt-rond { width: 2.75rem; height: 2.75rem; }
+  .pas .mrt-champ { width: 6rem; padding: 0.45rem; font-family: 'Space Mono', monospace; font-size: 1.5rem; font-weight: 700; text-align: center; }
+  .equiv { display: inline-flex; align-items: center; gap: 0.3rem; font-size: var(--t-petit); color: var(--muted); }
+  .equiv .mrt-ico { width: 0.8rem; height: 0.8rem; }
+  .rang { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+  .rang .mrt-pastille { padding: 0.45rem 0.95rem; }
+  .plus { padding: 0.45rem 0.7rem !important; }
+  .plus .mrt-ico { width: 0.9rem; height: 0.9rem; }
+  .creer { display: flex; align-items: center; gap: 0.45rem; width: 100%; }
+  .creer .mrt-champ { flex: 1; }
+  .creer .g { flex: none; width: 4.2rem; text-align: center; }
+  .creer .mrt-rond.ok { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+  .pied { padding: 1rem 1.25rem 1.25rem; border-top: 1px solid var(--border); }
+  .pied .mrt-btn { width: 100%; min-height: 2.75rem; }
+  .estompe { opacity: 0.35; }
+  .note { margin: 0.6rem 0 0; font-size: var(--t-petit); color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<div class="planche">
+
+  <div class="etat">
+    <p class="legende">1 · Kiwi : s'ouvre en « pièce »</p>
+    <div class="tel">
+      <div class="barre"><span class="mrt-rond" data-ico="gauche"></span><span class="mrt-rond is-fermer" data-ico="fermer"></span></div>
+      <div class="corps">
+        <div class="nom"><p>Kiwis · Bio Village</p><span class="mrt-rond">☆</span></div>
+        <div class="qte">
+          <div class="pas"><span class="mrt-rond" data-ico="moins"></span><input class="mrt-champ" value="2"><span class="mrt-rond" data-ico="plus"></span></div>
+          <span class="equiv">1 pièce = 69 g <span data-ico="crayon"></span></span>
+        </div>
+        <div class="rang">
+          <span class="mrt-pastille">g</span><span class="mrt-pastille is-on">pièce</span><span class="mrt-pastille">c. à soupe</span><span class="mrt-pastille plus" data-ico="plus"></span>
+        </div>
+        <div class="rang">
+          <span class="mrt-pastille">Petit-déj</span><span class="mrt-pastille">Midi</span><span class="mrt-pastille is-on">Encas</span><span class="mrt-pastille">Soir</span>
+        </div>
+      </div>
+      <div class="pied"><span class="mrt-btn is-principal">Ajouter · 109 kcal</span></div>
+    </div>
+    <p class="note">« pièce · 69 g » vient des poids de référence : touchée, elle est rangée avec l'aliment.</p>
+  </div>
+
+  <div class="etat">
+    <p class="legende">2 · « + » : créer une unité sur place</p>
+    <div class="tel">
+      <div class="barre"><span class="mrt-rond" data-ico="gauche"></span><span class="mrt-rond is-fermer" data-ico="fermer"></span></div>
+      <div class="corps">
+        <div class="nom"><p>Sucre en poudre · Marque S</p><span class="mrt-rond">☆</span></div>
+        <div class="qte estompe">
+          <div class="pas"><span class="mrt-rond" data-ico="moins"></span><input class="mrt-champ" value="100"><span class="mrt-rond" data-ico="plus"></span></div>
+        </div>
+        <div class="creer">
+          <input class="mrt-champ" placeholder="pièce, c. à soupe…" value="c. à soupe">
+          <input class="mrt-champ g" placeholder="g" style="border-color: var(--accent)">
+          <span class="mrt-rond ok" data-ico="valider"></span>
+          <span class="mrt-rond" data-ico="fermer"></span>
+        </div>
+        <div class="rang estompe">
+          <span class="mrt-pastille">Petit-déj</span><span class="mrt-pastille is-on">Midi</span><span class="mrt-pastille">Encas</span><span class="mrt-pastille">Soir</span>
+        </div>
+      </div>
+      <div class="pied"><span class="mrt-btn is-principal estompe">Ajouter · 400 kcal</span></div>
+    </div>
+    <p class="note">✓ : l'unité est créée et choisie (1 c. à soupe) ; ✕ : retour aux pastilles.</p>
+  </div>
+
+  <div class="etat">
+    <p class="legende">3 · Sans unité : en grammes</p>
+    <div class="tel">
+      <div class="barre"><span class="mrt-rond" data-ico="gauche"></span><span class="mrt-rond is-fermer" data-ico="fermer"></span></div>
+      <div class="corps">
+        <div class="nom"><p>Riz basmati · Marque A</p><span class="mrt-rond">☆</span></div>
+        <div class="qte">
+          <div class="pas"><span class="mrt-rond" data-ico="moins"></span><input class="mrt-champ" value="80"><span class="mrt-rond" data-ico="plus"></span></div>
+        </div>
+        <div class="rang">
+          <span class="mrt-pastille is-on">g</span><span class="mrt-pastille plus" data-ico="plus"></span>
+        </div>
+        <div class="rang">
+          <span class="mrt-pastille">Petit-déj</span><span class="mrt-pastille">Midi</span><span class="mrt-pastille">Encas</span><span class="mrt-pastille is-on">Soir</span>
+        </div>
+      </div>
+      <div class="pied"><span class="mrt-btn is-principal">Ajouter · 280 kcal</span></div>
+    </div>
+    <p class="note">Pas de ligne d'équivalence en grammes : rien à expliquer.</p>
+  </div>
+
+</div>
+<script>
+  // Pictos du site (composants/en-tete.js), recopiés pour que la maquette s'ouvre seule.
+  const icone = d => '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const P = { fermer: 'M4 4l8 8M12 4l-8 8', plus: 'M8 3.5v9M3.5 8h9', moins: 'M3.5 8h9', gauche: 'M10 3.5L5.5 8l4.5 4.5', crayon: 'M11.3 1.9l2.8 2.8-8.6 8.6-3.4.6.6-3.4z', valider: 'M3.5 8.5l3 3 6-7' };
+  document.querySelectorAll('[data-ico]').forEach(e => e.insertAdjacentHTML('beforeend', icone(P[e.dataset.ico])));
+</script>
+</body>
+</html>
