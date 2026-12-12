@@ -60,4 +60,4 @@ Spécification → validation → modèle de données si besoin → construction
 
 - Dernier lot : Connexion Strava construite (spécification 0.5, composant `strava`, évolution 062, fonctions `strava-connexion` et `strava-synchro`) ; rien de Strava ne part à l'IA ni au site partagé. Avant : boutons de la stratégie (Objectif 3.11 ; fonction `proposer-strategie` à recoller).
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
-- Prochaine étape : Connexion Strava (n° 34 : essai réel, lettre à Strava ; évolution 062, fonctions et images en place) ; FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).
+- Prochaine étape : Connexion Strava (n° 34 : connexion réelle réussie ; reste à essayer l'association, puis la lettre à Strava) ; FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).
