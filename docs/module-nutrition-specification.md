@@ -114,7 +114,7 @@ Numéros stables : 1 à 19 ceux de la première version (6 à 13 et 2 retirés),
 | 50 | Ligne de séance | « Footing · Course à pied · 1 h · 10 km » | Section 49 | Une séance du jour, avec sa case « faite » ; se touche (Modifier la séance, 51) |
 | 51 | Feuille Modifier | « Riz cuit » | Par-dessus la page | La feuille de saisie rapide (comme 47) : titre = nom de la ligne, croix ; quantité (−, champ, +) et repas en liste à choix unique (aliment), ou, pour une séance, l'écran de séance du Calendrier ; « Supprimer » à contour Alerte, poubelle, en fin de contenu ; « Enregistrer » collé en bas ; question « Supprimer cette ligne ? » (« … cette séance ? ») |
 | 52 | Choix de l'unité | « g · pièce · c. à soupe » | Étape 2 de l'ajout, sous la quantité (15), centré, pour tout aliment donné pour 100 g, même sans unité (pour les autres, une seule pastille « portion ») ; feuille Modifier (51), seulement s'il a au moins une unité | Pastilles à choix unique, la même famille que les pastilles de repas ; la pastille choisie donne l'unité de la quantité |
-| 53 | « + » d'unité | Rond « + » | Au bout du choix de l'unité (52), pour un aliment donné pour 100 g | `mrt-rond`, « + » dessiné, nom « Créer une unité » ; ouvre la ligne d'édition (57) à la place des pastilles |
+| 53 | « + » d'unité | Rond « + » | Au bout du choix de l'unité (52), pour un aliment donné pour 100 g | `mrt-rond`, « + » dessiné, nom « Ajouter une unité » ; ouvre la ligne d'édition (57) à la place des pastilles |
 | 54 | Panneau des unités | — | Retiré le 12 déc. 2026 : remplacé par la ligne d'édition (57) | — |
 | 55 | Nom de l'aliment | « Kiwis · Bio Village » | En haut de l'étape 2, centré ; le Favori (rond étoile) à droite | Nom (1 rem), 600, Texte ; Favori : `mrt-rond`, Accent quand il est coché |
 | 56 | Équivalence | « 1 pièce = 69 g (✎) » | Sous la quantité (15), centrée, seulement hors « g » | Petit (0,75 rem), Texte discret ; ✎ : `mrt-rond` crayon, nom « Modifier l'unité », ouvre la ligne d'édition (57) préremplie |
@@ -275,7 +275,7 @@ Tables créées par l'évolution 019 ([modèle de données](modele-donnees.md), 
 | 6 | Recherche d'aliments : Open Food Facts (construit le 6 nov. 2026, crédits dans les mentions légales ; relais Supabase `recherche-aliments` le 8 nov., à créer dans le tableau de bord : Edge Functions, puis coller `supabase/functions/recherche-aliments/index.ts`) ; Ciqual (ANSES, aliments génériques, import unique, licence ouverte) dès que le site de l'ANSES sort de maintenance ; code-barres plus tard |
 | 7 | Bloc Nutrition d'En un coup d'œil (construit le 6 nov. 2026, § 4.7) ; historique par mois, repères glucides et eau par heure partagés avec la stratégie de course d'[Objectif](module-objectif-specification.md) |
 | 8 | Import Strava (après validation de l'application par Strava pour d'autres coureurs) |
-| 9 | Unités d'un aliment (§ 4.8), construit le 10 déc. 2026, étape 2 refaite le 12 déc. 2026 (unité choisie en pastille, poids de référence compris, création en ligne) : évolution 061 (passée), relais `recherche-aliments` (champ `unite`, fonction recollée le 10 déc. 2026), feuille d'ajout, Modifier, journal, essais (groupes `uniteOff` et `nutritionUnites`) |
+| 9 | Unités d'un aliment (§ 4.8), construit le 10 déc. 2026, étape 2 refaite le 12 déc. 2026 (unité choisie en pastille, poids de référence compris, ajout en ligne) : évolution 061 (passée), relais `recherche-aliments` (champ `unite`, fonction recollée le 10 déc. 2026), feuille d'ajout, Modifier, journal, essais (groupes `uniteOff` et `nutritionUnites`) |
 
 ## 9. Questions ouvertes
 
