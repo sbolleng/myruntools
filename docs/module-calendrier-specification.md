@@ -1,6 +1,6 @@
 # Calendrier · spécification fonctionnelle
 
-Version 0.43 · 29 novembre 2026 · [Retour au sommaire](README.md) · Carte d'une séance (vue Mois, export) : le D+ prévu devant le détail.
+Version 0.44 · 13 décembre 2026 · [Retour au sommaire](README.md) · Fenêtre d'une séance : la croix seule en haut, le bouton principal collé en bas (plan dans Préparation, § 5.5, 20 à 31).
 
 ## 1. Rôle
 
@@ -169,7 +169,7 @@ Téléphone : même ordre ; la barre du haut sur une ligne.
 
 ### 4.4 Vue Semaine : règles
 
-Fenêtre d'une séance : depuis le 12 nov. 2026, une section « Ressenti » (faite, ressenti, douleur, fatigue, commentaire) et le déplacement avec un conseil ([Préparation](module-preparation-specification.md), § 5.5) ; durée et distance sous le libellé dans les vues, glisser une séance sur ordinateur.
+Fenêtre d'une séance : son plan (13 déc. 2026 : type et jour en lecture, ✎ pour déplacer, zones Ressenti, Réalisé, Commentaire, encart « Ta séance sur Strava ») et le déplacement avec un conseil sont dans [Préparation](module-preparation-specification.md), § 5.5 ; durée et distance sous le libellé dans les vues, glisser une séance sur ordinateur.
 
 
 - **Liste** : la semaine en cours (ou celle de l'adresse) en tête, puis les suivantes ; trois au départ, deux de plus chaque fois que le bas de la liste approche de l'écran. Pas de flèches.
@@ -180,7 +180,7 @@ Fenêtre d'une séance : depuis le 12 nov. 2026, une section « Ressenti » (fai
 - **Séance** : un type (Course à pied, Renforcement, Vélo, Danse, Natation, Marche ou Crossfit, écrits en toutes lettres partout ; d'autres s'ajouteront à la liste des types et à la base ; Vélo et Marche : durée, distance et D+ ; Danse, Natation, Crossfit : durée seulement, comme le Renforcement ; l'intensité se demande aussi pour une séance Faite de Natation ou de Vélo : elle compte pour la dépense, [Nutrition](module-nutrition-specification.md), § 3), un libellé libre, une case « faite ». Elle se saisit à la main (§ 7) ; l'import depuis une application viendra plus tard.
 - **Choix de séance en deux groupes** (27 nov. 2026) : « Course à pied » (Endurance, Décrassage, Sortie longue, Seuil, Fractionné, Côtes) puis « Autres sports » (Renforcement, Vélo, Danse, Natation, Marche, Crossfit), intitulés non sélectionnables.
 - **Ajout d'une séance : Faite ou À faire** (27 nov. 2026). Le formulaire d'ajout s'ouvre sur une bascule à deux pastilles, **Faite** (séance passée) ou **À faire** (séance à venir), présélectionnée d'après la date du jour touché (avant aujourd'hui : Faite ; aujourd'hui et après : À faire) ; elle suit la date tant qu'on n'y a pas touché. **À faire** : date, séance, précisions, description, durée, distance, D+, intensité, sans « Ressenti ». **Faite** : date, séance, précisions, puis le réalisé (durée, distance, D+, FC moyenne et max), l'effort perçu, les sensations, la douleur, le commentaire : rien de prévu, rien saisi deux fois ; le réalisé est aussi le chiffre de la séance (comme une séance importée), sans intensité. Une séance Faite ne peut pas être datée dans le futur. La case « Faite » n'existe plus à l'ajout ; elle reste en modification d'une séance. Le bouton « + » reste dans la case du jour.
-- **Saisie d'une séance** : le « + » d'un jour ouvre une fenêtre (bascule Faite / À faire, date, séance choisie dans une liste en deux groupes, « Course à pied » puis « Autres sports », précisions de 80 caractères au plus ; puis, facultatifs, durée en minutes, distance en km et intensité : Facile, Modérée ou Intense), présentée comme la fiche d'une course : « Annuler » et « Enregistrer » en haut, le titre en libellé (« AJOUTER UNE SÉANCE »), les champs communs du site ; toucher une séance la modifie, ou la supprime par « Supprimer la séance » (à contour rouge, seul en bas, avec confirmation) ; sa case « faite » s'enregistre aussitôt. Une séance ajoutée depuis un plan est liée à sa course.
+- **Saisie d'une séance** : le « + » d'un jour ouvre une fenêtre (bascule Faite / À faire, date, séance choisie dans une liste en deux groupes, « Course à pied » puis « Autres sports », précisions de 80 caractères au plus ; puis, facultatifs, durée en minutes, distance en km et intensité : Facile, Modérée ou Intense), la croix en haut, « Enregistrer » collé en bas (13 déc. 2026), le titre en libellé (« AJOUTER UNE SÉANCE »), les champs communs du site ; toucher une séance la modifie, ou la supprime par « Supprimer la séance » (à contour rouge, seul en fin de contenu, avec confirmation) ; sa case « faite » s'enregistre aussitôt. Une séance ajoutée depuis un plan est liée à sa course.
 
 ### 4.5 Vue Mois : plan de page
 
@@ -415,7 +415,7 @@ Résultats attendus, durées de prépa (vue Année, Plan enfoncé) :
 
 Résultats attendus, fenêtres :
 
-- Fenêtre d'une séance (ajout ou modification) et fenêtre « Régler les phases » : « Annuler » à gauche, le bouton principal à droite, en haut ; titre en libellé (Space Mono, capitales) ; libellés de champ à 0,7 rem ; le voile de la feuille d'une course ; « Supprimer la séance » à contour rouge, avec sa poubelle, seul en bas.
+- Fenêtre « Régler les phases » : « Annuler » à gauche, le bouton principal à droite, en haut. Fenêtre d'une séance (ajout ou modification) : la croix seule en haut, « Enregistrer » (ou « Marquer comme faite ») collé en bas. Les deux : titre en libellé (Space Mono, capitales) ; libellés de champ à 0,7 rem ; le voile de la feuille d'une course. « Supprimer la séance » à contour rouge, avec sa poubelle, seul en fin de contenu, au-dessus du bouton du bas.
 
 Résultats attendus, rubrique Préparation de la page d'une course :
 

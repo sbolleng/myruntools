@@ -224,7 +224,7 @@ module.exports = {
     pb.push(egal(['SeuilCourse à pied · 01:00:00 · 11 km', 1, 0], await p.evaluate(() => { const e = document.querySelector('[data-drag="se-r"]'); return [e.textContent.replace(/\s+/g, ' ').trim(), e.querySelectorAll('.cal-int.i-intense .on').length === 3 ? 1 : 0, e.querySelectorAll('.cal-v-com').length]; }),
       'vue en carte : le nom, dessous le type, la durée et la distance ; trois traits d\'intensité (intense), pas de picto sans commentaire'));
     await p.click('[data-edit="se-r"]'); await p.waitForSelector('.cal-seance .cal-retour');
-    pb.push(egal([true, 'Ressenti'], [await p.evaluate(() => document.querySelector('.cal-si-faite').hidden), await p.textContent('.cal-retour .mrt-section-titre')], 'fenêtre : « Retour sur la séance », ressenti caché tant qu\'elle n\'est pas faite'));
+    pb.push(egal([true, 'Ressenti'], [await p.evaluate(() => document.querySelector('.cal-si-faite').hidden), await p.textContent('.cal-retour .cal-zone-t')], 'fenêtre : zone « Ressenti » (puis Réalisé, Commentaire), cachée tant qu\'elle n\'est pas faite'));
     await p.check('.cal-seance [name="faite"]');
     await p.fill('.cal-seance .cal-curseur', '7'); await p.click('.cal-seance [data-groupe="sensations"] [data-val="2"]'); await p.click('.cal-seance [data-groupe="douleur"] [data-val="legere"]');
     pb.push(egal('7 · Seuil, allure semi-marathon ou 10 km : effort soutenu et inconfortable ; quelques mots isolés. Charge : 420 UA.', (await p.textContent('.cal-ressenti-lib')).replace(/\u00a0/g, ' '), 'ressenti 7 : libellé du niveau et charge (7 × 60 min)'));
@@ -304,11 +304,11 @@ module.exports = {
       await q.p.waitForSelector('[data-drag="se-n"]');
       pb.push(egal(0, await q.p.locator('[data-noter], .cal-v-anoter').count(), 'plus de « à noter », même sur une séance faite sans effort noté'));
       await q.p.check('[data-fait="se-p"]'); await q.p.waitForSelector('.cal-feuille-retour');
-      pb.push(egal([['Aujourd\'hui', 'Ven. 23 oct.'], 'Aujourd\'hui', true, 1, ['Effort perçu', 'Réalisé', 'Commentaire']],
+      pb.push(egal([['Aujourd\'hui', 'Ven. 23 oct.'], 'Aujourd\'hui', true, 1, ['Ressenti', 'Réalisé', 'Commentaire']],
         [await q.p.evaluate(() => [...document.querySelectorAll('[data-groupe="jour_fait"] [data-val]')].map(b => b.textContent.replace(/\u00a0/g, ' '))), await q.p.textContent('[data-groupe="jour_fait"] [aria-pressed="true"]'),
           await q.p.evaluate(() => document.querySelector('.cal-feuille-retour .cal-fc').hidden), await q.p.locator('.cal-feuille-retour [data-fc]').count(),
-          await q.p.evaluate(() => [...document.querySelectorAll('.cal-feuille-retour .cal-bloc')].map(b => b.querySelector('.cal-titre-info, .cal-realise-titre, .cal-champ > span').textContent.trim()))],
-        'feuille, séance à venir : « Faite » (Aujourd\'hui) (son jour), aujourd\'hui d\'office ; trois blocs (effort, réalisé, commentaire) ; FC repliée'));
+          await q.p.evaluate(() => [...document.querySelectorAll('.cal-feuille-retour .cal-zone-t')].map(b => b.textContent.trim()))],
+        'feuille, séance à venir : « Faite » (Aujourd\'hui) (son jour), aujourd\'hui d\'office ; trois zones (Ressenti, Réalisé, Commentaire) ; FC repliée'));
       await q.p.click('.cal-feuille-retour [data-fc]');
       pb.push(egal([false, 0], [await q.p.evaluate(() => document.querySelector('.cal-feuille-retour .cal-fc').hidden), await q.p.locator('.cal-feuille-retour [data-fc]:visible').count()], '« + Fréquence cardiaque » déplie FC moyenne et FC max'));
       await q.p.click('.cal-feuille-retour .mc-pied .is-principal');
