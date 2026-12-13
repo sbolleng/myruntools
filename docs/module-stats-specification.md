@@ -1,6 +1,6 @@
 # Mes stats · spécification fonctionnelle
 
-Version 0.8 · 13 décembre 2026 · [Retour au sommaire](README.md) · Strava non connecté : rappel « Connecter Strava › » sous la barre du haut ; import aussi depuis le menu « Plus » de la section Strava de Mon profil.
+Version 0.9 · 13 décembre 2026 · [Retour au sommaire](README.md) · Fenêtre d'une séance du plan pas faite : l'encart « Ta séance sur Strava » (3 jours au plus), « Associer » ou « Associer et noter » ; le lien « Associer une séance » au-delà
 
 ## 1. Rôle
 
@@ -229,7 +229,7 @@ PETITE FEUILLE « ASSOCIER UNE SÉANCE »
 | 55–57 | Retour | Inchangé ; le réalisé (56) est celui de la séance Strava choisie, en lecture |
 | 58 | Enregistrer | Séance Strava choisie : elle est **associée** (règle ci-dessous), puis le retour s'enregistre et l'analyse de la séance part, **sans le réalisé reçu de Strava** ([Connexion Strava](module-strava-specification.md), § 7) |
 
-| 41 | Feuille « Associer une séance » | Petite feuille, pour associer après coup : bouton secondaire « Associer une séance » de la fenêtre d'une séance du plan pas faite |
+| 41 | Feuille « Associer une séance » | Petite feuille, pour associer après coup, depuis la fenêtre d'une séance du plan pas faite ([Préparation](module-preparation-specification.md), § 5.5, 25) : bouton secondaire « Associer » de l'encart « Ta séance sur Strava » (séance saisie à la main, séance Strava à 3 jours au plus), ou lien « Associer une séance » (séance Strava à 4 à 7 jours). Séance de l'IA : l'encart n'a pas de bouton, celui du bas devient « Associer et noter » (feuille « Effort et sensations », 52) |
 | 42 | Rappel | La séance du plan et sa date |
 | 43 | Liste | Tuiles de choix : les séances hors plan importées non associées des 7 jours avant et après la séance, la plus proche en date d'abord ; date et heure, libellé, distance, durée |
 | 44 | Associer | Bouton principal, collé en bas, inactif tant que rien n'est choisi |
@@ -268,7 +268,7 @@ Export fictif (`export-fictif.zip`, données fictives, traces à allure réguli�
 Résultats attendus :
 
 - **Import** : bilan « 6 activités : 5 nouvelles, 1 ignorée » ; après « Importer » : « 5 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier. » ; la séance du plan du 15 octobre n'est pas faite et n'est pas faite ; la séance hors plan porte « Strava » en tête et « Hors plan » ; cadences enregistrées 168, 164, 172, 170.
-- **Associer** (en cochant) : la séance du 15 octobre est faite, réalisé 12,0 km, 1:00:00, 60 m, FC 152 ; la séance hors plan du 15 octobre a disparu ; « Associer une séance » depuis la fenêtre d'une autre séance du plan liste les séances hors plan des 7 jours autour. **Dissocier** : la séance hors plan revient, la séance du 15 octobre n'est plus faite. Second import du même fichier : « 6 activités : 0 nouvelle, 5 déjà importées, 1 ignorée », « Importer » grisé, rien d'écrit. Un fichier texte : « Ce fichier n'est pas un export Strava. »
+- **Associer** (en cochant) : la séance du 15 octobre est faite, réalisé 12,0 km, 1:00:00, 60 m, FC 152 ; la séance hors plan du 15 octobre a disparu ; « Associer » de l'encart « Ta séance sur Strava » de la fenêtre d'une autre séance du plan (saisie à la main, 17 octobre) liste les séances hors plan des 7 jours autour. **Dissocier** : la séance hors plan revient, la séance du 15 octobre n'est plus faite. Second import du même fichier : « 6 activités : 0 nouvelle, 5 déjà importées, 1 ignorée », « Importer » grisé, rien d'écrit. Un fichier texte : « Ce fichier n'est pas un export Strava. »
 - **Cocher** : séance du plan « Endurance » le 15 octobre et séance hors plan importée de 12 km le même jour : aucune question sous les cartes ; cocher la séance du plan ouvre la feuille avec « Ta séance sur Strava » (la séance du 15 choisie, « Saisir à la main » en dernier), distance réalisée 12 en lecture ; effort 4, Enregistrer : associée. Avec « Saisir à la main » : champs vides et modifiables, la séance Strava reste hors plan.
 - **Carte faite** : après Associer, « FAITE », puis « Course à pied · 01:01:00 · 10,2 km · 60 m D+ (prévu 01:00:00 · 10 km) » ; aucun texte barré.
 - **Association sans écraser** : avec un réalisé saisi (11,0 km) sur la séance du 15 octobre avant l'import, puis Associer : il reste à 11,0 km ; la cadence 170 lui est rattachée.

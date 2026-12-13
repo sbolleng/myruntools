@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.30 · 7 décembre 2026 · [Retour au sommaire](README.md) · Un bloc refusé n'arrête plus le plan : les suivants s'écrivent, un message nomme les semaines manquantes, reproposées à la visite suivante.
+Version 3.31 · 13 décembre 2026 · [Retour au sommaire](README.md) · La fenêtre d'une séance refaite (§ 5.5, 20 à 31) : type et jour en lecture, ✎ pour déplacer, zones titrées, encart « Ta séance sur Strava », bouton principal toujours collé en bas.
 
 ## 1. Rôle
 
@@ -330,7 +330,7 @@ La rubrique Préparation de la page d'une course ([Objectif](module-objectif-spe
 
 ### 5.5 Une séance : la déplacer, la commenter, son retour (lot 6a)
 
-**Fenêtre d'une séance** ([Calendrier](module-calendrier-specification.md), § 4.4), sous les champs : une section « Ressenti » :
+**Fenêtre d'une séance** ([Calendrier](module-calendrier-specification.md), § 4.4 ; plan ci-dessous, 20 à 31), une fois la séance faite : la zone « Ressenti » :
 
 ```
 (7) ☑ Faite
@@ -343,6 +343,65 @@ La rubrique Préparation de la page d'une course ([Objectif](module-objectif-spe
 (11) Douleur  (Aucune)(Légère)(Forte)   (12) Où [genou droit]   « Où » pour Légère ou Forte
 (9) Commentaire [Dur sur la fin]   14/300                 avant comme après la séance
 ```
+
+**Plan de la fenêtre d'une séance** (13 décembre 2026) : les boutons toujours à la même place (la croix en haut, l'action principale collée en bas), la date en lecture, l'association mise en avant, une séance faite en zones distinctes. Mêmes règles sur ordinateur et sur téléphone (fenêtre plein écran, le bouton au bas de l'écran même quand le contenu est court).
+
+```
+SÉANCE DE L'IA, À FAIRE                                   (20) ✕
+(21) COURSE À PIED · SAM. 13 DÉC.                         (22) ✎
+(23) Sortie longue
+     Endurance sur terrain vallonné
+┌ (24) PRÉVU ────────────────────────────────────────┐   bloc gris, en lecture
+│ DURÉE 02:55:00   DISTANCE 26 km   D+ 580 m          │
+│ INTENSITÉ ▂▄▆ Facile                               │
+│ 1. 20 min faciles  2. …                            │
+└────────────────────────────────────────────────────┘
+┏ (25) TA SÉANCE SUR STRAVA ━━━━━━━━━━━━━━━━━━━━━━━━━┓   contour Accent
+┃ sam. 13 déc. · Sortie du matin                      ┃
+┃ 25,8 km · 02:51:10 · 560 m D+                       ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+(26) [🗑 Supprimer la séance]
+──────────────────────────────────────────────────────
+(27) [               Associer et noter               ]   collé en bas
+
+✎ DÉPLACER (à la place de la ligne 21)
+(22) [ 13/12/2026 ]  (✓) (✕)                              le reste estompé et inactif
+
+SÉANCE FAITE, ROUVERTE
+(21) COURSE À PIED · SAM. 13 DÉC.            (22) ✎  (7) FAITE ☑
+(23) Sortie longue
+(29) PRÉVU  02:55:00 · 26 km · 580 m · Facile          ⌄   replié ; déplié : la carte 24
+┌ (28) Ressenti ─────────────┐ ┌ (56) Réalisé ──────────────┐
+│ (8) (15) (16) (11) (12)    │ │ Durée · Distance · D+      │
+└────────────────────────────┘ │ (30) Allure moyenne        │
+┌ Commentaire ───────────────┐ │ FC moyenne · FC max        │
+│ (9) [ … ]  14/300          │ └────────────────────────────┘
+└────────────────────────────┘
+┌ (31) Analyse de MyRunTools ┐   seulement quand l'IA l'a écrite
+└────────────────────────────┘
+(26) [🗑 Supprimer la séance]
+(27) [                  Enregistrer                  ]
+```
+
+Les zones (28, 56, Commentaire, 31) se suivent l'une sous l'autre ; le schéma les met côte à côte pour tenir dans la page.
+
+| N° | Élément | Règle |
+| --- | --- | --- |
+| 20 | Fermer | Rond « ✕ » seul en haut à droite, partout (plus de « Annuler » ni d'« Enregistrer » en haut) ; avec des modifications, la confirmation « Abandonner les modifications ? » |
+| 21 | Type et jour | Libellé en lecture (« Course à pied · sam. 13 déc. ») : la date n'est plus un champ d'une séance de l'IA |
+| 22 | Déplacer la séance | Rond ✎ à droite de 21 (séance de l'IA) ; il remplace la ligne par le champ de date, ✓ (Accent) et ✕ ; le reste de la fenêtre et le bouton du bas sont estompés et inactifs. ✓ (ou Entrée) : une séance à faire se déplace aussitôt (jour prévu gardé, conseil d'un déplacement, la fenêtre se ferme) ; une séance faite garde le nouveau jour à l'écran, enregistré avec « Enregistrer ». ✕ : la date d'avant, rien d'enregistré |
+| 23 | Nom et détail | Le nom (avant « : ») et dessous son détail, hors du bloc gris |
+| 24 | Prévu | Bloc gris titré « Prévu » : durée, distance, D+, intensité en traits, étapes numérotées en Accent |
+| 25 | Ta séance sur Strava | Séance du plan pas faite : la séance Strava que la feuille « Effort et sensations » choisira (hors plan, non gardée, **3 jours au plus**, la plus proche d'abord ; [Mes stats](module-stats-specification.md), § 6.1, 52) ; date, libellé, distance, durée, D+. Séance de l'IA : rien d'autre dans l'encart, le bouton 27 devient « Associer et noter ». Séance saisie à la main : bouton secondaire « Associer » dans l'encart (petite feuille 41). Aucune à 3 jours mais une à 7 jours au plus : pas d'encart, le lien « Associer une séance » (petite feuille 41) |
+| 26 | Supprimer la séance | Bouton Danger seul en fin de contenu, de l'espace dessous : plus rien ne le chevauche |
+| 27 | Bouton principal | Collé en bas, pleine largeur, toujours à la même place. Séance de l'IA à faire : « Marquer comme faite » (« Associer et noter » avec l'encart 25) : la séance devient faite, la fenêtre se ferme et la feuille « Effort et sensations » s'ouvre (la séance Strava déjà choisie) ; la fermer sans effort noté la rend à faire. Sinon « Enregistrer » |
+| 28 | Ressenti | Zone titrée : effort perçu (8, 14, 15), sensations (16, 17), douleur et où (11, 12) |
+| 29 | Prévu replié | Séance faite : une ligne grise « Prévu » et son résumé (durée · distance · D+ · intensité), un chevron ; déplié : la carte 24 |
+| 30 | Allure moyenne | Calculée du réalisé, dans la zone Réalisé (56) |
+| 31 | Analyse de MyRunTools | Zone titrée, en lecture, seulement quand l'IA l'a écrite |
+| 7 | Faite | Séance de l'IA faite : « FAITE » et sa case dans l'en-tête, en Accent (la décocher efface le retour) ; séance saisie à la main : la case « Faite » au-dessus des zones |
+
+Zones (28, 56, Commentaire, 31) : cartes à bord fin, titrées, sur le fond de la page ; le gris reste au prévu, en lecture. La fenêtre d'une séance saisie à la main garde son formulaire (séance, précisions, description, durée, distance, D+, intensité, date), puis la case « Faite », les mêmes zones une fois cochée, l'encart 25 (avec « Associer ») et 26, 27. La feuille « Effort et sensations » reprend les mêmes zones (Ressenti, Réalisé, Commentaire), « Ta séance sur Strava » à contour Accent. Maquette : `docs/maquettes/seance.html`.
 
 - **Effort perçu** (8) : un curseur de 1 à 10 ; sans note tant qu'il n'a pas bougé (poignée estompée) ; « Ne pas noter » retire la note. **Sensations** (16) : cinq visages, indépendantes de l'effort (`sensations`, 1 très bien à 5 très mal, évolution 036) ; la fatigue du jour reste à part. Ronds « i » (14, 17) : une phrase d'explication dans la confirmation du site.
 - Une pastille ou un visage par groupe ; un second toucher le retire ; décocher « Faite » efface effort, sensations, douleur et fatigue.
@@ -380,7 +439,7 @@ La rubrique Préparation de la page d'une course ([Objectif](module-objectif-spe
 | E13 | Fréquence cardiaque | lien d'action qui déplie FC moyenne et FC max |
 | E14, E15 | Commentaire, Enregistrer | inchangés |
 
-Trois blocs (ressenti, réalisé, commentaire) séparés d'un filet.
+Trois zones titrées (Ressenti, Réalisé, Commentaire), en cartes, comme la fenêtre d'une séance (13 déc. 2026) ; au-dessus, « Ta séance sur Strava » à contour Accent ([Mes stats](module-stats-specification.md), § 6.1).
 - **Ressenti** : effort perçu, échelle de Borg modifiée de 1 à 10 ([Runmotion](https://run-motion.com/rpe-mesure-perception-effort-ressenti-running/)) ; sous les pastilles, le libellé du niveau choisi, et avant tout choix « À noter 15 à 30 minutes après la séance. » :
 
   | Niveau | Libellé | Repère |
@@ -393,7 +452,7 @@ Trois blocs (ressenti, réalisé, commentaire) séparés d'un filet.
   | 10 | Sprint maximal | Effort absolu, intenable plus de quelques secondes |
 
 - **Charge** (méthode de Foster) : ressenti × durée en minutes, en unités arbitraires (UA) ; affichée avec le libellé quand la durée est connue (« Charge : 420 UA. ») et envoyée à l'IA avec le libellé du niveau (`charge_ua`, `ressenti`).
-- **Déplacer** : librement, par la date de la fenêtre ou en glissant la séance d'une case à l'autre (ordinateur : Mois, Semaine, grille de Mon plan). Une séance à venir (non faite) se glisse aussi d'une semaine à l'autre, vers aujourd'hui ou plus tard ; une séance faite ne se déplace que dans sa semaine. Le glisser demande une confirmation (« Déplacer « Seuil » du mer. 21 oct. au ven. 23 oct. ? ») avant d'écrire ; « Annuler » laisse la séance en place. Le jour d'origine est gardé (`date_prevue`), effacé si la séance y revient.
+- **Déplacer** : librement, par ✎ dans la fenêtre d'une séance de l'IA (22), par la date du formulaire d'une séance saisie à la main, ou en glissant la séance d'une case à l'autre (ordinateur : Mois, Semaine, grille de Mon plan). Une séance à venir (non faite) se glisse aussi d'une semaine à l'autre, vers aujourd'hui ou plus tard ; une séance faite ne se déplace que dans sa semaine. Le glisser demande une confirmation (« Déplacer « Seuil » du mer. 21 oct. au ven. 23 oct. ? ») avant d'écrire ; « Annuler » laisse la séance en place. Le jour d'origine est gardé (`date_prevue`), effacé si la séance y revient.
 - **Conseil** (10) : après un déplacement qui enfreint une règle des garde-fous (§ 6 : jour de course ; veille d'une Plaisir ; jour de récupération, séance facile seulement ; jour non prévu dans Mon profil ; plus de séances dans la semaine que prévu), la confirmation du site : « Conseil : c'est la veille d'une course Plaisir : repos conseillé. », « Garder ce jour » ou « Revenir au jour d'avant ». Le déplacement est fait d'abord : rien n'est bloqué.
 - **Vues** : sous le libellé, durée et distance (« 1 h · 11 km ») ; devant le type, un point à la couleur de l'intensité (facile, modérée, intense) ; un picto quand la séance a un commentaire. Le retour sur une séance n'est jamais montré sur le site partagé.
 - **Données de santé** : ressenti, douleur, fatigue, commentaire et blessure en cours ([Mon profil](module-profil-specification.md)) ; la page des mentions dit ce qui est recueilli, pourquoi, qui y accède et ce qui est envoyé à l'IA.
@@ -420,7 +479,7 @@ Trois blocs (ressenti, réalisé, commentaire) séparés d'un filet.
 - **Écrites d'office** (19 novembre 2026) : une proposition qui passe les garde-fous s'écrit aussitôt (origine IA), sans rien à accepter ; elle remplace les séances de l'IA non faites du bloc, jamais celles saisies ni les faites. L'IA propose : à « Construire mon plan » (tout le plan), à l'arrivée sur Mon plan pour les blocs qu'aucune proposition ne couvre encore (une fois par état de saison et de profil, s'il en reste ce mois-ci et que le profil est complet), et à chaque mise à jour (ci-dessous). Une proposition restée en attente d'avant s'écrit à l'arrivée.
 - **Réajustement** : quand des séances passées n'ont pas été faites, la revue (ci-dessus) refait les 4 prochaines semaines en en tenant compte.
 - **Analyse d'une séance faite** (20 novembre 2026) : l'IA n'intervient que sur une séance faite. Quand l'effort perçu est noté (feuille « Effort et sensations », ou fenêtre de la séance), la feuille reste ouverte : trois traits qui s'allument l'un après l'autre (« Analyse de ta séance… »), puis un texte de 1 000 caractères au plus, factuel, tiré de la fiche complète (nom, durée, distance, D+, intensité prévue, effort, sensations, douleur et où, commentaire), de la phase du plan, de la prochaine course (sans son nom), du profil utile et des 4 semaines d'avant. Le texte se range sur la séance (colonne `analyse_ia`, évolution 041) et se relit à l'ouverture de la séance. Il se relance seulement si l'effort, les sensations, la douleur ou le commentaire ont changé. Le texte finit, quand le retour le justifie, par la proposition d'adapter le plan : le bouton « Adapter mon plan » lance alors la réadaptation ; sans clic, rien ne change. Ni cases cochées sans effort noté, ni séance à venir, ni commentaire seul ne déclenchent l'IA. Fonction `proposer-seances`, mode `analyse` (aucun plafond, rien dans `propositions`). Réservé aux pilotes : un autre compte ferme la feuille sans message.
-- **Séance de l'IA et réalisé** (20 novembre 2026, revu le même jour) : la fenêtre d'une séance saisie à la main est un formulaire : séance, précisions, **description**, durée, distance, D+, intensité ; elle n'a pas de titre « Modifier la séance » en haut. Celle d'une séance de l'IA montre son prévu en texte structuré (nom, précisions, durée, distance, D+, intensité en trois traits, description en étapes numérotées en Accent), jamais en champs, **sans mention « Proposée par MyRunTools »** ; elle ne se modifie pas : seule la **date** se change (la séance se déplace), toujours visible ; l'écart avec le prévu se dit dans le réalisé et le commentaire, analysés par l'IA. La **description** (800 caractères au plus, une étape par ligne, évolution 043) donne le déroulé ; l'IA l'écrit **toujours** pour ses séances (au moins trois lignes pour une endurance simple), avec une allure ou une FC seulement si le profil fournit un repère. Le commentaire n'apparaît qu'avec « Faite ». Quand « Faite » est cochée, un bloc « Réalisé » apparaît : durée, distance, D+ (le prévu en repère), FC moyenne et FC max (30 à 250, moyenne au plus égale au max) ; l'allure moyenne se calcule. **La feuille « Effort et sensations »** (case « Faite » cochée depuis le Calendrier, Mon plan, En un coup d'œil ou Nutrition) porte le même bloc « Réalisé », aux mêmes bornes. Le réalisé, quand il est saisi, remplace le prévu dans la charge (UA), les totaux « fait sur prévu » et Nutrition ; l'analyse de l'IA le compare au prévu (évolution 042). Le prévu n'est jamais écrasé.
+- **Séance de l'IA et réalisé** (20 novembre 2026, revu le même jour) : la fenêtre d'une séance saisie à la main est un formulaire : séance, précisions, **description**, durée, distance, D+, intensité ; elle n'a pas de titre « Modifier la séance » en haut. Celle d'une séance de l'IA montre son prévu en texte structuré (nom, précisions, durée, distance, D+, intensité en trois traits, description en étapes numérotées en Accent), jamais en champs, **sans mention « Proposée par MyRunTools »** ; elle ne se modifie pas : seule la **date** se change, par ✎ « Déplacer la séance » (§ 5.5, 22) ; l'écart avec le prévu se dit dans le réalisé et le commentaire, analysés par l'IA. La **description** (800 caractères au plus, une étape par ligne, évolution 043) donne le déroulé ; l'IA l'écrit **toujours** pour ses séances (au moins trois lignes pour une endurance simple), avec une allure ou une FC seulement si le profil fournit un repère. Le commentaire n'apparaît qu'une fois la séance faite (case « Faite » d'une séance saisie à la main ; bouton du bas d'une séance de l'IA, § 5.5, 27). Une séance faite montre la zone « Réalisé » : durée, distance, D+ (le prévu en repère), FC moyenne et FC max (30 à 250, moyenne au plus égale au max) ; l'allure moyenne se calcule. **La feuille « Effort et sensations »** (case « Faite » cochée depuis le Calendrier, Mon plan, En un coup d'œil ou Nutrition) porte la même zone « Réalisé », aux mêmes bornes. Le réalisé, quand il est saisi, remplace le prévu dans la charge (UA), les totaux « fait sur prévu » et Nutrition ; l'analyse de l'IA le compare au prévu (évolution 042). Le prévu n'est jamais écrasé.
 - **Réadaptation** (lot 6b, revue le 20 nov. 2026) : lancée seulement par « Adapter mon plan » après l'analyse d'une séance faite (plus par un commentaire). Elle propose le bloc de la semaine en cours, motif « Réadaptation », hors plafond ; la proposition en attente de ce bloc est abandonnée et les séances de l'IA non faites sont remplacées. Les commentaires des séances à venir non faites sont envoyés à l'IA comme contraintes.
 - **Ce que reçoit l'IA en plus** (lot 6b) : pour chaque séance des 4 semaines passées, ce qui est renseigné de son retour (ressenti sur 10, douleur et où, fatigue sur 5, commentaire, jour d'origine si déplacée) ; les commentaires des séances du bloc ; la blessure en cours (description, depuis). Consigne : ces retours priment ; douleur forte ou blessure : séances faciles, dit dans la recommandation, sans avis médical.
 - *(Historique, élément 10 : retiré le 19 nov. 2026.)* Avant : « Historique des propositions (n) », replié, sous la grille : une ligne par proposition (la reprise d'une proposition refusée par les garde-fous n'en fait qu'une) : date, bloc, motif (Proposer, Refaire, Réadaptation), statut (En attente, Acceptée, Abandonnée, Impossible à vérifier).
@@ -621,3 +680,11 @@ Résultats attendus, ajouter une course préparatoire (§ 5.1, n° 16, 26 à 28)
 - Feuille du Trail du Lac : « Préparatoire », son avis, « Passer en Plaisir », « Retirer du plan », « Voir la course → » ; « Retirer du plan » confirmé : rôle vide, la saison a changé, la puce disparaît.
 - Saison changée le 19 oct. à 12 h, après la proposition du 19 oct. à 10 h : « Ta saison a changé depuis la dernière proposition. ».
 - Fiche d'une course neuve : sans rôle (« Hors plan · réglé dans Mon plan »), écrite avec un rôle vide ; page Saison : une course sans rôle montre « Confirmée ».
+
+Résultats attendus, fenêtre d'une séance (§ 5.5, 20 à 31 ; séance de l'IA « Seuil : 3 x 8 min » du mer. 21 oct. 2026, 55 min, 10 km, 120 m, modérée) :
+
+- À faire : « Course à pied · mer. 21 oct. » et ✎ en tête ; « Seuil », « 3 x 8 min » ; la carte « Prévu » (Durée 00:55:00, Distance 10 km, D+ 120 m, Intensité Modérée, deux traits), trois étapes ; aucun champ ; en haut la croix seule ; en bas « Marquer comme faite », pas d'« Enregistrer » ; sans séance Strava à 3 jours, pas d'encart.
+- ✎ : le champ de date (✓ ✕), le reste estompé, le bouton du bas inactif ; ✕ : la ligne revient, rien d'écrit ; ✎, 23 oct., ✓ : écrit `date` 2026-10-23 et `date_prevue` 2026-10-21, fenêtre fermée ; rouverte : « ven. 23 oct. ».
+- « Marquer comme faite » : écrit `faite`, la fenêtre se ferme, la feuille « Effort et sensations » s'ouvre ; fermée sans effort, la séance redevient à faire.
+- Séance de l'IA faite rouverte (Footing, 45 min, 8 km) : « FAITE » cochée dans l'en-tête, ✎ ; « Prévu » replié « 00:45:00 · 8 km · Facile » ; zones Ressenti, Réalisé, Commentaire ; « Supprimer la séance » au-dessus de « Enregistrer » ; réalisé 50 min, 8,2 km : « Allure moyenne : 6'06"/km » ; ✎ au 17 oct. : « sam. 17 oct. » à l'écran, rien d'écrit avant « Enregistrer », puis le réalisé et `date` 2026-10-17 écrits.
+- Séance Strava du jeu. 15 oct. (Endurance du soir, 12 km, 1 h, 60 m) : séance de l'IA du 16 oct. : encart « Ta séance sur Strava », « jeu. 15 oct. · Endurance du soir », « 12 km · 01:00:00 · 60 m D+ », bouton du bas « Associer et noter » ; séance saisie à la main du 17 oct. : le même encart avec « Associer », « Enregistrer » en bas ; séance du 20 oct. (5 jours) : pas d'encart, le lien « Associer une séance ».

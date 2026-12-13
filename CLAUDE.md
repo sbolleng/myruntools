@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Mon profil repensé, construit (Strava en tête avec menu « Plus », sections repliables, rappel Strava dans Mes stats et les Premiers pas ; Profil 0.12, Strava 0.6). Avant : En un coup d'œil repensé (spécification générale 0.52).
+- Dernier lot : fenêtre d'une séance refaite (croix en haut, bouton principal collé en bas, ✎ pour déplacer, encart « Ta séance sur Strava », zones en cartes ; Préparation 3.31, Calendrier 0.44, design 0.61, Mes stats 0.9). Avant : Mon profil repensé (Profil 0.12, Strava 0.6).
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
-- Prochaine étape : retour de la testeuse sur En un coup d'œil et Mon profil ; Connexion Strava (n° 34 : essai réel de l'association, lettre à Strava) ; FC et plan (n° 22).
+- Prochaine étape : retour de la testeuse sur En un coup d'œil, Mon profil et la fenêtre d'une séance ; Connexion Strava (n° 34 : essai réel de l'association, lettre à Strava) ; FC et plan (n° 22).

@@ -147,7 +147,8 @@ module.exports = {
     const COMMUN = ['fond Champ 6px'];
     const fenetre = q => q.evaluate(() => { const v = document.querySelector('.cal-panneau'), t = v.querySelector('.cal-panneau-titre'), d = document.createElement('div');
       d.className = 'mc-voile'; d.style.display = 'none'; document.body.append(d); const voile = getComputedStyle(d).backgroundColor; d.remove();
-      return { barre: [...v.querySelectorAll('.cal-barre .mrt-btn')].map(x => x.textContent.trim() + (x.classList.contains('is-principal') ? ' *' : '')),
+      const nom = x => (x.textContent.trim() || x.getAttribute('aria-label')) + (x.classList.contains('is-principal') ? ' *' : '');
+      return { barre: [...v.querySelectorAll('.cal-barre .mrt-btn, .cal-barre .mrt-rond')].map(nom), pied: [...v.querySelectorAll('.cal-pied .mrt-btn')].map(nom),
         titre: getComputedStyle(t).textTransform + ' ' + getComputedStyle(t).fontFamily.split(',')[0].replace(/"/g, ''), voile: getComputedStyle(document.querySelector('.cal-voile')).backgroundColor === voile,
         libelles: [...new Set([...v.querySelectorAll('.cal-champ span')].map(s => getComputedStyle(s).fontSize))] }; });
     ({ p, ctx } = await ouvrir(nav, 'course.html?id=' + id(1), 1200, copie(), {}, PARIS));
@@ -173,7 +174,7 @@ module.exports = {
       const q = await ouvrir(nav, 'preparation.html', 1200, copie(), {}, PARIS);
       await q.p.waitForSelector('[data-reglages]'); await reglage(q.p, '[data-preparer]'); await q.p.waitForSelector('.cal-preparer');
       pb.push(egal(COMMUN, await champs(q.p), 'fenêtre « Régler les phases » : champs communs'));
-      pb.push(egal({ barre: ['Annuler', 'Enregistrer *'], titre: 'uppercase Space Mono', voile: true, libelles: ['11.2px'] }, await fenetre(q.p), 'fenêtre « Régler les phases » : comme la fiche'));
+      pb.push(egal({ barre: ['Annuler', 'Enregistrer *'], pied: [], titre: 'uppercase Space Mono', voile: true, libelles: ['11.2px'] }, await fenetre(q.p), 'fenêtre « Régler les phases » : comme la fiche'));
       await q.ctx.close();
     }
     const seances = copie();
@@ -181,7 +182,7 @@ module.exports = {
     ({ p, ctx } = await ouvrir(nav, 'calendrier.html#semaines', 1200, seances, {}, PARIS));
     await p.click('[data-edit="se-1"]'); await p.waitForSelector('.cal-seance');
     pb.push(egal(COMMUN, await champs(p), 'fenêtre d\'une séance : champs communs'));
-    pb.push(egal({ barre: ['Annuler', 'Enregistrer *'], titre: 'uppercase Space Mono', voile: true, libelles: ['11.2px'] }, await fenetre(p), 'fenêtre d\'une séance : comme la fiche'));
+    pb.push(egal({ barre: ['Fermer'], pied: ['Enregistrer *'], titre: 'uppercase Space Mono', voile: true, libelles: ['11.2px'] }, await fenetre(p), 'fenêtre d\'une séance : la croix seule en haut, « Enregistrer » collé en bas (Préparation, § 5.5, 20 et 27)'));
     pb.push(egal(['Supprimer la séance', true, true], await p.evaluate(() => { const b = document.querySelector('.cal-bas .mrt-btn.is-danger'); return b ? [b.textContent.trim(), !!b.querySelector('svg'), b.getBoundingClientRect().top > document.querySelector('.cal-champ:last-of-type').getBoundingClientRect().bottom] : null; }),
       'séance : « Supprimer la séance » à contour Alerte, seul en bas'));
     await ctx.close();
@@ -415,7 +416,7 @@ module.exports = {
   },
   // Panneau des boutons (design, § 11) : sept boutons, un sens chacun. Sur chaque page et ses feuilles : aucun bouton hors des classes
   // communes (ou des éléments qui ne sont pas des boutons : cartes, cases, tuiles, titres repliables) ; un seul principal visible ;
-  // « Supprimer … » en danger, seul en bas de sa fenêtre ; une pastille ne mène nulle part ; le petit rond n'ajoute qu'une séance.
+  // « Supprimer … » en danger, seul en bas de sa fenêtre (seul le pied, l'action principale collée en bas, vient après) ; une pastille ne mène nulle part ; le petit rond n'ajoute qu'une séance.
   async boutons(nav, db0) {
     const { db, id } = jeuObjectif(db0);
     const pb = [];
@@ -432,7 +433,7 @@ module.exports = {
       const principaux = tous.filter(e => /\bis-principal\b/.test(e.className) && dessus(e)).map(nom);
       const dangers = tous.filter(e => /\bis-danger\b/.test(e.className) && /\bmrt-btn\b/.test(e.className)).map(e => {
         const zone = e.closest('.mc-panneau, .cal-fenetre, .mrt-fenetre, form') || document.body, bas = e.getBoundingClientRect().top;
-        const apres = [...zone.querySelectorAll('button, a')].filter(x => x !== e && vis(x) && x.getBoundingClientRect().top > bas + 2 && !x.closest('.fc-bloc')).length;
+        const apres = [...zone.querySelectorAll('button, a')].filter(x => x !== e && vis(x) && x.getBoundingClientRect().top > bas + 2 && !x.closest('.fc-bloc, .cal-pied, .mc-pied')).length;
         return [nom(e), /^Supprimer\b/.test(nom(e)), apres === 0];
       });
       const pastillesLiens = tous.filter(e => e.tagName === 'A' && /\bmrt-pastille\b/.test(e.className)).map(nom);

@@ -145,7 +145,6 @@
 .pr-sources { font-size: var(--t-petit); color: var(--muted); }
 
 /* ----- Retour sur une séance (fenêtre d'une séance) : faite, ressenti, douleur, fatigue, commentaire ----- */
-.cal-retour { margin-top: 0.4rem; }
 .cal-faite { display: inline-flex; align-items: center; gap: 0.45rem; margin-bottom: 0.6rem; font-size: var(--t-texte); color: var(--text); cursor: pointer; }
 .cal-faite input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--accent); }
 .cal-pastilles { margin-top: 0.3rem; }
@@ -184,10 +183,10 @@
 .cal-feuille-retour .fc-libelle { margin-bottom: 0.15rem; }
 .cal-feuille-retour .cal-retour-nom { margin-top: 0; }
 .cal-feuille-retour .cal-ecran { margin-top: 1.1rem; }
-/* Feuille aérée : trois blocs (ressenti, réalisé, commentaire) séparés d'un filet ; réalisé sur deux colonnes ; FC repliée. */
-.cal-feuille-retour .cal-bloc { padding: 1.1rem 0 0.3rem; border-top: 1px solid var(--border); }
-.cal-feuille-retour .cal-strava { padding: 1.1rem 0 0.3rem; border-top: 1px solid var(--border); } /* Ta séance sur Strava (Mes stats, § 6.1, 52 à 54) */
-.cal-feuille-retour .cal-bloc .cal-champ { margin-bottom: 1rem; }
+/* Feuille : les mêmes zones que la fenêtre (Ressenti, Réalisé, Commentaire) ; Ta séance sur Strava (Mes stats, § 6.1, 52 à 54) à contour Accent ; réalisé sur deux colonnes ; FC repliée. */
+.cal-feuille-retour .cal-strava { margin: 0 0 0.9rem; padding: 0.85rem 1rem 0.4rem; background: var(--bg); border: 1.5px solid var(--accent); border-radius: 10px; }
+.cal-feuille-retour .cal-strava .fc-libelle { margin: 0 0 0.5rem; color: var(--accent); }
+.cal-strava[hidden] { display: none; }
 .cal-feuille-retour .cal-champs3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cal-feuille-retour .cal-jour-fait { margin-bottom: 1.1rem; }
 .cal-feuille-retour .cal-allure { margin: -0.4rem 0 0.6rem; }
@@ -217,7 +216,6 @@
 .cal-prevu-stats dt { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .cal-prevu-stats dd { display: flex; align-items: center; margin: 0.15rem 0 0; font-size: var(--t-texte); font-weight: 600; color: var(--text); }
 .cal-prevu-stats dd .cal-int { margin-right: 0.4rem; }
-.cal-realise-titre { margin: 0.2rem 0 0.5rem; }
 .cal-allure { min-height: 1.2em; margin: -0.2rem 0 0.8rem; font-size: var(--t-second); color: var(--muted); }
 
 .cal-panneau-titre:empty { display: none; }
@@ -236,3 +234,59 @@
 .as-vide { margin: 0; font-size: var(--t-texte); color: var(--muted); }
 .as-msg { min-height: 1.2em; margin: 0.4rem 0 0; font-size: var(--t-petit); color: var(--red); }
 .as-fenetre:not(:empty) { margin: 1rem 0 0; }
+
+/* ----- Fenêtre d'une séance (Préparation, § 5.5, 20 à 31) : en-tête en lecture, ✎ Déplacer, zones titrées, encart Strava, pied fixe ----- */
+/* (27) Le bouton principal, collé en bas, toujours à la même place ; (26) « Supprimer la séance » seul en fin de contenu, de l'espace dessous. */
+.cal-panneau.cal-seance { padding-bottom: 0; }
+.cal-pied { position: sticky; bottom: 0; z-index: 1; margin: 1.5rem -1.2rem 0; padding: 0.9rem 1.2rem 1.2rem; background: var(--surface); border-top: 1px solid var(--border); }
+.cal-pied .mrt-btn, .cal-seance-ia + .mc-pied .mrt-btn { width: 100%; min-height: 2.75rem; }
+.cal-seance .cal-bas { margin: 1.4rem 0 0.3rem; }
+/* Sur téléphone (fenêtre plein écran), le bouton reste au bas de l'écran même quand le contenu est court. */
+@media (max-width: 600px) {
+  .cal-panneau.cal-seance > form { display: flex; flex-direction: column; min-height: 100%; }
+  .cal-panneau.cal-seance > form > * { flex: none; }
+  .cal-pied { margin: auto -1rem 0; padding: 0.8rem 1rem calc(1rem + env(safe-area-inset-bottom)); }
+  .cal-seance .cal-bas { margin-bottom: 1.5rem; }
+}
+/* (21) type et jour en lecture, (22) ✎ à droite ; séance faite : (7) « Faite » dans l'en-tête. */
+.cal-tete { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-height: 2.2rem; }
+.cal-tete[hidden], .cal-deplacer[hidden] { display: none; }
+.cal-tete-lib { margin: 0; }
+.cal-tete-act { display: inline-flex; align-items: center; gap: 0.8rem; }
+.cal-faite.cal-faite-tete { gap: 0.4rem; margin: 0; font-family: 'Space Mono', monospace; font-size: var(--t-petit); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+.cal-faite-tete input { width: 1.1rem; height: 1.1rem; }
+/* (22) Déplacer : la date à la place de la ligne, ✓ en Accent, ✕ ; le reste estompé et inactif. */
+.cal-deplacer { display: flex; align-items: center; gap: 0.45rem; min-height: 2.2rem; }
+.cal-deplacer .mrt-champ { flex: 1; min-width: 0; border-color: var(--accent); }
+.cal-deplacer-ok { color: var(--accent); border-color: var(--accent); }
+.is-deplace .cal-ia-corps, .cal-pied .mrt-btn:disabled, .cal-seance-ia + .mc-pied .mrt-btn:disabled { opacity: 0.35; pointer-events: none; }
+/* (23) Nom et détail, sous l'en-tête ; (24) carte « Prévu » ; (29) séance faite : prévu replié. */
+.cal-ia-nom { margin: 0.3rem 0 1rem; }
+.cal-ia-nom .cal-prevu-detail { font-size: var(--t-second); }
+.cal-seance-ia .cal-prevu-lecture { margin-top: 0; }
+.cal-prevu-replie { margin: 0 0 1rem; }
+.cal-prevu-replie > summary { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.9rem; font-size: var(--t-second); color: var(--text); background: var(--surface2); border-radius: 8px; list-style: none; cursor: pointer; }
+.cal-prevu-replie > summary::-webkit-details-marker { display: none; }
+.cal-prevu-replie > summary .fc-libelle { display: inline; margin: 0 0.5rem 0 0; }
+.cal-prevu-replie > summary .mrt-ico { flex: none; margin-left: auto; width: 0.9rem; height: 0.9rem; color: var(--muted); transition: transform 0.15s; }
+.cal-prevu-replie[open] > summary { border-radius: 8px 8px 0 0; }
+.cal-prevu-replie[open] > summary .mrt-ico { transform: rotate(180deg); }
+.cal-prevu-replie .cal-prevu-lecture { margin: 0; padding-top: 0.2rem; border-radius: 0 0 8px 8px; }
+.cal-prevu-replie .cal-prevu-lecture > .fc-libelle { display: none; }
+/* (28) (30) (9) (31) Zones : cartes à bord fin, titrées ; le gris reste à la lecture. */
+.cal-zone { margin: 0 0 0.9rem; padding: 0.9rem 1rem 0.35rem; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+.cal-zone-t { margin: 0 0 0.8rem; font-size: var(--t-nom); font-weight: 600; color: var(--text); }
+.cal-zone .cal-champ { margin-bottom: 0.9rem; }
+.cal-zone .cal-allure { margin: -0.3rem 0 0.8rem; }
+.cal-zone-commentaire .cal-champ > span { display: none; }
+.cal-zone .cal-analyse-texte { margin-bottom: 0.6rem; }
+.cal-retour { margin-top: 0; }
+.cal-seance form:not(.cal-seance-ia) > .cal-retour { margin-top: 0.6rem; padding-top: 0.9rem; border-top: 1px solid var(--border); }
+.cal-seance form:not(.cal-seance-ia) > .cal-retour > .cal-faite { margin-bottom: 0.9rem; }
+/* (25) Ta séance sur Strava : contour Accent ; « Associer » (séance saisie à la main). */
+.as-encart { margin: 0 0 0.4rem; padding: 0.85rem 1rem; background: var(--bg); border: 1.5px solid var(--accent); border-radius: 10px; }
+.as-fenetre.as-encart { margin: 0.4rem 0 0; }
+.as-encart .fc-libelle { margin: 0; color: var(--accent); }
+.as-encart-l1 { margin: 0.4rem 0 0; font-size: var(--t-texte); font-weight: 600; color: var(--text); }
+.as-encart-l2 { margin: 0.15rem 0 0; font-size: var(--t-second); color: var(--muted); }
+.as-encart .mrt-btn { margin-top: 0.8rem; }

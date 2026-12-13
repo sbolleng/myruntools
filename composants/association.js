@@ -164,9 +164,20 @@
         if (fermer) fermer();
         if (ctx.actualiser) await ctx.actualiser();
       });
-    } else if (!s.faite && candidats(ctx, s).length) {
-      zone.innerHTML = '<button type="button" class="mrt-btn" data-associer-f>Associer une séance</button>';
-      zone.querySelector('[data-associer-f]').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (fermer) fermer(); feuille(ctx, s); });
+    } else if (!s.faite) {
+      // Encart « Ta séance sur Strava » (Préparation, § 5.5, 25) : la séance que la feuille « Effort et sensations » choisira (3 jours au plus) ;
+      // séance de l'IA : le bouton du bas devient « Associer et noter » ; séance saisie à la main : « Associer » dans l'encart (petite feuille, 41).
+      // Plus loin (7 jours au plus) : le lien « Associer une séance ».
+      const proches = await aCocher(ctx, s), marquer = conteneur.querySelector('[data-act="marquer"]');
+      if (proches.length) {
+        const h = proches[0], det = [km(h), duree(h), h.denivele_reel_m ? h.denivele_reel_m + ' m D+' : ''].filter(Boolean).join(' · ');
+        zone.classList.add('as-encart');
+        zone.innerHTML = '<p class="fc-libelle">Ta séance sur Strava</p><p class="as-encart-l1">' + esc(DATE(h.date) + ' · ' + h.libelle) + '</p>' + (det ? '<p class="as-encart-l2">' + esc(det) + '</p>' : '') +
+          (marquer ? '' : '<button type="button" class="mrt-btn" data-associer-f>Associer</button>');
+        if (marquer) marquer.textContent = 'Associer et noter';
+      } else if (candidats(ctx, s).length) zone.innerHTML = '<button type="button" class="mrt-lien" data-associer-f>Associer une séance</button>';
+      const b = zone.querySelector('[data-associer-f]');
+      if (b) b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (fermer) fermer(); feuille(ctx, s); });
     }
   }
 
