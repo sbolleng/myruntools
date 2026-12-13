@@ -346,7 +346,7 @@
       const E = S.edition, u = uniteChoisie(a, S.choix.unite), off = E ? ' disabled' : '', estompe = E ? ' nu-estompe' : '';
       const pastille = (nom, texte) => '<button type="button" class="mrt-pastille" data-act="unite" data-u="' + esc(nom) + '" aria-pressed="' + ((S.choix.unite || '') === nom) + '">' + esc(texte) + '</button>';
       const unites = enGrammes(a) ? pastille('', 'g') + unitesProposees(a).map(y => pastille(y.nom, y.nom)).join('') +
-        '<button type="button" class="mrt-rond nu-unite-plus" data-act="unite-creer" aria-label="Créer une unité" title="Créer une unité">' + mrtIcone.plus + '</button>' : pastille('', 'portion');
+        '<button type="button" class="mrt-rond nu-unite-plus" data-act="unite-creer" aria-label="Ajouter une unité" title="Ajouter une unité">' + mrtIcone.plus + '</button>' : pastille('', 'portion');
       return '<div class="nu-choix"><div class="nu-choix-tete"><p class="nu-choix-nom">' + detail(a) + '</p>' +
         '<button type="button" class="mrt-rond nu-fav" data-act="favori" aria-pressed="' + !!a.favori + '" aria-label="Favori" title="Favori"' + off + '>' + (a.favori ? '★' : '☆') + '</button></div>' +
         '<div class="nu-dose' + estompe + '"><div class="nu-quantite"><button type="button" class="mrt-rond" data-act="moins" aria-label="Moins"' + off + '>' + mrtIcone.moins + '</button>' +
