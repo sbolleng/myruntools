@@ -337,6 +337,8 @@ module.exports = {
       /\bsaisons? de \d/, /Courses de la saison/, /\bhors saison\b/, /inter-saison/, /Préparer une saison/, /Deload/, /Paramétrer le plan/, /Rôle dans la préparation/,
       /Course de préparation/, /Course en option/, /Retour sur la séance/, /Préférences utilisateur/, /\bSites? partagés?\b/, /\bJ-\d{2,}/, /plus longue sortie/i,
       /Ajouter une activité/, /Supprimer cette activité/, /^Activité$/, // « activité » : seulement pour l'import (Mes stats) et « Activité hors sport » /^Renfo$/, /^Réc\.$/, /^à noter$/, /course principale/, /^Ajouter$/,
+      // Mon profil repensé (13 déc. 2026) : la section s'appelle « Strava », ses actions rares sont au menu « Plus ».
+      /^Connexions$/, /^Export Strava$/,
       // Flèches : dessinées (mrtIcone), jamais tapées.
       /[→←↑▲↻]/];
     const textes = p => p.evaluate(() => {

@@ -1,6 +1,6 @@
 // ===== Mon profil : tout ce qui décrit le coureur =====
 //
-// docs/module-profil-specification.md. Une liste en quatre sections (Moi, Mon niveau, Ma semaine, Santé) ; chaque ligne
+// docs/module-profil-specification.md. Une liste en quatre sections (Moi, Mon niveau, Ma semaine, Santé), repliables sur la page ; chaque ligne
 // ouvre sa question, un écran par question, enregistrée à chaque choix. Deux usages, une seule liste :
 //   mrtProfil.page(el, etat)          la page Mon plan (profil.html) : la liste dans la page, une question en feuille
 //   mrtProfil.feuille({ etat, surMaj }) la feuille « Mon profil » (Mon plan, Nutrition) : la liste et ses questions
@@ -123,16 +123,26 @@
     window.mrtFormat.date(sg.course.date, { semaine: true }) + '</span><button type="button" class="mrt-btn" data-reprendre>Reprendre</button></div>';
 
   // La liste : un titre de section commun par section, le compte des obligatoires à droite ; chaque ligne ouvre sa question.
-  function listeHtml(etat) {
+  // Sur la page (ouvert : l'état de chaque section), chaque section est repliable : le titre à chevron (mrt-chev) ouvre et ferme sa liste
+  // (details.mrt-deroule, en-tete.js) ; Santé, sans obligatoire, montre à droite s'il y a une blessure en cours. Dans la feuille, tout est déplié.
+  const CHEVRON = '<svg class="mrt-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const sectionRepliable = (id, titre, droite, ouvert, corps) => '<section class="mrt-section mp-sec" id="' + id + '"><details class="mrt-deroule"' + (ouvert ? ' open' : '') + '>' +
+    '<summary class="mrt-section-titre ps-section-t"><span class="mp-sec-t">' + CHEVRON + titre + '</span>' + droite + '</summary>' + corps + '</details></section>';
+  // Section repliée par défaut : complète (toutes ses obligatoires remplies), ou sans obligatoire (Santé).
+  const ouverteDOffice = (ls, m, e) => ls.some(l => l[3] && !l[2](m, e));
+  function listeHtml(etat, ouvert) {
     const m = etat.mesures || {}, e = etat.entrainement || {}, sg = duPalmares(etat);
     return SECTIONS.map(([id, titre, ls]) => {
       const ob = ls.filter(l => l[3]), faites = ob.filter(l => l[2](m, e)).length;
       const compte = ob.length ? '<span class="ps-compte' + (faites === ob.length ? ' is-complet' : '') + '">' + faites + ' sur ' + ob.length + '</span>' : '';
-      return '<section class="mrt-section" id="' + id + '"><h2 class="mrt-section-titre ps-section-t">' + titre + ' ' + compte + '</h2><div class="ps-groupe-l">' + ls.map(l => {
+      const lignes = '<div class="ps-groupe-l">' + ls.map(l => {
         const r = l[2](m, e);
-        return '<button type="button" class="ps-ligne-q" data-q="' + l[0] + '"><span>' + l[1] + '</span><span class="ps-rep' + (!r && l[3] ? ' is-a-faire' : '') + '">' + (r ? esc(r) : l[3] ? 'À renseigner' : '—') + '</span><i aria-hidden="true">›</i></button>' +
+        return '<button type="button" class="ps-ligne-q" data-q="' + l[0] + '"><span>' + l[1] + '</span><span class="ps-rep' + (!r && l[3] ? ' is-a-faire' : '') + '">' + (r ? esc(r) : l[3] ? 'À renseigner' : '—') + '</span><i aria-hidden="true">' + window.mrtIcone.droite + '</i></button>' +
           (l[0] === 'allure' && sg ? suggestionHtml(sg) : '');
-      }).join('') + '</div></section>';
+      }).join('') + '</div>';
+      if (!ouvert) return '<section class="mrt-section" id="' + id + '"><h2 class="mrt-section-titre ps-section-t">' + titre + ' ' + compte + '</h2>' + lignes + '</section>';
+      const droite = compte || (id === 'sante' ? '<span class="mp-resume">' + (e.blessure ? 'Blessure en cours' : 'Aucune blessure en cours') + '</span>' : '');
+      return sectionRepliable(id, titre, droite, ouvert[id], lignes);
     }).join('');
   }
 
@@ -348,39 +358,50 @@
     });
   }
 
-  // La page : l'état du profil, puis la liste ; une ligne ouvre sa question dans la feuille ; « Reprendre » range le repère du Palmarès.
+  // La page : la section Strava en tête, puis les sections repliables (ouvertes d'office s'il y manque une réponse obligatoire),
+  // Mon matériel en dernier ; une ligne ouvre sa question dans la feuille ; « Reprendre » range le repère du Palmarès.
   async function page(el, etat) {
     if (etat.lectureSeule) { el.innerHTML = '<div class="mp-cadre"><p class="mp-vide">Le profil n\'est pas partagé.</p></div>'; return; }
     await lireEntrainement(etat);
+    // L'état ouvert ou fermé de chaque section : d'office au premier affichage, puis celui que le coureur a choisi (gardé à chaque redessin).
+    const ouvert = {}, m0 = etat.mesures || {}, e0 = etat.entrainement || {};
+    SECTIONS.forEach(([id, , ls]) => { ouvert[id] = ouverteDOffice(ls, m0, e0); });
+    ouvert.materiel = false;
+    const cible = location.hash.slice(1);
+    if (cible in ouvert) ouvert[cible] = true;
+    el.addEventListener('toggle', ev => { const d = ev.target, sec = d.closest && d.closest('.mp-sec'); if (sec && d.parentElement === sec) ouvert[sec.id] = d.open; }, true);
+    let compteMateriel = '';
+    const materielHtml = () => (window.mrtLogistique ? sectionRepliable('materiel', 'Mon matériel', '<span class="mp-resume" data-mm-compte>' + compteMateriel + '</span>', ouvert.materiel, '<div class="mp-materiel"></div>') : '');
+    // (10) Strava : la connexion (strava.js, docs/module-strava-specification.md, § 2) ; l'import de l'export Strava au menu « Plus »
+    // (la même feuille que sur Mes stats, § 6). Sans la connexion (strava.js absent) : l'import seul.
+    const stravaHtml = () => (window.mrtImport ? '<section class="mrt-section" id="connexions"><h2 class="mrt-section-titre ps-section-t">Strava</h2><div class="ps-groupe-l st-groupe-strava">' +
+      (window.mrtStrava ? window.mrtStrava.ligneHtml({ importer: true }) : '<div class="st-strava"><div class="st-strava-actions"><button type="button" class="mrt-btn" data-import>Importer un export</button></div></div>') + '</div></section>' : '');
     const dessiner = () => {
-      el.innerHTML = '<div class="mp-cadre">' + listeHtml(etat) + (window.mrtLogistique ? '<section class="mrt-section" id="materiel"></section>' : '') + connexionsHtml() + '</div>';
-      if (window.mrtLogistique) window.mrtLogistique.materiel(el.querySelector('#materiel'));
+      el.innerHTML = '<div class="mp-cadre">' + stravaHtml() + listeHtml(etat, ouvert) + materielHtml() + '</div>';
+      if (window.mrtLogistique) window.mrtLogistique.materiel(el.querySelector('.mp-materiel'), n => {
+        compteMateriel = !n ? 'Aucun équipement' : n + (n > 1 ? ' équipements' : ' équipement');
+        const z = el.querySelector('[data-mm-compte]'); if (z) z.textContent = compteMateriel;
+      });
     };
-    // Connexions : la connexion Strava (strava.js, docs/module-strava-specification.md, § 2) et l'import de l'export Strava,
-    // la même feuille que sur Mes stats (Mes stats, § 6).
-    let dernier = null;
-    const connexionsHtml = () => (window.mrtImport ? '<section class="mrt-section" id="connexions"><h2 class="mrt-section-titre ps-section-t">Connexions</h2><div class="ps-groupe-l">' +
-      (window.mrtStrava ? window.mrtStrava.ligneHtml() : '') +
-      '<div class="st-connexion"><span>' + (window.mrtStrava ? 'Export Strava' : 'Strava') + '<small data-export>' + (dernier ? 'Dernier import le ' + window.mrtFormat.date(String(dernier).slice(0, 10)) : 'Jamais importé') + '</small></span>' +
-      '<button type="button" class="mrt-btn" data-import>Importer</button></div></div>' + (window.mrtStrava ? window.mrtStrava.mentionHtml() : '') + '</section>' : '');
+    // Le bilan d'un import, sous les boutons de Strava (jusqu'au prochain affichage).
+    const annoncer = texte => { const z = el.querySelector('[data-strava]'); if (!z) return; const p = z.querySelector('.st-strava-bilan') || document.createElement('p');
+      p.className = 'st-strava-bilan'; p.setAttribute('role', 'status'); p.textContent = texte; if (!p.parentNode) z.querySelector('.st-strava-actions').after(p); };
     el.addEventListener('click', async ev => {
       if (ev.target.closest('[data-reprendre]')) {
         const sg = duPalmares(etat);
         if (sg && await ranger(etat, 'entrainement', repereDe(sg))) dessiner();
-        
         return;
       }
       if (ev.target.closest('[data-import]')) {
-        window.mrtImport.feuille({ id: etat.id, surFin: async r => { dernier = await window.mrtImport.dernierImport(); dessiner(); const z = el.querySelector('#connexions [data-export]'); if (z) z.textContent += ' · ' + window.mrtImport.finTexte(r); } });
+        window.mrtImport.feuille({ id: etat.id, surFin: r => annoncer(window.mrtImport.finTexte(r)) });
         return;
       }
       const q = ev.target.closest('[data-q]');
       if (q && !justeFermee()) feuille({ etat, question: q.dataset.q, surMaj: dessiner });
     });
-    if (window.mrtImport) [dernier] = await Promise.all([window.mrtImport.dernierImport(), window.mrtStrava ? window.mrtStrava.lire() : null]);
+    if (window.mrtStrava && window.mrtImport) await window.mrtStrava.lire();
     dessiner();
-    if (window.mrtStrava && window.mrtImport) window.mrtStrava.brancher(el, () => { const z = el.querySelector('[data-strava]'); if (z) z.outerHTML = window.mrtStrava.ligneHtml(); const m = el.querySelector('.mrt-strava-mention'), n = window.mrtStrava.mentionHtml();
-      if (m && !n) m.remove(); else if (!m && n) el.querySelector('#connexions').insertAdjacentHTML('beforeend', n); });
+    if (window.mrtStrava && window.mrtImport) window.mrtStrava.brancher(el, () => { const z = el.querySelector('[data-strava]'); if (z) z.outerHTML = window.mrtStrava.ligneHtml({ importer: true }); });
     if (location.hash) { const z = el.querySelector(location.hash); if (z) z.scrollIntoView(); }
   }
 

@@ -42,11 +42,18 @@ module.exports = {
       if (o.maj) o.maj(db);
       return db;
     };
-    const etatTxt = p => p.textContent('[data-strava-etat]').then(t => t.trim());
+    // L'état en deux lignes : etatTxt, la première (« Connecté ») ; detailTxt, la seconde (« Synchronisé le … »).
+    const etatTxt = p => p.evaluate(() => document.querySelector('[data-strava-etat]').firstChild.textContent.trim());
+    const detailTxt = p => p.evaluate(() => document.querySelector('[data-strava-etat] small').textContent.replace(/\s+/g, ' ').trim());
+    const items = p => p.evaluate(() => [...document.querySelectorAll('#st-strava-menu .mrt-menu-l')].map(b => b.textContent));
+    // « Déconnecter » est au menu « Plus ».
+    const deconnecter = async p => { await p.click('[data-strava-plus]'); await p.click('[data-strava-deconnecter]'); };
     const bilan = async p => { await p.waitForSelector('.st-strava-bilan'); return (await p.textContent('.st-strava-bilan')).trim(); };
     const synchroniser = async p => { await p.click('[data-strava-synchro]'); return bilan(p); };
     // Pas de synchronisation discrète à l'ouverture (contrôlée à part, en fin de groupe).
     const CALME = { 'mrt-strava-vu': String(PARIS.maintenant.getTime()) };
+    // Heure de la synchronisation (l'heure figée de la page), à Paris, au format du site : « 10 h ».
+    const HEURE_SYNCHRO = Number(PARIS.maintenant.toLocaleString('fr-FR', { timeZone: PARIS.fuseau, hour: 'numeric' }).replace(/\D/g, '')) + ' h';
     const appels = (db, nom) => db.appels.filter(a => a[0] === nom).length;
     // Mon profil, retour de Strava : jeton de contrôle rangé, puis l'adresse de retour.
     const retour = async (db, jeton, params) => {
@@ -57,13 +64,21 @@ module.exports = {
       return o;
     };
 
-    // Non connecté : « Non connecté », le bouton officiel ; la ligne Export Strava inchangée ; pas de « Powered by Strava ».
+    // Non connecté : section Strava en tête de Mon profil, « Non connecté », le bouton officiel ; au menu « Plus », « Importer un export » seul ;
+    // pas de « Powered by Strava ».
     let db = jeu();
     let o = await ouvrir(nav, 'profil.html#connexions', 1200, db, CALME, PARIS);
     await o.p.waitForSelector('[data-strava]');
-    pb.push(egal(['Non connecté', 1, 'img', 'Connect with Strava', true, 0], [await etatTxt(o.p), await o.p.locator('button.mrt-strava[data-strava-connecter]').count(),
+    pb.push(egal(['connexions', 'Strava', 'Non connecté', 1, 'img', 'Connect with Strava', ['Importer un export'], 0],
+      [await o.p.evaluate(() => document.querySelector('.mp-cadre > section').id), (await o.p.textContent('#connexions h2')).trim(), await etatTxt(o.p), await o.p.locator('button.mrt-strava[data-strava-connecter]').count(),
       await o.p.evaluate(() => document.querySelector('.mrt-strava').firstElementChild.tagName.toLowerCase()), await o.p.getAttribute('.mrt-strava', 'aria-label'),
-      (await o.p.textContent('#connexions')).includes('Export StravaJamais importé'), await o.p.locator('.mrt-strava-mention').count()], 'non connecté : état, bouton officiel, export, mention'));
+      await items(o.p), await o.p.locator('.mrt-strava-mention').count()], 'non connecté : en tête de page, état, bouton officiel, menu Plus, mention'));
+    // Menu « Plus » : fermé, il s'ouvre d'un toucher ; Échap le referme ; un toucher ailleurs aussi.
+    const menuOuvert = () => o.p.evaluate(() => [!document.getElementById('st-strava-menu').hidden, document.querySelector('[data-strava-plus]').getAttribute('aria-expanded')]);
+    const m0 = await menuOuvert(); await o.p.click('[data-strava-plus]'); const m1 = await menuOuvert();
+    await o.p.keyboard.press('Escape'); const m2 = await menuOuvert();
+    await o.p.click('[data-strava-plus]'); await o.p.click('#connexions h2'); const m3 = await menuOuvert();
+    pb.push(egal([[false, 'false'], [true, 'true'], [false, 'false'], [false, 'false']], [m0, m1, m2, m3], 'menu Plus : ouverture d\'un toucher, Échap et toucher ailleurs le ferment'));
     // « Connecter » : page d'autorisation de Strava, lecture de toutes les activités, jeton de contrôle.
     let adresse = null;
     await o.ctx.route('https://www.strava.com/**', r => { adresse = r.request().url(); r.fulfill({ contentType: 'text/html', body: '<p>Strava</p>' }); });
@@ -79,12 +94,13 @@ module.exports = {
     db = jeu();
     o = await retour(db, 'abc', 'state=abc&code=c0de&scope=read,activity:read_all');
     const b1 = await bilan(o.p);
-    pb.push(egal(['3 activités : 2 nouvelles, 1 ignorée · 2 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier.', 1, 1, true, false],
-      [b1, appels(db, 'strava-connexion'), appels(db, 'strava-synchro'), /^Connecté · synchronisé le /.test(await etatTxt(o.p)), /code=/.test(o.p.url())], 'retour avec un code : connecté, synchronisé'));
+    pb.push(egal(['3 activités : 2 nouvelles, 1 ignorée · 2 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier.', 1, 1, 'Connecté · Synchronisé le 20 oct. à ' + HEURE_SYNCHRO, false],
+      [b1, appels(db, 'strava-connexion'), appels(db, 'strava-synchro'), (await etatTxt(o.p)) + ' · ' + (await detailTxt(o.p)), /code=/.test(o.p.url())], 'retour avec un code : connecté, synchronisé'));
     const neuves = db.seances.filter(s => s.origine === 'import').map(s => [s.date, s.realise_provenance, s.distance_reelle_km]).sort();
     pb.push(egal([[['2026-10-15', 'connexion', 10.2], ['2026-10-17', 'connexion', 12]], [170, null], ['connexion', 'connexion']],
       [neuves, db.activites.map(a => a.cadence), db.activites.map(a => a.provenance)], 'synchronisation : séances hors plan, cadence doublée, provenance'));
-    pb.push(egal(1, await o.p.locator('.mrt-strava-mention').count(), 'connecté : « Powered by Strava »'));
+    pb.push(egal([1, 20, ['Importer un export', 'Déconnecter']], [await o.p.locator('[data-strava] .mrt-strava-mention').count(),
+      await o.p.evaluate(() => Math.round([...document.querySelectorAll('.mrt-strava-mention img')].find(i => i.offsetHeight).offsetHeight)), await items(o.p)], 'connecté : « Powered by Strava » (20 px) dans le bloc, menu Plus complet'));
     // « Synchroniser » une deuxième fois, même réponse : rien de nouveau.
     pb.push(egal(['Rien de nouveau.', 2], [await synchroniser(o.p), db.activites.length], 'deuxième synchronisation : rien de nouveau'));
     pb.push(egal([], o.erreurs, 'retour de Strava : erreurs JavaScript'));
@@ -157,7 +173,7 @@ module.exports = {
 
     // « Déconnecter » : séance du 15 octobre faite sans réalisé, randonnée supprimée, activités effacées.
     o = await ouvrir(nav, 'profil.html#connexions', 1200, db, CALME, PARIS);
-    await o.p.click('[data-strava-deconnecter]');
+    await deconnecter(o.p);
     await o.p.click('.mrt-dialogue [data-r="oui"]');
     const b2 = await bilan(o.p);
     pl = db.seances.find(x => x.id === 's-plan');
@@ -172,7 +188,7 @@ module.exports = {
       d.activites = [{ id: 'a1', utilisateur: U, strava_id: '901', provenance: 'connexion', seance: 's-plan', date: '2026-10-15', debut: '2026-10-15T15:00:00Z', pratique: 'course' }];
     } });
     o = await ouvrir(nav, 'profil.html#connexions', 1200, db, CALME, PARIS);
-    await o.p.click('[data-strava-deconnecter]');
+    await deconnecter(o.p);
     await o.p.click('.mrt-dialogue [data-r="oui"]');
     await bilan(o.p);
     pl = db.seances.find(x => x.id === 's-plan');
@@ -193,7 +209,8 @@ module.exports = {
     // Accès retiré, puis panne.
     db = jeu({ connecte: { derniere_synchro: '2026-10-19T08:00:00Z' }, reponse: 'expire' });
     o = await ouvrir(nav, 'profil.html#connexions', 1200, db, CALME, PARIS);
-    pb.push(egal(['Connexion expirée : reconnecte Strava.', 'Connexion expirée : reconnecte Strava.', 1], [await synchroniser(o.p), await etatTxt(o.p), await o.p.locator('.mrt-strava').count()], 'accès retiré : connexion expirée'));
+    pb.push(egal(['Connexion expirée : reconnecte Strava.', 'Connexion expirée', 1, true], [await synchroniser(o.p), await etatTxt(o.p), await o.p.locator('.mrt-strava').count(),
+      await o.p.evaluate(() => document.querySelector('[data-strava-etat] small').classList.contains('is-alerte'))], 'accès retiré : connexion expirée (en Alerte), le bouton officiel revient'));
     await o.ctx.close();
     db = jeu({ connecte: { derniere_synchro: '2026-10-19T08:00:00Z' }, reponse: 'panne' });
     o = await ouvrir(nav, 'profil.html#connexions', 1200, db, CALME, PARIS);

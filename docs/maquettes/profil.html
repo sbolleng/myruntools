@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr" class="t-blanc-orange">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Maquette · Mon profil repensé</title>
+<!-- Maquette de Mon profil (13 déc. 2026) : Strava en tête, sections repliables (fermées si complètes), lignes harmonisées
+     (chevron commun), actions rares de Strava dans un bouton Menu « Plus ▾ » ; rappel « Connecter Strava › » dans Mes stats.
+     Styles du site (en-tete.css, profil.css, stats.css, logistique.css), thème Blanc et orange ; données fictives du banc d'essai.
+     Numéros entre parenthèses : ceux du plan de page proposé dans la discussion. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<link rel="stylesheet" href="../../composants/en-tete.css">
+<link rel="stylesheet" href="../../composants/profil.css">
+<link rel="stylesheet" href="../../composants/stats.css">
+<link rel="stylesheet" href="../../composants/logistique.css">
+<style>
+  /* ----- Mise en scène : quatre téléphones côte à côte (rien de cela n'ira dans le site) ----- */
+  body { margin: 0; padding: 24px; background: #c9d1db; }
+  .mq-rang { display: flex; gap: 28px; align-items: flex-start; }
+  .mq-col { width: 390px; flex: none; }
+  .mq-leg { min-height: 64px; margin: 0 0 10px; font: 600 15px/1.35 'Space Grotesk', sans-serif; color: #132030; }
+  .mq-leg small { display: block; font-weight: 400; color: #3e4c5e; }
+  .mq-tel { position: relative; width: 390px; min-height: 780px; background: var(--bg); border-radius: 28px; overflow: hidden; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); }
+  .mq-barre { display: flex; align-items: center; gap: 0.8rem; padding: 0.9rem 1rem; border-bottom: 1px solid var(--border); }
+  .mq-barre .mrt-btn { padding: 0.45rem 1rem; }
+  .mq-cap { flex: 1; font-size: var(--t-texte); color: var(--muted); }
+  .mq-cap b { color: var(--accent); font-weight: 600; }
+  .mq-roue { color: var(--muted); }
+  .mq-tel main { padding: 0.9rem 0.9rem 1.5rem; }
+  .mq-num { font: 700 10px 'Space Mono', monospace; color: #fff; background: #6b3fd1; border-radius: 9px; padding: 1px 5px; margin-right: 4px; vertical-align: 2px; }
+
+  /* ----- Ce qui changerait dans le site ----- */
+  /* (3, 5, 7, 8, 9) Section repliable : le titre de section, le chevron commun à gauche, le compte à droite ; repliée, la section est plus basse. */
+  .mq-sec { padding: 1rem 0; }
+  .mq-sec > details > summary { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0; list-style: none; cursor: pointer; }
+  .mq-sec > details > summary::-webkit-details-marker { display: none; }
+  .mq-sec > details[open] > summary { margin-bottom: 0.7rem; }
+  .mq-g { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .mq-sec details:not([open]) .mrt-chev { transform: rotate(-90deg); }
+  .mq-resume { flex: none; font-size: var(--t-second); font-weight: 400; color: var(--muted); }
+  /* Une seule forme de chevron sur toutes les lignes (mrtIcone.droite). */
+  .ps-ligne-q i { display: inline-flex; }
+  .lg-art-chev { display: inline-flex; color: var(--muted); }
+  /* (10–14) Strava : l'état, puis les boutons sur une ligne (Synchroniser ou le bouton officiel à gauche, Plus ▾ à droite), puis la mention. */
+  .mq-strava { display: flex; flex-direction: column; gap: 0.7rem; padding: 0.8rem 0.9rem; }
+  .mq-etat { font-size: var(--t-texte); color: var(--text); }
+  .mq-etat small { display: block; margin-top: 0.15rem; font-size: var(--t-second); color: var(--muted); }
+  .mq-actions { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+  .mq-actions .mrt-menu { right: 0; top: 100%; }
+  .mq-actions .mrt-strava img { height: 40px; }
+  .mrt-strava-mention { margin: 0; }
+  .mrt-strava-mention img { height: 20px; }
+  /* « + Ajouter un équipement » sous la liste, hors du fond Case. */
+  .mq-ajout { margin-top: 0.7rem; }
+  /* Mes stats : le rappel, un lien sous la barre du haut. */
+  .mq-rappel { margin: -0.4rem 0 1rem; }
+  .mq-stats-bloc { padding: var(--pad-cadre); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-size: var(--t-second); }
+</style>
+</head>
+<body>
+<div class="mq-rang">
+
+<!-- ===================== 1. Strava connecté, profil complet ===================== -->
+<div class="mq-col">
+  <p class="mq-leg">1 · Strava connecté, profil complet<small>Tout est replié : la page tient sur un écran.</small></p>
+  <div class="mq-tel">
+    <div class="mq-barre"><button type="button" class="mrt-btn">Menu<svg class="mrt-ico" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="mq-cap">Cap sur <b>Trail des Gorges</b></span></div>
+    <main><div class="mp-cadre">
+      <section class="mrt-section">
+        <h2 class="mrt-section-titre"><span class="mq-num">10</span>Strava</h2>
+        <div class="ps-groupe-l"><div class="mq-strava">
+          <div class="mq-etat"><span class="mq-num">11</span>Connecté<small>Synchronisé le 20 oct. à 18:42</small></div>
+          <div class="mq-actions"><span><span class="mq-num">12</span><button type="button" class="mrt-btn">Synchroniser</button></span>
+            <span><span class="mq-num">13</span><button type="button" class="mrt-btn" aria-expanded="false">Plus<svg class="mrt-ico" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></div>
+          <p class="mrt-strava-mention" style="display:flex;align-items:center"><span class="mq-num">14</span><img src="../../composants/images/strava/powered-by-noir.svg" alt="Powered by Strava"></p>
+        </div></div>
+      </section>
+      <section class="mrt-section mq-sec"><details><summary class="mrt-section-titre"><span class="mq-g"><svg class="mrt-chev" viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="mq-num">3</span>Moi</span><span class="ps-compte is-complet">7 sur 7</span></summary><div></div></details></section>
+      <section class="mrt-section mq-sec"><details><summary class="mrt-section-titre"><span class="mq-g"><svg class="mrt-chev" viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="mq-num">5</span>Mon niveau</span><span class="ps-compte is-complet">4 sur 4</span></summary><div></div></details></section>
+      <section class="mrt-section mq-sec"><details><summary class="mrt-section-titre"><span class="mq-g"><svg class="mrt-chev" viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="mq-num">7</span>Ma semaine</span><span class="ps-compte is-complet">1 sur 1</span></summary><div></div></details></section>
+      <section class="mrt-section mq-sec"><details><summary class="mrt-section-titre"><span class="mq-g"><svg class="mrt-chev" viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="mq-num">8</span>Santé</span><span class="mq-resume">Aucune blessure en cours</span></summary><div></div></details></section>
+      <section class="mrt-section mq-sec"><details><summary class="mrt-section-titre"><span class="mq-g"><svg class="mrt-chev" viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="mq-num">9</span>Mon matériel</span><span class="mq-resume">2 équipements</span></summary><div></div></details></section>
+    </div></main>
+  </div>
+</div>
+
+<!-- ===================== 2. Strava non connecté, Mon niveau à compléter ===================== -->
+<div class="mq-col">
+  <p class="mq-leg">2 · Strava non connecté, profil à compléter<small>La section où il manque une réponse est ouverte d'office.</small></p>
+  <div class="mq-tel">
+    <div class="mq-barre"><button type="button" class="mrt-btn">Menu<svg class="mrt-ico" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="mq-cap">Cap sur <b>Trail des Gorges</b></span></div>
+    <main><div class="mp-cadre">
+      <section class="mrt-section">
+        <h2 class="mrt-section-titre">Strava</h2>
+        <div class="ps-groupe-l"><div class="mq-strava">
+          <div class="mq-etat">Non connecté<small>Connecte Strava : tes séances arrivent d'elles-mêmes dans le Calendrier et Mes stats.</small></div>
+          <div class="mq-actions"><span><span class="mq-num">12</span><button type="button" class="mrt-strava"><img src="../../composants/images/strava/connecter.svg" alt="Connect with Strava"></button></span>
+            <button type="button" class="mrt-btn" aria-expanded="false">Plus<svg class="mrt-ico" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        </div></div>
+      </section>
+      <section class="mrt-section mq-sec"><details><summary class="mrt-section-titre"><span class="mq-g"><svg class="mrt-chev" viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Moi</span><span class="ps-compte is-complet">7 sur 7</span></summary><div></div></details></section>
+      <section class="mrt-section mq-sec"><details open><summary class="mrt-section-titre"><span class="mq-g"><svg class="mrt-chev" viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Mon niveau</span><span class="ps-compte">3 sur 4</span></summary>
+        <div class="ps-groupe-l">
+          <button type="button" class="ps-ligne-q"><span>Niveau</span><span class="ps-rep">Intermédiaire</span><i aria-hidden="true"><svg class="mrt-ico" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>
+          <button type="button" class="ps-ligne-q"><span>Distance moyenne par semaine</span><span class="ps-rep">20 à 40 km</span><i aria-hidden="true"><svg class="mrt-ico" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>
+          <button type="button" class="ps-ligne-q"><span>Plus longue séance récente</span><span class="ps-rep">01:30:00 à 02:00:00</span><i aria-hidden="true"><svg class="mrt-ico" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>
+          <button type="button" class="ps-ligne-q"><span>Repère d'allure</span><span class="ps-rep is-a-faire">À renseigner</span><i aria-hidden="true"><svg class="mrt-ico" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>
+          <div class="mp-palmares"><span>Dans ton Palmarès : <b>Semi en 1:56:05</b> · Semi de San Sebastián, dim. 4 oct. 2026</span><button type="button" class="mrt-btn">Reprendre</button></div>
+          <button type="button" class="ps-ligne-q"><span>Terrains d'entraînement</span><span class="ps-rep">Vallonné</span><i aria-hidden="true"><svg class="mrt-ico" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>
+          <button type="button" class="ps-ligne-q"><span>Niveau en renforcement</span><span class="ps-rep">—</span><i aria-hidden="true"><svg class="mrt-ico" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>
+        </div></details></section>
+      <section class="mrt-section mq-sec"><details><summary class="mrt-section-titre"><span class="mq-g"><svg class="mrt-chev" viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Ma semaine</span><span class="ps-compte is-complet">1 sur 1</span></summary><div></div></details></section>
+      <section class="mrt-section mq-sec"><details><summary class="mrt-section-titre"><span class="mq-g"><svg class="mrt-chev" viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Santé</span><span class="mq-resume">Aucune blessure en cours</span></summary><div></div></details></section>
+      <section class="mrt-section mq-sec"><details><summary class="mrt-section-titre"><span class="mq-g"><svg class="mrt-chev" viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Mon matériel</span><span class="mq-resume">2 équipements</span></summary><div></div></details></section>
+    </div></main>
+  </div>
+</div>
+
+<!-- ===================== 3. « Plus ▾ » ouvert, Mon matériel déplié ===================== -->
+<div class="mq-col">
+  <p class="mq-leg">3 · « Plus ▾ » ouvert, Mon matériel déplié<small>Les actions rares de Strava dans un menu ; même chevron partout.</small></p>
+  <div class="mq-tel">
+    <div class="mq-barre"><button type="button" class="mrt-btn">Menu<svg class="mrt-ico" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="mq-cap">Cap sur <b>Trail des Gorges</b></span></div>
+    <main><div class="mp-cadre">
+      <section class="mrt-section">
+        <h2 class="mrt-section-titre">Strava</h2>
+        <div class="ps-groupe-l" style="overflow:visible"><div class="mq-strava">
+          <div class="mq-etat">Connecté<small>Synchronisé le 20 oct. à 18:42</small></div>
+          <div class="mq-actions"><button type="button" class="mrt-btn">Synchroniser</button>
+            <button type="button" class="mrt-btn" aria-expanded="true">Plus<svg class="mrt-ico" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="mrt-menu"><button type="button" class="mrt-menu-l">Importer un export</button><button type="button" class="mrt-menu-l">Déconnecter</button></div></div>
+          <p class="mrt-strava-mention"><img src="../../composants/images/strava/powered-by-noir.svg" alt="Powered by Strava"></p>
+        </div></div>
+      </section>
+      <section class="mrt-section mq-sec"><details><summary class="mrt-section-titre"><span class="mq-g"><svg class="mrt-chev" viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Moi</span><span class="ps-compte is-complet">7 sur 7</span></summary><div></div></details></section>
+      <section class="mrt-section mq-sec"><details><summary class="mrt-section-titre"><span class="mq-g"><svg class="mrt-chev" viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Mon niveau</span><span class="ps-compte is-complet">4 sur 4</span></summary><div></div></details></section>
+      <section class="mrt-section mq-sec"><details><summary class="mrt-section-titre"><span class="mq-g"><svg class="mrt-chev" viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Ma semaine</span><span class="ps-compte is-complet">1 sur 1</span></summary><div></div></details></section>
+      <section class="mrt-section mq-sec"><details><summary class="mrt-section-titre"><span class="mq-g"><svg class="mrt-chev" viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Santé</span><span class="mq-resume">Aucune blessure en cours</span></summary><div></div></details></section>
+      <section class="mrt-section mq-sec"><details open><summary class="mrt-section-titre"><span class="mq-g"><svg class="mrt-chev" viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Mon matériel</span><span class="mq-resume">2 équipements</span></summary>
+        <div><div class="ps-groupe-l">
+          <div class="st-connexion lg-eq-l ps-ligne-q"><span>Salomon Speedcross (les rouges)<small>Chaussures · départ 120 km · limite 800 km</small></span><span class="lg-art-chev"><svg class="mrt-ico" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          <div class="st-connexion lg-eq-l ps-ligne-q"><span>Petzl Actik<small>Frontale</small></span><span class="lg-art-chev"><svg class="mrt-ico" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        </div>
+        <div class="mq-ajout"><button type="button" class="mrt-btn">+ Ajouter un équipement</button></div></div></details></section>
+    </div></main>
+  </div>
+</div>
+
+<!-- ===================== 4. Mes stats, Strava non connecté : le rappel ===================== -->
+<div class="mq-col">
+  <p class="mq-leg">4 · Mes stats, Strava non connecté<small>Le rappel, là où les séances servent ; il disparaît une fois connecté.</small></p>
+  <div class="mq-tel" style="min-height:0">
+    <div class="mq-barre"><button type="button" class="mrt-btn">Menu<svg class="mrt-ico" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="mq-cap">Cap sur <b>Trail des Gorges</b></span></div>
+    <main>
+      <div class="st-haut"><label class="st-periode"><span class="st-libelle">Période</span><select class="mrt-champ"><option>12 mois</option></select></label>
+        <button type="button" class="mrt-btn">Importer</button></div>
+      <p class="mq-rappel"><span style="font-size:var(--t-second);color:var(--muted)">Reçois tes séances d'elles-mêmes : </span><button type="button" class="mrt-lien">Connecter Strava<svg class="mrt-ico" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></p>
+      <div class="mq-stats-bloc">… la suite de Mes stats, inchangée …</div>
+    </main>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

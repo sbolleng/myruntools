@@ -103,13 +103,13 @@ module.exports = {
       return d;
     };
     const blocs = p => p.evaluate(() => [...document.querySelectorAll('.ac-bloc')].map(b => b.dataset.bloc));
-    const pas = p => p.evaluate(() => [...document.querySelectorAll('.ac-pas')].map(l => l.dataset.pas + (l.classList.contains('is-fait') ? ' fait' : ' ' + l.querySelector('button').textContent)));
+    const pas = p => p.evaluate(() => [...document.querySelectorAll('.ac-pas')].map(l => l.dataset.pas + (l.classList.contains('is-fait') ? ' fait' : ' ' + l.querySelector('button, a').textContent)));
     const titreFeuille = p => p.evaluate(() => document.getElementById('ps-titre').textContent);
     // Compte neuf : « Bienvenue, prénom », sans indicateurs ni compte à rebours ; Premiers pas en tête ; pas de bloc qui montre une course.
     let d = neuf();
     let { p, ctx, erreurs } = await ouvrir(nav, 'index.html', 390, d, {}, PARIS);
     await p.waitForSelector('.ac-premiers');
-    pb.push(egal({ titre: 'Bienvenue,Essai', phrase: 'Ajoute une course pour fixer ton cap.', stats: 0, compte: 0, blocs: ['premiers'], pas: ['profil Compléter', 'course Ajouter une course'] },
+    pb.push(egal({ titre: 'Bienvenue,Essai', phrase: 'Ajoute une course pour fixer ton cap.', stats: 0, compte: 0, blocs: ['premiers'], pas: ['profil Compléter', 'course Ajouter une course', 'strava Connecter Strava'] },
       { titre: await p.textContent('.mrt-header h1'), phrase: await p.textContent('.mrt-bienvenue'), stats: await p.locator('.mrt-stats').count(), compte: await p.locator('.mrt-profil').count() + (await p.locator('.mrt-header .mrt-bar').count() ? 0 : 1), blocs: await blocs(p), pas: await pas(p) },
       'compte neuf : « Bienvenue, prénom », les Premiers pas seuls'));
     // Profil express : quatre questions, l'une après l'autre ; enregistrées, la feuille se ferme et l'étape est cochée
@@ -128,7 +128,7 @@ module.exports = {
     const retour = await p.locator('.ps-profil [data-q="liste"]').count();
     await p.fill('.ps-valeur [name="valeur"]', '168'); await p.click('.ps-valeur button[type="submit"]');
     await p.waitForFunction(() => !document.querySelector('.ps-profil'));
-    pb.push(egal([['Sexe · 1 sur 4', 'Date de naissance · 2 sur 4', 'Poids · 3 sur 4', 'Taille · 4 sur 4'], 0, ['profil fait', 'course Ajouter une course']],
+    pb.push(egal([['Sexe · 1 sur 4', 'Date de naissance · 2 sur 4', 'Poids · 3 sur 4', 'Taille · 4 sur 4'], 0, ['profil fait', 'course Ajouter une course', 'strava Connecter Strava']],
       [titres, retour, await pas(p)], 'profil express : quatre questions dans l\'ordre, sans retour à la liste ; la feuille se ferme, l\'étape est cochée'));
     const ecr = d.ecritures.filter(x => ['profils', 'profil_entrainement'].includes(x.table)).map(x => x.table + ' ' + Object.keys(x.corps || {}).filter(k => !['maj', 'utilisateur', 'id'].includes(k)).join(','));
     pb.push(egal(['profils sexe', 'profils naissance', 'profils poids', 'profils taille'], ecr, 'profil express : chaque réponse enregistrée à sa place'));
@@ -182,7 +182,7 @@ module.exports = {
     await p.waitForSelector('.ps-profil');
     const debut = await titreFeuille(p);
     await p.click('.ps-profil [data-fermer]');
-    pb.push(egal(['Poids · 3 sur 4', ['profil Compléter', 'course Ajouter une course']], [debut, await pas(p)], 'profil commencé : reprise à la première question qui manque ; la croix ferme, l\'étape reste à faire'));
+    pb.push(egal(['Poids · 3 sur 4', ['profil Compléter', 'course Ajouter une course', 'strava Connecter Strava']], [debut, await pas(p)], 'profil commencé : reprise à la première question qui manque ; la croix ferme, l\'étape reste à faire'));
     // Profil absent de la base (aucune ligne touchée) : l'échec se dit, la question reste ouverte.
     d.profilAbsent = true;
     await p.click('[data-premier="profil"]'); await p.waitForSelector('.ps-profil [name="valeur"]');
@@ -203,11 +203,18 @@ module.exports = {
       'des courses et le profil express rempli : plus de Premiers pas, blocs des courses, « Cap sur »'));
     pb.push(egal(['activite'], await p.evaluate(() => [...document.querySelectorAll('.ac-barre .is-principal')].map(b => b.dataset.rapide)), 'plus de Premiers pas : « Ajouter une séance » en principal (Nutrition absent du menu)'));
     await ctx.close();
-    // Des courses, profil incomplet : l'étape de la course est cochée, celle du profil reste.
+    // Des courses, profil incomplet, Strava connecté : les étapes de la course et de Strava sont cochées, celle du profil reste ;
+    // le lien de l'étape Strava (non connecté) mène à la section Strava de Mon profil.
     d = JSON.parse(JSON.stringify(db));
+    d.connexions_strava = [{ utilisateur: d.profils[0].id, etat: 'connecte', derniere_synchro: '2026-10-20T05:00:00Z', permissions: 'read,activity:read_all' }];
     ({ p, ctx } = await ouvrir(nav, 'index.html', 1200, d, {}, PARIS));
     await p.waitForSelector('.ac-premiers');
-    pb.push(egal(['profil Compléter', 'course fait'], await pas(p), 'des courses, profil incomplet : seule l\'étape du profil reste'));
+    pb.push(egal(['profil Compléter', 'course fait', 'strava fait'], await pas(p), 'des courses, profil incomplet, Strava connecté : seule l\'étape du profil reste'));
+    await ctx.close();
+    d = neuf();
+    ({ p, ctx } = await ouvrir(nav, 'index.html', 390, d, {}, PARIS));
+    await p.waitForSelector('.ac-premiers [data-pas="strava"] a');
+    pb.push(egal('profil.html#connexions', await p.getAttribute('.ac-premiers [data-pas="strava"] a', 'href'), 'étape Strava : un lien vers la section Strava de Mon profil'));
     await ctx.close();
     return pb;
   },

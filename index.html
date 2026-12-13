@@ -79,9 +79,11 @@
     const edition = mrtEdition(page, () => courses, async () => { courses = await page.relire(); dessiner(); });
     nutrition.ajouterCourse = () => edition && edition.ajouter();
     // Le profil d'entraînement (repère d'allure) est lu avant le premier affichage : les Premiers pas ne surgissent pas après coup.
-    if (!page.lectureSeule) mrtAttendre(mrtSupabase.from('profil_entrainement').select('*').then(({ data, error }) => {
+    // L'état de la connexion Strava aussi (troisième étape des Premiers pas).
+    if (!page.lectureSeule) mrtAttendre(Promise.all([mrtSupabase.from('profil_entrainement').select('*'), window.mrtStrava ? mrtStrava.lire() : null]).then(([{ data, error }, strava]) => {
       if (error) console.warn(error);
       nutrition.entrainement = etatProfil.entrainement = (data && data[0]) || null;
+      nutrition.strava = strava;
       dessiner();
     }));
     dessiner();

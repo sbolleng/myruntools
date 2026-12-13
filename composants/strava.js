@@ -4,13 +4,14 @@
 // ici : les fonctions Supabase « strava-connexion » (échange du code, déconnexion) et « strava-synchro » (lecture chez Strava)
 // les gardent. Une activité reçue suit les règles de l'import de l'export (import-strava.js : pratiques, doublons, séance hors
 // plan), marquée « connexion » pour pouvoir l'effacer (§ 5 bis). Rien de ce qui vient de Strava ne part à l'IA (donnees.js, mrtPourIA).
-//   mrtStrava.ligneHtml()            ligne « Strava » de la section Connexions (Mon profil), après mrtStrava.lire()
+//   mrtStrava.ligneHtml({ importer })  bloc de la section Strava (Mon profil), après mrtStrava.lire() ; importer : « Importer un export » au menu Plus
 //   mrtStrava.brancher(el, redessiner)   boutons de la ligne ; traite le retour de Strava (code dans l'adresse)
 //   mrtStrava.lire()                 état de la connexion (null : non connecté ; { etat, derniere_synchro })
 //   mrtStrava.synchroniser()         → { bilan } | { rien } | { expire } | { panne } | { non }
 //   mrtStrava.auto()                 synchronisation discrète à l'ouverture d'une page, au plus une fois par heure (donnees.js)
 //   mrtStrava.effacer(ids)           efface ce qui vient de la connexion (ids : identifiants Strava ; rien : tout)
 //   mrtStrava.mentionHtml()          « Powered by Strava » (Mon profil, Mes stats) quand Strava est connecté
+//   mrtStrava.quand(iso)             « 20 oct. à 18 h 42 » (date et heure de la dernière synchronisation)
 (function () {
   const CLIENT_ID = '306518'; // identifiant public de l'application chez Strava (le secret reste dans Supabase)
   const AUTORISATION = 'https://www.strava.com/oauth/authorize';
@@ -173,19 +174,30 @@
     return (await effacer()) ? MSG.efface : 'Effacement incomplet : réessaie plus tard.';
   }
 
-  // ----- Affichage (Mon profil, Connexions : § 2)
-  const quand = iso => { const d = new Date(iso); return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
-  const etatTexte = () => (!etat ? 'Non connecté' : etat.etat === 'expire' ? MSG.expire : 'Connecté · ' + (etat.derniere_synchro ? 'synchronisé le ' + quand(etat.derniere_synchro) : 'jamais synchronisé'));
+  // ----- Affichage (Mon profil, section Strava : § 2)
+  // « 20 oct. à 18 h 42 » : les formats communs (design, § 1).
+  const quand = v => { const d = new Date(v), p = n => String(n).padStart(2, '0');
+    return window.mrtFormat.date(d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()), { annee: false }) + ' à ' + window.mrtFormat.heure(d.getHours() + ':' + p(d.getMinutes())); };
+  // L'état en deux lignes : en clair, puis le détail en Texte discret (en Alerte pour une connexion expirée).
+  const etatTexte = () => (!etat ? ['Non connecté', 'Connecte Strava : tes séances arrivent d\'elles-mêmes dans le Calendrier et Mes stats.']
+    : etat.etat === 'expire' ? ['Connexion expirée', 'Reconnecte Strava pour recevoir tes séances.']
+    : ['Connecté', etat.derniere_synchro ? 'Synchronisé le ' + quand(etat.derniere_synchro) : 'Jamais synchronisé']);
   const boutonConnecter = () => '<button type="button" class="mrt-strava" data-strava-connecter aria-label="Connect with Strava">' +
     '<img src="composants/images/strava/connecter.svg" alt="Connect with Strava" height="48"></button>';
-  const mentionHtml = () => (etat && etat.etat === 'connecte' ? '<p class="mrt-strava-mention"><img class="mrt-strava-sombre" src="composants/images/strava/powered-by-blanc.svg" alt="Powered by Strava" height="24">' +
-    '<img class="mrt-strava-clair" src="composants/images/strava/powered-by-noir.svg" alt="Powered by Strava" height="24"></p>' : '');
-  function ligneHtml() {
-    const connecte = etat && etat.etat === 'connecte';
-    return '<div class="st-connexion st-strava" data-strava><span>Strava<small class="' + (etat && etat.etat === 'expire' ? 'is-alerte' : '') + '" data-strava-etat>' + esc(etatTexte()) + '</small></span>' +
-      (connecte ? '<span class="st-strava-actions"><button type="button" class="mrt-btn" data-strava-synchro' + (enCours ? ' disabled' : '') + '>' + (enCours ? 'Synchronisation…' : 'Synchroniser') + '</button>' +
-        '<button type="button" class="mrt-lien" data-strava-deconnecter>Déconnecter</button></span>' : boutonConnecter()) +
-      (message ? '<p class="st-strava-bilan" role="status">' + esc(message) + '</p>' : '') + '</div>';
+  const mentionHtml = () => (etat && etat.etat === 'connecte' ? '<p class="mrt-strava-mention"><img class="mrt-strava-sombre" src="composants/images/strava/powered-by-blanc.svg" alt="Powered by Strava" height="20">' +
+    '<img class="mrt-strava-clair" src="composants/images/strava/powered-by-noir.svg" alt="Powered by Strava" height="20"></p>' : '');
+  // Le bloc de la section Strava : l'état (11) ; « Synchroniser » ou le bouton officiel (12) ; le menu « Plus » (13), actions rares :
+  // « Importer un export » (o.importer : la page s'en charge, data-import) et « Déconnecter » ; le bilan ; « Powered by Strava » (14).
+  function ligneHtml(o) {
+    o = o || {};
+    const connecte = etat && etat.etat === 'connecte', [titre, detail] = etatTexte();
+    const items = (o.importer ? '<button type="button" class="mrt-menu-l" role="menuitem" data-import>Importer un export</button>' : '') +
+      (etat ? '<button type="button" class="mrt-menu-l" role="menuitem" data-strava-deconnecter>Déconnecter</button>' : '');
+    return '<div class="st-strava" data-strava><p class="st-strava-etat" data-strava-etat>' + esc(titre) + '<small' + (etat && etat.etat === 'expire' ? ' class="is-alerte"' : '') + '>' + esc(detail) + '</small></p>' +
+      '<div class="st-strava-actions">' + (connecte ? '<button type="button" class="mrt-btn" data-strava-synchro' + (enCours ? ' disabled' : '') + '>' + (enCours ? 'Synchronisation…' : 'Synchroniser') + '</button>' : boutonConnecter()) +
+      (items ? '<span class="st-plus"><button type="button" class="mrt-btn" data-strava-plus aria-expanded="false" aria-controls="st-strava-menu">Plus' + window.mrtIcone.chevronBas + '</button>' +
+        '<span class="mrt-menu" id="st-strava-menu" role="menu" hidden>' + items + '</span></span>' : '') + '</div>' +
+      (message ? '<p class="st-strava-bilan" role="status">' + esc(message) + '</p>' : '') + mentionHtml() + '</div>';
   }
   // Image officielle absente : le nom du bouton s'affiche à sa place.
   const secours = el => el.querySelectorAll('.mrt-strava img, .mrt-strava-mention img').forEach(i => {
@@ -198,7 +210,13 @@
     const maj = () => { redessiner(); secours(el); };
     if (branche !== el) {
       branche = el;
+      // Menu « Plus » (design, § 11) : il s'ouvre et se ferme d'un toucher ; un choix, un toucher ailleurs ou Échap le referme.
+      const menu = ouvrir => { const b = el.querySelector('[data-strava-plus]'), m = el.querySelector('#st-strava-menu'); if (!b || !m) return; m.hidden = !ouvrir; b.setAttribute('aria-expanded', String(ouvrir)); };
+      document.addEventListener('click', ev => { if (!ev.target.closest('.st-plus')) menu(false); });
+      document.addEventListener('keydown', ev => { if (ev.key === 'Escape') menu(false); });
       el.addEventListener('click', async ev => {
+        if (ev.target.closest('[data-strava-plus]')) { menu(el.querySelector('#st-strava-menu').hidden); return; }
+        if (ev.target.closest('#st-strava-menu .mrt-menu-l')) menu(false);
         if (ev.target.closest('[data-strava-connecter]')) { connecter(); return; }
         if (ev.target.closest('[data-strava-synchro]')) {
           enCours = true; message = ''; maj();
@@ -224,5 +242,5 @@
     }
   }
 
-  window.mrtStrava = { lire, ligneHtml, brancher, synchroniser, auto, effacer, mentionHtml, connecter, texteSynchro, secours, etat: () => etat };
+  window.mrtStrava = { lire, quand, ligneHtml, brancher, synchroniser, auto, effacer, mentionHtml, connecter, texteSynchro, secours, etat: () => etat };
 })();

@@ -121,15 +121,19 @@ module.exports = {
     d = copie();
     ({ p, ctx, erreurs } = await ouvrir(nav, 'profil.html', 1200, d, {}, PARIS));
     await p.waitForSelector('.mp-cadre .ps-ligne-q');
-    pb.push(egal([0, ['Moi 3 sur 7', 'Mon niveau 0 sur 4', 'Ma semaine 0 sur 1', 'Santé', 'Mon matériel', 'Connexions'], 'Mon profil', 'Mon profil', 1],
+    pb.push(egal([0, ['Strava', 'Moi 3 sur 7', 'Mon niveau 0 sur 4', 'Ma semaine 0 sur 1', 'Santé', 'Mon matériel'], 'Mon profil', 'Mon profil', 1],
       [await p.locator('.mp-etat, .ps-profil-etat, .mp-msg').count(), await sections(p), (await p.textContent('.mrt-tab.is-on')).trim(), await p.evaluate(() => document.title.split(' · ')[0]), await p.locator('.mp-cadre .mp-palmares').count()], 'page Mon profil : pas de ligne d\'état, sections, onglet et titre, repère du Palmarès'));
+    // Sections repliables : ouvertes d'office s'il y manque une réponse obligatoire ; Santé et Mon matériel repliés, Santé résumée ; chevron commun.
+    pb.push(egal([[true, true, true, false, false], 'Aucune blessure en cours', 'svg'], [await p.evaluate(() => ['moi', 'niveau', 'semaine', 'sante', 'materiel'].map(id => document.querySelector('#' + id + ' details').open)),
+      await p.textContent('#sante .mp-resume'), await p.evaluate(() => document.querySelector('.mp-cadre .ps-ligne-q i').firstElementChild.tagName.toLowerCase())], 'page : sections ouvertes s\'il manque une réponse, Santé et Mon matériel repliés ; chevron commun'));
+    await p.click('#sante summary'); await p.waitForFunction(() => document.querySelector('#sante details').open); await p.waitForTimeout(350);
     await p.click('.mp-cadre [data-q="taille"]'); await p.waitForSelector('.ps-profil [name="valeur"]');
     pb.push(egal([0, 1, 'Taille'], [await p.locator('.ps-profil [data-q="liste"]').count(), await p.locator('.ps-profil [data-fermer]').count(), await p.textContent('.ps-profil .fc-libelle')], 'page : une question seule dans la feuille, croix sans « ‹ »'));
     // Petite feuille (comme Nutrition) : 30 rem de large au plus, hauteur selon le contenu.
     pb.push(egal([true, true], await p.evaluate(() => { const r = document.querySelector('.ps-profil').getBoundingClientRect(); return [r.width <= 482, r.height < 400]; }), 'page : question seule dans une petite feuille (30 rem au plus, hauteur du contenu)'));
     await p.fill('.ps-profil [name="valeur"]', '181'); await p.click('.ps-profil .ps-valeur [type="submit"]');
     await p.waitForSelector('.ps-profil', { state: 'detached' });
-    pb.push(egal(['Taille | 181 cm', 'Moi 4 sur 7', { taille: 181 }], [await p.evaluate(() => [...document.querySelectorAll('.mp-cadre .ps-ligne-q')].map(b => b.children[0].textContent + ' | ' + b.children[1].textContent).find(l => l.startsWith('Taille'))), (await sections(p))[0], mesures(d)], 'page : enregistrer ferme la feuille, la page se met à jour'));
+    pb.push(egal(['Taille | 181 cm', 'Moi 4 sur 7', { taille: 181 }, true], [await p.evaluate(() => [...document.querySelectorAll('.mp-cadre .ps-ligne-q')].map(b => b.children[0].textContent + ' | ' + b.children[1].textContent).find(l => l.startsWith('Taille'))), (await sections(p))[1], mesures(d), await p.evaluate(() => document.querySelector('#sante details').open)], 'page : enregistrer ferme la feuille, la page se met à jour'));
     await p.waitForTimeout(450);
     // Clic qui traverse : la croix ferme la feuille ; un second clic aussitôt au même endroit (sur la ligne dessous) n'ouvre rien.
     await p.click('.mp-cadre [data-q="prenom"]'); await p.waitForSelector('.ps-profil [data-fermer]'); await p.waitForTimeout(400);

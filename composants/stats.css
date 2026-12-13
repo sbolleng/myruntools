@@ -34,22 +34,31 @@
 .st-avance[hidden] { display: none; }
 .st-boutons { display: flex; justify-content: space-between; gap: 0.6rem; margin-top: 0.8rem; }
 .st-synchro { margin: -0.4rem 0 0.8rem; font-size: var(--t-second); color: var(--muted); }
-/* Mon profil : section Connexions */
+/* Mon profil : lignes à deux niveaux (un équipement de Mon matériel) */
 .st-connexion { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.8rem; padding: 0.4rem 0.6rem; }
 .st-connexion span { color: var(--text); }
 .st-connexion small { display: block; font-size: var(--t-second); color: var(--muted); }
-/* Connexion Strava (docs/module-strava-specification.md, § 2 et 7) : bouton officiel de Strava (image non modifiée, 48 px), seule
-   exception au panneau des boutons ; sans l'image, son nom à sa place. « Powered by Strava » clair ou sombre selon le thème. */
-.st-connexion small.is-alerte { color: var(--red); }
-.st-strava-actions { display: flex; align-items: center; gap: 0.4rem 0.8rem; }
-.st-strava-bilan { flex-basis: 100%; margin: 0; font-size: var(--t-second); color: var(--text); }
+/* Mon profil, section Strava (docs/module-strava-specification.md, § 2) : l'état en deux lignes ; « Synchroniser » (ou le bouton
+   officiel) à gauche, le menu « Plus » à droite ; le bilan ; « Powered by Strava ». Le groupe laisse déborder le menu. */
+.ps-groupe-l.st-groupe-strava { overflow: visible; }
+.st-strava { display: flex; flex-direction: column; gap: 0.7rem; padding: 0.8rem 0.9rem; }
+.st-strava-etat { margin: 0; font-size: var(--t-texte); color: var(--text); }
+.st-strava-etat small { display: block; margin-top: 0.15rem; font-size: var(--t-second); color: var(--muted); }
+.st-strava-etat small.is-alerte { color: var(--red); }
+.st-strava-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.st-plus { position: relative; margin-left: auto; }
+.st-plus .mrt-menu { right: 0; top: 100%; }
+.st-strava-bilan { margin: 0; font-size: var(--t-second); color: var(--text); }
+.st-strava .mrt-strava-mention { margin: 0; }
+/* Bouton officiel de Strava (§ 7 : image non modifiée, 48 px), seule exception au panneau des boutons ; sans l'image, son nom
+   à sa place. « Powered by Strava » clair ou sombre selon le thème. */
 .mrt-strava { display: inline-flex; align-items: center; height: 48px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 4px; }
 .mrt-strava img { height: 48px; width: auto; display: block; }
 .mrt-strava:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mrt-strava.is-texte img { display: none; }
 .mrt-strava.is-texte::after { content: 'Connect with Strava'; padding: 0 1rem; line-height: 48px; border-radius: 4px; background: #fc5200; color: #fff; font-size: var(--t-texte); font-weight: 600; }
 .mrt-strava-mention { margin: 0.5rem 0.6rem 0; }
-.mrt-strava-mention img { height: 24px; width: auto; display: block; }
+.mrt-strava-mention img { height: 20px; width: auto; display: block; }
 .mrt-strava-clair, .t-blanc-orange .mrt-strava-sombre { display: none !important; }
 .t-blanc-orange .mrt-strava-clair { display: block !important; }
 .mrt-strava-mention.is-texte img { display: none !important; }

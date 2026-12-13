@@ -1,6 +1,6 @@
 # Logistique d'une course · spécification fonctionnelle
 
-Version 0.12 · 12 décembre 2026 · [Retour au sommaire](README.md) · Page de la course : Logistique repliée à l'arrivée, comme les autres zones.
+Version 0.13 · 13 décembre 2026 · [Retour au sommaire](README.md) · Mon matériel : section repliable de Mon profil, en dernier, le nombre d'équipements au titre ; « + Ajouter un équipement » sous la liste.
 
 ## 1. Rôle
 
@@ -109,7 +109,7 @@ De J-5 au jour de la course, le bloc « Prochaine course » s'intitule **Ta cour
 
 ### 3.4 Mon matériel (dans Mon profil)
 
-Une section de la page Mon profil : chaussures, bâtons, sac, frontale, montre ; une ligne par équipement (marque, modèle, surnom, en service ou retiré). Toucher une ligne (chevron ›) ouvre la même petite feuille que le matos, « Modifier l'équipement » : type, marque, modèle, surnom, kilomètres, en service, « Enregistrer » en haut, « Supprimer » seul en bas (avec confirmation) ; sous la liste, à gauche, « + Ajouter un équipement » (bouton secondaire) ouvre la feuille « Ajouter un équipement ». Kilomètres seulement pour les chaussures (`km_depart`, `km_limite`) ; le cumul depuis le Palmarès et Strava viendra plus tard.
+La dernière section de la page Mon profil, repliable, repliée d'office, « 2 équipements » à droite du titre (« 1 équipement », « Aucun équipement ») ; `profil.html#materiel` l'ouvre ([Mon profil](module-profil-specification.md), § 2) : chaussures, bâtons, sac, frontale, montre ; une ligne par équipement (marque, modèle, surnom, en service ou retiré). Toucher une ligne (chevron ›) ouvre la même petite feuille que le matos, « Modifier l'équipement » : type, marque, modèle, surnom, kilomètres, en service, « Enregistrer » en haut, « Supprimer » seul en bas (avec confirmation) ; sous la liste, hors de son fond, à gauche, « + Ajouter un équipement » (bouton secondaire) ouvre la feuille « Ajouter un équipement ». Kilomètres seulement pour les chaussures (`km_depart`, `km_limite`) ; le cumul depuis le Palmarès et Strava viendra plus tard.
 
 ## 4. Catalogue de départ
 
@@ -146,7 +146,7 @@ Banc d'essai, groupe `logistique` : course « Trail des Gorges » (dossard 58 �
 11 bis. Course sans coordonnées (lieu Mont-Clair) : cherchées d'après le lieu, drapeau sur la carte.
 12. En un coup d'œil le 10 nov. (Trail du Lac le 15) : « Ta course approche », logement, « Matériel : 0 / 1 pris », « Jour J » ; le 20 oct. : rien de la logistique.
 13. Téléphone : page (carte dépliée) et fiche sans débordement.
-14. Mon profil, Mon matériel : kilomètres sur les chaussures seulement ; ajout de bâtons.
+14. Mon profil, Mon matériel : en dernier, repliée d'office, « 2 équipements » au titre ; ouverte par `#materiel` : kilomètres sur les chaussures seulement ; ajout de bâtons, « 3 équipements ».
 15. Espace partagé : la page de la course s'affiche sans Logistique.
 16. Un autre compte ne voit rien de ces tables (règles par ligne : à vérifier dans Supabase).
 

@@ -792,13 +792,14 @@
       (e.id ? '<div class="lg-bas-seul"><button type="button" class="mrt-btn is-danger" data-mm-act="supprimer" data-id="' + esc(e.id) + '">' + POUBELLE + 'Supprimer</button></div>' : '') + '</form>';
   }
 
-  // Section de la page Mon profil : « zone » est l'élément <section> ; redessinée sans attendre depuis le cache.
-  function materiel(zone) {
+  // Section de la page Mon profil : « zone » est le contenu de la section repliable (Mon profil fait le titre) ; redessinée sans attendre
+  // depuis le cache. La liste dans son groupe, « + Ajouter un équipement » dessous ; surCompte(n) : le nombre d'équipements, pour le titre.
+  function materiel(zone, surCompte) {
     if (!zone) return;
     const dessiner = () => {
-      zone.innerHTML = '<h2 class="mrt-section-titre ps-section-t">Mon matériel</h2><div class="ps-groupe-l">' +
-        (equipements.length ? equipements.map(e => equipHtml(e)).join('') : '<p class="pc-vide lg-vide-eq">Aucun équipement.</p>') +
-        '<div class="st-connexion"><button type="button" class="mrt-btn" data-mm-act="ajouter">+ Ajouter un équipement</button></div></div>';
+      zone.innerHTML = (equipements.length ? '<div class="ps-groupe-l">' + equipements.map(e => equipHtml(e)).join('') + '</div>' : '<p class="pc-vide lg-vide-eq">Aucun équipement.</p>') +
+        '<div class="lg-eq-ajout"><button type="button" class="mrt-btn" data-mm-act="ajouter">+ Ajouter un équipement</button></div>';
+      if (surCompte) surCompte(equipements.length);
     };
     const recharger = async () => { equipements = await lire('equipements', null, 'marque'); dessiner(); };
     // Ajouter ou modifier : la petite feuille, par-dessus la liste.
