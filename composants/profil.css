@@ -2,6 +2,15 @@
    docs/module-profil-specification.md ; design : docs/design.md, § 10. Partagée par Mon profil, Mon plan et Nutrition. */
 .mp-cadre { padding: var(--pad-cadre); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 .mp-vide { font-size: var(--t-texte); color: var(--muted); }
+/* Page : sections repliables (titre de section, chevron commun à gauche, compte ou résumé à droite) ; repliées, elles sont plus basses. */
+.mp-sec { padding: 1rem 0; }
+.mp-sec > details > summary { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-height: 2rem; margin: 0; list-style: none; cursor: pointer; }
+.mp-sec > details > summary::-webkit-details-marker { display: none; }
+.mp-sec > details[open] > summary { margin-bottom: 0.7rem; }
+.mp-sec-t { display: inline-flex; align-items: center; gap: 0.5rem; }
+.mp-sec > details:not([open]) > summary .mrt-chev { transform: rotate(-90deg); } /* le chevron est dans le titre, pas enfant direct du résumé */
+.mp-resume { flex: none; font-size: var(--t-second); font-weight: 400; color: var(--muted); }
+@media (hover: hover) { .mp-sec > details > summary:hover .mp-sec-t { color: var(--accent); } }
 /* Repère du Palmarès : sous le repère d'allure, cadre en pointillé Accent, « Reprendre » à droite. */
 .mp-palmares { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.8rem; margin: 0.3rem 0.6rem 0.6rem; padding: 0.55rem 0.8rem; font-size: var(--t-second); color: var(--text); border: 1px dashed var(--accent); border-radius: 8px; }
 /* ----- Profil d'entraînement : bouton et état en tête de page ; fenêtre : une liste groupée, une question par écran ----- */
@@ -18,6 +27,10 @@
 .ps-rep { max-width: 55%; overflow: hidden; color: var(--muted); text-align: right; white-space: nowrap; text-overflow: ellipsis; }
 .ps-rep.is-a-faire { color: var(--accent); }
 .ps-ligne-q i, .ps-choix i { flex: none; font-style: normal; color: var(--muted); }
+.ps-ligne-q i { display: inline-flex; }
+.ps-ligne-q i .mrt-ico { width: 0.85rem; height: 0.85rem; } /* le chevron commun, de la taille de celui d'un équipement */
+/* Mon matériel dans la page : une ligne d'équipement a la hauteur et les marges d'une ligne de question. */
+.mp-materiel .lg-eq-l { min-height: 2.9rem; padding: 0.55rem 0.9rem; font-size: var(--t-texte); }
 .ps-choix { justify-content: space-between; }
 .ps-choix i { visibility: hidden; color: var(--accent); }
 .ps-choix.is-on { font-weight: 600; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); border-radius: 8px; }

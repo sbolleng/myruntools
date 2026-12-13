@@ -176,6 +176,15 @@
   // ----- Premiers pas : un compte neuf, en tête de page ; deux étapes, cochées une fois faites ; le bloc disparaît quand les deux le sont -----
   // nutrition.entrainement : la ligne de profil_entrainement (undefined tant qu'elle n'est pas lue : pas de bloc) ;
   // nutrition.ouvrirProfil() : le profil express ; nutrition.ajouterCourse() : la fiche d'ajout d'une course.
+  // Troisième étape, facultative (elle ne retient pas le bloc) : Strava, un lien vers la section Strava de Mon profil, où est le bouton officiel.
+  // nutrition.strava : l'état de la connexion (strava.js ; undefined tant qu'il n'est pas lu : pas d'étape).
+  const strava = nutrition => {
+    if (!window.mrtStrava || nutrition.strava === undefined) return '';
+    const fait = !!(nutrition.strava && nutrition.strava.etat === 'connecte');
+    return '<li class="ac-pas' + (fait ? ' is-fait' : '') + '" data-pas="strava"><span class="ac-pas-n" aria-hidden="true">' + (fait ? '✓' : 3) + '</span>' +
+      '<span class="ac-module"><b>Strava</b><span>Facultatif : tes séances arrivent d\'elles-mêmes.</span></span>' +
+      (fait ? '<span class="ac-pas-fait">Fait</span>' : '<a class="mrt-lien" href="profil.html#connexions">Connecter Strava' + window.mrtIcone.droite + '</a>') + '</li>';
+  };
   const premiers = (courses, nutrition) => {
     if (!nutrition || nutrition.lectureSeule || nutrition.entrainement === undefined || !window.mrtProfil) return '';
     const profil = window.mrtProfil.expressFait(nutrition.profil, nutrition.entrainement), course = courses.length > 0;
@@ -187,7 +196,7 @@
     const premier = cle => cle === (!profil ? 'profil' : 'course');
     return '<section class="ac-bloc ac-premiers" data-bloc="premiers"><h2 class="ac-titre"><span>Premiers pas</span></h2><ol>' +
       etape(1, 'profil', 'Mon profil', 'Quelques questions, pour ton plan et ta nutrition.', profil, 'Compléter') +
-      etape(2, 'course', 'Ma première course', 'Une course à venir, ou déjà courue.', course, 'Ajouter une course') + '</ol></section>';
+      etape(2, 'course', 'Ma première course', 'Une course à venir, ou déjà courue.', course, 'Ajouter une course') + strava(nutrition) + '</ol></section>';
   };
 
   // ----- Découvrir MyRunTools : chaque module, dans l'ordre où il sert, une phrase et sa case « Au menu » ; jusqu'à « J'ai compris » -----

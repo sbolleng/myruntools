@@ -13,7 +13,7 @@
 // Pages : accueil, connexion, objectif, course, candidat, modale (téléphone), fiche (téléphone, édition), palmares,
 //         calendrier (vue Semaine, par défaut), calendrier-mois, calendrier-annee, et les mêmes bouton « Plan » enfoncé
 //         (calendrier-phases, calendrier-mois-phases, calendrier-annee-phases), calendrier-menu (menu « Vue » ouvert), preparation (Mon plan), preparation-profil (fenêtre du profil), preparation-ia (proposition de l'IA en attente), filtres, preferences,
-//         fiche-a-venir, palmares-paysage, fiche-courue. Chaque page : <nom>-<largeur>.png et <nom>-<largeur>-page.png (page entière).
+//         fiche-a-venir, palmares-paysage, fiche-courue, profil, profil-menu. Chaque page : <nom>-<largeur>.png et <nom>-<largeur>-page.png (page entière).
 const path = require('path');
 const E = __dirname + '/';
 const { chromium } = require('playwright');
@@ -45,6 +45,11 @@ const voir = (p, bloc) => p.evaluate(b => { const t = document.querySelector('[d
 const SEANCES = d => { const moi = d.profils[0].id; d.seances = [['se-1', '2026-10-19', 'renfo', 'Gainage 30 min', true], ['se-2', '2026-10-20', 'run', '8×400 m', false],
   ['se-3', '2026-10-22', 'run', 'Footing 45 min', false], ['se-4', '2026-10-24', 'run', 'Sortie 1 h 30', false]]
   .map(([id, date, type, libelle, faite]) => ({ id, utilisateur: moi, date, type, libelle, faite, course: null })); return d; };
+const profilStrava = d => { const moi = d.profils[0].id;
+  d.connexions_strava = [{ utilisateur: moi, etat: 'connecte', derniere_synchro: '2026-10-20T06:42:00Z', permissions: 'read,activity:read_all' }];
+  d.equipements = [{ id: 'eq-ch', utilisateur: moi, type: 'chaussures', marque: 'Salomon', modele: 'Speedcross', surnom: 'les rouges', km_depart: 120, km_limite: 800, actif: true },
+    { id: 'eq-fr', utilisateur: moi, type: 'frontale', marque: 'Petzl', modele: 'Actik', surnom: null, km_depart: 0, km_limite: null, actif: true }];
+  return d; };
 const PAGES = {
   accueil: { url: 'index.html' },
   // Feuille de route : mini carte du tracé sur la carte d'étape (ordinateur).
@@ -104,6 +109,9 @@ const PAGES = {
     action: async p => { await p.evaluate(() => document.querySelector('#palmares tbody tr[data-id] td').click()); await p.waitForSelector('.mc-panneau .pc-titre'); } },
   filtres: { url: 'palmares.html', action: async p => { await p.locator('.pv2-btn').first().click(); } },
   preferences: { url: 'preferences.html' },
+  // Mon profil : Strava connecté en tête, sections repliables, deux équipements ; profil-menu : menu « Plus » ouvert, Mon matériel déplié.
+  profil: { url: 'profil.html', hauteur: { tel: 1200 }, donnees: d => profilStrava(d) },
+  'profil-menu': { url: 'profil.html#materiel', donnees: d => profilStrava(d), action: async p => { await p.waitForSelector('[data-strava-plus]'); await p.click('[data-strava-plus]'); await p.evaluate(() => window.scrollTo(0, 0)); } },
   'fiche-a-venir': { url: 'objectif.html', hauteur: { tel: 1900, ordi: 1500 }, action: async p => { await p.locator('[data-ob="ajouter"]').click(); await p.waitForSelector('.fc-fiche'); } },
   'palmares-paysage': { url: 'palmares.html', largeurs: { paysage: [844, 390] } },
   'fiche-courue': { url: 'palmares.html', action: async p => { await p.locator('.pv2-add').click(); await p.waitForSelector('.fc-fiche'); } },

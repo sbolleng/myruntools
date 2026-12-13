@@ -211,16 +211,25 @@ module.exports = {
     o = await ouvrir(nav, 'stats.html', 1200, db, { 'mrt-vue': autre }, PARIS);
     pb.push(egal('Les stats ne sont pas partagées.', (await o.p.textContent('#stats')).trim(), 'site partagé : les stats ne sont pas partagées'));
     await o.ctx.close();
+    // Mes stats, Strava non connecté : le rappel « Connecter Strava › » vers la section Strava de Mon profil.
+    db = jeu();
+    o = await ouvrir(nav, 'stats.html', 390, db, {}, PARIS);
+    await o.p.waitForSelector('.st-haut');
+    pb.push(egal(['Reçois tes séances d\'elles-mêmes : Connecter Strava', 'profil.html#connexions'], [(await o.p.textContent('.st-rappel')).replace(/\s+/g, ' ').trim(), await o.p.getAttribute('.st-rappel a', 'href')],
+      'Mes stats, Strava non connecté : le rappel vers Mon profil'));
+    await o.ctx.close();
     db = jeu();
     o = await ouvrir(nav, 'profil.html', 1200, db, {}, PARIS);
-    pb.push(egal('Export StravaJamais importé', (await o.p.textContent('#connexions .st-connexion:not([data-strava]) span')).trim(), 'Mon profil : Connexions, jamais importé'));
-    await o.p.click('#connexions [data-import]');
+    // Mon profil : « Importer un export » au menu « Plus » de la section Strava ; le bilan sous les boutons.
+    await o.p.waitForSelector('[data-strava-plus]');
+    await o.p.click('[data-strava-plus]'); await o.p.click('#connexions [data-import]');
     await o.p.setInputFiles('.st-import input[type=file]', { name: 'export.zip', mimeType: 'application/zip', buffer: ZIP });
     await o.p.waitForFunction(() => /activit/.test((document.querySelector('.st-bilan') || {}).textContent || ''));
     db.activites.forEach(a => { a.importe_le = '2026-10-20T08:00:00Z'; });
     await o.p.click('.st-import [data-importer]');
-    await o.p.waitForFunction(() => /ajout/.test(document.querySelector('#connexions [data-export]').textContent));
-    pb.push(egal(true, (await o.p.textContent('#connexions [data-export]')).includes('5 séances hors plan ajoutées'), 'Mon profil : import depuis Connexions'));
+    await o.p.waitForFunction(() => /ajout/.test((document.querySelector('#connexions .st-strava-bilan') || {}).textContent || ''));
+    pb.push(egal([true, true], [(await o.p.textContent('#connexions .st-strava-bilan')).includes('5 séances hors plan ajoutées'), await o.p.evaluate(() => document.getElementById('st-strava-menu').hidden)],
+      'Mon profil : import depuis le menu Plus de Strava, bilan sous les boutons'));
     pb.push(egal([], o.erreurs, 'Mon profil : erreurs JavaScript'));
     await o.ctx.close();
     return pb;

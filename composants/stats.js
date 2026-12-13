@@ -265,7 +265,6 @@
     };
   }
 
-  const quandSynchro = v => { const d = new Date(v); return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
 
   async function page(el, ctx) {
     if (ctx.lectureSeule) { el.innerHTML = '<div class="card"><p class="st-vide">Les stats ne sont pas partagées.</p></div>'; return; }
@@ -293,7 +292,9 @@
       el.innerHTML = '<div class="st-haut"><label class="st-periode"><span class="st-libelle">Période</span><select class="mrt-champ" data-periode>' +
         PERIODES.map(([v, l]) => '<option value="' + v + '"' + (v === periode ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
         '<button type="button" class="mrt-btn" data-importer>Importer</button></div>' +
-        (strava && strava.etat === 'connecte' && strava.derniere_synchro ? '<p class="st-synchro">Synchronisé avec Strava le ' + esc(quandSynchro(strava.derniere_synchro)) + '</p>' : '') +
+        (strava && strava.etat === 'connecte' && strava.derniere_synchro ? '<p class="st-synchro">Synchronisé avec Strava le ' + esc(window.mrtStrava.quand(strava.derniere_synchro)) + '</p>' : '') +
+        // Strava non connecté (ou connexion expirée) : le rappel, vers la section Strava de Mon profil (Connexion Strava, § 2).
+        (window.mrtStrava && (!strava || strava.etat === 'expire') ? '<p class="st-synchro st-rappel">Reçois tes séances d\'elles-mêmes : <a class="mrt-lien" href="profil.html#connexions">' + (strava ? 'Reconnecter' : 'Connecter') + ' Strava' + window.mrtIcone.droite + '</a></p>' : '') +
         (message ? '<p class="st-info" role="status">' + esc(message) + '</p>' : '') +
         '<div class="st-zone-analyse">' + htmlAnalyse() + '</div>' +
         (r.vide ? '<div class="card"><p class="st-vide">Aucune séance faite pour l\'instant. Importe ton historique Strava ou note tes séances dans le Calendrier.</p>' +

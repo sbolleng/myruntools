@@ -1,6 +1,6 @@
 # Mon profil · spécification fonctionnelle
 
-Version 0.11 · 21 novembre 2026 · [Retour au sommaire](README.md) · Repasse de cohérence : « Plus longue séance récente ».
+Version 0.12 · 13 décembre 2026 · [Retour au sommaire](README.md) · Page repensée : Strava en tête, sections repliables (ouvertes s'il manque une réponse), une seule forme de ligne.
 
 ## 1. Rôle
 
@@ -10,38 +10,43 @@ Une seule page rassemble tout ce qui décrit le coureur : ses mesures, son nivea
 - La **feuille Mon profil** reprend la même liste, au-dessus d'une autre page : le bouton « Mon profil » de Mon plan et le lien « Calculé pour … » de Nutrition l'ouvrent, pour compléter sans changer de page.
 - Le **profil express** (bloc Premiers pas d'En un coup d'œil, [spécification générale](specification-generale.md), § 5 bis) : la même feuille, réduite à quatre questions (sexe, date de naissance, poids, taille), posées l'une après l'autre en commençant par la première qui manque, avec « n sur 4 » dans le titre, sans retour à la liste, dans une petite feuille de la hauteur de chaque question ; la dernière enregistrée, la feuille se ferme. La croix la ferme à tout moment (« plus tard ») ; ce qui est enregistré reste. Le profil express est rempli quand ces quatre questions ont une réponse.
 - L'encart du premier usage de Nutrition (les seules mesures qui manquent au calcul) reste : il range les mêmes données.
-- Ressenti, douleur et fatigue se notent sur chaque séance ([Préparation](module-preparation-specification.md), § 5.5). Section **Connexions** (page seulement), après Santé : une ligne « Strava · Dernier import le 20 oct. 2026 » (ou « Jamais importé ») et le bouton « Importer », qui ouvre la feuille d'import de [Mes stats](module-stats-specification.md), § 6.
+- Ressenti, douleur et fatigue se notent sur chaque séance ([Préparation](module-preparation-specification.md), § 5.5).
+- La page seule ajoute deux sections : **Strava**, en tête (la connexion et l'import de l'export : [Connexion Strava](module-strava-specification.md), § 2), et **Mon matériel**, en dernier ([Logistique](module-logistique-specification.md), § 3.4).
 
 ## 2. Plan de page
 
-Jeu d'essai, au 20 octobre 2026 (§ 5).
+Jeu d'essai, au 20 octobre 2026 (§ 5). La même disposition sur téléphone et sur ordinateur, dans un seul cadre ; les sections sont séparées par un filet.
 
 ```
 (1) Mon profil                                     (titre invisible)
-(2) Profil à compléter : date de naissance, poids, …
-(3) MOI                                              (4) 1 sur 5
-    │ Sexe                               Homme    › │
-    │ Date de naissance            À renseigner   › │
-    │ Poids · Taille · Activité hors sport · Pointure │
-(5) MON NIVEAU                                       0 sur 4
+(10) Strava
+    │ (11) Connecté                                   │
+    │      Synchronisé le 20 oct. à 8 h 42            │
+    │ (12) [Synchroniser]                (13) [Plus ▾] │
+    │ (14) POWERED BY STRAVA                          │
+(3) › Moi                                         (4) 3 sur 7
+(5) ⌄ Mon niveau                                      0 sur 4
     │ Niveau · Distance moyenne par semaine · Plus longue séance récente │
     │ Repère d'allure                 À renseigner › │
-    │ (6) ┆ Dans ton Palmarès : Semi en 1:56:05 · Semi de San Sebastián, dim. 4 oct. 2026  [Reprendre] ┆
+    │ (6) ┆ Dans ton Palmarès : Semi en 01:56:05 · Semi de San Sebastián, dim. 4 oct. 2026  [Reprendre] ┆
     │ Terrains d'entraînement · Niveau en renforcement │
-(7) MA SEMAINE                                       0 sur 1
+(7) ⌄ Ma semaine                                      0 sur 1
     │ Course          mar., jeu., sam. · 3 séances, longue le samedi › │
     │ Renforcement                         mar., jeu. · 1 séance     › │
-(8) SANTÉ
-    │ FC max · FC de repos · Points fragiles et blessures passées · Blessure en cours │
+(8) › Santé                              Aucune blessure en cours
+(9) › Mon matériel                                 2 équipements
 ```
 
 | N° | Élément | Contenu |
 |---|---|---|
 | 1 | Titre | « Mon profil », invisible (lecteurs d'écran) |
-| 2 | État | « Profil à compléter : … » (les questions obligatoires qui manquent, dans l'ordre de la page) ou « Profil complet. » |
-| 3, 5, 7, 8 | Sections | Moi, Mon niveau, Ma semaine, Santé : une ligne par question (question à gauche, réponse à droite, « À renseigner » pour une obligatoire vide, « — » pour une facultative) |
-| 4 | Compte | Les obligatoires remplies de la section, « 1 sur 5 » ; Santé n'en a pas |
+| 3, 5, 7, 8 | Sections | Moi, Mon niveau, Ma semaine, Santé : une ligne par question (question à gauche, réponse à droite, « À renseigner » pour une obligatoire vide, « — » pour une facultative, chevron commun ›) |
+| 4 | Compte | Les obligatoires remplies de la section, « 1 sur 5 », en Accent tant qu'il en manque, en Texte discret ensuite ; Santé n'en a pas : « Aucune blessure en cours » ou « Blessure en cours », en Texte discret |
 | 6 | Repère du Palmarès | La dernière course **courue** sur 10 km, semi-marathon ou marathon (route), de moins de 12 mois, avec un temps (pas d'abandon) ; affiché tant qu'il diffère du repère d'allure saisi ; « Reprendre » en fait le repère d'allure |
+| 9 | Mon matériel | Une ligne par équipement (nom, puis type en Texte discret, chevron commun), « + Ajouter un équipement » sous la liste ; à droite du titre, « 2 équipements » (« 1 équipement », « Aucun équipement ») ; [Logistique](module-logistique-specification.md), § 3.4 |
+| 10 à 14 | Strava | Première section : état, « Synchroniser » ou le bouton officiel, menu « Plus », « Powered by Strava » ; [Connexion Strava](module-strava-specification.md), § 2 |
+
+**Sections repliables** (page seulement) : le titre de section, le chevron commun à gauche (design, § 1), le compte ou le résumé à droite ; un toucher ouvre ou ferme la liste (déroulé commun). Au premier affichage, une section est **ouverte s'il y manque une réponse obligatoire**, repliée sinon ; Santé et Mon matériel, sans obligatoire, sont repliées ; l'adresse `profil.html#materiel` (ou `#sante`…) ouvre la sienne. Ensuite chaque section garde l'état choisi, même après un enregistrement. Strava ne se replie pas. La feuille Mon profil (Mon plan, Nutrition) garde toutes ses sections dépliées : on l'ouvre pour compléter.
 
 Une ligne touchée ouvre sa question dans la feuille commune : sur la page, la question seule (croix, sans « ‹ »), fermée à l'enregistrement ; dans la feuille Mon profil, la liste puis la question (« ‹ » revient à la liste). Un choix s'enregistre au toucher ; un champ, par « Enregistrer » ; Ma semaine, par « Enregistrer » en haut (« Annuler » à gauche).
 
@@ -86,7 +91,7 @@ Jeu d'essai : données fictives du banc d'essai au mardi 20 octobre 2026 ; profi
 - Même taille pour la liste et chaque question sur ordinateur, glissement à l'ouverture et au retour.
 - Ma semaine : mardi, jeudi, samedi ; 3 séances, longue le samedi ; renforcement mardi et jeudi, 1 : « mar., jeu., sam. · 3 séances, longue le samedi », « mar., jeu. · 1 séance » ; 8 refusé.
 - Refus : VMA 35, FC max 250, naissance en 2031, 31 février 1985, pointure 42,3 ; acceptés : FC max 186, FC de repos 52, pointure 42,5, poids 72,4 (virgule), taille 178, activité Peu actif ; mesures écrites dans `profils`, FC max et points fragiles avec le niveau ; « Moi 7 sur 7 » ; Mon plan : « Profil complet. ».
-- Page Mon profil : état de toutes les obligatoires qui manquent (« date de naissance, poids, taille, activité hors sport, niveau, distance moyenne par semaine, plus longue séance récente, repère d'allure, ma semaine ») ; onglet et titre « Mon profil » ; Taille touchée : la question seule, sans « ‹ » ; 181 enregistré : feuille fermée, « Taille | 181 cm », « Moi 4 sur 7 » ; prénom vide refusé, « Camille » enregistré.
+- Page Mon profil : pas de ligne d'état ; sections « Strava », « Moi 3 sur 7 », « Mon niveau 0 sur 4 », « Ma semaine 0 sur 1 », « Santé », « Mon matériel » ; Moi, Mon niveau et Ma semaine ouvertes, Santé (« Aucune blessure en cours ») et Mon matériel repliées ; chevron commun sur les lignes ; onglet et titre « Mon profil » ; Santé ouverte d'un toucher ; Taille touchée : la question seule, sans « ‹ » ; 181 enregistré : feuille fermée, « Taille | 181 cm », « Moi 4 sur 7 », Santé toujours ouverte ; prénom vide refusé, « Camille » enregistré.
 - Nutrition : « Calculé pour … » ouvre la feuille Mon profil, les mesures en tête ; poids 72,5 et activité Actif : deux écritures, besoin recalculé (2 401 kcal) ; panne : « Enregistrement impossible pour l'instant. », la question reste ouverte.
 - Profil express : voir le jeu d'essai de la [spécification générale](specification-generale.md), § 13 (Premiers pas).
 - Menu par défaut : six onglets, Mon profil en dernier ; téléphone sans débordement ; site partagé : « Le profil n'est pas partagé. ».

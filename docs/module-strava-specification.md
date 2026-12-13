@@ -1,6 +1,6 @@
 # Connexion Strava · spécification fonctionnelle
 
-Version 0.5 · 12 décembre 2026 · [Retour au sommaire](README.md) · Construite : évolution 062, fonctions `strava-connexion` et `strava-synchro`, composant `strava` ; l'effacement est fait par le navigateur.
+Version 0.6 · 13 décembre 2026 · [Retour au sommaire](README.md) · Section Strava en tête de Mon profil, actions rares au menu « Plus », heure au format du site, rappel « Connecter Strava › » dans Mes stats et les Premiers pas.
 
 ## 1. Rôle
 
@@ -10,29 +10,37 @@ L'import de l'export reste, pour l'historique ancien et pour qui ne se connecte 
 
 ## 2. Plan de page
 
-Section **Connexions** de Mon profil, qui devient :
+Section **Strava**, la première de Mon profil (le plus visible : c'est le réglage qui nourrit le Calendrier, Mes stats et Mon plan) ; ancre `profil.html#connexions`.
 
 ```
-(1) CONNEXIONS
-    │ Strava                          Non connecté  (2) [Connecter]  │
-    │ Export Strava       Dernier import le 20 oct. 2026  [Importer] │
-
+(1) Strava
     connecté :
-    │ Strava        (3) Connecté · synchronisé le 9 déc. à 18:42     │
-    │               (4) [Synchroniser]   (5) Déconnecter             │
-    │ (6) 2 séances hors plan ajoutées : associe-les depuis le Calendrier │
+    │ (3) Connecté                                       │
+    │     Synchronisé le 20 oct. à 8 h 42                │
+    │ (4) [Synchroniser]                    (5) [Plus ▾] │
+    │ (6) 2 séances hors plan ajoutées : associe-les…    │
+    │ (7) POWERED BY STRAVA                              │
+
+    non connecté :
+    │ (3) Non connecté                                   │
+    │     Connecte Strava : tes séances arrivent         │
+    │     d'elles-mêmes dans le Calendrier et Mes stats. │
+    │ (2) [Connect with Strava]             (5) [Plus ▾] │
 ```
 
 | N° | Élément | Contenu |
 |---|---|---|
-| 1 | Section | Section commune de Mon profil, après Santé |
-| 2 | Connecter | **Bouton officiel de Strava** « Connect with Strava » (§ 7) ; ouvre la page d'autorisation de Strava |
-| 3 | État | « Connecté · synchronisé le … » ; « Connecté · jamais synchronisé » ; « Connexion expirée : reconnecte Strava. » (en Alerte, avec « Connecter ») |
-| 4 | Synchroniser | Bouton secondaire ; « Synchronisation… » pendant l'appel |
-| 5 | Déconnecter | Lien (action mineure) ; confirmation « Déconnecter Strava ? Les séances déjà reçues restent. » |
-| 6 | Bilan | Après une synchronisation : le même bilan que l'import (nouvelles, ignorées) ; « Rien de nouveau. » sinon |
+| 1 | Section | Section commune de Mon profil, en tête de page, non repliable |
+| 2 | Connecter | **Bouton officiel de Strava** « Connect with Strava » (§ 7) ; ouvre la page d'autorisation de Strava ; aussi quand la connexion a expiré |
+| 3 | État | Deux lignes : « Connecté », puis « Synchronisé le 20 oct. à 8 h 42 » (formats communs : « 9 h », « 18 h 42 ») ou « Jamais synchronisé » ; « Non connecté », puis l'invitation ; « Connexion expirée », puis « Reconnecte Strava pour recevoir tes séances. » en Alerte |
+| 4 | Synchroniser | Bouton secondaire, à gauche ; « Synchronisation… » pendant l'appel |
+| 5 | Plus | Bouton Menu (design, § 11), à droite : les actions rares, « Importer un export » (la feuille d'import de [Mes stats](module-stats-specification.md), § 6) et, si une connexion existe, « Déconnecter » (confirmation « Déconnecter Strava ? Les séances reçues de Strava perdent leur réalisé ; ce que tu as saisi reste. ») ; un choix, un toucher ailleurs ou Échap le referme |
+| 6 | Bilan | Après une synchronisation ou un import : le même bilan que l'import (nouvelles, ignorées) ; « Rien de nouveau. » sinon |
+| 7 | Mention | « Powered by Strava » (image officielle, 20 px de haut), une fois connecté, dans la section |
 
-Mes stats garde son bouton « Importer » ; quand Strava est connecté, une ligne discrète sous le titre : « Synchronisé avec Strava le 9 déc. à 18:42 ».
+**Rappels ailleurs**, tant que Strava n'est pas connecté (ou que la connexion a expiré), vers cette section ; le bouton officiel reste ici seulement :
+- Mes stats : sous la barre du haut, « Reçois tes séances d'elles-mêmes : Connecter Strava › » (« Reconnecter » si la connexion a expiré) ; une fois connecté, à la place, une ligne discrète : « Synchronisé avec Strava le 9 déc. à 18 h 42 ». Mes stats garde son bouton « Importer ».
+- En un coup d'œil, Premiers pas d'un compte neuf : troisième étape, facultative, « Strava » (« Facultatif : tes séances arrivent d'elles-mêmes. », lien « Connecter Strava › ») ; cochée « Fait » une fois connecté ; elle ne retient pas le bloc ([spécification générale](specification-generale.md), § 5 bis).
 
 ## 3. Connexion
 
@@ -110,7 +118,7 @@ Accord de l'API Strava (9 octobre 2025) et Politique de l'API (1er juin 2026), �
   - stratégie de course : l'entraînement des 12 dernières semaines est compté sans ce qui vient de la connexion ;
   - analyse de Mes stats : les valeurs envoyées sont calculées **sans** les activités de provenance `connexion` (la page, elle, les affiche toutes).
   Avec l'accord écrit de Strava, ces exclusions sont levées (une seule règle à retirer, dans un composant partagé).
-- **Marque** : le bouton officiel « Connect with Strava » (image fournie par Strava, non modifiée, 48 px de haut, version claire ou sombre selon le thème) et la mention « Powered by Strava » sous la section Connexions et en pied de Mes stats quand Strava est connecté. Seule exception au panneau des boutons (design, § 11), classe `mrt-strava` ; le contrôle « boutons » du banc l'accepte, et seulement elle.
+- **Marque** : le bouton officiel « Connect with Strava » (image fournie par Strava, non modifiée, 48 px de haut, version claire ou sombre selon le thème) et la mention « Powered by Strava » (20 px de haut : la charte demande seulement qu'elle soit séparée du nom du site et pas plus en vue que lui) dans la section Strava de Mon profil et en pied de Mes stats quand Strava est connecté. Seule exception au panneau des boutons (design, § 11), classe `mrt-strava` ; le contrôle « boutons » du banc l'accepte, et seulement elle.
 - **Quotas** : nombre d'appels limité par quart d'heure et par jour, largement suffisant pour quelques comptes ; à surveiller à l'ouverture à tous.
 
 ## 8. Contrôles
@@ -121,9 +129,11 @@ Réponse fictive de `strava-synchro` : trois activités, une course de 10,2 km l
 
 | Essai | Résultat attendu |
 |---|---|
-| Section Connexions, non connecté | « Non connecté » et « Connecter » ; la ligne Export Strava inchangée |
+| Section Strava, non connecté | Première section de Mon profil, titre « Strava » ; « Non connecté » et le bouton officiel ; au menu « Plus », « Importer un export » seul ; pas de « Powered by Strava » |
+| Menu « Plus » | Fermé ; ouvert d'un toucher ; Échap et un toucher ailleurs le referment |
+| Mes stats et Premiers pas, non connecté | « Connecter Strava › » mène à `profil.html#connexions` |
 | « Connecter » | Ouvre l'adresse d'autorisation de Strava avec la permission de lecture de toutes les activités et un jeton de contrôle |
-| Retour avec un code | `strava-connexion` appelée une fois ; état « Connecté » ; une synchronisation suit |
+| Retour avec un code | `strava-connexion` appelée une fois ; état « Connecté · Synchronisé le 20 oct. à 10 h » ; une synchronisation suit ; « Powered by Strava » (20 px) ; au menu « Plus » : « Importer un export », « Déconnecter » |
 | Retour avec un jeton de contrôle différent | Rien n'est appelé ; « Connexion à Strava annulée. » |
 | Retour sans la permission de lecture | « Sans l'accès à tes activités, rien ne peut être synchronisé. » |
 | « Synchroniser » | Bilan « 3 activités : 2 nouvelles, 1 ignorée » ; deux séances hors plan (15 et 17 octobre), cadence enregistrée 170, provenance `connexion` ; cocher la séance du plan du 15 octobre propose les deux séances reçues, celle du 15 choisie |

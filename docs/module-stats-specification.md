@@ -1,6 +1,6 @@
 # Mes stats · spécification fonctionnelle
 
-Version 0.7 · 12 décembre 2026 · [Retour au sommaire](README.md) · Association en cochant la séance du plan : la feuille « Effort et sensations » propose d'abord les séances reçues de Strava
+Version 0.8 · 13 décembre 2026 · [Retour au sommaire](README.md) · Strava non connecté : rappel « Connecter Strava › » sous la barre du haut ; import aussi depuis le menu « Plus » de la section Strava de Mon profil.
 
 ## 1. Rôle
 
@@ -149,7 +149,7 @@ Ni FC de repos ni FC max (elles servent aux zones et restent dans Mon profil) ; 
 
 ## 6. Import de l'export Strava
 
-**Où** : bouton « Importer » de Mes stats, et section **Connexions** de Mon profil (ligne « Strava · dernier import le 20 oct. 2026 », ou « Jamais importé »). Les deux ouvrent la même feuille.
+**Où** : bouton « Importer » de Mes stats, et « Importer un export » au menu « Plus » de la section **Strava** de Mon profil ([Connexion Strava](module-strava-specification.md), § 2) ; le bilan s'affiche sous ses boutons. Les deux ouvrent la même feuille. Strava non connecté : sous la barre du haut de Mes stats, « Reçois tes séances d'elles-mêmes : Connecter Strava › », vers cette section.
 
 ```
 ┌ (15) IMPORTER MES ACTIVITÉS ─────────────────────┐

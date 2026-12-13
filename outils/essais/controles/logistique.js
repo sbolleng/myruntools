@@ -236,8 +236,14 @@ module.exports = {
     pb.push(egal([false, []], await o.p.evaluate(() => [document.documentElement.scrollWidth > innerWidth, [...document.querySelectorAll('.fc-logistique *:not(.lg-plan *)')].filter(e => e.getBoundingClientRect().right > innerWidth + 1).map(e => e.className || e.tagName).slice(0, 5)]), 'téléphone : fiche sans débordement'));
     await o.ctx.close();
 
-    // Mon matériel (Mon profil) : kilomètres seulement pour les chaussures ; ajout.
-    o = await ouvrirDeplie(nav, 'profil.html', 1200, db, {}, PARIS);
+    // Mon matériel (Mon profil) : section repliée d'office, le nombre d'équipements dans son titre ; ouverte par l'adresse (#materiel).
+    o = await ouvrir(nav, 'profil.html', 1200, db, {}, PARIS);
+    await o.p.waitForFunction(() => /2 équipements/.test((document.querySelector('#materiel [data-mm-compte]') || {}).textContent || ''));
+    pb.push(egal([false, '2 équipements', 'Mon matériel'], await o.p.evaluate(() => [document.querySelector('#materiel details').open, document.querySelector('#materiel [data-mm-compte]').textContent,
+      document.querySelector('.mp-cadre > section:last-child summary .mp-sec-t').textContent.trim()]), 'Mon matériel : en dernier, replié d\'office, le nombre d\'équipements au titre'));
+    await o.ctx.close();
+    // Kilomètres seulement pour les chaussures ; ajout.
+    o = await ouvrirDeplie(nav, 'profil.html#materiel', 1200, db, {}, PARIS);
     await o.p.waitForSelector('#materiel .st-connexion'); await pause();
     pb.push(egal(['Salomon Speedcross (les rouges)Chaussures · départ 120 km · limite 800 km', 'Petzl ActikFrontale'], (await texte(o.p, '#materiel .st-connexion span')).filter(Boolean).slice(0, 2), 'Mon matériel : kilomètres sur les chaussures seulement'));
     pb.push(egal([0, true, '+ Ajouter un équipement'], await o.p.evaluate(() => [document.querySelectorAll('#materiel .mrt-rond').length, [...document.querySelectorAll('#materiel .lg-eq-l')].every(l => l.dataset.mmAct === 'modifier'), document.querySelector('#materiel [data-mm-act="ajouter"]').textContent]),
@@ -251,6 +257,7 @@ module.exports = {
     await o.p.fill('.lg-feuille [name="marque"]', 'Leki'); await o.p.fill('.lg-feuille [name="modele"]', 'Micro Vario');
     await o.p.click('.lg-feuille [type="submit"]'); await pause();
     pb.push(egal(['batons', 'Leki', 0, 0], (({ type, marque, km_depart }) => [type, marque, km_depart])(db.equipements[2] || {}).concat(await o.p.locator('.lg-feuille').count()), 'Mon matériel : un équipement ajouté depuis la feuille, qui se ferme'));
+    pb.push(egal('3 équipements', await o.p.textContent('#materiel [data-mm-compte]'), 'Mon matériel : le titre compte le nouvel équipement'));
     pb.push(egal([], o.erreurs, 'Mon matériel : erreurs JavaScript'));
     await o.ctx.close();
 
