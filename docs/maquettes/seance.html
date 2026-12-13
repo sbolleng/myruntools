@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr" class="t-blanc-orange">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Maquette · Une séance : à faire, déplacer, faite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<link rel="stylesheet" href="../../composants/en-tete.css">
+<link rel="stylesheet" href="../../composants/calendrier.css">
+<link rel="stylesheet" href="../../composants/preparation.css">
+<style>
+  /* Maquette de la fenêtre d'une séance (plan du 13 déc. 2026, éléments 20 à 31). Données fictives.
+     1 séance du plan à faire, une séance Strava à associer ; 2 ✎ : déplacer la séance ; 3 séance faite, rouverte (écran entier). */
+  body { margin: 0; padding: 1.5rem; background: var(--surface2); font-family: 'Space Grotesk', sans-serif; }
+  .planche { display: flex; gap: 1.5rem; align-items: flex-start; padding: 0.5rem; }
+  .etat { width: 390px; }
+  .legende { margin: 0 0 0.6rem; font-size: var(--t-second); font-weight: 600; color: var(--text); text-align: center; }
+  .note { margin: 0.6rem 0 0; font-size: var(--t-petit); color: var(--muted); text-align: center; }
+  .tel { display: flex; flex-direction: column; height: 844px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+  .tel.long { height: auto; }
+  .barre { display: flex; justify-content: space-between; padding: 1rem 1.25rem 0; }
+  .corps { flex: 1; padding: 0.6rem 1.25rem 1.5rem; overflow: hidden; }
+  .pied { padding: 1rem 1.25rem 1.25rem; background: var(--surface); border-top: 1px solid var(--border); }
+  .pied .mrt-btn { width: 100%; min-height: 2.75rem; }
+  .ico { width: 1rem; height: 1rem; }
+  /* (21) (22) en-tête : type et jour en lecture, ✎ à droite ; (23) nom et détail */
+  .tete { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-height: 2rem; }
+  .lib { margin: 0; font-family: 'Space Mono', monospace; font-size: var(--t-petit); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .faite { display: inline-flex; align-items: center; gap: 0.4rem; font-family: 'Space Mono', monospace; font-size: var(--t-petit); letter-spacing: 0.1em; color: var(--accent); }
+  .faite input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--accent); }
+  .nom { margin: 0.35rem 0 0; font-size: var(--t-nom); font-weight: 600; color: var(--text); }
+  .detail { margin: 0.15rem 0 1rem; font-size: var(--t-second); color: var(--muted); }
+  /* (24) prévu : le bloc gris actuel, titré */
+  .cal-prevu-lecture { margin: 0 0 1rem; }
+  .cal-prevu-lecture .lib { margin-bottom: 0.2rem; }
+  .cal-prevu-stats { margin-top: 0.5rem; }
+  /* (25) ta séance sur Strava : cadre Accent */
+  .strava { margin: 0 0 1.4rem; padding: 0.85rem 1rem; background: var(--bg); border: 1.5px solid var(--accent); border-radius: 10px; }
+  .strava .lib { color: var(--accent); }
+  .strava-l1 { margin: 0.4rem 0 0; font-size: var(--t-texte); font-weight: 600; color: var(--text); }
+  .strava-l2 { margin: 0.15rem 0 0; font-size: var(--t-second); color: var(--muted); }
+  .strava-n { margin: 0.5rem 0 0; font-size: var(--t-petit); color: var(--muted); }
+  /* (26) supprimer : seul, en fin de contenu, de l'espace dessous */
+  .bas { margin: 0.4rem 0 0; }
+  /* (22) déplacer : la date en ligne */
+  .deplacer { display: flex; align-items: center; gap: 0.45rem; }
+  .deplacer .mrt-champ { flex: 1; }
+  .ok { color: var(--accent); border-color: var(--accent); }
+  .estompe { opacity: 0.35; }
+  /* (29) prévu replié */
+  .replie { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0 0 1rem; padding: 0.6rem 0.9rem; background: var(--surface2); border-radius: 8px; font-size: var(--t-second); color: var(--text); }
+  .replie .lib { margin-right: 0.5rem; }
+  .replie .mrt-ico { width: 0.9rem; height: 0.9rem; color: var(--muted); }
+  /* (28) (56) (9) (31) zones de saisie : cartes blanches à bord fin, titrées ; le gris reste à la lecture */
+  .zone { margin: 0 0 0.9rem; padding: 0.9rem 1rem 0.4rem; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+  .zone-t { margin: 0 0 0.8rem; font-size: var(--t-nom); font-weight: 600; color: var(--text); }
+  .zone .cal-champ { margin-bottom: 0.9rem; }
+  .zone .cal-champs3 { gap: 0 0.5rem; }
+  .zone .cal-allure { margin: -0.3rem 0 0.8rem; }
+  .zone .cal-visage-b { width: 2.6rem; height: 2.6rem; }
+  .zone textarea { min-height: 4.2rem; }
+  .analyse { font-size: var(--t-texte); line-height: 1.5; color: var(--muted); font-style: italic; margin: 0 0 0.8rem; }
+</style>
+</head>
+<body>
+<div class="planche">
+
+  <div class="etat">
+    <p class="legende">1 · Séance du plan à faire</p>
+    <div class="tel">
+      <div class="barre"><span></span><span class="mrt-rond is-fermer" data-ico="fermer"></span></div>
+      <div class="corps">
+        <div class="tete"><p class="lib">Course à pied · sam. 13 déc.</p><span class="mrt-rond" data-ico="crayon" title="Déplacer la séance"></span></div>
+        <p class="nom">Sortie longue</p>
+        <p class="detail">26 km vallonnés</p>
+        <div class="cal-prevu-lecture">
+          <p class="lib">Prévu</p>
+          <dl class="cal-prevu-stats"><div><dt>Durée</dt><dd>02:55:00</dd></div><div><dt>Distance</dt><dd>26 km</dd></div><div><dt>D+</dt><dd>580 m</dd></div><div><dt>Intensité</dt><dd><i class="cal-int i-facile"><b class="on"></b><b></b><b></b></i>Facile</dd></div></dl>
+          <ol class="cal-prevu-etapes"><li>10 min de footing très lent pour s'échauffer</li><li>Courir environ 2 h 40 sur parcours vallonné, en endurance facile</li><li>Marche active dans les montées raides pour garder l'effort bas</li><li>Boire et manger régulièrement toutes les 30 à 40 min</li><li>10 min de retour au calme et étirements légers</li></ol>
+        </div>
+        <div class="strava">
+          <p class="lib">Ta séance sur Strava</p>
+          <p class="strava-l1">sam. 13 déc. · Course en extérieur</p>
+          <p class="strava-l2">25,8 km · 2:51:10 · 560 m D+</p>
+        </div>
+        <div class="bas"><span class="mrt-btn is-danger"><span data-ico="poubelle"></span>Supprimer la séance</span></div>
+      </div>
+      <div class="pied"><span class="mrt-btn is-principal">Associer et noter</span></div>
+    </div>
+    <p class="note">Sans séance Strava : pas d'encart, le bouton devient « Marquer comme faite ». Le bouton ouvre l'écran 3, la séance Strava déjà choisie.</p>
+  </div>
+
+  <div class="etat">
+    <p class="legende">2 · ✎ : déplacer la séance</p>
+    <div class="tel">
+      <div class="barre"><span></span><span class="mrt-rond is-fermer" data-ico="fermer"></span></div>
+      <div class="corps">
+        <div class="deplacer"><input class="mrt-champ" value="13/12/2026" style="border-color: var(--accent)"><span class="mrt-rond ok" data-ico="valide"></span><span class="mrt-rond" data-ico="fermer"></span></div>
+        <div class="estompe">
+          <p class="nom">Sortie longue</p>
+          <p class="detail">26 km vallonnés</p>
+          <div class="cal-prevu-lecture">
+            <p class="lib">Prévu</p>
+            <dl class="cal-prevu-stats"><div><dt>Durée</dt><dd>02:55:00</dd></div><div><dt>Distance</dt><dd>26 km</dd></div><div><dt>D+</dt><dd>580 m</dd></div><div><dt>Intensité</dt><dd><i class="cal-int i-facile"><b class="on"></b><b></b><b></b></i>Facile</dd></div></dl>
+            <ol class="cal-prevu-etapes"><li>10 min de footing très lent pour s'échauffer</li><li>Courir environ 2 h 40 sur parcours vallonné, en endurance facile</li><li>Marche active dans les montées raides pour garder l'effort bas</li><li>Boire et manger régulièrement toutes les 30 à 40 min</li><li>10 min de retour au calme et étirements légers</li></ol>
+          </div>
+        </div>
+      </div>
+      <div class="pied"><span class="mrt-btn is-principal estompe">Marquer comme faite</span></div>
+    </div>
+    <p class="note">La date à la place de la ligne du jour ; ✓ déplace la séance, ✕ revient. Le reste est estompé et inactif.</p>
+  </div>
+
+  <div class="etat">
+    <p class="legende">3 · Séance faite (écran entier)</p>
+    <div class="tel long">
+      <div class="barre"><span></span><span class="mrt-rond is-fermer" data-ico="fermer"></span></div>
+      <div class="corps">
+        <div class="tete"><p class="lib">Course à pied · sam. 13 déc.</p><label class="faite">FAITE <input type="checkbox" checked></label></div>
+        <p class="nom">Sortie longue</p>
+        <p class="detail">26 km vallonnés</p>
+        <div class="replie"><span><span class="lib">Prévu</span>02:55:00 · 26 km · 580 m · Facile</span><span data-ico="chevronBas"></span></div>
+        <section class="zone">
+          <h2 class="zone-t">Ressenti</h2>
+          <div class="cal-champ"><span class="cal-titre-info">Effort perçu<i data-info></i></span>
+            <input type="range" class="cal-curseur" min="1" max="10" step="1" value="4">
+            <p class="cal-ressenti-lib"><b>4 · Endurance fondamentale</b> : allure confortable, conversation complète sans essoufflement. Charge : 685 UA.</p></div>
+          <div class="cal-champ"><span class="cal-titre-info">Sensations<i data-info></i></span><div class="cal-visages" data-visages="2"></div></div>
+          <div class="cal-champ"><span>Douleur</span><div class="cal-pastilles"><button type="button" class="mrt-pastille is-on">Aucune</button> <button type="button" class="mrt-pastille">Légère</button> <button type="button" class="mrt-pastille">Forte</button></div></div>
+        </section>
+        <section class="zone">
+          <h2 class="zone-t">Réalisé</h2>
+          <div class="cal-champs3"><label class="cal-champ"><span>Durée</span><input class="mrt-champ" value="02:51:10"></label><label class="cal-champ"><span>Distance (km)</span><input class="mrt-champ" value="25,8"></label><label class="cal-champ"><span>D+ (m)</span><input class="mrt-champ" value="560"></label></div>
+          <p class="cal-allure">Allure moyenne : 6'38"/km</p>
+          <div class="cal-champs3" style="grid-template-columns: repeat(2, minmax(0, 1fr))"><label class="cal-champ"><span>FC moyenne (bpm)</span><input class="mrt-champ" value="142"></label><label class="cal-champ"><span>FC max (bpm)</span><input class="mrt-champ" value="165"></label></div>
+        </section>
+        <section class="zone">
+          <h2 class="zone-t">Commentaire</h2>
+          <label class="cal-champ"><textarea class="mrt-champ" style="width:100%" placeholder="ex. genou sensible, pas disponible jeudi"></textarea><span class="cal-compteur">0/300</span></label>
+        </section>
+        <section class="zone">
+          <h2 class="zone-t">Analyse de MyRunTools</h2>
+          <p class="analyse">L'analyse de la séance paraît ici, une fois le ressenti enregistré.</p>
+        </section>
+        <div class="bas"><span class="mrt-btn is-danger"><span data-ico="poubelle"></span>Supprimer la séance</span></div>
+      </div>
+      <div class="pied"><span class="mrt-btn is-principal">Enregistrer</span></div>
+    </div>
+    <p class="note">Gris : ce qui se lit (le prévu, replié). Cartes blanches : ce qui se saisit. Juste après avoir coché, ni la case ni l'analyse ni « Supprimer ».</p>
+  </div>
+
+</div>
+<script>
+  // Pictos du site (composants/en-tete.js, preparation.js), recopiés pour que la maquette s'ouvre seule.
+  const icone = d => '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const P = { fermer: 'M4 4l8 8M12 4l-8 8', crayon: 'M11.3 1.9l2.8 2.8-8.6 8.6-3.4.6.6-3.4z', valide: 'M3.5 8.5l3 3 6-7', chevronBas: 'M4 6l4 4 4-4', poubelle: 'M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5' };
+  document.querySelectorAll('[data-ico]').forEach(e => e.insertAdjacentHTML('beforeend', icone(P[e.dataset.ico])));
+  const info = '<button type="button" class="cal-info"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 7.2v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="4.9" r="0.85" fill="currentColor"/></svg></button>';
+  document.querySelectorAll('[data-info]').forEach(e => { e.outerHTML = info; });
+  const V = ['M4.8 9.4q3.2 3 6.4 0', 'M5.4 10q2.6 1.8 5.2 0', 'M5.4 10.6h5.2', 'M5.4 11.2q2.6-1.6 5.2 0', 'M4.8 11.8q3.2-3 6.4 0'];
+  const visage = d => '<svg class="cal-visage" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="5.9" cy="6.4" r="0.9" fill="currentColor"/><circle cx="10.1" cy="6.4" r="0.9" fill="currentColor"/><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+  document.querySelectorAll('[data-visages]').forEach(e => { e.innerHTML = V.map((d, i) => '<button type="button" class="mrt-rond cal-visage-b" aria-pressed="' + (i + 1 === Number(e.dataset.visages)) + '">' + visage(d) + '</button>').join(''); });
+</script>
+</body>
+</html>
