@@ -408,7 +408,7 @@
           (ls.length ? '<ul class="nu-lignes">' + ls.map(l => { const q = qteLigne(l); return ligne('data-act="ligne" data-id="' + l.id + '"', esc(l.nom) + (q ? ' · ' + q : ''), n0(l.kcal) + ' kcal'); }).join('') + '</ul>' : '') + '</div>';
       }).join('');
       const ss = seancesDuJour();
-      const lignesSeances = ss.map(x => '<li class="nu-seance-l' + (compte(x) ? '' : ' is-non-comptee') + '"><label class="nu-faite"><input type="checkbox" data-faite="' + x.id + '"' + (x.faite ? ' checked' : '') + ' aria-label="Faite : ' + esc(x.libelle) + '"></label>' +
+      const lignesSeances = ss.map(x => '<li class="nu-seance-l' + (compte(x) ? '' : ' is-non-comptee') + '"><label class="nu-faite mrt-coche"><input type="checkbox" data-faite="' + x.id + '"' + (x.faite ? ' checked' : '') + ' aria-label="Faite : ' + esc(x.libelle) + '"></label>' +
         '<button type="button" class="nu-ligne" data-act="seance" data-id="' + x.id + '"><span class="nu-ligne-nom">' + esc(texteSeance(x)) + '</span>' + (compte(x) ? '' : '<span class="nu-ligne-k">non faite</span>') + '</button></li>').join('');
       const activite = '<div class="nu-repas nu-activites">' + tete('Séances', '', plus('activite', null, 'Séance')) +
         (lignesSeances ? '<ul class="nu-lignes">' + lignesSeances + '</ul>' : '') + '</div>';

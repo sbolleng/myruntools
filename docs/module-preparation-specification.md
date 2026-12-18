@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.33 · 18 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2a : « + Préparatoire » en bouton secondaire, « + Course » ; compte à rebours commun à Ma saison, plus de choix « Bientôt ».
+Version 3.34 · 18 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2b : fenêtre d'une séance, la bascule « Faite / À faire » remplace les cases (en-tête et bas) ; « + Préparatoire » en bouton secondaire.
 
 ## 1. Rôle
 
@@ -399,12 +399,12 @@ Les zones (28, 56, Commentaire, 31) se suivent l'une sous l'autre ; le schéma l
 | 29 | Prévu replié | Séance faite : une ligne grise « Prévu » et son résumé (durée · distance · D+ · intensité), un chevron ; déplié : la carte 24 |
 | 30 | Allure moyenne | Calculée du réalisé, dans la zone Réalisé (56) |
 | 31 | Analyse de MyRunTools | Zone titrée, en lecture, seulement quand l'IA l'a écrite |
-| 7 | Faite | Séance de l'IA faite : « FAITE » et sa case dans l'en-tête, en Accent (la décocher efface le retour) ; séance saisie à la main : la case « Faite » au-dessus des zones |
+| 7 | Faite | La bascule « Faite / À faire » (pastilles) sous l'en-tête, pour une séance de l'IA faite comme pour une séance saisie à la main ; « À faire » efface le retour. Séance de l'IA à faire : « Marquer comme faite » (27) en tient lieu |
 
 Zones (28, 56, Commentaire, 31) : cartes à bord fin, titrées, sur le fond de la page ; le gris reste au prévu, en lecture. La fenêtre d'une séance saisie à la main garde son formulaire (séance, précisions, description, durée, distance, D+, intensité, date), puis la case « Faite », les mêmes zones une fois cochée, l'encart 25 (avec « Associer ») et 26, 27. La feuille « Effort et sensations » reprend les mêmes zones (Ressenti, Réalisé, Commentaire), « Ta séance sur Strava » à contour Accent. Maquette : `docs/maquettes/seance.html`.
 
 - **Effort perçu** (8) : un curseur de 1 à 10 ; sans note tant qu'il n'a pas bougé (poignée estompée) ; « Ne pas noter » retire la note. **Sensations** (16) : cinq visages, indépendantes de l'effort (`sensations`, 1 très bien à 5 très mal, évolution 036) ; la fatigue du jour reste à part. Ronds « i » (14, 17) : une phrase d'explication dans la confirmation du site.
-- Une pastille ou un visage par groupe ; un second toucher le retire ; décocher « Faite » efface effort, sensations, douleur et fatigue.
+- Une pastille ou un visage par groupe ; un second toucher le retire ; passer sur « À faire » efface effort, sensations, douleur et fatigue.
 - **Feuille « Effort et sensations »** (allégée le 14 nov. 2026) : cocher « faite » dans une vue (Mois, Semaine, grille de Mon plan), dans le bloc « Aujourd'hui » d'En un coup d'œil ou dans Nutrition ouvre la petite feuille du site (hauteur du contenu, sans barre de défilement ; feuille du bas sur téléphone). En tête : le type et le jour en libellé (« Course à pied · ven. 13 nov. »), puis le nom de la séance (son libellé avant « : ») et, dessous, son détail (après « : »). Ce bloc (type et jour, nom, détail) est serré ; un espace le sépare de la notation. Puis l'effort (sa description seulement une fois noté), les sensations, la douleur (trois pastilles, « Aucune » choisie d'office ; « Où » pour Légère ou Forte), le commentaire ; « Enregistrer » collé en bas. **L'effort est obligatoire** (27 nov. 2026) : pas de séance faite sans effort noté. « Enregistrer » sans effort affiche « Note ton effort perçu pour enregistrer la séance faite. » ; fermer la feuille sans enregistrer (croix, Échap, toucher à côté) décoche la séance, sauf si son effort était déjà noté. Dans la fenêtre d'une séance, cocher « Faite » sans effort est refusé de même (« Note ton effort perçu pour marquer la séance faite. ») ; une séance déjà faite (ancien import) se modifie sans cette exigence. Plus de repère « À noter » sur les cartes : les anciennes séances faites sans effort le restent. Le « i » est un petit picto sans cadre, collé au titre. **Plus de fatigue du jour** à saisir (la colonne reste en base) ; plus de « Ne pas noter » ni de « Plus tard ». La fenêtre d'une séance reprend les mêmes champs.
 - **Plan de la feuille** (27 nov. 2026) :
 

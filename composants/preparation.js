@@ -597,8 +597,8 @@
   // o.cachee, ou un ajout (s vide) : la case reste cachée (la bascule Faite / À faire, ou « Marquer comme faite », en tient lieu).
   function retourHtml(s, o) {
     const x = s || {}, faite = !!x.faite, op = o || {};
-    const kase = !s || op.cachee ? '<input type="checkbox" name="faite" hidden' + (faite ? ' checked' : '') + '>'
-      : op.enTete ? '' : '<label class="cal-faite"><input type="checkbox" name="faite"' + (faite ? ' checked' : '') + '> Faite</label>';
+    // Audit, lot 2b : plus de case en bas ; la bascule « Faite / À faire » en tête de la fenêtre règle cette case cachée.
+    const kase = op.enTete ? '' : '<input type="checkbox" name="faite" hidden' + (faite ? ' checked' : '') + '>';
     return '<div class="cal-retour">' + kase + '<div class="cal-si-faite"' + (faite ? '' : ' hidden') + '>' + zonesRetour(x) + '</div>' +
       (x.analyse_ia ? zone('Analyse de MyRunTools', '<p class="cal-analyse-texte">' + esc(x.analyse_ia) + '</p>', 'cal-analyse-lue') : '') + '</div>';
   }
@@ -881,9 +881,12 @@
         '<div class="cal-prevu-lecture">' + carte + '</div></details>';
     };
     const jourDe = d => F.date(d, { semaine: true, annee: false });
+    // Une seule bascule « Faite / À faire », en tête de la fenêtre, à l'ajout comme à la modification (design, § 1 ; audit, lot 2b).
+    const bascule = faite => '<div class="cal-quand cal-pastilles" role="group" aria-label="Faite ou à faire"><button type="button" class="mrt-pastille" data-quand="passee"' +
+      (faite === null ? '' : ' aria-pressed="' + faite + '"') + '>Faite</button><button type="button" class="mrt-pastille" data-quand="avenir"' + (faite === null ? '' : ' aria-pressed="' + !faite + '"') + '>À faire</button></div>';
     const enTete = () => '<div class="cal-tete"><p class="fc-libelle cal-tete-lib">' + esc(TYPES[s.type] || '') + ' · <span class="cal-tete-jour">' + esc(jourDe(s.date)) + '</span></p><span class="cal-tete-act">' +
       '<button type="button" class="mrt-rond" data-act="deplacer" aria-label="Déplacer la séance" title="Déplacer la séance">' + window.mrtIcone.crayon + '</button>' +
-      (s.faite ? '<label class="cal-faite cal-faite-tete">Faite <input type="checkbox" name="faite" checked></label>' : '') + '</span></div>' +
+      '</span></div>' + (s.faite ? bascule(true) + '<input type="checkbox" name="faite" hidden checked>' : '') +
       '<div class="cal-deplacer" hidden><input class="mrt-champ" type="date" name="date" aria-label="Date" value="' + esc(s.date) + '">' +
       '<button type="button" class="mrt-rond cal-deplacer-ok" data-act="deplacer-ok" aria-label="Déplacer la séance" title="Déplacer la séance">' + window.mrtIcone.valide + '</button>' +
       '<button type="button" class="mrt-rond" data-act="deplacer-annuler" aria-label="Annuler" title="Annuler">' + window.mrtIcone.fermer + '</button></div>';
@@ -894,7 +897,7 @@
     const champs = verrou ? enTete() + '<div class="cal-ia-corps">' + lecture() + '<div class="cal-prevu-champs" hidden>' + champNom + champPrecisions + champsPrevu + champIntensite + '</div>' +
         retourHtml(s, s.faite ? { enTete: true } : { cachee: true }) + bas + '</div>'
       // Ajout : « Faite » (séance passée : le réalisé seulement, saisi une fois) ou « À faire » (séance à venir : le prévu) ; présélectionné d'après la date. Modification : tout, comme avant.
-      : (s ? '' : '<div class="cal-quand cal-pastilles" role="group" aria-label="Quand"><button type="button" class="mrt-pastille" data-quand="passee">Faite</button><button type="button" class="mrt-pastille" data-quand="avenir">À faire</button></div>') +
+      : bascule(s ? !!s.faite : null) +
         '<div class="cal-champs2">' + champDate + champNom + '</div>' + champPrecisions + (s ? champsPrevu : '<div class="cal-prevu-bloc">' + champsPrevu + '</div>') + champIntensite + retourHtml(s) + bas;
     // Partout la croix en haut et l'action principale collée en bas (§ 5.5, 20 et 27) ; dans une feuille (Nutrition, En un coup d'œil), la croix est celle de la feuille.
     let v;
@@ -937,7 +940,7 @@
     // elle suit la date tant qu'on n'y a pas touché.
     const aujourdhui = iso(new Date());
     if (!s) {
-      const defaut = () => (f.date.value && f.date.value < aujourdhui ? 'passee' : 'avenir');
+      const defaut = () => (f.date.value && f.date.value <= aujourdhui ? 'passee' : 'avenir'); // aujourd'hui ou avant : faite ; à venir : à faire (d'où qu'on vienne)
       const regler = q => {
         quand = q;
         f.querySelectorAll('[data-quand]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.quand === q)));
@@ -947,11 +950,16 @@
         f.faite.checked = q === 'passee';
         f.faite.dispatchEvent(new Event('change'));
       };
-      // opts.quand : bascule imposée par la page qui ouvre (En un coup d'œil : « Faite »), qui ne suit plus la date.
-      if (opts.quand === 'passee' || opts.quand === 'avenir') { touchee = true; regler(opts.quand); } else regler(defaut());
+      regler(defaut());
       f.querySelector('.cal-quand').addEventListener('click', e => { const b = e.target.closest('[data-quand]'); if (b) { touchee = true; regler(b.dataset.quand); } });
       f.date.addEventListener('change', () => { if (!touchee) regler(defaut()); });
     }
+    // Modification (et séance de l'IA faite) : la bascule coche ou décoche la case cachée ; les zones du réalisé suivent.
+    else if (f.querySelector('.cal-quand')) f.querySelector('.cal-quand').addEventListener('click', e => {
+      const b = e.target.closest('[data-quand]'); if (!b) return;
+      f.querySelectorAll('[data-quand]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      f.faite.checked = b.dataset.quand === 'passee'; f.faite.dispatchEvent(new Event('change'));
+    });
     f.description.addEventListener('input', () => { f.description.parentElement.querySelector('.cal-compteur').textContent = f.description.value.length + '/800'; });
     // Pas de focus sur un champ : sur téléphone, il ouvrirait le clavier et ferait remonter la fenêtre. La fenêtre prend la main (clavier d'ordinateur).
     if (!dans) v.querySelector('.cal-panneau').focus({ preventScroll: true });

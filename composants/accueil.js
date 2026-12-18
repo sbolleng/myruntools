@@ -110,10 +110,11 @@
     // Toujours affiché (décidé le 27 nov. 2026) ; en lecture seule, sans case ni saisie.
     const nu = nutrition || {}, lecture = !nutrition || !!nutrition.lectureSeule;
     const jour = jourIso();
-    const case_ = (attr, fait, label) => (lecture ? '' : '<input type="checkbox" ' + attr + (fait ? ' checked' : '') + ' aria-label="' + label + '">');
+    // La case commune (mrt-coche) : 44 px touchables sur écran tactile, sans libellé à côté (il est dans aria-label).
+    const case_ = (attr, fait, label) => (lecture ? '' : '<label class="mrt-coche"><input type="checkbox" ' + attr + (fait ? ' checked' : '') + ' aria-label="' + label + '"></label>');
     // Une ligne : la case, puis le nom (une ligne, coupé au besoin) et, dessous, « type · état » en petit.
     const corps = (nom, meta) => '<span class="ac-jour-corps"><span class="ac-jour-nom">' + nom + '</span><span class="ac-jour-meta">' + meta + '</span></span>';
-    const ligne = (contenu, fait, label) => '<li class="ac-jour-ligne' + (fait ? ' is-fait' : '') + '">' + (label ? '<label>' + contenu + '</label>' : contenu) + '</li>';
+    const ligne = (contenu, fait) => '<li class="ac-jour-ligne' + (fait ? ' is-fait' : '') + '">' + contenu + '</li>';
     const tete = [], aFaire = [], faits = [];
     const j = lecture ? null : jourJ(courses);
     if (j) tete.push('<li class="ac-jour-ligne ac-jourj"><span class="ac-jour-type">Jour J</span><a href="' + pageCourse(j) + '">' + esc(window.mrtNomCourse(j)) + window.mrtIcone.droite + '</a></li>');
@@ -129,7 +130,7 @@
     (lecture ? [] : (nu.seances || []).filter(x => x.date === jour && x.etat !== 'proposee')).forEach(x => {
       const fait = !!x.faite, P = window.mrtPreparation;
       (fait ? faits : aFaire).push(ligne(case_('data-faite="' + esc(x.id) + '"', fait, 'Faite') +
-        corps(esc(x.libelle || (P && P.TYPES && P.TYPES[x.type]) || x.type), esc((P && P.TYPES && P.TYPES[x.type]) || x.type) + (x.duree_s ? ' · ' + esc(dureeTxt(x.duree_s)) : '')), fait, true));
+        corps(esc(x.libelle || (P && P.TYPES && P.TYPES[x.type]) || x.type), esc((P && P.TYPES && P.TYPES[x.type]) || x.type) + (x.duree_s ? ' · ' + esc(dureeTxt(x.duree_s)) : '')), fait));
     });
     const lignes = tete.concat(aFaire, faits), total = aFaire.length + faits.length;
     return '<section class="ac-bloc ac-aujourdhui" data-bloc="aujourdhui"><h2 class="ac-titre"><span><span class="ac-titre-t">Aujourd\'hui · ' + esc(jourCourt(jour)) + '</span>' +
@@ -259,7 +260,7 @@
     document.querySelectorAll('.ac-barre [data-rapide]').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.rapide === 'repas') { location.href = 'nutrition.html?ajout=repas'; return; }
       const ctxSeance = { courses, seances: nutrition.seances || [], semaines: nutrition.semaines || [], id: nutrition.id, actualiser: async () => { if (nutrition.actualiserPlan) await nutrition.actualiserPlan(); } };
-      window.mrtPreparation.ouvrirSeance(ctxSeance, { date: jourIso(), quand: 'passee' });
+      window.mrtPreparation.ouvrirSeance(ctxSeance, { date: jourIso() }); // aujourd'hui : « Faite », par la règle commune
     }));
     // Inscription cochée : inscrit ; une course Option passe en Confirmée (une option de groupe, comme « Retenir cette course »).
     el.querySelectorAll('[data-inscrit]').forEach(c => c.addEventListener('change', async () => {

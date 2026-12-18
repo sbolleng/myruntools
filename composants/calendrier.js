@@ -70,7 +70,7 @@
         (!ctx.lectureSeule ? '<button type="button" class="cal-carte-txt" data-edit="' + esc(s.id) + '" title="' + esc(lib) + (s.intensite ? ' · ' + (P.INTENSITES[s.intensite] || '') : '') + '">' : '<span class="cal-carte-txt" title="' + esc(lib) + '">') +
         '<span class="cal-carte-nom">' + (hors ? '' : traitsHtml(s.intensite)) + esc(hors ? lib : nom) + '</span>' +
         '<span class="cal-carte-det">' + esc(ligne2) + (s.commentaire && !ctx.lectureSeule ? COMMENTAIRE : '') + '</span>' + (!ctx.lectureSeule ? '</button>' : '</span>') +
-        (hors ? '<span class="cal-carte-etat">Hors plan</span>' : s.faite ? '<span class="cal-carte-etat">Faite</span>' : '') +
+        (hors ? '<span class="cal-carte-etat">Hors plan</span>' : '') + // « Faite » : la case seule le dit (aria-label), sans libellé à côté
         '<label class="mrt-coche">' + '<input type="checkbox" data-fait="' + esc(s.id) + '"' + (s.faite ? ' checked' : '') + (!ctx.lectureSeule ? '' : ' disabled') + ' aria-label="Faite"></label></div>' +
         (window.mrtAssociation ? window.mrtAssociation.ligneHtml(ctx, s) : ''); // question d'association (Mes stats, § 6.1, 40 et 45)
     };

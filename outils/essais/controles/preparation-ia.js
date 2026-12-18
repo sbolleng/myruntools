@@ -232,7 +232,7 @@ module.exports = {
       await q.p.click('[data-edit="se-a"]'); await q.p.waitForSelector('.cal-seance');
       // Séance à venir : le commentaire est là, mais l'IA n'intervient pas (elle n'agit que sur une séance faite).
       const avant = d6.appels.length;
-      pb.push(egal([false, true], [await q.p.locator('.cal-seance [name="commentaire"]').isVisible(), await (async () => { await q.p.check('.cal-seance [name="faite"]'); return q.p.locator('.cal-seance [name="commentaire"]').isVisible(); })()],
+      pb.push(egal([false, true], [await q.p.locator('.cal-seance [name="commentaire"]').isVisible(), await (async () => { await q.p.click('.cal-seance [data-quand="passee"]'); return q.p.locator('.cal-seance [name="commentaire"]').isVisible(); })()],
         'séance à venir : champ « Commentaire » caché, il apparaît avec « Faite »'));
       // « Faite » cochée puis « Annuler » : « Abandonner les modifications ? », comme la fiche d'une course ; on abandonne.
       await q.p.click('.cal-seance [data-act="annuler"]'); await q.p.waitForSelector('.mrt-dialogue');
@@ -241,7 +241,7 @@ module.exports = {
       pb.push(egal(avant, d6.appels.length, 'fenêtre fermée sans enregistrer : aucun appel à l\'IA'));
       // Séance faite, effort noté : l'IA l'analyse (animation puis texte, dans la feuille) ; adapter le plan ne se fait que sur demande.
       await q.p.click('[data-edit="se-a"]'); await q.p.waitForSelector('.cal-seance');
-      await q.p.check('.cal-seance [name="faite"]');
+      await q.p.click('.cal-seance [data-quand="passee"]');
       await q.p.evaluate(() => { const c = document.querySelector('.cal-seance [name="ressenti"]'); c.value = '6'; c.dispatchEvent(new Event('input', { bubbles: true })); });
       await q.p.fill('.cal-seance [name="commentaire"]', 'Jambes lourdes');
       await q.p.click('.cal-seance button[type="submit"]');
@@ -267,7 +267,7 @@ module.exports = {
       const d7 = copie([bonne()], x => { x.seances = [{ id: 'se-a', utilisateur: moi, date: '2026-10-20', type: 'run', libelle: 'Footing', faite: false, origine: 'saisie', etat: 'acceptee', course: null }]; });
       const c = await ouvrir(nav, 'calendrier.html', 1200, d7, {}, PARIS);
       await c.p.click('[data-edit="se-a"]'); await c.p.waitForSelector('.cal-seance');
-      await c.p.check('.cal-seance [name="faite"]');
+      await c.p.click('.cal-seance [data-quand="passee"]');
       await c.p.evaluate(() => { const r = document.querySelector('.cal-seance [name="ressenti"]'); r.value = '5'; r.dispatchEvent(new Event('input', { bubbles: true })); });
       await c.p.fill('.cal-seance [name="commentaire"]', 'Genou sensible');
       await c.p.click('.cal-seance button[type="submit"]');
@@ -285,7 +285,7 @@ module.exports = {
       d8.analyseReponse = { status: 403, body: { code: 'reserve' } };
       const c8 = await ouvrir(nav, 'calendrier.html', 1200, d8, {}, PARIS);
       await c8.p.click('[data-edit="se-a"]'); await c8.p.waitForSelector('.cal-seance');
-      await c8.p.check('.cal-seance [name="faite"]');
+      await c8.p.click('.cal-seance [data-quand="passee"]');
       await c8.p.evaluate(() => { const r = document.querySelector('.cal-seance [name="ressenti"]'); r.value = '4'; r.dispatchEvent(new Event('input', { bubbles: true })); });
       await c8.p.click('.cal-seance button[type="submit"]');
       await c8.p.waitForSelector('.cal-feuille-retour', { state: 'detached' }); await pause();

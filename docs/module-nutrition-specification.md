@@ -1,6 +1,6 @@
 # Nutrition · spécification fonctionnelle
 
-Version 1.62 · 18 décembre 2026 · [Retour au sommaire](README.md) · Phase de Nutrition affichée seule (« Jour d'entraînement », « Carbo-loading »…, sans « Phase · ») ; bloc d'accueil titré « Calories du jour » (audit, lot 1).
+Version 1.63 · 18 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2b : la séance du jour s'ouvre sur « Faite » (règle commune selon la date) ; case « Faite » commune, 44 px touchables sur écran tactile.
 
 ## 1. Rôle
 
@@ -348,6 +348,7 @@ Date figée au 20 octobre 2026. Profils fictifs.
 | Anciens sports restés dans `sport_jour` (vélo 1 h, marche 0,5 h) | Ignorés : 2 117 kcal, aucune ligne dans le journal |
 | Journal vide | Petit-déj, Midi, Encas, Soir, Activité, chacun avec son « + » |
 | Séances du 20 oct. : footing 10 km en 1 h, gainage 30 min, une proposition de l'IA | 2 959 kcal ; journal « Footing · Course à pied · 1 h · 10 km », « Gainage · Renforcement · 30 min » ; pas la proposition |
+| Bouton « Séance » (le 20 oct.) | La bascule s'ouvre sur « Faite » (aujourd'hui : règle commune selon la date) ; « À faire » donne le prévu |
 | Bouton « Séance », puis Fractionné, 40 min, 8 km | La feuille s'ouvre d'emblée sur « Ajouter une séance » (sans « ‹ »), au 20 octobre, Course à pied ; séance rangée, feuille fermée, la séance au journal ; 3 539 kcal |
 | Toucher le gainage dans le journal, Supprimer | « Modifier la séance » du Calendrier ; question du site ; séance supprimée du Calendrier |
 | La veille : séance non faite ; puis cochée « faite » | 2 117 kcal, « non faite » ; cochée : rangée dans le Calendrier, 2 854 kcal |

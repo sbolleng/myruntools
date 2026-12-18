@@ -69,5 +69,6 @@ Priorités, dans l'ordre demandé : **P1** mutualiser ce que l'utilisateur doit 
 - **Lot 1 (18 déc. 2026), fait** : B07, B08, B09, B12 (en partie : « Date », « Inscription · » de l'accueil), B13, B14, B21, B22, B23, B33, B34, B36, B39.
 - **Trois noms tranchés (18 déc. 2026), faits** : B10 (« Jour d'entraînement », sans « Phase · »), B48 (« Bilan de la période »), titre du bloc d'accueil (« Calories du jour »).
 - **Lot 2a (18 déc. 2026), fait** : B01, B02, B18, B19, B20.
+- **Lot 2b (18 déc. 2026), fait** : B03, B28, B29, B44.
 - **Reporté** : B12, section « Inscription » en double de la page d'une course (lot 3, avec la fiche).
 - **Nouveau, vu au lot 1** : « À renseigner » de Mon profil en Vert et rose, 3,6 (Accent sur une case).

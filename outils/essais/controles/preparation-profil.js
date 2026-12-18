@@ -229,7 +229,7 @@ module.exports = {
       'vue en carte : le nom, dessous le type, la durée et la distance ; trois traits d\'intensité (intense), pas de picto sans commentaire'));
     await p.click('[data-edit="se-r"]'); await p.waitForSelector('.cal-seance .cal-retour');
     pb.push(egal([true, 'Ressenti'], [await p.evaluate(() => document.querySelector('.cal-si-faite').hidden), await p.textContent('.cal-retour .cal-zone-t')], 'fenêtre : zone « Ressenti » (puis Réalisé, Commentaire), cachée tant qu\'elle n\'est pas faite'));
-    await p.check('.cal-seance [name="faite"]');
+    await p.click('.cal-seance [data-quand="passee"]');
     await p.fill('.cal-seance .cal-curseur', '7'); await p.click('.cal-seance [data-groupe="sensations"] [data-val="2"]'); await p.click('.cal-seance [data-groupe="douleur"] [data-val="legere"]');
     pb.push(egal('7 · Seuil, allure semi-marathon ou 10 km : effort soutenu et inconfortable ; quelques mots isolés. Charge : 420 UA.', (await p.textContent('.cal-ressenti-lib')).replace(/\u00a0/g, ' '), 'ressenti 7 : libellé du niveau et charge (7 × 60 min)'));
     await p.fill('.cal-seance [name="douleur_ou"]', 'genou droit');
@@ -322,7 +322,7 @@ module.exports = {
       await q.p.waitForFunction(() => !document.querySelector('[data-fait="se-p"]').checked);
       pb.push(egal([{ faite: false }], dn.ecritures.filter(e => e.table === 'seances').map(e => e.corps), 'la croix sans effort noté : la séance est décochée'));
       await q.p.click('[data-edit="se-p"]'); await q.p.waitForSelector('.cal-seance');
-      await q.p.check('.cal-seance [name="faite"]'); await q.p.click('.cal-seance button[type="submit"]');
+      await q.p.click('.cal-seance [data-quand="passee"]'); await q.p.click('.cal-seance button[type="submit"]');
       pb.push(egal('Note ton effort perçu pour marquer la séance faite.', await q.p.textContent('.cal-seance .cal-msg'), 'fenêtre : cocher « faite » sans effort noté, refusé'));
       await q.p.keyboard.press('Escape'); await q.p.waitForSelector('.cal-seance', { state: 'detached' });
       dn.ecritures = [];
