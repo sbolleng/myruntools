@@ -309,9 +309,9 @@
     if (c.profil === undefined) { const { data } = await sb().from('profil_entrainement').select('*'); c.profil = (data && data[0]) || null; }
     const r = await appel({ mode: 'analyse', contexte: contexteAnalyse(c, s, c.profil) });
     if (r.erreur === 'Réservé aux comptes pilotes pour l\'instant.') return { reserve: true };
-    if (r.erreur) return { message: 'Analyse impossible pour l\'instant, réessaie plus tard.' };
+    if (r.erreur) { console.warn('analyse : ' + r.erreur); return { message: 'Analyse impossible pour l\'instant, réessaie plus tard.' }; }
     const texte = String((r.data && r.data.analyse) || '').trim();
-    if (!texte) return { message: 'Analyse impossible pour l\'instant, réessaie plus tard.' };
+    if (!texte) { console.warn('analyse : réponse sans texte', r.data); return { message: 'Analyse impossible pour l\'instant, réessaie plus tard.' }; }
     const { error } = await sb().from('seances').update({ analyse_ia: texte }).eq('id', s.id);
     if (error) console.warn('analyse non rangée (évolution 041 passée ?)', error);
     return { analyse: texte, adapter: r.data.adapter === true };

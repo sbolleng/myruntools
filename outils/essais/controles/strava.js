@@ -35,7 +35,7 @@ module.exports = {
           db.connexions_strava.forEach(c => { c.derniere_synchro = new Date(AUJOURDHUI).toISOString(); });
           return { status: 200, body: Object.assign({ etat: 'connecte', depuis: '2026-09-20T08:00:00Z', complet: true }, JSON.parse(JSON.stringify(db.synchro))) };
         }
-        if (nom === 'proposer-seances') { db.envoiAnalyse = corps; return { status: 403, body: { code: 'reserve' } }; }
+        if (nom === 'proposer-seances') { db.envoiAnalyse = corps; return { status: 200, body: { analyse: 'Séance bien menée.', adapter: false } }; }
         if (nom === 'analyser-stats') { db.envoiStats = corps; return { status: 200, body: { texte: 'Analyse.', cree: '2026-10-20T08:00:00Z' } }; }
         return { status: 404, body: { message: 'Function not found' } };
       };
@@ -116,6 +116,9 @@ module.exports = {
       await o.p.inputValue('.cal-feuille-retour [name="distance_reelle"]')], 'cocher : séances Strava proposées, la plus proche choisie'));
     await o.p.fill('.cal-feuille-retour .cal-curseur', '4');
     await o.p.click('.cal-feuille-retour .mc-pied .is-principal');
+    await o.p.waitForSelector('.cal-analyse-texte, .cal-analyse .cal-msg');
+    pb.push(egal('Séance bien menée.', (await o.p.textContent('.cal-analyse p')).trim(), 'analyse affichée après l\'association'));
+    await o.p.click('.cal-feuille-retour [data-fermer]');
     await o.p.waitForFunction(() => !document.querySelector('.cal-feuille-retour'));
     pb.push(egal([true, false], [!!db.envoiAnalyse, /10[.,]2|"fc_moyenne":150|3660/.test(JSON.stringify(db.envoiAnalyse || {}))], 'analyse demandée, sans le réalisé reçu de Strava'));
     let pl = db.seances.find(x => x.id === 's-plan');
@@ -138,6 +141,7 @@ module.exports = {
     await o.p.fill('.cal-feuille-retour [name="distance_reelle"]', '9');
     await o.p.fill('.cal-feuille-retour .cal-curseur', '4');
     await o.p.click('.cal-feuille-retour .mc-pied .is-principal');
+    await o.p.waitForSelector('.cal-analyse-texte, .cal-analyse .cal-msg'); await o.p.click('.cal-feuille-retour [data-fermer]');
     await o.p.waitForFunction(() => !document.querySelector('.cal-feuille-retour'));
     const p17 = decale.seances.find(x => x.id === 's-plan');
     pb.push(egal([true, 9, true], [p17.faite, p17.distance_reelle_km, decale.seances.some(x => x.id === 'h17')], 'à la main : réalisé saisi, séance Strava gardée hors plan'));
