@@ -217,8 +217,14 @@
     const aire = a => 'M' + (a[0][0] * 1000).toFixed(1) + ',100 L' + a.map(P).join(' L') + ' L' + (a[a.length - 1][0] * 1000).toFixed(1) + ',100 Z';
     const trait = a => 'M' + a.map(P).join(' L');
     const at = (x, y) => 'left:' + (x * 100).toFixed(2) + '%;bottom:' + (y * 100).toFixed(2) + '%';
-    // Jours : « 26 j » ; le jour même, « Aujourd'hui » ; après, « Course courue ». Date courte : sans l'année dans les douze mois.
-    const jours = c => { const n = c.j - auj; return n > 0 ? nf.format(n) + '\u00a0j' : n === 0 ? 'Aujourd\'hui' : 'Course courue'; };
+    // Jours : comme les cartes de Ma saison, des jours entiers jusqu'à l'heure de départ (minuit si elle est inconnue) : « 26 j ».
+    // Dans les dernières 24 heures : « Demain » la veille ; « Aujourd'hui » le jour même, jusqu'au départ (toute la journée si l'heure est inconnue) ;
+    // puis « Course courue ». Date courte : sans l'année dans les douze mois.
+    const avantDepart = c => parseDate(c.date, c.heure) - maintenant;
+    const etat = c => { const ms = avantDepart(c), n = Math.floor(ms / DAY);
+      return n >= 1 ? n : c.j > auj ? 'demain' : ms > 0 || !c.heure ? 'aujourdhui' : 'courue'; };
+    const MOTS = { demain: 'Demain', aujourdhui: 'Aujourd\'hui', courue: 'Course courue' };
+    const jours = c => { const e = etat(c); return typeof e === 'number' ? nf.format(e) + '\u00a0j' : MOTS[e]; };
     const quand = c => (c.approx ? window.mrtFormat.date(c.date.slice(0, 7)) : window.mrtFormat.date(c.date, { annee: c.j - auj <= 365 ? false : undefined }));
     const aVenir = pics.filter(c => c.j >= auj), prochaine = aVenir[0];
     let h = '<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">' +
@@ -238,7 +244,8 @@
     });
     h += '<span class="mrt-pf-avatar" style="' + at(xa, f(xa)) + '">' + COUREUR + '</span>';
     // Lecteurs d'écran : une phrase ; tout le profil ouvre Ma saison.
-    const dire = c => { const n = c.j - auj; return esc(c.nom) + (n > 0 ? ' dans ' + nf.format(n) + ' jour' + (n > 1 ? 's' : '') : n === 0 ? ' aujourd\'hui' : ' courue'); };
+    const dire = c => { const e = etat(c);
+      return esc(c.nom) + (typeof e === 'number' ? ' dans ' + nf.format(e) + ' jour' + (e > 1 ? 's' : '') : e === 'courue' ? ' courue' : e === 'demain' ? ' demain' : ' aujourd\'hui'); };
     return '<a class="mrt-profil" href="' + lien('objectif.html') + '" aria-label="Ma saison : ' + aVenir.map(dire).join(', ') + '.">' + h + '</a>';
   }
   // Noms du profil : de gauche à droite, un nom qui chevauche un nom déjà gardé se masque ; ceux de la prochaine course et du cap passent d'abord.

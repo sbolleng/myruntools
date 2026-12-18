@@ -180,7 +180,8 @@
       const effort = c => (c.distance != null ? Number(c.distance) + (c.dplus != null ? Number(c.dplus) / 100 : 0) : null);
       saison = courses.filter(c => c.id === cap.id || (c.date && (c.statut === 'confirmee' || c.etat === 'courue') && c.etat !== 'abandonnee' &&
         jour(c) >= debut && jour(c) <= jour(cap)))
-        .map(c => ({ nom: c.id === cap.id ? objectif.nom : c.course, date: jour(c), approx: !!c.date_approx, effort: effort(c),
+        .map(c => ({ nom: c.id === cap.id ? objectif.nom : c.course, date: jour(c), approx: !!c.date_approx,
+          heure: !c.date_approx && c.heure ? String(c.heure).slice(0, 5) : null, effort: effort(c),
           objectif: c.role === 'objectif' || c.role === 'objectif_intermediaire', cap: c.id === cap.id }))
         .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.cap ? 1 : b.cap ? -1 : 0));
     }

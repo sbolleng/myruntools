@@ -64,16 +64,26 @@ module.exports = {
       { opt: /is-opt/.test(foret.classes), role: foret.role, date: foret.date, compteur: foret.compteur, lignes: foret.lignes }, 'Trail de la Forêt'));
     pb.push(egal({ obj: true, role: 'Confirmée · Objectif', compteur: '311j', objectif: 'Objectif | Finisher', dossard: 'Inscription | Inscrit · n° 88' },
       { obj: /is-obj/.test(cretes.classes), role: cretes.role, compteur: cretes.compteur, objectif: cretes.lignes[1], dossard: cretes.lignes[2] }, 'Trail des Crêtes'));
-    // Profil de la saison : jours calendaires jusqu'au jour de la course (l'heure de départ ne compte que sur la carte et la page de la course).
-    pb.push(egal([['26 j', '312 j'], 0], await p.evaluate(() => [[...document.querySelectorAll('.mrt-pf-lab b')].map(b => b.textContent.replace(/[\u00a0\u202f]/g, ' ')), document.querySelectorAll('.mrt-hms').length]),
-      'en-tête : les jours du profil (calendaires), plus de compte à la seconde'));
+    // Profil de la saison : comme les cartes, des jours entiers jusqu'à l'heure de départ (Crêtes : 311 j ; Trail du Lac, voir plus bas).
+    pb.push(egal(['311 j', 0], await p.evaluate(() => [document.querySelectorAll('.mrt-pf-lab b')[1].textContent.replace(/[\u00a0\u202f]/g, ' '), document.querySelectorAll('.mrt-hms').length]),
+      'en-tête : les jours du profil, comptés comme sur les cartes, plus de compte à la seconde'));
     // Couleurs (thème bleu et orange) : nom en Texte, date en Texte discret, chiffres du compteur et objectif en Accent (un seul accent) ; libellés à 0,7 rem.
     pb.push(egal({ nom: 'rgb(238, 243, 250)', date: 'rgb(143, 168, 201)', compteur: 'rgb(255, 183, 0)', objectif: 'rgb(255, 183, 0)', libelle: '11.2px', indicateur: 'rgb(238, 243, 250)' },
       await p.evaluate(() => { const c = document.querySelector('.ob-carte'), st = s => getComputedStyle(c.querySelector(s));
         return { nom: st('.ob-nom').color, date: st('.ob-date').color, compteur: st('.ob-cpt-case b').color, objectif: st('.ob-cible').color, libelle: st('.ob-lib').fontSize,
           indicateur: getComputedStyle(document.querySelector('.mrt-stat-val')).color }; }), 'couleurs et libellés'));
     await figer(p, 1000);
-    pb.push(egal(['25j', '26 j'], [(await cartes(p))[0].compteur, (await p.textContent('.mrt-pf-lab b')).replace(/[\u00a0\u202f]/g, ' ')], 'une seconde plus tard : la carte compte jusqu\'au départ, le profil garde ses jours calendaires'));
+    pb.push(egal('25j', (await cartes(p))[0].compteur, 'une seconde plus tard : la carte compte jusqu\'au départ'));
+    // Le Trail du Lac part à 9 h, 26 jours pile après le 20 oct. à 10 h (heure d'été) : page ouverte une minute avant, « 26 j » ; une seconde après, « 25 j ».
+    {
+      const vu = [];
+      for (const ms of [-60000, 1000]) {
+        const o2 = await ouvrir(nav, 'objectif.html', 1200, db, {}, { fuseau: PARIS.fuseau, maintenant: new Date(PARIS.maintenant.getTime() + ms) });
+        vu.push((await o2.p.textContent('.mrt-pf-lab b')).replace(/[\u00a0\u202f]/g, ' '));
+        await o2.ctx.close();
+      }
+      pb.push(egal(['26 j', '25 j'], vu, 'profil : « 26 j » à 9 h 59, « 25 j » une seconde après 10 h, comme la carte'));
+    }
     // Liens : inscription au-dessus du lien de la carte ; pas de site officiel sur la carte ; la carte ouvre la page de la course.
     pb.push(egal([true], await p.evaluate(() => ['.ob-ins.is-ouvert'].map(sel => {
       const a = document.querySelector(sel);
