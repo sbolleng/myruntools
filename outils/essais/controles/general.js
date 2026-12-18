@@ -251,11 +251,13 @@ module.exports = {
     pb.push(egal(['Dernière course Ajouter des modules', 'preferences.html#bloc-menu', 'Calendrier', 0], [(await p.innerText('.ac-liens')).replace(/\s+/g, ' ').trim(), await p.getAttribute('.ac-plus-modules', 'href'),
       (await p.textContent('.ac-aujourdhui .ac-titre a')).trim(), await p.locator('[data-bloc="dicila"], [data-bloc="decouvrir"]').count()],
       'bas de page : « Dernière course › » puis « Ajouter des modules › » (section Menu des Préférences) ; « Calendrier › » dans le titre d\'Aujourd\'hui ; ni D\'ici là ni « Pour aller plus loin »'));
-    pb.push(egal(['Prochaine course', true, 'Trail du Lac', 'dim. 15 nov. · 9 h · Mont-Clair', '24 km · 650 m D+ · 02:45:00', '02:45:00', 0],
-      await p.evaluate(() => { const t = q => document.querySelector(q).textContent.replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
-        return [t('.ac-course .ac-titre'), !!document.querySelector('.ac-course .ac-titre > .mrt-ico'), t('.ac-course-nom'), t('.ac-course-l2'), t('.ac-chiffres'), t('.ac-chiffres .ob-cible'),
-          document.querySelectorAll('.ac-course .ob-cpt, .ac-puis, .ac-course-sous, .ac-course-ins, .ac-course .mt-meteo').length]; }),
-      'carte Prochaine course : titre et chevron, nom, date · heure · lieu, distance · D+ · objectif (en Accent) ; ni chrono, ni « Puis », ni parcours et format ; pas d\'inscription (inscrit) ; pas de météo à 26 jours'));
+    pb.push(egal(['Prochaine course', true, 'Trail du Lac · Le Tour du Lac', 'Mont-Clair · Trail court', ['Date dim. 15 nov. · 9 h', 'Distance 24 km · 650 m D+', 'Objectif 02:45:00'], '02:45:00', 'Space Mono', 0],
+      await p.evaluate(() => { const t = e => e.textContent.replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim(), q = s => document.querySelector(s);
+        return [t(q('.ac-course .ac-titre')), !!q('.ac-course .ac-titre > .mrt-ico'), t(q('.ac-course-nom')), t(q('.ac-course-l2')),
+          [...document.querySelectorAll('.ac-course .ob-ligne')].map(l => t(l.querySelector('.ob-lib')) + ' ' + t(l.lastElementChild)), t(q('.ac-course .ob-cible')),
+          getComputedStyle(q('.ac-course .ob-lib')).fontFamily.split(',')[0].replace(/"/g, ''),
+          document.querySelectorAll('.ac-course .ob-cpt, .ac-puis, .ac-course-sous, .ac-chiffres, .ac-course .ob-role, .ac-course .mt-meteo').length]; }),
+      'carte Prochaine course, comme celles de Ma saison : titre et chevron, nom, lieu · format, lignes à libellé Date, Distance, Objectif (en Accent) ; ni chrono, ni rôle, ni « Puis » ; pas d\'inscription (inscrit) ; pas de météo à 26 jours'));
     pb.push(egal(['Ultra du Plateau · Le 55 Inscription · Inscription ouverte', '0/1'], [(await p.innerText('.ac-jour-ligne:has([data-inscrit])')).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim(), await p.textContent('.ac-compte')],
       'inscriptions à faire : l\'option ouverte depuis le 1er sept., compteur fait / à faire'));
     pb.push(egal([], erreurs, 'Accueil : erreurs JavaScript'));

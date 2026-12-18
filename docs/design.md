@@ -1,6 +1,6 @@
 # Design
 
-Version 0.62 · 18 décembre 2026 · [Retour au sommaire](README.md) · En un coup d'œil sur ordinateur : Aujourd'hui sur toute la largeur, puis une rangée de cartes de même hauteur.
+Version 0.63 · 18 décembre 2026 · [Retour au sommaire](README.md) · Carte Prochaine course d'En un coup d'œil : les lignes à libellé des cartes de Ma saison.
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -174,7 +174,7 @@ Ils reprennent le style du site : rien de nouveau, des éléments déjà présen
 - Titre de bloc : le titre de cadre commun (0,85 rem, 600, Texte) ; à droite, un lien « … → » en 0,75 rem, Texte discret.
 - Un bloc « bientôt » n'est jamais affiché sur la page (annoncé sur une ligne dans les Préférences) ; Dernière course : les libellés des cartes (Space Mono, capitales).
 - **Ajouter des modules** (ordinateur) : un lien commun (`mrt-lien`) en bas de page, après « Dernière course › » ; sur téléphone, la dernière ligne du menu (§ 8).
-- **Prochaine course** : titre de cadre commun, chevron (`mrtIcone.droite`) en Texte discret à droite ; le nom en 1 rem, 600 ; date · heure · lieu en 0,8 rem, Texte discret ; distance · D+ · objectif sur une ligne, Space Mono 0,8 rem, l'objectif en Accent ; 0,2 rem entre les lignes. Toute la carte ouvre la course (§ 11).
+- **Prochaine course** : comme les cartes de Ma saison. Titre de cadre commun, chevron (`mrtIcone.droite`) en Texte discret à droite ; le nom (course · épreuve) en 1 rem, 600 ; lieu · format en 0,8 rem, Texte discret ; puis les lignes à libellé des cartes (`ob-lignes` : Date, Distance, Objectif, Inscription s'il reste à faire ; libellé en Space Mono, capitales, Texte discret ; l'objectif en Accent), 0,55 rem au-dessus. Toute la carte ouvre la course (§ 11).
 - **Ligne Demain** (dans Aujourd'hui) : sous un filet (Bordure), 0,75 rem au-dessus et au-dessous ; « Demain » en libellé, la séance en Texte 0,8 rem, « 7 jours › » à droite.
 - **Météo** (tuile de la carte Prochaine course) : un libellé à gauche (« D'habitude », « Au sommet ») dans une colonne commune, en libellé (Space Mono, capitales, 0,7 rem, Texte discret) ; les valeurs à droite, alignées sur un même bord ; un seul écart de 0,3 rem entre deux lignes, qu'une ligne passe à la ligne ou non (interligne 1,5) ; l'altitude du sommet sous son libellé, en 0,65 rem. La prévision n'a pas de libellé : sa ligne commence dans la colonne des valeurs. Le même écart que la météo de la fiche d'une course (Objectif, § 5.4).
 - **Passage** grand en-tête ↔ barre fine : 0,45 s, ease-out ; la barre part de la hauteur de l'en-tête (5 rem de marge haute et basse), le nom du cap grossi 1,8 fois et en Accent, et se réduit ; l'en-tête part de la hauteur de la barre et se déplie. Aucun passage si l'utilisateur a demandé à réduire les animations.

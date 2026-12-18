@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.55 · 18 décembre 2026 · [Retour au sommaire](README.md) · En un coup d'œil sur ordinateur : Aujourd'hui sur toute la largeur, puis les blocs choisis en une rangée de cartes, dans l'ordre du téléphone.
+Version 0.56 · 18 décembre 2026 · [Retour au sommaire](README.md) · Carte Prochaine course d'En un coup d'œil présentée comme celles de Ma saison : lieu · format, puis des lignes à libellé.
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -202,7 +202,7 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 | Bloc | Contenu | Par défaut |
 | --- | --- | --- |
 | Nutrition | Seulement quand le module Nutrition est au menu : calories (mangé / besoin) et leur jauge sur une ligne, puis protéines, glucides et lipides en petits anneaux, sur une ligne (27, [Nutrition](module-nutrition-specification.md), § 4.7) ; « Détail › » vers la page | Affiché |
-| Prochaine course | Carte de la prochaine course confirmée datée d'aujourd'hui ou plus tard (une course passée sans résultat attend dans Aujourd'hui) ; toute la carte ouvre la course. Titre « Prochaine course » (« Ta course approche » de J-5 au jour de la course, [Logistique](module-logistique-specification.md), § 3.3 ; « C'est aujourd'hui » le jour même), un chevron à droite ; le nom ; date · heure · lieu ; distance · D+ · objectif sur une ligne. Puis, seulement s'il y a lieu : l'inscription s'il reste à faire ; la **tuile météo, à partir de J-15** (la prévision, [Objectif](module-objectif-specification.md), § 5.4 ; avant, « D'habitude » reste sur la page de la course) ; de J-5 au jour de la course, la logistique sur une ligne (logement, transport, matos x / n). Ni chrono (les jours sont sur le profil de la saison), ni « Puis » (le profil montre la suite), ni parcours et format (sur la page de la course) | Affiché |
+| Prochaine course | Carte de la prochaine course confirmée datée d'aujourd'hui ou plus tard (une course passée sans résultat attend dans Aujourd'hui) ; toute la carte ouvre la course. Présentée comme les cartes de Ma saison (18 déc. 2026). Titre « Prochaine course » (« Ta course approche » de J-5 au jour de la course, [Logistique](module-logistique-specification.md), § 3.3 ; « C'est aujourd'hui » le jour même), un chevron à droite ; le nom (course · épreuve) ; lieu · format ; puis des lignes à libellé : Date (jour et heure), Distance (km · D+), Objectif, et Inscription seulement s'il reste quelque chose à faire. Puis, seulement s'il y a lieu : la **tuile météo, à partir de J-15** (la prévision, [Objectif](module-objectif-specification.md), § 5.4 ; avant, « D'habitude » reste sur la page de la course) ; de J-5 au jour de la course, la logistique sur une ligne (logement, transport, matos x / n). Ni chrono (les jours sont sur le profil de la saison), ni rôle, ni miniature du parcours, ni « Puis » (le profil montre la suite) | Affiché |
 | Dernière course | Nom, date, temps (hh:mm:ss) et allure de la dernière course courue ; son nom ouvre son résultat ; lien vers le Palmarès. Non choisi : un lien « Dernière course › » en bas de page (son résultat) | Lien |
 | Pense-bête | Notes perso · bientôt : jamais affiché avant d'être construit (les rappels d'inscription sont dans Aujourd'hui) | — |
 | Premiers pas | Pour un compte neuf, en tête de page, sur toute la largeur, cadre en Accent. Deux étapes numérotées : « Mon profil » (« Compléter » : le profil express, [Mon profil](module-profil-specification.md), § 1) et « Ma première course » (« Ajouter » : la fiche d'ajout d'une course) ; puis une troisième, facultative, « Strava » (« Facultatif : tes séances arrivent d'elles-mêmes. », lien « Connecter Strava › » vers la section Strava de Mon profil, où est le bouton officiel ; [Connexion Strava](module-strava-specification.md), § 2), cochée une fois Strava connecté ; elle ne retient pas le bloc. Une étape faite est cochée ✓, « Fait », sans bouton ; le profil est fait quand le profil express est rempli, la course dès qu'il y a une course (à venir, repérée ou courue). Le bloc disparaît quand les deux étapes sont faites ; ni choisi ni rangé dans les Préférences ; absent d'un site partagé | Affiché tant qu'une étape manque |
@@ -236,10 +236,12 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 │ (9) DEMAIN  Rien de prévu   (10) 7 jours › │
 ├──────────────────────────────────────────┤
 │ (13) Prochaine course                  › │  toute la carte ouvre la course
-│ (14) Trail du Lac                        │
-│ (29) dim. 15 nov. · 9 h · Mont-Clair     │
-│ (35) 24 km · 650 m D+ · 02:45:00         │
-│ (15) Inscription ouverte ↗               │  s'il reste à faire
+│ (14) Trail du Lac · Le Tour du Lac       │
+│ (29) Mont-Clair · Trail court            │
+│ (44) DATE         dim. 15 nov. · 9 h     │
+│ (45) DISTANCE     24 km · 650 m D+       │
+│ (46) OBJECTIF     02:45:00               │
+│ (15) INSCRIPTION  Inscription ouverte    │  s'il reste à faire
 │ (36) ┌ ciel, température, pluie, vent ┐  │  à partir de J-15
 │ (16) Logement ✓ · Transport — · Matériel 3/12 │  de J-5 au jour J
 ├──────────────────────────────────────────┤
@@ -284,14 +286,14 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 | 5–8, 20 | Lignes à cocher | Voir plus haut | Liste | Case `mrt-coche` ; nom en Texte sur une ligne ; dessous « type · état » en petit, Texte discret ; retard en Alerte ; faite : estompée, barrée, en bas |
 | 9, 10 | Demain, lien 7 jours | « Demain · Rien de prévu », « 7 jours › » | Dernière ligne d'Aujourd'hui, sous un filet ; « 7 jours » déplie dessous un jour par ligne (jour en libellé, séances et courses) | « Demain » en libellé, la séance en Texte ; lien `mrt-lien` |
 | 26 | Calendrier | « Calendrier › » | Titre d'Aujourd'hui, à droite | `mrt-lien` |
-| 13–16, 29, 35 | Carte Prochaine course | « Trail du Lac », « dim. 15 nov. · 9 h · Mont-Clair », « 24 km · 650 m D+ · 02:45:00 » | Bloc | Titre de cadre (13) et chevron à droite ; nom (14) 1 rem 600 ; date · heure · lieu (29) en Texte discret 0,8 rem ; chiffres (35) en Space Mono 0,8 rem, l'objectif en Accent ; inscription (15), météo (36) et logistique (16) seulement s'il y a lieu |
+| 13–16, 29, 44–46 | Carte Prochaine course | « Trail du Lac · Le Tour du Lac », « Mont-Clair · Trail court », Date « dim. 15 nov. · 9 h », Distance « 24 km · 650 m D+ », Objectif « 02:45:00 » | Bloc | Comme les cartes de Ma saison : titre de cadre (13) et chevron à droite ; nom (14) 1 rem 600 ; lieu · format (29) en Texte discret 0,8 rem ; lignes à libellé (44 à 46, et 15) : libellé en Space Mono, capitales, Texte discret, valeur en Texte, l'objectif en Accent ; inscription (15), météo (36) et logistique (16) seulement s'il y a lieu |
 | 36, 21–25 | Tuile météo | Ciel, température, pluie, vent ; « Au sommet » | Dans la carte, sous les chiffres, à partir de J-15 | Libellés en colonne (design, § 9) ; toute la tuile ouvre meteoblue |
 | 11, 27 | Bilan nutrition, anneaux | « 350 / 2 117 kcal », « Reste 92 g » | Bloc Nutrition | Chiffre mangé en Accent, jauge de Nutrition ; anneaux de la page Nutrition, 64 px |
 | 17 | Lien | « Dernière course › » (sans son bloc) | Bas de page | `mrt-lien` |
 | 43 | Ajouter des modules | « Ajouter des modules › » | Ordinateur : bas de page, après « Dernière course › » ; téléphone : dernière ligne de la liste du menu | `mrt-lien` ; ligne de menu `mrt-menu-l` |
 | 18, 19 | Barre d'ajout | « Ajouter une séance », « Ajouter un repas » | Téléphone : collée en bas ; ordinateur : en bas à droite du grand en-tête | Secondaire et principal ; sur téléphone, fond de la page, filet Bordure en haut |
 
-Numéros retirés : 28 (« Puis »), 31 (lien du titre de la carte), 32 (parcours et format), 34 (chrono de la carte).
+Numéros retirés : 28 (« Puis »), 31 (lien du titre de la carte), 32 (parcours et format), 34 (chrono de la carte), 35 (ligne des chiffres, remplacée par 44 à 46).
 
 Sur ordinateur (18 déc. 2026) : Aujourd'hui sur toute la largeur, puis les blocs choisis côte à côte, dans l'ordre choisi (le même que sur téléphone), en une rangée de cartes de même hauteur : trois au plus ; deux par ligne jusqu'à 900 px (une troisième prend toute la largeur) ; avec deux cartes, la largeur à parts égales, avec une seule, toute la largeur. La barre d'ajout en bas à droite du grand en-tête.
 

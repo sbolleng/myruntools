@@ -57,21 +57,23 @@
     return url ? '<a class="ob-ins is-ouvert" href="' + esc(url) + '" target="_blank" rel="noopener">Inscription ouverte ' + C.FLECHE + '</a>' : '<span class="ob-ins is-ouvert">Inscription ouverte</span>';
   };
 
-  // Carte de la prochaine course (12 déc. 2026) : titre (13) et chevron, nom (14), date · heure · lieu (29), distance · D+ · objectif (35) ;
-  // puis, s'il y a lieu, l'inscription (15) et la tuile météo (36, à partir de J-15). Ni chrono (les jours sont sur le profil de la saison),
-  // ni « Puis » (le profil montre la suite), ni parcours et format (sur la page de la course). Toute la carte ouvre la course.
+  // Carte de la prochaine course (18 déc. 2026, comme les cartes de Ma saison) : titre (13) et chevron, nom (14), lieu · format (29),
+  // puis des lignes à libellé : Date (44), Distance (45), Objectif (46), Inscription (15) s'il reste quelque chose à faire ;
+  // puis la tuile météo (36, à partir de J-15). Ni chrono (les jours sont sur le profil de la saison), ni rôle, ni miniature. Toute la carte ouvre la course.
   function carteCourse(c, titre) {
-    const C = window.mrtCartes, N = F.nombre;
-    const quand = [c.date_approx ? F.date(c.date.slice(0, 7)) : jourCourt(c.date), c.heure && !c.date_approx ? F.heure(String(c.heure).slice(0, 5)) : '', c.lieu].filter(Boolean).join(' · ');
-    const chiffres = [c.distance != null ? esc(N(c.distance) + ' km') : '', c.dplus != null ? esc(N(c.dplus) + ' m D+') : '',
-      c.objectif ? '<em class="ob-cible">' + esc(c.objectif) + '</em>' : ''].filter(Boolean).join(' · ');
+    const C = window.mrtCartes;
+    const quand = [c.date_approx ? F.date(c.date.slice(0, 7)) : jourCourt(c.date), c.heure && !c.date_approx ? F.heure(String(c.heure).slice(0, 5)) : ''].filter(Boolean).join(' · ');
+    const ligne = (lib, html) => '<div class="ob-ligne"><span class="ob-lib">' + lib + '</span><span class="ob-val">' + html + '</span></div>';
     // L'inscription seulement s'il reste quelque chose à faire (ouverture à renseigner, inscription ouverte…), sans lien : la carte en est un.
     const ins = C.dossardEtat(c) === 'inscrit' ? '' : C.dossardHtml(c, true).replace(/<a [^>]*>/, '<span class="ob-ins is-saisie">').replace('</a>', '</span>');
     const meteo = window.mrtMeteo && !c.date_approx && joursAvant(c.date) <= 15 ? window.mrtMeteo.html(c) : '';
+    const info = C.lieuFormat(c), dist = C.distance(c);
     return '<div class="ac-course"><h2 class="ac-titre"><span>' + esc(titre) + '</span>' + window.mrtIcone.droite + '</h2>' +
-      '<a class="ac-course-l1" href="' + pageCourse(c) + '"><b class="ac-course-nom">' + esc(c.course) + '</b></a>' +
-      '<span class="ac-course-l2">' + esc(quand) + '</span>' + (chiffres ? '<span class="ac-chiffres">' + chiffres + '</span>' : '') +
-      (ins ? '<span class="ac-course-ins">' + ins + '</span>' : '') + meteo + '</div>';
+      '<a class="ac-course-l1" href="' + pageCourse(c) + '"><b class="ac-course-nom">' + esc(window.mrtNomCourse(c)) + '</b></a>' +
+      (info ? '<span class="ac-course-l2">' + esc(info) + '</span>' : '') +
+      '<div class="ob-lignes ac-lignes ac-course-lignes">' + ligne('Date', esc(quand)) + (dist ? ligne('Distance', esc(dist)) : '') +
+      (c.objectif ? ligne('Objectif', '<span class="ob-cible">' + esc(c.objectif) + '</span>') : '') + (ins ? ligne('Inscription', ins) : '') + '</div>' +
+      meteo + '</div>';
   }
 
   const BLOCS = {

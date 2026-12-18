@@ -56,9 +56,9 @@ module.exports = {
     pb.push(egal({ sousChiffres: true, police: 'Space Mono', aligne: true, ecarts: [5, 5] }, await p.evaluate(() => {
       const m = document.querySelector('.ac-course .mt-meteo'), v = [...m.querySelectorAll('.mt-vals')].map(e => Math.round(e.getBoundingClientRect().left));
       const l = [...m.querySelectorAll('.mt-cols > *')].map(e => e.getBoundingClientRect());
-      return { sousChiffres: m.previousElementSibling.classList.contains('ac-chiffres'), police: getComputedStyle(m.querySelector('.mt-lib')).fontFamily.split(',')[0].replace(/"/g, ''),
+      return { sousChiffres: m.previousElementSibling.classList.contains('ac-course-lignes'), police: getComputedStyle(m.querySelector('.mt-lib')).fontFamily.split(',')[0].replace(/"/g, ''),
         aligne: v.length === 2 && v[0] === v[1], ecarts: l.slice(1).map((b, i) => Math.round(b.top - l[i].bottom)) };
-    }), 'tuile : sous les chiffres, libellés en colonne, valeurs alignées, un seul écart entre les lignes'));
+    }), 'tuile : sous les lignes à libellé, libellés en colonne, valeurs alignées, un seul écart entre les lignes'));
     await ctx.close();
     // Le 30 oct. (16 j) : pas encore de tuile.
     ({ p, ctx } = await ouvrir(nav, 'index.html', 390, jeu(), {}, quand('2026-10-30T10:00:00+01:00')));
