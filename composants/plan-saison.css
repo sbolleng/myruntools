@@ -228,9 +228,8 @@
 .ps-sc { display: inline-flex; align-items: baseline; gap: 0.1rem; color: var(--text); } /* lien commun (mrt-lien), le nom en Texte */
 .ps-sc-n { font-weight: 600; }
 .ps-sc:disabled { cursor: default; }
-.ps-sc-plus { display: inline-flex; align-items: center; gap: 0.25rem; } /* lien commun (mrt-lien) */
-.ps-sc-plus .mrt-ico { width: 0.85rem; height: 0.85rem; }
-@media (hover: hover) { .ps-sc:not(:disabled):hover .ps-sc-n, .ps-sc-plus:hover { color: var(--accent); } }
+/* « + Préparatoire » : un ajout, donc le bouton secondaire commun (mrt-btn), comme « + Séance ». */
+@media (hover: hover) { .ps-sc:not(:disabled):hover .ps-sc-n { color: var(--accent); } }
 .ps-sg-ligne { margin: 0; font-size: var(--t-second); color: var(--text); }
 /* (28) Feuille d'une course de la saison. */
 .ps-fc-nom { margin: 0.2rem 0 0; font-size: var(--t-nom); font-weight: 600; color: var(--text); }

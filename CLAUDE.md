@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : audit d'ergonomie, lot 1 (retouches sûres : formats, retraits, titres à 0,85 rem, contrastes) et trois noms tranchés (« Jour d'entraînement », « Bilan de la période », « Calories du jour »).
+- Dernier lot : audit, lot 2a (« + Course », « + Repas », « + Séance » partout, Premiers pas, Finishers en lien, petit rond + discret). Avant : lot 1 et trois noms tranchés.
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
-- Prochaine étape : audit, lot 2 (composants communs, `docs/audit/propositions.md`) ; retour de la testeuse ; Connexion Strava (n° 34) ; FC et plan (n° 22).
+- Prochaine étape : audit, lot 2b (case « Faite » commune, bascule selon la date, zones de toucher de 44 px), puis 2c ; retour de la testeuse ; Connexion Strava (n° 34) ; FC et plan (n° 22).

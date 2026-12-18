@@ -76,8 +76,8 @@
 .cal-v-com { display: inline-block; width: 0.75rem; height: 0.75rem; margin-left: 0.25rem; vertical-align: -0.1em; color: var(--muted); }
 .cal-v-se[draggable="true"] { cursor: grab; }
 .is-cible { outline: 2px dashed var(--accent); outline-offset: -2px; }
-/* « + » : le petit rond commun (mrt-rond is-petit), posé au coin de la case ou au bout de la ligne ; contour et icône en Accent, plein au survol. */
-.mrt-rond.cal-v-plus { position: absolute; color: var(--accent); border-color: var(--accent); }
+/* « + » : le petit rond commun (mrt-rond is-petit), posé au coin de la case ou au bout de la ligne ; en Texte discret comme partout (Ma nutrition), Accent au survol. */
+.mrt-rond.cal-v-plus { position: absolute; }
 
 /* ----- Année : la grille (spécification § 3) ; chaque mois, sa colonne de jours (initiale et numéro) à gauche de ses cases ;
    cases jointives, samedi et dimanche plus foncés, filet sous chaque dimanche ; Plan : fond et liseré aux couleurs des phases ----- */
@@ -173,7 +173,7 @@
   .cal-voisin:hover { color: var(--accent); }
   .cal-a-j:not(.auj):hover { box-shadow: inset 0 0 0 1px var(--text); }
   .cal-v-se-txt:hover, .cal-v-rdv:hover { color: var(--accent); }
-  .cal-v-plus:hover { color: var(--bg); background: var(--accent); }
+  .cal-v-plus:hover { color: var(--accent); border-color: var(--accent); }
   .cal-menu a:hover { background: var(--case); }
 }
 

@@ -136,7 +136,7 @@
         (st.filtre === 'toutes' ? ['confirmee', 'option', 'a_surveiller'].includes(c.statut) : c.statut === 'confirmee'))
         .sort((a, b) => (st.fenetre && dans(a) !== dans(b) ? (dans(a) ? -1 : 1) : a.date < b.date ? -1 : 1));
       return '<div class="pp-tete"><div class="ps-coches">' + pastille('data-filtre', 'confirmees', st.filtre !== 'toutes', 'Confirmées') + pastille('data-filtre', 'toutes', st.filtre === 'toutes', 'Toutes') + '</div>' +
-        (ctx.edition ? '<button type="button" class="ob-ajout mrt-btn is-principal" data-pp="ajouter" title="Ajouter une course"><svg class="ob-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="ob-ajout-long">Ajouter une course</span><span class="ob-ajout-court">Course</span></button>' : '') + '</div>' +
+        (ctx.edition ? '<button type="button" class="ob-ajout mrt-btn is-principal" data-pp="ajouter" title="Ajouter une course" aria-label="Ajouter une course"><svg class="ob-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Course</button>' : '') + '</div>' +
         (sg ? '<p class="pp-note">Conseillée avant ' + esc(o.course) + ' : ' + sg.fenetre.texte + ', du ' + longue(sg.debut) + ' au ' + longue(sg.fin) + '.</p>' : '') +
         (cs.length ? '<div class="ps-groupe-l">' + cs.map(c => { const av = avisPrepa(ctx, c) || {};
           return choix('data-prepa-c', c.id, false, texte('<b>' + esc(c.course) + '</b>' + (roleDe(c) ? ' <span class="pp-role is-discret">' + ROLE[roleDe(c)] + '</span>' : '') +
@@ -155,7 +155,7 @@
     if (k === 'course') {
       const cs = ctx.courses.filter(c => aVenir(c) && (st.filtre === 'toutes' ? ['confirmee', 'option', 'a_surveiller'].includes(c.statut) : c.statut === 'confirmee')).sort((a, b) => (a.date < b.date ? -1 : 1));
       return '<div class="pp-tete"><div class="ps-coches">' + pastille('data-filtre', 'confirmees', st.filtre !== 'toutes', 'Confirmées') + pastille('data-filtre', 'toutes', st.filtre === 'toutes', 'Toutes') + '</div>' +
-        (ctx.edition ? '<button type="button" class="ob-ajout mrt-btn is-principal" data-pp="ajouter" title="Ajouter une course"><svg class="ob-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="ob-ajout-long">Ajouter une course</span><span class="ob-ajout-court">Course</span></button>' : '') + '</div>' +
+        (ctx.edition ? '<button type="button" class="ob-ajout mrt-btn is-principal" data-pp="ajouter" title="Ajouter une course" aria-label="Ajouter une course"><svg class="ob-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Course</button>' : '') + '</div>' +
         (cs.length ? '<div class="ps-groupe-l">' + cs.map(c => choix('data-course', c.id, c.id === st.courseId,
           texte('<b>' + esc(c.course) + '</b>' + (roleDe(c) === 'objectif' && c.statut === 'confirmee' ? ' <span class="pp-role">Objectif</span>' : ''), sousTitre(c)))).join('') + '</div>'
           : '<p class="pp-vide">' + (st.filtre === 'toutes' ? 'Aucune course à venir.' : 'Aucune course confirmée à venir.') + '</p>');

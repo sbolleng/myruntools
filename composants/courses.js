@@ -169,9 +169,9 @@
       (tab ? '<button type="button" class="mrt-rond cs-cols-btn" data-cs="colonnes" aria-expanded="' + !!etat.panneauCols + '" aria-controls="cs-colonnes" aria-label="Ajouter ou retirer des colonnes" title="Ajouter ou retirer des colonnes">' + COLONNES_ICO + '</button>' : '') +
       (actifs ? '<span class="cs-compte" aria-live="polite">' + liste.length + ' sur ' + tous.length + ' course' + (tous.length > 1 ? 's' : '') + '</span>' +
         '<button type="button" class="mrt-lien cs-raz" data-cs="raz">Réinitialiser les filtres</button>' : '') +
-      // Finishers (calendrier des courses en ligne), à côté d'« Ajouter une course » : pour en trouver une.
-      '<a class="mrt-btn cs-finishers" href="https://www.finishers.com/" target="_blank" rel="noopener" title="Chercher une course sur Finishers"><img class="cs-finishers-logo" src="composants/images/finishers.png" alt="" width="18" height="18">Finishers ' + FLECHE + '</a>' +
-      (edition ? '<button type="button" class="ob-ajout mrt-btn is-principal" data-cs="ajouter" title="Ajouter une course">' + PLUS + '<span class="ob-ajout-long">Ajouter une course</span><span class="ob-ajout-court">Course</span></button>' : '') + '</div>' + panneau + panneauCols;
+      // Finishers (calendrier des courses en ligne), à côté d'« + Course » : pour en trouver une.
+      '<a class="mrt-lien cs-finishers" href="https://www.finishers.com/" target="_blank" rel="noopener" title="Chercher une course sur Finishers"><img class="cs-finishers-logo" src="composants/images/finishers.png" alt="" width="18" height="18">Finishers ' + FLECHE + '</a>' +
+      (edition ? '<button type="button" class="ob-ajout mrt-btn is-principal" data-cs="ajouter" title="Ajouter une course" aria-label="Ajouter une course">' + PLUS + 'Course</button>' : '') + '</div>' + panneau + panneauCols;
 
     const redessiner = () => window.renderCourses(el, courses, edition, etat);
 
@@ -191,7 +191,7 @@
         return '<th aria-sort="' + (actif ? (sens === 'desc' ? 'descending' : 'ascending') : 'none') + '"><button type="button" class="mrt-tri" data-col="' + k + '">' + lib + TRI + '</button></th>';
       }).join('') + '</tr></thead><tbody>' +
       liste.map(c => ligneTableau(c, cols)).join('') + '</tbody></table></div></div>';
-    el.innerHTML = haut + (liste.length ? (etat.mode === 'tableau' ? tableau : '<div class="cs-liste">' + html + '</div>') : '<p class="ob-vide cs-vide">' + (actifs ? 'Aucune course ne correspond aux filtres.' : 'Aucune course pour l\'instant : « Ajouter une course » range ici celles qui t\'intéressent, à venir ou déjà courues.') + '</p>');
+    el.innerHTML = haut + (liste.length ? (etat.mode === 'tableau' ? tableau : '<div class="cs-liste">' + html + '</div>') : '<p class="ob-vide cs-vide">' + (actifs ? 'Aucune course ne correspond aux filtres.' : 'Aucune course pour l\'instant : « + Course » range ici celles qui t\'intéressent, à venir ou déjà courues.') + '</p>');
     couperNoms();
 
     const sur = (sel, f) => el.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => f(b)));

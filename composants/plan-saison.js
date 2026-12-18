@@ -147,7 +147,7 @@
       // (5) Seules les courses avant l'Objectif, après « Avant : » (l'Objectif est le titre) ; (6) « + Préparatoire » au bout de la ligne.
       const saison = '<div class="ps-saison"><div class="ps-sc-liste">' + (avant.length ? '<span class="ps-sc-avant">Avant :</span>' : '') +
         avant.map(c => puce(c, roleDe(c) === 'preparatoire' ? 'Préparatoire' : 'Plaisir')).join('') +
-        (ctx.lectureSeule ? '' : '<button type="button" class="mrt-lien ps-sc-plus" data-prepa>' + window.mrtIcone.plus + 'Préparatoire</button>') + '</div>' +
+        (ctx.lectureSeule ? '' : '<button type="button" class="mrt-btn ps-sc-plus" data-prepa title="Ajouter une course Préparatoire" aria-label="Ajouter une course Préparatoire">' + window.mrtIcone.plus + 'Préparatoire</button>') + '</div>' +
         // (25) Réglages du plan, puis (30) le rond « i » : sur la même ligne, tout à droite.
         '<span class="ps-saison-droite">' + reglages + info + '</span></div>';
       let h = '<section class="ob-carte sans-cpt ps-objectif">' +

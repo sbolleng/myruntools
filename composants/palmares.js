@@ -249,7 +249,7 @@
         '<button type="button" class="pv2-rond mrt-rond pv2-cols-btn" data-act="cols" aria-expanded="false" aria-controls="' + uid + '-cols" aria-label="Ajouter ou retirer des colonnes" title="Ajouter ou retirer des colonnes">' + COLONNES + '</button>' +
         '<span class="pv2-count" aria-live="polite" hidden></span>' +
         '<button type="button" class="pv2-clear mrt-lien" data-act="clear" hidden>Réinitialiser les filtres</button>' +
-        (cfg.editable ? '<button type="button" class="pv2-add mrt-btn is-principal" data-act="add" title="Ajouter une course">' + PLUS + '<span class="pv2-add-long">Ajouter une course</span><span class="pv2-add-court">Course</span></button>' : '') +
+        (cfg.editable ? '<button type="button" class="pv2-add mrt-btn is-principal" data-act="add" title="Ajouter une course" aria-label="Ajouter une course">' + PLUS + 'Course</button>' : '') +
       '</div>' +
       '<div class="pv2-panel" id="' + uid + '-filters" hidden></div>' +
       '<div class="pv2-panel pv2-cols" id="' + uid + '-cols" hidden>' +
@@ -326,7 +326,7 @@
         return '<td' + cls + '>' + fmtCell(c, r.v[c.key], r) + rec + '</td>';
       }).join('') + '<td class="pv2-pad">' + (cfg.editable && r.id ? '<button type="button" class="mrt-rond pv2-edit" data-edit="' + esc(r.id) + '" aria-label="Modifier la course" title="Modifier la course">' + window.mrtIcone.crayon + '</button>' : '') + '</td></tr>';
       let body;
-      if (!list.length) body = '<tr><td class="pv2-none" colspan="' + (cols.length + 1) + '">' + (rows.length ? 'Aucune course ne correspond aux filtres.' : 'Aucune course courue pour l\'instant : « Ajouter une course » range ici tes résultats.') + '</td></tr>';
+      if (!list.length) body = '<tr><td class="pv2-none" colspan="' + (cols.length + 1) + '">' + (rows.length ? 'Aucune course ne correspond aux filtres.' : 'Aucune course courue pour l\'instant : « + Course » range ici tes résultats.') + '</td></tr>';
       else if (!state.group) body = list.map(line).join('');
       else {
         // Un groupe par type présent, dans l'ordre de la liste de référence ;

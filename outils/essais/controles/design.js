@@ -285,6 +285,9 @@ module.exports = {
     const tous = [true, true, true, true, true];
     pb.push(egal({ 'bleu-orange': tous, 'vert-rose': tous, 'violet-turquoise': tous, 'blanc-orange': tous, 'noir-orange': tous }, contrastes,
       'contrastes : Alerte, Texte discret (cadre, case du Calendrier et case du week-end), contour des champs, dans les cinq thèmes'));
+    // Audit, lot 2a : le petit rond « + » d'un jour en Texte discret, comme dans Ma nutrition (plus en Accent).
+    pb.push(egal(true, await o.p.evaluate(() => { const b = document.querySelector('.cal-v-plus'), i = document.createElement('i'); i.style.color = 'var(--muted)'; document.body.appendChild(i);
+      return !!b && getComputedStyle(b).color === getComputedStyle(i).color; }), 'petit rond « + » du Calendrier en Texte discret'));
     await o.ctx.close();
     // Audit, lot 1 : un seul titre de cadre (0,85 rem, 600) ; dans les Préférences, une ligne de message vide ne prend aucune place.
     o = await ouvrir(nav, 'preferences.html', 390, db, {}, PARIS);

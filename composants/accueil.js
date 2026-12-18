@@ -158,8 +158,8 @@
   function barreAjout(prefs) {
     const avecNutrition = window.mrtModulesAffiches(prefs).some(m => m.nom === 'Nutrition');
     const plus = window.mrtIcone.plus, N = window.mrtNutrition || {};
-    return '<div class="ac-barre"><button type="button" class="mrt-btn' + (avecNutrition ? '' : ' is-principal') + '" data-rapide="activite">' + plus + 'Ajouter une séance' + (N.PICTO_SEANCE || '') + '</button>' +
-      (avecNutrition ? '<button type="button" class="mrt-btn is-principal" data-rapide="repas">' + plus + 'Ajouter un repas' + (N.PICTO_ASSIETTE || '') + '</button>' : '') + '</div>';
+    return '<div class="ac-barre"><button type="button" class="mrt-btn' + (avecNutrition ? '' : ' is-principal') + '" data-rapide="activite" title="Ajouter une séance" aria-label="Ajouter une séance">' + plus + 'Séance' + (N.PICTO_SEANCE || '') + '</button>' +
+      (avecNutrition ? '<button type="button" class="mrt-btn is-principal" data-rapide="repas" title="Ajouter un repas" aria-label="Ajouter un repas">' + plus + 'Repas' + (N.PICTO_ASSIETTE || '') + '</button>' : '') + '</div>';
   }
 
   // Liens du bas de page : Dernière course (17), quand son bloc n'est pas choisi ; Ajouter des modules (43, ordinateur ; sur téléphone,
@@ -185,7 +185,7 @@
     const fait = !!(nutrition.strava && nutrition.strava.etat === 'connecte');
     return '<li class="ac-pas' + (fait ? ' is-fait' : '') + '" data-pas="strava"><span class="ac-pas-n" aria-hidden="true">' + (fait ? '✓' : 3) + '</span>' +
       '<span class="ac-module"><b>Strava</b><span>Facultatif : tes séances arrivent d\'elles-mêmes.</span></span>' +
-      (fait ? '<span class="ac-pas-fait">Fait</span>' : '<a class="mrt-lien" href="profil.html#connexions">Connecter Strava' + window.mrtIcone.droite + '</a>') + '</li>';
+      (fait ? '<span class="ac-pas-fait">Fait</span>' : '<a class="mrt-btn" href="profil.html#connexions">Connecter Strava</a>') + '</li>';
   };
   const premiers = (courses, nutrition) => {
     if (!nutrition || nutrition.lectureSeule || nutrition.entrainement === undefined || !window.mrtProfil) return '';
@@ -194,11 +194,11 @@
     const etape = (n, cle, nom, aide, fait, bouton) => '<li class="ac-pas' + (fait ? ' is-fait' : '') + '" data-pas="' + cle + '"><span class="ac-pas-n" aria-hidden="true">' + (fait ? '✓' : n) + '</span>' +
       '<span class="ac-module"><b>' + nom + '</b><span>' + aide + '</span></span>' +
       (fait ? '<span class="ac-pas-fait">Fait</span>' : '<button type="button" class="mrt-btn' + (premier(cle) ? ' is-principal' : '') + '" data-premier="' + cle + '">' + bouton + '</button>') + '</li>';
-    // Un seul bouton principal par écran (design, § 1) : celui de la première étape à faire.
+    // Trois étapes de même rang, en bouton secondaire ; un seul principal par écran (design, § 1) : celui de la première étape à faire.
     const premier = cle => cle === (!profil ? 'profil' : 'course');
     return '<section class="ac-bloc ac-premiers" data-bloc="premiers"><h2 class="ac-titre"><span>Premiers pas</span></h2><ol>' +
       etape(1, 'profil', 'Mon profil', 'Quelques questions, pour ton plan et ta nutrition.', profil, 'Compléter') +
-      etape(2, 'course', 'Ma première course', 'Une course à venir, ou déjà courue.', course, 'Ajouter une course') + strava(nutrition) + '</ol></section>';
+      etape(2, 'course', 'Ma première course', 'Une course à venir, ou déjà courue.', course, window.mrtIcone.plus + 'Course') + strava(nutrition) + '</ol></section>';
   };
 
   // ----- Découvrir MyRunTools : chaque module, dans l'ordre où il sert, une phrase et sa case « Au menu » ; jusqu'à « J'ai compris » -----
