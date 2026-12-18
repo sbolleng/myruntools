@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Strava et l'IA (Connexion Strava 0.7 : ce qui vient de Strava part à l'IA, risque accepté ; « Points de vigilance » dans la todo). Avant : profil de la saison, jours comptés comme les cartes de Ma saison (spécification générale 0.54).
-- En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
+- Dernier lot : petites retouches du 18 déc. : bandeau quand une fonction Supabase contient le code d'une autre (`session.js`) ; date du dernier import au menu « Plus » de Strava (Connexion Strava 0.8) ; chevron des boutons Menu qui tourne. Avant : Strava et l'IA (0.7, risque accepté).
+- En suspens : recoller une fois les sept fonctions Supabase (contrôle du nom) ; droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
 - Prochaine étape : retour de la testeuse sur En un coup d'œil, Mon profil et la fenêtre d'une séance ; Connexion Strava (n° 34 : essai réel de la déconnexion) ; FC et plan (n° 22).
