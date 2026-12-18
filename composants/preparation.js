@@ -721,8 +721,8 @@
         if (error) { m.textContent = 'Enregistrement impossible pour l\'instant.'; console.warn(error); return; }
         range = true;
         if (ctx.actualiser) await ctx.actualiser();
-        const sansReel = Object.assign({}, s, champs, { realise_provenance: choisie.realise_provenance || 'export' });
-        if (analysable(s, champs)) analyseDans(voile, ctx, sansReel, fermer); else fermer();
+        const avecReel = Object.assign({}, s, Object.fromEntries(window.mrtAssociation.REALISE.map(k => [k, choisie[k] == null ? null : choisie[k]])), champs, { faite: true, realise_provenance: choisie.realise_provenance || 'export' });
+        if (analysable(s, champs)) analyseDans(voile, ctx, avecReel, fermer); else fermer();
         return;
       }
       // Réalisé : mêmes bornes que dans la fenêtre de la séance ; envoyé s'il y en a un (ou s'il y en avait un).

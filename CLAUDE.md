@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : profil de la saison, jours comptés comme les cartes de Ma saison (jusqu'à l'heure de départ ; spécification générale 0.54). Avant : fenêtre d'une séance refaite (Préparation 3.31, Calendrier 0.44, design 0.61, Mes stats 0.9).
+- Dernier lot : Strava et l'IA (Connexion Strava 0.7 : ce qui vient de Strava part à l'IA, risque accepté ; « Points de vigilance » dans la todo). Avant : profil de la saison, jours comptés comme les cartes de Ma saison (spécification générale 0.54).
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
-- Prochaine étape : retour de la testeuse sur En un coup d'œil, Mon profil et la fenêtre d'une séance ; Connexion Strava (n° 34 : essai réel de l'association, lettre à Strava) ; FC et plan (n° 22).
+- Prochaine étape : retour de la testeuse sur En un coup d'œil, Mon profil et la fenêtre d'une séance ; Connexion Strava (n° 34 : essai réel de la déconnexion) ; FC et plan (n° 22).

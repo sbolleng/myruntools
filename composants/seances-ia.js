@@ -54,7 +54,7 @@
     return x && x.saison ? P.trajectoire(ctx, x.saison) : null;
   }
   const kmTxt = v => Math.round(v * 10) / 10;
-  // Rien de ce qui vient de la connexion Strava ne part à l'IA (docs/module-strava-specification.md, § 7 ; donnees.js, mrtPourIA).
+  // Ce qui part à l'IA passe par mrtPourIA (donnees.js ; docs/module-strava-specification.md, § 7).
   const sansStrava = ctx => (window.mrtPourIA ? Object.assign({}, ctx, { seances: window.mrtPourIA.seances(ctx.seances || []) }) : ctx);
   function contexte(ctx, lundi) {
     ctx = sansStrava(ctx);
@@ -304,7 +304,6 @@
   }
   // Rend { analyse, adapter } (le texte est rangé sur la séance), { reserve } (compte non pilote : rien à dire) ou { message }.
   async function analyser(ctx, s) {
-    if (s && s.origine === 'import' && s.realise_provenance === 'connexion') return { message: 'Les séances reçues de Strava ne sont pas envoyées à l\'IA.' };
     const c = Object.assign({ courses: [], seances: [], semaines: [] }, ctx);
     if (c.profil === undefined) { const { data } = await sb().from('profil_entrainement').select('*'); c.profil = (data && data[0]) || null; }
     const r = await appel({ mode: 'analyse', contexte: contexteAnalyse(c, s, c.profil) });

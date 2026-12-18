@@ -3,7 +3,7 @@
 // Le coureur relie une fois son compte Strava ; ses activités arrivent ensuite d'elles-mêmes. Les jetons ne sont jamais lus
 // ici : les fonctions Supabase « strava-connexion » (échange du code, déconnexion) et « strava-synchro » (lecture chez Strava)
 // les gardent. Une activité reçue suit les règles de l'import de l'export (import-strava.js : pratiques, doublons, séance hors
-// plan), marquée « connexion » pour pouvoir l'effacer (§ 5 bis). Rien de ce qui vient de Strava ne part à l'IA (donnees.js, mrtPourIA).
+// plan), marquée « connexion » pour pouvoir l'effacer (§ 5 bis). Ce qui part à l'IA passe par mrtPourIA (donnees.js).
 //   mrtStrava.ligneHtml({ importer })  bloc de la section Strava (Mon profil), après mrtStrava.lire() ; importer : « Importer un export » au menu Plus
 //   mrtStrava.brancher(el, redessiner)   boutons de la ligne ; traite le retour de Strava (code dans l'adresse)
 //   mrtStrava.lire()                 état de la connexion (null : non connecté ; { etat, derniere_synchro })
