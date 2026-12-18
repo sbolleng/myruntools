@@ -375,7 +375,7 @@
     // (10) Strava : la connexion (strava.js, docs/module-strava-specification.md, § 2) ; l'import de l'export Strava au menu « Plus »
     // (la même feuille que sur Mes stats, § 6). Sans la connexion (strava.js absent) : l'import seul.
     const stravaHtml = () => (window.mrtImport ? '<section class="mrt-section" id="connexions"><h2 class="mrt-section-titre ps-section-t">Strava</h2><div class="ps-groupe-l st-groupe-strava">' +
-      (window.mrtStrava ? window.mrtStrava.ligneHtml({ importer: true }) : '<div class="st-strava"><div class="st-strava-actions"><button type="button" class="mrt-btn" data-import>Importer un export</button></div></div>') + '</div></section>' : '');
+      (window.mrtStrava ? window.mrtStrava.ligneHtml({ importer: true, dernier }) : '<div class="st-strava"><div class="st-strava-actions"><button type="button" class="mrt-btn" data-import>Importer un export</button></div></div>') + '</div></section>' : '');
     const dessiner = () => {
       el.innerHTML = '<div class="mp-cadre">' + stravaHtml() + listeHtml(etat, ouvert) + materielHtml() + '</div>';
       if (window.mrtLogistique) window.mrtLogistique.materiel(el.querySelector('.mp-materiel'), n => {
@@ -383,6 +383,9 @@
         const z = el.querySelector('[data-mm-compte]'); if (z) z.textContent = compteMateriel;
       });
     };
+    // Le bloc Strava seul, redessiné (état, menu Plus avec la date du dernier import).
+    let dernier = null;
+    const stravaMaj = () => { const z = el.querySelector('[data-strava]'); if (z && window.mrtStrava) z.outerHTML = window.mrtStrava.ligneHtml({ importer: true, dernier }); };
     // Le bilan d'un import, sous les boutons de Strava (jusqu'au prochain affichage).
     const annoncer = texte => { const z = el.querySelector('[data-strava]'); if (!z) return; const p = z.querySelector('.st-strava-bilan') || document.createElement('p');
       p.className = 'st-strava-bilan'; p.setAttribute('role', 'status'); p.textContent = texte; if (!p.parentNode) z.querySelector('.st-strava-actions').after(p); };
@@ -393,15 +396,16 @@
         return;
       }
       if (ev.target.closest('[data-import]')) {
-        window.mrtImport.feuille({ id: etat.id, surFin: r => annoncer(window.mrtImport.finTexte(r)) });
+        // Import fini : la date du dernier import relue (menu Plus), puis le bilan sous les boutons.
+        window.mrtImport.feuille({ id: etat.id, surFin: async r => { dernier = (await window.mrtImport.dernierImport()) || null; stravaMaj(); annoncer(window.mrtImport.finTexte(r)); } });
         return;
       }
       const q = ev.target.closest('[data-q]');
       if (q && !justeFermee()) feuille({ etat, question: q.dataset.q, surMaj: dessiner });
     });
-    if (window.mrtStrava && window.mrtImport) await window.mrtStrava.lire();
+    if (window.mrtImport) [dernier] = await Promise.all([window.mrtImport.dernierImport().then(d => d || null), window.mrtStrava ? window.mrtStrava.lire() : null]);
     dessiner();
-    if (window.mrtStrava && window.mrtImport) window.mrtStrava.brancher(el, () => { const z = el.querySelector('[data-strava]'); if (z) z.outerHTML = window.mrtStrava.ligneHtml({ importer: true }); });
+    if (window.mrtStrava && window.mrtImport) window.mrtStrava.brancher(el, stravaMaj);
     if (location.hash) { const z = el.querySelector(location.hash); if (z) z.scrollIntoView(); }
   }
 

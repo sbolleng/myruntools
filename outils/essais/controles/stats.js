@@ -237,6 +237,8 @@ module.exports = {
     o = await ouvrir(nav, 'profil.html', 1200, db, {}, PARIS);
     // Mon profil : « Importer un export » au menu « Plus » de la section Strava ; le bilan sous les boutons.
     await o.p.waitForSelector('[data-strava-plus]');
+    const date = () => o.p.textContent('#st-strava-menu [data-import] small');
+    const avant = await date();
     await o.p.click('[data-strava-plus]'); await o.p.click('#connexions [data-import]');
     await o.p.setInputFiles('.st-import input[type=file]', { name: 'export.zip', mimeType: 'application/zip', buffer: ZIP });
     await o.p.waitForFunction(() => /activit/.test((document.querySelector('.st-bilan') || {}).textContent || ''));
@@ -245,6 +247,7 @@ module.exports = {
     await o.p.waitForFunction(() => /ajout/.test((document.querySelector('#connexions .st-strava-bilan') || {}).textContent || ''));
     pb.push(egal([true, true], [(await o.p.textContent('#connexions .st-strava-bilan')).includes('5 séances hors plan ajoutées'), await o.p.evaluate(() => document.getElementById('st-strava-menu').hidden)],
       'Mon profil : import depuis le menu Plus de Strava, bilan sous les boutons'));
+    pb.push(egal(['Jamais importé', 'Dernier import le 20 oct. 2026'], [avant, await date()], 'Mon profil : la date du dernier import sous « Importer un export », relue après l\'import'));
     pb.push(egal([], o.erreurs, 'Mon profil : erreurs JavaScript'));
     await o.ctx.close();
     return pb;

@@ -4,7 +4,8 @@
 // ici : les fonctions Supabase « strava-connexion » (échange du code, déconnexion) et « strava-synchro » (lecture chez Strava)
 // les gardent. Une activité reçue suit les règles de l'import de l'export (import-strava.js : pratiques, doublons, séance hors
 // plan), marquée « connexion » pour pouvoir l'effacer (§ 5 bis). Rien de ce qui vient de Strava ne part à l'IA (donnees.js, mrtPourIA).
-//   mrtStrava.ligneHtml({ importer })  bloc de la section Strava (Mon profil), après mrtStrava.lire() ; importer : « Importer un export » au menu Plus
+//   mrtStrava.ligneHtml({ importer, dernier })  bloc de la section Strava (Mon profil), après mrtStrava.lire() ; importer : « Importer un export »
+//                                    au menu Plus ; dernier : date du dernier import de l'export (null : jamais), sous ce choix
 //   mrtStrava.brancher(el, redessiner)   boutons de la ligne ; traite le retour de Strava (code dans l'adresse)
 //   mrtStrava.lire()                 état de la connexion (null : non connecté ; { etat, derniere_synchro })
 //   mrtStrava.synchroniser()         → { bilan } | { rien } | { expire } | { panne } | { non }
@@ -187,11 +188,13 @@
   const mentionHtml = () => (etat && etat.etat === 'connecte' ? '<p class="mrt-strava-mention"><img class="mrt-strava-sombre" src="composants/images/strava/powered-by-blanc.svg" alt="Powered by Strava" height="20">' +
     '<img class="mrt-strava-clair" src="composants/images/strava/powered-by-noir.svg" alt="Powered by Strava" height="20"></p>' : '');
   // Le bloc de la section Strava : l'état (11) ; « Synchroniser » ou le bouton officiel (12) ; le menu « Plus » (13), actions rares :
-  // « Importer un export » (o.importer : la page s'en charge, data-import) et « Déconnecter » ; le bilan ; « Powered by Strava » (14).
+  // « Importer un export » (o.importer : la page s'en charge, data-import ; o.dernier : la date du dernier import, null s'il n'y en a
+  // jamais eu, dessous en Texte discret) et « Déconnecter » ; le bilan ; « Powered by Strava » (14).
   function ligneHtml(o) {
     o = o || {};
     const connecte = etat && etat.etat === 'connecte', [titre, detail] = etatTexte();
-    const items = (o.importer ? '<button type="button" class="mrt-menu-l" role="menuitem" data-import>Importer un export</button>' : '') +
+    const dernier = o.dernier === undefined ? '' : '<small>' + (o.dernier ? 'Dernier import le ' + window.mrtFormat.date(String(o.dernier).slice(0, 10)) : 'Jamais importé') + '</small>';
+    const items = (o.importer ? '<button type="button" class="mrt-menu-l" role="menuitem" data-import><span>Importer un export' + dernier + '</span></button>' : '') +
       (etat ? '<button type="button" class="mrt-menu-l" role="menuitem" data-strava-deconnecter>Déconnecter</button>' : '');
     return '<div class="st-strava" data-strava><p class="st-strava-etat" data-strava-etat>' + esc(titre) + '<small' + (etat && etat.etat === 'expire' ? ' class="is-alerte"' : '') + '>' + esc(detail) + '</small></p>' +
       '<div class="st-strava-actions">' + (connecte ? '<button type="button" class="mrt-btn" data-strava-synchro' + (enCours ? ' disabled' : '') + '>' + (enCours ? 'Synchronisation…' : 'Synchroniser') + '</button>' : boutonConnecter()) +
