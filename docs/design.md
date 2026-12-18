@@ -1,6 +1,6 @@
 # Design
 
-Version 0.63 · 18 décembre 2026 · [Retour au sommaire](README.md) · Carte Prochaine course d'En un coup d'œil : les lignes à libellé des cartes de Ma saison.
+Version 0.64 · 18 décembre 2026 · [Retour au sommaire](README.md) · Barre d'ajout d'En un coup d'œil : hors de l'en-tête, en tête du contenu sur ordinateur.
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -108,7 +108,7 @@ Sur la page de démarrage seulement (spécification générale, § 5 bis) ; les 
 
 - **Marges** : 1,5 rem en haut, 2 rem sur les côtés, 1,25 rem en bas ; indicateurs à 1,2 rem sous le titre, profil à 3,2 rem sous les indicateurs (2,6 rem sur téléphone : la place des jours et des noms) ; 1 rem en haut et 0,8 rem sur les côtés sur téléphone. Contenu centré, 960 px de large au plus ; le profil va d'un bord à l'autre de l'écran.
 - **Nom de l'application et engrenage** : en haut à droite, leur haut aligné sur le haut de « Cap sur » (ordinateur ; sur téléphone, l'engrenage est à droite de la barre du menu, § 8). L'engrenage est dessiné en trait fin (1,05 rem), comme les autres icônes : Texte discret, Texte au survol, Accent sur la page des Préférences ; sa zone de toucher déborde sans changer la mise en page.
-- **Ordinateur** : deux colonnes, 2 rem entre elles. À gauche le titre, puis les indicateurs, espacés de 2 rem, 1,5 rem sous le titre, qui passent à la ligne faute de place ; à droite, en haut le nom de l'application et l'engrenage, en bas la barre d'ajout d'En un coup d'œil (« Ajouter une séance », « Ajouter un repas »), alignée à droite, son bas au niveau du bas des indicateurs.
+- **Ordinateur** : deux colonnes, 2 rem entre elles. À gauche le titre, puis les indicateurs, espacés de 2 rem, 1,5 rem sous le titre, qui passent à la ligne faute de place ; à droite, en haut le nom de l'application et l'engrenage. Aucun bouton dans l'en-tête : la barre d'ajout d'En un coup d'œil est dans le contenu (§ 9).
 - **Téléphone** (600 px et moins) : « Cap sur » (Texte discret, 500) et le nom de la course (Accent) sur une ligne, 1,25 rem ; ni nom de l'application ni engrenage (il est dans la barre du menu, § 8) ; les quatre indicateurs (Distance, D+, Date, Objectif) sur une seule rangée, répartis sur la largeur, valeurs en 0,75 rem, libellés en 0,65 rem ; puis le profil.
 - **« Cap sur »** ne se coupe jamais : il tient sur une ligne, le nom de la course dessous.
 - **Filet**, seulement sans profil (aucune course à venir) : barre de 5 px, 1,6 rem sous le contenu (1,1 rem sur téléphone), d'un bord à l'autre de l'écran ; dégradé en bandes qui alterne Accent, Accent atténué (mêlé de Surface 2) et Surface 2, comme un profil de course.
@@ -173,6 +173,7 @@ Ils reprennent le style du site : rien de nouveau, des éléments déjà présen
 - Blocs dans un cadre (Surface, Bordure, coins de 8 px, marges 1 rem × 1,15 rem), écart de 1 rem. Ordinateur : Aujourd'hui sur toute la largeur, puis les autres blocs en une rangée de cartes de même hauteur et de même largeur (trois au plus ; deux par ligne jusqu'à 900 px, une troisième sur toute la largeur) ; téléphone (600 px et moins) : une colonne.
 - Titre de bloc : le titre de cadre commun (0,85 rem, 600, Texte) ; à droite, un lien « … → » en 0,75 rem, Texte discret.
 - Un bloc « bientôt » n'est jamais affiché sur la page (annoncé sur une ligne dans les Préférences) ; Dernière course : les libellés des cartes (Space Mono, capitales).
+- **Barre d'ajout** (ordinateur) : en tête du contenu, sous le menu, avant Aujourd'hui (après les Premiers pas), alignée à droite, 1 rem au-dessus d'Aujourd'hui ; « Ajouter une séance » (secondaire) puis « Ajouter un repas » (principal), écart 0,5 rem. Téléphone : collée en bas de l'écran.
 - **Ajouter des modules** (ordinateur) : un lien commun (`mrt-lien`) en bas de page, après « Dernière course › » ; sur téléphone, la dernière ligne du menu (§ 8).
 - **Prochaine course** : comme les cartes de Ma saison. Titre de cadre commun, chevron (`mrtIcone.droite`) en Texte discret à droite ; le nom (course · épreuve) en 1 rem, 600 ; lieu · format en 0,8 rem, Texte discret ; puis les lignes à libellé des cartes (`ob-lignes` : Date, Distance, Objectif, Inscription s'il reste à faire ; libellé en Space Mono, capitales, Texte discret ; l'objectif en Accent), 0,55 rem au-dessus. Toute la carte ouvre la course (§ 11).
 - **Ligne Demain** (dans Aujourd'hui) : sous un filet (Bordure), 0,75 rem au-dessus et au-dessous ; « Demain » en libellé, la séance en Texte 0,8 rem, « 7 jours › » à droite.

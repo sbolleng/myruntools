@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.56 · 18 décembre 2026 · [Retour au sommaire](README.md) · Carte Prochaine course d'En un coup d'œil présentée comme celles de Ma saison : lieu · format, puis des lignes à libellé.
+Version 0.57 · 18 décembre 2026 · [Retour au sommaire](README.md) · Barre d'ajout d'En un coup d'œil sortie de l'en-tête : sur ordinateur, en tête du contenu, avant Aujourd'hui.
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -127,7 +127,6 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 | Profil de la saison (37) | Le bas de l'en-tête, d'un bord à l'autre de l'écran, à la place du filet : la saison à l'échelle du temps, un sommet par course confirmée, l'avatar à aujourd'hui, le drapeau au sommet du cap, les jours qui restent sur le sommet de la prochaine course et près du drapeau. C'est le seul compte à rebours de l'en-tête (règles : Profil de la saison, plus bas) |
 | Nom de l'application | « MyRunTools », en petites capitales, en haut à droite, à la hauteur du titre ; pas sur téléphone |
 | Engrenage | Dessiné en trait fin, à droite du nom de l'application ; ouvre les Préférences (§ 8) ; en Accent sur la page des Préférences, comme l'onglet de la page ouverte ; sur téléphone, à droite de la barre du menu (§ 5) |
-| Barre d'ajout | Sur En un coup d'œil, sur ordinateur : en bas à droite de l'en-tête, alignée sur le bas des indicateurs (§ 5 bis) |
 | Filet | Barre aux couleurs du thème, seulement quand il n'y a pas de profil (aucune course à venir) : elle ferme alors l'en-tête |
 
 **Barre fine**, sur les pages sans en-tête : « Cap sur » et le nom du cap à gauche, discrets, qui mènent à la page de démarrage ; l'engrenage à droite.
@@ -196,7 +195,7 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 - **Aujourd'hui** : toujours affiché, en tête (décidé le 27 nov. 2026), même sans Nutrition au menu ; sur un site partagé en lecture seule, sans case ni saisie. Une seule liste à cocher, dans cet ordre : la ligne « Jour J » (§ 5 ter) ; les courses confirmées **passées sans résultat** (case vide, « Course », nom en lien, « en retard · date · saisis ton résultat » en Alerte, la plus ancienne en premier ; cocher ouvre la fiche « Marquer comme courue » ; la case reste vide, et la ligne affichée, tant que le résultat n'est pas enregistré) ; la course du jour ; les **inscriptions à faire** ; les séances du jour. Chaque ligne : la case, le nom sur une ligne (coupé au besoin), et dessous, en petit et en Texte discret, « type · état » (« Inscription · Inscription ouverte », « Course à pied · 50 min »). Titre : « Aujourd'hui · sam. 28 nov. », le compteur « fait/à faire » (« 0/3 ») juste après, et le lien « Calendrier › » (26) à droite. Une ligne faite descend en bas de la liste, estompée, barrée. **Demain** (9, 10 ; 12 déc. 2026 : il n'a plus son bloc) : dernière ligne de la liste, sous un filet : « Demain », la première séance ou course du lendemain (ou « Rien de prévu »), et à droite « 7 jours › », qui déplie dessous la synthèse des sept prochains jours (ancien « Cette semaine »).
 - **Inscriptions à faire** (28 nov. 2026) : une course à venir, pas inscrite (`inscrit` faux), **Option ou Confirmée** (une course Repérée reste en veille, dans Les courses), dont l'ouverture des inscriptions est connue au jour près. La ligne apparaît **la veille** de l'ouverture (« Inscription · Ultra Y · ouvre demain à 12 h ») ; le jour même avant l'heure : « ouvre aujourd'hui à 12 h » ; ouverte : « Inscription ouverte ↗ » (l'exception du design, lien vers le site d'inscription s'il est connu). Elle reste jusqu'à l'inscription ou la date de la course. **Cocher** suffit, sans fiche : `inscrit` devient vrai ; une course Option passe en Confirmée, comme « Retenir cette course » ([Objectif](module-objectif-specification.md), § 3.6 pour un groupe d'options).
 - **Séance du jour** : cocher « faite » ouvre la feuille « Effort et sensations » ([Préparation](module-preparation-specification.md), § 5.5), comme partout.
-- **Barre d'ajout** (28 nov. 2026) : collée en bas de l'écran sur téléphone, sous le pouce ; sur ordinateur, en bas à droite du grand en-tête, alignée sur le bas des indicateurs (en haut de la page quand En un coup d'œil n'est pas la page de démarrage). « Ajouter un repas » (principal) et « Ajouter une séance » (secondaire) ; sans Nutrition au menu, « Ajouter une séance » seul, en principal. La séance ouvre le formulaire d'ajout du Calendrier, bascule présélectionnée sur **Faite** (les séances à faire arrivent par la liste du jour) ; le repas ouvre la feuille d'ajout de Nutrition. Absente d'un site partagé et d'un compte sans course ; tant que les Premiers pas sont là, ses deux boutons passent en secondaire (le principal est celui des Premiers pas).
+- **Barre d'ajout** (28 nov. 2026) : collée en bas de l'écran sur téléphone, sous le pouce ; sur ordinateur (18 déc. 2026), dans le contenu et non dans l'en-tête : en tête, sous le menu, juste avant Aujourd'hui (après les Premiers pas s'ils sont là), alignée à droite, qu'En un coup d'œil soit la page de démarrage ou non. « Ajouter un repas » (principal) et « Ajouter une séance » (secondaire) ; sans Nutrition au menu, « Ajouter une séance » seul, en principal. La séance ouvre le formulaire d'ajout du Calendrier, bascule présélectionnée sur **Faite** (les séances à faire arrivent par la liste du jour) ; le repas ouvre la feuille d'ajout de Nutrition. Absente d'un site partagé et d'un compte sans course ; tant que les Premiers pas sont là, ses deux boutons passent en secondaire (le principal est celui des Premiers pas).
 - **En un coup d'œil** : des blocs, Aujourd'hui sur toute la largeur puis une rangée de cartes sur ordinateur, une colonne sur téléphone, choisis et rangés dans les Préférences. Sans aucune course (compte neuf), les Premiers pas et Découvrir MyRunTools sont seuls sur la page ; tous les autres blocs viennent avec la première course :
 
 | Bloc | Contenu | Par défaut |
@@ -261,11 +260,12 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
  (39) Cap sur                                              MYRUNTOOLS ⚙
       Trail des Crêtes
       60 km / 3 500 m D+    28 août 2027    Finisher
-      DISTANCE              DATE            OBJECTIF   (18) [Ajouter une séance] (19) [Ajouter un repas]
+      DISTANCE              DATE            OBJECTIF
                                                                          311 j ⚑
        26 j                         Trail des Gorges · 7 mars       Trail des Crêtes · 28 août
  (37) ─🏃─╱╲─○─╱╲───────────────╱    ╲──────────────────────────────╱    ╲─   d'un bord à l'autre
  (40)       En un coup d'œil · Les courses · Ma saison · Calendrier · Mon palmarès · Mon profil
+                                      (18) [Ajouter une séance] (19) [Ajouter un repas]
       ┌ (3) Aujourd'hui · (1) mar. 20 oct. (4) 0/2          (26) Calendrier › ┐
       │ (5)–(8) lignes à cocher                                               │
       │ (9) Demain  Rien de prévu                              (10) 7 jours › │
@@ -291,11 +291,11 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 | 11, 27 | Bilan nutrition, anneaux | « 350 / 2 117 kcal », « Reste 92 g » | Bloc Nutrition | Chiffre mangé en Accent, jauge de Nutrition ; anneaux de la page Nutrition, 64 px |
 | 17 | Lien | « Dernière course › » (sans son bloc) | Bas de page | `mrt-lien` |
 | 43 | Ajouter des modules | « Ajouter des modules › » | Ordinateur : bas de page, après « Dernière course › » ; téléphone : dernière ligne de la liste du menu | `mrt-lien` ; ligne de menu `mrt-menu-l` |
-| 18, 19 | Barre d'ajout | « Ajouter une séance », « Ajouter un repas » | Téléphone : collée en bas ; ordinateur : en bas à droite du grand en-tête | Secondaire et principal ; sur téléphone, fond de la page, filet Bordure en haut |
+| 18, 19 | Barre d'ajout | « Ajouter une séance », « Ajouter un repas » | Téléphone : collée en bas ; ordinateur : en tête du contenu, avant Aujourd'hui, alignée à droite | Secondaire et principal ; sur téléphone, fond de la page, filet Bordure en haut |
 
 Numéros retirés : 28 (« Puis »), 31 (lien du titre de la carte), 32 (parcours et format), 34 (chrono de la carte), 35 (ligne des chiffres, remplacée par 44 à 46).
 
-Sur ordinateur (18 déc. 2026) : Aujourd'hui sur toute la largeur, puis les blocs choisis côte à côte, dans l'ordre choisi (le même que sur téléphone), en une rangée de cartes de même hauteur : trois au plus ; deux par ligne jusqu'à 900 px (une troisième prend toute la largeur) ; avec deux cartes, la largeur à parts égales, avec une seule, toute la largeur. La barre d'ajout en bas à droite du grand en-tête.
+Sur ordinateur (18 déc. 2026) : Aujourd'hui sur toute la largeur, puis les blocs choisis côte à côte, dans l'ordre choisi (le même que sur téléphone), en une rangée de cartes de même hauteur : trois au plus ; deux par ligne jusqu'à 900 px (une troisième prend toute la largeur) ; avec deux cartes, la largeur à parts égales, avec une seule, toute la largeur. La barre d'ajout en tête du contenu, avant Aujourd'hui.
 
 ## 5 ter. Jour J
 
@@ -480,7 +480,7 @@ Résultats attendus :
 - Découvrir MyRunTools (compte neuf) : sous les Premiers pas ; Courses, Saison, Mon profil, Mon plan, Calendrier, puis « Options » : Palmarès, Nutrition ; cochées : celles du menu par défaut ; Nutrition cochée : son onglet arrive à sa place (après Calendrier) ; Palmarès décoché : son onglet disparaît ; « J'ai compris » : enregistré, le bloc disparaît ; « Revoir la découverte » dans les Préférences le ramène.
 - Des courses, profil incomplet, Strava connecté : seule l'étape du profil reste (course et Strava cochées) ; des courses et le profil express rempli : plus de Premiers pas, « Cap sur ».
 - Plus de ligne « prochaine course » dans l'en-tête, avec ou sans le bloc Prochaine course : ses jours sont sur le profil.
-- Disposition, ordinateur : « MyRunTools » et l'engrenage en haut à droite, à la hauteur de « Cap sur » ; la barre d'ajout en bas à droite, son bas au niveau du bas des indicateurs ; le profil d'un bord à l'autre de l'écran, il touche les onglets. Téléphone : ni nom de l'application ni engrenage dans l'en-tête ; sous le profil, la barre « Menu ▾ » et l'engrenage ; aucune rangée d'onglets.
+- Disposition, ordinateur : « MyRunTools » et l'engrenage en haut à droite, à la hauteur de « Cap sur » ; aucune barre d'ajout dans l'en-tête (elle est en tête du contenu, avant Aujourd'hui, alignée à droite) ; le profil d'un bord à l'autre de l'écran, il touche les onglets. Téléphone : ni nom de l'application ni engrenage dans l'en-tête ; sous le profil, la barre « Menu ▾ » et l'engrenage ; aucune rangée d'onglets.
 - Même objectif sans D+ (42,195 km) : Distance affiche « 42,195 km » seul ; ordinateur : 3 indicateurs ; téléphone : pas d'indicateur D+.
 - Date connue au jour près (30 août 2029) : Date affiche « 30 août 2029 », « 1 045 j » près du drapeau ; départ connu à 5 h : toujours « 1 045 j » (l'heure ne compte que sur la page de la course).
 - Aucune course avant l'objectif : le profil n'a que le sommet du cap.
