@@ -48,6 +48,7 @@
 .st-strava-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
 .st-plus { position: relative; margin-left: auto; }
 .st-plus .mrt-menu { right: 0; top: 100%; }
+.st-plus .mrt-menu-l small { display: block; margin-top: 0.1rem; font-size: var(--t-second); color: var(--muted); } /* date du dernier import, sous « Importer un export » */
 .st-strava-bilan { margin: 0; font-size: var(--t-second); color: var(--text); }
 .st-strava .mrt-strava-mention { margin: 0; }
 /* Bouton officiel de Strava (§ 7 : image non modifiée, 48 px), seule exception au panneau des boutons ; sans l'image, son nom

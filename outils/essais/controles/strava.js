@@ -45,7 +45,8 @@ module.exports = {
     // L'état en deux lignes : etatTxt, la première (« Connecté ») ; detailTxt, la seconde (« Synchronisé le … »).
     const etatTxt = p => p.evaluate(() => document.querySelector('[data-strava-etat]').firstChild.textContent.trim());
     const detailTxt = p => p.evaluate(() => document.querySelector('[data-strava-etat] small').textContent.replace(/\s+/g, ' ').trim());
-    const items = p => p.evaluate(() => [...document.querySelectorAll('#st-strava-menu .mrt-menu-l')].map(b => b.textContent));
+    // Les choix du menu Plus, sans la ligne discrète (date du dernier import).
+    const items = p => p.evaluate(() => [...document.querySelectorAll('#st-strava-menu .mrt-menu-l')].map(b => (b.firstElementChild ? b.firstElementChild.firstChild : b).textContent));
     // « Déconnecter » est au menu « Plus ».
     const deconnecter = async p => { await p.click('[data-strava-plus]'); await p.click('[data-strava-deconnecter]'); };
     const bilan = async p => { await p.waitForSelector('.st-strava-bilan'); return (await p.textContent('.st-strava-bilan')).trim(); };

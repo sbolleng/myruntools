@@ -149,7 +149,7 @@ Ni FC de repos ni FC max (elles servent aux zones et restent dans Mon profil) ; 
 
 ## 6. Import de l'export Strava
 
-**Où** : bouton « Importer » de Mes stats, et « Importer un export » au menu « Plus » de la section **Strava** de Mon profil ([Connexion Strava](module-strava-specification.md), § 2) ; le bilan s'affiche sous ses boutons. Les deux ouvrent la même feuille. Strava non connecté : sous la barre du haut de Mes stats, « Reçois tes séances d'elles-mêmes : Connecter Strava › », vers cette section.
+**Où** : bouton « Importer » de Mes stats, et « Importer un export » au menu « Plus » de la section **Strava** de Mon profil, la date du dernier import dessous ([Connexion Strava](module-strava-specification.md), § 2) ; le bilan s'affiche sous ses boutons. Les deux ouvrent la même feuille. Strava non connecté : sous la barre du haut de Mes stats, « Reçois tes séances d'elles-mêmes : Connecter Strava › », vers cette section.
 
 ```
 ┌ (15) IMPORTER MES ACTIVITÉS ─────────────────────┐

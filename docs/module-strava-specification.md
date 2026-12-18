@@ -1,6 +1,6 @@
 # Connexion Strava · spécification fonctionnelle
 
-Version 0.7 · 18 décembre 2026 · [Retour au sommaire](README.md) · Ce qui vient de Strava est désormais envoyé à l'IA comme le reste (risque accepté, sans attendre l'accord de Strava).
+Version 0.8 · 18 décembre 2026 · [Retour au sommaire](README.md) · Menu « Plus » : la date du dernier import de l'export sous « Importer un export ».
 
 ## 1. Rôle
 
@@ -34,7 +34,7 @@ Section **Strava**, la première de Mon profil (le plus visible : c'est le régl
 | 2 | Connecter | **Bouton officiel de Strava** « Connect with Strava » (§ 7) ; ouvre la page d'autorisation de Strava ; aussi quand la connexion a expiré |
 | 3 | État | Deux lignes : « Connecté », puis « Synchronisé le 20 oct. à 8 h 42 » (formats communs : « 9 h », « 18 h 42 ») ou « Jamais synchronisé » ; « Non connecté », puis l'invitation ; « Connexion expirée », puis « Reconnecte Strava pour recevoir tes séances. » en Alerte |
 | 4 | Synchroniser | Bouton secondaire, à gauche ; « Synchronisation… » pendant l'appel |
-| 5 | Plus | Bouton Menu (design, § 11), à droite : les actions rares, « Importer un export » (la feuille d'import de [Mes stats](module-stats-specification.md), § 6) et, si une connexion existe, « Déconnecter » (confirmation « Déconnecter Strava ? Les séances reçues de Strava perdent leur réalisé ; ce que tu as saisi reste. ») ; un choix, un toucher ailleurs ou Échap le referme |
+| 5 | Plus | Bouton Menu (design, § 11), à droite : les actions rares, « Importer un export » (la feuille d'import de [Mes stats](module-stats-specification.md), § 6 ; dessous, en Texte discret, « Dernier import le 28 nov. 2026 » ou « Jamais importé », relu après chaque import) et, si une connexion existe, « Déconnecter » (confirmation « Déconnecter Strava ? Les séances reçues de Strava perdent leur réalisé ; ce que tu as saisi reste. ») ; un choix, un toucher ailleurs ou Échap le referme |
 | 6 | Bilan | Après une synchronisation ou un import : le même bilan que l'import (nouvelles, ignorées) ; « Rien de nouveau. » sinon |
 | 7 | Mention | « Powered by Strava » (image officielle, 20 px de haut), une fois connecté, dans la section |
 
@@ -125,7 +125,7 @@ Réponse fictive de `strava-synchro` : trois activités, une course de 10,2 km l
 | Essai | Résultat attendu |
 |---|---|
 | Section Strava, non connecté | Première section de Mon profil, titre « Strava » ; « Non connecté » et le bouton officiel ; au menu « Plus », « Importer un export » seul ; pas de « Powered by Strava » |
-| Menu « Plus » | Fermé ; ouvert d'un toucher ; Échap et un toucher ailleurs le referment |
+| Menu « Plus » | Fermé ; ouvert d'un toucher, chevron tourné ; Échap et un toucher ailleurs le referment ; sous « Importer un export » : « Jamais importé », puis « Dernier import le 20 oct. 2026 » après un import |
 | Mes stats et Premiers pas, non connecté | « Connecter Strava › » mène à `profil.html#connexions` |
 | « Connecter » | Ouvre l'adresse d'autorisation de Strava avec la permission de lecture de toutes les activités et un jeton de contrôle |
 | Retour avec un code | `strava-connexion` appelée une fois ; état « Connecté · Synchronisé le 20 oct. à 10 h » ; une synchronisation suit ; « Powered by Strava » (20 px) ; au menu « Plus » : « Importer un export », « Déconnecter » |
