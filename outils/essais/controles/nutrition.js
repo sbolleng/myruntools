@@ -69,7 +69,7 @@ module.exports = {
     pb.push(egal([['PATCH', 'profils', { naissance: '1986-03-15', poids: 70, taille: 175, activite: 'peu' }]], d.ecritures.map(e => [e.methode, e.table, e.corps]), 'enregistrement : seuls les champs de l\'encart'),
       egal(0, await p.locator('.pf-encart').count(), 'encart disparu une fois le profil complet'),
       egal('2 117 kcal', await txt(p, '.nu-kcal'), 'profil A : besoin du jour'),
-      egal('Phase · Entraînement', await txt(p, '.nu-phase'), 'hors saison : Entraînement (la phase du plan n\'est pas affichée)'),
+      egal('Jour d\'entraînement', await txt(p, '.nu-phase'), 'hors saison : Entraînement (la phase du plan n\'est pas affichée)'),
       egal(['Besoin 2 117 kcal', 'Besoin 98–140 g', 'Besoin 265–318 g', 'Besoin 59–82 g'], await p.locator('.nu-jauge-besoin').allTextContents().then(l => l.map(x => x.replace(/\s+/g, ' ').trim())), 'besoin du jour sous chaque jauge'),
       egal(false, await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), 'téléphone : pas de débordement horizontal'),
       egal([], erreurs, 'erreurs JavaScript'));
@@ -111,7 +111,7 @@ module.exports = {
 
     // Phase d'après la course cap (choisie dans les préférences) : J-12, J-2, J-1, puis une course lointaine.
     // Phase : celle du plan de saison (spécification Préparation, § 4) ; Carbo-loading de J-3 à J-2 et Veille à J-1 avant la course confirmée la plus proche.
-    for (const [date, attendu] of [['2026-11-01', 'Phase · Entraînement'], ['2026-10-22', 'Phase · Carbo-loading'], ['2026-10-21', 'Phase · Veille de course'], ['2026-12-20', 'Phase · Entraînement']]) {
+    for (const [date, attendu] of [['2026-11-01', 'Jour d\'entraînement'], ['2026-10-22', 'Carbo-loading'], ['2026-10-21', 'Veille de course'], ['2026-12-20', 'Jour d\'entraînement']]) {
       d = copie(COMPLET);
       const lac = d.courses.find(c => c.course === 'Trail du Lac');
       lac.date = date; lac.prepa_semaines = 12; lac.role = 'objectif'; d.preferences[0].course_cap = lac.id; // un Objectif : sa saison donne la phase
@@ -201,7 +201,7 @@ module.exports = {
     // Carte 1 et jauges au départ.
     let d = base();
     let { p, ctx, erreurs } = await ouvrirN(d);
-    pb.push(egal(['Calculé pour H · 70 kg · 175 cm · peu actif', 'Phase · Entraînement', '2 117 kcal'], [norm(await p.locator('.nu-profil-l').textContent()), norm(await p.locator('.nu-phase').textContent()), await kcal(p)], 'carte du besoin : profil en lecture, phase de Nutrition, besoin'),
+    pb.push(egal(['Calculé pour H · 70 kg · 175 cm · peu actif', 'Jour d\'entraînement', '2 117 kcal'], [norm(await p.locator('.nu-profil-l').textContent()), norm(await p.locator('.nu-phase').textContent()), await kcal(p)], 'carte du besoin : profil en lecture, phase de Nutrition, besoin'),
       egal(['mar. 20 oct.', true, 0], [norm(await p.locator('.nu-jour-t').textContent()), await p.locator('[data-act="lendemain"]').isDisabled(), await p.locator('[data-act="aujourdhui"]').count()], 'sélecteur : le jour, pas de jour suivant, pas de rond « » »'),
       egal(['kcal | sous | 350 | Reste 1 767 kcal | Besoin 2 117 kcal', 'p | sous | 6 g | Reste 92 g | Besoin 98–140 g', 'g | sous | 76 g | Reste 189 g | Besoin 265–318 g', 'l | sous | 1 g | Reste 58 g | Besoin 59–82 g'], await jauges(p), 'anneaux : nom, valeur, reste, besoin'),
       egal(['Petit-déj 90 kcal', 'Midi 260 kcal'], await groupes(p), 'journal : un bloc par repas'),
@@ -560,7 +560,7 @@ module.exports = {
     pb.push(egal('2 657 kcal', await kcal(p), 'sans distance, VMA 15 : facile, 65 % de la VMA'));
     await ctx.close();
 
-    // Bloc d'En un coup d'œil : deuxième, quand Nutrition est dans le menu ; bilan, trois jauges simplifiées sur une ligne, titre et lien « Ma nutrition › ».
+    // Bloc d'En un coup d'œil : deuxième, quand Nutrition est dans le menu ; bilan, trois jauges simplifiées sur une ligne, titre « Calories du jour », lien « Ma nutrition › ».
     d = base(); d.preferences[0].modules = ['En un coup d\'œil', 'Objectif', 'Nutrition'];
     ({ p, ctx } = await ouvrir(nav, 'index.html', 390, d));
     await p.waitForSelector('.nu-ac-bilan');
@@ -570,7 +570,7 @@ module.exports = {
         [norm(await p.locator('.nu-ac-bilan').textContent()), await p.evaluate(() => [...document.querySelectorAll('.nu-ac-anneaux .nu-jauge')].map(j => [j.dataset.jauge, j.dataset.etat, j.querySelector('.nu-anneau-v').textContent, j.querySelector('.nu-jauge-reste').textContent].join('|').replace(/\s+/g, ' ')))], 'Accueil : bilan du jour, puis protéines, glucides, lipides en anneaux avec « Reste »'),
       egal([0, 1], await p.evaluate(() => { const t = [...document.querySelectorAll('.nu-ac-anneaux .nu-jauge')].map(j => Math.round(j.getBoundingClientRect().top)); return [t[2] - t[0], new Set(t).size]; }), 'Accueil : les trois anneaux sur une ligne, téléphone compris'),
       egal(0, await p.locator('[data-bloc="nutrition"] .mrt-pastille').count(), 'Accueil : plus d\'aliments en pastilles'),
-      egal(['Ma nutrition', 'Ma nutrition', 'nutrition.html', false], await p.evaluate(() => { const a = document.querySelector('[data-bloc="nutrition"] .ac-titre a'); return [document.querySelector('[data-bloc="nutrition"] .ac-titre span').textContent, a.textContent, a.getAttribute('href'), a.classList.contains('mrt-btn')]; }), 'Accueil : titre « Ma nutrition », lien de titre au nom de la page (« Ma nutrition › »)'),
+      egal(['Calories du jour', 'Ma nutrition', 'nutrition.html', false], await p.evaluate(() => { const a = document.querySelector('[data-bloc="nutrition"] .ac-titre a'); return [document.querySelector('[data-bloc="nutrition"] .ac-titre span').textContent, a.textContent, a.getAttribute('href'), a.classList.contains('mrt-btn')]; }), 'Accueil : titre « Calories du jour » (le contenu), lien de titre au nom de la page (« Ma nutrition › »)'),
       egal(false, await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), 'Accueil : pas de débordement horizontal'));
     await ctx.close();
     d = base();

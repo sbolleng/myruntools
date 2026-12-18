@@ -37,7 +37,7 @@
 
   // Phases : part des calories en glucides et en lipides (en %).
   const PHASES = {
-    train: { libelle: 'Entraînement', g: [50, 60], l: [25, 35] },
+    train: { libelle: 'Jour d\'entraînement', g: [50, 60], l: [25, 35] },
     prep: { libelle: 'Avant-course', g: [50, 60], l: [25, 35] },
     carbo: { libelle: 'Carbo-loading', g: [65, 75], l: [15, 25] },
     veille: { libelle: 'Veille de course', g: [55, 65], l: [15, 25] }

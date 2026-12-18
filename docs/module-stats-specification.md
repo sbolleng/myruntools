@@ -1,6 +1,6 @@
 # Mes stats · spécification fonctionnelle
 
-Version 0.10 · 18 décembre 2026 · [Retour au sommaire](README.md) · Temps au format commun « 01:56:05 » ; page vide : un seul « Importer », celui de la carte (audit, lot 1).
+Version 0.11 · 18 décembre 2026 · [Retour au sommaire](README.md) · Carte « Progression » renommée « Bilan de la période » (le mot reste au graphique du Palmarès) ; temps au format commun « 01:56:05 » (audit, lot 1).
 
 ## 1. Rôle
 
@@ -49,7 +49,7 @@ Sous chaque graphique (8 à 13) : (18) une ligne d'aide fixe
 | 4 | Meilleurs temps | Distance, temps, allure, date, séance (libellé, km, D+) (§ 3.1) | Tableau |
 | 5 | Temps estimés | 5 km, 10 km, semi-marathon, marathon : temps, allure ; une ligne d'aide dit la base du calcul (§ 3.2) | Tableau |
 | 6 | Allures d'entraînement | Cinq plages : n°, type, allure (§ 3.3) | Tableau |
-| 7 | Progression | Trois tuiles : volume total, D+ cumulé, cadence (écart) (§ 3.4) | Grand chiffre (1,5 rem), libellé `--t-libelle` |
+| 7 | Bilan de la période | Trois tuiles : volume total, D+ cumulé, cadence (écart) (§ 3.4) | Grand chiffre (1,5 rem), libellé `--t-libelle` |
 | 8 | Volume mensuel | Barres, km par mois | Graphique |
 | 9 | D+ mensuel | Barres, m par mois | Graphique |
 | 10 | Allure-effort | Barres, min:s par km-effort ; barre plus haute = plus rapide ; droite de tendance | Graphique |
@@ -109,7 +109,7 @@ D'après la VMA de Mon profil (ou, à défaut, celle qu'on tire du repère d'all
 
 Allures en min:s par km, à la seconde ; « plus lente que » pour la 1, « plus rapide que » pour la 5. Sans VMA ni repère : le même message qu'en § 3.2.
 
-### 3.4 Progression
+### 3.4 Bilan de la période
 
 Trois tuiles sur la période : **Volume total** (km, arrondi à l'unité), **D+ cumulé** (m), **Cadence** : la cadence du dernier mois qui en a une, moins celle du premier (« +2 pas/min »). Une tuile sans donnée affiche « — ».
 
@@ -276,7 +276,7 @@ Résultats attendus :
 - **Allure-effort** : août 5:00 ; sept. 5:00 ; oct. 5:00 /km-effort (la randonnée n'y entre pas).
 - **Cadence** : août 168 ; sept. 166 ; oct. 170. **Efficience cardiaque** : août 750 ; sept. 729 ; oct. 734.
 - **Écart de spécificité** : réel août 10,0 ; sept. 21,4 ; oct. 28,1 m/km ; cible sept. 15,0 ; oct. 20,0 ; nov. 25,0 … avril 2027 50,0 ; étiquette « · 50 m/km » ; sans cet Objectif, graphique masqué.
-- **Progression** : 70 km ; 1 600 m ; +2 pas/min.
+- **Bilan de la période** : 70 km ; 1 600 m ; +2 pas/min.
 - **Meilleurs temps** : 1 km 5:00, 5 km 25:00, 10 km 50:00 (15 oct.) ; 15 km 1:37:30, 20 km 2:10:00 (12 sept.) ; pas de ligne pour le semi, le 30 km ni le marathon ; le tapis n'y est pas.
 - **Temps estimés**, d'après le semi : 5 km 00:25:14 (5:03/km), 10 km 00:52:37 (5:16/km), semi 01:56:05 (5:30/km), marathon 04:02:02 (5:44/km). Sans le semi au Palmarès, d'après la VMA : 00:21:03, 00:44:27, 01:39:17, 03:30:59.
 - **Allures** : 1 plus lente que 5:20 ; 2 de 5:20 à 4:42 ; 3 de 4:42 à 4:21 ; 4 de 4:13 à 3:49 ; 5 plus rapide que 3:49.
