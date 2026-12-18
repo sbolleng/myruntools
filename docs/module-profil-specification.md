@@ -1,6 +1,6 @@
 # Mon profil · spécification fonctionnelle
 
-Version 0.12 · 13 décembre 2026 · [Retour au sommaire](README.md) · Page repensée : Strava en tête, sections repliables (ouvertes s'il manque une réponse), une seule forme de ligne.
+Version 0.13 · 18 décembre 2026 · [Retour au sommaire](README.md) · Section « Mes données » en dernier : l'export de toutes ses données dans un fichier (droit à la portabilité).
 
 ## 1. Rôle
 
@@ -35,6 +35,9 @@ Jeu d'essai, au 20 octobre 2026 (§ 5). La même disposition sur téléphone et 
     │ Renforcement                         mar., jeu. · 1 séance     › │
 (8) › Santé                              Aucune blessure en cours
 (9) › Mon matériel                                 2 équipements
+(15) › Mes données
+    │ Toutes tes données dans un fichier, à garder ou à emporter ailleurs. │
+    │ [Exporter mes données]                                              │
 ```
 
 | N° | Élément | Contenu |
@@ -44,6 +47,7 @@ Jeu d'essai, au 20 octobre 2026 (§ 5). La même disposition sur téléphone et 
 | 4 | Compte | Les obligatoires remplies de la section, « 1 sur 5 », en Accent tant qu'il en manque, en Texte discret ensuite ; Santé n'en a pas : « Aucune blessure en cours » ou « Blessure en cours », en Texte discret |
 | 6 | Repère du Palmarès | La dernière course **courue** sur 10 km, semi-marathon ou marathon (route), de moins de 12 mois, avec un temps (pas d'abandon) ; affiché tant qu'il diffère du repère d'allure saisi ; « Reprendre » en fait le repère d'allure |
 | 9 | Mon matériel | Une ligne par équipement (nom, puis type en Texte discret, chevron commun), « + Ajouter un équipement » sous la liste ; à droite du titre, « 2 équipements » (« 1 équipement », « Aucun équipement ») ; [Logistique](module-logistique-specification.md), § 3.4 |
+| 15 | Mes données | Dernière section, repliée d'office : une phrase en Texte discret et le bouton secondaire « Exporter mes données » ; il télécharge `myruntools-mes-donnees-AAAA-MM-JJ.json` : une liste par table, les seules lignes du coureur (y compris séances, repas, courses, logistique, activités, analyses, partages), la connexion Strava sans ses jetons ; puis « Fichier téléchargé : N lignes. » ou « Export impossible pour l'instant, réessaie plus tard. ». Droit à la portabilité du RGPD (spécification générale, P9) ; sert aussi de sauvegarde personnelle |
 | 10 à 14 | Strava | Première section : état, « Synchroniser » ou le bouton officiel, menu « Plus », « Powered by Strava » ; [Connexion Strava](module-strava-specification.md), § 2 |
 
 **Sections repliables** (page seulement) : le titre de section, le chevron commun à gauche (design, § 1), le compte ou le résumé à droite ; un toucher ouvre ou ferme la liste (déroulé commun). Au premier affichage, une section est **ouverte s'il y manque une réponse obligatoire**, repliée sinon ; Santé et Mon matériel, sans obligatoire, sont repliées ; l'adresse `profil.html#materiel` (ou `#sante`…) ouvre la sienne. Ensuite chaque section garde l'état choisi, même après un enregistrement. Strava ne se replie pas. La feuille Mon profil (Mon plan, Nutrition) garde toutes ses sections dépliées : on l'ouvre pour compléter.
@@ -91,7 +95,8 @@ Jeu d'essai : données fictives du banc d'essai au mardi 20 octobre 2026 ; profi
 - Même taille pour la liste et chaque question sur ordinateur, glissement à l'ouverture et au retour.
 - Ma semaine : mardi, jeudi, samedi ; 3 séances, longue le samedi ; renforcement mardi et jeudi, 1 : « mar., jeu., sam. · 3 séances, longue le samedi », « mar., jeu. · 1 séance » ; 8 refusé.
 - Refus : VMA 35, FC max 250, naissance en 2031, 31 février 1985, pointure 42,3 ; acceptés : FC max 186, FC de repos 52, pointure 42,5, poids 72,4 (virgule), taille 178, activité Peu actif ; mesures écrites dans `profils`, FC max et points fragiles avec le niveau ; « Moi 7 sur 7 » ; Mon plan : « Profil complet. ».
-- Page Mon profil : pas de ligne d'état ; sections « Strava », « Moi 3 sur 7 », « Mon niveau 0 sur 4 », « Ma semaine 0 sur 1 », « Santé », « Mon matériel » ; Moi, Mon niveau et Ma semaine ouvertes, Santé (« Aucune blessure en cours ») et Mon matériel repliées ; chevron commun sur les lignes ; onglet et titre « Mon profil » ; Santé ouverte d'un toucher ; Taille touchée : la question seule, sans « ‹ » ; 181 enregistré : feuille fermée, « Taille | 181 cm », « Moi 4 sur 7 », Santé toujours ouverte ; prénom vide refusé, « Camille » enregistré.
+- Page Mon profil : pas de ligne d'état ; sections « Strava », « Moi 3 sur 7 », « Mon niveau 0 sur 4 », « Ma semaine 0 sur 1 », « Santé », « Mon matériel », « Mes données » ; Moi, Mon niveau et Ma semaine ouvertes, Santé (« Aucune blessure en cours ») et Mon matériel repliées ; chevron commun sur les lignes ; onglet et titre « Mon profil » ; Santé ouverte d'un toucher ; Taille touchée : la question seule, sans « ‹ » ; 181 enregistré : feuille fermée, « Taille | 181 cm », « Moi 4 sur 7 », Santé toujours ouverte ; prénom vide refusé, « Camille » enregistré.
 - Nutrition : « Calculé pour … » ouvre la feuille Mon profil, les mesures en tête ; poids 72,5 et activité Actif : deux écritures, besoin recalculé (2 401 kcal) ; panne : « Enregistrement impossible pour l'instant. », la question reste ouverte.
 - Profil express : voir le jeu d'essai de la [spécification générale](specification-generale.md), § 13 (Premiers pas).
+- Mes données : le fichier `myruntools-mes-donnees-2026-10-20.json` contient les séances du coureur, pas celles d'un autre coureur, et sa connexion Strava.
 - Menu par défaut : six onglets, Mon profil en dernier ; téléphone sans débordement ; site partagé : « Le profil n'est pas partagé. ».

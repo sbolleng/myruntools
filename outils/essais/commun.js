@@ -187,7 +187,7 @@ function meteoSimulee(url, db) {
 // stockage : valeurs posées dans localStorage avant d'ouvrir la page.
 // opts : { fuseau, maintenant } pour un jeu d'essai daté à une heure précise ; { hauteur } pour un téléphone tenu en largeur.
 async function ouvrir(navigateur, page, largeur, db, stockage = {}, opts = {}) {
-  const ctx = await navigateur.newContext({ viewport: { width: largeur, height: opts.hauteur || 900 }, deviceScaleFactor: 2, timezoneId: opts.fuseau,
+  const ctx = await navigateur.newContext({ viewport: { width: largeur, height: opts.hauteur || 900 }, deviceScaleFactor: 2, acceptDownloads: true, timezoneId: opts.fuseau,
     isMobile: !!opts.mobile, hasTouch: !!opts.mobile });
   await ctx.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ body: LIB, contentType: 'application/javascript' }));
   // Sans réseau, polices comprises : sinon leur arrivée, plus ou moins tardive, décale la page d'une fraction de pixel.

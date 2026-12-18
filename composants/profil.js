@@ -358,6 +358,35 @@
     });
   }
 
+  // Export de toutes ses données (droit à la portabilité, RGPD ; Profil, § 2, élément 15) : un fichier JSON, une liste par table,
+  // ses seules lignes (le site partagé rend lisibles celles d'autres coureurs), lues par paquets de 1 000. Les jetons Strava ne sont
+  // jamais lisibles dans le navigateur : la connexion part sans eux. Tables de référence (types, formats) exclues.
+  const EXPORT = [['profils', 'id'], ['preferences', 'utilisateur'], ['profil_entrainement', 'utilisateur'], ['courses', 'utilisateur'], ['logements', 'utilisateur'],
+    ['trajets', 'utilisateur'], ['course_materiel', 'utilisateur'], ['materiel_catalogue', 'utilisateur'], ['equipements', 'utilisateur'], ['plan_semaines', 'utilisateur'],
+    ['seances', 'utilisateur'], ['propositions', 'utilisateur'], ['activites', 'utilisateur'], ['analyses_stats', 'utilisateur'], ['aliments', 'utilisateur'],
+    ['repas_lignes', 'utilisateur'], ['sport_jour', 'utilisateur'], ['partages', 'proprietaire'], ['usage_ia', 'utilisateur'],
+    ['connexions_strava', 'utilisateur', 'utilisateur, athlete_id, permissions, etat, derniere_synchro, cree']];
+  async function exporter(id) {
+    const db = window.mrtSupabase, tables = {};
+    for (const [t, col, champs] of EXPORT) {
+      const lignes = [];
+      for (let de = 0; ; de += 1000) {
+        const { data, error } = await db.from(t).select(champs || '*').eq(col, id).range(de, de + 999);
+        if (error) { if (/does not exist|PGRST205|schema cache/i.test(String(error.message || '') + error.code)) break; throw error; }
+        lignes.push(...(data || []));
+        if (!data || data.length < 1000) break;
+      }
+      tables[t] = lignes;
+    }
+    const jour = new Date(), iso = jour.getFullYear() + '-' + String(jour.getMonth() + 1).padStart(2, '0') + '-' + String(jour.getDate()).padStart(2, '0');
+    const fichier = new Blob([JSON.stringify({ site: 'MyRunTools', exporte_le: jour.toISOString(), tables }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(fichier); a.download = 'myruntools-mes-donnees-' + iso + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    return Object.values(tables).reduce((n, l) => n + l.length, 0);
+  }
+
   // La page : la section Strava en tête, puis les sections repliables (ouvertes d'office s'il y manque une réponse obligatoire),
   // Mon matériel en dernier ; une ligne ouvre sa question dans la feuille ; « Reprendre » range le repère du Palmarès.
   async function page(el, etat) {
@@ -366,7 +395,7 @@
     // L'état ouvert ou fermé de chaque section : d'office au premier affichage, puis celui que le coureur a choisi (gardé à chaque redessin).
     const ouvert = {}, m0 = etat.mesures || {}, e0 = etat.entrainement || {};
     SECTIONS.forEach(([id, , ls]) => { ouvert[id] = ouverteDOffice(ls, m0, e0); });
-    ouvert.materiel = false;
+    ouvert.materiel = false; ouvert.donnees = false;
     const cible = location.hash.slice(1);
     if (cible in ouvert) ouvert[cible] = true;
     el.addEventListener('toggle', ev => { const d = ev.target, sec = d.closest && d.closest('.mp-sec'); if (sec && d.parentElement === sec) ouvert[sec.id] = d.open; }, true);
@@ -376,8 +405,11 @@
     // (la même feuille que sur Mes stats, § 6). Sans la connexion (strava.js absent) : l'import seul.
     const stravaHtml = () => (window.mrtImport ? '<section class="mrt-section" id="connexions"><h2 class="mrt-section-titre ps-section-t">Strava</h2><div class="ps-groupe-l st-groupe-strava">' +
       (window.mrtStrava ? window.mrtStrava.ligneHtml({ importer: true, dernier }) : '<div class="st-strava"><div class="st-strava-actions"><button type="button" class="mrt-btn" data-import>Importer un export</button></div></div>') + '</div></section>' : '');
+    // (15) Mes données : l'export de toutes ses données, en dernier.
+    const donneesHtml = () => sectionRepliable('donnees', 'Mes données', '', ouvert.donnees, '<div class="mp-donnees"><p class="mp-vide">Toutes tes données dans un fichier, à garder ou à emporter ailleurs.</p>' +
+      '<button type="button" class="mrt-btn" data-exporter>Exporter mes données</button><p class="mp-donnees-msg" role="status"></p></div>');
     const dessiner = () => {
-      el.innerHTML = '<div class="mp-cadre">' + stravaHtml() + listeHtml(etat, ouvert) + materielHtml() + '</div>';
+      el.innerHTML = '<div class="mp-cadre">' + stravaHtml() + listeHtml(etat, ouvert) + materielHtml() + donneesHtml() + '</div>';
       if (window.mrtLogistique) window.mrtLogistique.materiel(el.querySelector('.mp-materiel'), n => {
         compteMateriel = !n ? 'Aucun équipement' : n + (n > 1 ? ' équipements' : ' équipement');
         const z = el.querySelector('[data-mm-compte]'); if (z) z.textContent = compteMateriel;
@@ -393,6 +425,15 @@
       if (ev.target.closest('[data-reprendre]')) {
         const sg = duPalmares(etat);
         if (sg && await ranger(etat, 'entrainement', repereDe(sg))) dessiner();
+        return;
+      }
+      const bx = ev.target.closest('[data-exporter]');
+      if (bx) {
+        const msg = el.querySelector('.mp-donnees-msg');
+        bx.disabled = true; msg.textContent = 'Préparation du fichier…';
+        try { const n = await exporter(etat.id); msg.textContent = 'Fichier téléchargé : ' + n + (n > 1 ? ' lignes.' : ' ligne.'); }
+        catch (e) { console.warn(e); msg.textContent = 'Export impossible pour l\'instant, réessaie plus tard.'; }
+        bx.disabled = false;
         return;
       }
       if (ev.target.closest('[data-import]')) {

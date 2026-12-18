@@ -240,7 +240,7 @@ module.exports = {
     o = await ouvrir(nav, 'profil.html', 1200, db, {}, PARIS);
     await o.p.waitForFunction(() => /2 équipements/.test((document.querySelector('#materiel [data-mm-compte]') || {}).textContent || ''));
     pb.push(egal([false, '2 équipements', 'Mon matériel'], await o.p.evaluate(() => [document.querySelector('#materiel details').open, document.querySelector('#materiel [data-mm-compte]').textContent,
-      document.querySelector('.mp-cadre > section:last-child summary .mp-sec-t').textContent.trim()]), 'Mon matériel : en dernier, replié d\'office, le nombre d\'équipements au titre'));
+      document.querySelector('.mp-cadre > section:nth-last-child(2) summary .mp-sec-t').textContent.trim()]), 'Mon matériel : avant Mes données, replié d\'office, le nombre d\'équipements au titre'));
     await o.ctx.close();
     // Kilomètres seulement pour les chaussures ; ajout.
     o = await ouvrirDeplie(nav, 'profil.html#materiel', 1200, db, {}, PARIS);
