@@ -25,7 +25,7 @@
   const classe = c => (c.etat === 'courue' ? 'is-courue' : c.statut === 'confirmee' ? '' : 'is-opt');
 
   // Une carte : statut et date sur la première ligne, le nom dessous, puis « Site officiel » (comme sur la page d'une course).
-  // Toucher la carte ouvre la page de la course, tous les blocs ouverts ; « Site officiel » est un lien à part, grisé quand
+  // Toucher la carte ouvre la page de la course, tous les blocs ouverts ; « Site officiel » est un lien à part, absent quand
   // le site n'est pas renseigné.
   function carte(c) {
     const site = lienSur(c.lien);
@@ -33,9 +33,8 @@
     return '<article class="ob-carte cs-carte ' + classe(c) + '" data-id="' + esc(c.id) + '" tabindex="0" role="button" aria-label="Ouvrir ' + esc(window.mrtNomCourse(c)) + '">' +
       '<span class="ob-role">' + esc(statut(c)) + '</span><span class="ob-date">' + dateCourte(c) + '</span>' +
       '<h3 class="ob-nom">' + nomHtml(c) + '</h3>' +
-      '<p class="cs-bas">' + (site
-        ? '<a class="mrt-lien cs-site" href="' + esc(site) + '" target="_blank" rel="noopener">Site officiel ' + FLECHE + '</a>'
-        : '<span class="cs-site is-off" aria-disabled="true">Site officiel ' + FLECHE + '</span>') + '</p>' +
+      // « Site officiel » seulement s'il y a une adresse : pas de lien mort grisé (audit, B21).
+      (site ? '<p class="cs-bas"><a class="mrt-lien cs-site" href="' + esc(site) + '" target="_blank" rel="noopener">Site officiel ' + FLECHE + '</a></p>' : '') +
       (lieuFormat(c) ? '<p class="ob-info">' + esc(lieuFormat(c)) + '</p>' : '') +
       '<div class="ob-lignes">' + (dist ? ligne('Distance', '<span class="ob-val">' + esc(dist) + '</span>') : '') +
         (c.etat === 'courue' ? '' : ligne('Inscription', dossardHtml(c, true))) + '</div></article>';

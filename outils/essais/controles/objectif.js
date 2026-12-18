@@ -131,7 +131,7 @@ module.exports = {
     let [r, err] = await pageCourse(id(3));
     pb.push(egal({ modale: true, barre: ['modifier', 'fermer'], sur: 'Confirmée · Objectif · Étape 3 sur 6', titre: 'Trail des Gorges', info: 'Trail long · Mont-Clair',
       chiffres: ['45 km | Distance', '2 100 m | D+', '2 100 m | D−', '06:30:00 | Objectif | Sous 6 h 45 dans tous les cas.'],
-      compteur: '137j 22h 30min 00s', fiche: ['Date / heure | dim. 7 mars 2027 · 7 h 30', 'Inscription | Inscrit · n° 1287'], dossards: 1 },
+      compteur: '137j 22h 30min 00s', fiche: ['Date | dim. 7 mars 2027 · 7 h 30', 'Inscription | Inscrit · n° 1287'], dossards: 1 },
       { modale: r.modale, barre: r.barre, sur: r.sur, titre: r.titre, info: r.info, chiffres: r.chiffres, compteur: r.compteur, fiche: r.fiche, dossards: r.dossards },
       'page Trail des Gorges : le lieu sous le titre ; les chiffres en tête de la fiche (distance, D+, D−, objectif et ses précisions) ; puis date, compteur, inscription'));
     pb.push(egal(['À propos de la course', 'Inscription', 'Parcours', 'Préparation', 'Logistique'], r.cellules, 'page Trail des Gorges, textes : À propos de la course, Inscription, Parcours, Préparation, Logistique en dernier'));
@@ -145,10 +145,10 @@ module.exports = {
     pb.push(egal([], err, 'page d\'une course, erreurs JavaScript'));
     [r] = await pageCourse(id(2));
     pb.push(egal({ cellules: ['Inscription', 'Parcours', 'Préparation', 'Logistique'], info: '10 km · Ville-Haute', chiffres: ['10 km | Distance', '40 m | D+', 'Sub 45 min | Objectif'],
-      fiche: ['Date / heure | dim. 13 déc. 2026 · 18 h 30', 'Inscription | Ouvre le 1er nov. 2026'], liens: ['Site officiel'] },
+      fiche: ['Date | dim. 13 déc. 2026 · 18 h 30', 'Inscription | Ouvre le 1er nov. 2026'], liens: ['Site officiel'] },
       { cellules: r.cellules, info: r.info, chiffres: r.chiffres, fiche: r.fiche, liens: r.liens }, 'page Corrida de Noël : ni D− (pas de case vide), ni prix ; Inscription toujours là ; Parcours pour importer un GPX'));
     [r] = await pageCourse(id(5));
-    pb.push(egal({ liens: ['S\'inscrire', 'Site officiel'], insLien: 0, chiffres: ['55 km | Distance', '2 800 m | D+'], fiche: ['Date / heure | sam. 26 juin 2027', 'Inscription | Inscription ouverte'] },
+    pb.push(egal({ liens: ['S\'inscrire', 'Site officiel'], insLien: 0, chiffres: ['55 km | Distance', '2 800 m | D+'], fiche: ['Date | sam. 26 juin 2027', 'Inscription | Inscription ouverte'] },
       { liens: r.liens, insLien: r.insLien, chiffres: r.chiffres, fiche: r.fiche }, 'page Ultra du Plateau : « S\'inscrire » en tête, la ligne Dossard sans lien ; sans objectif, les chiffres de la course seuls'));
     // Jour J : la ligne Résultats en direct ; la veille, rien.
     const jourJ = JSON.parse(JSON.stringify(db));

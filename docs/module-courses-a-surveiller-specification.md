@@ -1,6 +1,6 @@
 # Courses à surveiller · spécification fonctionnelle
 
-Version 0.11 · 21 novembre 2026 · [Retour au sommaire](README.md) · Repasse de cohérence : « Pourquoi cette course », « Site officiel » en lien d'action commun, message d'une liste vide qui dit quoi faire.
+Version 0.12 · 18 décembre 2026 · [Retour au sommaire](README.md) · « Site officiel » absent (plus grisé) quand la course n'a pas d'adresse ; cartes courues un peu moins atténuées en Blanc et orange (audit, lot 1).
 
 ## 1. Rôle
 
@@ -55,7 +55,7 @@ Cartes les moins larges possibles (18 rem au moins), **toutes de la même hauteu
 | 8 | Lieu · format | Mont-Clair · Trail court | Ligne 3 | Texte, Texte discret |
 | — | Distance | 24 km · 650 m D+ | Ligne 4 | Comme Objectif |
 | 11–13 | Inscription | ● Ouvre le 10 janv. 2027 à 12 h | Ligne 5 | Comme Objectif ([§ 3.5](module-objectif-specification.md)) ; absent pour une course courue ; jamais un lien ici |
-| 14 | Site officiel ↗ | | Bas droite | Lien souligné en Texte ; **grisé, sans adresse, quand `lien` n'est pas renseigné** |
+| 14 | Site officiel ↗ | | Bas droite | Lien souligné en Texte ; **absent quand `lien` n'est pas renseigné** |
 | 17 | Titre de mois | NOVEMBRE 2026, DATE À DÉFINIR | Au-dessus de chaque groupe, en cartes | Libellé, Texte discret, filet dessous |
 | 22 | Ajouter | + Ajouter une course | Haut de page, à droite | Bouton principal ; absent en lecture seule |
 | 36 | Finishers | [logo] Finishers ↗ | À gauche d'« Ajouter une course » (à droite sans lui) | Bouton à contour (`mrt-btn`), le logo de Finishers (carré bleu aux coins arrondis, 1,1 rem) devant le nom, lien vers finishers.com dans un nouvel onglet, pour chercher une course ; aussi en lecture seule |

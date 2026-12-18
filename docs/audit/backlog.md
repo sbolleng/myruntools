@@ -15,7 +15,7 @@ Priorités, dans l'ordre demandé : **P1** mutualiser ce que l'utilisateur doit 
 | B07 | Compte à rebours : « 26 j » dans Mon plan, « 25 j » dans Ma saison, l'en-tête et la page de la course (Trail du Lac) : Mon plan compte les jours du calendrier (`plan-saison.js`), les autres pages les jours pleins jusqu'à l'heure du départ | Mon plan | P1 | fort | S | [03](captures/03-ma-saison-tel.png), [04](captures/04-mon-plan-tel.png) |
 | B08 | Format des temps : « 1:56:05 », « 25:00 » (Mes stats) contre « 01:56:05 » (Palmarès, Mon profil) pour la même course | Mes stats | P2 | moyen | S | [09](captures/09-mes-stats-tel.png), [10](captures/10-mon-profil-tel.png) |
 | B09 | Format des dates : « Mardi 20 octobre » (Ma nutrition) contre « mar. 20 oct. » (accueil) | Ma nutrition | P3 | faible | S | [01](captures/01-accueil-tel.png), [02](captures/02-nutrition-tel.png) |
-| B10 | Phase du jour : « Phase · Entraînement » (Ma nutrition) contre « Développement » (Calendrier, Mon plan) le même jour | Ma nutrition | P2 | moyen | S | [02](captures/02-nutrition-tel.png) |
+| B10 | Phase du jour : « Phase · Entraînement » (Ma nutrition) contre « Développement » (Calendrier, Mon plan) le même jour. Correction après lecture du code : la phase de Ma nutrition est la phase **nutritionnelle** (Entraînement, Avant-course, Carbo-loading, Veille de course), pas celle du plan ; la renommer est un choix de vocabulaire, à trancher | Ma nutrition | P2 | moyen | S | [02](captures/02-nutrition-tel.png) |
 | B11 | « Objectif » à quatre sens : rôle, temps visé (« OBJECTIF 02:45:00 »), Objectif principal, « Quel est ton objectif ? » | Ma saison, page d'une course, Préférences, Mon plan | P2 | moyen | M | [03](captures/03-ma-saison-tel.png) |
 | B12 | Inscription en double (ligne « INSCRIPTION » et section « Inscription ») ; « DATE / HEURE » contre « DATE » ; « Inscription · Inscription ouverte » | Page d'une course, En un coup d'œil | P2 | moyen | S | [12](captures/12-page-course-tel.png), [01](captures/01-accueil-tel.png) |
 | B13 | Liens de bloc : « Détail › » contre noms de page (« Calendrier › ») ; titre « Nutrition » contre « Ma nutrition » | En un coup d'œil | P2 | faible | S | [01](captures/01-accueil-tel.png) |
@@ -63,3 +63,9 @@ Priorités, dans l'ordre demandé : **P1** mutualiser ce que l'utilisateur doit 
 | P2 | 22 |
 | P3 | 17 |
 | Total | 48 |
+
+## Suivi
+
+- **Lot 1 (18 déc. 2026), fait** : B07, B08, B09, B12 (en partie : « Date », « Inscription · » de l'accueil), B13, B14, B21, B22, B23, B33, B34, B36, B39.
+- **Reporté** : B12, section « Inscription » en double de la page d'une course (lot 3, avec la fiche) ; B10 (choix de vocabulaire à trancher) ; B48, « Progression » de Mes stats renommée « Volume » (la carte montre aussi la cadence : nom à trancher).
+- **Nouveau, vu au lot 1** : « À renseigner » de Mon profil en Vert et rose, 3,6 (Accent sur une case).

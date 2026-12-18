@@ -80,7 +80,7 @@ module.exports = {
     await p.waitForSelector('.pc-fiche .mt-meteo .mt-l');
     const libs = await p.evaluate(() => [...document.querySelectorAll('.pc-fiche > .ob-ligne > .ob-lib')].map(x => x.textContent.trim()));
     pb.push(egal([true, true, 0, false, ['9 h [Couvert]4° [Pluie]10 % [Vent]20 km/h', '10 h [Couvert]4° [Pluie]40 % [Vent]20 km/h', '11 h [Couvert]4° [Pluie]10 % [Vent]20 km/h'], 1],
-      [libs.indexOf('Départ dans') === libs.indexOf('Date / heure') + 1, libs.indexOf('Météo') === libs.indexOf('Départ dans') + 1, await p.locator('.pc-fiche .mt-titre').count(), await p.evaluate(() => document.querySelector('.mt-heures').open),
+      [libs.indexOf('Départ dans') === libs.indexOf('Date') + 1, libs.indexOf('Météo') === libs.indexOf('Départ dans') + 1, await p.locator('.pc-fiche .mt-titre').count(), await p.evaluate(() => document.querySelector('.mt-heures').open),
         await heures(p), await p.locator('.pc-fiche .mt-rond').count()],
       'fiche : « Météo » sous la date et « Départ dans », sans titre ; « Heure par heure » repliée, une ligne par heure de la course'));
     pb.push(egal([['Au sommet (1 450 m) −3° [Vent]45 km/h'], true, true], [await lu('.pc-fiche p.mt-sommet')(p),

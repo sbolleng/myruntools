@@ -20,9 +20,7 @@
   const arrondi = x => Math.round(x * 10) / 10;
   const nombre = t => parseFloat(String(t == null ? '' : t).trim().replace(',', '.'));
   const ERREUR = 'Enregistrement impossible pour l\'instant.';
-  const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-  const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-  const titreJour = s => { const d = parse(s); return JOURS[d.getDay()] + ' ' + (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + MOIS[d.getMonth()]; };
+  const titreJour = s => window.mrtFormat.date(s, { semaine: true, annee: false }); // « mar. 20 oct. » : la date courte commune (design, § 1, Formats)
   // Tolérance autour du besoin en calories : la jauge est « dans la cible » de 100 à 110 % du besoin.
   const TOLERANCE_KCAL = 1.1;
   const OFF = 'https://world.openfoodfacts.org/cgi/search.pl';
@@ -218,7 +216,8 @@
 
   // Pictos des cases Activité et Repas : dessinés en trait fin, comme les icônes du site.
   const picto = d => '<svg class="nu-tuile-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const PICTO_HALTERE = picto('M3 10v4M6 7.5v9M18 7.5v9M21 10v4M6 12h12');
+  // Séance : un chronomètre, neutre (course, vélo, renforcement…), au lieu d'un haltère qui ne disait que le renforcement.
+  const PICTO_SEANCE = picto('M12 6.5a7 7 0 1 1 0 14a7 7 0 1 1 0-14M12 13.5V10M9.8 3h4.4M12 3v3.5M18 7l1.3-1.3');
   const PICTO_ASSIETTE = picto('M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M12 4.5a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15M2.5 4v6.5M1.5 4v3.5h2V4M2.5 10.5v9.5M21.5 4c-1.4 1.4-1.6 4.5-1.6 6.5h1.6v9.5');
 
   // ----- Jauges en anneau -----
@@ -274,7 +273,7 @@
     // ----- Carte du besoin : le jour, le besoin, la phase, le profil du calcul, les jauges, puis Activité et Repas -----
     function htmlProfil() {
       const p = ctx.profil, act = (B.ACTIVITES[p.activite].libelle || '').split(' · ')[0].toLowerCase();
-      return [p.sexe === 'femme' ? 'F' : 'H', virgule(Number(p.poids)) + ' kg', p.taille + ' cm', act].join(' · ') + ' ›';
+      return [p.sexe === 'femme' ? 'F' : 'H', virgule(Number(p.poids)) + ' kg', p.taille + ' cm', act].join(' · ');
     }
 
     function htmlBesoin() {
@@ -286,10 +285,10 @@
         '<button type="button" class="mrt-rond" data-act="lendemain" aria-label="Jour suivant"' + (estAuj ? ' disabled' : '') + '>' + mrtIcone.droite + '</button>' +
         (estAuj ? '<span class="nu-jour-cale" aria-hidden="true"></span>' : '<button type="button" class="mrt-rond" data-act="aujourdhui" aria-label="Aujourd\'hui" title="Aujourd\'hui">' + AUJ + '</button>') + '</div>' +
         '<p class="nu-kcal"><span class="nu-kcal-val"></span> kcal</p><p class="nu-phase"></p>' +
-        '<p class="nu-calcule"><button type="button" class="mrt-lien nu-profil-l" data-act="profil">Calculé pour ' + esc(htmlProfil()) + '</button></p>' +
+        '<p class="nu-calcule"><button type="button" class="mrt-lien nu-profil-l" data-act="profil">Calculé pour ' + esc(htmlProfil()) + mrtIcone.droite + '</button></p>' +
         '<div class="nu-anneaux"></div>' +
         '<div class="nu-tuiles"><button type="button" class="nu-tuile mrt-btn is-principal" data-act="ajout-repas" title="Ajouter un repas">' + mrtIcone.plus + '<span class="nu-tuile-l">Repas</span>' + PICTO_ASSIETTE + '</button>' +
-        '<button type="button" class="nu-tuile mrt-btn" data-act="activite" title="Ajouter une séance">' + mrtIcone.plus + '<span class="nu-tuile-l">Séance</span>' + PICTO_HALTERE + '</button></div>';
+        '<button type="button" class="nu-tuile mrt-btn" data-act="activite" title="Ajouter une séance">' + mrtIcone.plus + '<span class="nu-tuile-l">Séance</span>' + PICTO_SEANCE + '</button></div>';
     }
     function htmlJauges(r) {
       return jauge('kcal', 'Calories', total(S.lignes, 'kcal'), r.kcal, r.kcal * TOLERANCE_KCAL, 'kcal', n0(r.kcal)) +
@@ -858,5 +857,5 @@
       '<div class="nu-ac-anneaux">' + anneau('p', 'Protéines', r.proteines) + anneau('g', 'Glucides', r.glucides) + anneau('l', 'Lipides', r.lipides) + '</div>';
   };
 
-  window.mrtNutrition = { phaseDuJour, chercherChezMoi, repasDe, activiteDuJour, PICTO_HALTERE, PICTO_ASSIETTE };
+  window.mrtNutrition = { phaseDuJour, chercherChezMoi, repasDe, activiteDuJour, PICTO_SEANCE, PICTO_ASSIETTE };
 })();

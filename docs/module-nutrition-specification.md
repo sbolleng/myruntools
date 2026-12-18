@@ -1,6 +1,6 @@
 # Nutrition · spécification fonctionnelle
 
-Version 1.60 · 12 décembre 2026 · [Retour au sommaire](README.md) · Étape 2 de l'ajout refaite : l'unité choisie d'emblée en pastille, poids de référence compris, unité créée en ligne (§ 4.8).
+Version 1.61 · 18 décembre 2026 · [Retour au sommaire](README.md) · Dates au format court commun (« mar. 20 oct. »), flèche dessinée après « Calculé pour », chronomètre sur « + Séance », bloc d'accueil « Ma nutrition › » (audit, lot 1).
 
 ## 1. Rôle
 
@@ -107,7 +107,7 @@ Numéros stables : 1 à 19 ceux de la première version (6 à 13 et 2 retirés),
 | 33 | Retour à aujourd'hui | Rond « » » | À droite de « › », sur un autre jour seulement (une cale à gauche garde le jour centré) | `mrt-rond` |
 | 34 | Séances du Calendrier | « Au calendrier : Gainage 30 min · Footing 1 h 15 · Reprendre » | Sous le 23, s'il y a des séances ce jour-là | Texte discret, `mrt-lien` |
 | 35 | Mes aliments | Aliments de l'utilisateur qui répondent à la recherche | Au-dessus des produits (31) | Comme une ligne d'aliment ; sous-titres « Mes aliments » et « Produits » en libellé |
-| 45 | Bouton Séance | « + Séance » et l'haltère (toujours, comme le bouton Repas ; la séance saisie est dans le journal) | Sous les anneaux, à droite du 46 | Le bouton secondaire (`mrt-btn`), marges serrées et contenu plus gros, picto à droite du libellé ; ouvre la feuille Activité |
+| 45 | Bouton Séance | « + Séance » et un chronomètre (toujours, comme le bouton Repas ; la séance saisie est dans le journal) | Sous les anneaux, à droite du 46 | Le bouton secondaire (`mrt-btn`), marges serrées et contenu plus gros, picto à droite du libellé ; ouvre la feuille Activité |
 | 46 | Bouton Repas | « + Repas » et l'assiette | Sous les anneaux, à gauche | Le bouton principal (`mrt-btn is-principal`), un seul par écran (design, § 11) ; ouvre la feuille d'ajout, repas d'après l'heure |
 | 47 | Feuilles | « Ajouter un aliment », « Ajouter une séance » | Par-dessus la page | Feuille de saisie rapide (design) : 30 × 40 rem sur ordinateur, plein écran sur téléphone, de la même taille d'un écran à l'autre, contenu qui glisse ; croix ronde, « ‹ » sur un deuxième écran, titre en libellé ; bouton qui valide collé en bas ; jamais de bouton « Fermer » |
 | 49 | Section Activité | « ACTIVITÉ » et son « + » | En fin de journal, après Soir, détachée des repas (un espace et un filet plein de 2 px avant elle) | Le « + » ouvre la saisie d'une séance (feuille) |
@@ -195,7 +195,7 @@ Un seul formulaire, à deux endroits ; le module Profil complet viendra plus tar
 Bloc de la page, après Demain. Revu le 10 nov. 2026 (gardé le 28 nov. 2026 après un essai en texte) : protéines, glucides et lipides en petits anneaux, comme sur la page.
 
 ```
-┌ Nutrition                               (43) Détail → ┐
+┌ Ma nutrition                      (43) Ma nutrition › ┐
 │ (40) 350 / 2 117 kcal                                 │
 │      ▓▓▓▓░░░░░░░░░░░░░░                               │
 │ (44)  PROTÉINES      GLUCIDES       LIPIDES           │
@@ -207,7 +207,7 @@ Bloc de la page, après Demain. Revu le 10 nov. 2026 (gardé le 28 nov. 2026 apr
 | N° | Élément | Règle |
 | --- | --- | --- |
 | 40 | Bilan du jour | Calories mangées / besoin du jour (sport du jour compris), avec une barre ; chiffre et barre en rouge au-delà de 110 % du besoin. |
-| 43 | Détail → | Lien de titre commun, comme « Feuille de route → » (0,8 rem, Texte discret), vers la page Nutrition. |
+| 43 | Ma nutrition › | Lien de titre commun, au nom de la page d'arrivée, comme « Ma saison › » (0,8 rem, Texte discret), vers la page Nutrition. |
 | 44 | Anneaux | Protéines, glucides, lipides : les anneaux de la page en petit (64 px), nom, valeur, « Reste … » (ou « Dans la cible », « Dépassé de … ») ; les trois sur une ligne, téléphone compris. |
 
 - Le bloc n'apparaît que si le module Nutrition est dans le menu de l'utilisateur ; il se range et se décoche dans les Préférences comme les autres blocs.
@@ -312,7 +312,7 @@ Date figée au 20 octobre 2026. Profils fictifs.
 | Encart rempli (15 mars 1986, 70 kg, 175 cm, peu actif) | Une écriture avec ces quatre champs ; l'encart disparaît ; « 2 117 kcal aujourd'hui », « Phase · Entraînement » (aucun plan), besoins 2 117 kcal, 98–140 g, 265–318 g, 59–82 g |
 | Profil complet, « Modifier » (20) | Fenêtre avec les cinq champs remplis ; « Annuler » ne range rien ; poids « 72,5 » et activité « actif » : une écriture à cinq champs, besoin 2 401 kcal |
 | Écriture en panne | « Enregistrement impossible pour l'instant. », fenêtre ouverte |
-| Profil A, plan de 12 semaines du Trail du Lac | Carte 1 : « Homme · 40 ans · 70 kg · 175 cm · Peu actif », « Phase · Entraînement », « 2 117 kcal aujourd'hui » ; titre des jauges « Mardi 20 octobre » ; ni mention ni fourchettes en texte |
+| Profil A, plan de 12 semaines du Trail du Lac | Carte 1 : « Homme · 40 ans · 70 kg · 175 cm · Peu actif », « Phase · Entraînement », « 2 117 kcal aujourd'hui » ; titre des jauges « mar. 20 oct. » ; ni mention ni fourchettes en texte |
 | Journal du jour : riz cuit 200 g au midi (260 kcal), banane au petit-déj (90 kcal) | Blocs « Petit-déj 90 kcal » et « Midi 260 kcal » ; « Riz cuit · 200 g » ; anneaux : 350, Reste 1 767 kcal, Besoin 2 117 kcal ; 6 g, Reste 92 g, Besoin 98–140 g ; 76 g, Reste 189 g, Besoin 265–318 g ; 1 g, Reste 58 g, Besoin 59–82 g |
 | Banane à 2 portions (étape 2) | Une seule pastille « portion » ; bouton « Ajouter · 180 kcal », sans aperçu des macros ni libellés ; riz cuit à 200 g saisi au clavier : « Ajouter · 260 kcal » |
 | Sources dans l'ordre Récents, Favoris, + Aliment libre ; toucher la banane, puis « ‹ » | Étape 2 : la banane seule, sans recherche ni listes, « ‹ » visible ; « ‹ » : retour aux listes |
@@ -328,7 +328,7 @@ Date figée au 20 octobre 2026. Profils fictifs.
 | Heure de la page : 7 h, 20 h | Repas proposé : petit-déj, soir |
 | Journal à 2 200 kcal, 100 g, 300 g, 90 g de lipides ; puis 3 000 kcal, 150 g, 400 g, 60 g | « Dans la cible » ×3, lipides « Dépassé de 8 g » ; puis « Dépassé de 671 kcal », « de 10 g », « de 82 g », lipides « Dans la cible » |
 | Aucun aliment ni ligne | Feuille d'ajout : « + Aliment libre » d'office ; « Aucun favori. » ; « Aucun aliment récent. » |
-| Sélecteur : aujourd'hui (20 oct.), puis (‹) | Pas de jour suivant ni de rond « » » ; « Lundi 19 octobre » : journal vide, calories 0, Reste 2 117 kcal, (›) et « » » proposés ; banane ajoutée : ligne du 19 octobre ; « » » : retour au journal du 20 |
+| Sélecteur : aujourd'hui (20 oct.), puis (‹) | Pas de jour suivant ni de rond « » » ; « lun. 19 oct. » : journal vide, calories 0, Reste 2 117 kcal, (›) et « » » proposés ; banane ajoutée : ligne du 19 octobre ; « » » : retour au journal du 20 |
 | Recherche « oeufs » | « Mes aliments » : « Œuf · 1 pièce · 140 kcal » ; recherche « riz » : « Riz cuit » au-dessus des produits |
 | Séances du 20 octobre : Renfo « Gainage 30 min », Run « Footing 1 h 15 » | « Au calendrier : Gainage 30 min · Footing 1 h 15 Reprendre » ; « Reprendre » : musculation 0,5 h (comptée : 2 222 kcal), footing 1,25 h sans allure (non compté) ; seule la musculation est rangée |
 | Accueil, Nutrition au menu | Deuxième bloc ; « 350 / 2 117 kcal » ; anneaux « 6 g · Reste 92 g », « 76 g · Reste 189 g », « 1 g · Reste 58 g », sur une ligne à 390 px ; « Détail → », lien de titre commun ; pas de débordement |
@@ -339,10 +339,10 @@ Date figée au 20 octobre 2026. Profils fictifs.
 | Relais en service, frappe « yaourt fr » | Aucun appel avant la pause ; après une demi-seconde, un appel ({ q : « yaourt fr » }) ; le champ reste en place |
 | Moteur de secours, « yaourt na » (réponse : « NA · Borges », « Yaourt nature · Marque F ») | Seul « Yaourt nature · Marque F » reste |
 | Relais absent, ancien moteur saturé deux fois | Deux appels à l'ancien moteur, puis « Open Food Facts est saturé, réessaie dans un instant. » |
-| Page, profil A | « Calculé pour H · 70 kg · 175 cm · peu actif › » ; boutons « + Séance » et « + Repas » ; ni recherche ni sport sur la page ; pas de bouton « Modifier » |
-| Case Repas | Feuille « Ajouter un aliment · Mardi 20 octobre » ; banane ajoutée : la feuille reste ouverte, sans message |
+| Page, profil A | « Calculé pour H · 70 kg · 175 cm · peu actif » et la flèche dessinée ; boutons « + Séance » et « + Repas » ; ni recherche ni sport sur la page ; pas de bouton « Modifier » |
+| Case Repas | Feuille « Ajouter un aliment · mar. 20 oct. » ; banane ajoutée : la feuille reste ouverte, sans message |
 | Journal vide ; « + » du soir | Les quatre repas, chacun avec son « + » ; la feuille d'ajout s'ouvre |
-| Bouton « Séance », puis la croix | « Ajouter une séance · Mardi 20 octobre » s'ouvre d'emblée ; la croix la ferme, rien n'est écrit |
+| Bouton « Séance », puis la croix | « Ajouter une séance · mar. 20 oct. » s'ouvre d'emblée ; la croix la ferme, rien n'est écrit |
 | Journal : toucher « Banane », Supprimer | Question « Supprimer cette ligne ? », rien d'écrit avant la réponse ; « Supprimer » : la ligne effacée, la fenêtre fermée ; aucun rond au bout des lignes |
 | Toucher « Riz cuit · 200 g » (midi) | Fenêtre de séance du Calendrier « Riz cuit », 200, Midi en liste ; Annuler : rien d'écrit ; 100 g au soir puis Enregistrer : la ligne à 1 portion, 130 kcal, 2,7 g, 28 g, 0,3 g, au soir |
 | Anciens sports restés dans `sport_jour` (vélo 1 h, marche 0,5 h) | Ignorés : 2 117 kcal, aucune ligne dans le journal |

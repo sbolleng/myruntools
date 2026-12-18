@@ -1,6 +1,6 @@
 # Calendrier · spécification fonctionnelle
 
-Version 0.44 · 13 décembre 2026 · [Retour au sommaire](README.md) · Fenêtre d'une séance : la croix seule en haut, le bouton principal collé en bas (plan dans Préparation, § 5.5, 20 à 31).
+Version 0.45 · 18 décembre 2026 · [Retour au sommaire](README.md) · Rendez-vous clé : losange dessiné (plus le caractère ◆) ; samedi et dimanche sur le fond Case du week-end, plus clair, pour le contraste du Texte discret (audit, lot 1).
 
 ## 1. Rôle
 
@@ -112,7 +112,7 @@ Vue d'ensemble de l'année : les couleurs plutôt que les textes. Quatre mois pa
 | N° | Élément | Exemple | Style |
 | --- | --- | --- | --- |
 | 1 | Onglet du mois | « OCT. 26 » | Comme 3 et 6 mois : Space Mono, capitales, fond Bordure, le mois en cours en Accent |
-| 2 | Case du jour | | Fond Case, espace de 1 px, coins de 4 px ; samedi et dimanche fond Bordure ; Plan : la couleur de la phase (un cran de plus le week-end) |
+| 2 | Case du jour | | Fond Case, espace de 1 px, coins de 4 px ; samedi et dimanche fond Case du week-end (un cran sous la Bordure, design § 2) ; Plan : la couleur de la phase (un cran de plus le week-end) |
 | 3 | Numéro | « 14 » | Très petit, gras, Texte discret à 50 % |
 | 4 | Course | Case pleine | Route ou trail plein (confirmée), à 50 % (option), Texte discret (courue) ; numéro en encre |
 | 5 | Total du mois | « 12 séances · 96 km » | Comme le total de Mois et Semaine : Texte discret, très petit |
@@ -143,7 +143,7 @@ L'ancienne grille du mois (une case par jour) a été retirée le 27 novembre 20
     │  …   │                                                                  │
     └──────┴────────────────────────────────────────────────────────────────┘
     SEMAINE DU 26 OCT. AU 1ER NOV.
-    … (8) ◆ Ouverture des inscriptions · Corrida de Noël …
+    … (8) ♦ Ouverture des inscriptions · Corrida de Noël …   (♦ : losange dessiné)
     … les semaines suivantes arrivent au fil du défilement
 ```
 
@@ -160,7 +160,7 @@ Téléphone : même ordre ; la barre du haut sur une ligne.
 | 3 | Numéro et nom du jour, centrés l'un sur l'autre | « 19 / lun. » | Début de la ligne |
 | 15 | Aujourd'hui | numéro dans un rond Accent, ligne cerclée | Ligne du jour |
 | 17 | Course du jour | « Trail du Lac » | Ligne du jour |
-| 8 | Rendez-vous clé | « ◆ Ouverture des inscriptions · Corrida de Noël » | Ligne du jour |
+| 8 | Rendez-vous clé | Losange dessiné, puis « Ouverture des inscriptions · Corrida de Noël » | Ligne du jour |
 | 6, 7, 27 | Séance en **carte** (fond de surface, contour, coins arrondis) : liseré de 4 px à gauche, couleur du type de séance (§ 4.5, n° 31) ; le nom en gras (le libellé jusqu'aux deux-points) avec les trois traits de l'intensité ; dessous, type, durée, distance (Texte discret) et le picto du commentaire ; la case « faite » à droite ; toucher la carte : sa fenêtre ; glisser sur ordinateur | « 8×400 m / Course à pied · 1 h · 11 km » | Ligne du jour |
 | 28 | Total de la semaine | « 1/4 séances · 8/32 km · 1 h 45/3 h 10 » : fait sur prévu pour la semaine en cours et les passées, le prévu seul pour les suivantes ; séances proposées en attente non comptées ; rien sans séance | À droite du titre 4 |
 | 29 | Place dans la préparation | « Semaine 3 sur 16 · Base » (la phase dans sa couleur), dates dessous ; seulement dans une préparation | À la place du titre 4 |
@@ -232,7 +232,7 @@ Le plan sur papier ou en PDF, à l'image d'un plan d'entraînement imprimé, dan
 
 - **Jours de la semaine** (en-tête du Mois) : alignés à gauche, sur le numéro.
 - **Numéro du jour** : police du texte, gras ; seule la taille change selon la vue ; aujourd'hui en pastille Accent, et la case (ou la ligne) encadrée de 2 px Texte.
-- **Cases** : fond Case, coins de 4 px ; samedi et dimanche fond Bordure dans toutes les vues (Semaine, Mois, 3 et 6 mois, Année) ; Plan : la couleur de la phase, un cran de plus le week-end.
+- **Cases** : fond Case, coins de 4 px ; samedi et dimanche fond Case du week-end dans toutes les vues (Semaine, Mois, 3 et 6 mois, Année) ; Plan : la couleur de la phase, un cran de plus le week-end.
 - **Courses** : pleines si confirmées (texte en encre), à 50 % si option, Texte discret si courue, dans toutes les vues.
 - **Séances** : en carte (fond Surface, bord de 1 px, liseré de 4 px à la couleur de leur type) en Semaine et Mois ; liseré de 3 px en 3 et 6 mois, point dans l'Année, la même dans tous les thèmes (design, § 9).
 - **Jour vide** : rien d'écrit (plus de « Repos »), seulement le « + ».
@@ -386,7 +386,7 @@ Résultats attendus, vue Mois, navigation et saisie (`calendrier.html#mois`, sé
 Résultats attendus, vue Semaine (`calendrier.html`, vue par défaut, séances d'essai) :
 
 - Menu « Vue » sur « Semaine », barre du haut sur une ligne (téléphone compris) ; lien « ↑ Afficher les semaines passées » ; semaines « Semaine du 19 au 25 oct. » (en cours), « Semaine du 26 oct. au 1er nov. », « Semaine du 2 au 8 nov. » ; jours « 19 lun. » à « 25 dim. » ; le mardi 20 mis en avant.
-- Séances : Renforcement Gainage 30 min le 19 (cochée), Course à pied 8×400 m le 20, Course à pied Footing 45 min le 22, Course à pied Sortie 1 h 30 le 24 ; « ◆ Ouverture des inscriptions · Corrida de Noël » le 1er novembre ; un « + » par jour ; ni « Faites », ni nom de phase.
+- Séances : Renforcement Gainage 30 min le 19 (cochée), Course à pied 8×400 m le 20, Course à pied Footing 45 min le 22, Course à pied Sortie 1 h 30 le 24 ; « Ouverture des inscriptions · Corrida de Noël » (losange dessiné devant) le 1er novembre ; un « + » par jour ; ni « Faites », ni nom de phase.
 - Défilement : les semaines suivantes arrivent. Semaines passées : la première devient « Semaine du 21 au 27 sept. », la semaine du 19 octobre ne bouge pas à l'écran. « Aujourd'hui » : de nouveau trois semaines à partir du 19 octobre.
 - Cocher 8×400 m : écriture ; « + » du 21 sans libellé : « Écris le libellé de la séance. » ; puis « Footing 30 min » ajouté le 21 ; Footing 45 min modifié en Renforcement « Gainage 20 min », puis supprimé (confirmation).
 - Plan enfoncé : la semaine du 19 octobre sans fond (Entretien) ; la semaine du 30 novembre en base (préparation du Trail des Gorges), le même fond pour ses sept jours, la légende des phases, pas de nom de phase. Au 14 décembre, sans le Trail des Gorges : la semaine du 14 décembre sans fond de phase (Entretien avant le Trail des Crêtes).

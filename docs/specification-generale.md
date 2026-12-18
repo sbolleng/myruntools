@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.57 · 18 décembre 2026 · [Retour au sommaire](README.md) · Barre d'ajout d'En un coup d'œil sortie de l'en-tête : sur ordinateur, en tête du contenu, avant Aujourd'hui.
+Version 0.58 · 18 décembre 2026 · [Retour au sommaire](README.md) · En un coup d'œil : bloc « Ma nutrition › » (plus « Détail › »), « Inscription ouverte ↗ » sans « Inscription · » ; Préférences sans vide sous les sections (audit, lot 1).
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -193,14 +193,14 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 - **Grand en-tête**, avec le profil de la saison, sur la page de démarrage seulement ; partout ailleurs, la barre fine (« Cap sur … » et l'engrenage). La page d'une course a toujours la barre fine.
 - **Passage** : en quittant la page de démarrage, le grand en-tête se réduit en barre fine (0,45 s) ; en y revenant, il se déplie. Rien au premier affichage, ni quand l'utilisateur a demandé à réduire les animations.
 - **Aujourd'hui** : toujours affiché, en tête (décidé le 27 nov. 2026), même sans Nutrition au menu ; sur un site partagé en lecture seule, sans case ni saisie. Une seule liste à cocher, dans cet ordre : la ligne « Jour J » (§ 5 ter) ; les courses confirmées **passées sans résultat** (case vide, « Course », nom en lien, « en retard · date · saisis ton résultat » en Alerte, la plus ancienne en premier ; cocher ouvre la fiche « Marquer comme courue » ; la case reste vide, et la ligne affichée, tant que le résultat n'est pas enregistré) ; la course du jour ; les **inscriptions à faire** ; les séances du jour. Chaque ligne : la case, le nom sur une ligne (coupé au besoin), et dessous, en petit et en Texte discret, « type · état » (« Inscription · Inscription ouverte », « Course à pied · 50 min »). Titre : « Aujourd'hui · sam. 28 nov. », le compteur « fait/à faire » (« 0/3 ») juste après, et le lien « Calendrier › » (26) à droite. Une ligne faite descend en bas de la liste, estompée, barrée. **Demain** (9, 10 ; 12 déc. 2026 : il n'a plus son bloc) : dernière ligne de la liste, sous un filet : « Demain », la première séance ou course du lendemain (ou « Rien de prévu »), et à droite « 7 jours › », qui déplie dessous la synthèse des sept prochains jours (ancien « Cette semaine »).
-- **Inscriptions à faire** (28 nov. 2026) : une course à venir, pas inscrite (`inscrit` faux), **Option ou Confirmée** (une course Repérée reste en veille, dans Les courses), dont l'ouverture des inscriptions est connue au jour près. La ligne apparaît **la veille** de l'ouverture (« Inscription · Ultra Y · ouvre demain à 12 h ») ; le jour même avant l'heure : « ouvre aujourd'hui à 12 h » ; ouverte : « Inscription ouverte ↗ » (l'exception du design, lien vers le site d'inscription s'il est connu). Elle reste jusqu'à l'inscription ou la date de la course. **Cocher** suffit, sans fiche : `inscrit` devient vrai ; une course Option passe en Confirmée, comme « Retenir cette course » ([Objectif](module-objectif-specification.md), § 3.6 pour un groupe d'options).
+- **Inscriptions à faire** (28 nov. 2026) : une course à venir, pas inscrite (`inscrit` faux), **Option ou Confirmée** (une course Repérée reste en veille, dans Les courses), dont l'ouverture des inscriptions est connue au jour près. La ligne apparaît **la veille** de l'ouverture (« Inscription · Ultra Y · ouvre demain à 12 h ») ; le jour même avant l'heure : « ouvre aujourd'hui à 12 h » ; ouverte : « Inscription ouverte ↗ » seul, sans « Inscription · » devant (l'exception du design, lien vers le site d'inscription s'il est connu). Elle reste jusqu'à l'inscription ou la date de la course. **Cocher** suffit, sans fiche : `inscrit` devient vrai ; une course Option passe en Confirmée, comme « Retenir cette course » ([Objectif](module-objectif-specification.md), § 3.6 pour un groupe d'options).
 - **Séance du jour** : cocher « faite » ouvre la feuille « Effort et sensations » ([Préparation](module-preparation-specification.md), § 5.5), comme partout.
 - **Barre d'ajout** (28 nov. 2026) : collée en bas de l'écran sur téléphone, sous le pouce ; sur ordinateur (18 déc. 2026), dans le contenu et non dans l'en-tête : en tête, sous le menu, juste avant Aujourd'hui (après les Premiers pas s'ils sont là), alignée à droite, qu'En un coup d'œil soit la page de démarrage ou non. « Ajouter un repas » (principal) et « Ajouter une séance » (secondaire) ; sans Nutrition au menu, « Ajouter une séance » seul, en principal. La séance ouvre le formulaire d'ajout du Calendrier, bascule présélectionnée sur **Faite** (les séances à faire arrivent par la liste du jour) ; le repas ouvre la feuille d'ajout de Nutrition. Absente d'un site partagé et d'un compte sans course ; tant que les Premiers pas sont là, ses deux boutons passent en secondaire (le principal est celui des Premiers pas).
 - **En un coup d'œil** : des blocs, Aujourd'hui sur toute la largeur puis une rangée de cartes sur ordinateur, une colonne sur téléphone, choisis et rangés dans les Préférences. Sans aucune course (compte neuf), les Premiers pas et Découvrir MyRunTools sont seuls sur la page ; tous les autres blocs viennent avec la première course :
 
 | Bloc | Contenu | Par défaut |
 | --- | --- | --- |
-| Nutrition | Seulement quand le module Nutrition est au menu : calories (mangé / besoin) et leur jauge sur une ligne, puis protéines, glucides et lipides en petits anneaux, sur une ligne (27, [Nutrition](module-nutrition-specification.md), § 4.7) ; « Détail › » vers la page | Affiché |
+| Ma nutrition | Seulement quand le module Nutrition est au menu : calories (mangé / besoin) et leur jauge sur une ligne, puis protéines, glucides et lipides en petits anneaux, sur une ligne (27, [Nutrition](module-nutrition-specification.md), § 4.7) ; « Ma nutrition › » vers la page (le lien porte le nom de la page d'arrivée) | Affiché |
 | Prochaine course | Carte de la prochaine course confirmée datée d'aujourd'hui ou plus tard (une course passée sans résultat attend dans Aujourd'hui) ; toute la carte ouvre la course. Présentée comme les cartes de Ma saison (18 déc. 2026). Titre « Prochaine course » (« Ta course approche » de J-5 au jour de la course, [Logistique](module-logistique-specification.md), § 3.3 ; « C'est aujourd'hui » le jour même), un chevron à droite ; le nom (course · épreuve) ; lieu · format ; puis des lignes à libellé : Date (jour et heure), Distance (km · D+), Objectif, et Inscription seulement s'il reste quelque chose à faire. Puis, seulement s'il y a lieu : la **tuile météo, à partir de J-15** (la prévision, [Objectif](module-objectif-specification.md), § 5.4 ; avant, « D'habitude » reste sur la page de la course) ; de J-5 au jour de la course, la logistique sur une ligne (logement, transport, matos x / n). Ni chrono (les jours sont sur le profil de la saison), ni rôle, ni miniature du parcours, ni « Puis » (le profil montre la suite) | Affiché |
 | Dernière course | Nom, date, temps (hh:mm:ss) et allure de la dernière course courue ; son nom ouvre son résultat ; lien vers le Palmarès. Non choisi : un lien « Dernière course › » en bas de page (son résultat) | Lien |
 | Pense-bête | Notes perso · bientôt : jamais affiché avant d'être construit (les rappels d'inscription sont dans Aujourd'hui) | — |
@@ -227,7 +227,7 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 │ (5) ☐ Trail X                            │
 │       Course · en retard · saisis ton résultat │
 │ (6) ☐ Ultra du Plateau · Le 55           │
-│       Inscription · Inscription ouverte ↗│
+│       Inscription ouverte ↗              │
 │ (7) ☐ 8×400 m                            │
 │       Course à pied                      │
 │ (8) ☑ Renforcement 20 min (estompé, barré) │
@@ -244,7 +244,7 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 │ (36) ┌ ciel, température, pluie, vent ┐  │  à partir de J-15
 │ (16) Logement ✓ · Transport — · Matériel 3/12 │  de J-5 au jour J
 ├──────────────────────────────────────────┤
-│ (11) 350 / 2 117 kcal ▬▬░░░   Détail ›   │  Nutrition au menu seulement
+│ (11) 350 / 2 117 kcal ▬ Ma nutrition ›   │  Nutrition au menu seulement
 │ (27) ◯ Protéines  ◯ Glucides  ◯ Lipides  │
 ├──────────────────────────────────────────┤
 │ (17) Dernière course ›                   │
@@ -270,7 +270,7 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
       │ (5)–(8) lignes à cocher                                               │
       │ (9) Demain  Rien de prévu                              (10) 7 jours › │
       └───────────────────────────────────────────────────────────────────────┘
-      ┌ (13) Prochaine course ›┐ ┌ (11) Nutrition  Détail ›┐ ┌ (17) Dernière course ┐
+      ┌ (13) Prochaine course ›┐ ┌ (11) Ma nutrition    › ┐ ┌ (17) Dernière course ┐
       │ (14) (29) (35)         │ │ (27) ◯ ◯ ◯              │ │ Course, Date, Temps  │
       └────────────────────────┘ └─────────────────────────┘ └──────────────────────┘
       (43) Ajouter des modules ›   (« Dernière course › » ici si son bloc n'est pas choisi)
