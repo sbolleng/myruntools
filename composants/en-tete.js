@@ -125,8 +125,8 @@
     oeil: icone('M1.5 8C3 5 5.3 3.5 8 3.5S13 5 14.5 8C13 11 10.7 12.5 8 12.5S3 11 1.5 8zM8 6.3a1.7 1.7 0 1 1 0 3.4a1.7 1.7 0 1 1 0-3.4z'),
     oeilBarre: icone('M1.5 8C3 5 5.3 3.5 8 3.5S13 5 14.5 8C13 11 10.7 12.5 8 12.5S3 11 1.5 8zM3 13.5L13 2.5'),
     haut: icone('M8 12.5V3.5M4.5 7L8 3.5 11.5 7'),
-    // Chevron d'un bouton Menu (design, § 11) : vers le bas, il tourne quand le menu est ouvert.
-    chevronBas: icone('M4 6l4 4 4-4'),
+    // Chevron d'un bouton Menu (design, § 11) : vers le bas, il tourne quand le menu est ouvert (classe mrt-ico-bas, en-tete.css).
+    chevronBas: icone('M4 6l4 4 4-4').replace('class="mrt-ico"', 'class="mrt-ico mrt-ico-bas"'),
     // Deux flèches en cercle : refaire avec l'IA (stratégie d'une course).
     refaire: icone('M13.3 7.3a5.3 5.3 0 0 0-9.5-3.3L2.7 5.3M2.7 2.3v3h3M2.7 8.7a5.3 5.3 0 0 0 9.5 3.3l1.1-1.3M13.3 13.7v-3h-3'),
     // Chrono : ouvrir le mode course.

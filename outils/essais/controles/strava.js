@@ -76,6 +76,9 @@ module.exports = {
     // Menu « Plus » : fermé, il s'ouvre d'un toucher ; Échap le referme ; un toucher ailleurs aussi.
     const menuOuvert = () => o.p.evaluate(() => [!document.getElementById('st-strava-menu').hidden, document.querySelector('[data-strava-plus]').getAttribute('aria-expanded')]);
     const m0 = await menuOuvert(); await o.p.click('[data-strava-plus]'); const m1 = await menuOuvert();
+    // Le chevron du bouton Menu tourne à l'ouverture (règle commune, en-tete.css), même seul dans le bouton.
+    await o.p.waitForTimeout(250);
+    pb.push(egal(true, await o.p.evaluate(() => /^matrix\(-1,/.test(getComputedStyle(document.querySelector('[data-strava-plus] .mrt-ico-bas')).transform)), 'menu Plus ouvert : le chevron est tourné'));
     await o.p.keyboard.press('Escape'); const m2 = await menuOuvert();
     await o.p.click('[data-strava-plus]'); await o.p.click('#connexions h2'); const m3 = await menuOuvert();
     pb.push(egal([[false, 'false'], [true, 'true'], [false, 'false'], [false, 'false']], [m0, m1, m2, m3], 'menu Plus : ouverture d\'un toucher, Échap et toucher ailleurs le ferment'));
