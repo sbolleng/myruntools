@@ -1,81 +1,141 @@
 # À faire
 
-Version 1.0 · 20 novembre 2026 · [Retour au sommaire](README.md)
+Version 2.0 · 18 décembre 2026 · [Retour au sommaire](README.md) · Rangée par module ; une ligne = une chose à faire, avec qui doit agir.
 
-Todo globale du projet : tout ce qui reste à faire y est noté ; une ligne terminée disparaît (la trace reste dans le [journal](journal.md)). Les prochaines étapes, en bref, sont dans le [sommaire](README.md#prochaines-étapes) : les tenir alignées.
+Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 36). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
-## Prochaines étapes
+**Qui agit** : **À toi** (un essai, un choix, une information à me donner) · **À moi** (à construire ou à écrire) · **En attente** (d'un fichier, d'un tiers, de l'usage).
+
+## En ce moment
 
 Dans l'ordre :
 
-1. [ ] **Préparation** : [spécification 1.31](module-preparation-specification.md) ; **lot 4, un seul plan** (12 nov. 2026) : page « Mon plan », courses du plan avec leur avis et leurs sources, « Passer en Plaisir », préparatoire conseillée, place d'une course dans la saison ; sources de la préparatoire conseillée vérifiées (12 nov. 2026) ; lot 5 **Mon profil** fait (spécification Profil 0.1) ; lot 6a construit (retour sur une séance, déplacer avec un conseil ; évolution 034 passée) ; lot 6b construit (réadaptation après un commentaire, historique ; évolution 035 passée, fonction recollée) ; lot 6 **adaptation** (déplacer une séance, la commenter, ressenti ; mention RGPD des données de santé) ; import des séances par fichier exporté si Strava refuse ; **abonnement** à prévoir pour l'ouverture à tous. **Construire mon plan pas à pas** (idée du 15 nov. 2026, d'après Kiprun) : un parcours en quatre étapes pour qui n'a pas encore de plan : l'Objectif (choisi parmi ses courses, ou nouvelle course : nom, date, distance, D+), le chrono visé (ou « plus tard »), le coureur (Mon profil, les seules questions qui manquent), la semaine ; puis une synthèse « Plan de 16 semaines · J-112 », « C'est parti » ; à faire après la refonte de Mon plan, en lien avec les Premiers pas d'En un coup d'œil. **Visite guidée de Mon plan** (idée du 15 nov. 2026, d'après Kiprun) : à la première ouverture, des bulles posées sur l'écran, une par élément, avec « Précédent », « Suivant », puis « C'est parti ! » ; à revoir après la refonte de la page. Lots 1 à 3 en ligne (plan de préparation, profil, séances proposées par l'IA, réservées aux pilotes). Évolution 028, fonction `proposer-seances` (une seule recommandation) et secret `PILOTES` en place, proposition et acceptation essayées en réel (11 nov. 2026). « Ma semaine » a « Annuler » et « Enregistrer » en haut (11 nov. 2026, à essayer en réel). **À vérifier** : avec 7 sorties par semaine et les 7 jours cochés, l'IA n'en propose que 4 ; piste : la consigne envoyée dit « au plus N » (la changer en « vise N, au plus N » ?), décision en attente de ton essai. **Idée notée (10 nov. 2026, à revoir plus tard)** : texte de la recommandation dans une voix de coach sportif qui accompagne son équipe, avec le détail de la préparation à venir (le ton reste formel pour l'instant ; changer les consignes de `proposer-seances` et recoller la fonction). Lots suivants : vidéo tutoriel ; ouverture de l'IA à tous (voir n° 6, Ouverture à tous, suites).
-   - **Mon plan, refonte (en cours)** : étapes 1 (parcours « Construire mon plan »), 2 (vue d'ensemble) et 3 (ajouter une course préparatoire) **construites** ([Préparation 3.1](module-preparation-specification.md), § 5.0 et 5.1). Évolution 040 passée le 20 nov. Évolution 041 passée et fonction `proposer-seances` recollée le 20 nov. **Prochaine étape, dans une autre discussion : ajouter le renforcement** (section Renforcement de Ma semaine dans le parcours, séances de renforcement dans le plan ; voir aussi le n° 13 « Renforcement musculaire »). À vérifier : les durées minimum par format sur les pages entières (seuls des extraits lus).
-   - **Rappel : me trouver les règles** de la préparatoire avant un ultra (bornes de distance avant un trail de 60 à 129 km et de 130 km ou plus) ; en attendant, Plaisir. Piste trouvée le 19 nov. (extrait de recherche, à vérifier) : Run-Motion cite une course d'environ 50 km 6 à 8 semaines avant un 100 km, ou une sortie de 40 à 60 km avant un premier 100 km.
-   - Plus tard : l'option « Me maintenir en forme » (affichée inactive en attendant).
-2. [ ] **Objectif** :
-   - **Mode course** (§ 3.11, construit le 4 déc. 2026) : évolution 061 passée ; fonction `proposer-strategie` recollée, version corrigée (schéma du résumé) vérifiée dans Supabase le 18 déc. 2026 ; reste l'essai réel : « Mode course » sur une course avec stratégie (« Préparation du mode course… » puis les passages), puis l'écran le jour J. **Essai à faire ensemble** (noté le 18 déc. 2026).
-   - **Météo** (noté le 18 déc. 2026) : la faire sur la ville (le lieu de la course), à vérifier ; aujourd'hui elle ne s'affiche qu'avec les coordonnées de la course.
-   - **À essayer en réel** (en attente d'un fichier, 29 nov. 2026) : importer un GPX qui contient plusieurs tracés (toutes les distances d'une épreuve) : la liste s'affiche, le bon tracé est proposé, seul celui-ci est gardé ; puis « ↓ GPX ». Les fichiers essayés jusqu'ici n'avaient qu'un tracé. Aucun fichier à plusieurs tracés trouvé au 18 déc. 2026 : reste en attente.
-   - Plus tard, chacun décidé à son tour (ajouter ou non, toujours à la même place) : badges UTMB, suivi en course (météo du jour J construite le 28-29 nov. 2026, § 5.4).
-   - **Page d'une course** : pouvoir choisir cette course comme cap de l'en-tête (pas depuis la saison ; aujourd'hui seulement dans les Préférences, `course_cap`).
-   - **Proposer une stratégie** (§ 3.10, construit le 21 nov. 2026 ; évolution 044 passée (vérifiée le 29 nov. 2026) ; fonction `proposer-strategie` en place (vérifiée le 18 déc. 2026) ; puis essai réel ; Mes stats et météo à ajouter au contexte une fois construits) : bouton de la page d'une course, IA, stratégie puis boire et manger ; champ Ravitaillements (km) ; reprend la section stratégie, le calcul du plan de course et le nombre de ravitaillements ci-dessous.
-   - **Section stratégie de course** : ravitaillement en course, repères de référence (glucides et eau par heure).
-   - **Outil de calcul de stratégie de course** (idée du 13 nov. 2026) : reprendre l'outil de calcul de stratégie de RunMotion, à récupérer ; à préciser : ce qu'il calcule (temps de passage, allures par tronçon, ravitaillements ?), comment l'obtenir (fichier, tableur, lien) et où le placer (page de la course, section stratégie ci-dessus, ou module Calculatrice, n° 14). Pas de recopie du code ni des données d'un tiers sans son accord.
-   - **Calculer un plan de course (stratégie)** (ajouté le 15 nov. 2026) : à partir du tracé GPX, de l'objectif (temps ou allure) et du profil du coureur, calculer le plan de la course : temps de passage et allure par tronçon, ravitaillements, besoins en glucides et en eau ; à spécifier avant toute construction (plan de page d'abord), en lien avec l'outil de RunMotion ci-dessus et la section stratégie.
-   - **Nombre de ravitaillements** : pouvoir l'indiquer sur la course (fiche d'édition et page), distinct de la stratégie de ravitaillement ci-dessus ; format de saisie et place à décider (ajouté le 1er nov. 2026).
-   - **Règlement de la course** : pouvoir l'importer (fichier) et le consulter depuis la page de la course.
-   - **Retrait des dossards** : infos de retrait (lieu, jours et horaires, pièces à présenter), sur la page de la course ; à situer par rapport à la Logistique (ajouté le 1er nov. 2026).
-3. [ ] **Courses à surveiller** (spécification 0.7, en ligne) :
-   - **Dupliquer une course pour l'année suivante** (à rediscuter) : une ligne par édition ; bouton sur la fiche d'une course courue qui crée une copie À surveiller, un an plus tard (mois seul), sans résultat, dossard ni ouverture ; question ouverte : recopier le tracé GPX ?
-   - Index UTMB (plus tard).
-4. [ ] **Calendrier** : [spécification 0.25](module-calendrier-specification.md) ; trois vues (Année, Mois, Semaine) au menu « Vue », bouton « Plan », modèle de données et séances en ligne ; la préparation d'une course est une rubrique de sa page (Objectif, § 3.4). Reste :
-   - **Idée notée (13 nov. 2026, à décider plus tard)** : la frise de Mon plan comme vue du Calendrier (« Frise » dans le menu « Vue », plein écran, En cours / Tout ; toucher une phase ouvre la Semaine) ; Mon plan garderait sa frise.
-   - **Mois V2** : tranché le 27 nov. 2026 : Mois V2 devient la seule vue Mois, l'ancienne grille est retirée.
-   - **Légende** : fait le 27 nov. 2026 (bouton « Légende », § 2).
-   - **Fonds de phase** (Mois, Semaine ; un seul fond par phase depuis le 0.17) : lisibilité à vérifier à l'usage, notamment sur fond blanc.
-   - **Prépa des courses préparatoires et plaisir** : réglée par le module Préparation (plan de préparation), qui remplace la règle « course confirmée la plus proche ».
-   - **À essayer en conditions réelles** (Supabase) : ajout d'une séance, case « faite », « Paramétrer le plan » (durée, phases, depuis la page Préparation), la rubrique d'une course, nouvelle ou existante.
-   - **Semaine de récupération après la course** (décidée, § 5.1) : case facultative par course dans « Paramétrer le plan » ; évolution de la base, frise, jeu d'essai.
-   - **Durées de prépa par format** : valeurs du § 5.4 validées ; à fournir pour Trail découverte, Course en heure, Marche, Fast hiking, Triathlon.
-   - **Plus tard** : import des séances depuis une application, avec durée, distance, D+ et ressenti facultatifs ; génération des séances d'un plan par IA (les phases restent calculées par les règles générales, jamais par IA).
-5. [x] **Refonte login et mot de passe** : en ligne le 30 oct. 2026 ; essais réels réussis ; premier mot de passe du compte test Rome fait (29 nov. 2026).
-6. [ ] **Ouverture à tous, suites** (inscription ouverte le 20 nov. 2026, parcours complet vérifié ; trace dans le [journal](journal.md)) :
-   - **Plafond de l'IA** (7 déc. 2026) : **en place et ouverte** (évolution 059, fonctions recollées, `IA_OUVERTE` = oui, contrôles réels réussis). Reste décidé : les pilotes sans plafond, donc `plafondIA` du site et secret `PLAFOND` restent à 0 / absents.
-   - **Tester avec un compte non pilote** le message « Réservé aux comptes pilotes pour l'instant. » (Mon plan), maintenant possible avec un compte créé par l'inscription.
-   - **Droits RGPD** : « Exporter mes données » fait (Mon profil, section Mes données, 18 déc. 2026) ; reste « Supprimer mon compte » (fonction côté serveur pour la suppression) ; d'ici là, par e-mail au contact.
-   - **Polices hébergées sur le site** (plus de Google Fonts) ; mettre à jour la politique de confidentialité (P7).
-   - **Surveiller** les premiers comptes (Authentication → Users) et les limites d'envoi d'e-mails (Resend, Rate Limits).
-   - **Plus tard** : alerte par e-mail à l'administrateur quand l'IA est en panne ; abonnement ; validation de l'application par Strava avant l'import.
-7. [ ] **Changer son adresse e-mail** : dans les Préférences (bloc Compte), avec confirmation envoyée à la nouvelle adresse.
-8. [ ] **Refonte des Préférences utilisateur** : s'inspirer d'Oleno et de Babelio ; plan de page d'abord.
-9. [ ] **Catalogue des courses** : d'abord un catalogue partagé (une course saisie par un coureur sert aux suivants, recherche, doublons à gérer) ; ensuite, demander un partenariat d'accès aux données à Le Sportif (la plus large couverture), puis à Finishers. Pas de récupération automatique de leurs pages (conditions d'utilisation, droit des bases de données). En attendant : **Remplir depuis la page de la course** ([Objectif 0.84](module-objectif-specification.md), § 3.9), construit le 21 nov. 2026 ; **à faire** : coller la fonction `lire-page-course` dans le tableau de bord de Supabase, puis l'essayer en réel avec une page Finishers.
-10. [x] **Mon profil** ([spécification](module-profil-specification.md), en ligne ; évolution 033 passée) : section Connexions avec l'import de l'export Strava (21 nov. 2026, avec Mes stats).
-11. [ ] **Matériel** : cadré le 27 nov. 2026 dans la [spécification Logistique](module-logistique-specification.md) (section « Mon matériel » de Mon profil, matos d'une course) ; reste : usure des chaussures par Palmarès et Strava.
-12. [ ] **Logistique** : [spécification 0.10](module-logistique-specification.md) construite (évolution 054 passée ; matos et Mon matériel en petite feuille le 29 nov. 2026) ; essai réel à faire ; ensuite message nutrition, kilomètres des chaussures (Palmarès, Strava), liste du règlement par l'IA. **À travailler et à tester** (noté le 18 déc. 2026).
-13. [ ] **Renforcement musculaire** (module) : module dédié, ou intégré à Profil ou à Cette semaine ?
-14. [ ] **Calculatrice** (module) : allure, vitesse, temps de passage, VMA, km-effort, pente ; liste des calculs à valider ; peut sortir tôt, car elle ne dépend d'aucune donnée.
-15. [ ] **Nutrition** : **à faire : vue Semaine** (ajoutée le 16 nov. 2026 ; comme la version semaine de la calculette de référence : le besoin et les apports sur sept jours, dépense du sport de la semaine répartie sur les jours ; plan de page à proposer) ; design des fenêtres d'ajout revu (feuilles de saisie rapide, 11 nov. 2026) ; [spécification 1.4](module-nutrition-specification.md) validée (5 nov. 2026) ; modèle de données 0.19 et évolution 019 écrits, évolution 019 passée dans Supabase (5 nov. 2026) ; `besoin.js`, profil minimal, sport du jour, jauges, ajout rapide et journal construits et testés (page `nutrition.html`, à cocher dans les Préférences ; évolution 020 pour l'ajouter aux menus rangés) ; mise en page en quatre cartes et recherche Open Food Facts (6 nov. 2026) ; sélecteur de jour, sport en base, bloc d'En un coup d'œil (0.7) ; évolutions 021, 022, 029 et 030 passées dans Supabase (10 nov. 2026) ; relais de recherche déployé (version du 9 nov., vérifié) ; ergonomie 1.4 (fenêtre Modifier du Calendrier, ajout en deux étapes) ; **unités d'un aliment : construites le 10 déc., étape 2 de l'ajout refaite le 12 déc. (unité choisie en pastille, ajout en ligne) 2026 (1.56, § 4.8 ; unités d'Open Food Facts + saisie de l'utilisateur), évolution 061 passée, fonction `recherche-aliments` recollée (10 déc. 2026)** ; reste : **Ciqual** (aliments génériques, dont les plats simples comme l'œuf au plat ; site de l'ANSES en maintenance le 6 nov., à réessayer), Strava ; repères glucides et eau par heure partagés avec la stratégie de course d'Objectif.
-16. [ ] **Partenariat nutrition** : contacter la nutritionniste pour un partenariat (en lien avec le module Nutrition).
-17. [x] **En un coup d'œil** : repensé et construit (28-29 nov. 2026, spécification générale 0.50) ; découverte, pense-bête et repasse des blocs : rien de plus à prévoir pour l'instant (29 nov. 2026).
-18. [ ] **Prévoir un profil piste ?**
-19. [ ] **Bouton « Laisser un avis »** : envoie un message à l'adresse contact@ du site, à mettre en place (lien avec les mentions légales) ; place du bouton et forme (lien e-mail ou formulaire) à décider (ajouté le 1er nov. 2026).
-20. [ ] **Guide** ([spécification 0.1](module-guide-specification.md), en ligne) : **rappel : me trouver les liens** des deux sources de nutrition, la formule de Black et al. (métabolisme de base) et l'équation de course de l'ACSM ; elles sont citées sans lien d'ici là (ajouté le 13 nov. 2026).
-21. [x] **Mes stats** ([spécification 0.4](module-stats-specification.md), construit le 21 nov. 2026) : évolution 045 passée, fonction `analyser-stats` en place, essai réel réussi avec l'archive Strava d'un pilote, analyse de l'IA relue (29 nov. 2026).
-22. [ ] **PRIORITÉ · Mon plan et la fréquence cardiaque** (noté le 23 nov. 2026) : aujourd'hui l'intensité du plan n'a que trois niveaux (facile, modérée, intense) et des allures tirées de la VMA ou du repère d'allure ; FC max et FC de repos ne servent qu'aux zones de Mes stats. À faire : lier le plan aux zones cardiaques (Karvonen, Mes stats § 3.5), par exemple « facile » écrit « en Z2, 130 à 145 bpm » dans la description ; décider si la FC max et la FC de repos entrent dans le parcours de Mon plan (écran de questions) et dans le contexte envoyé à `proposer-seances` ; sans FC renseignée, le plan reste en allures ; donnée de santé : à couvrir par le lot RGPD (n° 6).
-23. [ ] **Menu selon le parcours, suites** (23 nov. 2026) : (a) onglets à 375 px : fait, le menu défile (23 nov. 2026) ; (b) **pas à pas ludique** à la place de « Premiers pas » et « Découvrir » (évolution 037) : les courses, la saison, le plan, le calendrier, puis « plus loin » (Ma nutrition, Mon palmarès, Mes stats), une étape visible à la fois, cochée par le geste réel ; plan de page d'abord ; (c) évolution 047 passée dans Supabase (23 nov. 2026) ; (d) fondre « Cette semaine » dans En un coup d'œil : plan validé le 28 nov. 2026 (spécification générale 0.47, § 5 bis et 5 ter ; météo, Objectif 0.89, § 5.4), page, Jour J et météo construits (carte Prochaine course le 28 nov., fiche de la course le 29 nov. 2026) : fait.
-24. [ ] **Accès rapide aux rubriques de la page d'une course ?** (28 nov. 2026, à revoir à l'usage, rien de décidé) : sur téléphone, les rubriques repliées (Inscription, Parcours, Préparation, Logistique) sont sous le premier écran, et Parcours ouvert repousse le reste. Trois pistes : (A) Parcours replié à l'ouverture, sans élément nouveau ; (B) ligne de liens (`mrt-lien`) sous les actions, rubriques non vides seulement, à partir de trois, et la même sous le mode dans la fiche d'édition, vers ses blocs ; (C) raccourci selon le moment (Logistique la veille, Inscription à l'ouverture). Écartés : pastilles (elles servent à choisir, pas à aller ailleurs), sommaire collant (trop serré à 360 px, nouvel élément).
-25. [x] **Trajectoire du plan** (Préparation § 4.1, lot 8, versions 3.20 à 3.26) : construite, fonction recollée, plan d'un pilote refait et comparé le 29 nov. 2026 : volume au plus haut 56,5 km, sortie longue de 26 km (940 m D+) trois semaines avant, alternance 26 / 20,5 km, courses en sortie longue, affûtage à 58 % puis 41 %, qualité maintenue ; conforme à la trajectoire et proche d'un plan Runna (54 km, 27 km).
-26. [ ] **Liste logistique réutilisable** (noté le 6 déc. 2026) : pouvoir réutiliser une liste de logistique d'une course à l'autre (matos, logements, transports : lesquels, à décider) ; à cadrer avec la [spécification Logistique](module-logistique-specification.md) avant tout plan de page.
-27. [ ] **Agent qui surveille les ouvertures de dossards** (noté le 6 déc. 2026) : un agent qui suit les courses repérées et prévient quand les inscriptions ouvrent ; à cadrer (source de l'information, fréquence, forme de l'alerte ; lien avec la date d'ouverture déjà saisie et le Catalogue des courses, n° 9).
-28. [ ] **Stratégie en fond d'écran + pages** (noté le 6 déc. 2026) : générer un fond d'écran de téléphone qui porte la stratégie de course (Objectif, § 3.10), pour l'avoir sous les yeux le jour J ; « + pages » à préciser (pages de la stratégie ? un fond par page ?) ; lien avec le mode course (§ 3.11) ; plan de page d'abord (visuel : demander avant de produire une image).
-29. [ ] **Veille : RunIQ** (noté le 6 déc. 2026, vu dans un magazine) : application qui prédit le temps de course à partir du parcours GPX, du dénivelé, de la météo et des données d'entraînement (temps par segment, affiné après chaque sortie), et annonce des stratégies de course et de nutrition ; à suivre pour comparer avec la stratégie d'Objectif et la nutrition.
-30. [ ] **Veille : MomenGo** (noté le 6 déc. 2026, vu dans un magazine) : application météo pour les activités outdoor : score sur 10, meilleurs créneaux, pluie, vent, température, UV, humidité des sols, pollen ; à suivre pour comparer avec la météo de la page d'une course (Objectif, § 5.4).
-31. [ ] **Principe : un outil simple, tout du bout des doigts** (noté le 9 déc. 2026) : ce que l'utilisateur veut faire se fait en quelques touchers, sans chercher ; Claude fait le reste. Sert de critère aux trois lignes suivantes et à toute retouche d'ergonomie.
-32. [ ] **Menu et En un coup d'œil** (noté le 9 déc. 2026, dans l'ordre) :
-   - **Calendrier le plus tôt possible dans le menu** : à préciser : seulement pour ton compte (Préférences, « Réorganiser ») ou aussi dans l'ordre par défaut des nouveaux comptes.
-   - **En un coup d'œil plus « sharp »** (plus net, plus direct) : **construit le 12 déc. 2026**, d'après le retour d'une testeuse (trop d'informations, on ne sait pas où regarder) et trois maquettes (`docs/maquettes/coup-d-oeil/`, variante B retenue) : spécification générale 0.51 (§ 4 Profil de la saison, § 5 Menu, § 5 bis), design 0.58, Objectif 1.1 (§ 5.4, météo à partir de J-15), Préférences 1.19 (§ 4 bis). **Construit** (spécification générale 0.52, design 0.59) : profil de la saison dans l'en-tête, « Menu ▾ » sur téléphone, Demain dans Aujourd'hui, carte Prochaine course resserrée, « Ajouter des modules », météo en colonne à partir de J-15 ; contrôles du banc (enTete, accueil, repasse, meteo, objectif). Reste : le retour de la testeuse sur la page en ligne.
-   - **Revoir le tuto et le pas à pas de la première arrivée** : tu as déjà l'idée ; à me la donner ; en lien avec le n° 23 (pas à pas ludique, menu selon le parcours).
-33. [ ] **Vidéo de présentation, puis diffusion** (noté le 9 déc. 2026, après le n° 32) : produire une vidéo du site, puis la publier sur LinkedIn, sur le site, et sur Strava ; faire aussi connaître le site (à préciser : lien dans chaque publication, page d'accueil publique ?). Avant toute production : dire ce que ce sera (durée, écrans montrés, sous-titres) et demander confirmation (consigne « travail long » du projet). Tenir à jour la politique de confidentialité si la vidéo montre des données réelles : utiliser le compte d'essai et des données fictives.
+1. n° 32 · retour de la testeuse sur En un coup d'œil, Mon profil et la fenêtre d'une séance · **En attente**
+2. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
+3. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
+4. n° 35 puis n° 33 · version bêta, puis vidéo de présentation · **À toi** (décider)
+5. n° 12 · Logistique : à travailler et à tester · **À toi**
+6. n° 1 · Mon plan : ajouter le renforcement · **À moi**
+
+## Chantiers, par module
+
+### Mon plan (Préparation)
+
+- [ ] **n° 1 · Renforcement dans Mon plan** · **À moi** · [Préparation](module-preparation-specification.md)
+  - Section Renforcement de Ma semaine dans le parcours, séances de renforcement dans le plan (voir aussi n° 13).
+  - À vérifier : les durées minimum par format sur les pages entières (seuls des extraits lus).
+  - Avec 7 sorties par semaine et les 7 jours cochés, l'IA n'en propose que 4 : changer la consigne « au plus N » en « vise N, au plus N » ? · **À toi** (ton essai décide).
+  - « Ma semaine » : « Annuler » et « Enregistrer » en haut, à essayer en réel · **À toi**.
+  - Règles de la préparatoire avant un ultra (trail de 60 à 129 km, et 130 km ou plus) · **À moi** (me les trouver) ; en attendant, Plaisir. Piste à vérifier : une course d'environ 50 km 6 à 8 semaines avant un 100 km, ou une sortie de 40 à 60 km avant un premier 100 km (Run-Motion).
+  - Plus tard : l'option « Me maintenir en forme » (affichée inactive) ; abonnement pour l'ouverture à tous ; vidéo tutoriel.
+  - Idées : **Construire mon plan pas à pas** (d'après Kiprun : l'Objectif, le chrono visé, le coureur, la semaine, puis une synthèse « Plan de 16 semaines · J-112 », « C'est parti ») ; **visite guidée** à la première ouverture (bulles « Précédent », « Suivant », « C'est parti ! ») ; recommandation dans une voix de coach qui accompagne son équipe.
+- [ ] **n° 22 · Mon plan et la fréquence cardiaque** · **À moi** · priorité
+  - Aujourd'hui l'intensité n'a que trois niveaux (facile, modérée, intense), avec des allures tirées de la VMA ou du repère d'allure ; FC max et FC de repos ne servent qu'aux zones de Mes stats.
+  - À faire : lier le plan aux zones cardiaques (Karvonen, Mes stats § 3.5), par exemple « facile » écrit « en Z2, 130 à 145 bpm » ; décider si FC max et FC de repos entrent dans le parcours de Mon plan et dans ce qui part à l'IA ; sans FC renseignée, le plan reste en allures.
+  - Donnée de santé : couverte par le lot RGPD (n° 6).
+- [ ] **n° 13 · Renforcement musculaire** · **À toi** (décider) : un module dédié, ou intégré à Mon profil ou à Mon plan ?
+
+### Objectif (page d'une course)
+
+- [ ] **n° 2 · Objectif** · [Objectif](module-objectif-specification.md)
+  - **Mode course** (§ 3.11) : essai réel à faire ensemble (« Mode course » sur une course avec stratégie, puis l'écran le jour J) · **À toi**.
+  - **Proposer une stratégie** (§ 3.10) : essai réel à confirmer · **À toi** ; Mes stats et la météo à ajouter à ce qui part à l'IA · **À moi**.
+  - **Météo** sur la ville de la course (aujourd'hui seulement avec ses coordonnées) · **À moi**.
+  - **GPX à plusieurs tracés** (toutes les distances d'une épreuve) : à essayer en réel · **En attente** d'un fichier.
+  - **Cap de l'en-tête** choisi depuis la page d'une course (aujourd'hui seulement dans les Préférences) · **À moi**.
+  - **Stratégie de course** · **À moi** (à spécifier d'abord, plan de page) : ravitaillement en course, repères glucides et eau par heure (partagés avec Nutrition) ; plan de course calculé à partir du GPX, de l'objectif et du profil (temps de passage, allure par tronçon, ravitaillements, glucides, eau) ; nombre de ravitaillements saisi sur la course (format et place à décider).
+  - **Outil de stratégie de RunMotion** : à récupérer · **À toi** (dire ce qu'il calcule, comment l'obtenir, où le placer : page de la course ou Calculatrice, n° 14). Pas de recopie du code ni des données d'un tiers sans son accord.
+  - **Règlement de la course** : l'importer (fichier) et le consulter depuis la page · **À moi**.
+  - **Retrait des dossards** : lieu, jours et horaires, pièces à présenter ; à situer par rapport à la Logistique · **À moi**.
+  - Plus tard, chacun décidé à son tour : badges UTMB, suivi en course.
+- [ ] **n° 24 · Accès rapide aux rubriques de la page d'une course ?** · **En attente** (de l'usage, rien de décidé)
+  - Sur téléphone, les rubriques repliées sont sous le premier écran. Pistes : (A) Parcours replié à l'ouverture ; (B) une ligne de liens vers les rubriques non vides, à partir de trois ; (C) un raccourci selon le moment (Logistique la veille, Inscription à l'ouverture).
+- [ ] **n° 28 · Stratégie en fond d'écran** · **À toi** (préciser « + pages ») : un fond d'écran de téléphone qui porte la stratégie, pour le jour J ; lien avec le mode course ; plan de page d'abord, demander avant toute image.
+
+### Les courses (courses à surveiller, catalogue)
+
+- [ ] **n° 3 · Courses à surveiller** · [spécification](module-courses-a-surveiller-specification.md)
+  - **Dupliquer une course pour l'année suivante** · **À toi** (à rediscuter) : copie À surveiller un an plus tard, sans résultat, dossard ni ouverture ; recopier le tracé GPX ?
+  - Plus tard : index UTMB.
+- [ ] **n° 9 · Catalogue des courses**
+  - « Remplir depuis la page de la course » (Objectif § 3.9) : essai réel avec une page Finishers · **À toi**.
+  - Ensuite : un catalogue partagé (une course saisie sert aux suivants, recherche, doublons) · **À moi** ; puis demander un partenariat d'accès aux données à Le Sportif, puis à Finishers · **À toi**. Pas de récupération automatique de leurs pages (conditions d'utilisation, droit des bases de données).
+- [ ] **n° 27 · Agent qui surveille les ouvertures de dossards** · **À toi** (cadrer) : source de l'information, fréquence, forme de l'alerte ; lien avec la date d'ouverture déjà saisie et le catalogue (n° 9).
+
+### Calendrier
+
+- [ ] **n° 4 · Calendrier** · [Calendrier](module-calendrier-specification.md)
+  - **À essayer en réel** · **À toi** : ajout d'une séance, case « faite », « Paramétrer le plan », la rubrique Préparation d'une course.
+  - **Semaine de récupération après la course** (décidée, § 5.1) : case facultative par course dans « Paramétrer le plan » ; évolution de la base, frise, jeu d'essai · **À moi**.
+  - **Durées de prépa par format** à me fournir pour Trail découverte, Course en heure, Marche, Fast hiking, Triathlon · **À toi**.
+  - **Fonds de phase** (Mois, Semaine) : lisibilité à vérifier à l'usage, surtout sur fond blanc · **En attente**.
+  - Idée : la frise de Mon plan comme vue du Calendrier (« Frise » dans le menu « Vue ») · **À toi** (décider).
+
+### Nutrition
+
+- [ ] **n° 15 · Nutrition** · [Nutrition](module-nutrition-specification.md)
+  - **Vue Semaine** : le besoin et les apports sur sept jours, la dépense du sport répartie sur les jours ; plan de page à proposer · **À moi**.
+  - **Ciqual** : aliments génériques, dont les plats simples (œuf au plat) ; le site de l'ANSES était en maintenance, à réessayer · **À moi**.
+  - Dépense du sport venue de Strava ; repères glucides et eau par heure partagés avec la stratégie de course (n° 2) · **À moi**.
+- [ ] **n° 16 · Partenariat nutrition** : contacter la nutritionniste · **À toi**.
+
+### Logistique et matériel
+
+- [ ] **n° 12 · Logistique** · **À toi** (à travailler et à tester) · [Logistique](module-logistique-specification.md)
+  - Ensuite · **À moi** : message nutrition, liste du règlement lue par l'IA.
+- [ ] **n° 11 · Matériel** : usure des chaussures (kilomètres) par le Palmarès et Strava · **À moi**.
+- [ ] **n° 26 · Liste logistique réutilisable** d'une course à l'autre (matos, logements, transports : lesquels ?) · **À toi** (cadrer), avant tout plan de page.
+
+### Connexion Strava
+
+- [ ] **n° 34 · Connexion Strava** · [Connexion Strava](module-strava-specification.md)
+  - **Essai réel de « Déconnecter »** (Mon profil, menu « Plus » de Strava) · **À toi** : les séances reçues de Strava sont effacées, le réalisé des séances associées disparaît, les séances saisies à la main restent intactes ; puis se reconnecter.
+  - Au-delà de 10 coureurs connectés : faire valider l'application par Strava (voir Points de vigilance).
+
+### Mon profil et Préférences
+
+- [ ] **n° 7 · Changer son adresse e-mail** dans les Préférences (bloc Compte), avec confirmation envoyée à la nouvelle adresse · **À moi**.
+- [ ] **n° 8 · Refonte des Préférences** : s'inspirer d'Oleno et de Babelio ; plan de page d'abord · **À moi**.
+
+### En un coup d'œil, menu et premiers pas
+
+- [ ] **n° 32 · Menu et En un coup d'œil**
+  - En un coup d'œil repensé, en ligne : retour de la testeuse sur la page · **En attente**.
+  - **Calendrier le plus tôt possible dans le menu** : pour ton compte seulement (« Réorganiser ») ou aussi pour les nouveaux comptes ? · **À toi**.
+  - **Revoir le tuto et le pas à pas de la première arrivée** : tu as l'idée, à me la donner · **À toi** (lien avec le n° 23).
+- [ ] **n° 23 · Pas à pas ludique** à la place de « Premiers pas » et « Découvrir » : les courses, la saison, le plan, le calendrier, puis « plus loin » (Ma nutrition, Mon palmarès, Mes stats), une étape à la fois, cochée par le geste réel ; plan de page d'abord · **À moi**.
+
+### Guide
+
+- [ ] **n° 20 · Guide** · [Guide](module-guide-specification.md) : me trouver les liens des deux sources de nutrition, de la formule de Black et al. (métabolisme de base) et de l'équation de course de l'ACSM ; citées sans lien d'ici là · **À moi**.
+
+## Chantiers transverses
+
+- [ ] **n° 6 · Ouverture à tous, suites**
+  - **Supprimer mon compte** (fonction côté serveur) ; d'ici là, par e-mail au contact · **À moi**. (« Exporter mes données » est fait.)
+  - **Polices hébergées sur le site** (plus de Google Fonts), puis la politique de confidentialité (P7) à jour · **À moi**.
+  - **Tester avec un compte non pilote** le message « Réservé aux comptes pilotes pour l'instant. » (Mon plan) · **À toi**.
+  - **Surveiller** les premiers comptes (Authentication → Users) et les limites d'envoi d'e-mails (Resend, Rate Limits) · **À toi**.
+  - Plus tard : alerte par e-mail à l'administrateur quand l'IA est en panne ; abonnement.
+- [ ] **n° 35 · Dire que MyRunTools est en version bêta** · **À toi** (décider) : les endroits (connexion et « Créer un compte », pied de page, mentions légales, En un coup d'œil, vidéo), la forme (mention « Bêta » ou phrase courte), le contenu (fonctions en évolution, données gardées, comment signaler un défaut, lien avec le n° 19). Plan de page d'abord ; le mot entre au glossaire.
+- [ ] **n° 33 · Vidéo de présentation, puis diffusion** (après le n° 32) · **À toi** (décider) : la publier sur LinkedIn, le site et Strava ; faire connaître le site (lien dans chaque publication, page d'accueil publique ?). Avant toute production : durée, écrans montrés, sous-titres, à confirmer ; compte d'essai et données fictives seulement.
+- [ ] **n° 19 · Bouton « Laisser un avis »** : un message à l'adresse contact@ du site ; place et forme (lien e-mail ou formulaire) · **À toi** (décider).
+
+## Idées de modules
+
+Sans jalon, à décider le moment venu.
+
+- [ ] **n° 14 · Calculatrice** : allure, vitesse, temps de passage, VMA, km-effort, pente ; liste des calculs à valider · **À toi** ; peut sortir tôt, elle ne dépend d'aucune donnée.
+- [ ] **n° 18 · Un profil piste ?** · **À toi** (décider).
+
+## Veille
+
+- [ ] **n° 29 · RunIQ** (vu dans un magazine) : prédit le temps de course à partir du GPX, du dénivelé, de la météo et de l'entraînement (temps par segment, affiné après chaque sortie), avec stratégies de course et de nutrition ; à comparer avec la stratégie d'Objectif et Nutrition.
+- [ ] **n° 30 · MomenGo** (vu dans un magazine) : météo des activités de plein air (score sur 10, meilleurs créneaux, pluie, vent, température, UV, humidité des sols, pollen) ; à comparer avec la météo de la page d'une course.
+
+## Principes
+
+- **n° 31 · Un outil simple, tout du bout des doigts** : ce que l'utilisateur veut faire se fait en quelques touchers, sans chercher ; Claude fait le reste. Critère de toute retouche d'ergonomie.
 
 ## Points de vigilance
 
@@ -92,22 +152,3 @@ Les risques connus et acceptés, en clair : ce qui pourrait mal tourner, et ce q
 ## Questions ouvertes
 
 Aucune question générale ouverte pour l'instant (les questions propres à un module sont dans sa spécification).
-
-## Idées de modules
-
-Idées notées pour plus tard, sans jalon.
-
-### Calendrier annuel des courses (idée du 5 oct. 2026, devenue le [module Calendrier](module-calendrier-specification.md))
-
-Une vue de l'année d'un seul tenant, pour voir le planning en un coup d'œil, pas un simple récapitulatif.
-
-- Les 12 mois visibles ensemble, un petit carré par jour.
-- Chaque course est un carré de couleur vive à sa date (par exemple rouge ; l'objectif plus marqué).
-- Un liseré part de chaque course et remonte dans le temps sur la durée de sa préparation : deux liserés qui se superposent signalent deux préparations qui se chevauchent.
-- Les jours sans course ni liseré font apparaître les plages libres pour la récupération et la préparation.
-- Construit à partir de la même liste de courses que la page Objectif, sans double saisie.
-- **Prototype en ligne** depuis le 13 oct. 2026 sur l'ancien site du profil route, onglet Planning (composant `composants/planning.js`), avec des durées provisoires et deux vues : 12 mois glissants, ou jusqu'à l'objectif.
-
-Durée de prépa, période et module à part sont tranchés dans la spécification du module ; le liseré de récupération est remplacé par la phase Deload.
-34. [ ] **Connexion Strava** ([spécification 0.7](module-strava-specification.md), construite le 12 déc. 2026 (composant `strava`, évolution 062, fonctions `strava-connexion` et `strava-synchro`, contrôles au vert) ; validée le 12 déc. 2026 : association proposée, même règle pour l'export (Mes stats 0.5, construit le 12 déc. 2026 ; évolution 060 passée) ; IA exclue (levé le 18 déc. 2026 : envoyé à l'IA, risque accepté, voir Points de vigilance), bouton officiel de Strava, données de Strava marquées et effaçables, risque de coupure accepté ; au-delà de 10 coureurs, demande à Strava) ; application créée chez Strava (10 athlètes) ; évolution 062 passée, images officielles déposées (12 déc. 2026) ; fonctions créées ; premier essai réel réussi le 12 déc. 2026 (connexion, 2 séances hors plan reçues) ; association et analyse essayées en réel (18 déc. 2026) ; à faire : **essai réel de « Déconnecter »** (Mon profil, menu « Plus » de Strava) : vérifier que les séances reçues de Strava sont effacées, que le réalisé des séances associées disparaît, que les séances saisies à la main restent intactes, puis se reconnecter.
-35. [ ] **Préciser que MyRunTools est une version bêta** (noté le 10 déc. 2026) : le dire clairement aux utilisateurs ; à décider avec toi : les endroits (page de connexion et « Créer un compte », pied de page, mentions légales, En un coup d'œil, vidéo et publications du n° 33), la forme (mention « Bêta » discrète à côté du nom ou phrase courte) et le contenu (fonctions encore en évolution, données gardées, comment signaler un défaut : lien avec le n° 19 « Laisser un avis »). Plan de page d'abord ; reprendre le mot dans le glossaire du design (§ 12).
