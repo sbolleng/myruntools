@@ -119,7 +119,8 @@ async function ancienMoteur(q, f) {
 // La requête d'un téléphone → la réponse. f : la fonction fetch (remplaçable pour les essais).
 export async function repondre(req, f = fetch) {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: ENTETES });
-  const json = (statut, corps) => new Response(JSON.stringify(corps), { status: statut, headers: ENTETES });
+  // Nom de la fonction, joint à chaque réponse : le site signale une fonction collée sous le mauvais nom (session.js).
+  const json = (statut, corps) => new Response(JSON.stringify(Object.assign({ fonction: 'recherche-aliments' }, corps)), { status: statut, headers: ENTETES });
   if (req.method !== 'POST') return json(405, { erreur: 'POST attendu' });
   let q = '';
   try { q = String((await req.json()).q || '').trim(); } catch (e) { /* corps illisible */ }

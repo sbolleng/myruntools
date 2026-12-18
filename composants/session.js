@@ -10,6 +10,34 @@
   const client = window.supabase && cfg ? window.supabase.createClient(cfg.url, cfg.cle) : null;
   window.mrtSupabase = client;
 
+  // Fonction Supabase collée sous le mauvais nom (le code d'une autre à la place) : chaque fonction joint son nom
+  // à sa réponse (« fonction ») ; s'il diffère du nom appelé, l'appel échoue et un bandeau dit laquelle recoller.
+  // Une fonction pas encore recollée (réponse sans nom) passe sans contrôle.
+  if (client) {
+    // client.functions crée un nouvel objet à chaque lecture : on en garde un, dont invoke est enveloppé.
+    const fonctions = client.functions, invoquer = fonctions.invoke.bind(fonctions);
+    Object.defineProperty(client, 'functions', { value: fonctions });
+    const signaler = (nom, recu) => {
+      const texte = 'La fonction « ' + nom + ' » contient le code de « ' + recu + ' » : recolle son code dans Supabase.';
+      console.error(texte);
+      if (document.querySelector('.mrt-bandeau[data-fonction="' + nom + '"]')) return;
+      const div = document.createElement('div');
+      div.className = 'mrt-bandeau'; div.setAttribute('role', 'alert'); div.dataset.fonction = nom;
+      div.textContent = texte;
+      document.body.prepend(div);
+    };
+    fonctions.invoke = async function (nom, options) {
+      const r = await invoquer(nom, options);
+      let recu = r.data && typeof r.data === 'object' ? r.data.fonction : null;
+      if (!recu && r.error && r.error.context && typeof r.error.context.clone === 'function') {
+        try { recu = (await r.error.context.clone().json()).fonction; } catch (e) { /* réponse sans corps lisible */ }
+      }
+      if (!recu || recu === nom) return r;
+      signaler(nom, recu);
+      return { data: null, error: Object.assign(new Error('fonction collée sous le mauvais nom'), { context: null }) };
+    };
+  }
+
   // Identifiant de l'utilisateur connecté, lu dans la session gardée par le navigateur (sans attendre la base) :
   // donnees.js s'en sert pour lancer la lecture des courses en même temps que celle du profil.
   let ident = null;
