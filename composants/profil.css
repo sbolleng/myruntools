@@ -9,6 +9,8 @@
 .mp-sec > details[open] > summary { margin-bottom: 0.7rem; }
 .mp-sec-t { display: inline-flex; align-items: center; gap: 0.5rem; }
 .mp-sec > details:not([open]) > summary .mrt-chev { transform: rotate(-90deg); } /* le chevron est dans le titre, pas enfant direct du résumé */
+.mp-donnees { display: flex; flex-direction: column; align-items: flex-start; gap: 0.7rem; }
+.mp-donnees-msg { min-height: 1.2em; margin: 0; font-size: var(--t-petit); color: var(--muted); }
 .mp-resume { flex: none; font-size: var(--t-second); font-weight: 400; color: var(--muted); }
 @media (hover: hover) { .mp-sec > details > summary:hover .mp-sec-t { color: var(--accent); } }
 /* Repère du Palmarès : sous le repère d'allure, cadre en pointillé Accent, « Reprendre » à droite. */

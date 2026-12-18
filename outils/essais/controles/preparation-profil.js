@@ -121,7 +121,7 @@ module.exports = {
     d = copie();
     ({ p, ctx, erreurs } = await ouvrir(nav, 'profil.html', 1200, d, {}, PARIS));
     await p.waitForSelector('.mp-cadre .ps-ligne-q');
-    pb.push(egal([0, ['Strava', 'Moi 3 sur 7', 'Mon niveau 0 sur 4', 'Ma semaine 0 sur 1', 'Santé', 'Mon matériel'], 'Mon profil', 'Mon profil', 1],
+    pb.push(egal([0, ['Strava', 'Moi 3 sur 7', 'Mon niveau 0 sur 4', 'Ma semaine 0 sur 1', 'Santé', 'Mon matériel', 'Mes données'], 'Mon profil', 'Mon profil', 1],
       [await p.locator('.mp-etat, .ps-profil-etat, .mp-msg').count(), await sections(p), (await p.textContent('.mrt-tab.is-on')).trim(), await p.evaluate(() => document.title.split(' · ')[0]), await p.locator('.mp-cadre .mp-palmares').count()], 'page Mon profil : pas de ligne d\'état, sections, onglet et titre, repère du Palmarès'));
     // Sections repliables : ouvertes d'office s'il y manque une réponse obligatoire ; Santé et Mon matériel repliés, Santé résumée ; chevron commun.
     pb.push(egal([[true, true, true, false, false], 'Aucune blessure en cours', 'svg'], [await p.evaluate(() => ['moi', 'niveau', 'semaine', 'sante', 'materiel'].map(id => document.querySelector('#' + id + ' details').open)),

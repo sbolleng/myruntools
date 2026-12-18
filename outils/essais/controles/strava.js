@@ -1,4 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : Connexion Strava (module-strava-specification.md, § 8), réponses de Strava simulées.
+const fs = require('fs');
 const { RACINE, PARIS, AUJOURDHUI, ouvrir, egal } = require('../commun');
 
 // Réponse fictive de « strava-synchro » : une course de 10,2 km le 15 octobre (cadence 85 : une jambe), une randonnée de 12 km
@@ -246,6 +247,18 @@ module.exports = {
       pb.push(egal(n, appels(db, 'strava-synchro'), 'ouverture d\'une page, synchronisée il y a ' + il + ' min'));
       await o.ctx.close();
     }
+    // Mon profil, Mes données : un fichier JSON avec ses seules lignes (pas celles d'un autre coureur), la connexion Strava comprise.
+    db = jeu({ connecte: {} });
+    db.seances.push({ id: 's-autre', utilisateur: 'autre-coureur', date: '2026-10-10', type: 'run', libelle: 'Endurance', faite: false });
+    o = await ouvrir(nav, 'profil.html', 1200, db, CALME, PARIS);
+    await o.p.waitForSelector('#donnees summary');
+    await o.p.click('#donnees summary');
+    const [dl] = await Promise.all([o.p.waitForEvent('download'), o.p.click('[data-exporter]')]);
+    const fx = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
+    await o.p.waitForFunction(() => /Fichier téléchargé/.test(document.querySelector('.mp-donnees-msg').textContent));
+    pb.push(egal([true, 'MyRunTools', true, false, 1, true], [/^myruntools-mes-donnees-2026-10-20\.json$/.test(dl.suggestedFilename()), fx.site, fx.tables.seances.length > 0,
+      fx.tables.seances.some(x => x.id === 's-autre'), (fx.tables.connexions_strava || []).length, Array.isArray(fx.tables.profils) && fx.tables.profils.length === 1], 'Mes données : export JSON, ses seules lignes'));
+    await o.ctx.close();
     // Fonction collée sous le mauvais nom : l'appel échoue, un bandeau dit laquelle recoller ; avec le bon nom, rien.
     db = jeu({ connecte: {} });
     o = await ouvrir(nav, 'calendrier.html', 1200, db, CALME, PARIS);
