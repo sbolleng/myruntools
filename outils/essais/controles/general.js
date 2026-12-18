@@ -39,10 +39,10 @@ module.exports = {
       pb.push(
         egal('Trail des Crêtes', r.titre, nom + ', titre'),
         egal(tel ? ['60 km | Distance', '3 500 m | D+', 'août 2029 | Date', 'Finisher | Objectif'] : ['60 km / 3 500 m D+ | Distance', 'août 2029 | Date', 'Finisher | Objectif'], r.stats, nom + ', indicateurs (plus de D\'ici là)'),
-        egal({ jours: ['26 j', '1 016 j'], noms: tel ? [] : ['Trail du Lac · 15 nov.', 'Trail des Crêtes · août 2029'], ancres: aVenir, drapeau: 93, avatar: 2.67, chrono: 0, lien: 'objectif.html' },
+        egal({ jours: ['25 j', '1 015 j'], noms: tel ? [] : ['Trail du Lac · 15 nov.', 'Trail des Crêtes · août 2029'], ancres: aVenir, drapeau: 93, avatar: 2.67, chrono: 0, lien: 'objectif.html' },
           { jours: r.jours, noms: r.noms.filter(n => /Lac|Crêtes/.test(n)), ancres: r.ancres, drapeau: r.drapeau, avatar: r.avatar, chrono: r.chrono, lien: r.lien },
-          nom + ', profil de la saison : « 26 j » sur le Trail du Lac, « 1 016 j » près du drapeau (à 93 %), l\'avatar à aujourd\'hui (bord gauche au 20 sept.), un anneau par course confirmée, noms sur ordinateur seulement, aucun chrono, vers Ma saison'),
-        egal([true, true], [/^Ma saison : Trail du Lac dans 26 jours, /.test(r.aria || ''), /, Trail des Crêtes dans 1 016 jours\.$/.test(r.aria || '')], nom + ', profil lu par un lecteur d\'écran : « Ma saison : Trail du Lac dans 26 jours, … Trail des Crêtes dans 1 016 jours. »'),
+          nom + ', profil de la saison : « 25 j » sur le Trail du Lac (minuit, heure inconnue), « 1 015 j » près du drapeau (à 93 %), l\'avatar à aujourd\'hui (bord gauche au 20 sept.), un anneau par course confirmée, noms sur ordinateur seulement, aucun chrono, vers Ma saison'),
+        egal([true, true], [/^Ma saison : Trail du Lac dans 25 jours, /.test(r.aria || ''), /, Trail des Crêtes dans 1 015 jours\.$/.test(r.aria || '')], nom + ', profil lu par un lecteur d\'écran : « Ma saison : Trail du Lac dans 25 jours, … Trail des Crêtes dans 1 015 jours. »'),
         egal({ pleine: true, touche: 0 }, { pleine: r.profilPleineLargeur, touche: r.profilToucheMenu }, nom + ', profil d\'un bord à l\'autre, il touche le menu'),
         ...(tel ? [egal({ marque: false, onglets: 0, menuTel: true, ajout: null }, { marque: r.marque, onglets: r.onglets, menuTel: r.menuTel, ajout: r.ajoutEnBas }, nom + ', ni nom ni engrenage dans l\'en-tête ; « Menu ▾ » et l\'engrenage sous le profil ; aucune rangée d\'onglets')]
                 : [egal({ marqueVsTitre: 0, ajoutEnBas: 0, menuTel: false }, { marqueVsTitre: r.marqueVsTitre, ajoutEnBas: r.ajoutEnBas, menuTel: r.menuTel }, nom + ', MyRunTools à la hauteur de « Cap sur », barre d\'ajout en bas à droite, au niveau du bas des indicateurs')]),
@@ -54,16 +54,28 @@ module.exports = {
     // Le jour de la prochaine course : « Aujourd'hui » au-dessus de son sommet.
     {
       const o = await ouvrir(nav, 'index.html', 1200, db0, {}, { maintenant: new Date('2026-11-15T08:00:00+01:00') });
-      pb.push(egal('Aujourd\'hui', (await lire(o.p)).jours[0], 'le 15 nov. : « Aujourd\'hui » au-dessus du Trail du Lac'));
+      pb.push(egal('Aujourd\'hui', (await lire(o.p)).jours[0], 'le 15 nov. : « Aujourd\'hui » au-dessus du Trail du Lac (heure inconnue : toute la journée)'));
       await o.ctx.close();
     }
-    // Sans D+ : la distance seule, pas d'indicateur D+ sur téléphone ; date connue au jour près (30 août 2029), départ à 5 h : « 1 045 j ».
+    // Départ connu (9 h) : « Demain » la veille au soir, « Course courue » une fois parti, comme la carte.
+    {
+      const neuf = JSON.parse(JSON.stringify(db0));
+      neuf.courses.find(c => c.course === 'Trail du Lac').heure = '09:00:00';
+      const vu = [];
+      for (const t of ['2026-11-14T20:00:00+01:00', '2026-11-15T08:00:00+01:00', '2026-11-15T09:30:00+01:00']) {
+        const o = await ouvrir(nav, 'index.html', 1200, neuf, {}, { fuseau: 'Europe/Paris', maintenant: new Date(t) });
+        vu.push((await lire(o.p)).jours[0]);
+        await o.ctx.close();
+      }
+      pb.push(egal(['Demain', 'Aujourd\'hui', 'Course courue'], vu, 'départ à 9 h : « Demain » la veille à 20 h, « Aujourd\'hui » à 8 h, « Course courue » à 9 h 30'));
+    }
+    // Sans D+ : la distance seule, pas d'indicateur D+ sur téléphone ; date connue au jour près (30 août 2029), départ à 5 h : « 1 044 j » (jusqu'à l'heure de départ, comme les cartes).
     const sansDplus = JSON.parse(JSON.stringify(db0));
     Object.assign(sansDplus.courses.find(c => c.course === 'Trail des Crêtes'), { dplus: null, distance: 42.195, date: '2029-08-30', date_approx: false, heure: '05:00:00' });
     for (const w of [1200, 390]) {
       const { p, ctx } = await ouvrir(nav, 'index.html', w, sansDplus);
       const r = await lire(p);
-      pb.push(egal([['42,195 km | Distance', '30 août 2029 | Date', 'Finisher | Objectif'], '1 045 j'], [r.stats, r.jours[1]], w + ' px, sans D+ : la distance seule ; date au jour près, « 1 045 j » (l\'heure ne compte pas)'));
+      pb.push(egal([['42,195 km | Distance', '30 août 2029 | Date', 'Finisher | Objectif'], '1 044 j'], [r.stats, r.jours[1]], w + ' px, sans D+ : la distance seule ; date au jour près, départ à 5 h : « 1 044 j »'));
       await ctx.close();
     }
     // Aucune course avant l'objectif : le profil n'a que le sommet du cap.
@@ -72,7 +84,7 @@ module.exports = {
       seul.courses = seul.courses.filter(c => c.course === 'Trail des Crêtes' || c.etat === 'courue');
       const { p, ctx } = await ouvrir(nav, 'index.html', 1200, seul);
       const r = await lire(p);
-      pb.push(egal([0, ['1 016 j'], true], [r.ancres, r.jours, r.drapeau === 93], 'aucune course avant l\'objectif : le sommet du cap seul'));
+      pb.push(egal([0, ['1 015 j'], true], [r.ancres, r.jours, r.drapeau === 93], 'aucune course avant l\'objectif : le sommet du cap seul'));
       await ctx.close();
     }
     // Le grand en-tête sur la page de démarrage (par défaut l'Accueil) ; ailleurs une barre fine : « Cap sur … » (vers l'Accueil) et l'engrenage.

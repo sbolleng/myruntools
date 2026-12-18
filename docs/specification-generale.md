@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.53 · 13 décembre 2026 · [Retour au sommaire](README.md) · Premiers pas : troisième étape, facultative, « Strava » (lien vers la section Strava de Mon profil).
+Version 0.54 · 18 décembre 2026 · [Retour au sommaire](README.md) · Profil de la saison : les jours se comptent comme sur les cartes de Ma saison, jusqu'à l'heure de départ.
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -145,7 +145,7 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 
 - **Distance** : kilomètres, virgule décimale, espace avant l'unité, autant de décimales que la distance officielle (« 60 km », « 42,195 km »). Dénivelé, s'il est connu : « / », puis les mètres avec une espace pour les milliers, puis « D+ » (« 60 km / 3 500 m D+ »).
 - **Date** : jour, mois en toutes lettres, année (« 30 août 2029 »). Date approximative (seul le mois est connu) : mois et année seulement (« août 2029 »).
-- **Jours restants** (profil) : le nombre suivi de « j » (« 26 j », « 1 016 j », glossaire du design) : jours calendaires jusqu'au jour de la course.
+- **Jours restants** (profil) : le nombre suivi de « j » (« 26 j », « 1 015 j », glossaire du design) : comme sur les cartes de Ma saison, des jours entiers jusqu'à l'heure de départ (minuit si elle est inconnue ; le 1er du mois pour une course datée au mois). Dans les dernières 24 heures : « Demain » la veille, « Aujourd'hui » le jour même jusqu'au départ (toute la journée si l'heure est inconnue), puis « Course courue ».
 
 ### Règles
 
@@ -172,9 +172,9 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 | Chemin parcouru | Du bord gauche à aujourd'hui, le trait du profil en Accent ; au-delà, dans la couleur des bordures. |
 | Avatar | Un coureur dessiné, debout sur le profil, à la date du jour. |
 | Repères | Le cap : un drapeau à son sommet. La prochaine course : un anneau marqué. Une course Objectif : un anneau en Accent ; les autres : un anneau discret. |
-| Jours | « 26 j » au-dessus du sommet de la prochaine course, « 312 j » à gauche du drapeau : les seuls comptes à rebours de la page. Quand la prochaine course est le cap : un seul nombre, près du drapeau. Le jour de la course : « Aujourd'hui ». |
+| Jours | « 26 j » au-dessus du sommet de la prochaine course, « 311 j » à gauche du drapeau : les seuls comptes à rebours de la page, comptés comme sur les cartes (jours restants, ci-dessus). Quand la prochaine course est le cap : un seul nombre, près du drapeau. La veille : « Demain » ; le jour de la course : « Aujourd'hui ». |
 | Noms | Sur ordinateur, sous les jours, le nom et la date courte (« Trail du Lac · 15 nov. ») ; sur les autres sommets, le nom et la date en discret. Deux noms qui se chevauchent : ceux de la prochaine course et du cap restent, les autres se masquent. Sur téléphone : les jours seuls. |
-| Toucher | Tout le profil ouvre Ma saison (une carte : tout le bloc s'ouvre). Pour les lecteurs d'écran, une phrase : « Ma saison : Trail du Lac dans 26 jours, Corrida de Noël dans 54 jours, Trail des Gorges dans 138 jours, Trail des Crêtes dans 312 jours. » |
+| Toucher | Tout le profil ouvre Ma saison (une carte : tout le bloc s'ouvre). Pour les lecteurs d'écran, une phrase : « Ma saison : Trail du Lac dans 26 jours, Corrida de Noël dans 54 jours, Trail des Gorges dans 137 jours, Trail des Crêtes dans 311 jours. » |
 | Passage | En quittant la page de démarrage, le profil se replie avec l'en-tête dans la barre fine (§ 5 bis). |
 | Cap très lointain | Tout se serre à gauche : c'est voulu, la route est longue ; les noms qui se chevauchent se masquent. |
 
@@ -217,7 +217,7 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 │ (39) Cap sur Trail des Crêtes            │  grand en-tête
 │ 60 km     3 500 m   28 août 2027 Finisher│  quatre indicateurs
 │ DISTANCE  D+        DATE        OBJECTIF │
-│                              312 j ⚑     │
+│                              311 j ⚑     │
 │        26 j       ╱╲                ╱╲   │  (37) profil de la saison,
 │ ─🏃──╱╲─○─╱╲─────╱  ╲──────────────╱  ╲─ │  d'un bord à l'autre
 ├──────────────────────────────────────────┤
@@ -260,7 +260,7 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
       Trail des Crêtes
       60 km / 3 500 m D+    28 août 2027    Finisher
       DISTANCE              DATE            OBJECTIF   (18) [Ajouter une séance] (19) [Ajouter un repas]
-                                                                         312 j ⚑
+                                                                         311 j ⚑
        26 j                         Trail des Gorges · 7 mars       Trail des Crêtes · 28 août
  (37) ─🏃─╱╲─○─╱╲───────────────╱    ╲──────────────────────────────╱    ╲─   d'un bord à l'autre
  (40)       En un coup d'œil · Les courses · Ma saison · Calendrier · Mon palmarès · Mon profil
@@ -273,7 +273,7 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 | N° | Élément | Exemple | Place | Style |
 | --- | --- | --- | --- | --- |
 | 39 | Cap | « Cap sur Trail des Crêtes » ; Distance, D+ (téléphone), Date, Objectif | Grand en-tête (§ 4) | Design, § 4 |
-| 37 | Profil de la saison | Sommets, avatar, « 26 j », « 312 j », drapeau | Bas du grand en-tête, d'un bord à l'autre (§ 4, Profil de la saison) | Design, § 4 |
+| 37 | Profil de la saison | Sommets, avatar, « 26 j », « 311 j », drapeau | Bas du grand en-tête, d'un bord à l'autre (§ 4, Profil de la saison) | Design, § 4 |
 | 40 | Menu | « Menu ▾ » et l'engrenage | Téléphone : barre collée en haut, sous le profil ; ordinateur : les onglets (§ 5) | Bouton Menu (design, § 11) |
 | 1 | Date du jour | « mar. 20 oct. » | Dans le titre d'Aujourd'hui | Titre de cadre |
 | 3, 4 | Titre Aujourd'hui, compteur fait / à faire | « Aujourd'hui », « 0/2 » | Haut du bloc | Titre de cadre ; compteur en Texte discret |
@@ -467,7 +467,7 @@ Résultats attendus :
 
 - Titre : « Cap sur » puis « Trail des Crêtes » en couleur d'accent.
 - Indicateurs, dans l'ordre : « 60 km / 3 500 m D+ » Distance, « août 2029 » Date, « Finisher » Objectif ; plus de D'ici là. Téléphone, sur une rangée : « 60 km » Distance, « 3 500 m » D+, « août 2029 » Date, « Finisher » Objectif.
-- Profil de la saison : bord gauche au 20 sept. 2026, l'avatar au 20 oct. ; « 26 j » au-dessus du sommet du Trail du Lac ; près du drapeau, « 1 016 j » (jusqu'au 1er août 2029), le sommet du cap à 93 % de la largeur ; aucun compte à rebours en heures, minutes et secondes dans l'en-tête. Ordinateur : « Trail du Lac · 15 nov. » sous « 26 j », « Trail des Crêtes · août 2029 » près du drapeau ; téléphone : les jours seuls. Toucher le profil : Ma saison. Lecteur d'écran : « Ma saison : Trail du Lac dans 26 jours, … Trail des Crêtes dans 1 016 jours. » Le 15 nov. : « Aujourd'hui » au-dessus du sommet du Trail du Lac.
+- Profil de la saison : bord gauche au 20 sept. 2026, l'avatar au 20 oct. ; « 25 j » au-dessus du sommet du Trail du Lac (heure inconnue : jusqu'à minuit le 15 nov.) ; près du drapeau, « 1 015 j » (jusqu'au 1er août 2029, minuit), le sommet du cap à 93 % de la largeur ; aucun compte à rebours en heures, minutes et secondes dans l'en-tête. Ordinateur : « Trail du Lac · 15 nov. » sous « 25 j », « Trail des Crêtes · août 2029 » près du drapeau ; téléphone : les jours seuls. Toucher le profil : Ma saison. Lecteur d'écran : « Ma saison : Trail du Lac dans 25 jours, … Trail des Crêtes dans 1 015 jours. » Le 15 nov. : « Aujourd'hui » au-dessus du sommet du Trail du Lac. Départ du Trail du Lac fixé à 9 h : « Demain » le 14 nov. à 20 h, « Aujourd'hui » le 15 à 8 h, « Course courue » à 9 h 30. Jeu de Ma saison (Trail du Lac à 9 h, 26 jours pile après le 20 oct. à 10 h) : « 26 j » à 9 h 59, « 25 j » une seconde après 10 h, comme la carte ; « 311 j » près du drapeau (Trail des Crêtes, 28 août 2027 à 5 h).
 - Courses en Option (Trail des Cimes, Ultra du Plateau, Trail de la Forêt) : jamais de sommet ; une course Objectif avant le cap : anneau en Accent ; une course Plaisir (Corrida de Noël) : anneau discret.
 - Compte neuf (prénom « Essai », aucune course, profil vide) : en-tête « Bienvenue, Essai » et « Ajoute une course pour fixer ton cap. », sans indicateurs ni profil (le filet ferme l'en-tête) ; les Premiers pas seuls ; étapes « Compléter », « Ajouter » et « Connecter Strava › » (vers `profil.html#connexions`) ; barre fine du Palmarès : « Bienvenue, Essai ».
 - Profil express : « Sexe · 1 sur 4 », « Date de naissance · 2 sur 4 », « Poids · 3 sur 4 », « Taille · 4 sur 4 », sans retour à la liste, bouton « Continuer » en bas à droite ; Femme, 12 mai 1990, 62, 168 : quatre écritures dans `profils`, feuille fermée, étape cochée. Sexe et naissance déjà connus : reprise à « Poids · 3 sur 4 » ; la croix ferme, l'étape reste à faire. « Ajouter » ouvre la fiche d'ajout d'une course. Profil absent de la base : « Enregistrement impossible pour l'instant. », la question reste ouverte.
