@@ -127,7 +127,7 @@
     else if (vma) estimes = { texte: 'Estimés d\'après ta VMA (' + virgule(vma, 1) + ' km/h).', lignes: ESTIMES.map(([nom, km, p]) => { const s = km / (vma * p) * 3600; return { nom, temps: s, allure: s / km }; }) };
     const allures = vma ? ALLURES.map(([n, type, a, z]) => ({ n, type, lente: a == null ? null : 3600 / (vma * a), rapide: z == null ? null : 3600 / (vma * z) })) : null;
 
-    // Progression (§ 3.4).
+    // Bilan de la période (§ 3.4).
     const avecCad = mois.filter(m => m.cadence != null);
     const progression = {
       volume: dans.length ? Math.round(dans.reduce((s, v) => s + (v.dist || 0), 0)) : null,
@@ -192,7 +192,7 @@
       a.lente == null ? 'plus lente que ' + allure(a.rapide) + ' /km' : a.rapide == null ? 'plus rapide que ' + allure(a.lente) + ' /km' : allure(a.lente) + ' à ' + allure(a.rapide) + ' /km']))
       : lienProfil('Renseigne ta VMA dans'));
     const p = r.progression, tuile = (lib, val) => '<div class="st-tuile"><span class="st-tuile-l">' + lib + '</span><span class="st-grand">' + val + '</span></div>';
-    const progression = carte('st-progression', 'Progression', '<div class="st-tuiles">' +
+    const progression = carte('st-progression', 'Bilan de la période', '<div class="st-tuiles">' +
       tuile('Volume total', p.volume == null ? '—' : nombre(p.volume) + ' km') + tuile('D+ cumulé', p.dplus == null ? '—' : nombre(p.dplus) + ' m') +
       tuile('Cadence', p.cadence == null ? '—' : (p.cadence > 0 ? '+' : p.cadence < 0 ? '−' : '') + Math.abs(p.cadence) + ' pas/min') + '</div>');
     const zones = carte('st-zones', 'Zones cardiaques', r.zones ? tableau(['Zone', 'Nom', 'Plage'], r.zones.map(z => [z.z, z.nom, z.de + ' – ' + z.a + ' bpm']))

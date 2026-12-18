@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.58 · 18 décembre 2026 · [Retour au sommaire](README.md) · En un coup d'œil : bloc « Ma nutrition › » (plus « Détail › »), « Inscription ouverte ↗ » sans « Inscription · » ; Préférences sans vide sous les sections (audit, lot 1).
+Version 0.59 · 18 décembre 2026 · [Retour au sommaire](README.md) · En un coup d'œil : bloc « Calories du jour », lien « Ma nutrition › » (plus « Détail › »), « Inscription ouverte ↗ » sans « Inscription · » ; Préférences sans vide sous les sections (audit, lot 1).
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -200,7 +200,7 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 
 | Bloc | Contenu | Par défaut |
 | --- | --- | --- |
-| Ma nutrition | Seulement quand le module Nutrition est au menu : calories (mangé / besoin) et leur jauge sur une ligne, puis protéines, glucides et lipides en petits anneaux, sur une ligne (27, [Nutrition](module-nutrition-specification.md), § 4.7) ; « Ma nutrition › » vers la page (le lien porte le nom de la page d'arrivée) | Affiché |
+| Calories du jour | Seulement quand le module Nutrition est au menu : calories (mangé / besoin) et leur jauge sur une ligne, puis protéines, glucides et lipides en petits anneaux, sur une ligne (27, [Nutrition](module-nutrition-specification.md), § 4.7) ; « Ma nutrition › » vers la page (le lien porte le nom de la page d'arrivée) | Affiché |
 | Prochaine course | Carte de la prochaine course confirmée datée d'aujourd'hui ou plus tard (une course passée sans résultat attend dans Aujourd'hui) ; toute la carte ouvre la course. Présentée comme les cartes de Ma saison (18 déc. 2026). Titre « Prochaine course » (« Ta course approche » de J-5 au jour de la course, [Logistique](module-logistique-specification.md), § 3.3 ; « C'est aujourd'hui » le jour même), un chevron à droite ; le nom (course · épreuve) ; lieu · format ; puis des lignes à libellé : Date (jour et heure), Distance (km · D+), Objectif, et Inscription seulement s'il reste quelque chose à faire. Puis, seulement s'il y a lieu : la **tuile météo, à partir de J-15** (la prévision, [Objectif](module-objectif-specification.md), § 5.4 ; avant, « D'habitude » reste sur la page de la course) ; de J-5 au jour de la course, la logistique sur une ligne (logement, transport, matos x / n). Ni chrono (les jours sont sur le profil de la saison), ni rôle, ni miniature du parcours, ni « Puis » (le profil montre la suite) | Affiché |
 | Dernière course | Nom, date, temps (hh:mm:ss) et allure de la dernière course courue ; son nom ouvre son résultat ; lien vers le Palmarès. Non choisi : un lien « Dernière course › » en bas de page (son résultat) | Lien |
 | Pense-bête | Notes perso · bientôt : jamais affiché avant d'être construit (les rappels d'inscription sont dans Aujourd'hui) | — |
@@ -270,7 +270,7 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
       │ (5)–(8) lignes à cocher                                               │
       │ (9) Demain  Rien de prévu                              (10) 7 jours › │
       └───────────────────────────────────────────────────────────────────────┘
-      ┌ (13) Prochaine course ›┐ ┌ (11) Ma nutrition    › ┐ ┌ (17) Dernière course ┐
+      ┌ (13) Prochaine course ›┐ ┌ (11) Calories du jour ›┐ ┌ (17) Dernière course ┐
       │ (14) (29) (35)         │ │ (27) ◯ ◯ ◯              │ │ Course, Date, Temps  │
       └────────────────────────┘ └─────────────────────────┘ └──────────────────────┘
       (43) Ajouter des modules ›   (« Dernière course › » ici si son bloc n'est pas choisi)

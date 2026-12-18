@@ -92,7 +92,7 @@
     pensebete: () => bloc('pensebete', 'Pense-bête', null, vide('Rappels tirés de tes courses (inscriptions, objectifs à fixer) et notes perso.'), true),
     // Le bilan du jour et l'ajout en une touche (nutrition.js, renderNutritionAccueil).
     // « Ma nutrition → » : le lien de titre commun (comme « Feuille de route → »), vers la page, sous son nom du menu.
-    nutrition: () => '<section class="ac-bloc" data-bloc="nutrition"><h2 class="ac-titre"><span>Ma nutrition</span><a class="mrt-lien" href="nutrition.html">Ma nutrition' + window.mrtIcone.droite + '</a></h2><div class="nu-accueil"></div></section>',
+    nutrition: () => '<section class="ac-bloc" data-bloc="nutrition"><h2 class="ac-titre"><span>Calories du jour</span><a class="mrt-lien" href="nutrition.html">Ma nutrition' + window.mrtIcone.droite + '</a></h2><div class="nu-accueil"></div></section>',
     // La dernière course courue ; son nom ouvre son résultat (la page de la course, en modale).
     derniere: courses => {
       const c = courses.filter(x => x.etat === 'courue' && x.date).sort((a, b) => (a.date < b.date ? 1 : -1))[0];

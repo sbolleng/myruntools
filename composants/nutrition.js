@@ -427,7 +427,7 @@
     function chiffres() {
       const r = besoin();
       carte('besoin').querySelector('.nu-kcal-val').textContent = n0(r.kcal);
-      carte('besoin').querySelector('.nu-phase').textContent = 'Phase · ' + phaseDuJour(ctx, S.jour).libelle;
+      carte('besoin').querySelector('.nu-phase').textContent = phaseDuJour(ctx, S.jour).libelle;
       carte('besoin').querySelector('.nu-anneaux').innerHTML = htmlJauges(r);
     }
     const dessinerBesoin = () => { carte('besoin').innerHTML = htmlBesoin(); chiffres(); };

@@ -67,5 +67,6 @@ Priorités, dans l'ordre demandé : **P1** mutualiser ce que l'utilisateur doit 
 ## Suivi
 
 - **Lot 1 (18 déc. 2026), fait** : B07, B08, B09, B12 (en partie : « Date », « Inscription · » de l'accueil), B13, B14, B21, B22, B23, B33, B34, B36, B39.
-- **Reporté** : B12, section « Inscription » en double de la page d'une course (lot 3, avec la fiche) ; B10 (choix de vocabulaire à trancher) ; B48, « Progression » de Mes stats renommée « Volume » (la carte montre aussi la cadence : nom à trancher).
+- **Trois noms tranchés (18 déc. 2026), faits** : B10 (« Jour d'entraînement », sans « Phase · »), B48 (« Bilan de la période »), titre du bloc d'accueil (« Calories du jour »).
+- **Reporté** : B12, section « Inscription » en double de la page d'une course (lot 3, avec la fiche).
 - **Nouveau, vu au lot 1** : « À renseigner » de Mon profil en Vert et rose, 3,6 (Accent sur une case).

@@ -10,7 +10,7 @@ Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans l
 
 Dans l'ordre :
 
-1. n° 36 · audit d'ergonomie : lot 1 fait ; trois choix de vocabulaire, puis lots 2 à 4 · **À moi**
+1. n° 36 · audit d'ergonomie : lot 1 et trois noms faits ; lots 2 à 4 · **À moi**
 2. n° 32 · retour de la testeuse sur En un coup d'œil, Mon profil et la fenêtre d'une séance · **En attente**
 3. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
 4. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
