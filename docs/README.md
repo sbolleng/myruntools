@@ -83,6 +83,7 @@ Chaque module suit le même cycle : spécification, validation, modèle de donn�
 
 En bref, dans l'ordre (« En ce moment » de la [todo](todo.md), même numéro ; le reste y est rangé par module, avec qui doit agir) :
 
+36. **Audit d'ergonomie** ([propositions](audit/propositions.md), D1 à D10 validées) : lot 1, retouches sûres, puis lots 2 à 4.
 32. **En un coup d'œil, Mon profil, fenêtre d'une séance** : retour de la testeuse (en attente).
 34. **Connexion Strava** : essai réel de « Déconnecter » (à toi).
 22. **Priorité : Mon plan et la fréquence cardiaque** : lier l'intensité du plan aux zones cardiaques (FC max, FC de repos).

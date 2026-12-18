@@ -1,6 +1,6 @@
 # Audit · étape 2 : propositions
 
-18 décembre 2026 · [Inventaire](inventaire.md) · [Backlog](backlog.md) · Propositions à arbitrer, en texte (plans de page) ; aucune modification du site. Les numéros B.. renvoient au backlog.
+18 décembre 2026 · [Inventaire](inventaire.md) · [Backlog](backlog.md) · **D1 à D10 validées le 18 déc. 2026** (recommandations retenues telles quelles) ; construction par lots. Les numéros B.. renvoient au backlog.
 
 Étalon : Ma nutrition (deux cadres, un chiffre clé, une action principale à portée du pouce, l'explication renvoyée à un lien). Ambition : équilibrée, aucune fonction perdue. Chaque décision attendue porte un numéro **D1 à D10**, repris dans le récapitulatif final.
 
