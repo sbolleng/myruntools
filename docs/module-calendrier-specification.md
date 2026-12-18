@@ -1,6 +1,6 @@
 # Calendrier · spécification fonctionnelle
 
-Version 0.45 · 18 décembre 2026 · [Retour au sommaire](README.md) · Rendez-vous clé : losange dessiné (plus le caractère ◆) ; samedi et dimanche sur le fond Case du week-end, plus clair, pour le contraste du Texte discret (audit, lot 1).
+Version 0.46 · 18 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2a : petit rond « + » d'un jour en Texte discret (plus en Accent) ; losange dessiné, Case du week-end plus claire.
 
 ## 1. Rôle
 
@@ -164,7 +164,7 @@ Téléphone : même ordre ; la barre du haut sur une ligne.
 | 6, 7, 27 | Séance en **carte** (fond de surface, contour, coins arrondis) : liseré de 4 px à gauche, couleur du type de séance (§ 4.5, n° 31) ; le nom en gras (le libellé jusqu'aux deux-points) avec les trois traits de l'intensité ; dessous, type, durée, distance (Texte discret) et le picto du commentaire ; la case « faite » à droite ; toucher la carte : sa fenêtre ; glisser sur ordinateur | « 8×400 m / Course à pied · 1 h · 11 km » | Ligne du jour |
 | 28 | Total de la semaine | « 1/4 séances · 8/32 km · 1 h 45/3 h 10 » : fait sur prévu pour la semaine en cours et les passées, le prévu seul pour les suivantes ; séances proposées en attente non comptées ; rien sans séance | À droite du titre 4 |
 | 29 | Place dans la préparation | « Semaine 3 sur 16 · Base » (la phase dans sa couleur), dates dessous ; seulement dans une préparation | À la place du titre 4 |
-| 10 | « + » : ajouter une séance ce jour-là ; rond à contour Accent, plein au survol | (+) | Bout de la ligne |
+| 10 | « + » : ajouter une séance ce jour-là ; petit rond commun en Texte discret, Accent au survol | (+) | Bout de la ligne |
 | 5 | Fond de phase (Plan) | | Toute la ligne |
 
 ### 4.4 Vue Semaine : règles

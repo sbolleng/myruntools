@@ -44,6 +44,9 @@ module.exports = {
     let b = await barre(p), k = await cartes(p);
     pb.push(egal([17, 0, 0, 0, 'false', 'Filtres'], [k.length, await p.locator('.cs-compte').count(), await p.locator('.cs-badge').count(), await p.locator('[data-vue], .cs-vues').count(), await p.getAttribute('[data-cs="filtres"]', 'aria-expanded'), await p.getAttribute('[data-cs="filtres"]', 'aria-label')],
       'ouverture : les 17 courses, aucun filtre, ni compteur ni pastilles de vue, panneau replié'));
+    // Audit, lot 2a : « + Course » sur ordinateur comme sur téléphone ; Finishers, un site extérieur, en lien.
+    pb.push(egal(['Course', 'Ajouter une course', true, false], await p.evaluate(() => { const a = document.querySelector('[data-cs="ajouter"]'), f = document.querySelector('.cs-finishers');
+      return [a.textContent.trim(), a.getAttribute('aria-label'), f.classList.contains('mrt-lien'), f.classList.contains('mrt-btn')]; }), 'ordinateur : « + Course » (nom complet pour les lecteurs d\'écran) ; Finishers en lien'));
     pb.push(egal(['Trail du Lac · Le Tour du Lac', 'Semi de San Sebastián'], [k[0].nom, k.find(x => x.statut === 'Courue').nom], 'ouverture : à venir d\'abord, puis les courues'));
     pb.push(egal(true, await p.locator('#cs-filtres').isHidden(), 'ouverture : panneau de filtres caché'));
     await p.click('[data-cs="filtres"]');

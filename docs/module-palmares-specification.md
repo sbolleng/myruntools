@@ -1,6 +1,6 @@
 # Palmarès · spécification fonctionnelle
 
-Version 1.35 · 21 novembre 2026 · [Retour au sommaire](README.md) · Repasse de cohérence : crayon d'une ligne en rond commun, message d'un Palmarès vide distinct de « aucune course ne correspond aux filtres ».
+Version 1.36 · 18 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2a : « + Course » sur ordinateur comme sur téléphone (nom complet en infobulle).
 
 ## 1. Objet
 
@@ -140,7 +140,7 @@ Pour ceux qui veulent un tableau par pratique, sans perdre la vue globale.
 
 Chacun ajoute, modifie et supprime ses courses courues dans la page, sans autre outil.
 
-- **Ajouter** : un bouton principal « + Ajouter une course » (« + Course » sur téléphone), tout à droite au-dessus du tableau, ouvre la fiche vide.
+- **Ajouter** : un bouton principal « + Course » (nom complet en infobulle), tout à droite au-dessus du tableau, ouvre la fiche vide.
 - **Consulter** : toucher une ligne (ou cliquer dessus) ouvre la consultation de la course courue, avec le résultat en tête ([spécification d'Objectif](module-objectif-specification.md), § 3.8) ; le crayon de la feuille passe en édition.
 - **Modifier** : un crayon, au bout de la ligne, apparaît au survol de la ligne et ouvre directement la fiche, remplie. Sur un écran tactile, sans survol, le crayon reste visible au bout de la ligne.
 - **Fiche** : la fiche d'une course, commune avec Objectif ([spécification d'Objectif](module-objectif-specification.md), § 3.8), dans la feuille d'une course (barre « Annuler · Enregistrer », le mode en libellé dessous ; plein écran sur téléphone). Mêmes blocs, dans le même ordre, pour une course courue et une course à venir : Course, Place dans le plan (rôle seul), Préparation (sans plan), Logistique, Inscription (numéro, prix), Résultat, Montre, Liens. Course et Résultat sont ouverts, les blocs de la préparation repliés ; Inscription, Montre et Liens ouverts quand ils ont une valeur. Le curseur est dans le champ Course.
@@ -185,7 +185,7 @@ Chacun ajoute, modifie et supprime ses courses courues dans la page, sans autre 
 
 **Page et téléphone**
 
-- La page n'a pas d'en-tête : elle commence par la barre fine et le menu, puis la barre (Filtres, regroupement, « + Ajouter une course »), le tableau, qui garde son cadre (un bloc de données garde le sien, design § 1), puis le graphique de progression (§ 12).
+- La page n'a pas d'en-tête : elle commence par la barre fine et le menu, puis la barre (Filtres, regroupement, « + Course »), le tableau, qui garde son cadre (un bloc de données garde le sien, design § 1), puis le graphique de progression (§ 12).
 - **Titre du tableau** : « Résultats », en haut de son cadre, au style du titre « Progression » (Space Grotesk 0,85 rem, 600, Texte) ; le cadre a les mêmes marges que celui du graphique (0,9 rem en haut ; sur téléphone, 0,8 rem : « Résultats » est aligné sur « Progression »). Les en-têtes de colonne sont calés en haut : un titre sur deux lignes (« ALLURE MOYENNE ») ne fait pas descendre les autres.
 - Téléphone tenu en hauteur : le tableau défile sur le côté ; une ligne, sous la barre, invite à tourner le téléphone : « ↻ Tourne ton téléphone pour voir toutes les colonnes. » (un site ne peut pas tourner l'écran lui-même sur iPhone).
 - Téléphone tenu en largeur : une ligne par course, sans retour à la ligne dans les cellules ; le tableau défile sur le côté s'il le faut. Ni invitation, ni sur ordinateur.
@@ -286,7 +286,7 @@ Résultats attendus (sauf mention contraire, regroupement désactivé) :
 - Type Trail, distance 24 : le format proposé est Trail court.
 - Modifier la course « Test » (temps `5200`) : 00:52:00, le 🥇 revient au 00:49:18.
 - Supprimer la course « Test » : une confirmation est demandée ; après accord, elle disparaît.
-- Site partagé en lecture seule : ni bouton « Ajouter une course » ni crayon ; toucher une ligne ouvre la consultation, sans crayon.
+- Site partagé en lecture seule : ni bouton « + Course » ni crayon ; toucher une ligne ouvre la consultation, sans crayon.
 - Ordinateur : le crayon n'apparaît qu'au survol de sa ligne ; toucher la ligne ouvre la consultation. Écran tactile : le crayon est toujours visible.
 - Crayon d'une ligne, puis le retour du navigateur : la fiche se ferme, on reste sur le Palmarès.
 - Panneaux des filtres et des colonnes : pastilles et champs communs du site (design, § 1) ; leur rond « Réduire » porte un chevron vers le haut (plus de « × »).
