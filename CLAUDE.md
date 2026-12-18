@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : retouches du 18 déc. : « Mes données » dans Mon profil (export, Profil 0.13) ; points de vigilance (todo) ; bandeau quand une fonction Supabase contient le code d'une autre (`session.js`) ; date du dernier import au menu « Plus » de Strava (Connexion Strava 0.8) ; chevron des boutons Menu qui tourne. Avant : Strava et l'IA (0.7, risque accepté).
+- Dernier lot : En un coup d'œil sur ordinateur, Aujourd'hui sur toute la largeur puis une rangée de cartes (spécification générale 0.55, design 0.62). Avant : retouches du 18 déc. (« Mes données », Profil 0.13 ; bandeau des fonctions Supabase ; Connexion Strava 0.8).
 - En suspens : recoller une fois les sept fonctions Supabase (contrôle du nom) ; droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
 - Prochaine étape : retour de la testeuse sur En un coup d'œil, Mon profil et la fenêtre d'une séance ; Connexion Strava (n° 34 : essai réel de la déconnexion) ; FC et plan (n° 22).

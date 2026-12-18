@@ -1,6 +1,6 @@
 # Design
 
-Version 0.61 · 13 décembre 2026 · [Retour au sommaire](README.md) · Fenêtre d'une séance : la croix seule en haut, le bouton principal collé en bas, « Supprimer » seul en fin de contenu, zones en cartes à bord fin.
+Version 0.62 · 18 décembre 2026 · [Retour au sommaire](README.md) · En un coup d'œil sur ordinateur : Aujourd'hui sur toute la largeur, puis une rangée de cartes de même hauteur.
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -170,7 +170,7 @@ Ils reprennent le style du site : rien de nouveau, des éléments déjà présen
 
 ## 9. En un coup d'œil
 
-- Blocs dans un cadre (Surface, Bordure, coins de 8 px, marges 1 rem × 1,15 rem), deux colonnes sur ordinateur (écart 1 rem), une sur téléphone.
+- Blocs dans un cadre (Surface, Bordure, coins de 8 px, marges 1 rem × 1,15 rem), écart de 1 rem. Ordinateur : Aujourd'hui sur toute la largeur, puis les autres blocs en une rangée de cartes de même hauteur et de même largeur (trois au plus ; deux par ligne jusqu'à 900 px, une troisième sur toute la largeur) ; téléphone (600 px et moins) : une colonne.
 - Titre de bloc : le titre de cadre commun (0,85 rem, 600, Texte) ; à droite, un lien « … → » en 0,75 rem, Texte discret.
 - Un bloc « bientôt » n'est jamais affiché sur la page (annoncé sur une ligne dans les Préférences) ; Dernière course : les libellés des cartes (Space Mono, capitales).
 - **Ajouter des modules** (ordinateur) : un lien commun (`mrt-lien`) en bas de page, après « Dernière course › » ; sur téléphone, la dernière ligne du menu (§ 8).

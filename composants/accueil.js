@@ -241,10 +241,11 @@
     document.querySelectorAll('.ac-barre').forEach(b => b.remove());
     const place = document.querySelector('.mrt-header .mrt-ajout');
     if (place) place.innerHTML = barre;
-    // Deux colonnes : Aujourd'hui à gauche, les blocs choisis à droite ; sans bloc, Aujourd'hui sur toute la largeur.
-    const droite = complet ? blocs.map(b => BLOCS[b.id](courses, prefs, nutrition)).join('') : '';
-    el.innerHTML = (place ? '' : barre) + '<div class="ac-grille">' + pas + dec + (complet ? '<div class="ac-col' + (droite ? '' : ' is-large') + '">' + aujourdhui(courses, nutrition) + '</div>' +
-      (droite ? '<div class="ac-col">' + droite + '</div>' : '') + liens(courses, blocs, prefs, !lecture && !dec) : '') + '</div>';
+    // Aujourd'hui sur toute la largeur, puis les blocs choisis en une rangée de cartes de même hauteur (une colonne sur téléphone).
+    const cartes = complet ? blocs.map(b => BLOCS[b.id](courses, prefs, nutrition)).filter(Boolean) : [];
+    const rangee = cartes.length ? '<div class="ac-rangee" style="--n:' + Math.min(cartes.length, 3) + '">' + cartes.join('') + '</div>' : '';
+    el.innerHTML = (place ? '' : barre) + '<div class="ac-grille">' + pas + dec + (complet ? aujourdhui(courses, nutrition) + rangee +
+      liens(courses, blocs, prefs, !lecture && !dec) : '') + '</div>';
     document.body.classList.toggle('ac-avec-barre', !!barre);
     const sept = el.querySelector('.ac-7j');
     if (sept) sept.addEventListener('click', () => { const ul = el.querySelector('.ac-semaine'), ouvert = ul.hidden; ul.hidden = !ouvert; sept.setAttribute('aria-expanded', String(ouvert)); });
