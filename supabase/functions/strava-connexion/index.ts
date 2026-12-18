@@ -18,7 +18,9 @@ const ENTETES = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Content-Type': 'application/json'
 };
-const repondre = (status, corps) => new Response(JSON.stringify(corps), { status, headers: ENTETES });
+// Nom de la fonction, joint à chaque réponse : le site signale une fonction collée sous le mauvais nom (session.js).
+const NOM = 'strava-connexion';
+const repondre = (status, corps) => new Response(JSON.stringify(Object.assign({ fonction: NOM }, corps)), { status, headers: ENTETES });
 const JETON = 'https://www.strava.com/oauth/token';
 const RETRAIT = 'https://www.strava.com/oauth/deauthorize';
 const lecture = p => /(^|,)activity:read_all(,|$)/.test(String(p || '')) || /(^|,)activity:read(,|$)/.test(String(p || ''));

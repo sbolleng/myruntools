@@ -19,7 +19,9 @@ const ENTETES = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Content-Type': 'application/json'
 };
-const repondre = (status, corps) => new Response(JSON.stringify(corps), { status, headers: ENTETES });
+// Nom de la fonction, joint à chaque réponse : le site signale une fonction collée sous le mauvais nom (session.js).
+const NOM = 'strava-synchro';
+const repondre = (status, corps) => new Response(JSON.stringify(Object.assign({ fonction: NOM }, corps)), { status, headers: ENTETES });
 const API = 'https://www.strava.com/api/v3';
 const MAX = 200, MAX_DETAILS = 60, JOUR = 864e5;
 const PRATIQUES = { Run: 'course', TrailRun: 'trail', VirtualRun: 'tapis', Walk: 'marche', Hike: 'randonnee' };

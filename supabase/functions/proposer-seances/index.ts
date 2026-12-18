@@ -50,7 +50,9 @@ const borner = t => {
   const coupe = t.slice(0, MAX_ANALYSE), fin = Math.max(coupe.lastIndexOf('. '), coupe.lastIndexOf('.\n'), coupe.lastIndexOf('!'), coupe.lastIndexOf('?'));
   return fin > MAX_ANALYSE * 0.5 ? coupe.slice(0, fin + 1) : coupe.slice(0, MAX_ANALYSE - 1).trimEnd() + '…';
 };
-const repondre = (status, corps) => new Response(JSON.stringify(corps), { status, headers: ENTETES });
+// Nom de la fonction, joint à chaque réponse : le site signale une fonction collée sous le mauvais nom (session.js).
+const NOM = 'proposer-seances';
+const repondre = (status, corps) => new Response(JSON.stringify(Object.assign({ fonction: NOM }, corps)), { status, headers: ENTETES });
 
 // IA ouverte à tous les comptes quand le secret IA_OUVERTE vaut « oui » ; sinon réservée aux pilotes (PILOTES).
 // Plafond par mois civil et par compte, pour les comptes non pilotes seulement ; les pilotes n'en ont pas (docs/module-preparation-specification.md, § 6).

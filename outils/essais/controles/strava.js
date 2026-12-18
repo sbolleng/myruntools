@@ -35,6 +35,7 @@ module.exports = {
           db.connexions_strava.forEach(c => { c.derniere_synchro = new Date(AUJOURDHUI).toISOString(); });
           return { status: 200, body: Object.assign({ etat: 'connecte', depuis: '2026-09-20T08:00:00Z', complet: true }, JSON.parse(JSON.stringify(db.synchro))) };
         }
+        if (nom === 'proposer-seances' && db.mauvaisCode) return { status: 200, body: { fonction: 'proposer-strategie', strategie: '## Bilan' } };
         if (nom === 'proposer-seances') { db.envoiAnalyse = corps; return { status: 200, body: { analyse: 'Séance bien menée.', adapter: false } }; }
         if (nom === 'analyser-stats') { db.envoiStats = corps; return { status: 200, body: { texte: 'Analyse.', cree: '2026-10-20T08:00:00Z' } }; }
         return { status: 404, body: { message: 'Function not found' } };
@@ -244,6 +245,17 @@ module.exports = {
       pb.push(egal(n, appels(db, 'strava-synchro'), 'ouverture d\'une page, synchronisée il y a ' + il + ' min'));
       await o.ctx.close();
     }
+    // Fonction collée sous le mauvais nom : l'appel échoue, un bandeau dit laquelle recoller ; avec le bon nom, rien.
+    db = jeu({ connecte: {} });
+    o = await ouvrir(nav, 'calendrier.html', 1200, db, CALME, PARIS);
+    db.relais = ((r) => (c, nom) => (nom === 'proposer-seances' ? { status: 200, body: db.mauvaisCode ? { fonction: 'proposer-strategie', strategie: '## Bilan' } : { fonction: 'proposer-seances', analyse: 'Bien.' } } : r(c, nom)))(db.relais);
+    const essai = () => o.p.evaluate(async () => { const r = await window.mrtSupabase.functions.invoke('proposer-seances', { body: {} }); return [!!r.error, r.data && r.data.analyse || null]; });
+    const bon = await essai();
+    db.mauvaisCode = true;
+    const mauvais = await essai();
+    pb.push(egal([[false, 'Bien.'], [true, null], 'La fonction « proposer-seances » contient le code de « proposer-strategie » : recolle son code dans Supabase.'],
+      [bon, mauvais, ((await o.p.textContent('.mrt-bandeau[data-fonction]').catch(() => '')) || '').trim()], 'fonction collée sous le mauvais nom : bandeau'));
+    await o.ctx.close();
     return pb;
   }
 };
