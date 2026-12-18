@@ -239,14 +239,12 @@
     // Barre d'ajout : absente d'un site partagé et d'un compte sans course ; tant que les Premiers pas sont là, ses boutons
     // passent en secondaire (un seul principal par écran : celui des Premiers pas).
     const barre = !lecture && complet ? (pas ? barreAjout(prefs).replace(/ is-principal/g, '') : barreAjout(prefs)) : '';
-    // Sur ordinateur, la barre va en bas à droite du grand en-tête (sa place, .mrt-ajout) ; sans grand en-tête, en haut de la page.
-    document.querySelectorAll('.ac-barre').forEach(b => b.remove());
-    const place = document.querySelector('.mrt-header .mrt-ajout');
-    if (place) place.innerHTML = barre;
+    // Sur ordinateur, la barre est en tête du contenu, juste avant Aujourd'hui (après les Premiers pas), alignée à droite ;
+    // sur téléphone, collée en bas de l'écran (accueil.css).
     // Aujourd'hui sur toute la largeur, puis les blocs choisis en une rangée de cartes de même hauteur (une colonne sur téléphone).
     const cartes = complet ? blocs.map(b => BLOCS[b.id](courses, prefs, nutrition)).filter(Boolean) : [];
     const rangee = cartes.length ? '<div class="ac-rangee" style="--n:' + Math.min(cartes.length, 3) + '">' + cartes.join('') + '</div>' : '';
-    el.innerHTML = (place ? '' : barre) + '<div class="ac-grille">' + pas + dec + (complet ? aujourdhui(courses, nutrition) + rangee +
+    el.innerHTML = '<div class="ac-grille">' + pas + dec + (complet ? barre + aujourdhui(courses, nutrition) + rangee +
       liens(courses, blocs, prefs, !lecture && !dec) : '') + '</div>';
     document.body.classList.toggle('ac-avec-barre', !!barre);
     const sept = el.querySelector('.ac-7j');

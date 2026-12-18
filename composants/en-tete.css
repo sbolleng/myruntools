@@ -100,8 +100,6 @@ html.mrt-fondu main { animation: mrt-fondu 0.2s ease-out; }
   column-gap: 2rem;
 }
 .mrt-droite { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; gap: 1rem; }
-.mrt-ajout:empty { display: none; }
-.mrt-ajout .ac-barre { margin: 0; }
 .mrt-header h1 {
   grid-area: titre;
   font-size: clamp(1.9rem, 4.5vw, 3.1rem);
@@ -192,7 +190,7 @@ html.mrt-fondu main { animation: mrt-fondu 0.2s ease-out; }
      sans le nom de l'application ni l'engrenage (il est dans la barre du menu) ; les quatre indicateurs sur une rangée, en petit ; puis le profil. */
   .mrt-header { padding: 1rem 0.8rem 0; }
   .mrt-grid { display: block; }
-  .mrt-droite, .mrt-ajout { display: contents; }
+  .mrt-droite { display: contents; }
   .mrt-header .mrt-brand { display: none; }
   .mrt-header h1 { font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.01em; }
   .mrt-header h1 .mrt-cap { margin-right: 0.35rem; font-weight: 500; color: var(--muted); }

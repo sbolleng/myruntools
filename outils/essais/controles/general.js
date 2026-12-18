@@ -24,7 +24,8 @@ module.exports = {
         profilPleineLargeur: pf ? Math.round(box('.mrt-profil').left) === 0 && Math.round(box('.mrt-profil').right) === innerWidth : false,
         profilToucheMenu: pf ? Math.round(nav.getBoundingClientRect().top - box('.mrt-profil').bottom) : null,
         marque: vu(q('.mrt-header .mrt-brand')), marqueVsTitre: vu(q('.mrt-header .mrt-brand')) ? Math.round(box('.mrt-brand').top - box('h1').top) : null,
-        ajoutEnBas: vu(q('.mrt-header .ac-barre')) ? Math.round(box('.mrt-header .ac-barre').bottom - box('.mrt-stats').bottom) : null,
+        ajoutEnTete: !!q('.mrt-header .ac-barre'),
+        ajoutAvantAujourdhui: vu(q('.ac-barre')) && q('.ac-aujourdhui') ? box('.ac-barre').top > nav.getBoundingClientRect().bottom && box('.ac-barre').bottom < box('.ac-aujourdhui').top && Math.abs(box('.ac-barre').right - box('.ac-aujourdhui').right) < 2 : null,
         onglets: [...document.querySelectorAll('.mrt-tab')].filter(vu).length,
         menuTel: vu(q('.mrt-nav-menu')) && vu(q('.mrt-nav .mrt-gear')),
         debordement: document.documentElement.scrollWidth > innerWidth
@@ -44,8 +45,8 @@ module.exports = {
           nom + ', profil de la saison : « 25 j » sur le Trail du Lac (minuit, heure inconnue), « 1 015 j » près du drapeau (à 93 %), l\'avatar à aujourd\'hui (bord gauche au 20 sept.), un anneau par course confirmée, noms sur ordinateur seulement, aucun chrono, vers Ma saison'),
         egal([true, true], [/^Ma saison : Trail du Lac dans 25 jours, /.test(r.aria || ''), /, Trail des Crêtes dans 1 015 jours\.$/.test(r.aria || '')], nom + ', profil lu par un lecteur d\'écran : « Ma saison : Trail du Lac dans 25 jours, … Trail des Crêtes dans 1 015 jours. »'),
         egal({ pleine: true, touche: 0 }, { pleine: r.profilPleineLargeur, touche: r.profilToucheMenu }, nom + ', profil d\'un bord à l\'autre, il touche le menu'),
-        ...(tel ? [egal({ marque: false, onglets: 0, menuTel: true, ajout: null }, { marque: r.marque, onglets: r.onglets, menuTel: r.menuTel, ajout: r.ajoutEnBas }, nom + ', ni nom ni engrenage dans l\'en-tête ; « Menu ▾ » et l\'engrenage sous le profil ; aucune rangée d\'onglets')]
-                : [egal({ marqueVsTitre: 0, ajoutEnBas: 0, menuTel: false }, { marqueVsTitre: r.marqueVsTitre, ajoutEnBas: r.ajoutEnBas, menuTel: r.menuTel }, nom + ', MyRunTools à la hauteur de « Cap sur », barre d\'ajout en bas à droite, au niveau du bas des indicateurs')]),
+        ...(tel ? [egal({ marque: false, onglets: 0, menuTel: true, ajout: false }, { marque: r.marque, onglets: r.onglets, menuTel: r.menuTel, ajout: r.ajoutEnTete }, nom + ', ni nom ni engrenage dans l\'en-tête ; « Menu ▾ » et l\'engrenage sous le profil ; aucune rangée d\'onglets')]
+                : [egal({ marqueVsTitre: 0, ajoutEnTete: false, ajoutAvantAujourdhui: true, menuTel: false }, { marqueVsTitre: r.marqueVsTitre, ajoutEnTete: r.ajoutEnTete, ajoutAvantAujourdhui: r.ajoutAvantAujourdhui, menuTel: r.menuTel }, nom + ', MyRunTools à la hauteur de « Cap sur » ; barre d\'ajout hors de l\'en-tête, en tête du contenu, sous le menu, avant Aujourd\'hui, alignée à droite')]),
         egal(false, r.debordement, nom + ', débordement horizontal'),
         egal([], erreurs, nom + ', erreurs JavaScript'));
       if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'en-tete-' + nom + '.png'), clip: { x: 0, y: 0, width: w, height: await p.evaluate(() => document.querySelector('.mrt-nav').getBoundingClientRect().bottom + 10) } });

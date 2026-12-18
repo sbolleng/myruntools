@@ -68,7 +68,7 @@
 @media (max-width: 600px) { .ac-plus-modules { display: none; } }
 
 /* Barre d'ajout : en bas à droite du grand en-tête sur ordinateur (en haut de la page sans grand en-tête) ; collée en bas, sous le pouce, sur téléphone. */
-.ac-barre { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.ac-barre { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem; } /* ordinateur : en tête du contenu, avant Aujourd'hui, alignée à droite */
 .ac-barre .mrt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; }
 @media (max-width: 600px) {
   .ac-barre { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; margin: 0; padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--border); }

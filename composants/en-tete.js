@@ -331,8 +331,7 @@
           '<div class="mrt-stats">' + stats.map(s =>
             '<div class="mrt-stat' + (s[2] ? ' ' + s[2] : '') + '"><span class="mrt-stat-val">' + s[1] + '</span><span class="mrt-stat-label">' + esc(s[0]) + '</span></div>').join('') + '</div>' +
         '</div>' +
-        // En bas à droite, la barre d'ajout d'En un coup d'œil, posée par la page (accueil.js) ; vide ailleurs.
-        '<div class="mrt-droite">' + marque + '<div class="mrt-ajout"></div></div>' +
+        '<div class="mrt-droite">' + marque + '</div>' +
       '</div>' +
       // Le profil de la saison ferme l'en-tête ; sans course à venir, le filet.
       (profilSaison(cfg, o, now(), lien) || '<div class="mrt-bar"></div>');
