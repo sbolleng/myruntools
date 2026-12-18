@@ -289,6 +289,16 @@ module.exports = {
     pb.push(egal(true, await o.p.evaluate(() => { const b = document.querySelector('.cal-v-plus'), i = document.createElement('i'); i.style.color = 'var(--muted)'; document.body.appendChild(i);
       return !!b && getComputedStyle(b).color === getComputedStyle(i).color; }), 'petit rond « + » du Calendrier en Texte discret'));
     await o.ctx.close();
+    // Audit, lot 2b (D5) : sur écran tactile, 44 px touchables au moins pour les ronds, petits ronds, cases et pastilles (dessin + marge invisible).
+    o = await ouvrir(nav, 'calendrier.html', 390, db, {}, Object.assign({}, PARIS, { mobile: true }));
+    await o.p.waitForSelector('.cal-v-plus');
+    pb.push(egal([], await o.p.evaluate(() => {
+      const zone = e => { const r = e.getBoundingClientRect(), a = getComputedStyle(e, '::after'); if (a.content === 'none' || a.position !== 'absolute') return [r.width, r.height];
+        const px = v => (v === 'auto' ? 0 : -parseFloat(v)); return [r.width + px(a.left) + px(a.right), r.height + px(a.top) + px(a.bottom)]; };
+      return [...document.querySelectorAll('.mrt-rond, .mrt-coche, .mrt-pastille')].filter(e => e.getBoundingClientRect().width > 0)
+        .map(e => [e.className.split(' ')[0] + (e.classList.contains('is-petit') ? '.is-petit' : ''), zone(e).map(Math.round)]).filter(([, z]) => z[0] < 44 || z[1] < 44).map(([n, z]) => n + ' ' + z.join('×')).slice(0, 5);
+    }), 'écran tactile : ronds, petits ronds, cases et pastilles du Calendrier à 44 px touchables au moins'));
+    await o.ctx.close();
     // Audit, lot 1 : un seul titre de cadre (0,85 rem, 600) ; dans les Préférences, une ligne de message vide ne prend aucune place.
     o = await ouvrir(nav, 'preferences.html', 390, db, {}, PARIS);
     await o.p.waitForSelector('#bloc-theme .pref-corps label');

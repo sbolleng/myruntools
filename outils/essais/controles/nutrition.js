@@ -430,6 +430,9 @@ module.exports = {
     await ouvrirActivite(p);
     pb.push(egal(['Ajouter une séance', 0, false], [norm(await p.locator('#nu-feuille-titre').textContent()), await p.locator('.nu-sports, .nu-sport-l').count(), await p.locator('.nu-retour').isVisible()], 'bouton Séance : directement « Ajouter une séance » (plus de page-liste, plus d\'« Autres sports »)'));
     pb.push(egal(['Renforcement', 'Vélo', 'Danse', 'Natation', 'Marche', 'Crossfit'], await p.locator('.nu-feuille [name="nom"] option').allTextContents().then(l => l.slice(-6)), 'choix de séance : Renforcement, Vélo, Danse, Natation, Marche, Crossfit'));
+    // Audit, lot 2b : la bascule s'ouvre sur « Faite » pour aujourd'hui (règle commune selon la date) ; ici, la séance est passée « À faire ».
+    pb.push(egal('Faite', (await p.textContent('.nu-feuille .cal-quand [aria-pressed="true"]')).trim(), 'séance du jour : la bascule s\'ouvre sur « Faite »'));
+    await p.click('.nu-feuille [data-quand="avenir"]');
     await p.selectOption('.nu-feuille [name="nom"]', 'Natation'); await p.fill('.nu-feuille [name="duree"]', '010000');
     pb.push(egal([0, true], [await p.locator('.nu-feuille .cal-seul-course:visible').count(), await p.locator('.nu-feuille .cal-intensite').isVisible()], 'natation : durée et intensité, ni distance ni D+'));
     await p.click('.nu-feuille button[type="submit"]');
@@ -520,6 +523,7 @@ module.exports = {
       if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'seance-telephone.png') });
       await p.setViewportSize(vp);
     }
+    await p.click('.nu-feuille [data-quand="avenir"]'); // séance du jour ouverte sur « Faite » : passée « À faire » pour saisir le prévu
     await p.selectOption('.nu-feuille [name="nom"]', 'Fractionné'); await p.fill('.nu-feuille [name="duree"]', '004000'); await p.fill('.nu-feuille [name="distance"]', '8');
     await p.click('.nu-feuille .mc-pied [type="submit"]');
     await p.waitForSelector('.nu-feuille .cal-seance', { state: 'detached' });

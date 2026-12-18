@@ -129,10 +129,10 @@ module.exports = {
     pb.push(egal([true, true], [!!db.envoiAnalyse, /10[.,]2/.test(JSON.stringify(db.envoiAnalyse || {}))], 'analyse demandée, avec le réalisé reçu de Strava'));
     let pl = db.seances.find(x => x.id === 's-plan');
     pb.push(egal([true, 10.2, 'connexion', false], [pl.faite, pl.distance_reelle_km, pl.realise_provenance, db.seances.some(x => x.origine === 'import' && x.date === '2026-10-15')], 'Associer : réalisé de provenance connexion'));
-    // Carte faite : « Faite », le réalisé d'abord, le prévu entre parenthèses.
-    await o.p.waitForSelector('[data-carte="s-plan"] .cal-carte-etat');
-    pb.push(egal(['Faite', 'Course à pied · 01:01:00 · 10,2 km · 60 m D+ (prévu 01:00:00 · 10 km)'], [(await o.p.textContent('[data-carte="s-plan"] .cal-carte-etat')).trim(),
-      (await o.p.textContent('[data-carte="s-plan"] .cal-carte-det')).trim()], 'carte faite : « Faite », réalisé puis prévu'));
+    // Carte faite : la case cochée, sans libellé « Faite » (audit, lot 2b) ; le réalisé d'abord, le prévu entre parenthèses.
+    await o.p.waitForSelector('[data-carte="s-plan"] [data-fait]:checked');
+    pb.push(egal([0, 'Course à pied · 01:01:00 · 10,2 km · 60 m D+ (prévu 01:00:00 · 10 km)'], [await o.p.locator('[data-carte="s-plan"] .cal-carte-etat').count(),
+      (await o.p.textContent('[data-carte="s-plan"] .cal-carte-det')).trim()], 'carte faite : case cochée sans libellé, réalisé puis prévu'));
     await o.ctx.close();
 
     // Séance reçue deux jours après : proposée en cochant ; « Saisir à la main » rend les champs, rien n'est associé.

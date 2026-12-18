@@ -145,8 +145,6 @@
 .pr-sources { font-size: var(--t-petit); color: var(--muted); }
 
 /* ----- Retour sur une séance (fenêtre d'une séance) : faite, ressenti, douleur, fatigue, commentaire ----- */
-.cal-faite { display: inline-flex; align-items: center; gap: 0.45rem; margin-bottom: 0.6rem; font-size: var(--t-texte); color: var(--text); cursor: pointer; }
-.cal-faite input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--accent); }
 .cal-pastilles { margin-top: 0.3rem; }
 .cal-pastilles .mrt-pastille { min-width: 2.2rem; justify-content: center; }
 .cal-compteur { display: block; margin-top: 0.2rem; font-size: var(--t-micro); color: var(--muted); text-align: right; }
@@ -253,8 +251,6 @@
 .cal-tete[hidden], .cal-deplacer[hidden] { display: none; }
 .cal-tete-lib { margin: 0; }
 .cal-tete-act { display: inline-flex; align-items: center; gap: 0.8rem; }
-.cal-faite.cal-faite-tete { gap: 0.4rem; margin: 0; font-family: 'Space Mono', monospace; font-size: var(--t-petit); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
-.cal-faite-tete input { width: 1.1rem; height: 1.1rem; }
 /* (22) Déplacer : la date à la place de la ligne, ✓ en Accent, ✕ ; le reste estompé et inactif. */
 .cal-deplacer { display: flex; align-items: center; gap: 0.45rem; min-height: 2.2rem; }
 .cal-deplacer .mrt-champ { flex: 1; min-width: 0; border-color: var(--accent); }
@@ -282,7 +278,6 @@
 .cal-zone .cal-analyse-texte { margin-bottom: 0.6rem; }
 .cal-retour { margin-top: 0; }
 .cal-seance form:not(.cal-seance-ia) > .cal-retour { margin-top: 0.6rem; padding-top: 0.9rem; border-top: 1px solid var(--border); }
-.cal-seance form:not(.cal-seance-ia) > .cal-retour > .cal-faite { margin-bottom: 0.9rem; }
 /* (25) Ta séance sur Strava : contour Accent ; « Associer » (séance saisie à la main). */
 .as-encart { margin: 0 0 0.4rem; padding: 0.85rem 1rem; background: var(--bg); border: 1.5px solid var(--accent); border-radius: 10px; }
 .as-fenetre.as-encart { margin: 0.4rem 0 0; }

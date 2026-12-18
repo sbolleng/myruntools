@@ -325,10 +325,10 @@ module.exports = {
       dI.ecritures = [];
       await o.p.click('[data-edit="se-iaf"]'); await o.p.waitForSelector('.cal-seance .cal-zone');
       pb.push(egal([true, true, false, '00:45:00 · 8 km · Facile', ['Ressenti', 'Réalisé', 'Commentaire'], 'Enregistrer', 0, true],
-        [await o.p.isChecked('.cal-tete .cal-faite-tete [name="faite"]'), await o.p.isVisible('.cal-tete [data-act="deplacer"]'), await o.p.evaluate(() => document.querySelector('.cal-prevu-replie').open),
+        [await o.p.evaluate(() => document.querySelector('.cal-seance [data-quand="passee"]').getAttribute('aria-pressed') === 'true' && document.querySelector('.cal-seance [name="faite"]').checked), await o.p.isVisible('.cal-tete [data-act="deplacer"]'), await o.p.evaluate(() => document.querySelector('.cal-prevu-replie').open),
           (await o.p.textContent('.cal-prevu-resume')).replace(/[\u00a0\u202f]/g, ' '), await o.p.evaluate(() => [...document.querySelectorAll('.cal-zone-t')].map(e => e.textContent)), await o.p.textContent('.cal-pied .mrt-btn.is-principal'),
-          await o.p.locator('.cal-seance .cal-retour > .cal-faite').count(), await o.p.isVisible('.cal-bas [data-act="supprimer"]')],
-        'séance faite : « Faite » dans l\'en-tête, prévu replié (résumé), zones Ressenti, Réalisé, Commentaire, « Enregistrer » en bas, « Supprimer la séance » au-dessus'));
+          await o.p.locator('.cal-seance .cal-retour > label').count(), await o.p.isVisible('.cal-bas [data-act="supprimer"]')],
+        'séance faite : la bascule sur « Faite » en tête, aucune case en bas, prévu replié (résumé), zones Ressenti, Réalisé, Commentaire, « Enregistrer » en bas, « Supprimer la séance » au-dessus'));
       pb.push(egal(['00:45:00', '8'], [await o.p.getAttribute('.cal-seance [name="duree_reelle"]', 'placeholder'), await o.p.getAttribute('.cal-seance [name="distance_reelle"]', 'placeholder')], 'zone Réalisé : le prévu en repère'));
       await o.p.fill('.cal-seance [name="duree_reelle"]', '005000'); await o.p.fill('.cal-seance [name="distance_reelle"]', '8,2'); await o.p.fill('.cal-seance [name="denivele_reel"]', '95');
       await o.p.fill('.cal-seance [name="fc_moyenne"]', '152'); await o.p.fill('.cal-seance [name="fc_max"]', '171');
