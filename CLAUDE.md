@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : association en cochant (Mes stats 0.7 : la feuille « Effort et sensations » propose d'abord les séances Strava à 3 jours près ; analyse sans le réalisé Strava ; carte hors plan distincte, « FAITE » au lieu du texte barré). Avant : Nutrition, unités d'un aliment (évolution 061 passée).
+- Dernier lot : association en cochant (Mes stats 0.7 : la feuille « Effort et sensations » propose d'abord les séances Strava à 3 jours près ; analyse avec le réalisé Strava, risque accepté (Strava 0.6, points de vigilance de la todo) ; carte hors plan distincte, « FAITE » au lieu du texte barré). Avant : Nutrition, unités d'un aliment (évolution 061 passée).
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
-- Prochaine étape : Connexion Strava (n° 34 : essai réel de l'association, lettre à Strava) ; FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).
+- Prochaine étape : Connexion Strava (n° 34 : essai réel de la déconnexion) ; FC et plan (n° 22) ; renforcement dans Mon plan (n° 1).

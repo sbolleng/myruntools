@@ -1,6 +1,6 @@
 # Connexion Strava · spécification fonctionnelle
 
-Version 0.5 · 12 décembre 2026 · [Retour au sommaire](README.md) · Construite : évolution 062, fonctions `strava-connexion` et `strava-synchro`, composant `strava` ; l'effacement est fait par le navigateur.
+Version 0.6 · 18 décembre 2026 · [Retour au sommaire](README.md) · Ce qui vient de Strava est désormais envoyé à l'IA comme le reste (risque accepté, sans attendre l'accord de Strava).
 
 ## 1. Rôle
 
@@ -104,12 +104,7 @@ Accord de l'API Strava (9 octobre 2025) et Politique de l'API (1er juin 2026), �
 
 
 - **Montré à son seul propriétaire** : une donnée reçue de Strava ne s'affiche qu'au coureur lui-même. Sur le site partagé en lecture seule, une séance dont le réalisé vient de la connexion s'affiche **sans son réalisé** ; les activités ne sont jamais partagées (Mes stats ne l'est déjà pas).
-- **IA** : l'accord interdit l'entraînement de modèles avec les données Strava, et demande de **cesser tout usage dans un outil d'IA et d'obtenir l'accord écrit de Strava** avant de continuer. Décision : on écrit à Strava, et d'ici sa réponse **rien de ce qui vient de la connexion n'est envoyé à l'IA** :
-  - séances de Mon plan (proposition, réadaptation, retour sur une séance) : une séance dont le réalisé vient de la connexion part **faite, sans son réalisé** ; le retour saisi par le coureur (effort, sensations, douleur, commentaire) part, il ne vient pas de Strava ;
-  - une séance hors plan créée par la connexion n'est pas envoyée ; son analyse est refusée : « Les séances reçues de Strava ne sont pas envoyées à l'IA. » ;
-  - stratégie de course : l'entraînement des 12 dernières semaines est compté sans ce qui vient de la connexion ;
-  - analyse de Mes stats : les valeurs envoyées sont calculées **sans** les activités de provenance `connexion` (la page, elle, les affiche toutes).
-  Avec l'accord écrit de Strava, ces exclusions sont levées (une seule règle à retirer, dans un composant partagé).
+- **IA** : l'accord interdit l'entraînement de modèles avec les données Strava, et demande d'obtenir l'accord écrit de Strava avant tout usage dans un outil d'IA. **Risque accepté** (18 déc. 2026) : sans attendre cet accord, ce qui vient de la connexion est **envoyé à l'IA comme le reste** (séances de Mon plan et leur analyse, séances hors plan, stratégie de course, analyse de Mes stats). Rien ne sert à entraîner un modèle. Si Strava s'y oppose : une seule règle à remettre, dans un composant partagé (`mrtPourIA`), pour retirer de nouveau ces données de ce qui part à l'IA. Le point figure dans les points de vigilance de la [todo](todo.md#points-de-vigilance).
 - **Marque** : le bouton officiel « Connect with Strava » (image fournie par Strava, non modifiée, 48 px de haut, version claire ou sombre selon le thème) et la mention « Powered by Strava » sous la section Connexions et en pied de Mes stats quand Strava est connecté. Seule exception au panneau des boutons (design, § 11), classe `mrt-strava` ; le contrôle « boutons » du banc l'accepte, et seulement elle.
 - **Quotas** : nombre d'appels limité par quart d'heure et par jour, largement suffisant pour quelques comptes ; à surveiller à l'ouverture à tous.
 
@@ -127,7 +122,7 @@ Réponse fictive de `strava-synchro` : trois activités, une course de 10,2 km l
 | Retour avec un jeton de contrôle différent | Rien n'est appelé ; « Connexion à Strava annulée. » |
 | Retour sans la permission de lecture | « Sans l'accès à tes activités, rien ne peut être synchronisé. » |
 | « Synchroniser » | Bilan « 3 activités : 2 nouvelles, 1 ignorée » ; deux séances hors plan (15 et 17 octobre), cadence enregistrée 170, provenance `connexion` ; cocher la séance du plan du 15 octobre propose les deux séances reçues, celle du 15 choisie |
-| Effort noté, « Enregistrer » | La séance du 15 octobre est faite, 10,2 km, réalisé de provenance `connexion` ; la séance hors plan du 15 octobre a disparu ; l'analyse part sans le réalisé reçu |
+| Effort noté, « Enregistrer » | La séance du 15 octobre est faite, 10,2 km, réalisé de provenance `connexion` ; la séance hors plan du 15 octobre a disparu ; l'analyse part avec le réalisé reçu (10,2 km) |
 | « Synchroniser » une deuxième fois, même réponse | « Rien de nouveau. » ; aucune ligne ajoutée |
 | Activité déjà importée par l'export (même identifiant) | Ignorée comme doublon |
 | Ouverture d'une page, synchronisée il y a moins d'une heure | Aucun appel |
@@ -139,13 +134,13 @@ Réponse fictive de `strava-synchro` : trois activités, une course de 10,2 km l
 | Synchronisation où l'activité du 17 octobre n'est plus chez Strava | La randonnée du 17 octobre est supprimée |
 | Site partagé en lecture seule | La séance du 15 octobre s'affiche sans réalisé |
 | Lecture de `connexions_strava` depuis le navigateur | Les colonnes des jetons sont refusées (vérifié à la main dans Supabase : hors du banc) |
-| Envoi à `proposer-seances` après la synchronisation | La séance du 15 octobre part faite, sans son réalisé (distance, durée, D+ et FC réalisés) ; la randonnée du 17 octobre n'est pas envoyée |
-| Envoi à `analyser-stats` (avec une séance saisie de 8 km le 18 octobre) | Octobre : 18 km (8 saisis et les 10 prévus de la séance du 15), ni les 10,2 km ni les 12 km reçus de Strava |
+| Envoi à `proposer-seances` après la synchronisation | La séance du 15 octobre part faite, sa charge comptée sur les 61 min reçues de Strava (244) ; la randonnée du 17 octobre est envoyée |
+| Envoi à `analyser-stats` (avec une séance saisie de 8 km le 18 octobre) | Octobre : 30,2 km (8 saisis, 10,2 et 12 reçus de Strava) |
 | Bouton « Connecter » | Image officielle de Strava, classe `mrt-strava` ; « Powered by Strava » affiché une fois connecté ; contrôle « boutons » au vert |
 
 ## 9. Décisions
 
-1. **IA et données Strava** (10 déc. 2026) : écrire à Strava (adresse développeurs) pour obtenir l'accord écrit ; construire en attendant, avec les exclusions du § 7.
+1. **IA et données Strava** (10 déc. 2026, revu le 18 déc. 2026) : ce qui vient de Strava part à l'IA comme le reste, sans attendre l'accord écrit de Strava ; risque accepté (§ 7).
 2. **Bouton de Strava** (10 déc. 2026) : le bouton officiel « Connect with Strava », seule exception au panneau des boutons.
 3. **Conservation** (12 déc. 2026) : séances reçues gardées, risque accepté ; tout ce qui vient de Strava est marqué et effaçable (§ 5 bis).
 4. **Association proposée** (12 déc. 2026) : rien n'est rempli tout seul ; chaque activité devient une séance hors plan, visible et comptée partout, associée d'un toucher à la séance du plan ; même règle pour l'import de l'export.

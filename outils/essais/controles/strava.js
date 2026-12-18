@@ -104,7 +104,7 @@ module.exports = {
     pb.push(egal('Séance bien menée.', (await o.p.textContent('.cal-analyse p')).trim(), 'analyse affichée après l\'association'));
     await o.p.click('.cal-feuille-retour [data-fermer]');
     await o.p.waitForFunction(() => !document.querySelector('.cal-feuille-retour'));
-    pb.push(egal([true, false], [!!db.envoiAnalyse, /10[.,]2|"fc_moyenne":150|3660/.test(JSON.stringify(db.envoiAnalyse || {}))], 'analyse demandée, sans le réalisé reçu de Strava'));
+    pb.push(egal([true, true], [!!db.envoiAnalyse, /10[.,]2/.test(JSON.stringify(db.envoiAnalyse || {}))], 'analyse demandée, avec le réalisé reçu de Strava'));
     let pl = db.seances.find(x => x.id === 's-plan');
     pb.push(egal([true, 10.2, 'connexion', false], [pl.faite, pl.distance_reelle_km, pl.realise_provenance, db.seances.some(x => x.origine === 'import' && x.date === '2026-10-15')], 'Associer : réalisé de provenance connexion'));
     // Carte faite : « Faite », le réalisé d'abord, le prévu entre parenthèses.
@@ -144,18 +144,18 @@ module.exports = {
     pb.push(egal([false, false, true], [vu.includes('10,2'), vu.includes('Randonnée'), vu.includes('Endurance')], 'lecture seule : sans ce qui vient de Strava'));
     await o.ctx.close();
 
-    // Envoi à l'IA : séance du 15 octobre faite sans son réalisé, randonnée absente (proposer-seances) ; Mes stats sans les activités reçues.
+    // Envoi à l'IA (risque accepté le 18 déc. 2026) : séance du 15 octobre avec son réalisé, randonnée présente (proposer-seances) ; Mes stats avec les activités reçues.
     o = await ouvrir(nav, 'preparation.html', 1200, db, CALME, PARIS);
     const cx = await o.p.evaluate(s => JSON.stringify(window.mrtSeancesIA.contexte({ courses: [], seances: s, semaines: [], profil: {} }, '2026-10-19').historique), db.seances);
     const h15 = JSON.parse(cx).find(x => x.date === '2026-10-15');
-    pb.push(egal([true, true, false, false], [!!h15, !!(h15 && h15.faite), /10\.2|Randonnée/.test(cx), /fc_moyenne|150/.test(JSON.stringify(h15 || {}))], 'proposer-seances : sans ce qui vient de Strava'));
+    pb.push(egal([true, true, true, true], [!!h15, !!(h15 && h15.faite), (h15 && h15.charge_ua) === 244, /Randonnée/.test(cx)], 'proposer-seances : avec ce qui vient de Strava (charge sur les 61 min reçues)'));
     await o.ctx.close();
     db.seances.push({ id: 's-saisie', utilisateur: U, date: '2026-10-18', type: 'run', libelle: 'Endurance', faite: true, distance_km: 8, duree_s: 2700, distance_reelle_km: 8, duree_reelle_s: 2700, origine: 'saisie', realise_provenance: 'saisie' });
     o = await ouvrir(nav, 'stats.html', 1200, db, CALME, PARIS);
     await o.p.waitForFunction(() => document.querySelector('[data-g="volume"]'));
     for (let i = 0; i < 20 && !db.envoiStats; i++) await o.p.waitForTimeout(100);
     const oct = db.envoiStats && (db.envoiStats.contexte.mois || []).find(m => m.mois === '2026-10');
-    pb.push(egal([true, 18], [!!db.envoiStats, oct ? oct.volume_km != null ? oct.volume_km : oct.volume : null], 'analyser-stats : octobre sans les 10,2 km ni les 12 km reçus de Strava'));
+    pb.push(egal([true, 30.2], [!!db.envoiStats, oct ? oct.volume_km != null ? oct.volume_km : oct.volume : null], 'analyser-stats : octobre avec les 10,2 km et les 12 km reçus de Strava'));
     pb.push(egal(true, /Synchronisé avec Strava le /.test(await o.p.textContent('main')), 'Mes stats : ligne « Synchronisé avec Strava »'));
     await o.ctx.close();
 

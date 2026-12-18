@@ -227,7 +227,7 @@ PETITE FEUILLE « ASSOCIER UNE SÉANCE »
 | 52–53 | Ta séance sur Strava | Tuiles de choix : les séances hors plan importées, non associées, à **3 jours au plus** de la séance du plan ; la plus proche en date d'abord (puis la distance la plus proche du prévu), **déjà choisie** ; date, libellé, distance, durée. Aucune : la partie n'apparaît pas |
 | 54 | Saisir à la main | Dernière tuile ; rend les champs du réalisé vides et modifiables |
 | 55–57 | Retour | Inchangé ; le réalisé (56) est celui de la séance Strava choisie, en lecture |
-| 58 | Enregistrer | Séance Strava choisie : elle est **associée** (règle ci-dessous), puis le retour s'enregistre et l'analyse de la séance part, **sans le réalisé reçu de Strava** ([Connexion Strava](module-strava-specification.md), § 7) |
+| 58 | Enregistrer | Séance Strava choisie : elle est **associée** (règle ci-dessous), puis le retour s'enregistre et l'analyse de la séance part, **avec le réalisé reçu de Strava** ([Connexion Strava](module-strava-specification.md), § 7) |
 
 | 41 | Feuille « Associer une séance » | Petite feuille, pour associer après coup : bouton secondaire « Associer une séance » de la fenêtre d'une séance du plan pas faite |
 | 42 | Rappel | La séance du plan et sa date |
