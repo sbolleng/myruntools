@@ -14,7 +14,7 @@ Règles du projet : `CLAUDE.md` (toujours chargé, inutile de les répéter ici)
 
 | Outil | Où | Usage |
 | --- | --- | --- |
-| Todo | Ce fichier, « Prochaines étapes » (en bref) ; [todo.md](todo.md) (en détail) | Prochaines étapes dans l'ordre ; détail, points de vigilance, questions ouvertes et idées dans `todo.md`, à lire seulement pour l'étape traitée |
+| Todo | Ce fichier, « Prochaines étapes » (en bref) ; [todo.md](todo.md) (en détail, rangé par module, avec qui doit agir) | Prochaines étapes dans l'ordre ; détail, points de vigilance, questions ouvertes et idées dans `todo.md`, à lire seulement pour l'étape traitée |
 | Journal | [journal.md](journal.md) | Une ligne par décision, la plus récente en haut ; à lire seulement au besoin |
 | Spécifications | Sommaire ci-dessous | Une par module, avec plan de page, jeu d'essai et résultats attendus |
 | Banc d'essai | `outils/essais/` (contrôles par module dans `controles/`, outils communs dans `commun.js`) | `node essais.js` (dépendances installées au démarrage de la discussion) : rejoue tous les jeux d'essai (données fictives, date figée au 20 oct. 2026) ; `node essais.js repasse calendrier` : seulement les groupes nommés ; le Chromium de la session est pris d'office |
@@ -81,17 +81,11 @@ Chaque module suit le même cycle : spécification, validation, modèle de donn�
 
 ## Prochaines étapes
 
-En bref, dans l'ordre ; le détail de chaque ligne (et toutes les autres) : [todo.md](todo.md), même numéro.
+En bref, dans l'ordre (« En ce moment » de la [todo](todo.md), même numéro ; le reste y est rangé par module, avec qui doit agir) :
 
-31. **Principe** : un outil simple, tout du bout des doigts (critère des deux lignes suivantes).
-32. **Menu et En un coup d'œil** : Calendrier le plus tôt possible dans le menu ; **En un coup d'œil repensé : construit le 12 déc. 2026** (profil de la saison au bas de l'en-tête, « Menu ▾ » sur téléphone ; spécification générale 0.52, § 4, 5 et 5 bis ; design 0.59) ; revoir le tuto et le pas à pas de la première arrivée (idée à me donner).
-33. **Vidéo de présentation**, puis diffusion : LinkedIn, le site, Strava ; faire connaître le site.
-35. **Version bêta** : préciser que MyRunTools est en bêta (endroits, forme et texte à décider ; avant la vidéo du n° 33).
-12. **Logistique** : [spécification 0.10](module-logistique-specification.md) construite (évolution 054 passée ; matos et Mon matériel en petite feuille) ; essai réel à faire ; ensuite message nutrition, kilomètres des chaussures (Palmarès, Strava), liste du règlement par l'IA.
+32. **En un coup d'œil, Mon profil, fenêtre d'une séance** : retour de la testeuse (en attente).
+34. **Connexion Strava** : essai réel de « Déconnecter » (à toi).
 22. **Priorité : Mon plan et la fréquence cardiaque** : lier l'intensité du plan aux zones cardiaques (FC max, FC de repos).
-23. **Menu selon le parcours, suites** : pas à pas ludique ; **En un coup d'œil repensé** (spécification générale 0.47, § 5 bis et 5 ter ; météo : Objectif 0.89, § 5.4) : page, Jour J et météo construits (carte Prochaine course le 28 nov., fiche de la course le 29 nov. 2026).
-1. **Préparation, refonte de Mon plan** : ajouter le renforcement (section Renforcement de Ma semaine dans le parcours, séances de renforcement dans le plan) ; voir aussi le n° 13.
-2. **Objectif** : cap de l'en-tête depuis la page d'une course ; « Proposer une stratégie » construit (0.83, § 3.10) : évolution 044 passée ; fonction `proposer-strategie` à vérifier dans Supabase, puis essai réel. **Mode course** construit (0.96, § 3.11) : évolution 057 passée, fonction recollée ; essai réel à faire.
-4. **Calendrier** : tranché le 27 nov. 2026 : une seule vue Mois (ex-Mois V2).
-6. **Ouverture à tous, suites** : plafond de l'IA à remettre, essai d'un compte non pilote, droits RGPD dans les Préférences, polices hébergées.
-15. **Nutrition** : vue Semaine ; Ciqual.
+35. **Version bêta**, puis **33. vidéo de présentation** : endroits, forme et texte à décider (à toi).
+12. **Logistique** : à travailler et à tester (à toi).
+1. **Mon plan** : ajouter le renforcement.
