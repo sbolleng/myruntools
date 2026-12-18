@@ -151,8 +151,7 @@
         carte(x, 'Déconseillée en Préparatoire', false) +
         '<div class="pp-pied pp-deux"><button type="button" class="mrt-btn" data-avis="preparatoire">Ajouter quand même en Préparatoire</button><button type="button" class="mrt-btn is-principal" data-avis="plaisir">Ajouter en Plaisir</button></div>';
     }
-    if (k === 'plan') return '<p class="pp-note pp-invite">Quel est ton objectif ?</p><div class="ps-groupe-l">' + choix('data-plan', 'course', false, 'Une course ou un trail') +
-      '<button type="button" class="ps-choix pp-bientot" disabled><span>Me maintenir en forme</span><small>Bientôt</small></button></div>';
+    if (k === 'plan') return '<p class="pp-note pp-invite">Quel est ton objectif ?</p><div class="ps-groupe-l">' + choix('data-plan', 'course', false, 'Une course ou un trail') + '</div>'; // « Me maintenir en forme » : annoncé dans les Préférences, plus ici
     if (k === 'course') {
       const cs = ctx.courses.filter(c => aVenir(c) && (st.filtre === 'toutes' ? ['confirmee', 'option', 'a_surveiller'].includes(c.statut) : c.statut === 'confirmee')).sort((a, b) => (a.date < b.date ? -1 : 1));
       return '<div class="pp-tete"><div class="ps-coches">' + pastille('data-filtre', 'confirmees', st.filtre !== 'toutes', 'Confirmées') + pastille('data-filtre', 'toutes', st.filtre === 'toutes', 'Toutes') + '</div>' +

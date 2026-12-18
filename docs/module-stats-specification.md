@@ -1,6 +1,6 @@
 # Mes stats · spécification fonctionnelle
 
-Version 0.9 · 13 décembre 2026 · [Retour au sommaire](README.md) · Fenêtre d'une séance du plan pas faite : l'encart « Ta séance sur Strava » (3 jours au plus), « Associer » ou « Associer et noter » ; le lien « Associer une séance » au-delà
+Version 0.10 · 18 décembre 2026 · [Retour au sommaire](README.md) · Temps au format commun « 01:56:05 » ; page vide : un seul « Importer », celui de la carte (audit, lot 1).
 
 ## 1. Rôle
 
@@ -61,7 +61,7 @@ Sous chaque graphique (8 à 13) : (18) une ligne d'aide fixe
 
 Graphiques : même dessin que le graphique de progression du Palmarès ([Palmarès](module-palmares-specification.md), § 12), SVG natif, axes à `--t-libelle` (comme les autres graphiques du site), un seul accent ; un point touché montre sa valeur. Un mois sans donnée n'a ni barre ni point.
 
-Page vide (aucune séance faite) : « Aucune séance faite pour l'instant. Importe ton historique Strava ou note tes séances dans le Calendrier. », bouton « Importer ».
+Page vide (aucune séance faite) : « Aucune séance faite pour l'instant. Importe ton historique Strava ou note tes séances dans le Calendrier. », bouton principal « Importer » dans la carte, seul : le bouton (2) n'est pas affiché.
 
 ## 3. Calculs
 
@@ -278,7 +278,7 @@ Résultats attendus :
 - **Écart de spécificité** : réel août 10,0 ; sept. 21,4 ; oct. 28,1 m/km ; cible sept. 15,0 ; oct. 20,0 ; nov. 25,0 … avril 2027 50,0 ; étiquette « · 50 m/km » ; sans cet Objectif, graphique masqué.
 - **Progression** : 70 km ; 1 600 m ; +2 pas/min.
 - **Meilleurs temps** : 1 km 5:00, 5 km 25:00, 10 km 50:00 (15 oct.) ; 15 km 1:37:30, 20 km 2:10:00 (12 sept.) ; pas de ligne pour le semi, le 30 km ni le marathon ; le tapis n'y est pas.
-- **Temps estimés**, d'après le semi : 5 km 25:14 (5:03/km), 10 km 52:37 (5:16/km), semi 1:56:05 (5:30/km), marathon 4:02:02 (5:44/km). Sans le semi au Palmarès, d'après la VMA : 21:03, 44:27, 1:39:17, 3:30:59.
+- **Temps estimés**, d'après le semi : 5 km 00:25:14 (5:03/km), 10 km 00:52:37 (5:16/km), semi 01:56:05 (5:30/km), marathon 04:02:02 (5:44/km). Sans le semi au Palmarès, d'après la VMA : 00:21:03, 00:44:27, 01:39:17, 03:30:59.
 - **Allures** : 1 plus lente que 5:20 ; 2 de 5:20 à 4:42 ; 3 de 4:42 à 4:21 ; 4 de 4:13 à 3:49 ; 5 plus rapide que 3:49.
 - **Zones** : Z1 119–132, Z2 132–146, Z3 146–159, Z4 159–173, Z5 173–186 bpm ; sans FC de repos : le message et le lien vers Mon profil.
 - **Analyse** (réponse simulée) : au plus 1 500 caractères ; un texte de 1 600 est coupé à la dernière phrase entière ; aucun des mots « Huawei », « Garmin », « Strava », « montre », « renforcement » dans le texte affiché ; bloc sans bouton ; panne après un import : « Analyse impossible pour l'instant. », l'analyse précédente reste ; utilisateur non pilote : pas de bloc.

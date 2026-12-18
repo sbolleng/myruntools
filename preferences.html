@@ -37,6 +37,8 @@
   .pref-liste li:last-child { border-bottom: none; }
   .pref-msg { min-height: 1.4em; margin-top: 0.4rem; font-size: var(--t-petit); color: var(--muted); }
   .pref-msg.erreur { color: var(--red); }
+  /* Sans message, la ligne ne prend aucune place (plus de vide sous chaque section) ; elle reste annoncée quand elle se remplit. */
+  .pref-msg:empty { min-height: 0; margin-top: 0; }
   .pref-vide { font-size: var(--t-second); color: var(--muted); }
   /* Thème : un choix par ligne, avec ses deux couleurs, comme les lignes du menu. */
   .pref-theme { display: flex; align-items: center; gap: 0.7rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border); cursor: pointer; }

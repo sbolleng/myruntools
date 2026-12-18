@@ -140,7 +140,7 @@ details.pc-section:not([open]) > summary { margin-bottom: 0; }
 .pc-ext.is-ouvert { color: var(--red); } /* inscription ouverte : en Alerte, comme sur la carte */
 .pc-fiche .pc-ext { font-size: inherit; }
 /* Description : repliée dans le cadre de la fiche, sous un filet. */
-/* Bas de la fiche : « À propos de la course » à gauche, le site officiel à droite, sur la même ligne. */
+/* Bas de la fiche : « À propos de la course » à gauche, le site officiel à droite, sur la même ligne ; le titre a la taille des autres repliables (0,85 rem, 600), sans capitales. */
 .pc-fiche-bas { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; margin-top: 0.2rem; padding-top: 0.45rem; border-top: 1px solid var(--border); }
 /* Le texte déplié prend toute la largeur ; le lien se pose à droite du titre, sur la même ligne de base. */
 .pc-fiche-bas > .pc-cellule { grid-column: 1 / -1; grid-row: 1; }
@@ -151,8 +151,8 @@ details.pc-section:not([open]) > summary { margin-bottom: 0; }
 .pc-fiche-bas > .pc-cellule > summary .mrt-chev { align-self: center; }
 .pc-fiche-bas > .pc-cellule[open] > summary { padding-bottom: 0.5rem; }
 .pc-fiche-bas > .pc-cellule .pc-corps { padding-bottom: 0; color: var(--text); }
-/* Titres de la fiche et sous-titres des textes : en libellé, comme DOSSARD ou OBJECTIF. */
-.pc-fiche-bas > .pc-cellule > summary, .pc-sous-titre { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+/* Sous-titres des textes : en libellé, comme DOSSARD ou OBJECTIF. */
+.pc-sous-titre { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .pc-sous-titre { margin-bottom: 0.3rem; }
 .pc-strategie { margin-top: 0.2rem; }
 /* Stratégie à venir : le titre, ses actions à droite (rond « Refaire avec l'IA », pastille « Mode course » ; sans stratégie, « Proposer une stratégie ») ;
@@ -237,7 +237,7 @@ details.pc-section:not([open]) > summary { margin-bottom: 0; }
     background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; }
 }
 
-/* Date / heure d'une course à venir : le rond « Ajouter à l'agenda » à droite de la date. */
+/* Ligne Date d'une course à venir : le rond « Ajouter à l'agenda » à droite de la date. */
 .pc-datelig { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; } /* le rond à droite de la fiche, comme celui de la météo */
 .pc-datelig .mrt-rond .ob-ico { width: 0.95rem; height: 0.95rem; }
 @media (max-width: 600px) { .ob-carte .ob-role-plan { display: none; } } /* téléphone : le statut seul sur les cartes, pour tenir sur une ligne */

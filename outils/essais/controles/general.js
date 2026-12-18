@@ -259,7 +259,7 @@ module.exports = {
           getComputedStyle(q('.ac-course .ob-lib')).fontFamily.split(',')[0].replace(/"/g, ''),
           document.querySelectorAll('.ac-course .ob-cpt, .ac-puis, .ac-course-sous, .ac-chiffres, .ac-course .ob-role, .ac-course .mt-meteo').length]; }),
       'carte Prochaine course, comme celles de Ma saison : titre et chevron, nom, lieu · format, lignes à libellé Date, Distance, Objectif (en Accent) ; ni chrono, ni rôle, ni « Puis » ; pas d\'inscription (inscrit) ; pas de météo à 26 jours'));
-    pb.push(egal(['Ultra du Plateau · Le 55 Inscription · Inscription ouverte', '0/1'], [(await p.innerText('.ac-jour-ligne:has([data-inscrit])')).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim(), await p.textContent('.ac-compte')],
+    pb.push(egal(['Ultra du Plateau · Le 55 Inscription ouverte', '0/1'], [(await p.innerText('.ac-jour-ligne:has([data-inscrit])')).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim(), await p.textContent('.ac-compte')],
       'inscriptions à faire : l\'option ouverte depuis le 1er sept., compteur fait / à faire'));
     pb.push(egal([], erreurs, 'Accueil : erreurs JavaScript'));
     await ctx.close();
@@ -307,7 +307,7 @@ module.exports = {
     pb.push(egal(true, (await lignesIns(p)).some(l => /Corrida de Noël Inscription · ouvre demain$/.test(l)), 'la veille de l\'ouverture : « Corrida de Noël · ouvre demain »'));
     await ctx.close();
     ({ p, ctx } = await ouvrir(nav, 'index.html', 1200, ins, {}, { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-01T10:00:00+01:00') }));
-    pb.push(egal([true, false], [(await lignesIns(p)).some(l => /Corrida de Noël Inscription · Inscription ouverte$/.test(l)), (await lignesIns(p)).some(l => /Cimes/.test(l))], 'le jour de l\'ouverture : « Inscription ouverte » ; Trail des Cimes (janvier) absent'));
+    pb.push(egal([true, false], [(await lignesIns(p)).some(l => /Corrida de Noël Inscription ouverte$/.test(l)), (await lignesIns(p)).some(l => /Cimes/.test(l))], 'le jour de l\'ouverture : « Inscription ouverte » ; Trail des Cimes (janvier) absent'));
     await p.check('[data-inscrit="' + id(2) + '"]'); await p.waitForSelector('.ac-jour-ligne.is-fait [data-inscrit]');
     pb.push(egal({ inscrit: true }, (ins.ecritures.find(e => e.table === 'courses') || {}).corps, 'Corrida (Confirmée) cochée : inscrite, sans fiche, la ligne passe en faite'));
     ins.ecritures.length = 0;

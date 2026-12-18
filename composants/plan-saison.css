@@ -141,7 +141,6 @@
 .pp-pied { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; margin-top: 1rem; }
 .pp-attente { margin: 0; font-size: var(--t-texte); color: var(--muted); }
 .pp .ps-choix[disabled] { cursor: default; opacity: 0.45; }
-.pp .ps-choix.pp-bientot small { font-size: var(--t-second); color: var(--muted); }
 .pp-recap { margin-top: 0.8rem; }
 .pp .ps-titre { margin-top: 0.2rem; }
 @media (hover: hover) { .pp .ps-choix[disabled]:hover { background: none; } }
@@ -165,7 +164,6 @@
 .ps-objectif { margin: 0; padding: 0 0 1.1rem; background: none; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; }
 .ps-objectif { grid-template-areas: none; row-gap: 0.3rem; }
 .ps-droite { grid-column: 2; grid-row: 1; justify-self: end; display: inline-flex; align-items: center; gap: 0.6rem; }
-.ps-objectif .ps-j { font-family: 'Space Mono', monospace; font-size: var(--t-nom); font-weight: 700; line-height: 1; color: var(--accent); }
 .ps-objectif .ps-titre { grid-column: 1; grid-row: 1; margin: 0.1rem 0 0; font-size: var(--t-titre); font-weight: 700; line-height: 1.25; color: var(--accent); }
 .ps-objectif .ps-titre a { color: inherit; text-decoration: none; }
 .ps-objectif .ps-sous { grid-column: 1 / -1; margin: 0; font-size: var(--t-texte); color: var(--text); }
@@ -193,6 +191,8 @@
 .ps-bloc-ph.ph-affutage { --ph-texte: color-mix(in srgb, var(--ph-affutage) 28%, #000); }
 .ps-bloc-ph.ph-deload { --ph-texte: color-mix(in srgb, var(--ph-deload) 28%, #000); }
 .ps-bloc-ph.ph-recuperation { --ph-texte: color-mix(in srgb, var(--ph-recuperation) 28%, #000); }
+/* Blanc et orange : les phases sont foncées, leur nom passe en clair, comme les dates (4,5 au moins). */
+.t-blanc-orange .ps-bloc-ph:not(.ph-entretien) { --ph-texte: var(--bg); }
 .ps-bloc-sems { flex: 1; display: flex; }
 .ps-sem { flex: 0 0 5.2rem; display: flex; flex-direction: column; gap: 0.15rem; min-height: 3.3rem; padding: 0.4rem 0.45rem 0.2rem; overflow: hidden;
   scroll-snap-align: start; text-decoration: none; color: inherit; border: 2px solid transparent; border-radius: 6px; }

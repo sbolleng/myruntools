@@ -278,13 +278,20 @@ module.exports = {
       for (const t of ['bleu-orange', 'vert-rose', 'violet-turquoise', 'blanc-orange', 'noir-orange']) {
         window.appliquerTheme(t);
         const v = n => c('var(--' + n + ')');
-        out[t] = [cr(v('red'), v('surface')) >= 4.5, cr(v('muted'), v('surface')) >= 4.5, cr(v('muted'), v('case')) >= 4.5, cr(v('bord-champ'), v('surface')) >= 2.3];
+        out[t] = [cr(v('red'), v('surface')) >= 4.5, cr(v('muted'), v('surface')) >= 4.5, cr(v('muted'), v('case')) >= 4.5, cr(v('bord-champ'), v('surface')) >= 2.3, cr(v('muted'), v('case-we')) >= 4.5];
       }
       return out;
     });
-    const tous = [true, true, true, true];
+    const tous = [true, true, true, true, true];
     pb.push(egal({ 'bleu-orange': tous, 'vert-rose': tous, 'violet-turquoise': tous, 'blanc-orange': tous, 'noir-orange': tous }, contrastes,
-      'contrastes : Alerte, Texte discret (cadre et case du Calendrier), contour des champs, dans les cinq thèmes'));
+      'contrastes : Alerte, Texte discret (cadre, case du Calendrier et case du week-end), contour des champs, dans les cinq thèmes'));
+    await o.ctx.close();
+    // Audit, lot 1 : un seul titre de cadre (0,85 rem, 600) ; dans les Préférences, une ligne de message vide ne prend aucune place.
+    o = await ouvrir(nav, 'preferences.html', 390, db, {}, PARIS);
+    await o.p.waitForSelector('#bloc-theme .pref-corps label');
+    pb.push(egal([['13.6px'], ['600'], 0], await o.p.evaluate(() => { const t = [...document.querySelectorAll('.mrt-section-titre')];
+      return [[...new Set(t.map(e => getComputedStyle(e).fontSize))], [...new Set(t.map(e => getComputedStyle(e).fontWeight))], document.querySelector('#bloc-theme .pref-msg').getBoundingClientRect().height]; }),
+      'titres de cadre en 0,85 rem, 600 ; message vide des Préférences sans hauteur'));
     await o.ctx.close();
     return pb;
   },

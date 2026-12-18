@@ -92,7 +92,7 @@ module.exports = {
     pb.push(egal([['1 km', 300, '2026-10-15'], ['5 km', 1500, '2026-10-15'], ['10 km', 3000, '2026-10-15'], ['15 km', 5850, '2026-09-12'], ['20 km', 7800, '2026-09-12']],
       r.meilleurs.map(m => [m.nom, m.temps, m.date]), 'meilleurs temps (pas de semi, de 30 km ni de marathon ; ni le tapis)'));
     const texte = s => o.p.$$eval(s + ' tbody tr', l => l.map(x => [...x.children].map(c => c.textContent.trim()).join(' | ')));
-    pb.push(egal(['5 km | 25:14 | 5:03 /km', '10 km | 52:37 | 5:16 /km', 'Semi-marathon | 1:56:05 | 5:30 /km', 'Marathon | 4:02:02 | 5:44 /km'], await texte('.st-estimes'), 'temps estimés d\'après le semi'));
+    pb.push(egal(['5 km | 00:25:14 | 5:03 /km', '10 km | 00:52:37 | 5:16 /km', 'Semi-marathon | 01:56:05 | 5:30 /km', 'Marathon | 04:02:02 | 5:44 /km'], await texte('.st-estimes'), 'temps estimés d\'après le semi'));
     pb.push(egal(['1 | Endurance | plus lente que 5:20 /km', '2 | Marathon | 5:20 à 4:42 /km', '3 | Seuil | 4:42 à 4:21 /km', '4 | VMA | 4:13 à 3:49 /km', '5 | Sprint | plus rapide que 3:49 /km'], await texte('.st-allures'), 'allures d\'entraînement'));
     pb.push(egal(['Z1 | Récupération | 119 – 132 bpm', 'Z2 | Endurance fondamentale | 132 – 146 bpm', 'Z3 | Tempo | 146 – 159 bpm', 'Z4 | Seuil | 159 – 173 bpm', 'Z5 | VMA | 173 – 186 bpm'], await texte('.st-zones'), 'zones cardiaques'));
     pb.push(egal(['70 km', '1 600 m', '+2 pas/min'], await o.p.$$eval('.st-grand', l => l.map(x => x.textContent)), 'tuiles de progression'));
@@ -184,7 +184,7 @@ module.exports = {
     // Sans le semi : temps estimés d'après la VMA ; sans FC de repos : le lien vers Mon profil ; sans Objectif : pas d'écart de spécificité.
     db = jeu(d => { d.courses = []; d.profils[0].fc_repos = null; });
     o = await ouvrir(nav, 'stats.html', 1200, db, {}, PARIS);
-    pb.push(egal(['5 km | 21:03 | 4:13 /km', '10 km | 44:27 | 4:27 /km', 'Semi-marathon | 1:39:17 | 4:42 /km', 'Marathon | 3:30:59 | 5:00 /km'],
+    pb.push(egal(['5 km | 00:21:03 | 4:13 /km', '10 km | 00:44:27 | 4:27 /km', 'Semi-marathon | 01:39:17 | 4:42 /km', 'Marathon | 03:30:59 | 5:00 /km'],
       await o.p.$$eval('.st-estimes tbody tr', l => l.map(x => [...x.children].map(c => c.textContent.trim()).join(' | '))), 'temps estimés d\'après la VMA'));
     pb.push(egal(['Estimés d\'après ta VMA (15,0 km/h).', 'Renseigne ta FC max et ta FC de repos dans Mon profil', 0],
       [await o.p.textContent('.st-estimes .st-aide'), (await o.p.textContent('.st-zones .st-vide')).trim(), await o.p.locator('[data-g="specificite"]').count()], 'sans FC de repos ni Objectif'));
@@ -212,8 +212,8 @@ module.exports = {
     // Page vide ; menu par défaut sans Mes stats ; site partagé ; Mon profil, section Connexions.
     db = jeu(d => { d.seances = []; });
     o = await ouvrir(nav, 'stats.html', 390, db, {}, PARIS);
-    pb.push(egal(['Aucune séance faite pour l\'instant. Importe ton historique Strava ou note tes séances dans le Calendrier.', 2],
-      [(await o.p.textContent('main .st-vide')).trim(), await o.p.locator('[data-importer]').count()], 'page vide : le message et « Importer »'));
+    pb.push(egal(['Aucune séance faite pour l\'instant. Importe ton historique Strava ou note tes séances dans le Calendrier.', 1],
+      [(await o.p.textContent('main .st-vide')).trim(), await o.p.locator('[data-importer]').count()], 'page vide : le message et un seul « Importer »'));
     pb.push(egal(false, await o.p.evaluate(() => document.documentElement.scrollWidth > innerWidth), 'téléphone : pas de débordement'));
     await o.ctx.close();
     db = jeu(d => { d.preferences[0].modules = null; });

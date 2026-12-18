@@ -15,7 +15,7 @@
   const virgule = (n, dec) => Number(n).toFixed(dec).replace('.', ',');
   const nombre = n => F().nombre(Math.round(n));
   // Temps : « 25:14 », « 1:56:05 » ; allure : « 5:03 ».
-  const temps = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + pad(m) : m) + ':' + pad(x); };
+  const temps = s => window.mrtFormat.duree(Math.round(s)); // « 01:56:05 », « 00:25:00 » : la durée commune (design, § 1, Formats)
   const allure = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + pad(s % 60); };
   const PRATIQUES_COURSE = new Set(['course', 'trail', 'tapis']);
   const MOIS_LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -291,7 +291,7 @@
       el.__resultat = r; // banc d'essai
       el.innerHTML = '<div class="st-haut"><label class="st-periode"><span class="st-libelle">Période</span><select class="mrt-champ" data-periode>' +
         PERIODES.map(([v, l]) => '<option value="' + v + '"' + (v === periode ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
-        '<button type="button" class="mrt-btn" data-importer>Importer</button></div>' +
+        (r.vide ? '' : '<button type="button" class="mrt-btn" data-importer>Importer</button>') + '</div>' + // vide : le seul « Importer » est celui de la carte
         (strava && strava.etat === 'connecte' && strava.derniere_synchro ? '<p class="st-synchro">Synchronisé avec Strava le ' + esc(window.mrtStrava.quand(strava.derniere_synchro)) + '</p>' : '') +
         // Strava non connecté (ou connexion expirée) : le rappel, vers la section Strava de Mon profil (Connexion Strava, § 2).
         (window.mrtStrava && (!strava || strava.etat === 'expire') ? '<p class="st-synchro st-rappel">Reçois tes séances d\'elles-mêmes : <a class="mrt-lien" href="profil.html#connexions">' + (strava ? 'Reconnecter' : 'Connecter') + ' Strava' + window.mrtIcone.droite + '</a></p>' : '') +

@@ -10,7 +10,9 @@
 :root { --champ: color-mix(in srgb, var(--bg) 60%, var(--surface)); }
 /* Contour des champs : Bordure mêlée de Texte discret, pour qu'un champ se voie (contraste de 3 au moins avec le cadre).
    Case du Calendrier et de la préparation : Bordure sur Surface, assez claire pour que le Texte discret s'y lise (4,5). */
-:root { --bord-champ: color-mix(in srgb, var(--muted) 50%, var(--border)); --case: color-mix(in srgb, var(--border) 55%, var(--surface)); }
+:root { --bord-champ: color-mix(in srgb, var(--muted) 50%, var(--border)); --case: color-mix(in srgb, var(--border) 55%, var(--surface));
+  /* Case du samedi et du dimanche : un cran sous la Bordure, pour que le Texte discret y reste lisible (4,5 au moins, tous thèmes). */
+  --case-we: color-mix(in srgb, var(--border) 35%, var(--surface)); }
 .t-blanc-orange { --bord-champ: color-mix(in srgb, var(--muted) 75%, var(--border)); --case: color-mix(in srgb, var(--border) 45%, var(--surface)); }
 /* Tailles du texte (design, § 3) : sept tailles, aucune autre ; un module les reprend, il n'en invente pas.
    Marges intérieures : un cadre de page (pad-cadre) ou une carte (pad-carte). */
@@ -20,7 +22,7 @@
 :root, .t-bleu-orange { color-scheme: dark; --bg:#060b14; --surface:#122a4a; --surface2:#163a66; --border:#1f4c80; --accent:#ffb700; --text:#eef3fa; --muted:#8fa8c9; --red:#ef6b6b; }
 .t-vert-rose { color-scheme: dark; --bg:#0E1D19; --surface:#18332E; --surface2:#21453D; --border:#2F5A4E; --accent:#D4848F; --text:#EDF2E9; --muted:#A2B4A4; --red:#f2766b; }
 .t-violet-turquoise { color-scheme: dark; --bg:#14101F; --surface:#221A35; --surface2:#2D2347; --border:#40335F; --accent:#2EC4B6; --text:#F1EEF7; --muted:#A49BB8; --red:#E0607E; }
-.t-blanc-orange { color-scheme: light; --bg:#ffffff; --surface:#f3f5f8; --surface2:#e7ecf2; --border:#d2dae4; --accent:#b93d0b; --text:#132030; --muted:#5a6a7e; --red:#c62828; }
+.t-blanc-orange { color-scheme: light; --bg:#ffffff; --surface:#f3f5f8; --surface2:#e7ecf2; --border:#d2dae4; --accent:#b93d0b; --text:#132030; --muted:#4f5d6e; --red:#c62828; }
 .t-noir-orange { color-scheme: dark; --bg:#000000; --surface:#121212; --surface2:#1c1c1c; --border:#333333; --accent:#ffb700; --text:#f2f2f2; --muted:#9b9b9b; --red:#f0605d; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -276,7 +278,8 @@ select.mrt-champ.is-compact { padding-right: 1.6rem; background-position: calc(1
 .mrt-section { padding: 1.4rem 0; border-top: 1px solid var(--border); }
 .mrt-section:first-child { padding-top: 0.2rem; border-top: 0; }
 .mrt-section:last-child { padding-bottom: 0.2rem; }
-.mrt-section-titre { margin-bottom: 0.7rem; font-size: var(--t-nom); font-weight: 600; line-height: 1.4; color: var(--text); }
+/* Titre de cadre ou de section repliable : une seule taille partout (0,85 rem, 600). */
+.mrt-section-titre { margin-bottom: 0.7rem; font-size: var(--t-texte); font-weight: 600; line-height: 1.4; color: var(--text); }
 
 /* ----- Bandeau de lecture seule (site partagé) ----- */
 .mrt-bandeau {

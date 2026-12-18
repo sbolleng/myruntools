@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.31 · 13 décembre 2026 · [Retour au sommaire](README.md) · La fenêtre d'une séance refaite (§ 5.5, 20 à 31) : type et jour en lecture, ✎ pour déplacer, zones titrées, encart « Ta séance sur Strava », bouton principal toujours collé en bas.
+Version 3.32 · 18 décembre 2026 · [Retour au sommaire](README.md) · Carte de l'Objectif : le compte à rebours commun à Ma saison (jours pleins jusqu'au départ) ; parcours : plus de choix « Me maintenir en forme · Bientôt » ; noms de phase en clair dans Blanc et orange (audit, lot 1).
 
 ## 1. Rôle
 
@@ -172,7 +172,7 @@ Un choix unique enregistre la réponse (dans Mon profil pour les questions du co
 
 | Écran | Question | Contenu |
 |---|---|---|
-| 1 | Ton plan | Sous le titre, en Texte discret : « Quel est ton objectif ? » (seule phrase d'aide du parcours) ; « Une course ou un trail » ; « Me maintenir en forme », estompée, inactive, « Bientôt » à droite (todo) |
+| 1 | Ton plan | Sous le titre, en Texte discret : « Quel est ton objectif ? » (seule phrase d'aide du parcours) ; « Une course ou un trail » (« Me maintenir en forme » n'est plus proposé ici : il est annoncé dans les Préférences, avec les autres modules à venir) |
 | 2 | Ta course | « + Ajouter une course » en tête (la fiche du site, Confirmée ; enregistrée, elle est choisie et le parcours continue) ; pastilles **Confirmées** (par défaut : confirmées à venir) et **Toutes** (plus les options et les Repérées) ; une ligne par course à venir : nom (600), dessous « dim. 7 mars 2027 · 45 km · 2 100 m D+ » ; une course dont seul le mois est connu : « date à préciser » ; la toucher ouvre sa fiche pour préciser la date, puis le parcours continue avec elle ; le rôle actuel « Objectif » à droite s'il l'est. Choisir une Repérée ou une option la passera Confirmée |
 | 2 bis | Deux Objectifs se chevauchent | Seulement en cas de chevauchement (§ 2). Sans libellé : « ⚠ Attention : deux Objectifs se chevauchent » (Alerte, 600). Deux colonnes (une seule sur téléphone) : à gauche la carte de l'Objectif en cours (cadre Accent, « Objectif en cours »), à droite celle de la course choisie (« Nouvel Objectif ») ; chaque carte reprend celle de la page Courses : rôle et date complète, nom complet (et parcours), lieu et format, Distance avec le D+ ; sans lien ni inscription. Sous chacune, un bouton à contour Accent (`mrt-btn is-actif` : un seul bouton plein par écran, design § 1) : « Garder l'Objectif en cours », « Remplacer l'Objectif en cours » ; dessous, en Texte discret, ce que devient l'autre (« Trail des Crêtes devient Plaisir »). « Garder » range aussitôt le rôle de la course choisie et ramène au plan |
 | 3 | Ton niveau | Débutant (« Tu cours depuis peu, jusqu'à 10 km. ») · Intermédiaire (« Tu cours chaque semaine, jusqu'au semi ou à un trail court. ») · Confirmé (« Marathon ou trails de plus de 40 km, entraînement suivi. ») · Expert (« Entraînement structuré depuis des années, tu vises la performance. ») |
@@ -216,7 +216,7 @@ Jeu d'essai, au 20 octobre 2026 (§ 10). Les numéros sont stables ; les éléme
 
 ```
 (1) ┌───────────────────────────────────────────────────────────────────┐
-    │ Trail des Gorges · Le grand                               138 j   │
+    │ Trail des Gorges · Le grand                               137 j   │
     │ dim. 7 mars 2027 · 45 km · 2 100 m D+                             │
     │ (26) Avant : Trail du Lac › Corrida de Noël ›  (27) + Préparatoire │
     │                                  (25) [Réglages du plan ▾]  (30) (i)│
@@ -239,7 +239,7 @@ Téléphone : même ordre ; la frise montre 4 semaines à la fois.
 
 | N° | Élément | Contenu |
 |---|---|---|
-| 1 | Carte de l'Objectif | L'Objectif visé (le prochain), sans libellé « Objectif » : le nom de la course et du parcours (lien vers sa page), « 138 j » à droite sur la même ligne ; la date complète, la distance et le D+. Sous le minimum du format (§ 5.0, écran 8) : « Plan court : 8 semaines (12 au minimum) » |
+| 1 | Carte de l'Objectif | L'Objectif visé (le prochain), sans libellé « Objectif » : le nom de la course et du parcours (lien vers sa page), le compte à rebours commun à Ma saison (« 137 j », jours pleins jusqu'au départ) à droite sur la même ligne ; la date complète, la distance et le D+. Sous le minimum du format (§ 5.0, écran 8) : « Plan court : 8 semaines (12 au minimum) » |
 | 26 | Courses de la préparation | Dans la carte, sous la date : « Avant : », puis un lien commun par Préparatoire et par Plaisir confirmées entre aujourd'hui et l'Objectif (« Nom › », date et rôle en infobulle ; un toucher ouvre sa feuille, 28) ; l'Objectif n'y est plus (c'est le titre) ; « + Préparatoire » en lien au bout ; liens rapprochés (le « › » près du nom suivant) ; sans Préparatoire ni Plaisir, « + Préparatoire » seul |
 | 25 | Réglages du plan | **Un seul bouton Menu « Réglages du plan ▾ »**, sur la ligne des courses (26), tout à droite, suivi du rond « i » (30) (design, § 11) ; il ouvre la liste, chaque réglage avec son picto : **Mon profil** (la feuille Mon profil : les réponses du parcours ; absent quand le bandeau invite déjà à « Compléter mon profil », un seul accès à la fois), **Changer d'Objectif** (le parcours, § 5.0), **Personnaliser** (la fenêtre « Régler les phases » : durée et phases semaine par semaine) ; absents du site partagé |
 | 29 | Exporter | Dernière ligne du menu des réglages (25) ; sur le site partagé, le menu ne contient qu'elle : le plan, de la semaine en cours à celle de l'Objectif, en page à imprimer ou en PDF ([Calendrier](module-calendrier-specification.md), § 4.6) ; seul bouton sur le site partagé |
@@ -606,7 +606,7 @@ Résultats attendus, trajectoire (§ 4.1), préparation du Trail des Gorges (45 
 
 Résultats attendus, vue d'ensemble (§ 5.1, depuis le 19 nov. 2026 ; ils remplacent ceux de la page d'avant ci-dessous, gardés pour les règles) :
 
-- Carte : « Trail des Gorges », « dim. 7 mars 2027 · 45 km · 2 100 m D+ », « 138 j », les boutons Mon profil, Changer d'Objectif, Personnaliser ; sur le site partagé, sans boutons ni « + ».
+- Carte : « Trail des Gorges », « dim. 7 mars 2027 · 45 km · 2 100 m D+ », « 137 j », les boutons Mon profil, Changer d'Objectif, Personnaliser ; sur le site partagé, sans boutons ni « + ».
 - Frise : du lun. 19 oct. 2026 au lun. 25 oct. 2027, la semaine du 19 octobre cerclée ; Entretien jusqu'au 9 novembre, Base dès le 16 novembre, Récupération du 8 mars au 12 avril, saison du Trail des Crêtes dès le 10 mai ; ▲ Trail du Lac dans la semaine du 9 novembre ; un bloc par suite de semaines de même phase (Entretien du 19 octobre au 9 novembre : un bloc, « Entretien » écrit une fois) ; « 1er févr. », « 1er mars » ; seule la flèche « › » au départ, puis les deux ; une case mène à `calendrier.html#semaines=` sa semaine. Au 30 novembre : la frise part du 16 novembre.
 - Ni état du profil, ni « En cours »/« Tout », ni plein écran, ni historique, ni courses du plan, ni « Proposer les séances ».
 - Trail des Gorges en 8 semaines : « Plan court : 8 semaines (12 au minimum) ».
@@ -614,7 +614,7 @@ Résultats attendus, vue d'ensemble (§ 5.1, depuis le 19 nov. 2026 ; ils rempla
 
 Résultats attendus, page et profil :
 
-- Titre « Trail des Gorges », dessous « dim. 7 mars 2027 · 138 j », puis « Entretien » (place de la semaine) ; ni état de la semaine ni titre « Bloc en cours » ; frise « Saison » par défaut, de la semaine du 19 octobre 2026 à celle du 1er mars 2027, nom de la phase écrit sur la barre ; « Tout » : de la semaine du 19 octobre 2026 à celle du 25 octobre 2027 (fin de la récupération du Trail des Crêtes, 59 jours) ; courses de la frise : Trail du Lac (Préparatoire), Corrida de Noël (Plaisir), Trail des Gorges (Objectif), Trail des Cimes, Ultra du Plateau et Trail de la Forêt (options), Trail des Crêtes (Objectif) ; aucune alerte : rien d'affiché. Plein écran : un rond sur ordinateur, aucun sur téléphone.
+- Titre « Trail des Gorges », dessous « dim. 7 mars 2027 · 137 j », puis « Entretien » (place de la semaine) ; ni état de la semaine ni titre « Bloc en cours » ; frise « Saison » par défaut, de la semaine du 19 octobre 2026 à celle du 1er mars 2027, nom de la phase écrit sur la barre ; « Tout » : de la semaine du 19 octobre 2026 à celle du 25 octobre 2027 (fin de la récupération du Trail des Crêtes, 59 jours) ; courses de la frise : Trail du Lac (Préparatoire), Corrida de Noël (Plaisir), Trail des Gorges (Objectif), Trail des Cimes, Ultra du Plateau et Trail de la Forêt (options), Trail des Crêtes (Objectif) ; aucune alerte : rien d'affiché. Plein écran : un rond sur ordinateur, aucun sur téléphone.
 - Cette semaine : une ligne par jour du lun. 19 au dim. 25 octobre, les sept jours vides, sans « Repos » (aucune séance), un « + » par jour, plus de grille du bloc ; à droite du titre, le picto du Calendrier. Au 9 novembre : « Allégé » sur les lignes du 12 au 14 novembre.
 - Proposition en attente : le bandeau ouvert juste après « Proposer les séances » (12 séances dans la liste, les 3 de la semaine dans « Cette semaine ») ; au retour sur la page, replié sur une ligne avec « Voir ».
 - Au 30 novembre : « Récupération » sur la ligne du ven. 4 décembre (pas le 5) ; place de la semaine « Semaine 3 sur 16 · Base ».
@@ -661,7 +661,7 @@ Résultats attendus, IA (le banc d'essai remplace l'appel par une réponse fixe,
 
 Résultats attendus, construire mon plan (§ 5.0 ; jeu d'essai sans Objectif, profil vide, le semi du Palmarès du 4 oct. 2026 en 1:56:05) :
 
-- Écran 1 : « Une course ou un trail », « Me maintenir en forme » inactive avec « Bientôt » ; ni retour ni croix.
+- Écran 1 : « Une course ou un trail », seul choix ; ni retour ni croix.
 - Écran 2 : Confirmées (par défaut) : Trail du Lac, Corrida de Noël, Trail des Gorges, Trail des Crêtes, chacune avec date, distance et D+ ; Toutes : plus Trail des Cimes, Ultra du Plateau, Trail de la Forêt (« date à préciser » : sa fiche s'ouvre) et Trail des Sommets ; « Ajouter une course » en tête.
 - Trail des Gorges choisi : écran 3, quatre niveaux décrits, la progression à 25 %. Écran 4 : « Points fragiles et blessures passées » et « Blessé en ce moment ? » (Non d'office), tout de suite affichés, sans choix d'antécédents, sans date ; Oui sans texte : « Décris la blessure, ou réponds « Non ». » (le texte tapé reste) ; entorse de la cheville droite : blessure datée du 20 oct. 2026
 - Écran 5 : la suite dès que la distance et la plus longue sortie sont choisies. Écran 6 : Semi et 1:56:05 préremplis, « Palmarès · 4 oct. 2026 » ; marathon en 1:40:00 refusé (« Le temps sur marathon s'écrit 3:45:00 (entre 1:50:00 et 8:00:00). »), 3:45:00 accepté.

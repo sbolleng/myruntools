@@ -201,8 +201,8 @@ module.exports = {
     // Carte 1 et jauges au départ.
     let d = base();
     let { p, ctx, erreurs } = await ouvrirN(d);
-    pb.push(egal(['Calculé pour H · 70 kg · 175 cm · peu actif ›', 'Phase · Entraînement', '2 117 kcal'], [norm(await p.locator('.nu-profil-l').textContent()), norm(await p.locator('.nu-phase').textContent()), await kcal(p)], 'carte du besoin : profil en lecture, phase de Nutrition, besoin'),
-      egal(['Mardi 20 octobre', true, 0], [norm(await p.locator('.nu-jour-t').textContent()), await p.locator('[data-act="lendemain"]').isDisabled(), await p.locator('[data-act="aujourdhui"]').count()], 'sélecteur : le jour, pas de jour suivant, pas de rond « » »'),
+    pb.push(egal(['Calculé pour H · 70 kg · 175 cm · peu actif', 'Phase · Entraînement', '2 117 kcal'], [norm(await p.locator('.nu-profil-l').textContent()), norm(await p.locator('.nu-phase').textContent()), await kcal(p)], 'carte du besoin : profil en lecture, phase de Nutrition, besoin'),
+      egal(['mar. 20 oct.', true, 0], [norm(await p.locator('.nu-jour-t').textContent()), await p.locator('[data-act="lendemain"]').isDisabled(), await p.locator('[data-act="aujourdhui"]').count()], 'sélecteur : le jour, pas de jour suivant, pas de rond « » »'),
       egal(['kcal | sous | 350 | Reste 1 767 kcal | Besoin 2 117 kcal', 'p | sous | 6 g | Reste 92 g | Besoin 98–140 g', 'g | sous | 76 g | Reste 189 g | Besoin 265–318 g', 'l | sous | 1 g | Reste 58 g | Besoin 59–82 g'], await jauges(p), 'anneaux : nom, valeur, reste, besoin'),
       egal(['Petit-déj 90 kcal', 'Midi 260 kcal'], await groupes(p), 'journal : un bloc par repas'),
       egal(['Banane', 'Riz cuit · 200 g'], await lignes(p), 'journal : grammes pour un aliment donné pour 100 g'),
@@ -465,7 +465,7 @@ module.exports = {
     d = base();
     ({ p, ctx } = await ouvrirN(d));
     await p.click('[data-act="veille"]');
-    await p.waitForFunction(() => /Lundi 19 octobre/.test(document.querySelector('.nu-jour-t').textContent));
+    await p.waitForFunction(() => /lun\. 19 oct\./.test(document.querySelector('.nu-jour-t').textContent));
     pb.push(egal([false, 1, 0, 'kcal | sous | 0 | Reste 2 117 kcal | Besoin 2 117 kcal'], [await p.locator('[data-act="lendemain"]').isDisabled(), await p.locator('[data-act="aujourdhui"]').count(), await p.locator('.nu-journal li').count(), (await jauges(p))[0]], 'veille : son journal (vide), jour suivant et « Aujourd\'hui » proposés'));
     pb.push(egal([true, true, 0], await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), j = r('.nu-jour'), t = r('.nu-jour-t'), d = r('[data-act="lendemain"]'), a = r('[data-act="aujourdhui"]');
       return [a.left >= d.right && Math.abs(a.top - d.top) < 2, Math.abs((t.left + t.right) / 2 - (j.left + j.right) / 2) < 2, document.querySelectorAll('.nu-auj, .mrt-lien[data-act="aujourdhui"]').length]; }), '« » » rond à droite de « › », jour centré, plus de lien « Aujourd\'hui »'));
@@ -475,7 +475,7 @@ module.exports = {
     pb.push(egal('2026-10-19', d.ecritures.filter(e => e.table === 'repas_lignes').pop().corps.date, 'veille : l\'aliment ajouté va dans ce jour'));
     await fermerF(p);
     await p.click('[data-act="aujourdhui"]');
-    await p.waitForFunction(() => /Mardi 20 octobre/.test(document.querySelector('.nu-jour-t').textContent));
+    await p.waitForFunction(() => /mar\. 20 oct\./.test(document.querySelector('.nu-jour-t').textContent));
     pb.push(egal(['Banane', 'Riz cuit · 200 g'], await lignes(p), 'retour à aujourd\'hui : son journal'));
     // Recherche dans mes aliments : sans accent ni pluriel.
     await ctx.route('https://world.openfoodfacts.org/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"products":[]}' }));
@@ -539,7 +539,7 @@ module.exports = {
     pb.push(egal(['DELETE', 'seances', '?id=eq.' + ID(7)], [d.ecritures[0].methode, d.ecritures[0].table, d.ecritures[0].filtres], 'séance supprimée dans le Calendrier depuis Nutrition'));
     // La veille : une séance non faite ne compte pas ; cochée « faite », elle compte.
     await p.click('[data-act="veille"]');
-    await p.waitForFunction(() => /Lundi 19 octobre/.test(document.querySelector('.nu-jour-t').textContent));
+    await p.waitForFunction(() => /lun\. 19 oct\./.test(document.querySelector('.nu-jour-t').textContent));
     pb.push(egal(['2 117 kcal', ['Sortie oubliée · Course à pied · 01:00:00 · 10 km'], 'non faite'], [await kcal(p), await activites(), norm(await p.locator('.nu-activites .nu-ligne-k').textContent())], 'la veille : la séance non faite ne compte pas'));
     d.ecritures.length = 0;
     await p.click('.nu-activites .nu-faite');
@@ -550,17 +550,17 @@ module.exports = {
     pb.push(egal([['PATCH', 'seances', { faite: true }, '?id=eq.seance-19'], '2 854 kcal'], [[d.ecritures[0].methode, d.ecritures[0].table, d.ecritures[0].corps, d.ecritures[0].filtres], await kcal(p)], 'cochée « faite » : rangée dans le Calendrier, elle compte'));
     // Sans distance : la vitesse vient de l'intensité et de la VMA ; sans VMA, 9,5 km/h.
     await p.click('[data-act="veille"]');
-    await p.waitForFunction(() => /Dimanche 18 octobre/.test(document.querySelector('.nu-jour-t').textContent));
+    await p.waitForFunction(() => /dim\. 18 oct\./.test(document.querySelector('.nu-jour-t').textContent));
     pb.push(egal('2 645 kcal', await kcal(p), 'sans distance ni VMA : 9,5 km/h'));
     await ctx.close();
     d = base(); d.seances = SEANCES(); d.profil_entrainement = [{ utilisateur: d.profils[0].id, vma: 15 }]; // la VMA de Mon profil
     ({ p, ctx } = await ouvrirN(d));
-    await p.click('[data-act="veille"]'); await p.waitForFunction(() => /Lundi/.test(document.querySelector('.nu-jour-t').textContent));
-    await p.click('[data-act="veille"]'); await p.waitForFunction(() => /Dimanche 18 octobre/.test(document.querySelector('.nu-jour-t').textContent));
+    await p.click('[data-act="veille"]'); await p.waitForFunction(() => /lun\./.test(document.querySelector('.nu-jour-t').textContent));
+    await p.click('[data-act="veille"]'); await p.waitForFunction(() => /dim\. 18 oct\./.test(document.querySelector('.nu-jour-t').textContent));
     pb.push(egal('2 657 kcal', await kcal(p), 'sans distance, VMA 15 : facile, 65 % de la VMA'));
     await ctx.close();
 
-    // Bloc d'En un coup d'œil : deuxième, quand Nutrition est dans le menu ; bilan, trois jauges simplifiées sur une ligne, lien « Détail → ».
+    // Bloc d'En un coup d'œil : deuxième, quand Nutrition est dans le menu ; bilan, trois jauges simplifiées sur une ligne, titre et lien « Ma nutrition › ».
     d = base(); d.preferences[0].modules = ['En un coup d\'œil', 'Objectif', 'Nutrition'];
     ({ p, ctx } = await ouvrir(nav, 'index.html', 390, d));
     await p.waitForSelector('.nu-ac-bilan');
@@ -570,7 +570,7 @@ module.exports = {
         [norm(await p.locator('.nu-ac-bilan').textContent()), await p.evaluate(() => [...document.querySelectorAll('.nu-ac-anneaux .nu-jauge')].map(j => [j.dataset.jauge, j.dataset.etat, j.querySelector('.nu-anneau-v').textContent, j.querySelector('.nu-jauge-reste').textContent].join('|').replace(/\s+/g, ' ')))], 'Accueil : bilan du jour, puis protéines, glucides, lipides en anneaux avec « Reste »'),
       egal([0, 1], await p.evaluate(() => { const t = [...document.querySelectorAll('.nu-ac-anneaux .nu-jauge')].map(j => Math.round(j.getBoundingClientRect().top)); return [t[2] - t[0], new Set(t).size]; }), 'Accueil : les trois anneaux sur une ligne, téléphone compris'),
       egal(0, await p.locator('[data-bloc="nutrition"] .mrt-pastille').count(), 'Accueil : plus d\'aliments en pastilles'),
-      egal(['Détail', 'nutrition.html', false], await p.evaluate(() => { const a = document.querySelector('[data-bloc="nutrition"] .ac-titre a'); return [a.textContent, a.getAttribute('href'), a.classList.contains('mrt-btn')]; }), 'Accueil : « Détail → », lien de titre comme « Feuille de route → »'),
+      egal(['Ma nutrition', 'Ma nutrition', 'nutrition.html', false], await p.evaluate(() => { const a = document.querySelector('[data-bloc="nutrition"] .ac-titre a'); return [document.querySelector('[data-bloc="nutrition"] .ac-titre span').textContent, a.textContent, a.getAttribute('href'), a.classList.contains('mrt-btn')]; }), 'Accueil : titre « Ma nutrition », lien de titre au nom de la page (« Ma nutrition › »)'),
       egal(false, await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), 'Accueil : pas de débordement horizontal'));
     await ctx.close();
     d = base();

@@ -91,8 +91,8 @@
     },
     pensebete: () => bloc('pensebete', 'Pense-bête', null, vide('Rappels tirés de tes courses (inscriptions, objectifs à fixer) et notes perso.'), true),
     // Le bilan du jour et l'ajout en une touche (nutrition.js, renderNutritionAccueil).
-    // « Détail → » : le lien de titre commun (comme « Feuille de route → »), vers la page Nutrition.
-    nutrition: () => '<section class="ac-bloc" data-bloc="nutrition"><h2 class="ac-titre"><span>Nutrition</span><a class="mrt-lien" href="nutrition.html">Détail' + window.mrtIcone.droite + '</a></h2><div class="nu-accueil"></div></section>',
+    // « Ma nutrition → » : le lien de titre commun (comme « Feuille de route → »), vers la page, sous son nom du menu.
+    nutrition: () => '<section class="ac-bloc" data-bloc="nutrition"><h2 class="ac-titre"><span>Ma nutrition</span><a class="mrt-lien" href="nutrition.html">Ma nutrition' + window.mrtIcone.droite + '</a></h2><div class="nu-accueil"></div></section>',
     // La dernière course courue ; son nom ouvre son résultat (la page de la course, en modale).
     derniere: courses => {
       const c = courses.filter(x => x.etat === 'courue' && x.date).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
@@ -124,7 +124,7 @@
     if (!lecture) inscriptions(courses).forEach(c => {
       const fait = inscritsDuJour.has(c.id);
       (fait ? faits : aFaire).push(ligne(case_('data-inscrit="' + esc(c.id) + '"' + (fait ? ' disabled' : ''), fait, 'Inscrit') +
-        corps('<a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>', 'Inscription · ' + (fait ? 'inscrit' : etatInscription(c))), fait));
+        corps('<a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>', (fait ? 'Inscription · inscrit' : (o => /ac-ouvre/.test(o) ? 'Inscription · ' + o : o)(etatInscription(c)))), fait)); // « Inscription ouverte » se suffit
     });
     (lecture ? [] : (nu.seances || []).filter(x => x.date === jour && x.etat !== 'proposee')).forEach(x => {
       const fait = !!x.faite, P = window.mrtPreparation;
@@ -158,7 +158,7 @@
   function barreAjout(prefs) {
     const avecNutrition = window.mrtModulesAffiches(prefs).some(m => m.nom === 'Nutrition');
     const plus = window.mrtIcone.plus, N = window.mrtNutrition || {};
-    return '<div class="ac-barre"><button type="button" class="mrt-btn' + (avecNutrition ? '' : ' is-principal') + '" data-rapide="activite">' + plus + 'Ajouter une séance' + (N.PICTO_HALTERE || '') + '</button>' +
+    return '<div class="ac-barre"><button type="button" class="mrt-btn' + (avecNutrition ? '' : ' is-principal') + '" data-rapide="activite">' + plus + 'Ajouter une séance' + (N.PICTO_SEANCE || '') + '</button>' +
       (avecNutrition ? '<button type="button" class="mrt-btn is-principal" data-rapide="repas">' + plus + 'Ajouter un repas' + (N.PICTO_ASSIETTE || '') + '</button>' : '') + '</div>';
   }
 
