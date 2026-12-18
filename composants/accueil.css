@@ -12,7 +12,7 @@
 .ac-vide { font-size: var(--t-second); color: var(--muted); }
 /* Bloc pas encore construit : grisé, comme un module « bientôt » du menu. */
 .ac-bloc.is-bientot { opacity: 0.5; border-style: dashed; background: transparent; }
-/* Prochaine course (design, § 9) : titre de cadre et chevron, le nom, date · heure · lieu, les chiffres ; toute la carte ouvre la course. */
+/* Prochaine course (design, § 9) : titre de cadre et chevron, le nom, lieu · format, puis des lignes à libellé ; toute la carte ouvre la course. */
 .ac-course { display: flex; flex-direction: column; gap: 0.2rem; color: var(--text); cursor: pointer; }
 .ac-course .ac-titre { align-items: center; margin-bottom: 0.55rem; }
 .ac-course .ac-titre > .mrt-ico { flex: none; width: 0.85rem; height: 0.85rem; color: var(--muted); }
@@ -20,10 +20,8 @@
 .ac-course-nom { display: block; font-size: var(--t-nom); font-weight: 600; line-height: 1.25; }
 .ac-course-l2 { font-size: var(--t-second); color: var(--muted); }
 .ac-course:hover .ac-course-nom, .ac-course-l1:focus-visible .ac-course-nom { color: var(--accent); }
-.ac-chiffres { font-family: 'Space Mono', monospace; font-size: var(--t-second); color: var(--text); }
-.ac-chiffres em { font-style: normal; color: var(--accent); }
-.ac-course-ins { font-size: var(--t-second); }
-.ac-course-ins .ob-ins { font-size: inherit; }
+.ac-course-lignes { margin-top: 0.55rem; } /* lignes à libellé, comme les cartes de Ma saison */
+.ac-course-lignes .ob-ins { font-size: inherit; }
 .ac-course .mt-meteo { margin-top: 0.7rem; }
 /* Dernière course : libellé à gauche, valeur à droite. */
 .ac-lignes { font-size: var(--t-second); } /* lignes des cartes (ob-ligne, ob-lib) */

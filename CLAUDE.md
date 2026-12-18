@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : En un coup d'œil sur ordinateur, Aujourd'hui sur toute la largeur puis une rangée de cartes (spécification générale 0.55, design 0.62). Avant : retouches du 18 déc. (« Mes données », Profil 0.13 ; bandeau des fonctions Supabase ; Connexion Strava 0.8).
+- Dernier lot : En un coup d'œil sur ordinateur, Aujourd'hui sur toute la largeur puis une rangée de cartes ; carte Prochaine course comme celles de Ma saison (spécification générale 0.56, design 0.63). Avant : retouches du 18 déc. (« Mes données », Profil 0.13 ; bandeau des fonctions Supabase ; Connexion Strava 0.8).
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
 - Prochaine étape : retour de la testeuse sur En un coup d'œil, Mon profil et la fenêtre d'une séance ; Connexion Strava (n° 34 : essai réel de la déconnexion) ; FC et plan (n° 22).
