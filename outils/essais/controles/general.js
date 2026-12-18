@@ -240,11 +240,11 @@ module.exports = {
     let { p, ctx, erreurs } = await ouvrir(nav, 'index.html', 1200, db, {}, PARIS);
     pb.push(egal([true, 'En un coup d\'œil'], [await p.evaluate(() => !!document.querySelector('.mrt-header')), await p.getAttribute('.mrt-tab.is-on', 'aria-label')], 'En un coup d\'œil : grand en-tête, onglet actif'));
     pb.push(egal(['aujourdhui', 'prochaine'], await blocs(p), 'ordre proposé : « Aujourd\'hui » en tête, Prochaine course (Nutrition absent du menu) ; plus de bloc Demain, D\'ici là ni « Pour aller plus loin » ; aucun bloc « bientôt »'));
-    pb.push(egal({ gauche: true, droite: true, demain: 'Demain Rien de prévu 7 jours' }, await p.evaluate(() => {
+    pb.push(egal({ large: true, dessous: true, seule: true, demain: 'Demain Rien de prévu 7 jours' }, await p.evaluate(() => {
       const a = document.querySelector('[data-bloc="aujourdhui"]').getBoundingClientRect(), b = document.querySelector('[data-bloc="prochaine"]').getBoundingClientRect();
-      return { gauche: Math.abs(a.top - b.top) < 2 && a.right < b.left, droite: b.right > innerWidth / 2,
+      return { large: Math.abs(a.width - document.querySelector('.ac-grille').getBoundingClientRect().width) < 2, dessous: b.top > a.bottom, seule: Math.abs(a.width - b.width) < 2,
         demain: document.querySelector('[data-bloc="aujourdhui"] .ac-demain-l').innerText.replace(/\s+/g, ' ').trim().replace(/^DEMAIN/, 'Demain') };
-    }), 'ordinateur : deux colonnes, Aujourd\'hui à gauche, Prochaine course à droite ; Demain en dernière ligne d\'Aujourd\'hui'));
+    }), 'ordinateur : Aujourd\'hui sur toute la largeur, Prochaine course dessous (seule carte : toute la largeur) ; Demain en dernière ligne d\'Aujourd\'hui'));
     pb.push(egal([['activite'], 'Aujourd\'hui · mar. 20 oct.'], [await p.evaluate(() => [...document.querySelectorAll('.ac-barre [data-rapide]')].map(b => b.dataset.rapide)),
       (await p.textContent('.ac-titre-t')).replace(/[\u00a0\u202f]/g, ' ')], 'barre d\'ajout : sans Nutrition, « Ajouter une séance » seul ; date du jour dans le titre'));
     pb.push(egal([], await p.evaluate(() => [...document.querySelectorAll('.ac-barre .is-principal')].map(b => b.dataset.rapide)), 'Premiers pas là (profil incomplet) : les boutons de la barre en secondaire'));
@@ -262,6 +262,13 @@ module.exports = {
     await ctx.close();
     // Blocs choisis dans les Préférences : ordre et Dernière course.
     const choix = JSON.parse(JSON.stringify(db)); choix.preferences[0].accueil_blocs = ['derniere', 'prochaine', 'dicila']; // « dicila » (retiré) est ignoré
+    ({ p, ctx } = await ouvrir(nav, 'index.html', 1200, choix, {}, PARIS));
+    pb.push(egal({ rangee: true, memeHaut: true, memeHauteur: true, moitie: true }, await p.evaluate(() => {
+      const a = document.querySelector('[data-bloc="derniere"]').getBoundingClientRect(), b = document.querySelector('[data-bloc="prochaine"]').getBoundingClientRect(),
+        j = document.querySelector('[data-bloc="aujourdhui"]').getBoundingClientRect();
+      return { rangee: a.top > j.bottom && a.right < b.left, memeHaut: Math.abs(a.top - b.top) < 2, memeHauteur: Math.abs(a.height - b.height) < 2, moitie: Math.abs(a.width - b.width) < 2 && a.width < j.width / 2 };
+    }), 'ordinateur : les blocs choisis en une rangée sous Aujourd\'hui, dans l\'ordre choisi, de même hauteur et même largeur'));
+    await ctx.close();
     ({ p, ctx } = await ouvrir(nav, 'index.html', 390, choix, {}, PARIS));
     pb.push(egal(['aujourdhui', 'derniere', 'prochaine'], await blocs(p), 'blocs choisis, dans l\'ordre choisi, sous Aujourd\'hui (téléphone : une colonne)'));
     pb.push(egal([0, false], [await p.locator('.ac-liens a:not(.ac-plus-modules)').count(), await p.isVisible('.ac-plus-modules')], 'Dernière course choisie : plus de lien en bas ; téléphone : « Ajouter des modules » est dans le menu, pas en bas de page'));

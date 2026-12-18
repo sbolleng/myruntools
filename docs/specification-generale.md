@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.54 · 18 décembre 2026 · [Retour au sommaire](README.md) · Profil de la saison : les jours se comptent comme sur les cartes de Ma saison, jusqu'à l'heure de départ.
+Version 0.55 · 18 décembre 2026 · [Retour au sommaire](README.md) · En un coup d'œil sur ordinateur : Aujourd'hui sur toute la largeur, puis les blocs choisis en une rangée de cartes, dans l'ordre du téléphone.
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -197,7 +197,7 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 - **Inscriptions à faire** (28 nov. 2026) : une course à venir, pas inscrite (`inscrit` faux), **Option ou Confirmée** (une course Repérée reste en veille, dans Les courses), dont l'ouverture des inscriptions est connue au jour près. La ligne apparaît **la veille** de l'ouverture (« Inscription · Ultra Y · ouvre demain à 12 h ») ; le jour même avant l'heure : « ouvre aujourd'hui à 12 h » ; ouverte : « Inscription ouverte ↗ » (l'exception du design, lien vers le site d'inscription s'il est connu). Elle reste jusqu'à l'inscription ou la date de la course. **Cocher** suffit, sans fiche : `inscrit` devient vrai ; une course Option passe en Confirmée, comme « Retenir cette course » ([Objectif](module-objectif-specification.md), § 3.6 pour un groupe d'options).
 - **Séance du jour** : cocher « faite » ouvre la feuille « Effort et sensations » ([Préparation](module-preparation-specification.md), § 5.5), comme partout.
 - **Barre d'ajout** (28 nov. 2026) : collée en bas de l'écran sur téléphone, sous le pouce ; sur ordinateur, en bas à droite du grand en-tête, alignée sur le bas des indicateurs (en haut de la page quand En un coup d'œil n'est pas la page de démarrage). « Ajouter un repas » (principal) et « Ajouter une séance » (secondaire) ; sans Nutrition au menu, « Ajouter une séance » seul, en principal. La séance ouvre le formulaire d'ajout du Calendrier, bascule présélectionnée sur **Faite** (les séances à faire arrivent par la liste du jour) ; le repas ouvre la feuille d'ajout de Nutrition. Absente d'un site partagé et d'un compte sans course ; tant que les Premiers pas sont là, ses deux boutons passent en secondaire (le principal est celui des Premiers pas).
-- **En un coup d'œil** : des blocs, deux colonnes sur ordinateur, une sur téléphone, choisis et rangés dans les Préférences. Sans aucune course (compte neuf), les Premiers pas et Découvrir MyRunTools sont seuls sur la page ; tous les autres blocs viennent avec la première course :
+- **En un coup d'œil** : des blocs, Aujourd'hui sur toute la largeur puis une rangée de cartes sur ordinateur, une colonne sur téléphone, choisis et rangés dans les Préférences. Sans aucune course (compte neuf), les Premiers pas et Découvrir MyRunTools sont seuls sur la page ; tous les autres blocs viennent avec la première course :
 
 | Bloc | Contenu | Par défaut |
 | --- | --- | --- |
@@ -264,10 +264,14 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
        26 j                         Trail des Gorges · 7 mars       Trail des Crêtes · 28 août
  (37) ─🏃─╱╲─○─╱╲───────────────╱    ╲──────────────────────────────╱    ╲─   d'un bord à l'autre
  (40)       En un coup d'œil · Les courses · Ma saison · Calendrier · Mon palmarès · Mon profil
-      ┌ (3) Aujourd'hui …               ┐   ┌ (13) Prochaine course ┐
-      │ (9) Demain        (10) 7 jours › │   ├ (11) Nutrition        ┤
-      └──────────────────────────────────┘   └───────────────────────┘
-      (17) Dernière course ›   (43) Ajouter des modules ›
+      ┌ (3) Aujourd'hui · (1) mar. 20 oct. (4) 0/2          (26) Calendrier › ┐
+      │ (5)–(8) lignes à cocher                                               │
+      │ (9) Demain  Rien de prévu                              (10) 7 jours › │
+      └───────────────────────────────────────────────────────────────────────┘
+      ┌ (13) Prochaine course ›┐ ┌ (11) Nutrition  Détail ›┐ ┌ (17) Dernière course ┐
+      │ (14) (29) (35)         │ │ (27) ◯ ◯ ◯              │ │ Course, Date, Temps  │
+      └────────────────────────┘ └─────────────────────────┘ └──────────────────────┘
+      (43) Ajouter des modules ›   (« Dernière course › » ici si son bloc n'est pas choisi)
 ```
 
 | N° | Élément | Exemple | Place | Style |
@@ -289,7 +293,7 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 
 Numéros retirés : 28 (« Puis »), 31 (lien du titre de la carte), 32 (parcours et format), 34 (chrono de la carte).
 
-Sur ordinateur : deux colonnes, Aujourd'hui à gauche, les autres blocs à droite dans l'ordre choisi (Prochaine course, Nutrition) ; la barre d'ajout en bas à droite du grand en-tête.
+Sur ordinateur (18 déc. 2026) : Aujourd'hui sur toute la largeur, puis les blocs choisis côte à côte, dans l'ordre choisi (le même que sur téléphone), en une rangée de cartes de même hauteur : trois au plus ; deux par ligne jusqu'à 900 px (une troisième prend toute la largeur) ; avec deux cartes, la largeur à parts égales, avec une seule, toute la largeur. La barre d'ajout en bas à droite du grand en-tête.
 
 ## 5 ter. Jour J
 
