@@ -156,11 +156,11 @@
         (mini && n < mini ? '<p class="ps-court">Plan court : ' + n + (n > 1 ? ' semaines' : ' semaine') + ' (' + mini + ' au minimum)</p>' : '') + saison + '</section>';
       h += friseHtml(ctx, ps, lundi) + bandeauHtml(ctx, lundi, ps.alertes, o);
       ctx.objectifVise = o;
-      // (19) Cette semaine, (22) le lien « Calendrier › » à côté, (20) son total.
+      // (19) Cette semaine, en une ligne (audit, lot 4a) : (20) son total, (22) le lien « Calendrier › » vers la semaine ; les séances se cochent au Calendrier.
       const total = window.mrtTotalSemaine(ctx, lundi);
-      h += '<section class="ps-semaine"><div class="ps-semaine-tete"><h3 class="ps-libelle">Cette semaine' +
-        '<a class="mrt-lien ps-vers-cal" href="calendrier.html" title="Voir les semaines dans le Calendrier">Calendrier' + window.mrtIcone.droite + '</a></h3>' + (total ? '<span class="cal-total">' + total + '</span>' : '') + '</div>' +
-        window.mrtCetteSemaine(ctx, lundi, { plus: j => [...new Set(P.reperesDuJour(ps, j).map(r => (r.type === 'allege' ? 'Allégé' : r.type === 'repos' ? 'Repos' : 'Récupération')))].map(t => '<span class="cal-v-rep">' + t + '</span>').join('') }) + '</section>';
+      h += '<section class="ps-semaine"><div class="ps-semaine-tete"><h3 class="ps-libelle">Cette semaine</h3>' +
+        '<span class="cal-total">' + (total || 'Aucune séance prévue') + '</span>' +
+        '<a class="mrt-lien ps-vers-cal" href="calendrier.html#semaines=' + lundi + '" title="Voir la semaine dans le Calendrier">Calendrier' + window.mrtIcone.droite + '</a></div></section>';
       if (!ctx.lectureSeule) h += '<p class="mrt-guide ps-guide-bas"><a class="mrt-lien" href="guide.html#saison">Comment MyRunTools construit ton plan</a></p>';
       root.innerHTML = '<div class="ps-cadre ps-vue">' + h + '</div>';
       M.lancerCompteurs(); // compte à rebours commun à Ma saison (jours pleins jusqu'au départ)
@@ -264,14 +264,6 @@
 
     ctx.redessiner = dessiner;
     ctx.majPlan = () => automatique(lundiDe(iso(new Date())));
-    // Un commentaire sur une séance : la réadaptation (hors plafond) s'écrit d'office, elle aussi.
-    ctx.surCommentaire = async () => {
-      if (!IA()) return;
-      ctx.ia = { encours: true, readaptation: true }; dessiner();
-      const r = await IA().readapter(ctx);
-      ctx.ia = { message: r.reserve ? null : r.message || null };
-      await recharger();
-    };
     ctx.ia = {};
     // La saison a changé (un rôle donné, une course ajoutée ou retirée) : la date est retenue dans les préférences (§ 5.1, n° 9).
     ctx.saisonChangee = async () => {

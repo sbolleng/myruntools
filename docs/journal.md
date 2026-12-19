@@ -6,6 +6,7 @@ La plus récente en haut. Les décisions d'octobre 2026 sont dans l'[archive du 
 
 | Date | Sujet | Décision |
 | --- | --- | --- |
+| 19 déc. 2026 | Audit, lot 4a : la semaine de Mon plan (B06, D7) | « Cette semaine » de Mon plan se réduit à une ligne : le total et « Calendrier › » vers la semaine en cours. Mon plan est la page du plan, le Calendrier celle des séances (cocher, ajouter, ouvrir). Les repères Allégé, Repos et Récupération, qui n'étaient que là, passent sur la ligne du jour de la vue Semaine du Calendrier. Préparation 3.36, Calendrier 0.49. |
 | 19 déc. 2026 | Audit, lot 3 : ajout d'une course (B27) | La fiche d'ajout montre sept champs (Course, Parcours, Date, Type, Format, Distance, D+), le reste sous « Plus de détails » replié, Place dans le plan repliée ; Parcours et D+ visibles sans être obligatoires, Objectif replié (choix de l'utilisateur, option A). Course à venir : plus de bloc Résultat (le lien des résultats va dans Course). Objectif 1.6. |
 | 19 déc. 2026 | Audit, lot 3 : Inscription (B12) | Sur la page d'une course, une seule ligne Inscription (l'état), dépliable pour le prix et le site ; l'ancienne section en bas disparaît, la ligne « Ouverture » aussi (redite de « Ouvre le… »). |
 | 19 déc. 2026 | Audit, lot 3 : tableaux qui défilent (B25, B26) | Le Palmarès n'était pas coupé : il défile de côté. Fondu et flèche Accent au bord droit (`mrtSuite`, commun), invitation discrète sous le tableau ; même indicateur dans Mes stats, dont les cellules ne passent plus à la ligne. Design 0.70, Palmarès 1.38, Mes stats 0.13. |

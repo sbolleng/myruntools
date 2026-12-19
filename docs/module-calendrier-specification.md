@@ -1,6 +1,6 @@
 # Calendrier · spécification fonctionnelle
 
-Version 0.48 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2c : « Régler les phases » comme la fenêtre d'une séance (croix en haut, « Enregistrer » en bas) ; question avant de fermer une saisie, retour du navigateur qui ferme la fenêtre.
+Version 0.49 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 4a : vue Semaine, les repères du plan (Allégé, Repos, Récupération) sur la ligne du jour, venus de Mon plan.
 
 ## 1. Rôle
 
@@ -175,6 +175,7 @@ Fenêtre d'une séance : son plan (13 déc. 2026 : type et jour en lecture, ✎ 
 - **Liste** : la semaine en cours (ou celle de l'adresse) en tête, puis les suivantes ; trois au départ, deux de plus chaque fois que le bas de la liste approche de l'écran. Pas de flèches.
 - **Semaines passées** : le lien en ajoute quatre au-dessus à chaque toucher, sans que la semaine regardée ne bouge à l'écran. « Aujourd'hui » ramène à la semaine en cours et aux deux suivantes.
 - **Jours** : une ligne par jour, un même fond pour tous (passé compris ; seul le numéro d'un jour passé est atténué) ; le total de la semaine (28) ; le nom de la phase seulement dans la place de la semaine (29).
+- **Repères du plan** (audit, lot 4a) : « Allégé » (avant une Préparatoire), « Repos » (veille d'une Plaisir), « Récupération » (après une course), en Texte discret sous les séances du jour ; ils étaient dans « Cette semaine » de Mon plan, réduite à une ligne.
 - **Rendez-vous clés** : l'ouverture des inscriptions (`ouverture_inscriptions`) d'une course Confirmée ou Option.
 - **Toucher une course** (jour de course, rendez-vous clé) ouvre sa page, à la rubrique Préparation ; une course courue, son résultat.
 - **Séance** : un type (Course à pied, Renforcement, Vélo, Danse, Natation, Marche ou Crossfit, écrits en toutes lettres partout ; d'autres s'ajouteront à la liste des types et à la base ; Vélo et Marche : durée, distance et D+ ; Danse, Natation, Crossfit : durée seulement, comme le Renforcement ; l'intensité se demande aussi pour une séance Faite de Natation ou de Vélo : elle compte pour la dépense, [Nutrition](module-nutrition-specification.md), § 3), un libellé libre, une case « faite ». Elle se saisit à la main (§ 7) ; l'import depuis une application viendra plus tard.
@@ -441,3 +442,4 @@ Résultats attendus, vue Mois (rendu) et export (§ 4.5, 4.6), séances d'essai 
 - Ajout d'une séance au 20 oct. (aujourd'hui), depuis le Calendrier comme depuis Ma nutrition : bascule sur « Faite ». Séance faite rouverte : la bascule sur « Faite », aucune case dans la fenêtre ; sur sa carte, la case cochée sans libellé. Sur téléphone (écran tactile), ronds, petit rond, cases et pastilles : 44 px touchables au moins.
 - Ajout d'une séance au 16 oct. (faite), Natation : l'intensité reste demandée avec le réalisé ; Crossfit : pas d'intensité.
 - Ouvrir le choix de séance d'un ajout : deux groupes, « Course à pied » (Endurance, Décrassage, Sortie longue, Seuil, Fractionné, Côtes) puis « Autres sports » (Renforcement, Vélo, Danse, Natation, Marche, Crossfit) ; les deux intitulés ne se sélectionnent pas.
+- Vue Semaine au 9 nov. 2026 : « Allégé » sur les lignes du 12 au 14 novembre ; au 30 novembre : « Récupération » le 4 décembre, pas le 5.
