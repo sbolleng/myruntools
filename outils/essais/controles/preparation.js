@@ -62,8 +62,8 @@ module.exports = {
     let { p, ctx } = await ouvrir(nav, 'preparation.html', 1200, copie(), {}, PARIS);
     await p.waitForSelector('.ps-objectif');
     let r = await lire(p);
-    pb.push(egal([0, 0, 'calendrier.html#semaines=2026-10-19', 'Cette semaineAucune séance prévueCalendrier'], [r.bloc.length, r.plus, r.lien, r.semaine], 'cette semaine en une ligne (audit, lot 4a) : le total, le lien vers la semaine au Calendrier ; plus de lignes de jours ni de « + »'),
-        egal(['Calendrier', 1, 0, ['137j|']], [r.texteLien, r.guideBas, r.libelleObjectif, r.info], 'carte : plus de libellé « Objectif » ni de titre des courses ; « 137 j » (compteur commun) sur la ligne du nom ; le lien du Guide en bas (le « i » réservé aux légendes, audit, lot 2c) ; plus de rond « i » vers le Guide à droite de la ligne des courses ; plus de lien du Guide en bas ; « Calendrier › »'));
+    pb.push(egal([0, 0, 'calendrier.html#semaines=2026-10-19', 'Cette semaineAucune séance prévueMon calendrier'], [r.bloc.length, r.plus, r.lien, r.semaine], 'cette semaine en une ligne (audit, lot 4a) : le total, le lien vers la semaine au Calendrier ; plus de lignes de jours ni de « + »'),
+        egal(['Mon calendrier', 1, 0, ['137j|']], [r.texteLien, r.guideBas, r.libelleObjectif, r.info], 'carte : plus de libellé « Objectif » ni de titre des courses ; « 137 j » (compteur commun) sur la ligne du nom ; le lien du Guide en bas (le « i » réservé aux légendes, audit, lot 2c) ; plus de rond « i » vers le Guide à droite de la ligne des courses ; plus de lien du Guide en bas ; « Calendrier › »'));
     await ctx.close();
     // Les repères du plan sont au Calendrier, vue Semaine (audit, lot 4a).
     ({ p, ctx } = await ouvrir(nav, 'calendrier.html', 1200, copie(), {}, { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-09T10:00:00+01:00') }));

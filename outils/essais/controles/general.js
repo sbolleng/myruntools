@@ -169,14 +169,14 @@ module.exports = {
     ({ p, ctx, erreurs } = await ouvrir(nav, 'index.html', 390, d, {}, PARIS));
     await p.waitForSelector('.ac-decouverte');
     const lignesDec = () => p.evaluate(() => [...document.querySelectorAll('.ac-decouverte li')].map(l => l.querySelector('b').textContent + (l.querySelector('input').checked ? ' ✓' : '')));
-    pb.push(egal([['premiers', 'decouverte'], ['Ma saison ✓', 'Mon plan', 'Calendrier ✓', 'Mon palmarès ✓', 'Mes stats', 'Ma nutrition'], 'Options'],
+    pb.push(egal([['premiers', 'decouverte'], ['Ma saison ✓', 'Mon calendrier ✓', 'Mon plan', 'Mon palmarès ✓', 'Mes stats', 'Ma nutrition'], 'Options'],
       [await blocs(p), await lignesDec(), await p.textContent('.ac-options')], 'découverte : sous les Premiers pas, sept modules dans l\'ordre, les options après, cases « Au menu »'));
     const onglets = () => p.evaluate(() => [...document.querySelectorAll('.mrt-tab')].map(t => (t.getAttribute('aria-label') || t.textContent).trim()));
     await p.check('[data-menu="Nutrition"]');
     await p.waitForFunction(() => [...document.querySelectorAll('.mrt-tab')].some(t => t.textContent.trim() === 'Ma nutrition'));
     await p.uncheck('[data-menu="Palmarès"]');
     await p.waitForFunction(() => ![...document.querySelectorAll('.mrt-tab')].some(t => t.textContent.trim() === 'Mon palmarès'));
-    pb.push(egal([['En un coup d\'œil', 'Ma saison', 'Calendrier', 'Ma nutrition'], ['Ma saison ✓', 'Mon plan', 'Calendrier ✓', 'Mon palmarès', 'Mes stats', 'Ma nutrition ✓']],
+    pb.push(egal([['En un coup d\'œil', 'Ma saison', 'Mon calendrier', 'Ma nutrition'], ['Ma saison ✓', 'Mon calendrier ✓', 'Mon plan', 'Mon palmarès', 'Mes stats', 'Ma nutrition ✓']],
       [await onglets(), await lignesDec()], 'découverte : Nutrition ajoutée au menu à sa place, Palmarès retiré'));
     await p.click('[data-compris]');
     await p.waitForFunction(() => !document.querySelector('.ac-decouverte'));
@@ -249,9 +249,9 @@ module.exports = {
     pb.push(egal([['activite'], 'Aujourd\'hui · mar. 20 oct.'], [await p.evaluate(() => [...document.querySelectorAll('.ac-barre [data-rapide]')].map(b => b.dataset.rapide)),
       (await p.textContent('.ac-titre-t')).replace(/[\u00a0\u202f]/g, ' ')], 'barre d\'ajout : sans Nutrition, « Ajouter une séance » seul ; date du jour dans le titre'));
     pb.push(egal([], await p.evaluate(() => [...document.querySelectorAll('.ac-barre .is-principal')].map(b => b.dataset.rapide)), 'Premiers pas là (profil incomplet) : les boutons de la barre en secondaire'));
-    pb.push(egal(['Dernière course Ajouter des modules', 'profil.html#bloc-menu', 'Calendrier', 0], [(await p.innerText('.ac-liens')).replace(/\s+/g, ' ').trim(), await p.getAttribute('.ac-plus-modules', 'href'),
+    pb.push(egal(['Dernière course Ajouter des modules', 'profil.html#bloc-menu', 'Mon calendrier', 0], [(await p.innerText('.ac-liens')).replace(/\s+/g, ' ').trim(), await p.getAttribute('.ac-plus-modules', 'href'),
       (await p.textContent('.ac-aujourdhui .ac-titre a')).trim(), await p.locator('[data-bloc="dicila"], [data-bloc="decouvrir"]').count()],
-      'bas de page : « Dernière course › » puis « Ajouter des modules › » (section Menu des Préférences) ; « Calendrier › » dans le titre d\'Aujourd\'hui ; ni D\'ici là ni « Pour aller plus loin »'));
+      'bas de page : « Dernière course › » puis « Ajouter des modules › » (section Menu des Préférences) ; « Mon calendrier › » dans le titre d\'Aujourd\'hui ; ni D\'ici là ni « Pour aller plus loin »'));
     pb.push(egal(['Prochaine course', true, 'Trail du Lac · Le Tour du Lac', 'Mont-Clair · Trail court', ['Date dim. 15 nov. · 9 h', 'Distance 24 km · 650 m D+', 'Objectif 02:45:00'], '02:45:00', 'Space Mono', 0],
       await p.evaluate(() => { const t = e => e.textContent.replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim(), q = s => document.querySelector(s);
         return [t(q('.ac-course .ac-titre')), !!q('.ac-course .ac-titre > .mrt-ico'), t(q('.ac-course-nom')), t(q('.ac-course-l2')),
@@ -404,7 +404,7 @@ module.exports = {
       const menuTel = q => q.evaluate(() => [...document.querySelectorAll('.mrt-nav-liste .mrt-menu-l')].map(a => a.textContent.trim() + (a.classList.contains('is-on') ? ' *' : '')));
       const o = await ouvrir(nav, 'index.html', 390, jeuObjectif(db0).db, {}, PARIS);
       await o.p.click('.mrt-nav-menu');
-      pb.push(egal([['En un coup d\'œil *', 'Ma saison', 'Calendrier', 'Mon palmarès', 'Mon profil et réglages', 'Guide', 'Ajouter des modules', 'Se déconnecter'], 'true', 0], [await menuTel(o.p),
+      pb.push(egal([['En un coup d\'œil *', 'Ma saison', 'Mon calendrier', 'Mon palmarès', 'Mon profil et réglages', 'Guide', 'Ajouter des modules', 'Se déconnecter'], 'true', 0], [await menuTel(o.p),
         await o.p.getAttribute('.mrt-nav-menu', 'aria-expanded'), await o.p.locator('.ac-decouvrir').count()],
         'téléphone : « Menu ▾ » ouvre la liste (la page ouverte en Accent), sous un filet Mon profil et réglages, Guide, « Ajouter des modules », Se déconnecter ; plus de « Pour aller plus loin »'));
       await o.p.mouse.click(200, 700);
@@ -515,7 +515,7 @@ module.exports = {
     // Menu
     pb.push(egal(["En un coup d'", true], await p.evaluate(() => [document.querySelector('.mrt-tab').textContent, !!document.querySelector('.mrt-tab .mrt-picto')]), 'menu : En un coup d\'œil en premier, « œil » en picto'));
     // Le menu ne montre que les modules construits ; les autres sont sur une ligne, « bientôt ».
-    const construits = ['En un coup d\'œil', 'Ma saison', 'Calendrier', 'Mon palmarès'];
+    const construits = ['En un coup d\'œil', 'Ma saison', 'Mon calendrier', 'Mon palmarès'];
     pb.push(egal(construits, await menu(), 'menu par défaut : les modules construits seulement'));
     pb.push(egal(4, await p.locator('.pref-modules input[type="checkbox"]:checked').count(), 'les quatre modules par défaut cochés, En un coup d\'œil et Mon profil compris, sauf Mon plan et Nutrition (à cocher)'));
     pb.push(egal(0, await p.locator('#bloc-menu .pref-bientot').count(), 'plus aucun module « bientôt » dans le menu (Cette semaine est fondue dans En un coup d\'œil)'));
@@ -525,15 +525,14 @@ module.exports = {
     await p.click('#bloc-menu .pref-reorg');
     pb.push(egal([true, 'Terminé', 'Réorganiser', 1], await p.evaluate(() => [document.querySelectorAll('#bloc-menu .pref-fleches').length === document.querySelectorAll('#bloc-menu .pref-liste li').length,
       document.querySelector('#bloc-menu .pref-reorg').textContent, document.querySelector('#bloc-accueil .pref-reorg').textContent, document.querySelectorAll('#bloc-menu .pref-defaut').length]), '« Réorganiser » : les flèches du Menu et « Réinitialiser l\'ordre » apparaissent, En un coup d\'œil reste calme'));
-    // Préparation (non cochée) est entre Saison et Calendrier dans la liste : deux clics pour passer devant Saison.
-    await p.click('[aria-label="Monter Calendrier"]'); await attendre();
-    await p.click('[aria-label="Monter Calendrier"]'); await attendre();
-    const monte = ['En un coup d\'œil', 'Calendrier', 'Ma saison', 'Mon palmarès'];
-    pb.push(egal(monte, await menu(), 'Calendrier monté, menu aussitôt'));
+    // Mon calendrier suit Ma saison dans la liste (audit, lot 5a) : un clic pour passer devant.
+    await p.click('[aria-label="Monter Mon calendrier"]'); await attendre();
+    const monte = ['En un coup d\'œil', 'Mon calendrier', 'Ma saison', 'Mon palmarès'];
+    pb.push(egal(monte, await menu(), 'Mon calendrier monté, menu aussitôt'));
     await recharger();
     pb.push(egal(monte, await menu(), 'ordre conservé après rechargement'));
-    await p.locator('.pref-modules label', { hasText: 'Calendrier' }).locator('input').uncheck(); await attendre();
-    pb.push(egal(false, (await menu()).includes('Calendrier'), 'Calendrier décoché, absent du menu'));
+    await p.locator('.pref-modules label', { hasText: 'Mon calendrier' }).locator('input').uncheck(); await attendre();
+    pb.push(egal(false, (await menu()).includes('Mon calendrier'), 'Mon calendrier décoché, absent du menu'));
     await p.click('#bloc-menu .pref-reorg'); // la page rechargée est repartie sans les flèches
     await p.click('#bloc-menu .pref-defaut'); await attendre();
     pb.push(egal(construits, await menu(), 'ordre par défaut rétabli'));

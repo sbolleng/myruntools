@@ -195,7 +195,7 @@ module.exports = {
       const r = await lire(p, '.xp-zone');
       const x = await p.evaluate(() => ({ n: window.__imprime, pages: document.querySelectorAll('.xp-page').length, titre: document.querySelector('.xp-titre').textContent,
         blanc: document.querySelector('.xp-zone').classList.contains('t-blanc-orange'), cache: getComputedStyle(document.querySelector('.xp-zone')).display, pied: document.querySelector('.xp-pied').textContent }));
-      pb.push(egal([1, 1, 'Calendrier · Octobre 2026', true, 'none', 'MyRunToolsExporté le 20 oct. 2026'], [x.n, x.pages, x.titre, x.blanc, x.cache, x.pied], 'export du Calendrier : une page, titre, fond blanc, invisible à l\'écran, pied'));
+      pb.push(egal([1, 1, 'Mon calendrier · Octobre 2026', true, 'none', 'MyRunToolsExporté le 20 oct. 2026'], [x.n, x.pages, x.titre, x.blanc, x.cache, x.pied], 'export du Calendrier : une page, titre, fond blanc, invisible à l\'écran, pied'));
       pb.push(egal([5, 0, 0, [true, false, false, false]], [r.lignes.length, r.cases, r.plus, r.coches], 'export : cinq semaines, ni case ni « + », la case « faite » dessinée'));
       await p.emulateMedia({ media: 'print' });
       await p.evaluate(() => document.documentElement.classList.add('xp-imprime'));

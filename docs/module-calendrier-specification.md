@@ -1,6 +1,6 @@
 # Calendrier · spécification fonctionnelle
 
-Version 0.49 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 4a : vue Semaine, les repères du plan (Allégé, Repos, Récupération) sur la ligne du jour, venus de Mon plan.
+Version 0.50 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 5a : la page s'appelle « Mon calendrier » (onglet, titre, liens), juste après Ma saison dans le menu.
 
 ## 1. Rôle
 

@@ -300,7 +300,7 @@
         (window.mrtStrava && (!strava || strava.etat === 'expire') ? '<p class="st-synchro st-rappel">Reçois tes séances d\'elles-mêmes : <a class="mrt-lien" href="profil.html#connexions">' + (strava ? 'Reconnecter' : 'Connecter') + ' Strava' + window.mrtIcone.droite + '</a></p>' : '') +
         (message ? '<p class="st-info" role="status">' + esc(message) + '</p>' : '') +
         '<div class="st-zone-analyse">' + htmlAnalyse() + '</div>' +
-        (r.vide ? '<div class="card"><p class="st-vide">Aucune séance faite pour l\'instant. Importe ton historique Strava ou note tes séances dans le Calendrier.</p>' +
+        (r.vide ? '<div class="card"><p class="st-vide">Aucune séance faite pour l\'instant. Importe ton historique Strava ou note tes séances dans Mon calendrier.</p>' +
           '<button type="button" class="mrt-btn is-principal" data-importer>Importer</button></div>' :
         '<div class="st-grille">' + t.meilleurs + t.estimes + t.allures + t.progression +
           '<div class="st-g" data-g="volume"></div><div class="st-g" data-g="dplus"></div><div class="st-g" data-g="allure"></div><div class="st-g" data-g="cadence"></div>' +

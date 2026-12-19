@@ -135,7 +135,7 @@
     const lignes = tete.concat(aFaire, faits), total = aFaire.length + faits.length;
     return '<section class="ac-bloc ac-aujourdhui" data-bloc="aujourdhui"><h2 class="ac-titre"><span><span class="ac-titre-t">Aujourd\'hui · ' + esc(jourCourt(jour)) + '</span>' +
       (total && !lecture ? ' <span class="ac-compte" aria-label="' + faits.length + ' fait sur ' + total + '">' + faits.length + '/' + total + '</span>' : '') + '</span>' +
-      '<a class="mrt-lien" href="calendrier.html">Calendrier' + window.mrtIcone.droite + '</a></h2>' +
+      '<a class="mrt-lien" href="calendrier.html">Mon calendrier' + window.mrtIcone.droite + '</a></h2>' +
       (lignes.length ? '<ul class="ac-jour">' + lignes.join('') + '</ul>' : vide('Rien de prévu aujourd\'hui.')) + demain(courses, nu, lecture) + '</section>';
   }
 
@@ -208,8 +208,8 @@
   // Affiché quand preferences.decouverte_vue vaut false (compte neuf) ; absent (colonne pas encore créée) : jamais.
   const DECOUVRIR = [
     ['Objectif', 'Le chemin vers ton cap, les courses à venir dans l\'ordre ; et toutes celles qui t\'intéressent, repérées ou déjà courues.'],
-    ['Préparation', 'Ta préparation en phases, et des séances proposées.'],
     ['Calendrier', 'Tes séances et tes courses, jour par jour.'],
+    ['Préparation', 'Ta préparation en phases, et des séances proposées.'],
     null, // les options
     ['Palmarès', 'Tes résultats et ta progression.'],
     ['Stats', 'Ta progression mois par mois, tes meilleurs temps et une analyse.'],

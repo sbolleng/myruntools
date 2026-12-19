@@ -156,11 +156,11 @@
         (mini && n < mini ? '<p class="ps-court">Plan court : ' + n + (n > 1 ? ' semaines' : ' semaine') + ' (' + mini + ' au minimum)</p>' : '') + saison + '</section>';
       h += friseHtml(ctx, ps, lundi) + bandeauHtml(ctx, lundi, ps.alertes, o);
       ctx.objectifVise = o;
-      // (19) Cette semaine, en une ligne (audit, lot 4a) : (20) son total, (22) le lien « Calendrier › » vers la semaine ; les séances se cochent au Calendrier.
+      // (19) Cette semaine, en une ligne (audit, lot 4a) : (20) son total, (22) le lien « Mon calendrier › » vers la semaine ; les séances se cochent au Calendrier.
       const total = window.mrtTotalSemaine(ctx, lundi);
       h += '<section class="ps-semaine"><div class="ps-semaine-tete"><h3 class="ps-libelle">Cette semaine</h3>' +
         '<span class="cal-total">' + (total || 'Aucune séance prévue') + '</span>' +
-        '<a class="mrt-lien ps-vers-cal" href="calendrier.html#semaines=' + lundi + '" title="Voir la semaine dans le Calendrier">Calendrier' + window.mrtIcone.droite + '</a></div></section>';
+        '<a class="mrt-lien ps-vers-cal" href="calendrier.html#semaines=' + lundi + '" title="Voir la semaine dans Mon calendrier">Mon calendrier' + window.mrtIcone.droite + '</a></div></section>';
       if (!ctx.lectureSeule) h += '<p class="mrt-guide ps-guide-bas"><a class="mrt-lien" href="guide.html#saison">Comment MyRunTools construit ton plan</a></p>';
       root.innerHTML = '<div class="ps-cadre ps-vue">' + h + '</div>';
       M.lancerCompteurs(); // compte à rebours commun à Ma saison (jours pleins jusqu'au départ)

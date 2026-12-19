@@ -213,7 +213,7 @@ module.exports = {
     // Page vide ; menu par défaut sans Mes stats ; site partagé ; Mon profil, section Connexions.
     db = jeu(d => { d.seances = []; });
     o = await ouvrir(nav, 'stats.html', 390, db, {}, PARIS);
-    pb.push(egal(['Aucune séance faite pour l\'instant. Importe ton historique Strava ou note tes séances dans le Calendrier.', 1],
+    pb.push(egal(['Aucune séance faite pour l\'instant. Importe ton historique Strava ou note tes séances dans Mon calendrier.', 1],
       [(await o.p.textContent('main .st-vide')).trim(), await o.p.locator('[data-importer]').count()], 'page vide : le message et un seul « Importer »'));
     pb.push(egal(false, await o.p.evaluate(() => document.documentElement.scrollWidth > innerWidth), 'téléphone : pas de débordement'));
     await o.ctx.close();
