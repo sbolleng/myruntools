@@ -261,6 +261,11 @@ module.exports = {
     pb.push(egal(1, await o.p.evaluate(() => new Set([...document.querySelectorAll('.cs-carte')].map(c => Math.round(c.getBoundingClientRect().height))).size), 'téléphone : toutes les cartes de la même hauteur'));
     await affiche(o.p, 'tableau');
     pb.push(egal(false, await o.p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), 'téléphone, tableau : rien ne dépasse de la page (le tableau défile dans son cadre)'));
+    // Audit, lot 6a : comme le Palmarès, une ligne par course et l'indice commun au bord droit.
+    await o.p.waitForTimeout(200);
+    pb.push(egal({ large: true, ligne: 'nowrap', indice: true }, await o.p.evaluate(() => ({ large: document.querySelector('.cs-tableau').classList.contains('is-large'),
+      ligne: getComputedStyle(document.querySelector('.cs-tableau td')).whiteSpace, indice: !!document.querySelector('.cs-tableau .mrt-suite:not([hidden])') })),
+      'téléphone, tableau : une ligne par course, l\'indice au bord droit (comme le Palmarès)'));
     pb.push(egal([], o.erreurs, 'téléphone : erreurs JavaScript'));
     await o.ctx.close();
 

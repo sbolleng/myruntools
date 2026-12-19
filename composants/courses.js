@@ -198,6 +198,17 @@
       liste.map(c => ligneTableau(c, cols)).join('') + '</tbody></table></div></div>';
     el.innerHTML = haut + (vueSaison ? '' : liste.length ? (etat.mode === 'tableau' ? tableau : '<div class="cs-liste">' + html + '</div>') : '<p class="ob-vide cs-vide">' + (actifs ? 'Aucune course ne correspond aux filtres.' : 'Aucune course pour l\'instant : « + Course » range ici celles qui t\'intéressent, à venir ou déjà courues.') + '</p>');
     couperNoms();
+    // Audit, lot 6a : tableau plus large que son cadre : une ligne par course et l'indice commun au bord droit, comme le Palmarès.
+    const defile = el.querySelector('.cs-tableau .table-scroll');
+    if (defile) {
+      const cadre = defile.parentElement, mesurer = () => {
+        cadre.classList.remove('is-large');
+        if (defile.scrollWidth > defile.clientWidth + 1) cadre.classList.add('is-large');
+        if (window.mrtSuite) window.mrtSuite(defile);
+      };
+      mesurer();
+      if (window.ResizeObserver && !defile.__mesure) { defile.__mesure = new ResizeObserver(() => mesurer()); defile.__mesure.observe(defile); }
+    }
 
     const sur = (sel, f) => el.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => f(b)));
     // Ouvrir et fermer le panneau : le déroulé commun, comme le Palmarès (sans redessiner la page, pour que l'animation se voie).
