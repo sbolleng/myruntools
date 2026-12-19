@@ -10,60 +10,56 @@ module.exports = {
     const { db, id } = jeuObjectif(db0);
     const copie = f => { const d = JSON.parse(JSON.stringify(db)); if (f) f(d); return d; };
     const course = (d, n) => d.courses.find(c => c.id === id(n));
-    // La vue d'ensemble (§ 5.1) : carte de l'Objectif, frise en cases semaine, bandeau, Cette semaine.
+    // La vue d'ensemble (§ 5.1 bis, audit, lot 6b) : carte de l'Objectif et sa place, ✎ et ⋯, le bandeau (le fil du plan), le graphique de la sortie longue, le détail d'une semaine.
     const lire = p => p.evaluate(() => {
       const t = s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; };
-      const sem = [...document.querySelectorAll('.ps-sem')];
-      const ph = l => { const e = sem.find(x => x.dataset.lundi === l); return e ? [...e.classList].find(c => c.startsWith('ph-')) : null; };
+      const cols = [...document.querySelectorAll('.ps-g-col')];
+      // Les phases de toute la saison (calcul commun avec le Calendrier) : lues par le calcul de la page.
+      const hote = [...document.querySelectorAll('*')].find(x => x.__ctx), P = window.mrtPreparation, ps = hote ? P.planSaison(hote.__ctx) : null;
+      const ph = l => { const x = ps && P.phaseDe(ps, l); return 'ph-' + (x ? x.phase : 'entretien'); };
       return {
-        titre: t('.ps-objectif .ps-titre'), sous: t('.ps-objectif .ps-sous'), j: t('.ps-objectif .ob-cpt'), court: t('.ps-court'),
-        reglages: [...document.querySelectorAll('#ps-reglages-menu .mrt-menu-l')].map(b => b.textContent.trim()), menuBas: !!document.querySelector('.ps-semaine + .ps-reglages [data-reglages]'),
-        semaines: sem.length ? [sem[0].dataset.lundi, sem[sem.length - 1].dataset.lundi] : [], courante: (document.querySelector('.ps-sem.is-courante') || {}).dataset ? document.querySelector('.ps-sem.is-courante').dataset.lundi : null,
+        titre: t('.ps-objectif .ps-titre'), sous: t('.ps-objectif .ps-sous'), j: t('.ps-objectif .ob-cpt'), court: t('.ps-court'), place: t('.ps-place'), fil: t('.ps-fil'),
+        reglages: [...document.querySelectorAll('#ps-reglages-menu .mrt-menu-l')].map(b => b.textContent.trim()), ronds: [...document.querySelectorAll('.ps-ronds > .mrt-rond, .ps-ronds .ps-reglages > .mrt-rond')].map(b => b.getAttribute('aria-label')),
+        semaines: cols.length ? [cols[0].dataset.semaine, cols[cols.length - 1].dataset.semaine, cols.length] : [], courante: (document.querySelector('.ps-g-col.is-courante') || { dataset: {} }).dataset.semaine || null,
         phases: ['2026-11-09', '2026-11-16', '2026-11-30', '2027-03-08', '2027-04-12', '2027-04-19', '2027-05-03', '2027-05-10', '2027-08-16', '2027-08-30'].map(ph),
-        marques: [...document.querySelectorAll('.ps-sem-c')].map(e => e.closest('.ps-sem').dataset.lundi + ' ' + e.textContent + ' ' + [...e.classList].filter(c => c !== 'ps-sem-c').join(' ')),
+        marques: [...document.querySelectorAll('.ps-g-c')].map(e => e.closest('.ps-g-col').dataset.semaine + ' ' + [...e.classList].filter(c => c !== 'ps-g-c').join(' ')),
         alertes: ['Alertes (' + document.querySelectorAll('.ps-alerte').length + ')', ...[...document.querySelectorAll('.ps-alerte')].map(e => e.dataset.alerte)],
         textesAlertes: [...document.querySelectorAll('.ps-alerte')].map(e => e.textContent.replace(/\s+/g, ' ').trim()),
-        retires: document.querySelectorAll('.ps-courses, .ps-suggestion, .ps-historique, [data-frise], .mrt-plein, .ps-place, .ps-profil-etat, .ps-prop-repli, [data-ia="proposer"]').length,
-        bloc: [...document.querySelectorAll('.ps-semaine .cal-s-ligne')].map(e => e.dataset.jourLigne), semaine: t('.ps-semaine'),
+        retires: document.querySelectorAll('.ps-courses, .ps-suggestion, .ps-historique, [data-frise], .mrt-plein, .ps-profil-etat, .ps-prop-repli, [data-ia="proposer"], .ps-frise-z, .ps-semaine, [data-profil]:not(.ps-ia-aide [data-profil])').length,
         reperes: [...document.querySelectorAll('.cal-s-ligne .cal-v-rep')].map(e => e.closest('.cal-s-ligne').dataset.jourLigne + ' ' + e.textContent),
-        lien: (document.querySelector('.ps-semaine-tete a.ps-vers-cal') || { getAttribute: () => null }).getAttribute('href'),
-        texteLien: t('.ps-semaine-tete a.ps-vers-cal'), guideBas: document.querySelectorAll('.mrt-guide').length,
-        info: [...document.querySelectorAll('.ps-objectif .ps-droite > *, .ps-saison-droite > a')].map(e => (e.getAttribute('href') || e.textContent.trim()) + '|' + (e.getAttribute('aria-label') || '')),
+        detail: t('.ps-detail-t'), raison: t('.ps-detail-r'), sl: t('.ps-detail-sl'),
+        lien: (document.querySelector('a.ps-vers-cal') || { getAttribute: () => null }).getAttribute('href'), texteLien: t('a.ps-vers-cal'), guideBas: document.querySelectorAll('.mrt-guide').length,
         libelleObjectif: document.querySelectorAll('.ps-objectif .ob-role, .ps-saison .ob-lib').length,
-        plus: document.querySelectorAll('.ps-semaine [data-ajout]').length,
         ordre: [...document.querySelectorAll('.ps-vue > *')].map(e => e.className.split(' ').find(c => c.startsWith('ps-'))),
         debordement: document.documentElement.scrollWidth > innerWidth
       };
     });
-    const fleches = p => p.evaluate(() => [...document.querySelectorAll('.ps-fl')].map(b => !b.hidden));
     for (const [nom, w] of [['ordinateur', 1200], ['téléphone', 390]]) {
       const { p, ctx, erreurs } = await ouvrir(nav, 'preparation.html', w, copie(), {}, PARIS);
-      await p.waitForSelector('.ps-objectif');
+      await p.waitForSelector('.ps-graphe');
       const r = await lire(p);
       pb.push(
-        egal(['Trail des Gorges', 'dim. 7 mars 2027 · 45 km · 2 100 m D+', '137j', null, ['Changer d\'Objectif', 'Personnaliser', 'Exporter']], [r.titre, r.sous, r.j, r.court, r.reglages],
-          nom + ', carte de l\'Objectif : nom, date complète, distance et D+, compteur commun 137 j ; les trois réglages du plan'),
-        egal(['2026-10-19', '2027-10-25', '2026-10-19'], [r.semaines[0], r.semaines[1], r.courante], nom + ', frise : tout le plan, de la semaine en cours à la fin de la dernière récupération ; la semaine en cours repérée'),
+        egal(['Trail des Gorges', 'dim. 7 mars 2027 · 45 km · 2 100 m D+', '137j', null, 'Début le lun. 16 nov. 2026', ['Changer d\'Objectif', 'Exporter'], ['Régler les phases', 'Autres actions']], [r.titre, r.sous, r.j, r.court, r.place, r.reglages, r.ronds],
+          nom + ', carte de l\'Objectif : nom, date, distance et D+, compteur 137 j, début de la préparation ; ✎ Régler les phases, ⋯ Changer d\'Objectif et Exporter'),
+        egal('Tu pars de 21,1 km en sortie longue ; objectif 36 km la semaine du 15 févr., puis 2 semaines plus légères pour arriver frais.', r.fil, nom + ', bandeau : le fil du plan en une phrase, tiré de la trajectoire'),
+        egal(['2026-11-16', '2027-03-01', 16], r.semaines, nom + ', graphique : une barre par semaine de la préparation, du 16 novembre à la semaine du jour J'),
         egal(['ph-entretien', 'ph-base', 'ph-base', 'ph-recuperation', 'ph-recuperation', 'ph-entretien', 'ph-entretien', 'ph-base', 'ph-affutage', 'ph-recuperation'], r.phases,
           nom + ', phases : Entretien avant la saison, saison du Trail des Gorges dès le 16 novembre, Récupération jusqu\'au 17 avril, Entretien, saison du Trail des Crêtes dès le 10 mai, affûtage dès le 16 août'),
-        egal(['2026-11-09 Trail du Lac r-preparatoire', '2026-12-07 Corrida de Noël r-plaisir', '2027-03-01 Trail des Gorges r-objectif', '2027-05-24 Trail des Cimes r-preparatoire is-option', '2027-06-21 Ultra du Plateau r-preparatoire is-option', '2027-06-28 Trail de la Forêt r-preparatoire is-option', '2027-08-23 Trail des Crêtes r-objectif'], r.marques,
-          nom + ', courses dans leur semaine, repérées par leur rôle, options à part'),
-        egal([['Alertes (0)'], 0, ['ps-objectif', 'ps-frise-z', 'ps-bandeau', 'ps-semaine', 'ps-guide-bas']], [r.alertes, r.retires, r.ordre], nom + ', pas d\'alerte ; plus de frise « En cours », de courses du plan, d\'historique ni de « Proposer » ; l\'ordre de la page'),
-        egal([false, true], await fleches(p), nom + ', flèches : seule « suivantes » au départ (la frise ne tient pas)'),
+        egal(['2026-11-30 r-preparatoire', '2026-12-07 r-plaisir', '2027-03-01 r-objectif'], r.marques, nom + ', graphique : les courses de la préparation sous leur semaine, par rôle'),
+        egal(['Semaine 1 · du 16 nov. · Base', 'L\'endurance d\'abord : du volume facile et une séance courte d\'intensité modérée.', 'Sortie longue : prévue 22 km (560 m D+)'], [r.detail, r.raison, r.sl], nom + ', détail de la première semaine (avant le début) : phase, raison, sortie longue prévue'),
+        egal([['Alertes (0)'], 0, ['ps-objectif', 'ps-bandeau', 'ps-graphe', 'ps-detail', 'ps-vers-cal-l', 'ps-guide-bas']], [r.alertes, r.retires, r.ordre], nom + ', pas d\'alerte ; plus de frise par colonnes, de « Cette semaine » ni de « Mon profil » ; l\'ordre de la page'),
         egal(false, r.debordement, nom + ', débordement horizontal'),
         egal([], erreurs, nom + ', erreurs JavaScript'));
-      await p.click('.ps-fl[data-fl="1"]'); await pause();
-      pb.push(egal([true, true], await fleches(p), nom + ', flèche « suivantes » : la frise défile, « précédentes » apparaît'));
-      pb.push(egal('calendrier.html#semaines=2026-11-16', await p.getAttribute('.ps-sem[data-lundi="2026-11-16"]', 'href'), nom + ', une semaine de la frise mène au Calendrier, sur elle'));
-      if (CAPTURES) { await p.evaluate(() => { document.querySelector('.ps-frise-defile').scrollLeft = 0; }); await p.screenshot({ path: path.join(DOSSIER, 'captures', 'preparation-' + nom.replace('é', 'e') + '.png'), fullPage: true }); }
+      await p.click('.ps-g-col[data-semaine="2027-02-22"]');
+      pb.push(egal(['Semaine 15 · du 22 févr. · Affûtage', 'calendrier.html#semaines=2027-02-22'], [await p.textContent('.ps-detail-t'), await p.getAttribute('.ps-detail a', 'href')], nom + ', toucher une barre : le détail de sa semaine, son lien vers Mon calendrier'));
+      if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'preparation-' + nom.replace('é', 'e') + '.png'), fullPage: true });
       await ctx.close();
     }
-    // Cette semaine et ses repères.
+    // Mon calendrier : le seul lien vers la semaine (audit, lot 6b) ; le Guide en bas ; pas de libellé « Objectif ».
     let { p, ctx } = await ouvrir(nav, 'preparation.html', 1200, copie(), {}, PARIS);
-    await p.waitForSelector('.ps-objectif');
+    await p.waitForSelector('.ps-graphe');
     let r = await lire(p);
-    pb.push(egal([0, 0, 'calendrier.html#semaines=2026-10-19', 'Cette semaineAucune séance prévueMon calendrier'], [r.bloc.length, r.plus, r.lien, r.semaine], 'cette semaine en une ligne (audit, lot 4a) : le total, le lien vers la semaine au Calendrier ; plus de lignes de jours ni de « + »'),
-        egal(['Mon calendrier', 1, 0, ['137j|']], [r.texteLien, r.guideBas, r.libelleObjectif, r.info], 'carte : plus de libellé « Objectif » ni de titre des courses ; « 137 j » (compteur commun) sur la ligne du nom ; le lien du Guide en bas (le « i » réservé aux légendes, audit, lot 2c) ; plus de rond « i » vers le Guide à droite de la ligne des courses ; plus de lien du Guide en bas ; « Calendrier › »'));
+    pb.push(egal(['calendrier.html#semaines=2026-10-19', 'Mon calendrier', 1, 0], [r.lien, r.texteLien, r.guideBas, r.libelleObjectif], 'lien « Mon calendrier › » vers la semaine en cours ; le lien du Guide en bas ; pas de libellé « Objectif »'));
     await ctx.close();
     // Les repères du plan sont au Calendrier, vue Semaine (audit, lot 4a).
     ({ p, ctx } = await ouvrir(nav, 'calendrier.html', 1200, copie(), {}, { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-09T10:00:00+01:00') }));
@@ -75,8 +71,8 @@ module.exports = {
     r = await lire(p);
     const cal = await ouvrir(nav, 'calendrier.html', 1200, copie(), {}, { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-30T10:00:00+01:00') });
     await cal.p.waitForSelector('.cal-s-ligne'); r.reperes = (await lire(cal.p)).reperes; await cal.ctx.close();
-    pb.push(egal([true, false, '2026-11-30', '2026-11-16'], [r.reperes.includes('2026-12-04 Récupération'), r.reperes.includes('2026-12-05 Récupération'), r.courante, r.semaines[0]],
-      'au 30 novembre : récupération du Trail du Lac jusqu\'au 4 décembre ; la frise part du début de la saison, la semaine en cours repérée'));
+    pb.push(egal([true, false, '2026-11-30', '2026-11-16', 'Semaine 3 sur 16', 'Tu es parti de'], [r.reperes.includes('2026-12-04 Récupération'), r.reperes.includes('2026-12-05 Récupération'), r.courante, r.semaines[0], r.place, (r.fil || '').slice(0, 14)],
+      'au 30 novembre : récupération du Trail du Lac jusqu\'au 4 décembre ; le graphique part du début de la préparation, la semaine en cours repérée, « Semaine 3 sur 16 », « Tu es parti de »'));
     await ctx.close();
     // Alertes, dans le bandeau de MyRunTools.
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, copie(d => { course(d, 5).statut = 'confirmee'; }), {}, PARIS));
@@ -111,7 +107,7 @@ module.exports = {
     // Sans Objectif : le parcours « Construire mon plan » (§ 5.0) à la place de la page.
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, copie(d => { d.courses.forEach(c => { if (c.role === 'objectif' || c.role === 'objectif_intermediaire') c.role = 'preparatoire'; }); }), {}, PARIS));
     await p.waitForSelector('.pp[data-ecran="plan"]');
-    pb.push(egal([0, 'Ton plan'], [await p.locator('.ps-sem').count(), await p.textContent('.pp .fc-libelle')], 'sans Objectif : le parcours, pas de frise'));
+    pb.push(egal([0, 'Ton plan'], [await p.locator('.ps-g-col').count(), await p.textContent('.pp .fc-libelle')], 'sans Objectif : le parcours, pas de graphique'));
     await ctx.close();
     // Calendrier : la récupération d'un Objectif en rose (semaine du 8 mars), l'Entretien sans fond.
     ({ p, ctx } = await ouvrir(nav, 'calendrier.html#mois=2027-03', 1200, copie(), { 'mrt-calendrier-phases': '1' }, PARIS));
@@ -131,7 +127,7 @@ module.exports = {
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, partage, { 'mrt-vue': autre }, PARIS));
     await p.waitForSelector('.ps-objectif');
     r = await lire(p);
-    pb.push(egal([true, 0, ['Exporter']], [/Trail des Gorges/.test(r.titre || ''), r.plus, r.reglages], 'lecture seule : la vue s\'affiche, seul « Exporter » dans les réglages, pas de « + »'));
+    pb.push(egal([true, ['Autres actions'], ['Exporter'], 0], [/Trail des Gorges/.test(r.titre || ''), r.ronds, r.reglages, await p.locator('[data-prepa]').count()], 'lecture seule : la vue s\'affiche, pas de ✎ ni de « + Préparatoire », seul « Exporter » sous ⋯'));
     await ctx.close();
     return pb;
   },
@@ -294,7 +290,8 @@ module.exports = {
     for (let k = 0; k < 60 && !d.appels.length; k++) await pause();
     await p.waitForSelector('.ps-bandeau .ps-reco');
     const miseAJour = [d.appels.length > 0, (d.appels[0] || {}).motif, (d.appels[0] || {}).bloc];
-    await reglage(p, '[data-profil]'); await p.waitForSelector('.ps-profil .ps-ligne-q');
+    // Audit, lot 6b : « Mon profil » n'est plus au menu de Mon plan (la pastille y mène) ; la feuille, et la mise à jour du plan à sa fermeture, s'ouvrent par le même geste.
+    await p.evaluate(() => { const b = document.createElement('button'); b.type = 'button'; b.dataset.profil = ''; document.querySelector('.ps-vue').appendChild(b); b.click(); }); await p.waitForSelector('.ps-profil .ps-ligne-q');
     const infoAvant = await p.locator('.ps-profil .ps-info').count();
     await p.click('.ps-profil [data-q="niveau"]'); await p.click('.ps-profil [data-val="expert"]'); await p.waitForSelector('.ps-profil .ps-ligne-q');
     pb.push(egal([0, [true, 'readaptation', '2026-10-19'], 0, 0],

@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.38 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 6b : nouveau plan de page de Mon plan, validé sur le principe, à construire (§ 5.1 bis) : où j'en suis dans ma préparation et pourquoi, la sortie longue semaine par semaine, faite et prévue.
+Version 3.39 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 6b : Mon plan construit selon le § 5.1 bis (fil du plan, graphique de la sortie longue faite et prévue, détail d'une semaine, ✎ et ⋯) ; la frise et « Cette semaine » quittent la page.
 
 ## 1. Rôle
 
@@ -246,15 +246,16 @@ Téléphone : même ordre ; la frise montre 4 semaines à la fois.
 | 19, 20, 22 | Cette semaine | **Une seule ligne** (audit, lot 4a) : le libellé, le total fait sur prévu (« Aucune séance prévue » sinon), le lien « Calendrier › » à droite, vers la semaine en cours au Calendrier (`calendrier.html#semaines=…`). Mon plan est la page du plan, le Calendrier celle des séances : on y coche, ajoute et ouvre les séances ; les repères (Allégé, Repos, Récupération) y sont sur la ligne du jour |
 | 30 | Guide | Lien commun en bas de la page, « Comment MyRunTools construit ton plan », vers le Guide (`guide.html#saison`) ; absent du site partagé (le Guide demande une connexion). Il remplace le rond « i » (19 déc. 2026) |
 
-### 5.1 bis Plan de page retenu : comprendre son plan (audit, lot 6b, 19 décembre 2026)
+### 5.1 bis Plan de page : comprendre son plan (audit, lot 6b, 19 décembre 2026, construit)
 
-**Le rôle de la page** : dire où l'on en est dans sa préparation, et pourquoi elle est construite ainsi. Ce que l'on fait cette semaine est le rôle de Mon calendrier ; Mon plan n'y renvoie que par un lien. Principes : simple, sobre, efficace, utile ; une seule voix (le bandeau), une seule mesure (la sortie longue), le détail au toucher. Il remplace le plan du § 5.1 une fois construit ; les numéros du § 5.1 restent, les nouveaux éléments prennent la suite (31 à 36).
+**Le rôle de la page** : dire où l'on en est dans sa préparation, et pourquoi elle est construite ainsi. Ce que l'on fait cette semaine est le rôle de Mon calendrier ; Mon plan n'y renvoie que par un lien. Principes : simple, sobre, efficace, utile ; une seule voix (le bandeau), une seule mesure (la sortie longue), le détail au toucher. Il remplace le plan du § 5.1 (construit le 19 décembre 2026) ; les numéros du § 5.1 restent, les nouveaux éléments prennent la suite (31 à 36).
 
 ```
-(1) Forez Trails L'Augerolloise                          (35) ✎  (36) ⋯
-    dim. 7 mars 2027 · 32,8 km · 1 189 m D+ · 77 j
-    (31) Semaine 6 sur 15
-    (26) Avant : Trail des 2 Baies ›                    (27) + Préparatoire
+(1) Forez Trails L'Augerolloise                                    77 j
+    dim. 7 mars 2027 · 32,8 km · 1 189 m D+
+    (31) SEMAINE 6 SUR 15
+    (26) Avant : Trail des 2 Baies ›
+    (35) ✎  (36) ⋯                                     (27) + Préparatoire
 (9) ┃ (32) Tu pars de 18 km en sortie longue ; objectif 26,5 km la semaine du 15 févr.,
     ┃      puis 2 semaines plus légères pour arriver frais.
     ┃      (les alertes et la préparatoire conseillée, s'il y en a)
@@ -269,11 +270,11 @@ Téléphone : même ordre ; la frise montre 4 semaines à la fois.
 (30) Comment MyRunTools construit ton plan
 ```
 
-Téléphone : même ordre ; toutes les semaines de la préparation tiennent dans la largeur (pas de défilement de côté) ; ✎ et ⋯ restent sur la ligne du nom.
+Téléphone : même ordre ; toutes les semaines de la préparation tiennent dans la largeur (pas de défilement de côté). ✎ et ⋯ prennent, dans la barre d'outils, la place de l'ancien menu « Réglages du plan ».
 
 | N° | Élément | Contenu |
 |---|---|---|
-| 1 | Carte de l'Objectif | Le nom (lien vers sa page) ; dessous, la date, la distance, le D+ et le compte à rebours sur une ligne |
+| 1 | Carte de l'Objectif | Le nom (lien vers sa page) et le compte à rebours à droite ; dessous, la date, la distance et le D+ |
 | 31 | Place dans la préparation | « Semaine 6 sur 15 » (semaine en cours / semaines de la préparation) ; avant le début : « Début le lun. 4 janv. » |
 | 26, 27 | Courses de la préparation, + Préparatoire | Inchangés (§ 5.1) |
 | 9, 32 | Bandeau de MyRunTools | **La seule voix de la page.** En tête, le fil du plan en une phrase (32), tiré de la trajectoire (§ 4.1) : d'où l'on part (SL₀), la sortie longue visée (SLpic) et la semaine où elle est atteinte, puis l'affûtage. Après une revue (§ 6), la phrase dit ce qui a changé et pourquoi. Dessous, les alertes et la préparatoire conseillée, comme aujourd'hui |
@@ -283,7 +284,7 @@ Téléphone : même ordre ; toutes les semaines de la préparation tiennent dans
 | 36 | Autres actions | Rond ⋯ : un petit menu, « Changer d'Objectif » et « Exporter » (29) ; sur le site partagé, Exporter seul |
 | 22, 30 | Mon calendrier, Guide | Le lien vers Mon calendrier (semaine en cours) ; le lien du Guide, inchangé |
 
-**Raison de chaque phase** (texte à valider) :
+**Raison de chaque phase** :
 
 | Phase | Une ligne |
 |---|---|
@@ -292,9 +293,9 @@ Téléphone : même ordre ; toutes les semaines de la préparation tiennent dans
 | Allègement | On souffle pour assimiler : environ 30 % de moins que la semaine d'avant |
 | Affûtage | Moins de kilomètres, le même rythme : on arrive frais le jour J |
 
-**Retirés** (à la construction) : 25 (menu « Réglages du plan » ; « Mon profil » y faisait doublon avec la pastille), 19 et 20 (la ligne « Cette semaine » : c'est le rôle de Mon calendrier ; seul le lien 22 reste), la frise par colonnes de même hauteur (3, devenue le graphique).
+**Retirés** : 25 (menu « Réglages du plan » ; « Mon profil » y faisait doublon avec la pastille), 19 et 20 (la ligne « Cette semaine » : c'est le rôle de Mon calendrier ; seul le lien 22 reste), la frise par colonnes de même hauteur (3, devenue le graphique).
 
-**Questions ouvertes** : semaines de récupération après l'Objectif, affichées ou non sur le graphique ; une préparation très longue (plus de 24 semaines) : barres plus fines, ou les dernières 16 semaines seulement.
+**Tranché le 19 décembre 2026** : le graphique s'arrête au jour J (pas de semaines de récupération) ; une préparation très longue garde toutes ses semaines, en barres plus fines. Textes des phases validés.
 
 **Ajout d'une préparatoire (27)**, dans la page, comme le parcours (barre, progression, croix) :
 

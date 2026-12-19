@@ -353,7 +353,8 @@ module.exports = {
     await ctx.close();
     // Téléphone : la liste et la semaine type tiennent dans l'écran.
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 390, copie(), {}, PARIS));
-    await reglage(p, '[data-profil]'); await p.waitForSelector('.ps-profil .ps-ligne-q');
+    // Audit, lot 6b : « Mon profil » n'est plus au menu de Mon plan (la pastille y mène) ; la feuille, et la mise à jour du plan à sa fermeture, s'ouvrent par le même geste.
+    await p.evaluate(() => { const b = document.createElement('button'); b.type = 'button'; b.dataset.profil = ''; document.querySelector('.ps-vue').appendChild(b); b.click(); }); await p.waitForSelector('.ps-profil .ps-ligne-q');
     const deborde = () => p.evaluate(() => document.documentElement.scrollWidth > innerWidth || document.querySelector('.ps-profil').scrollWidth > document.querySelector('.ps-profil').clientWidth);
     const l1 = await deborde();
     await p.click('.ps-profil [data-q="semaine"]');

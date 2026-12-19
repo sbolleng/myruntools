@@ -247,6 +247,8 @@ async function modifier(p) {
 }
 async function reglage(p, sel) {
   await p.waitForSelector('[data-reglages]');
+  // Audit, lot 6b : ✎ (Régler les phases) n'est plus dans le menu ⋯ : un rond à côté.
+  if (!(await p.locator('#ps-reglages-menu ' + sel).count()) && (await p.locator('.ps-ronds > ' + sel).count())) return p.click('.ps-ronds > ' + sel);
   // « Mon profil » n'est pas au menu quand le bandeau invite à le compléter (un seul accès) : le lien du bandeau.
   if (!(await p.locator('#ps-reglages-menu ' + sel).count()) && (await p.locator('.ps-ia-aide ' + sel).count())) return p.click('.ps-ia-aide ' + sel);
   // Un redessin de la page peut refermer le menu entre l'ouverture et le clic : on rouvre et on recommence.

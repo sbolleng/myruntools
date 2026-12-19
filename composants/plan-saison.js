@@ -1,8 +1,8 @@
 // ===== Mon plan : la vue d'ensemble =====
 //
 // docs/module-preparation-specification.md, § 5.1. renderSaison(élément, ctx) dessine la page Mon plan : la carte de l'Objectif
-// visé et les réglages du plan (Mon profil, Changer d'Objectif, Personnaliser), la frise de tout le plan (une case par semaine),
-// le bandeau de MyRunTools (alertes, recommandation), Cette semaine. Sans Objectif à venir : le parcours
+// visé, sa place dans la préparation, ✎ (phases) et ⋯ (Changer d'Objectif, Exporter) ; le bandeau de MyRunTools (le fil du plan,
+// les alertes, la recommandation) ; le graphique de la sortie longue (faite, prévue) et le détail d'une semaine (§ 5.1 bis, audit, lot 6b). Sans Objectif à venir : le parcours
 // « Construire mon plan » (plan-parcours.js, § 5.0). Les séances proposées par l'IA s'écrivent d'office (§ 6) : il n'y a
 // rien à accepter ; chacune reste modifiable.
 // Le calcul (saisons, repères, alertes, phases) est dans preparation.js, partagé avec le Calendrier ; les séances aussi.
@@ -31,10 +31,70 @@
     profil: '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.2" r="2.7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.8 14c.6-2.9 2.6-4.4 5.2-4.4s4.6 1.5 5.2 4.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
     objectif: '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 14V2.5M3.5 3h8l-1.8 2.7 1.8 2.8h-8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' };
 
+  PICTO.points = '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.3" fill="currentColor"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="12.5" cy="8" r="1.3" fill="currentColor"/></svg>';
+  // Audit, lot 6b (spécification, § 5.1 bis) : la raison de chaque phase, en une ligne.
+  const RAISON = { base: 'L\'endurance d\'abord : du volume facile et une séance courte d\'intensité modérée.',
+    developpement: 'Les séances dures arrivent : qualité une à deux fois par semaine, en côtes pour un trail.',
+    deload: 'On souffle pour assimiler : environ 30 % de moins que la semaine d\'avant.',
+    affutage: 'Moins de kilomètres, le même rythme : on arrive frais le jour J.' };
+  const km = v => String(Math.round(v * 10) / 10).replace('.', ',') + ' km';
+  const jourMois = l => { const d = parse(l); return (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + MOIS[d.getMonth()]; };
+  // Les semaines de la préparation de l'Objectif visé, du début au jour J : la phase, la sortie longue prévue (trajectoire, § 4.1 :
+  // celle d'aujourd'hui pour les semaines à venir, celle du début pour les semaines passées) et la sortie longue faite
+  // (la plus longue séance de course à pied faite de la semaine, ou une course courue).
+  function semainesDuPlan(ctx, sx, lundi) {
+    const maintenant = P.trajectoire(ctx, sx), debut = sx.premier < lundi ? P.trajectoire(ctx, sx, sx.premier) : maintenant;
+    const kmDe = s => (s && s.type === 'run' ? Number(P.reel(s).distance_km) || 0 : 0);
+    return { depart: debut, semaines: sx.semaines.map((w, i) => {
+      const t = (w.lundi >= lundi ? maintenant : debut).semaines.get(w.lundi) || {};
+      const fin = addDays(w.lundi, 6), dansSem = d => d && d >= w.lundi && d <= fin;
+      const faite = w.lundi > lundi ? null : Math.max(0, ...(ctx.seances || []).filter(s => s.faite && dansSem(s.date)).map(kmDe),
+        ...(ctx.courses || []).filter(c => c.etat === 'courue' && dansSem(c.date)).map(c => Number(c.distance) || 0));
+      const cs = (ctx.courses || []).filter(c => c.date && dansSem(c.date) && (c.statut === 'confirmee' || c.etat === 'courue') && (c.id === sx.course.id || roleDe(c)));
+      return { n: i + 1, lundi: w.lundi, phase: t.phase || w.phase, prevue: t.sortieLongue || 0, dplus: t.dplus || 0, faite, courses: cs };
+    }) };
+  }
+  // (32) Le fil du plan en une phrase : d'où l'on part, la sortie longue visée et sa semaine, puis l'affûtage.
+  function filDuPlan(sx, plan, lundi) {
+    const slPic = plan.depart.slPic, ws = plan.semaines, charge = w => w.phase === 'base' || w.phase === 'developpement';
+    const pic = ws.find(w => charge(w) && w.prevue >= slPic) || ws.filter(charge).sort((a, b) => b.prevue - a.prevue)[0];
+    let aff = 0; for (let i = ws.length - 1; i >= 0 && ws[i].phase === 'affutage'; i--) aff++;
+    const fin = aff ? ', puis ' + (aff > 1 ? aff + ' semaines plus légères' : 'une semaine plus légère') + ' pour arriver frais' : '';
+    if (!pic) return '';
+    if (pic.lundi < lundi) return 'Sortie longue visée (' + km(pic.prevue) + ') : semaine du ' + jourMois(pic.lundi) + (aff ? '. Place à l\'affûtage' + fin.replace(', puis', ' :') : '') + '.';
+    return (sx.premier < lundi ? 'Tu es parti de ' : 'Tu pars de ') + km(plan.depart.sl0) + ' en sortie longue ; objectif ' + km(pic.prevue) + ' la semaine du ' + jourMois(pic.lundi) + fin + '.';
+  }
+  // (3, 33) Le graphique de la sortie longue : une barre par semaine, prévue en contour, faite en plein, à la couleur de sa phase ;
+  // la semaine en cours repérée ; un toucher montre le détail de la semaine (34).
+  function grapheHtml(plan, lundi, choisie) {
+    const ws = plan.semaines, max = Math.max(1, ...ws.map(w => Math.max(w.prevue, w.faite || 0)));
+    const pc = v => Math.round(v / max * 100);
+    const cols = ws.map(w => {
+      const lib = 'Semaine du ' + jourMois(w.lundi) + ' · ' + NOM_PHASE[w.phase] + ' · sortie longue prévue ' + (w.prevue ? km(w.prevue) : 'aucune') + (w.faite != null ? ', faite ' + (w.faite ? km(w.faite) : 'aucune') : '');
+      return '<button type="button" class="ps-g-col ph-' + w.phase + (w.lundi === lundi ? ' is-courante' : '') + (w.lundi === choisie ? ' is-choisie' : '') + (w.lundi < lundi ? ' is-passee' : '') + '" data-semaine="' + w.lundi + '" aria-label="' + esc(lib) + '" title="' + esc(lib) + '">' +
+        '<span class="ps-g-zone">' + (w.prevue ? '<span class="ps-g-prevue" style="height:' + pc(w.prevue) + '%"></span>' : '') + (w.faite ? '<span class="ps-g-faite" style="height:' + pc(w.faite) + '%"></span>' : '') + '</span>' +
+        '<span class="ps-g-rep">' + w.courses.map(c => '<span class="ps-g-c r-' + (roleDe(c) || 'objectif') + '" title="' + esc(c.course) + '">' + window.mrtIcone.repere + '</span>').join('') + '</span></button>';
+    }).join('');
+    return '<section class="ps-graphe"><div class="ps-g-tete"><h3 class="ps-libelle">Sortie longue</h3><span class="ps-g-max">' + km(max) + '</span></div>' +
+      '<div class="ps-g-cols">' + cols + '</div>' +
+      '<div class="ps-g-bornes"><span>' + jourMois(ws[0].lundi) + '</span><span>Jour J</span></div>' +
+      '<p class="ps-g-legende"><span class="ps-g-l-faite"></span>faite <span class="ps-g-l-prevue"></span>prévue</p></section>';
+  }
+  // (34) Le détail d'une semaine : sa phase et sa raison, la sortie longue prévue et faite, la course qui en tient lieu ; le lien vers Mon calendrier.
+  function detailHtml(plan, l, lundi) {
+    const w = plan.semaines.find(x => x.lundi === l) || plan.semaines[0];
+    const autre = w.courses.find(c => roleDe(c) === 'preparatoire' || roleDe(c) === 'plaisir');
+    const sl = w.prevue ? 'prévue ' + km(w.prevue) + (w.dplus ? ' (' + w.dplus + ' m D+)' : '') : 'pas de sortie longue prévue';
+    return '<div class="ps-detail" aria-live="polite"><p class="ps-detail-t">Semaine ' + w.n + ' · du ' + jourMois(w.lundi) + ' · <span class="ps-detail-ph ph-' + w.phase + '">' + NOM_PHASE[w.phase] + '</span>' + (w.lundi === lundi ? ' · cette semaine' : '') + '</p>' +
+      (RAISON[w.phase] ? '<p class="ps-detail-r">' + RAISON[w.phase] + '</p>' : '') +
+      '<p class="ps-detail-sl">Sortie longue : ' + sl + (w.faite != null ? ' · faite ' + (w.faite ? km(w.faite) : 'aucune') : '') + (autre ? ' · ' + esc(autre.course) + ' en tient lieu' : '') + '</p>' +
+      '<a class="mrt-lien" href="calendrier.html#semaines=' + w.lundi + '">Voir la semaine' + window.mrtIcone.droite + '</a></div>';
+  }
+
   // (9) Le bandeau de MyRunTools, toujours ouvert : les alertes, la préparatoire conseillée, la recommandation de l'IA.
-  function bandeauHtml(ctx, lundi, alertes, o) {
+  function bandeauHtml(ctx, lundi, alertes, o, fil) {
     const al = alertes.map(a => '<li class="ps-alerte" data-alerte="' + a.type + '">' + texteAlerte(a) + '</li>').join('');
-    const lignes = [];
+    const lignes = fil ? ['<p class="ps-fil">' + esc(fil) + '</p>'] : [];
     // (16) La préparatoire conseillée, tant que sa fenêtre n'est pas passée et qu'aucune Préparatoire conseillée n'y est.
     const sg = !ctx.lectureSeule && o ? P.suggestion(ctx, o) : null;
     if (sg) lignes.push('<p class="ps-sg-ligne"><b>Préparatoire conseillée</b> : ' + sg.fenetre.texte + ', du ' + P.longue(sg.debut) + ' au ' + P.longue(sg.fin) + '. <button type="button" class="mrt-lien" data-prepa="fenetre">Ajouter une course</button></p>');
@@ -50,33 +110,7 @@
       if (etat.message) lignes.push('<p class="ps-ia-msg" role="alert">' + etat.message + '</p>');
     }
     if (!al && !lignes.length) return '';
-    return '<section class="ps-bandeau">' + (al ? '<ul class="ps-alertes">' + al + '</ul>' : '') + lignes.join('') + '</section>';
-  }
-
-  // (3) La frise : tout le plan, une case par semaine (lundi, course, phase), la semaine en cours cerclée d'Accent ;
-  // une case mène au Calendrier, sur sa semaine ; ‹ › font défiler de 4 semaines quand tout ne tient pas.
-  function friseHtml(ctx, ps, lundi) {
-    const derniere = ps.saisons[ps.saisons.length - 1], recupDer = ps.reperes.find(r => r.course === derniere.course);
-    const fin = lundiDe(recupDer && recupDer.recupFin > derniere.jourJ ? recupDer.recupFin : derniere.jourJ);
-    const debut = ps.saisons[0].premier < lundi ? ps.saisons[0].premier : lundi;
-    const jm = d => (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + MOIS[d.getMonth()];
-    const jjmm = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); // la date de la case : JJ/MM, pour gagner de la place
-    // Les semaines consécutives d'une même phase forment un seul bloc : un fond, le nom de la phase une fois ; chaque semaine garde sa date, sa course et son lien.
-    const blocs = [];
-    for (let l = debut; l <= fin; l = addDays(l, 7)) {
-      const x = P.phaseDe(ps, l), ph = x ? x.phase : 'entretien';
-      const cs = ctx.courses.filter(c => c.date && c.etat === 'a_venir' && (c.statut === 'confirmee' || c.statut === 'option') && lundiDe(c.date) === l);
-      const cas = '<a class="ps-sem ph-' + ph + (l === lundi ? ' is-courante' : '') + '" href="calendrier.html#semaines=' + l + '" data-lundi="' + l + '" title="' + esc('Semaine du ' + jm(parse(l)) + ' · ' + NOM_PHASE[ph]) + '">' +
-        '<span class="ps-sem-d">' + jjmm(parse(l)) + '</span>' +
-        (cs.length ? '<span class="ps-sem-cs">' + cs.map(c => '<span class="ps-sem-c r-' + roleDe(c) + (c.statut === 'option' ? ' is-option' : '') + '" title="' + esc(c.course) + '">' + window.mrtIcone.repere + esc(c.course) + '</span>').join('') + '</span>' : '') +
-        '</a>';
-      const b = blocs[blocs.length - 1];
-      if (b && b.ph === ph) b.cases.push(cas); else blocs.push({ ph, cases: [cas] });
-    }
-    const cases = blocs.map(b => '<div class="ps-bloc-ph ph-' + b.ph + '"><div class="ps-bloc-sems">' + b.cases.join('') + '</div><span class="ps-sem-p">' + NOM_PHASE[b.ph] + '</span></div>');
-    return '<div class="ps-frise-z"><button type="button" class="mrt-rond ps-fl" data-fl="-1" aria-label="Semaines précédentes" hidden>' + window.mrtIcone.gauche + '</button>' +
-      '<div class="ps-frise-defile"><div class="ps-semaines">' + cases.join('') + '</div></div>' +
-      '<button type="button" class="mrt-rond ps-fl" data-fl="1" aria-label="Semaines suivantes" hidden>' + window.mrtIcone.droite + '</button></div>';
+    return '<section class="ps-bandeau">' + (lignes[0] && fil ? lignes.shift() : '') + (al ? '<ul class="ps-alertes">' + al + '</ul>' : '') + lignes.join('') + '</section>';
   }
 
   window.renderSaison = function (root, ctx) {
@@ -128,15 +162,13 @@
       // (1) La carte de l'Objectif : nom et parcours, date complète, distance et D+, J-138 ; un plan plus court que le minimum du format.
       const n = prochaine.semaines.length, mini = P.minimumDe(o);
       const infos = [window.mrtFormat.date(o.date, { semaine: true }), M.distance(o)].filter(Boolean).join(' · ');
-      // (29) « Exporter » (dans le menu des réglages) : le plan, de la semaine en cours à l'Objectif, en page à imprimer (Calendrier, § 4.6) ; aussi sur le site partagé.
-      // « Mon profil » : absent quand le bandeau invite déjà à « Compléter mon profil » (un seul accès à la fois).
-      const profilInvite = !ctx.lectureSeule && IA() && ctx.profil !== undefined && manquants(ctx.profil).length > 0;
-      // (10) Les réglages du plan, rarement touchés : un seul bouton Menu (design, § 11), en bas de la page ; sur le site partagé, Exporter seul.
+      // (35) ✎ Régler les phases ; (36) ⋯ Changer d'Objectif et Exporter (audit, lot 6b : le menu « Réglages du plan » est éclaté ;
+      // « Mon profil » s'ouvre par la pastille). Sur le site partagé : Exporter seul.
       const item = (attr, picto, texte) => '<button type="button" class="mrt-menu-l" role="menuitem" ' + attr + '>' + picto + texte + '</button>';
-      const items = (ctx.lectureSeule ? '' : (profilInvite ? '' : item('data-profil', PICTO.profil, 'Mon profil')) + item('data-parcours', PICTO.objectif, 'Changer d\'Objectif') +
-        item('data-preparer="' + esc(o.id) + '"', P.REGLAGES, 'Personnaliser')) + (window.mrtExport ? item('data-exporter', PICTO.exporter, 'Exporter') : '');
-      const reglages = items ? '<div class="ps-reglages"><button type="button" class="mrt-btn ps-reglages-btn" data-reglages aria-expanded="false" aria-controls="ps-reglages-menu">Réglages du plan' + window.mrtIcone.chevronBas + '</button>' +
-        '<div class="mrt-menu" id="ps-reglages-menu" role="menu" hidden>' + items + '</div></div>' : '';
+      const items = (ctx.lectureSeule ? '' : item('data-parcours', PICTO.objectif, 'Changer d\'Objectif')) + (window.mrtExport ? item('data-exporter', PICTO.exporter, 'Exporter') : '');
+      const reglages = (ctx.lectureSeule ? '' : '<button type="button" class="mrt-rond" data-preparer="' + esc(o.id) + '" aria-label="Régler les phases" title="Régler les phases">' + window.mrtIcone.crayon + '</button>') +
+        (items ? '<div class="ps-reglages"><button type="button" class="mrt-rond" data-reglages aria-expanded="false" aria-controls="ps-reglages-menu" aria-label="Autres actions" title="Autres actions">' + PICTO.points + '</button>' +
+        '<div class="mrt-menu" id="ps-reglages-menu" role="menu" hidden>' + items + '</div></div>' : '');
       // (26) Les courses de la saison : les Préparatoires et les Plaisirs avant l'Objectif, puis lui ; chacune ouvre sa feuille (28).
       const avant = ctx.courses.filter(c => c.statut === 'confirmee' && c.etat === 'a_venir' && c.date && c.date >= auj && c.date < o.date && (roleDe(c) === 'preparatoire' || roleDe(c) === 'plaisir'))
         .sort((a, b) => (a.date < b.date ? -1 : 1));
@@ -149,42 +181,26 @@
         avant.map(c => puce(c, roleDe(c) === 'preparatoire' ? 'Préparatoire' : 'Plaisir')).join('') +
         '</div>' +
         // Barre d'outils commune (audit, lot 2c) : (25) Réglages du plan à gauche, (6) « + Préparatoire » à droite.
-        '<div class="ps-outils">' + (reglages || '<span></span>') +
+        '<div class="ps-outils"><span class="ps-ronds">' + reglages + '</span>' +
         (ctx.lectureSeule ? '' : '<button type="button" class="mrt-btn ps-sc-plus" data-prepa title="Ajouter une course Préparatoire" aria-label="Ajouter une course Préparatoire">' + window.mrtIcone.plus + 'Préparatoire</button>') + '</div></div>';
       let h = '<section class="ob-carte sans-cpt ps-objectif">' +
         '<h2 class="ps-titre"><a href="' + lien(o) + '">' + M.nomHtml(o) + '</a></h2><span class="ps-droite">' + M.compteurHtml(o, true) + '</span><p class="ps-sous">' + esc(infos) + '</p>' +
+        '<p class="ps-place">' + (lundi < prochaine.premier ? 'Début le ' + esc(P.longue(prochaine.premier)) : 'Semaine ' + (prochaine.semaines.findIndex(w => w.lundi === lundi) + 1) + ' sur ' + n) + '</p>' +
         (mini && n < mini ? '<p class="ps-court">Plan court : ' + n + (n > 1 ? ' semaines' : ' semaine') + ' (' + mini + ' au minimum)</p>' : '') + saison + '</section>';
-      h += friseHtml(ctx, ps, lundi) + bandeauHtml(ctx, lundi, ps.alertes, o);
+      const plan = semainesDuPlan(ctx, prochaine, lundi);
+      ctx.planVu = plan;
+      if (!ctx.semaineVue || !plan.semaines.some(w => w.lundi === ctx.semaineVue)) ctx.semaineVue = plan.semaines.some(w => w.lundi === lundi) ? lundi : plan.semaines[0].lundi;
+      h += bandeauHtml(ctx, lundi, ps.alertes, o, filDuPlan(prochaine, plan, lundi)) + grapheHtml(plan, lundi, ctx.semaineVue) + detailHtml(plan, ctx.semaineVue, lundi);
       ctx.objectifVise = o;
-      // (19) Cette semaine, en une ligne (audit, lot 4a) : (20) son total, (22) le lien « Mon calendrier › » vers la semaine ; les séances se cochent au Calendrier.
-      const total = window.mrtTotalSemaine(ctx, lundi);
-      h += '<section class="ps-semaine"><div class="ps-semaine-tete"><h3 class="ps-libelle">Cette semaine</h3>' +
-        '<span class="cal-total">' + (total || 'Aucune séance prévue') + '</span>' +
-        '<a class="mrt-lien ps-vers-cal" href="calendrier.html#semaines=' + lundi + '" title="Voir la semaine dans Mon calendrier">Mon calendrier' + window.mrtIcone.droite + '</a></div></section>';
+      // (22) Mon calendrier : la semaine en cours (ce que l'on fait cette semaine, c'est son rôle ; audit, lot 6b).
+      h += '<p class="ps-vers-cal-l"><a class="mrt-lien ps-vers-cal" href="calendrier.html#semaines=' + lundi + '">Mon calendrier' + window.mrtIcone.droite + '</a></p>';
       if (!ctx.lectureSeule) h += '<p class="mrt-guide ps-guide-bas"><a class="mrt-lien" href="guide.html#saison">Comment MyRunTools construit ton plan</a></p>';
       root.innerHTML = '<div class="ps-cadre ps-vue">' + h + '</div>';
       M.lancerCompteurs(); // compte à rebours commun à Ma saison (jours pleins jusqu'au départ)
-      placerFrise();
       if (M.couperNoms) M.couperNoms();
       automatique(lundi);
     }
 
-    // La frise s'ouvre sur la semaine en cours (une semaine avant elle à gauche) ; les flèches seulement si tout ne tient pas.
-    function placerFrise() {
-      const d = root.querySelector('.ps-frise-defile'), c = d && d.querySelector('.is-courante');
-      if (!d) return;
-      if (c) d.scrollLeft = Math.max(0, c.getBoundingClientRect().left - d.getBoundingClientRect().left + d.scrollLeft - c.offsetWidth);
-      majFleches();
-      d.addEventListener('scroll', majFleches, { passive: true });
-    }
-    function majFleches() {
-      const d = root.querySelector('.ps-frise-defile');
-      if (!d) return;
-      const [g, dr] = root.querySelectorAll('.ps-fl');
-      g.hidden = d.scrollLeft <= 1;
-      dr.hidden = d.scrollLeft + d.clientWidth >= d.scrollWidth - 1;
-    }
-    window.addEventListener('resize', majFleches);
 
     // Les séances de l'IA s'écrivent d'office (§ 6) : à la construction du plan, au début de chaque bloc (aucune proposition
     // ne couvre la semaine en cours), et une proposition restée en attente s'applique. Une fois par visite.
@@ -288,8 +304,13 @@
       if (pr && window.mrtParcours && ctx.objectifVise) { ctx.parcours = window.mrtParcours.nouveau(ctx, { prepa: true, objectif: ctx.objectifVise.id, fenetre: pr.dataset.prepa === 'fenetre' }); dessiner(); return window.scrollTo(0, 0); }
       const sc = e.target.closest('[data-sc]');
       if (sc) { const c = ctx.courses.find(x => x.id === sc.dataset.sc); if (c) feuilleCourse(c); return; }
-      const fl = e.target.closest('[data-fl]');
-      if (fl) { const d = root.querySelector('.ps-frise-defile'), c = d.querySelector('.ps-sem'); return d.scrollBy({ left: Number(fl.dataset.fl) * 4 * (c ? c.offsetWidth + 4 : 80), behavior: 'smooth' }); }
+      const col = e.target.closest('[data-semaine]');
+      if (col && ctx.planVu) {
+        ctx.semaineVue = col.dataset.semaine;
+        root.querySelectorAll('.ps-g-col').forEach(x => x.classList.toggle('is-choisie', x === col));
+        const d = root.querySelector('.ps-detail'); if (d) d.outerHTML = detailHtml(ctx.planVu, ctx.semaineVue, P.lundiDe(iso(new Date())));
+        return;
+      }
     });
     P.brancher(root, ctx, null);
     dessiner();
