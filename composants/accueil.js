@@ -174,7 +174,7 @@
     if (!ids.includes('derniere') && der) l.push('<a class="mrt-lien" href="' + pageCourse(der) + '">Dernière course' + window.mrtIcone.droite + '</a>');
     const affiches = window.mrtModulesAffiches(prefs).map(m => m.nom);
     if (plusModules && window.mrtModules.some(m => m.page && m.defaut === false && !affiches.includes(m.nom)))
-      l.push('<a class="mrt-lien ac-plus-modules" href="preferences.html#bloc-menu">Ajouter des modules' + window.mrtIcone.droite + '</a>');
+      l.push('<a class="mrt-lien ac-plus-modules" href="profil.html#bloc-menu">Ajouter des modules' + window.mrtIcone.droite + '</a>');
     return l.length ? '<p class="ac-liens">' + l.join('') + '</p>' : '';
   }
 
@@ -208,7 +208,6 @@
   // Affiché quand preferences.decouverte_vue vaut false (compte neuf) ; absent (colonne pas encore créée) : jamais.
   const DECOUVRIR = [
     ['Objectif', 'Le chemin vers ton cap, les courses à venir dans l\'ordre ; et toutes celles qui t\'intéressent, repérées ou déjà courues.'],
-    ['Profil', 'Qui tu es, comment tu t\'entraînes : il règle Mon plan et Nutrition.'],
     ['Préparation', 'Ta préparation en phases, et des séances proposées.'],
     ['Calendrier', 'Tes séances et tes courses, jour par jour.'],
     null, // les options

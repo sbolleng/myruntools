@@ -89,12 +89,12 @@ module.exports = {
       await ctx.close();
     }
     // Le grand en-tête sur la page de démarrage (par défaut l'Accueil) ; ailleurs une barre fine : « Cap sur … » (vers l'Accueil) et l'engrenage.
-    for (const [page, entete] of [['index.html', true], ['objectif.html', false], ['palmares.html', false], ['calendrier.html', false], ['preferences.html', false], ['course.html?id=00000000-0000-0000-0001-000000000020', false]]) {
+    for (const [page, entete] of [['index.html', true], ['objectif.html', false], ['palmares.html', false], ['calendrier.html', false], ['profil.html#reglages', false], ['course.html?id=00000000-0000-0000-0001-000000000020', false]]) {
       const o = await ouvrir(nav, page, 390, db0);
       // Téléphone : la barre fine se fond dans la barre du menu (« Menu ▾ », « Cap sur … », l'engrenage) ; l'engrenage n'est plus dans l'en-tête.
-      pb.push(egal({ entete, barre: entete ? null : 'Cap sur Trail des Crêtes', engrenage: true, actif: page === 'preferences.html', dansLeMenu: true }, await o.p.evaluate(() => {
+      pb.push(egal({ entete, barre: entete ? null : 'Cap sur Trail des Crêtes', engrenage: true, actif: page === 'profil.html#reglages', dansLeMenu: true }, await o.p.evaluate(() => {
         const vu = e => !!e && !!e.offsetParent, g = [...document.querySelectorAll('.mrt-gear')].find(vu), b = [...document.querySelectorAll('.mrt-barre-cap')].find(vu);
-        return { entete: !!document.querySelector('.mrt-header'), barre: b ? b.textContent : null, engrenage: !!g && g.getAttribute('href').endsWith('preferences.html'),
+        return { entete: !!document.querySelector('.mrt-header'), barre: b ? b.textContent : null, engrenage: !!g && g.getAttribute('href').endsWith('profil.html#reglages'),
           actif: !!g && g.classList.contains('is-on'), dansLeMenu: !!g && !!g.closest('.mrt-nav') && (!b || !!b.closest('.mrt-nav')) };
       }), page.replace(/\?.*/, '') + ' : en-tête, barre fine et engrenage, dans la barre du menu sur téléphone'));
       await o.ctx.close();
@@ -169,21 +169,21 @@ module.exports = {
     ({ p, ctx, erreurs } = await ouvrir(nav, 'index.html', 390, d, {}, PARIS));
     await p.waitForSelector('.ac-decouverte');
     const lignesDec = () => p.evaluate(() => [...document.querySelectorAll('.ac-decouverte li')].map(l => l.querySelector('b').textContent + (l.querySelector('input').checked ? ' ✓' : '')));
-    pb.push(egal([['premiers', 'decouverte'], ['Ma saison ✓', 'Mon profil ✓', 'Mon plan', 'Calendrier ✓', 'Mon palmarès ✓', 'Mes stats', 'Ma nutrition'], 'Options'],
+    pb.push(egal([['premiers', 'decouverte'], ['Ma saison ✓', 'Mon plan', 'Calendrier ✓', 'Mon palmarès ✓', 'Mes stats', 'Ma nutrition'], 'Options'],
       [await blocs(p), await lignesDec(), await p.textContent('.ac-options')], 'découverte : sous les Premiers pas, sept modules dans l\'ordre, les options après, cases « Au menu »'));
     const onglets = () => p.evaluate(() => [...document.querySelectorAll('.mrt-tab')].map(t => (t.getAttribute('aria-label') || t.textContent).trim()));
     await p.check('[data-menu="Nutrition"]');
     await p.waitForFunction(() => [...document.querySelectorAll('.mrt-tab')].some(t => t.textContent.trim() === 'Ma nutrition'));
     await p.uncheck('[data-menu="Palmarès"]');
     await p.waitForFunction(() => ![...document.querySelectorAll('.mrt-tab')].some(t => t.textContent.trim() === 'Mon palmarès'));
-    pb.push(egal([['En un coup d\'œil', 'Ma saison', 'Calendrier', 'Ma nutrition', 'Mon profil'], ['Ma saison ✓', 'Mon profil ✓', 'Mon plan', 'Calendrier ✓', 'Mon palmarès', 'Mes stats', 'Ma nutrition ✓']],
+    pb.push(egal([['En un coup d\'œil', 'Ma saison', 'Calendrier', 'Ma nutrition'], ['Ma saison ✓', 'Mon plan', 'Calendrier ✓', 'Mon palmarès', 'Mes stats', 'Ma nutrition ✓']],
       [await onglets(), await lignesDec()], 'découverte : Nutrition ajoutée au menu à sa place, Palmarès retiré'));
     await p.click('[data-compris]');
     await p.waitForFunction(() => !document.querySelector('.ac-decouverte'));
     pb.push(egal([true, ['premiers']], [d.preferences[0].decouverte_vue, await blocs(p)], '« J\'ai compris » : enregistré, le bloc disparaît'));
     pb.push(egal([], erreurs, 'découverte, erreurs JavaScript'));
     // Préférences : « Revoir la découverte » le ramène.
-    await p.goto(RACINE + 'preferences.html'); await p.waitForSelector('.pref-revoir');
+    await p.goto(RACINE + 'profil.html#reglages'); await p.waitForSelector('.pref-revoir');
     await p.click('.pref-revoir');
     await p.waitForFunction(() => /Enregistré/.test(document.querySelector('#bloc-accueil .pref-msg').textContent));
     pb.push(egal(false, d.preferences[0].decouverte_vue, 'Préférences : « Revoir la découverte » le ramène'));
@@ -249,7 +249,7 @@ module.exports = {
     pb.push(egal([['activite'], 'Aujourd\'hui · mar. 20 oct.'], [await p.evaluate(() => [...document.querySelectorAll('.ac-barre [data-rapide]')].map(b => b.dataset.rapide)),
       (await p.textContent('.ac-titre-t')).replace(/[\u00a0\u202f]/g, ' ')], 'barre d\'ajout : sans Nutrition, « Ajouter une séance » seul ; date du jour dans le titre'));
     pb.push(egal([], await p.evaluate(() => [...document.querySelectorAll('.ac-barre .is-principal')].map(b => b.dataset.rapide)), 'Premiers pas là (profil incomplet) : les boutons de la barre en secondaire'));
-    pb.push(egal(['Dernière course Ajouter des modules', 'preferences.html#bloc-menu', 'Calendrier', 0], [(await p.innerText('.ac-liens')).replace(/\s+/g, ' ').trim(), await p.getAttribute('.ac-plus-modules', 'href'),
+    pb.push(egal(['Dernière course Ajouter des modules', 'profil.html#bloc-menu', 'Calendrier', 0], [(await p.innerText('.ac-liens')).replace(/\s+/g, ' ').trim(), await p.getAttribute('.ac-plus-modules', 'href'),
       (await p.textContent('.ac-aujourdhui .ac-titre a')).trim(), await p.locator('[data-bloc="dicila"], [data-bloc="decouvrir"]').count()],
       'bas de page : « Dernière course › » puis « Ajouter des modules › » (section Menu des Préférences) ; « Calendrier › » dans le titre d\'Aujourd\'hui ; ni D\'ici là ni « Pour aller plus loin »'));
     pb.push(egal(['Prochaine course', true, 'Trail du Lac · Le Tour du Lac', 'Mont-Clair · Trail court', ['Date dim. 15 nov. · 9 h', 'Distance 24 km · 650 m D+', 'Objectif 02:45:00'], '02:45:00', 'Space Mono', 0],
@@ -382,7 +382,7 @@ module.exports = {
       await p.evaluate(() => document.querySelector('.mrt-brand a').getAttribute('href').endsWith('objectif.html'))], 'En un coup d\'œil masqué : on arrive sur Objectif, absent du menu'));
     await ctx.close();
     // Préférences : pas de choix de page de démarrage ; le premier module construit du menu est marqué « à l'ouverture ».
-    ({ p, ctx } = await ouvrir(nav, 'preferences.html', 1200, db, {}, PARIS));
+    ({ p, ctx } = await ouvrir(nav, 'profil.html#reglages', 1200, db, {}, PARIS));
     const ouverture = () => p.evaluate(() => [...document.querySelectorAll('.pref-ouverture')].map(e => e.closest('label').textContent.replace(/\s*à l'ouverture$/, '').trim()));
     pb.push(egal([0, ['En un coup d\'œil']], [await p.locator('.pref-modules input[type="radio"]').count(), await ouverture()], 'menu : pas de choix de démarrage, le premier module marqué « à l\'ouverture »'));
     await p.uncheck('.pref-modules label:has-text("En un coup") input');
@@ -404,14 +404,14 @@ module.exports = {
       const menuTel = q => q.evaluate(() => [...document.querySelectorAll('.mrt-nav-liste .mrt-menu-l')].map(a => a.textContent.trim() + (a.classList.contains('is-on') ? ' *' : '')));
       const o = await ouvrir(nav, 'index.html', 390, jeuObjectif(db0).db, {}, PARIS);
       await o.p.click('.mrt-nav-menu');
-      pb.push(egal([['En un coup d\'œil *', 'Ma saison', 'Calendrier', 'Mon palmarès', 'Mon profil', 'Ajouter des modules'], 'true', 0], [await menuTel(o.p),
+      pb.push(egal([['En un coup d\'œil *', 'Ma saison', 'Calendrier', 'Mon palmarès', 'Mon profil et réglages', 'Guide', 'Ajouter des modules', 'Se déconnecter'], 'true', 0], [await menuTel(o.p),
         await o.p.getAttribute('.mrt-nav-menu', 'aria-expanded'), await o.p.locator('.ac-decouvrir').count()],
-        'téléphone : « Menu ▾ » ouvre la liste (la page ouverte en Accent), « Ajouter des modules » en dernière ligne ; plus de « Pour aller plus loin »'));
+        'téléphone : « Menu ▾ » ouvre la liste (la page ouverte en Accent), sous un filet Mon profil et réglages, Guide, « Ajouter des modules », Se déconnecter ; plus de « Pour aller plus loin »'));
       await o.p.mouse.click(200, 700);
       pb.push(egal([true, 'false'], [await o.p.locator('.mrt-nav-liste').isHidden(), await o.p.getAttribute('.mrt-nav-menu', 'aria-expanded')], 'un toucher à côté ferme la liste'));
       await o.p.click('.mrt-nav-menu');
       await o.p.click('.mrt-menu-plus');
-      await o.p.waitForURL(/preferences\.html#bloc-menu$/);
+      await o.p.waitForURL(/profil\.html#bloc-menu$/);
       pb.push(egal([], o.erreurs, 'Ajouter des modules : erreurs JavaScript'));
       await o.ctx.close();
       // Tous les modules à cocher au menu : ni ligne ni lien.
@@ -425,7 +425,7 @@ module.exports = {
       // Mon plan ouvert sans être au menu : au bout de la liste du téléphone, en Accent.
       const q = await ouvrir(nav, 'preparation.html', 390, jeuObjectif(db0).db, {}, PARIS);
       await q.p.click('.mrt-nav-menu');
-      pb.push(egal(['Mon plan *', 'Ajouter des modules'], (await menuTel(q.p)).slice(-2), 'téléphone : Mon plan hors du menu, au bout de la liste, en Accent'));
+      pb.push(egal(['Mon plan *', 'Mon profil et réglages'], (await menuTel(q.p)).slice(-5, -3), 'téléphone : Mon plan hors du menu, au bout des modules, en Accent'));
       await q.ctx.close();
       // N2 : depuis la page Préparation, le nom d'une course s'ouvre en modale au-dessus ; l'onglet de la page reste actif
       {
@@ -460,7 +460,7 @@ module.exports = {
     db.courses = db.courses.filter(c => c.etat !== 'a_venir' || /(20|21|23|40)$/.test(c.id));
     db.courses.forEach(c => { const r = renomme[c.id.slice(-2)]; if (r) [c.course, c.statut] = r; });
     const pb = [];
-    let { p, ctx, erreurs } = await ouvrir(nav, 'preferences.html', 1200, db);
+    let { p, ctx, erreurs } = await ouvrir(nav, 'profil.html#reglages', 1200, db);
     const q = (sel, f) => p.evaluate(([s, fn]) => new Function('x', 'return ' + fn)(document.querySelector(s)), [sel, f]);
     // Les modules du menu, après l'Accueil (toujours en premier, contrôlé à part).
     const menu = () => p.evaluate(() => [...document.querySelectorAll('.mrt-tab')].map(t => t.getAttribute('aria-label') || t.textContent));
@@ -477,13 +477,13 @@ module.exports = {
     const capEnTete = async () => {
       await p.goto(RACINE + 'index.html'); await p.waitForSelector('.mrt-header'); await p.waitForSelector('html[data-mrt-donnees]'); await p.clock.runFor(1500);
       const cap = await q('h1 em', 'x.textContent');
-      await p.goto(RACINE + 'preferences.html'); await p.waitForSelector('html[data-mrt-donnees]'); await p.clock.runFor(1500);
+      await p.goto(RACINE + 'profil.html#reglages'); await p.waitForSelector('html[data-mrt-donnees]'); await p.clock.runFor(1500);
       return cap;
     };
     pb.push(egal([true, true, false, true], await p.evaluate(() => { const g = document.querySelector('.mrt-barre .mrt-gear');
-      return [g.getAttribute('href').endsWith('preferences.html'), g.classList.contains('is-on'), !!document.querySelector('.mrt-header'), !!document.querySelector('.mrt-barre')]; }), 'engrenage dans la barre fine, page sans en-tête'));
+      return [g.getAttribute('href').endsWith('profil.html#reglages'), g.classList.contains('is-on'), !!document.querySelector('.mrt-header'), !!document.querySelector('.mrt-barre')]; }), 'engrenage dans la barre fine, page sans en-tête'));
     pb.push(egal(false, (await menu()).some(t => /Préférences/.test(t)), 'Préférences hors des modules du menu'));
-    pb.push(egal(['Compte', 'Thème', 'Ton des textes', 'Objectif principal', 'Menu', 'En un coup d\'œil', 'Partage'], await p.evaluate(() => [...document.querySelectorAll('main h2')].map(h => h.textContent)), 'ordre des blocs'));
+    pb.push(egal(['Le coureur', 'Strava', 'Réglages', 'Compte', 'Thème', 'Ton des textes', 'Objectif principal', 'Menu', 'En un coup d\'œil', 'Partage'], await p.evaluate(() => [...document.querySelectorAll('main h2')].map(h => h.textContent)), 'Mon profil : Le coureur, puis Réglages ; ordre des blocs'));
     pb.push(egal(['Bleu et orange', 'Vert et rose', 'Violet et turquoise', 'Blanc et orange', 'Noir et orange', 'Automatique · blanc ou noir selon le réglage de l\'appareil'],
       await p.evaluate(() => [...document.querySelectorAll('#bloc-theme .pref-tuile')].map(l => l.textContent.replace('✓', ''))), 'thèmes : trois en couleurs, blanc, noir, Automatique'));
 
@@ -496,7 +496,7 @@ module.exports = {
     pb.push(egal('vert-rose', await q('input[name=theme]:checked', 'x.value'), 'thème après rechargement'));
     await p.goto(RACINE + 'index.html'); await p.waitForSelector('.mrt-header'); await p.waitForSelector('html[data-mrt-donnees]'); await p.clock.runFor(1500);
     pb.push(egal(true, await q('html', 'x.classList.contains("t-vert-rose")'), 'accueil en vert et rose'));
-    await p.goto(RACINE + 'preferences.html?t=violet-turquoise'); await p.waitForSelector('html[data-mrt-donnees]'); await p.clock.runFor(1500);
+    await p.goto(RACINE + 'profil.html?t=violet-turquoise#reglages'); await p.waitForSelector('html[data-mrt-donnees]'); await p.clock.runFor(1500);
     pb.push(egal(true, await q('html', 'x.classList.contains("t-vert-rose")'), '?t=… sans effet'));
 
     // Ton des textes : neutre par défaut, un exemple de deux phrases dessous, enregistré, conservé, jamais de « vous ».
@@ -515,9 +515,9 @@ module.exports = {
     // Menu
     pb.push(egal(["En un coup d'", true], await p.evaluate(() => [document.querySelector('.mrt-tab').textContent, !!document.querySelector('.mrt-tab .mrt-picto')]), 'menu : En un coup d\'œil en premier, « œil » en picto'));
     // Le menu ne montre que les modules construits ; les autres sont sur une ligne, « bientôt ».
-    const construits = ['En un coup d\'œil', 'Ma saison', 'Calendrier', 'Mon palmarès', 'Mon profil'];
+    const construits = ['En un coup d\'œil', 'Ma saison', 'Calendrier', 'Mon palmarès'];
     pb.push(egal(construits, await menu(), 'menu par défaut : les modules construits seulement'));
-    pb.push(egal(5, await p.locator('.pref-modules input[type="checkbox"]:checked').count(), 'les cinq modules par défaut cochés, En un coup d\'œil et Mon profil compris, sauf Mon plan et Nutrition (à cocher)'));
+    pb.push(egal(4, await p.locator('.pref-modules input[type="checkbox"]:checked').count(), 'les quatre modules par défaut cochés, En un coup d\'œil et Mon profil compris, sauf Mon plan et Nutrition (à cocher)'));
     pb.push(egal(0, await p.locator('#bloc-menu .pref-bientot').count(), 'plus aucun module « bientôt » dans le menu (Cette semaine est fondue dans En un coup d\'œil)'));
     // Réglage rare : les flèches n'apparaissent qu'après « Réorganiser » (Menu et En un coup d'œil), qui devient « Terminé ».
     pb.push(egal([0, 0, 'Réorganiser', 'Réorganiser', 0], await p.evaluate(() => [document.querySelectorAll('.pref-fleches').length, document.querySelectorAll('[data-monter]').length,
@@ -528,7 +528,7 @@ module.exports = {
     // Préparation (non cochée) est entre Saison et Calendrier dans la liste : deux clics pour passer devant Saison.
     await p.click('[aria-label="Monter Calendrier"]'); await attendre();
     await p.click('[aria-label="Monter Calendrier"]'); await attendre();
-    const monte = ['En un coup d\'œil', 'Calendrier', 'Ma saison', 'Mon palmarès', 'Mon profil'];
+    const monte = ['En un coup d\'œil', 'Calendrier', 'Ma saison', 'Mon palmarès'];
     pb.push(egal(monte, await menu(), 'Calendrier monté, menu aussitôt'));
     await recharger();
     pb.push(egal(monte, await menu(), 'ordre conservé après rechargement'));
@@ -575,14 +575,14 @@ module.exports = {
     // Site partagé en lecture seule
     const autre = '00000000-0000-0000-0000-00000000000b';
     db.rpc = { partages_avec_moi: [{ id: autre, prenom: 'Autre', nom: 'Essai' }] };
-    ({ p, ctx, erreurs } = await ouvrir(nav, 'preferences.html', 1200, db, { 'mrt-vue': autre }));
+    ({ p, ctx, erreurs } = await ouvrir(nav, 'profil.html#reglages', 1200, db, { 'mrt-vue': autre }));
     const corps = await p.evaluate(() => ['bloc-theme', 'bloc-menu', 'bloc-cap', 'bloc-ton'].map(id => document.querySelector('#' + id + ' .pref-corps').textContent));
     pb.push(egal(Array(4).fill('Reviens à ton espace pour modifier tes réglages.'), corps, 'lecture seule'));
     pb.push(egal(true, await p.locator('#form-partage input').isEditable(), 'lecture seule, partage utilisable'));
     await ctx.close();
 
     // Téléphone
-    ({ p, ctx, erreurs } = await ouvrir(nav, 'preferences.html', 390, db));
+    ({ p, ctx, erreurs } = await ouvrir(nav, 'profil.html#reglages', 390, db));
     pb.push(egal(false, await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), 'téléphone, débordement horizontal'));
     if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'preferences-telephone.png'), fullPage: true });
     await ctx.close();
@@ -782,7 +782,7 @@ module.exports = {
 
     // Préférences : changer le mot de passe.
     d = neuve();
-    ({ p, ctx, erreurs } = await ouvrir(nav, 'preferences.html', 1200, d, {}, PARIS));
+    ({ p, ctx, erreurs } = await ouvrir(nav, 'profil.html#reglages', 1200, d, {}, PARIS));
     const msgPref = () => p.locator('#mdp-msg').textContent();
     const saisir = async (actuel, nouveau, confirmation) => { await p.fill('#mdp-actuel', actuel); await p.fill('#mdp-nouveau', nouveau); await p.fill('#mdp-confirmation', confirmation); await p.click('#form-mdp button[type="submit"]'); };
     pb.push(egal([true, true], [await p.locator('#mdp-ouvrir').isVisible(), await p.locator('#form-mdp').isHidden()], 'Préférences : « Changer le mot de passe », formulaire replié'));
@@ -990,7 +990,7 @@ module.exports = {
         };
       });
       pb.push(egal({ masquee: false, titre: 'Guide · MyRunTools', robots: 'noindex', h1: ['Guide'], h1Invisible: true, visible: 'Du plan à l\'assiette',
-        parties: ['Construire le plan', 'Bien manger pour courir', 'Nos sources et leurs limites'], menu: true, onglet: 1, ongletActif: 1, dernier: 'Guide',
+        parties: ['Construire le plan', 'Bien manger pour courir', 'Nos sources et leurs limites'], menu: true, onglet: 0, ongletActif: 0, dernier: 'Mon palmarès',
         frises: [27, 16], jours: [6, 41], deroules: 3, ouverts: 0, tuVous: false, sources: true, debordement: false }, r, 'guide (' + w + ' px)'));
       pb.push(egal([], erreurs, 'guide (' + w + ' px) : erreurs JavaScript'));
       if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'guide-' + w + '.png'), fullPage: true });

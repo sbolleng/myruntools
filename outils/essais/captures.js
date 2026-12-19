@@ -108,7 +108,7 @@ const PAGES = {
       lieu: 'Saint-Sébastien', montre_temps: 6924, montre_distance: 21.28, montre_dplus: 200, montre_dmoins: 200, montre_allure: 330, fc_moyenne: 158, lien: 'https://example.org/semi', lien_resultats: 'https://example.org/resultats' }); return d; },
     action: async p => { await p.evaluate(() => document.querySelector('#palmares tbody tr[data-id] td').click()); await p.waitForSelector('.mc-panneau .pc-titre'); } },
   filtres: { url: 'palmares.html', action: async p => { await p.locator('.pv2-btn').first().click(); } },
-  preferences: { url: 'preferences.html' },
+  preferences: { url: 'profil.html#reglages' },
   // Mon profil : Strava connecté en tête, sections repliables, deux équipements ; profil-menu : menu « Plus » ouvert, Mon matériel déplié.
   profil: { url: 'profil.html', hauteur: { tel: 1200 }, donnees: d => profilStrava(d) },
   'profil-menu': { url: 'profil.html#materiel', donnees: d => profilStrava(d), action: async p => { await p.waitForSelector('[data-strava-plus]'); await p.click('[data-strava-plus]'); await p.evaluate(() => window.scrollTo(0, 0)); } },

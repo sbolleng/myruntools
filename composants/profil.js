@@ -422,7 +422,7 @@
       (window.mrtStrava ? window.mrtStrava.ligneHtml({ importer: true, dernier }) : '<div class="st-strava"><div class="st-strava-actions"><button type="button" class="mrt-btn" data-import>Importer un export</button></div></div>') + '</div></section>' : '');
     // (15) Mes données : l'export de toutes ses données, en dernier.
     const donneesHtml = () => sectionRepliable('donnees', 'Mes données', '', ouvert.donnees, '<div class="mp-donnees"><p class="mp-vide">Toutes tes données dans un fichier, à garder ou à emporter ailleurs.</p>' +
-      '<button type="button" class="mrt-btn" data-exporter>Exporter mes données</button><p class="mp-donnees-msg" role="status"></p></div>');
+      '<button type="button" class="mrt-btn" data-exporter>Exporter</button><p class="mp-donnees-msg" role="status"></p></div>');
     const dessiner = () => {
       el.innerHTML = '<div class="mp-cadre">' + stravaHtml() + listeHtml(etat, ouvert) + materielHtml() + donneesHtml() + '</div>';
       if (window.mrtLogistique) window.mrtLogistique.materiel(el.querySelector('.mp-materiel'), n => {

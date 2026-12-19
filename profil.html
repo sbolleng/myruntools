@@ -22,13 +22,17 @@
 <link rel="stylesheet" href="composants/modale-course.css?v=__VERSION__">
 <link rel="stylesheet" href="composants/preparation.css?v=__VERSION__">
 <link rel="stylesheet" href="composants/profil.css?v=__VERSION__">
+<link rel="stylesheet" href="composants/reglages.css?v=__VERSION__">
 <link rel="stylesheet" href="composants/stats.css?v=__VERSION__">
 <link rel="stylesheet" href="composants/logistique.css?v=__VERSION__">
 </head>
 <body>
 <main>
   <h1 class="mrt-sr">Mon profil</h1>
+  <h2 class="mp-partie">Le coureur</h2>
   <div id="profil"></div>
+  <h2 class="mp-partie" id="reglages">Réglages</h2>
+  <div class="card pref-cadre" id="reglages-corps"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="donnees/supabase.js?v=__VERSION__"></script>
@@ -41,10 +45,19 @@
 <script src="composants/profil.js?v=__VERSION__"></script>
 <script src="composants/association.js?v=__VERSION__"></script>
 <script src="composants/import-strava.js?v=__VERSION__"></script>
+<script src="composants/reglages.js?v=__VERSION__"></script>
 <script>
-  // Mon profil : tout ce qui décrit le coureur (spécification Profil). Site partagé en lecture seule : le profil n'est pas partagé.
+  // Mon profil en deux parties (audit, lot 4c) : Le coureur (spécification Profil ; site partagé en lecture seule : le profil n'est pas partagé),
+  // puis Réglages (l'ancienne page Préférences), où mène l'engrenage (#reglages, ou l'adresse d'une section : #bloc-menu…).
   mrtPage({ courant: 'profil.html' }).then(page => {
-    mrtAttendre(mrtProfil.page(document.getElementById('profil'), { id: page.session.id, mesures: page.session.profil || {}, courses: page.courses, lectureSeule: page.lectureSeule }));
+    // Réglages dessinés une fois Le coureur prêt, juste avant l'affichage ; les listes du partage arrivent ensuite, plus bas dans la page.
+    const reglages = document.getElementById('reglages-corps');
+    mrtAttendre(mrtProfil.page(document.getElementById('profil'), { id: page.session.id, mesures: page.session.profil || {}, courses: page.courses, lectureSeule: page.lectureSeule })
+      .then(() => {
+        mrtReglages(reglages, page);
+        const z = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+        if (z && (z.id === 'reglages' || reglages.contains(z))) z.scrollIntoView();
+      }));
   });
 </script>
 </body>

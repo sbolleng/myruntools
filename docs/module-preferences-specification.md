@@ -1,10 +1,10 @@
 # Préférences · spécification fonctionnelle
 
-Version 1.20 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2c : Thème et Ton des textes en tuiles, comme les choix de Mon profil ; cases communes pour les modules.
+Version 1.21 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 4c : les Préférences deviennent la partie Réglages de Mon profil ; l'ancienne adresse y renvoie.
 
 ## 1. Objet
 
-La page Préférences rassemble les réglages du site de l'utilisateur connecté : thème, ton des textes, modules du menu, objectif principal de l'en-tête, partage, compte. Elle s'ouvre par l'engrenage (en-tête, ou barre fine), qui passe en Accent tant que la page est ouverte, comme l'onglet d'un module ; elle a la barre fine à la place de l'en-tête et n'est pas un module du menu.
+La partie **Réglages** de Mon profil (`profil.html#reglages`, audit, lot 4c ; l'ancienne page `preferences.html` y renvoie, avec l'adresse d'une section : `#bloc-menu`…) rassemble les réglages du site de l'utilisateur connecté : thème, ton des textes, modules du menu, objectif principal de l'en-tête, partage, compte. On y arrive par l'engrenage (en-tête, ou barre fine), en Accent sur Mon profil, ou sur téléphone par « Mon profil et réglages » de la liste du menu ; elle suit Le coureur sur la même page ([Mon profil](module-profil-specification.md)). Dans ce document, « les Préférences » désigne cette partie.
 
 - **Ce qu'elle ne contient pas** : les données du coureur (Profil) et son équipement (Matériel), pour qu'une donnée ne se saisisse qu'à un seul endroit.
 - **Hors périmètre** : la présentation visuelle (document de design).

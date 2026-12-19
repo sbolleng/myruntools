@@ -122,7 +122,7 @@ module.exports = {
     ({ p, ctx, erreurs } = await ouvrir(nav, 'profil.html', 1200, d, {}, PARIS));
     await p.waitForSelector('.mp-cadre .ps-ligne-q');
     pb.push(egal([0, ['Strava', 'Moi 3 sur 7', 'Mon niveau 0 sur 4', 'Ma semaine 0 sur 1', 'Santé', 'Mon matériel', 'Mes données'], 'Mon profil', 'Mon profil', 1],
-      [await p.locator('.mp-etat, .ps-profil-etat, .mp-msg').count(), await sections(p), (await p.textContent('.mrt-tab.is-on')).trim(), await p.evaluate(() => document.title.split(' · ')[0]), await p.locator('.mp-cadre .mp-palmares').count()], 'page Mon profil : pas de ligne d\'état, sections, onglet et titre, repère du Palmarès'));
+      [await p.locator('.mp-etat, .ps-profil-etat, .mp-msg').count(), await sections(p), (await p.locator('.mrt-gear.is-on').count() ? 'Mon profil' : ''), await p.evaluate(() => document.title.split(' · ')[0]), await p.locator('.mp-cadre .mp-palmares').count()], 'page Mon profil : pas de ligne d\'état, sections, onglet et titre, repère du Palmarès'));
     // Sections repliables : ouvertes d'office s'il y manque une réponse obligatoire ; Santé et Mon matériel repliés, Santé résumée ; chevron commun.
     pb.push(egal([[true, true, true, false, false], 'Aucune blessure en cours', 'svg'], [await p.evaluate(() => ['moi', 'niveau', 'semaine', 'sante', 'materiel'].map(id => document.querySelector('#' + id + ' details').open)),
       await p.textContent('#sante .mp-resume'), await p.evaluate(() => document.querySelector('.mp-cadre .ps-ligne-q i').firstElementChild.tagName.toLowerCase())], 'page : sections ouvertes s\'il manque une réponse, Santé et Mon matériel repliés ; chevron commun'));
@@ -159,7 +159,7 @@ module.exports = {
     // Mon profil au menu par défaut : sixième onglet ; téléphone sans débordement.
     ({ p, ctx } = await ouvrir(nav, 'profil.html', 390, copie(), {}, PARIS));
     await p.waitForSelector('.mp-cadre .ps-ligne-q');
-    pb.push(egal([true, false], [await p.evaluate(() => [...document.querySelectorAll('.mrt-tab')].some(t => (t.getAttribute('aria-label') || t.textContent).trim() === 'Mon profil')), await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)], 'téléphone : onglet Mon profil, page sans débordement'));
+    pb.push(egal([true, false], [await p.evaluate(() => !!document.querySelector('.mrt-nav-tel .mrt-gear.is-on') && ![...document.querySelectorAll('.mrt-tab')].some(t => /profil/i.test(t.textContent))), await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)], 'téléphone : engrenage en Accent, plus d\'onglet Mon profil (audit, lot 4c), page sans débordement'));
     // Téléphone : la question monte du bas, à la hauteur de son contenu.
     await p.click('.mp-cadre [data-q="sexe"]'); await p.waitForSelector('.ps-profil .ps-choix'); await p.waitForTimeout(400);
     pb.push(egal([true, true], await p.evaluate(() => { const r = document.querySelector('.ps-profil').getBoundingClientRect(); return [Math.abs(r.bottom - innerHeight) < 2, r.height < innerHeight * 0.6]; }), 'téléphone : question en feuille du bas, à la hauteur du contenu'));

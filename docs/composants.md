@@ -27,6 +27,7 @@ Dossier `composants/` : chaque composant a son fichier `.js` et sa feuille de st
 | `mode-course` | Mode course (Objectif, § 3.11) : `ouvrir(c)`, ou `ouvrir(c, { preparer })` qui ouvre l'écran sur « Préparation du mode course… » le temps que `preparer()` range le résumé (sinon son message reste à l'écran), plein écran en Blanc et orange d'après `courses.strategie_course` (chronos, prochain passage, passages à toucher, boire et manger, consigne, top départ) ; écran gardé allumé ; style `mode-course.css` |
 | `strategie` | « Proposer une stratégie » sur la page d'une course (Objectif, § 3.10) : contexte envoyé à l'IA, tronçons du tracé, actions à droite du titre de la stratégie (`actions(c)` : « Proposer une stratégie », ou le rond « Refaire avec l'IA » et « Mode course », § 3.11), proposition et « OK » ; chargé partout où s'ouvre la page d'une course |
 | `guide` | Guide (page `guide.html`, module facultatif en fin de menu : mise en page seulement) |
-| `profil` | Mon profil (page `profil.html`) et feuille commune de Mon plan et Nutrition |
+| `profil` | Mon profil (page `profil.html`, partie Le coureur) et feuille commune de Mon plan et Nutrition |
+| `reglages` | Partie Réglages de Mon profil (`mrtReglages(cible, page)` : thème, ton, cap, menu, accueil, partage, compte ; l'ancienne page Préférences) |
 | `courses` | Cartes de toutes les courses avec filtres (Statut dont Repérée, Ouvertes, Année) |
 | `graphique` | Graphiques dans le temps : difficulté d'Objectif, progression du Palmarès |

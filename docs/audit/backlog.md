@@ -75,4 +75,5 @@ Priorités, dans l'ordre demandé : **P1** mutualiser ce que l'utilisateur doit 
 - **Lot 3 (19 déc. 2026), fait** : B12 (ligne Inscription dépliable), B25, B26 (fondu et flèche au bord du tableau, aussi dans Mes stats), B27 (ajout d'une course : sept champs, « Plus de détails » ; Parcours et D+ visibles, choix de l'utilisateur), B31 (Palmarès vide), B41 (Nutrition ouvre la feuille de Mon profil) ; Les courses vide sans outils.
 - **Lot 4a (19 déc. 2026), fait** : B06 (Cette semaine en une ligne ; repères du plan au Calendrier).
 - **Lot 4b (19 déc. 2026), fait** : B05 (Les courses fondue dans Ma saison, vues Saison, Toutes, Tableau).
+- **Lot 4c (19 déc. 2026), fait** : B37, B46, B47 (Mon profil et Réglages sur une page, hors des onglets ; liste du menu téléphone complétée ; compte neuf à quatre onglets). « Mes données » reste en fin de Le coureur ; l'onglet ajouté le temps de la visite est gardé. **Lot 4 terminé.**
 - **Nouveau, vu au lot 1** : « À renseigner » de Mon profil en Vert et rose, 3,6 (Accent sur une case).
