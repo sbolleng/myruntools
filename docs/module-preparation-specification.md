@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.35 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2c : Mon plan, barre d'outils « Réglages du plan » à gauche, « + Préparatoire » à droite, le Guide en lien en bas (plus de rond « i ») ; fenêtres d'une séance et « Régler les phases » : la croix ferme sans enregistrer (question si saisie), retour du navigateur.
+Version 3.36 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 4a : « Cette semaine » réduite à une ligne (total, lien vers la semaine au Calendrier) ; les séances se cochent au Calendrier.
 
 ## 1. Rôle
 
@@ -230,9 +230,7 @@ Jeu d'essai, au 20 octobre 2026 (§ 10). Les numéros sont stables ; les éléme
 (9) ┃ ⚠ Lac : récupération jusqu'au ven. 4 déc., sur l'affûtage de Gorges          (s'il y en a)
     ┃ Ton profil a changé depuis la dernière proposition.                          (s'il y a lieu)
     ┃ MyRunTools : Entretien sur deux semaines…
-(19) CETTE SEMAINE  (22) Calendrier ›      (20) 2/4 séances · 18/32 km · 1 h 45/3 h 10
-     19 lun. │ ● Footing · Course à pied · 45 min · 8 km     ☑ │ +
-     20 mar. │ (21)                                             │ +
+(19) CETTE SEMAINE  (20) 2/4 séances · 18/32 km · 1 h 45/3 h 10              (22) Calendrier ›
 ```
 
 Téléphone : même ordre ; la frise montre 4 semaines à la fois.
@@ -245,7 +243,7 @@ Téléphone : même ordre ; la frise montre 4 semaines à la fois.
 | 29 | Exporter | Dernière ligne du menu des réglages (25) ; sur le site partagé, le menu ne contient qu'elle : le plan, de la semaine en cours à celle de l'Objectif, en page à imprimer ou en PDF ([Calendrier](module-calendrier-specification.md), § 4.6) ; seul bouton sur le site partagé |
 | 3 | Frise | Tout le plan, par semaine, de la semaine en cours (ou du début de la préparation, s'il est passé) à la fin de la dernière récupération : le lundi en **JJ/MM**, la course de la semaine (▲, par rôle ; une option en italique), la phase (fond de la phase) ; les semaines consécutives d'une même phase forment un seul bloc (un fond, le nom de la phase une fois), chaque semaine y gardant son lundi, sa course et son lien ; la semaine en cours cerclée d'Accent ; une case mène au Calendrier, sur sa semaine. La frise s'ouvre sur la semaine en cours ; « ‹ » et « › » font défiler de 4 semaines, seulement quand tout ne tient pas ; le nom de chaque course à la verticale, lu de bas en haut, entier (8 rem au plus), la case s'allongeant d'autant ; le nom de la phase dans une nuance foncée de sa couleur |
 | 9 | Bandeau de MyRunTools | Toujours ouvert, sous la frise : les alertes (§ 3.4), la **préparatoire conseillée** (16 : « Préparatoire conseillée : un trail de 21 à 30 km, sur un terrain proche, du … au …. Ajouter », tant que sa fenêtre n'est pas passée et qu'aucune Préparatoire conseillée n'y est ; « Ajouter » ouvre l'ajout, la fenêtre d'abord), la recommandation de l'IA (deux phrases au plus) ; pendant un travail de l'IA : « MyRunTools prépare tes séances… », « …met à jour ton plan… (bloc 2 sur 5) » ou « …révise tes prochaines semaines… » ; un profil incomplet : « Pour que MyRunTools propose tes séances : Compléter mon profil ». Ni « Refaire », ni compteur, ni message « a changé » : le plan se met à jour seul (§ 6) |
-| 19 à 22 | Cette semaine | Une ligne par jour (mise en page de la vue Semaine du Calendrier), le total fait sur prévu, un jour vide reste vide (plus de « Repos ») ; (22) le lien « Calendrier › » (lien commun, chevron dessiné) à droite du titre, vers le Calendrier |
+| 19, 20, 22 | Cette semaine | **Une seule ligne** (audit, lot 4a) : le libellé, le total fait sur prévu (« Aucune séance prévue » sinon), le lien « Calendrier › » à droite, vers la semaine en cours au Calendrier (`calendrier.html#semaines=…`). Mon plan est la page du plan, le Calendrier celle des séances : on y coche, ajoute et ouvre les séances ; les repères (Allégé, Repos, Récupération) y sont sur la ligne du jour |
 | 30 | Guide | Lien commun en bas de la page, « Comment MyRunTools construit ton plan », vers le Guide (`guide.html#saison`) ; absent du site partagé (le Guide demande une connexion). Il remplace le rond « i » (19 déc. 2026) |
 
 **Ajout d'une préparatoire (27)**, dans la page, comme le parcours (barre, progression, croix) :
@@ -615,9 +613,8 @@ Résultats attendus, vue d'ensemble (§ 5.1, depuis le 19 nov. 2026 ; ils rempla
 Résultats attendus, page et profil :
 
 - Titre « Trail des Gorges », dessous « dim. 7 mars 2027 · 137 j », puis « Entretien » (place de la semaine) ; ni état de la semaine ni titre « Bloc en cours » ; frise « Saison » par défaut, de la semaine du 19 octobre 2026 à celle du 1er mars 2027, nom de la phase écrit sur la barre ; « Tout » : de la semaine du 19 octobre 2026 à celle du 25 octobre 2027 (fin de la récupération du Trail des Crêtes, 59 jours) ; courses de la frise : Trail du Lac (Préparatoire), Corrida de Noël (Plaisir), Trail des Gorges (Objectif), Trail des Cimes, Ultra du Plateau et Trail de la Forêt (options), Trail des Crêtes (Objectif) ; aucune alerte : rien d'affiché. Plein écran : un rond sur ordinateur, aucun sur téléphone.
-- Cette semaine : une ligne par jour du lun. 19 au dim. 25 octobre, les sept jours vides, sans « Repos » (aucune séance), un « + » par jour, plus de grille du bloc ; à droite du titre, le picto du Calendrier. Au 9 novembre : « Allégé » sur les lignes du 12 au 14 novembre.
-- Proposition en attente : le bandeau ouvert juste après « Proposer les séances » (12 séances dans la liste, les 3 de la semaine dans « Cette semaine ») ; au retour sur la page, replié sur une ligne avec « Voir ».
-- Au 30 novembre : « Récupération » sur la ligne du ven. 4 décembre (pas le 5) ; place de la semaine « Semaine 3 sur 16 · Base ».
+- Cette semaine : une ligne, « Cette semaine · Aucune séance prévue · Calendrier › », le lien vers `calendrier.html#semaines=2026-10-19` ; ni lignes de jours ni « + ». Au 9 novembre, au Calendrier : « Allégé » sur les lignes du 12 au 14 novembre.
+- Au 30 novembre, au Calendrier : « Récupération » sur la ligne du ven. 4 décembre (pas le 5) ; place de la semaine « Semaine 3 sur 16 · Base ».
 - Calendrier, mars 2027 : affûtage le 2 mars, Récupération le 9, d'une autre couleur.
 - Sans Objectif à venir : le message, pas de frise. Site partagé en lecture seule : la saison s'affiche, sans « + ».
 Résultats attendus, un seul plan (§ 3.5 et 5.4) :

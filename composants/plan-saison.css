@@ -76,7 +76,6 @@
 .ps-prop-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
 /* Grille du bloc : celle du Mois du Calendrier (calendrier.css) ; repères du jour et séances proposées (contour Accent, pointillé). */
 .ps-grille { margin-top: 0.4rem; }
-.cal-v-rep { display: block; font-size: var(--t-micro); color: var(--muted); }
 .cal-v-prop { display: block; min-width: 0; padding: 0.05rem 0.3rem; font-size: var(--t-libelle); line-height: 1.35; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 1px dashed var(--accent); border-radius: 3px; }
 @media (max-width: 600px) { .ps-prop-liste { display: flex; } }
 /* (15) Courses du plan : une ligne par course (nom, date et rôle, rond « Régler les phases » d'un Objectif), l'avis dessous ; un filet entre deux. */
@@ -117,10 +116,9 @@
 .ps-prop-voir { flex: none; font-size: var(--t-second); }
 .ps-prop-repli .ps-prop-liste { display: flex; }
 .ps-semaine { margin-top: 0; }
-.ps-semaine-tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 1rem; }
-.ps-semaine-tete .ps-libelle { margin: 0 0 0.5rem; }
-.ps-semaine-tete .ps-libelle { display: inline-flex; align-items: center; gap: 0.5rem; }
-.ps-vers-cal { margin-left: 0.6rem; font-family: 'Space Grotesk', sans-serif; letter-spacing: 0; text-transform: none; } /* lien commun « Calendrier › » dans le titre en libellé */
+.ps-semaine-tete { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1rem; } /* une ligne : libellé, total, lien à droite */
+.ps-semaine-tete .ps-libelle { margin: 0; }
+.ps-vers-cal { margin-left: auto; }
 
 /* ===== Le parcours « Construire mon plan » (plan-parcours.js ; spécification Préparation, § 5.0) =====
    Les écrans de question de Mon profil (profil.css), dans la page, toute sa largeur (le cadre du plan) : la barre (‹, progression, croix). */

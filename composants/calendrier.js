@@ -59,7 +59,7 @@
     // Intensité : trois traits (comme un signal), un, deux ou trois allumés, du gris au rouge en passant par l'orange ; rien sans intensité.
     const traitsHtml = P.traits;
     const plusHtml = jour => (!ctx.lectureSeule ? '<button type="button" class="mrt-rond is-petit cal-v-plus" data-ajout="' + jour + '" aria-label="Ajouter une séance le ' + longue(jour) + '">' + window.mrtIcone.plus + '</button>' : '');
-    // Carte d'une séance (vue Semaine du Calendrier, « Cette semaine » de Mon plan) : liseré à gauche (type de séance, P.lisere), traits de l'intensité et nom (le libellé avant « : »),
+    // Carte d'une séance (vue Semaine du Calendrier) : liseré à gauche (type de séance, P.lisere), traits de l'intensité et nom (le libellé avant « : »),
     // puis type, durée, distance et picto du commentaire ; la case « faite » à droite ; « à noter » ; toucher la carte ouvre sa fenêtre.
     const carteHtml = s => {
       const lib = String(s.libelle || ''), nom = P.lireLibelle(lib).nom; // nom de la liste (un ancien nom reconnu prend le nouveau)
@@ -101,19 +101,6 @@
     return x.saison ? 'Semaine ' + x.n + ' sur ' + x.saison.semaines.length + ' · ' + phase : phase;
   }
   window.mrtSemaineDuPlan = semaineDuPlan;
-  // « Cette semaine » de Mon plan : une ligne par jour, la course du jour (rôle, repère), les cartes des séances et « + » (un jour vide reste vide) ;
-  // opts.plus(jour) : ce qui s'ajoute (repères, séances proposées en attente).
-  window.mrtCetteSemaine = function (ctx, lundi, opts) {
-    const o = opts || {}, auj = iso(new Date()), cc = contenus(ctx), courses = visibles(ctx.courses, lundi, addDays(lundi, 6), auj);
-    let h = '<div class="cal-s-jours cal-cette">';
-    for (let i = 0; i < 7; i++) {
-      const j = addDays(lundi, i), d = parse(j), se = ctx.seances.filter(s => s.date === j && s.etat !== 'proposee'), cs = courses.filter(c => c.date === j), plus = o.plus ? o.plus(j) : '';
-      h += '<div class="cal-s-ligne' + (j < auj ? ' passe' : '') + (j === auj ? ' auj' : '') + '" data-jour-ligne="' + j + '"><span class="cal-s-date"><b>' + d.getDate() + '</b><small>' + JOURS[d.getDay()] + '</small></span><span class="cal-s-contenu">' +
-        cs.map(cc.courseHtml).join('') + se.map(cc.carteHtml).join('') + plus + '</span>' + cc.plusHtml(j) + '</div>';
-    }
-    return h + '</div>';
-  };
-
   // ----- Mois et export (spécification du Calendrier, § 4.5 et 4.6) : une ligne par semaine, son libellé à gauche (place dans
   // le plan, date du lundi, total), une colonne par jour ; chaque séance en carte à liseré (couleur du type de séance : Sortie longue,
   // Seuil, Fractionné, Côtes, Renforcement ; neutre sinon), les trois traits de l'intensité devant la mesure en gras (distance, sinon durée),
@@ -302,7 +289,9 @@
     // Titre : la place de la semaine dans le plan (« Semaine 3 sur 16 · Base »), puis ses dates ; le total de la semaine à droite.
     const titreSemaine = l => 'Semaine ' + window.mrtFormat.semaine(l, { annee: true });
     function semaineHtml(l, plans) {
-      const auj = iso(new Date()), ph = phaseDuJour(plans, l), courses = visibles(ctx.courses, l, addDays(l, 6), auj), place = (x => x && x.saison ? semaineDuPlan(planSaison(ctx), l) : '')(phaseDe(planSaison(ctx), l)), total = totalSemaine(ctx, l);
+      const auj = iso(new Date()), ph = phaseDuJour(plans, l), courses = visibles(ctx.courses, l, addDays(l, 6), auj), ps = planSaison(ctx), place = (x => x && x.saison ? semaineDuPlan(ps, l) : '')(phaseDe(ps, l)), total = totalSemaine(ctx, l);
+      // Repères du plan sur la ligne du jour (allégé, repos, récupération), venus de la semaine de Mon plan (audit, lot 4a).
+      const reperes = j => [...new Set(P.reperesDuJour(ps, j).map(r => (r.type === 'allege' ? 'Allégé' : r.type === 'repos' ? 'Repos' : 'Récupération')))].map(t => '<span class="cal-v-rep">' + t + '</span>').join('');
       let h = '<section class="cal-s-semaine' + (l === lundiDe(auj) ? ' is-courante' : '') + '" data-semaine="' + l + '"><div class="cal-s-tete"><h3 class="cal-s-titre cal-libelle">' + (place ? place + '<small class="cal-s-dates">' + window.mrtFormat.semaine(l, { annee: true }).replace(/^du/, 'Du') + '</small>' : titreSemaine(l)) + '</h3>' +
         (total ? '<span class="cal-total">' + total + '</span>' : '') + '</div><div class="cal-s-jours">';
       for (let i = 0; i < 7; i++) {
@@ -312,7 +301,7 @@
         if (ph) cls.push('ph-' + ph);
         if (j === auj) cls.push('auj');
         h += '<div class="' + cls.join(' ') + '" data-jour-ligne="' + j + '"><span class="cal-s-date"><b>' + d.getDate() + '</b><small>' + JOURS[d.getDay()] + '</small></span><span class="cal-s-contenu">' +
-          courses.filter(c => c.date === j).map(courseHtml).join('') + rdvDuJour(j).map(c => rdvHtml(c, false)).join('') + ctx.seances.filter(s => s.date === j).map(carteHtml).join('') +
+          courses.filter(c => c.date === j).map(courseHtml).join('') + rdvDuJour(j).map(c => rdvHtml(c, false)).join('') + ctx.seances.filter(s => s.date === j).map(carteHtml).join('') + reperes(j) +
           '</span>' + plusHtml(j) + '</div>';
       }
       return h + '</div></section>';
