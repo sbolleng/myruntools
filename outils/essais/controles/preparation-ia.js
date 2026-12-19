@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : un groupe par fonction, tiré du jeu d'essai de la spécification.
-const { chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
+const { modifier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
 
 module.exports = {
   async preparationIA(nav, db0) {
@@ -228,7 +228,7 @@ module.exports = {
       });
       // La séance s'ouvre au Calendrier (Mon plan n'a plus que la ligne « Cette semaine », audit, lot 4a).
       const q = await ouvrir(nav, 'calendrier.html', 1200, d6, {}, PARIS);
-      await q.p.click('[data-edit="se-a"]'); await q.p.waitForSelector('.cal-seance');
+      await q.p.click('[data-edit="se-a"]'); await q.p.waitForSelector('.cal-seance'); await modifier(q.p);
       // Séance à venir : le commentaire est là, mais l'IA n'intervient pas (elle n'agit que sur une séance faite).
       const avant = d6.appels.length;
       pb.push(egal([false, true], [await q.p.locator('.cal-seance [name="commentaire"]').isVisible(), await (async () => { await q.p.click('.cal-seance [data-quand="passee"]'); return q.p.locator('.cal-seance [name="commentaire"]').isVisible(); })()],
@@ -239,7 +239,7 @@ module.exports = {
       await q.p.click('.mrt-dialogue-boutons button:last-child'); await q.p.waitForSelector('.cal-seance', { state: 'detached' }); await pause();
       pb.push(egal(avant, d6.appels.length, 'fenêtre fermée sans enregistrer : aucun appel à l\'IA'));
       // Séance faite, effort noté : l'IA l'analyse (animation puis texte, dans la feuille) ; adapter le plan ne se fait que sur demande.
-      await q.p.click('[data-edit="se-a"]'); await q.p.waitForSelector('.cal-seance');
+      await q.p.click('[data-edit="se-a"]'); await q.p.waitForSelector('.cal-seance'); await modifier(q.p);
       await q.p.click('.cal-seance [data-quand="passee"]');
       await q.p.evaluate(() => { const c = document.querySelector('.cal-seance [name="ressenti"]'); c.value = '6'; c.dispatchEvent(new Event('input', { bubbles: true })); });
       await q.p.fill('.cal-seance [name="commentaire"]', 'Jambes lourdes');
@@ -265,7 +265,7 @@ module.exports = {
       // Calendrier : la même analyse ; « Adapter mon plan » écrit la réadaptation et le dit dans la feuille.
       const d7 = copie([bonne()], x => { x.seances = [{ id: 'se-a', utilisateur: moi, date: '2026-10-20', type: 'run', libelle: 'Footing', faite: false, origine: 'saisie', etat: 'acceptee', course: null }]; });
       const c = await ouvrir(nav, 'calendrier.html', 1200, d7, {}, PARIS);
-      await c.p.click('[data-edit="se-a"]'); await c.p.waitForSelector('.cal-seance');
+      await c.p.click('[data-edit="se-a"]'); await c.p.waitForSelector('.cal-seance'); await modifier(c.p);
       await c.p.click('.cal-seance [data-quand="passee"]');
       await c.p.evaluate(() => { const r = document.querySelector('.cal-seance [name="ressenti"]'); r.value = '5'; r.dispatchEvent(new Event('input', { bubbles: true })); });
       await c.p.fill('.cal-seance [name="commentaire"]', 'Genou sensible');
@@ -274,7 +274,7 @@ module.exports = {
       pb.push(egal([1, 'readaptation', 'Plan adapté : les séances à venir sont à jour dans Mon plan.'], [d7.analyses.length, (d7.appels[0] || {}).motif, await c.p.textContent('.cal-analyse-ok')], 'Calendrier : analyse, puis adaptation sur demande'));
       // Rouvrir la séance : l'analyse est relue ; enregistrer sans rien changer ne relance pas l'IA.
       await c.p.click('[data-fermer]'); await c.p.waitForSelector('.cal-feuille-retour', { state: 'detached' });
-      await c.p.click('[data-edit="se-a"]'); await c.p.waitForSelector('.cal-seance');
+      await c.p.click('[data-edit="se-a"]'); await c.p.waitForSelector('.cal-seance'); await modifier(c.p);
       const relue = await c.p.textContent('.cal-analyse-lue .cal-analyse-texte');
       await c.p.click('.cal-seance button[type="submit"]'); await c.p.waitForSelector('.cal-seance', { state: 'detached' }); await pause();
       pb.push(egal(['Séance bien menée.', 1, 0], [relue, d7.analyses.length, await c.p.locator('.cal-analyse-texte').count()], 'séance rouverte : analyse relue ; rien de changé, pas de nouvelle analyse'));
@@ -283,7 +283,7 @@ module.exports = {
       const d8 = copie([bonne()], x => { x.seances = [{ id: 'se-a', utilisateur: moi, date: '2026-10-20', type: 'run', libelle: 'Endurance', faite: false, origine: 'saisie', etat: 'acceptee', course: null }]; });
       d8.analyseReponse = { status: 403, body: { code: 'reserve' } };
       const c8 = await ouvrir(nav, 'calendrier.html', 1200, d8, {}, PARIS);
-      await c8.p.click('[data-edit="se-a"]'); await c8.p.waitForSelector('.cal-seance');
+      await c8.p.click('[data-edit="se-a"]'); await c8.p.waitForSelector('.cal-seance'); await modifier(c8.p);
       await c8.p.click('.cal-seance [data-quand="passee"]');
       await c8.p.evaluate(() => { const r = document.querySelector('.cal-seance [name="ressenti"]'); r.value = '4'; r.dispatchEvent(new Event('input', { bubbles: true })); });
       await c8.p.click('.cal-seance button[type="submit"]');

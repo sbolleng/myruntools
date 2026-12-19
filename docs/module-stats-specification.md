@@ -1,6 +1,6 @@
 # Mes stats · spécification fonctionnelle
 
-Version 0.13 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 3 : Meilleurs temps sur téléphone, plus de colonne écrasée : le tableau défile, avec l'indice au bord droit.
+Version 0.14 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 5c : « Meilleurs temps » devient « Meilleurs tronçons » (le tronçon le plus rapide de chaque distance, dans une séance).
 
 ## 1. Rôle
 
@@ -46,7 +46,7 @@ Sous chaque graphique (8 à 13) : (18) une ligne d'aide fixe
 | 1 | Période | 12 mois (le mois en cours et les 11 précédents, par défaut), Année (civile en cours), Depuis le début ; retenue sur l'appareil | Bouton Menu (design, § 11) : le nom de la période et ▾ ; il ouvre le menu commun « Période », la période en cours marquée ; infobulle « Période : 12 mois » |
 | 2 | Importer | Ouvre la feuille d'import (§ 6) | Bouton commun |
 | 3 | Analyse | Libellé « Analyse · au » + date ; texte de l'IA (§ 5) ; pas de bouton | Carte ; libellé `--t-libelle` ; texte `--t-texte` |
-| 4 | Meilleurs temps | Distance, temps, allure, date, séance (libellé, km, D+) (§ 3.1) | Tableau ; une ligne par cellule : plus large que l'écran, il défile, avec un dégradé et une flèche au bord droit (indice commun, design § 1) |
+| 4 | Meilleurs tronçons | Distance, temps, allure, date, séance (libellé, km, D+) (§ 3.1) | Tableau ; une ligne par cellule : plus large que l'écran, il défile, avec un dégradé et une flèche au bord droit (indice commun, design § 1) |
 | 5 | Temps estimés | 5 km, 10 km, semi-marathon, marathon : temps, allure ; une ligne d'aide dit la base du calcul (§ 3.2) | Tableau |
 | 6 | Allures d'entraînement | Cinq plages : n°, type, allure (§ 3.3) | Tableau |
 | 7 | Bilan de la période | Trois tuiles : volume total, D+ cumulé, cadence (écart) (§ 3.4) | Grand chiffre (1,5 rem), libellé `--t-libelle` |
@@ -82,7 +82,7 @@ Page vide (aucune séance faite) : « Aucune séance faite pour l'instant. Impor
 
 Tendance de l'allure-effort : droite des moindres carrés sur les mois de la période qui ont une valeur (trois au moins), en secondes par km-effort et par mois.
 
-### 3.1 Meilleurs temps
+### 3.1 Meilleurs tronçons
 
 Distances : 1 km, 5 km, 10 km, 15 km, 20 km, semi-marathon, 30 km, marathon. Pour chacune, le temps le plus court sur un tronçon continu de cette distance, dans les traces des séances importées de la période (course et trail ; pas le tapis, dont la distance n'est pas mesurée par le GPS). Une distance sans tronçon n'a pas de ligne. Les temps sont calculés à l'import (§ 6), les traces elles-mêmes ne sont pas gardées.
 
@@ -277,7 +277,7 @@ Résultats attendus :
 - **Cadence** : août 168 ; sept. 166 ; oct. 170. **Efficience cardiaque** : août 750 ; sept. 729 ; oct. 734.
 - **Écart de spécificité** : réel août 10,0 ; sept. 21,4 ; oct. 28,1 m/km ; cible sept. 15,0 ; oct. 20,0 ; nov. 25,0 … avril 2027 50,0 ; étiquette « · 50 m/km » ; sans cet Objectif, graphique masqué.
 - **Bilan de la période** : 70 km ; 1 600 m ; +2 pas/min.
-- **Meilleurs temps** : 1 km 5:00, 5 km 25:00, 10 km 50:00 (15 oct.) ; 15 km 1:37:30, 20 km 2:10:00 (12 sept.) ; pas de ligne pour le semi, le 30 km ni le marathon ; le tapis n'y est pas.
+- **Meilleurs tronçons** : 1 km 5:00, 5 km 25:00, 10 km 50:00 (15 oct.) ; 15 km 1:37:30, 20 km 2:10:00 (12 sept.) ; pas de ligne pour le semi, le 30 km ni le marathon ; le tapis n'y est pas.
 - **Temps estimés**, d'après le semi : 5 km 00:25:14 (5:03/km), 10 km 00:52:37 (5:16/km), semi 01:56:05 (5:30/km), marathon 04:02:02 (5:44/km). Sans le semi au Palmarès, d'après la VMA : 00:21:03, 00:44:27, 01:39:17, 03:30:59.
 - **Allures** : 1 plus lente que 5:20 ; 2 de 5:20 à 4:42 ; 3 de 4:42 à 4:21 ; 4 de 4:13 à 3:49 ; 5 plus rapide que 3:49.
 - **Zones** : Z1 119–132, Z2 132–146, Z3 146–159, Z4 159–173, Z5 173–186 bpm ; sans FC de repos : le message et le lien vers Mon profil.

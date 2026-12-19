@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : audit, lot 5b (pastille aux initiales ; Réglages en rubriques repliables ; menu fixe, Modules à activer).
+- Dernier lot : audit, lot 5c (fenêtre d'une séance en lecture puis ✎ saisie, effort expliqué ; « Meilleurs tronçons »).
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
-- Prochaine étape : lot 5c (fenêtre d'une séance : maquettes à valider ; « Meilleurs tronçons ») ; retour de la testeuse (n° 32) ; Strava (n° 34).
+- Prochaine étape : retour de la testeuse (n° 32) ; Strava (n° 34) ; FC et plan (n° 22).

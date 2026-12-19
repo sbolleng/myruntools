@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : un groupe par fonction, tiré du jeu d'essai de la spécification.
-const { chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
+const { modifier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
 
 module.exports = {
   // Spécification Préparation, § 5.2 et 7 : profil d'entraînement (une liste, une question par écran, enregistrée à chaque choix),
@@ -227,7 +227,7 @@ module.exports = {
     pb.push(egal([1, 1], [await p.locator('[data-carte="se-f"]').count(), await p.locator('[data-drag="se-f"]').count()], 'séance à venir d\'une semaine suivante : tuile cliquable et glissable'));
     pb.push(egal(['SeuilCourse à pied · 01:00:00 · 11 km', 1, 0], await p.evaluate(() => { const e = document.querySelector('[data-drag="se-r"]'); return [e.textContent.replace(/\s+/g, ' ').trim(), e.querySelectorAll('.cal-int.i-intense .on').length === 3 ? 1 : 0, e.querySelectorAll('.cal-v-com').length]; }),
       'vue en carte : le nom, dessous le type, la durée et la distance ; trois traits d\'intensité (intense), pas de picto sans commentaire'));
-    await p.click('[data-edit="se-r"]'); await p.waitForSelector('.cal-seance .cal-retour');
+    await p.click('[data-edit="se-r"]'); await modifier(p); await p.waitForSelector('.cal-seance .cal-retour', { state: 'attached' });
     pb.push(egal([true, 'Ressenti'], [await p.evaluate(() => document.querySelector('.cal-si-faite').hidden), await p.textContent('.cal-retour .cal-zone-t')], 'fenêtre : zone « Ressenti » (puis Réalisé, Commentaire), cachée tant qu\'elle n\'est pas faite'));
     await p.click('.cal-seance [data-quand="passee"]');
     await p.fill('.cal-seance .cal-curseur', '7'); await p.click('.cal-seance [data-groupe="sensations"] [data-val="2"]'); await p.click('.cal-seance [data-groupe="douleur"] [data-val="legere"]');
@@ -252,7 +252,7 @@ module.exports = {
     // Déplacer par la fenêtre vers la veille d'une Plaisir (sam. 12 déc.) : le conseil ; « Revenir au jour d'avant » remet la séance.
     question = null; reponse = false;
     d.ecritures = [];
-    await p.click('[data-edit="se-r"]'); await p.waitForSelector('.cal-seance');
+    await p.click('[data-edit="se-r"]'); await p.waitForSelector('.cal-seance'); await modifier(p);
     await p.fill('.cal-seance [name="date"]', '2026-12-12'); await p.click('.cal-seance button[type="submit"]');
     await p.waitForFunction(() => !document.querySelector('.cal-voile')); await pause(); await pause();
     pb.push(egal(['Conseil : c\'est la veille d\'une course Plaisir : repos conseillé.', [{ date: '2026-12-12', date_prevue: '2026-10-21' }, { date: '2026-10-21', date_prevue: null }]],
@@ -321,7 +321,7 @@ module.exports = {
       await q.p.click('.cal-feuille-retour [data-fermer]'); await q.p.waitForSelector('.cal-feuille-retour', { state: 'detached' });
       await q.p.waitForFunction(() => !document.querySelector('[data-fait="se-p"]').checked);
       pb.push(egal([{ faite: false }], dn.ecritures.filter(e => e.table === 'seances').map(e => e.corps), 'la croix sans effort noté : la séance est décochée'));
-      await q.p.click('[data-edit="se-p"]'); await q.p.waitForSelector('.cal-seance');
+      await q.p.click('[data-edit="se-p"]'); await q.p.waitForSelector('.cal-seance'); await modifier(q.p);
       await q.p.click('.cal-seance [data-quand="passee"]'); await q.p.click('.cal-seance button[type="submit"]');
       pb.push(egal('Note ton effort perçu pour marquer la séance faite.', await q.p.textContent('.cal-seance .cal-msg'), 'fenêtre : cocher « faite » sans effort noté, refusé'));
       // Échap après un changement (« Faite ») : la question « Fermer sans enregistrer » (audit, lot 2c) ; acceptée, la fenêtre se ferme.

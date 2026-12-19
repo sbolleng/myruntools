@@ -239,6 +239,12 @@ async function ouvrir(navigateur, page, largeur, db, stockage = {}, opts = {}) {
 }
 
 // Réglages du plan (Mon plan, design § 11) : rangés dans le menu « Réglages du plan ▾ » ; l'ouvrir s'il est fermé, puis toucher le réglage.
+// Audit, lot 5c : une séance existante s'ouvre en lecture ; ✎ passe à la saisie (rien quand elle s'ouvre déjà en saisie).
+async function modifier(p) {
+  await p.waitForSelector('.cal-seance');
+  const b = p.locator('.cal-seance [data-act="modifier"]');
+  if (await b.count() && await b.isVisible()) await b.click();
+}
 async function reglage(p, sel) {
   await p.waitForSelector('[data-reglages]');
   // « Mon profil » n'est pas au menu quand le bandeau invite à le compléter (un seul accès) : le lien du bandeau.
@@ -364,4 +370,4 @@ async function ouvrirDeplie(...a) {
   await deplier(r.p);
   return r;
 }
-module.exports = { ouvrirDeplie, deplier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };
+module.exports = { modifier, ouvrirDeplie, deplier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };

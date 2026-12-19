@@ -207,7 +207,7 @@
     return null;
   }
 
-  // ----- Meilleurs temps : le tronçon continu le plus rapide de chaque distance (Mes stats, § 3.1)
+  // ----- Meilleurs tronçons : le tronçon continu le plus rapide de chaque distance (Mes stats, § 3.1)
   const DISTANCES = [[1000, '1000'], [5000, '5000'], [10000, '10000'], [15000, '15000'], [20000, '20000'], [21097.5, '21097'], [30000, '30000'], [42195, '42195']];
   function meilleurs(t, d) {
     const res = {};

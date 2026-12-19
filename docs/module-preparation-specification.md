@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.36 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 4a : « Cette semaine » réduite à une ligne (total, lien vers la semaine au Calendrier) ; les séances se cochent au Calendrier.
+Version 3.37 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 5c : une séance s'ouvre en lecture (chiffres entre deux filets, description, ressenti avec l'effort expliqué, commentaire) ; ✎ passe à la saisie, plus sobre (curseur d'une seule couleur, visages sans rond, zones sans cadre).
 
 ## 1. Rôle
 
@@ -333,7 +333,7 @@ La rubrique Préparation de la page d'une course ([Objectif](module-objectif-spe
 ```
 (7) ☑ Faite
 (8) EFFORT PERÇU                                     (14) ⓘ    seulement une fois faite
-    ●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  curseur de 1 à 10, du vert au rouge
+    ●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  curseur de 1 à 10, rempli en Accent jusqu'au pouce ; vide : une aide (1 très facile … 10 maximal)
 (15) 3 · Endurance fondamentale : allure confortable, conversation complète. Charge : 135 UA.   [Ne pas noter]
 (16) SENSATIONS                                       (17) ⓘ
     (😊)(🙂)(😐)(😕)(😣)        1 très bien … 5 très mal
@@ -341,6 +341,31 @@ La rubrique Préparation de la page d'une course ([Objectif](module-objectif-spe
 (11) Douleur  (Aucune)(Légère)(Forte)   (12) Où [genou droit]   « Où » pour Légère ou Forte
 (9) Commentaire [Dur sur la fin]   14/300                 avant comme après la séance
 ```
+
+**En lecture d'abord** (audit, lot 5c) : une séance existante saisie à la main ou importée s'ouvre en lecture ; ✎ (en haut à gauche, la croix à droite) passe à la saisie, avec « Enregistrer » collé en bas. Une séance ajoutée (+) s'ouvre directement en saisie ; une séance de l'IA garde son plan (ci-dessous).
+
+```
+(57) ✎                                                    (20) ✕
+(58) Footing · en endurance
+(59) Course à pied · lun. 19 oct. 2026
+(7) ☑ Faite                                   « À faire » sinon
+────────────────────────────────────────────────────
+(60) DURÉE      DISTANCE     ALLURE       INTENSITÉ      deux colonnes sur téléphone ; D+ et FC moyenne s'il y en a
+     00:45:00   8 km         5'38"/km     ▂▄▆ Facile
+────────────────────────────────────────────────────
+Description        (le texte, ou ses étapes numérotées)
+────────────────────────────────────────────────────
+Ressenti
+EFFORT PERÇU   ━━━━─────  4/10 · Endurance fondamentale
+(61)           Allure confortable, conversation complète sans essoufflement. Charge : 180 UA.
+SENSATIONS     🙂 Bien
+DOULEUR        Aucune
+────────────────────────────────────────────────────
+Commentaire · (31) Analyse de MyRunTools
+(26) [🗑 Supprimer la séance]
+```
+
+Chaque bloc n'apparaît que s'il a un contenu. En saisie, les zones (Ressenti, Réalisé, Commentaire) ne sont plus des cartes : un filet au-dessus de chacune, le titre au corps du texte.
 
 **Plan de la fenêtre d'une séance** (13 décembre 2026) : les boutons toujours à la même place (la croix en haut, l'action principale collée en bas), la date en lecture, l'association mise en avant, une séance faite en zones distinctes. Mêmes règles sur ordinateur et sur téléphone (fenêtre plein écran, le bouton au bas de l'écran même quand le contenu est court).
 

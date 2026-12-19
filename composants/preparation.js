@@ -564,8 +564,10 @@
   // Sensations : indépendantes de l'effort ; 1 (très bien) à 5 (très mal), un visage chacune.
   const SENSATIONS = [[1, 'Très bien', 'M4.8 9.4q3.2 3 6.4 0'], [2, 'Bien', 'M5.4 10q2.6 1.8 5.2 0'], [3, 'Moyennes', 'M5.4 10.6h5.2'], [4, 'Pas bien', 'M5.4 11.2q2.6-1.6 5.2 0'], [5, 'Très mal', 'M4.8 11.8q3.2-3 6.4 0']];
   const visage = d => '<svg class="cal-visage" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="5.9" cy="6.4" r="0.9" fill="currentColor"/><circle cx="10.1" cy="6.4" r="0.9" fill="currentColor"/><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+  // Sous le curseur encore vide : de quoi choisir (audit, lot 5c).
+  const AIDE_EFFORT = 'Glisse le curseur : 1, très facile ; 4, conversation complète ; 6, des phrases courtes ; 8, quelques mots ; 10, effort maximal.';
   const INFOS = {
-    effort: 'L\'effort perçu note l\'intensité de la séance, de 1 (très facile) à 10 (maximal) : une sortie facile reste dans le vert, un fractionné intense va vers le rouge. La description sous le curseur aide à choisir.',
+    effort: 'L\'effort perçu note l\'intensité de la séance, de 1 (très facile) à 10 (maximal) : plus le curseur va loin, plus l\'effort a été dur. La description sous le curseur aide à choisir.',
     sensations: 'Les sensations sont indépendantes de l\'effort : on peut se sentir très bien sur une séance difficile, ou mal sur une séance facile.'
   };
   // « i » : un petit picto dessiné, sans cadre, collé au titre ; il ouvre l'explication (confirmation du site).
@@ -614,7 +616,8 @@
     const choix = {}, cur = f.querySelector('.cal-curseur');
     f.querySelectorAll('[data-groupe]').forEach(g => { const on = g.querySelector('[aria-pressed="true"]'); choix[g.dataset.groupe] = on ? on.dataset.val : null; });
     const note = () => (cur.dataset.vide ? null : Number(cur.value));
-    const majRessenti = () => { f.querySelector('.cal-ressenti-lib').innerHTML = ligneRessenti(note(), duree()); cur.classList.toggle('is-vide', !note()); };
+    const majRessenti = () => { f.querySelector('.cal-ressenti-lib').innerHTML = ligneRessenti(note(), duree()) || AIDE_EFFORT; cur.classList.toggle('is-vide', !note()); cur.style.setProperty('--pos', note() ? ((note() - 1) / 9 * 100) + '%' : '0%'); };
+    majRessenti();
     cur.addEventListener('input', () => { delete cur.dataset.vide; majRessenti(); });
     f.addEventListener('click', e => {
       const i = e.target.closest('[data-info]');
@@ -864,7 +867,7 @@
     const champDate = '<label class="cal-champ"><span>Date</span><input class="mrt-champ" type="date" name="date" value="' + esc(s ? s.date : opts.date) + '"></label>';
     const champNom = '<label class="cal-champ"><span>Séance</span><select class="mrt-champ" name="nom"></select></label>';
     const champPrecisions = '<label class="cal-champ"><span>Précisions</span><input class="mrt-champ" name="detail" maxlength="80" placeholder="ex. 8 x 1 min en côte" value="' + esc(lu.detail) + '"></label>';
-    const champsPrevu = '<label class="cal-champ"><span>Description</span><textarea class="mrt-champ" name="description" maxlength="800" rows="4" placeholder="1. 20 min d\'échauffement&#10;2. 3 x 12 min à allure semi, 5 min de récupération&#10;3. 5 min de retour au calme">' + esc(s && s.description ? s.description : '') + '</textarea><small class="cal-compteur">' + (s && s.description ? s.description.length : 0) + '/800</small></label>' +
+    const champsPrevu = '<label class="cal-champ"><span>Description</span><textarea class="mrt-champ" name="description" maxlength="800" rows="4" placeholder="Le détail de la séance, si besoin">' + esc(s && s.description ? s.description : '') + '</textarea><small class="cal-compteur">' + (s && s.description ? s.description.length : 0) + '/800</small></label>' +
       '<div class="cal-champs3"><label class="cal-champ"><span>Durée</span><input class="mrt-champ" name="duree" ' + window.mrtFormat.ATTR_DUREE + ' value="' + esc(s && s.duree_s != null ? window.mrtFormat.duree(s.duree_s) : '') + '"></label>' +
       '<label class="cal-champ cal-seul-course"><span>Distance (km)</span><input class="mrt-champ" name="distance" inputmode="decimal" value="' + esc(s && s.distance_km != null ? String(s.distance_km).replace('.', ',') : '') + '"></label>' +
       '<label class="cal-champ cal-seul-course"><span>D+ (m)</span><input class="mrt-champ" name="denivele" inputmode="numeric" value="' + esc(s && s.denivele_m != null ? s.denivele_m : '') + '"></label></div>';
@@ -886,6 +889,32 @@
         '<div class="cal-prevu-lecture">' + carte + '</div></details>';
     };
     const jourDe = d => F.date(d, { semaine: true, annee: false });
+    // Audit, lot 5c : une séance existante (hors IA) s'ouvre en lecture ; ✎ passe à la saisie. Le nom et ses précisions, le type et le jour,
+    // « Faite » ou « À faire », les chiffres entre deux filets, puis la description, le ressenti (l'effort expliqué), le commentaire et l'analyse.
+    const lire = !!(s && !verrou);
+    const vueLecture = () => {
+      const r = reel(s), course = !sansDistance(s.type), nv = s.faite ? niveauRessenti(s.ressenti) : null;
+      const chiffre = (lib, val) => '<div><dt>' + lib + '</dt><dd>' + val + '</dd></div>';
+      const al = course && s.type === 'run' ? allure(r.duree_s, Number(r.distance_km)) : '';
+      const chiffres = (r.duree_s ? chiffre('Durée', window.mrtFormat.duree(r.duree_s)) : '') + (course && Number(r.distance_km) > 0 ? chiffre('Distance', esc(String(r.distance_km).replace('.', ',')) + ' km') : '') +
+        (course && Number(r.denivele_m) > 0 ? chiffre('D+', esc(r.denivele_m) + ' m') : '') + (al ? chiffre('Allure', al) : '') + (s.intensite ? chiffre('Intensité', traits(s.intensite) + esc(INTENSITES[s.intensite] || '')) : '') +
+        (s.faite && s.fc_moyenne ? chiffre('FC moyenne', esc(s.fc_moyenne) + ' bpm') : '');
+      const bloc = (titre, corps) => '<section class="cal-lire-bloc"><h3 class="cal-lire-titre">' + titre + '</h3>' + corps + '</section>';
+      const ligne = (lib, val) => '<div class="cal-lire-ligne"><span class="cal-lire-lib">' + lib + '</span><span class="cal-lire-val">' + val + '</span></div>';
+      const sens = s.faite && s.sensations ? SENSATIONS.find(x => x[0] === Number(s.sensations)) : null;
+      const ressenti = (nv ? ligne('Effort perçu', '<span class="cal-jauge"><b style="width:' + (s.ressenti * 10) + '%"></b></span>' + esc(s.ressenti + '/10 · ' + nv[1])) +
+          '<p class="cal-lire-aide">' + esc(nv[2].charAt(0).toUpperCase() + nv[2].slice(1)) + '.' + (charge(s.ressenti, r.duree_s) ? ' Charge : ' + charge(s.ressenti, r.duree_s) + ' UA.' : '') + '</p>' : '') +
+        (sens ? ligne('Sensations', '<span class="cal-lire-visage">' + visage(sens[2]) + '</span>' + esc(sens[1])) : '') +
+        (s.faite && s.douleur ? ligne('Douleur', esc((DOULEURS[s.douleur] || '') + (s.douleur_ou ? ' · ' + s.douleur_ou : ''))) : '');
+      return '<div class="cal-lire-tete"><h2 class="cal-lire-nom">' + esc(lu.nom) + (lu.detail ? ' · ' + esc(lu.detail) : '') + '</h2>' +
+        '<p class="cal-lire-sous">' + esc((TYPES[s.type] || '') + ' · ' + F.date(s.date, { semaine: true })) + '</p>' +
+        '<p class="cal-lire-statut' + (s.faite ? ' is-faite' : '') + '">' + (s.faite ? '<i aria-hidden="true">✓</i>Faite' : 'À faire') + '</p></div>' +
+        (chiffres ? '<dl class="cal-lire-chiffres">' + chiffres + '</dl>' : '') +
+        (s.description ? bloc('Description', /\n/.test(s.description.trim()) ? etapes(s.description) : '<p class="cal-lire-txt">' + esc(s.description.trim()) + '</p>') : '') + (ressenti ? bloc('Ressenti', ressenti) : '') +
+        (s.commentaire ? bloc('Commentaire', '<p class="cal-lire-txt">' + esc(s.commentaire) + '</p>') : '') +
+        (s.analyse_ia ? bloc('Analyse de MyRunTools', '<p class="cal-lire-txt">' + esc(s.analyse_ia) + '</p>') : '');
+    };
+    const crayon = '<button type="button" class="mrt-rond" data-act="modifier" aria-label="Modifier la séance" title="Modifier la séance">' + window.mrtIcone.crayon + '</button>';
     // Une seule bascule « Faite / À faire », en tête de la fenêtre, à l'ajout comme à la modification (design, § 1 ; audit, lot 2b).
     const bascule = faite => '<div class="cal-quand cal-pastilles" role="group" aria-label="Faite ou à faire"><button type="button" class="mrt-pastille" data-quand="passee"' +
       (faite === null ? '' : ' aria-pressed="' + faite + '"') + '>Faite</button><button type="button" class="mrt-pastille" data-quand="avenir"' + (faite === null ? '' : ' aria-pressed="' + !faite + '"') + '>À faire</button></div>';
@@ -902,17 +931,18 @@
     const champs = verrou ? enTete() + '<div class="cal-ia-corps">' + lecture() + '<div class="cal-prevu-champs" hidden>' + champNom + champPrecisions + champsPrevu + champIntensite + '</div>' +
         retourHtml(s, s.faite ? { enTete: true } : { cachee: true }) + bas + '</div>'
       // Ajout : « Faite » (séance passée : le réalisé seulement, saisi une fois) ou « À faire » (séance à venir : le prévu) ; présélectionné d'après la date. Modification : tout, comme avant.
-      : bascule(s ? !!s.faite : null) +
-        '<div class="cal-champs2">' + champDate + champNom + '</div>' + champPrecisions + (s ? champsPrevu : '<div class="cal-prevu-bloc">' + champsPrevu + '</div>') + champIntensite + retourHtml(s) + bas;
+      : (lire ? '<div class="cal-lire">' + (dans ? '<div class="cal-lire-act">' + crayon + '</div>' : '') + vueLecture() + '</div>' : '') +
+        '<div class="cal-saisie"' + (lire ? ' hidden' : '') + '>' + bascule(s ? !!s.faite : null) +
+        '<div class="cal-champs2">' + champDate + champNom + '</div>' + champPrecisions + (s ? champsPrevu : '<div class="cal-prevu-bloc">' + champsPrevu + '</div>') + champIntensite + retourHtml(s) + '</div>' + bas;
     // Partout la croix en haut et l'action principale collée en bas (§ 5.5, 20 et 27) ; dans une feuille (Nutrition, En un coup d'œil), la croix est celle de la feuille.
     let v;
     if (dans) {
       dans.innerHTML = '<form class="cal-seance cal-ecran' + (verrou ? ' cal-seance-ia' : '') + '" novalidate><p class="cal-msg" role="alert"></p>' + champs +
-        '<div class="mc-pied">' + principal + '</div></form>';
+        '<div class="mc-pied"' + (lire ? ' hidden' : '') + '>' + principal + '</div></form>';
       v = { querySelector: q => dans.querySelector(q), fermer: () => opts.apres && opts.apres() };
     } else {
-      v = fenetre('<form novalidate' + (verrou ? ' class="cal-seance-ia"' : '') + '><div class="cal-barre"><span></span><button type="button" class="mrt-rond is-fermer" data-act="annuler" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>' +
-        titreFenetre(s ? '' : 'Ajouter une séance') + champs + '<div class="cal-pied">' + principal + '</div></form>', 'cal-seance');
+      v = fenetre('<form novalidate' + (verrou ? ' class="cal-seance-ia"' : '') + '><div class="cal-barre"><span>' + (lire ? crayon : '') + '</span><button type="button" class="mrt-rond is-fermer" data-act="annuler" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>' +
+        titreFenetre(s ? '' : 'Ajouter une séance') + champs + '<div class="cal-pied"' + (lire ? ' hidden' : '') + '>' + principal + '</div></form>', 'cal-seance');
     }
     const f = v.querySelector('form'), msg = v.querySelector('.cal-msg'), retour = brancherRetour(f, () => { const d = hms(f.duree_reelle.value) != null ? hms(f.duree_reelle.value) : hms(f.duree.value); return Number.isInteger(d) ? d : null; });
     // Le choix de séance : la liste des courses, puis Renforcement ; un nom libre d'avant la liste reste proposé tel quel (avec son type).
@@ -980,6 +1010,13 @@
     const saisieDepart = etatSaisie();
     if (!dans) { v.garde = () => etatSaisie() !== saisieDepart; v.querySelector('[data-act="annuler"]').addEventListener('click', () => v.demander()); }
     else dans.garde = () => f.isConnected && etatSaisie() !== saisieDepart; // la feuille de Ma nutrition le demande avant de fermer
+    // ✎ (lecture) : la saisie et « Enregistrer » prennent sa place ; le crayon disparaît.
+    if (lire) v.querySelector('[data-act="modifier"]').addEventListener('click', () => {
+      const lec = f.querySelector('.cal-lire'); if (lec) lec.hidden = true;
+      f.querySelector('.cal-saisie').hidden = false;
+      v.querySelector('[data-act="modifier"]').hidden = true;
+      const pied = v.querySelector('.cal-pied, .mc-pied'); if (pied) pied.hidden = false;
+    });
     // Associer, Dissocier, Voir sur Strava (Mes stats, § 6.1) ; l'encart « Ta séance sur Strava » (§ 5.5, 25).
     if (s && window.mrtAssociation) window.mrtAssociation.fenetre(f, ctx, s, () => v.fermer());
     // ✎ Déplacer la séance de l'IA (22) : la date à la place de la ligne du jour, le reste estompé et inactif. ✓ : une séance à faire se déplace
