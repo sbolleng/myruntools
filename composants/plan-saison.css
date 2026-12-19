@@ -245,3 +245,45 @@
 
 /* Téléphone : liens de Mon plan à 2 rem touchables (audit du 1er déc. 2026). */
 @media (max-width: 600px) { .ps-titre a { display: inline-block; padding-block: 0.4rem; margin-block: -0.4rem; } }
+
+/* ===== Audit, lot 6b (spécification Préparation, § 5.1 bis) : ✎ et ⋯, le fil du plan, le graphique de la sortie longue, le détail d'une semaine ===== */
+.ps-ronds { display: inline-flex; align-items: center; gap: 0.5rem; }
+.ps-fil { margin: 0; font-size: var(--t-second); font-weight: 600; line-height: 1.5; color: var(--text); }
+.ps-graphe { margin-top: 1.2rem; }
+.ps-g-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; }
+.ps-g-tete .ps-libelle { margin: 0; }
+.ps-g-max { font-size: var(--t-petit); color: var(--muted); }
+.ps-g-cols { display: flex; align-items: stretch; gap: 3px; margin-top: 0.5rem; }
+.ps-g-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 0.25rem; padding: 0.2rem 0 0; background: none; border: 0; border-radius: 4px; cursor: pointer; color: var(--text); }
+.ps-g-zone { position: relative; display: block; height: 7rem; border-bottom: 1px solid var(--border); }
+.ps-g-prevue, .ps-g-faite { position: absolute; left: 12%; right: 12%; bottom: 0; border-radius: 3px 3px 0 0; }
+.ps-g-prevue { border: 1.5px solid var(--ph, var(--muted)); border-bottom: 0; }
+.ps-g-faite { background: var(--ph, var(--muted)); }
+.ps-g-col.ph-base { --ph: var(--ph-base); }
+.ps-g-col.ph-developpement { --ph: var(--ph-developpement); }
+.ps-g-col.ph-affutage { --ph: var(--ph-affutage); }
+.ps-g-col.ph-deload { --ph: var(--ph-deload); }
+.ps-g-col.ph-recuperation { --ph: var(--ph-recuperation); }
+.ps-g-col.is-courante .ps-g-zone::before { content: ''; position: absolute; inset: -0.2rem auto 0 50%; border-left: 1px dashed var(--accent); }
+.ps-g-col.is-choisie { background: var(--case); }
+.ps-g-col:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (hover: hover) { .ps-g-col:hover { background: var(--case); } }
+.ps-g-rep { display: flex; justify-content: center; min-height: 0.9rem; color: var(--muted); }
+.ps-g-c { display: inline-flex; }
+.ps-g-c .mrt-ico { width: 0.8rem; height: 0.8rem; }
+.ps-g-c.r-objectif { color: var(--accent); }
+.ps-g-c.r-preparatoire, .ps-g-c.r-plaisir { color: var(--text); }
+.ps-g-bornes { display: flex; justify-content: space-between; margin-top: 0.2rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.ps-g-legende { display: flex; align-items: center; gap: 0.4rem; margin: 0.5rem 0 0; font-size: var(--t-petit); color: var(--muted); }
+.ps-g-l-faite, .ps-g-l-prevue { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; }
+.ps-g-l-faite { background: var(--muted); }
+.ps-g-l-prevue { margin-left: 0.6rem; border: 1.5px solid var(--muted); }
+.ps-detail { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--border); }
+.ps-detail-t { margin: 0; font-size: var(--t-texte); font-weight: 600; color: var(--text); }
+.ps-detail-ph.ph-base { color: var(--ph-base); }
+.ps-detail-ph.ph-developpement { color: var(--ph-developpement); }
+.ps-detail-ph.ph-affutage { color: var(--ph-affutage); }
+.ps-detail-ph.ph-deload { color: var(--ph-deload); }
+.ps-detail-r { margin: 0.35rem 0 0; font-size: var(--t-second); line-height: 1.5; color: var(--muted); }
+.ps-detail-sl { margin: 0.35rem 0 0.6rem; font-size: var(--t-second); color: var(--text); }
+.ps-vers-cal-l { margin: 1.2rem 0 0; text-align: right; }

@@ -244,11 +244,11 @@ module.exports = {
     await o.ctx.close();
     // « 1er » dans Mon plan (Trail de la Forêt, 1er juillet) ; « + » d'une séance : le petit rond commun, dessiné ; aucune fenêtre du navigateur.
     o = await ouvrir(nav, 'preparation.html', 1200, db, {}, PARIS);
-    await o.p.waitForSelector('.ps-frise-defile');
+    await o.p.waitForSelector('.ps-graphe');
     const natif = []; o.p.on('dialog', d => { natif.push(d.message()); d.dismiss(); });
-    pb.push(egal([true, true], await o.p.evaluate(() => { const t = [...document.querySelectorAll('.ps-sem-d')].map(e => e.textContent);
-      return [t.length > 0 && t.every(x => /^\d\d\/\d\d$/.test(x)), [...document.querySelectorAll('.cal-plus')].every(b => b.classList.contains('mrt-rond') && b.classList.contains('is-petit') && !!b.querySelector('svg'))]; }),
-      'Mon plan, frise : la date de chaque semaine en JJ/MM ; « + » en petit rond commun dessiné'));
+    pb.push(egal([true, true], await o.p.evaluate(() => { const t = document.querySelector('.ps-g-bornes span').textContent;
+      return [/^(1er|\d{1,2}) [a-zéû]+\.?$/.test(t), [...document.querySelectorAll('.cal-plus')].every(b => b.classList.contains('mrt-rond') && b.classList.contains('is-petit') && !!b.querySelector('svg'))]; }),
+      'Mon plan, graphique : le début de la préparation en « 16 nov. » ; « + » en petit rond commun dessiné'));
     await o.ctx.close();
     o = await ouvrir(nav, 'course.html?id=' + id(3), 1200, db, {}, PARIS);
     await o.p.waitForSelector('.mc-panneau .pc-titre');
@@ -440,7 +440,7 @@ module.exports = {
     const pb = [];
     // mrt-strava : le bouton officiel « Connect with Strava » (design, § 11, exceptions), le seul admis hors du panneau.
     const COMMUNS = /\bmrt-(btn|rond|lien|pastille|choix|tri|gear|barre-cap|tab|menu-l|strava)\b/;
-    const AUTRES = /\b(pref-tete|mg-titre|mg-pt|fc-bloc-titre|cal-carte-txt|cal-se-txt|cal-m2-txt|cal-m2-course|cal-v-course|cal-v-rdv|cal-voisin|ob-carte|ps-sem|ps-choix|ps-ligne-q|is-precedente|is-suivante|ob-ins|pc-lieu|nu-ligne|nu-aliment|cal-info|cal-a-j|cal-y-j|ac-course|mt-tuile)\b/;
+    const AUTRES = /\b(pref-tete|mg-titre|mg-pt|fc-bloc-titre|cal-carte-txt|cal-se-txt|cal-m2-txt|cal-m2-course|cal-v-course|cal-v-rdv|cal-voisin|ob-carte|ps-g-col|ps-choix|ps-ligne-q|is-precedente|is-suivante|ob-ins|pc-lieu|nu-ligne|nu-aliment|cal-info|cal-a-j|cal-y-j|ac-course|mt-tuile)\b/;
     const releve = p => p.evaluate(([c, a]) => {
       const COM = new RegExp(c), AUT = new RegExp(a);
       const vis = e => { const r = e.getBoundingClientRect(), st = getComputedStyle(e); return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.opacity !== '0'; };
