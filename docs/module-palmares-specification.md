@@ -1,6 +1,6 @@
 # Palmarès · spécification fonctionnelle
 
-Version 1.38 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 3 : invitation discrète sous le tableau, indice de défilement au bord droit ; palmarès vide, la phrase et « + Course » seuls.
+Version 1.39 · 19 décembre 2026 · [Retour au sommaire](README.md) · Progression : l'étiquette sous chaque point suit la mesure choisie (allure, temps ou allure-effort).
 
 ## 1. Objet
 
@@ -236,7 +236,7 @@ Ligne (12) : elle relie les points dans l'ordre des dates. Téléphone : même o
 | 8 | Pente de la tendance | ↗ 24 s /km plus rapide par an · ↗ 4 min 13 s plus rapide par an | Au bout du titre | Chiffre en Space Mono ; Accent quand on va plus vite, Texte discret sinon ; mêmes conditions que la tendance (5) ; « stable » sous 1 s par an |
 | 9 | Quadrillage | — | Derrière les points | Une ligne fine (Bordure) par graduation |
 | 10 | Bulle | 5:24 /km · Semi-marathon de Sète… | Au-dessus du point | Survol (souris), toucher ou clavier ; cadre Surface ; une seule à la fois ; « D+ non renseigné » quand c'est le cas |
-| 11 | Étiquette | 00:49:18 | Sous le point, centrée (alignée sur le point aux deux bords) | Le temps réalisé, comme dans la colonne Temps ; Space Mono 0,7 rem, Texte discret, liseré de la couleur du cadre (lisible sur la ligne) ; masquées sur téléphone et au-delà de 20 points (la bulle prend le relais) |
+| 11 | Étiquette | 4:55 | Sous le point, centrée (alignée sur le point aux deux bords) | La mesure choisie (13) : l'allure ou l'allure-effort en m:ss, le temps comme dans la colonne Temps ; Space Mono 0,7 rem, Texte discret, liseré de la couleur du cadre (lisible sur la ligne) ; masquées sur téléphone et au-delà de 20 points (la bulle prend le relais) |
 | 12 | Ligne | — | D'un point à l'autre | Relie les points dans l'ordre des dates ; fine (1 px), Texte discret estompé, derrière les points |
 | 13 | Sélecteur de mesure | Allure moyenne · Temps · Allure-effort | Sous le titre, 1 rem d'air avant l'axe | Pastilles communes, comme le choix de la vue du Calendrier ; la pastille choisie pleine, en Accent ; « Allure moyenne » par défaut ; le choix est retenu sur l'appareil |
 
@@ -297,8 +297,8 @@ Résultats attendus (sauf mention contraire, regroupement désactivé) :
 - Ajouter une course « Biscatrail » sans parcours : elle s'affiche « Biscatrail » ; avec le parcours « Le 18 km » : « Biscatrail · Le 18 km ».
 - Téléphone : la fiche tient dans la largeur de l'écran ; la croix reste visible quand on fait défiler ; « Enregistrer » en bas de la fiche, pleine largeur.
 - Tableau : titre « Résultats » en haut du cadre ; « DATE » à la même hauteur que « ALLURE », première ligne du titre « ALLURE MOYENNE ».
-- **Progression**, données ci-dessus, sans filtre : bloc fixe « Progression », sans chevron ; pastille « Allure moyenne » pleine ; 7 points, allures 5:08 (Montauban 2025), 6:00 (Épicurienne), 5:24 (Sète), 6:35 (Biscatrail), 7:18 (Forez), 4:55 (Montauban 2026), 5:30 (San Sebastián) ; axe « MIN / KM » de 4:30 à 7:30 ; 🥇 sur Montauban 2026 et Sète ; étiquettes 00:51:46, 01:04:24, 01:53:12, 02:02:30, 03:00:23, 00:49:18, 01:56:05 ; une ligne relie les 7 points ; pas de tendance (plusieurs formats) ; le graphique est sous le tableau.
-- Pastille « Temps » : axe « TEMPS », graduations 0:30 à 3:30 toutes les 30 min ; bulle de Sète « 01:53:12 ». Pastille « Allure-effort » : axe « MIN / KM-EFFORT » de 4:30 à 6:00 ; allures-effort 5:00, 5:04, 5:18, 5:39, 5:24, 4:49, 5:30 (San Sebastián, « D+ non renseigné » dans la bulle). Page rechargée : la dernière pastille choisie l'est toujours.
+- **Progression**, données ci-dessus, sans filtre : bloc fixe « Progression », sans chevron ; pastille « Allure moyenne » pleine ; 7 points, allures 5:08 (Montauban 2025), 6:00 (Épicurienne), 5:24 (Sète), 6:35 (Biscatrail), 7:18 (Forez), 4:55 (Montauban 2026), 5:30 (San Sebastián) ; axe « MIN / KM » de 4:30 à 7:30 ; 🥇 sur Montauban 2026 et Sète ; étiquettes 5:08, 6:00, 5:24, 6:35, 7:18, 4:55, 5:30 ; une ligne relie les 7 points ; pas de tendance (plusieurs formats) ; le graphique est sous le tableau.
+- Pastille « Temps » : axe « TEMPS », graduations 0:30 à 3:30 toutes les 30 min ; bulle de Sète « 01:53:12 » ; étiquettes 00:51:46, 01:04:24, 01:53:12, 02:02:30, 03:00:23, 00:49:18, 01:56:05. Pastille « Allure-effort » : axe « MIN / KM-EFFORT » de 4:30 à 6:00 ; allures-effort 5:00, 5:04, 5:18, 5:39, 5:24, 4:49, 5:30, reprises en étiquettes (San Sebastián, « D+ non renseigné » dans la bulle). Page rechargée : la dernière pastille choisie l'est toujours.
 - Progression, filtre Trail : 3 points (Épicurienne, Biscatrail, Forez) ; pas de tendance (Trail découverte et Trail court).
 - Progression, la course « Test » ajoutée (1er oct. 2026, 10 km, 10,0 km, 00:45:00, 4:30 /km, D+ vide), filtre format 10 km : 3 points (5:08, 4:55, 4:30) ; droite de tendance ; « ↗ 24 s /km plus rapide par an », en Accent ; pastille Temps : « ↗ 4 min 13 s plus rapide par an » ; pastille Allure-effort : « ↗ 19 s /km-effort plus rapide par an ».
 - Progression, filtre format 10 km : 2 points, pas de tendance.
