@@ -103,7 +103,6 @@ Dans l'ordre :
 
 - [ ] **n° 32 · Menu et En un coup d'œil**
   - En un coup d'œil repensé, en ligne : retour de la testeuse sur la page · **En attente**.
-  - **Calendrier le plus tôt possible dans le menu** : pour ton compte seulement (« Réorganiser ») ou aussi pour les nouveaux comptes ? · **À toi**.
   - **Revoir le tuto et le pas à pas de la première arrivée** : tu as l'idée, à me la donner · **À toi** (lien avec le n° 23).
 - [ ] **n° 23 · Pas à pas ludique** à la place de « Premiers pas » et « Découvrir » : les courses, la saison, le plan, le calendrier, puis « plus loin » (Ma nutrition, Mon palmarès, Mes stats), une étape à la fois, cochée par le geste réel ; plan de page d'abord · **À moi**.
 
