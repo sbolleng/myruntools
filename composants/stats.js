@@ -101,7 +101,7 @@
     const avecAllure = mois.filter(m => m.allure != null).map(m => [indexMois(m.mois), m.allure]);
     const tend = tendance(avecAllure);
 
-    // Meilleurs temps (§ 3.1) : traces des séances de course et de trail de la période.
+    // Meilleurs tronçons (§ 3.1) : traces des séances de course et de trail de la période.
     const meilleurs = [];
     MEILLEURS.forEach(([cle, nom, km]) => {
       let mieux = null;
@@ -183,7 +183,7 @@
   const lienProfil = t => '<p class="st-vide">' + t + ' <button type="button" class="mrt-lien" data-profil>Mon profil</button></p>';
 
   function htmlTableaux(r) {
-    const meilleurs = carte('st-meilleurs', 'Meilleurs temps', r.meilleurs.length ? tableau(['Distance', 'Temps', 'Allure', 'Date', 'Séance'], r.meilleurs.map(m => [esc(m.nom), temps(m.temps), allure(m.allure) + ' /km',
+    const meilleurs = carte('st-meilleurs', 'Meilleurs tronçons', r.meilleurs.length ? tableau(['Distance', 'Temps', 'Allure', 'Date', 'Séance'], r.meilleurs.map(m => [esc(m.nom), temps(m.temps), allure(m.allure) + ' /km',
       F().date(m.date), esc(m.seance) + (m.dist ? '<span class="st-sous">' + virgule(m.dist, 1) + ' km' + (m.dplus ? ' · ' + nombre(m.dplus) + ' m D+' : '') + '</span>' : '')]))
       : '<p class="st-vide">Pas encore de meilleur temps : importe tes activités.</p>');
     const estimes = carte('st-estimes', 'Temps estimés', r.estimes ? tableau(['Distance', 'Temps', 'Allure'], r.estimes.lignes.map(l => [l.nom, temps(l.temps), allure(l.allure) + ' /km'])) +

@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : un groupe par fonction, tiré du jeu d'essai de la spécification.
-const { chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
+const { modifier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
 
 module.exports = {
   // Spécification du Calendrier, § 10 : vue Année (la grille ; bouton « Plan » : barres aux couleurs des phases).
@@ -284,6 +284,22 @@ module.exports = {
     pb.push(egal(id(1), await p.evaluate(() => history.state && history.state.mrtCourse), 'course touchée : sa page en modale'));
     pb.push(egal([], erreurs, 'Mois : erreurs JavaScript'));
     await ctx.close();
+    // Audit, lot 5c : une séance faite s'ouvre en lecture ; l'effort perçu y est expliqué ; ✎ passe à la saisie (curseur à 4).
+    {
+      const dL = copie();
+      dL.seances.push({ id: 'se-l', utilisateur: moi, date: '2026-10-19', type: 'run', libelle: 'Footing : en endurance', faite: true, duree_s: 2700, distance_km: 8, intensite: 'facile', ressenti: 4, sensations: 2, douleur: 'aucune', commentaire: 'Bonnes jambes.', origine: 'saisie', etat: 'acceptee', course: null });
+      const o = await ouvrir(nav, 'calendrier.html#semaines', 1200, dL, {}, PARIS);
+      await o.p.click('[data-edit="se-l"]'); await o.p.waitForSelector('.cal-seance .cal-lire');
+      const txt = q => o.p.evaluate(q => [...document.querySelectorAll(q)].map(e => e.textContent.replace(/\s+/g, ' ').trim()), q);
+      pb.push(egal({ nom: ['Footing · en endurance'], sous: ['Course à pied · lun. 19 oct. 2026'], statut: ['✓Faite'], chiffres: ['Durée', 'Distance', 'Allure', 'Intensité'],
+        blocs: ['Ressenti', 'Commentaire'], aide: ['Allure confortable, conversation complète sans essoufflement. Charge : 180 UA.'] },
+        { nom: await txt('.cal-lire-nom'), sous: await txt('.cal-lire-sous'), statut: await txt('.cal-lire-statut'), chiffres: await txt('.cal-lire-chiffres dt'), blocs: await txt('.cal-lire-titre'), aide: await txt('.cal-lire-aide') },
+        'séance faite : en lecture, nom, type et jour, Faite, chiffres, ressenti avec l\'effort expliqué, commentaire'));
+      await o.p.click('[data-act="modifier"]');
+      pb.push(egal([false, true, '4'], await o.p.evaluate(() => [document.querySelector('.cal-lire').getClientRects().length > 0, document.querySelector('.cal-pied').getClientRects().length > 0, document.querySelector('[name="ressenti"]').value]),
+        '✎ : la saisie et « Enregistrer » à la place de la lecture'));
+      await o.ctx.close();
+    }
     // Fenêtre d'une séance de l'IA (Préparation, § 5.5, 20 à 31) : prévu en lecture, ✎ Déplacer, bouton du bas « Marquer comme faite » ;
     // séance faite rouverte : « Faite » dans l'en-tête, prévu replié, zones Ressenti, Réalisé (durée, distance, D+, FC, allure), Commentaire.
     {
@@ -443,7 +459,7 @@ module.exports = {
     await p.waitForFunction(() => !document.querySelector('.cal-voile')); await pause();
     pb.push(egal([{ date: '2026-10-21', type: 'run', libelle: 'Endurance : 30 min' }, true], [(({ date, type, libelle }) => ({ date, type, libelle }))(d.seances[d.seances.length - 1]),
       (await lire(p)).seances.some(x => x[0] === '2026-10-21' && x[1] === 'Course à pied Endurance')], 'séance ajoutée : écriture, affichée au bon jour'));
-    await p.click('[data-edit="se-3"]');
+    await p.click('[data-edit="se-3"]'); await modifier(p);
     await p.selectOption('.cal-seance [name="nom"]', 'Renforcement'); await p.fill('.cal-seance [name="detail"]', 'Gainage 20 min');
     await p.click('.cal-seance button[type="submit"]');
     await p.waitForFunction(() => !document.querySelector('.cal-voile')); await pause();
