@@ -36,12 +36,6 @@ module.exports = {
     await p.click('[data-course="' + SEMI + '"]'); await p.waitForSelector('.mc-panneau .pc-titre');
     pb.push(egal([SEMI, 'Résultat'], [await p.evaluate(() => history.state && history.state.mrtCourse), (await resultat(p)).sur], 'Calendrier, vue Année : une course courue ouvre son résultat'));
     await ctx.close();
-    const accueil = copie(); accueil.preferences[0].accueil_blocs = ['derniere'];
-    ({ p, ctx } = await ouvrir(nav, 'index.html', 1200, accueil, {}, PARIS));
-    await p.click('[data-bloc="derniere"] .ob-ligne a'); await p.waitForSelector('.mc-panneau .pc-titre');
-    pb.push(egal(['Semi de San Sebastián', 'Résultat'], [(await p.textContent('.pc-titre')).trim(), (await resultat(p)).sur], 'En un coup d\'œil, Dernière course : son nom ouvre son résultat'));
-    await ctx.close();
-
     // N3 : sur téléphone (375 et 390 px), « Menu ▾ » à la place des onglets, sur toutes les pages (12 déc. 2026) : la liste des modules construits,
     // la page ouverte en Accent, dans l'écran ; l'engrenage à droite de la barre.
     for (const w of [375, 390]) for (const [pg, ici] of [['index.html', 'En un coup d\'œil'], ['palmares.html', 'Mon palmarès']]) {
@@ -112,11 +106,11 @@ module.exports = {
       '« Aujourd\'hui » ramène au mois en cours'));
     await ctx.close();
 
-    // N6 : engrenage dessiné, en Accent sur les Préférences seulement.
-    for (const [pg, attendu] of [['objectif.html', '--muted'], ['profil.html#reglages', '--accent']]) {
+    // N6 : la pastille aux initiales (audit, lot 5b ; l'engrenage avant), bordure en Accent sur Mon profil seulement.
+    for (const [pg, attendu] of [['objectif.html', '--border'], ['profil.html', '--accent']]) {
       ({ p, ctx } = await ouvrir(nav, pg, 1200, copie(), {}, PARIS));
-      pb.push(egal([true, '', await role(p, attendu)], [await p.evaluate(() => !!document.querySelector('.mrt-gear svg')), (await p.textContent('.mrt-gear')).trim(), await style(p, '.mrt-gear')],
-        pg + ' : engrenage dessiné, ' + (attendu === '--accent' ? 'en Accent' : 'discret')));
+      pb.push(egal(['EF', await role(p, attendu), 'Mon profil et réglages'], [(await p.textContent('.mrt-moi')).trim(), await p.evaluate(() => getComputedStyle(document.querySelector('.mrt-moi')).borderTopColor),
+        await p.getAttribute('.mrt-moi', 'aria-label')], pg + ' : pastille aux initiales, bordure ' + (attendu === '--accent' ? 'en Accent' : 'discrète')));
       await ctx.close();
     }
 
@@ -191,8 +185,8 @@ module.exports = {
     pb.push(egal(COMMUN, await champs(p), 'filtres du Palmarès : champs communs'));
     pb.push(egal(['Réduire les filtres', true], await p.evaluate(() => { const b = document.querySelector('.pv2-panel:not(.pv2-cols) .pv2-close'); return [b.getAttribute('aria-label'), b.classList.contains('mrt-rond')]; }), 'panneau des filtres : rond commun « Réduire »'));
     await ctx.close();
-    ({ p, ctx } = await ouvrir(nav, 'profil.html#reglages', 1200, copie(), {}, PARIS));
-    pb.push(egal(COMMUN, await champs(p), 'Préférences : champs communs'));
+    ({ p, ctx } = await ouvrir(nav, 'profil.html#partage', 1200, copie(), {}, PARIS));
+    pb.push(egal(COMMUN, await champs(p), 'Réglages (Partage) : champs communs'));
     await ctx.close();
     ({ p, ctx } = await ouvrir(nav, 'index.html', 1200, copie(), {}, PARIS));
     pb.push(egal(['Space Mono', 'Space Mono'], await p.evaluate(() => ['.mrt-stat-label', '.mrt-pf-lab b'].map(s => getComputedStyle(document.querySelector(s)).fontFamily.split(',')[0].replace(/"/g, ''))), 'en-tête : libellés et jours du profil en Space Mono'));
@@ -239,9 +233,8 @@ module.exports = {
     pb.push(egal(['400'], await o.p.evaluate(() => [...new Set([...document.querySelectorAll('th, .ob-lib')].map(e => getComputedStyle(e).fontWeight))]), 'en-têtes de colonnes en graisse normale'));
     // Lien d'action et crayon : zone de toucher de 2 rem au moins (marge invisible).
     await o.ctx.close();
-    o = await ouvrir(nav, 'profil.html#reglages', 390, db, {}, PARIS, { mobile: true });
-    await o.p.click('#bloc-menu .pref-reorg');
-    pb.push(egal(true, await o.p.evaluate(() => { const l = document.querySelector('.pref-defaut'); l.scrollIntoView({ block: 'center' }); const r = l.getBoundingClientRect();
+    o = await ouvrir(nav, 'profil.html', 390, db, {}, PARIS, { mobile: true });
+    pb.push(egal(true, await o.p.evaluate(() => { const l = document.querySelector('.mp-ancres a'); l.scrollIntoView({ block: 'center' }); const r = l.getBoundingClientRect();
       return document.elementFromPoint(r.left + r.width / 2, r.top - 5) === l && document.elementFromPoint(r.left + r.width / 2, r.bottom + 5) === l; }), 'lien d\'action : zone de toucher débordant de son texte'));
     await o.ctx.close();
     // « 1er » dans Mon plan (Trail de la Forêt, 1er juillet) ; « + » d'une séance : le petit rond commun, dessiné ; aucune fenêtre du navigateur.
@@ -300,9 +293,9 @@ module.exports = {
     }), 'écran tactile : ronds, petits ronds, cases et pastilles du Calendrier à 44 px touchables au moins'));
     await o.ctx.close();
     // Audit, lot 1 : un seul titre de cadre (0,85 rem, 600) ; dans les Préférences, une ligne de message vide ne prend aucune place.
-    o = await ouvrir(nav, 'profil.html#reglages', 390, db, {}, PARIS);
+    o = await ouvrir(nav, 'profil.html#bloc-theme', 390, db, {}, PARIS);
     await o.p.waitForSelector('#bloc-theme .pref-corps label');
-    pb.push(egal([['13.6px'], ['600'], 0], await o.p.evaluate(() => { const t = [...document.querySelectorAll('.mrt-section-titre')];
+    pb.push(egal([['13.6px'], ['600'], 0], await o.p.evaluate(() => { const t = [...document.querySelectorAll('.mrt-section-titre, .pref-tete')];
       return [[...new Set(t.map(e => getComputedStyle(e).fontSize))], [...new Set(t.map(e => getComputedStyle(e).fontWeight))], document.querySelector('#bloc-theme .pref-msg').getBoundingClientRect().height]; }),
       'titres de cadre en 0,85 rem, 600 ; message vide des Préférences sans hauteur'));
     await o.ctx.close();
@@ -442,7 +435,7 @@ module.exports = {
     const pb = [];
     // mrt-strava : le bouton officiel « Connect with Strava » (design, § 11, exceptions), le seul admis hors du panneau.
     const COMMUNS = /\bmrt-(btn|rond|lien|pastille|choix|tri|gear|barre-cap|tab|menu-l|strava)\b/;
-    const AUTRES = /\b(mg-titre|mg-pt|fc-bloc-titre|cal-carte-txt|cal-se-txt|cal-m2-txt|cal-m2-course|cal-v-course|cal-v-rdv|cal-voisin|ob-carte|ps-sem|ps-choix|ps-ligne-q|is-precedente|is-suivante|ob-ins|pc-lieu|nu-ligne|nu-aliment|cal-info|cal-a-j|cal-y-j|ac-course|mt-tuile)\b/;
+    const AUTRES = /\b(pref-tete|mg-titre|mg-pt|fc-bloc-titre|cal-carte-txt|cal-se-txt|cal-m2-txt|cal-m2-course|cal-v-course|cal-v-rdv|cal-voisin|ob-carte|ps-sem|ps-choix|ps-ligne-q|is-precedente|is-suivante|ob-ins|pc-lieu|nu-ligne|nu-aliment|cal-info|cal-a-j|cal-y-j|ac-course|mt-tuile)\b/;
     const releve = p => p.evaluate(([c, a]) => {
       const COM = new RegExp(c), AUT = new RegExp(a);
       const vis = e => { const r = e.getBoundingClientRect(), st = getComputedStyle(e); return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.opacity !== '0'; };

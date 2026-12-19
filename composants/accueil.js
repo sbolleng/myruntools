@@ -1,8 +1,8 @@
 // ===== Accueil : la page en un coup d'œil =====
 //
 // Décrit par docs/specification-generale.md (§ 5 bis) ; style : composants/accueil.css.
-// renderAccueil(el, courses, prefs) dessine Aujourd'hui (toujours en tête, Demain en dernière ligne), puis les blocs choisis
-// dans les Préférences (preferences.accueil_blocs, dans l'ordre ; vide : les blocs par défaut, mrtBlocsAccueil) :
+// renderAccueil(el, courses, prefs) dessine Aujourd'hui (toujours en tête, Demain en dernière ligne), puis les blocs (ordre fixe, audit, lot 5b :
+// mrtBlocsAffiches, Nutrition seulement si le module est activé) :
 // deux colonnes sur ordinateur (Aujourd'hui à gauche, les blocs à droite), une sur téléphone.
 (function () {
   const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -174,7 +174,7 @@
     if (!ids.includes('derniere') && der) l.push('<a class="mrt-lien" href="' + pageCourse(der) + '">Dernière course' + window.mrtIcone.droite + '</a>');
     const affiches = window.mrtModulesAffiches(prefs).map(m => m.nom);
     if (plusModules && window.mrtModules.some(m => m.page && m.defaut === false && !affiches.includes(m.nom)))
-      l.push('<a class="mrt-lien ac-plus-modules" href="profil.html#bloc-menu">Ajouter des modules' + window.mrtIcone.droite + '</a>');
+      l.push('<a class="mrt-lien ac-plus-modules" href="profil.html#bloc-modules">Ajouter des modules' + window.mrtIcone.droite + '</a>');
     return l.length ? '<p class="ac-liens">' + l.join('') + '</p>' : '';
   }
 
@@ -204,16 +204,16 @@
       etape(2, 'course', 'Ma première course', 'Une course à venir, ou déjà courue.', course, window.mrtIcone.plus + 'Course') + strava(nutrition) + '</ol></section>';
   };
 
-  // ----- Découvrir MyRunTools : chaque module, dans l'ordre où il sert, une phrase et sa case « Au menu » ; jusqu'à « J'ai compris » -----
+  // ----- Découvrir MyRunTools : chaque module, dans l'ordre où il sert, une phrase ; les options ont leur case « Au menu » ; jusqu'à « J'ai compris » -----
   // Affiché quand preferences.decouverte_vue vaut false (compte neuf) ; absent (colonne pas encore créée) : jamais.
   const DECOUVRIR = [
     ['Objectif', 'Le chemin vers ton cap, les courses à venir dans l\'ordre ; et toutes celles qui t\'intéressent, repérées ou déjà courues.'],
     ['Calendrier', 'Tes séances et tes courses, jour par jour.'],
-    ['Préparation', 'Ta préparation en phases, et des séances proposées.'],
-    null, // les options
     ['Palmarès', 'Tes résultats et ta progression.'],
-    ['Stats', 'Ta progression mois par mois, tes meilleurs temps et une analyse.'],
-    ['Nutrition', 'Ton besoin du jour et ton journal des repas.']
+    null, // les options, à activer (audit, lot 5b) : seules à avoir leur case « Au menu »
+    ['Préparation', 'Ta préparation en phases, et des séances proposées.'],
+    ['Nutrition', 'Ton besoin du jour et ton journal des repas.'],
+    ['Stats', 'Ta progression mois par mois, tes meilleurs temps et une analyse.']
   ];
   const decouverteAffichee = (prefs, nutrition) => !!nutrition && !nutrition.lectureSeule && !!prefs && prefs.decouverte_vue === false;
   const decouverte = prefs => {
@@ -222,7 +222,7 @@
       const m = window.mrtModules.find(x => x.nom === nom);
       if (!m) return '';
       return '<li><span class="ac-module"><b>' + esc(m.libelle || m.nom) + '</b><span>' + esc(aide) + '</span></span>' +
-        '<label class="ac-au-menu"><input type="checkbox" data-menu="' + esc(nom) + '"' + (affiches.includes(nom) ? ' checked' : '') + '> Au menu</label></li>';
+        (window.mrtOptions.includes(nom) ? '<label class="ac-au-menu"><input type="checkbox" data-menu="' + esc(nom) + '"' + (affiches.includes(nom) ? ' checked' : '') + '> Au menu</label>' : '') + '</li>';
     };
     return '<section class="ac-bloc ac-decouverte" data-bloc="decouverte"><h2 class="ac-titre"><span>Découvrir MyRunTools</span><button type="button" class="mrt-btn" data-compris>J\'ai compris</button></h2><ul>' +
       DECOUVRIR.map(x => (x ? ligne(x) : '</ul><p class="fc-libelle ac-options">Options</p><ul>')).join('') + '</ul></section>';

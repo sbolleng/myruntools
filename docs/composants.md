@@ -28,6 +28,6 @@ Dossier `composants/` : chaque composant a son fichier `.js` et sa feuille de st
 | `strategie` | « Proposer une stratégie » sur la page d'une course (Objectif, § 3.10) : contexte envoyé à l'IA, tronçons du tracé, actions à droite du titre de la stratégie (`actions(c)` : « Proposer une stratégie », ou le rond « Refaire avec l'IA » et « Mode course », § 3.11), proposition et « OK » ; chargé partout où s'ouvre la page d'une course |
 | `guide` | Guide (page `guide.html`, module facultatif en fin de menu : mise en page seulement) |
 | `profil` | Mon profil (page `profil.html`, partie Le coureur) et feuille commune de Mon plan et Nutrition |
-| `reglages` | Partie Réglages de Mon profil (`mrtReglages(cible, page)` : thème, ton, cap, menu, accueil, partage, compte ; l'ancienne page Préférences) |
+| `reglages` | Partie Réglages de Mon profil (`mrtReglages(cible, page)` ; l'ancienne page Préférences) : rubriques repliables `pref-rub` (ligne `pref-tete` : nom, valeur `pref-valeur`, chevron), groupes `pref-groupe` ; `mrtReglagesOuvrir(id)` déplie une rubrique ; pastille de l'en-tête : `mrt-moi` (en-tete.js) |
 | `courses` | Cartes de toutes les courses avec filtres (Statut dont Repérée, Ouvertes, Année) |
 | `graphique` | Graphiques dans le temps : difficulté d'Objectif, progression du Palmarès |

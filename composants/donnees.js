@@ -18,7 +18,7 @@
     { nom: 'Palmarès', libelle: 'Mon palmarès', page: 'palmares.html' },
     { nom: 'Stats', libelle: 'Mes stats', page: 'stats.html', defaut: false, aide: 'Ta progression mois par mois, tes meilleurs temps et une analyse.' } // facultatif
   ];
-  // Hors des onglets (audit, lot 4c) : Mon profil (l'engrenage ; une ligne de la liste du téléphone) et le Guide (liens « Comment MyRunTools… »,
+  // Hors des onglets (audit, lot 4c) : Mon profil (la pastille aux initiales, lot 5b ; une ligne de la liste du téléphone) et le Guide (liens « Comment MyRunTools… »,
   // pied de page, liste du téléphone). Une clé « Profil » ou « Guide » encore rangée dans un menu enregistré est ignorée.
   const PLAN = new Set(['option', 'confirmee']); // statuts de la page Objectif
   window.mrtModules = MODULES;
@@ -33,34 +33,21 @@
     { id: 'derniere', nom: 'Dernière course', masque: true },
     { id: 'pensebete', nom: 'Pense-bête', bientot: true }
   ];
-  // Blocs affichés, dans l'ordre choisi ; sans choix enregistré : ceux qui ne sont pas masqués par défaut.
-  // Un bloc « bientôt » n'apparaît qu'une fois construit, comme un module du menu : jamais de bloc vide sur la page.
-  window.mrtBlocsAffiches = prefs => {
-    const tous = window.mrtBlocsAccueil;
-    const choix = prefs && prefs.accueil_blocs;
-    const liste = !choix ? tous.filter(b => !b.masque) : choix.map(id => tous.find(b => b.id === id)).filter(Boolean);
-    return liste.filter(b => !b.bientot && (!b.module || modulesAffiches(prefs).some(m => m.nom === b.module)));
-  };
-  // Modules du menu, dans l'ordre choisi (rien d'enregistré : tout le catalogue), construits seulement : un module
-  // « bientôt » reste dans les Préférences et n'entre dans le menu qu'une fois construit.
-  const modulesAffiches = prefs => (prefs && prefs.modules && prefs.modules.length
-    ? prefs.modules.map(n => MODULES.find(m => m.nom === n)).filter(Boolean) : MODULES.filter(m => m.defaut !== false)).filter(m => m.page);
+  // Blocs affichés (audit, lot 5b : plus de choix des blocs) : l'ordre proposé, sans les blocs masqués ni « bientôt » ;
+  // Nutrition seulement si le module est activé. Un choix encore enregistré (preferences.accueil_blocs) est ignoré.
+  window.mrtBlocsAffiches = prefs => window.mrtBlocsAccueil.filter(b => !b.masque && !b.bientot && (!b.module || modulesAffiches(prefs).some(m => m.nom === b.module)));
+  // Modules du menu (audit, lot 5b) : l'ordre du catalogue, toujours ; le socle (sans « defaut: false ») est toujours là,
+  // les options (Mon plan, Ma nutrition, Mes stats) seulement si elles sont activées (leur clé dans preferences.modules).
+  // L'ordre enregistré et les modules du socle retirés d'un ancien menu ne comptent plus.
+  const OPTIONS = MODULES.filter(m => m.defaut === false).map(m => m.nom);
+  window.mrtOptions = OPTIONS;
+  const modulesAffiches = prefs => { const choix = new Set((prefs && prefs.modules) || []);
+    return MODULES.filter(m => m.page && (m.defaut !== false || choix.has(m.nom))); };
   window.mrtModulesAffiches = modulesAffiches;
-  // Liste à enregistrer (preferences.modules) pour ajouter un module au menu : à sa place du catalogue, derrière le dernier module
-  // précédent déjà affiché ; les modules « bientôt » restent en fin de liste, comme dans les Préférences.
-  window.mrtModulesAvec = (prefs, nom) => {
-    const noms = modulesAffiches(prefs).map(m => m.nom);
-    if (noms.includes(nom)) return noms.concat(MODULES.filter(m => !m.page).map(m => m.nom));
-    const i = MODULES.findIndex(m => m.nom === nom);
-    const avant = MODULES.slice(0, i).map(m => m.nom).filter(n => noms.includes(n));
-    const pos = avant.length ? noms.indexOf(avant[avant.length - 1]) + 1 : 0;
-    noms.splice(pos, 0, nom);
-    return noms.concat(MODULES.filter(m => !m.page).map(m => m.nom));
-  };
-  // Liste à enregistrer pour retirer un module du menu (bloc Découvrir d'En un coup d'œil).
-  window.mrtModulesSans = (prefs, nom) => modulesAffiches(prefs).map(m => m.nom).filter(n => n !== nom).concat(MODULES.filter(m => !m.page).map(m => m.nom));
-  // Page de démarrage : celle qui s'ouvre en arrivant sur le site, la seule avec le grand en-tête :
-  // le premier module construit du menu (par défaut En un coup d'œil).
+  // Liste à enregistrer (preferences.modules) pour activer ou retirer une option.
+  window.mrtModulesAvec = (prefs, nom) => { const noms = modulesAffiches(prefs).map(m => m.nom); return MODULES.map(m => m.nom).filter(n => n === nom || noms.includes(n)); };
+  window.mrtModulesSans = (prefs, nom) => modulesAffiches(prefs).map(m => m.nom).filter(n => n !== nom);
+  // Page de démarrage : celle qui s'ouvre en arrivant sur le site, la seule avec le grand en-tête : En un coup d'œil, premier du menu.
   window.mrtDemarrage = prefs => {
     const premier = modulesAffiches(prefs).find(m => m.page);
     return premier ? premier.page : 'index.html';
@@ -287,6 +274,8 @@
       const cfg = Object.assign(configEnTete(p, courses), { partage: !!proprietaire }), demarrage = window.mrtDemarrage(p);
       // Sans cap, sur son propre site : « Bienvenue, prénom » à la place de « Cap sur — » (prénom vide : « Bienvenue »).
       if (!cfg.objectif.nom && !proprietaire) cfg.bienvenue = ((session.profil && session.profil.prenom) || '').trim();
+      // Pastille de l'en-tête (audit, lot 5b) : les initiales du coureur (prénom, nom) ; sans nom, un pictogramme.
+      const pr = session.profil || {}; cfg.initiales = [pr.prenom, pr.nom].map(x => (x || '').trim().charAt(0)).join('').toUpperCase();
       ecrireCache({ cfg, demarrage });
       tracer(cfg, demarrage);
       document.documentElement.dataset.mrtDonnees = '1'; // en-tête tiré des données (et non de la copie gardée)
