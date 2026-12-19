@@ -261,8 +261,8 @@ async function sansSaut(nav, db, page, w, nom, opts) {
     egal(false, r.masquee, nom + ', page encore masquée'),
     egal(true, !!r.revelee && r.revelee.entete, nom + ', menu présent à l\'affichage'),
     egal(r.hautFinal, r.revelee && r.revelee.haut, nom + ', contenu déjà à sa place à l\'affichage'),
-    // Préférences charge ses listes de partage plus bas dans la page : seul le haut compte.
-    ...(page === 'preferences.html' ? [] : [egal(r.contenuFinal, r.revelee && r.revelee.contenu, nom + ', contenu complet à l\'affichage')]),
+    // Mon profil charge les listes du partage (Réglages) plus bas dans la page : seul le haut compte.
+    ...(/^profil\.html/.test(page) ? [] : [egal(r.contenuFinal, r.revelee && r.revelee.contenu, nom + ', contenu complet à l\'affichage')]),
     egal([], erreurs, nom + ', erreurs JavaScript')];
 }
 
@@ -353,7 +353,7 @@ function navigateur() {
 // Attente réelle (la base simulée répond hors de l'horloge de la page).
 const pause = () => new Promise(r => setTimeout(r, 400));
 // Une espace insécable (posée à l'affichage devant « ? : ; ! », design § 3) compte comme une espace.
-const sansInsecable = x => JSON.stringify(x).replace(/[\u00a0\u202f]/g, ' ');
+const sansInsecable = x => String(JSON.stringify(x)).replace(/[\u00a0\u202f]/g, ' ');
 const egal = (attendu, obtenu, quoi) => (sansInsecable(attendu) === sansInsecable(obtenu) ? null : quoi + ' : attendu ' + JSON.stringify(attendu) + ', obtenu ' + JSON.stringify(obtenu));
 const DOSSIER = __dirname; // dossier du banc : captures/ s'y range
 

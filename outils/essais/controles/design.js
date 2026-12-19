@@ -47,7 +47,7 @@ module.exports = {
     for (const w of [375, 390]) for (const [pg, ici] of [['index.html', 'En un coup d\'œil'], ['palmares.html', 'Mon palmarès']]) {
       ({ p, ctx } = await ouvrir(nav, pg, w, copie(), {}, PARIS));
       await p.click('.mrt-nav-menu');
-      pb.push(egal({ onglets: 0, liste: ['En un coup d\'œil', 'Ma saison', 'Calendrier', 'Mon palmarès', 'Mon profil', 'Ajouter des modules'], ici: [ici], accent: true, dedans: true, engrenage: true },
+      pb.push(egal({ onglets: 0, liste: ['En un coup d\'œil', 'Ma saison', 'Calendrier', 'Mon palmarès', 'Mon profil et réglages', 'Guide', 'Ajouter des modules', 'Se déconnecter'], ici: [ici], accent: true, dedans: true, engrenage: true },
         await p.evaluate(() => {
           const l = [...document.querySelectorAll('.mrt-nav-liste .mrt-menu-l')], on = l.filter(x => x.classList.contains('is-on')), r = document.querySelector('.mrt-nav-liste').getBoundingClientRect();
           const g = document.querySelector('.mrt-nav-tel .mrt-gear').getBoundingClientRect(), b = document.querySelector('.mrt-nav-menu').getBoundingClientRect();
@@ -113,7 +113,7 @@ module.exports = {
     await ctx.close();
 
     // N6 : engrenage dessiné, en Accent sur les Préférences seulement.
-    for (const [pg, attendu] of [['objectif.html', '--muted'], ['preferences.html', '--accent']]) {
+    for (const [pg, attendu] of [['objectif.html', '--muted'], ['profil.html#reglages', '--accent']]) {
       ({ p, ctx } = await ouvrir(nav, pg, 1200, copie(), {}, PARIS));
       pb.push(egal([true, '', await role(p, attendu)], [await p.evaluate(() => !!document.querySelector('.mrt-gear svg')), (await p.textContent('.mrt-gear')).trim(), await style(p, '.mrt-gear')],
         pg + ' : engrenage dessiné, ' + (attendu === '--accent' ? 'en Accent' : 'discret')));
@@ -191,7 +191,7 @@ module.exports = {
     pb.push(egal(COMMUN, await champs(p), 'filtres du Palmarès : champs communs'));
     pb.push(egal(['Réduire les filtres', true], await p.evaluate(() => { const b = document.querySelector('.pv2-panel:not(.pv2-cols) .pv2-close'); return [b.getAttribute('aria-label'), b.classList.contains('mrt-rond')]; }), 'panneau des filtres : rond commun « Réduire »'));
     await ctx.close();
-    ({ p, ctx } = await ouvrir(nav, 'preferences.html', 1200, copie(), {}, PARIS));
+    ({ p, ctx } = await ouvrir(nav, 'profil.html#reglages', 1200, copie(), {}, PARIS));
     pb.push(egal(COMMUN, await champs(p), 'Préférences : champs communs'));
     await ctx.close();
     ({ p, ctx } = await ouvrir(nav, 'index.html', 1200, copie(), {}, PARIS));
@@ -224,7 +224,7 @@ module.exports = {
       return [...vu].sort();
     });
     for (const [page, quoi] of [['index.html', 'Accueil'], ['objectif.html', 'Objectif'], ['course.html?id=' + id(3), 'page d\'une course'], ['palmares.html', 'Palmarès'],
-      ['calendrier.html', 'Calendrier'], ['calendrier.html#mois', 'Calendrier, Mois'], ['calendrier.html#annee', 'Calendrier, Année'], ['objectif.html?vue=tout', 'Courses'], ['preferences.html', 'Préférences'], ['nutrition.html', 'Ma nutrition'], ['guide.html', 'Guide'], ['stats.html', 'Mes stats']]) {
+      ['calendrier.html', 'Calendrier'], ['calendrier.html#mois', 'Calendrier, Mois'], ['calendrier.html#annee', 'Calendrier, Année'], ['objectif.html?vue=tout', 'Courses'], ['profil.html#reglages', 'Préférences'], ['nutrition.html', 'Ma nutrition'], ['guide.html', 'Guide'], ['stats.html', 'Mes stats']]) {
       for (const w of [1200, 390]) {
         const o = await ouvrir(nav, page, w, db, {}, PARIS);
         if (page.startsWith('course.html')) await o.p.waitForSelector('.mc-panneau .pc-titre');
@@ -239,7 +239,7 @@ module.exports = {
     pb.push(egal(['400'], await o.p.evaluate(() => [...new Set([...document.querySelectorAll('th, .ob-lib')].map(e => getComputedStyle(e).fontWeight))]), 'en-têtes de colonnes en graisse normale'));
     // Lien d'action et crayon : zone de toucher de 2 rem au moins (marge invisible).
     await o.ctx.close();
-    o = await ouvrir(nav, 'preferences.html', 390, db, {}, PARIS, { mobile: true });
+    o = await ouvrir(nav, 'profil.html#reglages', 390, db, {}, PARIS, { mobile: true });
     await o.p.click('#bloc-menu .pref-reorg');
     pb.push(egal(true, await o.p.evaluate(() => { const l = document.querySelector('.pref-defaut'); l.scrollIntoView({ block: 'center' }); const r = l.getBoundingClientRect();
       return document.elementFromPoint(r.left + r.width / 2, r.top - 5) === l && document.elementFromPoint(r.left + r.width / 2, r.bottom + 5) === l; }), 'lien d\'action : zone de toucher débordant de son texte'));
@@ -300,7 +300,7 @@ module.exports = {
     }), 'écran tactile : ronds, petits ronds, cases et pastilles du Calendrier à 44 px touchables au moins'));
     await o.ctx.close();
     // Audit, lot 1 : un seul titre de cadre (0,85 rem, 600) ; dans les Préférences, une ligne de message vide ne prend aucune place.
-    o = await ouvrir(nav, 'preferences.html', 390, db, {}, PARIS);
+    o = await ouvrir(nav, 'profil.html#reglages', 390, db, {}, PARIS);
     await o.p.waitForSelector('#bloc-theme .pref-corps label');
     pb.push(egal([['13.6px'], ['600'], 0], await o.p.evaluate(() => { const t = [...document.querySelectorAll('.mrt-section-titre')];
       return [[...new Set(t.map(e => getComputedStyle(e).fontSize))], [...new Set(t.map(e => getComputedStyle(e).fontWeight))], document.querySelector('#bloc-theme .pref-msg').getBoundingClientRect().height]; }),
@@ -382,7 +382,7 @@ module.exports = {
       pb.push(egal([], trouves, quoi + ' : aucun ancien mot dans les textes affichés'));
     };
     const PAGES = [['index.html', 'En un coup d\'œil'], ['objectif.html', 'Ma saison'], ['calendrier.html', 'Calendrier'], ['calendrier.html#mois', 'Calendrier, Mois'],
-      ['objectif.html?vue=tout', 'Ma saison, Toutes'], ['palmares.html', 'Mon palmarès'], ['preferences.html', 'Préférences'], ['preparation.html', 'Mon plan'], ['profil.html', 'Mon profil'],
+      ['objectif.html?vue=tout', 'Ma saison, Toutes'], ['palmares.html', 'Mon palmarès'], ['profil.html#reglages', 'Préférences'], ['preparation.html', 'Mon plan'], ['profil.html', 'Mon profil'],
       ['nutrition.html', 'Ma nutrition'], ['guide.html', 'Guide'], ['stats.html', 'Mes stats'], ['course.html?id=' + id(3), 'page d\'une course']];
     for (const [page, quoi] of PAGES) {
       for (const w of [1200, 390]) {
@@ -409,7 +409,7 @@ module.exports = {
       .map(b => ({ cls: b.className, t: b.textContent.replace(/\s+/g, ' ').trim(), a: b.getAttribute('aria-label') || '' })));
     const releves = [];
     for (const [page, action] of [['calendrier.html', p => p.click('[data-edit="se-v"]')], ['calendrier.html', p => p.click('[data-ajout]')],
-      ['preparation.html', p => reglage(p, '[data-preparer]')], ['objectif.html', p => p.click('[data-cs="ajouter"]')], ['palmares.html', null], ['preferences.html', null], ['index.html', null]]) {
+      ['preparation.html', p => reglage(p, '[data-preparer]')], ['objectif.html', p => p.click('[data-cs="ajouter"]')], ['palmares.html', null], ['profil.html#reglages', null], ['index.html', null]]) {
       const d = JSON.parse(JSON.stringify(db)); d.seances = [{ id: 'se-v', utilisateur: d.profils[0].id, date: '2026-10-20', type: 'run', libelle: 'Endurance', faite: false, course: null }];
       const q = await ouvrir(nav, page, 1200, d, {}, PARIS);
       if (action) { await action(q.p); await q.p.waitForTimeout(300); await interdits(q.p, page + ', feuille ouverte'); }
@@ -472,7 +472,7 @@ module.exports = {
       d.preferences[0].modules = d.preferences[0].modules.concat(['Stats']); return d; };
     const ECRANS = [['index.html'], ['objectif.html'], ['objectif.html', p => p.click('[data-cs="ajouter"]'), 'fiche, ajout'], ['course.html?id=' + id(3)],
       ['course.html?id=' + id(3), p => p.click('[data-ob="modifier"]'), 'fiche, modification'], ['calendrier.html'], ['calendrier.html#mois'], ['calendrier.html#annee'],
-      ['calendrier.html', p => p.click('[data-edit="se-b"]'), 'séance'], ['objectif.html?vue=toutes'], ['palmares.html'], ['preferences.html'], ['preparation.html'],
+      ['calendrier.html', p => p.click('[data-edit="se-b"]'), 'séance'], ['objectif.html?vue=toutes'], ['palmares.html'], ['profil.html#reglages'], ['preparation.html'],
       ['preparation.html', p => reglage(p, '[data-preparer]'), 'phases'], ['profil.html'], ['nutrition.html'], ['guide.html'],
       ['stats.html', null, 'vide'], ['stats.html', null, 'avec séances', statsPleine], ['stats.html', p => p.click('.st-haut [data-importer]'), 'import', statsPleine]];
     for (const [page, action, quoi, prep] of ECRANS) for (const w of [1200, 390]) {
@@ -540,7 +540,7 @@ module.exports = {
     }
     // 4. Écran tactile : boutons, liens d'action et liens du pied de page à 44 px de haut touchables au moins (dessin + marge invisible) ;
     //    aucun « + » tapé au clavier dans un bouton.
-    for (const page of ['index.html', 'preparation.html', 'stats.html', 'profil.html', 'preferences.html', 'nutrition.html']) {
+    for (const page of ['index.html', 'preparation.html', 'stats.html', 'profil.html', 'profil.html#reglages', 'nutrition.html']) {
       o = await ouvrir(nav, page, 390, base(), {}, TEL);
       await o.p.waitForSelector('main .mrt-btn, main .mrt-lien'); await o.p.waitForTimeout(500);
       pb.push(egal([[], []], await o.p.evaluate(() => {
@@ -557,7 +557,7 @@ module.exports = {
   async affichage(nav, db) {
     const pb = [];
     for (const [nom, w] of Object.entries(LARGEURS))
-      for (const page of ['index.html', 'palmares.html', 'preferences.html', 'objectif.html', 'calendrier.html', 'course.html?id=00000000-0000-0000-0001-000000000020', 'objectif.html?vue=toutes', 'nutrition.html', 'profil.html', 'guide.html', 'stats.html'])
+      for (const page of ['index.html', 'palmares.html', 'objectif.html', 'calendrier.html', 'course.html?id=00000000-0000-0000-0001-000000000020', 'objectif.html?vue=toutes', 'nutrition.html', 'profil.html', 'guide.html', 'stats.html'])
         pb.push(...await sansSaut(nav, db, page, w, page.replace(/\.html.*/, '') + ' ' + nom));
     return pb;
   },

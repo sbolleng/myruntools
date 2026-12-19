@@ -78,7 +78,7 @@ module.exports = {
     pb.push(egal(false, (await paysage(1200, 900)).invitation, 'ordinateur : pas d\'invitation'));
     // Largeur homogène : le contenu de chaque page (main) a la même largeur sur ordinateur.
     const largeurs = [];
-    for (const pg of ['index.html', 'objectif.html', 'palmares.html', 'preferences.html', 'course.html?id=' + db.courses[0].id]) {
+    for (const pg of ['index.html', 'objectif.html', 'palmares.html', 'profil.html#reglages', 'course.html?id=' + db.courses[0].id]) {
       const o = await ouvrir(nav, pg, 1200, db);
       largeurs.push(await o.p.evaluate(() => Math.round(document.querySelector('main').getBoundingClientRect().width)));
       await o.ctx.close();

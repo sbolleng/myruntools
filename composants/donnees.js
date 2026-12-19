@@ -16,10 +16,10 @@
     { nom: 'Calendrier', page: 'calendrier.html' }, // ta saison en calendrier, avec tes propres rendez-vous
     { nom: 'Nutrition', libelle: 'Ma nutrition', page: 'nutrition.html', defaut: false, aide: 'Ton besoin du jour et ton journal des repas.' }, // facultatif
     { nom: 'Palmarès', libelle: 'Mon palmarès', page: 'palmares.html' },
-    { nom: 'Stats', libelle: 'Mes stats', page: 'stats.html', defaut: false, aide: 'Ta progression mois par mois, tes meilleurs temps et une analyse.' }, // facultatif
-    { nom: 'Profil', libelle: 'Mon profil', page: 'profil.html' }, // tout ce qui décrit le coureur ; dernier du menu : ses questions se posent au fil du parcours, quand on en a besoin
-    { nom: 'Guide', page: 'guide.html', defaut: false, aide: 'Comment MyRunTools construit ton plan et calcule ta nutrition, avec ses sources.' } // facultatif, en toute fin du menu
+    { nom: 'Stats', libelle: 'Mes stats', page: 'stats.html', defaut: false, aide: 'Ta progression mois par mois, tes meilleurs temps et une analyse.' } // facultatif
   ];
+  // Hors des onglets (audit, lot 4c) : Mon profil (l'engrenage ; une ligne de la liste du téléphone) et le Guide (liens « Comment MyRunTools… »,
+  // pied de page, liste du téléphone). Une clé « Profil » ou « Guide » encore rangée dans un menu enregistré est ignorée.
   const PLAN = new Set(['option', 'confirmee']); // statuts de la page Objectif
   window.mrtModules = MODULES;
   // Blocs de la page En un coup d'œil, dans l'ordre par défaut ; bientot : pas encore construit (jamais affiché sur la page,

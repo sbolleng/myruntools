@@ -1,6 +1,6 @@
 # Design
 
-Version 0.71 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 4b : Les courses devient les vues Toutes et Tableau de Ma saison (glossaire).
+Version 0.72 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 4c : les Préférences deviennent la partie Réglages de Mon profil (glossaire) ; liste du menu téléphone.
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -301,7 +301,7 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Compte à rebours | « 138 j » (pages et profil de la saison) | J-138, « 311 jours » |
 | Dessin de la saison au bas de l'en-tête | **profil de la saison** | frise (réservée à Mon plan), ligne de temps |
 | Modules absents du menu | **Ajouter des modules** (lien d'En un coup d'œil, ligne du menu) | Pour aller plus loin |
-| Préférences | **Préférences** (page, engrenage, infobulle) | Préférences utilisateur, Réglages |
+| Préférences | **Réglages** (partie de Mon profil, où mène l'engrenage ; infobulle « Mon profil et réglages ») | Préférences utilisateur, Paramètres |
 | Exporter | bouton **Exporter** (infobulle « Exporter : imprimer ou PDF ») | Exporter (imprimer ou PDF) comme libellé |
 | Flèches | icônes dessinées (`mrtIcone`), jamais un caractère tapé (→, ←, ↑, ▲) | |
 | Choix du Calendrier (Semaine, Mois, Année…) | menu **Vue** | Périodicité |

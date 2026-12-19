@@ -27,9 +27,8 @@ Pour décrire un élément : **page › zone › élément (n° du plan de page)
 | Ma nutrition | `nutrition.html` |
 | Mon palmarès | `palmares.html` |
 | Mes stats | `stats.html` |
-| Mon profil | `profil.html` |
 | Guide | `guide.html` |
-| Préférences (engrenage, sans onglet) | `preferences.html` |
+| Mon profil et réglages (engrenage, sans onglet) | `profil.html#reglages` (`preferences.html` y renvoie) |
 | Page d'une course (par-dessus la page d'origine) | `course.html` |
 
 ## 3. Parties d'une page, de haut en bas

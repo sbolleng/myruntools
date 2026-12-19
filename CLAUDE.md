@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : audit, lot 4b (Ma saison absorbe Les courses : vues Saison, Toutes, Tableau ; l'ancienne adresse y renvoie).
+- Dernier lot : audit, lot 4c (Mon profil et Réglages sur une page, hors des onglets ; menu téléphone complété) : l'audit est terminé.
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
-- Prochaine étape : audit, lot 4c (Mon profil et Préférences, menu : B37, B46, B47) ; retour de la testeuse ; Connexion Strava (n° 34) ; FC et plan (n° 22).
+- Prochaine étape : retour de la testeuse (n° 32) ; Connexion Strava (n° 34) ; FC et plan (n° 22).

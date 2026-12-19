@@ -1,12 +1,12 @@
 # Mon profil · spécification fonctionnelle
 
-Version 0.15 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 3 : la carte de Nutrition ouvre cette feuille sur les questions manquantes.
+Version 0.16 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 4c : la page a deux parties, Le coureur puis Réglages (l'ancienne page Préférences) ; elle quitte la barre d'onglets, l'engrenage y mène.
 
 ## 1. Rôle
 
 Une seule page rassemble tout ce qui décrit le coureur : ses mesures, son niveau, sa semaine type, sa santé. Chaque donnée se saisit **à un seul endroit** et sert à tous les modules : le besoin du jour (Nutrition), les séances proposées par l'IA (Mon plan), les vitesses des séances.
 
-- La page **Mon profil** (`profil.html`) est au menu par défaut (dernier onglet, après Mon palmarès et Mes stats ; clé des préférences « Profil ») ; ses questions se posent d'abord là où elles servent (inscription, Premiers pas, Ma nutrition, parcours de Mon plan), la page les réunit ensuite.
+- La page **Mon profil** (`profil.html`) n'a plus d'onglet (audit, lot 4c) : l'engrenage de l'en-tête y mène, et sur téléphone la ligne « Mon profil et réglages » de la liste du menu. Elle a deux parties, titrées en libellé : **Le coureur** (ce qui suit) puis **Réglages** (`#reglages`, l'ancienne page Préférences : [spécification des Préférences](module-preferences-specification.md)) ; l'engrenage arrive sur Réglages. L'ancienne adresse `preferences.html` y renvoie ; ses questions se posent d'abord là où elles servent (inscription, Premiers pas, Ma nutrition, parcours de Mon plan), la page les réunit ensuite.
 - La **feuille Mon profil** reprend la même liste, au-dessus d'une autre page : le bouton « Mon profil » de Mon plan et le lien « Calculé pour … » de Nutrition l'ouvrent, pour compléter sans changer de page.
 - Le **profil express** (bloc Premiers pas d'En un coup d'œil, [spécification générale](specification-generale.md), § 5 bis) : la même feuille, réduite à quatre questions (sexe, date de naissance, poids, taille), posées l'une après l'autre en commençant par la première qui manque, avec « n sur 4 » dans le titre, sans retour à la liste, dans une petite feuille de la hauteur de chaque question ; la dernière enregistrée, la feuille se ferme. La croix la ferme à tout moment (« plus tard ») ; ce qui est enregistré reste. Le profil express est rempli quand ces quatre questions ont une réponse.
 - Au premier usage de Nutrition, la carte « Pour calculer ton besoin » ouvre cette feuille sur les seules questions qui manquent au calcul (audit, lot 3).
@@ -37,7 +37,7 @@ Jeu d'essai, au 20 octobre 2026 (§ 5). La même disposition sur téléphone et 
 (9) › Mon matériel                                 2 équipements
 (15) › Mes données
     │ Toutes tes données dans un fichier, à garder ou à emporter ailleurs. │
-    │ [Exporter mes données]                                              │
+    │ [Exporter]                                                          │
 ```
 
 | N° | Élément | Contenu |
@@ -47,7 +47,7 @@ Jeu d'essai, au 20 octobre 2026 (§ 5). La même disposition sur téléphone et 
 | 4 | Compte | Les obligatoires remplies de la section, « 1 sur 5 », en Accent tant qu'il en manque, en Texte discret ensuite ; Santé n'en a pas : « Aucune blessure en cours » ou « Blessure en cours », en Texte discret |
 | 6 | Repère du Palmarès | La dernière course **courue** sur 10 km, semi-marathon ou marathon (route), de moins de 12 mois, avec un temps (pas d'abandon) ; affiché tant qu'il diffère du repère d'allure saisi ; « Reprendre » en fait le repère d'allure |
 | 9 | Mon matériel | Une ligne par équipement (nom, puis type en Texte discret, chevron commun), « + Équipement » sous la liste (infobulle « Ajouter un équipement ») ; à droite du titre, « 2 équipements » (« 1 équipement », « Aucun équipement ») ; [Logistique](module-logistique-specification.md), § 3.4 |
-| 15 | Mes données | Dernière section, repliée d'office : une phrase en Texte discret et le bouton secondaire « Exporter mes données » ; il télécharge `myruntools-mes-donnees-AAAA-MM-JJ.json` : une liste par table, les seules lignes du coureur (y compris séances, repas, courses, logistique, activités, analyses, partages), la connexion Strava sans ses jetons ; puis « Fichier téléchargé : N lignes. » ou « Export impossible pour l'instant, réessaie plus tard. ». Droit à la portabilité du RGPD (spécification générale, P9) ; sert aussi de sauvegarde personnelle |
+| 15 | Mes données | Dernière section, repliée d'office : une phrase en Texte discret et le bouton secondaire « Exporter » (bouton commun, audit, lot 4c) ; il télécharge `myruntools-mes-donnees-AAAA-MM-JJ.json` : une liste par table, les seules lignes du coureur (y compris séances, repas, courses, logistique, activités, analyses, partages), la connexion Strava sans ses jetons ; puis « Fichier téléchargé : N lignes. » ou « Export impossible pour l'instant, réessaie plus tard. ». Droit à la portabilité du RGPD (spécification générale, P9) ; sert aussi de sauvegarde personnelle |
 | 10 à 14 | Strava | Première section : état, « Synchroniser » ou le bouton officiel, menu « Plus », « Powered by Strava » ; [Connexion Strava](module-strava-specification.md), § 2 |
 
 **Sections repliables** (page seulement) : le titre de section, le chevron commun à gauche (design, § 1), le compte ou le résumé à droite ; un toucher ouvre ou ferme la liste (déroulé commun). Au premier affichage, une section est **ouverte s'il y manque une réponse obligatoire**, repliée sinon ; Santé et Mon matériel, sans obligatoire, sont repliées ; l'adresse `profil.html#materiel` (ou `#sante`…) ouvre la sienne. Ensuite chaque section garde l'état choisi, même après un enregistrement. Strava ne se replie pas. La feuille Mon profil (Mon plan, Nutrition) garde toutes ses sections dépliées : on l'ouvre pour compléter.

@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.63 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 4b : Les courses fondue dans Ma saison (vues Toutes et Tableau) ; le menu perd un onglet.
+Version 0.64 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 4c : Mon profil et Réglages réunis, hors des onglets ; liste du menu téléphone complétée ; menu d'un compte neuf à quatre onglets.
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -126,7 +126,7 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 | Indicateurs | Une valeur, avec son libellé dessous. Dans l'ordre : Distance, Date, Objectif ; sur téléphone, le D+ devient un indicateur à part, juste après Distance |
 | Profil de la saison (37) | Le bas de l'en-tête, d'un bord à l'autre de l'écran, à la place du filet : la saison à l'échelle du temps, un sommet par course confirmée, l'avatar à aujourd'hui, le drapeau au sommet du cap, les jours qui restent sur le sommet de la prochaine course et près du drapeau. C'est le seul compte à rebours de l'en-tête (règles : Profil de la saison, plus bas) |
 | Nom de l'application | « MyRunTools », en petites capitales, en haut à droite, à la hauteur du titre ; pas sur téléphone |
-| Engrenage | Dessiné en trait fin, à droite du nom de l'application ; ouvre les Préférences (§ 8) ; en Accent sur la page des Préférences, comme l'onglet de la page ouverte ; sur téléphone, à droite de la barre du menu (§ 5) |
+| Engrenage | Dessiné en trait fin, à droite du nom de l'application ; ouvre Mon profil sur ses Réglages (§ 8) ; en Accent sur Mon profil, comme l'onglet de la page ouverte ; sur téléphone, à droite de la barre du menu (§ 5) |
 | Filet | Barre aux couleurs du thème, seulement quand il n'y a pas de profil (aucune course à venir) : elle ferme alors l'en-tête |
 
 **Barre fine**, sur les pages sans en-tête : « Cap sur » et le nom du cap à gauche, discrets, qui mènent à la page de démarrage ; l'engrenage à droite.
@@ -182,9 +182,9 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 - **En un coup d'œil** (l'ancien « Accueil ») : un module comme les autres, le premier par défaut ; il se masque et se déplace. Son onglet s'écrit « En un coup d' » suivi d'un picto d'œil.
 
 - Une barre d'onglets, sous l'en-tête quand il y en a un, sinon en haut de la page : un onglet par module choisi par l'utilisateur et déjà construit, dans l'ordre qu'il a choisi (§ 8). Un module « bientôt » n'a pas d'onglet : il reste dans les Préférences et entre dans le menu une fois construit. L'onglet de la page ouverte est mis en avant.
-- **Page hors du menu** (Mon plan ou Nutrition non cochés, ouverts par un lien) : son onglet s'ajoute au bout de la barre, actif, le temps de la visite, pour qu'on sache toujours où l'on est (21 nov. 2026). Le Guide et les Préférences n'en ont pas (l'engrenage est actif sur les Préférences).
+- **Page hors du menu** (Mon plan ou Nutrition non cochés, ouverts par un lien) : son onglet s'ajoute au bout de la barre, actif, le temps de la visite, pour qu'on sache toujours où l'on est (21 nov. 2026). Mon profil et le Guide n'ont jamais d'onglet (audit, lot 4c) : l'engrenage est actif sur Mon profil ; le Guide s'ouvre par la liste du menu (téléphone) ou ses liens. **Menu d'un compte neuf** : Accueil, Ma saison, Calendrier, Mon palmarès.
 - **Sur ordinateur**, la barre d'onglets, sous l'en-tête (sous le profil de la saison sur la page de démarrage) ; elle reste visible en haut de l'écran quand on fait défiler la page.
-- **Sur téléphone** (600 px et moins, décidé le 12 déc. 2026) : pas de rangée d'onglets, mais une barre collée en haut de l'écran (40) : « Menu ▾ » (le bouton Menu du design) à gauche, l'engrenage à droite ; sur les pages sans en-tête, elle ne fait qu'une avec la barre fine : « Menu ▾ », « Cap sur … », l'engrenage. « Menu ▾ » ouvre la liste des modules du menu, dans l'ordre choisi, la page ouverte en Accent (une page hors du menu s'y ajoute au bout, en Accent, le temps de la visite) ; un toucher ailleurs la ferme.
+- **Sur téléphone** (600 px et moins, décidé le 12 déc. 2026) : pas de rangée d'onglets, mais une barre collée en haut de l'écran (40) : « Menu ▾ » (le bouton Menu du design) à gauche, l'engrenage à droite ; sur les pages sans en-tête, elle ne fait qu'une avec la barre fine : « Menu ▾ », « Cap sur … », l'engrenage. « Menu ▾ » ouvre la liste des modules du menu, dans l'ordre choisi, la page ouverte en Accent (une page hors du menu s'y ajoute au bout, en Accent, le temps de la visite) ; un toucher ailleurs la ferme. Sous un trait, en Texte discret : « Mon profil et réglages » (absent d'un site partagé), « Guide », « Ajouter des modules » (ci-dessous), puis « Se déconnecter » (audit, lot 4c).
 - **Ajouter des modules** (43) : tant qu'un module « à cocher » manque au menu (Mon plan, Ma nutrition, Mes stats, Guide), la dernière ligne de la liste du menu (téléphone), ou le lien « Ajouter des modules › » en bas d'En un coup d'œil (ordinateur), ouvre la section Menu des Préférences. Il remplace le bloc « Pour aller plus loin ». Absent d'un site partagé.
 
 ## 5 bis. En un coup d'œil et page de démarrage
@@ -330,7 +330,7 @@ Pour que la synthèse de la semaine fonctionne, chaque module devra pouvoir dire
 
 ## 8. Préférences
 
-Page ouverte par l'engrenage de l'en-tête ou de la barre fine ; elle n'est pas un module du menu. Elle rassemble les réglages du site ; les données du coureur vont dans Profil, ses chaussures dans Matériel, pour qu'une donnée ne se saisisse qu'à un seul endroit. Détail : [spécification des Préférences](module-preferences-specification.md).
+Partie **Réglages** de Mon profil (audit, lot 4c), ouverte par l'engrenage de l'en-tête ou de la barre fine ; l'ancienne page `preferences.html` y renvoie. Elle rassemble les réglages du site ; les données du coureur vont dans Profil, ses chaussures dans Matériel, pour qu'une donnée ne se saisisse qu'à un seul endroit. Détail : [spécification des Préférences](module-preferences-specification.md).
 
 | Réglage | Effet |
 | --- | --- |
@@ -487,7 +487,7 @@ Résultats attendus :
 - Thème changé : seules les couleurs changent, les positions et tailles restent identiques.
 - Blanc et orange : fond blanc, cadres `#f3f5f8`, contrôles du navigateur en clair ; le nom d'une course pleine en Encre ; Développement en `#946200`. Noir et orange : fond noir, cadres `#121212`.
 - Automatique : appareil en mode sombre, Noir et orange ; passé en mode clair, Blanc et orange, sans recharger ; la page suivante s'affiche d'emblée dans le bon thème.
-- L'engrenage (en-tête, ou barre fine) ouvre la page des Préférences ; le menu ne montre que les modules choisis, dans l'ordre choisi. Mon plan ouvert sans être au menu : un onglet « Mon plan », actif, au bout de la barre ; sur téléphone, « Mon plan » au bout de la liste du menu, en Accent.
+- L'engrenage (en-tête, ou barre fine) ouvre Mon profil sur ses Réglages ; le menu ne montre que les modules choisis, dans l'ordre choisi. Mon plan ouvert sans être au menu : un onglet « Mon plan », actif, au bout de la barre ; sur téléphone, « Mon plan » au bout de la liste du menu, en Accent.
 - Par défaut, l'en-tête figure sur En un coup d'œil seulement ; Ma saison, Mon palmarès, les Préférences et la page d'une course ont la barre fine « Cap sur Trail des Crêtes » et l'engrenage ; sur téléphone, sur la même ligne que « Menu ▾ ».
 - Téléphone : « Cap sur Trail des Crêtes » sur une ligne, les quatre indicateurs sur une rangée, le profil, puis la barre « Menu ▾ » ; « Menu ▾ » ouvre la liste (En un coup d'œil en Accent), un toucher à côté la ferme ; dernière ligne « Ajouter des modules » quand Mon plan ou Ma nutrition manquent au menu : elle ouvre la section Menu des Préférences.
 - Sans connexion, ouvrir En un coup d'œil, le Palmarès ou les Préférences renvoie vers la page de connexion, sans afficher leur contenu.
@@ -516,7 +516,7 @@ Résultats attendus :
 - Jour J (Trail du Lac, 15 nov. 9 h) : le 14 nov. à 11 h 59, rien ; à 12 h, la page de la course s'ouvre d'office sur En un coup d'œil, Départ dans, Météo, Objectif visibles et toutes les zones (Parcours, Préparation, Logistique…) repliées ; la croix ramène à la page, la ligne « Jour J · Trail du Lac › » en tête d'Aujourd'hui la rouvre ; un second passage le même jour ne la rouvre pas d'office ; le 15 nov. au premier passage, de nouveau ; le 16, plus de ligne Jour J. Site partagé : jamais.
 - Blocs choisis « Dernière course, Prochaine course » : dans cet ordre ; la dernière course montre son temps en hh:mm:ss ; toucher son nom ouvre son résultat par-dessus la page.
 - Menu, dans l'ordre du parcours (23 nov. 2026) : En un coup d'œil, Ma saison (clé « Objectif » ; Les courses y est fondue, audit, lot 4b), Mon plan (« Préparation », facultatif), Calendrier, Ma nutrition (facultatif), Mon palmarès, Mes stats (facultatif), Mon profil (pas d'onglet pour le Guide) ; par défaut : En un coup d'œil, Ma saison, Calendrier, Mon palmarès, Mon profil ; les questions du profil se posent là où elles servent (inscription, Premiers pas, Ma nutrition, Mon plan), jamais d'un coup. Sur téléphone (375 et 390 px), « Menu ▾ » à la place des onglets, sur toutes les pages (12 déc. 2026).
-- L'engrenage est dessiné (pas d'emoji) ; en Accent sur les Préférences, en Texte discret ailleurs.
+- L'engrenage est dessiné (pas d'emoji) ; en Accent sur Mon profil, en Texte discret ailleurs.
 - Retour du navigateur sur une fiche ouverte seule (« Ajouter une course ») : la fiche se ferme, la page reste ; après une saisie, « Tes modifications ne sont pas enregistrées. » d'abord ; même chose pour la fenêtre d'une séance (Calendrier, Mon plan, Ma nutrition), « Régler les phases », Ma semaine et la petite feuille d'un article.
 - Objectif en tête du menu : ouvrir le site mène à Ma saison, avec le grand en-tête ; toucher Palmarès : barre fine, l'en-tête se réduit ; toucher En un coup d'œil : cette page, en barre fine ; revenir à Objectif : l'en-tête se déplie.
 - En un coup d'œil masqué dans le menu : ouvrir le site mène au premier module du menu (ici Ma saison), avec le grand en-tête ; le nom de l'application y mène aussi.

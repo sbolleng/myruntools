@@ -54,3 +54,7 @@
 .ps-profil textarea { resize: vertical; }
 @media (hover: hover) { .ps-ligne-q:hover, .ps-choix:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
   .ps-choix:not(:disabled):not(.is-on):hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 8px; } }
+
+/* Mon profil en deux parties (audit, lot 4c) : Le coureur, puis Réglages ; titre de partie en libellé, au-dessus de son cadre. */
+.mp-partie { margin: 0 0 0.6rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+#profil + .mp-partie { margin-top: 2rem; scroll-margin-top: calc(var(--mrt-nav-h, 0px) + 1rem); }
