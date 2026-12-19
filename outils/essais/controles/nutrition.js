@@ -48,26 +48,26 @@ module.exports = {
     const txt = async (p, sel) => (await p.locator(sel).first().textContent()).replace(/\s+/g, ' ').trim();
     const COMPLET = { sexe: 'homme', naissance: '1986-03-15', poids: 70, taille: 175, activite: 'peu' };
 
-    // Profil incomplet (sexe seul) : l'encart ne demande que les champs qui manquent.
+    // Profil incomplet (sexe seul) : ce qui manque, en une phrase ; « Compléter mon profil » ouvre la feuille commune de Mon profil
+    // sur la première question qui manque, puis les suivantes (audit, lot 3 : plus de formulaire propre à Nutrition).
     let d = copie({});
     let { p, ctx, erreurs } = await ouvrir(nav, 'nutrition.html', 390, d);
-    pb.push(egal(['naissance_j', 'poids', 'taille', 'activite'], await p.evaluate(() => [...document.querySelectorAll('.pf-encart .pf-champ')].map(c => (c.querySelector('[name]') || {}).name)), 'encart : seuls les champs manquants (naissance en trois champs)'),
-      egal(0, await p.locator('.nu-besoin').count(), 'encart : pas de besoin calculé'));
-    // Valeurs refusées : rien n'est écrit.
-    const remplir = async (v) => {
-      for (const [k, x] of Object.entries(v)) {
-        if (k === 'activite') await p.selectOption('[name="activite"]', x); else if (k === 'naissance') await dateTrois(p, '.pf-encart', 'naissance', x); else await p.fill('[name="' + k + '"]', x);
-      }
-      await p.click('.pf-encart [type="submit"]');
-    };
-    await remplir({ naissance: '1986-03-15', poids: '0', taille: '175', activite: 'peu' });
-    pb.push(egal('Le poids doit être compris entre 20 et 300 kg.', await txt(p, '.pf-msg'), 'poids à 0 refusé'), egal(0, d.ecritures.length, 'poids refusé : rien d\'écrit'));
-    await remplir({ poids: '70', taille: '17' });
-    pb.push(egal('La taille doit être comprise entre 100 et 250 cm.', await txt(p, '.pf-msg'), 'taille trop petite refusée'), egal(0, d.ecritures.length, 'taille refusée : rien d\'écrit'));
-    await remplir({ taille: '175' });
+    pb.push(egal('Il manque ta date de naissance, ton poids, ta taille et ton activité hors sport.', await txt(p, '.nu-profil-manque p'), 'profil incomplet : ce qui manque, en une phrase'),
+      egal(0, await p.locator('.nu-besoin').count(), 'profil incomplet : pas de besoin calculé'));
+    await p.click('[data-act="completer"]'); await p.waitForSelector('.ps-profil .ps-valeur');
+    pb.push(egal('Date de naissance · 1 sur 4', await txt(p, '#ps-titre'), 'Compléter mon profil : la feuille de Mon profil, sur la première question qui manque'));
+    const valider = async () => { await p.click('.ps-profil .ps-valeur [type="submit"]'); await p.waitForTimeout(200); };
+    await dateTrois(p, '.ps-profil', 'valeur', '1986-03-15'); await valider();
+    await p.fill('.ps-profil [name="valeur"]', '0'); await valider();
+    pb.push(egal('Le poids doit être compris entre 20 et 300 kg.', await txt(p, '.ps-msg'), 'poids à 0 refusé'));
+    await p.fill('.ps-profil [name="valeur"]', '70'); await valider();
+    await p.fill('.ps-profil [name="valeur"]', '17'); await valider();
+    pb.push(egal('La taille doit être comprise entre 100 et 250 cm.', await txt(p, '.ps-msg'), 'taille trop petite refusée'));
+    await p.fill('.ps-profil [name="valeur"]', '175'); await valider();
+    await p.click('.ps-profil [data-val="peu"]');
     await p.waitForSelector('.nu-besoin');
-    pb.push(egal([['PATCH', 'profils', { naissance: '1986-03-15', poids: 70, taille: 175, activite: 'peu' }]], d.ecritures.map(e => [e.methode, e.table, e.corps]), 'enregistrement : seuls les champs de l\'encart'),
-      egal(0, await p.locator('.pf-encart').count(), 'encart disparu une fois le profil complet'),
+    pb.push(egal([['PATCH', 'profils', { naissance: '1986-03-15' }], ['PATCH', 'profils', { poids: 70 }], ['PATCH', 'profils', { taille: 175 }], ['PATCH', 'profils', { activite: 'peu' }]], d.ecritures.map(e => [e.methode, e.table, e.corps]), 'enregistrement : une question après l\'autre, refus non écrits'),
+      egal([0, 0], [await p.locator('.nu-profil-manque').count(), await p.locator('.ps-profil').count()], 'profil complet : la feuille se ferme, la phrase disparaît'),
       egal('2 117 kcal', await txt(p, '.nu-kcal'), 'profil A : besoin du jour'),
       egal('Jour d\'entraînement', await txt(p, '.nu-phase'), 'hors saison : Entraînement (la phase du plan n\'est pas affichée)'),
       egal(['Besoin 2 117 kcal', 'Besoin 98–140 g', 'Besoin 265–318 g', 'Besoin 59–82 g'], await p.locator('.nu-jauge-besoin').allTextContents().then(l => l.map(x => x.replace(/\s+/g, ' ').trim())), 'besoin du jour sous chaque jauge'),
@@ -75,14 +75,11 @@ module.exports = {
       egal([], erreurs, 'erreurs JavaScript'));
     await ctx.close();
 
-    // Sexe non précisé : l'encart demande le sexe.
+    // Sexe non précisé : la phrase demande le sexe ; la feuille, une seule question.
     d = copie({ ...COMPLET, sexe: 'non_precise' });
     ({ p, ctx } = await ouvrir(nav, 'nutrition.html', 1200, d));
-    pb.push(egal(['sexe'], await p.evaluate(() => [...document.querySelectorAll('.pf-encart .pf-champ')].map(c => (c.querySelector('[name]') || {}).name)), 'sexe non précisé : l\'encart demande le sexe'));
-    await p.click('.pf-encart [type="submit"]');
-    pb.push(egal('Choisis ton sexe (femme ou homme) : il sert à la formule du calcul.', await txt(p, '.pf-msg'), 'sexe non choisi : message'), egal(0, d.ecritures.length, 'sexe non choisi : rien d\'écrit'));
-    await p.click('.mrt-pastille:has(input[value="femme"])');
-    await p.click('.pf-encart [type="submit"]');
+    pb.push(egal('Il manque ton sexe.', await txt(p, '.nu-profil-manque p'), 'sexe non précisé : la phrase demande le sexe'));
+    await p.click('[data-act="completer"]'); await p.click('.ps-profil [data-val="femme"]');
     await p.waitForSelector('.nu-besoin');
     pb.push(egal([['PATCH', 'profils', { sexe: 'femme' }]], d.ecritures.map(e => [e.methode, e.table, e.corps]), 'sexe enregistré'));
     await ctx.close();
@@ -90,7 +87,7 @@ module.exports = {
     // Profil complet : pas d'encart ; « Calculé pour … » ouvre la feuille Mon profil (composants/profil.js), mesures en tête.
     d = copie(COMPLET);
     ({ p, ctx } = await ouvrir(nav, 'nutrition.html', 1200, d));
-    pb.push(egal(0, await p.locator('.pf-encart').count(), 'profil complet : pas d\'encart'), egal('2 117 kcal', await txt(p, '.nu-kcal'), 'profil complet : besoin du jour'));
+    pb.push(egal(0, await p.locator('.nu-profil-manque').count(), 'profil complet : pas de phrase « Il manque »'), egal('2 117 kcal', await txt(p, '.nu-kcal'), 'profil complet : besoin du jour'));
     const lignesMoi = () => p.evaluate(() => [...document.querySelectorAll('.ps-profil #moi .ps-ligne-q')].map(b => b.children[0].textContent + ' | ' + b.children[1].textContent));
     await p.click('.nu-profil-l'); await p.waitForSelector('.ps-profil .ps-ligne-q');
     pb.push(egal(['Mon profil', ['Prénom | Essai', 'Nom | Fictif', 'Sexe | Homme', 'Date de naissance | 15 mars 1986', 'Poids | 70 kg', 'Taille | 175 cm', 'Activité hors sport | Peu actif', 'Pointure | —']], [await txt(p, '.ps-profil .fc-libelle'), await lignesMoi()], 'feuille Mon profil : les mesures du calcul, en tête'));
@@ -137,7 +134,7 @@ module.exports = {
     const autre = '00000000-0000-0000-0000-00000000000b';
     d = copie(COMPLET); d.rpc = { partages_avec_moi: [{ id: autre, prenom: 'Autre', nom: 'Essai' }] };
     ({ p, ctx } = await ouvrir(nav, 'nutrition.html', 1200, d, { 'mrt-vue': autre }));
-    pb.push(egal([0, 0, 'Les données de nutrition ne sont pas partagées.'], [await p.locator('.nu-besoin').count(), await p.locator('.pf-encart').count(), await txt(p, '#nutrition')], 'site partagé : rien de nutrition'));
+    pb.push(egal([0, 0, 'Les données de nutrition ne sont pas partagées.'], [await p.locator('.nu-besoin').count(), await p.locator('.nu-profil-manque').count(), await txt(p, '#nutrition')], 'site partagé : rien de nutrition'));
     await ctx.close();
     return pb;
   },

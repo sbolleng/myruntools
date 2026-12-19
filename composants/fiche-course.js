@@ -201,7 +201,10 @@
     const c = Object.assign({}, defauts, course || {}); // defauts : valeurs d'une nouvelle course (ex. statut Repérée)
     mode = mode || 'courue';
     const venir = mode === 'a_venir';
-    const CHAMPS = TOUS.filter(f => !(venir ? COURUE_SEUL : VENIR_SEUL).has(f[0]));
+    // Course à venir : « Résultats en direct » rejoint le bloc Course (sous « Plus de détails » à l'ajout) : plus de bloc Résultat.
+    const CHAMPS = TOUS.filter(f => !(venir ? COURUE_SEUL : VENIR_SEUL).has(f[0])).map(f => (venir && f[0] === 'lien_resultats' ? [f[0], f[1], f[2], 'course'] : f));
+    // Ajout (audit, lot 3) : les champs essentiels d'abord, le reste replié sous « Plus de détails ».
+    const ajout = !existe && !marquer;
     // Une course qui n'a qu'une vitesse : son allure moyenne en est tirée, pour ne rien perdre en l'enregistrant.
     if (!venir) VITESSES.forEach(([a, v]) => { if (c[a] == null && Number(c[v]) > 0) c[a] = Math.round(3600 / Number(c[v])); });
     // Course courue : Résultat (ouvert) et Montre (fermée) juste après Course, avant Place dans le plan.
@@ -287,7 +290,16 @@
     // à venir, Course et Place dans le plan ; courue, Course et Résultat. Un champ en erreur ouvre son bloc.
     // Bloc visé (crayon de la page d'une course : la zone qu'on regardait) : ouvert, et la fiche s'y place.
     const vise = window.mrtBlocVise || (marquer ? 'resultat' : null); window.mrtBlocVise = null; // « Marquer comme courue » : la fiche s'ouvre sur le Résultat
-    const ouvert = b => b === 'course' || b === (venir ? 'plan' : 'resultat') || b === vise;
+    const ouvert = b => b === 'course' || b === (venir ? (ajout ? '' : 'plan') : 'resultat') || b === vise;
+    // Champs d'un bloc ; à l'ajout, le bloc Course garde les essentiels et range le reste sous « Plus de détails » (replié).
+    const ESSENTIELS = ['course', 'parcours', 'date', 'type', 'format', 'distance', 'dplus'];
+    const champsBloc = b => {
+      const liste = CHAMPS.filter(f => f[3] === b && !['date_approx', 'ouverture_heure', 'ouverture_approx', 'dnf', 'allure'].includes(f[0]));
+      if (!(ajout && b === 'course')) return liste.map(champ).join('');
+      return liste.filter(f => ESSENTIELS.includes(f[0])).map(champ).join('') +
+        '<section class="fc-bloc fc-plus fc-large"><button type="button" class="fc-bloc-titre" data-bloc="plus" aria-expanded="false">' + CHEVRON + 'Plus de détails</button>' +
+        '<div class="fc-grille" hidden>' + liste.filter(f => !ESSENTIELS.includes(f[0])).map(champ).join('') + '</div></section>';
+    };
     const titreForm = marquer ? 'Marquer comme courue' : existe ? 'Modifier la course' : 'Ajouter une course';
     // Feuille à elle seule (Palmarès, « + Ajouter une course ») : la même que celle d'une course (modale-course.css).
     const seule = !dans;
@@ -311,9 +323,9 @@
         (existe || marquer ? '' : REMPLIR) +
         BLOCS.map(([b, titre]) =>
           '<section class="fc-bloc">' +
-            '<button type="button" class="fc-bloc-titre" data-bloc="' + b + '" aria-expanded="' + ouvert(b) + '">' + CHEVRON + titre + '</button>' +
+            (ajout && b === 'course' ? '' : '<button type="button" class="fc-bloc-titre" data-bloc="' + b + '" aria-expanded="' + ouvert(b) + '">' + CHEVRON + titre + '</button>') +
             '<div class="fc-grille' + (b === 'resultat' ? ' fc-grille-3' : '') + '"' + (ouvert(b) ? '' : ' hidden') + '>' +
-              (b === 'preparation' && preparation ? '<div class="fc-prep fc-large"></div>' : '') + (b === 'logistique' && window.mrtLogistique ? '<div class="fc-logistique fc-large"></div>' : '') + CHAMPS.filter(f => f[3] === b && !['date_approx', 'ouverture_heure', 'ouverture_approx', 'dnf', 'allure'].includes(f[0])).map(champ).join('') + '</div>' +
+              (b === 'preparation' && preparation ? '<div class="fc-prep fc-large"></div>' : '') + (b === 'logistique' && window.mrtLogistique ? '<div class="fc-logistique fc-large"></div>' : '') + champsBloc(b) + '</div>' +
           '</section>').join('') +
         // « Supprimer la course » : seul en bas, loin d'« Enregistrer », comme « Supprimer la séance » (design, § 11).
         (existe && !marquer ? '<div class="fc-bas-actions"><button type="button" class="mrt-btn is-danger" data-fc="supprimer">' + POUBELLE + 'Supprimer la course</button></div>' : '') +

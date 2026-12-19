@@ -370,10 +370,10 @@ module.exports = {
     pb.push(egal({ course: 'Trail des Hauts', parcours: 'Le 50', date: '2027-06-12', heure: '06:00', lieu: 'Mont-Clair', type: 'trail', format: 'trail_long', distance: '50', dplus: '2400',
       lien: 'https://example.org/hauts', ouverture_inscriptions: '2026-12-01', inscription: 'https://example.org/hauts/inscription', prix: '60', statut: 'confirmee', objectif_type: '', inscrit: false }, await lu(),
       '« Le 50 » : la fiche remplie ; statut, objectif et « Inscrit » inchangés'));
-    pb.push(egal([['course', 'parcours', 'date', 'heure', 'lieu', 'type', 'distance', 'dplus', 'lien', 'ouverture_inscriptions', 'inscription', 'prix'], ['ferme'], '12 champs remplis : vérifie-les avant d\'enregistrer.'],
+    pb.push(egal([['course', 'parcours', 'date', 'type', 'distance', 'dplus', 'heure', 'lieu', 'lien', 'ouverture_inscriptions', 'inscription', 'prix'], ['ferme'], '12 champs remplis : vérifie-les avant d\'enregistrer.'],
       [await remplis(p), await vue(p), await msg(p)],
       'liseré sur les champs remplis, encart replié, message'));
-    pb.push(egal([false, false], await p.evaluate(() => ['course', 'dossard'].map(b => document.querySelector('.fc-bloc-titre[data-bloc="' + b + '"]').nextElementSibling.hidden)), 'blocs Course et Inscription ouverts'));
+    pb.push(egal([false, false], await p.evaluate(() => [document.querySelector('#fc-course').closest('.fc-grille').hidden, document.querySelector('.fc-bloc-titre[data-bloc="plus"]').nextElementSibling.hidden]), 'Course et « Plus de détails » ouverts'));
     pb.push(egal(true, await p.evaluate(() => getComputedStyle(document.getElementById('fc-distance')).borderTopColor === getComputedStyle(document.querySelector('.fc-oblig')).color), 'liseré en Accent'));
     await p.fill('#fc-distance', '51');
     pb.push(egal(false, (await remplis(p)).includes('distance'), 'distance changée à la main : plus de liseré'));

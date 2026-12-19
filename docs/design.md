@@ -1,6 +1,6 @@
 # Design
 
-Version 0.69 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2c : toutes les fenêtres au modèle de la séance (croix qui ferme sans enregistrer, « Enregistrer » en bas), retour du navigateur, barre d'outils commune, tuiles des Préférences, 44 px touchables pour les boutons et les liens.
+Version 0.70 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 3 : tableau plus large que l'écran signalé (fondu et flèche), états vides réduits à une phrase et l'action.
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -33,6 +33,8 @@ Ce document décrit l'apparence commune à toute l'application : couleurs, typog
 | Une séance faite | Partout la même case (`mrt-coche`, Accent quand cochée), **sans libellé « Faite » à côté** (il est dans `aria-label`) : En un coup d'œil, Ma nutrition, Calendrier, Mon plan. Dans la fenêtre d'une séance, une seule bascule « Faite / À faire » (pastilles) en tête, à l'ajout comme à la modification ; elle s'ouvre sur « Faite » pour aujourd'hui ou un jour passé, sur « À faire » pour un jour à venir, d'où qu'on vienne. |
 | Formats | Une seule écriture, partout (`mrtFormat`, `en-tete.js`) : « 15 nov. 2026 », « dim. 7 mars 2027 », le 1er du mois toujours « 1er » ; heure « 7 h 30 », « 12 h » ; semaine « du 26 oct. au 1er nov. » ; temps « 01:56:05 » ; allure « 5:30 /km » ; dénivelé « 200 m D+ · 200 m D− » ; compte à rebours « 18 h 59 min 58 s », en jours pleins jusqu'à l'heure du départ, un seul calcul pour toutes les pages (`mrtCartes.compteurHtml`, Mon plan compris) ; date d'un jour en titre « mar. 20 oct. ». Espace insécable posée à l'affichage devant « ? ! : ; » et dans les guillemets. |
 | Déroulé | Ouvrir ou fermer une zone (panneaux Filtres et Colonnes du Palmarès, section Montre, textes repliables d'une course) : elle se déplie en hauteur avec un fondu, 0,25 s à l'ouverture, 0,2 s à la fermeture, ease-out, de la même famille que le passage de l'en-tête ; le contenu dessous glisse au lieu de sauter ; le chevron tourne en même temps ; aucun mouvement si l'appareil demande moins d'animations. Code commun : `mrtDeroule` et `details.mrt-deroule` (`en-tete.js`). |
+| Tableau plus large que l'écran | Il défile de côté ; un fondu et une flèche Accent au bord droit (`mrtSuite`) montrent qu'il y a une suite, et disparaissent au bout (Palmarès, Mes stats). |
+| État vide | Une phrase et l'action pour commencer (« + Course », « Compléter mon profil ») ; ni en-têtes de colonnes, ni outils, ni graphique vides. |
 
 Les boutons, liens d'action, pastilles, champs et sections sont des éléments communs de la feuille de style partagée (`mrt-btn`, avec `is-principal` et `is-danger` ; `mrt-rond`, avec `is-fermer` ; `mrt-lien`, `mrt-pastille`, `mrt-champ`, `mrt-section`) : un module les reprend, il ne les redessine pas. Une date connue par cœur (date de naissance) se saisit en **trois champs** (`mrtDateTrois`, `mrt-date3`) : Jour (tapé, 4,5 rem), Mois (liste, le reste de la largeur), Année (tapée, 6 rem), chacun son libellé au-dessus, comme ceux d'une fenêtre ; jamais le calendrier du navigateur, qui oblige à remonter mois par mois.
 

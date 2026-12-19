@@ -259,9 +259,9 @@
             '<label class="pv2-check mrt-pastille"><input type="checkbox" data-col="' + c.key + '"' + (c.optional ? '' : ' checked') + '> ' + esc(c.label) + '</label>').join('') +
         '</div></div>' +
       '</div>' +
-      // Téléphone tenu en hauteur : le tableau déborde ; un site ne peut pas tourner l'écran, il y invite.
-      '<p class="pv2-paysage"><svg class="pv2-paysage-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 16.5a8 8 0 0 0 4.5 4M20 12.5a8 8 0 0 0-4.5-4M8.5 20.5l-.2-2.6M8.5 20.5l2.5-.4M15.5 8.5l.2 2.6M15.5 8.5l-2.5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tourne ton téléphone pour voir toutes les colonnes.</span></p>' +
       '<div class="card pv2-card"><h2 class="mg-titre is-fixe pv2-titre">Résultats</h2><div class="table-scroll"><table class="pv2-table' + (cfg.editable ? ' pv2-editable' : '') + '"><thead></thead><tbody></tbody></table></div></div>' +
+      // Téléphone tenu en hauteur, tableau plus large que l'écran (audit, lot 3) : une ligne discrète sous le tableau ; au bord droit, un dégradé et une flèche.
+      '<p class="pv2-paysage"><svg class="pv2-paysage-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 16.5a8 8 0 0 0 4.5 4M20 12.5a8 8 0 0 0-4.5-4M8.5 20.5l-.2-2.6M8.5 20.5l2.5-.4M15.5 8.5l.2 2.6M15.5 8.5l-2.5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Fais glisser le tableau ou tourne ton téléphone pour voir les autres colonnes.</p>' +
       '<div class="pv2-graphe"></div>';
 
     const $ = sel => root.querySelector(sel);
@@ -342,6 +342,8 @@
         }).join('');
       }
       $('tbody').innerHTML = body;
+      // Aucune course courue : ni en-têtes, ni graphique, ni outils ; la phrase seule (audit, lot 3).
+      root.classList.toggle('pv2-vide', !rows.length);
       $('[data-act="group"]').setAttribute('aria-pressed', String(state.group));
 
       const n = shownCols().filter(c => isActive(c, state.filters[c.key])).length;
@@ -442,7 +444,10 @@
       const scroll = $('.table-scroll'), table = $('table');
       table.classList.remove('pv2-wide');
       if (scroll.scrollWidth > scroll.clientWidth + 1) table.classList.add('pv2-wide');
+      suite();
     }
+    // Le tableau continue à droite : l'indice commun (en-tete.js) ; la ligne d'invitation n'apparaît que s'il déborde.
+    const suite = () => window.mrtSuite($('.table-scroll'), d => root.classList.toggle('pv2-deborde', d));
     // Revérifié dès que la largeur disponible change : onglet affiché (le tableau
     // est dessiné onglet caché), écran tourné, fenêtre redimensionnée.
     if (window.ResizeObserver) {

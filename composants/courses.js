@@ -163,7 +163,8 @@
     const affichage = '<div class="cs-affichage"><button type="button" class="mrt-btn cs-menu-btn" data-cs="menu" aria-expanded="false" aria-controls="cs-menu" aria-label="Affichage : ' + nomAffichage + '">' + nomAffichage + CHEVRON + '</button>' +
       '<nav class="cs-menu" id="cs-menu" aria-label="Vue" hidden><span class="cs-lib">Vue</span>' + AFFICHAGES.map(([k, lib]) =>
         '<button type="button" data-mode="' + k + '" aria-pressed="' + (etat.mode === k) + '">' + lib + '</button>').join('') + '</nav></div>';
-    const haut = '<div class="cs-barre">' + affichage +
+    // Aucune course (audit, lot 3) : ni Vue, ni Filtres, ni Colonnes ; « + Course » et la phrase seuls.
+    const haut = '<div class="cs-barre' + (tous.length ? '' : ' cs-sans') + '">' + affichage +
       '<button type="button" class="mrt-rond cs-filtre' + (actifs ? ' is-on' : '') + '" data-cs="filtres" aria-expanded="' + !!etat.panneau + '" aria-controls="cs-filtres" aria-label="' + libFiltres + '" title="Filtres">' +
         FILTRE + (actifs ? '<span class="cs-badge">' + actifs + '</span>' : '') + '</button>' +
       (tab ? '<button type="button" class="mrt-rond cs-cols-btn" data-cs="colonnes" aria-expanded="' + !!etat.panneauCols + '" aria-controls="cs-colonnes" aria-label="Ajouter ou retirer des colonnes" title="Ajouter ou retirer des colonnes">' + COLONNES_ICO + '</button>' : '') +

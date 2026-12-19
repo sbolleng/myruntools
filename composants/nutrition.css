@@ -77,8 +77,8 @@
 .nu-journal .nu-vide { margin: 0; }
 
 /* Encart du premier usage : une carte comme les autres. */
-#nutrition > .pf-encart { padding: var(--pad-cadre); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
-#nutrition > .pf-encart .pf-titre { margin-bottom: 0.7rem; font-family: inherit; font-size: var(--t-texte); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text); } /* titre de cadre commun */
+#nutrition > .nu-profil-manque { padding: var(--pad-cadre); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+#nutrition > .nu-profil-manque p { margin: 0.5rem 0 0.9rem; }
 
 /* Carte du besoin : le jour et le besoin au centre, la phase et le profil du calcul en discret, les jauges, puis deux cases */
 .nu-jour { display: flex; align-items: center; justify-content: center; gap: 0.8rem; }

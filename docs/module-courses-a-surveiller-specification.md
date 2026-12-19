@@ -1,6 +1,6 @@
 # Courses à surveiller · spécification fonctionnelle
 
-Version 0.13 · 18 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2a : « + Course » partout ; Finishers en lien (un site extérieur), plus en bouton ; « Site officiel » absent sans adresse.
+Version 0.14 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 3 : aucune course, « + Course » et la phrase seuls (ni Vue, ni Filtres, ni Colonnes).
 
 ## 1. Rôle
 
@@ -85,6 +85,8 @@ Toucher une ligne ouvre la fiche de modification (la page de la course en lectur
 
 **Colonnes triables, comme le Palmarès** : en tableau, chaque titre de colonne est un bouton avec le double triangle du Palmarès. Premier toucher : croissant ; deuxième : décroissant ; troisième : retour à l'ordre d'origine (date croissante, ou décroissante pour la seule Courue). La colonne triée est en Accent. Tri par Événement et Course : alphabétique ; Distance : numérique ; Date : chronologique ; Ouverture : les inscriptions déjà ouvertes d'abord, puis les plus proches, les inscrits puis les courues à la fin. Une valeur vide passe toujours en dernier. 
 
+**Aucune course** (compte neuf, audit lot 3) : « + Course » et la phrase « Aucune course pour l'instant : « + Course » range ici celles qui t'intéressent, à venir ou déjà courues. » seuls ; ni Vue, ni Filtres (30), ni Colonnes.
+
 ## 4. La carte
 
 - **Pas de tri ni de regroupement à choisir** en vue cartes : toujours par date, groupées par mois ; pour un autre ordre, le tableau (colonnes triables).
@@ -147,3 +149,4 @@ Données fictives du banc d'essai (groupe `courses`), 20 octobre 2026, 10 h. Cou
 | Menu | Onglet « Courses » après Calendrier ; les cinq onglets tiennent à 375 et 390 px |
 | `?vue=courue` | Préfiltre Courue (7 courses, « Filtres · 1 actif ») |
 | Site partagé | Lecture seule, pas de bouton d'ajout ; toucher une carte ouvre la page de la course, pas la fiche |
+| Aucune course | « + Course » et la phrase seuls, sans Vue, Filtres ni Colonnes |

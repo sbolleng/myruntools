@@ -1,6 +1,6 @@
 # Mes stats · spécification fonctionnelle
 
-Version 0.12 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2c : la période se choisit par un bouton Menu (« 12 mois ▾ »), comme les autres barres d'outils, plus par une liste déroulante.
+Version 0.13 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 3 : Meilleurs temps sur téléphone, plus de colonne écrasée : le tableau défile, avec l'indice au bord droit.
 
 ## 1. Rôle
 
@@ -46,7 +46,7 @@ Sous chaque graphique (8 à 13) : (18) une ligne d'aide fixe
 | 1 | Période | 12 mois (le mois en cours et les 11 précédents, par défaut), Année (civile en cours), Depuis le début ; retenue sur l'appareil | Bouton Menu (design, § 11) : le nom de la période et ▾ ; il ouvre le menu commun « Période », la période en cours marquée ; infobulle « Période : 12 mois » |
 | 2 | Importer | Ouvre la feuille d'import (§ 6) | Bouton commun |
 | 3 | Analyse | Libellé « Analyse · au » + date ; texte de l'IA (§ 5) ; pas de bouton | Carte ; libellé `--t-libelle` ; texte `--t-texte` |
-| 4 | Meilleurs temps | Distance, temps, allure, date, séance (libellé, km, D+) (§ 3.1) | Tableau |
+| 4 | Meilleurs temps | Distance, temps, allure, date, séance (libellé, km, D+) (§ 3.1) | Tableau ; une ligne par cellule : plus large que l'écran, il défile, avec un dégradé et une flèche au bord droit (indice commun, design § 1) |
 | 5 | Temps estimés | 5 km, 10 km, semi-marathon, marathon : temps, allure ; une ligne d'aide dit la base du calcul (§ 3.2) | Tableau |
 | 6 | Allures d'entraînement | Cinq plages : n°, type, allure (§ 3.3) | Tableau |
 | 7 | Bilan de la période | Trois tuiles : volume total, D+ cumulé, cadence (écart) (§ 3.4) | Grand chiffre (1,5 rem), libellé `--t-libelle` |

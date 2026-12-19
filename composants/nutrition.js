@@ -1,7 +1,7 @@
 // ===== Nutrition : la page (besoin du jour, ajout d'un aliment, journal) et le bloc d'En un coup d'œil =====
 //
-// docs/module-nutrition-specification.md, § 4 et 4.7. À charger après besoin.js et preparation.js (profil-champs.js
-// en plus pour la page).
+// docs/module-nutrition-specification.md, § 4 et 4.7. À charger après besoin.js et preparation.js (profil.js
+// en plus pour la page : profil incomplet, la feuille de Mon profil).
 //   renderNutrition(el, { profil, id, courses, semaines, seances })   la page
 //   renderNutritionAccueil(el, { profil, id, courses, semaines, lectureSeule })   le bloc d'En un coup d'œil
 // Données, dans Supabase : `aliments` (favoris, récents), `repas_lignes` (le journal, jour par jour) ; le sport vient des
@@ -243,8 +243,17 @@
     const B = window.mrtBesoin;
     const aujourdhui = iso(new Date());
     const redessiner = profil => renderNutrition(el, Object.assign({}, ctx, { profil }));
-    if (B.manquants(ctx.profil, aujourdhui).length) {
-      window.mrtProfilEncart(el, { profil: ctx.profil, id: ctx.id, surEnregistre: redessiner });
+    // Profil incomplet (audit, lot 3) : ce qui manque, en une phrase, et « Compléter mon profil », qui ouvre la feuille commune de
+    // Mon profil sur la première question qui manque (les mêmes questions partout) ; la page se redessine à la fermeture.
+    const manque = B.manquants(ctx.profil, aujourdhui);
+    if (manque.length) {
+      const NOMS = { sexe: 'ton sexe', naissance: 'ta date de naissance', poids: 'ton poids', taille: 'ta taille', activite: 'ton activité hors sport' };
+      const noms = manque.map(k => NOMS[k]), liste = noms.length > 1 ? noms.slice(0, -1).join(', ') + ' et ' + noms[noms.length - 1] : noms[0];
+      el.innerHTML = '<section class="nu-profil-manque mrt-section"><h2 class="nu-titre">Pour calculer ton besoin</h2>' +
+        '<p>Il manque ' + esc(liste) + '.</p><button type="button" class="mrt-btn is-principal" data-act="completer">Compléter mon profil</button></section>';
+      let mesures = ctx.profil;
+      el.querySelector('[data-act="completer"]').addEventListener('click', () => window.mrtProfil.feuille({
+        etat: { id: ctx.id, mesures, courses: ctx.courses }, suite: manque, surMaj: e => { mesures = e.mesures; }, surFermer: e => redessiner(e.mesures || mesures) }));
       return;
     }
     const S = { jour: aujourdhui, aliments: [], lignes: [], sports: [], source: null, choix: null, edition: null, repas: repasDe(new Date()), msg: '',

@@ -488,6 +488,29 @@
   };
   // Fermer une saisie sans l'enregistrer (croix, Échap, clic à côté, retour du navigateur) : la même question partout,
   // qui dit clairement que rien n'est rangé ; « Enregistrer » reste le seul bouton qui range (audit, lot 2c).
+  // Tableau plus large que son cadre (audit, lot 3) : au bord droit, un dégradé et une flèche en Accent montrent qu'il continue ;
+  // retirés une fois au bout. mrtSuite(scroll) pose l'indice sur un `.table-scroll` et rend sa mise à jour ; surMaj(deborde) en option.
+  window.mrtSuite = function (scroll, surMaj) {
+    const hote = scroll.parentElement;
+    let f = scroll.mrtSuiteEl;
+    if (!f) {
+      f = document.createElement('span'); f.className = 'mrt-suite'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = window.mrtIcone.droite;
+      hote.classList.add('mrt-suite-hote'); hote.appendChild(f); scroll.mrtSuiteEl = f;
+    }
+    const maj = () => {
+      const deborde = scroll.scrollWidth > scroll.clientWidth + 1, auBout = scroll.scrollLeft + scroll.clientWidth >= scroll.scrollWidth - 2;
+      f.hidden = !deborde || auBout;
+      if (!f.hidden) Object.assign(f.style, { top: scroll.offsetTop + 'px', height: scroll.offsetHeight + 'px', right: (hote.clientWidth - scroll.offsetLeft - scroll.offsetWidth) + 'px' });
+      if (surMaj) surMaj(deborde);
+    };
+    if (!scroll.mrtSuite) {
+      scroll.addEventListener('scroll', maj, { passive: true });
+      if (window.ResizeObserver) new ResizeObserver(maj).observe(scroll); else window.addEventListener('resize', maj);
+    }
+    scroll.mrtSuite = maj;
+    maj();
+    return maj;
+  };
   window.mrtAbandon = { texte: 'Tes modifications ne sont pas enregistrées.', action: 'Fermer sans enregistrer', annuler: 'Continuer la saisie', danger: true };
   window.mrtConfirmer = function (o) {
     return new Promise(fin => {

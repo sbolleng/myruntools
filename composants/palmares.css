@@ -96,9 +96,9 @@
   .pv2-table td { white-space: nowrap; }
 }
 @media (max-width: 600px) and (orientation: portrait) {
-  /* Bien en vue : cadre et picto en Accent, texte plein (design, § 1 : un seul accent). */
-  .pv2-paysage { display: flex; align-items: center; gap: 0.6rem; margin: 0.3rem 0 0.9rem; padding: 0.6rem 0.8rem; font-size: var(--t-texte); font-weight: 600; color: var(--text); background: var(--case); border: 1px solid var(--accent); border-radius: 8px; }
-  .pv2-paysage-ico { flex: none; width: 1.6rem; height: 1.6rem; color: var(--accent); }
+  /* Une ligne discrète sous le tableau, seulement s'il déborde (audit, lot 3). */
+  .pv2-deborde:not(.pv2-vide) .pv2-paysage { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 0.5rem 0 1rem; text-align: center; }
+  .pv2-paysage-ico { flex: none; width: 1.2rem; height: 1.2rem; color: var(--muted); }
 }
 /* Groupe : le titre repliable commun (0,85 rem, 600, Texte, chevron discret) ; le nombre de courses en Texte discret. */
 .pv2-table tr.pv2-group-row th { text-align: left; padding: 1rem 0 0.35rem; border-bottom: 1px solid var(--border); }
@@ -141,3 +141,8 @@
 }
 
 .pv2-graphe { margin-top: 1rem; }
+/* Palmarès vide : la phrase seule, à gauche, sans en-têtes, outils ni graphique. */
+.pv2-vide thead, .pv2-vide .pv2-graphe, .pv2-vide .pv2-paysage, .pv2-vide .pv2-bar .mrt-rond { display: none; }
+.pv2-vide .pv2-bar { justify-content: flex-end; }
+.pv2-vide .pv2-table td.pv2-none { padding: 0.4rem 0 0; text-align: left; }
+.pv2-vide .pv2-table td { border: 0; }

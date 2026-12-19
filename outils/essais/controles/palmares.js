@@ -56,13 +56,25 @@ module.exports = {
     const paysage = async (w, h) => {
       const o = await ouvrir(nav, 'palmares.html', w, db, {}, { hauteur: h });
       const r = await o.p.evaluate(() => ({ invitation: getComputedStyle(document.querySelector('.pv2-paysage')).display !== 'none',
+        sousTableau: document.querySelector('.pv2-card').nextElementSibling === document.querySelector('.pv2-paysage'),
+        suite: !document.querySelector('.pv2-card .mrt-suite').hidden,
         uneLigne: [...document.querySelectorAll('.pv2-table tbody td')].every(td => getComputedStyle(td).whiteSpace === 'nowrap') }));
       if (CAPTURES && h < 500) await o.p.screenshot({ path: path.join(DOSSIER, 'captures', 'palmares-paysage.png') });
       await o.ctx.close();
       return r;
     };
-    pb.push(egal(true, (await paysage(390, 844)).invitation, 'téléphone en hauteur : « Tourne ton téléphone… »'));
-    pb.push(egal({ invitation: false, uneLigne: true }, await paysage(844, 390), 'téléphone en largeur : une ligne par course'));
+    const haut = await paysage(390, 844);
+    pb.push(egal([true, true, true], [haut.invitation, haut.sousTableau, haut.suite], 'téléphone en hauteur, tableau plus large : la ligne « Fais glisser le tableau… » sous le tableau, dégradé et flèche au bord droit'));
+    // Palmarès vide (audit, lot 3) : la phrase seule, sans en-têtes, outils, invitation ni graphique.
+    {
+      const vide = JSON.parse(JSON.stringify(db)); vide.courses = vide.courses.filter(c => c.etat !== 'courue');
+      const o = await ouvrir(nav, 'palmares.html', 390, vide);
+      const r = await o.p.evaluate(() => { const vu = s => [...document.querySelectorAll(s)].some(e => e.offsetParent); return {
+        phrase: document.querySelector('.pv2-none').textContent, tete: vu('.pv2-table thead th'), outils: vu('.pv2-bar .mrt-rond'), invitation: vu('.pv2-paysage'), graphe: vu('.pv2-graphe *'), ajout: vu('.pv2-add') }; });
+      pb.push(egal({ phrase: 'Aucune course courue pour l\'instant : « + Course » range ici tes résultats.', tete: false, outils: false, invitation: false, graphe: false, ajout: true }, r, 'palmarès vide : la phrase et « + Course » seuls'));
+      await o.ctx.close();
+    }
+    { const r = await paysage(844, 390); pb.push(egal({ invitation: false, uneLigne: true }, { invitation: r.invitation, uneLigne: r.uneLigne }, 'téléphone en largeur : une ligne par course')); }
     pb.push(egal(false, (await paysage(1200, 900)).invitation, 'ordinateur : pas d\'invitation'));
     // Largeur homogène : le contenu de chaque page (main) a la même largeur sur ordinateur.
     const largeurs = [];
