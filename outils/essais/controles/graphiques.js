@@ -63,7 +63,7 @@ module.exports = {
     ({ p, ctx, erreurs } = await ouvrir(nav, 'palmares.html', 1200, db0));
     g = await lire(p);
     pb.push(egal({ titre: 'Progression', droite: '', bilan: null, ligne: 7, graduations: ['4:30', '5:00', '5:30', '6:00', '6:30', '7:00', '7:30'], marques: 2, tendance: false,
-      etiquettes: ['00:51:46', '01:04:24', '01:53:12', '02:02:30', '03:00:23', '00:49:18', '01:56:05'],
+      etiquettes: ['5:08', '6:00', '5:24', '6:35', '7:18', '4:55', '5:30'],
       points: ['10 km de Montauban, 5:08 par km | is-plein', 'Épicurienne Trail, 6:00 par km | is-plein', 'Semi-marathon de Sète, 5:24 par km | is-plein',
         'Biscatrail, 6:35 par km | is-plein', 'Forez Trail · L\'Olmetoise, 7:18 par km | is-plein', '10 km de Montauban, 4:55 par km | is-plein',
         'Semi de San Sebastián, 5:30 par km | is-plein'] },
@@ -89,15 +89,15 @@ module.exports = {
     pb.push(egal('4 oct. 2026 · 01:56:05 · 21,1 km · D+ non renseigné', (await bulle(p))[2], 'progression : D+ non renseigné'));
     await mesure(p, 'temps');
     g = await lire(p);
-    pb.push(egal({ graduations: ['0:30', '1:00', '1:30', '2:00', '2:30', '3:00', '3:30'], memo: 'temps' }, { graduations: g.graduations, memo: await p.evaluate(() => localStorage.getItem('mrt-progression-mesure')) }, 'pastille Temps : graduations en h:mm, retenue'));
+    pb.push(egal({ graduations: ['0:30', '1:00', '1:30', '2:00', '2:30', '3:00', '3:30'], etiquettes: ['00:51:46', '01:04:24', '01:53:12', '02:02:30', '03:00:23', '00:49:18', '01:56:05'], memo: 'temps' }, { graduations: g.graduations, etiquettes: g.etiquettes, memo: await p.evaluate(() => localStorage.getItem('mrt-progression-mesure')) }, 'pastille Temps : graduations en h:mm, retenue'));
     pb.push(egal('temps', await p.evaluate(() => document.querySelector('.mg-axe-y').textContent), 'pastille Temps : axe'));
     await p.hover('.mg-pt[aria-label^="Semi-marathon de Sète"]');
     pb.push(egal('01:53:12', (await bulle(p))[0], 'pastille Temps : bulle de Sète'));
     await mesure(p, 'effort');
     g = await lire(p);
     pb.push(egal({ axe: 'min / km-effort', graduations: ['4:30', '5:00', '5:30', '6:00'], points: ['10 km de Montauban, 5:00 par km-effort', 'Épicurienne Trail, 5:04 par km-effort', 'Semi-marathon de Sète, 5:18 par km-effort',
-      'Biscatrail, 5:39 par km-effort', 'Forez Trail · L\'Olmetoise, 5:24 par km-effort', '10 km de Montauban, 4:49 par km-effort', 'Semi de San Sebastián, 5:30 par km-effort'] },
-      { axe: await p.evaluate(() => document.querySelector('.mg-axe-y').textContent), graduations: g.graduations, points: g.points.map(x => x.split(' | ')[0]) }, 'pastille Allure-effort'));
+      'Biscatrail, 5:39 par km-effort', 'Forez Trail · L\'Olmetoise, 5:24 par km-effort', '10 km de Montauban, 4:49 par km-effort', 'Semi de San Sebastián, 5:30 par km-effort'], etiquettes: ['5:00', '5:04', '5:18', '5:39', '5:24', '4:49', '5:30'] },
+      { axe: await p.evaluate(() => document.querySelector('.mg-axe-y').textContent), graduations: g.graduations, points: g.points.map(x => x.split(' | ')[0]), etiquettes: g.etiquettes }, 'pastille Allure-effort'));
     await ctx.close();
     ({ p, ctx } = await ouvrir(nav, 'palmares.html', 1200, db0, { 'mrt-progression-mesure': 'effort' }));
     pb.push(egal('min / km-effort', await p.evaluate(() => document.querySelector('.mg-axe-y').textContent), 'page rechargée : la mesure choisie l\'est toujours'));

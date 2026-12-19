@@ -398,7 +398,8 @@
           const a = M.val(r);
           return {
             id: r.id || r.v.date + r.v.course, t: jour(r.v.date), y: a, forme: 'plein', marque: r.record ? '🥇' : '',
-            etiquette: places.length > 20 || r.v.time == null ? '' : fmtTime(r.v.time),
+            // Étiquette : la mesure affichée (allure ou allure-effort en m:ss, temps en hh:mm:ss).
+            etiquette: places.length > 20 ? '' : mesure === 'temps' ? fmtTime(Math.round(a)) : mmss(a),
             aria: r.v.course + ', ' + (mesure === 'temps' ? fmtTime(Math.round(a)) : mmss(a) + ' par ' + M.unite.replace(' /', '')),
             bulle: { valeur: valeur(a), nom: r.v.course, lien: r.id ? 'course.html?id=' + encodeURIComponent(r.id) : null,
               details: [fmtDate(r.v.date), r.v.time != null ? fmtTime(r.v.time) : '', r.v.dist != null ? nf1.format(r.v.dist) + ' km' : '', r.v.dplus != null ? nf0.format(r.v.dplus) + ' m D+' : 'D+ non renseigné'].filter(Boolean).join(' · ') }
