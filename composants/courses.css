@@ -87,3 +87,9 @@
 
 /* Ma saison, vue Saison (audit, lot 4b) : le menu de la vue à gauche, « + Course » à droite */
 .cs-saison .ob-ajout { margin-left: auto; }
+
+/* Audit, lot 6a : comme le Palmarès, une ligne par course quand le tableau déborde (téléphone), marges serrées,
+   et l'indice commun au bord droit (window.mrtSuite) : il défile sur le côté au lieu d'empiler les mots. */
+.cs-tableau td { padding: 0.6rem 0.45rem; }
+.cs-tableau.is-large table { width: max-content; min-width: 0; }
+.cs-tableau.is-large td { white-space: nowrap; }
