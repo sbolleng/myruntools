@@ -106,15 +106,16 @@ module.exports = {
     await o.p.click('.st-import [data-fermer]');
     pb.push(egal(['', 'Ce fichier n\'est pas un export Strava.', true], await importer(o.p, Buffer.from('rien'), 'notes.txt'), 'fichier qui n\'est pas un export'));
     await o.p.click('.st-import [data-fermer]');
-    // Période.
-    await o.p.selectOption('[data-periode]', 'tout');
+    // Période : le bouton Menu (barre d'outils commune, audit, lot 2c), comme la Vue du Calendrier.
+    pb.push(egal(['12 mois', 'Période : 12 mois', true], [(await o.p.textContent('[data-periode-menu]')).trim(), await o.p.getAttribute('[data-periode-menu]', 'aria-label'), await o.p.locator('#st-periodes').isHidden()], 'période : un bouton Menu « 12 mois ▾ », menu replié'));
+    await o.p.click('[data-periode-menu]'); await o.p.click('[data-periode=\"tout\"]');
     r = await resultat(o.p);
     pb.push(egal(['2026-08', 3], [r.debut, r.mois.length], 'période « Depuis le début » : d\'août à octobre'));
-    await o.p.selectOption('[data-periode]', 'annee');
+    await o.p.click('[data-periode-menu]'); await o.p.click('[data-periode=\"annee\"]');
     r = await resultat(o.p);
     pb.push(egal(['2026-01', [['2026-08', 10], ['2026-09', 28], ['2026-10', 32]]], [r.debut, parMois(r, 'volume')], 'période « Année »'));
     pb.push(egal([], o.erreurs, 'Mes stats : erreurs JavaScript'));
-    if (CAPTURES) { await o.p.selectOption('[data-periode]', '12mois'); await o.p.screenshot({ path: path.join(DOSSIER, 'captures', 'stats.png'), fullPage: true }); }
+    if (CAPTURES) { await o.p.click('[data-periode-menu]'); await o.p.click('[data-periode=\"12mois\"]'); await o.p.screenshot({ path: path.join(DOSSIER, 'captures', 'stats.png'), fullPage: true }); }
     await o.ctx.close();
 
     // Association (§ 6.1) : proposition dans le Calendrier, un toucher ; feuille ; dissocier ; sans écraser un réalisé saisi.

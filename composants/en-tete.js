@@ -459,6 +459,36 @@
   //   mrtConfirmer({ texte, action, annuler, danger, seul }) → promesse : vrai si l'action est choisie.
   //   « Annuler » à gauche (choisi d'office ; `annuler` le renomme quand « Annuler » prêterait à confusion : « Continuer » pour abandonner une saisie), l'action à droite (en Alerte si danger) ; seul : un bouton (un avertissement).
   //   Échap ou un toucher à côté : « Annuler », sans rien fermer de ce qui est dessous (fiche, page d'une course).
+  // ----- Retour du navigateur ou du téléphone : il ferme la fenêtre du dessus, pas la page (audit, lot 2c, B30) -----
+  //   const r = mrtRetour(demander)  à l'ouverture : une entrée d'historique ; le retour appelle demander(), comme la croix
+  //                                  (avec la question « Fermer sans enregistrer » après une saisie ; refusée, la fenêtre reste).
+  //   r.retirer()                    à la fermeture, quelle qu'en soit la façon : l'entrée est retirée sans que la page ne réagisse.
+  // Une pile : seule la fenêtre du dessus répond. La page d'une course et sa fiche gardent leur propre historique (modale-course.js).
+  const pileRetour = [];
+  let retoursAvales = 0;
+  window.addEventListener('popstate', e => {
+    if (retoursAvales) { retoursAvales--; e.stopImmediatePropagation(); return; }
+    const haut = pileRetour[pileRetour.length - 1];
+    if (!haut) return;
+    e.stopImmediatePropagation();
+    // La fenêtre reste le temps de la question : son entrée est remise ; fermée, retirer() la reprend.
+    try { history.pushState(Object.assign({}, history.state, { mrtFenetre: true }), ''); } catch (er) { haut.sans = true; }
+    haut.demander();
+  }, true);
+  window.mrtRetour = function (demander) {
+    const o = { demander, sans: false };
+    try { history.pushState(Object.assign({}, history.state, { mrtFenetre: true }), ''); } catch (e) { o.sans = true; }
+    pileRetour.push(o);
+    return { retirer() {
+      const i = pileRetour.indexOf(o);
+      if (i < 0) return;
+      pileRetour.splice(i, 1);
+      if (!o.sans) { retoursAvales++; history.back(); }
+    } };
+  };
+  // Fermer une saisie sans l'enregistrer (croix, Échap, clic à côté, retour du navigateur) : la même question partout,
+  // qui dit clairement que rien n'est rangé ; « Enregistrer » reste le seul bouton qui range (audit, lot 2c).
+  window.mrtAbandon = { texte: 'Tes modifications ne sont pas enregistrées.', action: 'Fermer sans enregistrer', annuler: 'Continuer la saisie', danger: true };
   window.mrtConfirmer = function (o) {
     return new Promise(fin => {
       const voile = document.createElement('div');

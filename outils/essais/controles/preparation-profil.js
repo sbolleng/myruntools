@@ -324,7 +324,8 @@ module.exports = {
       await q.p.click('[data-edit="se-p"]'); await q.p.waitForSelector('.cal-seance');
       await q.p.click('.cal-seance [data-quand="passee"]'); await q.p.click('.cal-seance button[type="submit"]');
       pb.push(egal('Note ton effort perçu pour marquer la séance faite.', await q.p.textContent('.cal-seance .cal-msg'), 'fenêtre : cocher « faite » sans effort noté, refusé'));
-      await q.p.keyboard.press('Escape'); await q.p.waitForSelector('.cal-seance', { state: 'detached' });
+      // Échap après un changement (« Faite ») : la question « Fermer sans enregistrer » (audit, lot 2c) ; acceptée, la fenêtre se ferme.
+      await q.p.keyboard.press('Escape'); await q.p.click('.mrt-dialogue [data-r="oui"]'); await q.p.waitForSelector('.cal-seance', { state: 'detached' });
       dn.ecritures = [];
       await q.p.check('[data-fait="se-p"]'); await q.p.waitForSelector('.cal-feuille-retour');
       await q.p.fill('.cal-feuille-retour .cal-curseur', '5'); await q.p.click('.cal-feuille-retour .mc-pied .is-principal');

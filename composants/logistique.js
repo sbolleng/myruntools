@@ -731,19 +731,32 @@
     const voile = document.createElement('div');
     voile.className = 'mc-voile lg-voile';
     voile.innerHTML = '<div class="mc-panneau mc-etroit mc-court lg-feuille" role="dialog" aria-modal="true" aria-label="' + esc(titre) + '" tabindex="-1"><div class="mc-corps">' +
-      // « Enregistrer » en haut, à côté de la croix (comme la fiche d'une course) : l'action Danger reste seule en bas.
-      '<div class="pc-barre"><h2 class="lg-feuille-t">' + esc(titre) + '</h2><span class="lg-feuille-act"><button type="submit" form="lg-feuille-form" class="mrt-btn is-principal">Enregistrer</button>' +
-      '<button type="button" class="mrt-rond is-fermer" data-feuille-fermer aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></span></div>' +
-      '<div class="lg-feuille-c">' + corps + '</div></div></div>';
+      // Comme toutes les fenêtres (audit, lot 2c) : la croix en haut ferme sans enregistrer, « Enregistrer » collé en bas.
+      '<div class="pc-barre"><h2 class="lg-feuille-t">' + esc(titre) + '</h2>' +
+      '<button type="button" class="mrt-rond is-fermer" data-feuille-fermer aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>' +
+      '<div class="lg-feuille-c">' + corps + '</div>' +
+      '<div class="mc-pied"><button type="submit" form="lg-feuille-form" class="mrt-btn is-principal">Enregistrer</button></div></div></div>';
     document.body.appendChild(voile);
     window.mrtFeuilleOuverte = true;
     const avant = document.documentElement.classList.contains('mc-ouvert');
     document.documentElement.classList.add('mc-ouvert');
     let ouverte = true;
     // Échap ferme la feuille seule (pas la page de la course dessous) ; le retour du téléphone aussi.
-    const echap = e => { if (e.key === 'Escape' && !document.querySelector('.mrt-dialogue')) { e.stopImmediatePropagation(); e.preventDefault(); fermer(); } };
-    // Le retour du téléphone ne ferme que la feuille (la page de la course dessous l'ignore tant que la feuille est ouverte).
-    const retour = () => fermer(true);
+    const echap = e => { if (e.key === 'Escape' && !document.querySelector('.mrt-dialogue')) { e.stopImmediatePropagation(); e.preventDefault(); demander(); } };
+    // Fermer sans enregistrer (croix, Échap, clic à côté, retour) après une saisie : on demande d'abord.
+    const etat = () => [...voile.querySelectorAll('input, select, textarea')].map(x => (x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value)).join('\u0001');
+    const depart = etat();
+    const demander = async () => { if (etat() !== depart && !(await window.mrtConfirmer(window.mrtAbandon))) return; fermer(); };
+    // Le retour du téléphone ne ferme que la feuille (la page de la course dessous l'ignore tant que la feuille est ouverte) ;
+    // après une saisie, la feuille reste le temps de la question, son entrée d'historique remise.
+    const retour = async () => {
+      if (etat() !== depart) {
+        try { history.pushState(Object.assign({}, history.state, { lgFeuille: true }), ''); } catch (e) { /* sans historique */ }
+        if (!(await window.mrtConfirmer(window.mrtAbandon))) return;
+        fermer(); return;
+      }
+      fermer(true);
+    };
     const fermer = parRetour => {
       if (!ouverte) return; ouverte = false; window.mrtFeuilleOuverte = false;
       voile.remove();
@@ -761,8 +774,8 @@
     };
     window.addEventListener('keydown', echap, true);
     try { history.pushState(Object.assign({}, history.state, { lgFeuille: true }), ''); window.addEventListener('popstate', retour, true); } catch (e) { /* sans historique : croix et Échap */ }
-    voile.addEventListener('mousedown', e => { if (e.target === voile) fermer(); });
-    voile.addEventListener('click', e => { if (e.target.closest('[data-feuille-fermer]')) fermer(); });
+    voile.addEventListener('mousedown', e => { if (e.target === voile) demander(); });
+    voile.addEventListener('click', e => { if (e.target.closest('[data-feuille-fermer]')) demander(); });
     voile.querySelector('.mc-panneau').focus({ preventScroll: true });
     return { el: voile, fermer };
   }
@@ -793,12 +806,12 @@
   }
 
   // Section de la page Mon profil : « zone » est le contenu de la section repliable (Mon profil fait le titre) ; redessinée sans attendre
-  // depuis le cache. La liste dans son groupe, « + Ajouter un équipement » dessous ; surCompte(n) : le nombre d'équipements, pour le titre.
+  // depuis le cache. La liste dans son groupe, « + Équipement » dessous ; surCompte(n) : le nombre d'équipements, pour le titre.
   function materiel(zone, surCompte) {
     if (!zone) return;
     const dessiner = () => {
       zone.innerHTML = (equipements.length ? '<div class="ps-groupe-l">' + equipements.map(e => equipHtml(e)).join('') + '</div>' : '<p class="pc-vide lg-vide-eq">Aucun équipement.</p>') +
-        '<div class="lg-eq-ajout"><button type="button" class="mrt-btn" data-mm-act="ajouter">+ Ajouter un équipement</button></div>';
+        '<div class="lg-eq-ajout"><button type="button" class="mrt-btn" data-mm-act="ajouter" title="Ajouter un équipement" aria-label="Ajouter un équipement">' + window.mrtIcone.plus + 'Équipement</button></div>';
       if (surCompte) surCompte(equipements.length);
     };
     const recharger = async () => { equipements = await lire('equipements', null, 'marque'); dessiner(); };

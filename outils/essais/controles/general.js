@@ -485,11 +485,11 @@ module.exports = {
     pb.push(egal(false, (await menu()).some(t => /Préférences/.test(t)), 'Préférences hors des modules du menu'));
     pb.push(egal(['Compte', 'Thème', 'Ton des textes', 'Objectif principal', 'Menu', 'En un coup d\'œil', 'Partage'], await p.evaluate(() => [...document.querySelectorAll('main h2')].map(h => h.textContent)), 'ordre des blocs'));
     pb.push(egal(['Bleu et orange', 'Vert et rose', 'Violet et turquoise', 'Blanc et orange', 'Noir et orange', 'Automatique · blanc ou noir selon le réglage de l\'appareil'],
-      await p.evaluate(() => [...document.querySelectorAll('#bloc-theme .pref-theme')].map(l => l.textContent)), 'thèmes : trois en couleurs, blanc, noir, Automatique'));
+      await p.evaluate(() => [...document.querySelectorAll('#bloc-theme .pref-tuile')].map(l => l.textContent.replace('✓', ''))), 'thèmes : trois en couleurs, blanc, noir, Automatique'));
 
     // Thème
     pb.push(egal('bleu-orange', await q('input[name=theme]:checked', 'x.value'), 'thème coché à l\'ouverture'));
-    await p.click('input[value="vert-rose"]'); await attendre();
+    await p.click('.pref-tuile:has(input[value="vert-rose"])'); await attendre();
     pb.push(egal(true, await q('html', 'x.classList.contains("t-vert-rose")'), 'vert et rose appliqué aussitôt'));
     pb.push(egal('Enregistré.', await q('#bloc-theme .pref-msg', 'x.textContent'), 'thème, message'));
     await recharger();
@@ -500,16 +500,16 @@ module.exports = {
     pb.push(egal(true, await q('html', 'x.classList.contains("t-vert-rose")'), '?t=… sans effet'));
 
     // Ton des textes : neutre par défaut, un exemple de deux phrases dessous, enregistré, conservé, jamais de « vous ».
-    pb.push(egal(['Coach proche, encourageant', 'Coach neutre, factuel', 'Coach exigeant, direct'], await p.evaluate(() => [...document.querySelectorAll('#bloc-ton .pref-theme')].map(l => l.textContent)), 'ton : trois choix'));
+    pb.push(egal(['Coach proche, encourageant', 'Coach neutre, factuel', 'Coach exigeant, direct'], await p.evaluate(() => [...document.querySelectorAll('#bloc-ton .pref-tuile')].map(l => l.textContent.replace('✓', ''))), 'ton : trois choix'));
     pb.push(egal('neutre', await q('input[name=ton]:checked', 'x.value'), 'ton coché à l\'ouverture : neutre'));
     const exemple = () => q('#ton-exemple', 'x.textContent');
     pb.push(egal(true, /^12 km à 5:10\/km, contre 8 km/.test(await exemple()), 'ton neutre : exemple'));
-    await p.click('input[name=ton][value="proche"]'); await attendre();
+    await p.click('.pref-tuile:has(input[name=ton][value="proche"])'); await attendre();
     pb.push(egal(true, /^Belle séance/.test(await exemple()), 'ton proche : exemple aussitôt'));
     pb.push(egal(['proche', 'Enregistré.'], [db.preferences[0].ton_textes, await q('#bloc-ton .pref-msg', 'x.textContent')], 'ton : rangé, message'));
     await recharger();
     pb.push(egal('proche', await q('input[name=ton]:checked', 'x.value'), 'ton après rechargement'));
-    await p.click('input[name=ton][value="exigeant"]'); await attendre();
+    await p.click('.pref-tuile:has(input[name=ton][value="exigeant"])'); await attendre();
     pb.push(egal(true, /pas d'exception\.$/.test(await exemple()) && !/\bvous\b|\bvotre\b/i.test(await exemple()), 'ton exigeant : exemple, au tutoiement'));
 
     // Menu
@@ -564,7 +564,7 @@ module.exports = {
 
     // Échec d'enregistrement
     db.panne = true;
-    await p.click('input[value="bleu-orange"]'); await attendre();
+    await p.click('.pref-tuile:has(input[value="bleu-orange"])'); await attendre();
     pb.push(egal('Enregistrement impossible pour l\'instant.', await q('#bloc-theme .pref-msg', 'x.textContent'), 'panne, message'));
     pb.push(egal('vert-rose', await q('input[name=theme]:checked', 'x.value'), 'panne, thème inchangé'));
     db.panne = false;

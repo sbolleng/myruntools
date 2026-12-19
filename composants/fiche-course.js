@@ -8,7 +8,7 @@
 //   dans  élément où dessiner la fiche (la feuille d'une course, modale-course.js) ; sans lui, la fiche ouvre
 //         sa propre feuille (Palmarès, « + Ajouter une course ») et la ferme à la fin ; le retour du navigateur y fait « Annuler »
 //   fin(r, id)  appelé à la fin : r = 'annule', 'enregistre' ou 'supprime'
-// Rend { annuler() } : « Annuler », avec « Abandonner les modifications ? » s'il y a eu une saisie.
+// Rend { annuler() } : « Annuler », avec la question « Fermer sans enregistrer » s'il y a eu une saisie.
 (function () {
   // Bouton « Supprimer la course » : à contour rouge, avec une poubelle.
   const POUBELLE = '<svg class="fc-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -171,15 +171,15 @@
   const LONGUEURS = { description: 1000, objectif_precisions: 100 };
   const milliers = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
   // Remplir depuis la page de la course (Objectif, § 3.9) : encart F47 à F56, en ajout seulement.
+  const RP_X = '<button type="button" class="mrt-rond is-petit is-fermer fc-rp-x" data-fc="rp-fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button>';
   const REMPLIR = '<section class="fc-remplir">' +
     '<div class="fc-rp-ferme"><p class="fc-rp-phrase">Tu as la page de la course (Finishers, site officiel…) ?</p>' +
       '<button type="button" class="mrt-btn" data-fc="rp-ouvrir">Remplir depuis la page de la course</button></div>' +
-    '<div class="fc-rp-ouvert" hidden><p class="fc-rp-consigne">Copie tout le texte de la page (Ctrl+A puis Ctrl+C ; sur téléphone, « Tout sélectionner » puis « Copier ») et colle-le ici.</p>' +
+    // Encart ouvert : la croix en haut à droite, comme une fenêtre (plus de lien « Fermer »).
+    '<div class="fc-rp-ouvert" hidden>' + RP_X + '<p class="fc-rp-consigne">Copie tout le texte de la page (Ctrl+A puis Ctrl+C ; sur téléphone, « Tout sélectionner » puis « Copier ») et colle-le ici.</p>' +
       '<textarea class="mrt-champ fc-rp-texte" rows="5" placeholder="Colle ici le texte de la page" aria-label="Texte de la page de la course"></textarea>' +
-      '<div class="fc-rp-actions"><button type="button" class="mrt-lien" data-fc="rp-fermer">Fermer</button>' +
-      '<button type="button" class="mrt-btn" data-fc="rp-remplir" disabled>Remplir</button></div></div>' +
-    '<div class="fc-rp-choix" hidden><p class="fc-rp-question">Plusieurs parcours trouvés : lequel ?</p><div class="fc-rp-liste"></div>' +
-      '<div class="fc-rp-actions"><button type="button" class="mrt-lien" data-fc="rp-fermer">Fermer</button></div></div>' +
+      '<div class="fc-rp-actions"><button type="button" class="mrt-btn" data-fc="rp-remplir" disabled>Remplir</button></div></div>' +
+    '<div class="fc-rp-choix" hidden>' + RP_X + '<p class="fc-rp-question">Plusieurs parcours trouvés : lequel ?</p><div class="fc-rp-liste"></div></div>' +
     '<p class="fc-rp-msg" aria-live="polite"></p></section>';
   const RP_MAX = 30000;
   const RP_MSG = {
@@ -302,8 +302,9 @@
     racine.className = 'fc-fiche';
     racine.innerHTML =
       '<form novalidate>' +
-        '<div class="pc-barre fc-barre"><button type="button" class="mrt-btn" data-fc="annuler">Annuler</button>' +
-          '<button type="submit" class="mrt-btn is-principal fc-plein">Enregistrer</button></div>' +
+        // Modèle de la fenêtre d'une séance (design, § 6) : la croix en haut (fermer sans enregistrer, avec « Fermer sans
+        // modifications ? » après une saisie), « Enregistrer » collé en bas, seul bouton qui range la course.
+        '<div class="pc-barre fc-barre"><span></span><button type="button" class="mrt-rond is-fermer" data-fc="annuler" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>' +
         // Le mode, en libellé (capitales discrètes), comme le rôle et l'étape en consultation.
         '<p class="fc-libelle" id="fc-titre">' + titreForm + '</p>' +
         '<p class="fc-msg" aria-live="polite"></p>' +
@@ -316,6 +317,7 @@
           '</section>').join('') +
         // « Supprimer la course » : seul en bas, loin d'« Enregistrer », comme « Supprimer la séance » (design, § 11).
         (existe && !marquer ? '<div class="fc-bas-actions"><button type="button" class="mrt-btn is-danger" data-fc="supprimer">' + POUBELLE + 'Supprimer la course</button></div>' : '') +
+        '<div class="mc-pied"><button type="submit" class="mrt-btn is-principal fc-plein">Enregistrer</button></div>' +
       '</form>';
     hote.replaceChildren(racine);
     if (seule) {
@@ -358,9 +360,8 @@
     const etat = () => JSON.stringify([...racine.querySelectorAll('[data-k]')].map(e => (e.type === 'checkbox' ? e.checked : e.value))) +
       (gpx.fichier ? 'gpx:' + gpx.fichier.name : gpx.supprimer ? 'gpx:-' : '');
     // Confirmation du site (en-tete.js, mrtConfirmer), comme toutes les questions.
-    const ABANDON = { texte: 'Abandonner les modifications ?', action: 'Abandonner', annuler: 'Continuer', danger: true };
     async function annuler() {
-      if (etat() !== depart && !(await window.mrtConfirmer(ABANDON))) return;
+      if (etat() !== depart && !(await window.mrtConfirmer(window.mrtAbandon))) return;
       terminer('annule');
     }
     function clavier(e) { if (e.key === 'Escape' && !document.querySelector('.cal-voile')) annuler(); }
@@ -381,7 +382,7 @@
       // Saisie en cours : la feuille reste le temps de la question, son entrée d'historique est remise ; abandon accepté : « Annuler ».
       if (etat() !== depart) {
         pousser();
-        if (!(await window.mrtConfirmer(ABANDON))) return;
+        if (!(await window.mrtConfirmer(window.mrtAbandon))) return;
       }
       terminer('annule');
     }

@@ -1,6 +1,6 @@
 # Mon profil · spécification fonctionnelle
 
-Version 0.13 · 18 décembre 2026 · [Retour au sommaire](README.md) · Section « Mes données » en dernier : l'export de toutes ses données dans un fichier (droit à la portabilité).
+Version 0.14 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2c : Ma semaine, « Enregistrer » en bas, question avant de quitter un changement ; le retour du navigateur ferme la feuille.
 
 ## 1. Rôle
 
@@ -46,13 +46,13 @@ Jeu d'essai, au 20 octobre 2026 (§ 5). La même disposition sur téléphone et 
 | 3, 5, 7, 8 | Sections | Moi, Mon niveau, Ma semaine, Santé : une ligne par question (question à gauche, réponse à droite, « À renseigner » pour une obligatoire vide, « — » pour une facultative, chevron commun ›) |
 | 4 | Compte | Les obligatoires remplies de la section, « 1 sur 5 », en Accent tant qu'il en manque, en Texte discret ensuite ; Santé n'en a pas : « Aucune blessure en cours » ou « Blessure en cours », en Texte discret |
 | 6 | Repère du Palmarès | La dernière course **courue** sur 10 km, semi-marathon ou marathon (route), de moins de 12 mois, avec un temps (pas d'abandon) ; affiché tant qu'il diffère du repère d'allure saisi ; « Reprendre » en fait le repère d'allure |
-| 9 | Mon matériel | Une ligne par équipement (nom, puis type en Texte discret, chevron commun), « + Ajouter un équipement » sous la liste ; à droite du titre, « 2 équipements » (« 1 équipement », « Aucun équipement ») ; [Logistique](module-logistique-specification.md), § 3.4 |
+| 9 | Mon matériel | Une ligne par équipement (nom, puis type en Texte discret, chevron commun), « + Équipement » sous la liste (infobulle « Ajouter un équipement ») ; à droite du titre, « 2 équipements » (« 1 équipement », « Aucun équipement ») ; [Logistique](module-logistique-specification.md), § 3.4 |
 | 15 | Mes données | Dernière section, repliée d'office : une phrase en Texte discret et le bouton secondaire « Exporter mes données » ; il télécharge `myruntools-mes-donnees-AAAA-MM-JJ.json` : une liste par table, les seules lignes du coureur (y compris séances, repas, courses, logistique, activités, analyses, partages), la connexion Strava sans ses jetons ; puis « Fichier téléchargé : N lignes. » ou « Export impossible pour l'instant, réessaie plus tard. ». Droit à la portabilité du RGPD (spécification générale, P9) ; sert aussi de sauvegarde personnelle |
 | 10 à 14 | Strava | Première section : état, « Synchroniser » ou le bouton officiel, menu « Plus », « Powered by Strava » ; [Connexion Strava](module-strava-specification.md), § 2 |
 
 **Sections repliables** (page seulement) : le titre de section, le chevron commun à gauche (design, § 1), le compte ou le résumé à droite ; un toucher ouvre ou ferme la liste (déroulé commun). Au premier affichage, une section est **ouverte s'il y manque une réponse obligatoire**, repliée sinon ; Santé et Mon matériel, sans obligatoire, sont repliées ; l'adresse `profil.html#materiel` (ou `#sante`…) ouvre la sienne. Ensuite chaque section garde l'état choisi, même après un enregistrement. Strava ne se replie pas. La feuille Mon profil (Mon plan, Nutrition) garde toutes ses sections dépliées : on l'ouvre pour compléter.
 
-Une ligne touchée ouvre sa question dans la feuille commune : sur la page, la question seule (croix, sans « ‹ »), fermée à l'enregistrement ; dans la feuille Mon profil, la liste puis la question (« ‹ » revient à la liste). Un choix s'enregistre au toucher ; un champ, par « Enregistrer » ; Ma semaine, par « Enregistrer » en haut (« Annuler » à gauche).
+Une ligne touchée ouvre sa question dans la feuille commune : sur la page, la question seule (croix, sans « ‹ »), fermée à l'enregistrement ; dans la feuille Mon profil, la liste puis la question (« ‹ » revient à la liste). Un choix s'enregistre au toucher ; un champ, par « Enregistrer » ; Ma semaine, par « Enregistrer » en bas ; la croix, « ‹ », Échap ou le retour du navigateur après un changement : « Tes modifications ne sont pas enregistrées. » (« Continuer la saisie » / « Fermer sans enregistrer »).
 
 Site partagé en lecture seule : « Le profil n'est pas partagé. »
 

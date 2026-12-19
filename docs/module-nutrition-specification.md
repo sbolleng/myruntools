@@ -1,6 +1,6 @@
 # Nutrition · spécification fonctionnelle
 
-Version 1.63 · 18 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2b : la séance du jour s'ouvre sur « Faite » (règle commune selon la date) ; case « Faite » commune, 44 px touchables sur écran tactile.
+Version 1.64 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2c : la feuille d'ajout se ferme par le retour du navigateur (question si saisie dans une séance) ; « + » dessiné pour Aliment libre.
 
 ## 1. Rôle
 
@@ -132,7 +132,7 @@ Numéros stables : 1 à 19 ceux de la première version (6 à 13 et 2 retirés),
 | 29 | Besoin journalier | « Besoin 98–140 g » | Sous le 28 | Texte discret |
 | 30 | Recherche | « Rechercher un aliment… » + « Chercher » | Haut de la carte 3 | `mrt-champ`, `mrt-btn` |
 | 31 | Résultat | « Riz basmati · Marque A · 350 kcal / 100 g » | Sous le 30 | Comme une ligne d'aliment |
-| 14 | Sources | Récents, Favoris, + Aliment libre | Sous les résultats | Pastilles |
+| 14 | Sources | Récents, Favoris, + Aliment libre (« + » dessiné) | Sous les résultats | Pastilles |
 | 15 | Quantité | « (−) 2 (+) » | Sous le nom de l'aliment (55), centrée | `mrt-rond` de 2,75 rem, champ `mrt-champ` de 6 rem en Space Mono 1,5 rem, gras, centré ; l'unité est celle de la pastille choisie (52) |
 | 16 | Ajouter | « Ajouter · 109 kcal » | Bas de la feuille d'ajout | `mrt-btn is-principal`, toute la largeur ; le seul chiffre de calories de l'étape 2 |
 | 17 | Journal du jour | « Journal du jour » | Carte 4 | Titre de cadre commun |
@@ -343,6 +343,7 @@ Date figée au 20 octobre 2026. Profils fictifs.
 | Case Repas | Feuille « Ajouter un aliment · mar. 20 oct. » ; banane ajoutée : la feuille reste ouverte, sans message |
 | Journal vide ; « + » du soir | Les quatre repas, chacun avec son « + » ; la feuille d'ajout s'ouvre |
 | Bouton « Séance », puis la croix | « Ajouter une séance · mar. 20 oct. » s'ouvre d'emblée ; la croix la ferme, rien n'est écrit |
+| Bouton « Séance », une durée tapée, puis le retour du navigateur | « Tes modifications ne sont pas enregistrées. » ; « Continuer la saisie » : la feuille reste ; « Fermer sans enregistrer » : elle se ferme, Ma nutrition reste, rien n'est écrit |
 | Journal : toucher « Banane », Supprimer | Question « Supprimer cette ligne ? », rien d'écrit avant la réponse ; « Supprimer » : la ligne effacée, la fenêtre fermée ; aucun rond au bout des lignes |
 | Toucher « Riz cuit · 200 g » (midi) | Fenêtre de séance du Calendrier « Riz cuit », 200, Midi en liste ; Annuler : rien d'écrit ; 100 g au soir puis Enregistrer : la ligne à 1 portion, 130 kcal, 2,7 g, 28 g, 0,3 g, au soir |
 | Anciens sports restés dans `sport_jour` (vélo 1 h, marche 0,5 h) | Ignorés : 2 117 kcal, aucune ligne dans le journal |

@@ -52,8 +52,6 @@
   // Intensité : trois traits montants (un, deux ou trois allumés), gris, orange, rouge ; rien sans intensité (Calendrier, fenêtre d'une séance).
   const traits = i => (i && INTENSITES[i] ? '<i class="cal-int i-' + i + '" role="img" aria-label="Intensité : ' + INTENSITES[i] + '" title="' + INTENSITES[i] + '">' +
     [1, 2, 3].map(n => '<b' + (n <= ({ facile: 1, moderee: 2, intense: 3 })[i] ? ' class="on"' : '') + '></b>').join('') + '</i>' : '');
-  // Confirmation pour quitter une saisie (la même que la fiche d'une course).
-  const ABANDON = { texte: 'Abandonner les modifications ?', action: 'Abandonner', annuler: 'Continuer', danger: true };
   const NOM_RENFO = { nom: 'Renforcement', abr: 'Renf.', titre: 'Renforcement', intensite: '', type: 'renfo' };
   const NOM_VELO = { nom: 'Vélo', abr: 'Vélo', titre: 'Sortie à vélo', intensite: '', type: 'velo' };
   const NOM_DANSE = { nom: 'Danse', abr: 'Danse', titre: 'Danse', intensite: '', type: 'danse' };
@@ -522,17 +520,24 @@
   // ----- Fenêtres : séance, « Paramétrer le plan » -----
   // Comme la fiche d'une course (design, § 6) : « Annuler » à gauche et le bouton principal à droite, en haut ; le titre
   // en libellé ; les champs communs (mrt-champ) ; une action à part (« Supprimer », « Recalculer ») seule, en bas.
-  const barre = principal => '<div class="cal-barre"><button type="button" class="mrt-btn" data-act="annuler">Annuler</button>' + principal + '</div>';
+  // Audit, lot 2c : toutes les fenêtres au modèle de la séance. La croix en haut ferme sans enregistrer (« Fermer sans
+  // modifications ? » après une saisie) ; le bouton principal, collé en bas (cal-pied), est le seul qui range.
+  const croix = () => '<div class="cal-barre"><span></span><button type="button" class="mrt-rond is-fermer" data-act="annuler" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>';
+  const pied = principal => '<div class="cal-pied">' + principal + '</div>';
   const titreFenetre = t => '<p class="cal-panneau-titre" id="cal-titre">' + t + '</p><p class="cal-msg" role="alert"></p>';
   function fenetre(contenu, classe) {
     const voile = document.createElement('div');
     voile.className = 'cal-voile';
     voile.innerHTML = '<div class="cal-panneau ' + (classe || '') + '" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="cal-titre">' + contenu + '</div>';
     document.body.appendChild(voile);
-    const echap = e => { if (e.key === 'Escape') voile.fermer(); };
-    voile.fermer = () => { voile.remove(); document.removeEventListener('keydown', echap); };
+    const echap = e => { if (e.key === 'Escape' && !document.querySelector('.mrt-dialogue')) voile.demander(); };
+    voile.fermer = () => { voile.remove(); document.removeEventListener('keydown', echap); retour.retirer(); };
+    // Fermer sans enregistrer, par la croix, Échap ou un clic à côté : après une saisie (voile.garde() vrai), on demande d'abord.
+    voile.garde = () => false;
+    voile.demander = async () => { if (voile.garde() && !(await window.mrtConfirmer(window.mrtAbandon))) return; voile.fermer(); };
+    const retour = window.mrtRetour(() => voile.demander()); // retour du navigateur : comme la croix (B30)
     document.addEventListener('keydown', echap);
-    voile.addEventListener('mousedown', e => { if (e.target === voile) voile.fermer(); });
+    voile.addEventListener('mousedown', e => { if (e.target === voile) voile.demander(); });
     return voile;
   }
 
@@ -586,7 +591,7 @@
     '<label class="cal-champ cal-seul-course"><span>Distance (km)</span><input class="mrt-champ" name="distance_reelle" inputmode="decimal" placeholder="' + esc(x.distance_km != null ? String(x.distance_km).replace('.', ',') : '') + '" value="' + esc(x.distance_reelle_km != null ? String(x.distance_reelle_km).replace('.', ',') : '') + '"></label>' +
     '<label class="cal-champ cal-seul-course"><span>D+ (m)</span><input class="mrt-champ" name="denivele_reel" inputmode="numeric" placeholder="' + esc(x.denivele_m != null ? x.denivele_m : '') + '" value="' + esc(x.denivele_reel_m != null ? x.denivele_reel_m : '') + '"></label></div>' +
     '<p class="cal-allure" aria-live="polite"></p>' +
-    (replier ? '<button type="button" class="mrt-lien cal-fc-ouvrir" data-fc' + (fcRemplie ? ' hidden' : '') + '>+ Fréquence cardiaque</button>' : '') +
+    (replier ? '<button type="button" class="mrt-lien cal-fc-ouvrir" data-fc' + (fcRemplie ? ' hidden' : '') + '>' + window.mrtIcone.plus + 'Fréquence cardiaque</button>' : '') +
     '<div class="cal-champs2 cal-fc"' + (replier && !fcRemplie ? ' hidden' : '') + '><label class="cal-champ"><span>FC moyenne (bpm)</span><input class="mrt-champ" name="fc_moyenne" inputmode="numeric" value="' + esc(x.fc_moyenne != null ? x.fc_moyenne : '') + '"></label>' +
     '<label class="cal-champ"><span>FC max (bpm)</span><input class="mrt-champ" name="fc_max" inputmode="numeric" value="' + esc(x.fc_max != null ? x.fc_max : '') + '"></label></div>';
   }
@@ -970,13 +975,11 @@
       msg.textContent = colonne ? 'Enregistrement impossible : la base n\'est pas à jour (une évolution SQL reste à passer).' : 'Enregistrement impossible pour l\'instant.';
       msg.scrollIntoView({ block: 'nearest' }); console.warn(err);
     };
-    // « Annuler » après une saisie : « Abandonner les modifications ? », comme la fiche d'une course (design, § 1, Confirmations).
+    // « Annuler » après une saisie : la question « Fermer sans enregistrer », comme la fiche d'une course (design, § 1, Confirmations).
     const etatSaisie = () => [...f.querySelectorAll('input, select, textarea')].map(x => (x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value)).join('\u0001');
     const saisieDepart = etatSaisie();
-    if (!dans) v.querySelector('[data-act="annuler"]').addEventListener('click', async () => {
-      if (etatSaisie() !== saisieDepart && !(await window.mrtConfirmer(ABANDON))) return;
-      v.fermer();
-    });
+    if (!dans) { v.garde = () => etatSaisie() !== saisieDepart; v.querySelector('[data-act="annuler"]').addEventListener('click', () => v.demander()); }
+    else dans.garde = () => f.isConnected && etatSaisie() !== saisieDepart; // la feuille de Ma nutrition le demande avant de fermer
     // Associer, Dissocier, Voir sur Strava (Mes stats, § 6.1) ; l'encart « Ta séance sur Strava » (§ 5.5, 25).
     if (s && window.mrtAssociation) window.mrtAssociation.fenetre(f, ctx, s, () => v.fermer());
     // ✎ Déplacer la séance de l'IA (22) : la date à la place de la ligne du jour, le reste estompé et inactif. ✓ : une séance à faire se déplace
@@ -1067,9 +1070,9 @@
     const c = ctx.courses.find(x => x.id === id);
     if (!c) return;
     const draft = { duree: c.prepaSemaines || c.prepaFormat || 12, modifs: modifsDe(ctx.semaines, id) };
-    const v = fenetre(barre('<button type="button" class="mrt-btn is-principal" data-act="enregistrer">Enregistrer</button>') +
-      titreFenetre('Régler les phases · ' + esc(c.course)) + '<div class="cal-prep"></div>' +
-      '<div class="cal-bas"><button type="button" class="mrt-lien" data-act="recalculer">Revenir aux règles générales</button></div>', 'cal-preparer');
+    const v = fenetre(croix() + titreFenetre('Régler les phases · ' + esc(c.course)) + '<div class="cal-prep"></div>' +
+      '<div class="cal-bas"><button type="button" class="mrt-lien" data-act="recalculer">Revenir aux règles générales</button></div>' +
+      pied('<button type="button" class="mrt-btn is-principal" data-act="enregistrer">Enregistrer</button>'), 'cal-preparer');
     const corps = v.querySelector('.cal-prep'), msg = v.querySelector('.cal-msg');
     const courant = () => planDe(c, draft.modifs, draft.duree);
 
@@ -1117,10 +1120,8 @@
     });
 
     const phasesDepart = JSON.stringify([draft.duree, [...draft.modifs]]);
-    v.querySelector('[data-act="annuler"]').addEventListener('click', async () => {
-      if (JSON.stringify([draft.duree, [...draft.modifs]]) !== phasesDepart && !(await window.mrtConfirmer(ABANDON))) return;
-      v.fermer();
-    });
+    v.garde = () => JSON.stringify([draft.duree, [...draft.modifs]]) !== phasesDepart;
+    v.querySelector('[data-act="annuler"]').addEventListener('click', () => v.demander());
     v.querySelector('[data-act="recalculer"]').addEventListener('click', async () => {
       if (!(await window.mrtConfirmer({ texte: 'Revenir aux règles générales pour toutes les semaines ?', action: 'Revenir aux règles', danger: true }))) return;
       draft.modifs = new Map();
@@ -1177,7 +1178,7 @@
     });
   }
 
-  window.mrtPreparation = { traits, lisere, reel, allure, deplacable, NOMS, NOM_RENFO, AUTRES, sansDistance, avecIntensite, nomsDuType, lireLibelle, MOIS, JOURS, PHASES, NOM_PHASE, TYPES, INTENSITES, nombre, fenetre, barre, titreFenetre, iso, parse, addDays, lundiDe, jourCourt, dateCourte, longue, courte, esc, famille, lienCourse,
+  window.mrtPreparation = { traits, lisere, reel, allure, deplacable, NOMS, NOM_RENFO, AUTRES, sansDistance, avecIntensite, nomsDuType, lireLibelle, MOIS, JOURS, PHASES, NOM_PHASE, TYPES, INTENSITES, nombre, fenetre, croix, pied, titreFenetre, iso, parse, addDays, lundiDe, jourCourt, dateCourte, longue, courte, esc, famille, lienCourse,
     ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, HAUSSE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, rubrique, brancher, ouvrirPreparer, REGLAGES,
     fenetreConseillee, minimumDe, texteAlerte, avisCourse, avisHtml, commentaireAvis, raisonAvis, sourcesHtml, suggestion, placeHtml, NIVEAUX };
 })();

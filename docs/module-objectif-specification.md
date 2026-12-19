@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.4 · 18 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2a : « + Course » partout (nom complet en infobulle) ; fiche d'une course : ligne « Date », « À propos de la course » à la taille des autres titres.
+Version 1.5 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2c : fiche d'une course, la croix seule en haut (ferme sans enregistrer, question si saisie), « Enregistrer » en bas ; petite croix pour l'encart « Remplir » et le choix d'un tracé.
 
 ## 1. Rôle
 
@@ -257,7 +257,7 @@ Site partagé en lecture seule : aucun de ces boutons.
   - objectif : avec « Temps précis », une durée tapée en chiffres seuls (`024500`, rangés par la droite) et affichée `hh:mm:ss` (« 02:45:00 ») ; ou « Finisher » ; ou « Sub » suivi d'une durée `hh:mm:ss` (« Sub 03:00:00 »). Majuscules remises à l'enregistrement (« finisher » devient « Finisher »). Durée vide : « Indique la durée. » ; durée illisible (minutes ou secondes au-dessus de 59) : « Durée illisible (ex. 03:00:00). » (Moins de…) ou « Durée illisible (ex. 02:45:00). » (Temps précis) ;
   - nombres positifs ; liens commençant par `http://` ou `https://`.
 - Un champ en erreur est signalé sous le champ ; « Enregistrer » reste sans effet tant qu'une erreur demeure.
-- **Enregistrer** range la course et met à jour la page, en-tête compris ; **Annuler** revient sans rien changer (§ 3.8).
+- **Enregistrer** range la course et met à jour la page, en-tête compris ; **la croix** (F24) revient sans rien changer (§ 3.8).
 - **Supprimer** : seulement dans le formulaire d'une course existante, après confirmation dans l'encadré du site (design, § 1 : « Supprimer cette course ? Cette action est définitive. »). Depuis la page de la course supprimée, retour à la saison.
 
 ### 3.8 Fiche d'une course : consultation et édition
@@ -271,13 +271,14 @@ Site partagé en lecture seule : aucun de ces boutons.
 | | Consultation | Édition |
 | --- | --- | --- |
 | Contenu | La page d'une course (§ 3.4) | La fiche de champs (ci-dessous) |
-| Barre du haut, fixe | Crayon (C5) puis croix (C1), à droite | « Annuler » (F24) à gauche, « Enregistrer » (F25) à droite ; dessous, le mode (F1) en libellé : capitales discrètes, comme « Préparatoire · Étape 2 sur 14 » en consultation |
-| Fermer | La croix, Échap, un toucher à côté, le retour du téléphone | Pas de croix : « Annuler » revient à la consultation (ou ferme, pour un ajout) ; s'il y a eu une saisie, « Abandonner les modifications ? » d'abord. Échap, un toucher à côté et le retour du navigateur ou du téléphone font comme « Annuler », aussi pour la fiche ouverte seule (« Ajouter une course », crayon d'une ligne du Palmarès) : on ne quitte jamais la page |
+| Barre du haut, fixe | Crayon (C5) puis croix (C1), à droite | La croix (F24), seule, à droite ; dessous, le mode (F1) en libellé : capitales discrètes, comme « Préparatoire · Étape 2 sur 14 » en consultation |
+| Fermer | La croix, Échap, un toucher à côté, le retour du téléphone | La croix (F24) revient à la consultation (ou ferme, pour un ajout), sans rien enregistrer ; s'il y a eu une saisie, « Tes modifications ne sont pas enregistrées. » (« Continuer la saisie » / « Fermer sans enregistrer ») d'abord. Échap, un toucher à côté et le retour du navigateur ou du téléphone font comme la croix, aussi pour la fiche ouverte seule (« Ajouter une course », crayon d'une ligne du Palmarès) : on ne quitte jamais la page |
 | Forme | Ordinateur : fenêtre au gabarit des pages (896 px de contenu) ; téléphone : plein écran, qui monte du bas (§ 3.4) | La même : on bascule dans la même feuille, sans nouvelle couche |
 
+- **Enregistrer (F25)** : bouton principal en pleine largeur, **en bas de la fiche**, seul bouton qui range ; la croix ne range jamais rien (design, § 1).
 - **Le crayon (C5)** bascule la feuille en édition ; **Enregistrer (F25)** range la course et rebascule en consultation, mise à jour. Une course qui quitte la saison (courue, repérée, supprimée) ferme la feuille.
 - **« + Course »** (Objectif et Palmarès) ouvre la feuille directement en édition (F1 « Ajouter une course ») ; après Enregistrer, la consultation de la nouvelle course si elle est sur la saison, sinon la feuille se ferme (course courue ajoutée au Palmarès).
-- **Toucher une ligne du Palmarès** : la feuille en consultation d'une course courue (ci-dessous). **Crayon d'une ligne** : la feuille directement en édition (F1 « Modifier la course ») ; Enregistrer ou Annuler la ferme.
+- **Toucher une ligne du Palmarès** : la feuille en consultation d'une course courue (ci-dessous). **Crayon d'une ligne** : la feuille directement en édition (F1 « Modifier la course ») ; Enregistrer ou la croix la ferme.
 - **« Marquer comme courue » (C8)** : la feuille bascule en édition, état Courue, pré-remplie ; « Supprimer » absent.
 - **« Supprimer la course » (F23)** : bouton danger (contour rouge, poubelle et texte « Supprimer la course »), **seul en bas de la fiche**, loin d'« Enregistrer », comme « Supprimer la séance » ([design](design.md), § 11) ; après confirmation.
 - Le formulaire n'ouvre plus de fenêtre par-dessus : « Régler les phases » est dans la page Mon plan, sur un Objectif seulement (décidé le 11 novembre 2026, précisé le 12).
@@ -285,7 +286,7 @@ Site partagé en lecture seule : aucun de ces boutons.
 ```
 Téléphone · consultation (plein écran)  Téléphone · édition (même écran)
 ┌─────────────────────────────────┐     ┌─────────────────────────────────┐
-│                   (C5) ✎ (C1) × │     │ (F24) Annuler    (F23) 🗑 (F25) Enregistrer│
+│                   (C5) ✎ (C1) × │     │                         (F24) × │
 │ PRÉPARATOIRE · ÉTAPE 2 SUR 14   │     │ (F1) MODIFIER LA COURSE         │
 │ (C3) Trail des 2 Baies ↗        │     │ ⌄ (F3) Course                   │
 │ (C6) lieu · format · date       │     │   Course *  [                ]  │
@@ -391,7 +392,7 @@ Contrôles de saisie, obligatoires et exemples : ceux du § 3.7 et du Palmarès 
 ```
 Fiche « Ajouter une course » (édition)
 ┌──────────────────────────────────────────────┐
-│ (F24) Annuler                (F25) Enregistrer│
+│                                     (F24) × │
 │ (F1) AJOUTER UNE COURSE                      │
 │ ┌ (F47) ─────────────────────────────────┐   │
 │ │ (F48) Tu as la page de la course       │   │
@@ -402,20 +403,19 @@ Fiche « Ajouter une course » (édition)
 └──────────────────────────────────────────────┘
 
 Après (F49) : l'encart s'ouvre sur place
-┌ (F47) ───────────────────────────────────────┐
+┌ (F47) ────────────────────────────────── (F52) × ┐
 │ (F50) Copie tout le texte de la page …        │
 │ ┌ (F51) ─────────────────────────────────┐   │
 │ └────────────────────────────────────────┘   │
-│ (F52) Fermer               [ (F53) Remplir ]  │
+│                            [ (F53) Remplir ]  │
 │ (F54) message                                 │
 └──────────────────────────────────────────────┘
 
 Plusieurs parcours dans le texte : l'encart demande lequel
-┌ (F47) ───────────────────────────────────────┐
+┌ (F47) ────────────────────────────────── (F52) × ┐
 │ (F55) Plusieurs parcours trouvés : lequel ?   │
 │ [ (F56) Le 25 · 25 km · 900 m D+ ]            │
 │ [ (F56) Le 50 · 50 km · 2 400 m D+ ]          │
-│ (F52) Fermer                                  │
 └──────────────────────────────────────────────┘
 ```
 
@@ -428,7 +428,7 @@ Téléphone : le même ordre, l'encart sur toute la largeur.
 | F49 | Ouvrir | « Remplir depuis la page de la course » | Sous la phrase | Bouton à contour |
 | F50 | Consigne | « Copie tout le texte de la page (Ctrl+A puis Ctrl+C ; sur téléphone, « Tout sélectionner » puis « Copier ») et colle-le ici. » | Remplace F48 et F49 | Petite taille, discrète |
 | F51 | Zone de collage | Exemple : « Colle ici le texte de la page » | Sous la consigne | Zone de texte commune, cinq lignes |
-| F52 | Fermer | « Fermer » | En bas à gauche | Lien discret ; replie l'encart (F48, F49), zone vidée |
+| F52 | Fermer | Petite croix | En haut à droite de l'encart | Petit bouton rond (croix) ; replie l'encart (F48, F49), zone vidée |
 | F53 | Remplir | « Remplir » | En bas à droite | Bouton à contour (« Enregistrer » reste le seul bouton plein) ; grisé tant que F51 est vide |
 | F54 | Message | « Lecture du texte… » ; puis le résultat ou l'erreur (ci-dessous) | Sous les boutons | Message commun |
 | F55 | Question | « Plusieurs parcours trouvés : lequel ? » | Remplace F50 à F53 | Texte courant |
@@ -845,7 +845,7 @@ Résultats attendus, page d'une course :
 - Trail des Gorges avec un GPX (boucle fictive de 5,4 km, de 500 à 620 m) : Parcours replié à l'arrivée ; une fois déplié : la carte (tracé, départ, arrivée), le profil (620 m et 500 m à gauche, 0 km et 5,4 km dessous), « ↓ GPX » sous les distances du profil, puis la stratégie ; le bouton télécharge « Trail des Gorges.gpx ».
 - Même tracé : lignes d'altitude à 550 et 600 m (légende « 1 trait = 50 m »). Survol à 500 m du départ : « km 0,5 · 536 m · +7 % » et un repère sur la carte ; la souris sort : tout disparaît. Bouton plein écran : la carte s'agrandit, le bouton devient « Quitter le plein écran » ; Échap : retour à la page, la page de la course reste ouverte.
 - Importer la boucle fictive (5,4 km, 500 → 620 → 500 m) sur une course de 10 km : distance 5,4 km, D+ 120 m, D− 120 m, sur la page comme dans la fiche d'édition (où D+ corrigé à 125 puis « Enregistrer » garde 125). Altitudes 100, 102, 100, 101, 110, 108, 111, 105 : D+ 11 m, D− 6 m (le bruit de 3 m ou moins ne compte pas).
-- Corrida de Noël, fichier à deux tracés (« Le petit » 5,4 km, « Le grand » 10,7 km) : « Le grand · 10,7 km », « Le petit · 5,4 km », « Annuler » ; « Le grand » : seul ce tracé est rangé. Tracé en deux segments éloignés : 5,3 km, le saut non compté.
+- Corrida de Noël, fichier à deux tracés (« Le petit » 5,4 km, « Le grand » 10,7 km) : « Le grand · 10,7 km », « Le petit · 5,4 km », la petite croix ; « Le grand » : seul ce tracé est rangé. Tracé en deux segments éloignés : 5,3 km, le saut non compté.
 - Corrida de Noël, Parcours : « Importer un GPX » ; `notes.txt` : « Fichier .gpx attendu. » ; un GPX : rangé dans `traces/<utilisateur>/<course>.gpx`, chemin noté dans la course, Parcours rouvert avec la carte.
 - Trail du Lac, crayon : bloc Course, « Tracé GPX · Aucun tracé » ; un GPX choisi : « Nouveau tracé : lac.gpx (rangé à l'enregistrement) », rien de rangé ; « Enregistrer » : le fichier et le chemin ; crayon, « Supprimer », « Enregistrer » : fichier et chemin effacés.
 - Ultra du Plateau · Le 55 (pas inscrit, site d'inscription connu, pas d'heure) : « S'inscrire ↗ » en tête ; DATE sam. 26 juin 2027 · — ; la ligne Inscription sans lien.
@@ -904,8 +904,8 @@ Résultats attendus, formulaire en détail (écritures relues par le banc d'essa
 
 Résultats attendus, fiche d'une course (§ 3.8) :
 
-- Trail des Gorges, consultation puis crayon : la même feuille passe en édition, barre « Annuler · Modifier la course · Enregistrer », pas de croix, aucune autre fenêtre ouverte. Blocs dans l'ordre : Course, Place dans le plan, Préparation, Logistique, Inscription (n° 1287 dedans), Résultat (« Résultats en direct » seul).
-- « Annuler » sans saisie : retour à la consultation, sans question ; après une saisie : « Abandonner les modifications ? ». « Enregistrer » : retour à la consultation, mise à jour.
+- Trail des Gorges, consultation puis crayon : la même feuille passe en édition, barre : la croix seule, « Modifier la course » dessous, « Enregistrer » en bas de la fiche, aucune autre fenêtre ouverte. Blocs dans l'ordre : Course, Place dans le plan, Préparation, Logistique, Inscription (n° 1287 dedans), Résultat (« Résultats en direct » seul).
+- La croix sans saisie : retour à la consultation, sans question ; après une saisie : « Tes modifications ne sont pas enregistrées. », « Continuer la saisie » garde la fiche, « Fermer sans enregistrer » revient sans rien ranger. « Enregistrer » : retour à la consultation, mise à jour.
 - « + Course » (Objectif) : la feuille s'ouvre en édition, « Ajouter une course » ; Trail des Lacs enregistré (12 juin 2027, Confirmée) : la feuille montre sa consultation.
 - Palmarès, Semi de San Sebastián, crayon : la même feuille en édition, blocs Course, Place dans le plan (rôle seul), Inscription (numéro, prix), Parcours (tracé GPX, stratégie, comme une course à venir), Préparation (rôle, sans plan), Logistique, Résultat (temps et allure moyenne sur une ligne, classements, « Résultats en direct »), Montre ; Course et Résultat ouverts ; « Seul le mois est connu » absente, sa place gardée vide : l'heure reste sous la date, le lieu à sa droite.
 - Trail du Lac au jour de la course, « Marquer comme courue » : bascule en édition, état Courue, pré-remplie, sans « Supprimer » ; enregistrée, la feuille se ferme et la course quitte la saison.
@@ -913,11 +913,11 @@ Résultats attendus, fiche d'une course (§ 3.8) :
 - Même course renseignée (classements 112e / 640, 18e / 96 en M2, 95e / 510 ; dossard 1287 ; D+ 40 ; montre 1:55:50, 21,3 km, D+ 40, FC 151 ; objectif, prix, liens) : « Semi-marathon · Dossard 1287 » puis « 21,1 km · 40 m D+ » ; Résultat : Temps, Objectif 01:50:00 et dessous « Sous 1 h 55 dans tous les cas. », Place 112e / 640, Catégorie 18e / 96 Master 2 Homme, Sexe 95e / 510, Vitesse, Allure ; Montre : Temps 01:55:50, Distance 21,3 km, D+ · D− 40 · — m, FC moy. 151 bpm ; lien « Résultats » dans l'intertitre ; ni prix, ni bloc Liens ; sous la Montre, À propos (« Semi. »), Parcours (ouvert : stratégie « Partir prudemment. »), Préparation (rôle « Répétition. », sans plan), Logistique (« Train. ») ; Résultat et Montre tiennent sans défilement sur un écran de 1200 × 700 ; site officiel par une flèche dessinée. Sur ordinateur, Montre à droite de Résultat, valeurs en Texte discret ; sur téléphone, Montre dessous, rien ne dépasse.
 - Première place : « 1er » pour un coureur, « 1re » pour une coureuse ; chaque valeur sur une ligne.
 - Course non terminée (DNF) : « DNF » à la place du temps, ni vitesse ni allure. Case « DNF » cochée : temps et allure vidés et grisés, étoile du temps retirée ; temps, DNF et allure moyenne sur la même ligne, dans cet ordre.
-- Crayon de la feuille : bascule en édition ; Annuler sans saisie revient à la consultation. Crayon de la ligne du tableau : ouvre directement l'édition ; le retour du navigateur la ferme, le Palmarès reste. « Course suivante » et « précédente » suivent l'ordre du tableau, tri et filtres compris.
+- Crayon de la feuille : bascule en édition ; la croix sans saisie revient à la consultation. Crayon de la ligne du tableau : ouvre directement l'édition ; le retour du navigateur la ferme, le Palmarès reste. « Course suivante » et « précédente » suivent l'ordre du tableau, tri et filtres compris.
 - Semi de San Sebastián ouvert par son adresse, ou touché dans la vue Année du Calendrier, ou depuis « Dernière course » sur l'accueil : sa consultation (section Résultat, ligne Temps) ; par son adresse, une seule course voisine (la plus récente n'a pas de « précédente ») ; la croix laisse la saison.
-- « + Course » puis le retour du navigateur : sans saisie, la fiche se ferme et la saison reste ; après une saisie, « Abandonner les modifications ? » ; refusé, la fiche reste ; accepté, elle se ferme. « Annuler » retire aussi l'entrée d'historique de la fiche.
+- « + Course » puis le retour du navigateur : sans saisie, la fiche se ferme et la saison reste ; après une saisie, « Tes modifications ne sont pas enregistrées. » ; « Continuer la saisie » : la fiche reste ; « Fermer sans enregistrer » : elle se ferme. La croix retire aussi l'entrée d'historique de la fiche.
 - Site partagé en lecture seule : toucher une ligne ouvre la consultation, sans crayon ni « Importer un GPX ».
-- Téléphone (390 px) : édition en plein écran ; « Annuler » à gauche, « Enregistrer » à droite, visibles sans défiler ; « MODIFIER LA COURSE » en libellé dessous ; « Supprimer la course » seul en bas de la fiche; rien ne dépasse.
+- Téléphone (390 px) : édition en plein écran ; la croix en haut à droite, visible sans défiler, « Enregistrer » en bas de la fiche, pleine largeur ; « MODIFIER LA COURSE » en libellé dessous ; « Supprimer la course » seul en bas de la fiche; rien ne dépasse.
 
 Résultats attendus, remplir depuis la page de la course (§ 3.9) ; réponse de `lire-page-course` simulée par le banc (texte fictif « Trail des Hauts », type Trail, deux parcours : Le 25, 25 km, 900 m D+, 13 juin 2027 à 9 h ; Le 50, 50 km, 2 400 m D+, 12 juin 2027 à 6 h ; lieu Mont-Clair ; site officiel et site d'inscription en `https://` ; ouverture des inscriptions le 1er déc. 2026 ; 35 € et 60 €) :
 
@@ -931,7 +931,7 @@ Résultats attendus, remplir depuis la page de la course (§ 3.9) ; réponse de 
 - Réponse avec un format hors de la liste et un lien sans `https://` : ces deux champs restent vides, sans message.
 - Réponse vide : « Aucune information à ajouter n'a été trouvée dans ce texte. », aucun champ changé.
 - Réponse 403 `reserve` : « Réservé aux comptes pilotes pour l'instant. » ; réponse 502 : « La lecture n'a pas abouti. Réessaie dans un moment, ou remplis la fiche à la main. ».
-- « Fermer » : l'encart se replie, la zone est vidée, la fiche est inchangée.
+- La petite croix (F52) : l'encart se replie, la zone est vidée, la fiche est inchangée.
 - Téléphone (390 px) : l'encart sur toute la largeur, rien ne dépasse.
 
 **Proposer une stratégie (§ 3.10)** : Trail des Gorges, ravitaillements « 12, 25, 38 » ; fonction simulée.

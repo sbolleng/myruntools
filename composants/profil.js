@@ -189,10 +189,12 @@
     const corps = voile.querySelector('.mc-corps');
     document.body.appendChild(voile);
     document.documentElement.classList.add('mc-ouvert');
-    const fermer = () => { fermeeA = Date.now(); voile.remove(); document.documentElement.classList.remove('mc-ouvert'); document.removeEventListener('keydown', clavier); if (opts.surFermer) opts.surFermer(etat); };
-    const clavier = e => { if (e.key === 'Escape' && !document.querySelector('.mrt-dialogue, .cal-voile')) fermer(); };
+    const fermer = () => { fermeeA = Date.now(); voile.remove(); retour.retirer(); document.documentElement.classList.remove('mc-ouvert'); document.removeEventListener('keydown', clavier); if (opts.surFermer) opts.surFermer(etat); };
+    // Retour du navigateur (B30) : d'une question, retour à la liste (comme « ‹ ») ; sinon, la feuille se ferme (comme la croix).
+    const retour = window.mrtRetour(() => quitter(ecran === 'question' && !seule ? liste : fermer));
+    const clavier = e => { if (e.key === 'Escape' && !document.querySelector('.mrt-dialogue, .cal-voile')) quitter(fermer); };
     document.addEventListener('keydown', clavier);
-    voile.addEventListener('mousedown', e => { if (e.target === voile) fermer(); });
+    voile.addEventListener('mousedown', e => { if (e.target === voile) quitter(fermer); });
     const msg = () => corps.querySelector('.ps-msg');
     const m = () => etat.mesures || {}, e = () => etat.entrainement || {};
     // Après un enregistrement : la liste (feuille), ou la feuille fermée (page).
@@ -203,11 +205,10 @@
     };
     const garder = async (table, champs) => { if (await ranger(etat, table, champs)) apres(); else msg().textContent = 'Enregistrement impossible pour l\'instant.'; };
     // Barre du haut : « ‹ » (retour à la liste, feuille seulement) à gauche dans une question, la croix à droite ; dessous, le titre en libellé.
-    // Avec « valider » (Ma semaine), comme les autres fenêtres de saisie du site : « Annuler » à gauche, « Enregistrer » à droite.
-    const barre = (titre, retour, valider) => '<div class="pc-barre ps-profil-barre">' +
-      (valider ? '<button type="button" class="mrt-btn" data-q="' + (seule ? 'fermer' : 'liste') + '">Annuler</button><button type="button" class="mrt-btn is-principal" data-enregistrer>Enregistrer</button>' :
+    // Ma semaine aussi (audit, lot 2c) : « Enregistrer » en bas, la croix ferme sans enregistrer.
+    const barre = (titre, retour) => '<div class="pc-barre ps-profil-barre">' +
         (retour && !seule ? '<button type="button" class="mrt-rond" data-q="liste" aria-label="Retour à la liste" title="Retour">' + window.mrtIcone.gauche + '</button>' : '<span></span>') +
-        '<button type="button" class="mrt-rond is-fermer" data-fermer aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button>') + '</div>' +
+        '<button type="button" class="mrt-rond is-fermer" data-fermer aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>' +
       '<p class="fc-libelle" id="ps-titre">' + titre + (suite && suite.includes(courante) ? '<span class="ps-etape"> · ' + (suite.indexOf(courante) + 1) + ' sur ' + suite.length + '</span>' : '') + '</p><p class="ps-msg" role="alert"></p>';
 
     // Glissement du contenu (ordinateur seulement, voir modale-course.css) : vers une question par la droite, retour à la liste par la gauche.
@@ -215,6 +216,7 @@
     const glisse = sens => { corps.classList.remove('mc-glisse-avant', 'mc-glisse-retour'); void corps.offsetWidth; corps.classList.add('mc-glisse-' + sens); };
     const versQuestion = () => { if (ecran === 'liste') glisse('avant'); ecran = 'question'; };
     function liste() {
+      semaineChangee = null;
       if (ecran === 'question') glisse('retour');
       ecran = 'liste';
       corps.innerHTML = barre('Mon profil', false) + listeHtml(etat);
@@ -256,22 +258,27 @@
       });
     }
     // Ma semaine : jours pour courir et pour le renforcement (cumulables), jour de la sortie longue, en pastilles ; nombres de
-    // séances, un chiffre de 0 à 7. Gardés dans la feuille ; « Enregistrer » (en haut) les range, « Annuler » les abandonne.
+    // séances, un chiffre de 0 à 7. Gardés dans la feuille ; « Enregistrer » (en bas) les range.
     function semaine(brouillon) {
       versQuestion();
       const p0 = e(), b = brouillon || { jc: joursDe(p0, 'jours_course'), jr: joursDe(p0, 'jours_renfo'), jl: p0.jour_long || null, ns: p0.nb_sorties, nr: p0.nb_renfo };
+      const sig = x => JSON.stringify([x.jc, x.jr, x.jl, x.ns == null ? null : String(x.ns), x.nr == null ? null : String(x.nr)]);
+      if (!brouillon) semaineDepart = sig(b);
+      // Quitter (croix, « ‹ », Échap) après un changement : la question « Fermer sans enregistrer ».
+      semaineChangee = () => { lire(); return sig(b) !== semaineDepart; };
       const pastille = (attr, val, on, lib) => '<button type="button" class="mrt-pastille" ' + attr + '="' + val + '" aria-pressed="' + on + '">' + lib + '</button>';
       const q = (lib, html) => '<div class="ps-sem-q"><p class="cal-champ"><span>' + lib + '</span></p><div class="ps-coches">' + html + '</div></div>';
       const chiffre = (nom, lib, v) => '<label class="ps-sem-q ps-chiffre"><span>' + lib + '</span><input class="mrt-champ" name="' + nom + '" inputmode="numeric" maxlength="1" placeholder="0 à 7" value="' + (v == null ? '' : v) + '"></label>';
       const section = (titre, html) => '<section class="mrt-section"><h2 class="mrt-section-titre">' + titre + '</h2><div class="ps-groupe-l">' + html + '</div></section>';
-      corps.innerHTML = barre('Ma semaine', true, true) +
+      corps.innerHTML = barre('Ma semaine', true) +
         section('Course',
           q('Jours possibles', JOURS_COURTS.map((j, i) => pastille('data-jc', i + 1, b.jc.includes(i + 1), j)).join('')) +
           chiffre('nb_sorties', 'Séances maximum par semaine', b.ns) +
           q('Sortie longue', (b.jc.length ? b.jc.map(n => pastille('data-long', n, b.jl === n, JOURS_COURTS[n - 1])).join('') : '') + pastille('data-long', 0, !b.jl, 'Peu importe'))) +
         section('Renforcement',
           q('Jours possibles', JOURS_COURTS.map((j, i) => pastille('data-jr', i + 1, b.jr.includes(i + 1), j)).join('')) +
-          chiffre('nb_renfo', 'Séances maximum par semaine', b.nr));
+          chiffre('nb_renfo', 'Séances maximum par semaine', b.nr)) +
+        '<div class="ps-pied"><button type="button" class="mrt-btn is-principal" data-enregistrer>Enregistrer</button></div>';
       const bascule = (l, n) => (l.includes(n) ? l.filter(x => x !== n) : l.concat([n]).sort((a, c) => a - c));
       const lire = () => corps.querySelectorAll('.ps-chiffre input').forEach(x => { const t = x.value.trim(); b[x.name === 'nb_sorties' ? 'ns' : 'nr'] = t === '' ? null : t; });
       corps.querySelectorAll('button[data-jc], button[data-jr], button[data-long]').forEach(btn => btn.addEventListener('click', () => {
@@ -341,16 +348,24 @@
       const l = ligneDe(k);
       if (!l) return;
       courante = k;
+      semaineChangee = null;
       if (l[4] === 'blessure') return blessure();
       if (l[4] === 'semaine') semaine(); else if (l[4] === 'allure') allure(); else if (l[4] === 'choix') choix(k, l[1]); else champ(k, l[1], l[4]);
     }
+    let semaineDepart = '', semaineChangee = null;
+    // En quittant Ma semaine : sans changement, on quitte ; après un changement, on demande d'abord.
+    const quitter = async faire => {
+      const garde = semaineChangee; semaineChangee = null;
+      if (garde && garde() && !(await window.mrtConfirmer(window.mrtAbandon))) { semaineChangee = garde; return; }
+      faire();
+    };
     corps.addEventListener('click', ev => {
-      if (ev.target.closest('[data-fermer]')) return fermer();
+      if (ev.target.closest('[data-fermer]')) return quitter(fermer);
       if (ev.target.closest('[data-reprendre]')) { const sg = duPalmares(etat); if (sg) garder('entrainement', repereDe(sg)); return; }
       const q = ev.target.closest('[data-q]');
       if (!q) return;
       const k = q.dataset.q;
-      if (k === 'fermer') fermer(); else if (k === 'liste') liste(); else question(k);
+      if (k === 'fermer') quitter(fermer); else if (k === 'liste') quitter(liste); else question(k);
     });
     lireEntrainement(etat).then(() => {
       if (seule) question(seule); else liste();

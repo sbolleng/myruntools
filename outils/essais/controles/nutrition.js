@@ -219,7 +219,7 @@ module.exports = {
     if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'nutrition-favoris.png') });
     await p.click('[data-source="recents"]');
     // Banane : deux portions, au repas de l'heure (10 h : midi).
-    pb.push(egal(['Récents', 'Favoris', '+ Aliment libre'], (await p.locator('.nu-sources button').allTextContents()).map(norm), 'sources : Récents, Favoris, Aliment libre'));
+    pb.push(egal(['Récents', 'Favoris', 'Aliment libre'], (await p.locator('.nu-sources button').allTextContents()).map(norm), 'sources : Récents, Favoris, Aliment libre'));
     await p.click('.nu-aliment >> nth=0');
     const qte = async () => p.inputValue('.nu-qte');
     pb.push(egal([0, 0, true, 'Banane · 1 pièce'], [await p.locator('.nu-feuille .nu-sources').count(), await p.locator('.nu-feuille .nu-recherche').count(), await p.locator('.nu-retour').isVisible(), norm(await p.locator('.nu-choix-nom').textContent())],
@@ -417,7 +417,7 @@ module.exports = {
     pb.push(egal([['Petit-déj', 'Midi', 'Encas', 'Soir', 'Séances'], 0], [await p.locator('.nu-journal .nu-repas-t > span:first-child').allTextContents(), await p.locator('.nu-journal li').count()], 'journal vide : les quatre repas puis l\'activité, chacun avec son « + »'));
     await ouvrirRepas(p, 'soir');
     pb.push(egal('soir', await p.evaluate(() => document.querySelector('.nu-feuille .nu-sources') && 'soir'), '« + » du soir : la feuille s\'ouvre'));
-    pb.push(egal(['+ Aliment libre', ''], [norm(await p.locator('.nu-sources [aria-pressed="true"]').textContent()), ''], 'sans aliment : formulaire libre, journal vide'));
+    pb.push(egal(['Aliment libre', ''], [norm(await p.locator('.nu-sources [aria-pressed="true"]').textContent()), ''], 'sans aliment : formulaire libre, journal vide'));
     await p.click('[data-source="favoris"]');
     pb.push(egal('Aucun favori.', norm(await p.locator('.nu-source .nu-vide').textContent()), 'sans favori'));
     await p.click('[data-source="recents"]');

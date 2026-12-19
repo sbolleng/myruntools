@@ -235,7 +235,7 @@
 
 /* ----- Fenêtre d'une séance (Préparation, § 5.5, 20 à 31) : en-tête en lecture, ✎ Déplacer, zones titrées, encart Strava, pied fixe ----- */
 /* (27) Le bouton principal, collé en bas, toujours à la même place ; (26) « Supprimer la séance » seul en fin de contenu, de l'espace dessous. */
-.cal-panneau.cal-seance { padding-bottom: 0; }
+.cal-panneau.cal-seance, .cal-panneau.cal-preparer { padding-bottom: 0; }
 .cal-pied { position: sticky; bottom: 0; z-index: 1; margin: 1.5rem -1.2rem 0; padding: 0.9rem 1.2rem 1.2rem; background: var(--surface); border-top: 1px solid var(--border); }
 .cal-pied .mrt-btn, .cal-seance-ia + .mc-pied .mrt-btn { width: 100%; min-height: 2.75rem; }
 .cal-seance .cal-bas { margin: 1.4rem 0 0.3rem; }

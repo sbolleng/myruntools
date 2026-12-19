@@ -323,12 +323,14 @@
       '<p class="st-aide">Sur strava.com : Paramètres › Mon compte › Télécharger ou supprimer votre compte › Demander une archive ; Strava envoie un fichier ZIP.</p>' +
       '<label class="mrt-btn st-fichier">Choisir le fichier ZIP<input type="file" accept=".zip,application/zip" hidden></label>' +
       '<p class="st-bilan" role="status"></p><progress class="st-avance" max="1" value="0" hidden></progress><p class="st-msg" role="alert"></p>' +
-      '<div class="st-boutons"><button type="button" class="mrt-btn" data-fermer>Annuler</button><button type="button" class="mrt-btn is-principal" data-importer disabled>Importer</button></div>' +
+      // Comme toutes les fenêtres (audit, lot 2c) : la croix en haut, le bouton principal collé en bas, plus d'« Annuler ».
+      '<div class="mc-pied"><button type="button" class="mrt-btn is-principal" data-importer disabled>Importer</button></div>' +
       '</div></div>';
     document.body.appendChild(voile);
     document.documentElement.classList.add('mc-ouvert');
     const $ = s => voile.querySelector(s);
-    const fermer = () => { voile.remove(); document.documentElement.classList.remove('mc-ouvert'); document.removeEventListener('keydown', clavier); };
+    const fermer = () => { voile.remove(); retour.retirer(); document.documentElement.classList.remove('mc-ouvert'); document.removeEventListener('keydown', clavier); };
+    const retour = window.mrtRetour(() => fermer()); // retour du navigateur : comme la croix (B30)
     const clavier = e => { if (e.key === 'Escape') fermer(); };
     document.addEventListener('keydown', clavier);
     voile.addEventListener('mousedown', e => { if (e.target === voile) fermer(); });

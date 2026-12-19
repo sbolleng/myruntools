@@ -89,13 +89,14 @@
   }
 
   // Plusieurs tracés : un bouton par tracé (nom et longueur), le plus proche de la distance de la course en premier.
-  // Rend le tracé choisi, ou null (« Annuler »).
+  // Rend le tracé choisi, ou null (la croix).
   function choisir(zone, pistes, km) {
     const ordre = km > 0 ? pistes.slice().sort((a, b) => Math.abs(a.km - km) - Math.abs(b.km - km)) : pistes;
     return new Promise(ok => {
-      zone.innerHTML = '<p class="tr-choix-titre">Ce fichier contient ' + pistes.length + ' tracés : lequel garder ?</p><div class="tr-choix">' +
-        ordre.map((x, i) => '<button type="button" class="mrt-btn" data-piste="' + i + '">' + esc(x.nom) + ' · ' + nombre(x.km) + ' km</button>').join('') +
-        '<button type="button" class="mrt-lien" data-piste="annuler">Annuler</button></div>';
+      // Encart : la petite croix en haut à droite, comme « Remplir depuis la page de la course » (audit, lot 2c).
+      zone.innerHTML = '<div class="tr-choix-tete"><p class="tr-choix-titre">Ce fichier contient ' + pistes.length + ' tracés : lequel garder ?</p>' +
+        '<button type="button" class="mrt-rond is-petit is-fermer" data-piste="annuler" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div><div class="tr-choix">' +
+        ordre.map((x, i) => '<button type="button" class="mrt-btn" data-piste="' + i + '">' + esc(x.nom) + ' · ' + nombre(x.km) + ' km</button>').join('') + '</div>';
       zone.hidden = false;
       zone.querySelectorAll('[data-piste]').forEach(b => b.addEventListener('click', () => {
         const v = b.dataset.piste;

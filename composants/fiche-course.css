@@ -118,7 +118,10 @@
 .fc-rp-phrase, .fc-rp-question { margin: 0 0 0.5rem; color: var(--muted); }
 .fc-rp-consigne { margin: 0 0 0.5rem; font-size: var(--t-petit); color: var(--muted); }
 .fc-rp-texte { width: 100%; box-sizing: border-box; resize: vertical; }
-.fc-rp-actions { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; margin-top: 0.5rem; }
+.fc-rp-ouvert, .fc-rp-choix { position: relative; }
+.fc-rp-x { position: absolute; top: -0.2rem; right: -0.3rem; }
+.fc-rp-consigne, .fc-rp-question { padding-right: 2rem; }
+.fc-rp-actions { display: flex; justify-content: flex-end; align-items: center; gap: 0.6rem; margin-top: 0.5rem; }
 .fc-rp-liste { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }
 .fc-rp-liste .mrt-btn { max-width: 100%; text-align: left; white-space: normal; }
 .fc-rp-msg { margin: 0.4rem 0 0; font-size: var(--t-petit); color: var(--muted); }

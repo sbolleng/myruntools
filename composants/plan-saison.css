@@ -170,7 +170,7 @@
 .ps-court { grid-column: 1 / -1; margin: 0; font-size: var(--t-second); font-weight: 600; color: var(--red); }
 /* (10) Réglages du plan : un bouton Menu en bas de la page, la liste s'ouvre dessous (menu commun mrt-menu). */
 .ps-reglages { position: relative; }
-.ps-reglages .mrt-menu { right: 0; }
+.ps-reglages .mrt-menu { left: 0; }
 @media (hover: hover) { .ps-objectif .ps-titre a:hover { text-decoration: underline; } }
 /* Frise : une case par semaine, à la hauteur d'une case de la vue Mois ; flèches de part et d'autre si tout ne tient pas. */
 .ps-frise-z { display: flex; align-items: center; gap: 0.4rem; }
@@ -222,7 +222,8 @@
 /* (26) Courses de la saison, dans la carte de l'Objectif : un lien par course (nom et « › »), « + Préparatoire » ; de l'air avant et après. */
 /* (26, 27) les courses et « + Préparatoire » à gauche ; (25, 30) les réglages et le rond « i » tout à droite, sur la même ligne. */
 .ps-saison { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin: 0.9rem 0 0; }
-.ps-saison-droite { display: inline-flex; align-items: center; gap: 0.5rem; margin-left: auto; }
+.ps-outils { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; } /* Réglages à gauche, ajout à droite */
+.ps-sc-liste:empty { display: none; }
 .ps-sc-liste { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.55rem; }
 .ps-sc-avant { margin-right: -0.2rem; font-size: var(--t-second); color: var(--muted); } /* (5) « Avant : » */
 .ps-sc { display: inline-flex; align-items: baseline; gap: 0.1rem; color: var(--text); } /* lien commun (mrt-lien), le nom en Texte */

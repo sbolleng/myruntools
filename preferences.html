@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
 <link rel="stylesheet" href="composants/en-tete.css?v=__VERSION__">
 <link rel="stylesheet" href="composants/palmares.css?v=__VERSION__">
+<link rel="stylesheet" href="composants/profil.css?v=__VERSION__">
 <style>
   /* Réglages : spécification docs/module-preferences-specification.md ; tailles : docs/design.md § 3. */
   /* Un cadre pour la page ; dedans, une section par réglage, séparées par un filet (mrt-section, en-tete.css). */
@@ -40,10 +41,10 @@
   /* Sans message, la ligne ne prend aucune place (plus de vide sous chaque section) ; elle reste annoncée quand elle se remplit. */
   .pref-msg:empty { min-height: 0; margin-top: 0; }
   .pref-vide { font-size: var(--t-second); color: var(--muted); }
-  /* Thème : un choix par ligne, avec ses deux couleurs, comme les lignes du menu. */
-  .pref-theme { display: flex; align-items: center; gap: 0.7rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border); cursor: pointer; }
-  .pref-theme:last-child { border-bottom: none; }
-  .pref-theme input { accent-color: var(--accent); margin: 0; }
+  /* Thème et Ton : les tuiles de choix de Mon profil (ps-choix, audit, lot 2c) ; le bouton radio reste, lu par les lecteurs d'écran. */
+  .pref-tuile { justify-content: flex-start; }
+  .pref-tuile > i { margin-left: auto; }
+  .pref-tuile:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 8px; }
   .pref-apercu { display: inline-flex; flex: none; }
   .pref-apercu span { width: 1rem; height: 1rem; border-radius: 50%; border: 1px solid var(--border); }
   .pref-apercu span + span { margin-left: -0.3rem; }
@@ -52,8 +53,8 @@
   /* Menu : case, nom, flèches. */
   .pref-modules li, .pref-blocs li { gap: 0.6rem; }
   .pref-revoir { margin-top: 0.8rem; }
-  .pref-modules label, .pref-blocs label { flex: 1; display: flex; align-items: center; gap: 0.6rem; cursor: pointer; }
   .pref-modules input, .pref-blocs input { accent-color: var(--accent); margin: 0; }
+  .pref-modules label, .pref-blocs label { flex: 1; display: flex; align-items: center; gap: 0.6rem; cursor: pointer; }
   .pref-bientot { margin-top: 0.6rem; font-size: var(--t-second); color: var(--muted); }
   .pref-fleches { display: flex; gap: 0.3rem; }
   .pref-outils { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; margin-top: 0.6rem; }
@@ -196,28 +197,34 @@
 
     // ----- Thème
     const blocTheme = blocs[0], themeActuel = () => (THEMES.find(t => t.id === prefs.theme) || THEMES[0]).id;
-    blocTheme.querySelector('.pref-corps').innerHTML = '<div class="pref-themes" role="radiogroup" aria-label="Thème">' + THEMES.map(t =>
-      '<label class="pref-theme"><input type="radio" name="theme" value="' + t.id + '"' + (t.id === themeActuel() ? ' checked' : '') + '>' +
+    blocTheme.querySelector('.pref-corps').innerHTML = '<div class="pref-themes ps-groupe-l" role="radiogroup" aria-label="Thème">' + THEMES.map(t =>
+      '<label class="ps-choix pref-tuile"><input class="mrt-sr" type="radio" name="theme" value="' + t.id + '"' + (t.id === themeActuel() ? ' checked' : '') + '>' +
       // Aperçu : le fond et l'accent du thème ; pour Automatique, les deux fonds, blanc et noir.
       (t.id === 'auto' ? '<span class="pref-apercu"><span class="t-blanc-orange" style="background:var(--bg)"></span><span class="t-noir-orange" style="background:var(--bg)"></span></span>'
         : '<span class="pref-apercu t-' + t.id + '"><span style="background:var(--bg)"></span><span style="background:var(--accent)"></span></span>') +
-      '<span>' + esc(t.nom) + (t.note ? ' <span class="pref-fixe">· ' + esc(t.note) + '</span>' : '') + '</span></label>').join('') + '</div>';
+      '<span>' + esc(t.nom) + (t.note ? ' <span class="pref-fixe">· ' + esc(t.note) + '</span>' : '') + '</span><i aria-hidden="true">✓</i></label>').join('') + '</div>';
+    // La tuile du choix coché en Accent, avec sa coche (comme Mon profil).
+    const marquer = bloc => bloc.querySelectorAll('.pref-tuile').forEach(l => l.classList.toggle('is-on', l.querySelector('input').checked));
+    marquer(blocTheme);
     blocTheme.addEventListener('change', e => {
       const avant = themeActuel();
-      enregistrer(blocTheme, { theme: e.target.value }, () => { blocTheme.querySelector('input[value="' + avant + '"]').checked = true; });
+      marquer(blocTheme);
+      enregistrer(blocTheme, { theme: e.target.value }, () => { blocTheme.querySelector('input[value="' + avant + '"]').checked = true; marquer(blocTheme); });
     });
 
     // ----- Ton des textes : trois choix, un exemple dessous ; lu par les textes générés par l'IA (fonctions Supabase).
     const blocTon = blocs[4], tonActuel = () => (TONS.find(t => t.id === prefs.ton_textes) || TONS[1]).id;
     const exempleTon = id => esc(TONS.find(t => t.id === id).exemple);
     blocTon.querySelector('.pref-corps').innerHTML = '<p class="pref-intro">Le ton des analyses, des conseils et des séances proposées ; les chiffres restent les mêmes.</p>' +
-      '<div role="radiogroup" aria-label="Ton des textes">' + TONS.map(t =>
-        '<label class="pref-theme"><input type="radio" name="ton" value="' + t.id + '"' + (t.id === tonActuel() ? ' checked' : '') + '><span>' + esc(t.nom) + '</span></label>').join('') + '</div>' +
+      '<div class="ps-groupe-l" role="radiogroup" aria-label="Ton des textes">' + TONS.map(t =>
+        '<label class="ps-choix pref-tuile"><input class="mrt-sr" type="radio" name="ton" value="' + t.id + '"' + (t.id === tonActuel() ? ' checked' : '') + '><span>' + esc(t.nom) + '</span><i aria-hidden="true">✓</i></label>').join('') + '</div>' +
       '<p class="pref-exemple" id="ton-exemple" aria-live="polite">' + exempleTon(tonActuel()) + '</p>';
+    marquer(blocTon);
     blocTon.addEventListener('change', e => {
       const avant = tonActuel(), exemple = document.getElementById('ton-exemple');
       exemple.innerHTML = exempleTon(e.target.value);
-      enregistrer(blocTon, { ton_textes: e.target.value }, () => { blocTon.querySelector('input[value="' + avant + '"]').checked = true; exemple.innerHTML = exempleTon(avant); });
+      marquer(blocTon);
+      enregistrer(blocTon, { ton_textes: e.target.value }, () => { blocTon.querySelector('input[value="' + avant + '"]').checked = true; exemple.innerHTML = exempleTon(avant); marquer(blocTon); });
     });
 
     // ----- Menu : les modules construits, dans l'ordre choisi, puis les autres ; les modules « bientôt » sur une ligne,
@@ -290,7 +297,7 @@
   // reorg : les flèches et « Réinitialiser l'ordre » n'apparaissent qu'après « Réorganiser » (réglage rare, cases à cocher d'abord).
   function listeOrdonnee(liste, classe, bientot, reorg, texteDefaut) {
     return '<ul class="pref-liste ' + classe + (reorg ? ' is-reorg' : '') + '">' + liste.map((m, i) =>
-      '<li><label><input type="checkbox" data-i="' + i + '"' + (m.affiche ? ' checked' : '') + (m.seul ? ' disabled title="Au moins un module reste affiché"' : '') + '>' + esc(m.nom) +
+      '<li><label><span class="mrt-coche"><input type="checkbox" data-i="' + i + '"' + (m.affiche ? ' checked' : '') + (m.seul ? ' disabled title="Au moins un module reste affiché"' : '') + '></span>' + esc(m.nom) +
       (m.ouverture ? ' <span class="pref-fixe pref-ouverture">à l\'ouverture</span>' : '') + '</label>' +
       (reorg ? '<span class="pref-fleches"><button type="button" class="pref-rond mrt-rond" data-monter="' + i + '" aria-label="Monter ' + esc(m.nom) + '"' + (i === 0 ? ' disabled' : '') + '>' + mrtIcone.haut + '</button>' +
       '<button type="button" class="pref-rond mrt-rond" data-descendre="' + i + '" aria-label="Descendre ' + esc(m.nom) + '"' + (i === liste.length - 1 ? ' disabled' : '') + '>' + mrtIcone.bas + '</button></span>' : '') + '</li>').join('') +

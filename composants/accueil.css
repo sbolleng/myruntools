@@ -41,7 +41,7 @@
 .ac-jour-nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ac-jour-nom a { color: inherit; }
 .ac-jour-meta { font-size: var(--t-petit); color: var(--muted); }
-.ac-jour-meta .ob-ins { display: inline; font-size: inherit; }
+.ac-jour-meta .ob-ins { display: inline; font-size: var(--t-second); } /* la taille de Ma saison (audit, lot 2c, E10) */
 .ac-jour-ligne.is-fait { opacity: 0.55; }
 .ac-jour-ligne.is-fait .ac-jour-nom::before { content: '✓ '; }
 .ac-compte { font-family: 'Space Mono', monospace; font-size: var(--t-second); font-weight: 400; color: var(--muted); white-space: nowrap; margin-left: 0.3rem; }

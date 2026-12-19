@@ -16,6 +16,7 @@
 .tr-telecharger { display: inline-flex; align-items: center; gap: 0.35rem; }
 .tr-zone { margin-bottom: 1rem; }
 /* Plusieurs tracés dans le fichier : un bouton par tracé. */
+.tr-choix-tete { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; }
 .tr-choix-titre { margin: 0.4rem 0; color: var(--muted); }
 .tr-choix { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; margin-bottom: 0.6rem; }
 .tr-ico { width: 0.8rem; height: 0.8rem; }

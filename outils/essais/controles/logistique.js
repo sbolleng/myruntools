@@ -246,7 +246,7 @@ module.exports = {
     o = await ouvrirDeplie(nav, 'profil.html#materiel', 1200, db, {}, PARIS);
     await o.p.waitForSelector('#materiel .st-connexion'); await pause();
     pb.push(egal(['Salomon Speedcross (les rouges)Chaussures · départ 120 km · limite 800 km', 'Petzl ActikFrontale'], (await texte(o.p, '#materiel .st-connexion span')).filter(Boolean).slice(0, 2), 'Mon matériel : kilomètres sur les chaussures seulement'));
-    pb.push(egal([0, true, '+ Ajouter un équipement'], await o.p.evaluate(() => [document.querySelectorAll('#materiel .mrt-rond').length, [...document.querySelectorAll('#materiel .lg-eq-l')].every(l => l.dataset.mmAct === 'modifier'), document.querySelector('#materiel [data-mm-act="ajouter"]').textContent]),
+    pb.push(egal([0, true, 'Équipement'], await o.p.evaluate(() => [document.querySelectorAll('#materiel .mrt-rond').length, [...document.querySelectorAll('#materiel .lg-eq-l')].every(l => l.dataset.mmAct === 'modifier'), document.querySelector('#materiel [data-mm-act="ajouter"]').textContent]),
       'Mon matériel : plus de crayon, toucher la ligne ouvre la feuille'));
     await o.p.click('#materiel .lg-eq-l'); await o.p.waitForSelector('.lg-feuille form');
     pb.push(egal(['Modifier l\'équipement', 'Salomon'], [await o.p.textContent('.lg-feuille-t'), await o.p.inputValue('.lg-feuille [name="marque"]')], 'Mon matériel : la feuille d\'un équipement, remplie'));

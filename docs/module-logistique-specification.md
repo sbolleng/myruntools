@@ -1,6 +1,6 @@
 # Logistique d'une course · spécification fonctionnelle
 
-Version 0.13 · 13 décembre 2026 · [Retour au sommaire](README.md) · Mon matériel : section repliable de Mon profil, en dernier, le nombre d'équipements au titre ; « + Ajouter un équipement » sous la liste.
+Version 0.14 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2c : petite feuille d'un article ou d'un équipement, la croix en haut, « Enregistrer » en bas, question avant de fermer un changement ; « + Équipement ».
 
 ## 1. Rôle
 
@@ -59,7 +59,7 @@ Ranger dans (En course)(Avant-après)(Autres)  [ ] Imposé    (61)
 EN COURSE
  [x] Frontale  IMPOSÉ  Petzl Actik                     ›   (59) toucher le nom : la petite feuille (62)
 
-(62) Petite feuille « Modifier l'article »          [Enregistrer] (×)
+(62) Petite feuille « Modifier l'article »                        (×)
      (60) Nom [ Frontale ] · Ranger dans (En course)(Avant-après)(Autres)
           [x] Imposé · Équipement [ Petzl Actik ▾ ]
      (63) [🗑 Retirer de la course]   seul en bas
@@ -96,7 +96,7 @@ Carte dépliée (crayon) :
 | 57, 58 | Titres et filets | Titres de section (gras) ; un filet entre deux rubriques. |
 | 59 | Ligne d'un article | Case « Pris » (seule cible pour cocher), puis le nom, « Imposé » s'il l'est, l'équipement choisi et un chevron › ; toucher le nom (ou Entrée) ouvre la petite feuille de l'article (29 nov. 2026 : plus de crayon ni de poubelle par ligne). |
 | 60 | Réglages d'un article | Dans la petite feuille : nom (renommer l'article au catalogue), Ranger dans (En course, Avant-après, Autres), Imposé, équipement (s'il en existe un du type évoqué par le nom). |
-| 62 | Petite feuille d'un article | Glisse du bas sur téléphone, centrée sur ordinateur, par-dessus la liste, qui garde sa place. Titre « Modifier l'article », « Enregistrer » (principal) et la croix en haut. Page : enregistré aussitôt en base ; fiche : avec la fiche. Se ferme par la croix, Échap, un toucher à côté ou le retour du téléphone, sans fermer la page de la course. |
+| 62 | Petite feuille d'un article | Glisse du bas sur téléphone, centrée sur ordinateur, par-dessus la liste, qui garde sa place. Titre « Modifier l'article » et la croix en haut, « Enregistrer » (principal) en bas. Page : enregistré aussitôt en base ; fiche : avec la fiche. Se ferme par la croix, Échap, un toucher à côté ou le retour du navigateur ou du téléphone, sans rien enregistrer ni fermer la page de la course ; après un changement, « Tes modifications ne sont pas enregistrées. » d'abord. Même feuille pour un équipement (Mon matériel). |
 | 63 | Retirer de la course | Bouton Danger, seul en bas de la feuille ; confirmation « Retirer « Frontale » de cette course ? Il reste dans ton catalogue. ». |
 
 **Confirmer** (État → Confirmé) quand d'autres cartes de la rubrique sont en Option : « Passer les autres logements en option en Non retenu ? ». « Passer en Non retenu » : elles disparaissent de la page (visibles dans la fiche, récupérables) ; « Les garder » (choisi d'office, Échap) : elles restent, en tirets. Plusieurs cartes confirmées sont possibles.
@@ -109,7 +109,7 @@ De J-5 au jour de la course, le bloc « Prochaine course » s'intitule **Ta cour
 
 ### 3.4 Mon matériel (dans Mon profil)
 
-La dernière section de la page Mon profil, repliable, repliée d'office, « 2 équipements » à droite du titre (« 1 équipement », « Aucun équipement ») ; `profil.html#materiel` l'ouvre ([Mon profil](module-profil-specification.md), § 2) : chaussures, bâtons, sac, frontale, montre ; une ligne par équipement (marque, modèle, surnom, en service ou retiré). Toucher une ligne (chevron ›) ouvre la même petite feuille que le matos, « Modifier l'équipement » : type, marque, modèle, surnom, kilomètres, en service, « Enregistrer » en haut, « Supprimer » seul en bas (avec confirmation) ; sous la liste, hors de son fond, à gauche, « + Ajouter un équipement » (bouton secondaire) ouvre la feuille « Ajouter un équipement ». Kilomètres seulement pour les chaussures (`km_depart`, `km_limite`) ; le cumul depuis le Palmarès et Strava viendra plus tard.
+La dernière section de la page Mon profil, repliable, repliée d'office, « 2 équipements » à droite du titre (« 1 équipement », « Aucun équipement ») ; `profil.html#materiel` l'ouvre ([Mon profil](module-profil-specification.md), § 2) : chaussures, bâtons, sac, frontale, montre ; une ligne par équipement (marque, modèle, surnom, en service ou retiré). Toucher une ligne (chevron ›) ouvre la même petite feuille que le matos, « Modifier l'équipement » : type, marque, modèle, surnom, kilomètres, en service, « Supprimer » seul en fin de contenu (avec confirmation), « Enregistrer » en bas ; sous la liste, hors de son fond, à gauche, « + Équipement » (bouton secondaire, « + » dessiné, infobulle « Ajouter un équipement ») ouvre la feuille « Ajouter un équipement ». Kilomètres seulement pour les chaussures (`km_depart`, `km_limite`) ; le cumul depuis le Palmarès et Strava viendra plus tard.
 
 ## 4. Catalogue de départ
 
