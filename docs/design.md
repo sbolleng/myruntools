@@ -1,6 +1,6 @@
 # Design
 
-Version 0.72 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 4c : les Préférences deviennent la partie Réglages de Mon profil (glossaire) ; liste du menu téléphone.
+Version 0.73 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 5b : la pastille aux initiales remplace l'engrenage ; Réglages en rubriques repliables (nom, valeur, chevron).
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -113,8 +113,8 @@ Sur la page de démarrage seulement (spécification générale, § 5 bis) ; les 
 ### Disposition
 
 - **Marges** : 1,5 rem en haut, 2 rem sur les côtés, 1,25 rem en bas ; indicateurs à 1,2 rem sous le titre, profil à 3,2 rem sous les indicateurs (2,6 rem sur téléphone : la place des jours et des noms) ; 1 rem en haut et 0,8 rem sur les côtés sur téléphone. Contenu centré, 960 px de large au plus ; le profil va d'un bord à l'autre de l'écran.
-- **Nom de l'application et engrenage** : en haut à droite, leur haut aligné sur le haut de « Cap sur » (ordinateur ; sur téléphone, l'engrenage est à droite de la barre du menu, § 8). L'engrenage est dessiné en trait fin (1,05 rem), comme les autres icônes : Texte discret, Texte au survol, Accent sur la page des Préférences ; sa zone de toucher déborde sans changer la mise en page.
-- **Ordinateur** : deux colonnes, 2 rem entre elles. À gauche le titre, puis les indicateurs, espacés de 2 rem, 1,5 rem sous le titre, qui passent à la ligne faute de place ; à droite, en haut le nom de l'application et l'engrenage. Aucun bouton dans l'en-tête : la barre d'ajout d'En un coup d'œil est dans le contenu (§ 9).
+- **Nom de l'application et pastille** : en haut à droite, leur haut aligné sur le haut de « Cap sur » (ordinateur ; sur téléphone, la pastille est à droite de la barre du menu, § 8). La pastille (audit, lot 5b ; l'engrenage avant) : un rond de 2 rem, fond Surface, bordure fine (Bordure ; Texte discret au survol ; Accent sur Mon profil), les initiales du coureur en Texte, 0,75 rem, 600 ; sans nom, un pictogramme dessiné ; sa zone de toucher déborde sans changer la mise en page.
+- **Ordinateur** : deux colonnes, 2 rem entre elles. À gauche le titre, puis les indicateurs, espacés de 2 rem, 1,5 rem sous le titre, qui passent à la ligne faute de place ; à droite, en haut le nom de l'application et la pastille. Aucun bouton dans l'en-tête : la barre d'ajout d'En un coup d'œil est dans le contenu (§ 9).
 - **Téléphone** (600 px et moins) : « Cap sur » (Texte discret, 500) et le nom de la course (Accent) sur une ligne, 1,25 rem ; ni nom de l'application ni engrenage (il est dans la barre du menu, § 8) ; les quatre indicateurs (Distance, D+, Date, Objectif) sur une seule rangée, répartis sur la largeur, valeurs en 0,75 rem, libellés en 0,65 rem ; puis le profil.
 - **« Cap sur »** ne se coupe jamais : il tient sur une ligne, le nom de la course dessous.
 - **Filet**, seulement sans profil (aucune course à venir) : barre de 5 px, 1,6 rem sous le contenu (1,1 rem sur téléphone), d'un bord à l'autre de l'écran ; dégradé en bandes qui alterne Accent, Accent atténué (mêlé de Surface 2) et Surface 2, comme un profil de course.
@@ -170,9 +170,9 @@ Ils reprennent le style du site : rien de nouveau, des éléments déjà présen
 - Onglets (ordinateur) en Space Grotesk, casse normale, 0,8 rem, graisse 500 ; marges de 0,85 rem en haut et en bas, 1,1 rem sur les côtés.
 - Onglet En un coup d'œil : « En un coup d' » suivi d'un picto d'œil (contour et pupille, couleur de l'onglet, 1,15 em de large) ; le nom complet en infobulle et pour les lecteurs d'écran.
 - Onglet ordinaire en Texte discret, Texte au survol ; onglet de la page ouverte en Accent, souligné de 2 px en Accent.
-- **Barre fine**, au-dessus du menu, sur les pages sans en-tête : « Cap sur » en Texte discret et le nom du cap en Accent, 600, comme le grand titre dont il prend le relais (0,8 rem, coupé par « … » s'il est trop long ; il mène à En un coup d'œil) à gauche ; l'engrenage à droite (§ 4 : dessiné, en Accent sur les Préférences). Marges de 0,55 rem en haut et en bas, filet (Bordure) dessous.
+- **Barre fine**, au-dessus du menu, sur les pages sans en-tête : « Cap sur » en Texte discret et le nom du cap en Accent, 600, comme le grand titre dont il prend le relais (0,8 rem, coupé par « … » s'il est trop long ; il mène à En un coup d'œil) à gauche ; la pastille à droite (§ 4 : dessiné, en Accent sur les Préférences). Marges de 0,55 rem en haut et en bas, filet (Bordure) dessous.
 - Barre sur le Fond, ligne fine (Bordure) dessous ; elle reste collée en haut de l'écran au défilement.
-- **Téléphone** (600 px et moins) : à la place des onglets, une barre sur le Fond, marges de 0,45 rem en haut et en bas, 0,8 rem sur les côtés, ligne fine (Bordure) dessous, collée en haut au défilement : « Menu ▾ » (bouton Menu, § 11) à gauche, l'engrenage à droite ; sur les pages sans en-tête, « Cap sur … » entre les deux, comme la barre fine. La liste (`mrt-menu`) s'ouvre sous le bouton : une ligne par module (`mrt-menu-l`, le nom complet : « En un coup d'œil »), la page ouverte en Accent, 600 ; puis un filet (Bordure) et « Ajouter des modules » (icône + en Texte discret) ; un voile léger sur la page tant qu'elle est ouverte.
+- **Téléphone** (600 px et moins) : à la place des onglets, une barre sur le Fond, marges de 0,45 rem en haut et en bas, 0,8 rem sur les côtés, ligne fine (Bordure) dessous, collée en haut au défilement : « Menu ▾ » (bouton Menu, § 11) à gauche, la pastille à droite ; sur les pages sans en-tête, « Cap sur … » entre les deux, comme la barre fine. La liste (`mrt-menu`) s'ouvre sous le bouton : une ligne par module (`mrt-menu-l`, le nom complet : « En un coup d'œil »), la page ouverte en Accent, 600 ; puis un filet (Bordure) et « Ajouter des modules » (icône + en Texte discret) ; un voile léger sur la page tant qu'elle est ouverte.
 
 ## 9. En un coup d'œil
 
@@ -301,7 +301,7 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Compte à rebours | « 138 j » (pages et profil de la saison) | J-138, « 311 jours » |
 | Dessin de la saison au bas de l'en-tête | **profil de la saison** | frise (réservée à Mon plan), ligne de temps |
 | Modules absents du menu | **Ajouter des modules** (lien d'En un coup d'œil, ligne du menu) | Pour aller plus loin |
-| Préférences | **Réglages** (partie de Mon profil, où mène l'engrenage ; infobulle « Mon profil et réglages ») | Préférences utilisateur, Paramètres |
+| Préférences | **Réglages** (partie de Mon profil, où mène la pastille aux initiales ; infobulle « Mon profil et réglages ») ; groupes Apparence, Mon espace, Compte et partage ; rubrique **Modules** (les options à activer) | Préférences utilisateur, Paramètres |
 | Exporter | bouton **Exporter** (infobulle « Exporter : imprimer ou PDF ») | Exporter (imprimer ou PDF) comme libellé |
 | Flèches | icônes dessinées (`mrtIcone`), jamais un caractère tapé (→, ←, ↑, ▲) | |
 | Choix du Calendrier (Semaine, Mois, Année…) | menu **Vue** | Périodicité |

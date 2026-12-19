@@ -5,7 +5,6 @@ module.exports = {
   // Objectif : feuille de route et page d'une course (module-objectif-specification.md, § 10).
   async objectif(nav, db0) {
     const { db, id } = jeuObjectif(db0);
-    db.preferences[0].modules = ['Objectif', 'En un coup d\'œil', 'Calendrier', 'Palmarès']; // Objectif en tête : la feuille de route porte le grand en-tête
     const pb = [];
     // Changement de page : profil, préférences, courses et listes de référence demandés ensemble (une seule vague),
     // les listes de référence une seule fois par visite.
@@ -44,9 +43,9 @@ module.exports = {
     let k = await cartes(p);
     pb.push(egal(['Trail du Lac · Le Tour du Lac', 'Corrida de Noël', 'Trail des Gorges', 'Printemps 2027', 'Trail de la Forêt', 'Trail des Crêtes'], k.map(x => x.nom), 'étapes, dans l\'ordre'));
     pb.push(egal(false, await p.evaluate(() => /Collines|Sommets|San Sebasti/.test(document.querySelector('#feuille-de-route').textContent)), 'ni abandonnée, ni à surveiller, ni courue'));
-    pb.push(egal(['Trail des Crêtes', ['Distance', 'Date', 'Objectif'], 0], await p.evaluate(() => [document.querySelector('h1 em').textContent,
-      [...document.querySelectorAll('.mrt-stat')].filter(s => s.offsetParent).map(s => s.querySelector('.mrt-stat-label').textContent), document.querySelectorAll('.mrt-next, .mrt-days').length]),
-      'en-tête (feuille de route en page de démarrage) : plus de D\'ici là ni de compte à rebours ; le profil de la saison'));
+    pb.push(egal(['Trail des Crêtes', 0, 0], await p.evaluate(() => [document.querySelector('.mrt-barre-cap b').textContent,
+      document.querySelectorAll('.mrt-header').length, document.querySelectorAll('.mrt-next, .mrt-days').length]),
+      'Ma saison : la barre fine « Cap sur … » (le grand en-tête est réservé à En un coup d\'œil, audit, lot 5b)'));
     const [lac, corrida, gorges, groupe, foret, cretes] = k;
     pb.push(egal({ role: 'Confirmée · Préparatoire', compteur: '26j', date: '15 nov. 2026', info: 'Mont-Clair · Trail court',
       lignes: ['Distance | 24 km · 650 m D+', 'Objectif | 02:45:00', 'Inscription | Inscrit · n° 412'] },
@@ -65,20 +64,25 @@ module.exports = {
     pb.push(egal({ obj: true, role: 'Confirmée · Objectif', compteur: '311j', objectif: 'Objectif | Finisher', dossard: 'Inscription | Inscrit · n° 88' },
       { obj: /is-obj/.test(cretes.classes), role: cretes.role, compteur: cretes.compteur, objectif: cretes.lignes[1], dossard: cretes.lignes[2] }, 'Trail des Crêtes'));
     // Profil de la saison : comme les cartes, des jours entiers jusqu'à l'heure de départ (Crêtes : 311 j ; Trail du Lac, voir plus bas).
-    pb.push(egal(['311 j', 0], await p.evaluate(() => [document.querySelectorAll('.mrt-pf-lab b')[1].textContent.replace(/[\u00a0\u202f]/g, ' '), document.querySelectorAll('.mrt-hms').length]),
-      'en-tête : les jours du profil, comptés comme sur les cartes, plus de compte à la seconde'));
+    // (le grand en-tête n'est plus que sur En un coup d'œil, audit, lot 5b : on l'y lit)
+    {
+      const e = await ouvrir(nav, 'index.html', 1200, db, {}, PARIS); await figer(e.p);
+      pb.push(egal(['311 j', 0, ['Distance', 'Date', 'Objectif'], 'rgb(238, 243, 250)'], await e.p.evaluate(() => [document.querySelectorAll('.mrt-pf-lab b')[1].textContent.replace(/[\u00a0\u202f]/g, ' '), document.querySelectorAll('.mrt-hms').length,
+        [...document.querySelectorAll('.mrt-stat')].filter(s => s.offsetParent).map(s => s.querySelector('.mrt-stat-label').textContent), getComputedStyle(document.querySelector('.mrt-stat-val')).color]),
+        'en-tête : les jours du profil, comptés comme sur les cartes, plus de compte à la seconde ; indicateurs en Texte'));
+      await e.ctx.close();
+    }
     // Couleurs (thème bleu et orange) : nom en Texte, date en Texte discret, chiffres du compteur et objectif en Accent (un seul accent) ; libellés à 0,7 rem.
-    pb.push(egal({ nom: 'rgb(238, 243, 250)', date: 'rgb(143, 168, 201)', compteur: 'rgb(255, 183, 0)', objectif: 'rgb(255, 183, 0)', libelle: '11.2px', indicateur: 'rgb(238, 243, 250)' },
+    pb.push(egal({ nom: 'rgb(238, 243, 250)', date: 'rgb(143, 168, 201)', compteur: 'rgb(255, 183, 0)', objectif: 'rgb(255, 183, 0)', libelle: '11.2px' },
       await p.evaluate(() => { const c = document.querySelector('.ob-carte'), st = s => getComputedStyle(c.querySelector(s));
-        return { nom: st('.ob-nom').color, date: st('.ob-date').color, compteur: st('.ob-cpt-case b').color, objectif: st('.ob-cible').color, libelle: st('.ob-lib').fontSize,
-          indicateur: getComputedStyle(document.querySelector('.mrt-stat-val')).color }; }), 'couleurs et libellés'));
+        return { nom: st('.ob-nom').color, date: st('.ob-date').color, compteur: st('.ob-cpt-case b').color, objectif: st('.ob-cible').color, libelle: st('.ob-lib').fontSize }; }), 'couleurs et libellés'));
     await figer(p, 1000);
     pb.push(egal('25j', (await cartes(p))[0].compteur, 'une seconde plus tard : la carte compte jusqu\'au départ'));
     // Le Trail du Lac part à 9 h, 26 jours pile après le 20 oct. à 10 h (heure d'été) : page ouverte une minute avant, « 26 j » ; une seconde après, « 25 j ».
     {
       const vu = [];
       for (const ms of [-60000, 1000]) {
-        const o2 = await ouvrir(nav, 'objectif.html', 1200, db, {}, { fuseau: PARIS.fuseau, maintenant: new Date(PARIS.maintenant.getTime() + ms) });
+        const o2 = await ouvrir(nav, 'index.html', 1200, db, {}, { fuseau: PARIS.fuseau, maintenant: new Date(PARIS.maintenant.getTime() + ms) });
         vu.push((await o2.p.textContent('.mrt-pf-lab b')).replace(/[\u00a0\u202f]/g, ' '));
         await o2.ctx.close();
       }

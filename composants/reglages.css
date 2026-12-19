@@ -1,5 +1,5 @@
 /* ===== Réglages (reglages.js), seconde partie de Mon profil · docs/module-preferences-specification.md ; tailles : docs/design.md § 3 ===== */
-/* Un cadre pour la page ; dedans, une section par réglage, séparées par un filet (mrt-section, en-tete.css). */
+/* Un cadre pour la partie ; dedans, des rubriques repliables (pref-rub). */
 .mrt-section b { font-weight: 600; }
 .pref-intro { margin-bottom: 0.4rem; font-size: var(--t-second); color: var(--muted); }
 .pref-legende { margin: 1.1rem 0 0.4rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
@@ -24,15 +24,26 @@
 .pref-apercu span + span { margin-left: -0.3rem; }
 /* Ton des textes : mêmes lignes que le thème ; l'exemple du ton choisi dessous, dans un cadre discret. */
 .pref-exemple { margin-top: 0.9rem; padding: 0.7rem 0.9rem; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius, 6px); font-size: var(--t-second); }
-/* Menu : case, nom, flèches. */
-.pref-modules li, .pref-blocs li { gap: 0.6rem; }
+/* Rubriques (audit, lot 5b) : trois groupes en libellé ; une ligne par rubrique, titre repliable commun (chevron à gauche),
+   la valeur actuelle à droite en Texte discret ; le contenu se déplie sous la ligne, une rubrique à la fois. */
+.pref-groupe { padding: 1.1rem 0 0.3rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.pref-groupe:first-child { padding-top: 0; }
+.pref-rub { border-bottom: 1px solid var(--border); }
+.pref-tete { display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 2.75rem; padding: 0.6rem 0; border: 0; background: none; color: var(--text);
+  font: inherit; font-size: var(--t-texte); font-weight: 600; text-align: left; cursor: pointer; }
+.pref-tete:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.pref-nom { flex: none; }
+.pref-valeur { min-width: 0; margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; color: var(--muted); }
+.pref-ouvert { padding: 0.2rem 0 1.1rem 1.4rem; }
+/* Modules : une case, le nom et sa phrase. */
+.pref-modules li { justify-content: flex-start; border-bottom: 0; }
+.pref-modules label { flex: 1; display: flex; align-items: flex-start; gap: 0.75rem; cursor: pointer; }
+.pref-modules .mrt-coche { margin-top: 0.15rem; }
+.pref-modules input { accent-color: var(--accent); margin: 0; }
+.pref-mod b { display: block; }
+.pref-mod span { display: block; margin-top: 0.15rem; font-size: var(--t-second); color: var(--muted); }
+.pref-socle { margin-top: 0.6rem; }
 .pref-revoir { margin-top: 0.8rem; }
-.pref-modules input, .pref-blocs input { accent-color: var(--accent); margin: 0; }
-.pref-modules label, .pref-blocs label { flex: 1; display: flex; align-items: center; gap: 0.6rem; cursor: pointer; }
-.pref-bientot { margin-top: 0.6rem; font-size: var(--t-second); color: var(--muted); }
-.pref-fleches { display: flex; gap: 0.3rem; }
-.pref-outils { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; margin-top: 0.6rem; }
-.pref-fixe { font-size: var(--t-libelle); color: var(--muted); }
 /* Changer le mot de passe : trois champs l'un sous l'autre. */
 #mdp-ouvrir { margin-top: 0.7rem; }
 .pref-mdp { max-width: 22rem; margin-top: 0.8rem; }
@@ -41,5 +52,3 @@
 .pref-mdp input { width: 100%; } /* le champ commun (mrt-champ), sur toute la largeur */
 .pref-actions { margin-top: 1rem; }
 #mdp-captcha { margin-top: 0.8rem; }
-.pref-modules .pref-fleches { width: 4.2rem; justify-content: flex-end; }
-@media (max-width: 600px) { .pref-modules .pref-fixe:not(.pref-ouverture) { display: none; } }

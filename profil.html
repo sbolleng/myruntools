@@ -29,7 +29,8 @@
 <body>
 <main>
   <h1 class="mrt-sr">Mon profil</h1>
-  <h2 class="mp-partie">Le coureur</h2>
+  <nav class="mp-ancres" aria-label="Parties de la page"><a class="mrt-lien" href="#le-coureur">Le coureur</a><a class="mrt-lien" href="#reglages">Réglages</a></nav>
+  <h2 class="mp-partie" id="le-coureur">Le coureur</h2>
   <div id="profil"></div>
   <h2 class="mp-partie" id="reglages">Réglages</h2>
   <div class="card pref-cadre" id="reglages-corps"></div>
@@ -48,15 +49,16 @@
 <script src="composants/reglages.js?v=__VERSION__"></script>
 <script>
   // Mon profil en deux parties (audit, lot 4c) : Le coureur (spécification Profil ; site partagé en lecture seule : le profil n'est pas partagé),
-  // puis Réglages (l'ancienne page Préférences), où mène l'engrenage (#reglages, ou l'adresse d'une section : #bloc-menu…).
+  // puis Réglages (l'ancienne page Préférences, en rubriques repliables) ; la pastille de l'en-tête ouvre la page en haut (audit, lot 5b).
   mrtPage({ courant: 'profil.html' }).then(page => {
     // Réglages dessinés une fois Le coureur prêt, juste avant l'affichage ; les listes du partage arrivent ensuite, plus bas dans la page.
     const reglages = document.getElementById('reglages-corps');
     mrtAttendre(mrtProfil.page(document.getElementById('profil'), { id: page.session.id, mesures: page.session.profil || {}, courses: page.courses, lectureSeule: page.lectureSeule })
       .then(() => {
         mrtReglages(reglages, page);
-        const z = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
-        if (z && (z.id === 'reglages' || reglages.contains(z))) z.scrollIntoView();
+        // #reglages, ou l'adresse d'une rubrique (#bloc-modules, #partage… ; #bloc-menu des anciens liens) : la rubrique s'ouvre, la page y descend.
+        const h = location.hash.slice(1), rub = h && mrtReglagesOuvrir(h), z = rub || (h === 'reglages' && document.getElementById('reglages'));
+        if (z) z.scrollIntoView();
       }));
   });
 </script>

@@ -70,11 +70,18 @@ td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); vertical-a
   color: var(--muted);
 }
 .mrt-brand a { color: inherit; text-decoration: none; }
+.mrt-brand a.mrt-moi { color: var(--text); }
 /* Engrenage (Préférences) : dessiné en trait fin comme les autres icônes ; en Accent sur la page des Préférences,
    comme l'onglet de la page ouverte. Zone de toucher agrandie sans changer la mise en page. */
 .mrt-gear { display: inline-flex; padding: 0.4rem; margin: -0.4rem; line-height: 1; color: var(--muted); text-decoration: none; }
 .mrt-gear svg { width: 1.05rem; height: 1.05rem; }
 .mrt-gear.is-on { color: var(--accent); }
+/* Pastille aux initiales (audit, lot 5b) : un rond Surface, bordure fine ; bordure en Accent sur Mon profil ; le texte reste en Texte. */
+.mrt-gear.mrt-moi { position: relative; box-sizing: border-box; align-items: center; justify-content: center; width: 2rem; height: 2rem; margin: 0; padding: 0; border-radius: 50%;
+  background: var(--surface); border: 1.5px solid var(--border); color: var(--text); font-size: var(--t-petit); font-weight: 600; letter-spacing: 0.02em; }
+.mrt-gear.mrt-moi svg { width: 1rem; height: 1rem; }
+.mrt-gear.mrt-moi.is-on { color: var(--text); border-color: var(--accent); }
+.mrt-gear.mrt-moi::after { content: ''; position: absolute; inset: -0.45rem; border-radius: 50%; } /* zone de toucher, le dessin ne change pas */
 /* Barre fine (pages sans en-tête) : « Cap sur … » à gauche, discret (pas en Accent), l'engrenage à droite. */
 .mrt-barre { padding: 0.55rem 2rem; border-bottom: 1px solid var(--border); }
 .mrt-barre-in { max-width: 960px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -216,6 +223,7 @@ html.mrt-fondu main { animation: mrt-fondu 0.2s ease-out; }
   .mrt-nav-tel { position: relative; display: flex; align-items: center; gap: 0.8rem; padding: 0.45rem 0.8rem; }
   .mrt-nav-tel .mrt-barre-cap { flex: 1; min-width: 0; }
   .mrt-nav-tel .mrt-gear { margin-left: auto; margin-right: -0.6rem; }
+  .mrt-nav-tel .mrt-gear.mrt-moi { margin-right: 0; }
 }
 
 /* Téléphone tenu en largeur : la taille de texte et les marges du téléphone. */
@@ -350,6 +358,7 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
   a.mrt-tab:hover { color: var(--text); }
   a:hover { color: var(--accent); }
   a.mrt-gear:not(.is-on):hover { color: var(--text); }
+  a.mrt-moi:not(.is-on):hover { border-color: var(--muted); }
   .mrt-btn:hover { color: var(--accent); border-color: var(--accent); }
   /* Principal au survol : l'Accent un peu éclairci (mêlé de Texte), sans autre couleur. */
   .mrt-btn.is-principal:hover { color: var(--bg); background: color-mix(in srgb, var(--accent) 80%, var(--text)); border-color: color-mix(in srgb, var(--accent) 80%, var(--text)); }
@@ -399,7 +408,7 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
 
 /* Téléphone : audit ergonomie du 1er déc. 2026. Zones de toucher d'au moins 2 rem (design, § 1), sans changer le dessin ; menu à 0,75 rem (plus de 12 px). */
 @media (max-width: 600px) {
-  .mrt-gear { padding: 0.6rem; margin: -0.6rem; }
+  .mrt-gear:not(.mrt-moi) { padding: 0.6rem; margin: -0.6rem; }
   .mrt-barre-cap { padding-block: 0.55rem; margin-block: -0.55rem; }
   .mrt-lien::after { inset: -0.6rem -0.15rem; } /* liens d'action : 2 rem et plus touchables, même sur une ligne de 15 px */
   .mrt-rond.is-petit::after { inset: -0.5rem; } /* « + » d'un jour : 2,5 rem touchables pour 1,5 rem dessinés */
@@ -414,7 +423,7 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
   .mrt-rond.is-petit::after { inset: -0.625rem; }
   .mrt-coche::after { inset: -0.85rem; }
   .mrt-pastille::after { inset: -0.55rem 0; }
-  .mrt-gear { padding: 0.85rem; margin: -0.85rem; }
+  .mrt-gear:not(.mrt-moi) { padding: 0.85rem; margin: -0.85rem; }
   /* Audit, lot 2c (E02, E03) : boutons (35 px dessinés), liens d'action et liens du pied de page, toujours sans changer le dessin. */
   :where(.mrt-btn) { position: relative; }
   .mrt-btn::after { content: ''; position: absolute; inset: -0.35rem 0; }

@@ -1,5 +1,5 @@
-// Réglages (l'ancienne page Préférences), seconde partie de Mon profil (audit, lot 4c) : compte et déconnexion, thème, ton des textes,
-// Objectif principal, menu, En un coup d'œil, partage. Spécification : docs/module-preferences-specification.md ; style : reglages.css.
+// Réglages (l'ancienne page Préférences), seconde partie de Mon profil (audit, lot 4c) : en rubriques repliables (lot 5b), groupées en
+// Apparence (thème, ton des textes), Mon site (Objectif principal, modules à activer), Compte et partage. Spécification : docs/module-preferences-specification.md ; style : reglages.css.
 // mrtReglages(cible, page) : dessine les sections dans cible et les branche (page : ce que rend mrtPage).
 (function () {
   const db = () => mrtSupabase;
@@ -25,72 +25,13 @@
   const dateCourte = c => mrtFormat.date(c.date_approx ? c.date.slice(0, 7) : c.date);
 
 
-  // Liste ordonnée : une case « affiché » et deux flèches dessinées par ligne (Menu, En un coup d'œil), puis la ligne « bientôt ».
-  // reorg : les flèches et « Réinitialiser l'ordre » n'apparaissent qu'après « Réorganiser » (réglage rare, cases à cocher d'abord).
-  function listeOrdonnee(liste, classe, bientot, reorg, texteDefaut) {
-    return '<ul class="pref-liste ' + classe + (reorg ? ' is-reorg' : '') + '">' + liste.map((m, i) =>
-      '<li><label><span class="mrt-coche"><input type="checkbox" data-i="' + i + '"' + (m.affiche ? ' checked' : '') + (m.seul ? ' disabled title="Au moins un module reste affiché"' : '') + '></span>' + esc(m.nom) +
-      (m.ouverture ? ' <span class="pref-fixe pref-ouverture">à l\'ouverture</span>' : '') + '</label>' +
-      (reorg ? '<span class="pref-fleches"><button type="button" class="pref-rond mrt-rond" data-monter="' + i + '" aria-label="Monter ' + esc(m.nom) + '"' + (i === 0 ? ' disabled' : '') + '>' + mrtIcone.haut + '</button>' +
-      '<button type="button" class="pref-rond mrt-rond" data-descendre="' + i + '" aria-label="Descendre ' + esc(m.nom) + '"' + (i === liste.length - 1 ? ' disabled' : '') + '>' + mrtIcone.bas + '</button></span>' : '') + '</li>').join('') +
-      '</ul>' + (bientot ? '<p class="pref-bientot">' + esc(bientot) + '</p>' : '') +
-      '<div class="pref-outils"><button type="button" class="pref-lien mrt-lien pref-reorg" aria-pressed="' + !!reorg + '">' + (reorg ? 'Terminé' : 'Réorganiser') + '</button>' +
-      (reorg ? '<button type="button" class="pref-lien mrt-lien pref-defaut">' + esc(texteDefaut || 'Réinitialiser l\'ordre') + '</button>' : '') + '</div>';
-  }
-
-  // Blocs de la page En un coup d'œil (spécification des Préférences, § 4 bis) ; la page de démarrage se choisit dans le Menu.
-  // Comme le Menu : les blocs construits se cochent et se rangent, les blocs « bientôt » sont sur une ligne.
-  function reglagesAccueil(page, prefs, enregistrer) {
-    const blocAcc = document.getElementById('bloc-accueil');
-    const construits = mrtBlocsAccueil.filter(b => !b.bientot), aVenir = mrtBlocsAccueil.filter(b => b.bientot);
-    // Blocs affichés dans l'ordre choisi, puis les autres.
-    const parDefaut = () => construits.map(b => ({ id: b.id, nom: b.nom, affiche: !b.masque }));
-    const depuisPrefs = () => {
-      if (!prefs.accueil_blocs) return parDefaut();
-      const choisis = prefs.accueil_blocs.filter(id => construits.some(b => b.id === id));
-      return choisis.map(id => ({ id, nom: construits.find(b => b.id === id).nom, affiche: true }))
-        .concat(construits.filter(b => !choisis.includes(b.id)).map(b => ({ id: b.id, nom: b.nom, affiche: false })));
-    };
-    let liste = depuisPrefs(), reorg = false;
-    const dessiner = () => {
-      blocAcc.querySelector('.pref-corps').innerHTML = '<p class="pref-intro">Coche les blocs à afficher (« Réorganiser » change leur ordre).</p>' +
-        listeOrdonnee(liste, 'pref-blocs', aVenir.length ? 'Bientôt : ' + aVenir.map(b => b.nom).join(', ') + '.' : '', reorg, 'Revenir à l\'ordre proposé');
-    };
-    const changer = (nouvelle, valeur) => {
-      const avant = liste;
-      liste = nouvelle;
-      dessiner();
-      enregistrer(blocAcc, { accueil_blocs: valeur !== undefined ? valeur : liste.filter(m => m.affiche).map(m => m.id).concat(aVenir.map(b => b.id)) }, () => { liste = avant; dessiner(); });
-    };
-    dessiner();
-    // « Revoir la découverte » : le bloc Découvrir MyRunTools revient sur En un coup d'œil (après « J'ai compris »).
-    if (prefs.decouverte_vue === true) {
-      const revoir = document.createElement('button');
-      revoir.type = 'button'; revoir.className = 'mrt-btn pref-revoir'; revoir.textContent = 'Revoir la découverte';
-      blocAcc.querySelector('.pref-msg').before(revoir);
-      revoir.addEventListener('click', () => { revoir.hidden = true; enregistrer(blocAcc, { decouverte_vue: false }, () => { revoir.hidden = false; }); });
-    }
-    blocAcc.addEventListener('change', e => {
-      const i = Number(e.target.dataset.i);
-      changer(liste.map((m, j) => (j === i ? Object.assign({}, m, { affiche: e.target.checked }) : m)));
-    });
-    blocAcc.addEventListener('click', e => {
-      const b = e.target.closest('button');
-      if (!b || b.classList.contains('pref-revoir')) return;
-      if (b.classList.contains('pref-reorg')) { reorg = !reorg; return dessiner(); }
-      if (b.classList.contains('pref-defaut')) return changer(parDefaut(), null);
-      const i = Number(b.dataset.monter != null ? b.dataset.monter : b.dataset.descendre), j = b.dataset.monter != null ? i - 1 : i + 1;
-      const nouvelle = liste.slice();
-      [nouvelle[i], nouvelle[j]] = [nouvelle[j], nouvelle[i]];
-      changer(nouvelle);
-    });
-  }
-
   const nomComplet = p => [p.prenom, p.nom].filter(Boolean).join(' ');
   async function afficherPartages(page) {
     const [mes, avec] = await Promise.all([db().rpc('mes_partages'), db().rpc('partages_avec_moi')]);
     const ul1 = document.getElementById('mes-partages'), ul2 = document.getElementById('partages-avec-moi');
     ul1.innerHTML = (mes.data || []).length ? '' : '<li class="pref-vide">Personne pour l\'instant.</li>';
+    const n = (mes.data || []).length;
+    valeur('partage', n ? 'Avec ' + n + (n > 1 ? ' personnes' : ' personne') : 'Avec personne');
     (mes.data || []).forEach(p => {
       const li = document.createElement('li');
       li.innerHTML = '<span></span><button class="pref-lien mrt-lien" type="button">Retirer</button>';
@@ -113,10 +54,17 @@
       ul2.appendChild(li);
     });
   }
-  // Les sections, dans l'ordre : Compte en haut (la déconnexion se trouve sans chercher).
-  const SECTIONS = `
-  <section class="mrt-section" id="bloc-compte"><!-- en haut : la déconnexion se trouve sans chercher -->
-    <h2 class="mrt-section-titre">Compte</h2>
+  // Les rubriques (audit, lot 5b) : trois groupes, une ligne par rubrique (nom, valeur actuelle, chevron), dépliée sur place, une seule à la fois.
+  const rubrique = (id, nom, corps) => '<section class="pref-rub" id="' + id + '">' +
+    '<button type="button" class="pref-tete" aria-expanded="false" aria-controls="' + id + '-corps">' + mrtIcone.chevron + '<span class="pref-nom">' + nom + '</span><span class="pref-valeur"></span></button>' +
+    '<div class="pref-ouvert" id="' + id + '-corps" hidden>' + corps + '</div></section>';
+  const SIMPLE = '<div class="pref-corps"></div><p class="pref-msg" aria-live="polite"></p>';
+  const SECTIONS = () => '<div class="pref-groupe">Apparence</div>' +
+    rubrique('bloc-theme', 'Thème', SIMPLE) + rubrique('bloc-ton', 'Ton des textes', SIMPLE) +
+    '<div class="pref-groupe">Mon espace</div>' +
+    rubrique('bloc-cap', 'Objectif principal', SIMPLE) + rubrique('bloc-modules', 'Modules', SIMPLE) +
+    '<div class="pref-groupe">Compte et partage</div>' +
+    rubrique('bloc-compte', 'Compte', `
     <p id="compte" class="muted">Chargement…</p>
     <div id="mdp-zone" hidden>
       <button type="button" class="mrt-btn" id="mdp-ouvrir" aria-expanded="false" aria-controls="form-mdp">Changer le mot de passe</button>
@@ -134,35 +82,8 @@
         </div>
       </form>
       <p class="pref-msg" id="mdp-msg" aria-live="polite"></p>
-    </div>
-  </section>
-  <section class="mrt-section" id="bloc-theme">
-    <h2 class="mrt-section-titre">Thème</h2>
-    <div class="pref-corps"></div>
-    <p class="pref-msg" aria-live="polite"></p>
-  </section>
-  <section class="mrt-section" id="bloc-ton">
-    <h2 class="mrt-section-titre">Ton des textes</h2>
-    <div class="pref-corps"></div>
-    <p class="pref-msg" aria-live="polite"></p>
-  </section>
-  <section class="mrt-section" id="bloc-cap">
-    <h2 class="mrt-section-titre">Objectif principal</h2>
-    <div class="pref-corps"></div>
-    <p class="pref-msg" aria-live="polite"></p>
-  </section>
-  <section class="mrt-section" id="bloc-menu">
-    <h2 class="mrt-section-titre">Menu</h2>
-    <div class="pref-corps"></div>
-    <p class="pref-msg" aria-live="polite"></p>
-  </section>
-  <section class="mrt-section" id="bloc-accueil">
-    <h2 class="mrt-section-titre">En un coup d'œil</h2>
-    <div class="pref-corps"></div>
-    <p class="pref-msg" aria-live="polite"></p>
-  </section>
-  <section class="mrt-section" id="partage">
-    <h2 class="mrt-section-titre">Partage</h2>
+    </div>`) +
+    rubrique('partage', 'Partage', `
     <p class="pref-intro">Donne à un autre compte l'accès en lecture seule à ton espace (courses et réglages, jamais les données de santé), retirable à tout moment.</p>
     <div class="pref-legende">Partager mon espace avec</div>
     <form class="pref-ligne" id="form-partage">
@@ -173,9 +94,16 @@
     <div class="pref-legende">Je partage avec</div>
     <ul class="pref-liste" id="mes-partages"></ul>
     <div class="pref-legende">Espaces partagés avec moi</div>
-    <ul class="pref-liste" id="partages-avec-moi"></ul>
-  </section>
-`;
+    <ul class="pref-liste" id="partages-avec-moi"></ul>`);
+  const valeur = (id, texte) => { const v = document.querySelector('#' + id + ' .pref-valeur'); if (v) v.textContent = texte || ''; };
+  // Déplie une rubrique (et replie les autres) ; ouvrir(null) replie tout.
+  function ouvrir(id) {
+    document.querySelectorAll('.pref-rub').forEach(r => {
+      const on = r.id === id, t = r.querySelector('.pref-tete');
+      t.setAttribute('aria-expanded', String(on));
+      r.querySelector('.pref-ouvert').hidden = !on;
+    });
+  }
 
   // Compte (déconnexion, mot de passe) et formulaire du partage.
   function brancherCompte() {
@@ -198,10 +126,12 @@
     const compte = document.getElementById('compte');
     mrtSession().then(s => {
       if (!s) {
+        valeur('bloc-compte', 'Non connecté');
         compte.innerHTML = 'Non connecté. <a href="connexion.html' + location.search + '">Se connecter</a>';
         return;
       }
       const p = s.profil || {};
+      valeur('bloc-compte', s.email);
       compte.innerHTML = 'Connecté : <b>' + esc([p.prenom, p.nom].filter(Boolean).join(' ') || 'profil à créer') + '</b> · ' + esc(s.email) +
         '<br><a href="#" id="deconnexion" class="mrt-lien">Se déconnecter</a>';
       document.getElementById('deconnexion').addEventListener('click', async e => {
@@ -252,7 +182,7 @@
   }
 
   function brancherReglages(page) {
-    const blocs = ['bloc-theme', 'bloc-menu', 'bloc-cap', 'bloc-accueil', 'bloc-ton'].map(id => document.getElementById(id));
+    const blocs = ['bloc-theme', 'bloc-modules', 'bloc-cap', 'bloc-ton'].map(id => document.getElementById(id));
     if (page.lectureSeule) {
       blocs.forEach(b => { b.querySelector('.pref-corps').innerHTML = '<p class="pref-vide">Reviens à ton espace pour modifier tes réglages.</p>'; });
       return;
@@ -289,79 +219,64 @@
       '<span>' + esc(t.nom) + (t.note ? ' <span class="pref-fixe">· ' + esc(t.note) + '</span>' : '') + '</span><i aria-hidden="true">✓</i></label>').join('') + '</div>';
     // La tuile du choix coché en Accent, avec sa coche (comme Mon profil).
     const marquer = bloc => bloc.querySelectorAll('.pref-tuile').forEach(l => l.classList.toggle('is-on', l.querySelector('input').checked));
-    marquer(blocTheme);
+    const nomTheme = id => THEMES.find(t => t.id === id).nom;
+    marquer(blocTheme); valeur('bloc-theme', nomTheme(themeActuel()));
     blocTheme.addEventListener('change', e => {
       const avant = themeActuel();
-      marquer(blocTheme);
-      enregistrer(blocTheme, { theme: e.target.value }, () => { blocTheme.querySelector('input[value="' + avant + '"]').checked = true; marquer(blocTheme); });
+      marquer(blocTheme); valeur('bloc-theme', nomTheme(e.target.value));
+      enregistrer(blocTheme, { theme: e.target.value }, () => { blocTheme.querySelector('input[value="' + avant + '"]').checked = true; marquer(blocTheme); valeur('bloc-theme', nomTheme(avant)); });
     });
 
     // ----- Ton des textes : trois choix, un exemple dessous ; lu par les textes générés par l'IA (fonctions Supabase).
-    const blocTon = blocs[4], tonActuel = () => (TONS.find(t => t.id === prefs.ton_textes) || TONS[1]).id;
+    const blocTon = blocs[3], tonActuel = () => (TONS.find(t => t.id === prefs.ton_textes) || TONS[1]).id;
     const exempleTon = id => esc(TONS.find(t => t.id === id).exemple);
     blocTon.querySelector('.pref-corps').innerHTML = '<p class="pref-intro">Le ton des analyses, des conseils et des séances proposées ; les chiffres restent les mêmes.</p>' +
       '<div class="ps-groupe-l" role="radiogroup" aria-label="Ton des textes">' + TONS.map(t =>
         '<label class="ps-choix pref-tuile"><input class="mrt-sr" type="radio" name="ton" value="' + t.id + '"' + (t.id === tonActuel() ? ' checked' : '') + '><span>' + esc(t.nom) + '</span><i aria-hidden="true">✓</i></label>').join('') + '</div>' +
       '<p class="pref-exemple" id="ton-exemple" aria-live="polite">' + exempleTon(tonActuel()) + '</p>';
-    marquer(blocTon);
+    const nomTon = id => TONS.find(t => t.id === id).nom;
+    marquer(blocTon); valeur('bloc-ton', nomTon(tonActuel()));
     blocTon.addEventListener('change', e => {
       const avant = tonActuel(), exemple = document.getElementById('ton-exemple');
       exemple.innerHTML = exempleTon(e.target.value);
-      marquer(blocTon);
-      enregistrer(blocTon, { ton_textes: e.target.value }, () => { blocTon.querySelector('input[value="' + avant + '"]').checked = true; exemple.innerHTML = exempleTon(avant); marquer(blocTon); });
+      marquer(blocTon); valeur('bloc-ton', nomTon(e.target.value));
+      enregistrer(blocTon, { ton_textes: e.target.value }, () => { blocTon.querySelector('input[value="' + avant + '"]').checked = true; exemple.innerHTML = exempleTon(avant); marquer(blocTon); valeur('bloc-ton', nomTon(avant)); });
     });
 
-    // ----- Menu : les modules construits, dans l'ordre choisi, puis les autres ; les modules « bientôt » sur une ligne,
-    // sans case ni flèches : ils entreront à la fin du menu une fois construits (ils restent dans la liste enregistrée).
-    const blocMenu = blocs[1];
-    // Libellé affiché d'un module (« Saison ») ; la clé rangée reste son nom.
-    const libelle = n => ((mrtModules.find(m => m.nom === n) || {}).libelle || n);
-    const construits = mrtModules.filter(m => m.page), aVenir = mrtModules.filter(m => !m.page).map(m => m.nom);
-    const parDefaut = () => construits.map(m => ({ nom: m.nom, affiche: m.defaut !== false })); // un module « à cocher » (Nutrition) reste décoché
-    const depuisPrefs = () => {
-      if (!prefs.modules || !prefs.modules.length) return parDefaut();
-      const choisis = prefs.modules.filter(n => construits.some(m => m.nom === n));
-      return choisis.map(nom => ({ nom, affiche: true }))
-        .concat(construits.filter(m => !choisis.includes(m.nom)).map(m => ({ nom: m.nom, affiche: false })));
-    };
-    let liste = depuisPrefs(), reorgMenu = false;
-    function dessinerMenu() {
-      // Au moins un module reste affiché ; le premier coché s'ouvre en arrivant sur le site (rien à choisir, seulement à rappeler).
-      const nbAffiches = liste.filter(m => m.affiche).length, premier = liste.find(m => m.affiche);
-      blocMenu.querySelector('.pref-corps').innerHTML = '<p class="pref-intro">Coche les modules à afficher (« Réorganiser » change leur ordre) ; le premier s\'ouvre en arrivant sur le site.</p>' +
-        listeOrdonnee(liste.map(m => ({ nom: libelle(m.nom), affiche: m.affiche, ouverture: m === premier, seul: m.affiche && nbAffiches === 1 })), 'pref-modules',
-          aVenir.length ? 'Bientôt dans le menu : ' + aVenir.map(libelle).join(', ') + '.' : '', reorgMenu);
-    }
-    function changerMenu(nouvelle, valeur) {
-      const avant = liste;
-      liste = nouvelle;
-      const champs = { modules: valeur !== undefined ? valeur : liste.filter(m => m.affiche).map(m => m.nom).concat(aVenir) };
-      dessinerMenu();
-      enregistrer(blocMenu, champs, () => { liste = avant; dessinerMenu(); });
-    }
-    dessinerMenu();
-    blocMenu.addEventListener('change', e => {
-      const i = Number(e.target.dataset.i);
-      changerMenu(liste.map((m, j) => (j === i ? { nom: m.nom, affiche: e.target.checked } : m)));
+    // ----- Modules (audit, lot 5b) : les options à activer (Mon plan, Ma nutrition, Mes stats) ; le socle est toujours au menu,
+    // dans l'ordre du catalogue ; plus de choix de l'ordre, ni des blocs d'En un coup d'œil.
+    const blocMod = blocs[1];
+    const options = mrtModules.filter(m => m.page && m.defaut === false), socle = mrtModules.filter(m => m.page && m.defaut !== false);
+    const libelle = m => m.libelle || m.nom;
+    const actives = () => mrtModulesAffiches(prefs).filter(m => m.defaut === false);
+    const resumer = () => { const a = actives(); valeur('bloc-modules', a.length ? a.map(libelle).join(' · ') : 'Aucun'); };
+    blocMod.querySelector('.pref-corps').innerHTML = '<ul class="pref-liste pref-modules">' + options.map(m =>
+      '<li><label><span class="mrt-coche"><input type="checkbox" data-nom="' + esc(m.nom) + '"' + (actives().includes(m) ? ' checked' : '') + '></span>' +
+      '<span class="pref-mod"><b>' + esc(libelle(m)) + '</b><span>' + esc(m.aide || '') + '</span></span></label></li>').join('') + '</ul>' +
+      '<p class="pref-intro pref-socle">Toujours au menu : ' + socle.map(libelle).join(', ') + '.</p>';
+    resumer();
+    blocMod.addEventListener('change', e => {
+      const nom = e.target.dataset.nom;
+      if (!nom) return;
+      const avant = prefs.modules;
+      const liste = e.target.checked ? mrtModulesAvec(prefs, nom) : mrtModulesSans(prefs, nom);
+      prefs.modules = liste; resumer();
+      enregistrer(blocMod, { modules: liste }, () => { prefs.modules = avant; e.target.checked = !e.target.checked; resumer(); });
     });
-    blocMenu.addEventListener('click', e => {
-      const b = e.target.closest('button');
-      if (!b) return;
-      if (b.classList.contains('pref-reorg')) { reorgMenu = !reorgMenu; return dessinerMenu(); }
-      if (b.classList.contains('pref-defaut')) return changerMenu(parDefaut(), null);
-      const i = Number(b.dataset.monter != null ? b.dataset.monter : b.dataset.descendre), j = b.dataset.monter != null ? i - 1 : i + 1;
-      const nouvelle = liste.slice();
-      [nouvelle[i], nouvelle[j]] = [nouvelle[j], nouvelle[i]];
-      changerMenu(nouvelle);
-    });
-
-    reglagesAccueil(page, prefs, enregistrer);
+    // « Revoir la découverte » : le bloc Découvrir MyRunTools revient sur En un coup d'œil (après « J'ai compris »).
+    if (prefs.decouverte_vue === true) {
+      const revoir = document.createElement('button');
+      revoir.type = 'button'; revoir.className = 'mrt-btn pref-revoir'; revoir.textContent = 'Revoir la découverte';
+      blocMod.querySelector('.pref-msg').before(revoir);
+      revoir.addEventListener('click', () => { revoir.hidden = true; enregistrer(blocMod, { decouverte_vue: false }, () => { revoir.hidden = false; }); });
+    }
 
     // ----- Cap : course du titre de l'en-tête et course principale de Saison ; toute course à venir (Saison s'utilise sans Mon plan) ;
     // par défaut, le dernier Objectif s'il y a un plan, sinon la course à venir la plus lointaine.
     const blocCap = blocs[2], candidates = mrtCoursesCap(page.courses), objectifs = mrtObjectifsCap(page.courses);
     if (!candidates.length) {
       blocCap.querySelector('.pref-corps').innerHTML = '<p class="pref-vide">Aucune course à venir.</p>';
+      valeur('bloc-cap', 'Aucune course à venir');
     } else {
       const plusLointaine = objectifs.length ? objectifs[objectifs.length - 1] : candidates[candidates.length - 1];
       const capActuel = () => (candidates.some(c => c.id === prefs.course_cap) ? prefs.course_cap : '');
@@ -370,16 +285,26 @@
         candidates.map(c => '<option value="' + esc(c.id) + '">' + esc(mrtNomCourse(c)) + ' · ' + esc(dateCourte(c)) + '</option>').join('') + '</select>';
       const select = blocCap.querySelector('select');
       select.value = capActuel();
+      const resumerCap = () => valeur('bloc-cap', mrtNomCourse(candidates.find(c => c.id === select.value) || plusLointaine));
+      resumerCap();
       select.addEventListener('change', () => {
         const avant = capActuel();
-        enregistrer(blocCap, { course_cap: select.value || null }, () => { select.value = avant; });
+        resumerCap();
+        enregistrer(blocCap, { course_cap: select.value || null }, () => { select.value = avant; resumerCap(); });
       });
     }
   }
 
   // Rend une promesse tenue une fois les listes du partage lues (la page attend pour s'afficher d'un coup).
+  // L'adresse d'une rubrique (#bloc-theme, #partage…) la déplie ; #bloc-menu (ancien lien « Ajouter des modules ») mène à Modules.
+  const ALIAS = { 'bloc-menu': 'bloc-modules', 'bloc-accueil': 'bloc-modules' };
+  window.mrtReglagesOuvrir = id => { id = ALIAS[id] || id; if (document.getElementById(id) && document.getElementById(id).classList.contains('pref-rub')) { ouvrir(id); return document.getElementById(id); } return null; };
   window.mrtReglages = function (cible, page) {
-    cible.innerHTML = SECTIONS;
+    cible.innerHTML = SECTIONS();
+    cible.addEventListener('click', e => {
+      const t = e.target.closest('.pref-tete');
+      if (t) ouvrir(t.getAttribute('aria-expanded') === 'true' ? null : t.parentNode.id);
+    });
     brancherCompte();
     brancherReglages(page);
     return afficherPartages(page).catch(e => console.warn(e));

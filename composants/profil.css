@@ -58,3 +58,7 @@
 /* Mon profil en deux parties (audit, lot 4c) : Le coureur, puis Réglages ; titre de partie en libellé, au-dessus de son cadre. */
 .mp-partie { margin: 0 0 0.6rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 #profil + .mp-partie { margin-top: 2rem; scroll-margin-top: calc(var(--mrt-nav-h, 0px) + 1rem); }
+
+/* Deux liens en haut de Mon profil (audit, lot 5b) : sauter à Le coureur ou aux Réglages. */
+.mp-ancres { display: flex; gap: 1.25rem; margin-bottom: 1.25rem; }
+#le-coureur { scroll-margin-top: 4rem; }

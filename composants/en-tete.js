@@ -303,12 +303,13 @@
       ['Objectif', esc(o.cible || dash)]
     ].filter(Boolean);
 
-    // Nom de l'application (vers la page de démarrage) et engrenage (vers Mon profil, partie Réglages ; audit, lot 4c), dessiné : il prend l'Accent sur Mon profil,
-    // qui n'a plus d'onglet. Site partagé en lecture seule : pas d'engrenage, les réglages sont ceux du visiteur, pas du site regardé.
-    const ROUE = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="2.356 2.356"/>' +
-      '<circle cx="8" cy="8" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
-    const engrenage = cfg.partage ? '' : '<a class="mrt-gear' + (cfg.courant === 'profil.html' ? ' is-on' : '') + '" href="' + lien('profil.html#reglages') + '" aria-label="Mon profil et réglages" title="Mon profil et réglages"' +
-      (cfg.courant === 'profil.html' ? ' aria-current="page"' : '') + '>' + ROUE + '</a>';
+    // Nom de l'application (vers la page de démarrage) et pastille aux initiales (audit, lot 5b ; l'engrenage avant) : elle ouvre Mon profil,
+    // en haut (Le coureur, puis Réglages), et sa bordure prend l'Accent sur Mon profil, qui n'a pas d'onglet. Sans prénom ni nom : un pictogramme.
+    // Site partagé en lecture seule : pas de pastille, les réglages sont ceux du visiteur, pas du site regardé.
+    const PERSONNE = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/>' +
+      '<path d="M3.2 13.5c.6-2.6 2.5-3.9 4.8-3.9s4.2 1.3 4.8 3.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+    const engrenage = cfg.partage ? '' : '<a class="mrt-gear mrt-moi' + (cfg.courant === 'profil.html' ? ' is-on' : '') + '" href="' + lien('profil.html') + '" aria-label="Mon profil et réglages" title="Mon profil et réglages"' +
+      (cfg.courant === 'profil.html' ? ' aria-current="page"' : '') + '>' + (cfg.initiales ? esc(cfg.initiales) : PERSONNE) + '</a>';
     const marque = '<div class="mrt-brand"><a href="' + lien(cfg.accueil || 'index.html') + '">MyRunTools</a>' + engrenage + '</div>';
     const header = document.createElement('header');
     header.className = 'mrt-header';
@@ -367,7 +368,7 @@
       '<div class="mrt-menu-sep" role="separator"></div>' +
       (cfg.partage ? '' : '<a class="mrt-menu-l' + (cfg.courant === 'profil.html' ? ' is-on' : '') + '" role="menuitem" href="' + lien('profil.html') + '"' + (cfg.courant === 'profil.html' ? ' aria-current="page"' : '') + '>Mon profil et réglages</a>') +
       '<a class="mrt-menu-l' + (cfg.courant === 'guide.html' ? ' is-on' : '') + '" role="menuitem" href="' + lien('guide.html') + '"' + (cfg.courant === 'guide.html' ? ' aria-current="page"' : '') + '>Guide</a>' +
-      (cfg.ajouterModules && !cfg.partage ? '<a class="mrt-menu-l mrt-menu-plus" role="menuitem" href="' + lien('profil.html#bloc-menu') + '">' + window.mrtIcone.plus + 'Ajouter des modules</a>' : '') +
+      (cfg.ajouterModules && !cfg.partage ? '<a class="mrt-menu-l mrt-menu-plus" role="menuitem" href="' + lien('profil.html#bloc-modules') + '">' + window.mrtIcone.plus + 'Ajouter des modules</a>' : '') +
       '<button type="button" class="mrt-menu-l mrt-menu-sortir" role="menuitem" data-deconnexion>Se déconnecter</button>' +
       '</div></div>';
     menuTelephone(nav);
