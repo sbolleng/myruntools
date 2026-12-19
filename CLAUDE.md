@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : audit, lot 2b (case « Faite » commune sans libellé, bascule « Faite / À faire » unique selon la date, 44 px touchables sur écran tactile). Avant : lot 2a (libellés d'ajout).
+- Dernier lot : barre d'ajout de l'accueil alignée sur Ma nutrition (« + Repas » principal à gauche, « + Séance », pictos). Avant : audit, lot 2b (case « Faite », bascule « Faite / À faire », 44 px tactiles).
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
 - Prochaine étape : audit, lot 2c (fiche d'une course au modèle de la fenêtre d'une séance, retour du navigateur, barre d'outils commune, « i », tuiles des Préférences) ; retour de la testeuse ; Connexion Strava (n° 34) ; FC et plan (n° 22).

@@ -285,13 +285,13 @@ module.exports = {
     jourJ.ecritures = [];
     ({ p, ctx } = await ouvrir(nav, 'index.html', 1200, jourJ, {}, PARIS));
     await p.waitForSelector('.ac-jour-ligne');
-    pb.push(egal([['8×400 m Course à pied'], ['activite', 'repas'], 'aujourdhui'], [await p.evaluate(() => [...document.querySelectorAll('.ac-jour-ligne:has([data-faite])')].map(l => l.innerText.replace(/\s+/g, ' ').trim())),
+    pb.push(egal([['8×400 m Course à pied'], ['repas', 'activite'], 'aujourdhui'], [await p.evaluate(() => [...document.querySelectorAll('.ac-jour-ligne:has([data-faite])')].map(l => l.innerText.replace(/\s+/g, ' ').trim())),
       await p.evaluate(() => [...document.querySelectorAll('.ac-barre [data-rapide]')].map(b => b.dataset.rapide)), (await blocs(p))[0]],
-      'Aujourd\'hui : la séance du jour seulement, bloc en tête ; barre : « + Séance » et « + Repas »'));
-    // Audit, lot 2a : un seul libellé d'ajout (« + Séance », « + Repas »), secondaire à gauche, principal à droite, le nom complet en infobulle.
+      'Aujourd\'hui : la séance du jour seulement, bloc en tête ; barre : « + Repas » et « + Séance »'));
+    // Audit, lot 2a puis 2b : les boutons de Ma nutrition (« + Repas » à gauche, « + Séance » à droite, picto), le nom complet en infobulle.
     // (Ici, les Premiers pas sont affichés : les deux passent en secondaire, le seul principal est celui des Premiers pas.)
-    pb.push(egal([['Séance', false, 'Ajouter une séance'], ['Repas', false, 'Ajouter un repas']], await p.evaluate(() => [...document.querySelectorAll('.ac-barre [data-rapide]')]
-      .map(b => [b.textContent.trim(), b.classList.contains('is-principal'), b.getAttribute('aria-label')])), 'barre d\'ajout : « + Séance » puis « + Repas », nom complet pour les lecteurs d\'écran'));
+    pb.push(egal([['Repas', false, 'Ajouter un repas', 2, true], ['Séance', false, 'Ajouter une séance', 2, true]], await p.evaluate(() => [...document.querySelectorAll('.ac-barre [data-rapide]')]
+      .map(b => [b.textContent.trim(), b.classList.contains('is-principal'), b.getAttribute('aria-label'), b.querySelectorAll('svg').length, b.classList.contains('nu-tuile')])), 'barre d\'ajout : les boutons de Ma nutrition, « + Repas » puis « + Séance », « + » et picto, nom complet pour les lecteurs d\'écran'));
     pb.push(egal([['aujourdhui', 'prochaine', 'nutrition'], 'Footing 45 min', true], [(await blocs(p)).slice(0, 3), (await p.textContent('.ac-demain-v')).trim(), !(await p.isVisible('.ac-semaine'))],
       'Nutrition au menu : son bloc après Prochaine course ; Demain : la séance du lendemain ; 7 jours replié'));
     await p.click('.ac-7j');
