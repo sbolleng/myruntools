@@ -1,6 +1,6 @@
 # Calendrier · spécification fonctionnelle
 
-Version 0.47 · 18 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2b : bascule « Faite / À faire » à l'ajout comme à la modification, « Faite » dès aujourd'hui ; carte faite sans libellé ; petit rond discret.
+Version 0.48 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2c : « Régler les phases » comme la fenêtre d'une séance (croix en haut, « Enregistrer » en bas) ; question avant de fermer une saisie, retour du navigateur qui ferme la fenêtre.
 
 ## 1. Rôle
 
@@ -278,7 +278,7 @@ Le bouton « Personnaliser » de la page Mon plan (fenêtre « Régler les phase
 | P5 | « Enregistrer » | Range la durée, la récupération et les phases modifiées. |
 | P6 | Case « Semaine de récupération après la course » | Ajoute ou retire la semaine Allègement qui suit le jour J (§ 5.1) ; décochée par défaut. |
 
-Le bouton « Régler les phases » ouvre une fenêtre, présentée comme la fiche d'une course : « Annuler » à gauche et « Enregistrer » à droite en haut, le titre en libellé, « Revenir aux règles générales » seul en bas ; « Revenir aux règles générales » (après confirmation) et les changements ne comptent qu'une fois « Enregistrer » pressé, « Annuler » ne range rien. Pour une course sans durée de prépa, la rubrique propose le même bouton, pour en choisir une. Seules les semaines modifiées à la main sont rangées ; les autres se recalculent à l'affichage. Le site partagé en lecture seule n'offre ni « Régler les phases », ni saisie.
+Le bouton « Régler les phases » ouvre une fenêtre, présentée comme la fiche d'une course : la croix seule en haut, le titre en libellé, « Revenir aux règles générales » en fin de contenu, « Enregistrer » collé en bas ; « Revenir aux règles générales » (après confirmation) et les changements ne comptent qu'une fois « Enregistrer » pressé, la croix ne range rien (après « Tes modifications ne sont pas enregistrées. » s'il y a eu un changement). Pour une course sans durée de prépa, la rubrique propose le même bouton, pour en choisir une. Seules les semaines modifiées à la main sont rangées ; les autres se recalculent à l'affichage. Le site partagé en lecture seule n'offre ni « Régler les phases », ni saisie.
 
 Dans le formulaire d'une course, le bloc Préparation montre sa place dans le plan, calculée sur ce qui est saisi, en lecture, avec la note « Les phases se règlent dans Mon plan, une fois la course enregistrée. » ; les phases réglées d'un Objectif suivent la date quand elle change (Objectif, § 3.7).
 
@@ -415,7 +415,7 @@ Résultats attendus, durées de prépa (vue Année, Plan enfoncé) :
 
 Résultats attendus, fenêtres :
 
-- Fenêtre « Régler les phases » : « Annuler » à gauche, le bouton principal à droite, en haut. Fenêtre d'une séance (ajout ou modification) : la croix seule en haut, « Enregistrer » (ou « Marquer comme faite ») collé en bas. Les deux : titre en libellé (Space Mono, capitales) ; libellés de champ à 0,7 rem ; le voile de la feuille d'une course. « Supprimer la séance » à contour rouge, avec sa poubelle, seul en fin de contenu, au-dessus du bouton du bas.
+- Fenêtre « Régler les phases » et fenêtre d'une séance (ajout ou modification) : la croix seule en haut, « Enregistrer » collé en bas ; la croix, Échap, un toucher à côté ou le retour du navigateur ferment sans rien ranger, après « Tes modifications ne sont pas enregistrées. » s'il y a eu une saisie (« Continuer la saisie » garde la fenêtre) ; le retour du navigateur ne quitte pas le Calendrier. Les deux : titre en libellé (Space Mono, capitales) ; libellés de champ à 0,7 rem ; le voile de la feuille d'une course. « Supprimer la séance » à contour rouge, avec sa poubelle, seul en fin de contenu, au-dessus du bouton du bas.
 
 Résultats attendus, rubrique Préparation de la page d'une course :
 

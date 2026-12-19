@@ -1,6 +1,6 @@
 # Mes stats · spécification fonctionnelle
 
-Version 0.11 · 18 décembre 2026 · [Retour au sommaire](README.md) · Carte « Progression » renommée « Bilan de la période » (le mot reste au graphique du Palmarès) ; temps au format commun « 01:56:05 » (audit, lot 1).
+Version 0.12 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2c : la période se choisit par un bouton Menu (« 12 mois ▾ »), comme les autres barres d'outils, plus par une liste déroulante.
 
 ## 1. Rôle
 
@@ -21,7 +21,7 @@ Le renforcement n'entre pas dans les stats (pour l'instant). Aucun texte de la p
 
 ```
 ┌───────────────────────────────────────────────────────────┐
-│ (1) Période : [12 mois ▾]                   (2) [Importer] │
+│ (1) [12 mois ▾]                             (2) [Importer] │
 ├───────────────────────────────────────────────────────────┤
 │ (3) ANALYSE · au 21 nov. 2026                              │
 │     Texte de l'IA, 1 500 caractères au plus                │
@@ -43,7 +43,7 @@ Sous chaque graphique (8 à 13) : (18) une ligne d'aide fixe
 
 | N° | Élément | Contenu | Style |
 |---|---|---|---|
-| 1 | Période | 12 mois (le mois en cours et les 11 précédents, par défaut), Année (civile en cours), Depuis le début ; retenue sur l'appareil | Champ commun |
+| 1 | Période | 12 mois (le mois en cours et les 11 précédents, par défaut), Année (civile en cours), Depuis le début ; retenue sur l'appareil | Bouton Menu (design, § 11) : le nom de la période et ▾ ; il ouvre le menu commun « Période », la période en cours marquée ; infobulle « Période : 12 mois » |
 | 2 | Importer | Ouvre la feuille d'import (§ 6) | Bouton commun |
 | 3 | Analyse | Libellé « Analyse · au » + date ; texte de l'IA (§ 5) ; pas de bouton | Carte ; libellé `--t-libelle` ; texte `--t-texte` |
 | 4 | Meilleurs temps | Distance, temps, allure, date, séance (libellé, km, D+) (§ 3.1) | Tableau |

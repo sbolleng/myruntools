@@ -289,8 +289,11 @@
     const dessiner = message => {
       const r = calc(), t = htmlTableaux(r);
       el.__resultat = r; // banc d'essai
-      el.innerHTML = '<div class="st-haut"><label class="st-periode"><span class="st-libelle">Période</span><select class="mrt-champ" data-periode>' +
-        PERIODES.map(([v, l]) => '<option value="' + v + '"' + (v === periode ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
+      // Période : un bouton Menu, comme la Vue du Calendrier et des courses (barre d'outils commune, audit, lot 2c).
+      const nomPeriode = PERIODES.find(x => x[0] === periode)[1];
+      el.innerHTML = '<div class="st-haut"><div class="st-periode"><button type="button" class="mrt-btn st-periode-btn" data-periode-menu aria-expanded="false" aria-controls="st-periodes" aria-label="Période : ' + nomPeriode + '">' +
+        nomPeriode + window.mrtIcone.chevronBas + '</button><div class="mrt-menu" id="st-periodes" role="menu" hidden><span class="st-libelle st-menu-lib">Période</span>' +
+        PERIODES.map(([v, l]) => '<button type="button" class="mrt-menu-l' + (v === periode ? ' is-on' : '') + '" role="menuitemradio" aria-checked="' + (v === periode) + '" data-periode="' + v + '">' + l + '</button>').join('') + '</div></div>' +
         (r.vide ? '' : '<button type="button" class="mrt-btn" data-importer>Importer</button>') + '</div>' + // vide : le seul « Importer » est celui de la carte
         (strava && strava.etat === 'connecte' && strava.derniere_synchro ? '<p class="st-synchro">Synchronisé avec Strava le ' + esc(window.mrtStrava.quand(strava.derniere_synchro)) + '</p>' : '') +
         // Strava non connecté (ou connexion expirée) : le rappel, vers la section Strava de Mon profil (Connexion Strava, § 2).
@@ -345,10 +348,13 @@
     };
     const majAnalyse = () => { const z = el.querySelector('.st-zone-analyse'); if (z) z.innerHTML = htmlAnalyse(); };
 
-    el.addEventListener('change', ev => {
-      if (ev.target.matches('[data-periode]')) { periode = ev.target.value; ecrire(CLE_PERIODE, periode); dessiner(); }
-    });
+    const menuPeriode = ouvrir => { const m = el.querySelector('#st-periodes'), b = el.querySelector('[data-periode-menu]'); if (!m) return; m.hidden = !ouvrir; b.setAttribute('aria-expanded', String(ouvrir)); };
+    document.addEventListener('click', ev => { if (!ev.target.closest('.st-periode')) menuPeriode(false); });
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && el.querySelector('#st-periodes:not([hidden])')) { menuPeriode(false); el.querySelector('[data-periode-menu]').focus(); } });
     el.addEventListener('click', ev => {
+      if (ev.target.closest('[data-periode-menu]')) { menuPeriode(el.querySelector('#st-periodes').hidden); return; }
+      const choix = ev.target.closest('[data-periode]');
+      if (choix) { periode = choix.dataset.periode; ecrire(CLE_PERIODE, periode); dessiner(); return; }
       if (ev.target.closest('[data-importer]')) window.mrtImport.feuille({ id: ctx.id, surFin: async res => {
         donnees = await lireTout(ctx);
         dessiner(window.mrtImport.finTexte(res));

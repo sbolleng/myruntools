@@ -142,14 +142,15 @@
         .sort((a, b) => (a.date < b.date ? -1 : 1));
       // Un lien commun par course (design, § 11) : le nom et le chevron dessiné ; la date et le rôle dans l'infobulle (la feuille de la course les donne).
       const puce = (c, role) => '<button type="button" class="mrt-lien ps-sc" data-sc="' + esc(c.id) + '" title="' + esc(c.course + ' · ' + P.dateCourte(c.date) + ' · ' + role) + '"' + (ctx.lectureSeule ? ' disabled' : '') + '><span class="ps-sc-n">' + esc(c.course) + '</span>' + window.mrtIcone.droite + '</button>';
-      // (30) Le rond « i » : comment MyRunTools construit le plan (le Guide demande une connexion : pas sur le site partagé).
-      const info = ctx.lectureSeule ? '' : '<a class="mrt-rond ps-guide" href="guide.html#saison" aria-label="Comment MyRunTools construit ton plan" title="Comment MyRunTools construit ton plan">' + window.mrtIcone.info + '</a>';
+      // (30) Comment MyRunTools construit le plan : un lien vers le Guide en bas de la page, comme Ma nutrition (le « i » est
+      // réservé aux légendes, audit, lot 2c) ; le Guide demande une connexion : pas sur le site partagé.
       // (5) Seules les courses avant l'Objectif, après « Avant : » (l'Objectif est le titre) ; (6) « + Préparatoire » au bout de la ligne.
       const saison = '<div class="ps-saison"><div class="ps-sc-liste">' + (avant.length ? '<span class="ps-sc-avant">Avant :</span>' : '') +
         avant.map(c => puce(c, roleDe(c) === 'preparatoire' ? 'Préparatoire' : 'Plaisir')).join('') +
-        (ctx.lectureSeule ? '' : '<button type="button" class="mrt-btn ps-sc-plus" data-prepa title="Ajouter une course Préparatoire" aria-label="Ajouter une course Préparatoire">' + window.mrtIcone.plus + 'Préparatoire</button>') + '</div>' +
-        // (25) Réglages du plan, puis (30) le rond « i » : sur la même ligne, tout à droite.
-        '<span class="ps-saison-droite">' + reglages + info + '</span></div>';
+        '</div>' +
+        // Barre d'outils commune (audit, lot 2c) : (25) Réglages du plan à gauche, (6) « + Préparatoire » à droite.
+        '<div class="ps-outils">' + (reglages || '<span></span>') +
+        (ctx.lectureSeule ? '' : '<button type="button" class="mrt-btn ps-sc-plus" data-prepa title="Ajouter une course Préparatoire" aria-label="Ajouter une course Préparatoire">' + window.mrtIcone.plus + 'Préparatoire</button>') + '</div></div>';
       let h = '<section class="ob-carte sans-cpt ps-objectif">' +
         '<h2 class="ps-titre"><a href="' + lien(o) + '">' + M.nomHtml(o) + '</a></h2><span class="ps-droite">' + M.compteurHtml(o, true) + '</span><p class="ps-sous">' + esc(infos) + '</p>' +
         (mini && n < mini ? '<p class="ps-court">Plan court : ' + n + (n > 1 ? ' semaines' : ' semaine') + ' (' + mini + ' au minimum)</p>' : '') + saison + '</section>';
@@ -160,6 +161,7 @@
       h += '<section class="ps-semaine"><div class="ps-semaine-tete"><h3 class="ps-libelle">Cette semaine' +
         '<a class="mrt-lien ps-vers-cal" href="calendrier.html" title="Voir les semaines dans le Calendrier">Calendrier' + window.mrtIcone.droite + '</a></h3>' + (total ? '<span class="cal-total">' + total + '</span>' : '') + '</div>' +
         window.mrtCetteSemaine(ctx, lundi, { plus: j => [...new Set(P.reperesDuJour(ps, j).map(r => (r.type === 'allege' ? 'Allégé' : r.type === 'repos' ? 'Repos' : 'Récupération')))].map(t => '<span class="cal-v-rep">' + t + '</span>').join('') }) + '</section>';
+      if (!ctx.lectureSeule) h += '<p class="mrt-guide ps-guide-bas"><a class="mrt-lien" href="guide.html#saison">Comment MyRunTools construit ton plan</a></p>';
       root.innerHTML = '<div class="ps-cadre ps-vue">' + h + '</div>';
       M.lancerCompteurs(); // compte à rebours commun à Ma saison (jours pleins jusqu'au départ)
       placerFrise();

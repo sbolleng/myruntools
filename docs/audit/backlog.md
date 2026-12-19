@@ -71,5 +71,6 @@ Priorités, dans l'ordre demandé : **P1** mutualiser ce que l'utilisateur doit 
 - **Lot 2a (18 déc. 2026), fait** : B01, B02, B18, B19, B20.
 - **Lot 2b (18 déc. 2026), fait** : B03, B28, B29, B44.
 - **Vu par l'utilisateur (19 déc. 2026), fait** : barre d'ajout de l'accueil alignée sur celle de Ma nutrition (ordre, « + », picto).
+- **Lot 2c (19 déc. 2026), fait** : B04, B15, B16, B17, B30, B40 ; écarts E01 à E10 (`ecarts.md`) ; E11 existait déjà. Reste : retour du navigateur pour la feuille d'une course de Mon plan et le mode course.
 - **Reporté** : B12, section « Inscription » en double de la page d'une course (lot 3, avec la fiche).
 - **Nouveau, vu au lot 1** : « À renseigner » de Mon profil en Vert et rose, 3,6 (Accent sur une case).

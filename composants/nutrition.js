@@ -370,7 +370,7 @@
     function htmlAjout() {
       // Étape 2 : l'aliment choisi (quantité, favori, repas, Ajouter) ; « ‹ » ramène à l'étape 1.
       if (choisi()) return htmlChoix();
-      const sources = [['recents', 'Récents'], ['favoris', 'Favoris'], ['libre', '+ Aliment libre']];
+      const sources = [['recents', 'Récents'], ['favoris', 'Favoris'], ['libre', mrtIcone.plus + 'Aliment libre']]; // « + » dessiné (audit, lot 2c)
       let corps = '';
       if (S.source === 'libre') {
         corps = '<form class="nu-libre" id="nu-libre" novalidate>' +
@@ -471,16 +471,24 @@
         '<div class="mc-ecran nu-' + ZONE[type] + '"></div></div></div>';
       document.body.appendChild(voile);
       document.documentElement.classList.add('mc-ouvert');
-      feuille = { type, voile, corps: voile.querySelector('.nu-' + ZONE[type]) };
+      feuille = { type, voile, corps: voile.querySelector('.nu-' + ZONE[type]), retour: window.mrtRetour(() => demanderFermer()) };
       brancher(voile);
-      voile.addEventListener('mousedown', e => { if (e.target === voile) fermerFeuille(); });
+      voile.addEventListener('mousedown', e => { if (e.target === voile) demanderFermer(); });
       voile.addEventListener('input', e => { if (e.target.classList.contains('nu-qte')) majApercu(); });
       if (type === 'repas') dessinerAjout();
       voile.querySelector('.mc-panneau').focus();
     }
+    // Fermer sans enregistrer (croix, Échap, clic à côté) : une séance en cours de saisie (garde posée par preparation.js)
+    // demande d'abord « Fermer sans enregistrer » (audit, lot 2c).
+    async function demanderFermer() {
+      const g = feuille && feuille.corps && feuille.corps.garde;
+      if (g && g() && !(await window.mrtConfirmer(window.mrtAbandon))) return;
+      fermerFeuille();
+    }
     function fermerFeuille() {
       if (!feuille) return;
       feuille.voile.remove();
+      feuille.retour.retirer();
       document.documentElement.classList.remove('mc-ouvert');
       feuille = null;
       S.msg = ''; S.edition = null;
@@ -488,7 +496,7 @@
     }
     // Échap ferme la feuille (une seule écoute, même quand la page se redessine).
     if (window.__nuEchap) document.removeEventListener('keydown', window.__nuEchap);
-    window.__nuEchap = e => { if (e.key === 'Escape' && feuille && !document.querySelector('.pf-voile, .cal-voile, .mrt-dialogue')) fermerFeuille(); };
+    window.__nuEchap = e => { if (e.key === 'Escape' && feuille && !document.querySelector('.pf-voile, .cal-voile, .mrt-dialogue')) demanderFermer(); };
     document.addEventListener('keydown', window.__nuEchap);
 
     // ----- Actions -----
@@ -763,7 +771,7 @@
       const act = b.dataset.act;
       // Mon profil : la feuille commune (composants/profil.js) ; ses mesures servent au calcul.
       if (act === 'profil') window.mrtProfil.feuille({ etat: { id: ctx.id, mesures: ctx.profil, courses: ctx.courses }, surMaj: e => redessiner(e.mesures) });
-      else if (act === 'fermer') fermerFeuille();
+      else if (act === 'fermer') demanderFermer();
       else if (act === 'retour') { S.edition = null; S.choix = null; S.msg = ''; dessinerAjout(); }
       else if (act === 'unite') {
         const nom = b.dataset.u || null;

@@ -1,6 +1,6 @@
 # Palmarès · spécification fonctionnelle
 
-Version 1.36 · 18 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2a : « + Course » sur ordinateur comme sur téléphone (nom complet en infobulle).
+Version 1.37 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2c : fiche d'une course, la croix seule en haut (ferme sans enregistrer), « Enregistrer » en bas.
 
 ## 1. Objet
 
@@ -162,7 +162,7 @@ Chacun ajoute, modifie et supprime ses courses courues dans la page, sans autre 
   - durées : `49:18`, `1:56:05`, `01:56:05`, ou chiffres seuls lus par la droite (`4918` = 49:18, `15605` = 1:56:05), le clavier numérique des téléphones n'ayant pas de « : » ;
   - allure moyenne : la vitesse s'en déduit (§ 4).
 - Un champ en erreur est signalé sous le champ ; « Enregistrer » reste sans effet tant qu'une erreur demeure.
-- **Enregistrer** range la course et met à jour le tableau (tri, filtres, records) ; **Annuler** (barre du haut, toujours visible) ferme sans rien changer, après « Abandonner les modifications ? » s'il y a eu une saisie. Le retour du navigateur ou du téléphone fait comme « Annuler » : la fiche se ferme, le Palmarès reste.
+- **Enregistrer** range la course et met à jour le tableau (tri, filtres, records) ; **la croix** (barre du haut, toujours visible) ferme sans rien changer, après « Tes modifications ne sont pas enregistrées. » s'il y a eu une saisie ; « Enregistrer » est en bas de la fiche. Le retour du navigateur ou du téléphone fait comme la croix : la fiche se ferme, le Palmarès reste.
 - **Supprimer la course** : seulement dans la fiche d'une course existante, bouton à contour rouge avec une poubelle, en bas, après une confirmation (« Supprimer cette course ? Cette action est définitive. »).
 - **Course ajoutée ici** : statut Confirmée, état Courue, rôle Préparatoire par défaut (modifiable dans Place dans le plan).
 - **Site partagé en lecture seule** : ni bouton d'ajout, ni crayon ; toucher une ligne ouvre la consultation, sans crayon.
@@ -294,7 +294,7 @@ Résultats attendus (sauf mention contraire, regroupement désactivé) :
 - Téléphone, un filtre actif : « X courses sur Y » passe sous les boutons Filtres, regroupement, colonnes et « + Course ».
 - Téléphone tenu en hauteur : « ↻ Tourne ton téléphone pour voir toutes les colonnes. » sous la barre. Tenu en largeur (844 × 390) : pas d'invitation, une ligne par course. Ordinateur : pas d'invitation.
 - Ajouter une course « Biscatrail » sans parcours : elle s'affiche « Biscatrail » ; avec le parcours « Le 18 km » : « Biscatrail · Le 18 km ».
-- Téléphone : la fiche tient dans la largeur de l'écran ; « Annuler » et « Enregistrer » restent visibles quand on fait défiler.
+- Téléphone : la fiche tient dans la largeur de l'écran ; la croix reste visible quand on fait défiler ; « Enregistrer » en bas de la fiche, pleine largeur.
 - Tableau : titre « Résultats » en haut du cadre ; « DATE » à la même hauteur que « ALLURE », première ligne du titre « ALLURE MOYENNE ».
 - **Progression**, données ci-dessus, sans filtre : bloc fixe « Progression », sans chevron ; pastille « Allure moyenne » pleine ; 7 points, allures 5:08 (Montauban 2025), 6:00 (Épicurienne), 5:24 (Sète), 6:35 (Biscatrail), 7:18 (Forez), 4:55 (Montauban 2026), 5:30 (San Sebastián) ; axe « MIN / KM » de 4:30 à 7:30 ; 🥇 sur Montauban 2026 et Sète ; étiquettes 00:51:46, 01:04:24, 01:53:12, 02:02:30, 03:00:23, 00:49:18, 01:56:05 ; une ligne relie les 7 points ; pas de tendance (plusieurs formats) ; le graphique est sous le tableau.
 - Pastille « Temps » : axe « TEMPS », graduations 0:30 à 3:30 toutes les 30 min ; bulle de Sète « 01:53:12 ». Pastille « Allure-effort » : axe « MIN / KM-EFFORT » de 4:30 à 6:00 ; allures-effort 5:00, 5:04, 5:18, 5:39, 5:24, 4:49, 5:30 (San Sebastián, « D+ non renseigné » dans la bulle). Page rechargée : la dernière pastille choisie l'est toujours.

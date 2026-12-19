@@ -41,3 +41,7 @@ Une fois les corrections faites, un groupe « harmonisation » dans `controles/d
 - chaque fenêtre ouverte : une croix en haut et aucun « Annuler » ;
 - sur écran tactile, aucun élément à toucher sous 44 px ;
 - aucun « + » tapé au clavier dans un libellé de bouton.
+
+## Suite
+
+Lot 2c (19 décembre 2026) : E01 à E10 corrigés, E11 existait déjà ; le groupe « harmonisation » est au banc (`controles/design.js`). E02 : la zone de toucher de 44 px est une marge invisible, le dessin des boutons ne change pas.

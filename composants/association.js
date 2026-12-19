@@ -109,7 +109,8 @@
     document.body.appendChild(voile);
     document.documentElement.classList.add('mc-ouvert');
     const $ = q => voile.querySelector(q);
-    const fermer = () => { voile.remove(); document.documentElement.classList.remove('mc-ouvert'); document.removeEventListener('keydown', clavier); };
+    const fermer = () => { voile.remove(); retour.retirer(); document.documentElement.classList.remove('mc-ouvert'); document.removeEventListener('keydown', clavier); };
+    const retour = window.mrtRetour(() => fermer()); // retour du navigateur : comme la croix (B30)
     const clavier = e => { if (e.key === 'Escape') fermer(); };
     document.addEventListener('keydown', clavier);
     voile.addEventListener('mousedown', e => { if (e.target === voile) fermer(); });

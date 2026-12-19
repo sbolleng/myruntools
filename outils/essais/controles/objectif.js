@@ -285,7 +285,7 @@ module.exports = {
       await o2.p.evaluate(() => { const d = document.querySelector('#parcours'); if (!d.open) d.querySelector('summary').click(); });
       await o2.p.setInputFiles('.tr-fichier', { name: 'epreuve.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(GPX_DEUX) });
       await o2.p.waitForSelector('.tr-choix [data-piste]');
-      pb.push(egal(['Le grand · 10,7 km', 'Le petit · 5,4 km', 'Annuler'], (await o2.p.$$eval('.tr-choix [data-piste]', bs => bs.map(b => b.textContent.replace(/[  ]/g, ' ')))),
+      pb.push(egal(['Le grand · 10,7 km', 'Le petit · 5,4 km'], (await o2.p.$$eval('.tr-choix [data-piste]', bs => bs.map(b => b.textContent.replace(/[  ]/g, ' ')))),
         'deux tracés : un bouton par tracé, le plus proche de la distance de la course en premier'));
       await o2.p.click('.tr-choix [data-piste="0"]');
       await o2.p.waitForSelector('.tr-carte .leaflet-overlay-pane path', { timeout: 8000 });

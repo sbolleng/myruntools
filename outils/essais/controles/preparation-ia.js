@@ -234,9 +234,9 @@ module.exports = {
       const avant = d6.appels.length;
       pb.push(egal([false, true], [await q.p.locator('.cal-seance [name="commentaire"]').isVisible(), await (async () => { await q.p.click('.cal-seance [data-quand="passee"]'); return q.p.locator('.cal-seance [name="commentaire"]').isVisible(); })()],
         'séance à venir : champ « Commentaire » caché, il apparaît avec « Faite »'));
-      // « Faite » cochée puis « Annuler » : « Abandonner les modifications ? », comme la fiche d'une course ; on abandonne.
+      // « Faite » cochée puis « Annuler » : « Tes modifications ne sont pas enregistrées. », comme la fiche d'une course ; on abandonne.
       await q.p.click('.cal-seance [data-act="annuler"]'); await q.p.waitForSelector('.mrt-dialogue');
-      pb.push(egal(['Continuer', 'Abandonner'], await q.p.locator('.mrt-dialogue-boutons button').allTextContents(), 'séance modifiée puis « Annuler » : la confirmation d\'abandon'));
+      pb.push(egal(['Continuer la saisie', 'Fermer sans enregistrer'], await q.p.locator('.mrt-dialogue-boutons button').allTextContents(), 'séance modifiée puis « Annuler » : la confirmation d\'abandon'));
       await q.p.click('.mrt-dialogue-boutons button:last-child'); await q.p.waitForSelector('.cal-seance', { state: 'detached' }); await pause();
       pb.push(egal(avant, d6.appels.length, 'fenêtre fermée sans enregistrer : aucun appel à l\'IA'));
       // Séance faite, effort noté : l'IA l'analyse (animation puis texte, dans la feuille) ; adapter le plan ne se fait que sur demande.

@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.34 · 18 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2b : fenêtre d'une séance, la bascule « Faite / À faire » remplace les cases (en-tête et bas) ; « + Préparatoire » en bouton secondaire.
+Version 3.35 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2c : Mon plan, barre d'outils « Réglages du plan » à gauche, « + Préparatoire » à droite, le Guide en lien en bas (plus de rond « i ») ; fenêtres d'une séance et « Régler les phases » : la croix ferme sans enregistrer (question si saisie), retour du navigateur.
 
 ## 1. Rôle
 
@@ -218,8 +218,8 @@ Jeu d'essai, au 20 octobre 2026 (§ 10). Les numéros sont stables ; les éléme
 (1) ┌───────────────────────────────────────────────────────────────────┐
     │ Trail des Gorges · Le grand                               137 j   │
     │ dim. 7 mars 2027 · 45 km · 2 100 m D+                             │
-    │ (26) Avant : Trail du Lac › Corrida de Noël ›  (27) + Préparatoire │
-    │                                  (25) [Réglages du plan ▾]  (30) (i)│
+    │ (26) Avant : Trail du Lac › Corrida de Noël ›                     │
+    │ (25) [Réglages du plan ▾]                        (27) + Préparatoire │
     └───────────────────────────────────────────────────────────────────┘
 (3) ┌══════╤──────┬──────┬──────┬──────┬──────┬──────┬──────┐(›)
     │19 oct│26 oct│2 nov │9 nov │16 nov│23 nov│30 nov│7 déc │
@@ -240,13 +240,13 @@ Téléphone : même ordre ; la frise montre 4 semaines à la fois.
 | N° | Élément | Contenu |
 |---|---|---|
 | 1 | Carte de l'Objectif | L'Objectif visé (le prochain), sans libellé « Objectif » : le nom de la course et du parcours (lien vers sa page), le compte à rebours commun à Ma saison (« 137 j », jours pleins jusqu'au départ) à droite sur la même ligne ; la date complète, la distance et le D+. Sous le minimum du format (§ 5.0, écran 8) : « Plan court : 8 semaines (12 au minimum) » |
-| 26 | Courses de la préparation | Dans la carte, sous la date : « Avant : », puis un lien commun par Préparatoire et par Plaisir confirmées entre aujourd'hui et l'Objectif (« Nom › », date et rôle en infobulle ; un toucher ouvre sa feuille, 28) ; l'Objectif n'y est plus (c'est le titre) ; « + Préparatoire » en bouton secondaire au bout (un ajout, comme « + Séance ») ; liens rapprochés (le « › » près du nom suivant) ; sans Préparatoire ni Plaisir, « + Préparatoire » seul |
-| 25 | Réglages du plan | **Un seul bouton Menu « Réglages du plan ▾ »**, sur la ligne des courses (26), tout à droite, suivi du rond « i » (30) (design, § 11) ; il ouvre la liste, chaque réglage avec son picto : **Mon profil** (la feuille Mon profil : les réponses du parcours ; absent quand le bandeau invite déjà à « Compléter mon profil », un seul accès à la fois), **Changer d'Objectif** (le parcours, § 5.0), **Personnaliser** (la fenêtre « Régler les phases » : durée et phases semaine par semaine) ; absents du site partagé |
+| 26 | Courses de la préparation | Dans la carte, sous la date : « Avant : », puis un lien commun par Préparatoire et par Plaisir confirmées entre aujourd'hui et l'Objectif (« Nom › », date et rôle en infobulle ; un toucher ouvre sa feuille, 28) ; l'Objectif n'y est plus (c'est le titre) ; « + Préparatoire » en bouton secondaire, à droite de la barre d'outils sous la carte (25) (un ajout, comme « + Séance ») ; liens rapprochés (le « › » près du nom suivant) ; sans Préparatoire ni Plaisir, « + Préparatoire » seul |
+| 25 | Réglages du plan | **Un seul bouton Menu « Réglages du plan ▾ »**, sur une barre d'outils sous les courses (26) : à gauche, « + Préparatoire » (27) à droite (design, § 1, « Barre d'outils ») ; il ouvre la liste, chaque réglage avec son picto : **Mon profil** (la feuille Mon profil : les réponses du parcours ; absent quand le bandeau invite déjà à « Compléter mon profil », un seul accès à la fois), **Changer d'Objectif** (le parcours, § 5.0), **Personnaliser** (la fenêtre « Régler les phases » : durée et phases semaine par semaine) ; absents du site partagé |
 | 29 | Exporter | Dernière ligne du menu des réglages (25) ; sur le site partagé, le menu ne contient qu'elle : le plan, de la semaine en cours à celle de l'Objectif, en page à imprimer ou en PDF ([Calendrier](module-calendrier-specification.md), § 4.6) ; seul bouton sur le site partagé |
 | 3 | Frise | Tout le plan, par semaine, de la semaine en cours (ou du début de la préparation, s'il est passé) à la fin de la dernière récupération : le lundi en **JJ/MM**, la course de la semaine (▲, par rôle ; une option en italique), la phase (fond de la phase) ; les semaines consécutives d'une même phase forment un seul bloc (un fond, le nom de la phase une fois), chaque semaine y gardant son lundi, sa course et son lien ; la semaine en cours cerclée d'Accent ; une case mène au Calendrier, sur sa semaine. La frise s'ouvre sur la semaine en cours ; « ‹ » et « › » font défiler de 4 semaines, seulement quand tout ne tient pas ; le nom de chaque course à la verticale, lu de bas en haut, entier (8 rem au plus), la case s'allongeant d'autant ; le nom de la phase dans une nuance foncée de sa couleur |
 | 9 | Bandeau de MyRunTools | Toujours ouvert, sous la frise : les alertes (§ 3.4), la **préparatoire conseillée** (16 : « Préparatoire conseillée : un trail de 21 à 30 km, sur un terrain proche, du … au …. Ajouter », tant que sa fenêtre n'est pas passée et qu'aucune Préparatoire conseillée n'y est ; « Ajouter » ouvre l'ajout, la fenêtre d'abord), la recommandation de l'IA (deux phrases au plus) ; pendant un travail de l'IA : « MyRunTools prépare tes séances… », « …met à jour ton plan… (bloc 2 sur 5) » ou « …révise tes prochaines semaines… » ; un profil incomplet : « Pour que MyRunTools propose tes séances : Compléter mon profil ». Ni « Refaire », ni compteur, ni message « a changé » : le plan se met à jour seul (§ 6) |
 | 19 à 22 | Cette semaine | Une ligne par jour (mise en page de la vue Semaine du Calendrier), le total fait sur prévu, un jour vide reste vide (plus de « Repos ») ; (22) le lien « Calendrier › » (lien commun, chevron dessiné) à droite du titre, vers le Calendrier |
-| 30 | Info | Rond « i » (même style que Exporter), à droite de « Réglages du plan » (25), au bout de la ligne des courses : infobulle « Comment MyRunTools construit ton plan », vers le Guide (`guide.html#saison`) ; absent du site partagé (le Guide demande une connexion). Il remplace le lien du bas de page |
+| 30 | Guide | Lien commun en bas de la page, « Comment MyRunTools construit ton plan », vers le Guide (`guide.html#saison`) ; absent du site partagé (le Guide demande une connexion). Il remplace le rond « i » (19 déc. 2026) |
 
 **Ajout d'une préparatoire (27)**, dans la page, comme le parcours (barre, progression, croix) :
 
@@ -297,7 +297,7 @@ Dans la feuille d'une course (§ 5.3). Une liste de questions courtes, une par l
 | Niveau (17 nov. 2026, remplace « Je cours depuis ») | Débutant · Intermédiaire · Confirmé · Expert, chacun avec sa ligne (§ 5.0, écran 3) | Oui |
 | Distance moyenne par semaine | Aucune idée · 0 à 20 km · 20 à 40 km · 40 à 60 km · 60 à 80 km · Plus de 80 km | Oui |
 | Plus longue séance récente | Moins de 01:00:00 · 01:00:00 à 01:30:00 · 01:30:00 à 02:00:00 · 02:00:00 à 03:00:00 · Plus de 03:00:00 | Oui |
-| Ma semaine | Sur un écran, cinq questions enregistrées à chaque toucher, « ‹ Retour » à la fin : jours possibles pour courir (plusieurs) ; nombre de sorties par semaine (champ texte, un chiffre de 0 à 7, sinon « Un chiffre de 0 à 7. ») ; jour à privilégier pour la sortie longue (un des jours de course, ou Peu importe) ; jours possibles pour le renforcement (plusieurs, un même jour que la course possible : le volume est adapté) ; nombre de renforcements par semaine (même champ, 0 à 7). Retirer un jour ramène la sortie longue à « Peu importe » si besoin. Complète avec au moins un jour pour courir et un nombre de sorties | Oui |
+| Ma semaine | Sur un écran, cinq questions, rangées par « Enregistrer » en bas (la croix ou « ‹ » après un changement : « Tes modifications ne sont pas enregistrées. ») : jours possibles pour courir (plusieurs) ; nombre de sorties par semaine (champ texte, un chiffre de 0 à 7, sinon « Un chiffre de 0 à 7. ») ; jour à privilégier pour la sortie longue (un des jours de course, ou Peu importe) ; jours possibles pour le renforcement (plusieurs, un même jour que la course possible : le volume est adapté) ; nombre de renforcements par semaine (même champ, 0 à 7). Retirer un jour ramène la sortie longue à « Peu importe » si besoin. Complète avec au moins un jour pour courir et un nombre de sorties | Oui |
 | Repère d'allure | VMA · Temps sur 10 km · Temps sur semi-marathon · Temps sur marathon · Je ne sais pas ; puis la valeur (VMA de 8 à 30 km/h ; 10 km de 20:00 à 2:00:00 ; semi de 50:00 à 4:00:00 ; marathon de 1:50:00 à 8:00:00), « Valider » | Oui |
 | Terrains d'entraînement | Pas de dénivelé · Petites côtes (moins de 50 m de D+) · Vallonné (50 à 500 m) · Montagne (plus de 500 m) | Non |
 | Niveau en renforcement | Débutant · Intermédiaire · Confirmé · Expert | Non |
@@ -387,7 +387,7 @@ Les zones (28, 56, Commentaire, 31) se suivent l'une sous l'autre ; le schéma l
 
 | N° | Élément | Règle |
 | --- | --- | --- |
-| 20 | Fermer | Rond « ✕ » seul en haut à droite, partout (plus de « Annuler » ni d'« Enregistrer » en haut) ; avec des modifications, la confirmation « Abandonner les modifications ? » |
+| 20 | Fermer | Rond « ✕ » seul en haut à droite, partout (plus de « Annuler » ni d'« Enregistrer » en haut) ; il ferme sans rien enregistrer ; avec des modifications, la question « Tes modifications ne sont pas enregistrées. » (« Continuer la saisie » / « Fermer sans enregistrer »), aussi pour Échap, un toucher à côté et le retour du navigateur (qui ne quitte pas la page) |
 | 21 | Type et jour | Libellé en lecture (« Course à pied · sam. 13 déc. ») : la date n'est plus un champ d'une séance de l'IA |
 | 22 | Déplacer la séance | Rond ✎ à droite de 21 (séance de l'IA) ; il remplace la ligne par le champ de date, ✓ (Accent) et ✕ ; le reste de la fenêtre et le bouton du bas sont estompés et inactifs. ✓ (ou Entrée) : une séance à faire se déplace aussitôt (jour prévu gardé, conseil d'un déplacement, la fenêtre se ferme) ; une séance faite garde le nouveau jour à l'écran, enregistré avec « Enregistrer ». ✕ : la date d'avant, rien d'enregistré |
 | 23 | Nom et détail | Le nom (avant « : ») et dessous son détail, hors du bloc gris |
@@ -436,7 +436,7 @@ Zones (28, 56, Commentaire, 31) : cartes à bord fin, titrées, sur le fond de l
 | E5 | Jour de la séance faite | seulement pour une séance à venir (prise d'avance) : pastilles « Aujourd'hui » (choisie d'office) et son jour ; enregistrée aujourd'hui, elle se déplace en gardant son jour prévu (comme un glissement) |
 | E6 à E9 | Ressenti | en premier, puisque l'effort est obligatoire |
 | E10 à E12 | Réalisé | deux champs par ligne ; l'allure calculée |
-| E13 | Fréquence cardiaque | lien d'action qui déplie FC moyenne et FC max |
+| E13 | Fréquence cardiaque | lien d'action, « + » dessiné, qui déplie FC moyenne et FC max |
 | E14, E15 | Commentaire, Enregistrer | inchangés |
 
 Trois zones titrées (Ressenti, Réalisé, Commentaire), en cartes, comme la fenêtre d'une séance (13 déc. 2026) ; au-dessus, « Ta séance sur Strava » à contour Accent ([Mes stats](module-stats-specification.md), § 6.1).

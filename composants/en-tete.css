@@ -181,7 +181,7 @@ html.mrt-fondu main { animation: mrt-fondu 0.2s ease-out; }
 .mrt-nav-tel { display: none; }
 .mrt-nav-liste { left: 0.8rem; top: 100%; margin-top: 0.15rem; }
 .mrt-nav-liste .mrt-menu-l { text-decoration: none; }
-.mrt-nav-liste .mrt-menu-l.is-on { color: var(--accent); font-weight: 600; }
+.mrt-menu-l.is-on { color: var(--accent); font-weight: 600; } /* le choix en cours : menu du site, période de Mes stats */
 .mrt-menu-plus { margin-top: 0.35rem; padding-top: 0.75rem; border-top: 1px solid var(--border); color: var(--muted); }
 .mrt-voile { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.25); }
 
@@ -241,6 +241,7 @@ html.mrt-fondu main { animation: mrt-fondu 0.2s ease-out; }
 .mrt-rond.is-petit .mrt-ico { width: 0.8rem; height: 0.8rem; }
 /* Icône dans un lien ou un texte (flèches des liens, repère d'une course) : à la taille du texte, alignée sur la ligne. */
 a:not(.mrt-rond):not(.mrt-btn) > .mrt-ico, .is-precedente span > .mrt-ico, .is-suivante span > .mrt-ico, .ps-sem-c > .mrt-ico, .mrt-lien > .mrt-ico { width: 0.85em; height: 0.85em; vertical-align: -0.1em; margin: 0 0.2em; }
+.mrt-pastille > .mrt-ico { width: 0.85em; height: 0.85em; margin-right: 0.25em; } /* « + » d'une pastille d'ajout (« + Aliment libre ») */
 .mrt-rond.is-petit::after { content: ''; position: absolute; inset: -0.25rem; }
 .mrt-rond:disabled { opacity: 0.3; cursor: default; }
 .mrt-lien { position: relative; padding: 0; font: inherit; font-size: var(--t-second); color: var(--muted); text-decoration: underline; text-underline-offset: 0.2em; background: none; border: 0; cursor: pointer; }
@@ -412,4 +413,10 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
   .mrt-coche::after { inset: -0.85rem; }
   .mrt-pastille::after { inset: -0.55rem 0; }
   .mrt-gear { padding: 0.85rem; margin: -0.85rem; }
+  /* Audit, lot 2c (E02, E03) : boutons (35 px dessinés), liens d'action et liens du pied de page, toujours sans changer le dessin. */
+  :where(.mrt-btn) { position: relative; }
+  .mrt-btn::after { content: ''; position: absolute; inset: -0.35rem 0; }
+  .mrt-lien::after { inset: -0.9rem -0.15rem; }
+  .mrt-pied a { position: relative; }
+  .mrt-pied a::after { content: ''; position: absolute; inset: -1rem -0.2rem; }
 }

@@ -1,6 +1,6 @@
 # Préférences · spécification fonctionnelle
 
-Version 1.19 · 12 décembre 2026 · [Retour au sommaire](README.md) · En un coup d'œil : plus de bloc Demain (il est dans Aujourd'hui) ; blocs Prochaine course, Nutrition, Dernière course.
+Version 1.20 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2c : Thème et Ton des textes en tuiles, comme les choix de Mon profil ; cases communes pour les modules.
 
 ## 1. Objet
 
@@ -20,7 +20,7 @@ La page Préférences rassemble les réglages du site de l'utilisateur connecté
 ## 3. Thème
 
 - Six choix, un seul actif : **Bleu et orange**, **Vert et rose**, **Violet et turquoise**, **Blanc et orange** (fond blanc), **Noir et orange** (fond noir) et **Automatique** (« blanc ou noir selon le réglage de l'appareil » : Blanc et orange en mode clair, Noir et orange en mode sombre).
-- Chaque choix montre un petit aperçu de ses couleurs (fond et accent) ; Automatique, ses deux fonds (blanc et noir).
+- Chaque choix est une tuile, comme les choix de Mon profil (contour Accent et ✓ pour le choix actif) ; il montre un petit aperçu de ses couleurs (fond et accent) ; Automatique, ses deux fonds (blanc et noir).
 - Choisir un thème recolore aussitôt la page.
 - Le thème ne se choisit qu'ici : une adresse ne l'impose pas. La page de connexion, avant que l'utilisateur soit connu, est dans le premier thème.
 
@@ -42,7 +42,7 @@ Ton des textes (1)
 | N° | Élément | Exemple | Place | Style |
 | --- | --- | --- | --- | --- |
 | 1 | Titre de section | « Ton des textes » | Haut du bloc | Comme les autres sections |
-| 2 | Choix du ton | Coach proche, encourageant · Coach neutre, factuel · Coach exigeant, direct | Sous le texte d'aide, une ligne par choix | Mêmes lignes que le Thème |
+| 2 | Choix du ton | Coach proche, encourageant · Coach neutre, factuel · Coach exigeant, direct | Sous le texte d'aide, une tuile par choix | Mêmes tuiles que le Thème |
 | 3 | Exemple du ton choisi | Deux phrases : le constat, puis ce que MyRunTools en tire (analyse, conseil) | Sous le choix | Cadre discret, filet d'Accent à gauche, `--t-second` |
 
 - **Par défaut : neutre** (rien d'enregistré). Enregistrement immédiat, comme les autres réglages (§ 2) ; l'exemple change au clic, textes écrits en dur (rien n'est généré).
@@ -64,7 +64,7 @@ Ton des textes (1)
 - **En un coup d'œil** est un module comme les autres : premier par défaut, il se décoche et se déplace.
 
 - La liste reprend tous les modules du menu (catalogue, spécification générale § 7), dans l'ordre actuel du menu de l'utilisateur, puis ceux qu'il n'affiche pas.
-- Chaque module construit a une case « affiché ». Réglage rare, l'ordre se change après « Réorganiser » (lien sous la liste, qui devient « Terminé ») : chaque ligne reçoit alors deux flèches dessinées pour la monter ou la descendre d'un rang, et « Réinitialiser l'ordre » apparaît. Sans cela, la liste reste de simples cases à cocher.
+- Chaque module construit a une case « affiché » (la case commune du site). Réglage rare, l'ordre se change après « Réorganiser » (lien sous la liste, qui devient « Terminé ») : chaque ligne reçoit alors deux flèches dessinées pour la monter ou la descendre d'un rang, et « Réinitialiser l'ordre » apparaît. Sans cela, la liste reste de simples cases à cocher.
 - Les modules pas encore construits sont sur une ligne, « Bientôt dans le menu : … » (aucun depuis le 23 nov. 2026 : « Cette semaine » est fondu dans En un coup d'œil, la ligne n'apparaît plus) (le Guide, construit, est un module facultatif depuis le 27 nov. 2026 ; Profil construit le 12 nov. 2026 : Mon profil, au menu par défaut), sans case ni flèches : ils restent à la fin de la liste enregistrée et entrent dans le menu, à la fin, une fois construits (depuis le 6 nov. 2026 ; avant, ils se cochaient et se rangaient, grisés). (Avant le 30 octobre 2026, ils s'affichaient grisés dans le menu : sur téléphone, ils repoussaient les vrais onglets hors de l'écran.)
 - **Au moins un module construit** reste affiché : sa case ne peut pas être décochée.
 - Par défaut (rien d'enregistré) : tous les modules construits, dans l'ordre du catalogue, sauf ceux marqués « à cocher » (Nutrition : le menu par défaut garde cinq onglets, qui tiennent à 375 px) ; ils s'ajoutent en les cochant.

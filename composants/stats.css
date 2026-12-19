@@ -1,7 +1,9 @@
 /* ===== Mes stats (stats.js) et feuille d'import (import-strava.js) =====
    docs/module-stats-specification.md. Éléments et variables communs seulement (en-tete.css) ; graphiques : graphique.css. */
-.st-haut { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.6rem 1rem; margin-bottom: 1rem; }
-.st-periode { display: flex; align-items: center; gap: 0.6rem; }
+.st-haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; margin-bottom: 1rem; }
+.st-periode { position: relative; } /* le menu de la période s'ouvre sous son bouton */
+.st-periode .mrt-menu { left: 0; }
+.st-menu-lib { padding: 0.35rem 1.1rem 0.45rem; }
 .st-libelle { margin: 0; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .st-info { margin: 0 0 1rem; font-size: var(--t-petit); color: var(--muted); }
 .st-analyse-haut { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.6rem; }

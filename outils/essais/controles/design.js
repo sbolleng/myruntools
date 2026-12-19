@@ -70,7 +70,7 @@ module.exports = {
     await p.click('[data-ob="ajouter"]'); await p.waitForSelector('.fc-fiche');
     await p.fill('#fc-course', 'Essai');
     await p.goBack(); await pause();
-    pb.push(egal([true, ['Abandonner les modifications ?']], [await fiche(p), questions.slice()], 'retour après une saisie : « Abandonner les modifications ? » ; refusé, la fiche reste'));
+    pb.push(egal([true, ['Tes modifications ne sont pas enregistrées.']], [await fiche(p), questions.slice()], 'retour après une saisie : « Fermer sans enregistrer ? » ; refusé, la fiche reste'));
     reponse = 'accept';
     await p.goBack(); await pause();
     pb.push(egal([false, 'objectif.html'], [await fiche(p), page(p)], 'abandon accepté : la fiche se ferme, la page reste'));
@@ -174,7 +174,7 @@ module.exports = {
       const q = await ouvrir(nav, 'preparation.html', 1200, copie(), {}, PARIS);
       await q.p.waitForSelector('[data-reglages]'); await reglage(q.p, '[data-preparer]'); await q.p.waitForSelector('.cal-preparer');
       pb.push(egal(COMMUN, await champs(q.p), 'fenêtre « Régler les phases » : champs communs'));
-      pb.push(egal({ barre: ['Annuler', 'Enregistrer *'], pied: [], titre: 'uppercase Space Mono', voile: true, libelles: ['11.2px'] }, await fenetre(q.p), 'fenêtre « Régler les phases » : comme la fiche'));
+      pb.push(egal({ barre: ['Fermer'], pied: ['Enregistrer *'], titre: 'uppercase Space Mono', voile: true, libelles: ['11.2px'] }, await fenetre(q.p), 'fenêtre « Régler les phases » : comme une séance, la croix en haut, « Enregistrer » collé en bas'));
       await q.ctx.close();
     }
     const seances = copie();
@@ -259,7 +259,7 @@ module.exports = {
     await o.p.click('[data-ob="modifier"]'); await o.p.waitForSelector('.fc-fiche');
     await o.p.fill('#fc-lieu', 'Ailleurs');
     await o.p.click('.fc-barre [data-fc="annuler"]');
-    pb.push(egal(['Abandonner les modifications ?', []], [await repondre(o.p, false), natif], 'Annuler après une saisie : confirmation du site, aucune fenêtre du navigateur'));
+    pb.push(egal(['Tes modifications ne sont pas enregistrées.', []], [await repondre(o.p, false), natif], 'croix après une saisie : confirmation du site, aucune fenêtre du navigateur'));
     await o.ctx.close();
     // Espace insécable devant « ? » et « : » (posée à l'affichage), jamais dans un champ.
     o = await ouvrir(nav, 'course.html?id=' + id(1), 390, db, {}, PARIS);
@@ -348,7 +348,7 @@ module.exports = {
     const pb = [];
     const INTERDITS = [/(Objectif (&|&amp;) plan|Plan (&|&amp;) objectifs)/, /Feuille de route/, /Périodicité/, /Déjà couru/, /Musculation/, /Effacer/, /Rétablir/, /Recalculer/, /Créer/,
       /[Cc]andidat/, /\bprépa\b/i, /[Pp]lan de saison/, /Saison :/, /\b(mon|ton|son|ta|sa) site\b/i, /\bsite (de|partagé)\b/, /Sauvegarder/, /Éditer/, /Sorties par/, /Renforcements par/,
-      /^Dossard$/i, /^Cap$/, /Mes mesures/, /Mon profil de coureur/, /^Modifier$/, /Fermer la fiche/, /Plans des courses/, /dans Préparation/,
+      /^Dossard$/i, /^Cap$/, /Mes mesures/, /Mon profil de coureur/, /^Modifier$/, /Fermer la fiche/, /Abandonner les modifications/, /Plans des courses/, /dans Préparation/,
       // Courses (glossaire) : le statut s'appelle « Repérée », les vues « À surveiller » et « À venir » n'existent plus.
       /À surveiller/, /Courses à surveiller/, /^À venir( \d+)?$/,
       // Menu de parcours (23 nov. 2026) : Les courses, Ma saison, Ma nutrition, Mon palmarès.
@@ -430,7 +430,7 @@ module.exports = {
     await o.p.fill('#fc-lieu', 'Ailleurs');
     await o.p.click('.fc-barre [data-fc="annuler"]');
     await o.p.waitForSelector('.mrt-dialogue');
-    pb.push(egal(['Continuer', 'Abandonner'], await o.p.locator('.mrt-dialogue-boutons button').allTextContents(), 'abandon d\'une saisie : « Continuer » / « Abandonner », jamais deux « Annuler »'));
+    pb.push(egal(['Continuer la saisie', 'Fermer sans enregistrer'], await o.p.locator('.mrt-dialogue-boutons button').allTextContents(), 'abandon d\'une saisie : « Continuer la saisie » / « Fermer sans enregistrer », jamais deux « Annuler »'));
     await o.ctx.close();
     return pb;
   },
@@ -486,6 +486,70 @@ module.exports = {
       pb.push(egal([], r.pastillesLiens, nom + ' : une pastille ne mène nulle part'));
       pb.push(egal([], r.petits, nom + ' : le petit rond n\'ajoute qu\'une séance'));
       pb.push(egal([], o.erreurs, nom + ' : erreurs JavaScript'));
+      await o.ctx.close();
+    }
+    return pb;
+  },
+  // Audit, passe d'harmonisation (19 déc. 2026, docs/audit/ecarts.md) : la même action, le même rendu d'une page à l'autre.
+  async harmonisation(nav, db0) {
+    const pb = [];
+    const { db } = jeuObjectif(db0);
+    const TOUS = ['En un coup d\'œil', 'Objectif', 'Préparation', 'Calendrier', 'Nutrition', 'Courses à surveiller', 'Palmarès', 'Profil', 'Stats', 'Guide'];
+    // Tous les modules au menu, un profil complet (Ma nutrition calcule ; plus de Premiers pas à l'accueil).
+    const base = () => { const d = JSON.parse(JSON.stringify(db)); d.preferences[0].modules = TOUS;
+      Object.assign(d.profils[0], { sexe: 'homme', naissance: '1986-03-15', poids: 70, taille: 175, activite: 'peu' }); return d; };
+    const TEL = Object.assign({}, PARIS, { mobile: true });
+    // Signature d'un bouton : texte, classes communes, couleurs, hauteur, icônes visibles.
+    const signature = (p, sel) => p.evaluate(sel => [...document.querySelectorAll(sel)].filter(b => b.getBoundingClientRect().width > 0).map(b => {
+      const c = getComputedStyle(b);
+      return [b.textContent.replace(/\s+/g, ' ').trim(), b.classList.contains('nu-tuile'), c.backgroundColor, c.color, Math.round(b.getBoundingClientRect().height), [...b.querySelectorAll('svg')].filter(x => x.getBoundingClientRect().width > 0).length, b.getAttribute('aria-label') || b.getAttribute('title')];
+    }), sel);
+    // 1. « + Repas » et « + Séance » : les mêmes à l'accueil et dans Ma nutrition (ordre, classe, style, « + » et picto).
+    let o = await ouvrir(nav, 'index.html', 390, base(), {}, TEL);
+    await o.p.waitForSelector('.ac-barre [data-rapide]');
+    const accueil = await signature(o.p, '.ac-barre .mrt-btn');
+    await o.ctx.close();
+    o = await ouvrir(nav, 'nutrition.html', 390, base(), {}, TEL);
+    await o.p.waitForSelector('.nu-tuile');
+    const nutrition = await signature(o.p, '.nu-tuiles .mrt-btn');
+    await o.ctx.close();
+    pb.push(egal(nutrition.map(x => x.slice(0, 2).concat(x.slice(3))), accueil.map(x => x.slice(0, 2).concat(x.slice(3))), 'accueil et Ma nutrition : « + Repas » puis « + Séance », mêmes boutons (classe, texte, hauteur, « + » et picto)'));
+    pb.push(egal([['Repas', 2], ['Séance', 2]], nutrition.map(x => [x[0], x[5]]), 'Ma nutrition : « + » et picto sur chaque bouton, sur téléphone aussi'));
+    // 2. « + Course » : le même bouton dans Ma saison, Les courses et Mon palmarès.
+    const course = [];
+    for (const page of ['objectif.html', 'courses-a-surveiller.html', 'palmares.html']) {
+      o = await ouvrir(nav, page, 390, base(), {}, TEL);
+      await o.p.waitForSelector('button[aria-label="Ajouter une course"]');
+      course.push((await signature(o.p, 'button[aria-label="Ajouter une course"]'))[0]);
+      await o.ctx.close();
+    }
+    pb.push(egal([1, 1], [new Set(course.map(x => JSON.stringify(x))).size, course[0][5]], '« + Course » : le même bouton sur les trois pages, « + » dessiné'));
+    // 3. Fenêtres : la croix en haut, aucun « Annuler », le bouton principal collé en bas.
+    const fenetre = p => p.evaluate(() => {
+      const v = [...document.querySelectorAll('.mc-voile, .cal-voile')].pop(), boutons = [...v.querySelectorAll('button')].filter(b => b.getBoundingClientRect().width > 0);
+      const croix = v.querySelector('.is-fermer'), principal = v.querySelector('.mc-pied .is-principal, .cal-pied .is-principal');
+      return { croix: !!croix, annuler: boutons.filter(b => /^annuler$/i.test(b.textContent.trim())).length, principalEnBas: !!principal && principal.getBoundingClientRect().top > croix.getBoundingClientRect().top };
+    });
+    const attendu = { croix: true, annuler: 0, principalEnBas: true };
+    for (const [page, ouvrirSel, attente, nom] of [['courses-a-surveiller.html', 'button[aria-label="Ajouter une course"]', '.fc-fiche', 'fiche d\'une course'],
+      ['calendrier.html', '.cal-v-plus', '.cal-seance', 'séance'], ['stats.html', '[data-importer]', '.st-import', 'import de Mes stats']]) {
+      o = await ouvrir(nav, page, 390, base(), {}, TEL);
+      await o.p.waitForSelector(ouvrirSel); await o.p.locator(ouvrirSel).first().click(); await o.p.waitForSelector(attente);
+      pb.push(egal(attendu, await fenetre(o.p), 'fenêtre « ' + nom + ' » : la croix en haut, aucun « Annuler », le bouton principal collé en bas'));
+      await o.ctx.close();
+    }
+    // 4. Écran tactile : boutons, liens d'action et liens du pied de page à 44 px de haut touchables au moins (dessin + marge invisible) ;
+    //    aucun « + » tapé au clavier dans un bouton.
+    for (const page of ['index.html', 'preparation.html', 'stats.html', 'profil.html', 'preferences.html', 'nutrition.html']) {
+      o = await ouvrir(nav, page, 390, base(), {}, TEL);
+      await o.p.waitForSelector('main .mrt-btn, main .mrt-lien'); await o.p.waitForTimeout(500);
+      pb.push(egal([[], []], await o.p.evaluate(() => {
+        const haut = e => { const r = e.getBoundingClientRect(), a = getComputedStyle(e, '::after'); if (a.content === 'none' || a.position !== 'absolute') return r.height;
+          const px = v => (v === 'auto' ? 0 : -parseFloat(v)); return r.height + px(a.top) + px(a.bottom); };
+        const vus = [...document.querySelectorAll('.mrt-btn, .mrt-lien, .mrt-pied a')].filter(e => e.getBoundingClientRect().width > 0);
+        return [vus.filter(e => haut(e) < 43.5).map(e => e.textContent.trim().slice(0, 30) + ' ' + Math.round(haut(e))).slice(0, 5),
+          [...document.querySelectorAll('button, a.mrt-btn, .mrt-pastille')].filter(e => /^\+\s/.test(e.textContent.trim())).map(e => e.textContent.trim().slice(0, 30))];
+      }), page.replace('.html', '') + ', écran tactile : 44 px touchables, aucun « + » tapé au clavier'));
       await o.ctx.close();
     }
     return pb;
