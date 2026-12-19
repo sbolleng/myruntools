@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.60 · 18 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2a : barre d'ajout « + Séance », « + Repas » ; Premiers pas en boutons secondaires (la prochaine étape en principal), « Connecter Strava » en bouton.
+Version 0.61 · 19 décembre 2026 · [Retour au sommaire](README.md) · Barre d'ajout : les boutons de Ma nutrition, « + Repas » à gauche, « + Séance » à droite, « + » et picto.
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -250,7 +250,7 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 │ (17) Dernière course ›                   │
 └──────────────────────────────────────────┘
 ╔══════════════════════════════════════════╗
-║ (18) [+ Séance]  (19) [+ Repas]                   ║  collée en bas
+║ (19) [+ Repas]  (18) [+ Séance]                   ║  collée en bas
 ╚══════════════════════════════════════════╝
 ```
 
@@ -265,7 +265,7 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
        26 j                         Trail des Gorges · 7 mars       Trail des Crêtes · 28 août
  (37) ─🏃─╱╲─○─╱╲───────────────╱    ╲──────────────────────────────╱    ╲─   d'un bord à l'autre
  (40)       En un coup d'œil · Les courses · Ma saison · Calendrier · Mon palmarès · Mon profil
-                                      (18) [+ Séance] (19) [+ Repas]
+                                      (19) [+ Repas] (18) [+ Séance]
       ┌ (3) Aujourd'hui · (1) mar. 20 oct. (4) 0/2          (26) Calendrier › ┐
       │ (5)–(8) lignes à cocher                                               │
       │ (9) Demain  Rien de prévu                              (10) 7 jours › │
@@ -291,7 +291,7 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 | 11, 27 | Bilan nutrition, anneaux | « 350 / 2 117 kcal », « Reste 92 g » | Bloc Nutrition | Chiffre mangé en Accent, jauge de Nutrition ; anneaux de la page Nutrition, 64 px |
 | 17 | Lien | « Dernière course › » (sans son bloc) | Bas de page | `mrt-lien` |
 | 43 | Ajouter des modules | « Ajouter des modules › » | Ordinateur : bas de page, après « Dernière course › » ; téléphone : dernière ligne de la liste du menu | `mrt-lien` ; ligne de menu `mrt-menu-l` |
-| 18, 19 | Barre d'ajout | « + Séance », « + Repas » (nom complet en infobulle) | Téléphone : collée en bas ; ordinateur : en tête du contenu, avant Aujourd'hui, alignée à droite | Secondaire et principal ; sur téléphone, fond de la page, filet Bordure en haut |
+| 18, 19 | Barre d'ajout | « + Repas » et une assiette, « + Séance » et un chronomètre (nom complet en infobulle) | Repas à gauche, Séance à droite ; téléphone : collée en bas ; ordinateur : en tête du contenu, avant Aujourd'hui, alignée à droite | Les boutons de Ma nutrition (`nu-tuile`) : Repas en principal, Séance en secondaire (en principal sans Nutrition) ; sur téléphone, fond de la page, filet Bordure en haut |
 
 Numéros retirés : 28 (« Puis »), 31 (lien du titre de la carte), 32 (parcours et format), 34 (chrono de la carte), 35 (ligne des chiffres, remplacée par 44 à 46).
 

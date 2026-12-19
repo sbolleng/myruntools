@@ -70,5 +70,6 @@ Priorités, dans l'ordre demandé : **P1** mutualiser ce que l'utilisateur doit 
 - **Trois noms tranchés (18 déc. 2026), faits** : B10 (« Jour d'entraînement », sans « Phase · »), B48 (« Bilan de la période »), titre du bloc d'accueil (« Calories du jour »).
 - **Lot 2a (18 déc. 2026), fait** : B01, B02, B18, B19, B20.
 - **Lot 2b (18 déc. 2026), fait** : B03, B28, B29, B44.
+- **Vu par l'utilisateur (19 déc. 2026), fait** : barre d'ajout de l'accueil alignée sur celle de Ma nutrition (ordre, « + », picto).
 - **Reporté** : B12, section « Inscription » en double de la page d'une course (lot 3, avec la fiche).
 - **Nouveau, vu au lot 1** : « À renseigner » de Mon profil en Vert et rose, 3,6 (Accent sur une case).

@@ -159,8 +159,10 @@
   function barreAjout(prefs) {
     const avecNutrition = window.mrtModulesAffiches(prefs).some(m => m.nom === 'Nutrition');
     const plus = window.mrtIcone.plus, N = window.mrtNutrition || {};
-    return '<div class="ac-barre"><button type="button" class="mrt-btn' + (avecNutrition ? '' : ' is-principal') + '" data-rapide="activite" title="Ajouter une séance" aria-label="Ajouter une séance">' + plus + 'Séance' + (N.PICTO_SEANCE || '') + '</button>' +
-      (avecNutrition ? '<button type="button" class="mrt-btn is-principal" data-rapide="repas" title="Ajouter un repas" aria-label="Ajouter un repas">' + plus + 'Repas' + (N.PICTO_ASSIETTE || '') + '</button>' : '') + '</div>';
+    const bouton = (rapide, nom, quoi, principal, picto) => '<button type="button" class="nu-tuile mrt-btn' + (principal ? ' is-principal' : '') + '" data-rapide="' + rapide + '" title="Ajouter ' + quoi + '" aria-label="Ajouter ' + quoi + '">' + plus + '<span class="nu-tuile-l">' + nom + '</span>' + (picto || '') + '</button>';
+    // Mêmes boutons que Ma nutrition : Repas (principal) à gauche, Séance à droite, « + » et picto.
+    return '<div class="ac-barre">' + (avecNutrition ? bouton('repas', 'Repas', 'un repas', true, N.PICTO_ASSIETTE) : '') +
+      bouton('activite', 'Séance', 'une séance', !avecNutrition, N.PICTO_SEANCE) + '</div>';
   }
 
   // Liens du bas de page : Dernière course (17), quand son bloc n'est pas choisi ; Ajouter des modules (43, ordinateur ; sur téléphone,

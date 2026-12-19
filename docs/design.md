@@ -1,6 +1,6 @@
 # Design
 
-Version 0.67 · 18 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2b : une séance faite, la même case partout et une seule bascule « Faite / À faire » dans la fenêtre ; 44 px touchables sur écran tactile.
+Version 0.68 · 19 décembre 2026 · [Retour au sommaire](README.md) · Barre « + Repas / + Séance » : la même à l'accueil et dans Ma nutrition (Repas principal à gauche, « + » et picto).
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -20,7 +20,7 @@ Ce document décrit l'apparence commune à toute l'application : couleurs, typog
 | Le reste en blanc et gris | Valeurs et noms en Texte ; libellés et informations secondaires en Texte discret ; liens dans le texte soulignés, en Texte. |
 | Capitales pour les libellés seulement | Libellés de données (à gauche ou au-dessus d'une valeur, d'un champ, en-tête de colonne), toujours en Space Mono 0,7 rem, en-tête compris ; seuls le nom du jour (Semaine) et les numéros de l'Année du Calendrier sont plus fins (§ 10). Onglets, boutons, titres de section en casse normale. |
 | Tout dans un cadre | Chaque bloc de la page a son cadre (fond Surface, bordure fine, coins de 8 px) : tableau du Palmarès, carte d'une étape, fiche d'une course, liste des textes d'une course, Préférences (un cadre pour toute la page), panneaux. Dans un cadre, les sections sont séparées par un filet (Bordure). Jamais de cadre dans un cadre. |
-| Un seul libellé d'ajout | « + » dessiné et le nom, le même sur téléphone et sur ordinateur : « + Course », « + Repas », « + Séance », « + Préparatoire » ; le nom complet (« Ajouter une course ») en infobulle et pour les lecteurs d'écran ; deux ajouts côte à côte : le secondaire à gauche, le principal à droite. Les titres de fenêtre gardent le nom complet. |
+| Un seul libellé d'ajout | « + » dessiné et le nom, le même sur téléphone et sur ordinateur : « + Course », « + Repas », « + Séance », « + Préparatoire » ; le nom complet (« Ajouter une course ») en infobulle et pour les lecteurs d'écran ; deux ajouts côte à côte : le secondaire à gauche, le principal à droite, sauf la barre « + Repas / + Séance », la même à l'accueil et dans Ma nutrition : Repas (principal) à gauche, Séance à droite, chacun avec son picto (assiette, chronomètre). Les titres de fenêtre gardent le nom complet. |
 | Sept boutons, un sens chacun | Principal (un par écran), Secondaire, Menu (chevron ▾), Danger (« Supprimer … », seul en fin de contenu), Rond (icône), Petit rond + (ajouter une séance), Lien (› vers le site, ↗ vers l'extérieur) ; la pastille sert seulement à choisir. Détail, exemples et règle pour en ajouter un : § 11. |
 | Tuiles de choix | Une question, une ligne par choix (Mon profil, parcours de Mon plan) : fond Case, filet entre deux ; choisie : texte Accent 600, coche, **contour Accent** (1,5 px, coins de 8 px) ; au survol (souris), contour Accent atténué ; jamais remplie d'Accent. |
 | Pastilles | Un choix parmi d'autres (filtres, tri et colonnes du Palmarès, vue du Calendrier) : arrondies, contour Bordure, texte en Texte, 0,8 rem ; choisie : fond Accent, texte Fond. |
