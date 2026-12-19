@@ -1,6 +1,6 @@
 # Palmarès · spécification fonctionnelle
 
-Version 1.37 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2c : fiche d'une course, la croix seule en haut (ferme sans enregistrer), « Enregistrer » en bas.
+Version 1.38 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 3 : invitation discrète sous le tableau, indice de défilement au bord droit ; palmarès vide, la phrase et « + Course » seuls.
 
 ## 1. Objet
 
@@ -187,7 +187,8 @@ Chacun ajoute, modifie et supprime ses courses courues dans la page, sans autre 
 
 - La page n'a pas d'en-tête : elle commence par la barre fine et le menu, puis la barre (Filtres, regroupement, « + Course »), le tableau, qui garde son cadre (un bloc de données garde le sien, design § 1), puis le graphique de progression (§ 12).
 - **Titre du tableau** : « Résultats », en haut de son cadre, au style du titre « Progression » (Space Grotesk 0,85 rem, 600, Texte) ; le cadre a les mêmes marges que celui du graphique (0,9 rem en haut ; sur téléphone, 0,8 rem : « Résultats » est aligné sur « Progression »). Les en-têtes de colonne sont calés en haut : un titre sur deux lignes (« ALLURE MOYENNE ») ne fait pas descendre les autres.
-- Téléphone tenu en hauteur : le tableau défile sur le côté ; une ligne, sous la barre, invite à tourner le téléphone : « ↻ Tourne ton téléphone pour voir toutes les colonnes. » (un site ne peut pas tourner l'écran lui-même sur iPhone).
+- Tableau plus large que l'écran : il défile sur le côté ; au bord droit, un dégradé et une flèche en Accent montrent qu'il continue (retirés une fois au bout). Téléphone tenu en hauteur : une ligne discrète **sous le tableau** : « Fais glisser le tableau ou tourne ton téléphone pour voir les autres colonnes. » (un site ne peut pas tourner l'écran lui-même sur iPhone).
+- **Palmarès vide** (aucune course courue) : la carte Résultats et sa phrase seules, « Aucune course courue pour l'instant : « + Course » range ici tes résultats. » ; ni en-têtes, ni outils (filtres, groupes, colonnes), ni invitation, ni graphique.
 - Téléphone tenu en largeur : une ligne par course, sans retour à la ligne dans les cellules ; le tableau défile sur le côté s'il le faut. Ni invitation, ni sur ordinateur.
 
 ## 12. Graphique de progression
@@ -292,7 +293,7 @@ Résultats attendus (sauf mention contraire, regroupement désactivé) :
 - Panneaux des filtres et des colonnes : pastilles et champs communs du site (design, § 1) ; leur rond « Réduire » porte un chevron vers le haut (plus de « × »).
 - Sans filtre : aucun compteur. Ouvrir les filtres : « Trier par » montre « Date↓ » ; la pastille Trail donne « 3 courses sur 7 » et un « 1 » sur le bouton Filtres ; la pastille 2025 filtre l'année, « Toutes » rétablit les 7 et le compteur disparaît ; le rond « Réduire » (chevron) en haut à droite replie le panneau ; le bouton rond « Colonnes » ouvre la liste, son rond « Réduire » la replie, et l'en-tête du tableau n'a plus de bouton ; la pastille Temps trie du plus court au plus long (« Temps↑ »).
 - Téléphone, un filtre actif : « X courses sur Y » passe sous les boutons Filtres, regroupement, colonnes et « + Course ».
-- Téléphone tenu en hauteur : « ↻ Tourne ton téléphone pour voir toutes les colonnes. » sous la barre. Tenu en largeur (844 × 390) : pas d'invitation, une ligne par course. Ordinateur : pas d'invitation.
+- Téléphone tenu en hauteur : « Fais glisser le tableau ou tourne ton téléphone pour voir les autres colonnes. » sous le tableau, dégradé et flèche au bord droit. Palmarès vide : la phrase et « + Course » seuls. Tenu en largeur (844 × 390) : pas d'invitation, une ligne par course. Ordinateur : pas d'invitation.
 - Ajouter une course « Biscatrail » sans parcours : elle s'affiche « Biscatrail » ; avec le parcours « Le 18 km » : « Biscatrail · Le 18 km ».
 - Téléphone : la fiche tient dans la largeur de l'écran ; la croix reste visible quand on fait défiler ; « Enregistrer » en bas de la fiche, pleine largeur.
 - Tableau : titre « Résultats » en haut du cadre ; « DATE » à la même hauteur que « ALLURE », première ligne du titre « ALLURE MOYENNE ».

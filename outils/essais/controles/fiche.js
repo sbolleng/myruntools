@@ -17,9 +17,10 @@ module.exports = {
     let { p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(3), 1200, d, {}, PARIS);
     await p.click('[data-ob="modifier"]');
     await p.waitForSelector('.mc-panneau .fc-fiche');
-    pb.push(egal({ barre: ['Fermer', 'Enregistrer', 'Modifier la course'], croix: 0, couches: 0, feuilles: 1, blocs: ['Course', 'Place dans le plan', 'Inscription', 'Parcours', 'Préparation', 'Logistique', 'Résultat'], dossard: ['dossard', '1287'] },
+    pb.push(egal({ barre: ['Fermer', 'Enregistrer', 'Modifier la course'], croix: 0, couches: 0, feuilles: 1, blocs: ['Course', 'Place dans le plan', 'Inscription', 'Parcours', 'Préparation', 'Logistique'], dossard: ['dossard', '1287'], direct: 'course' },
       { barre: await barre(p), croix: await p.locator('.pc-fermer').count(), couches: await p.locator('.cal-voile').count(), feuilles: await p.locator('.mc-voile').count(), blocs: await titres(p),
-        dossard: await p.evaluate(() => { const e = document.querySelector('#fc-dossard'); return [e.closest('.fc-grille').previousElementSibling.dataset.bloc, e.value]; }) }, 'crayon : édition dans la même feuille'));
+        dossard: await p.evaluate(() => { const e = document.querySelector('#fc-dossard'); return [e.closest('.fc-grille').previousElementSibling.dataset.bloc, e.value]; }),
+        direct: await p.evaluate(() => document.querySelector('#fc-lien_resultats').closest('.fc-grille').previousElementSibling.dataset.bloc) }, 'crayon : édition dans la même feuille'));
     // Libellé du mode en capitales discrètes ; « Supprimer la course » : bouton danger (poubelle et texte), seul en bas de la fiche (design, § 11).
     pb.push(egal({ auxBords: true, libelle: 'uppercase', texte: ['Supprimer la course', null], poubelle: true, rouge: true, enBas: true }, await p.evaluate(() => {
       const b = document.querySelector('[data-fc="supprimer"]'), st = getComputedStyle(b), blocs = document.querySelectorAll('.fc-fiche .fc-bloc');
@@ -53,6 +54,12 @@ module.exports = {
     await p.click('[data-ob="ajouter"]');
     await p.waitForSelector('.mc-panneau .fc-fiche');
     pb.push(egal(['Fermer', 'Enregistrer', 'Ajouter une course'], await barre(p), 'ajouter : feuille en édition'));
+    // Ajout (audit, lot 3) : sept champs visibles, le reste sous « Plus de détails » replié, plus de bloc Résultat ni de titre Course.
+    pb.push(egal({ visibles: ['Course *', 'Parcours', 'Date *', 'Seul le mois est connu', 'Type *', 'Format *', 'Distance (km) *', 'D+ (m)'], blocs: ['Plus de détails', 'Place dans le plan', 'Inscription', 'Parcours', 'Préparation', 'Logistique'], plus: true, plan: true,
+      replies: ['Heure de départ', 'Lieu', 'D− (m)', 'Objectif', 'Précisions sur l\'objectif', 'Description', 'Site officiel', 'Résultats en direct'] },
+      await p.evaluate(() => { const vis = [...document.querySelectorAll('.fc-fiche .fc-champ > label')].filter(l => l.offsetParent && !l.closest('.fc-plus') && l.closest('.fc-grille') === document.querySelector('.fc-grille')).map(l => l.textContent.replace(/\s+/g, ' ').trim());
+        return { visibles: vis, blocs: [...document.querySelectorAll('.fc-fiche .fc-bloc-titre')].map(b => b.textContent.trim()), plus: document.querySelector('.fc-plus .fc-grille').hidden,
+          plan: document.querySelector('[data-bloc="plan"]').nextElementSibling.hidden, replies: [...document.querySelectorAll('.fc-plus .fc-champ > label')].map(l => l.textContent.trim()) }; }), 'ajouter : champs essentiels, Plus de détails'));
     await p.fill('#fc-course', 'Trail des Lacs'); await p.fill('#fc-date', '2027-06-12'); await p.dispatchEvent('#fc-date', 'change');
     await p.selectOption('#fc-type', 'trail'); await p.selectOption('#fc-format', 'trail_court'); await p.fill('#fc-distance', '30');
     await p.click('.fc-plein');

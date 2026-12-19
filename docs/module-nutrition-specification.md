@@ -1,6 +1,6 @@
 # Nutrition · spécification fonctionnelle
 
-Version 1.64 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2c : la feuille d'ajout se ferme par le retour du navigateur (question si saisie dans une séance) ; « + » dessiné pour Aliment libre.
+Version 1.65 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 3 : profil incomplet, une phrase et « Compléter mon profil » (la feuille de Mon profil) remplacent le formulaire propre à Nutrition.
 
 ## 1. Rôle
 
@@ -16,7 +16,7 @@ Le module Nutrition dit au coureur **combien il doit manger aujourd'hui** (calor
 2. **La calculatrice** transforme le profil, les séances du jour (celles du Calendrier) et la phase de préparation en besoin du jour.
 3. **La saisie rapide** note les aliments et compare au besoin.
 
-**Premier usage** : si une donnée du profil manque, la page affiche un encart « Pour calculer ton besoin, complète ton profil » avec seulement les champs manquants ; la validation les range dans le profil. Ensuite, un lien « Modifier mon profil » est affiché sous le résultat. À l'inscription, on ne demande rien de plus que le prénom et le nom.
+**Premier usage** : si une donnée du profil manque, la page affiche une carte « Pour calculer ton besoin » : ce qui manque, en une phrase (« Il manque ta date de naissance, ton poids et ta taille. »), et « Compléter mon profil », qui ouvre la feuille commune de Mon profil sur la première question qui manque, puis les suivantes. Ensuite, un lien « Modifier mon profil » est affiché sous le résultat. À l'inscription, on ne demande rien de plus que le prénom et le nom.
 
 ## 3. La calculatrice du besoin du jour
 
@@ -41,7 +41,7 @@ Fonction pure, sans accès à la base : profil + jour → besoin. Elle est dans 
 - **La phase se déduit seule** : « Jour d'entraînement » tous les jours ; de J-3 à J-2 avant la course confirmée la plus proche, « Carbo-loading » ; à J-1, « Veille de course » ; ces deux phases changent les parts du tableau ci-dessus, jamais le total de calories. La phase du plan (Base, Développement, Affûtage…) ne change rien au calcul : elle n'est pas affichée dans Nutrition, et la phase de Nutrition s'affiche sans le mot « Phase », réservé au plan.
 - **Le sport du jour vient des séances du Calendrier** (type, durée, distance, intensité) ; sans séance, c'est un jour de repos. Les MET par type de séance sont ceux du § 3 (course à pied : équation de l'ACSM ; renforcement 3 ; vélo 5 à 10 ; danse 5 ; natation 6 ou 9 ; marche 3 ou 4 ; crossfit 9), repris du *Compendium of Physical Activities* et de la calculette d'origine.
 - **Chevauchement** : la veille de course (J-1) l'emporte sur le carbo-loading (J-3 à J-1) ; la phase affichée est « Veille de course ».
-- **Profil incomplet** : pas de calcul, l'encart du § 2 s'affiche. Le coefficient du métabolisme de base n'existe que pour « femme » et « homme » : un sexe « non précisé » compte comme manquant, et l'encart demande de choisir l'un des deux pour le calcul.
+- **Profil incomplet** : pas de calcul, la carte du § 2 s'affiche. Le coefficient du métabolisme de base n'existe que pour « femme » et « homme » : un sexe « non précisé » compte comme manquant, et la carte le demande (« Il manque ton sexe. »).
 - **Source de référence** : la calculette « DEJ » (fichier Excel, versions journée et semaine), [lien de téléchargement](https://bonus-liv.re/a/tFHEPC) (il renvoie vers le fichier `qrcode1-calculettedej.xlsx`). Concordance vérifiée le 16 nov. 2026 : même formule de Black et al., mêmes coefficients d'activité (1,2 · 1,3 · 1,45 · 1,6), même dépense MET × poids × heures, mêmes MET pour les 14 sports repris. La calculette ne donne que la dépense totale : protéines, glucides, lipides et phases viennent d'ailleurs ; elle compte la course avec ses MET fixes, Nutrition avec l'équation de l'ACSM (§ ci-dessus).
 - Les valeurs sont des **repères** : la page reste épurée, sans mention ni explication du calcul (choix du 6 nov. 2026).
 
@@ -142,11 +142,11 @@ Numéros stables : 1 à 19 ceux de la première version (6 à 13 et 2 retirés),
 
 Ajout en deux touches (option A, retenue le 5 nov. 2026) : choisir un aliment, régler la quantité, « Ajouter ».
 
-### 4.5 Profil : encart et fenêtre
+### 4.5 Profil : carte et feuille
 
-Un seul formulaire, à deux endroits ; le module Profil complet viendra plus tard ([todo](todo.md)).
+Les mesures se saisissent à un seul endroit, la feuille commune de [Mon profil](module-profil-specification.md) (audit, lot 3, 19 déc. 2026 : plus de formulaire propre à Nutrition).
 
-- **Encart du premier usage** : tant que le profil est incomplet, une carte « POUR CALCULER TON BESOIN » remplace la page, avec **seulement les champs qui manquent** (sexe en deux pastilles, naissance en trois champs Jour, Mois, Année, poids et taille avec leur unité, activité hors sport en liste) et « Enregistrer ».
+- **Carte du premier usage** : tant que le profil est incomplet, une carte « Pour calculer ton besoin » remplace la page : la phrase de ce qui manque et « Compléter mon profil » (bouton principal). La feuille de Mon profil s'ouvre en suite de questions (« Date de naissance · 1 sur 4 »), seulement celles qui manquent, chacune enregistrée à son tour ; à la fermeture, la page se redessine (le besoin, si tout est rempli).
 - **Feuille Mon profil** (depuis le 12 nov. 2026 ; avant : fenêtre « Mes mesures ») : le lien « Calculé pour … » (21) ouvre la feuille commune de [Mon profil](module-profil-specification.md), les mesures en tête (section Moi) ; chaque mesure s'enregistre seule, le besoin se recalcule aussitôt.
 - **Contrôles** : poids de 20 à 300 kg (virgule acceptée, un chiffre après la virgule), taille de 100 à 250 cm, âge de 10 à 110 ans, sexe femme ou homme, niveau d'activité choisi. Un champ refusé : message sous le titre, rien n'est écrit. Seuls les champs affichés sont rangés ; en cas d'échec, « Enregistrement impossible pour l'instant. », la fenêtre reste ouverte.
 - **Site partagé en lecture seule** : la page n'affiche aucune donnée de nutrition.
@@ -270,7 +270,7 @@ Tables créées par l'évolution 019 ([modèle de données](modele-donnees.md), 
 | 1 | Cette spécification, validée (5 nov. 2026) |
 | 2 | Modèle de données : évolution 019 écrite, à coller dans l'éditeur SQL de Supabase |
 | 3 | Composant `besoin.js` et ses essais |
-| 4 | Profil minimal : champs utiles et encart de premier usage |
+| 4 | Profil minimal : champs utiles et carte de premier usage (la feuille de Mon profil) |
 | 5 | Page Nutrition : besoin, sport du jour, jauges, ajout rapide, journal du jour (construit le 5 nov. 2026 ; reste le sélecteur de jour) |
 | 6 | Recherche d'aliments : Open Food Facts (construit le 6 nov. 2026, crédits dans les mentions légales ; relais Supabase `recherche-aliments` le 8 nov., à créer dans le tableau de bord : Edge Functions, puis coller `supabase/functions/recherche-aliments/index.ts`) ; Ciqual (ANSES, aliments génériques, import unique, licence ouverte) dès que le site de l'ANSES sort de maintenance ; code-barres plus tard |
 | 7 | Bloc Nutrition d'En un coup d'œil (construit le 6 nov. 2026, § 4.7) ; historique par mois, repères glucides et eau par heure partagés avec la stratégie de course d'[Objectif](module-objectif-specification.md) |
@@ -299,17 +299,17 @@ Date figée au 20 octobre 2026. Profils fictifs.
 | A, 1 h de jogging à 9,5 km/h (MET 10), entraînement | Besoin **2 817 kcal** (sport 700 kcal) ; glucides 352 à 423 g ; lipides 78 à 110 g |
 | A, repos, carbo-loading | Besoin 2 117 kcal ; glucides 344 à 397 g ; lipides 35 à 59 g |
 | B, 1 h 30 de jogging à 9,5 km/h, entraînement | Métabolisme de base 1 302 kcal ; besoin **2 563 kcal** ; protéines 81 à 116 g ; glucides 320 à 384 g ; lipides 71 à 100 g |
-| Profil sans poids | Pas de calcul ; l'encart ne demande que le poids |
-| Sexe « non précisé » | Pas de calcul ; l'encart demande le sexe (femme ou homme) |
+| Profil sans poids | Pas de calcul ; « Il manque ton poids. » |
+| Sexe « non précisé » | Pas de calcul ; « Il manque ton sexe. » ; la feuille demande femme ou homme |
 | Plan de 12 semaines de la course confirmée la plus proche (jour J au 1er nov.), puis J-2, J-1, puis jour J au 20 déc. ; sans plan | « Jour d'entraînement » ; « Carbo-loading » ; « Veille de course » ; « Jour d'entraînement » ; sans plan : « Jour d'entraînement » |
 | Ajouter « Banane » (1 pièce) au midi | Une ligne au midi ; les jauges montent des valeurs de la banane |
 | Supprimer la ligne (✕) | La ligne disparaît ; les jauges reviennent à l'état d'avant |
 | Modifier l'aliment « Banane » après coup | Les jours passés gardent leurs valeurs d'origine |
 | Site partagé en lecture seule | Aucune donnée de nutrition visible |
 | Jour passé (flèche ‹) | Le journal du jour choisi ; le besoin recalculé avec le profil et les séances de ce jour |
-| Profil A sans naissance, poids, taille ni activité (sexe seul) | L'encart ne montre que ces quatre champs |
-| Encart : poids « 0 », puis taille « 17 » | Messages « Le poids doit être compris entre 20 et 300 kg. » puis « La taille doit être comprise entre 100 et 250 cm. » ; rien d'écrit |
-| Encart rempli (15 mars 1986, 70 kg, 175 cm, peu actif) | Une écriture avec ces quatre champs ; l'encart disparaît ; « 2 117 kcal aujourd'hui », « Jour d'entraînement » (aucun plan), besoins 2 117 kcal, 98–140 g, 265–318 g, 59–82 g |
+| Profil A sans naissance, poids, taille ni activité (sexe seul) | « Il manque ta date de naissance, ton poids, ta taille et ton activité hors sport. » ; « Compléter mon profil » : « Date de naissance · 1 sur 4 » |
+| Feuille : poids « 0 », puis taille « 17 » | Messages « Le poids doit être compris entre 20 et 300 kg. » puis « La taille doit être comprise entre 100 et 250 cm. » ; rien d'écrit |
+| Feuille remplie (15 mars 1986, 70 kg, 175 cm, peu actif) | Une écriture par question ; la feuille se ferme, la carte disparaît ; « 2 117 kcal aujourd'hui », « Jour d'entraînement » (aucun plan), besoins 2 117 kcal, 98–140 g, 265–318 g, 59–82 g |
 | Profil complet, « Modifier » (20) | Fenêtre avec les cinq champs remplis ; « Annuler » ne range rien ; poids « 72,5 » et activité « actif » : une écriture à cinq champs, besoin 2 401 kcal |
 | Écriture en panne | « Enregistrement impossible pour l'instant. », fenêtre ouverte |
 | Profil A, plan de 12 semaines du Trail du Lac | Carte 1 : « Homme · 40 ans · 70 kg · 175 cm · Peu actif », « Jour d'entraînement », « 2 117 kcal aujourd'hui » ; titre des jauges « mar. 20 oct. » ; ni mention ni fourchettes en texte |

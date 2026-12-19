@@ -1,6 +1,6 @@
 # Mon profil · spécification fonctionnelle
 
-Version 0.14 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2c : Ma semaine, « Enregistrer » en bas, question avant de quitter un changement ; le retour du navigateur ferme la feuille.
+Version 0.15 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 3 : la carte de Nutrition ouvre cette feuille sur les questions manquantes.
 
 ## 1. Rôle
 
@@ -9,7 +9,7 @@ Une seule page rassemble tout ce qui décrit le coureur : ses mesures, son nivea
 - La page **Mon profil** (`profil.html`) est au menu par défaut (dernier onglet, après Mon palmarès et Mes stats ; clé des préférences « Profil ») ; ses questions se posent d'abord là où elles servent (inscription, Premiers pas, Ma nutrition, parcours de Mon plan), la page les réunit ensuite.
 - La **feuille Mon profil** reprend la même liste, au-dessus d'une autre page : le bouton « Mon profil » de Mon plan et le lien « Calculé pour … » de Nutrition l'ouvrent, pour compléter sans changer de page.
 - Le **profil express** (bloc Premiers pas d'En un coup d'œil, [spécification générale](specification-generale.md), § 5 bis) : la même feuille, réduite à quatre questions (sexe, date de naissance, poids, taille), posées l'une après l'autre en commençant par la première qui manque, avec « n sur 4 » dans le titre, sans retour à la liste, dans une petite feuille de la hauteur de chaque question ; la dernière enregistrée, la feuille se ferme. La croix la ferme à tout moment (« plus tard ») ; ce qui est enregistré reste. Le profil express est rempli quand ces quatre questions ont une réponse.
-- L'encart du premier usage de Nutrition (les seules mesures qui manquent au calcul) reste : il range les mêmes données.
+- Au premier usage de Nutrition, la carte « Pour calculer ton besoin » ouvre cette feuille sur les seules questions qui manquent au calcul (audit, lot 3).
 - Ressenti, douleur et fatigue se notent sur chaque séance ([Préparation](module-preparation-specification.md), § 5.5).
 - La page seule ajoute deux sections : **Strava**, en tête (la connexion et l'import de l'export : [Connexion Strava](module-strava-specification.md), § 2), et **Mon matériel**, en dernier ([Logistique](module-logistique-specification.md), § 3.4).
 

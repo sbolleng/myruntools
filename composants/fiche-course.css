@@ -127,3 +127,4 @@
 .fc-rp-msg { margin: 0.4rem 0 0; font-size: var(--t-petit); color: var(--muted); }
 .fc-rp-msg:empty { display: none; }
 .fc-rempli .mrt-champ { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.fc-plus { margin-top: 0.4rem; padding-bottom: 0; }

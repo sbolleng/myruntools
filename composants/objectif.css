@@ -248,3 +248,9 @@ details.pc-section:not([open]) > summary { margin-bottom: 0; }
 
 /* Téléphone : lien d'inscription à 2 rem touchables (audit du 1er déc. 2026). */
 @media (max-width: 600px) { .ob-ins { padding-block: 0.45rem; margin-block: -0.45rem; } }
+/* Ligne Inscription dépliable (audit, lot 3) : l'état, puis d'un toucher ouverture, prix et site d'inscription. */
+.ob-ins-deroule > summary { list-style: none; cursor: pointer; }
+.ob-ins-deroule > summary::-webkit-details-marker { display: none; }
+.ob-ins-deroule > summary .mrt-chev { margin-left: 0.3rem; vertical-align: middle; }
+.ob-ins-corps { margin: 0.3rem 0 0.2rem; display: grid; gap: 0.2rem; }
+.ob-ins-corps .pc-res-ligne { grid-template-columns: 6.6rem minmax(0, 1fr); }

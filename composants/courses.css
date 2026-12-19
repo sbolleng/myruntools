@@ -82,3 +82,5 @@
 .cs-cols-btn[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
 .cs-long { display: block; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cs-tableau td a { color: inherit; text-underline-offset: 0.2em; }
+/* Aucune course : ni Vue, ni Filtres, ni Colonnes (audit, lot 3). */
+.cs-sans .cs-affichage, .cs-sans .mrt-rond { display: none; }

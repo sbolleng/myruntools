@@ -72,5 +72,5 @@ Priorités, dans l'ordre demandé : **P1** mutualiser ce que l'utilisateur doit 
 - **Lot 2b (18 déc. 2026), fait** : B03, B28, B29, B44.
 - **Vu par l'utilisateur (19 déc. 2026), fait** : barre d'ajout de l'accueil alignée sur celle de Ma nutrition (ordre, « + », picto).
 - **Lot 2c (19 déc. 2026), fait** : B04, B15, B16, B17, B30, B40 ; écarts E01 à E10 (`ecarts.md`) ; E11 existait déjà. Reste : retour du navigateur pour la feuille d'une course de Mon plan et le mode course.
-- **Reporté** : B12, section « Inscription » en double de la page d'une course (lot 3, avec la fiche).
+- **Lot 3 (19 déc. 2026), fait** : B12 (ligne Inscription dépliable), B25, B26 (fondu et flèche au bord du tableau, aussi dans Mes stats), B27 (ajout d'une course : sept champs, « Plus de détails » ; Parcours et D+ visibles, choix de l'utilisateur), B31 (Palmarès vide), B41 (Nutrition ouvre la feuille de Mon profil) ; Les courses vide sans outils.
 - **Nouveau, vu au lot 1** : « À renseigner » de Mon profil en Vert et rose, 3,6 (Accent sur une case).

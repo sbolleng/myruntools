@@ -307,6 +307,7 @@
           '<div class="st-g" data-g="efficience"></div>' + (r.specificite.masque ? '' : '<div class="st-g" data-g="specificite"></div>') + '</div>' + t.zones) + (window.mrtStrava ? window.mrtStrava.mentionHtml() : '');
       if (window.mrtStrava) window.mrtStrava.secours(el);
       if (r.vide) return;
+      el.querySelectorAll('.table-scroll').forEach(s => window.mrtSuite(s)); // tableau plus large que l'écran : l'indice commun
       const g = k => el.querySelector('[data-g="' + k + '"]');
       graphique(g('volume'), r, { champ: 'volume', titre: 'Volume mensuel', libelle: 'km', barres: true, fmt: v => virgule(v, 1) + ' km', fmtAxe: v => String(v), aide: AIDES.volume });
       graphique(g('dplus'), r, { champ: 'dplus', titre: 'D+ mensuel', libelle: 'm', barres: true, fmt: v => nombre(v) + ' m', fmtAxe: v => nombre(v), aide: AIDES.dplus });

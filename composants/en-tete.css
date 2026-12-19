@@ -420,3 +420,7 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
   .mrt-pied a { position: relative; }
   .mrt-pied a::after { content: ''; position: absolute; inset: -1rem -0.2rem; }
 }
+/* Tableau plus large que son cadre : dégradé vers le fond du cadre et flèche en Accent au bord droit (window.mrtSuite). */
+.mrt-suite-hote { position: relative; }
+.mrt-suite { position: absolute; display: flex; align-items: center; justify-content: flex-end; width: 2.6rem; pointer-events: none; color: var(--accent); background: linear-gradient(to right, transparent, var(--surface) 85%); }
+.mrt-suite[hidden] { display: none; }

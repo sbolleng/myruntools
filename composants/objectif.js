@@ -314,15 +314,14 @@
   window.mrtTexteStrategie = texteStrategie;
   // Lien externe écrit en toutes lettres, suivi de la flèche dessinée.
   const lienExterne = (url, txt, classe) => '<a class="mrt-lien pc-ext' + (classe ? ' ' + classe : '') + '" href="' + esc(url) + '" target="_blank" rel="noopener">' + txt + ' ' + FLECHE + '</a>';
-  // Bloc Inscription d'une course à venir (fermé à l'ouverture) : ouverture des inscriptions, dossard, prix, site d'inscription.
-  function inscriptionHtml(c) {
-    const o = c.ouverture_inscriptions;
-    const ouverture = !o ? '' : c.ouverture_approx ? F.date(o.slice(0, 7)) : F.date(o) + (c.ouverture_heure ? ' à ' + F.heure(String(c.ouverture_heure).slice(0, 5)) : '');
-    const lignes = [['Ouverture', ouverture ? '<span class="ob-val">' + esc(ouverture) + '</span>' : ''],
-      ['Dossard', c.dossard ? '<span class="ob-val">n° ' + esc(c.dossard) + '</span>' : ''],
-      ['Prix', c.prix != null ? '<span class="ob-val">' + esc(nombre(c.prix)) + ' €</span>' : ''],
+  // Ligne Inscription de la page d'une course (audit, lot 3 : plus de bloc Inscription en double) : l'état, puis d'un toucher
+  // le prix et le site d'inscription (l'ouverture est déjà dans l'état : « Ouvre le… ») ; une ligne simple s'il n'y a rien de plus.
+  function ligneInscription(c) {
+    const lignes = [['Prix', c.prix != null ? '<span class="ob-val">' + esc(nombre(c.prix)) + ' €</span>' : ''],
       ['Site', lienSur(c.inscription) ? lienExterne(c.inscription, 'Site d\'inscription') : '']].filter(r => r[1]);
-    return cellule('Inscription', lignes.map(r => '<div class="pc-res-ligne"><span class="ob-lib">' + r[0] + '</span><span>' + r[1] + '</span></div>').join(''), 'inscription', true);
+    if (!lignes.length) return ligne('Inscription', dossardHtml(c, true));
+    return '<details class="ob-ins-deroule" id="inscription"><summary class="ob-ligne"><span class="ob-lib">Inscription</span><span>' + dossardHtml(c, true) + ' ' + CHEVRON + '</span></summary>' +
+      '<div class="ob-ins-corps">' + lignes.map(r => '<div class="pc-res-ligne"><span class="ob-lib">' + r[0] + '</span><span>' + r[1] + '</span></div>').join('') + '</div></details>';
   }
   // Lieu (n° 6) : OpenStreetMap, sur les coordonnées si elles sont connues, sinon une recherche du nom.
   const REPERE = '<svg class="pc-repere" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 11s3.6-3.4 3.6-6.1A3.6 3.6 0 0 0 2.4 4.9C2.4 7.6 6 11 6 11z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="6" cy="4.9" r="1.2" fill="currentColor"/></svg>';
@@ -353,7 +352,7 @@
   const BLOC_DE = { inscription: 'dossard', parcours: 'parcours', preparation: 'preparation', logistique: 'logistique' };
   function zoneVue(el) {
     let meilleur = null, vu = 0;
-    el.querySelectorAll('details.pc-cellule[open][id]').forEach(d => {
+    el.querySelectorAll('details.pc-cellule[open][id], details.ob-ins-deroule[open]').forEach(d => {
       const r = d.getBoundingClientRect(), h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
       if (h > vu && BLOC_DE[d.id]) { vu = h; meilleur = BLOC_DE[d.id]; }
     });
@@ -470,7 +469,7 @@
     const preparation = (c.pourquoi ? '<div class="pc-role">' + sousTitre('Pourquoi cette course') + texte(c.pourquoi) + '</div>' : '') +
       (ctx && window.mrtPreparation.aPlan(c) ? '<div class="cal-lignes">' + window.mrtPreparation.rubrique(ctx, c) + '</div>' : '');
     // Textes, dans un seul cadre : Inscription (toujours là), Parcours, Préparation, Logistique.
-    const bas = inscriptionHtml(c) + parcoursHtml(c, edition) + cellule('Préparation', preparation, 'preparation') + logistiqueHtml(c, edition);
+    const bas = parcoursHtml(c, edition) + cellule('Préparation', preparation, 'preparation') + logistiqueHtml(c, edition);
     el.innerHTML = barre(true) +
       '<p class="pc-sur"><span class="ob-role ' + classeRole(c) + '">' + libelle(c) + '</span>' + (rang ? ' <span class="ob-lib">· Étape ' + rang + ' sur ' + etapes.length + '</span>' : '') + '</p>' +
       '<div class="pc-haut"><h2 class="pc-titre">' + nomHtml(c) + '</h2></div>' +
@@ -493,7 +492,7 @@
         (enDirect ? ligne('Résultats', lienExterne(c.lien_resultats, 'En direct', 'is-direct')) : '') +
         // Météo (§ 5.4) : sous le compteur, lue ensuite (meteo.js) ; sur téléphone, elle prend toute la largeur, sous son libellé.
         (window.mrtMeteo && window.mrtMeteo.possible(c) ? '<div class="ob-ligne is-meteo"><span class="ob-lib">Météo</span>' + window.mrtMeteo.html(c) + '</div>' : '') +
-        ligne('Inscription', dossardHtml(c, true)) +
+        ligneInscription(c) +
         (c.description || officiel || montrerVides ? '<div class="pc-fiche-bas">' + cellule('À propos de la course', texte(c.description)) + officiel + '</div>' : '') +
       '</div>' +
       (bas ? '<div class="pc-textes is-bas">' + bas + '</div>' : '') +

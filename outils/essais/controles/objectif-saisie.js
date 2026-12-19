@@ -41,11 +41,11 @@ module.exports = {
     pb.push(egal(1, await p.locator('[data-ob="ajouter"]').count(), 'bouton « + Ajouter une course » sur la feuille de route'));
     pb.push(egal('Course', await p.evaluate(() => document.querySelector('[data-ob="ajouter"]').innerText.trim()), 'même libellé que le Palmarès : « + Course »'));
     await p.click('[data-ob="ajouter"]'); await p.waitForSelector('.fc-fiche');
-    const blocs = await p.evaluate(() => [...document.querySelectorAll('.fc-bloc')].map(b => b.querySelector('.fc-bloc-titre').textContent.trim() + (b.querySelector('.fc-grille').hidden ? ' (replié)' : '')));
-    pb.push(egal(['Course', 'Place dans le plan', 'Inscription (replié)', 'Parcours (replié)', 'Préparation (replié)', 'Logistique (replié)', 'Résultat (replié)'], blocs, 'sept blocs, cinq repliés (ordre de lecture de la page : Dossard, Parcours, Préparation, Logistique, puis Résultat, qui ne porte que « Résultats en direct » avant la course)'));
-    pb.push(egal([['Résultats en direct'], ['course', 'lien']], [await p.evaluate(() => [...document.querySelector('[data-bloc="resultat"]').nextElementSibling.querySelectorAll('.fc-champ > label')].map(l => l.textContent.trim())),
-      await p.evaluate(() => ['description', 'lien'].map(k => document.getElementById('fc-' + k)).map(e => e.closest('.fc-grille').previousElementSibling.dataset.bloc).slice(0, 1).concat('lien'))], 'à venir : « Résultats en direct » dans Résultat ; plus de bloc Liens'));
-    pb.push(egal(true, await p.evaluate(() => document.getElementById('fc-lien').getBoundingClientRect().top >= document.getElementById('fc-description').getBoundingClientRect().bottom && document.getElementById('fc-lien').closest('.fc-grille').previousElementSibling.dataset.bloc === 'course'), '« Site officiel » dans Course, sous la description'));
+    const blocs = await p.evaluate(() => [...document.querySelectorAll('.fc-bloc')].map(b => { const t = b.querySelector(':scope > .fc-bloc-titre'); return (t ? t.textContent.trim() : '(sans titre)') + (b.querySelector('.fc-grille').hidden ? ' (replié)' : ''); }));
+    pb.push(egal(['(sans titre)', 'Plus de détails (replié)', 'Place dans le plan (replié)', 'Inscription (replié)', 'Parcours (replié)', 'Préparation (replié)', 'Logistique (replié)'], blocs, 'ajout : les champs essentiels sans titre, puis « Plus de détails » et les autres blocs, tous repliés ; plus de bloc Résultat avant la course'));
+    pb.push(egal([['Résultats en direct'], ['plus', 'lien']], [await p.evaluate(() => [document.getElementById('fc-lien_resultats').closest('.fc-champ').querySelector('label').textContent.trim()]),
+      await p.evaluate(() => ['description', 'lien'].map(k => document.getElementById('fc-' + k)).map(e => e.closest('.fc-grille').previousElementSibling.dataset.bloc).slice(0, 1).concat('lien'))], 'à venir : « Résultats en direct » sous « Plus de détails », plus de bloc Résultat ni Liens'));
+    pb.push(egal(true, await p.evaluate(() => document.getElementById('fc-lien').getBoundingClientRect().top >= document.getElementById('fc-description').getBoundingClientRect().bottom && document.getElementById('fc-lien').closest('.fc-grille').previousElementSibling.dataset.bloc === 'plus'), '« Site officiel » sous « Plus de détails », sous la description'));
     pb.push(egal(['Choisis d\'abord la date et le format.', 0], await p.evaluate(() => [document.querySelector('.fc-prep-note').textContent, document.querySelectorAll('[data-fc="preparer"]').length]), 'nouvelle course : date et format d\'abord, aucun bouton de réglage du plan'));
     pb.push(egal(['Ajouter une course', 'confirmee', '', true], [await p.textContent('#fc-titre'), await lire(p, '#fc-statut'), await lire(p, '#fc-role'), await p.locator('[data-champ="groupe_options"]').isHidden()], 'ajout : titre, statut proposé, sans rôle (il se donne dans Mon plan), groupe caché'));
     pb.push(egal('ex. 07:30', await p.getAttribute('#fc-heure', 'placeholder'), 'exemple dans l\'heure'));
@@ -57,19 +57,19 @@ module.exports = {
       legende: document.querySelectorAll('.fc-legende').length, enExposant: parseFloat(getComputedStyle(document.querySelector('.fc-oblig')).verticalAlign) > 0,
       visibles: ['course', 'date', 'type', 'format', 'distance'].map(k => !document.querySelector('label[for="fc-' + k + '"] .fc-oblig').hidden) }));
     pb.push(egal({ couleur: true, legende: 0, enExposant: true, visibles: [true, true, true, true, true] }, await etoiles(), 'étoile en Accent et en exposant, sans légende, sur les cinq champs obligatoires'));
-    await p.selectOption('#fc-statut', 'a_surveiller');
+    await ouvrirBloc(p, 'plan'); await p.selectOption('#fc-statut', 'a_surveiller');
     pb.push(egal([true, false, true, true, false], (await etoiles()).visibles, 'À surveiller : plus d\'étoile sur la date ni la distance'));
     await p.selectOption('#fc-statut', 'confirmee'); await p.click('.fc-plein');
     pb.push(egal(0, o.copie.ecritures.length, 'rien d\'écrit tant qu\'une erreur demeure'));
     // Ordre : course, parcours, date (avec « Date approximative »), heure
-    pb.push(egal(['course', 'parcours', 'date', 'date_approx', 'heure', 'lieu'], await p.evaluate(() => [...document.querySelectorAll('.fc-grille')[0].querySelectorAll('[data-k]')].slice(0, 6).map(e => e.dataset.k)), 'ordre : course, parcours, date, jour inconnu, heure'));
+    pb.push(egal(['course', 'parcours', 'date', 'date_approx', 'type', 'format'], await p.evaluate(() => [...document.querySelectorAll('.fc-grille')[0].querySelectorAll('[data-k]')].slice(0, 6).map(e => e.dataset.k)), 'ordre : course, parcours, date, jour inconnu, heure'));
     // Contrôles de saisie
     await p.fill('#fc-date', '2026-01-01');
     await p.fill('#fc-course', 'Trail des Lacs');
     await p.selectOption('#fc-type', 'trail');
     await p.fill('#fc-distance', '28,5');
-    await p.fill('#fc-heure', '25h');
-    await deplier(p); await p.selectOption('#fc-objectif_type', 'sub'); await p.fill('#fc-objectif', '000099');
+    await deplier(p); await p.fill('#fc-heure', '25h');
+    await p.selectOption('#fc-objectif_type', 'sub'); await p.fill('#fc-objectif', '000099');
     await poser(p, 'lien', 'www.exemple.org');
     await poser(p, 'prix', '-3');
     await p.click('.fc-plein');
@@ -159,8 +159,8 @@ module.exports = {
     // Option : groupe d'options, existant ou nouveau ; jour inconnu
     o = await neuve(1200, PAGE); ({ p, ctx } = o);
     await p.click('[data-ob="ajouter"]'); await p.waitForSelector('.fc-fiche');
-    await p.selectOption('#fc-statut', 'option');
     await deplier(p);
+    await p.selectOption('#fc-statut', 'option');
     pb.push(egal(['—', 'Printemps 2027', 'Nouveau groupe…'], await p.locator('#fc-groupe_options option').allTextContents(), 'groupes proposés'));
     pb.push(egal(true, await p.locator('[data-champ="groupe_options"]').isVisible(), 'groupe visible pour une Option'));
     await p.selectOption('#fc-groupe_options', '__nouveau__');
@@ -185,7 +185,7 @@ module.exports = {
     // À surveiller : date facultative
     o = await neuve(1200, PAGE); ({ p, ctx } = o);
     await p.click('[data-ob="ajouter"]'); await p.waitForSelector('.fc-fiche');
-    await p.selectOption('#fc-statut', 'a_surveiller');
+    await deplier(p); await p.selectOption('#fc-statut', 'a_surveiller');
     await p.fill('#fc-course', 'Trail des Sommets bis');
     await p.selectOption('#fc-type', 'trail');
     await p.selectOption('#fc-format', { index: 1 });
@@ -198,7 +198,7 @@ module.exports = {
     o = await neuve(1200, COURSE(3)); ({ p, ctx } = o);
     await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche');
     pb.push(egal('Modifier la course', await p.textContent('#fc-titre'), 'modifier : titre'));
-    pb.push(egal(['Inscription', 'Parcours', 'Préparation', 'Logistique', 'Résultat'], await p.evaluate(() => [...document.querySelectorAll('.fc-grille')].filter(g => g.hidden).map(g => g.previousElementSibling.textContent)), 'modifier : Course et Place dans le plan ouverts ; aucune zone regardée (tout est replié sur la page), les autres blocs repliés'));
+    pb.push(egal(['Inscription', 'Parcours', 'Préparation', 'Logistique'], await p.evaluate(() => [...document.querySelectorAll('.fc-grille')].filter(g => g.hidden).map(g => g.previousElementSibling.textContent)), 'modifier : Course et Place dans le plan ouverts ; aucune zone regardée (tout est replié sur la page), les autres blocs repliés'));
     // Bloc Préparation : résumé du plan et frise, sans réglage (le plan se règle dans la page Préparation)
     pb.push(egal(['Objectif · préparation de 16 semaines, du lun. 16 nov. 2026 au dim. 7 mars 2027', 1, 0], await p.evaluate(() => {
       const z = document.querySelector('.fc-prep');
@@ -291,8 +291,9 @@ module.exports = {
     ({ p, ctx } = await ouvrir(nav, 'palmares.html', 1200, pal));
     await p.click('[data-act="add"]');
     const labels = sel => p.evaluate(s => [...document.querySelector(s).nextElementSibling.querySelectorAll('.fc-champ > label')].map(l => l.textContent.replace(/\s*\*$/, '').trim()), sel);
-    pb.push(egal(['Course', 'Résultat', 'Montre', 'Place dans le plan', 'Inscription', 'Parcours', 'Préparation', 'Logistique'], (await p.locator('.fc-bloc-titre').allTextContents()).map(x => x.trim()), 'Palmarès : blocs de la fiche unique'),
-      egal(['Course', 'Parcours', 'Date', 'Heure de départ', 'Lieu', 'Type', 'Format', 'Distance (km)', 'D+ (m)', 'D− (m)', 'Objectif', 'Précisions sur l\'objectif', 'Description', 'Site officiel'], await labels('[data-bloc="course"]'), 'Palmarès : bloc Course, dans l\'ordre'),
+    pb.push(egal(['Plus de détails', 'Résultat', 'Montre', 'Place dans le plan', 'Inscription', 'Parcours', 'Préparation', 'Logistique'], (await p.locator('.fc-bloc-titre').allTextContents()).map(x => x.trim()), 'Palmarès : champs essentiels sans titre, puis les blocs de la fiche unique'),
+      egal(['Course', 'Parcours', 'Date', 'Type', 'Format', 'Distance (km)', 'D+ (m)', 'Heure de départ', 'Lieu', 'D− (m)', 'Objectif', 'Précisions sur l\'objectif', 'Description', 'Site officiel'],
+        await p.evaluate(() => [...[...document.querySelector('.fc-bloc .fc-grille').querySelectorAll('.fc-champ > label')].filter(l => !l.closest('.fc-plus')), ...document.querySelector('.fc-plus .fc-grille').querySelectorAll('.fc-champ > label')].map(l => l.textContent.replace(/\s*\*$/, '').trim())), 'Palmarès : champs essentiels puis « Plus de détails », dans l\'ordre'),
       egal([['Place au général', 2], ['Effectif du général', 2], ['Catégorie', 3], ['Place en catégorie', 3], ['Effectif de la catégorie', 3], ['Place par sexe', 2], ['Effectif par sexe', 2]],
         await p.evaluate(() => { const g = document.querySelector('[data-bloc="resultat"]').nextElementSibling; g.hidden = false; const l = g.getBoundingClientRect().width;
           return [...g.children].slice(1, 8).map(e => [e.querySelector(':scope > label').textContent.trim(), Math.round(l / e.getBoundingClientRect().width)]); }),
@@ -305,9 +306,9 @@ module.exports = {
       egal('fc-course', await p.evaluate(() => document.activeElement.id), 'Palmarès : curseur dans Course'));
     const pos = await p.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect();
       return { dossardDansDossard: document.getElementById('fc-dossard').closest('.fc-grille').previousElementSibling.dataset.bloc === 'dossard',
-        distanceSeule: r('fc-dplus').top > r('fc-distance').bottom, dplusDmoins: Math.abs(r('fc-dplus').top - r('fc-dmoins').top) < 2,
-        description: r('fc-description').top > r('fc-dmoins').bottom }; });
-    pb.push(egal({ dossardDansDossard: true, distanceSeule: true, dplusDmoins: true, description: true }, pos, 'Palmarès : dossard dans le bloc Dossard, distance seule, D+ et D− côte à côte, description dessous'));
+        distanceSeule: r('fc-dplus').top > r('fc-distance').bottom, dmoinsDetails: !!document.getElementById('fc-dmoins').closest('.fc-plus'),
+        description: !!document.getElementById('fc-description').closest('.fc-plus') }; });
+    pb.push(egal({ dossardDansDossard: true, distanceSeule: true, dmoinsDetails: true, description: true }, pos, 'Palmarès : dossard dans le bloc Dossard, distance seule, D− et description sous « Plus de détails »'));
     await p.fill('#fc-temps', '49:18'); await p.fill('#fc-allure', '4:56');
     pb.push(egal(true, await p.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect();
       return Math.abs(r('fc-temps').top - r('fc-allure').top) < 2 && r('fc-dnf').left > r('fc-temps').right && r('fc-allure').left > r('fc-dnf').right; }), 'Résultat : Temps, DNF et Allure moyenne sur la même ligne, dans cet ordre'));
@@ -326,15 +327,16 @@ module.exports = {
     // Objectif : la distance seule sur sa ligne, D+ et D− dessous côte à côte, puis la description avec son exemple
     ({ p, ctx } = await ouvrir(nav, PAGE, 1200, db, {}, PARIS));
     await p.click('[data-ob="ajouter"]'); await p.waitForSelector('.fc-fiche');
+    await deplier(p);
     const ordre = await p.evaluate(() => {
       const r = id => document.getElementById(id).getBoundingClientRect();
-      return { labels: [...document.querySelector('[data-bloc="course"]').nextElementSibling.querySelectorAll('.fc-champ > label')].map(l => l.textContent.replace(/\s*\*$/, '').trim()),
-        distanceSeule: r('fc-dplus').top > r('fc-distance').bottom, dplusDmoins: Math.abs(r('fc-dplus').top - r('fc-dmoins').top) < 2 && r('fc-dmoins').left > r('fc-dplus').right,
+      return { labels: [...[...document.querySelector('.fc-bloc .fc-grille').querySelectorAll('.fc-champ > label')].filter(l => !l.closest('.fc-plus')), ...document.querySelector('.fc-plus .fc-grille').querySelectorAll('.fc-champ > label')].map(l => l.textContent.replace(/\s*\*$/, '').trim()),
+        distanceSeule: r('fc-dplus').top > r('fc-distance').bottom, dmoinsDetails: !!document.getElementById('fc-dmoins').closest('.fc-plus'),
         descriptionDessous: r('fc-description').top > r('fc-dmoins').bottom, exemple: document.getElementById('fc-description').placeholder };
     });
-    pb.push(egal(['Course', 'Parcours', 'Date', 'Seul le mois est connu', 'Heure de départ', 'Lieu', 'Type', 'Format', 'Distance (km)', 'D+ (m)', 'D− (m)', 'Objectif', 'Précisions sur l\'objectif', 'Description', 'Site officiel'], ordre.labels, 'Objectif : ordre du bloc Course'),
-      egal([true, true, true, true], [ordre.distanceSeule, ordre.dplusDmoins, ordre.descriptionDessous, /^Texte libre/.test(ordre.exemple)], 'Objectif : distance seule, D+ et D− côte à côte, description dessous avec un exemple de texte libre'));
-    await p.click('[data-bloc="dossard"]');
+    pb.push(egal(['Course', 'Parcours', 'Date', 'Seul le mois est connu', 'Type', 'Format', 'Distance (km)', 'D+ (m)', 'Heure de départ', 'Lieu', 'D− (m)', 'Objectif', 'Précisions sur l\'objectif', 'Description', 'Site officiel', 'Résultats en direct'], ordre.labels, 'Objectif : champs essentiels puis « Plus de détails »'),
+      egal([true, true, true, true], [ordre.distanceSeule, ordre.dmoinsDetails, ordre.descriptionDessous, /^Texte libre/.test(ordre.exemple)], 'Objectif : distance seule, D+ dessous ; D− sous « Plus de détails », description dessous avec un exemple de texte libre'));
+    await ouvrirBloc(p, 'dossard');
     const dos = await p.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect();
       return { ligne1: Math.abs(r('fc-ouverture_inscriptions').top - r('fc-ouverture_heure').top) < 6 && r('fc-ouverture_heure').left > r('fc-ouverture_inscriptions').right
           && r('fc-ouverture_approx').left > r('fc-ouverture_heure').right && Math.abs(r('fc-ouverture_approx').top - r('fc-ouverture_inscriptions').top) < r('fc-ouverture_inscriptions').height
