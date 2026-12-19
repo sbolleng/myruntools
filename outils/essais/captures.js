@@ -68,11 +68,11 @@ const PAGES = {
   fiche: { url: 'course.html?id=' + id(3), largeurs: { tel: [390, 844] }, action: async p => { await p.locator('[data-ob="modifier"]').click(); await p.waitForSelector('.fc-fiche'); } },
   modale: { url: 'objectif.html', largeurs: { tel: [390, 844] }, action: async p => { await p.locator('.ob-et:nth-child(3) .ob-nom a:not(.ob-ext)').click(); await p.waitForSelector('.mc-panneau .pc-titre'); } },
   // Courses à surveiller : deux courses de plus à surveiller (une avec heure d'ouverture, une sans date).
-  courses: { url: 'courses-a-surveiller.html', donnees: d => { const b = d.courses.find(x => x.id === id(9));
+  courses: { url: 'objectif.html?vue=toutes', donnees: d => { const b = d.courses.find(x => x.id === id(9));
     d.courses.push(Object.assign({}, b, { id: id(10), course: 'Marathon de la Baie', date: '2027-04-11', distance: 42.195, dplus: 120, format: 'route_marathon', lieu: 'La Baie', lien: 'https://example.org/baie', ouverture_inscriptions: '2026-11-03', ouverture_heure: '12:00:00' }),
       Object.assign({}, b, { id: id(11), course: 'Ultra des Lacs', date: null, distance: null, dplus: null, lieu: null, lien: null, ouverture_inscriptions: '2027-01-01', ouverture_approx: true })); return d; } },
-  'courses-tout': { url: 'courses-a-surveiller.html?vue=tout' },
-  'courses-tableau': { url: 'courses-a-surveiller.html?vue=tout', action: async p => { await p.click('[data-cs="menu"]'); await p.click('#cs-menu [data-mode="tableau"]'); } },
+  'courses-tout': { url: 'objectif.html?vue=tout' },
+  'courses-tableau': { url: 'objectif.html?vue=tout', action: async p => { await p.click('[data-cs="menu"]'); await p.click('#cs-menu [data-mode="tableau"]'); } },
   palmares: { url: 'palmares.html' },
   calendrier: { url: 'calendrier.html', donnees: SEANCES },
   'calendrier-mois': { url: 'calendrier.html#mois', donnees: SEANCES },

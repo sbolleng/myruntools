@@ -207,8 +207,7 @@
   // ----- Découvrir MyRunTools : chaque module, dans l'ordre où il sert, une phrase et sa case « Au menu » ; jusqu'à « J'ai compris » -----
   // Affiché quand preferences.decouverte_vue vaut false (compte neuf) ; absent (colonne pas encore créée) : jamais.
   const DECOUVRIR = [
-    ['Courses à surveiller', 'Toutes les courses qui t\'intéressent : repérées, en option, confirmées ou déjà courues.'],
-    ['Objectif', 'Le chemin vers ton Objectif principal, ton cap : les courses à venir, dans l\'ordre.'],
+    ['Objectif', 'Le chemin vers ton cap, les courses à venir dans l\'ordre ; et toutes celles qui t\'intéressent, repérées ou déjà courues.'],
     ['Profil', 'Qui tu es, comment tu t\'entraînes : il règle Mon plan et Nutrition.'],
     ['Préparation', 'Ta préparation en phases, et des séances proposées.'],
     ['Calendrier', 'Tes séances et tes courses, jour par jour.'],

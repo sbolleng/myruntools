@@ -196,15 +196,16 @@
     couperNoms();
   };
 
-  // Briques de la carte, partagées avec la page Courses à surveiller (courses.js).
+  // Briques de la carte, partagées avec les vues Toutes et Tableau de Ma saison (courses.js).
   window.mrtCartes = { compteurHtml, lancerCompteurs, dossardEtat: c => dossard(c).etat, esc, nomHtml, couperNoms, dateCourte, ligne, distance, lieuFormat, dossardHtml, lienSur, pageCourse, FLECHE, PLUS, STATUTS_LIB };
 
-  window.renderFeuilleDeRoute = function (el, courses, edition) {
+  // opts.sansAjout (Ma saison, audit, lot 4b) : « + Course » est dans la barre de la vue, au-dessus.
+  window.renderFeuilleDeRoute = function (el, courses, edition, opts) {
     majCap(courses);
     const etapes = window.mrtEtapes(courses);
     const option = e => !!e && (!!e.groupe || e.course.statut === 'option');
     document.querySelectorAll('.ob-haut').forEach(h => { if (!el.contains(h)) h.remove(); }); // bouton déplacé par le dessin précédent
-    el.innerHTML = (edition ? '<div class="ob-haut">' + '<button type="button" class="ob-ajout mrt-btn is-principal" data-ob="ajouter" title="Ajouter une course" aria-label="Ajouter une course">' + PLUS + 'Course</button></div>' : '') + (etapes.length
+    el.innerHTML = (edition && !(opts && opts.sansAjout) ? '<div class="ob-haut">' + '<button type="button" class="ob-ajout mrt-btn is-principal" data-ob="ajouter" title="Ajouter une course" aria-label="Ajouter une course">' + PLUS + 'Course</button></div>' : '') + (etapes.length
       ? '<div class="ob-route">' + etapes.map((e, i) => {
         const k = ['ob-et', option(e) ? 'is-opt' : '', option(etapes[i + 1]) ? 'suite-opt' : '', i === etapes.length - 1 ? 'is-fin' : '',
           e.course ? classeRole(e.course) : ''].filter(Boolean).join(' ');
@@ -621,7 +622,7 @@
     const trouver = id => courses().find(x => x.id === id) || null;
     return {
       ajouter: extra => ouvrir(null, Object.assign({ mode: 'a_venir' }, extra)),
-      // Modifier : la fiche d'édition directement (cartes de Courses à surveiller) ; une course courue s'ouvre dans sa fiche de résultat.
+      // Modifier : la fiche d'édition directement (cartes de la vue Toutes) ; une course courue s'ouvre dans sa fiche de résultat.
       modifier: id => { const c = trouver(id); if (c) ouvrir(c, { mode: c.etat === 'courue' ? 'courue' : 'a_venir' }); },
       // Le candidat devient Confirmée et quitte le groupe ; les autres passent Repérée, sans être supprimés.
       retenir: async id => {

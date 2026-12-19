@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="composants/en-tete.css?v=__VERSION__">
 <link rel="stylesheet" href="composants/objectif.css?v=__VERSION__">
 <link rel="stylesheet" href="composants/logistique.css?v=__VERSION__">
+<link rel="stylesheet" href="composants/courses.css?v=__VERSION__">
 <link rel="stylesheet" href="composants/trace.css?v=__VERSION__">
 <link rel="stylesheet" href="composants/graphique.css?v=__VERSION__">
 <link rel="stylesheet" href="composants/preparation.css?v=__VERSION__">
@@ -34,6 +35,7 @@
 <body>
 <main>
   <h1 class="mrt-sr">Ma saison</h1>
+  <div id="courses"></div>
   <div id="difficulte" hidden></div>
   <div id="feuille-de-route"></div>
 </main>
@@ -51,17 +53,30 @@
 <script src="composants/graphique.js?v=__VERSION__"></script>
 <script src="composants/meteo.js?v=__VERSION__"></script>
 <script src="composants/objectif.js?v=__VERSION__"></script>
+<script src="composants/courses.js?v=__VERSION__"></script>
 <script src="composants/fiche-course.js?v=__VERSION__"></script>
 <script src="composants/modale-course.js?v=__VERSION__"></script>
 <script>
-  // La feuille de route de l'utilisateur connecté (ou du site partagé), lue dans la base.
+  // Ma saison (audit, lot 4b) : la vue Saison (la feuille de route, d'office), Toutes (toutes les courses, en cartes) et Tableau,
+  // dans le menu de la vue (courses.js). L'adresse peut ouvrir Toutes, préfiltrée : ?vue=toutes, surveiller, venir, courue, ouvertes ou tableau
+  // (l'ancienne page Les courses y renvoie).
   mrtPage({ courant: 'objectif.html' }).then(page => {
     let courses = page.courses;
-    const el = document.getElementById('feuille-de-route');
+    const barre = document.getElementById('courses'), el = document.getElementById('feuille-de-route'), effort = document.getElementById('difficulte');
+    const demandee = new URLSearchParams(location.search).get('vue');
+    const filtres = { surveiller: ['a_surveiller'], venir: ['confirmee', 'option'], courue: ['courue'] }[demandee];
+    const etat = { saison: true, cats: filtres || [], ouvertes: demandee === 'ouvertes', annee: null, panneau: false,
+      // Toutes : en cartes ou en tableau, comme la dernière fois sur cet appareil.
+      mode: demandee === 'tableau' ? 'tableau' : ['toutes', 'tout', 'surveiller', 'venir', 'courue', 'ouvertes'].includes(demandee) ? (localStorage.getItem('mrt-courses-affichage') === 'tableau' ? 'tableau' : 'cartes') : 'saison',
+      surVue: mode => {
+        const saison = mode === 'saison';
+        el.hidden = !saison;
+        if (saison) { renderDifficulte(effort, courses); renderFeuilleDeRoute(el, courses, edition, { sansAjout: true }); } else effort.hidden = true;
+      } };
     // Après un enregistrement ou une suppression : relire et redessiner (en-tête compris).
     const apres = async () => { courses = await page.relire(); dessiner(); };
     const edition = mrtEdition(page, () => courses, apres);
-    const dessiner = () => { renderDifficulte(document.getElementById('difficulte'), courses); renderFeuilleDeRoute(el, courses, edition); };
+    const dessiner = () => renderCourses(barre, courses, edition, etat);
     dessiner();
     // La page d'une course s'ouvre en modale, par-dessus la feuille de route.
     mrtModaleCourse(page, { courses: () => courses, surMaj: liste => { courses = liste; dessiner(); } });

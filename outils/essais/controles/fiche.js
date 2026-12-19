@@ -51,7 +51,7 @@ module.exports = {
     // « + Ajouter une course » : la feuille en édition ; enregistrée, la consultation de la nouvelle course.
     d = copie();
     ({ p, ctx, erreurs } = await ouvrir(nav, 'objectif.html', 1200, d, {}, PARIS));
-    await p.click('[data-ob="ajouter"]');
+    await p.click('[data-cs="ajouter"]');
     await p.waitForSelector('.mc-panneau .fc-fiche');
     pb.push(egal(['Fermer', 'Enregistrer', 'Ajouter une course'], await barre(p), 'ajouter : feuille en édition'));
     // Ajout (audit, lot 3) : sept champs visibles, le reste sous « Plus de détails » replié, plus de bloc Résultat ni de titre Course.

@@ -47,7 +47,7 @@ module.exports = {
     for (const w of [375, 390]) for (const [pg, ici] of [['index.html', 'En un coup d\'œil'], ['palmares.html', 'Mon palmarès']]) {
       ({ p, ctx } = await ouvrir(nav, pg, w, copie(), {}, PARIS));
       await p.click('.mrt-nav-menu');
-      pb.push(egal({ onglets: 0, liste: ['En un coup d\'œil', 'Les courses', 'Ma saison', 'Calendrier', 'Mon palmarès', 'Mon profil', 'Ajouter des modules'], ici: [ici], accent: true, dedans: true, engrenage: true },
+      pb.push(egal({ onglets: 0, liste: ['En un coup d\'œil', 'Ma saison', 'Calendrier', 'Mon palmarès', 'Mon profil', 'Ajouter des modules'], ici: [ici], accent: true, dedans: true, engrenage: true },
         await p.evaluate(() => {
           const l = [...document.querySelectorAll('.mrt-nav-liste .mrt-menu-l')], on = l.filter(x => x.classList.contains('is-on')), r = document.querySelector('.mrt-nav-liste').getBoundingClientRect();
           const g = document.querySelector('.mrt-nav-tel .mrt-gear').getBoundingClientRect(), b = document.querySelector('.mrt-nav-menu').getBoundingClientRect();
@@ -64,17 +64,17 @@ module.exports = {
     let reponse = 'dismiss';
     await surDialogue(p, q => { questions.push(q); return reponse === 'accept'; });
     const fiche = q => q.evaluate(() => !!document.querySelector('.fc-fiche'));
-    await p.click('[data-ob="ajouter"]'); await p.waitForSelector('.fc-fiche');
+    await p.click('[data-cs="ajouter"]'); await p.waitForSelector('.fc-fiche');
     await p.goBack(); await pause();
     pb.push(egal([false, 'objectif.html', []], [await fiche(p), page(p), questions.slice()], 'Ajouter une course, retour sans saisie : la fiche se ferme, la page reste'));
-    await p.click('[data-ob="ajouter"]'); await p.waitForSelector('.fc-fiche');
+    await p.click('[data-cs="ajouter"]'); await p.waitForSelector('.fc-fiche');
     await p.fill('#fc-course', 'Essai');
     await p.goBack(); await pause();
     pb.push(egal([true, ['Tes modifications ne sont pas enregistrées.']], [await fiche(p), questions.slice()], 'retour après une saisie : « Fermer sans enregistrer ? » ; refusé, la fiche reste'));
     reponse = 'accept';
     await p.goBack(); await pause();
     pb.push(egal([false, 'objectif.html'], [await fiche(p), page(p)], 'abandon accepté : la fiche se ferme, la page reste'));
-    await p.click('[data-ob="ajouter"]'); await p.waitForSelector('.fc-fiche');
+    await p.click('[data-cs="ajouter"]'); await p.waitForSelector('.fc-fiche');
     await p.click('.fc-barre [data-fc="annuler"]'); await pause();
     pb.push(egal([false, null], [await fiche(p), await p.evaluate(() => history.state)], '« Annuler » : la fiche se ferme et retire son entrée d\'historique'));
     await ctx.close();
@@ -224,7 +224,7 @@ module.exports = {
       return [...vu].sort();
     });
     for (const [page, quoi] of [['index.html', 'Accueil'], ['objectif.html', 'Objectif'], ['course.html?id=' + id(3), 'page d\'une course'], ['palmares.html', 'Palmarès'],
-      ['calendrier.html', 'Calendrier'], ['calendrier.html#mois', 'Calendrier, Mois'], ['calendrier.html#annee', 'Calendrier, Année'], ['courses-a-surveiller.html?vue=tout', 'Courses'], ['preferences.html', 'Préférences'], ['nutrition.html', 'Ma nutrition'], ['guide.html', 'Guide'], ['stats.html', 'Mes stats']]) {
+      ['calendrier.html', 'Calendrier'], ['calendrier.html#mois', 'Calendrier, Mois'], ['calendrier.html#annee', 'Calendrier, Année'], ['objectif.html?vue=tout', 'Courses'], ['preferences.html', 'Préférences'], ['nutrition.html', 'Ma nutrition'], ['guide.html', 'Guide'], ['stats.html', 'Mes stats']]) {
       for (const w of [1200, 390]) {
         const o = await ouvrir(nav, page, w, db, {}, PARIS);
         if (page.startsWith('course.html')) await o.p.waitForSelector('.mc-panneau .pc-titre');
@@ -382,7 +382,7 @@ module.exports = {
       pb.push(egal([], trouves, quoi + ' : aucun ancien mot dans les textes affichés'));
     };
     const PAGES = [['index.html', 'En un coup d\'œil'], ['objectif.html', 'Ma saison'], ['calendrier.html', 'Calendrier'], ['calendrier.html#mois', 'Calendrier, Mois'],
-      ['courses-a-surveiller.html?vue=tout', 'Les courses'], ['palmares.html', 'Mon palmarès'], ['preferences.html', 'Préférences'], ['preparation.html', 'Mon plan'], ['profil.html', 'Mon profil'],
+      ['objectif.html?vue=tout', 'Ma saison, Toutes'], ['palmares.html', 'Mon palmarès'], ['preferences.html', 'Préférences'], ['preparation.html', 'Mon plan'], ['profil.html', 'Mon profil'],
       ['nutrition.html', 'Ma nutrition'], ['guide.html', 'Guide'], ['stats.html', 'Mes stats'], ['course.html?id=' + id(3), 'page d\'une course']];
     for (const [page, quoi] of PAGES) {
       for (const w of [1200, 390]) {
@@ -409,7 +409,7 @@ module.exports = {
       .map(b => ({ cls: b.className, t: b.textContent.replace(/\s+/g, ' ').trim(), a: b.getAttribute('aria-label') || '' })));
     const releves = [];
     for (const [page, action] of [['calendrier.html', p => p.click('[data-edit="se-v"]')], ['calendrier.html', p => p.click('[data-ajout]')],
-      ['preparation.html', p => reglage(p, '[data-preparer]')], ['objectif.html', p => p.click('[data-ob="ajouter"]')], ['palmares.html', null], ['preferences.html', null], ['index.html', null]]) {
+      ['preparation.html', p => reglage(p, '[data-preparer]')], ['objectif.html', p => p.click('[data-cs="ajouter"]')], ['palmares.html', null], ['preferences.html', null], ['index.html', null]]) {
       const d = JSON.parse(JSON.stringify(db)); d.seances = [{ id: 'se-v', utilisateur: d.profils[0].id, date: '2026-10-20', type: 'run', libelle: 'Endurance', faite: false, course: null }];
       const q = await ouvrir(nav, page, 1200, d, {}, PARIS);
       if (action) { await action(q.p); await q.p.waitForTimeout(300); await interdits(q.p, page + ', feuille ouverte'); }
@@ -470,9 +470,9 @@ module.exports = {
       d.activites = [{ id: 'ac-1', utilisateur: moi, seance: 'se-f2', pratique: 'course', cadence: 170, meilleurs: { 1000: 300, 5000: 1500, 10000: 3000 }, date: '2026-10-15' }];
       d.analyses_stats = [{ id: 'an-1', utilisateur: moi, cree: '2026-10-19T08:00:00Z', motif: 'import', texte: 'Analyse enregistrée.' }];
       d.preferences[0].modules = d.preferences[0].modules.concat(['Stats']); return d; };
-    const ECRANS = [['index.html'], ['objectif.html'], ['objectif.html', p => p.click('[data-ob="ajouter"]'), 'fiche, ajout'], ['course.html?id=' + id(3)],
+    const ECRANS = [['index.html'], ['objectif.html'], ['objectif.html', p => p.click('[data-cs="ajouter"]'), 'fiche, ajout'], ['course.html?id=' + id(3)],
       ['course.html?id=' + id(3), p => p.click('[data-ob="modifier"]'), 'fiche, modification'], ['calendrier.html'], ['calendrier.html#mois'], ['calendrier.html#annee'],
-      ['calendrier.html', p => p.click('[data-edit="se-b"]'), 'séance'], ['courses-a-surveiller.html'], ['palmares.html'], ['preferences.html'], ['preparation.html'],
+      ['calendrier.html', p => p.click('[data-edit="se-b"]'), 'séance'], ['objectif.html?vue=toutes'], ['palmares.html'], ['preferences.html'], ['preparation.html'],
       ['preparation.html', p => reglage(p, '[data-preparer]'), 'phases'], ['profil.html'], ['nutrition.html'], ['guide.html'],
       ['stats.html', null, 'vide'], ['stats.html', null, 'avec séances', statsPleine], ['stats.html', p => p.click('.st-haut [data-importer]'), 'import', statsPleine]];
     for (const [page, action, quoi, prep] of ECRANS) for (const w of [1200, 390]) {
@@ -517,7 +517,7 @@ module.exports = {
     pb.push(egal([['Repas', 2], ['Séance', 2]], nutrition.map(x => [x[0], x[5]]), 'Ma nutrition : « + » et picto sur chaque bouton, sur téléphone aussi'));
     // 2. « + Course » : le même bouton dans Ma saison, Les courses et Mon palmarès.
     const course = [];
-    for (const page of ['objectif.html', 'courses-a-surveiller.html', 'palmares.html']) {
+    for (const page of ['objectif.html', 'objectif.html?vue=toutes', 'palmares.html']) {
       o = await ouvrir(nav, page, 390, base(), {}, TEL);
       await o.p.waitForSelector('button[aria-label="Ajouter une course"]');
       course.push((await signature(o.p, 'button[aria-label="Ajouter une course"]'))[0]);
@@ -531,7 +531,7 @@ module.exports = {
       return { croix: !!croix, annuler: boutons.filter(b => /^annuler$/i.test(b.textContent.trim())).length, principalEnBas: !!principal && principal.getBoundingClientRect().top > croix.getBoundingClientRect().top };
     });
     const attendu = { croix: true, annuler: 0, principalEnBas: true };
-    for (const [page, ouvrirSel, attente, nom] of [['courses-a-surveiller.html', 'button[aria-label="Ajouter une course"]', '.fc-fiche', 'fiche d\'une course'],
+    for (const [page, ouvrirSel, attente, nom] of [['objectif.html?vue=toutes', 'button[aria-label="Ajouter une course"]', '.fc-fiche', 'fiche d\'une course'],
       ['calendrier.html', '.cal-v-plus', '.cal-seance', 'séance'], ['stats.html', '[data-importer]', '.st-import', 'import de Mes stats']]) {
       o = await ouvrir(nav, page, 390, base(), {}, TEL);
       await o.p.waitForSelector(ouvrirSel); await o.p.locator(ouvrirSel).first().click(); await o.p.waitForSelector(attente);
@@ -557,7 +557,7 @@ module.exports = {
   async affichage(nav, db) {
     const pb = [];
     for (const [nom, w] of Object.entries(LARGEURS))
-      for (const page of ['index.html', 'palmares.html', 'preferences.html', 'objectif.html', 'calendrier.html', 'course.html?id=00000000-0000-0000-0001-000000000020', 'courses-a-surveiller.html', 'nutrition.html', 'profil.html', 'guide.html', 'stats.html'])
+      for (const page of ['index.html', 'palmares.html', 'preferences.html', 'objectif.html', 'calendrier.html', 'course.html?id=00000000-0000-0000-0001-000000000020', 'objectif.html?vue=toutes', 'nutrition.html', 'profil.html', 'guide.html', 'stats.html'])
         pb.push(...await sansSaut(nav, db, page, w, page.replace(/\.html.*/, '') + ' ' + nom));
     return pb;
   },

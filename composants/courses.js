@@ -117,8 +117,12 @@
   const lireMode = () => { try { return localStorage.getItem(CLE_MODE) === 'tableau' ? 'tableau' : 'cartes'; } catch (e) { return 'cartes'; } };
   const ecrireMode = m => { try { localStorage.setItem(CLE_MODE, m); } catch (e) { /* stockage indisponible */ } };
 
+  // etat.saison (Ma saison, audit, lot 4b) : le menu de la vue propose Saison (la feuille de route, dessinée par la page), Toutes et Tableau ;
+  // etat.surVue(mode) est appelé à chaque dessin, pour que la page montre ou cache sa feuille de route.
+  const VUES_SAISON = [['saison', 'Saison'], ['cartes', 'Toutes'], ['tableau', 'Tableau']];
   window.renderCourses = function (el, courses, edition, etat) {
-    if (!etat.mode) etat.mode = lireMode();
+    if (!etat.mode) etat.mode = etat.saison ? 'saison' : lireMode();
+    const vueSaison = etat.mode === 'saison', vues = etat.saison ? VUES_SAISON : AFFICHAGES;
     if (!etat.cats) etat.cats = [];
     if (!etat.cols) etat.cols = lireCols();
     // Colonnes affichées : Événement d'abord, puis celles choisies dans l'ordre de la liste.
@@ -159,20 +163,20 @@
       '<button type="button" class="mrt-rond cs-fermer" data-cs="fermer-cols" aria-label="Réduire les colonnes" title="Réduire">' + REDUIRE + '</button>' +
       champ('Colonnes', COLS.filter(c => !c.fixe).map(c => pastille('colonne', c.k, esc(c.lib), etat.cols.includes(c.k))).join('')) + '</div>' : '';
     // Affichage : une liste à choix unique (Cartes ou Tableau), comme le menu « Vue » du Calendrier ; le bouton Filtres est à sa droite.
-    const nomAffichage = AFFICHAGES.find(x => x[0] === etat.mode)[1];
+    const nomAffichage = vues.find(x => x[0] === etat.mode)[1];
     const affichage = '<div class="cs-affichage"><button type="button" class="mrt-btn cs-menu-btn" data-cs="menu" aria-expanded="false" aria-controls="cs-menu" aria-label="Affichage : ' + nomAffichage + '">' + nomAffichage + CHEVRON + '</button>' +
-      '<nav class="cs-menu" id="cs-menu" aria-label="Vue" hidden><span class="cs-lib">Vue</span>' + AFFICHAGES.map(([k, lib]) =>
+      '<nav class="cs-menu" id="cs-menu" aria-label="Vue" hidden><span class="cs-lib">Vue</span>' + vues.map(([k, lib]) =>
         '<button type="button" data-mode="' + k + '" aria-pressed="' + (etat.mode === k) + '">' + lib + '</button>').join('') + '</nav></div>';
     // Aucune course (audit, lot 3) : ni Vue, ni Filtres, ni Colonnes ; « + Course » et la phrase seuls.
-    const haut = '<div class="cs-barre' + (tous.length ? '' : ' cs-sans') + '">' + affichage +
-      '<button type="button" class="mrt-rond cs-filtre' + (actifs ? ' is-on' : '') + '" data-cs="filtres" aria-expanded="' + !!etat.panneau + '" aria-controls="cs-filtres" aria-label="' + libFiltres + '" title="Filtres">' +
+    // Vue Saison : le menu de la vue et « + Course » seuls ; filtres, colonnes et Finishers vont avec Toutes et Tableau.
+    const haut = '<div class="cs-barre' + (tous.length ? '' : ' cs-sans') + (vueSaison ? ' cs-saison' : '') + '">' + affichage + (vueSaison ? '' : '<button type="button" class="mrt-rond cs-filtre' + (actifs ? ' is-on' : '') + '" data-cs="filtres" aria-expanded="' + !!etat.panneau + '" aria-controls="cs-filtres" aria-label="' + libFiltres + '" title="Filtres">' +
         FILTRE + (actifs ? '<span class="cs-badge">' + actifs + '</span>' : '') + '</button>' +
       (tab ? '<button type="button" class="mrt-rond cs-cols-btn" data-cs="colonnes" aria-expanded="' + !!etat.panneauCols + '" aria-controls="cs-colonnes" aria-label="Ajouter ou retirer des colonnes" title="Ajouter ou retirer des colonnes">' + COLONNES_ICO + '</button>' : '') +
       (actifs ? '<span class="cs-compte" aria-live="polite">' + liste.length + ' sur ' + tous.length + ' course' + (tous.length > 1 ? 's' : '') + '</span>' +
         '<button type="button" class="mrt-lien cs-raz" data-cs="raz">Réinitialiser les filtres</button>' : '') +
       // Finishers (calendrier des courses en ligne), à côté d'« + Course » : pour en trouver une.
-      '<a class="mrt-lien cs-finishers" href="https://www.finishers.com/" target="_blank" rel="noopener" title="Chercher une course sur Finishers"><img class="cs-finishers-logo" src="composants/images/finishers.png" alt="" width="18" height="18">Finishers ' + FLECHE + '</a>' +
-      (edition ? '<button type="button" class="ob-ajout mrt-btn is-principal" data-cs="ajouter" title="Ajouter une course" aria-label="Ajouter une course">' + PLUS + 'Course</button>' : '') + '</div>' + panneau + panneauCols;
+      '<a class="mrt-lien cs-finishers" href="https://www.finishers.com/" target="_blank" rel="noopener" title="Chercher une course sur Finishers"><img class="cs-finishers-logo" src="composants/images/finishers.png" alt="" width="18" height="18">Finishers ' + FLECHE + '</a>') +
+      (edition ? '<button type="button" class="ob-ajout mrt-btn is-principal" data-cs="ajouter" title="Ajouter une course" aria-label="Ajouter une course">' + PLUS + 'Course</button>' : '') + '</div>' + (vueSaison ? '' : panneau + panneauCols);
 
     const redessiner = () => window.renderCourses(el, courses, edition, etat);
 
@@ -192,7 +196,7 @@
         return '<th aria-sort="' + (actif ? (sens === 'desc' ? 'descending' : 'ascending') : 'none') + '"><button type="button" class="mrt-tri" data-col="' + k + '">' + lib + TRI + '</button></th>';
       }).join('') + '</tr></thead><tbody>' +
       liste.map(c => ligneTableau(c, cols)).join('') + '</tbody></table></div></div>';
-    el.innerHTML = haut + (liste.length ? (etat.mode === 'tableau' ? tableau : '<div class="cs-liste">' + html + '</div>') : '<p class="ob-vide cs-vide">' + (actifs ? 'Aucune course ne correspond aux filtres.' : 'Aucune course pour l\'instant : « + Course » range ici celles qui t\'intéressent, à venir ou déjà courues.') + '</p>');
+    el.innerHTML = haut + (vueSaison ? '' : liste.length ? (etat.mode === 'tableau' ? tableau : '<div class="cs-liste">' + html + '</div>') : '<p class="ob-vide cs-vide">' + (actifs ? 'Aucune course ne correspond aux filtres.' : 'Aucune course pour l\'instant : « + Course » range ici celles qui t\'intéressent, à venir ou déjà courues.') + '</p>');
     couperNoms();
 
     const sur = (sel, f) => el.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => f(b)));
@@ -218,7 +222,7 @@
     sur('[data-cs="raz"]', () => { etat.cats = []; etat.ouvertes = false; etat.annee = null; redessiner(); });
     sur('[data-cat]', b => { const k = b.dataset.cat; etat.cats = etat.cats.includes(k) ? etat.cats.filter(x => x !== k) : etat.cats.concat(k); redessiner(); });
     sur('[data-ouvertes]', () => { etat.ouvertes = !etat.ouvertes; redessiner(); });
-    el.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { etat.mode = b.dataset.mode; ecrireMode(etat.mode); redessiner(); }));
+    el.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { etat.mode = b.dataset.mode; if (etat.mode !== 'saison') ecrireMode(etat.mode); redessiner(); }));
     el.querySelectorAll('[data-col]').forEach(b => b.addEventListener('click', () => {
       const k = b.dataset.col;
       if (etat.col !== k) { etat.col = k; etat.dir = 'asc'; } else if (etat.dir === 'asc') etat.dir = 'desc'; else etat.col = null;
@@ -232,6 +236,7 @@
       k.addEventListener('keydown', e => { if (e.target === k && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ouvrir(k.dataset.id); } });
     });
     const ajout = el.querySelector('[data-cs="ajouter"]');
-    if (ajout) ajout.addEventListener('click', () => edition.ajouter(seulesCourues ? { mode: 'courue' } : etat.cats.length === 1 && etat.cats[0] === 'a_surveiller' ? { defauts: { statut: 'a_surveiller' } } : undefined));
+    if (ajout) ajout.addEventListener('click', () => edition.ajouter(!vueSaison && seulesCourues ? { mode: 'courue' } : !vueSaison && etat.cats.length === 1 && etat.cats[0] === 'a_surveiller' ? { defauts: { statut: 'a_surveiller' } } : undefined));
+    if (etat.surVue) etat.surVue(etat.mode);
   };
 })();

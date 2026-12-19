@@ -38,9 +38,9 @@ module.exports = {
     // Ajouter : formulaire vide
     let o = await neuve(1200, PAGE);
     ({ p, ctx } = o);
-    pb.push(egal(1, await p.locator('[data-ob="ajouter"]').count(), 'bouton « + Ajouter une course » sur la feuille de route'));
-    pb.push(egal('Course', await p.evaluate(() => document.querySelector('[data-ob="ajouter"]').innerText.trim()), 'même libellé que le Palmarès : « + Course »'));
-    await p.click('[data-ob="ajouter"]'); await p.waitForSelector('.fc-fiche');
+    pb.push(egal(1, await p.locator('[data-cs="ajouter"]').count(), 'bouton « + Ajouter une course » sur la feuille de route'));
+    pb.push(egal('Course', await p.evaluate(() => document.querySelector('[data-cs="ajouter"]').innerText.trim()), 'même libellé que le Palmarès : « + Course »'));
+    await p.click('[data-cs="ajouter"]'); await p.waitForSelector('.fc-fiche');
     const blocs = await p.evaluate(() => [...document.querySelectorAll('.fc-bloc')].map(b => { const t = b.querySelector(':scope > .fc-bloc-titre'); return (t ? t.textContent.trim() : '(sans titre)') + (b.querySelector('.fc-grille').hidden ? ' (replié)' : ''); }));
     pb.push(egal(['(sans titre)', 'Plus de détails (replié)', 'Place dans le plan (replié)', 'Inscription (replié)', 'Parcours (replié)', 'Préparation (replié)', 'Logistique (replié)'], blocs, 'ajout : les champs essentiels sans titre, puis « Plus de détails » et les autres blocs, tous repliés ; plus de bloc Résultat avant la course'));
     pb.push(egal([['Résultats en direct'], ['plus', 'lien']], [await p.evaluate(() => [document.getElementById('fc-lien_resultats').closest('.fc-champ').querySelector('label').textContent.trim()]),
@@ -110,7 +110,7 @@ module.exports = {
 
     // Nouvelle course : plan réglé avant d'enregistrer ; date approximative : pas de plan
     o = await neuve(1200, PAGE); ({ p, ctx } = o);
-    await p.click('[data-ob="ajouter"]'); await p.waitForSelector('.fc-fiche');
+    await p.click('[data-cs="ajouter"]'); await p.waitForSelector('.fc-fiche');
     await p.fill('#fc-course', 'Trail des Lacs'); await p.fill('#fc-date', '2027-06-12'); await p.dispatchEvent('#fc-date', 'change');
     await p.selectOption('#fc-type', 'trail'); await p.selectOption('#fc-format', 'trail_court');
     pb.push(egal(['Hors plan · semaine 5 sur 16 de la préparation de Trail des Crêtes', 0], await p.evaluate(() => [document.querySelector('.fc-prep .cal-plan-dates').textContent, document.querySelectorAll('[data-fc="preparer"]').length]), 'nouvelle course : place dans la saison tirée de la date, du format et du rôle saisis, sans bouton de réglage'));
@@ -158,7 +158,7 @@ module.exports = {
 
     // Option : groupe d'options, existant ou nouveau ; jour inconnu
     o = await neuve(1200, PAGE); ({ p, ctx } = o);
-    await p.click('[data-ob="ajouter"]'); await p.waitForSelector('.fc-fiche');
+    await p.click('[data-cs="ajouter"]'); await p.waitForSelector('.fc-fiche');
     await deplier(p);
     await p.selectOption('#fc-statut', 'option');
     pb.push(egal(['—', 'Printemps 2027', 'Nouveau groupe…'], await p.locator('#fc-groupe_options option').allTextContents(), 'groupes proposés'));
@@ -184,7 +184,7 @@ module.exports = {
 
     // À surveiller : date facultative
     o = await neuve(1200, PAGE); ({ p, ctx } = o);
-    await p.click('[data-ob="ajouter"]'); await p.waitForSelector('.fc-fiche');
+    await p.click('[data-cs="ajouter"]'); await p.waitForSelector('.fc-fiche');
     await deplier(p); await p.selectOption('#fc-statut', 'a_surveiller');
     await p.fill('#fc-course', 'Trail des Sommets bis');
     await p.selectOption('#fc-type', 'trail');
@@ -279,7 +279,7 @@ module.exports = {
     // Panne d'enregistrement
     const panne = JSON.parse(JSON.stringify(db)); panne.panne = true;
     ({ p, ctx } = await ouvrir(nav, PAGE, 1200, panne, {}, PARIS));
-    await p.click('[data-ob="ajouter"]'); await p.waitForSelector('.fc-fiche');
+    await p.click('[data-cs="ajouter"]'); await p.waitForSelector('.fc-fiche');
     await p.fill('#fc-course', 'X'); await p.fill('#fc-date', '2027-06-12'); await p.selectOption('#fc-type', 'trail'); await p.selectOption('#fc-format', { index: 1 }); await p.fill('#fc-distance', '30');
     await p.click('.fc-plein');
     await p.waitForSelector('.fc-msg:has-text("Enregistrement impossible")');
@@ -326,7 +326,7 @@ module.exports = {
 
     // Objectif : la distance seule sur sa ligne, D+ et D− dessous côte à côte, puis la description avec son exemple
     ({ p, ctx } = await ouvrir(nav, PAGE, 1200, db, {}, PARIS));
-    await p.click('[data-ob="ajouter"]'); await p.waitForSelector('.fc-fiche');
+    await p.click('[data-cs="ajouter"]'); await p.waitForSelector('.fc-fiche');
     await deplier(p);
     const ordre = await p.evaluate(() => {
       const r = id => document.getElementById(id).getBoundingClientRect();
@@ -352,7 +352,7 @@ module.exports = {
 
     // Téléphone
     ({ p, ctx } = await ouvrir(nav, PAGE, 390, db, {}, { ...PARIS, mobile: true }));
-    await p.click('[data-ob="ajouter"]'); await p.waitForSelector('.fc-fiche');
+    await p.click('[data-cs="ajouter"]'); await p.waitForSelector('.fc-fiche');
     await p.evaluate(() => document.querySelectorAll('.fc-bloc-titre[aria-expanded="false"]').forEach(b => b.click()));
     // Écran tactile : champs à 16 px au moins, sinon l'iPhone zoome sur le champ touché et le formulaire est coupé.
     pb.push(egal([], await p.evaluate(() => [...document.querySelectorAll('.fc-fiche input:not([type="checkbox"]), .fc-fiche select, .fc-fiche textarea')]
@@ -373,7 +373,7 @@ module.exports = {
     // Ordinateur : capture
     if (CAPTURES) {
       ({ p, ctx } = await ouvrir(nav, PAGE, 1200, db, {}, PARIS));
-      await p.click('[data-ob="ajouter"]'); await p.waitForSelector('.fc-fiche');
+      await p.click('[data-cs="ajouter"]'); await p.waitForSelector('.fc-fiche');
       await p.screenshot({ path: path.join(DOSSIER, 'captures', 'objectif-formulaire.png') });
       await ctx.close();
     }

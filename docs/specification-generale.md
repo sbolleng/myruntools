@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.62 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2c : le retour du navigateur ferme toute fenêtre de saisie, après « Tes modifications ne sont pas enregistrées. » s'il y a eu une saisie.
+Version 0.63 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 4b : Les courses fondue dans Ma saison (vues Toutes et Tableau) ; le menu perd un onglet.
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -264,7 +264,7 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
                                                                          311 j ⚑
        26 j                         Trail des Gorges · 7 mars       Trail des Crêtes · 28 août
  (37) ─🏃─╱╲─○─╱╲───────────────╱    ╲──────────────────────────────╱    ╲─   d'un bord à l'autre
- (40)       En un coup d'œil · Les courses · Ma saison · Calendrier · Mon palmarès · Mon profil
+ (40)       En un coup d'œil · Ma saison · Calendrier · Mon palmarès · Mon profil
                                       (19) [+ Repas] (18) [+ Séance]
       ┌ (3) Aujourd'hui · (1) mar. 20 oct. (4) 0/2          (26) Calendrier › ┐
       │ (5)–(8) lignes à cocher                                               │
@@ -314,11 +314,10 @@ Sur ordinateur (18 déc. 2026) : Aujourd'hui sur toute la largeur, puis les bloc
 
 | Module | Rôle | Jalon |
 | --- | --- | --- |
-| Ma saison | Les courses choisies, rangées en saison jusqu'à la course objectif ([spécification](module-objectif-specification.md)) ; libellé du menu « Ma saison » (le nom rangé dans les préférences reste « Objectif ») | 1 |
+| Ma saison | Les courses à venir, rangées en saison jusqu'à la course objectif ; vues Toutes et Tableau : toutes les courses (repérées, en option, confirmées, courues), l'ancien module Les courses (audit, lot 4b) ([spécification](module-objectif-specification.md)) ; libellé du menu « Ma saison » (le nom rangé dans les préférences reste « Objectif ») | 1 |
 | Calendrier | Ta saison en trois vues : semaine (par défaut), mois et année, au menu « Vue » ; bouton « Phases » ; la préparation d'une course est sur sa page ([spécification](module-calendrier-specification.md)) | 1 |
 | Préparation | Plan de préparation : une saison par Objectif, les autres courses insérées selon leur rôle (Préparatoire, Plaisir), récupération et alertes ; séances proposées par une IA à venir ([spécification](module-preparation-specification.md)) ; à cocher dans les Préférences | 1 |
 | Ma nutrition | Journal alimentaire, cibles du jour, calcul du besoin, conseils | 1 |
-| Les courses | Toutes les courses en cartes (repérées, en option, confirmées, courues) : on y choisit celles qui comptent : dates, ouverture des inscriptions avec heure ([spécification](module-courses-a-surveiller-specification.md)) ; dans le menu par défaut, en deuxième ; le nom rangé dans les préférences reste « Courses à surveiller » ; index UTMB plus tard | 2 |
 | Guide | Articles et fiches pratiques, publics ou privés | 2 |
 | Mon profil | Données du coureur : état civil, poids, taille, pointure, zones d'entraînement, records | 2 |
 | Mon palmarès | Historique des courses et des performances ([spécification](module-palmares-specification.md)) | 2 |
@@ -516,7 +515,7 @@ Résultats attendus :
 - Séance du jour cochée : la feuille « Effort et sensations » s'ouvre ; fermée sans effort, la case se décoche. « + Séance » : formulaire du Calendrier, bascule sur Faite.
 - Jour J (Trail du Lac, 15 nov. 9 h) : le 14 nov. à 11 h 59, rien ; à 12 h, la page de la course s'ouvre d'office sur En un coup d'œil, Départ dans, Météo, Objectif visibles et toutes les zones (Parcours, Préparation, Logistique…) repliées ; la croix ramène à la page, la ligne « Jour J · Trail du Lac › » en tête d'Aujourd'hui la rouvre ; un second passage le même jour ne la rouvre pas d'office ; le 15 nov. au premier passage, de nouveau ; le 16, plus de ligne Jour J. Site partagé : jamais.
 - Blocs choisis « Dernière course, Prochaine course » : dans cet ordre ; la dernière course montre son temps en hh:mm:ss ; toucher son nom ouvre son résultat par-dessus la page.
-- Menu, dans l'ordre du parcours (23 nov. 2026) : En un coup d'œil, Les courses (clé « Courses à surveiller »), Ma saison (clé « Objectif »), Mon plan (« Préparation », facultatif), Calendrier, Ma nutrition (facultatif), Mon palmarès, Mes stats (facultatif), Mon profil (pas d'onglet pour le Guide) ; par défaut : En un coup d'œil, Les courses, Ma saison, Calendrier, Mon palmarès, Mon profil ; les questions du profil se posent là où elles servent (inscription, Premiers pas, Ma nutrition, Mon plan), jamais d'un coup. Sur téléphone (375 et 390 px), « Menu ▾ » à la place des onglets, sur toutes les pages (12 déc. 2026).
+- Menu, dans l'ordre du parcours (23 nov. 2026) : En un coup d'œil, Ma saison (clé « Objectif » ; Les courses y est fondue, audit, lot 4b), Mon plan (« Préparation », facultatif), Calendrier, Ma nutrition (facultatif), Mon palmarès, Mes stats (facultatif), Mon profil (pas d'onglet pour le Guide) ; par défaut : En un coup d'œil, Ma saison, Calendrier, Mon palmarès, Mon profil ; les questions du profil se posent là où elles servent (inscription, Premiers pas, Ma nutrition, Mon plan), jamais d'un coup. Sur téléphone (375 et 390 px), « Menu ▾ » à la place des onglets, sur toutes les pages (12 déc. 2026).
 - L'engrenage est dessiné (pas d'emoji) ; en Accent sur les Préférences, en Texte discret ailleurs.
 - Retour du navigateur sur une fiche ouverte seule (« Ajouter une course ») : la fiche se ferme, la page reste ; après une saisie, « Tes modifications ne sont pas enregistrées. » d'abord ; même chose pour la fenêtre d'une séance (Calendrier, Mon plan, Ma nutrition), « Régler les phases », Ma semaine et la petite feuille d'un article.
 - Objectif en tête du menu : ouvrir le site mène à Ma saison, avec le grand en-tête ; toucher Palmarès : barre fine, l'en-tête se réduit ; toucher En un coup d'œil : cette page, en barre fine ; revenir à Objectif : l'en-tête se déplie.

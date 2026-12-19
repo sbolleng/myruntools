@@ -1,6 +1,6 @@
 # Design
 
-Version 0.70 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 3 : tableau plus large que l'écran signalé (fondu et flèche), états vides réduits à une phrase et l'action.
+Version 0.71 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 4b : Les courses devient les vues Toutes et Tableau de Ma saison (glossaire).
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -305,7 +305,7 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Exporter | bouton **Exporter** (infobulle « Exporter : imprimer ou PDF ») | Exporter (imprimer ou PDF) comme libellé |
 | Flèches | icônes dessinées (`mrtIcone`), jamais un caractère tapé (→, ←, ↑, ▲) | |
 | Choix du Calendrier (Semaine, Mois, Année…) | menu **Vue** | Périodicité |
-| Module de toutes les courses | **Les courses** (menu et titre ; clé « Courses à surveiller ») : on y choisit les courses qui comptent, toutes au départ, resserrées par le bouton **Filtres** | Mes courses, Courses à surveiller, vues À surveiller / À venir |
+| Toutes les courses | vues **Toutes** et **Tableau** de **Ma saison** (menu de la vue : Saison, Toutes, Tableau ; audit, lot 4b) : toutes les courses, resserrées par le bouton **Filtres** ; l'ancien module Les courses (clé « Courses à surveiller ») | Mes courses, Courses à surveiller, vues À surveiller / À venir |
 | Statut d'une course pas encore décidée | **Repérée** (valeur stockée `a_surveiller`) | À surveiller, candidate |
 | Courses déjà courues | vue et pastille **Courues** ; module **Mon palmarès** (menu et titre ; clé « Palmarès ») | Déjà couru |
 | Page d'accueil du site | **En un coup d'œil** | Accueil |

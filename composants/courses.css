@@ -84,3 +84,6 @@
 .cs-tableau td a { color: inherit; text-underline-offset: 0.2em; }
 /* Aucune course : ni Vue, ni Filtres, ni Colonnes (audit, lot 3). */
 .cs-sans .cs-affichage, .cs-sans .mrt-rond { display: none; }
+
+/* Ma saison, vue Saison (audit, lot 4b) : le menu de la vue à gauche, « + Course » à droite */
+.cs-saison .ob-ajout { margin-left: auto; }
