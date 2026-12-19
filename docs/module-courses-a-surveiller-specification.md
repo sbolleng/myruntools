@@ -1,8 +1,10 @@
 # Courses à surveiller · spécification fonctionnelle
 
-Version 0.14 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 3 : aucune course, « + Course » et la phrase seuls (ni Vue, ni Filtres, ni Colonnes).
+Version 0.15 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 4b : la page devient les vues Toutes et Tableau de Ma saison ; l'ancienne adresse y renvoie.
 
 ## 1. Rôle
+
+**Vues Toutes et Tableau de Ma saison** (audit, lot 4b) : plus d'onglet à part ; le menu de la vue de Ma saison propose Saison, Toutes (les cartes) et Tableau ([Objectif](module-objectif-specification.md), § 3). L'ancienne adresse `courses-a-surveiller.html` renvoie à `objectif.html?vue=…`, avec son filtre.
 
 Toutes les courses de l'utilisateur sur une seule page : celles qu'il a repérées, celles de sa saison, celles qu'il a courues. Sa première fonction est la veille : repérer une course, savoir quand s'ouvrent ses inscriptions, aller voir son site officiel. La page s'ouvre sur **toutes les courses** ; les filtres, derrière un bouton, resserrent la liste.
 

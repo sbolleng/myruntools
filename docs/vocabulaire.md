@@ -21,7 +21,7 @@ Pour décrire un élément : **page › zone › élément (n° du plan de page)
 | --- | --- |
 | En un coup d'œil | `index.html` |
 | Ma saison | `objectif.html` |
-| Les courses | `courses-a-surveiller.html` |
+| Ma saison, vues Toutes et Tableau | `objectif.html?vue=toutes` (l'ancienne `courses-a-surveiller.html` y renvoie) |
 | Calendrier (vues Semaine, Mois, Année) | `calendrier.html` |
 | Mon plan | `preparation.html` |
 | Ma nutrition | `nutrition.html` |

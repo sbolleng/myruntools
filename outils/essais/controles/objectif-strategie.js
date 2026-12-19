@@ -338,7 +338,7 @@ module.exports = {
     const vue = p => p.evaluate(() => ['.fc-rp-ferme', '.fc-rp-ouvert', '.fc-rp-choix'].filter(s => !document.querySelector(s).hidden).map(s => s.slice(7)));
     const ajouter = async (largeur, d) => {
       const o = await ouvrir(nav, 'objectif.html', largeur, d, {}, PARIS);
-      await o.p.click('[data-ob="ajouter"]'); await o.p.waitForSelector('.fc-fiche');
+      await o.p.click('[data-cs="ajouter"]'); await o.p.waitForSelector('.fc-fiche');
       return o;
     };
     const coller = async (p, texte) => {
