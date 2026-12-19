@@ -47,7 +47,7 @@ module.exports = {
     for (const w of [375, 390]) for (const [pg, ici] of [['index.html', 'En un coup d\'œil'], ['palmares.html', 'Mon palmarès']]) {
       ({ p, ctx } = await ouvrir(nav, pg, w, copie(), {}, PARIS));
       await p.click('.mrt-nav-menu');
-      pb.push(egal({ onglets: 0, liste: ['En un coup d\'œil', 'Ma saison', 'Calendrier', 'Mon palmarès', 'Mon profil et réglages', 'Guide', 'Ajouter des modules', 'Se déconnecter'], ici: [ici], accent: true, dedans: true, engrenage: true },
+      pb.push(egal({ onglets: 0, liste: ['En un coup d\'œil', 'Ma saison', 'Mon calendrier', 'Mon palmarès', 'Mon profil et réglages', 'Guide', 'Ajouter des modules', 'Se déconnecter'], ici: [ici], accent: true, dedans: true, engrenage: true },
         await p.evaluate(() => {
           const l = [...document.querySelectorAll('.mrt-nav-liste .mrt-menu-l')], on = l.filter(x => x.classList.contains('is-on')), r = document.querySelector('.mrt-nav-liste').getBoundingClientRect();
           const g = document.querySelector('.mrt-nav-tel .mrt-gear').getBoundingClientRect(), b = document.querySelector('.mrt-nav-menu').getBoundingClientRect();

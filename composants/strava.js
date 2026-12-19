@@ -180,7 +180,7 @@
   const quand = v => { const d = new Date(v), p = n => String(n).padStart(2, '0');
     return window.mrtFormat.date(d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()), { annee: false }) + ' à ' + window.mrtFormat.heure(d.getHours() + ':' + p(d.getMinutes())); };
   // L'état en deux lignes : en clair, puis le détail en Texte discret (en Alerte pour une connexion expirée).
-  const etatTexte = () => (!etat ? ['Non connecté', 'Connecte Strava : tes séances arrivent d\'elles-mêmes dans le Calendrier et Mes stats.']
+  const etatTexte = () => (!etat ? ['Non connecté', 'Connecte Strava : tes séances arrivent d\'elles-mêmes dans Mon calendrier et Mes stats.']
     : etat.etat === 'expire' ? ['Connexion expirée', 'Reconnecte Strava pour recevoir tes séances.']
     : ['Connecté', etat.derniere_synchro ? 'Synchronisé le ' + quand(etat.derniere_synchro) : 'Jamais synchronisé']);
   const boutonConnecter = () => '<button type="button" class="mrt-strava" data-strava-connecter aria-label="Connect with Strava">' +

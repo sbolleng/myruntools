@@ -324,7 +324,7 @@
       if (vue.v === 'semaines') { debut = liste.debut; fin = addDays(liste.debut, 7 * liste.nb - 1); titre = 'Semaines ' + window.mrtFormat.semaine(debut).replace(/ au .*/, '') + ' au ' + window.mrtFormat.date(fin, { annee: false }); }
       else if (vue.v === 'annee') { const nb = periode(); debut = vue.mois + '-01'; fin = iso(new Date(an(vue.mois), rang(vue.mois) + nb, 0)); titre = cap(MOIS_LONG[rang(vue.mois)]) + ' ' + an(vue.mois) + ' – ' + MOIS_LONG[rang(decaler(vue.mois, nb - 1))] + ' ' + an(decaler(vue.mois, nb - 1)); }
       else { debut = vue.mois + '-01'; fin = iso(new Date(an(vue.mois), rang(vue.mois) + 1, 0)); titre = cap(MOIS_LONG[rang(vue.mois)]) + ' ' + an(vue.mois); }
-      window.mrtExport.imprimer(ctx, { titre: 'Calendrier · ' + titre, debut: lundiDe(debut), fin: addDays(lundiDe(fin), 6), phases: phasesVisibles(), auj });
+      window.mrtExport.imprimer(ctx, { titre: 'Mon calendrier · ' + titre, debut: lundiDe(debut), fin: addDays(lundiDe(fin), 6), phases: phasesVisibles(), auj });
     }
 
     // ----- Affichage et événements -----
