@@ -84,7 +84,7 @@
       // Cinq jours avant (Logistique) : « Ta course approche », avec logement, transport et matos sous la carte.
       const proche = !c.date_approx && joursAvant(c.date) <= 5;
       // Le jour de la course, avec un résumé de stratégie (préparé depuis la page de la course) : le mode course est là, sans bouton (Objectif, § 3.11).
-      const jourJ = !c.date_approx && c.date === jourIso() && !(nutrition && nutrition.lectureSeule) && c.strategie_course && Array.isArray(c.strategie_course.passages) && c.strategie_course.passages.length;
+      const jourJ = !c.date_approx && c.date === jourIso() && !(nutrition && nutrition.lectureSeule) && window.mrtModeCourse && window.mrtModeCourse.avecResume(c);
       return '<section class="ac-bloc" data-bloc="prochaine">' + (jourJ ? '<div class="ac-mode-course" data-course="' + esc(c.id) + '"></div>' : '') +
         carteCourse(c, jourJ ? 'C\'est aujourd\'hui' : proche ? 'Ta course approche' : 'Prochaine course') +
         (proche ? '<div class="lg-approche" data-course="' + esc(c.id) + '"></div>' : '') + '</section>';

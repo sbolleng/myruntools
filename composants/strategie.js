@@ -169,7 +169,8 @@
 
   // Empreinte du texte de la stratégie : un résumé fait d'après un autre texte est à refaire.
   const empreinte = t => { let h = 5381; for (const ch of String(t || '')) h = ((h << 5) + h + ch.charCodeAt(0)) | 0; return String(h >>> 0); };
-  const resumeAJour = c => !!(c.strategie_course && c.strategie_course.source === empreinte(c.strategie));
+  // À jour : fait d'après ce texte, et en tronçons (un résumé d'avant le 20 déc. 2026, en ravitaillements seuls, est refait).
+  const resumeAJour = c => !!(c.strategie_course && c.strategie_course.source === empreinte(c.strategie) && Array.isArray(c.strategie_course.troncons));
 
   // Pour une course à venir hors lecture seule. actions() : à droite du titre « Stratégie de course » (§ 3.11) ; sans stratégie, la pastille
   // « Proposer une stratégie » (53) ; avec une stratégie, le rond « Refaire la stratégie avec l'IA » (74) et la pastille « Mode course » (59).
@@ -196,8 +197,8 @@
       if (code !== 'reserve' && code !== 'plafond') console.warn(error, corps); // la raison renvoyée par la fonction (code, message), pour le diagnostic
       return { message: code === 'reserve' ? MSG.reserve : code === 'plafond' ? MSG.plafondResume : MSG.panne };
     }
-    if (!data || !Array.isArray(data.passages) || !data.passages.length) return { message: 'Pas de passage trouvé dans ta stratégie : refais-la ou complète-la.' };
-    return { resume: { passages: data.passages, eau_ml_h: data.eau_ml_h == null ? null : data.eau_ml_h, glucides: data.glucides || '', consigne: data.consigne || '', source: empreinte(c.strategie) } };
+    if (!data || !Array.isArray(data.troncons) || !data.troncons.length) return { message: 'Pas de tronçon trouvé dans ta stratégie : refais-la ou complète-la.' };
+    return { resume: { troncons: data.troncons, eau_ml_h: data.eau_ml_h == null ? null : data.eau_ml_h, glucides: data.glucides || '', consigne: data.consigne || '', source: empreinte(c.strategie) } };
   }
   // « Mode course » (59) : l'écran s'ouvre aussitôt ; sans résumé à jour, il dit « Préparation du mode course… » le temps que l'IA le fasse (rangé avec
   // la course, sans aperçu ni « OK »), puis se dessine. Mise à jour impossible : un ancien résumé s'ouvre quand même (en course, pas toujours de réseau),

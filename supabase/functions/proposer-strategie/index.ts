@@ -7,7 +7,7 @@
 //   POST { contexte: {…} }
 //     → 200 { strategie: 'texte', boire_manger: 'texte' }
 //   POST { mode: 'resume', strategie: 'texte', course: { distance_km, objectif, heure_depart, ravitaillements_km } }   (mode course, § 3.11)
-//     → 200 { passages: [{ km, nom, temps }], eau_ml_h, glucides, consigne }
+//     → 200 { troncons: [{ du_km, au_km, temps_s, allure }], eau_ml_h, glucides, consigne }   (tronçons depuis le 20 déc. 2026)
 //     → 401 (pas connecté), 403 { code: 'reserve' } (pas pilote, IA fermée), 429 { code: 'plafond', prochaine }, 502 { code: 'ia' | 'refus' }
 // Réglages (secrets de la fonction, dans le tableau de bord de Supabase ; jamais dans le dépôt) :
 //   ANTHROPIC_API_KEY  la clé de l'API d'Anthropic
@@ -89,16 +89,17 @@ Règles :
 
 // ----- Mode course (§ 3.11) : le résumé de la stratégie déjà écrite, pour un écran de téléphone lu en courant -----
 const SCHEMA_RESUME = {
-  type: 'object', additionalProperties: false, required: ['passages', 'eau_ml_h', 'glucides', 'consigne'],
+  type: 'object', additionalProperties: false, required: ['troncons', 'eau_ml_h', 'glucides', 'consigne'],
   properties: {
-    passages: {
-      type: 'array', description: 'Les passages visés, dans l\'ordre : ravitaillements et arrivée, tels que le texte les donne',
+    troncons: {
+      type: 'array', description: 'Les tronçons de la stratégie, dans l\'ordre, du départ à l\'arrivée, tels que le texte les découpe',
       items: {
-        type: 'object', additionalProperties: false, required: ['km', 'nom', 'temps'],
+        type: 'object', additionalProperties: false, required: ['du_km', 'au_km', 'temps_s', 'allure'],
         properties: {
-          km: { type: 'number', description: 'Kilomètre du passage' },
-          nom: { type: 'string', description: 'Nom court : « Ravito 1 », « Ravito 2 », « Arrivée », 20 caractères au plus' },
-          temps: { type: 'string', description: 'Temps de course visé à ce passage, au format h:mm (« 1:28 ») ; chaîne vide si le texte ne le donne pas' }
+          du_km: { type: 'number', description: 'Kilomètre du début du tronçon' },
+          au_km: { type: 'number', description: 'Kilomètre de la fin du tronçon' },
+          temps_s: { anyOf: [{ type: 'integer' }, { type: 'null' }], description: 'Temps de course cumulé visé à la fin du tronçon (le passage visé), en secondes ; null si le texte ne le donne pas' },
+          allure: { type: 'string', description: 'L\'allure à tenir telle que le texte la donne, courte : « 5:00 », « 5:30/4:50 », « marche » ; 10 caractères au plus ; chaîne vide si le texte ne la donne pas' }
         }
       }
     },
@@ -110,8 +111,8 @@ const SCHEMA_RESUME = {
 };
 const CONSIGNES_RESUME = `Tu résumes, en français, la stratégie de course d'un coureur pour un écran de téléphone qu'il lira en courant.
 Règles :
-- Ne reprends que ce que dit le texte de la stratégie ; n'ajoute ni passage, ni temps, ni quantité. Une donnée absente du texte reste vide (ou null).
-- Passages : chaque ravitaillement et l'arrivée, dans l'ordre des kilomètres, avec le temps de course visé tel que le texte le donne (format h:mm). Les kilomètres des ravitaillements donnés dans le contexte de la course servent à nommer les passages (« Ravito 1 », « Ravito 2 »…), jamais à inventer un temps.
+- Ne reprends que ce que dit le texte de la stratégie ; n'ajoute ni tronçon, ni temps, ni allure, ni quantité. Une donnée absente du texte reste vide (ou null).
+- Tronçons : chaque bloc de tronçon du texte (« ## Montée · km 2,9 à 7,5 »…), dans l'ordre : ses kilomètres de début et de fin, le passage visé à sa fin (temps de course cumulé, converti en secondes : « 1:21:58 » = 4918, « 14:30 » = 870) et l'allure à tenir, courte (« 5:00 » pour 5:00 par km, « 5:30/4:50 » pour une fourchette, « marche »). Ne calcule rien : reprends les chiffres du texte.
 - Eau et glucides : le rythme donné par la partie « Boire et manger », en chiffres.
 - Consigne : la phrase la plus utile en course, courte, à l'impératif, en tutoyant.`;
 async function resumer(corps, client, modele) {
@@ -129,10 +130,11 @@ async function resumer(corps, client, modele) {
   if (rep.stop_reason === 'refusal') return repondre(502, { code: 'refus' });
   try {
     const r = JSON.parse((rep.content || []).filter(b => b.type === 'text').map(b => b.text).join(''));
-    const passages = (Array.isArray(r.passages) ? r.passages : []).slice(0, 12)
-      .filter(x => Number.isFinite(Number(x.km)))
-      .map(x => ({ km: Math.round(Number(x.km) * 10) / 10, nom: String(x.nom || '').slice(0, 20), temps: /^\d{1,2}:\d{2}$/.test(String(x.temps || '').trim()) ? String(x.temps).trim() : '' }));
-    return repondre(200, { passages, eau_ml_h: Number.isFinite(Number(r.eau_ml_h)) && r.eau_ml_h !== null ? Math.round(Number(r.eau_ml_h)) : null,
+    const troncons = (Array.isArray(r.troncons) ? r.troncons : []).slice(0, 15)
+      .filter(x => Number.isFinite(Number(x.du_km)) && Number.isFinite(Number(x.au_km)))
+      .map(x => ({ du_km: Math.round(Number(x.du_km) * 10) / 10, au_km: Math.round(Number(x.au_km) * 10) / 10,
+        temps_s: x.temps_s != null && Number.isFinite(Number(x.temps_s)) && Number(x.temps_s) > 0 ? Math.round(Number(x.temps_s)) : null, allure: String(x.allure || '').slice(0, 10) }));
+    return repondre(200, { troncons, eau_ml_h: Number.isFinite(Number(r.eau_ml_h)) && r.eau_ml_h !== null ? Math.round(Number(r.eau_ml_h)) : null,
       glucides: String(r.glucides || '').slice(0, 60), consigne: String(r.consigne || '').slice(0, 60) });
   } catch (e) { return repondre(502, { code: 'ia', message: 'réponse illisible' }); }
 }
