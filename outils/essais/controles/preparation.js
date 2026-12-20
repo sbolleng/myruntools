@@ -47,7 +47,7 @@ module.exports = {
           nom + ', phases : Entretien avant la saison, saison du Trail des Gorges dès le 16 novembre, Récupération jusqu\'au 17 avril, Entretien, saison du Trail des Crêtes dès le 10 mai, affûtage dès le 16 août'),
         egal(['2026-11-30 r-preparatoire', '2026-12-07 r-plaisir', '2027-03-01 r-objectif'], r.marques, nom + ', graphique : les courses de la préparation sous leur semaine, par rôle'),
         egal(['Semaine 1 · du 16 nov. · Base', 'L\'endurance d\'abord : du volume facile et une séance courte d\'intensité modérée.', 'Sortie longue : prévue 22 km (560 m D+)'], [r.detail, r.raison, r.sl], nom + ', détail de la première semaine (avant le début) : phase, raison, sortie longue prévue'),
-        egal([['Alertes (0)'], 0, ['ps-objectif', 'ps-bandeau', 'ps-graphe', 'ps-detail', 'ps-vers-cal-l', 'ps-guide-bas']], [r.alertes, r.retires, r.ordre], nom + ', pas d\'alerte ; plus de frise par colonnes, de « Cette semaine » ni de « Mon profil » ; l\'ordre de la page'),
+        egal([['Alertes (0)'], 0, ['ps-objectif', 'ps-bandeau', 'ps-graphe', 'ps-detail', 'ps-guide-bas']], [r.alertes, r.retires, r.ordre], nom + ', pas d\'alerte ; plus de frise par colonnes, de « Cette semaine », de « Mon profil » ni de lien « Mon calendrier » en double ; l\'ordre de la page'),
         egal(false, r.debordement, nom + ', débordement horizontal'),
         egal([], erreurs, nom + ', erreurs JavaScript'));
       await p.click('.ps-g-col[data-semaine="2027-02-22"]');
@@ -55,11 +55,13 @@ module.exports = {
       if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'preparation-' + nom.replace('é', 'e') + '.png'), fullPage: true });
       await ctx.close();
     }
-    // Mon calendrier : le seul lien vers la semaine (audit, lot 6b) ; le Guide en bas ; pas de libellé « Objectif ».
-    let { p, ctx } = await ouvrir(nav, 'preparation.html', 1200, copie(), {}, PARIS);
+    // Un seul lien vers la semaine : « Voir la semaine » du détail (la semaine en cours d'office) ; « + Préparatoire » principal, comme « + Course » ; le Guide en bas.
+    let { p, ctx } = await ouvrir(nav, 'preparation.html', 1200, copie(), {}, { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-30T10:00:00+01:00') });
     await p.waitForSelector('.ps-graphe');
     let r = await lire(p);
-    pb.push(egal(['calendrier.html#semaines=2026-10-19', 'Mon calendrier', 1, 0], [r.lien, r.texteLien, r.guideBas, r.libelleObjectif], 'lien « Mon calendrier › » vers la semaine en cours ; le lien du Guide en bas ; pas de libellé « Objectif »'));
+    pb.push(egal([0, ['calendrier.html#semaines=2026-11-30'], true, 1, 0], [await p.locator('a.ps-vers-cal').count(), await p.$$eval('.ps-vue a[href^="calendrier.html"]', l => l.map(a => a.getAttribute('href'))),
+      await p.evaluate(() => document.querySelector('[data-prepa]').classList.contains('is-principal')), r.guideBas, r.libelleObjectif],
+      'un seul lien vers Mon calendrier (« Voir la semaine », la semaine en cours) ; « + Préparatoire » en bouton principal ; le Guide en bas ; pas de libellé « Objectif »'));
     await ctx.close();
     // Les repères du plan sont au Calendrier, vue Semaine (audit, lot 4a).
     ({ p, ctx } = await ouvrir(nav, 'calendrier.html', 1200, copie(), {}, { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-09T10:00:00+01:00') }));
