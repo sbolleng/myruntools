@@ -40,6 +40,35 @@
     const hm = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '')); return m ? Number(m[1]) * 3600 + Number(m[2]) * 60 : null; };
     return r.passages.map((x, k) => ({ du_km: k ? r.passages[k - 1].km : 0, au_km: x.km, temps_s: hm(x.temps), allure: '' }));
   };
+  // Le texte de la stratégie fait foi : chaque bloc « ## … · km A à B » donne son passage visé (« passage visé : 1:15:40 ») et son allure
+  // (« 6:50 par km », « 5:30 à 6:00 par km ») ; ils remplacent ceux du résumé quand le texte les donne. Une allure toujours absente se déduit
+  // des deux passages (durée du tronçon ÷ sa distance), précédée de « ≈ ».
+  const nb = x => Number(String(x).replace(',', '.'));
+  const sec = t => {
+    let m = /(\d{1,2}):(\d{2}):(\d{2})/.exec(t); if (m) return +m[1] * 3600 + +m[2] * 60 + +m[3];
+    m = /(\d{1,2})\s*h\s*(\d{2})/.exec(t); if (m) return +m[1] * 3600 + +m[2] * 60;
+    m = /(\d{1,3}):(\d{2})/.exec(t); if (m) return +m[1] * 60 + +m[2];
+    m = /(\d{1,3})\s*min/.exec(t); return m ? +m[1] * 60 : null;
+  };
+  const blocs = texte => String(texte || '').split(/\n(?=##)/).map(b => {
+    const m = /^##[^\n]*?km\s*(\d+(?:[.,]\d+)?)\s*(?:à|-|→)\s*(\d+(?:[.,]\d+)?)/.exec(b.trim());
+    if (!m) return null;
+    const p = /passage vis[ée]+\s*:\s*([^\n;.]*(?:[.:]\d{2})*)/i.exec(b), a = /(\d{1,2}:\d{2})(?:\s*(?:à|-|\/)\s*(\d{1,2}:\d{2}))?\s*(?:par km|\/\s*km|min\/km)/.exec(b);
+    return { du: nb(m[1]), au: nb(m[2]), temps_s: p ? sec(p[1]) : null, allure: a ? a[1] + (a[2] ? '/' + a[2] : '') : '' };
+  }).filter(Boolean);
+  const mmss = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+  const tronconsDe = c => {
+    const b = blocs(c && c.strategie);
+    const t = troncons(c && c.strategie_course).map(x => {
+      const y = b.find(z => Math.abs(z.du - x.du_km) < 0.05 && Math.abs(z.au - x.au_km) < 0.05);
+      return Object.assign({}, x, y && y.temps_s ? { temps_s: y.temps_s } : {}, y && y.allure ? { allure: y.allure } : {});
+    });
+    return t.map((x, k) => {
+      if (x.allure) return x;
+      const av = k ? t[k - 1].temps_s : 0, d = x.au_km - x.du_km;
+      return x.temps_s != null && av != null && d > 0 && x.temps_s > av ? Object.assign({}, x, { allure: '≈' + mmss((x.temps_s - av) / d) }) : x;
+    });
+  };
   const avecResume = c => troncons(c && c.strategie_course).length > 0;
   // Un ravitaillement tombe en fin de tronçon (à 300 m près) : la goutte.
   const ravitoEn = (c, k) => (c.ravitaillements_km || []).some(x => Math.abs(Number(x) - Number(k)) <= 0.3);
@@ -82,7 +111,7 @@
     };
     function dessiner(vivantSeul) {
       if (!pret) return;
-      const r = c.strategie_course, t = troncons(r), maintenant = Date.now(), top = lire(cleTop), t0 = top || departPrevu(c), faits = lire(clePass) || {};
+      const r = c.strategie_course, t = tronconsDe(c), maintenant = Date.now(), top = lire(cleTop), t0 = top || departPrevu(c), faits = lire(clePass) || {};
       const ecoule = t0 != null ? (maintenant - t0) / 1000 : null, avant = ecoule != null && ecoule < 0;
       const i = enCours(t, faits, ecoule);
       // Écart : au dernier tronçon touché « fini », son heure réelle contre son passage visé.

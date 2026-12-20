@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.10 · 20 décembre 2026 · [Retour au sommaire](README.md) · Mode course sobre : le tableau de tous les tronçons (km, passage cumulé, allure, goutte aux ravitaillements), toucher « tronçon fini », résumé en tronçons (§ 3.11).
+Version 1.11 · 20 décembre 2026 · [Retour au sommaire](README.md) · Mode course : le texte de la stratégie fait foi pour les passages et les allures, une allure absente se déduit des passages (« ≈ ») (§ 3.11).
 
 ## 1. Rôle
 
@@ -578,7 +578,7 @@ Course courue : le texte de la stratégie comme avant, sans action. Site partag�
 
 **Le jour de la course** : dans En un coup d'œil, la carte « Prochaine course » devient **« C'est aujourd'hui »** et contient le mode course (60 à 67), sans bouton pour l'ouvrir ; un bouton « Plein écran » dans sa barre ouvre l'écran ci-dessous. Elle est mise au-dessus de la carte de la course, qui garde chrono, météo et « Ta course approche ». Sans résumé préparé la veille, la carte reste « Prochaine course ». Jamais sur un site partagé. La bascule « Jour J » ([spécification générale](specification-generale.md), § 5 ter) n'ouvre plus d'office la page de la course quand un résumé existe : la carte est visible d'emblée, la ligne « Jour J » reste.
 
-**Résumé** (rendu par l'IA, vérifié par la fonction ; en tronçons depuis le 20 déc. 2026) : jusqu'à 15 tronçons `{ du_km, au_km, temps_s (passage cumulé visé à la fin du tronçon, en secondes, ou rien), allure (« 5:00 », « 5:30/4:50 », « marche », 10 caractères au plus, ou vide) }`, tels que le texte de la stratégie les découpe (ses blocs « ## Montée · km 2,9 à 7,5 ») ; `eau_ml_h` (ou rien), `glucides`, `consigne`. Rien d'inventé ni calculé : les chiffres du texte. Un ancien résumé (ravitaillements et arrivée seulement) est refait au premier toucher de « Mode course » ; en secours (pas de réseau, plafond atteint), il s'affiche lu en tronçons d'un passage au suivant, sans allure. Sans aucun tronçon : « Pas de tronçon trouvé dans ta stratégie : refais-la ou complète-la. ».
+**Résumé** (rendu par l'IA, vérifié par la fonction ; en tronçons depuis le 20 déc. 2026) : jusqu'à 15 tronçons `{ du_km, au_km, temps_s (passage cumulé visé à la fin du tronçon, en secondes, ou rien), allure (« 5:00 », « 5:30/4:50 », « marche », 10 caractères au plus, ou vide) }`, tels que le texte de la stratégie les découpe (ses blocs « ## Montée · km 2,9 à 7,5 ») ; `eau_ml_h` (ou rien), `glucides`, `consigne`. Rien d'inventé ni calculé : les chiffres du texte. **Le texte fait foi** : à l'affichage, chaque bloc « ## … · km A à B » du texte redonne son passage visé (« passage visé : 1:56:40 ») et son allure (« 6:50 par km », « 5:30 à 6:00 par km »), qui remplacent ceux du résumé ; une allure absente du texte (« garde l'effort ») se déduit des deux passages (durée ÷ distance) et s'affiche précédée de « ≈ » (« ≈6:50 »). Un ancien résumé (ravitaillements et arrivée seulement) est refait au premier toucher de « Mode course » ; en secours (pas de réseau, plafond atteint), il s'affiche lu en tronçons d'un passage au suivant, sans allure. Sans aucun tronçon : « Pas de tronçon trouvé dans ta stratégie : refais-la ou complète-la. ».
 
 **L'écran** (plein écran, toujours en **Blanc et orange**, lisible en plein soleil, quel que soit le thème ; l'écran du téléphone reste allumé tant qu'il est ouvert). **Sobre** (20 déc. 2026) : les éléments du site, le chrono seul en grands chiffres, la ligne en cours seule en Accent ; tous les tronçons visibles, sans défilement :
 
@@ -794,6 +794,7 @@ Trail des Gorges a aussi : rôle dans la préparation « Répétition générale
 Mode course (§ 3.11), Trail du Lac (15 nov. 2026, 9 h) avec une stratégie, ravitaillements km 7,5 et 15,5 ; fonction simulée qui rend 6 tronçons : 0 → 2,9 (14:30, 5:00), 2,9 → 7,5 (55:54, 9:00), 7,5 → 12,1 (1:21:58, 5:40), 12,1 → 15,5 (1:38:25, 4:50), 15,5 → 16,9 (1:45:27, 5:30/4:50), 16,9 → 17,9 (1:54:27, marche) ; 500 ml/h, « 30 g toutes les 30 min », « Marche dès que la pente dépasse 15 % » :
 
 - Sans résumé (390 px) : « Mode course » à droite du titre de la stratégie, ni carte ni aperçu, texte complet replié ; touché : l'écran s'ouvre aussitôt sur « Préparation du mode course… » (avec la croix), le texte part en mode `resume`, puis les six tronçons s'affichent ; le résumé est rangé avec son empreinte, sans « OK » ; un second toucher l'ouvre sans nouvel appel.
+- Le texte fait foi (390 px) : trois blocs, résumé avec un passage faux (1:23:20 au lieu de 1:29:20) et une allure vide : « 1|0 → 3|21:00|7:00 », « 2|3 → 7|48:20|≈6:50 », « 3|7 → 13|1:29:20|6:50 ».
 - Résumé à jour d'un seul tronçon : « Refaire » est un rond, une seule pastille ; l'écran s'ouvre sans appel, un tronçon, eau et glucides entiers.
 - Ordinateur (1280 px) : fenêtre de 390 px sur un fond assombri ; Échap la ferme avec son fond.
 - Résumé fait d'après un autre texte : au toucher, le résumé est refait (un appel).

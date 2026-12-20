@@ -108,7 +108,7 @@ Dans l'ordre :
 ### Mon profil et Préférences
 
 - [ ] **n° 7 · Changer son adresse e-mail** dans les Préférences (bloc Compte), avec confirmation envoyée à la nouvelle adresse · **À moi**.
-- [ ] **n° 40 · Licence ou PPS** : construit (Mon profil 0.18, § 3 ; Objectif 1.10, n° 76) ; coller `supabase/evolutions/065-licence-pps.sql`, puis essayer : Santé de Mon profil, Inscription d'une course pas inscrite · **À toi**.
+- [ ] **n° 40 · Licence ou PPS** : construit (Mon profil 0.18, § 3 ; Objectif, n° 76) ; coller `supabase/evolutions/065-licence-pps.sql`, puis essayer : Santé de Mon profil, Inscription d'une course pas inscrite · **À toi**.
 - [ ] **n° 8 · Refonte des Préférences** : s'inspirer d'Oleno et de Babelio ; plan de page d'abord · **À moi**.
 
 ### En un coup d'œil, menu et premiers pas
