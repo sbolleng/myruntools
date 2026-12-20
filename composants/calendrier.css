@@ -178,8 +178,8 @@
 
 @media (max-width: 600px) {
   .cal-cadre { --ligne: 1.25rem; padding: 0.8rem 0.6rem; } /* grille serrée : marges plus étroites que le cadre commun */
-  /* Barre du haut sur une ligne : le menu, puis « Plan » et « Aujourd'hui », boutons un peu resserrés. */
-  .cal-haut { flex-wrap: nowrap; gap: 0.5rem; }
+  /* Barre du haut sur une ligne : le menu, puis « Plan » et « Aujourd'hui », boutons un peu resserrés ; collante, elle couvre toute la largeur, comme le cadre bord à bord qui défile dessous. */
+  .cal-haut { flex-wrap: nowrap; gap: 0.5rem; margin-left: calc(var(--marge-page, 1.25rem) * -1); margin-right: calc(var(--marge-page, 1.25rem) * -1); padding-left: var(--marge-page, 1.25rem); padding-right: var(--marge-page, 1.25rem); }
   .cal-options { gap: 0.4rem; }
   .cal-haut .mrt-btn { padding: 0.45rem 0.75rem; }
   .cal-periode { gap: 0.3rem; }
