@@ -1,6 +1,6 @@
 # Mes stats · spécification fonctionnelle
 
-Version 0.14 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 5c : « Meilleurs temps » devient « Meilleurs tronçons » (le tronçon le plus rapide de chaque distance, dans une séance).
+Version 0.15 · 20 décembre 2026 · [Retour au sommaire](README.md) · L'import garde tous les sports (types de Strava), hors des chiffres de la page ; association dans le même groupe.
 
 ## 1. Rôle
 
@@ -157,7 +157,7 @@ Ni FC de repos ni FC max (elles servent aux zones et restent dans Mon profil) ; 
 │ Télécharger ou supprimer votre compte › Demander   │
 │ une archive ; Strava envoie un fichier ZIP.        │
 │ [Choisir le fichier ZIP]                           │
-│ (16) 6 activités : 5 nouvelles, 1 ignorée           │
+│ (16) 6 activités : 6 nouvelles                      │
 │                         [Annuler] (17) [Importer]  │
 └───────────────────────────────────────────────────┘
 ```
@@ -166,19 +166,19 @@ Ni FC de repos ni FC max (elles servent aux zones et restent dans Mon profil) ; 
 |---|---|---|
 | 15 | Feuille | Feuille commune, titre « Importer mes activités » ; aide en texte secondaire |
 | 16 | Bilan | Après lecture du fichier, avant tout enregistrement : nombre d'activités, nouvelles, déjà importées, ignorées ; barre d'avancement pendant la lecture |
-| 17 | Importer | Enregistre ; puis « 5 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier. », la feuille se ferme, la page se recalcule et l'analyse est refaite |
+| 17 | Importer | Enregistre ; puis « 6 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier. », la feuille se ferme, la page se recalcule et l'analyse est refaite |
 
 **Lecture**, dans le navigateur : le fichier ZIP n'est jamais envoyé ; seules les valeurs ci-dessous sont enregistrées.
 
 - `activities.csv` : une ligne par activité (identifiant, date et heure, nom, pratique, temps de déplacement, distance, D+, FC moyenne et maximale, cadence moyenne, nom du fichier de trace). Les en-têtes sont lus en anglais ou en français.
 - Les traces (`activities/`, FIT, GPX ou TCX, compressées ou non) : meilleurs temps (§ 3.1), et cadence quand la ligne n'en a pas.
 - Une cadence lue sous 120 est celle d'une seule jambe : elle est doublée.
-- **Pratiques** gardées : course, trail, tapis (course virtuelle), marche, randonnée ; toutes les autres (vélo, natation, renforcement…) sont **ignorées**.
+- **Tous les sports** sont gardés (20 déc. 2026), avec le type de séance de leur sport ([Connexion Strava](module-strava-specification.md), § 4 bis) : le type de l'activité se lit en anglais ou en français (nom de l'application Strava ou code, casse, accents et espaces ignorés) ; un type inconnu est **ignoré**. Pratiques : course, trail, tapis (course virtuelle), marche, randonnée ; **autre** pour tous les autres sports, qui restent **hors des chiffres de la page** (§ 3 à 5 : volume, allures, meilleurs tronçons, zones, analyse) et hors de l'IA.
 
 **Doublons et rattachement**
 
 - Une activité déjà importée (même identifiant) n'est pas reprise ; réimporter le même fichier ne change rien.
-- Chaque activité gardée devient une **séance hors plan**, faite, de type Course à pied, au libellé du nom de l'activité (100 caractères au plus), avec son réalisé. Elle s'affiche dans le Calendrier comme toute séance, et compte partout (Nutrition, Mes stats, En un coup d'œil) ; sa ligne discrète finit par « Strava ».
+- Chaque activité gardée devient une **séance hors plan**, faite, du type de son sport (Course à pied pour la course, le trail et le tapis), au libellé du nom de l'activité (100 caractères au plus ; nom générique d'un autre sport : « Vélo · 12,7 km », Connexion Strava, § 4 bis), avec son réalisé selon les mesures du type. Elle s'affiche dans le Calendrier comme toute séance, et compte partout (Nutrition, Mes stats, En un coup d'œil) ; sa ligne discrète finit par « Strava ».
 - Rien n'est rempli tout seul : le coureur **associe** la séance hors plan à la séance du plan (§ 6.1).
 
 ### 6.1 Associer une séance hors plan à une séance du plan
@@ -224,17 +224,17 @@ PETITE FEUILLE « ASSOCIER UNE SÉANCE »
 | 48 | Carte d'une séance hors plan importée | Bord gauche en pointillés, ni traits d'intensité, son nom ; ligne discrète « Strava · durée · distance · D+ » ; aucune question dessous |
 | 49 | Mention | « HORS PLAN » à la place de « FAITE » |
 | 50–51 | En-tête de la feuille | Type, jour, nom et détail de la séance du plan (inchangés) |
-| 52–53 | Ta séance sur Strava | Tuiles de choix : les séances hors plan importées, non associées, à **3 jours au plus** de la séance du plan ; la plus proche en date d'abord (puis la distance la plus proche du prévu), **déjà choisie** ; date, libellé, distance, durée. Aucune : la partie n'apparaît pas |
+| 52–53 | Ta séance sur Strava | Tuiles de choix : les séances hors plan importées, non associées, **du même groupe** que la séance du plan (Course à pied avec Course à pied ; Vélo avec les sports sur roues… : Connexion Strava, § 4 bis), à **3 jours au plus** de la séance du plan ; la plus proche en date d'abord (puis la distance la plus proche du prévu), **déjà choisie** ; date, libellé, distance, durée. Aucune : la partie n'apparaît pas |
 | 54 | Saisir à la main | Dernière tuile ; rend les champs du réalisé vides et modifiables |
 | 55–57 | Retour | Inchangé ; le réalisé (56) est celui de la séance Strava choisie, en lecture |
 | 58 | Enregistrer | Séance Strava choisie : elle est **associée** (règle ci-dessous), puis le retour s'enregistre et l'analyse de la séance part, **avec le réalisé reçu de Strava** ([Connexion Strava](module-strava-specification.md), § 7) |
 
 | 41 | Feuille « Associer une séance » | Petite feuille, pour associer après coup, depuis la fenêtre d'une séance du plan pas faite ([Préparation](module-preparation-specification.md), § 5.5, 25) : bouton secondaire « Associer » de l'encart « Ta séance sur Strava » (séance saisie à la main, séance Strava à 3 jours au plus), ou lien « Associer une séance » (séance Strava à 4 à 7 jours). Séance de l'IA : l'encart n'a pas de bouton, celui du bas devient « Associer et noter » (feuille « Effort et sensations », 52) |
 | 42 | Rappel | La séance du plan et sa date |
-| 43 | Liste | Tuiles de choix : les séances hors plan importées non associées des 7 jours avant et après la séance, la plus proche en date d'abord ; date et heure, libellé, distance, durée |
+| 43 | Liste | Tuiles de choix : les séances hors plan importées non associées, du même groupe, des 7 jours avant et après la séance, la plus proche en date d'abord ; date et heure, libellé, distance, durée |
 | 44 | Associer | Bouton principal, collé en bas, inactif tant que rien n'est choisi |
 
-**Associer** : la séance du plan devient faite et reçoit le réalisé (durée, distance, D+, FC), sauf si elle a déjà un réalisé saisi (la saisie l'emporte) ; l'activité lui est rattachée (cadence, meilleurs temps) ; un retour saisi sur la séance hors plan (effort, sensations, douleur, commentaire) passe sur elle ; la séance hors plan est **supprimée** (elle ne compte pas deux fois). « Associé. »
+**Associer** (même règle pour tous les sports, dans un même groupe) : la séance du plan devient faite, garde son type et son libellé, et reçoit le réalisé (durée, distance, D+, FC, selon les mesures de son type), sauf si elle a déjà un réalisé saisi (la saisie l'emporte) ; l'activité lui est rattachée (cadence, meilleurs temps) ; un retour saisi sur la séance hors plan (effort, sensations, douleur, commentaire) passe sur elle ; la séance hors plan est **supprimée** (elle ne compte pas deux fois). « Associé. »
 
 **Voir sur Strava ↗** : lien de la fenêtre d'une séance hors plan importée, vers l'activité sur strava.com.
 
@@ -267,8 +267,8 @@ Export fictif (`export-fictif.zip`, données fictives, traces à allure réguli�
 
 Résultats attendus :
 
-- **Import** : bilan « 6 activités : 5 nouvelles, 1 ignorée » ; après « Importer » : « 5 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier. » ; la séance du plan du 15 octobre n'est pas faite et n'est pas faite ; la séance hors plan porte « Strava » en tête et « Hors plan » ; cadences enregistrées 168, 164, 172, 170.
-- **Associer** (en cochant) : la séance du 15 octobre est faite, réalisé 12,0 km, 1:00:00, 60 m, FC 152 ; la séance hors plan du 15 octobre a disparu ; « Associer » de l'encart « Ta séance sur Strava » de la fenêtre d'une autre séance du plan (saisie à la main, 17 octobre) liste les séances hors plan des 7 jours autour. **Dissocier** : la séance hors plan revient, la séance du 15 octobre n'est plus faite. Second import du même fichier : « 6 activités : 0 nouvelle, 5 déjà importées, 1 ignorée », « Importer » grisé, rien d'écrit. Un fichier texte : « Ce fichier n'est pas un export Strava. »
+- **Import** : bilan « 6 activités : 6 nouvelles » ; après « Importer » : « 6 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier. » ; la séance du plan du 15 octobre n'est pas faite et n'est pas faite ; la séance hors plan porte « Strava » en tête et « Hors plan » ; cadences enregistrées 168, 164, 172, 170 ; A4 devient une séance hors plan Vélo (pratique « autre »), A5 une séance Randonnée ; volume, allures et meilleurs tronçons sont ceux d'avant cette version (A4 n'y compte pas).
+- **Associer** (en cochant) : la séance du 15 octobre est faite, réalisé 12,0 km, 1:00:00, 60 m, FC 152 ; la séance hors plan du 15 octobre a disparu ; « Associer » de l'encart « Ta séance sur Strava » de la fenêtre d'une autre séance du plan (saisie à la main, 17 octobre) liste les séances hors plan des 7 jours autour, du même groupe seulement (ni la randonnée du 10 octobre, ni le vélo du 3). **Dissocier** : la séance hors plan revient, la séance du 15 octobre n'est plus faite. Second import du même fichier : « 6 activités : 0 nouvelle, 6 déjà importées », « Importer » grisé, rien d'écrit. Un fichier texte : « Ce fichier n'est pas un export Strava. »
 - **Cocher** : séance du plan « Endurance » le 15 octobre et séance hors plan importée de 12 km le même jour : aucune question sous les cartes ; cocher la séance du plan ouvre la feuille avec « Ta séance sur Strava » (la séance du 15 choisie, « Saisir à la main » en dernier), distance réalisée 12 en lecture ; effort 4, Enregistrer : associée. Avec « Saisir à la main » : champs vides et modifiables, la séance Strava reste hors plan.
 - **Carte faite** : après Associer, « FAITE », puis « Course à pied · 01:01:00 · 10,2 km · 60 m D+ (prévu 01:00:00 · 10 km) » ; aucun texte barré.
 - **Association sans écraser** : avec un réalisé saisi (11,0 km) sur la séance du 15 octobre avant l'import, puis Associer : il reste à 11,0 km ; la cadence 170 lui est rattachée.
