@@ -193,10 +193,11 @@
       const plan = semainesDuPlan(ctx, prochaine, lundi);
       ctx.planVu = plan;
       if (!ctx.semaineVue || !plan.semaines.some(w => w.lundi === ctx.semaineVue)) ctx.semaineVue = plan.semaines.some(w => w.lundi === lundi) ? lundi : plan.semaines[0].lundi;
-      h += bandeauHtml(ctx, lundi, ps.alertes, o, filDuPlan(prochaine, plan, lundi)) + grapheHtml(plan, lundi, ctx.semaineVue) + detailHtml(plan, ctx.semaineVue, lundi);
+      h += bandeauHtml(ctx, lundi, ps.alertes, o, filDuPlan(prochaine, plan, lundi));
+      // Deux blocs (design.md, § 1 : un cadre par bloc) : l'Objectif et son fil, avec ses actions (✎, ⋯, + Préparatoire) ; puis le graphique et la semaine choisie.
+      const blocs = '<div class="ps-cadre ps-volet ps-volet-objectif">' + h + '</div><div class="ps-cadre ps-volet ps-volet-graphe">' + grapheHtml(plan, lundi, ctx.semaineVue) + detailHtml(plan, ctx.semaineVue, lundi) + '</div>';
       ctx.objectifVise = o;
-      if (!ctx.lectureSeule) h += '<p class="mrt-guide ps-guide-bas"><a class="mrt-lien" href="guide.html#saison">Comment MyRunTools construit ton plan</a></p>';
-      root.innerHTML = '<div class="ps-cadre ps-vue">' + h + '</div>';
+      root.innerHTML = '<div class="ps-vue">' + blocs + (ctx.lectureSeule ? '' : '<p class="mrt-guide ps-guide-bas"><a class="mrt-lien" href="guide.html#saison">Comment MyRunTools construit ton plan</a></p>') + '</div>';
       M.lancerCompteurs(); // compte à rebours commun à Ma saison (jours pleins jusqu'au départ)
       if (M.couperNoms) M.couperNoms();
       automatique(lundi);

@@ -197,6 +197,11 @@ html.mrt-fondu main { animation: mrt-fondu 0.2s ease-out; }
 @media (max-width: 600px) {
   body { font-size: 17px; }
   main { padding: 1.25rem; }
+  /* Cadres de bloc bord à bord sur téléphone (design.md, § 1) : ni bord latéral ni arrondi, un filet en haut et en bas ;
+     le contenu reste aligné sur la marge de la page. Les cartes d'une liste (courses de Ma saison, séances) gardent leur cadre. */
+  main :is(.card, .ac-bloc, .cal-cadre, .ps-cadre, .mp-cadre):not(:is(.card, .ac-bloc, .cal-cadre, .ps-cadre, .mp-cadre) *) {
+    margin-left: calc(var(--marge-page, 1.25rem) * -1); margin-right: calc(var(--marge-page, 1.25rem) * -1); border-left: 0; border-right: 0; border-radius: 0; }
+  main :is(.card, .ac-bloc, .ps-cadre, .mp-cadre):not(:is(.card, .ac-bloc, .cal-cadre, .ps-cadre, .mp-cadre) *) { padding-left: var(--marge-page, 1.25rem); padding-right: var(--marge-page, 1.25rem); }
   /* Téléphone : en-tête resserré, pour que la page commence dans le premier écran : « Cap sur » et le nom sur une ligne,
      sans le nom de l'application ni l'engrenage (il est dans la barre du menu) ; les quatre indicateurs sur une rangée, en petit ; puis le profil. */
   .mrt-header { padding: 1rem 0.8rem 0; }

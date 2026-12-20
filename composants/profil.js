@@ -424,7 +424,9 @@
     const donneesHtml = () => sectionRepliable('donnees', 'Mes données', '', ouvert.donnees, '<div class="mp-donnees"><p class="mp-vide">Toutes tes données dans un fichier, à garder ou à emporter ailleurs.</p>' +
       '<button type="button" class="mrt-btn" data-exporter>Exporter</button><p class="mp-donnees-msg" role="status"></p></div>');
     const dessiner = () => {
-      el.innerHTML = '<div class="mp-cadre">' + stravaHtml() + listeHtml(etat, ouvert) + materielHtml() + donneesHtml() + '</div>';
+      // Un cadre par bloc, jamais un cadre dans un cadre (design.md, § 1) : Strava, puis les rubriques du coureur.
+      const st = stravaHtml();
+      el.innerHTML = (st ? '<div class="mp-cadre mp-bloc-strava">' + st + '</div>' : '') + '<div class="mp-cadre">' + listeHtml(etat, ouvert) + materielHtml() + donneesHtml() + '</div>';
       if (window.mrtLogistique) window.mrtLogistique.materiel(el.querySelector('.mp-materiel'), n => {
         compteMateriel = !n ? 'Aucun équipement' : n + (n > 1 ? ' équipements' : ' équipement');
         const z = el.querySelector('[data-mm-compte]'); if (z) z.textContent = compteMateriel;

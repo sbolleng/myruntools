@@ -308,7 +308,7 @@
     }
     function vueSemaine() {
       const phases = phasesVisibles(), plans = phases ? planSaison(ctx) : null;
-      let h = haut('semaines') + '<div class="cal-sep"></div>' + legende(phases) +
+      let h = haut('semaines') + legende(phases) +
         '<button type="button" class="mrt-lien cal-passees" data-passees>' + window.mrtIcone.haut + 'Afficher les semaines passées</button>' +
         // Rien du tout (compte neuf) : une phrase pour dire quoi faire.
         (!ctx.lectureSeule && !(ctx.seances || []).length && !(ctx.courses || []).length ? '<p class="cal-vide">Touche « + » sur un jour pour ajouter une séance ; tes courses s\'y ajoutent d\'elles-mêmes.</p>' : '');
@@ -338,7 +338,9 @@
         if (liste.cle !== vue.lundi) { liste.cle = vue.lundi; liste.debut = vue.lundi; liste.nb = 3; }
         h = vueSemaine();
       }
-      root.innerHTML = '<div class="cal-cadre cal-vue-' + vue.v + '">' + h + '</div>';
+      // Barre de la page hors cadre (design.md, § 1 : un bouton à côté de ce qu'il modifie) : elle agit sur tout le Calendrier.
+      const fin = h.indexOf('</div></div>', h.indexOf('data-auj')) + 12;
+      root.innerHTML = h.slice(0, fin) + '<div class="cal-cadre cal-vue-' + vue.v + '">' + h.slice(fin) + '</div>';
       // Semaine : quand le bas de la liste approche de l'écran, deux semaines de plus.
       if (observateur) { observateur.disconnect(); const f = root.querySelector('.cal-fin'); if (f) observateur.observe(f); }
       const change = vueDessinee !== null && vueDessinee !== vue.v;

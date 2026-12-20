@@ -1,6 +1,9 @@
 /* ===== Mon profil (profil.js) : la page, la feuille et sa liste =====
    docs/module-profil-specification.md ; design : docs/design.md, § 10. Partagée par Mon profil, Mon plan et Nutrition. */
 .mp-cadre { padding: var(--pad-cadre); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.mp-bloc-strava { margin-bottom: 1rem; }
+.mp-bloc-strava .ps-groupe-l { background: none; } /* le bloc Strava est son propre cadre : pas de fond dans le fond */
+.mp-bloc-strava .st-strava { padding: 0; }
 .mp-vide { font-size: var(--t-texte); color: var(--muted); }
 /* Page : sections repliables (titre de section, chevron commun à gauche, compte ou résumé à droite) ; repliées, elles sont plus basses. */
 .mp-sec { padding: 1rem 0; }
@@ -62,3 +65,4 @@
 /* Deux liens en haut de Mon profil (audit, lot 5b) : sauter à Le coureur ou aux Réglages. */
 .mp-ancres { display: flex; gap: 1.25rem; margin-bottom: 1.25rem; }
 #le-coureur { scroll-margin-top: 4rem; }
+.mp-bloc-strava > .mrt-section { padding: 0; border-top: 0; }
