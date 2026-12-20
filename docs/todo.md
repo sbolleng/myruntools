@@ -97,7 +97,7 @@ Dans l'ordre :
 - [ ] **n° 34 · Connexion Strava** · [Connexion Strava](module-strava-specification.md)
   - **Essai réel de « Déconnecter »** (Mon profil, menu « Plus » de Strava) · **À toi** : les séances reçues de Strava sont effacées, le réalisé des séances associées disparaît, les séances saisies à la main restent intactes ; puis se reconnecter.
   - Au-delà de 10 coureurs connectés : faire valider l'application par Strava (voir Points de vigilance).
-- [ ] **n° 37 · Importer les autres séances de Strava** (renforcement, vélo, natation…), aujourd'hui ignorées · **À toi** (cadrer : quels types, et où les montrer : Mon plan, calendrier, Mes stats ? lien avec les n° 1 et 13).
+- [ ] **n° 37 · Importer les autres séances de Strava** (renforcement, vélo, natation…), aujourd'hui ignorées · **En cours** (quels types, et où les montrer : Mon plan, calendrier, Mes stats ? lien avec les n° 1 et 13).
 
 ### Mon profil et Préférences
 
@@ -126,7 +126,6 @@ Dans l'ordre :
   - Plus tard : alerte par e-mail à l'administrateur quand l'IA est en panne ; abonnement.
 - [ ] **n° 35 · Dire que MyRunTools est en version bêta** · **À toi** (décider) : les endroits (connexion et « Créer un compte », pied de page, mentions légales, En un coup d'œil, vidéo), la forme (mention « Bêta » ou phrase courte), le contenu (fonctions en évolution, données gardées, comment signaler un défaut, lien avec le n° 19). Plan de page d'abord ; le mot entre au glossaire.
 - [ ] **n° 33 · Vidéo de présentation, puis diffusion** (après le n° 32) · **À toi** (décider) : la publier sur LinkedIn, le site et Strava ; faire connaître le site (lien dans chaque publication, page d'accueil publique ?). Avant toute production : durée, écrans montrés, sous-titres, à confirmer ; compte d'essai et données fictives seulement.
-- [ ] **n° 38 · Pages en plein écran sur téléphone** (calendrier, nutrition…) : faut-il le faire, et pour quelles pages ? · **À toi** (décider), puis plan de page.
 - [ ] **n° 19 · Bouton « Laisser un avis »** : un message à l'adresse contact@ du site ; place et forme (lien e-mail ou formulaire) · **À toi** (décider).
 
 ## Idées de modules
