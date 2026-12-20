@@ -12,7 +12,7 @@ Dans l'ordre :
 
 1. n° 39 · Mon plan : construction des séances et Me maintenir en forme : construit ; coller l'évolution 064 et la fonction `proposer-seances`, puis essayer en réel · **À toi**
 2. n° 37 · Strava, tous les sports : spécification validée, construction · **À moi**
-3. n° 40 · Licence ou PPS : construit ; coller l'évolution 065, puis essayer · **À toi**
+3. n° 40 · Licence ou PPS : construit, évolution 065 collée ; essayer en réel · **À toi**
 4. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
 5. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
 6. n° 35 puis n° 33 · version bêta, puis vidéo de présentation · **À toi** (décider)
@@ -108,7 +108,7 @@ Dans l'ordre :
 ### Mon profil et Préférences
 
 - [ ] **n° 7 · Changer son adresse e-mail** dans les Préférences (bloc Compte), avec confirmation envoyée à la nouvelle adresse · **À moi**.
-- [ ] **n° 40 · Licence ou PPS** : construit (Mon profil 0.18, § 3 ; Objectif, n° 76) ; coller `supabase/evolutions/065-licence-pps.sql`, puis essayer : Santé de Mon profil, Inscription d'une course pas inscrite · **À toi**.
+- [ ] **n° 40 · Licence ou PPS** : construit (Mon profil 0.18, § 3 ; Objectif, n° 76), évolution 065 collée le 20 déc. ; essayer : Santé de Mon profil, Inscription d'une course pas inscrite · **À toi**.
 - [ ] **n° 8 · Refonte des Préférences** : s'inspirer d'Oleno et de Babelio ; plan de page d'abord · **À moi**.
 
 ### En un coup d'œil, menu et premiers pas
