@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.39 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 6b : Mon plan construit selon le § 5.1 bis (fil du plan, graphique de la sortie longue faite et prévue, détail d'une semaine, ✎ et ⋯) ; la frise et « Cette semaine » quittent la page.
+Version 3.40 · 20 décembre 2026 · [Retour au sommaire](README.md) · Mon plan : « + Préparatoire » en bouton principal, comme « + Course » ; un seul lien vers Mon calendrier (« Voir la semaine ») ; la sortie longue visée du fil du plan est celle d'avant l'affûtage.
 
 ## 1. Rôle
 
@@ -266,7 +266,6 @@ Téléphone : même ordre ; la frise montre 4 semaines à la fois.
          couleur = phase ; la semaine en cours en contour, qui se remplit au fil des jours
 (34) Semaine touchée (sous le graphique) : sa phase et à quoi elle sert, sa sortie longue
      (prévue, faite), son D+, ses séances de qualité ; lien vers cette semaine dans Mon calendrier
-(22) Mon calendrier ›
 (30) Comment MyRunTools construit ton plan
 ```
 
@@ -276,13 +275,13 @@ Téléphone : même ordre ; toutes les semaines de la préparation tiennent dans
 |---|---|---|
 | 1 | Carte de l'Objectif | Le nom (lien vers sa page) et le compte à rebours à droite ; dessous, la date, la distance et le D+ |
 | 31 | Place dans la préparation | « Semaine 6 sur 15 » (semaine en cours / semaines de la préparation) ; avant le début : « Début le lun. 4 janv. » |
-| 26, 27 | Courses de la préparation, + Préparatoire | Inchangés (§ 5.1) |
-| 9, 32 | Bandeau de MyRunTools | **La seule voix de la page.** En tête, le fil du plan en une phrase (32), tiré de la trajectoire (§ 4.1) : d'où l'on part (SL₀), la sortie longue visée (SLpic) et la semaine où elle est atteinte, puis l'affûtage. Après une revue (§ 6), la phrase dit ce qui a changé et pourquoi. Dessous, les alertes et la préparatoire conseillée, comme aujourd'hui |
+| 26, 27 | Courses de la préparation, + Préparatoire | Les courses inchangées (§ 5.1) ; « + Préparatoire » en bouton principal, comme « + Course » de Ma saison (seul bouton principal de la page) |
+| 9, 32 | Bandeau de MyRunTools | **La seule voix de la page.** En tête, le fil du plan en une phrase (32), tiré de la trajectoire (§ 4.1) : d'où l'on part (SL₀), la sortie longue visée (la plus haute des semaines de charge, hors semaines d'une course, la dernière fois qu'elle est atteinte : juste avant l'affûtage) et sa semaine, puis l'affûtage. Après une revue (§ 6), la phrase dit ce qui a changé et pourquoi. Dessous, les alertes et la préparatoire conseillée, comme aujourd'hui |
 | 3, 33 | Graphique de la sortie longue | Remplace la frise : du début de la préparation à l'Objectif, une barre par semaine. Hauteur : la sortie longue de la trajectoire (prévue, en contour) et celle faite (en plein : la plus longue séance ou course faite de la semaine). Couleur : la phase. Repères : « aujourd'hui » (filet pointillé) et le jour J (▲, avec les courses de la saison) ; échelle en km à gauche, discrète |
 | 34 | Détail d'une semaine | Au toucher d'une barre (la semaine en cours d'office) : la phase et sa raison en une ligne (ci-dessous), la sortie longue prévue et faite, son D+, les séances de qualité prévues ; lien « Voir la semaine › » vers Mon calendrier |
 | 35 | Régler les phases | Rond ✎ : la fenêtre « Régler les phases » (§ 5.3), ex-« Personnaliser » du menu 25 |
 | 36 | Autres actions | Rond ⋯ : un petit menu, « Changer d'Objectif » et « Exporter » (29) ; sur le site partagé, Exporter seul |
-| 22, 30 | Mon calendrier, Guide | Le lien vers Mon calendrier (semaine en cours) ; le lien du Guide, inchangé |
+| 30 | Guide | Le lien du Guide, inchangé. Le lien vers Mon calendrier (22) est retiré : « Voir la semaine » du détail (34, la semaine en cours d'office) en tient lieu |
 
 **Raison de chaque phase** :
 

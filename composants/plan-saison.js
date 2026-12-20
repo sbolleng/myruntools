@@ -57,12 +57,15 @@
   // (32) Le fil du plan en une phrase : d'où l'on part, la sortie longue visée et sa semaine, puis l'affûtage.
   function filDuPlan(sx, plan, lundi) {
     const slPic = plan.depart.slPic, ws = plan.semaines, charge = w => w.phase === 'base' || w.phase === 'developpement';
-    const pic = ws.find(w => charge(w) && w.prevue >= slPic) || ws.filter(charge).sort((a, b) => b.prevue - a.prevue)[0];
+    // La sortie longue visée : le plus haut des semaines de charge (hors semaines d'une course), la dernière fois qu'il est atteint (juste avant l'affûtage).
+    const charges = ws.filter(w => charge(w) && !w.courses.some(c => roleDe(c) === 'preparatoire' || roleDe(c) === 'plaisir')), haut = Math.max(0, ...charges.map(w => w.prevue)), pic = charges.filter(w => w.prevue >= haut).pop();
+    void slPic;
     let aff = 0; for (let i = ws.length - 1; i >= 0 && ws[i].phase === 'affutage'; i--) aff++;
     const fin = aff ? ', puis ' + (aff > 1 ? aff + ' semaines plus légères' : 'une semaine plus légère') + ' pour arriver frais' : '';
     if (!pic) return '';
-    if (pic.lundi < lundi) return 'Sortie longue visée (' + km(pic.prevue) + ') : semaine du ' + jourMois(pic.lundi) + (aff ? '. Place à l\'affûtage' + fin.replace(', puis', ' :') : '') + '.';
-    return (sx.premier < lundi ? 'Tu es parti de ' : 'Tu pars de ') + km(plan.depart.sl0) + ' en sortie longue ; objectif ' + km(pic.prevue) + ' la semaine du ' + jourMois(pic.lundi) + fin + '.';
+    const fini = s => s.replace(/\.*$/, '.'); // « 30 nov. » en fin de phrase : un seul point
+    if (pic.lundi < lundi) return fini('Sortie longue visée (' + km(pic.prevue) + ') : semaine du ' + jourMois(pic.lundi) + (aff ? '. Place à l\'affûtage' + fin.replace(', puis', ' :') : ''));
+    return fini((sx.premier < lundi ? 'Tu es parti de ' : 'Tu pars de ') + km(plan.depart.sl0) + ' en sortie longue ; objectif ' + km(pic.prevue) + ' la semaine du ' + jourMois(pic.lundi) + fin);
   }
   // (3, 33) Le graphique de la sortie longue : une barre par semaine, prévue en contour, faite en plein, à la couleur de sa phase ;
   // la semaine en cours repérée ; un toucher montre le détail de la semaine (34).
@@ -182,7 +185,7 @@
         '</div>' +
         // Barre d'outils commune (audit, lot 2c) : (25) Réglages du plan à gauche, (6) « + Préparatoire » à droite.
         '<div class="ps-outils"><span class="ps-ronds">' + reglages + '</span>' +
-        (ctx.lectureSeule ? '' : '<button type="button" class="mrt-btn ps-sc-plus" data-prepa title="Ajouter une course Préparatoire" aria-label="Ajouter une course Préparatoire">' + window.mrtIcone.plus + 'Préparatoire</button>') + '</div></div>';
+        (ctx.lectureSeule ? '' : '<button type="button" class="mrt-btn is-principal ps-sc-plus" data-prepa title="Ajouter une course Préparatoire" aria-label="Ajouter une course Préparatoire">' + window.mrtIcone.plus + 'Préparatoire</button>') + '</div></div>';
       let h = '<section class="ob-carte sans-cpt ps-objectif">' +
         '<h2 class="ps-titre"><a href="' + lien(o) + '">' + M.nomHtml(o) + '</a></h2><span class="ps-droite">' + M.compteurHtml(o, true) + '</span><p class="ps-sous">' + esc(infos) + '</p>' +
         '<p class="ps-place">' + (lundi < prochaine.premier ? 'Début le ' + esc(P.longue(prochaine.premier)) : 'Semaine ' + (prochaine.semaines.findIndex(w => w.lundi === lundi) + 1) + ' sur ' + n) + '</p>' +
@@ -192,8 +195,6 @@
       if (!ctx.semaineVue || !plan.semaines.some(w => w.lundi === ctx.semaineVue)) ctx.semaineVue = plan.semaines.some(w => w.lundi === lundi) ? lundi : plan.semaines[0].lundi;
       h += bandeauHtml(ctx, lundi, ps.alertes, o, filDuPlan(prochaine, plan, lundi)) + grapheHtml(plan, lundi, ctx.semaineVue) + detailHtml(plan, ctx.semaineVue, lundi);
       ctx.objectifVise = o;
-      // (22) Mon calendrier : la semaine en cours (ce que l'on fait cette semaine, c'est son rôle ; audit, lot 6b).
-      h += '<p class="ps-vers-cal-l"><a class="mrt-lien ps-vers-cal" href="calendrier.html#semaines=' + lundi + '">Mon calendrier' + window.mrtIcone.droite + '</a></p>';
       if (!ctx.lectureSeule) h += '<p class="mrt-guide ps-guide-bas"><a class="mrt-lien" href="guide.html#saison">Comment MyRunTools construit ton plan</a></p>';
       root.innerHTML = '<div class="ps-cadre ps-vue">' + h + '</div>';
       M.lancerCompteurs(); // compte à rebours commun à Ma saison (jours pleins jusqu'au départ)
