@@ -313,6 +313,21 @@ module.exports = {
       'plafond atteint, ancien résumé (ravitaillements seuls) : il s\'ouvre quand même, lu en tronçons d\'un passage au suivant'));
     await ctx.close();
 
+    // 3 bis. Le texte fait foi : un passage mal repris par le résumé est remplacé par celui du bloc (« passage visé : 1:56:40 ») ; une allure absente
+    //    du texte se déduit des deux passages, précédée de « ≈ ».
+    const foi = JSON.parse(JSON.stringify(db)), lacF = foi.courses.find(c => c.id === id(1));
+    lacF.strategie = '## Bilan\n- Objectif.\n\n## Départ · km 0 à 3\n- Plat ; passage visé : 21:00.\n- Pars à 7:00 par km.\n\n## Vallonné · km 3 à 7\n- Passage visé : 48:20.\n- Garde l\'effort.\n\n' +
+      '## Milieu · km 7 à 13\n- Passage visé : 1:29:20.\n- Tiens 6:50 par km.';
+    lacF.ravitaillements_km = [];
+    lacF.strategie_course = { source: emp(lacF.strategie), troncons: [{ du_km: 0, au_km: 3, temps_s: 1260, allure: '7:00' }, { du_km: 3, au_km: 7, temps_s: 2900, allure: '' },
+      { du_km: 7, au_km: 13, temps_s: 5000, allure: '6:50' }], eau_ml_h: null, glucides: '', consigne: '' };
+    ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(1), 390, foi, {}, quand('2026-11-14T18:00:00+01:00')));
+    await p.waitForSelector('[data-st="mode-course"]'); await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-troncon');
+    pb.push(egal(['1|0 → 3|21:00|7:00', '2|3 → 7|48:20|≈6:50', '3|7 → 13|1:29:20|6:50'],
+      await p.evaluate(() => [...document.querySelectorAll('.mco-troncon')].map(l => [...l.children].map(x => x.textContent.trim()).join('|'))),
+      'le texte fait foi : passage repris du bloc, allure absente déduite des passages (≈)'));
+    await ctx.close();
+
     // 4. Le jour de la course, En un coup d'œil : « C'est aujourd'hui » porte le mode course dans la carte, sans bouton ; « Plein écran » ouvre l'écran.
     const jourJ = JSON.parse(JSON.stringify(db)); jourJ.courses.find(c => c.id === id(1)).strategie_course = Object.assign({ source: 'autre' }, RESUME);
     ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'index.html', 1200, jourJ, { 'mrt-jourj': id(1) + '|2026-11-15' }, quand('2026-11-15T10:27:15+01:00')));
