@@ -1,8 +1,8 @@
 # À faire
 
-Version 2.1 · 20 décembre 2026 · [Retour au sommaire](README.md) · n° 39 : construction des séances et Me maintenir en forme.
+Version 2.2 · 20 décembre 2026 · [Retour au sommaire](README.md) · n° 40 : licence ou passe PPS, spécifiés.
 
-Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 40). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
+Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 41). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
 **Qui agit** : **À toi** (un essai, un choix, une information à me donner) · **À moi** (à construire ou à écrire) · **En attente** (d'un fichier, d'un tiers, de l'usage).
 
@@ -102,6 +102,7 @@ Dans l'ordre :
 ### Mon profil et Préférences
 
 - [ ] **n° 7 · Changer son adresse e-mail** dans les Préférences (bloc Compte), avec confirmation envoyée à la nouvelle adresse · **À moi**.
+- [ ] **n° 40 · Licence ou PPS** : spécifié (Mon profil 0.18, § 3 ; Objectif 1.8, n° 76) ; à construire : évolution 065 (`licence_type`, `licence_numero`), question de Santé, ligne de l'Inscription, contrôles des deux groupes · **À moi**.
 - [ ] **n° 8 · Refonte des Préférences** : s'inspirer d'Oleno et de Babelio ; plan de page d'abord · **À moi**.
 
 ### En un coup d'œil, menu et premiers pas
