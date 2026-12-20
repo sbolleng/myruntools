@@ -85,7 +85,7 @@ En bref, dans l'ordre (« En ce moment » de la [todo](todo.md), même numéro ;
 
 39. **Mon plan : construction des séances et Me maintenir en forme** : construit ; à toi : coller l'évolution 064 et la fonction `proposer-seances`, puis essayer en réel.
 37. **Strava, tous les sports** : spécification validée (Strava 0.9) ; à moi : la construction, puis les MET des nouveaux types ; à toi : confirmer quelques codes Strava.
-40. **Licence ou passe PPS** : construit ; à toi : coller l'évolution 065, puis essayer (Mon profil, Santé ; Inscription d'une course pas inscrite).
+40. **Licence ou passe PPS** : construit, évolution 065 collée ; à toi : essayer (Mon profil, Santé ; Inscription d'une course pas inscrite).
 34. **Connexion Strava** : essai réel de « Déconnecter » (à toi).
 22. **Priorité : Mon plan et la fréquence cardiaque** : lier l'intensité du plan aux zones cardiaques (FC max, FC de repos).
 35. **Version bêta**, puis **33. vidéo de présentation** : endroits, forme et texte à décider (à toi).
