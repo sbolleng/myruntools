@@ -102,7 +102,7 @@ Dans l'ordre :
 ### Mon profil et Préférences
 
 - [ ] **n° 7 · Changer son adresse e-mail** dans les Préférences (bloc Compte), avec confirmation envoyée à la nouvelle adresse · **À moi**.
-- [ ] **n° 40 · Licence ou PPS** : spécifié (Mon profil 0.18, § 3 ; Objectif 1.8, n° 76) ; à construire : évolution 065 (`licence_type`, `licence_numero`), question de Santé, ligne de l'Inscription, contrôles des deux groupes · **À moi**.
+- [ ] **n° 40 · Licence ou PPS** : spécifié (Mon profil 0.18, § 3 ; Objectif 1.9, n° 76) ; à construire : évolution 065 (`licence_type`, `licence_numero`), question de Santé, ligne de l'Inscription, contrôles des deux groupes · **À moi**.
 - [ ] **n° 8 · Refonte des Préférences** : s'inspirer d'Oleno et de Babelio ; plan de page d'abord · **À moi**.
 
 ### En un coup d'œil, menu et premiers pas
