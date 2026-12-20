@@ -1,6 +1,6 @@
 # Design
 
-Version 0.77 · 20 décembre 2026 · [Retour au sommaire](README.md) · Cadres : un bouton à côté de ce qu'il modifie, un cadre par bloc, cadres bord à bord sur téléphone.
+Version 0.78 · 20 décembre 2026 · [Retour au sommaire](README.md) · Glossaire : Seuil (pas « tempo »), Me maintenir en forme et distance d'entretien.
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -299,6 +299,8 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Texte libre d'une course : pourquoi on la court | **Pourquoi cette course** | Rôle dans la préparation |
 | Légende des points du graphique de Ma saison | **Course** (point plein), **Option** (point vide), **Objectif** (losange) | Course de préparation, Course en option |
 | Section du ressenti d'une séance faite | **Ressenti** | Retour sur la séance, « à noter » |
+| Séance soutenue au seuil, en continu ou en blocs | **Seuil** ; l'allure de la course visée est un détail du libellé (« allure semi », « allure marathon »), pas un type | Tempo, allure spécifique (comme type) |
+| Plan sans Objectif | **Me maintenir en forme** (choix du parcours) ; ses semaines sont en phase **Entretien** ; **distance d'entretien** : Courte, Moyenne, Longue | Mode forme, maintien (à l'écran) |
 | Type de séance très facile entre deux séances dures | **Décrassage** (abrégé « Décras. ») ; la phase garde le nom **Récupération** | Récupération (pour une séance) |
 | Compte à rebours | « 138 j » (pages et profil de la saison) | J-138, « 311 jours » |
 | Dessin de la saison au bas de l'en-tête | **profil de la saison** | frise (réservée à Mon plan), ligne de temps |
