@@ -36,7 +36,7 @@ Une discussion par lot ; en ouvrir une nouvelle plutôt que de compacter une lon
 | --- | --- | --- |
 | [Spécification générale](specification-generale.md) | Structure commune, en-tête, menu, page de connexion, thèmes, modules, préférences utilisateur, partage en lecture seule, données, e-mail de connexion, mesures communes (km-effort, allure-effort) | Version 0.57 |
 | [Design](design.md) | Règles communes (un seul accent, capitales, cadres, boutons, pastilles, champ, fenêtres, titres repliables, confirmations, zones de toucher, formats), échelle de sept tailles, couleurs des thèmes, typographies, tailles et disposition de l'en-tête, de la page de connexion et du menu, formulaires, bandeau, barre du Palmarès, panneau des boutons | Version 0.78 |
-| [Modèle de données](modele-donnees.md) | Tables Supabase, champs, liens, règles d'accès, partage, ce qui est calculé | Version 0.28 |
+| [Modèle de données](modele-donnees.md) | Tables Supabase, champs, liens, règles d'accès, partage, ce qui est calculé | Version 0.29 |
 | [Module Objectif](module-objectif-specification.md) | Premier module : la saison (feuille de route des courses), page d'une course, comptes à rebours, difficulté, suivi en course, météo | Version 1.10 |
 | [Préférences](module-preferences-specification.md) | Thème, ton des textes, modules du menu et leur ordre, cap de l'en-tête, partage, compte | Version 1.19 |
 | [Module Palmarès](module-palmares-specification.md) | Courses courues : colonnes, types et formats, records, tri, filtres, regroupement par type, édition, téléphone, graphique de progression | Version 1.35 |
@@ -85,6 +85,7 @@ En bref, dans l'ordre (« En ce moment » de la [todo](todo.md), même numéro ;
 
 39. **Mon plan : construction des séances et Me maintenir en forme** : construit ; à toi : coller l'évolution 064 et la fonction `proposer-seances`, puis essayer en réel.
 37. **Strava, tous les sports** : spécification validée (Strava 0.9) ; à moi : la construction, puis les MET des nouveaux types ; à toi : confirmer quelques codes Strava.
+40. **Licence ou passe PPS** : construit ; à toi : coller l'évolution 065, puis essayer (Mon profil, Santé ; Inscription d'une course pas inscrite).
 34. **Connexion Strava** : essai réel de « Déconnecter » (à toi).
 22. **Priorité : Mon plan et la fréquence cardiaque** : lier l'intensité du plan aux zones cardiaques (FC max, FC de repos).
 35. **Version bêta**, puis **33. vidéo de présentation** : endroits, forme et texte à décider (à toi).

@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : règle des trois quarts dans la trajectoire, après le premier essai réel du n° 39 (Préparation 3.43). Avant : mode course sobre en tronçons (Objectif 1.10, § 3.11) ; spécification « Strava, tous les sports » (n° 37).
+- Dernier lot : licence ou passe PPS construits (Mon profil 0.18, Objectif, n° 40) ; évolution 065 à coller. Avant : règle des trois quarts (Préparation 3.43) ; mode course sobre (Objectif 1.10) ; spécification « Strava, tous les sports » (n° 37).
 - En suspens : MET des nouveaux types, codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : essai réel du n° 39 ; construction du n° 37 (spécification validée) ; FC et plan (n° 22).
+- Prochaine étape : essais réels des n° 39 et 40 ; construction du n° 37 (spécification validée) ; FC et plan (n° 22).
