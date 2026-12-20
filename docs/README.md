@@ -83,10 +83,9 @@ Chaque module suit le même cycle : spécification, validation, modèle de donn�
 
 En bref, dans l'ordre (« En ce moment » de la [todo](todo.md), même numéro ; le reste y est rangé par module, avec qui doit agir) :
 
-36. **Audit d'ergonomie** ([propositions](audit/propositions.md), [prompt pour le refaire](audit/prompt-audit.md), D1 à D10 validées) : lot 1 (retouches sûres) et trois noms tranchés, en ligne le 18 déc. ; lot 2 (composants communs, fenêtres, retour du navigateur, barres d'outils), en ligne le 19 déc. ; lot 3 (fiche d'une course, Inscription, tableaux qui défilent, états vides), en ligne le 19 déc. ; lot 4 (Mon plan allégé, Ma saison absorbe Les courses, Mon profil et Réglages réunis, menu), en ligne le 19 déc.
-32. **En un coup d'œil, Mon profil, fenêtre d'une séance** : retour de la testeuse (en attente).
 34. **Connexion Strava** : essai réel de « Déconnecter » (à toi).
 22. **Priorité : Mon plan et la fréquence cardiaque** : lier l'intensité du plan aux zones cardiaques (FC max, FC de repos).
 35. **Version bêta**, puis **33. vidéo de présentation** : endroits, forme et texte à décider (à toi).
+36. **Audit d'ergonomie** ([propositions](audit/propositions.md), [prompt pour le refaire](audit/prompt-audit.md), D1 à D10 validées) : lot 1 (retouches sûres) et trois noms tranchés, en ligne le 18 déc. ; lot 2 (composants communs, fenêtres, retour du navigateur, barres d'outils), en ligne le 19 déc. ; lot 3 (fiche d'une course, Inscription, tableaux qui défilent, états vides), en ligne le 19 déc. ; lot 4 (Mon plan allégé, Ma saison absorbe Les courses, Mon profil et Réglages réunis, menu), en ligne le 19 déc ; lots 5 et 6 (navigation, Réglages, fenêtre d'une séance, Ma saison, Mon plan) et cadres harmonisés, en ligne le 20 déc. À relancer une fois avant la bêta (à toi de décider).
 12. **Logistique** : à travailler et à tester (à toi).
 1. **Mon plan** : ajouter le renforcement.

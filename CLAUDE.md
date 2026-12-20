@@ -60,4 +60,4 @@ Spécification → validation → modèle de données si besoin → construction
 
 - Dernier lot : cadres harmonisés (bouton à côté de ce qu'il modifie, un cadre par bloc, bord à bord sur téléphone).
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
-- Prochaine étape : retour de la testeuse (n° 32) ; Strava (n° 34) ; FC et plan (n° 22).
+- Prochaine étape : Strava (n° 34) ; FC et plan (n° 22) ; audit à relancer avant la bêta (n° 36).
