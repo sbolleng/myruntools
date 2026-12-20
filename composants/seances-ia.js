@@ -51,7 +51,65 @@
   // Trajectoire (spécification, § 4.1) de la saison qui couvre une semaine ; null hors saison.
   function trajectoireDe(ctx, ps, l) {
     const x = P.phaseDe(ps, l);
-    return x && x.saison ? P.trajectoire(ctx, x.saison) : null;
+    return x && (x.saison || x.maintien) ? P.trajectoire(ctx, x.saison || x.maintien) : null;
+  }
+
+  // ----- Construction des séances (spécification Préparation, § 4.2) -----
+  // Famille de format : route courte, semi, marathon, trail court, trail long ; en maintien, celle de la distance d'entretien.
+  const FAMILLE = { route_5km: 'court', route_10km: 'court', route_20km: 'semi', route_semi: 'semi', route_marathon: 'marathon', route_100km: 'marathon', trail_court: 'trail_court', trail_long: 'trail_long', trail_ultra: 'trail_long' };
+  const familleDe = sx => (sx && sx.maintien ? sx.cfg.famille : FAMILLE[sx && sx.course && sx.course.format] || 'semi');
+  const SEANCES = {
+    base: { court: 'Endurance avec lignes droites ; une qualité courte : fartlek ou côtes courtes', semi: 'Endurance avec lignes droites ; une qualité courte : fartlek ou côtes courtes', marathon: 'Endurance avec lignes droites ; une qualité courte : fartlek ou côtes courtes', trail_court: 'Endurance avec lignes droites ; une qualité courte : côtes courtes', trail_long: 'Endurance avec lignes droites ; côtes courtes ; sortie longue en terrain varié' },
+    dev1: { court: 'Seuil ; Fractionné VMA', semi: 'Seuil ; Fractionné', marathon: 'Seuil ; sortie longue facile', trail_court: 'Côtes longues ; Seuil', trail_long: 'Côtes longues ; sortie longue avec D+' },
+    dev2: { court: 'Fractionné à allure 5 ou 10 km ; un Seuil court', semi: 'Seuil à allure semi ; Fractionné', marathon: 'Sortie longue avec blocs d\'allure marathon (elle compte alors comme séance de qualité) ; Seuil', trail_court: 'Côtes courtes ; Seuil en côte', trail_long: 'Sortie longue spécifique (D+, descentes, marche active en montée) ; Côtes longues' },
+    entretien: { court: 'alterner d\'une semaine à l\'autre : Fractionné, Seuil, Côtes', semi: 'alterner d\'une semaine à l\'autre : Seuil, Fractionné', marathon: 'alterner d\'une semaine à l\'autre : Seuil, sortie longue avec fin soutenue' }
+  };
+  // Nombre de séances modérées ou intenses par semaine : une avec 3 sorties ou moins, ou pour un Débutant ; deux sinon ;
+  // Base, Affûtage et Allègement : une (Expert : deux en Base).
+  function qualiteMax(pr, phase) {
+    pr = pr || {};
+    if ((pr.nb_sorties || 0) <= 3 || pr.niveau === 'debutant') return 1;
+    if (phase === 'affutage' || phase === 'deload' || phase === 'recuperation') return 1;
+    if (phase === 'base') return pr.niveau === 'expert' ? 2 : 1;
+    return 2;
+  }
+  // Doses de la semaine de charge k (1, 2, …) : départ et progression du § 4.2.
+  function doses(k, pr, trail) {
+    k = Math.max(1, k || 1);
+    const deb = (pr || {}).niveau === 'debutant', n = 5 + k - 1;
+    const cl = [[3, 3], [4, 3], [5, 3], [5, 4], [5, 5]][Math.min(4, k - 1)];
+    return { seuil_min: Math.min(trail ? 30 : 40, (deb ? 15 : 16) + 5 * (k - 1)),
+      vma: deb ? Math.min(12, 8 + k - 1) + ' x 1 min' : n <= 8 ? n + ' x 2 min' : n <= 12 ? (n - 4) + ' x 3 min' : '6 x 4 min',
+      cotes_courtes: Math.min(12, 6 + k - 1) + ' x ' + (6 + k - 1 > 12 ? '45 s' : '30 s'), cotes_longues: cl[0] + ' x ' + cl[1] + ' min',
+      lignes_droites: Math.min(8, 4 + k - 1) + ' x 20 s', allure_marathon_km: Math.min(16, 6 + 2 * (k - 1)) };
+  }
+  // Plafonds de la distance de travail d'une séance (km) : seuil et côtes 10 % du volume (3 km au moins), fractionné 8 % (2 km au moins, 10 km au plus).
+  const plafondTravail = (nom, vol) => (nom === 'Fractionné' ? Math.max(2, Math.min(10, 0.08 * vol)) : Math.max(3, 0.1 * vol));
+  const kmUn = v => String(Math.round(v * 10) / 10).replace('.', ',');
+  // Allures d'après le repère : seuil vers l'allure semi, VMA vers l'allure 5 km, course au temps visé ou estimé.
+  function allures(pr, sx) {
+    const a = km => P.tempsEstime(pr, km), o = sx && !sx.maintien ? sx.course : null, R = o ? Number(o.distance) || 0 : 0;
+    const t5 = a(5), tSemi = a(21.0975);
+    if (!t5) return null;
+    const course = o && String(o.format || '').startsWith('route') && R > 0 ? (Number(o.temps_vise_s) > 0 ? Number(o.temps_vise_s) : a(R)) : null;
+    return Object.assign({ seuil: P.allure(tSemi, 21.0975), vma: P.allure(t5, 5) }, course ? { course: P.allure(course, R), temps_vise: Number(o.temps_vise_s) > 0 ? temps(Number(o.temps_vise_s)) : null } : {});
+  }
+  // Ce que l'IA reçoit pour une semaine : la séance de qualité attendue, combien au plus, la dose du jour, les plafonds, les allures.
+  function construction(w, sx, pr) {
+    const fam = familleDe(sx), trail = fam.startsWith('trail') || (sx && sx.maintien && ['vallonne', 'montagne'].includes((pr || {}).terrain));
+    const cle = w.phase === 'developpement' ? (w.moitie === 2 ? 'dev2' : 'dev1') : w.phase;
+    let seances = cle === 'deload' ? 'une qualité, aux deux tiers de la dose de la semaine d\'avant'
+      : cle === 'affutage' ? (fam.startsWith('trail') ? 'côtes courtes, peu nombreuses' : 'une qualité courte : rappel d\'allure de course (3 à 5 x 1 km), au plus tard 3 jours avant la course')
+      : (SEANCES[cle] || {})[fam] || (SEANCES[cle] || {}).semi || null;
+    if (cle === 'dev1' && (pr || {}).niveau === 'debutant' && (fam === 'court' || fam === 'semi')) seances = 'fartlek ou côtes courtes ; Seuil en blocs courts (pas de Fractionné VMA)';
+    if (cle === 'entretien' && trail) seances += ' ; Côtes une semaine sur deux';
+    if (!seances) return null;
+    const d = doses(w.charge, pr, fam.startsWith('trail'));
+    return Object.assign({ seances_de_qualite: seances, qualite_max_par_semaine: qualiteMax(pr, w.phase),
+      doses_du_moment: 'seuil ' + d.seuil_min + ' min au total ; fractionné VMA ' + d.vma + ' ; côtes courtes ' + d.cotes_courtes + ' ; côtes longues ' + d.cotes_longues + ' ; lignes droites ' + d.lignes_droites +
+        (fam === 'marathon' && cle === 'dev2' ? ' ; blocs d\'allure marathon ' + d.allure_marathon_km + ' km au total' : ''),
+      plafonds_km_travail: w.volume > 0 ? 'Seuil et Côtes ' + kmUn(plafondTravail('Seuil', w.volume)) + ' km au plus ; Fractionné ' + kmUn(plafondTravail('Fractionné', w.volume)) + ' km au plus' : null },
+      sx && sx.maintien ? { maintien: 'Me maintenir en forme, distance ' + sx.cfg.nom.toLowerCase() + ' (' + sx.cfg.km + ') : garder l\'intensité, la sortie longue reste' } : {});
   }
   const kmTxt = v => Math.round(v * 10) / 10;
   // Ce qui part à l'IA passe par mrtPourIA (donnees.js ; docs/module-strava-specification.md, § 7).
@@ -68,14 +126,16 @@
         jours.push(Object.assign({ date: j, jour: NOMS_JOURS[parse(j).getDay()], possible: possibles(pr, j) }, rep.length ? { reperes: rep } : {}, cs.length ? { course: cs } : {}));
       }
       // Trajectoire de la semaine (§ 4.1) : les chiffres à suivre, vérifiés par les garde-fous.
-      const t = x && x.saison ? P.trajectoire(ctx, x.saison) : null, w = t && t.semaines.get(l);
+      const sxw = x && (x.saison || x.maintien), t = sxw ? P.trajectoire(ctx, sxw) : null, w = t && t.semaines.get(l);
       const traj = w ? Object.assign({ volume_km: kmTxt(w.volume), sortie_longue_km: kmTxt(w.sortieLongue) },
         w.sortieLongue > 0 ? { sortie_longue_dplus_m: w.dplus } : { sortie_longue: 'aucune' },
         w.course ? { note: 'la course de la semaine tient lieu de sortie longue : aucune autre sortie longue' } : {},
         // Une semaine avec des jours repères (récupération, allégés, repos) ne réclame pas de séance de qualité.
         w.qualite && !jours.some(j => j.reperes) ? { seances_de_qualite: w.phase === 'base' ? 'une, courte, d\'intensité modérée (côtes courtes ou fartlek)' : 'au moins une (intensité modérée ou intense)' + (w.phase === 'affutage' ? ', courte' : '') + (w.cotes ? ' ; une sur deux en côtes' : '') } : {},
-        w.phase === 'deload' && x.phase === 'affutage' ? { note: 'affûtage réglé hors fin de préparation : semaine allégée' } : {}) : null;
-      semaines.push(Object.assign({ lundi: l, phase: x ? NOM_PHASE[x.phase] : 'Entretien', semaine_de_saison: x && x.saison ? (x.saison.semaines.findIndex(w => w.lundi === l) + 1) + ' sur ' + x.saison.semaines.length : null, jours }, traj ? { trajectoire: traj } : {}));
+        w.phase === 'deload' && x.phase === 'affutage' ? { note: 'affûtage réglé hors fin de préparation : semaine allégée' } : {},
+        // Construction des séances (§ 4.2) : la séance attendue, la dose, les plafonds.
+        (c => (c ? { construction: c } : {}))(construction(w, sxw, pr))) : null;
+      semaines.push(Object.assign({ lundi: l, phase: x ? NOM_PHASE[x.phase] : 'Entretien', semaine_de_maintien: x && x.maintien ? x.n : undefined, semaine_de_saison: x && x.saison ? (x.saison.semaines.findIndex(w => w.lundi === l) + 1) + ' sur ' + x.saison.semaines.length : null, jours }, traj ? { trajectoire: traj } : {}));
     }
     const sx = ps.saisons.find(s => s.jourJ >= lundi);
     const historique = ctx.seances.filter(s => s.date >= addDays(lundi, -28) && s.date < lundi).sort((a, b) => (a.date < b.date ? -1 : 1))
@@ -86,7 +146,10 @@
     return {
       aujourd_hui: iso(new Date()), bloc: { debut: lundi, fin },
       objectif_de_saison: sx ? Object.assign({ date: sx.jourJ, format: sx.course.formatLibelle || sx.course.format, distance_km: Number(sx.course.distance) || null, dplus_m: Number(sx.course.dplus) || null },
-        (t => ({ sortie_longue_visee_km: t.slPic, plafond_sortie_longue_min: t.plafondMin }))(P.trajectoire(ctx, sx))) : null,
+        (t => ({ sortie_longue_visee_km: t.slPic, plafond_sortie_longue_min: t.plafondMin }))(P.trajectoire(ctx, sx)),
+        Number(sx.course.temps_vise_s) > 0 ? { temps_vise: temps(Number(sx.course.temps_vise_s)) } : {}) : null,
+      me_maintenir_en_forme: !sx && ps.maintien ? { distance: ps.maintien.cfg.nom + ' (' + ps.maintien.cfg.km + ')', sortie_longue_visee_km: ps.maintien.cfg.sl, plafond_sortie_longue_min: ps.maintien.cfg.plafond } : null,
+      allures: allures(pr, sx || ps.maintien),
       semaines,
       profil: {
         niveau: (window.mrtProfil && window.mrtProfil.libelleDe('niveau', pr.niveau)) || null, je_cours_depuis: LIBELLES.anciennete[pr.anciennete] || null,
@@ -97,7 +160,7 @@
         jour_sortie_longue: pr.jour_long ? nomJour(pr.jour_long) + ' de préférence' : 'peu importe',
         consigne_semaine: 'Au plus ' + (pr.nb_sorties || 0) + ' sorties de course par semaine, seulement les jours possibles pour courir ; au plus ' + (pr.nb_renfo || 0) +
           ' renforcements, seulement les jours possibles pour le renforcement ; course et renforcement peuvent tomber le même jour : adapte alors le volume.',
-        repere_allure: pr.allure_type === 'vma' ? 'VMA ' + pr.vma + ' km/h' : pr.allure_type === '10km' ? '10 km en ' + temps(pr.temps_10km_s) : pr.allure_type === 'semi' ? 'semi-marathon en ' + temps(pr.temps_semi_s) : pr.allure_type === 'marathon' ? 'marathon en ' + temps(pr.temps_marathon_s) : 'inconnu (rester prudent)',
+        repere_allure: pr.allure_type === 'vma' ? 'VMA ' + pr.vma + ' km/h' : pr.allure_type === '5km' ? '5 km en ' + temps(pr.temps_5km_s) : pr.allure_type === '10km' ? '10 km en ' + temps(pr.temps_10km_s) : pr.allure_type === 'semi' ? 'semi-marathon en ' + temps(pr.temps_semi_s) : pr.allure_type === 'marathon' ? 'marathon en ' + temps(pr.temps_marathon_s) : 'inconnu (rester prudent)',
         terrains: LIBELLES.terrain[pr.terrain] || null, niveau_renforcement: pr.renfo_niveau || null, fc_max: pr.fc_max == null ? null : pr.fc_max, points_fragiles: pr.fragiles || null
       },
       historique,
@@ -193,6 +256,23 @@
         if (M > 0 && d > P.HAUSSE * M + 0.25) err.push(quand + ' : sortie longue de ' + kmTxt(d) + ' km, plus de 110 % de la plus longue des 30 jours d\'avant (' + kmTxt(M) + ' km)');
       }
       if (w.qualite && !sem.some(intense)) err.push(quand + ' : au moins une séance d\'intensité modérée ou intense');
+    });
+    // Construction des séances (§ 4.2) : nombre de séances dures par semaine, jamais deux jours de suite, distance de travail.
+    lundis.forEach(l => {
+      const x = P.phaseDe(ps, l), max = qualiteMax(pr, x ? x.phase : 'entretien');
+      const n = seances.filter(y => lundiDe(String(y.date)) === l).concat(restent.filter(y => lundiDe(y.date) === l)).filter(intense).length;
+      if (n > max) err.push('semaine du ' + longue(l) + ' : ' + n + ' séances modérées ou intenses, ' + max + ' au plus');
+    });
+    const dures = [...new Set(seances.filter(y => /^\d{4}-\d\d-\d\d$/.test(String(y.date)) && intense(y)).map(y => y.date)
+      .concat(restent.filter(y => y.date >= addDays(lundi, -1) && y.date <= addDays(fin, 1) && intense(y)).map(y => y.date)))].sort();
+    dures.forEach((j, i) => { if (i && addDays(dures[i - 1], 1) === j && (j >= lundi || dures[i - 1] >= lundi)) err.push(longue(dures[i - 1]) + ' et ' + longue(j) + ' : deux séances modérées ou intenses de suite'); });
+    seances.forEach(y => {
+      const nomY = P.lireLibelle(y.libelle).nom, kt = Number(y.km_travail);
+      if (y.type !== 'run' || !['Seuil', 'Fractionné', 'Côtes'].includes(nomY) || !(kt > 0) || !/^\d{4}-\d\d-\d\d$/.test(String(y.date))) return;
+      const l = lundiDe(y.date), t = trajectoireDe(ctx, ps, l), w = t && t.semaines.get(l);
+      const vol = w && w.volume > 0 ? w.volume : seances.filter(z => lundiDe(String(z.date)) === l).reduce((a, z) => a + km(z), 0);
+      const max = plafondTravail(nomY, vol);
+      if (kt > max + 0.05) err.push(longue(y.date) + ' : ' + nomY + ' de ' + kmUn(kt) + ' km de travail, ' + kmUn(max) + ' km au plus (' + (nomY === 'Fractionné' ? '8' : '10') + ' % de ' + kmUn(vol) + ' km)');
     });
     return err;
   }
@@ -320,5 +400,5 @@
   const STATUTS = { brute: 'En attente', acceptee: 'Acceptée', abandonnee: 'Abandonnée', echec: 'Impossible à vérifier' };
   const historique = ctx => (ctx.propositions || []).filter(x => x.statut !== 'invalide' && !(x.statut === 'echec' && x.essai === 2)).sort((a, b) => (a.cree < b.cree ? 1 : -1));
 
-  window.mrtSeancesIA = { normaliser, analyser, readapter, historique, MOTIFS, STATUTS, PLAFOND, seancesDe, recommandationDe, contexte, gardeFous, restantes, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
+  window.mrtSeancesIA = { qualiteMax, doses, plafondTravail, construction, normaliser, analyser, readapter, historique, MOTIFS, STATUTS, PLAFOND, seancesDe, recommandationDe, contexte, gardeFous, restantes, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
 })();

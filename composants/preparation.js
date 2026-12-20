@@ -220,7 +220,35 @@
       if (r.role === 'preparatoire' && ecartJours(c.date, sx.jourJ) < mini) alertes.push({ type: 'prepa-proche', course: c, autre: sx.course, jours: ecartJours(c.date, sx.jourJ), conseillees: mini / 7 });
       if (c.date >= sx.premier && kmEffort(c) > kmEffort(sx.course)) alertes.push({ type: 'plus-longue', course: c, autre: sx.course });
     });
-    return { saisons, reperes, alertes, saisonDe };
+    const ps = { saisons, reperes, alertes, saisonDe };
+    ps.maintien = maintienDe(ctx, ps);
+    return ps;
+  }
+
+  // ----- Me maintenir en forme (spécification Préparation, § 2.1) -----
+  // Un plan sans Objectif : des semaines d'Entretien par cycles de 4 (3 de charge, 1 d'Allègement), comptés depuis le premier lundi
+  // du maintien ; ni les semaines d'une préparation, ni celles de la récupération d'un Objectif. Rend une « saison » de maintien
+  // (semaines de 4 semaines avant aujourd'hui à 16 semaines après), lue par phaseDe et la trajectoire ; null hors maintien.
+  const MAINTIEN = { courte: { sl: 10, plafond: 75, nom: 'Courte', km: '5 à 10 km', famille: 'court' },
+    moyenne: { sl: 16, plafond: 105, nom: 'Moyenne', km: '11 à 21 km', famille: 'semi' },
+    longue: { sl: 24, plafond: 150, nom: 'Longue', km: '22 à 42 km', famille: 'marathon' } };
+  const enMaintien = pr => !!pr && pr.plan_mode === 'forme' && !!MAINTIEN[pr.forme_distance];
+  function maintienDe(ctx, ps, aujourdhui) {
+    const pr = ctx.profil;
+    if (!enMaintien(pr)) return null;
+    const lundi = lundiDe(aujourdhui || iso(new Date())), debut = pr.forme_debut ? lundiDe(pr.forme_debut) : lundi;
+    const dansSaison = l => ps.saisons.some(x => l >= x.premier && l <= lundiDe(x.jourJ));
+    const enRecup = l => ps.reperes.some(r => r.role === 'objectif' && r.recupDebut <= addDays(l, 6) && r.recupFin >= l && l > r.course.date);
+    const semaines = [];
+    for (let l = addDays(lundi, -28) < debut ? debut : addDays(lundi, -28); l <= addDays(lundi, 7 * 16); l = addDays(l, 7)) {
+      if (dansSaison(l) || enRecup(l)) continue;
+      const i = Math.round((parse(l) - parse(debut)) / (7 * 86400000));
+      semaines.push({ lundi: l, n: i + 1, phase: i % 4 === 3 ? 'deload' : 'entretien' });
+    }
+    if (!semaines.length) return null;
+    const cfg = MAINTIEN[pr.forme_distance];
+    return { maintien: pr.forme_distance, cfg, debut, semaines, premier: semaines[0].lundi, jourJ: addDays(semaines[semaines.length - 1].lundi, 6),
+      course: { id: null, course: 'Me maintenir en forme', format: null, distance: null, dplus: null } };
   }
 
   // Phase d'une semaine dans le plan de saison : celle de sa saison ; hors saison, Récupération (la récupération d'un Objectif
@@ -232,6 +260,9 @@
     const recup = ps.reperes.find(r => r.role === 'objectif' && r.recupDebut <= dimanche && r.recupFin >= lundi && lundi > r.course.date);
     if (recup) return { phase: 'recuperation', saison: null, apres: recup.course };
     const suivante = ps.saisons.find(x => x.premier > lundi);
+    // Me maintenir en forme (§ 2.1) : Entretien ou Allègement selon le cycle ; après le dernier Objectif aussi.
+    const m = ps.maintien && ps.maintien.semaines.find(w => w.lundi === lundi);
+    if (m) return { phase: m.phase, n: m.n, saison: null, maintien: ps.maintien, vers: suivante || null };
     return suivante ? { phase: 'entretien', saison: null, vers: suivante } : null;
   }
 
@@ -259,8 +290,25 @@
   function vitesseEndurance(pr) {
     pr = pr || {};
     const v = (km, s, part) => (s > 0 ? km / (s / 3600) / part : null);
-    const vma = pr.allure_type === 'vma' ? Number(pr.vma) : pr.allure_type === '10km' ? v(10, pr.temps_10km_s, 0.9) : pr.allure_type === 'semi' ? v(21.0975, pr.temps_semi_s, 0.85) : pr.allure_type === 'marathon' ? v(42.195, pr.temps_marathon_s, 0.8) : null;
+    const vma = pr.allure_type === 'vma' ? Number(pr.vma) : pr.allure_type === '5km' ? v(5, pr.temps_5km_s, 0.95) : pr.allure_type === '10km' ? v(10, pr.temps_10km_s, 0.9) : pr.allure_type === 'semi' ? v(21.0975, pr.temps_semi_s, 0.85) : pr.allure_type === 'marathon' ? v(42.195, pr.temps_marathon_s, 0.8) : null;
     return vma > 0 ? vma * 0.65 : 8;
+  }
+  // VMA (km/h) tirée du repère d'allure (VMA, ou temps converti comme ci-dessus) ; null sans repère.
+  function vmaDe(pr) {
+    pr = pr || {};
+    const v = (km, s, part) => (s > 0 ? km / (s / 3600) / part : null);
+    const x = pr.allure_type === 'vma' ? Number(pr.vma) : pr.allure_type === '5km' ? v(5, pr.temps_5km_s, 0.95) : pr.allure_type === '10km' ? v(10, pr.temps_10km_s, 0.9) : pr.allure_type === 'semi' ? v(21.0975, pr.temps_semi_s, 0.85) : pr.allure_type === 'marathon' ? v(42.195, pr.temps_marathon_s, 0.8) : null;
+    return x > 0 ? x : null;
+  }
+  // Temps estimé (secondes) sur une distance (km), d'après le repère d'allure : Riegel (T₂ = T₁ × (D₂ ÷ D₁)^1,06) depuis un temps de course,
+  // ou la part de VMA tenue sur la distance (Mes stats, § 3.2) ; null sans repère.
+  const REPERE_KM = { '5km': [5, 'temps_5km_s'], '10km': [10, 'temps_10km_s'], semi: [21.0975, 'temps_semi_s'], marathon: [42.195, 'temps_marathon_s'] };
+  function tempsEstime(pr, km) {
+    pr = pr || {};
+    const r = REPERE_KM[pr.allure_type];
+    if (r && Number(pr[r[1]]) > 0) return Math.round(Number(pr[r[1]]) * Math.pow(km / r[0], 1.06));
+    if (pr.allure_type === 'vma' && Number(pr.vma) > 0) { const part = km <= 5 ? 0.95 : km <= 10 ? 0.9 : km <= 21.1 ? 0.85 : 0.8; return Math.round(km / (Number(pr.vma) * part) * 3600); }
+    return null;
   }
   // Distance de course d'une séance (réalisé s'il est saisi) ; 0 pour ce qui n'est pas de la course à pied.
   const kmDe = s => (s && s.type === 'run' ? Number(reel(s).distance_km) || 0 : 0);
@@ -274,23 +322,56 @@
 
   // ctx : { courses, seances, profil } ; sx : une saison de planSaison ; aujourdhui : 'AAAA-MM-JJ' (par défaut, aujourd'hui).
   // Rend { slPic, plafondMin, densite, reference, depart, sl0, v0, semaines: Map lundi → { lundi, phase, volume, sortieLongue, dplus, qualite, course } }.
+  // Départ de la trajectoire : la plus longue des 30 derniers jours (SL₀) et la moyenne des 4 dernières semaines (V₀), sinon les tranches du profil.
+  function departDe(ctx, depart) {
+    const pr = ctx.profil || {}, faites = (ctx.seances || []).filter(s => s.faite && s.date < depart);
+    const courues = (ctx.courses || []).filter(c => c.etat === 'courue' && c.date && c.date < depart && c.date >= addDays(depart, -30)).map(c => Number(c.distance) || 0);
+    const sl0Fait = Math.max(0, ...faites.filter(s => s.date >= addDays(depart, -30)).map(kmDe), ...courues);
+    const v0Fait = faites.filter(s => s.date >= addDays(depart, -28)).reduce((t, s) => t + kmDe(s), 0) / 4;
+    return { sl0: sl0Fait > 0 ? sl0Fait : bas05((SL0_TRANCHE[pr.sortie_tranche] || 60) / 60 * vitesseEndurance(pr)), v0: v0Fait > 0 ? v0Fait : (V0_TRANCHE[pr.volume_tranche] || 10) };
+  }
+  // Trajectoire du maintien (§ 2.1) : sortie longue jusqu'à la visée de la distance d'entretien (110 % au plus de la plus longue des
+  // 4 semaines d'avant), puis stable avec l'alternance ; volume tiré de la sortie longue, jamais sous 70 % de V₀ ; Allègement à 70 %.
+  const PLANCHER_V0 = 0.7;
+  function trajectoireMaintien(ctx, sx, auj) {
+    const pr = ctx.profil || {}, depart = lundiDe(auj), { sl0, v0 } = departDe(ctx, depart), slPic = sx.cfg.sl;
+    const courseDe = l => ctx.courses.find(c => c.statut === 'confirmee' && c.etat === 'a_venir' && c.date && lundiDe(c.date) === l && c.role);
+    const out = new Map(), sls = [];
+    let charge = null, k = 0;
+    sx.semaines.filter(w => w.lundi >= depart).forEach(w => {
+      let sl, vol, qualite;
+      if (w.phase === 'entretien') {
+        sl = Math.max(0, Math.min(slPic, bas05(HAUSSE * Math.max(sl0, ...sls.slice(-4)))));
+        if (charge && !charge.course && charge.sortieLongue >= slPic) sl = Math.min(sl, bas05(ALTERNANCE * slPic));
+        vol = Math.max(Math.min(pres05(sl / partSL(pr.nb_sorties)), bas05(HAUSSE * (charge ? charge.volume : v0))), bas05(PLANCHER_V0 * v0));
+        qualite = 1; k++;
+      } else {
+        const ref = charge || { volume: v0, sortieLongue: sl0 };
+        sl = bas05(ALLEGEMENT * ref.sortieLongue); vol = bas05(ALLEGEMENT * ref.volume); qualite = 0;
+      }
+      const cs = courseDe(w.lundi);
+      if (cs) sl = Number(cs.distance) || sl;
+      out.set(w.lundi, { lundi: w.lundi, phase: w.phase, volume: vol, sortieLongue: sl, dplus: cs ? Number(cs.dplus) || 0 : 0, qualite, charge: k, maintien: sx.maintien, course: cs ? (roleDe(cs) || 'course') : null });
+      sls.push(sl);
+      if (w.phase === 'entretien') charge = { volume: vol, sortieLongue: sl, course: !!cs };
+    });
+    return { slPic, plafondMin: sx.cfg.plafond, densite: 0, reference: null, depart, sl0, v0, semaines: out, maintien: sx.maintien };
+  }
+
   function trajectoire(ctx, sx, aujourdhui) {
+    if (sx && sx.maintien) return trajectoireMaintien(ctx, sx, aujourdhui || iso(new Date()));
     const pr = ctx.profil || {}, auj = aujourdhui || iso(new Date()), depart = lundiDe(auj);
     const obj = sx.course, R = Number(obj.distance) || 0, densite = R > 0 ? (Number(obj.dplus) || 0) / R : 0;
     const trail = String(obj.format || '').startsWith('trail');
     const slPic = pres05(SL_PART * R), plafondMin = plafondSL(obj), plafondD = PLAFOND_DPLUS[pr.terrain] != null ? PLAFOND_DPLUS[pr.terrain] : Infinity;
-    const faites = (ctx.seances || []).filter(s => s.faite && s.date < depart);
-    // Départ : la plus longue des 30 derniers jours et la moyenne des 4 dernières semaines, sinon les tranches du profil.
     // Les courses courues comptent comme des séances (leur distance).
-    const courues = (ctx.courses || []).filter(c => c.etat === 'courue' && c.date && c.date < depart && c.date >= addDays(depart, -30)).map(c => Number(c.distance) || 0);
-    const sl0Fait = Math.max(0, ...faites.filter(s => s.date >= addDays(depart, -30)).map(kmDe), ...courues);
-    const v0Fait = faites.filter(s => s.date >= addDays(depart, -28)).reduce((t, s) => t + kmDe(s), 0) / 4;
-    const sl0 = sl0Fait > 0 ? sl0Fait : bas05((SL0_TRANCHE[pr.sortie_tranche] || 60) / 60 * vitesseEndurance(pr));
-    const v0 = v0Fait > 0 ? v0Fait : (V0_TRANCHE[pr.volume_tranche] || 10);
+    const { sl0, v0 } = departDe(ctx, depart);
     const fin = affutageFinal(sx);
     const phaseCalc = w => (w.phase === 'affutage' && !fin.has(w.lundi) ? 'deload' : w.phase);
     const ws = sx.semaines.filter(w => w.lundi >= depart);
     const charges = ws.filter(w => ['base', 'developpement'].includes(phaseCalc(w))).map(w => w.lundi), K = charges.length;
+    // § 4.2 : la moitié du développement (sur toute la préparation) et le rang de chaque semaine de charge (progression des doses).
+    const devs = sx.semaines.filter(w => phaseCalc(w) === 'developpement').map(w => w.lundi), rangs = sx.semaines.filter(w => ['base', 'developpement'].includes(phaseCalc(w))).map(w => w.lundi);
     // Une course de la semaine (autre que l'Objectif) tient lieu de sortie longue : sa distance, son D+.
     const courseDe = l => ctx.courses.find(c => c.statut === 'confirmee' && c.etat === 'a_venir' && c.date && lundiDe(c.date) === l && c.id !== obj.id);
     const out = new Map(), sls = [];   // sls : sorties longues des semaines calculées, dans l'ordre
@@ -326,7 +407,9 @@
       let dplus = Math.min(plafondD, d10(sl * densite * facteur));
       const cs = courseDe(w.lundi);
       if (cs) { sl = Number(cs.distance) || sl; dplus = Number(cs.dplus) || 0; }
-      const x = { lundi: w.lundi, phase: ph, volume: vol, sortieLongue: sl, dplus, qualite, cotes: trail && ph === 'developpement', course: cs ? (roleDe(cs) || 'course') : null };
+      const di = devs.indexOf(w.lundi);
+      const x = { lundi: w.lundi, phase: ph, volume: vol, sortieLongue: sl, dplus, qualite, cotes: trail && ph === 'developpement', course: cs ? (roleDe(cs) || 'course') : null,
+        moitie: di < 0 ? null : di < devs.length / 2 ? 1 : 2, charge: Math.max(0, ...sx.semaines.filter(z => rangs.includes(z.lundi) && z.lundi <= w.lundi).map(z => rangs.indexOf(z.lundi) + 1)) };
       out.set(w.lundi, x); sls.push(sl);
       if (ph === 'base' || ph === 'developpement') charge = { volume: vol, sortieLongue: sl, facteur, course: !!cs };
     });
@@ -1216,6 +1299,6 @@
   }
 
   window.mrtPreparation = { traits, lisere, reel, allure, deplacable, NOMS, NOM_RENFO, AUTRES, sansDistance, avecIntensite, nomsDuType, lireLibelle, MOIS, JOURS, PHASES, NOM_PHASE, TYPES, INTENSITES, nombre, fenetre, croix, pied, titreFenetre, iso, parse, addDays, lundiDe, jourCourt, dateCourte, longue, courte, esc, famille, lienCourse,
-    ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, HAUSSE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, rubrique, brancher, ouvrirPreparer, REGLAGES,
+    ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, rubrique, brancher, ouvrirPreparer, REGLAGES,
     fenetreConseillee, minimumDe, texteAlerte, avisCourse, avisHtml, commentaireAvis, raisonAvis, sourcesHtml, suggestion, placeHtml, NIVEAUX };
 })();

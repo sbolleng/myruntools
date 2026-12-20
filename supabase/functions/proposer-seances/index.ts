@@ -95,7 +95,7 @@ const SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['date', 'type', 'libelle', 'duree_min', 'distance_km', 'denivele_m', 'intensite', 'description'],
+        required: ['date', 'type', 'libelle', 'duree_min', 'distance_km', 'denivele_m', 'intensite', 'description', 'km_travail'],
         properties: {
           date: { type: 'string', description: 'AAAA-MM-JJ' },
           type: { type: 'string', enum: ['run', 'renfo'] },
@@ -104,7 +104,8 @@ const SCHEMA = {
           duree_min: { type: 'integer' },
           distance_km: { type: 'number', description: '0 pour une séance sans distance (renforcement)' },
           denivele_m: { type: 'integer', description: 'Dénivelé positif prévu en mètres ; 0 sans dénivelé' },
-          intensite: { type: 'string', enum: ['facile', 'moderee', 'intense'] }
+          intensite: { type: 'string', enum: ['facile', 'moderee', 'intense'] },
+          km_travail: { type: 'number', description: 'Seuil, Fractionné, Côtes : distance courue à l\'allure de travail (somme des répétitions, sans échauffement ni récupération) ; 0 pour les autres séances' }
         }
       }
     }
@@ -119,6 +120,7 @@ Règles impératives :
 - Les jours allégés : une séance courte et facile au plus.
 - Semaines d'affûtage : volume réduit de 41 à 60 % par rapport à la moyenne des 3 semaines qui précèdent l'affûtage (la trajectoire le chiffre), intensité et nombre de séances maintenus.
 - Semaines d'allègement : volume nettement réduit. Base : surtout de l'endurance facile, plus une séance courte d'intensité modérée par semaine (côtes courtes ou fartlek). Développement : une à deux séances de qualité par semaine. Entretien : volume stable, une séance de qualité.
+- Construction des séances : environ 80 % du temps de course en endurance facile. Chaque semaine peut porter une « construction » : la séance de qualité attendue (seances_de_qualite), le nombre maximum de séances modérées ou intenses (qualite_max_par_semaine, jamais deux jours de suite), la dose du moment (doses_du_moment) et les plafonds de la distance de travail (plafonds_km_travail) ; suis-les. Le seuil et le tempo sont la même séance : nomme-la Seuil. L'allure de la course visée est un détail du libellé (« Sortie longue : 2 x 5 km allure marathon », « Seuil : 20 min allure semi »), pas un type. Les lignes droites se notent dans une Endurance (« Endurance : 6 lignes droites »). Le contexte peut donner les allures (seuil, VMA, course, temps visé) : emploie-les dans la description. En « Me maintenir en forme » : garde une séance de qualité chaque semaine de charge, la sortie longue reste.
 - Respecte le nombre de séances de renforcement par semaine du profil ; la sortie longue le jour prévu par le profil.
 - Trajectoire : chaque semaine du contexte peut porter sa « trajectoire », calculée par des règles que tu ne changes jamais. Respecte-la : volume de la semaine (somme des distances de course) à 10 % près ; sortie longue à la distance indiquée (de - 15 % à + 5 %), avec au moins 80 % de son D+ (en côte ou sur un parcours vallonné ; marche active en montée possible) ; sans dépasser le plafond de durée de la sortie longue de l'Objectif (si la distance ne tient pas dans ce plafond, raccourcis-la au plafond) ; les séances de qualité demandées (affûtage : courtes, rappel d'allure de course au plus tard 3 jours avant). Une sortie ne dépasse jamais de plus de 10 % la plus longue des 30 jours d'avant.
 - Course dans la semaine : elle tient lieu de sortie longue, aucune autre séance nommée Sortie longue cette semaine-là. Le lendemain d'une course : aucune séance, ou un Décrassage seulement.
@@ -126,6 +128,7 @@ Règles impératives :
 - Sans trajectoire (hors préparation) : pars du volume récent du coureur et progresse prudemment.
 - denivele_m : le D+ prévu de chaque séance de course ; 0 pour le renforcement.
 - distance_km : 0 pour une séance de renforcement.
+- km_travail : pour Seuil, Fractionné et Côtes, la distance courue à l'allure de travail (somme des répétitions) ; 0 pour les autres séances.
 - description : le déroulé de la séance, une étape par ligne, 800 caractères au plus, sans numéro (le site les numérote), par exemple « Courir 20 min en endurance facile », « 3 x 12 min à allure semi, 5 min de récupération entre chaque », « 5 min de retour au calme ». Donne une allure ou une fréquence cardiaque seulement si le profil fournit un repère (VMA, temps sur 10 km, semi ou marathon, FC max) pour la calculer ; sinon décris l'effort (facile, soutenu, dur). Toujours renseignée, jamais vide : même une endurance simple a au moins trois lignes (par exemple « 5 min de footing très lent pour s'échauffer », « Courir 35 min en endurance facile, à une allure où tu peux parler », « 5 min de retour au calme et étirements légers ») ; un renforcement liste ses exercices avec séries et répétitions.
 - Le libellé commence toujours par un de ces noms, écrit exactement ainsi : Endurance, Décrassage, Sortie longue, Seuil, Fractionné, Côtes (course à pied) ou Renforcement (renforcement) ; le détail éventuel suit après « : » (ex. « Fractionné : 6 x 800 m »). Aucun autre nom.
 Retours du coureur (ils priment sur le plan prévu) : pour chaque séance passée, le contexte peut donner le ressenti (effort perçu de 1 à 10, échelle de Borg modifiée, et son libellé) et la charge (ressenti × durée en minutes, méthode de Foster), la douleur (aucune, légère, forte, et où), les sensations (indépendantes de l'effort), la fatigue du jour (1 à 5), un commentaire et le jour d'origine si elle a été déplacée ; les séances à venir peuvent porter un commentaire (une contrainte, une envie) ; le profil peut donner une blessure en cours. Adapte le bloc en conséquence, toujours dans les règles impératives ; en cas de douleur forte ou de blessure en cours, reste sur des séances faciles et dis-le dans la recommandation, sans avis médical.

@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : proposition sourcée, construction des séances et Me maintenir en forme (Préparation 3.41, § 2.1, § 4.2), à valider.
+- Dernier lot : construction des séances et Me maintenir en forme construits (Préparation 3.42, n° 39) ; évolution 064 et `proposer-seances` à coller.
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
-- Prochaine étape : valider puis construire le n° 39 ; Strava (n° 34) ; FC et plan (n° 22).
+- Prochaine étape : essai réel du n° 39 ; Strava (n° 34) ; FC et plan (n° 22).

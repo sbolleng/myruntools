@@ -158,8 +158,8 @@ module.exports = {
     let { p, ctx, erreurs } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS);
     await vers(p, 'plan');
     if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'parcours-plan.png') });
-    pb.push(egal([['Une course ou un trail'], 0, 0, 0],
-      [await choix(p), await p.locator('.pp [data-pp="retour"]').count(), await p.locator('.pp [data-pp="fermer"]').count(), await prog(p)], 'écran 1 : un seul plan (« Me maintenir en forme » annoncé dans les Préférences) ; ni retour ni croix'));
+    pb.push(egal([['Une course ou un trailPréparer une course de ta saison.', 'Me maintenir en formeGarder ton niveau, sans course visée.'], 0, 0, 0],
+      [await choix(p), await p.locator('.pp [data-pp="retour"]').count(), await p.locator('.pp [data-pp="fermer"]').count(), await prog(p)], 'écran 1 : une course ou Me maintenir en forme ; ni retour ni croix'));
     pb.push(egal('Quel est ton objectif ?', (await p.textContent('.pp .pp-invite')).trim(), 'écran 1 : la phrase d\'invite sous le titre'));
     await p.click('[data-plan="course"]'); await vers(p, 'course');
     const confirmees = await choix(p);

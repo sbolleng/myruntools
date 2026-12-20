@@ -31,7 +31,7 @@
     sortie_tranche: [['-1h', 'Moins de 01:00:00'], ['1h-1h30', '01:00:00 à 01:30:00'], ['1h30-2h', '01:30:00 à 02:00:00'], ['2-3h', '02:00:00 à 03:00:00'], ['3h+', 'Plus de 03:00:00']],
     terrain: [['plat', 'Pas de dénivelé'], ['cotes', 'Petites côtes (moins de 50 m de D+)'], ['vallonne', 'Vallonné (50 à 500 m de D+)'], ['montagne', 'Montagne (plus de 500 m de D+)']],
     renfo_niveau: [['debutant', 'Débutant'], ['intermediaire', 'Intermédiaire'], ['confirme', 'Confirmé'], ['expert', 'Expert']],
-    allure_type: [['vma', 'VMA'], ['10km', 'Temps sur 10 km'], ['semi', 'Temps sur semi-marathon'], ['marathon', 'Temps sur marathon'], ['inconnu', 'Je ne sais pas']]
+    allure_type: [['vma', 'VMA'], ['5km', 'Temps sur 5 km'], ['10km', 'Temps sur 10 km'], ['semi', 'Temps sur semi-marathon'], ['marathon', 'Temps sur marathon'], ['inconnu', 'Je ne sais pas']]
   };
   const activites = () => Object.entries((window.mrtBesoin && window.mrtBesoin.ACTIVITES) || {}).map(([k, a]) => [k, a.libelle]);
   const echelle = cle => (cle === 'activite' ? activites() : ECHELLES[cle] || []);
@@ -45,9 +45,9 @@
   const listeJours = l => l.map(n => JOURS_COURTS[n - 1].toLowerCase()).join(', ');
 
   // Repère d'allure : complet s'il est « je ne sais pas », ou si la valeur de son type est là.
-  const allureFaite = pr => !!pr && (pr.allure_type === 'inconnu' || (pr.allure_type === 'vma' && pr.vma != null) || (pr.allure_type === '10km' && pr.temps_10km_s != null) || (pr.allure_type === 'semi' && pr.temps_semi_s != null) || (pr.allure_type === 'marathon' && pr.temps_marathon_s != null));
+  const allureFaite = pr => !!pr && (pr.allure_type === 'inconnu' || (pr.allure_type === 'vma' && pr.vma != null) || (pr.allure_type === '5km' && pr.temps_5km_s != null) || (pr.allure_type === '10km' && pr.temps_10km_s != null) || (pr.allure_type === 'semi' && pr.temps_semi_s != null) || (pr.allure_type === 'marathon' && pr.temps_marathon_s != null));
   const resumeAllure = pr => (!allureFaite(pr) ? null : pr.allure_type === 'inconnu' ? 'Je ne sais pas' : pr.allure_type === 'vma' ? 'VMA ' + virgule(pr.vma) + ' km/h' :
-    pr.allure_type === '10km' ? '10 km en ' + enTemps(pr.temps_10km_s) : pr.allure_type === 'marathon' ? 'Marathon en ' + enTemps(pr.temps_marathon_s) : 'Semi en ' + enTemps(pr.temps_semi_s));
+    pr.allure_type === '5km' ? '5 km en ' + enTemps(pr.temps_5km_s) : pr.allure_type === '10km' ? '10 km en ' + enTemps(pr.temps_10km_s) : pr.allure_type === 'marathon' ? 'Marathon en ' + enTemps(pr.temps_marathon_s) : 'Semi en ' + enTemps(pr.temps_semi_s));
   // Ma semaine : course complète avec au moins un jour et un nombre de séances ; renforcement, facultatif.
   const resumeCourse = pr => (!joursDe(pr, 'jours_course').length || !pr.nb_sorties ? null :
     listeJours(joursDe(pr, 'jours_course')) + ' · ' + seances(pr.nb_sorties) + (pr.jour_long ? ', longue le ' + JOURS_LONGS[pr.jour_long - 1] : ''));
@@ -103,19 +103,19 @@
   // Toutes les questions obligatoires qui manquent (état de la page).
   const tousManquants = (m, e) => LIGNES.filter(l => l[3] && !l[2](m || {}, e || {})).map(l => (l[0] === 'semaine' ? 'ma semaine' : l[1].toLowerCase()));
 
-  const CHAMP_TEMPS = { '10km': 'temps_10km_s', semi: 'temps_semi_s', marathon: 'temps_marathon_s' };
-  const NOM_TEMPS = { '10km': '10 km', semi: 'Semi', marathon: 'Marathon' };
+  const CHAMP_TEMPS = { '5km': 'temps_5km_s', '10km': 'temps_10km_s', semi: 'temps_semi_s', marathon: 'temps_marathon_s' };
+  const NOM_TEMPS = { '5km': '5 km', '10km': '10 km', semi: 'Semi', marathon: 'Marathon' };
   // Bornes du temps de chaque distance, en secondes, et le message d'un temps refusé.
-  const BORNES_TEMPS = { '10km': [1200, 7200, 'Le temps sur 10 km s\'écrit 00:45:30 (entre 00:20:00 et 02:00:00).'], semi: [3000, 14400, 'Le temps sur semi s\'écrit 01:42:00 (entre 00:50:00 et 04:00:00).'],
+  const BORNES_TEMPS = { '5km': [600, 3600, 'Le temps sur 5 km s\'écrit 00:22:30 (entre 00:10:00 et 01:00:00).'], '10km': [1200, 7200, 'Le temps sur 10 km s\'écrit 00:45:30 (entre 00:20:00 et 02:00:00).'], semi: [3000, 14400, 'Le temps sur semi s\'écrit 01:42:00 (entre 00:50:00 et 04:00:00).'],
     marathon: [6600, 28800, 'Le temps sur marathon s\'écrit 03:45:00 (entre 01:50:00 et 08:00:00).'] };
   const repereDe = sg => ({ allure_type: sg.type, [CHAMP_TEMPS[sg.type]]: sg.s });
-  // Repère tiré du Palmarès : la dernière course courue sur 10 km ou semi-marathon (route), de moins de 12 mois, avec un temps.
+  // Repère tiré du Palmarès : la dernière course courue sur 5 km, 10 km, semi-marathon ou marathon (route), de moins de 12 mois, avec un temps.
   function duPalmares(etat) {
     const auj = new Date(), il12 = iso(new Date(auj.getFullYear() - 1, auj.getMonth(), auj.getDate()));
-    const c = (etat.courses || []).filter(x => x.etat === 'courue' && !x.dnf && Number(x.temps) > 0 && ['route_10km', 'route_semi', 'route_marathon'].includes(x.format) && x.date && x.date >= il12 && x.date <= iso(auj))
+    const c = (etat.courses || []).filter(x => x.etat === 'courue' && !x.dnf && Number(x.temps) > 0 && ['route_5km', 'route_10km', 'route_semi', 'route_marathon'].includes(x.format) && x.date && x.date >= il12 && x.date <= iso(auj))
       .sort((a, b) => (a.date < b.date ? 1 : -1))[0];
     if (!c) return null;
-    const type = c.format === 'route_10km' ? '10km' : c.format === 'route_marathon' ? 'marathon' : 'semi', e = etat.entrainement || {};
+    const type = c.format === 'route_5km' ? '5km' : c.format === 'route_10km' ? '10km' : c.format === 'route_marathon' ? 'marathon' : 'semi', e = etat.entrainement || {};
     if (e.allure_type === type && Number(e[CHAMP_TEMPS[type]]) === Number(c.temps)) return null;
     return { type, s: Number(c.temps), course: c };
   }
@@ -300,7 +300,7 @@
     function allure(type) {
       versQuestion();
       const t = type || e().allure_type;
-      const saisie = t === 'vma' ? ['VMA (km/h)', virgule(e().vma), 'ex. 15,5', 'decimal'] : t === '10km' ? ['Temps sur 10 km', enTemps(e().temps_10km_s), '', 'duree'] :
+      const saisie = t === 'vma' ? ['VMA (km/h)', virgule(e().vma), 'ex. 15,5', 'decimal'] : t === '5km' ? ['Temps sur 5 km', enTemps(e().temps_5km_s), '', 'duree'] : t === '10km' ? ['Temps sur 10 km', enTemps(e().temps_10km_s), '', 'duree'] :
         t === 'semi' ? ['Temps sur semi-marathon', enTemps(e().temps_semi_s), '', 'duree'] : t === 'marathon' ? ['Temps sur marathon', enTemps(e().temps_marathon_s), '', 'duree'] : null;
       corps.innerHTML = barre('Repère d\'allure', true) + '<div class="ps-groupe-l">' + ECHELLES.allure_type.map(([k, lib]) =>
         '<button type="button" class="ps-choix' + (t === k ? ' is-on' : '') + '" data-type="' + k + '">' + lib + '<i aria-hidden="true">✓</i></button>').join('') + '</div>' +
