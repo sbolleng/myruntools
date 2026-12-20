@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : mode course sobre en tronçons (Objectif 1.10, § 3.11 ; fonction `proposer-strategie` recollée). Avant : spécification « Strava, tous les sports » (Strava 0.9, Mes stats 0.15, Calendrier 0.51, n° 37) ; n° 39 construit, évolution 064 et `proposer-seances` à coller.
+- Dernier lot : règle des trois quarts dans la trajectoire, après le premier essai réel du n° 39 (Préparation 3.43). Avant : mode course sobre en tronçons (Objectif 1.10, § 3.11) ; spécification « Strava, tous les sports » (n° 37).
 - En suspens : MET des nouveaux types, codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : essai réel du n° 39 ; construction du n° 37 (spécification validée) ; FC et plan (n° 22).
