@@ -56,7 +56,7 @@
   async function lire() {
     try {
       let r = await sb().from('connexions_strava').select('utilisateur, etat, derniere_synchro, permissions, cree, rattrapage').maybeSingle();
-      // Base sans la colonne du rattrapage (évolution 066 pas encore collée) : l'état seul, sans rattrapage.
+      // Base sans la colonne du rattrapage (évolution 067 pas encore collée) : l'état seul, sans rattrapage.
       if (r.error) { r = await sb().from('connexions_strava').select('utilisateur, etat, derniere_synchro, permissions').maybeSingle(); if (!r.error && r.data) r.data.rattrapage = 'sans'; }
       etat = r.error ? null : r.data || null;
     } catch (e) { etat = null; }

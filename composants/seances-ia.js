@@ -243,7 +243,7 @@
       if (w.phase === 'affutage') {
         if (t.reference > 0) { const r = vol / t.reference; if (r < 0.40 || r > 0.59) err.push(quand + ' (affûtage) : ' + kmTxt(vol) + ' km, il faut entre 40 et 59 % de ' + kmTxt(t.reference) + ' km (moyenne des 3 semaines avant l\'affûtage)'); }
       } else if (w.volume > 0 && Math.abs(vol - w.volume) > 0.1 * w.volume) err.push(quand + ' : ' + kmTxt(vol) + ' km, il faut ' + kmTxt(w.volume) + ' km à 10 % près');
-      const runs = sem.filter(x => x.type === 'run'), sl = runs.reduce((m, x) => (!m || km(x) > km(m) ? x : m), null);
+      const runs = sem.filter(x => x.type === 'run'), sl = runs.reduce((m, x) => (!m || km(x) > km(m) || (km(x) === km(m) && (Number(x.denivele_m) || 0) > (Number(m.denivele_m) || 0)) ? x : m), null);
       if (w.sortieLongue > 0 && sl) {
         const d = km(sl), plafond = (Number(sl.duree_min) || Number(sl.duree_s) / 60 || 0) >= t.plafondMin - 5;
         if (d > 1.05 * w.sortieLongue || (d < 0.85 * w.sortieLongue && !plafond)) err.push(quand + ' : sortie longue de ' + kmTxt(d) + ' km, il faut ' + kmTxt(w.sortieLongue) + ' km (- 15 % à + 5 %, ou ' + t.plafondMin + ' min au plus)');

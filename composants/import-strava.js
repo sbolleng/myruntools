@@ -262,7 +262,7 @@
       fc_moyenne: a.fc_moyenne >= 30 && a.fc_moyenne <= 250 ? a.fc_moyenne : null, fc_max: a.fc_max >= 30 && a.fc_max <= 250 ? a.fc_max : null };
   };
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
-  // Le sport (code Strava) n'est envoyé que s'il est connu : la base peut ne pas avoir sa colonne (évolution 066).
+  // Le sport (code Strava) n'est envoyé que s'il est connu : la base peut ne pas avoir sa colonne (évolution 067).
   const ligneActivite = (a, seance) => Object.assign({ id: uuid(), strava_id: a.strava_id.slice(0, 40), nom: a.nom ? String(a.nom).slice(0, 100) : null, debut: a.debut ? a.debut.toISOString() : null, date: a.date, pratique: a.pratique,
     duree_s: a.duree_s, distance_m: a.distance_m, denivele_m: a.denivele_m, fc_moyenne: realise(a).fc_moyenne, fc_max: realise(a).fc_max,
     cadence: a.pratique !== 'autre' && a.cadence >= 60 && a.cadence <= 260 ? a.cadence : null, meilleurs: a.meilleurs && Object.keys(a.meilleurs).length ? a.meilleurs : null, seance }, a.sport ? { sport: String(a.sport).slice(0, 40) } : {});

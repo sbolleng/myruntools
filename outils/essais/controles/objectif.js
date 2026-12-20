@@ -126,7 +126,7 @@ module.exports = {
           fleches: [document.querySelectorAll('.pc-liens-haut a .ob-fleche, .pc-officiel .ob-fleche').length, /↗/.test((q('.pc') || document.body).textContent)],
           lieu: q('.pc-info .pc-lieu') ? [t(q('.pc-lieu')), q('.pc-lieu').getAttribute('href'), q('.pc-lieu').target] : null, titreLien: document.querySelectorAll('.pc-titre a').length,
           descFiche: !!q('.pc-fiche .pc-fiche-bas > .pc-cellule'), prepa: q('#preparation') ? [t(q('#preparation .pc-role .pc-sous-titre')) + ' | ' + t(q('#preparation .pc-role > p:not(.pc-sous-titre)')), !!q('#preparation .cal-regler')] : null,
-          insLien: document.querySelectorAll('.pc-fiche a.ob-ins').length
+          insLien: document.querySelectorAll('.pc-fiche a.ob-ins').length, licLien: q('.ob-ins-corps .pc-a-renseigner') ? q('.ob-ins-corps .pc-a-renseigner').getAttribute('href') : null
         };
       });
       await o.ctx.close();
@@ -151,10 +151,20 @@ module.exports = {
     [r] = await pageCourse(id(2));
     pb.push(egal({ cellules: ['Parcours', 'Préparation', 'Logistique'], info: '10 km · Ville-Haute', chiffres: ['10 km | Distance', '40 m | D+', 'Sub 45 min | Objectif'],
       fiche: ['Date | dim. 13 déc. 2026 · 18 h 30', 'Inscription | Ouvre le 1er nov. 2026'], liens: ['Site officiel'] },
-      { cellules: r.cellules, info: r.info, chiffres: r.chiffres, fiche: r.fiche, liens: r.liens }, 'page Corrida de Noël : ni D− (pas de case vide), ni prix ; Inscription en ligne simple (rien à déplier) ; Parcours pour importer un GPX'));
+      { cellules: r.cellules, info: r.info, chiffres: r.chiffres, fiche: r.fiche, liens: r.liens }, 'page Corrida de Noël : ni D− (pas de case vide), ni prix ; Parcours pour importer un GPX'));
+    pb.push(egal(['PPS | À renseigner ›'], r.inscription, 'page Corrida de Noël (pas inscrite, ni prix ni site) : l\'Inscription se déplie sur la seule ligne PPS (76), à renseigner'));
     [r] = await pageCourse(id(5));
     pb.push(egal({ liens: ['S\'inscrire', 'Site officiel'], insLien: 0, chiffres: ['55 km | Distance', '2 800 m | D+'], fiche: ['Date | sam. 26 juin 2027', 'Inscription | Inscription ouverte'] },
       { liens: r.liens, insLien: r.insLien, chiffres: r.chiffres, fiche: r.fiche }, 'page Ultra du Plateau : « S\'inscrire » en tête, la ligne Dossard sans lien ; sans objectif, les chiffres de la course seuls'));
+    pb.push(egal([['Site | Site d\'inscription', 'PPS | À renseigner ›'], 'profil.html#sante'], [r.inscription, r.licLien], 'page Ultra du Plateau (pas inscrit), Mon profil vide : « PPS À renseigner › », lien vers Santé de Mon profil'));
+    // Licence ou PPS (76) lus dans Mon profil : PPS, licence, « Aucun » ; jamais sur une course inscrite (Trail des Gorges, plus haut).
+    for (const [type, numero, attendu, quoi] of [['pps', 'P1234567', ['Site | Site d\'inscription', 'PPS | P1234567'], 'passe PPS'], ['ffa', '1234567', ['Site | Site d\'inscription', 'Licence | 1234567'], 'licencié FFA'],
+      ['pps', null, ['Site | Site d\'inscription', 'PPS | —'], 'passe PPS sans numéro'], ['aucun', null, ['Site | Site d\'inscription'], '« Aucun »']]) {
+      const base = JSON.parse(JSON.stringify(db));
+      base.profil_entrainement = [{ utilisateur: base.profils[0].id, licence_type: type, licence_numero: numero }];
+      [r] = await pageCourse(id(5), PARIS, base);
+      pb.push(egal(attendu, r.inscription, 'page Ultra du Plateau, ' + quoi + ' : ' + (attendu.slice(1).join(', ') || 'pas de ligne 76')));
+    }
     // Jour J : la ligne Résultats en direct ; la veille, rien.
     const jourJ = JSON.parse(JSON.stringify(db));
     Object.assign(jourJ.courses.find(c => c.id === id(1)), { date: '2026-10-20', heure: '18:00:00', lien_resultats: 'https://example.org/lac/resultats' });
@@ -406,6 +416,8 @@ module.exports = {
     await ctx.close();
     [r] = await pageCourse(id(3), PARIS, partage, { 'mrt-vue': autre });
     pb.push(egal(['Trail des Gorges', 'Confirmée · Objectif · Étape 3 sur 6'], [r.titre, r.sur], 'lecture seule, page d\'une course'));
+    [r] = await pageCourse(id(5), PARIS, partage, { 'mrt-vue': autre });
+    pb.push(egal(['Site | Site d\'inscription'], r.inscription, 'lecture seule, Ultra du Plateau (pas inscrit) : pas de ligne Licence ou PPS (76)'));
     return pb;
   },
 };

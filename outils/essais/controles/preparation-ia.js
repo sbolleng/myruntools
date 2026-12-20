@@ -364,9 +364,11 @@ module.exports = {
       const P = window.mrtPreparation, base = document.getElementById('saison').__ctx;
       const c = Object.assign({}, base, { profil: { nb_sorties: 3, terrain: 'montagne' }, seances: [], courses: base.courses.concat([{ id: 'cc', course: 'Course C', statut: 'confirmee', etat: 'courue', date: '2026-10-11', distance: 24, role: 'plaisir' }]) });
       const sx = P.planSaison(c).saisons.find(x => x.course.course === 'Trail des Gorges');
-      return [...P.trajectoire(c, sx, '2026-10-20').semaines.values()][0].sortieLongue;
+      return [...P.trajectoire(c, sx, '2026-10-20').semaines.values()].map(w => [w.sortieLongue, w.volume, w.phase]);
     });
-    pb.push(egal(25, cc, 'course courue (24 km) comptée dans SL₀ : 25 km en S1'));
+    pb.push(egal(25, cc[0][0], 'course courue (24 km) comptée dans SL₀ : 25 km en S1'));
+    // Trois quarts : sans séance faite (V₀ 10 km), la sortie longue de 25 km tire le volume à 33,5 km ; jamais plus de 75 % de la semaine (hors affûtage).
+    pb.push(egal([33.5, []], [cc[0][1], cc.filter(w => w[2] !== 'affutage' && w[0] > 0.75 * w[1] + 1e-9).map(w => w.join(' / '))], 'trois quarts : V₀ 10 km et sortie longue de 25 km, volume de 33,5 km en S1 ; aucune sortie longue au-delà de 75 % de sa semaine'));
     // Alternance : SL₀ de 40 km, la sortie longue visée (36 km) est atteinte d'emblée ; la semaine de charge suivante descend à 80 % (28,5 km).
     const alt = await p.evaluate(() => {
       const P = window.mrtPreparation, base = document.getElementById('saison').__ctx;

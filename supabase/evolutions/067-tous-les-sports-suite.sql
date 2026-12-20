@@ -1,5 +1,5 @@
--- Évolution 066 · 20 décembre 2026 · Tous les sports de Strava : sport d'une activité, pratique « autre », rattrapage, marches converties
--- (docs/module-strava-specification.md, § 4 bis et § 6). À coller APRÈS la 065 (dans une requête séparée). Peut être recollée sans risque.
+-- Évolution 067 · 20 décembre 2026 · Tous les sports de Strava : sport d'une activité, pratique « autre », rattrapage, marches converties
+-- (docs/module-strava-specification.md, § 4 bis et § 6). À coller APRÈS la 066 (dans une requête séparée). Peut être recollée sans risque.
 
 -- Sport d'une activité : le code Strava, tel quel (Ride, WeightTraining…) ; vide pour les activités importées avant.
 alter table activites add column if not exists sport text check (char_length(sport) <= 40);

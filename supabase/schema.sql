@@ -13,7 +13,7 @@ create type etat_course   as enum ('a_venir', 'abandonnee', 'courue');
 create type theme         as enum ('bleu-orange', 'vert-rose', 'violet-turquoise', 'blanc-orange', 'noir-orange', 'auto');
 create type sexe          as enum ('femme', 'homme', 'non_precise');
 create type phase_plan    as enum ('base', 'developpement', 'affutage', 'deload');
-create type seance_type   as enum ('run', 'marche', 'randonnee', 'fauteuil', 'velo', 'vtt', 'gravel', 'velo_electrique', 'vtt_electrique', 'handbike', 'velomobile', 'renfo', 'entrainement', 'hybrid_racing', 'hiit', 'crossfit', 'kine', 'tennis', 'padel', 'pickleball', 'racquetball', 'squash', 'badminton', 'tennis_de_table', 'natation', 'surf', 'paddle', 'windsurf', 'kitesurf', 'kayak', 'aviron', 'canoe', 'voile', 'patin', 'ski_alpin', 'ski_nordique', 'ski_nordique_libre', 'ski_nordique_classique', 'ski_randonnee', 'snowboard', 'raquettes', 'football', 'basket', 'volley', 'cricket', 'roller', 'ski_roulettes', 'escalade', 'elliptique', 'escalier', 'yoga', 'danse', 'skateboard', 'golf');  -- velo, danse : évolution 050 ; natation, marche, crossfit : 052 ; les sports de Strava : 065 (noms et groupes : composants/sports.js)
+create type seance_type   as enum ('run', 'renfo', 'velo', 'danse', 'natation', 'marche', 'crossfit', 'randonnee', 'fauteuil', 'vtt', 'gravel', 'velo_electrique', 'vtt_electrique', 'handbike', 'velomobile', 'entrainement', 'hybrid_racing', 'hiit', 'kine', 'tennis', 'padel', 'pickleball', 'racquetball', 'squash', 'badminton', 'tennis_de_table', 'surf', 'paddle', 'windsurf', 'kitesurf', 'kayak', 'aviron', 'canoe', 'voile', 'patin', 'ski_alpin', 'ski_nordique', 'ski_nordique_libre', 'ski_nordique_classique', 'ski_randonnee', 'snowboard', 'raquettes', 'football', 'basket', 'volley', 'cricket', 'roller', 'ski_roulettes', 'escalade', 'elliptique', 'escalier', 'yoga', 'skateboard', 'golf');  -- velo, danse : évolution 050 ; natation, marche, crossfit : 052 ; les sports de Strava : 066 (noms et groupes : composants/sports.js)
 create type seance_intensite as enum ('facile', 'moderee', 'intense');
 create type seance_origine   as enum ('saisie', 'ia', 'import');  -- import : évolution 045
 create type seance_etat      as enum ('proposee', 'acceptee');
@@ -243,8 +243,8 @@ create table activites (
   nom         text check (char_length(nom) <= 100),                     -- nom de l'activité (évolution 060)
   debut       timestamptz,
   date        date not null,
-  pratique    text not null check (pratique in ('course', 'trail', 'tapis', 'marche', 'randonnee', 'autre')),  -- autre : évolution 066
-  sport       text check (char_length(sport) <= 40),                    -- code Strava (Ride, WeightTraining…), évolution 066
+  pratique    text not null check (pratique in ('course', 'trail', 'tapis', 'marche', 'randonnee', 'autre')),  -- autre : évolution 067
+  sport       text check (char_length(sport) <= 40),                    -- code Strava (Ride, WeightTraining…), évolution 067
   duree_s     integer check (duree_s between 1 and 400000),             -- temps de déplacement
   distance_m  integer check (distance_m between 0 and 2000000),
   denivele_m  integer check (denivele_m between 0 and 50000),
@@ -270,7 +270,7 @@ create table connexions_strava (
   etat             text not null default 'connecte' check (etat in ('connecte', 'expire')),
   derniere_synchro timestamptz,
   cree             timestamptz not null default now(),
-  rattrapage       timestamptz                                   -- rattrapage des autres sports fait (évolution 066)
+  rattrapage       timestamptz                                   -- rattrapage des autres sports fait (évolution 067)
 );
 
 create table analyses_stats (

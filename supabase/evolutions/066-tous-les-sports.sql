@@ -1,5 +1,5 @@
--- Évolution 065 · 20 décembre 2026 · Tous les sports de Strava : les nouveaux types de séance (docs/module-strava-specification.md, § 4 bis)
--- À coller dans l'éditeur SQL de Supabase, SEULE (les nouvelles valeurs ne servent qu'une fois cette requête terminée), puis coller la 066.
+-- Évolution 066 · 20 décembre 2026 · Tous les sports de Strava : les nouveaux types de séance (docs/module-strava-specification.md, § 4 bis)
+-- À coller dans l'éditeur SQL de Supabase, SEULE (les nouvelles valeurs ne servent qu'une fois cette requête terminée), puis coller la 067.
 -- Peut être recollée sans risque. Les noms affichés et les groupes sont dans composants/sports.js.
 
 alter type seance_type add value if not exists 'randonnee';  -- Randonnée

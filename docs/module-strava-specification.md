@@ -142,7 +142,7 @@ Tout ce qui arrive par la connexion est **marqué** (provenance `connexion`), po
 - Fonction SQL `effacer_donnees_strava(u, ids)`, réservée à la clé de service : le même effacement (§ 5 bis), pour l'administrateur (commande pour tous les coureurs en fin d'évolution). Le site, lui, efface depuis le navigateur.
 - Remise à zéro d'un compte pilote (Préparation, § 7.1) : efface aussi sa ligne de `connexions_strava`.
 
-Évolutions `065-tous-les-sports.sql` (les nouveaux types, à coller seule) et `066-tous-les-sports-suite.sql` (le reste, à coller après) :
+Évolutions `066-tous-les-sports.sql` (les nouveaux types, à coller seule) et `067-tous-les-sports-suite.sql` (le reste, à coller après) :
 
 - `seances.type` : une valeur par nouveau type du § 4 bis (les sept valeurs existantes ne changent pas) ; le nom affiché, le groupe et les mesures viennent d'une seule table, `composants/sports.js` (`mrtSports`), lue par le Calendrier, l'import, la synchronisation, l'association, Nutrition et ce qui part à l'IA.
 - `activites` : nouvelle colonne **`sport`** (code Strava, tel quel, 40 caractères au plus ; vide pour les activités déjà importées) ; `pratique` accepte la valeur **`autre`** (tous les sports hors course, trail, tapis, marche et randonnée).

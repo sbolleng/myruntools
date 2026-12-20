@@ -1,6 +1,6 @@
 # À faire
 
-Version 2.2 · 20 décembre 2026 · [Retour au sommaire](README.md) · n° 40 : licence ou passe PPS, spécifiés.
+Version 2.3 · 20 décembre 2026 · [Retour au sommaire](README.md) · n° 40 : licence ou passe PPS, construits ; évolution 065 à coller.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 41). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -11,13 +11,14 @@ Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans l
 Dans l'ordre :
 
 1. n° 39 · Mon plan : construction des séances et Me maintenir en forme : construit ; coller l'évolution 064 et la fonction `proposer-seances`, puis essayer en réel · **À toi**
-2. n° 37 · Strava, tous les sports : construit ; coller les évolutions 065 puis 066, recoller `strava-synchro`, essayer en réel · **À toi**
-3. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
-4. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
-5. n° 35 puis n° 33 · version bêta, puis vidéo de présentation · **À toi** (décider)
-6. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; à relancer une fois avant la bêta, avec [le prompt](audit/prompt-audit.md) · **À toi** (décider)
-7. n° 12 · Logistique : à travailler et à tester · **À toi**
-8. n° 1 · Mon plan : ajouter le renforcement · **À moi**
+2. n° 37 · Strava, tous les sports : construit ; coller les évolutions 066 puis 067, recoller `strava-synchro`, essayer en réel · **À toi**
+3. n° 40 · Licence ou PPS : construit ; coller l'évolution 065, puis essayer · **À toi**
+4. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
+5. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
+6. n° 35 puis n° 33 · version bêta, puis vidéo de présentation · **À toi** (décider)
+7. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; à relancer une fois avant la bêta, avec [le prompt](audit/prompt-audit.md) · **À toi** (décider)
+8. n° 12 · Logistique : à travailler et à tester · **À toi**
+9. n° 1 · Mon plan : ajouter le renforcement · **À moi**
 
 ## Chantiers, par module
 
@@ -45,7 +46,7 @@ Dans l'ordre :
 ### Objectif (page d'une course)
 
 - [ ] **n° 2 · Objectif** · [Objectif](module-objectif-specification.md)
-  - **Mode course** (§ 3.11) : essai réel à faire ensemble (« Mode course » sur une course avec stratégie, puis l'écran le jour J) · **À toi**.
+  - **Mode course** (§ 3.11) : essai réel à faire ensemble (« Mode course » sur une course avec stratégie, puis l'écran le jour J) · **À toi**. Écran sobre en tronçons (20 déc. 2026) : fonction `proposer-strategie` recollée (mode `resume` en tronçons).
   - **Proposer une stratégie** (§ 3.10) : essai réel à confirmer · **À toi** ; Mes stats et la météo à ajouter à ce qui part à l'IA · **À moi**.
   - **Météo** sur la ville de la course (aujourd'hui seulement avec ses coordonnées) · **À moi**.
   - **GPX à plusieurs tracés** (toutes les distances d'une épreuve) : à essayer en réel · **En attente** d'un fichier.
@@ -99,7 +100,7 @@ Dans l'ordre :
   - **Essai réel de « Déconnecter »** (Mon profil, menu « Plus » de Strava) · **À toi** : les séances reçues de Strava sont effacées, le réalisé des séances associées disparaît, les séances saisies à la main restent intactes ; puis se reconnecter.
   - Au-delà de 10 coureurs connectés : faire valider l'application par Strava (voir Points de vigilance).
 - [ ] **n° 37 · Tous les sports de Strava** · [Connexion Strava](module-strava-specification.md), § 4 bis · construit (20 déc.)
-  - Coller l'évolution 065 **seule**, puis la 066 ; recoller la fonction `strava-synchro` ; puis « Synchroniser » une fois (rattrapage) et essayer en réel · **À toi**.
+  - Coller l'évolution 066 **seule**, puis la 067 ; recoller la fonction `strava-synchro` ; puis « Synchroniser » une fois (rattrapage) et essayer en réel · **À toi**.
   - MET des nouveaux types pour Nutrition (§ 3) : à proposer, sourcés (*Compendium*), puis à valider ; d'ici là ils ne comptent pas dans la dépense · **À moi** puis **À toi**.
   - Codes Strava à confirmer sur une activité réelle : Hybrid Racing, Padel, Basket-ball, Volley-ball, Cricket, Danse ; sports éventuels sous « Golf » dans l'appli Strava, à relever · **À toi**.
   - Intitulés exacts des types dans une archive réelle de l'export (anglais ou français), sans la verser au dépôt · **À toi**.
@@ -107,7 +108,7 @@ Dans l'ordre :
 ### Mon profil et Préférences
 
 - [ ] **n° 7 · Changer son adresse e-mail** dans les Préférences (bloc Compte), avec confirmation envoyée à la nouvelle adresse · **À moi**.
-- [ ] **n° 40 · Licence ou PPS** : spécifié (Mon profil 0.18, § 3 ; Objectif 1.9, n° 76) ; à construire : évolution 065 (`licence_type`, `licence_numero`), question de Santé, ligne de l'Inscription, contrôles des deux groupes · **À moi**.
+- [ ] **n° 40 · Licence ou PPS** : construit (Mon profil 0.18, § 3 ; Objectif, n° 76) ; coller `supabase/evolutions/065-licence-pps.sql`, puis essayer : Santé de Mon profil, Inscription d'une course pas inscrite · **À toi**.
 - [ ] **n° 8 · Refonte des Préférences** : s'inspirer d'Oleno et de Babelio ; plan de page d'abord · **À moi**.
 
 ### En un coup d'œil, menu et premiers pas

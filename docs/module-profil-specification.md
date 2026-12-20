@@ -80,7 +80,7 @@ Site partagé en lecture seule : « Le profil n'est pas partagé. »
 | Santé | FC de repos | 30 à 120 bpm | — | `profils.fc_repos` |
 | Santé | Points fragiles et blessures passées | Texte libre, 300 caractères au plus (« tendinite d'Achille en 2024, genou droit sensible ») | — | `profil_entrainement.fragiles` |
 | Santé | Blessure en cours | Texte (300 caractères) et date de début (pas dans le futur) ; « Plus de blessure » l'efface | — | `profil_entrainement.blessure`, `blessure_debut` (évolution 034) |
-| Santé | Licence ou PPS | Un choix : Licencié FFA, Passe PPS, Aucun ; avec les deux premiers, le numéro (texte, 30 caractères au plus, espaces de début et de fin retirées ; vide accepté). « Aucun » efface le numéro. Pas de date ni de validité : le site ne vérifie rien | — | `profil_entrainement.licence_type` (ffa, pps, aucun), `licence_numero` (évolution 065) |
+| Santé | Licence ou PPS | Un choix : Licencié FFA, Passe PPS, Aucun ; avec les deux premiers, le numéro (texte, 30 caractères au plus : « Le numéro tient en 30 caractères au plus. » ; espaces de début et de fin retirées ; vide accepté ; le numéro d'un autre type n'est pas repris). « Aucun » efface le numéro. Pas de date ni de validité : le site ne vérifie rien | — | `profil_entrainement.licence_type` (ffa, pps, aucun), `licence_numero` (évolution 065) |
 
 Évolution `046-profil-simplifie.sql` : supprime `antecedents` et `seance_max_min`.
 
@@ -88,7 +88,7 @@ Site partagé en lecture seule : « Le profil n'est pas partagé. »
 
 ## 4. Données
 
-Aucune table nouvelle. Évolution `065-licence-pps.sql` (à écrire à la construction) : `licence_type` et `licence_numero` dans `profil_entrainement` ; comme le reste de Santé, jamais lisibles par le site partagé. Évolution `033-mon-profil.sql` (à coller dans l'éditeur SQL) : VMA et FC max de `profils` reprises dans `profil_entrainement` puis supprimées ; « Profil » ajouté au menu enregistré de chacun.
+Aucune table nouvelle. Évolution `065-licence-pps.sql` (à coller dans l'éditeur SQL) : `licence_type` et `licence_numero` dans `profil_entrainement` ; comme le reste de Santé, jamais lisibles par le site partagé. Évolution `033-mon-profil.sql` (à coller dans l'éditeur SQL) : VMA et FC max de `profils` reprises dans `profil_entrainement` puis supprimées ; « Profil » ajouté au menu enregistré de chacun.
 
 ## 5. Contrôles
 
