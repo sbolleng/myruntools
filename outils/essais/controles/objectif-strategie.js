@@ -210,9 +210,12 @@ module.exports = {
     const { db, id } = jeuObjectif(db0);
     const lac = db.courses.find(c => c.id === id(1));
     lac.strategie = 'Stratégie\n## Bilan\n- Objectif 2:45, arrivée visée 2:38.\n\nBoire et manger\n- 500 ml d\'eau par heure.';
-    lac.ravitaillements_km = [6, 12.5, 18];
-    const RESUME = { passages: [{ km: 6, nom: 'Ravito 1', temps: '0:42' }, { km: 12.5, nom: 'Ravito 2', temps: '1:28' }, { km: 18, nom: 'Ravito 3', temps: '2:05' }, { km: 24, nom: 'Arrivée', temps: '2:38' }],
+    lac.ravitaillements_km = [7.5, 15.5];
+    // Les tronçons d'une vraie stratégie (passage cumulé en secondes, allure telle que le texte la donne).
+    const T = [[0, 2.9, 870, '5:00'], [2.9, 7.5, 3354, '9:00'], [7.5, 12.1, 4918, '5:40'], [12.1, 15.5, 5905, '4:50'], [15.5, 16.9, 6327, '5:30/4:50'], [16.9, 17.9, 6867, 'marche']];
+    const RESUME = { troncons: T.map(([du_km, au_km, temps_s, allure]) => ({ du_km, au_km, temps_s, allure })),
       eau_ml_h: 500, glucides: '30 g toutes les 30 min', consigne: 'Marche dès que la pente dépasse 15 %' };
+    const ANCIEN = { passages: [{ km: 6, nom: 'Ravito 1', temps: '0:42' }, { km: 12.5, nom: 'Ravito 2', temps: '1:28' }, { km: 18, nom: 'Ravito 3', temps: '2:05' }, { km: 24, nom: 'Arrivée', temps: '2:38' }], eau_ml_h: 500, glucides: '', consigne: '' };
     const d = JSON.parse(JSON.stringify(db)); d.persister = true; d.ecritures = []; d.appels = [];
     d.relais = corps => { d.appels.push(corps); return { status: 200, body: RESUME, attente: 400 }; };
     const quand = iso => ({ fuseau: 'Europe/Paris', maintenant: new Date(iso), hauteur: 750 });
@@ -227,16 +230,16 @@ module.exports = {
         Math.abs(b.getBoundingClientRect().right - t.getBoundingClientRect().right) <= 1]; }),
       'stratégie sans résumé : « Mode course » à droite du titre (calé à droite sur téléphone), ni carte ni aperçu, texte complet replié'));
     await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco .mco-msg');
-    pb.push(egal(['Préparation du mode course…', 0, 1], [(await p.textContent('.mco .mco-msg')).trim(), await p.locator('.mco-passage').count(), await p.locator('.mco [data-mco="fermer"]').count()],
+    pb.push(egal(['Préparation du mode course…', 0, 1], [(await p.textContent('.mco .mco-msg')).trim(), await p.locator('.mco-troncon').count(), await p.locator('.mco [data-mco="fermer"]').count()],
       'au toucher, l\'écran du mode course s\'ouvre aussitôt sur « Préparation du mode course… », avec la croix'));
-    await p.waitForSelector('.mco-passage');
-    pb.push(egal(['resume', lac.strategie, 4, 0], [d.appels[0] && d.appels[0].mode, d.appels[0] && d.appels[0].strategie, await p.locator('.mco-passage').count(), await p.locator('.mco-msg').count()],
-      'le texte de la stratégie part à résumer, puis l\'écran se dessine : quatre passages, plus de message'));
+    await p.waitForSelector('.mco-troncon');
+    pb.push(egal(['resume', lac.strategie, 6, 0], [d.appels[0] && d.appels[0].mode, d.appels[0] && d.appels[0].strategie, await p.locator('.mco-troncon').count(), await p.locator('.mco-msg').count()],
+      'le texte de la stratégie part à résumer, puis l\'écran se dessine : les six tronçons, plus de message'));
     const range = (d.ecritures.find(e => e.table === 'courses' && e.corps && e.corps.strategie_course) || {}).corps;
-    pb.push(egal([4, 500, true], [range && range.strategie_course.passages.length, range && range.strategie_course.eau_ml_h, !!(range && range.strategie_course.source)], 'le résumé est rangé avec la course (avec l\'empreinte du texte), sans « OK »'));
+    pb.push(egal([6, 500, true], [range && range.strategie_course.troncons.length, range && range.strategie_course.eau_ml_h, !!(range && range.strategie_course.source)], 'le résumé est rangé avec la course (avec l\'empreinte du texte), sans « OK »'));
     await p.click('[data-mco="fermer"]'); await p.waitForTimeout(100);
     pb.push(egal([0, 0, true], [await p.locator('.mco').count(), await p.locator('.st-digest').count(), await p.locator('.mc-voile .pc-titre').count() > 0], 'fermé : la page de la course, toujours sans aperçu'));
-    await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-passage');
+    await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-troncon');
     pb.push(egal([1, 0, []], [d.appels.length, await p.locator('.mco-msg').count(), erreurs], 'second toucher : le résumé rangé s\'ouvre directement, sans nouvel appel'));
     await ctx.close();
 
@@ -255,14 +258,14 @@ module.exports = {
     //       avec eau, glucides (entiers) et consigne.
     const emp = t => { let h = 5381; for (const ch of String(t || '')) h = ((h << 5) + h + ch.charCodeAt(0)) | 0; return String(h >>> 0); };
     const un = JSON.parse(JSON.stringify(db)); un.appels = []; un.relais = corps => { un.appels.push(corps); return { status: 200, body: RESUME }; };
-    un.courses.find(c => c.id === id(1)).strategie_course = { source: emp(lac.strategie), passages: [{ km: 24, nom: 'Arrivée', temps: '2:38' }], eau_ml_h: 475, glucides: '40 à 60 g par heure, toutes les 20-30 min', consigne: 'Pars à 7:00 par km' };
+    un.courses.find(c => c.id === id(1)).strategie_course = { source: emp(lac.strategie), troncons: [{ du_km: 0, au_km: 24, temps_s: 9480, allure: '6:30' }], eau_ml_h: 475, glucides: '40 à 60 g par heure, toutes les 20-30 min', consigne: 'Pars à 7:00 par km' };
     ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(1), 1200, un, {}, quand('2026-11-14T18:00:00+01:00')));
     await p.waitForSelector('[data-st="mode-course"]');
     pb.push(egal(['mrt-rond', 'Refaire la stratégie avec l\'IA', 1], await p.evaluate(() => { const b = document.querySelector('[data-st="proposer"]');
       return [b.className, b.getAttribute('aria-label'), document.querySelectorAll('.pc-st-tete .mrt-btn').length]; }), 'avec une stratégie : « Refaire » en rond (nommé), une seule pastille'));
-    await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-passage');
-    pb.push(egal([0, 0, 1, true], [un.appels.length, await p.locator('.mco-msg').count(), await p.locator('.mco-passage').count(),
-      /475 ml\/h/.test(await p.textContent('.mco-nutri')) && /40 à 60 g par heure, toutes les 20-30 min/.test(await p.textContent('.mco-nutri'))], 'résumé à jour : l\'écran s\'ouvre sans appel ; un passage, eau et glucides entiers'));
+    await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-troncon');
+    pb.push(egal([0, 0, 1, true], [un.appels.length, await p.locator('.mco-msg').count(), await p.locator('.mco-troncon').count(),
+      /475 ml\/h/.test(await p.textContent('.mco-nutri')) && /40 à 60 g par heure, toutes les 20-30 min/.test(await p.textContent('.mco-nutri'))], 'résumé à jour : l\'écran s\'ouvre sans appel ; un tronçon, eau et glucides entiers'));
     await ctx.close();
 
     // 2. L'écran, le jour de la course, avant le top départ : un seul écran (pas de défilement), fond blanc, chrono sur l'heure prévue.
@@ -271,21 +274,24 @@ module.exports = {
     avec.courses.find(c => c.id === id(1)).strategie_course = Object.assign({ source: 'autre' }, RESUME);
     ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(1), 390, avec, {}, quand('2026-11-15T10:27:15+01:00')));
     await p.waitForSelector('[data-st="mode-course"]');
-    await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-passage');
+    await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-troncon');
     pb.push(egal(1, avec.appels.length, 'stratégie changée : le résumé est refait au toucher'));
-    const ecran = await p.evaluate(() => { const m = document.querySelector('.mco'), t = s => (m.querySelector(s) || {}).textContent;
-      return [m.classList.contains('t-blanc-orange'), getComputedStyle(m).backgroundColor, m.scrollHeight <= innerHeight + 1, t('.mco-chronos .mco-grand').trim().slice(0, 5), t('.mco-prochain .mco-lib').trim(),
-        [...m.querySelectorAll('.mco-passage')].length, t('.mco-nutri').replace(/\s+/g, ' ').trim(), t('.mco-consigne').trim()]; });
-    pb.push(egal([true, 'rgb(255, 255, 255)', true, '1:27:', 'Prochain : Ravito 1', 4, '500 ml/h30 g toutes les 30 min', '« Marche dès que la pente dépasse 15 % »'], ecran,
-      'mode course : Blanc et orange, un seul écran, temps de course depuis le départ prévu (9 h), prochain passage, passages, boire et manger, consigne'));
-    // Toucher un passage : passé ; l'écart s'affiche ; le prochain devient le suivant.
-    await p.click('[data-mco-passage="0"]');
-    pb.push(egal(['Prochain : Ravito 2', true, true], await p.evaluate(() => [document.querySelector('.mco-prochain .mco-lib').textContent.trim(), document.querySelector('[data-mco-passage="0"]').classList.contains('is-passe'),
-      /de retard au Ravito 1/.test(document.querySelector('.mco-ecart').textContent)]), 'toucher un passage : passé, retard calculé (1:27 contre 0:42), le prochain avance'));
-    // Top départ : le chrono repart de zéro, les passages sont remis à zéro.
+    const ecran = await p.evaluate(() => { const m = document.querySelector('.mco'), t = s => (m.querySelector(s) || {}).textContent.replace(/\s+/g, ' ').trim();
+      return [m.classList.contains('t-blanc-orange'), getComputedStyle(m).backgroundColor, m.scrollHeight <= innerHeight + 1, t('.mco-chrono .mco-grand').slice(0, 5), t('.mco-ou'), [...m.querySelector('.mco-tete').children].map(x => x.textContent).join(' '),
+        [...m.querySelectorAll('.mco-troncon')].map(l => [...l.children].map(x => x.textContent.trim()).join('|') + (l.querySelector('.mco-ico') ? ' 💧' : '')),
+        document.querySelectorAll('.mco-troncon.is-encours').length, t('.mco-nutri'), t('.mco-consigne')]; });
+    pb.push(egal([true, 'rgb(255, 255, 255)', true, '1:27:', 'Tronçon 4 · fin dans 11 min', 'N° Km Passage Allure',
+      ['1|0 → 2,9|14:30|5:00', '2|2,9 → 7,5|55:54|9:00 💧', '3|7,5 → 12,1|1:21:58|5:40', '4|12,1 → 15,5|1:38:25|4:50 💧', '5|15,5 → 16,9|1:45:27|5:30/4:50', '6|16,9 → 17,9|1:54:27|marche'],
+      1, '500 ml/h · 30 g toutes les 30 min', '« Marche dès que la pente dépasse 15 % »'], ecran,
+      'mode course : Blanc et orange, un seul écran, chrono depuis le départ prévu (9 h), où j\'en suis (déduit du temps), tous les tronçons (km, passage, allure, goutte aux ravitaillements), boire et manger, consigne'));
+    // Toucher le tronçon 1 « fini » : il passe en fait, l'écart s'affiche (retard : 1:27 contre 14:30), le tronçon en cours devient le 2.
+    await p.click('[data-mco-troncon="0"]');
+    pb.push(egal([true, true, true], await p.evaluate(() => [document.querySelector('[data-mco-troncon="0"]').classList.contains('is-fait'), document.querySelector('[data-mco-troncon="1"]').classList.contains('is-encours'),
+      /^Tronçon 2 · .* · \d+ min de retard$/.test(document.querySelector('.mco-ou').textContent.replace(/\s+/g, ' ').trim())]), 'toucher un tronçon : fini, le suivant est en cours, retard calculé'));
+    // Top départ : le chrono repart de zéro, les tronçons touchés sont remis à zéro.
     await p.click('[data-mco="top"]'); await p.waitForTimeout(100);
-    pb.push(egal(['0:00:00', 0, true], await p.evaluate(() => [document.querySelector('.mco-chronos .mco-grand').textContent, document.querySelectorAll('.mco-passage.is-passe').length,
-      /^Parti à/.test(document.querySelector('.mco-top span').textContent)]), 'top départ : le chrono repart de maintenant, plus de passage touché'));
+    pb.push(egal(['0:00:00', 0, true], await p.evaluate(() => [document.querySelector('.mco-chrono .mco-grand').textContent, document.querySelectorAll('.mco-troncon.is-fait').length,
+      /^Parti à/.test(document.querySelector('.mco-top span').textContent)]), 'top départ : le chrono repart de maintenant, plus de tronçon touché'));
     await p.click('[data-mco="fermer"]');
     pb.push(egal([0, true, []], [await p.locator('.mco').count(), await p.locator('.mc-voile .pc-titre').count() > 0, erreurs], 'la croix ferme le mode course, la page de la course reste'));
     await ctx.close();
@@ -295,23 +301,24 @@ module.exports = {
     ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(1), 390, plaf, {}, quand('2026-11-14T18:00:00+01:00')));
     await p.waitForSelector('[data-st="mode-course"]'); await p.click('[data-st="mode-course"]');
     await p.waitForFunction(() => /Plus de résumé/.test((document.querySelector('.mco-msg') || {}).textContent || ''));
-    pb.push(egal(['Plus de résumé ce mois-ci : le prochain le 1er du mois prochain.', 0], [(await p.textContent('.mco-msg')).replace(/[\u00a0\u202f]/g, ' ').trim(), await p.locator('.mco-passage').count()],
+    pb.push(egal(['Plus de résumé ce mois-ci : le prochain le 1er du mois prochain.', 0], [(await p.textContent('.mco-msg')).replace(/[\u00a0\u202f]/g, ' ').trim(), await p.locator('.mco-troncon').count()],
       'plafond atteint, pas de résumé : le message dans l\'écran du mode course, sans passages'));
     await p.click('[data-mco="fermer"]'); await p.waitForTimeout(100);
     pb.push(egal([0, true], [await p.locator('.mco').count(), await p.locator('.mc-voile .pc-titre').count() > 0], 'la croix ferme l\'écran, la page de la course reste'));
     await ctx.close();
-    const ancien = JSON.parse(JSON.stringify(plaf)); ancien.courses.find(c => c.id === id(1)).strategie_course = Object.assign({ source: 'autre' }, RESUME);
+    const ancien = JSON.parse(JSON.stringify(plaf)); ancien.courses.find(c => c.id === id(1)).strategie_course = Object.assign({ source: emp(lac.strategie) }, ANCIEN);
     ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(1), 390, ancien, {}, quand('2026-11-15T09:30:00+01:00')));
-    await p.waitForSelector('[data-st="mode-course"]'); await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-passage');
-    pb.push(egal(4, await p.locator('.mco-passage').count(), 'plafond atteint, ancien résumé : il s\'ouvre quand même'));
+    await p.waitForSelector('[data-st="mode-course"]'); await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-troncon');
+    pb.push(egal([4, '6 → 12,5', '1:28:00'], [await p.locator('.mco-troncon').count(), (await p.textContent('[data-mco-troncon="1"] .mco-km')).trim(), (await p.textContent('[data-mco-troncon="1"] .mco-pass')).trim()],
+      'plafond atteint, ancien résumé (ravitaillements seuls) : il s\'ouvre quand même, lu en tronçons d\'un passage au suivant'));
     await ctx.close();
 
     // 4. Le jour de la course, En un coup d'œil : « C'est aujourd'hui » porte le mode course dans la carte, sans bouton ; « Plein écran » ouvre l'écran.
     const jourJ = JSON.parse(JSON.stringify(db)); jourJ.courses.find(c => c.id === id(1)).strategie_course = Object.assign({ source: 'autre' }, RESUME);
     ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'index.html', 1200, jourJ, { 'mrt-jourj': id(1) + '|2026-11-15' }, quand('2026-11-15T10:27:15+01:00')));
-    await p.waitForSelector('.ac-mode-course.mco .mco-passage');
-    pb.push(egal(['C\'est aujourd\'hui', 4, 0], [(await p.textContent('[data-bloc="prochaine"] .ac-titre span')).trim(), await p.locator('.ac-mode-course .mco-passage').count(),
-      await p.locator('.ac-mode-course [data-st="mode-course"]').count()], 'jour J : « C\'est aujourd\'hui », les quatre passages dans la carte, pas de bouton'));
+    await p.waitForSelector('.ac-mode-course.mco .mco-troncon');
+    pb.push(egal(['C\'est aujourd\'hui', 6, 0], [(await p.textContent('[data-bloc="prochaine"] .ac-titre span')).trim(), await p.locator('.ac-mode-course .mco-troncon').count(),
+      await p.locator('.ac-mode-course [data-st="mode-course"]').count()], 'jour J : « C\'est aujourd\'hui », les six tronçons dans la carte, pas de bouton'));
     await p.click('.ac-mode-course [data-mco="plein"]'); await p.waitForSelector('body > .mco');
     pb.push(egal(1, await p.locator('body > .mco').count(), '« Plein écran » ouvre l\'écran du mode course'));
     await ctx.close();

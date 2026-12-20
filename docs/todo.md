@@ -45,7 +45,7 @@ Dans l'ordre :
 ### Objectif (page d'une course)
 
 - [ ] **n° 2 · Objectif** · [Objectif](module-objectif-specification.md)
-  - **Mode course** (§ 3.11) : essai réel à faire ensemble (« Mode course » sur une course avec stratégie, puis l'écran le jour J) · **À toi**.
+  - **Mode course** (§ 3.11) : essai réel à faire ensemble (« Mode course » sur une course avec stratégie, puis l'écran le jour J) · **À toi**. Écran sobre en tronçons (20 déc. 2026) : **recoller la fonction `proposer-strategie`** (mode `resume` en tronçons) avant l'essai.
   - **Proposer une stratégie** (§ 3.10) : essai réel à confirmer · **À toi** ; Mes stats et la météo à ajouter à ce qui part à l'IA · **À moi**.
   - **Météo** sur la ville de la course (aujourd'hui seulement avec ses coordonnées) · **À moi**.
   - **GPX à plusieurs tracés** (toutes les distances d'une épreuve) : à essayer en réel · **En attente** d'un fichier.

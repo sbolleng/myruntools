@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.9 · 20 décembre 2026 · [Retour au sommaire](README.md) · Page d'une course : la licence ou le passe PPS de Mon profil, relus dans l'Inscription dépliée (n° 76), tant que la course n'est pas inscrite, libellés courts « PPS » et « LICENCE ».
+Version 1.10 · 20 décembre 2026 · [Retour au sommaire](README.md) · Mode course sobre : le tableau de tous les tronçons (km, passage cumulé, allure, goutte aux ravitaillements), toucher « tronçon fini », résumé en tronçons (§ 3.11).
 
 ## 1. Rôle
 
@@ -578,43 +578,43 @@ Course courue : le texte de la stratégie comme avant, sans action. Site partag�
 
 **Le jour de la course** : dans En un coup d'œil, la carte « Prochaine course » devient **« C'est aujourd'hui »** et contient le mode course (60 à 67), sans bouton pour l'ouvrir ; un bouton « Plein écran » dans sa barre ouvre l'écran ci-dessous. Elle est mise au-dessus de la carte de la course, qui garde chrono, météo et « Ta course approche ». Sans résumé préparé la veille, la carte reste « Prochaine course ». Jamais sur un site partagé. La bascule « Jour J » ([spécification générale](specification-generale.md), § 5 ter) n'ouvre plus d'office la page de la course quand un résumé existe : la carte est visible d'emblée, la ligne « Jour J » reste.
 
-**Résumé** (rendu par l'IA, vérifié par la fonction) : jusqu'à 12 passages `{ km, nom (« Ravito 1 », « Arrivée »), temps (h:mm, vide si le texte ne le donne pas) }`, `eau_ml_h` (ou rien), `glucides` (« 30 g toutes les 30 min », 60 caractères au plus), `consigne` (60 caractères au plus). Rien d'inventé : une donnée absente du texte reste vide. Sans aucun passage : « Pas de passage trouvé dans ta stratégie : refais-la ou complète-la. ».
+**Résumé** (rendu par l'IA, vérifié par la fonction ; en tronçons depuis le 20 déc. 2026) : jusqu'à 15 tronçons `{ du_km, au_km, temps_s (passage cumulé visé à la fin du tronçon, en secondes, ou rien), allure (« 5:00 », « 5:30/4:50 », « marche », 10 caractères au plus, ou vide) }`, tels que le texte de la stratégie les découpe (ses blocs « ## Montée · km 2,9 à 7,5 ») ; `eau_ml_h` (ou rien), `glucides`, `consigne`. Rien d'inventé ni calculé : les chiffres du texte. Un ancien résumé (ravitaillements et arrivée seulement) est refait au premier toucher de « Mode course » ; en secours (pas de réseau, plafond atteint), il s'affiche lu en tronçons d'un passage au suivant, sans allure. Sans aucun tronçon : « Pas de tronçon trouvé dans ta stratégie : refais-la ou complète-la. ».
 
-**L'écran** (plein écran, toujours en **Blanc et orange**, lisible en plein soleil, quel que soit le thème ; l'écran du téléphone reste allumé tant qu'il est ouvert) :
+**L'écran** (plein écran, toujours en **Blanc et orange**, lisible en plein soleil, quel que soit le thème ; l'écran du téléphone reste allumé tant qu'il est ouvert). **Sobre** (20 déc. 2026) : les éléments du site, le chrono seul en grands chiffres, la ligne en cours seule en Accent ; tous les tronçons visibles, sans défilement :
 
 ```
-┌──────────────────────────────────────┐
-│ (60) Trail du Lac · 02:45:00     (×) │
-├──────────────────────────────────────┤
-│ (61) 1:27:16          10 h 27        │  temps de course · heure
-│      EN COURSE        MAINTENANT     │
-│ (62) ┌ PROCHAIN : RAVITO 2 ──────────┐│
-│      │ km 12,5 → 1:28                ││  Accent, très grand
-│      │ 10 h 28 · dans 1 min          ││
-│ (63) │ 1 min d'avance au Ravito 1    ││
-│      └───────────────────────────────┘│
-│ (64) km 6     Ravito 1     0:42 ✓    │  touché : passé, estompé
-│      km 12,5  Ravito 2     1:28      │  le prochain, en Accent
-│      km 18    Ravito 3     2:05      │
-│      km 24    Arrivée      2:38      │
-├──────────────────────────────────────┤
-│ (65) 💧 500 ml/h   ⚡ 30 g toutes les 30 min │
+┌──────────────────────────────────────────┐
+│ (60) L'Hivernale des Templiers · Sub 2h10 (×) │
+│ (61) 1:12:17  EN COURSE          10 h 12 │
+│ (75) Tronçon 3 · fin dans 10 min · 1 min de retard │
+├──────────────────────────────────────────┤
+│ (76) N°  KM              PASSAGE  ALLURE │
+│ (77) 1   0 → 2,9           14:30   5:00 ✓│  fini : estompé
+│      2   2,9 → 7,5 💧      55:54   9:00 ✓│  goutte : ravitaillement en fin de tronçon
+│ ▌    3   7,5 → 12,1      1:21:58   5:40  │  en cours : liseré, chiffres en Accent
+│      4   12,1 → 15,5 💧  1:38:25   4:50  │
+│      5   15,5 → 16,9     1:45:27  5:30/4:50 │
+│      6   16,9 → 17,9     1:54:27  marche │
+├──────────────────────────────────────────┤
+│ (65) 💧 500 ml/h · 30 g toutes les 30 min │
 │ (66) « Marche dès que la pente dépasse 15 % » │
-│ (67) [ Top départ ]                  │  puis « Parti à 9 h 02 · Refaire le top départ »
-└──────────────────────────────────────┘
+│ (67) [ Top départ ]                      │
+└──────────────────────────────────────────┘
 ```
 
 | N° | Élément | Règle |
 |---|---|---|
 | 60 | Barre | Nom de la course, objectif (Accent), croix (ou Échap) qui ramène à la page de la course |
-| 61 | Chronos | Temps de course depuis le **top départ** (67), sinon depuis le départ prévu (date et heure de la course) ; avant le départ, « −0:12:30 · Avant le départ » ; l'heure qu'il est. Chiffres en Space Mono, très grands (hors échelle, comme les grands chiffres d'un résultat) |
-| 62 | Prochain passage | Le premier passage non touché : nom, km, temps visé, heure visée (départ + temps visé), « dans 6 min » ou « visé il y a 3 min » ; tous touchés : « Arrivée ! » |
-| 63 | Écart | Au dernier passage touché : son heure réelle contre son temps visé, « 1 min d'avance » (Texte) ou « 3 min de retard » (Alerte) |
-| 64 | Passages | Une ligne par passage, zone de toucher d'au moins 2,75 rem ; **toucher** = « j'y suis » (l'heure est retenue), retoucher l'annule ; passés estompés, le prochain en Accent |
-| 65 | Boire et manger | Eau par heure et glucides, avec pictos |
-| 66 | Consigne | Une phrase, en italique |
-| 67 | Top départ | Bouton principal ; touché, le chrono part de maintenant et les passages touchés sont remis à zéro ; ensuite « Parti à 9 h 02 » et le lien « Refaire le top départ » (avec confirmation) |
-| 68 | Hors ligne | Tout est déjà sur l'appareil : chronos, passages et top départ marchent sans réseau (`mrt-top-<course>`, `mrt-passages-<course>`) |
+| 61 | Chrono et heure | Sur une ligne : temps de course depuis le **top départ** (67), sinon depuis le départ prévu ; avant le départ, « −0:12:30 · Avant le départ » ; l'heure qu'il est, à droite. Le chrono seul en grands chiffres (Space Mono, 2 rem, hors échelle) ; « En course » en libellé, l'heure en Texte discret |
+| 75 | Où j'en suis | « Tronçon 3 · fin dans 10 min » (ou « fin visée il y a 3 min »), puis l'écart au dernier tronçon fini : « 1 min d'avance » (Texte) ou « 3 min de retard » (Alerte) ; avant le départ « Départ à 9 h » ; tout fini : « Arrivée » |
+| 76 | En-têtes | N°, Km, Passage, Allure | Libellé (Space Mono, capitales, Texte discret) |
+| 77 | Tronçons | Tous, une ligne chacun (48 px jusqu'à 8 tronçons, plus serrés au-delà, au moins 36 px) : numéro, « 7,5 → 12,1 » et une goutte quand un ravitaillement (F57) tombe en fin de tronçon (à 300 m près), le passage visé (« 14:30 » sous l'heure, « 1:21:58 » au-delà), l'allure. **Toucher** = « tronçon fini » (l'heure est retenue, retoucher l'annule) ; finis : estompés avec ✓. **En cours** : celui qui suit le dernier tronçon fini ; sans toucher, d'après le temps de course (le premier dont le passage visé est à venir) ; liseré et chiffres en Accent, fond Accent très léger. Lignes séparées d'un filet (Bordure), chiffres en Space Mono |
+| 65 | Boire et manger | Une ligne : goutte, eau par heure · glucides |
+| 66 | Consigne | Une phrase, Texte discret, italique |
+| 67 | Top départ | Bouton principal ; touché, le chrono part de maintenant et les tronçons finis sont remis à zéro ; ensuite « Parti à 9 h 02 » et le lien « Refaire le top départ » (avec confirmation) |
+| 68 | Hors ligne | Tout est déjà sur l'appareil : chrono, tronçons finis et top départ marchent sans réseau (`mrt-top-<course>`, `mrt-troncons-<course>`) |
+
+Retirés le 20 déc. 2026 : l'encadré du prochain passage (62), l'écart dans cet encadré (63) et la liste des passages (64), remplacés par 75 et 77.
 
 ## 4. Données d'une course
 
@@ -791,17 +791,17 @@ Jeu d'essai, données fictives, à la date du 20 octobre 2026 à 10 h, heure de 
 
 Trail des Gorges a aussi : rôle dans la préparation « Répétition générale du matériel et de la nutrition. », stratégie « Partir prudemment jusqu'au premier ravitaillement. », logistique « Navette depuis le stade à 6 h 30. », description « Boucle par les crêtes et les gorges. », site officiel, site d'inscription et résultats en direct. Corrida de Noël n'a que son site officiel.
 
-Mode course (§ 3.11), Trail du Lac (15 nov. 2026, 9 h) avec une stratégie, ravitaillements km 6, 12,5 et 18 ; fonction simulée qui rend 4 passages (0:42, 1:28, 2:05, Arrivée 2:38), 500 ml/h, « 30 g toutes les 30 min », « Marche dès que la pente dépasse 15 % » :
+Mode course (§ 3.11), Trail du Lac (15 nov. 2026, 9 h) avec une stratégie, ravitaillements km 7,5 et 15,5 ; fonction simulée qui rend 6 tronçons : 0 → 2,9 (14:30, 5:00), 2,9 → 7,5 (55:54, 9:00), 7,5 → 12,1 (1:21:58, 5:40), 12,1 → 15,5 (1:38:25, 4:50), 15,5 → 16,9 (1:45:27, 5:30/4:50), 16,9 → 17,9 (1:54:27, marche) ; 500 ml/h, « 30 g toutes les 30 min », « Marche dès que la pente dépasse 15 % » :
 
-- Sans résumé (390 px) : « Mode course » à droite du titre de la stratégie (calé à droite), ni carte ni aperçu, texte complet replié dans sa zone ; touché : l'écran s'ouvre aussitôt sur « Préparation du mode course… » (avec la croix), le texte de la stratégie part en mode `resume`, `strategie_course` est rangé avec son empreinte (sans « OK »), l'écran se dessine (4 passages) ; fermé, la page sans aperçu ; retouché, l'écran s'ouvre sans nouvel appel.
-- Résumé à jour d'un seul passage (l'arrivée) : « Refaire » est un rond nommé « Refaire la stratégie avec l'IA », une seule pastille (« Mode course ») ; l'écran s'ouvre sans appel, un passage, eau et glucides (« 40 à 60 g par heure, toutes les 20-30 min » entier).
+- Sans résumé (390 px) : « Mode course » à droite du titre de la stratégie, ni carte ni aperçu, texte complet replié ; touché : l'écran s'ouvre aussitôt sur « Préparation du mode course… » (avec la croix), le texte part en mode `resume`, puis les six tronçons s'affichent ; le résumé est rangé avec son empreinte, sans « OK » ; un second toucher l'ouvre sans nouvel appel.
+- Résumé à jour d'un seul tronçon : « Refaire » est un rond, une seule pastille ; l'écran s'ouvre sans appel, un tronçon, eau et glucides entiers.
 - Ordinateur (1280 px) : fenêtre de 390 px sur un fond assombri ; Échap la ferme avec son fond.
 - Résumé fait d'après un autre texte : au toucher, le résumé est refait (un appel).
-- Plafond mensuel atteint, sans résumé : « Plus de résumé ce mois-ci : le prochain le 1er du mois prochain. » au milieu de l'écran du mode course, sans passages ; la croix le ferme, la page de la course reste ; avec un ancien résumé : il s'ouvre.
-- Le 15 nov. (jour J, En un coup d'œil, 1200 px) : « C'est aujourd'hui » avec les 4 passages dans la carte, sans bouton « Mode course » ; « Plein écran » ouvre l'écran. La veille : « Prochaine course », sans mode course.
-- Le 15 nov. à 10 h 27, sans top départ : écran en Blanc et orange (fond blanc), sans défilement à 390 × 750, « 1:27:… EN COURSE », « Prochain : Ravito 1 », 4 passages, « 500 ml/h », la consigne.
-- Toucher Ravito 1 : passé, « 45 min de retard au Ravito 1 » (1:27 contre 0:42), « Prochain : Ravito 2 ».
-- « Top départ » : « 0:00:00 », plus aucun passage touché, « Parti à 10 h 27 ». La croix ferme l'écran, la page de la course reste.
+- Plafond mensuel atteint, sans résumé : « Plus de résumé ce mois-ci… » au milieu de l'écran, sans tronçon ; la croix le ferme. Avec un ancien résumé (4 ravitaillements et arrivée) : il s'ouvre, lu en 4 tronçons (le 2e : « 6 → 12,5 », « 1:28:00 »).
+- Le 15 nov. (jour J, En un coup d'œil, 1200 px) : « C'est aujourd'hui » avec les 6 tronçons dans la carte, sans bouton ; « Plein écran » ouvre l'écran. La veille : « Prochaine course », sans mode course.
+- Le 15 nov. à 10 h 27, sans top départ : fond blanc, sans défilement à 390 × 750, « 1:27:… EN COURSE », « Tronçon 4 · fin dans 11 min » (déduit du temps), en-têtes « N° Km Passage Allure », les 6 lignes (« 2 · 2,9 → 7,5 💧 · 55:54 · 9:00 », « 6 · 16,9 → 17,9 · 1:54:27 · marche »), une seule ligne en cours, « 500 ml/h · 30 g toutes les 30 min », la consigne.
+- Toucher le tronçon 1 : fini (estompé, ✓), le tronçon 2 en cours, « … · N min de retard ».
+- « Top départ » : « 0:00:00 », plus aucun tronçon fini, « Parti à 10 h 27 ». La croix ferme l'écran, la page de la course reste.
 
 Météo (§ 5.4), service simulé : Trail du Lac a des coordonnées et un tracé (point le plus haut à 1 450 m, départ à 900 m) ; Corrida de Noël n'a pas de coordonnées.
 
