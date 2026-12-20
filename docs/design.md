@@ -1,6 +1,6 @@
 # Design
 
-Version 0.78 · 20 décembre 2026 · [Retour au sommaire](README.md) · Glossaire : Seuil (pas « tempo »), Me maintenir en forme et distance d'entretien.
+Version 0.79 · 20 décembre 2026 · [Retour au sommaire](README.md) · Glossaire : les autres sports gardent leur nom Strava.
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -316,6 +316,7 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Une course d'un groupe d'options | **option** | candidat, candidate |
 | Séance de course | **Séance** ; type **Course à pied** ; « sortie » seulement dans « sortie longue » ; **Séance** aussi dans Nutrition (« Ajouter une séance ») | Sortie, Entraînement (séance), activité (séance), Plus longue sortie |
 | Séance de renforcement | **Renforcement** (abrégé « Renf. ») | Musculation, Renfo |
+| Type d'une séance d'un autre sport | **Le nom du sport dans Strava**, tel quel, et ses groupes (Sports sur roues, Sports de raquette…) : « Sortie VTT », « Entraînement », « HIIT » ([Connexion Strava](module-strava-specification.md), § 4 bis) ; seule exception, « Entraînement aux poids » s'appelle Renforcement. « Sortie » et « Entraînement » ne valent ici que dans ces noms | Musculation, noms traduits ou inventés |
 | Inscription à une course | **Inscription** (bloc, ligne des cartes) ; **Ouverture des inscriptions** (Calendrier, toutes vues) ; **Dossard** pour le numéro seul | Dossard comme libellé d'un bloc |
 | Ce qui décrit le coureur (mesures, niveau, semaine, santé) | **Mon profil** (page, onglet, feuille commune ; sections **Moi**, **Mon niveau**, **Ma semaine**, **Santé** ; la page ajoute **Strava** en tête et **Mon matériel** en dernier) | Mes mesures, Mon profil de coureur, profil d'entraînement |
 | Menu des actions rares de la section Strava (Importer un export, Déconnecter) | bouton Menu **Plus** | Options, Autres actions, Connexions (ancien nom de la section) |

@@ -11,12 +11,13 @@ Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans l
 Dans l'ordre :
 
 1. n° 39 · Mon plan : construction des séances et Me maintenir en forme : construit ; coller l'évolution 064 et la fonction `proposer-seances`, puis essayer en réel · **À toi**
-2. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
-3. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
-4. n° 35 puis n° 33 · version bêta, puis vidéo de présentation · **À toi** (décider)
-5. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; à relancer une fois avant la bêta, avec [le prompt](audit/prompt-audit.md) · **À toi** (décider)
-6. n° 12 · Logistique : à travailler et à tester · **À toi**
-7. n° 1 · Mon plan : ajouter le renforcement · **À moi**
+2. n° 37 · Strava, tous les sports : spécification à valider · **À toi**
+3. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
+4. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
+5. n° 35 puis n° 33 · version bêta, puis vidéo de présentation · **À toi** (décider)
+6. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; à relancer une fois avant la bêta, avec [le prompt](audit/prompt-audit.md) · **À toi** (décider)
+7. n° 12 · Logistique : à travailler et à tester · **À toi**
+8. n° 1 · Mon plan : ajouter le renforcement · **À moi**
 
 ## Chantiers, par module
 
@@ -97,7 +98,12 @@ Dans l'ordre :
 - [ ] **n° 34 · Connexion Strava** · [Connexion Strava](module-strava-specification.md)
   - **Essai réel de « Déconnecter »** (Mon profil, menu « Plus » de Strava) · **À toi** : les séances reçues de Strava sont effacées, le réalisé des séances associées disparaît, les séances saisies à la main restent intactes ; puis se reconnecter.
   - Au-delà de 10 coureurs connectés : faire valider l'application par Strava (voir Points de vigilance).
-- [ ] **n° 37 · Importer les autres séances de Strava** (renforcement, vélo, natation…), aujourd'hui ignorées · **En cours** (quels types, et où les montrer : Mon plan, calendrier, Mes stats ? lien avec les n° 1 et 13).
+- [ ] **n° 37 · Tous les sports de Strava** · [Connexion Strava](module-strava-specification.md), § 4 bis · spécification faite (20 déc.)
+  - Valider la spécification (Strava 0.9, Mes stats 0.15, Calendrier 0.51) · **À toi**.
+  - MET des nouveaux types pour Nutrition (§ 3) : à proposer, sourcés (*Compendium*), puis à valider ; d'ici là ils ne comptent pas dans la dépense · **À moi** puis **À toi**.
+  - Codes Strava à confirmer sur une activité réelle : Hybrid Racing, Padel, Basket-ball, Volley-ball, Cricket, Danse ; sports éventuels sous « Golf » dans l'appli Strava, à relever · **À toi**.
+  - Intitulés exacts des types dans une archive réelle de l'export (anglais ou français), sans la verser au dépôt · **À toi**.
+  - Construction : évolution de la base, table de correspondance partagée, synchronisation, import, association, contrôles du banc · **À moi**.
 
 ### Mon profil et Préférences
 
