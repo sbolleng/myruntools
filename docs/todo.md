@@ -1,8 +1,8 @@
 # À faire
 
-Version 2.0 · 18 décembre 2026 · [Retour au sommaire](README.md) · Rangée par module ; une ligne = une chose à faire, avec qui doit agir.
+Version 2.1 · 20 décembre 2026 · [Retour au sommaire](README.md) · n° 39 : construction des séances et Me maintenir en forme.
 
-Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 39). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
+Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 40). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
 **Qui agit** : **À toi** (un essai, un choix, une information à me donner) · **À moi** (à construire ou à écrire) · **En attente** (d'un fichier, d'un tiers, de l'usage).
 
@@ -10,12 +10,13 @@ Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans l
 
 Dans l'ordre :
 
-1. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
-2. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
-3. n° 35 puis n° 33 · version bêta, puis vidéo de présentation · **À toi** (décider)
-4. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; à relancer une fois avant la bêta, avec [le prompt](audit/prompt-audit.md) · **À toi** (décider)
-5. n° 12 · Logistique : à travailler et à tester · **À toi**
-6. n° 1 · Mon plan : ajouter le renforcement · **À moi**
+1. n° 39 · Mon plan : construction des séances et Me maintenir en forme : valider la proposition (Préparation 3.41, § 2.1, § 4.2, § 9) · **À toi**, puis construire · **À moi**
+2. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
+3. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
+4. n° 35 puis n° 33 · version bêta, puis vidéo de présentation · **À toi** (décider)
+5. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; à relancer une fois avant la bêta, avec [le prompt](audit/prompt-audit.md) · **À toi** (décider)
+6. n° 12 · Logistique : à travailler et à tester · **À toi**
+7. n° 1 · Mon plan : ajouter le renforcement · **À moi**
 
 ## Chantiers, par module
 
@@ -27,8 +28,12 @@ Dans l'ordre :
   - Avec 7 sorties par semaine et les 7 jours cochés, l'IA n'en propose que 4 : changer la consigne « au plus N » en « vise N, au plus N » ? · **À toi** (ton essai décide).
   - « Ma semaine » : « Annuler » et « Enregistrer » en haut, à essayer en réel · **À toi**.
   - Règles de la préparatoire avant un ultra (trail de 60 à 129 km, et 130 km ou plus) · **À moi** (me les trouver) ; en attendant, Plaisir. Piste à vérifier : une course d'environ 50 km 6 à 8 semaines avant un 100 km, ou une sortie de 40 à 60 km avant un premier 100 km (Run-Motion).
-  - Plus tard : l'option « Me maintenir en forme » (affichée inactive) ; abonnement pour l'ouverture à tous ; vidéo tutoriel.
+  - Plus tard : abonnement pour l'ouverture à tous ; vidéo tutoriel.
   - Idées : **Construire mon plan pas à pas** (d'après Kiprun : l'Objectif, le chrono visé, le coureur, la semaine, puis une synthèse « Plan de 16 semaines · J-112 », « C'est parti ») ; **visite guidée** à la première ouverture (bulles « Précédent », « Suivant », « C'est parti ! ») ; recommandation dans une voix de coach qui accompagne son équipe.
+- [ ] **n° 39 · Construction des séances et Me maintenir en forme** · **À toi** (valider), puis **À moi** · [Préparation](module-preparation-specification.md), § 2.1, § 4.2
+  - Proposition sourcée du 20 déc. : répartition des intensités (80 % facile, pyramidal puis polarisé), familles et doses (Daniels), progression, par phase et format ; mode maintien (distance Courte, Moyenne, Longue ; Entretien par cycles de 4) ; parcours : Ta distance, Ton but (route), repère 5 km.
+  - Points à trancher : liste du § 9. Sources lues par les résultats de recherche : pages entières à relire (sites bloqués dans la session).
+  - Construction : évolution 064, parcours, trajectoire du maintien, consignes et garde-fous de `proposer-seances`, Guide (sources), banc d'essai.
 - [ ] **n° 22 · Mon plan et la fréquence cardiaque** · **À moi** · priorité
   - Aujourd'hui l'intensité n'a que trois niveaux (facile, modérée, intense), avec des allures tirées de la VMA ou du repère d'allure ; FC max et FC de repos ne servent qu'aux zones de Mes stats.
   - À faire : lier le plan aux zones cardiaques (Karvonen, Mes stats § 3.5), par exemple « facile » écrit « en Z2, 130 à 145 bpm » ; décider si FC max et FC de repos entrent dans le parcours de Mon plan et dans ce qui part à l'IA ; sans FC renseignée, le plan reste en allures.
