@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : construction des séances et Me maintenir en forme construits (Préparation 3.42, n° 39) ; évolution 064 et `proposer-seances` à coller.
+- Dernier lot : règle des trois quarts dans la trajectoire, après le premier essai réel du n° 39 (Préparation 3.43).
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
 - Prochaine étape : essai réel du n° 39 ; Strava (n° 34) ; FC et plan (n° 22).
