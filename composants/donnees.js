@@ -104,13 +104,23 @@
 
   // Ce qui vient de la connexion Strava (docs/module-strava-specification.md, § 7) : montré à son seul propriétaire. Sur le site
   // partagé, une séance hors plan reçue de Strava est retirée ; une séance dont le réalisé vient de Strava le perd.
-  // IA : tout est envoyé, risque accepté le 18 déc. 2026 (docs/todo.md, Points de vigilance) ; pour revenir en arrière,
-  // mrtPourIA reprend sansStrava pour les séances et retire les activités de provenance « connexion ».
+  // IA : tout est envoyé (sauf les autres sports, plus bas), risque accepté le 18 déc. 2026 (docs/todo.md, Points de vigilance) ;
+  // pour revenir en arrière, mrtPourIA reprend sansStrava pour les séances et retire les activités de provenance « connexion ».
   const REALISE = ['duree_reelle_s', 'distance_reelle_km', 'denivele_reel_m', 'fc_moyenne', 'fc_max'];
   const sansStrava = seances => (seances || []).filter(s => !(s.origine === 'import' && s.realise_provenance === 'connexion'))
     .map(s => (s.realise_provenance === 'connexion' ? Object.assign({}, s, Object.fromEntries(REALISE.map(k => [k, null]))) : s));
   window.mrtPartage = sansStrava;
-  window.mrtPourIA = { seances: seances => seances || [], activites: activites => activites || [] };
+  // Autres sports (20 déc. 2026, Connexion Strava, § 7) : une séance d'un sport hors course à pied, marche et randonnée ne part pas
+  // à l'IA quand elle vient de Strava (connexion ou export) : hors plan retirée, séance prévue associée sans son réalisé, pas d'analyse ;
+  // les activités de pratique « autre » sont retirées. Saisie à la main, elle part comme le reste.
+  const deStrava = s => s.realise_provenance === 'connexion' || s.realise_provenance === 'export';
+  const horsIA = s => !!s && !!window.mrtSports && !window.mrtSports.ia(s.type) && deStrava(s);
+  window.mrtPourIA = {
+    horsIA,
+    seances: seances => (seances || []).filter(s => !(horsIA(s) && s.origine === 'import'))
+      .map(s => (horsIA(s) ? Object.assign({}, s, Object.fromEntries(REALISE.map(k => [k, null]))) : s)),
+    activites: activites => (activites || []).filter(a => a.pratique !== 'autre')
+  };
 
   // Calendrier : séances et semaines dont la phase a été modifiée à la main (évolution 009).
   // Site partagé (qui n'est pas l'utilisateur connecté) : sans ce qui vient de Strava.

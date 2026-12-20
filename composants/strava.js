@@ -55,8 +55,10 @@
 
   async function lire() {
     try {
-      const { data, error } = await sb().from('connexions_strava').select('etat, derniere_synchro, permissions').maybeSingle();
-      etat = error ? null : data || null;
+      let r = await sb().from('connexions_strava').select('utilisateur, etat, derniere_synchro, permissions, cree, rattrapage').maybeSingle();
+      // Base sans la colonne du rattrapage (évolution 066 pas encore collée) : l'état seul, sans rattrapage.
+      if (r.error) { r = await sb().from('connexions_strava').select('utilisateur, etat, derniere_synchro, permissions').maybeSingle(); if (!r.error && r.data) r.data.rattrapage = 'sans'; }
+      etat = r.error ? null : r.data || null;
     } catch (e) { etat = null; }
     return etat;
   }
@@ -100,10 +102,15 @@
     if (etat.etat === 'expire') return { expire: true };
     try { await chargerImport(); } catch (e) { return { panne: true }; }
     // Fenêtre : dernière synchronisation moins deux jours ; la première fois, depuis le dernier import de l'export, sinon 30 jours.
+    // Rattrapage des autres sports (§ 4, une fois) : la fenêtre de la première fois, depuis le dernier import, sinon 30 jours avant la connexion.
     let apres = null;
-    if (etat.derniere_synchro) apres = new Date(Date.parse(etat.derniere_synchro) - 2 * JOUR);
-    else { const d = await window.mrtImport.dernierImport(); apres = new Date(d ? Date.parse(d) : Date.now() - 30 * JOUR); }
-    const r = await appeler('strava-synchro', { apres: apres.toISOString() });
+    const rattrapage = !!etat.derniere_synchro && !etat.rattrapage;
+    if (etat.derniere_synchro && !rattrapage) apres = new Date(Date.parse(etat.derniere_synchro) - 2 * JOUR);
+    else {
+      const d = await window.mrtImport.dernierImport(), base = rattrapage && etat.cree ? Date.parse(etat.cree) : Date.now();
+      apres = new Date(d ? Date.parse(d) : base - 30 * JOUR);
+    }
+    const r = await appeler('strava-synchro', rattrapage ? { apres: apres.toISOString(), rattrapage: true } : { apres: apres.toISOString() });
     if (r.etat === 'non_connecte') { etat = null; return { non: true }; }
     if (r.etat === 'expire') { await effacer(); etat = Object.assign({}, etat, { etat: 'expire' }); return { expire: true }; }
     if (r.erreur || r.etat !== 'connecte' || !Array.isArray(r.activites)) return { panne: true };
@@ -120,7 +127,13 @@
       .filter(a => a.strava_id && /^\d{4}-\d\d-\d\d$/.test(String(a.date)));
     const prep = window.mrtImport.preparer(acts, existantes);
     if (prep.nouvelles.length && !await window.mrtImport.enregistrer(prep, 'connexion')) return { panne: true };
-    etat = Object.assign({}, etat, { derniere_synchro: new Date().toISOString() });
+    const maintenant = new Date().toISOString();
+    // Rattrapage enregistré : noté, il ne revient plus (une première synchronisation vaut rattrapage).
+    if ((rattrapage || !etat.derniere_synchro) && etat.rattrapage !== 'sans') {
+      const n = await sb().from('connexions_strava').update({ rattrapage: maintenant }).eq('utilisateur', etat.utilisateur);
+      if (!n.error) etat.rattrapage = maintenant;
+    }
+    etat = Object.assign({}, etat, { derniere_synchro: maintenant });
     try { localStorage.setItem(VU, String(Date.now())); } catch (e) { /* stockage indisponible */ }
     return prep.bilan.nouvelles ? { bilan: prep.bilan } : { rien: true };
   }

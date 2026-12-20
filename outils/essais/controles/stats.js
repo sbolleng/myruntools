@@ -70,15 +70,17 @@ module.exports = {
     let db = jeu();
     let o = await ouvrir(nav, 'stats.html', 1200, db, {}, PARIS);
     pb.push(egal('Mes stats', (await o.p.textContent('.mrt-tab.is-on')).trim(), 'onglet « Mes stats »'));
-    pb.push(egal(['6 activités : 5 nouvelles, 1 ignorée', '', false], await importer(o.p, ZIP), 'import : bilan avant enregistrement'));
+    pb.push(egal(['6 activités : 6 nouvelles', '', false], await importer(o.p, ZIP), 'import : bilan avant enregistrement (le vélo est gardé, Connexion Strava, § 4 bis)'));
     await o.p.click('.st-import [data-importer]');
     await o.p.waitForSelector('.st-info');
-    pb.push(egal('5 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier.', await o.p.textContent('.st-info'), 'import : message de fin'));
+    pb.push(egal('6 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier.', await o.p.textContent('.st-info'), 'import : message de fin'));
     const plan = db.seances.find(s => s.id === 's-plan');
     pb.push(egal([false, undefined], [plan.faite, plan.distance_reelle_km], 'import : la séance du plan du 15 octobre n\'est pas remplie toute seule'));
     pb.push(egal([168, 164, 172, 170], db.activites.map(a => a.cadence).filter(Boolean), 'import : cadences doublées'));
-    pb.push(egal(['course', 'trail', 'tapis', 'randonnee', 'course'], db.activites.map(a => a.pratique), 'import : pratiques (le vélo est ignoré)'));
-    pb.push(egal(['Course du matin', 'Trail des bois', 'Tapis', 'Rando, "belle" journée', 'Endurance du soir'], db.seances.filter(s => s.origine === 'import').map(s => s.libelle), 'import : séances hors plan, au nom de l\'activité'));
+    pb.push(egal(['course', 'trail', 'tapis', 'autre', 'randonnee', 'course'], db.activites.map(a => a.pratique), 'import : pratiques (le vélo : « autre »)'));
+    pb.push(egal(['Run', 'TrailRun', 'VirtualRun', 'Ride', 'Hike', 'Run'], db.activites.map(a => a.sport), 'import : sport de chaque activité (code Strava)'));
+    pb.push(egal(['Course du matin', 'Trail des bois', 'Tapis', 'Vélo · 40 km', 'Rando, "belle" journée', 'Endurance du soir'], db.seances.filter(s => s.origine === 'import').map(s => s.libelle), 'import : séances hors plan, au nom de l\'activité (nom générique du vélo remplacé)'));
+    pb.push(egal(['run', 'run', 'run', 'velo', 'randonnee', 'run'], db.seances.filter(s => s.origine === 'import').map(s => s.type), 'import : type de séance de chaque sport'));
     pb.push(egal('Endurance du soir', (db.activites.find(a => a.strava_id === '106') || {}).nom, 'import : nom de l\'activité gardé'));
     let r = await resultat(o.p);
     pb.push(egal([['2026-08', 10], ['2026-09', 28], ['2026-10', 32]], parMois(r, 'volume'), 'volume mensuel'));
@@ -101,7 +103,7 @@ module.exports = {
     pb.push(egal(0, await o.p.locator('.st-analyse').count(), 'compte non pilote : pas de bloc d\'analyse, même après un import'));
     // Second import du même fichier : rien de nouveau, rien d'écrit ; un fichier texte refusé.
     const ecrites = db.ecritures.length;
-    pb.push(egal(['6 activités : 0 nouvelle, 5 déjà importées, 1 ignorée', '', true], await importer(o.p, ZIP), 'second import : rien de nouveau, « Importer » grisé'));
+    pb.push(egal(['6 activités : 0 nouvelle, 6 déjà importées', '', true], await importer(o.p, ZIP), 'second import : rien de nouveau, « Importer » grisé'));
     pb.push(egal(ecrites, db.ecritures.length, 'second import : rien d\'écrit'));
     await o.p.click('.st-import [data-fermer]');
     pb.push(egal(['', 'Ce fichier n\'est pas un export Strava.', true], await importer(o.p, Buffer.from('rien'), 'notes.txt'), 'fichier qui n\'est pas un export'));
@@ -246,7 +248,7 @@ module.exports = {
     db.activites.forEach(a => { a.importe_le = '2026-10-20T08:00:00Z'; });
     await o.p.click('.st-import [data-importer]');
     await o.p.waitForFunction(() => /ajout/.test((document.querySelector('#connexions .st-strava-bilan') || {}).textContent || ''));
-    pb.push(egal([true, true], [(await o.p.textContent('#connexions .st-strava-bilan')).includes('5 séances hors plan ajoutées'), await o.p.evaluate(() => document.getElementById('st-strava-menu').hidden)],
+    pb.push(egal([true, true], [(await o.p.textContent('#connexions .st-strava-bilan')).includes('6 séances hors plan ajoutées'), await o.p.evaluate(() => document.getElementById('st-strava-menu').hidden)],
       'Mon profil : import depuis le menu Plus de Strava, bilan sous les boutons'));
     pb.push(egal(['Jamais importé', 'Dernier import le 20 oct. 2026'], [avant, await date()], 'Mon profil : la date du dernier import sous « Importer un export », relue après l\'import'));
     pb.push(egal([], o.erreurs, 'Mon profil : erreurs JavaScript'));

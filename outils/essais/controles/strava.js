@@ -2,12 +2,22 @@
 const fs = require('fs');
 const { RACINE, PARIS, AUJOURDHUI, ouvrir, egal } = require('../commun');
 
-// Réponse fictive de « strava-synchro » : une course de 10,2 km le 15 octobre (cadence 85 : une jambe), une randonnée de 12 km
-// le 17 octobre, un vélo le 18 octobre (ignoré).
+// Réponse fictive de « strava-synchro », au format d'avant la version 0.9 (fonction pas encore recollée : sans sport, pratique null
+// pour les autres sports) : une course de 10,2 km le 15 octobre (cadence 85 : une jambe), une randonnée de 12 km le 17 octobre,
+// un vélo le 18 octobre (ignoré). Les autres sports (version 0.9) ont leur propre réponse, SPORTS, plus bas.
 const ACTIVITES = [
   { strava_id: '901', debut: '2026-10-15T15:00:00Z', date: '2026-10-15', nom: 'Endurance du soir', pratique: 'course', duree_s: 3660, distance_m: 10200, denivele_m: 60, fc_moyenne: 150, fc_max: 168, cadence: 85, meilleurs: { 1000: 300, 5000: 1600, 10000: 3540 } },
   { strava_id: '902', debut: '2026-10-17T08:00:00Z', date: '2026-10-17', nom: 'Randonnée', pratique: 'randonnee', duree_s: 10800, distance_m: 12000, denivele_m: 800, fc_moyenne: 110, fc_max: 140, cadence: null, meilleurs: null },
   { strava_id: '903', debut: '2026-10-18T09:00:00Z', date: '2026-10-18', nom: 'Vélo', pratique: null, duree_s: 5400, distance_m: 40000, denivele_m: 300, fc_moyenne: 130, fc_max: 150, cadence: 80, meilleurs: null }
+];
+// Réponse de la version 0.9 (§ 8) : chaque activité porte son sport (code Strava) ; pratique « autre » pour les autres sports.
+const SPORTS = [
+  Object.assign({}, ACTIVITES[0], { sport: 'Run' }),
+  { strava_id: '911', debut: '2026-10-16T06:00:00Z', date: '2026-10-16', nom: 'Abdo', sport: 'Workout', pratique: 'autre', duree_s: 1200, distance_m: 0, denivele_m: 0, fc_moyenne: null, fc_max: null, cadence: null, meilleurs: null },
+  Object.assign({}, ACTIVITES[1], { nom: 'Randonnée le matin', sport: 'Hike' }),
+  { strava_id: '912', debut: '2026-10-17T15:00:00Z', date: '2026-10-17', nom: 'Sport inconnu', sport: 'Inconnu', pratique: 'autre', duree_s: 1800, distance_m: 0, denivele_m: 0, fc_moyenne: null, fc_max: null, cadence: null, meilleurs: null },
+  { strava_id: '913', debut: '2026-10-18T09:00:00Z', date: '2026-10-18', nom: 'Vélo en extérieur', sport: 'Ride', pratique: 'autre', duree_s: 5400, distance_m: 31500, denivele_m: 120, fc_moyenne: 130, fc_max: 150, cadence: null, meilleurs: null },
+  { strava_id: '914', debut: '2026-10-19T17:00:00Z', date: '2026-10-19', nom: 'Entraînement du soir 🏋️', sport: 'WeightTraining', pratique: 'autre', duree_s: 1800, distance_m: 0, denivele_m: 0, fc_moyenne: null, fc_max: null, cadence: null, meilleurs: null }
 ];
 
 module.exports = {
@@ -31,6 +41,7 @@ module.exports = {
         }
         if (nom === 'strava-connexion' && corps.action === 'deconnecter') { db.connexions_strava = []; return { status: 200, body: { etat: 'non_connecte' } }; }
         if (nom === 'strava-synchro') {
+          (db.corpsSynchro = db.corpsSynchro || []).push(corps || {});
           if (db.reponse === 'panne') return { status: 502, body: { code: 'strava' } };
           if (db.reponse === 'expire') { db.connexions_strava.forEach(c => { c.etat = 'expire'; }); return { status: 200, body: { etat: 'expire' } }; }
           db.connexions_strava.forEach(c => { c.derniere_synchro = new Date(AUJOURDHUI).toISOString(); });
@@ -114,11 +125,11 @@ module.exports = {
 
     // La séance du plan du 15 octobre propose la séance hors plan reçue ; « Associer ».
     o = await ouvrir(nav, 'calendrier.html#semaines=2026-10-12', 1200, db, CALME, PARIS);
-    // Cocher la séance du plan du 15 octobre : les deux séances reçues proposées, celle du 15 choisie ; effort, Enregistrer.
+    // Cocher la séance du plan du 15 octobre : la course reçue proposée (pas la randonnée : autre groupe, § 4 bis), puis « Saisir à la main » ; effort, Enregistrer.
     await o.p.waitForSelector('[data-carte="s-plan"] input[data-fait]');
     await o.p.click('[data-carte="s-plan"] input[data-fait]');
     await o.p.waitForSelector('.cal-feuille-retour .cal-strava:not([hidden]) .ps-choix.is-on');
-    pb.push(egal([3, 'jeu. 15 oct. · Endurance du soir', '10,2'], [await o.p.locator('.cal-strava .ps-choix').count(), (await o.p.textContent('.cal-strava .ps-choix.is-on .ps-choix-t')).trim().replace(/\d+,\d km.*$/, ''),
+    pb.push(egal([2, 'jeu. 15 oct. · Endurance du soir', '10,2'], [await o.p.locator('.cal-strava .ps-choix').count(), (await o.p.textContent('.cal-strava .ps-choix.is-on .ps-choix-t')).trim().replace(/\d+,\d km.*$/, ''),
       await o.p.inputValue('.cal-feuille-retour [name="distance_reelle"]')], 'cocher : séances Strava proposées, la plus proche choisie'));
     await o.p.fill('.cal-feuille-retour .cal-curseur', '4');
     await o.p.click('.cal-feuille-retour .mc-pied .is-principal');
@@ -214,6 +225,62 @@ module.exports = {
     o = await ouvrir(nav, 'profil.html#connexions', 1200, db, CALME, PARIS);
     pb.push(egal(['3 activités : 1 nouvelle, 1 déjà importée, 1 ignorée · 1 séance hors plan ajoutée : associe-la à ton plan depuis le Calendrier.', false, false],
       [await synchroniser(o.p), db.seances.some(x => x.id === 'h4'), db.activites.some(a => a.strava_id === '904')], 'doublon de l\'export ignoré ; activité supprimée sur Strava effacée'));
+    await o.ctx.close();
+
+    // Tous les sports (version 0.9, § 4 bis et § 8) : six activités, dont un sport inconnu ; deux séances saisies à faire (Vélo le 19, Renforcement le 20).
+    db = jeu({ connecte: { derniere_synchro: '2026-10-19T08:00:00Z', rattrapage: '2026-10-19T08:00:00Z', cree: '2026-10-12T08:00:00Z' },
+      synchro: { activites: SPORTS, presentes: SPORTS.map(a => a.strava_id) }, maj: d => {
+        d.seances.push({ id: 's-velo', utilisateur: U, date: '2026-10-19', type: 'velo', libelle: 'Vélo 1 h', faite: false, duree_s: 3600, origine: 'saisie', realise_provenance: 'saisie' },
+          { id: 's-renfo', utilisateur: U, date: '2026-10-20', type: 'renfo', libelle: 'Gainage', faite: false, duree_s: 1800, origine: 'saisie', realise_provenance: 'saisie' });
+      } });
+    o = await ouvrir(nav, 'profil.html#connexions', 1200, db, CALME, PARIS);
+    pb.push(egal('6 activités : 5 nouvelles, 1 ignorée · 5 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier.', await synchroniser(o.p), 'tous les sports : bilan (le code inconnu est ignoré)'));
+    pb.push(egal([['2026-10-15', 'run', 'Endurance du soir'], ['2026-10-16', 'entrainement', 'Abdo'], ['2026-10-17', 'randonnee', 'Randonnée · 12 km'], ['2026-10-18', 'velo', 'Vélo · 31,5 km'], ['2026-10-19', 'renfo', 'Entraînement aux poids · 30 min']],
+      db.seances.filter(x => x.origine === 'import').map(x => [x.date, x.type, x.libelle]).sort(), 'tous les sports : type et libellé des séances hors plan'));
+    const velo18 = db.seances.find(x => x.date === '2026-10-18' && x.origine === 'import') || {}, renfo19 = db.seances.find(x => x.date === '2026-10-19' && x.origine === 'import') || {};
+    pb.push(egal([[31.5, 120, 5400, 'connexion'], [null, null, 1800]], [[velo18.distance_reelle_km, velo18.denivele_reel_m, velo18.duree_reelle_s, velo18.realise_provenance], [renfo19.distance_reelle_km, renfo19.denivele_reel_m, renfo19.duree_reelle_s]],
+      'tous les sports : réalisé selon les mesures du type'));
+    pb.push(egal([['Run', 'course'], ['Workout', 'autre'], ['Hike', 'randonnee'], ['Ride', 'autre'], ['WeightTraining', 'autre']], db.activites.map(a => [a.sport, a.pratique]), 'tous les sports : sport et pratique des activités'));
+    // Libellés génériques, dépense de Nutrition, ce qui part à l'IA : les règles partagées.
+    pb.push(egal([true, true, true, false, false], await o.p.evaluate(() => { const S = window.mrtSports;
+      return [S.generique('Vélo en extérieur', S.type('velo')), S.generique('Natation le soir', S.type('natation')), S.generique('Entraînement d\'après-midi 💪', S.type('renfo')),
+        S.generique('Abdo', S.type('entrainement')), S.generique('Sortie avec le club', S.type('velo'))]; }), 'libellés : noms génériques reconnus, noms écrits gardés'));
+    pb.push(egal([7, null], await o.p.evaluate(() => { const B = window.mrtBesoin, v = B.activiteSeance({ type: 'velo', faite: true, duree_reelle_s: 5400, distance_reelle_km: 31.5 }, 15);
+      return [v && v.met, B.activiteSeance({ type: 'entrainement', faite: true, duree_reelle_s: 1200 }, 15)]; }), 'Nutrition : le vélo compte (21 km/h : 7 MET), l\'Entraînement (sans MET validé) non'));
+    pb.push(egal([6, true, null], await o.p.evaluate(s => { const l = window.mrtPourIA.seances(s), v = l.find(x => x.id === 'pv');
+      return [l.length, l.some(x => x.type === 'randonnee'), v ? v.distance_reelle_km : 'absente']; }, db.seances.concat([{ id: 'pv', type: 'velo', faite: true, origine: 'saisie', realise_provenance: 'connexion', distance_reelle_km: 31.5 }])),
+      'IA : les autres sports reçus de Strava sont retirés (hors plan) ou sans réalisé (séance associée) ; la randonnée part'));
+    await o.ctx.close();
+    // Cocher le Vélo du 19 : seul le vélo du 18 est proposé (même groupe) ; Enregistrer l'associe, sans analyse de l'IA.
+    o = await ouvrir(nav, 'calendrier.html#semaines=2026-10-12', 1200, db, CALME, PARIS);
+    await o.p.waitForSelector('[data-carte="s-velo"] input[data-fait]');
+    await o.p.click('[data-carte="s-velo"] input[data-fait]');
+    await o.p.waitForSelector('.cal-feuille-retour .cal-strava:not([hidden]) .ps-choix.is-on');
+    pb.push(egal([2, true], [await o.p.locator('.cal-strava .ps-choix').count(), (await o.p.textContent('.cal-strava .ps-choix.is-on .ps-choix-t')).includes('Vélo · 31,5 km')], 'Vélo du 19 : seul le vélo du 18 est proposé, déjà choisi'));
+    await o.p.fill('.cal-feuille-retour .cal-curseur', '4');
+    await o.p.click('.cal-feuille-retour .mc-pied .is-principal');
+    for (let i = 0; i < 40 && !(db.seances.find(x => x.id === 's-velo') || {}).faite; i++) await o.p.waitForTimeout(100);
+    await o.p.waitForTimeout(300);
+    const sv = db.seances.find(x => x.id === 's-velo') || {};
+    pb.push(egal([true, 'velo', 'Vélo 1 h', 5400, 31.5, 120, 130, 'connexion', false, 0], [sv.faite, sv.type, sv.libelle, sv.duree_reelle_s, sv.distance_reelle_km, sv.denivele_reel_m, sv.fc_moyenne, sv.realise_provenance,
+      db.seances.some(x => x.id === velo18.id), appels(db, 'proposer-seances')], 'Vélo du 19 associé : réalisé reçu, type et libellé gardés, hors plan supprimée, pas d\'analyse de l\'IA'));
+    // Cocher le Renforcement du 20 : la séance du 19 seulement (l'« Abdo » du 16 est à 4 jours).
+    await o.p.click('[data-carte="s-renfo"] input[data-fait]');
+    await o.p.waitForSelector('.cal-feuille-retour .cal-strava:not([hidden]) .ps-choix.is-on');
+    pb.push(egal([2, true], [await o.p.locator('.cal-strava .ps-choix').count(), (await o.p.textContent('.cal-strava .ps-choix.is-on .ps-choix-t')).includes('Entraînement aux poids')], 'Renforcement du 20 : la séance du 19 seulement'));
+    pb.push(egal([], o.erreurs, 'tous les sports : erreurs JavaScript'));
+    await o.ctx.close();
+
+    // Rattrapage (§ 4) : connecté le 12 octobre, déjà synchronisé, rattrapage pas fait, aucun export : la fenêtre repart du 12 septembre,
+    // le rattrapage est noté, la synchronisation suivante reprend la fenêtre ordinaire.
+    db = jeu({ connecte: { derniere_synchro: '2026-10-19T08:00:00Z', rattrapage: null, cree: '2026-10-12T08:00:00Z' } });
+    o = await ouvrir(nav, 'profil.html#connexions', 1200, db, CALME, PARIS);
+    await synchroniser(o.p);
+    const rat = (db.connexions_strava[0] || {}).rattrapage;
+    await o.p.click('[data-strava-synchro]'); await o.p.waitForTimeout(500);
+    const cs = db.corpsSynchro || [];
+    pb.push(egal([['2026-09-12', true], true, false], [[String((cs[0] || {}).apres).slice(0, 10), (cs[0] || {}).rattrapage], !!rat, !!(cs[1] || {}).rattrapage],
+      'rattrapage : depuis 30 jours avant la connexion, une seule fois'));
     await o.ctx.close();
 
     // Accès retiré, puis panne.

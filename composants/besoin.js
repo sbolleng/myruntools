@@ -83,6 +83,9 @@
       const d = Number(distanceDe(s));
       return { met: d > 0 ? metVelo(d / heures) : MET_VELO_INTENSITE[s.intensite] || 7, heures };
     }
+    // Les autres types (sports de Strava ajoutés le 20 déc. 2026 : Randonnée, Sortie VTT, HIIT…) n'ont pas encore de MET validé :
+    // ils ne comptent pas dans la dépense (Connexion Strava, § 4 bis ; todo n° 37).
+    if (s.type && s.type !== 'run') return null;
     return { met: metCourse(vitesseSeance(s, vma)), heures };
   }
   // Séances qui comptent un jour donné : pas les propositions de l'IA en attente ; un jour passé, les séances faites seulement.

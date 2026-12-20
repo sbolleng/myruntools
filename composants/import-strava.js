@@ -93,7 +93,9 @@
     cadence: /^(average cadence|cadence moyenne)$/,
     fichier: /^(filename|nom du fichier|fichier)$/
   };
-  // Pratiques gardées ; tout le reste (vélo, natation, renforcement…) est ignoré.
+  // Sports (sports.js ; Connexion Strava, § 4 bis) : tous gardés depuis le 20 déc. 2026 ; un intitulé inconnu est ignoré.
+  // Intitulés de la course à pied, de la marche et de la randonnée (pratique de Mes stats) ; les autres sports ont la pratique « autre ».
+  const SP = window.mrtSports;
   const PRATIQUES = { 'run': 'course', 'course a pied': 'course', 'course': 'course', 'trail run': 'trail', 'trail': 'trail', 'virtual run': 'tapis', 'course virtuelle': 'tapis', 'tapis': 'tapis',
     'walk': 'marche', 'marche': 'marche', 'hike': 'randonnee', 'randonnee': 'randonnee' };
   const MOIS = { jan: 1, janv: 1, janvier: 1, feb: 2, fev: 2, fevr: 2, fevrier: 2, mar: 3, mars: 3, apr: 4, avr: 4, avril: 4, may: 5, mai: 5, jun: 6, juin: 6, jul: 7, juil: 7, juillet: 7,
@@ -128,7 +130,8 @@
       const duree = nombre(val(l, 'deplacement')) || nombre(val(l, 'ecoule'));
       return {
         strava_id: String(val(l, 'id') || '').trim(), debut, date: debut ? isoLocal(debut) : null, nom: String(val(l, 'nom') || '').trim(),
-        pratique: PRATIQUES[norme(val(l, 'type'))] || null, duree_s: duree ? Math.round(duree) : null, distance_m: distance == null ? null : Math.round(distance),
+        pratique: PRATIQUES[norme(val(l, 'type'))] || (SP.parIntitule(val(l, 'type')) ? SP.pratique(SP.parIntitule(val(l, 'type')).code) : null),
+        sport: SP.parIntitule(val(l, 'type')) ? SP.parIntitule(val(l, 'type')).code : null, duree_s: duree ? Math.round(duree) : null, distance_m: distance == null ? null : Math.round(distance),
         denivele_m: nombre(val(l, 'dplus')) == null ? null : Math.round(nombre(val(l, 'dplus'))), fc_moyenne: nombre(val(l, 'fcMoy')) ? Math.round(nombre(val(l, 'fcMoy'))) : null,
         fc_max: nombre(val(l, 'fcMax')) ? Math.round(nombre(val(l, 'fcMax'))) : null, cadence: nombre(val(l, 'cadence')) || null, fichier: String(val(l, 'fichier') || '').trim()
       };
@@ -230,12 +233,16 @@
   // Cadence : sous 120, c'est celle d'une jambe ; elle est doublée (pas par minute, deux jambes).
   const cadenceDouble = c => (c == null || !(c > 0) ? null : Math.round(c < 120 ? c * 2 : c));
 
-  // ----- Tri (Mes stats, § 6) : pratique ignorée, déjà importée (même identifiant), sinon nouvelle séance hors plan.
+  // Type de séance d'une activité : celui de son sport ; sans sport (activité d'avant le 20 déc. 2026), d'après sa pratique.
+  const PAR_PRATIQUE = { course: 'run', trail: 'run', tapis: 'run', marche: 'marche', randonnee: 'randonnee' };
+  const defDe = a => (a.sport && SP.parCode(a.sport)) || SP.type(PAR_PRATIQUE[a.pratique]) || null;
+
+  // ----- Tri (Mes stats, § 6) : sport inconnu (ignoré), déjà importée (même identifiant), sinon nouvelle séance hors plan.
   function preparer(activites, existantes) {
     const dejaIds = new Set(existantes.map(a => String(a.strava_id)));
     const bilan = { total: activites.length, nouvelles: 0, deja: 0, ignorees: 0 }, nouvelles = [];
     for (const a of activites) {
-      if (!a.pratique) { bilan.ignorees++; continue; }
+      if (!a.pratique || !defDe(a)) { bilan.ignorees++; continue; }
       if (dejaIds.has(a.strava_id)) { bilan.deja++; continue; }
       dejaIds.add(a.strava_id);
       bilan.nouvelles++; nouvelles.push(a);
@@ -247,24 +254,27 @@
     .concat(b.deja ? [pluriel(b.deja, 'déjà importée', 'déjà importées')] : [],
       b.ignorees ? [pluriel(b.ignorees, 'ignorée', 'ignorées')] : []).join(', ');
 
-  // Réalisé d'une séance, tiré d'une activité (bornes de la table seances).
-  const realise = a => {
+  // Réalisé d'une séance, tiré d'une activité (bornes de la table seances) ; distance et D+ selon les mesures du type (§ 4 bis).
+  const realise = (a, type) => {
     const km = a.distance_m ? Math.round(a.distance_m / 100) / 10 : null, sec = a.duree_s ? Math.max(1, Math.round(a.duree_s)) : null;
-    return { duree_reelle_s: sec && sec <= 86400 ? sec : null, distance_reelle_km: km > 0 && km < 1000 ? km : null, denivele_reel_m: a.denivele_m >= 1 && a.denivele_m < 10000 ? a.denivele_m : null,
+    const sansDist = type && SP.sansDistance(type), sansDen = type && SP.sansDenivele(type);
+    return { duree_reelle_s: sec && sec <= 86400 ? sec : null, distance_reelle_km: !sansDist && km > 0 && km < 1000 ? km : null, denivele_reel_m: !sansDen && a.denivele_m >= 1 && a.denivele_m < 10000 ? a.denivele_m : null,
       fc_moyenne: a.fc_moyenne >= 30 && a.fc_moyenne <= 250 ? a.fc_moyenne : null, fc_max: a.fc_max >= 30 && a.fc_max <= 250 ? a.fc_max : null };
   };
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
-  const ligneActivite = (a, seance) => ({ id: uuid(), strava_id: a.strava_id.slice(0, 40), nom: a.nom ? String(a.nom).slice(0, 100) : null, debut: a.debut ? a.debut.toISOString() : null, date: a.date, pratique: a.pratique,
+  // Le sport (code Strava) n'est envoyé que s'il est connu : la base peut ne pas avoir sa colonne (évolution 066).
+  const ligneActivite = (a, seance) => Object.assign({ id: uuid(), strava_id: a.strava_id.slice(0, 40), nom: a.nom ? String(a.nom).slice(0, 100) : null, debut: a.debut ? a.debut.toISOString() : null, date: a.date, pratique: a.pratique,
     duree_s: a.duree_s, distance_m: a.distance_m, denivele_m: a.denivele_m, fc_moyenne: realise(a).fc_moyenne, fc_max: realise(a).fc_max,
-    cadence: a.cadence >= 60 && a.cadence <= 260 ? a.cadence : null, meilleurs: a.meilleurs && Object.keys(a.meilleurs).length ? a.meilleurs : null, seance });
+    cadence: a.pratique !== 'autre' && a.cadence >= 60 && a.cadence <= 260 ? a.cadence : null, meilleurs: a.meilleurs && Object.keys(a.meilleurs).length ? a.meilleurs : null, seance }, a.sport ? { sport: String(a.sport).slice(0, 40) } : {});
 
   // Enregistre : séances hors plan, puis les activités (rattachées à leur séance hors plan).
   // En cas de panne, les séances ajoutées sont retirées : rien ne reste à moitié.
   async function enregistrer(prep, provenance) {
     provenance = provenance === 'connexion' ? 'connexion' : 'export';
+    // Séance hors plan du type de son sport ; libellé : le nom de l'activité, sauf un nom générique d'un autre sport (« Vélo · 12,7 km »).
     const seancesNeuves = prep.nouvelles.map(a => {
-      const r = realise(a);
-      return Object.assign({ id: uuid(), date: a.date, type: 'run', libelle: (a.nom || 'Course à pied').slice(0, 100), faite: true, origine: 'import',
+      const def = defDe(a), r = realise(a, def.type);
+      return Object.assign({ id: uuid(), date: a.date, type: def.type, libelle: SP.libelle(a, def), faite: true, origine: 'import',
         duree_s: r.duree_reelle_s, distance_km: r.distance_reelle_km, denivele_m: r.denivele_reel_m, realise_provenance: provenance }, r);
     });
     const activites = prep.nouvelles.map((a, i) => Object.assign(ligneActivite(a, seancesNeuves[i].id), { provenance }));
@@ -294,7 +304,7 @@
       const a = aLire[k];
       if (avance) avance(k, aLire.length);
       const nom = a.fichier && (zip.noms.find(n => n === a.fichier) || zip.noms.find(n => n.endsWith('/' + a.fichier) || n.endsWith(a.fichier)));
-      if (nom && (a.pratique !== 'marche' && a.pratique !== 'randonnee' || a.cadence == null)) {
+      if (nom && a.pratique !== 'autre' && (a.pratique !== 'marche' && a.pratique !== 'randonnee' || a.cadence == null)) {
         try {
           const tr = await trace(await zip.lire(nom), nom);
           if (tr && tr.t.length > 1) {
@@ -303,7 +313,7 @@
           }
         } catch (e) { /* trace illisible : l'activité garde ses valeurs */ }
       }
-      a.cadence = cadenceDouble(a.cadence);
+      a.cadence = a.pratique === 'autre' ? null : cadenceDouble(a.cadence);
     }
     if (avance) avance(aLire.length, aLire.length);
     return { prep };
