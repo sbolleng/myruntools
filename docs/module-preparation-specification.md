@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.41 · 20 décembre 2026 · [Retour au sommaire](README.md) · Proposition à valider : construction des séances sourcée (répartition des intensités, familles, doses, progression, par phase et format), mode « Me maintenir en forme », parcours revu (distance d'entretien, but, repère 5 km).
+Version 3.42 · 20 décembre 2026 · [Retour au sommaire](README.md) · Construction des séances et Me maintenir en forme construits (évolution 064 et fonction `proposer-seances` à coller) ; parcours : Ta distance, Ton but, repère 5 km.
 
 ## 1. Rôle
 
@@ -26,7 +26,7 @@ La Préparation construit **un seul plan pour toute l'année**, au lieu d'un pla
 - **Données d'avant le parcours** : deux Objectifs trop proches (moins de 12 semaines) gardent l'alerte et la règle d'avant (la seconde préparation commence au lendemain de la première course, raccourcie, § 4).
 - **Courses en option** : elles apparaissent dans la frise, mais aucune règle ne s'applique tant qu'elles ne sont pas confirmées. À la confirmation, le plan se recalcule.
 
-### 2.1 Me maintenir en forme (20 décembre 2026, proposition à valider)
+### 2.1 Me maintenir en forme (20 décembre 2026, construit)
 
 Un plan **sans Objectif**, pour garder son niveau sur une distance : le second choix du parcours (§ 5.0, écran 1). Il reprend tout le reste du module : la trame par règles, la trajectoire, les séances de l'IA vérifiées par les garde-fous, les règles des courses.
 
@@ -170,7 +170,7 @@ La distance est celle de la course (les sources parlent en kilomètres réels, p
 
 **Exemple** (illustration, pas une donnée d'essai) : trail de 33 km et 1 100 m de D+, 15 semaines (Développement, allègement en S3, S7, S11, affûtage S14 et S15), 3 sorties, terrain Montagne, SL₀ 18 km, V₀ 30 km. SLpic 26,5 km ; sorties longues 18,5 · 19,5 · 13,5 · 20,5 · 21 · 22 · 15 · 23 · 23,5 · 24,5 · 17 · 25,5 · **26,5** (S13, 880 m D+) · 13 · course ; volume de 33 km (S1) à 53 km (S13), puis 26,5 et 18,5 km.
 
-### 4.2 Construction des séances (20 décembre 2026, proposition à valider)
+### 4.2 Construction des séances (20 décembre 2026, construit)
 
 **Pourquoi.** La trajectoire (§ 4.1) chiffre le volume, la sortie longue et le D+ ; le **contenu** des séances de qualité était laissé à l'IA (« une à deux séances de qualité par semaine »). Ce paragraphe fixe, par des règles : la répartition des intensités, les familles de séances, leur dose et leur progression, selon la phase et le format. L'IA les reçoit en consignes ; les garde-fous vérifient ce qui est vérifiable.
 
@@ -669,7 +669,7 @@ Trois zones titrées (Ressenti, Réalisé, Commentaire), en cartes, comme la fen
 | Profil d'entraînement (§ 5.2) | Table `profil_entrainement`, une ligne par utilisateur : tranches (`anciennete`, `volume_tranche`, `sortie_tranche`), `jours_course`, `jours_renfo`, `nb_sorties`, `nb_renfo`, `jour_long` (évolution 027 ; la semaine type de l'évolution 026 n'est plus employée), repère d'allure (`allure_type`, `vma` ou temps en secondes), `terrain`, `renfo_niveau`, `fc_max`, `fragiles` (antécédents et durée maximale supprimés, évolution 046) | Créée (évolution 024), en tranches (évolution 026, avec conversion du profil déjà saisi) |
 | Séance enrichie : durée (min), distance (km), intensité (facile, modérée, intense) ; origine (saisie, IA) ; état (proposée, acceptée) | Table `seances`, nouvelles colonnes (les séances existantes : saisies, acceptées) | Créée (évolution 024) |
 | Propositions : date, bloc, essai, modèle, jetons, statut, réponse, raisons d'un refus | Table `propositions`, écrite par la fonction, lue par le site et la fonction (plafond) ; `corrections` écrite par le site | Créée (évolution 025) ; `corrections` (évolution 056, passée) |
-| Mode du plan (course ou maintien), distance d'entretien, temps visé | `profil_entrainement.plan_mode` (`course`, `forme` ; `course` par défaut), `forme_distance` (`courte`, `moyenne`, `longue`) ; `courses.temps_vise_s` (secondes, vide pour Finir) ; `allure_type` accepte `5km` | Évolution 064, à écrire |
+| Mode du plan (course ou maintien), distance d'entretien, temps visé | `profil_entrainement.plan_mode` (`course`, `forme` ; `course` par défaut), `forme_distance` (`courte`, `moyenne`, `longue`) ; `courses.temps_vise_s` (secondes, vide pour Finir) ; `allure_type` accepte `5km` | Évolution 064, à coller |
 | Usage de l'IA : compte, date, usage (stratégie, lecture, analyse) | Table `usage_ia`, une ligne par appel accepté ; le compte la lit et y ajoute, sans modifier ni supprimer | Créée (évolution 059) |
 
 Ce qui se calcule n'est jamais rangé : préparations, phases non modifiées, jours de récupération, alertes, trajectoire (§ 4.1).
@@ -717,7 +717,8 @@ Irréversible : l'effort, les sensations, le réalisé et les analyses de l'IA p
 
 ## 9. Questions ouvertes
 
-- [ ] **Construction des séances et maintien** (§ 2.1, § 4.2, 20 décembre 2026) : à valider : les sorties longues visées du maintien (10, 16, 24 km) et leurs plafonds ; le plancher de volume à 70 % de V₀ ; les doses de départ et la progression ; le plancher de 15 min de seuil et 8 min de VMA ; aucun nouveau type de séance (allure de course en détail du libellé, « tempo » = Seuil) ; l'écran Ton but en route seulement. Sources à relire sur les pages entières.
+- [x] **Construction des séances et maintien** (§ 2.1, § 4.2, validé le 20 décembre 2026) : les sorties longues visées du maintien (10, 16, 24 km) et leurs plafonds ; le plancher de volume à 70 % de V₀ ; les doses de départ et la progression ; le plancher de 15 min de seuil et 8 min de VMA ; aucun nouveau type de séance (allure de course en détail du libellé, « tempo » = Seuil) ; l'écran Ton but en route seulement. Sources à relire sur les pages entières.
+- [ ] **Calendrier et maintien** : le Calendrier ne lit pas Mon profil ; les semaines d'Allègement du maintien n'y ont pas de fond (l'Entretien n'en a pas).
 - [x] **Rôles** : trois rôles, Objectif, Préparatoire et Plaisir ; l'intermédiaire passe en Objectif ; Plaisir compte pour la récupération et les alertes (retenu le 8 novembre 2026).
 - [x] **Plusieurs Objectifs** : une préparation par Objectif ; alerte sous 12 semaines d'écart (retenu le 8 novembre 2026).
 - [x] **Valeurs des règles** : sources publiées (§ 3.2) ; km-effort pour le trail (retenu le 8 novembre 2026).
@@ -859,9 +860,9 @@ Résultats attendus, fenêtre d'une séance (§ 5.5, 20 à 31 ; séance de l'IA 
 - Séance de l'IA faite rouverte (Footing, 45 min, 8 km) : « FAITE » cochée dans l'en-tête, ✎ ; « Prévu » replié « 00:45:00 · 8 km · Facile » ; zones Ressenti, Réalisé, Commentaire ; « Supprimer la séance » au-dessus de « Enregistrer » ; réalisé 50 min, 8,2 km : « Allure moyenne : 6'06"/km » ; ✎ au 17 oct. : « sam. 17 oct. » à l'écran, rien d'écrit avant « Enregistrer », puis le réalisé et `date` 2026-10-17 écrits.
 - Séance Strava du jeu. 15 oct. (Endurance du soir, 12 km, 1 h, 60 m) : séance de l'IA du 16 oct. : encart « Ta séance sur Strava », « jeu. 15 oct. · Endurance du soir », « 12 km · 01:00:00 · 60 m D+ », bouton du bas « Associer et noter » ; séance saisie à la main du 17 oct. : le même encart avec « Associer », « Enregistrer » en bas ; séance du 20 oct. (5 jours) : pas d'encart, le lien « Associer une séance ».
 
-Résultats attendus, construction des séances et maintien (§ 2.1, § 4.2 ; à construire) :
+Résultats attendus, construction des séances et maintien (§ 2.1, § 4.2 ; groupe `preparationMaintien`) :
 
-- Parcours : écran 1, deux lignes, « Une course ou un trail » et « Me maintenir en forme » ; Me maintenir en forme : écran Ta distance (Courte « Recommandée »), puis Niveau, Blessures, Volume, Repère d'allure (5 km proposé), Ma semaine, récapitulatif « Me maintenir en forme », « Courte · 5 à 10 km · à partir du lun. 26 oct. 2026 » ; ni écran Ta course, ni Ton but, ni Début. Une course sur route : écran Ton but après le Repère d'allure ; 10 km en 00:45:30 et un semi : « Viser un temps » prérempli à 01:40:12 ; 01:34:00 : « Temps ambitieux… » ; un trail : pas d'écran Ton but.
-- Trajectoire du maintien, Courte, 3 sorties, SL₀ 8 km, V₀ 20 km : sorties longues 8,5 · 9 · 9,5 · 6,5 (Allègement) · 10 · 8 (alternance) ; volumes 17 · 18 · 19 · 13 · 20 · 16 km. Même compte, V₀ 40 km : volumes au moins 28 km (70 % de V₀).
+- Parcours : écran 1, deux lignes, « Une course ou un trail » et « Me maintenir en forme » ; Me maintenir en forme : écran Ta distance (Courte « Recommandée »), puis Niveau, Blessures, Volume, Repère d'allure (5 km proposé), Ma semaine, récapitulatif « Me maintenir en forme », « Courte · 5 à 10 km · à partir du lun. 26 oct. 2026 » ; ni écran Ta course, ni Ton but, ni Début. « Construire mon plan » : `plan_mode` forme, `forme_distance` courte, `forme_debut` 2026-10-26, l'IA propose ; la carte « Me maintenir en forme », « Courte · 5 à 10 km », « Début le lun. 26 oct. 2026 », ✎, 7 semaines au graphique (jusqu'au 7 décembre). ✎ : l'écran Ta distance seul, avec la croix ; Moyenne s'enregistre, la carte suit. Une course sur route (Corrida de Noël, 10 km), repère 10 km en 00:45:30 : écran Ton but avant Début ; « Viser un temps » prérempli à 00:45:30, « Estimé d'après 10 km en 00:45:30 : 00:45:30. » ; 00:42:00 : « Temps ambitieux : les allures suivront ce temps. » ; un trail : pas d'écran Ton but.
+- Trajectoire du maintien, Courte, 3 sorties, SL₀ 8 km, V₀ 20 km : sorties longues 8,5 · 9 · 9,5 · 6,5 (Allègement) · 10 · 8 (alternance) ; volumes 17 · 18 · 19 · 13 · 20 · 16 km. Même compte, V₀ 40 km : volumes des semaines de charge à 28 km (70 % de V₀). Contexte de l'IA : « alterner d'une semaine à l'autre : Fractionné, Seuil, Côtes », une séance dure au plus, « Courte (5 à 10 km) ».
 - Phases : sans Objectif, en maintien, des semaines Entretien et une semaine d'Allègement sur quatre ; après la récupération du dernier Objectif, l'Entretien reprend au lieu de « plus de phase ».
-- Garde-fous : 3 sorties, deux séances modérées dans la semaine : refusée ; Seuil le mardi et Fractionné le mercredi (4 sorties) : refusée ; semaine de 40 km, Seuil de `km_travail` 5 km : refusée (plus de 4 km), 4 km acceptée ; semaine de 20 km, Seuil de 3 km : acceptée (plancher) ; Fractionné de 2,5 km dans une semaine de 30 km : refusé (plus de 2,4 km), 2 km accepté.
+- Garde-fous, semaine du 19 octobre (17 km visés, 3 sorties) : Seuil de 3 km de travail, une endurance, la sortie longue : acceptée ; un Fractionné en plus : « 2 séances modérées ou intenses, 1 au plus » ; Seuil de 3,5 km : « 3 km au plus (10 % de 17 km) » ; à 4 sorties, Seuil le mardi et Fractionné le mercredi : « deux séances modérées ou intenses de suite ». Plafonds : seuil 4 km pour 40 km, 3 km pour 20 km (plancher) ; fractionné 2,4 km pour 30 km, 10 km au plus.

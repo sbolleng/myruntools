@@ -1,6 +1,6 @@
 # Guide · spécification fonctionnelle
 
-Version 0.6 · 27 novembre 2026 · [Retour au sommaire](README.md) · Nutrition : le choix de séance en deux groupes (Course à pied, Autres sports).
+Version 0.7 · 20 décembre 2026 · [Retour au sommaire](README.md) · Construire le plan : les séances de qualité (tableau des doses) et Me maintenir en forme ; leurs sources.
 
 ## 1. Rôle
 
@@ -27,7 +27,8 @@ Un article de lecture qui explique comment MyRunTools construit un plan de prép
     │ L'affûtage ((9) jauges 100 % / 40 à 59 %)              │
     │ La récupération ((10) exemples, un carré par jour)     │
     │ Quelle course avant l'Objectif ? (avis ; ▸ Préparatoire conseillée) │
-    │ Les alertes · Ce que fait l'IA                          │
+    │ Les alertes · Les séances de qualité (tableau : séance, ce qu'elle travaille, dose) │
+    │ Me maintenir en forme (repère OMS en note) · Ce que fait l'IA │
     └───────────────────────────────────────────────────────┘
 (11) ┌ PARTIE 2 · Bien manger pour courir ──────────────────┐
      │ Le besoin du jour (exemple : 2 117 kcal)             │

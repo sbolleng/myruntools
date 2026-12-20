@@ -29,7 +29,7 @@
   const MEILLEURS = [['1000', '1 km', 1], ['5000', '5 km', 5], ['10000', '10 km', 10], ['15000', '15 km', 15], ['20000', '20 km', 20], ['21097', 'Semi-marathon', 21.0975], ['30000', '30 km', 30], ['42195', 'Marathon', 42.195]];
   const ESTIMES = [['5 km', 5, 0.95], ['10 km', 10, 0.90], ['Semi-marathon', 21.0975, 0.85], ['Marathon', 42.195, 0.80]];
   const FORMATS = { route_5km: ['5 km', 5], route_10km: ['10 km', 10], route_semi: ['Semi', 21.0975], route_marathon: ['Marathon', 42.195] };
-  const REPERES = { '10km': ['10 km', 10, 'temps_10km_s', 0.90], semi: ['Semi', 21.0975, 'temps_semi_s', 0.85], marathon: ['Marathon', 42.195, 'temps_marathon_s', 0.80] };
+  const REPERES = { '5km': ['5 km', 5, 'temps_5km_s', 0.95], '10km': ['10 km', 10, 'temps_10km_s', 0.90], semi: ['Semi', 21.0975, 'temps_semi_s', 0.85], marathon: ['Marathon', 42.195, 'temps_marathon_s', 0.80] };
   const ALLURES = [['1', 'Endurance', null, 0.75], ['2', 'Marathon', 0.75, 0.85], ['3', 'Seuil', 0.85, 0.92], ['4', 'VMA', 0.95, 1.05], ['5', 'Sprint', 1.05, null]];
   const ZONES = [['Z1', 'Récupération', 0.5, 0.6], ['Z2', 'Endurance fondamentale', 0.6, 0.7], ['Z3', 'Tempo', 0.7, 0.8], ['Z4', 'Seuil', 0.8, 0.9], ['Z5', 'VMA', 0.9, 1]];
   const AIDES = {
