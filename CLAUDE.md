@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : construction des séances et Me maintenir en forme construits (Préparation 3.42, n° 39) ; évolution 064 et `proposer-seances` à coller.
+- Dernier lot : licence ou passe PPS construits (Mon profil 0.18, Objectif 1.9, n° 40) ; évolution 065 à coller (et 064, `proposer-seances` du n° 39).
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
-- Prochaine étape : essai réel du n° 39 ; Strava (n° 34) ; FC et plan (n° 22).
+- Prochaine étape : essais réels des n° 39 et 40 ; Strava (n° 34) ; FC et plan (n° 22).
