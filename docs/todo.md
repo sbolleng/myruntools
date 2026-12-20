@@ -10,13 +10,12 @@ Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans l
 
 Dans l'ordre :
 
-1. n° 36 · audit d'ergonomie : lots 1 à 6 faits (dernier : Mon plan, 20 déc.) ; reste le retour de la testeuse · **En attente**
-2. n° 32 · retour de la testeuse sur En un coup d'œil, Mon profil et la fenêtre d'une séance · **En attente**
-3. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
-4. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
-5. n° 35 puis n° 33 · version bêta, puis vidéo de présentation · **À toi** (décider)
-6. n° 12 · Logistique : à travailler et à tester · **À toi**
-7. n° 1 · Mon plan : ajouter le renforcement · **À moi**
+1. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
+2. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
+3. n° 35 puis n° 33 · version bêta, puis vidéo de présentation · **À toi** (décider)
+4. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; à relancer une fois avant la bêta, avec [le prompt](audit/prompt-audit.md) · **À toi** (décider)
+5. n° 12 · Logistique : à travailler et à tester · **À toi**
+6. n° 1 · Mon plan : ajouter le renforcement · **À moi**
 
 ## Chantiers, par module
 
@@ -102,7 +101,6 @@ Dans l'ordre :
 ### En un coup d'œil, menu et premiers pas
 
 - [ ] **n° 32 · Menu et En un coup d'œil**
-  - En un coup d'œil repensé, en ligne : retour de la testeuse sur la page · **En attente**.
   - **Revoir le tuto et le pas à pas de la première arrivée** : tu as l'idée, à me la donner · **À toi** (lien avec le n° 23).
 - [ ] **n° 23 · Pas à pas ludique** à la place de « Premiers pas » et « Découvrir » : les courses, la saison, le plan, le calendrier, puis « plus loin » (Ma nutrition, Mon palmarès, Mes stats), une étape à la fois, cochée par le geste réel ; plan de page d'abord · **À moi**.
 
