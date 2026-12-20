@@ -550,6 +550,24 @@ module.exports = {
       }), page.replace('.html', '') + ', écran tactile : 44 px touchables, aucun « + » tapé au clavier'));
       await o.ctx.close();
     }
+    // 5. Cadres (design.md, § 1) : jamais un cadre dans un cadre ; la barre de la page (Calendrier, choix du jour de Ma nutrition)
+    //    hors cadre ; sur téléphone, les cadres de bloc bord à bord (toute la largeur, sans arrondi) ; sur ordinateur, ils gardent leur arrondi.
+    const CADRES = '.card, .ac-bloc, .cal-cadre, .ps-cadre, .mp-cadre';
+    for (const page of ['index.html', 'objectif.html', 'palmares.html', 'calendrier.html', 'preparation.html', 'nutrition.html', 'stats.html', 'profil.html']) {
+      for (const l of [390, 1200]) {
+        o = await ouvrir(nav, page, l, base(), {}, l === 390 ? TEL : PARIS);
+        await o.p.waitForSelector('main :is(' + CADRES + ')'); await o.p.waitForTimeout(400);
+        pb.push(egal({ imbriques: [], barres: [], largeur: [], arrondi: [] }, await o.p.evaluate(([C, l]) => {
+          const vus = [...document.querySelectorAll('main :is(' + C + ')')].filter(e => e.getBoundingClientRect().width > 0);
+          const haut = vus.filter(e => !e.parentElement.closest(C)), nom = e => e.className.split(' ')[0];
+          return { imbriques: vus.filter(e => e.parentElement.closest(C)).map(nom),
+            barres: [...document.querySelectorAll('.cal-haut, .nu-jour')].filter(e => e.closest(C)).map(nom),
+            largeur: l === 390 ? haut.filter(e => Math.abs(e.getBoundingClientRect().width - innerWidth) > 1).map(nom) : [],
+            arrondi: haut.filter(e => (parseFloat(getComputedStyle(e).borderTopLeftRadius) > 0) !== (l > 600)).map(nom) };
+        }, [CADRES, l]), page.replace('.html', '') + ' à ' + l + ' px : aucun cadre dans un cadre, barre de la page hors cadre, ' + (l === 390 ? 'cadres bord à bord' : 'cadres arrondis')));
+        await o.ctx.close();
+      }
+    }
     return pb;
   },
   async affichage(nav, db) {

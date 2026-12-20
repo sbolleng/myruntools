@@ -30,7 +30,7 @@ module.exports = {
         detail: t('.ps-detail-t'), raison: t('.ps-detail-r'), sl: t('.ps-detail-sl'),
         lien: (document.querySelector('a.ps-vers-cal') || { getAttribute: () => null }).getAttribute('href'), texteLien: t('a.ps-vers-cal'), guideBas: document.querySelectorAll('.mrt-guide').length,
         libelleObjectif: document.querySelectorAll('.ps-objectif .ob-role, .ps-saison .ob-lib').length,
-        ordre: [...document.querySelectorAll('.ps-vue > *')].map(e => e.className.split(' ').find(c => c.startsWith('ps-'))),
+        ordre: [...document.querySelectorAll('.ps-vue > :not(.ps-volet), .ps-volet > *')].map(e => e.className.split(' ').find(c => c.startsWith('ps-'))),
         debordement: document.documentElement.scrollWidth > innerWidth
       };
     });

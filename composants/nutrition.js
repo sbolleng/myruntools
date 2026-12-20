@@ -285,15 +285,18 @@
       return [p.sexe === 'femme' ? 'F' : 'H', virgule(Number(p.poids)) + ' kg', p.taille + ' cm', act].join(' · ');
     }
 
-    function htmlBesoin() {
+    // Choix du jour : barre de la page, hors cadre (design.md, § 1) : il change tous les blocs.
+    function htmlJour() {
       const estAuj = S.jour === aujourdhui;
       // « » » à droite de « › », un autre jour que le jour même ; une cale de même taille à gauche garde le jour centré.
       const AUJ = '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5L8 8l-4.5 4.5M8.5 3.5L13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      return '<div class="nu-jour"><span class="nu-jour-cale" aria-hidden="true"></span><button type="button" class="mrt-rond" data-act="veille" aria-label="Jour précédent">' + mrtIcone.gauche + '</button>' +
+      return '<span class="nu-jour-cale" aria-hidden="true"></span><button type="button" class="mrt-rond" data-act="veille" aria-label="Jour précédent">' + mrtIcone.gauche + '</button>' +
         '<h2 class="nu-jour-t">' + titreJour(S.jour) + '</h2>' +
         '<button type="button" class="mrt-rond" data-act="lendemain" aria-label="Jour suivant"' + (estAuj ? ' disabled' : '') + '>' + mrtIcone.droite + '</button>' +
-        (estAuj ? '<span class="nu-jour-cale" aria-hidden="true"></span>' : '<button type="button" class="mrt-rond" data-act="aujourdhui" aria-label="Aujourd\'hui" title="Aujourd\'hui">' + AUJ + '</button>') + '</div>' +
-        '<p class="nu-kcal"><span class="nu-kcal-val"></span> kcal</p><p class="nu-phase"></p>' +
+        (estAuj ? '<span class="nu-jour-cale" aria-hidden="true"></span>' : '<button type="button" class="mrt-rond" data-act="aujourdhui" aria-label="Aujourd\'hui" title="Aujourd\'hui">' + AUJ + '</button>');
+    }
+    function htmlBesoin() {
+      return '<p class="nu-kcal"><span class="nu-kcal-val"></span> kcal</p><p class="nu-phase"></p>' +
         '<p class="nu-calcule"><button type="button" class="mrt-lien nu-profil-l" data-act="profil">Calculé pour ' + esc(htmlProfil()) + mrtIcone.droite + '</button></p>' +
         '<div class="nu-anneaux"></div>' +
         '<div class="nu-tuiles"><button type="button" class="nu-tuile mrt-btn is-principal" data-act="ajout-repas" title="Ajouter un repas">' + mrtIcone.plus + '<span class="nu-tuile-l">Repas</span>' + PICTO_ASSIETTE + '</button>' +
@@ -425,7 +428,7 @@
     }
 
     // Les cartes se redessinent chacune à leur tour : une saisie en cours (recherche) garde sa place.
-    el.innerHTML = '<section class="card nu-carte nu-besoin"></section><section class="card nu-carte nu-journal"></section>';
+    el.innerHTML = '<div class="nu-jour"></div><section class="card nu-carte nu-besoin"></section><section class="card nu-carte nu-journal"></section>';
     const carte = c => el.querySelector('.nu-' + c);
     // Feuilles « Repas » (ajouter un aliment) et « Activité » : la feuille d'une course (modale-course.css), plein écran sur
     // téléphone, la croix en haut à droite ; la page reste dessous, à jour.
@@ -439,7 +442,7 @@
       carte('besoin').querySelector('.nu-phase').textContent = phaseDuJour(ctx, S.jour).libelle;
       carte('besoin').querySelector('.nu-anneaux').innerHTML = htmlJauges(r);
     }
-    const dessinerBesoin = () => { carte('besoin').innerHTML = htmlBesoin(); chiffres(); };
+    const dessinerBesoin = () => { carte('jour').innerHTML = htmlJour(); carte('besoin').innerHTML = htmlBesoin(); chiffres(); };
     // Glissement d'un écran à l'autre de la feuille (ordinateur seulement, modale-course.css).
     const glisser = sens => {
       const c = feuille && feuille.voile.querySelector('.mc-corps');

@@ -58,6 +58,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : audit, lots 6a et 6b (tableau de Ma saison ; Mon plan : fil du plan, graphique de la sortie longue, ✎ et ⋯).
+- Dernier lot : cadres harmonisés (bouton à côté de ce qu'il modifie, un cadre par bloc, bord à bord sur téléphone).
 - En suspens : droits RGPD, polices, surveillance des premiers comptes (`docs/todo.md`, n° 6).
 - Prochaine étape : retour de la testeuse (n° 32) ; Strava (n° 34) ; FC et plan (n° 22).
