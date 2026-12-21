@@ -150,7 +150,7 @@
         Number(sx.course.temps_vise_s) > 0 ? { temps_vise: temps(Number(sx.course.temps_vise_s)) } : {}) : null,
       me_maintenir_en_forme: !sx && ps.maintien ? { distance: ps.maintien.cfg.nom + ' (' + ps.maintien.cfg.km + ')', sortie_longue_visee_km: ps.maintien.cfg.sl, plafond_sortie_longue_min: ps.maintien.cfg.plafond } : null,
       allures: allures(pr, sx || ps.maintien),
-      duree_minimale_d_une_sortie: P.SORTIE_MIN + ' min pour chaque sortie de course à pied, sauf un Décrassage',
+      duree_minimale_d_une_sortie: P.sortieMin(pr) + ' min pour chaque sortie de course à pied, sauf un Décrassage',
       semaines,
       profil: {
         niveau: (window.mrtProfil && window.mrtProfil.libelleDe('niveau', pr.niveau)) || null, je_cours_depuis: LIBELLES.anciennete[pr.anciennete] || null,
@@ -203,8 +203,8 @@
       if (String(s.libelle || '').trim() && !dispo.includes(nomOk.nom)) err.push(quand + ' : le libellé doit commencer par un nom de la liste (' + dispo.join(', ') + ')');
       if (String(s.description || '').length > 800) err.push(quand + ' : description de plus de 800 caractères');
       if (!Number.isInteger(s.duree_min) || s.duree_min < 1 || s.duree_min > 1440) err.push(quand + ' : durée invalide');
-      // § 4.1 : aucune sortie de moins de 30 min (sauf un Décrassage).
-      else if (s.type === 'run' && nomOk.nom !== 'Décrassage' && s.duree_min < P.SORTIE_MIN) err.push(quand + ' : sortie de ' + s.duree_min + ' min, ' + P.SORTIE_MIN + ' min au moins (sauf un Décrassage)');
+      // § 4.1 : aucune sortie de moins de 30 min, 20 min pour un débutant (sauf un Décrassage).
+      else if (s.type === 'run' && nomOk.nom !== 'Décrassage' && s.duree_min < P.sortieMin(pr)) err.push(quand + ' : sortie de ' + s.duree_min + ' min, ' + P.sortieMin(pr) + ' min au moins (sauf un Décrassage)');
       const ok = possibles(pr, j);
       if (s.type === 'run' && !ok.includes('course')) err.push(quand + ' : jour non prévu pour courir');
       if (s.type === 'renfo' && !ok.includes('renforcement')) err.push(quand + ' : jour non prévu pour le renforcement');

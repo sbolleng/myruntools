@@ -334,10 +334,10 @@
   // Trajectoire du maintien (§ 2.1) : sortie longue jusqu'à la visée de la distance d'entretien (110 % au plus de la plus longue des
   // 4 semaines d'avant), puis stable avec l'alternance ; volume tiré de la sortie longue, jamais sous 70 % de V₀ ; Allègement à 70 %.
   const PLANCHER_V0 = 0.7;
-  // Trois quarts : la sortie longue fait au plus 75 % du volume de sa semaine ; 30 min au moins pour chaque autre sortie (§ 4.1).
-  const SL_MAX = 0.75, SORTIE_MIN = 30;
+  // Trois quarts : la sortie longue fait au plus 75 % du volume de sa semaine ; chaque autre sortie dure au moins 30 min, 20 min pour un débutant (§ 4.1).
+  const SL_MAX = 0.75, sortieMin = pr => ((pr && pr.niveau) === 'debutant' ? 20 : 30);
   function auMoins(vol, sl, pr) {
-    const autres = (((pr && pr.nb_sorties) || 3) - 1) * SORTIE_MIN / 60 * vitesseEndurance(pr);
+    const autres = (((pr && pr.nb_sorties) || 3) - 1) * sortieMin(pr) / 60 * vitesseEndurance(pr);
     return Math.max(vol, Math.ceil(Math.max(sl / SL_MAX, sl + autres) * 2 - 1e-9) / 2);
   }
   function trajectoireMaintien(ctx, sx, auj) {
@@ -1308,6 +1308,6 @@
   }
 
   window.mrtPreparation = { traits, lisere, reel, allure, deplacable, NOMS, NOM_RENFO, AUTRES, sansDistance, sansDenivele, avecIntensite, nomsDuType, lireLibelle, MOIS, JOURS, PHASES, NOM_PHASE, TYPES, INTENSITES, nombre, fenetre, croix, pied, titreFenetre, iso, parse, addDays, lundiDe, jourCourt, dateCourte, longue, courte, esc, famille, lienCourse,
-    ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, SORTIE_MIN, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, rubrique, brancher, ouvrirPreparer, REGLAGES,
+    ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, sortieMin, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, rubrique, brancher, ouvrirPreparer, REGLAGES,
     fenetreConseillee, minimumDe, texteAlerte, avisCourse, avisHtml, commentaireAvis, raisonAvis, sourcesHtml, suggestion, placeHtml, NIVEAUX };
 })();

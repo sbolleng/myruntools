@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.44 · 21 décembre 2026 · [Retour au sommaire](README.md) · Départ de la trajectoire : le plus haut de la déclaration (milieu de la tranche) et du mesuré ; 30 min au moins par sortie.
+Version 3.45 · 21 décembre 2026 · [Retour au sommaire](README.md) · 20 min au moins par sortie pour un débutant (30 min pour les autres niveaux).
 
 ## 1. Rôle
 
@@ -161,7 +161,7 @@ La distance est celle de la course (les sources parlent en kilomètres réels, p
 | Volume d'une semaine de charge | Sortie longue / part de la sortie longue : 50 % pour 3 sorties ou moins, 40 % pour 4, 33 % pour 5 ou plus ; jamais plus de 110 % de la semaine de charge d'avant (de V₀ pour la première) | Choix du module (repère : plans publiés de 33 km à 3 sorties, sortie longue de la moitié du volume) |
 | Allègement | Volume et sortie longue : 70 % de la semaine de charge d'avant ; même facteur de D+ | Choix du module |
 | Trois quarts (charge et allègement, maintien compris) | Le volume ne descend jamais sous la sortie longue ÷ 0,75 (arrondi au 0,5 km supérieur) : la sortie longue fait au plus 75 % de sa semaine. Sans cette règle, un coureur à faible volume récent et longue sortie récente (V₀ 14 km, SL₀ 21 km) recevait une semaine impossible (22,5 km de sortie longue, 16,5 km au total), refusée par les garde-fous. Ne s'applique ni à l'affûtage ni à une semaine de course | Choix du module (20 décembre 2026) |
-| 30 min au moins par sortie (mêmes semaines) | Le volume ne descend jamais sous la sortie longue + 30 min à la vitesse d'endurance pour chacune des autres sorties du profil (3 sorties : 2 × 30 min). L'IA le reçoit (« 30 min pour chaque sortie de course à pied, sauf un Décrassage ») ; garde-fou : une sortie de moins de 30 min est refusée, sauf un Décrassage | Choix du module (21 décembre 2026) : plus de footing de 2 ou 3 km |
+| 30 min au moins par sortie, 20 min pour un débutant (mêmes semaines) | Le volume ne descend jamais sous la sortie longue + ce minimum à la vitesse d'endurance pour chacune des autres sorties du profil (3 sorties : 2 × 30 min). L'IA le reçoit (« 30 min pour chaque sortie de course à pied, sauf un Décrassage ») ; garde-fou : une sortie sous ce minimum est refusée, sauf un Décrassage | Choix du module (21 décembre 2026) : plus de footing de 2 ou 3 km |
 | Affûtage | Référence fixe : moyenne des volumes des 3 semaines **qui précèdent la première semaine d'affûtage** (plus de moyenne glissante, qui faisait s'additionner les baisses). 1re semaine : 58 % de la référence, sortie longue de 50 % de SLpic ; semaine du jour J : 40 % de la référence, arrondi au 0,5 km supérieur, course non comptée, pas de sortie longue | § 3.2 (Bosquet : réduction de 41 à 60 %, intensité et fréquence maintenues) |
 | Affûtage hors fin de préparation | Une semaine réglée à la main en Affûtage qui n'appartient pas à la suite des dernières semaines se calcule comme un Allègement ; « Régler les phases » le signale (« Affûtage seulement en fin de préparation : cette semaine sera allégée. ») | Choix du module |
 | Séances de qualité | Base : une séance courte d'intensité modérée (côtes courtes ou fartlek), validé le 29 nov. 2026. Développement : une à deux par semaine ; trail : au moins une sur deux en côtes. Une semaine avec des jours repères (récupération, allégés, repos) n'en réclame pas. Affûtage : **une** séance de qualité courte par semaine, la semaine du jour J comprise (rappel d'allure, au plus 3 jours avant) | § 3.2 (intensité maintenue) |
@@ -769,7 +769,7 @@ Résultats attendus, trajectoire (§ 4.1), préparation du Trail des Gorges (45 
 | Volume (km) | 33 | 36 | 39,5 | 27,5 | 43 | 47 | 51,5 | 36 | 56,5 | 62 | 66 | 46 | 69 | 72 | 36 | 25 |
 
 - SLpic 36 km ; référence d'affûtage 62,3 km (46, 69, 72). Avec une course courue de 24 km le 11 octobre et aucune séance faite : SL₀ 24 km, sortie longue de 25 km en S1. S4 : la Corrida de Noël (10 km, 40 m) tient lieu de sortie longue.
-- 4 sorties, sans repère d'allure (8 km/h) : volumes 34 km (22 km + 3 × 4 km) puis 37 km. Garde-fou : une Endurance de 20 min refusée, un Décrassage de 20 min accepté.
+- 4 sorties, sans repère d'allure (8 km/h) : volumes 34 km (22 km + 3 × 4 km) puis 37 km. Garde-fou : une Endurance de 20 min refusée, un Décrassage de 20 min accepté ; débutant : une Endurance de 20 min acceptée, de 15 min refusée.
 - Trois quarts : même course courue de 24 km, aucune séance faite (V₀ 10 km) : volume de 33,5 km en S1 (25 km ÷ 0,75) ; hors affûtage, aucune sortie longue au-delà de 75 % de sa semaine. Garde-fous : à distance égale, la sortie longue retenue est celle qui porte le plus de D+.
 - SL₀ de 40 km (visée atteinte d'emblée) : sorties longues 36 · 28,5 · 36 · 10 · 28,5 · 36 · 28,5 · 19,5 · 36 · 28,5 · 36 · 25 · 28,5 · 36 · 18.
 - Trail du Lac (dim. 15 novembre) : une Endurance le lundi 16 refusée, un Décrassage accepté ; une « Sortie longue » le samedi 14 refusée.
