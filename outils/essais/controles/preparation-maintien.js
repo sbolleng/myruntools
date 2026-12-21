@@ -50,8 +50,9 @@ module.exports = {
     await ctx.close();
 
     // 2. Trajectoire du maintien : Courte, 3 sorties, SL₀ 8 km, V₀ 20 km (10 séances de 8 km) ; puis V₀ 40 km (20 séances).
-    const traj = async seances => {
-      const dd = copie({ plan_mode: 'forme', forme_distance: 'courte', forme_debut: '2026-10-19' }, seances);
+    // Tranches déclarées basses (0 à 20 km, moins d'1 h) : le mesuré l'emporte ; profil déclaré par défaut (20 à 40 km, 1 h 30 à 2 h) : la déclaration.
+    const traj = async (seances, declare) => {
+      const dd = copie(Object.assign({ plan_mode: 'forme', forme_distance: 'courte', forme_debut: '2026-10-19' }, declare ? {} : { volume_tranche: '0-20', sortie_tranche: '-1h' }), seances);
       const o = await ouvrir(nav, 'preparation.html', 1200, dd, {}, PARIS);
       await o.p.waitForSelector('.ps-maintien');
       const r = await o.p.evaluate(() => { const x = [...document.querySelectorAll('*')].find(e => e.__ctx).__ctx, P = window.mrtPreparation, ps = P.planSaison(x), t = P.trajectoire(x, ps.maintien);
@@ -62,8 +63,10 @@ module.exports = {
       return [r, ia];
     };
     const [t20, ia20] = await traj(faites(10, 8));
-    pb.push(egal([[['entretien', 8.5, 17], ['entretien', 9, 18], ['entretien', 9.5, 19], ['deload', 6.5, 13], ['entretien', 10, 20], ['entretien', 8, 16]], 8, 20, 'deload', 'entretien'],
-      t20, 'trajectoire du maintien : sorties longues 8,5 · 9 · 9,5 · 6,5 · 10 · 8 ; volumes 17 · 18 · 19 · 13 · 20 · 16 ; une semaine d\'Allègement sur quatre (§ 2.1)'));
+    pb.push(egal([[['entretien', 8.5, 18.5], ['entretien', 9, 19], ['entretien', 9.5, 19.5], ['deload', 6.5, 16.5], ['entretien', 10, 20], ['entretien', 8, 18]], 8, 20, 'deload', 'entretien'],
+      t20, 'trajectoire du maintien : sorties longues 8,5 · 9 · 9,5 · 6,5 · 10 · 8 ; volumes 18,5 · 19 · 19,5 · 16,5 · 20 · 18 (30 min au moins pour les 2 autres sorties) ; une semaine d\'Allègement sur quatre (§ 2.1, § 4.1)'));
+    const [tDecl] = await traj(faites(10, 8), true);
+    pb.push(egal([16.5, 30], [tDecl[1], tDecl[2]], 'départ déclaré : 20 à 40 km (milieu : 30 km) et 1 h 30 à 2 h (105 min à 9,5 km/h : 16,5 km) l\'emportent sur le mesuré (V₀ 20 km, SL₀ 8 km)'));
     pb.push(egal(['alterner d\'une semaine à l\'autre : Fractionné, Seuil, Côtes', 1, 'Courte (5 à 10 km)', 1], ia20, 'contexte de l\'IA : la séance de qualité attendue, une au plus avec 3 sorties, la distance d\'entretien (§ 4.2)'));
     const [t40] = await traj(faites(20, 8));
     pb.push(egal([28, 28, 28], [t40[0][0][2], t40[0][1][2], t40[0][2][2]], 'trajectoire du maintien, V₀ 40 km : volumes des semaines de charge au moins 28 km (70 % de V₀)'));
@@ -82,7 +85,7 @@ module.exports = {
       return [err(base), err([base[0], s('2026-10-22', 'Fractionné : 6 x 1 min', 4, 'intense', 1.5), base[2]]), err([s('2026-10-20', 'Seuil : 3 x 7 min', 5, 'moderee', 3.5), base[1], base[2]]), deSuite,
         [IA.plafondTravail('Seuil', 40), IA.plafondTravail('Seuil', 20), IA.plafondTravail('Fractionné', 30), IA.plafondTravail('Fractionné', 200)]];
     });
-    pb.push(egal([[], ['semaine du lun. 19 oct. 2026 : 2 séances modérées ou intenses, 1 au plus'], ['mar. 20 oct. 2026 : Seuil de 3,5 km de travail, 3 km au plus (10 % de 17 km)'],
+    pb.push(egal([[], ['semaine du lun. 19 oct. 2026 : 2 séances modérées ou intenses, 1 au plus'], ['mar. 20 oct. 2026 : Seuil de 3,5 km de travail, 3 km au plus (10 % de 21 km)'],
       ['mar. 20 oct. 2026 et mer. 21 oct. 2026 : deux séances modérées ou intenses de suite'], [4, 3, 2.4, 10]],
       gf, 'garde-fous : une séance dure au plus avec 3 sorties ; jamais deux jours de suite ; distance de travail sous 10 % (seuil, 3 km au moins) et 8 % (fractionné, 2 à 10 km) du volume (§ 4.2)'));
     // ✎ : l'écran Ta distance seul ; Moyenne s'enregistre aussitôt, retour au plan.
