@@ -84,7 +84,7 @@ Chaque module suit le même cycle : spécification, validation, modèle de donn�
 En bref, dans l'ordre (« En ce moment » de la [todo](todo.md), même numéro ; le reste y est rangé par module, avec qui doit agir) :
 
 39. **Mon plan : construction des séances et Me maintenir en forme** : construit ; à toi : coller l'évolution 064 et la fonction `proposer-seances`, puis essayer en réel.
-37. **Strava, tous les sports** : construit (Strava 0.11), MET des nouveaux types en place (Nutrition 1.67) ; à toi : coller l'évolution 068, essayer en réel, confirmer quelques codes Strava.
+37. **Strava, tous les sports** : construit (Strava 0.11), MET des nouveaux types en place (Nutrition 1.67) ; évolutions collées ; à toi : essayer en réel, confirmer quelques codes Strava.
 34. **Connexion Strava** : essai réel de « Déconnecter » (à toi).
 22. **Priorité : Mon plan et la fréquence cardiaque** : lier l'intensité du plan aux zones cardiaques (FC max, FC de repos).
 35. **Version bêta**, puis **33. vidéo de présentation** : endroits, forme et texte à décider (à toi).
