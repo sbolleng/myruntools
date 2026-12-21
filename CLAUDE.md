@@ -61,4 +61,4 @@ Spécification → validation → modèle de données si besoin → construction
 
 - Dernier lot : trajectoire après le premier essai réel du n° 39 : trois quarts, départ déclaré (milieu de tranche), 30 min par sortie (Préparation 3.44). Avant : Strava, tous les sports, construit (n° 37) ; évolutions 066 puis 067 et `strava-synchro` à coller ; licence ou PPS (n° 40).
 - En suspens : MET des nouveaux types, codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : essais réels des n° 37, 39 et 40 ; MET des nouveaux types ; FC et plan (n° 22).
+- Prochaine étape : essais réels des n° 37 et 39 (n° 40 fait) ; MET des nouveaux types ; FC et plan (n° 22).
