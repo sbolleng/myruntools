@@ -1,6 +1,6 @@
 # Nutrition · spécification fonctionnelle
 
-Version 1.65 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 3 : profil incomplet, une phrase et « Compléter mon profil » (la feuille de Mon profil) remplacent le formulaire propre à Nutrition.
+Version 1.66 · 20 décembre 2026 · [Retour au sommaire](README.md) · Les nouveaux types de séance (sports de Strava) ne comptent pas dans la dépense tant que leur MET n'est pas validé.
 
 ## 1. Rôle
 
@@ -39,7 +39,7 @@ Fonction pure, sans accès à la base : profil + jour → besoin. Elle est dans 
 | Veille de course | J-1 | 55 à 65 % | 15 à 25 % |
 
 - **La phase se déduit seule** : « Jour d'entraînement » tous les jours ; de J-3 à J-2 avant la course confirmée la plus proche, « Carbo-loading » ; à J-1, « Veille de course » ; ces deux phases changent les parts du tableau ci-dessus, jamais le total de calories. La phase du plan (Base, Développement, Affûtage…) ne change rien au calcul : elle n'est pas affichée dans Nutrition, et la phase de Nutrition s'affiche sans le mot « Phase », réservé au plan.
-- **Le sport du jour vient des séances du Calendrier** (type, durée, distance, intensité) ; sans séance, c'est un jour de repos. Les MET par type de séance sont ceux du § 3 (course à pied : équation de l'ACSM ; renforcement 3 ; vélo 5 à 10 ; danse 5 ; natation 6 ou 9 ; marche 3 ou 4 ; crossfit 9), repris du *Compendium of Physical Activities* et de la calculette d'origine.
+- **Le sport du jour vient des séances du Calendrier** (type, durée, distance, intensité) ; sans séance, c'est un jour de repos. Les MET par type de séance sont ceux du § 3 (course à pied : équation de l'ACSM ; renforcement 3 ; vélo 5 à 10 ; danse 5 ; natation 6 ou 9 ; marche 3 ou 4 ; crossfit 9), repris du *Compendium of Physical Activities* et de la calculette d'origine. Les autres types de séance, tirés des sports de Strava le 20 déc. 2026 (Randonnée, Sortie VTT, HIIT… : [Connexion Strava](module-strava-specification.md), § 4 bis), n'ont pas encore de MET validé : ils ne comptent pas dans la dépense ([todo](todo.md), n° 37).
 - **Chevauchement** : la veille de course (J-1) l'emporte sur le carbo-loading (J-3 à J-1) ; la phase affichée est « Veille de course ».
 - **Profil incomplet** : pas de calcul, la carte du § 2 s'affiche. Le coefficient du métabolisme de base n'existe que pour « femme » et « homme » : un sexe « non précisé » compte comme manquant, et la carte le demande (« Il manque ton sexe. »).
 - **Source de référence** : la calculette « DEJ » (fichier Excel, versions journée et semaine), [lien de téléchargement](https://bonus-liv.re/a/tFHEPC) (il renvoie vers le fichier `qrcode1-calculettedej.xlsx`). Concordance vérifiée le 16 nov. 2026 : même formule de Black et al., mêmes coefficients d'activité (1,2 · 1,3 · 1,45 · 1,6), même dépense MET × poids × heures, mêmes MET pour les 14 sports repris. La calculette ne donne que la dépense totale : protéines, glucides, lipides et phases viennent d'ailleurs ; elle compte la course avec ses MET fixes, Nutrition avec l'équation de l'ACSM (§ ci-dessus).

@@ -1,6 +1,6 @@
 # À faire
 
-Version 2.3 · 20 décembre 2026 · [Retour au sommaire](README.md) · n° 40 : licence ou passe PPS, construits ; évolution 065 à coller.
+Version 2.4 · 21 décembre 2026 · [Retour au sommaire](README.md) · n° 37 : Strava, tous les sports, construit ; évolutions 066 puis 067 à coller.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 41). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -11,7 +11,7 @@ Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans l
 Dans l'ordre :
 
 1. n° 39 · Mon plan : construction des séances et Me maintenir en forme : construit ; coller l'évolution 064 et la fonction `proposer-seances`, puis essayer en réel · **À toi**
-2. n° 37 · Strava, tous les sports : spécification validée, construction · **À moi**
+2. n° 37 · Strava, tous les sports : construit ; coller les évolutions 066 puis 067, recoller `strava-synchro`, essayer en réel · **À toi**
 3. n° 40 · Licence ou PPS : construit, évolution 065 collée ; essayer en réel · **À toi**
 4. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
 5. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
@@ -99,11 +99,11 @@ Dans l'ordre :
 - [ ] **n° 34 · Connexion Strava** · [Connexion Strava](module-strava-specification.md)
   - **Essai réel de « Déconnecter »** (Mon profil, menu « Plus » de Strava) · **À toi** : les séances reçues de Strava sont effacées, le réalisé des séances associées disparaît, les séances saisies à la main restent intactes ; puis se reconnecter.
   - Au-delà de 10 coureurs connectés : faire valider l'application par Strava (voir Points de vigilance).
-- [ ] **n° 37 · Tous les sports de Strava** · [Connexion Strava](module-strava-specification.md), § 4 bis · spécification validée (20 déc.)
+- [ ] **n° 37 · Tous les sports de Strava** · [Connexion Strava](module-strava-specification.md), § 4 bis · construit (20 déc.)
+  - Coller l'évolution 066 **seule**, puis la 067 ; recoller la fonction `strava-synchro` ; puis « Synchroniser » une fois (rattrapage) et essayer en réel · **À toi**.
   - MET des nouveaux types pour Nutrition (§ 3) : à proposer, sourcés (*Compendium*), puis à valider ; d'ici là ils ne comptent pas dans la dépense · **À moi** puis **À toi**.
   - Codes Strava à confirmer sur une activité réelle : Hybrid Racing, Padel, Basket-ball, Volley-ball, Cricket, Danse ; sports éventuels sous « Golf » dans l'appli Strava, à relever · **À toi**.
   - Intitulés exacts des types dans une archive réelle de l'export (anglais ou français), sans la verser au dépôt · **À toi**.
-  - Construction : évolution de la base, table de correspondance partagée, synchronisation, import, association, contrôles du banc · **À moi**.
 
 ### Mon profil et Préférences
 

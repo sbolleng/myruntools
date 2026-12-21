@@ -384,6 +384,8 @@
   }
   // Rend { analyse, adapter } (le texte est rangé sur la séance), { reserve } (compte non pilote : rien à dire) ou { message }.
   async function analyser(ctx, s) {
+    // Autre sport reçu de Strava (vélo, renforcement…) : il ne part pas à l'IA (Connexion Strava, § 7) ; rien à dire, comme un compte non pilote.
+    if (window.mrtPourIA && window.mrtPourIA.horsIA && window.mrtPourIA.horsIA(s)) return { reserve: true };
     const c = Object.assign({ courses: [], seances: [], semaines: [] }, ctx);
     if (c.profil === undefined) { const { data } = await sb().from('profil_entrainement').select('*'); c.profil = (data && data[0]) || null; }
     const r = await appel({ mode: 'analyse', contexte: contexteAnalyse(c, s, c.profil) });

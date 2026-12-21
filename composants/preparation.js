@@ -15,10 +15,13 @@
   const PHASES = [['base', 'Base'], ['developpement', 'Développement'], ['affutage', 'Affûtage'], ['deload', 'Allègement']];
   const NOM_PHASE = Object.assign(Object.fromEntries(PHASES), { recuperation: 'Récupération', entretien: 'Entretien' });
 
-  // Types de séance, en toutes lettres : pour en ajouter un, une ligne ici, son nom normalisé (AUTRES, plus bas) et une évolution SQL (valeur de `seance_type`) ; la fenêtre de saisie et les vues les reprennent seules.
-  const TYPES = { run: 'Course à pied', renfo: 'Renforcement', velo: 'Vélo', danse: 'Danse', natation: 'Natation', marche: 'Marche', crossfit: 'Crossfit' };
-  // Sans distance ni dénivelé : le renforcement, la danse, la natation et le crossfit (le vélo et la marche ont l'un et l'autre).
-  const sansDistance = t => ['renfo', 'danse', 'natation', 'crossfit'].includes(t);
+  // Types de séance, en toutes lettres : ceux de la table des sports (sports.js ; Connexion Strava, § 4 bis), tirés des sports de
+  // Strava ; pour en ajouter un, une ligne dans sports.js et une évolution SQL (valeur de `seance_type`) : la fenêtre de saisie et les vues les reprennent seules.
+  const SP = window.mrtSports;
+  const TYPES = Object.fromEntries(SP.LISTE.map(d => [d.type, d.nom]));
+  // Mesures du type : sans distance ni dénivelé (durée seule : Renforcement, Natation, Danse…) ; sans dénivelé (Kayak, Aviron, Roller…).
+  const sansDistance = t => SP.sansDistance(t);
+  const sansDenivele = t => SP.sansDenivele(t);
   // Types dont la dépense dépend de l'intensité : elle se demande aussi pour une séance faite (natation ; vélo sans distance).
   const avecIntensite = t => t === 'natation' || t === 'velo';
   // Intensité d'une séance (facultative) : une séance facile est la seule permise pendant une récupération (spécification Préparation, § 3.3).
@@ -45,21 +48,16 @@
   const allure = (sec, km) => { if (!(sec > 0 && km > 0)) return ''; const t = Math.round(sec / km); return Math.floor(t / 60) + '\'' + String(t % 60).padStart(2, '0') + '"/km'; };
   // Moyenne affichée sous le réalisé : allure à pied (min/km), vitesse à vélo (km/h) ; rien pour les autres séances.
   const moyenne = (type, sec, km) => {
-    if (type === 'velo') return sec > 0 && km > 0 ? 'Vitesse moyenne : ' + (Math.round(km / sec * 36000) / 10).toLocaleString('fr-FR') + ' km/h' : '';
+    if (SP.groupe(type) === 'Sports sur roues') return sec > 0 && km > 0 ? 'Vitesse moyenne : ' + (Math.round(km / sec * 36000) / 10).toLocaleString('fr-FR') + ' km/h' : '';
     const a = type === 'run' ? allure(sec, km) : '';
     return a ? 'Allure moyenne : ' + a : '';
   };
   // Intensité : trois traits montants (un, deux ou trois allumés), gris, orange, rouge ; rien sans intensité (Calendrier, fenêtre d'une séance).
   const traits = i => (i && INTENSITES[i] ? '<i class="cal-int i-' + i + '" role="img" aria-label="Intensité : ' + INTENSITES[i] + '" title="' + INTENSITES[i] + '">' +
     [1, 2, 3].map(n => '<b' + (n <= ({ facile: 1, moderee: 2, intense: 3 })[i] ? ' class="on"' : '') + '></b>').join('') + '</i>' : '');
-  const NOM_RENFO = { nom: 'Renforcement', abr: 'Renf.', titre: 'Renforcement', intensite: '', type: 'renfo' };
-  const NOM_VELO = { nom: 'Vélo', abr: 'Vélo', titre: 'Sortie à vélo', intensite: '', type: 'velo' };
-  const NOM_DANSE = { nom: 'Danse', abr: 'Danse', titre: 'Danse', intensite: '', type: 'danse' };
-  // Les séances qui ne sont pas de la course à pied : un nom chacune, qui donne le type.
-  const NOM_NATATION = { nom: 'Natation', abr: 'Nat.', titre: 'Natation', intensite: 'facile', type: 'natation' };
-  const NOM_MARCHE = { nom: 'Marche', abr: 'Marche', titre: 'Marche', intensite: '', type: 'marche' };
-  const NOM_CROSSFIT = { nom: 'Crossfit', abr: 'Crossfit', titre: 'Crossfit', intensite: '', type: 'crossfit' };
-  const AUTRES = [NOM_RENFO, NOM_VELO, NOM_DANSE, NOM_NATATION, NOM_MARCHE, NOM_CROSSFIT];
+  // Les séances qui ne sont pas de la course à pied : un nom chacune (celui de Strava), qui donne le type, et son groupe Strava.
+  const AUTRES = SP.LISTE.filter(d => d.type !== 'run').map(d => ({ nom: d.nom, abr: d.abr, titre: d.nom, intensite: d.type === 'natation' ? 'facile' : '', type: d.type, groupe: d.groupe }));
+  const NOM_RENFO = AUTRES.find(x => x.type === 'renfo');
   // Liseré d'une séance (toutes les vues du Calendrier, export) : couleur du type de séance, d'après le nom de la liste ;
   // Sortie longue, Seuil, Fractionné, Côtes, Renforcement ; neutre (Bordure) pour Endurance, Décrassage et un nom libre. Pas de légende.
   const LISERES = { 'Sortie longue': 'l-sl', Seuil: 'l-seuil', 'Fractionné': 'l-frac', 'Côtes': 'l-cotes', Renforcement: 'l-renfo' };
@@ -676,7 +674,7 @@
     const fcRemplie = x.fc_moyenne != null || x.fc_max != null;
     return '<div class="cal-champs3"><label class="cal-champ"><span>Durée</span><input class="mrt-champ" name="duree_reelle" ' + window.mrtFormat.ATTR_DUREE.replace(/placeholder="[^"]*"/, 'placeholder="' + (x.duree_s != null ? window.mrtFormat.duree(x.duree_s) : '00:00:00') + '"') + ' value="' + esc(x.duree_reelle_s != null ? window.mrtFormat.duree(x.duree_reelle_s) : '') + '"></label>' +
     '<label class="cal-champ cal-seul-course"><span>Distance (km)</span><input class="mrt-champ" name="distance_reelle" inputmode="decimal" placeholder="' + esc(x.distance_km != null ? String(x.distance_km).replace('.', ',') : '') + '" value="' + esc(x.distance_reelle_km != null ? String(x.distance_reelle_km).replace('.', ',') : '') + '"></label>' +
-    '<label class="cal-champ cal-seul-course"><span>D+ (m)</span><input class="mrt-champ" name="denivele_reel" inputmode="numeric" placeholder="' + esc(x.denivele_m != null ? x.denivele_m : '') + '" value="' + esc(x.denivele_reel_m != null ? x.denivele_reel_m : '') + '"></label></div>' +
+    '<label class="cal-champ cal-seul-course cal-seul-dplus"><span>D+ (m)</span><input class="mrt-champ" name="denivele_reel" inputmode="numeric" placeholder="' + esc(x.denivele_m != null ? x.denivele_m : '') + '" value="' + esc(x.denivele_reel_m != null ? x.denivele_reel_m : '') + '"></label></div>' +
     '<p class="cal-allure" aria-live="polite"></p>' +
     (replier ? '<button type="button" class="mrt-lien cal-fc-ouvrir" data-fc' + (fcRemplie ? ' hidden' : '') + '>' + window.mrtIcone.plus + 'Fréquence cardiaque</button>' : '') +
     '<div class="cal-champs2 cal-fc"' + (replier && !fcRemplie ? ' hidden' : '') + '><label class="cal-champ"><span>FC moyenne (bpm)</span><input class="mrt-champ" name="fc_moyenne" inputmode="numeric" value="' + esc(x.fc_moyenne != null ? x.fc_moyenne : '') + '"></label>' +
@@ -763,7 +761,7 @@
     const f = voile.querySelector('form'), sansDist = sansDistance(s.type);
     const dureeCh = () => { const d = hms(f.duree_reelle.value); return d != null && !Number.isNaN(d) ? d : (s.duree_s || null); };
     const lire = brancherRetour(f, () => dureeCh() || (reel(s).duree_s || null));
-    if (sansDist) f.querySelectorAll('.cal-seul-course').forEach(x => { x.hidden = true; });
+    f.querySelectorAll('.cal-seul-course').forEach(x => { x.hidden = sansDist || (x.classList.contains('cal-seul-dplus') && sansDenivele(s.type)); });
     f.querySelector('[data-fc]').addEventListener('click', e => { e.currentTarget.hidden = true; f.querySelector('.cal-fc').hidden = false; f.fc_moyenne.focus(); });
     // Allure moyenne du réalisé (ou du prévu à défaut), mise à jour à la frappe.
     const majAllure = () => {
@@ -825,7 +823,7 @@
       if (!sansDist && denivR !== null && !(Number.isInteger(denivR) && denivR >= 1 && denivR < 10000)) return void (m.textContent = 'Le dénivelé réalisé doit être un nombre de mètres entre 1 et 9 999.');
       if ([fcM, fcX].some(x => x !== null && !(Number.isInteger(x) && x >= 30 && x <= 250))) return void (m.textContent = 'La fréquence cardiaque doit être comprise entre 30 et 250 battements par minute.');
       if (fcM !== null && fcX !== null && fcM > fcX) return void (m.textContent = 'La FC moyenne ne peut pas dépasser la FC max.');
-      const brut = { duree_reelle_s: dureeR, distance_reelle_km: !sansDist && distR !== null ? Math.round(distR * 10) / 10 : null, denivele_reel_m: sansDist ? null : denivR, fc_moyenne: fcM, fc_max: fcX }, reelChamps = {};
+      const brut = { duree_reelle_s: dureeR, distance_reelle_km: !sansDist && distR !== null ? Math.round(distR * 10) / 10 : null, denivele_reel_m: sansDist || sansDenivele(s.type) ? null : denivR, fc_moyenne: fcM, fc_max: fcX }, reelChamps = {};
       Object.keys(brut).forEach(k => { if (brut[k] !== null || s[k] != null) reelChamps[k] = brut[k]; });
       realiseSaisi(s, reelChamps);
       const champs = Object.assign(lire(), reelChamps);
@@ -955,7 +953,7 @@
     const champsPrevu = '<label class="cal-champ"><span>Description</span><textarea class="mrt-champ" name="description" maxlength="800" rows="4" placeholder="Le détail de la séance, si besoin">' + esc(s && s.description ? s.description : '') + '</textarea><small class="cal-compteur">' + (s && s.description ? s.description.length : 0) + '/800</small></label>' +
       '<div class="cal-champs3"><label class="cal-champ"><span>Durée</span><input class="mrt-champ" name="duree" ' + window.mrtFormat.ATTR_DUREE + ' value="' + esc(s && s.duree_s != null ? window.mrtFormat.duree(s.duree_s) : '') + '"></label>' +
       '<label class="cal-champ cal-seul-course"><span>Distance (km)</span><input class="mrt-champ" name="distance" inputmode="decimal" value="' + esc(s && s.distance_km != null ? String(s.distance_km).replace('.', ',') : '') + '"></label>' +
-      '<label class="cal-champ cal-seul-course"><span>D+ (m)</span><input class="mrt-champ" name="denivele" inputmode="numeric" value="' + esc(s && s.denivele_m != null ? s.denivele_m : '') + '"></label></div>';
+      '<label class="cal-champ cal-seul-course cal-seul-dplus"><span>D+ (m)</span><input class="mrt-champ" name="denivele" inputmode="numeric" value="' + esc(s && s.denivele_m != null ? s.denivele_m : '') + '"></label></div>';
     const champIntensite = '<label class="cal-champ cal-intensite"><span>Intensité</span><select class="mrt-champ" name="intensite"><option value="">—</option>' + Object.keys(INTENSITES).map(k => '<option value="' + k + '"' + (s && s.intensite === k ? ' selected' : '') + '>' + INTENSITES[k] + '</option>').join('') + '</select></label>';
     // Séance de l'IA : un texte structuré (le nom, ses précisions, durée, distance, D+, intensité), pas des champs ; les champs existent mais restent cachés.
     // Description : une étape par ligne, numérotée en Accent (une numérotation déjà écrite est reprise telle quelle).
@@ -1036,11 +1034,13 @@
     const noms = () => NOMS.map(x => x.nom).concat(AUTRES.map(x => x.nom)).concat(s && lu.nom && !lu.def ? [lu.nom] : []);
     // Deux groupes (intitulés non sélectionnables) : la course à pied, puis les autres sports ; un ancien nom libre rejoint le groupe de son type.
     const option = n => '<option value="' + esc(n) + '">' + esc(n) + '</option>', libre = s && lu.nom && !lu.def ? lu.nom : null;
+    // Puis les groupes de Strava, dans son ordre (Connexion Strava, § 4 bis).
     f.nom.innerHTML = '<optgroup label="Course à pied">' + NOMS.map(x => option(x.nom)).join('') + (libre && s.type === 'run' ? option(libre) : '') + '</optgroup>' +
-      '<optgroup label="Autres sports">' + AUTRES.map(x => option(x.nom)).join('') + (libre && s.type !== 'run' ? option(libre) : '') + '</optgroup>';
+      SP.GROUPES.slice(1).map(g => '<optgroup label="' + esc(g) + '">' + AUTRES.filter(x => x.groupe === g).map(x => option(x.nom)).join('') +
+        (libre && s.type !== 'run' && SP.groupe(s.type) === g ? option(libre) : '') + '</optgroup>').join('');
     f.nom.value = s && noms().includes(lu.nom) ? lu.nom : (nomsDuType(typeOuvert).find(x => x.type) || NOMS[0]).nom;
     const typeDe = () => { const a = AUTRES.find(x => x.nom === f.nom.value); return a ? a.type : s && !lu.def && f.nom.value === lu.nom ? s.type : 'run'; };
-    const montrer = () => v.querySelector('form').querySelectorAll('.cal-seul-course').forEach(e => { e.hidden = sansDistance(typeDe()); });
+    const montrer = () => v.querySelector('form').querySelectorAll('.cal-seul-course').forEach(e => { e.hidden = sansDistance(typeDe()) || (e.classList.contains('cal-seul-dplus') && sansDenivele(typeDe())); });
     // Un nom choisi propose son intensité (modifiable).
     const proposer = () => { const d = NOMS.concat(AUTRES).find(x => x.nom === f.nom.value); if (d) f.intensite.value = d.intensite; };
     // Séance faite (ajout) : l'intensité ne se demande que si elle compte pour la dépense (natation, vélo) ; une séance à faire, ou modifiée, la garde toujours.
@@ -1152,10 +1152,10 @@
       const duree = hms(f.duree.value), distance = nombre(f.distance.value);
       if (erreurDuree(duree, 'prévue')) return void (msg.textContent = erreurDuree(duree, 'prévue'));
       if (!sansDistance(typeDe()) && distance !== null && !(distance >= 0.1 && distance < 1000)) return void (msg.textContent = 'La distance doit être comprise entre 0,1 et 999 km.');
-      const type = typeDe(), sansDist = sansDistance(type), deniv = nombre(f.denivele.value);
+      const type = typeDe(), sansDist = sansDistance(type), sansDen = sansDist || sansDenivele(type), deniv = sansDen ? null : nombre(f.denivele.value);
       if (!sansDist && deniv !== null && !(Number.isInteger(deniv) && deniv >= 1 && deniv < 10000)) return void (msg.textContent = 'Le dénivelé doit être un nombre de mètres entre 1 et 9 999.');
       // Réalisé : seulement d'une séance faite ; envoyé s'il y en a un (ou s'il y en avait un) : la base peut ne pas avoir ses colonnes (évolution 042).
-      const faiteCochee = f.faite.checked, dureeR = hms(f.duree_reelle.value), distR = nombre(f.distance_reelle.value), denivR = nombre(f.denivele_reel.value), fcM = nombre(f.fc_moyenne.value), fcX = nombre(f.fc_max.value);
+      const faiteCochee = f.faite.checked, dureeR = hms(f.duree_reelle.value), distR = nombre(f.distance_reelle.value), denivR = sansDen ? null : nombre(f.denivele_reel.value), fcM = nombre(f.fc_moyenne.value), fcX = nombre(f.fc_max.value);
       if (faiteCochee) {
         if (!(s && s.faite) && !retour().ressenti) return void (msg.textContent = 'Note ton effort perçu pour marquer la séance faite.');
         if (erreurDuree(dureeR, 'réalisée')) return void (msg.textContent = erreurDuree(dureeR, 'réalisée'));
@@ -1300,7 +1300,7 @@
     });
   }
 
-  window.mrtPreparation = { traits, lisere, reel, allure, deplacable, NOMS, NOM_RENFO, AUTRES, sansDistance, avecIntensite, nomsDuType, lireLibelle, MOIS, JOURS, PHASES, NOM_PHASE, TYPES, INTENSITES, nombre, fenetre, croix, pied, titreFenetre, iso, parse, addDays, lundiDe, jourCourt, dateCourte, longue, courte, esc, famille, lienCourse,
+  window.mrtPreparation = { traits, lisere, reel, allure, deplacable, NOMS, NOM_RENFO, AUTRES, sansDistance, sansDenivele, avecIntensite, nomsDuType, lireLibelle, MOIS, JOURS, PHASES, NOM_PHASE, TYPES, INTENSITES, nombre, fenetre, croix, pied, titreFenetre, iso, parse, addDays, lundiDe, jourCourt, dateCourte, longue, courte, esc, famille, lienCourse,
     ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, rubrique, brancher, ouvrirPreparer, REGLAGES,
     fenetreConseillee, minimumDe, texteAlerte, avisCourse, avisHtml, commentaireAvis, raisonAvis, sourcesHtml, suggestion, placeHtml, NIVEAUX };
 })();

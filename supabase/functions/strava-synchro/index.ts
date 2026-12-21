@@ -3,7 +3,10 @@
 // docs/module-strava-specification.md, § 4. Renouvelle le jeton s'il a expiré, lit les activités chez Strava et les rend au
 // format d'une activité du site ; le site applique ensuite les règles de l'import (pratiques, doublons, séance hors plan) et
 // enregistre. Rien n'est envoyé à l'IA. Les meilleurs temps sont lus dans le détail de chaque nouvelle course ou trail.
-//   POST { apres: 'AAAA-MM-JJTHH:MM:SSZ' }   début de la fenêtre (le site la calcule : dernière synchronisation moins deux jours…)
+//   POST { apres: 'AAAA-MM-JJTHH:MM:SSZ', rattrapage }   début de la fenêtre (le site la calcule : dernière synchronisation moins deux jours…) ;
+//     rattrapage : vrai pour le rattrapage des autres sports (§ 4, une fois) : 1 000 activités au plus au lieu de 200
+//   Chaque activité porte son sport (code Strava, `sport`) ; pratique : course, trail, tapis, marche, randonnee, ou autre pour tous
+//   les autres sports (le site garde ceux de sa table, sports.js, et ignore un code inconnu).
 //     → 200 { etat: 'connecte', activites: [...], presentes: ['id', …], depuis, complet }
 //         presentes : identifiants des activités des 30 derniers jours (une activité reçue qui n'y est plus a été supprimée sur Strava) ;
 //         complet : faux si la liste des 30 jours a été tronquée (on n'efface rien alors)
@@ -23,7 +26,7 @@ const ENTETES = {
 const NOM = 'strava-synchro';
 const repondre = (status, corps) => new Response(JSON.stringify(Object.assign({ fonction: NOM }, corps)), { status, headers: ENTETES });
 const API = 'https://www.strava.com/api/v3';
-const MAX = 200, MAX_DETAILS = 60, JOUR = 864e5;
+const MAX = 200, MAX_RATTRAPAGE = 1000, MAX_DETAILS = 60, JOUR = 864e5;
 const PRATIQUES = { Run: 'course', TrailRun: 'trail', VirtualRun: 'tapis', Walk: 'marche', Hike: 'randonnee' };
 // Meilleurs temps : clé du site, distance en mètres (tolérance 1 %).
 const DISTANCES = [[1000, '1000'], [5000, '5000'], [10000, '10000'], [15000, '15000'], [20000, '20000'], [21097.5, '21097'], [30000, '30000'], [42195, '42195']];
@@ -46,15 +49,16 @@ async function liste(acces, apres, max) {
   return { toutes: toutes.slice(0, max), complet: false };
 }
 const entier = (v, min, max) => (v == null || !isFinite(v) ? null : (Math.round(v) >= min && Math.round(v) <= max ? Math.round(v) : null));
-// Une activité de Strava au format du site (Mes stats, § 6) ; pratique null : ignorée.
+// Une activité de Strava au format du site (Mes stats, § 6 ; Connexion Strava, § 4 bis).
 function activite(a) {
-  let pratique = PRATIQUES[a.sport_type] || PRATIQUES[a.type] || null;
+  const sport = String(a.sport_type || a.type || '').slice(0, 40) || null;
+  let pratique = PRATIQUES[sport] || 'autre';
   if (pratique === 'course' && a.trainer) pratique = 'tapis';
   return {
     strava_id: String(a.id), debut: a.start_date || null, date: String(a.start_date_local || a.start_date || '').slice(0, 10), nom: String(a.name || '').slice(0, 100),
-    pratique, duree_s: entier(a.moving_time || a.elapsed_time, 1, 400000), distance_m: entier(a.distance, 0, 2000000), denivele_m: entier(a.total_elevation_gain, 0, 50000),
+    sport, pratique, duree_s: entier(a.moving_time || a.elapsed_time, 1, 400000), distance_m: entier(a.distance, 0, 2000000), denivele_m: entier(a.total_elevation_gain, 0, 50000),
     fc_moyenne: entier(a.average_heartrate, 30, 250), fc_max: entier(a.max_heartrate, 30, 250),
-    cadence: a.average_cadence > 0 ? Math.round(a.average_cadence * 10) / 10 : null, meilleurs: null // une jambe sous 120 : le site la double (règles de l'import)
+    cadence: pratique !== 'autre' && a.average_cadence > 0 ? Math.round(a.average_cadence * 10) / 10 : null, meilleurs: null // une jambe sous 120 : le site la double (règles de l'import)
   };
 }
 function meilleurs(detail) {
@@ -108,7 +112,8 @@ Deno.serve(async req => {
   try {
     // Les 30 derniers jours (activités supprimées sur Strava) ; la fenêtre, si elle commence avant.
     const trente = await liste(acces, depuis / 1000, 300);
-    const fenetre = apres >= depuis ? trente.toutes.filter(a => Date.parse(a.start_date) >= apres).slice(0, MAX) : (await liste(acces, apres / 1000, MAX)).toutes;
+    const max = corps.rattrapage ? MAX_RATTRAPAGE : MAX;
+    const fenetre = apres >= depuis ? trente.toutes.filter(a => Date.parse(a.start_date) >= apres).slice(0, max) : (await liste(acces, apres / 1000, max)).toutes;
     const activites = fenetre.map(activite);
     // Meilleurs temps : détail des nouvelles courses et trails (pas encore dans le site).
     const ids = activites.filter(a => a.pratique === 'course' || a.pratique === 'trail').map(a => a.strava_id);

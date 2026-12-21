@@ -13,7 +13,7 @@ create type etat_course   as enum ('a_venir', 'abandonnee', 'courue');
 create type theme         as enum ('bleu-orange', 'vert-rose', 'violet-turquoise', 'blanc-orange', 'noir-orange', 'auto');
 create type sexe          as enum ('femme', 'homme', 'non_precise');
 create type phase_plan    as enum ('base', 'developpement', 'affutage', 'deload');
-create type seance_type   as enum ('run', 'renfo', 'velo', 'danse', 'natation', 'marche', 'crossfit');  -- velo, danse : évolution 050 ; natation, marche, crossfit : 052
+create type seance_type   as enum ('run', 'renfo', 'velo', 'danse', 'natation', 'marche', 'crossfit', 'randonnee', 'fauteuil', 'vtt', 'gravel', 'velo_electrique', 'vtt_electrique', 'handbike', 'velomobile', 'entrainement', 'hybrid_racing', 'hiit', 'kine', 'tennis', 'padel', 'pickleball', 'racquetball', 'squash', 'badminton', 'tennis_de_table', 'surf', 'paddle', 'windsurf', 'kitesurf', 'kayak', 'aviron', 'canoe', 'voile', 'patin', 'ski_alpin', 'ski_nordique', 'ski_nordique_libre', 'ski_nordique_classique', 'ski_randonnee', 'snowboard', 'raquettes', 'football', 'basket', 'volley', 'cricket', 'roller', 'ski_roulettes', 'escalade', 'elliptique', 'escalier', 'yoga', 'skateboard', 'golf');  -- velo, danse : évolution 050 ; natation, marche, crossfit : 052 ; les sports de Strava : 066 (noms et groupes : composants/sports.js)
 create type seance_intensite as enum ('facile', 'moderee', 'intense');
 create type seance_origine   as enum ('saisie', 'ia', 'import');  -- import : évolution 045
 create type seance_etat      as enum ('proposee', 'acceptee');
@@ -243,7 +243,8 @@ create table activites (
   nom         text check (char_length(nom) <= 100),                     -- nom de l'activité (évolution 060)
   debut       timestamptz,
   date        date not null,
-  pratique    text not null check (pratique in ('course', 'trail', 'tapis', 'marche', 'randonnee')),
+  pratique    text not null check (pratique in ('course', 'trail', 'tapis', 'marche', 'randonnee', 'autre')),  -- autre : évolution 067
+  sport       text check (char_length(sport) <= 40),                    -- code Strava (Ride, WeightTraining…), évolution 067
   duree_s     integer check (duree_s between 1 and 400000),             -- temps de déplacement
   distance_m  integer check (distance_m between 0 and 2000000),
   denivele_m  integer check (denivele_m between 0 and 50000),
@@ -268,7 +269,8 @@ create table connexions_strava (
   permissions      text check (char_length(permissions) <= 200),
   etat             text not null default 'connecte' check (etat in ('connecte', 'expire')),
   derniere_synchro timestamptz,
-  cree             timestamptz not null default now()
+  cree             timestamptz not null default now(),
+  rattrapage       timestamptz                                   -- rattrapage des autres sports fait (évolution 067)
 );
 
 create table analyses_stats (
@@ -540,7 +542,10 @@ create policy "ses activités" on activites for all to authenticated
 create policy "sa connexion Strava lue" on connexions_strava for select to authenticated
   using (utilisateur = (select auth.uid()));
 revoke all on connexions_strava from anon, authenticated;
-grant select (utilisateur, athlete_id, permissions, etat, derniere_synchro, cree) on connexions_strava to authenticated;
+grant select (utilisateur, athlete_id, permissions, etat, derniere_synchro, cree, rattrapage) on connexions_strava to authenticated;
+grant update (rattrapage) on connexions_strava to authenticated;
+create policy "son rattrapage Strava noté" on connexions_strava for update to authenticated
+  using (utilisateur = (select auth.uid())) with check (utilisateur = (select auth.uid()));
 create policy "ses analyses" on analyses_stats for all to authenticated
   using (utilisateur = (select auth.uid())) with check (utilisateur = (select auth.uid()));
 create policy "son usage lu" on usage_ia for select to authenticated

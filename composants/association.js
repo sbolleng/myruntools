@@ -30,7 +30,10 @@
   const duPlan = s => s && !importee(s) && s.etat !== 'proposee';
   const seances = ctx => (ctx && ctx.seances) || [];
   const duJour = (ctx, s) => seances(ctx).filter(x => importee(x) && x.date === s.date);
-  const candidats = (ctx, s) => seances(ctx).filter(x => importee(x) && Math.abs(jourNum(x.date) - jourNum(s.date)) <= JOURS)
+  // Seulement une séance du même groupe de sports (Connexion Strava, § 4 bis : Vélo avec Sortie gravel ; jamais la course à pied avec un autre sport).
+  const SP = window.mrtSports;
+  const memeGroupe = (a, b) => (SP ? SP.memeGroupe(a.type, b.type) : a.type === b.type);
+  const candidats = (ctx, s) => seances(ctx).filter(x => importee(x) && memeGroupe(x, s) && Math.abs(jourNum(x.date) - jourNum(s.date)) <= JOURS)
     .sort((x, y) => Math.abs(jourNum(x.date) - jourNum(s.date)) - Math.abs(jourNum(y.date) - jourNum(s.date)) || (x.date < y.date ? -1 : 1));
   const km = s => { const v = s.distance_reelle_km != null ? s.distance_reelle_km : s.distance_km; return Number(v) > 0 ? String(v).replace('.', ',') + ' km' : ''; };
   const duree = s => { const v = s.duree_reelle_s != null ? s.duree_reelle_s : s.duree_s; return Number(v) > 0 ? window.mrtFormat.duree(Number(v)) : ''; };
@@ -46,16 +49,18 @@
     let liste = ctx && Array.isArray(ctx.seances) ? ctx.seances : null;
     if (!liste) try { const { data } = await sb().from('seances').select('*').eq('origine', 'import'); liste = data || []; } catch (e) { liste = []; }
     const ecart = h => Math.abs(jourNum(h.date) - jourNum(plan.date));
-    return liste.filter(h => importee(h) && !h.hors_plan_garde && h.id !== plan.id && ecart(h) <= PROCHE)
+    return liste.filter(h => importee(h) && !h.hors_plan_garde && h.id !== plan.id && memeGroupe(h, plan) && ecart(h) <= PROCHE)
       .sort((x, y) => ecart(x) - ecart(y) || Math.abs(kmDe(x) - kmDe(plan)) - Math.abs(kmDe(y) - kmDe(plan)) || (x.date < y.date ? -1 : 1));
   }
   // Ligne sous une carte : plus rien depuis la version 0.7 (l'association se fait en cochant la séance) ; gardée pour les pages qui l'appellent.
   const ligneHtml = () => '';
 
   // Associer : la séance du plan prend le réalisé (sauf un réalisé saisi) et le retour de la séance hors plan, puis celle-ci disparaît.
+  // Elle garde son type et son libellé ; le réalisé suit ses propres mesures (sans distance pour une séance de durée seule…).
+  const horsMesures = (type, k) => SP && ((k === 'distance_reelle_km' && SP.sansDistance(type)) || (k === 'denivele_reel_m' && SP.sansDenivele(type)));
   async function associer(plan, hors) {
     const maj = { faite: true };
-    if (!aUnRealise(plan) && aUnRealise(hors)) { REALISE.forEach(k => { if (hors[k] != null) maj[k] = hors[k]; }); maj.realise_provenance = hors.realise_provenance || 'export'; }
+    if (!aUnRealise(plan) && aUnRealise(hors)) { REALISE.forEach(k => { if (hors[k] != null && !horsMesures(plan.type, k)) maj[k] = hors[k]; }); maj.realise_provenance = hors.realise_provenance || 'export'; }
     RETOUR.forEach(k => { if (plan[k] == null && hors[k] != null) maj[k] = hors[k]; });
     let r = await sb().from('activites').update({ seance: plan.id }).eq('seance', hors.id);
     if (!r.error) r = await sb().from('seances').update(maj).eq('id', plan.id);
@@ -71,7 +76,11 @@
     if (!a) return false;
     const re = realise(a), id = uuid(), retour = {};
     RETOUR.forEach(k => { retour[k] = plan[k] != null ? plan[k] : null; });
-    const hors = Object.assign({ id, date: a.date || plan.date, type: 'run', libelle: String(a.nom || 'Course à pied').slice(0, 100), faite: true, origine: 'import',
+    // Type et libellé de la séance hors plan : ceux de l'import (sport de l'activité, sinon sa pratique ; nom générique remplacé).
+    const PRAT = { course: 'run', trail: 'run', tapis: 'run', marche: 'marche', randonnee: 'randonnee' };
+    const def = SP ? (a.sport && SP.parCode(a.sport)) || SP.type(PRAT[a.pratique]) || SP.type(plan.type) : null;
+    if (def) { if (SP.sansDistance(def.type)) re.distance_reelle_km = null; if (SP.sansDenivele(def.type)) re.denivele_reel_m = null; }
+    const hors = Object.assign({ id, date: a.date || plan.date, type: def ? def.type : 'run', libelle: def ? SP.libelle(a, def) : String(a.nom || 'Course à pied').slice(0, 100), faite: true, origine: 'import',
       duree_s: re.duree_reelle_s, distance_km: re.distance_reelle_km, denivele_m: re.denivele_reel_m, realise_provenance: a.provenance === 'connexion' ? 'connexion' : 'export' }, re, retour);
     const maj = { faite: false, realise_provenance: 'saisie' };
     REALISE.forEach(k => { if (plan[k] != null && plan[k] === re[k]) maj[k] = null; }); // un réalisé saisi (autre valeur) reste

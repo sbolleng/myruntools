@@ -76,7 +76,10 @@
     const auj = e.aujourdhui || new Date(), aujIso = iso(auj);
     const parSeance = {};
     (e.activites || []).forEach(a => { if (a.seance) parSeance[a.seance] = a; });
-    const faites = (e.seances || []).filter(s => s.type === 'run' && s.faite && s.date && s.date <= aujIso);
+    // La course à pied, plus la marche et la randonnée importées (séances Marche ou Randonnée depuis le 20 déc. 2026, comptées
+    // comme avant) ; les autres sports (pratique « autre ») restent hors des chiffres (Connexion Strava, § 4 bis).
+    const compte = s => s.type === 'run' || ((s.type === 'marche' || s.type === 'randonnee') && parSeance[s.id] && ['marche', 'randonnee'].includes(parSeance[s.id].pratique));
+    const faites = (e.seances || []).filter(s => compte(s) && s.faite && s.date && s.date <= aujIso);
     const b = bornes(e.periode, auj, faites);
     const dans = faites.filter(s => s.date.slice(0, 7) >= b.debut).map(s => valeurs(s, parSeance[s.id]));
 

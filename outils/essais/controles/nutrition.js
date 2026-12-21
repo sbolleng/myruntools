@@ -426,7 +426,10 @@ module.exports = {
     ({ p, ctx } = await ouvrirN(d));
     await ouvrirActivite(p);
     pb.push(egal(['Ajouter une séance', 0, false], [norm(await p.locator('#nu-feuille-titre').textContent()), await p.locator('.nu-sports, .nu-sport-l').count(), await p.locator('.nu-retour').isVisible()], 'bouton Séance : directement « Ajouter une séance » (plus de page-liste, plus d\'« Autres sports »)'));
-    pb.push(egal(['Renforcement', 'Vélo', 'Danse', 'Natation', 'Marche', 'Crossfit'], await p.locator('.nu-feuille [name="nom"] option').allTextContents().then(l => l.slice(-6)), 'choix de séance : Renforcement, Vélo, Danse, Natation, Marche, Crossfit'));
+    // Les sports de Strava, sous leurs groupes (Connexion Strava, § 4 bis) : les six d'avant y sont toujours.
+    pb.push(egal([true, ['Course à pied', 'Sports à pied', 'Sports sur roues', 'Renforcement', 'Sports de raquette', 'Sports nautiques', 'Sports d\'hiver', 'Sports d\'équipe', 'Autres sports']],
+      [await p.locator('.nu-feuille [name="nom"] option').allTextContents().then(l => ['Renforcement', 'Vélo', 'Danse', 'Natation', 'Marche', 'Crossfit'].every(n => l.includes(n))),
+        await p.locator('.nu-feuille [name="nom"] optgroup').evaluateAll(l => l.map(g => g.label))], 'choix de séance : les sports de Strava, sous leurs groupes'));
     // Audit, lot 2b : la bascule s'ouvre sur « Faite » pour aujourd'hui (règle commune selon la date) ; ici, la séance est passée « À faire ».
     pb.push(egal('Faite', (await p.textContent('.nu-feuille .cal-quand [aria-pressed="true"]')).trim(), 'séance du jour : la bascule s\'ouvre sur « Faite »'));
     await p.click('.nu-feuille [data-quand="avenir"]');

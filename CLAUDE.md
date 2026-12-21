@@ -47,6 +47,7 @@ Spécification → validation → modèle de données si besoin → construction
 - Données : Supabase (offre gratuite), règles par ligne, connexion par adresse e-mail et mot de passe (réglages Supabase : `docs/reglages-supabase-connexion.md`).
 - `composants/` : composants partagés, avec leur feuille de style ; la liste (rôle de chaque fichier, éléments communs `mrt-*`) est dans `docs/composants.md`, à lire au besoin.
 - `composants/donnees.js` : lecture des données de l'utilisateur connecté (courses, en-tête, menu) ; `donnees/supabase.js` : adresse du projet et clé publique.
+- `composants/sports.js` : la table unique des types de séance (sports de Strava : nom, groupe, mesures, codes) ; un nouveau type = une ligne ici et une valeur de `seance_type`.
 - Base : `supabase/schema.sql` (création) et `supabase/evolutions/` (changements, numérotés, à coller dans l'éditeur SQL) ; `supabase/functions/` : fonctions Supabase (Edge Functions), à coller dans le tableau de bord (relais de recherche d'aliments `recherche-aliments` ; séances proposées par l'IA `proposer-seances`, stratégie de course `proposer-strategie`, analyse de Mes stats `analyser-stats` et lecture d'une page de course `lire-page-course`, secrets `ANTHROPIC_API_KEY` et `PILOTES` ; connexion Strava `strava-connexion` et `strava-synchro`, secrets `STRAVA_CLIENT_ID` et `STRAVA_CLIENT_SECRET`). Chaque fonction joint son nom (`NOM`) à ses réponses : le site affiche un bandeau si une fonction contient le code d'une autre.
 - Thèmes de couleur : `bleu-orange`, `vert-rose`, `violet-turquoise` (sombres), `blanc-orange` (fond blanc) et `noir-orange` (fond noir) pour la lecture, et `auto` (blanc ou noir selon l'appareil) ; proposés à tous, choisis dans les Réglages de Mon profil seulement (plus de `?t=…` sur le site), retenus sur l'appareil (`mrt-theme`) et posés dès le chargement ; un seul accent (plus d'Accent 2).
 - `docs/maquettes/` : maquettes (en-tête, calendrier) ; le calendrier s'ouvre avec `?t=trail` ou `?t=route` (profils d'exemple).
@@ -58,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : licence ou passe PPS construits, en section à part dans Mon profil (0.19, n° 40) ; évolution 065 collée, à essayer. Avant : mode course, le texte de la stratégie fait foi (Objectif 1.11) ; règle des trois quarts (Préparation 3.43) ; spécification « Strava, tous les sports » (n° 37).
+- Dernier lot : Strava, tous les sports, construit (n° 37 ; `composants/sports.js`) ; évolutions 066 puis 067 et `strava-synchro` à coller. Avant : licence ou passe PPS, en section à part dans Mon profil (0.19, n° 40), évolution 065 collée, à essayer.
 - En suspens : MET des nouveaux types, codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : essais réels des n° 39 et 40 ; construction du n° 37 (spécification validée) ; FC et plan (n° 22).
+- Prochaine étape : essais réels des n° 37, 39 et 40 ; MET des nouveaux types ; FC et plan (n° 22).
