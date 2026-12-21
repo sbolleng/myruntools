@@ -28,9 +28,9 @@ module.exports = {
     pb.push(egal(['Pour que MyRunTools propose tes séances : Compléter mon profil', 0], [(await p.textContent('.ps-ia-aide')).trim(), await p.locator('.ps-reglages [data-profil]').count()], 'Mon plan : les cinq questions indispensables à l\'IA ; un seul accès au profil (le lien, pas le bouton « Mon profil »)'));
     await p.click('.ps-ia-aide [data-profil]'); await p.waitForSelector('.ps-profil .ps-ligne-q');
     let r = await liste(p);
-    pb.push(egal([true, ['Moi 3 sur 7', 'Mon niveau 0 sur 4', 'Ma semaine 0 sur 1', 'Santé'], 'Mon profil', 9, 21, false],
-      [r.feuille, await sections(p), await p.textContent('.ps-profil .fc-libelle'), r.aFaire, r.lignes.length, /\*/.test(r.texte)], 'feuille Mon profil : feuille d\'une course (croix ronde), quatre sections et leur compte, neuf lignes à renseigner, 21 lignes, ni astérisque'));
-    pb.push(egal(['Sexe | Homme', 'Pointure | —', 'Course | À renseigner', 'FC de repos | —', 'Licence ou PPS | —'], [ligne(r, 'Sexe'), ligne(r, 'Pointure'), ligne(r, 'Course'), ligne(r, 'FC de repos'), ligne(r, 'Licence ou PPS')], 'feuille : mesures lues dans le profil, facultatifs en « — »'));
+    pb.push(egal([true, ['Moi 3 sur 7', 'Mon niveau 0 sur 4', 'Ma semaine 0 sur 1', 'Santé', 'Licence ou PPS'], 'Mon profil', 9, 21, false],
+      [r.feuille, await sections(p), await p.textContent('.ps-profil .fc-libelle'), r.aFaire, r.lignes.length, /\*/.test(r.texte)], 'feuille Mon profil : feuille d\'une course (croix ronde), cinq sections et leur compte, neuf lignes à renseigner, 21 lignes, ni astérisque'));
+    pb.push(egal(['Sexe | Homme', 'Pointure | —', 'Course | À renseigner', 'FC de repos | —', 'Type et numéro | —'], [ligne(r, 'Sexe'), ligne(r, 'Pointure'), ligne(r, 'Course'), ligne(r, 'FC de repos'), ligne(r, 'Type et numéro')], 'feuille : mesures lues dans le profil, facultatifs en « — »'));
     pb.push(egal('Dans ton Palmarès : Semi en 01:56:05 · Semi de San Sebastián, dim. 4 oct. 2026Reprendre', await p.evaluate(() => document.querySelector('.ps-profil .mp-palmares').textContent),
       'repère du Palmarès : la dernière course de 10 km ou semi de moins de 12 mois, avec « Reprendre »'));
     // Même taille pour la liste et chaque question ; le contenu glisse (par la droite à l'ouverture, par la gauche au retour).
@@ -102,13 +102,13 @@ module.exports = {
     await p.fill('.ps-profil [name="valeur"]', 'P'.repeat(31)); await p.click('.ps-profil .ps-valeur [type="submit"]'); await pause();
     pb.push(egal('Le numéro tient en 30 caractères au plus.', await p.textContent('.ps-profil .ps-msg'), 'licence ou PPS : 31 caractères refusés'));
     await p.fill('.ps-profil [name="valeur"]', ' P1234567 '); await p.click('.ps-profil .ps-valeur [type="submit"]'); await p.waitForSelector('.ps-profil .ps-ligne-q');
-    pb.push(egal(['Licence ou PPS | PPS n° P1234567', ['pps', 'P1234567']], [ligne(await liste(p), 'Licence ou PPS'), lic(d)], 'passe PPS : numéro rangé sans espaces, « PPS n° P1234567 »'));
+    pb.push(egal(['Type et numéro | PPS n° P1234567', ['pps', 'P1234567']], [ligne(await liste(p), 'Type et numéro'), lic(d)], 'passe PPS : numéro rangé sans espaces, « PPS n° P1234567 »'));
     await p.click('.ps-profil [data-q="licence"]'); await p.click('.ps-profil [data-licence="ffa"]');
     pb.push(egal('', await p.inputValue('.ps-profil [name="valeur"]'), 'licence : le numéro du PPS n\'est pas repris'));
     await p.fill('.ps-profil [name="valeur"]', '1234567'); await p.click('.ps-profil .ps-valeur [type="submit"]'); await p.waitForSelector('.ps-profil .ps-ligne-q');
-    pb.push(egal(['Licence ou PPS | Licence n° 1234567', ['ffa', '1234567']], [ligne(await liste(p), 'Licence ou PPS'), lic(d)], 'licencié FFA : « Licence n° 1234567 »'));
+    pb.push(egal(['Type et numéro | Licence n° 1234567', ['ffa', '1234567']], [ligne(await liste(p), 'Type et numéro'), lic(d)], 'licencié FFA : « Licence n° 1234567 »'));
     await p.click('.ps-profil [data-q="licence"]'); await p.click('.ps-profil [data-licence="aucun"]'); await p.waitForSelector('.ps-profil .ps-ligne-q');
-    pb.push(egal(['Licence ou PPS | —', ['aucun', null]], [ligne(await liste(p), 'Licence ou PPS'), lic(d)], '« Aucun » : enregistré aussitôt, numéro effacé'));
+    pb.push(egal(['Type et numéro | —', ['aucun', null]], [ligne(await liste(p), 'Type et numéro'), lic(d)], '« Aucun » : enregistré aussitôt, numéro effacé'));
     // Moi : naissance, poids (virgule), taille, activité ; pointure en demi-pointures.
     await p.click('.ps-profil [data-q="naissance"]'); await dateTrois(p, '.ps-profil', 'valeur', '2031-01-01'); await p.click('.ps-profil .ps-valeur [type="submit"]'); await pause();
     pb.push(egal('Cette date de naissance n\'est pas possible.', await p.textContent('.ps-profil .ps-msg'), 'naissance impossible refusée'));
@@ -122,7 +122,7 @@ module.exports = {
     await p.fill('.ps-profil [name="valeur"]', '42,5'); await p.click('.ps-profil .ps-valeur [type="submit"]'); await p.waitForSelector('.ps-profil .ps-ligne-q');
     await p.click('.ps-profil [data-q="activite"]'); await p.click('.ps-profil [data-val="peu"]'); await p.waitForSelector('.ps-profil .ps-ligne-q');
     r = await liste(p);
-    pb.push(egal([['Moi 7 sur 7', 'Mon niveau 4 sur 4', 'Ma semaine 1 sur 1', 'Santé'], 0, ['Date de naissance | 12 mars 1985', 'Poids | 72,4 kg', 'Taille | 178 cm', 'Activité hors sport | Peu actif', 'Pointure | 42,5', 'FC max | 186 bpm', 'FC de repos | 52 bpm', 'Points fragiles et blessures passées | tendon d\'Achille gauche', 'Terrains d\'entraînement | Vallonné']],
+    pb.push(egal([['Moi 7 sur 7', 'Mon niveau 4 sur 4', 'Ma semaine 1 sur 1', 'Santé', 'Licence ou PPS'], 0, ['Date de naissance | 12 mars 1985', 'Poids | 72,4 kg', 'Taille | 178 cm', 'Activité hors sport | Peu actif', 'Pointure | 42,5', 'FC max | 186 bpm', 'FC de repos | 52 bpm', 'Points fragiles et blessures passées | tendon d\'Achille gauche', 'Terrains d\'entraînement | Vallonné']],
       [await sections(p), r.aFaire, ['Date de naissance', 'Poids', 'Taille', 'Activité hors sport', 'Pointure', 'FC max', 'FC de repos', 'Points fragiles et blessures passées', 'Terrains d\'entraînement'].map(x => ligne(r, x))], 'profil complet : résumés de toutes les sections'));
     pb.push(egal({ fc_repos: 52, naissance: '1985-03-12', poids: 72.4, taille: 178, pointure: 42.5, activite: 'peu' }, mesures(d), 'mesures rangées dans le profil (naissance, poids, taille, pointure, FC de repos, activité)'),
       egal([186, 'tendon d\'Achille gauche'], (c => c && [c.fc_max, c.fragiles])(derniere(d)), 'FC max et points fragiles rangés avec le niveau'));
@@ -134,11 +134,11 @@ module.exports = {
     d = copie();
     ({ p, ctx, erreurs } = await ouvrir(nav, 'profil.html', 1200, d, {}, PARIS));
     await p.waitForSelector('.mp-cadre .ps-ligne-q');
-    pb.push(egal([0, ['Strava', 'Moi 3 sur 7', 'Mon niveau 0 sur 4', 'Ma semaine 0 sur 1', 'Santé', 'Mon matériel', 'Mes données'], 'Mon profil', 'Mon profil', 1],
+    pb.push(egal([0, ['Strava', 'Moi 3 sur 7', 'Mon niveau 0 sur 4', 'Ma semaine 0 sur 1', 'Santé', 'Licence ou PPS', 'Mon matériel', 'Mes données'], 'Mon profil', 'Mon profil', 1],
       [await p.locator('.mp-etat, .ps-profil-etat, .mp-msg').count(), await sections(p), (await p.locator('.mrt-gear.is-on').count() ? 'Mon profil' : ''), await p.evaluate(() => document.title.split(' · ')[0]), await p.locator('.mp-cadre .mp-palmares').count()], 'page Mon profil : pas de ligne d\'état, sections, onglet et titre, repère du Palmarès'));
     // Sections repliables : ouvertes d'office s'il y manque une réponse obligatoire ; Santé et Mon matériel repliés, Santé résumée ; chevron commun.
-    pb.push(egal([[true, true, true, false, false], 'Aucune blessure en cours', 'svg'], [await p.evaluate(() => ['moi', 'niveau', 'semaine', 'sante', 'materiel'].map(id => document.querySelector('#' + id + ' details').open)),
-      await p.textContent('#sante .mp-resume'), await p.evaluate(() => document.querySelector('.mp-cadre .ps-ligne-q i').firstElementChild.tagName.toLowerCase())], 'page : sections ouvertes s\'il manque une réponse, Santé et Mon matériel repliés ; chevron commun'));
+    pb.push(egal([[true, true, true, false, false, false], 'Aucune blessure en cours', '—', 'svg'], [await p.evaluate(() => ['moi', 'niveau', 'semaine', 'sante', 'licence', 'materiel'].map(id => document.querySelector('#' + id + ' details').open)),
+      await p.textContent('#sante .mp-resume'), await p.textContent('#licence .mp-resume'), await p.evaluate(() => document.querySelector('.mp-cadre .ps-ligne-q i').firstElementChild.tagName.toLowerCase())], 'page : sections ouvertes s\'il manque une réponse, Santé, Licence ou PPS et Mon matériel repliés, Licence ou PPS résumée (« — ») ; chevron commun'));
     await p.click('#sante summary'); await p.waitForFunction(() => document.querySelector('#sante details').open); await p.waitForTimeout(350);
     await p.click('.mp-cadre [data-q="taille"]'); await p.waitForSelector('.ps-profil [name="valeur"]');
     pb.push(egal([0, 1, 'Taille'], [await p.locator('.ps-profil [data-q="liste"]').count(), await p.locator('.ps-profil [data-fermer]').count(), await p.textContent('.ps-profil .fc-libelle')], 'page : une question seule dans la feuille, croix sans « ‹ »'));

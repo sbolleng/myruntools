@@ -156,7 +156,7 @@ module.exports = {
     [r] = await pageCourse(id(5));
     pb.push(egal({ liens: ['S\'inscrire', 'Site officiel'], insLien: 0, chiffres: ['55 km | Distance', '2 800 m | D+'], fiche: ['Date | sam. 26 juin 2027', 'Inscription | Inscription ouverte'] },
       { liens: r.liens, insLien: r.insLien, chiffres: r.chiffres, fiche: r.fiche }, 'page Ultra du Plateau : « S\'inscrire » en tête, la ligne Dossard sans lien ; sans objectif, les chiffres de la course seuls'));
-    pb.push(egal([['Site | Site d\'inscription', 'PPS | À renseigner ›'], 'profil.html#sante'], [r.inscription, r.licLien], 'page Ultra du Plateau (pas inscrit), Mon profil vide : « PPS À renseigner › », lien vers Santé de Mon profil'));
+    pb.push(egal([['Site | Site d\'inscription', 'PPS | À renseigner ›'], 'profil.html#licence'], [r.inscription, r.licLien], 'page Ultra du Plateau (pas inscrit), Mon profil vide : « PPS À renseigner › », lien vers la section Licence ou PPS de Mon profil'));
     // Licence ou PPS (76) lus dans Mon profil : PPS, licence, « Aucun » ; jamais sur une course inscrite (Trail des Gorges, plus haut).
     for (const [type, numero, attendu, quoi] of [['pps', 'P1234567', ['Site | Site d\'inscription', 'PPS | P1234567'], 'passe PPS'], ['ffa', '1234567', ['Site | Site d\'inscription', 'Licence | 1234567'], 'licencié FFA'],
       ['pps', null, ['Site | Site d\'inscription', 'PPS | —'], 'passe PPS sans numéro'], ['aucun', null, ['Site | Site d\'inscription'], '« Aucun »']]) {

@@ -1,6 +1,6 @@
 # Mon profil · spécification fonctionnelle
 
-Version 0.18 · 20 décembre 2026 · [Retour au sommaire](README.md) · Santé : nouvelle question « Licence ou PPS » (licencié FFA, passe PPS ou aucun, avec le numéro), relue dans l'Inscription de la page d'une course.
+Version 0.19 · 20 décembre 2026 · [Retour au sommaire](README.md) · Licence ou PPS en section à part, entre Santé et Mon matériel, résumée à droite ; sa ligne devient « Type et numéro ».
 
 ## 1. Rôle
 
@@ -34,8 +34,8 @@ Jeu d'essai, au 20 octobre 2026 (§ 5). La même disposition sur téléphone et 
     │ Course          mar., jeu., sam. · 3 séances, longue le samedi › │
     │ Renforcement                         mar., jeu. · 1 séance     › │
 (8) › Santé                              Aucune blessure en cours
-    │ FC max · FC de repos · Points fragiles · Blessure en cours │
-    │ (16) Licence ou PPS                     PPS n° P1234567 › │
+(17) ⌄ Licence ou PPS                             PPS n° P1234567
+    │ (16) Type et numéro                     PPS n° P1234567 › │
 (9) › Mon matériel                                 2 équipements
 (15) › Mes données
     │ Toutes tes données dans un fichier, à garder ou à emporter ailleurs. │
@@ -45,12 +45,13 @@ Jeu d'essai, au 20 octobre 2026 (§ 5). La même disposition sur téléphone et 
 | N° | Élément | Contenu |
 |---|---|---|
 | 1 | Titre | « Mon profil », invisible (lecteurs d'écran) |
-| 3, 5, 7, 8 | Sections | Moi, Mon niveau, Ma semaine, Santé : une ligne par question (question à gauche, réponse à droite, « À renseigner » pour une obligatoire vide, « — » pour une facultative, chevron commun ›) |
-| 4 | Compte | Les obligatoires remplies de la section, « 1 sur 5 », en Accent tant qu'il en manque, en Texte discret ensuite ; Santé n'en a pas : « Aucune blessure en cours » ou « Blessure en cours », en Texte discret |
+| 3, 5, 7, 8, 17 | Sections | Moi, Mon niveau, Ma semaine, Santé, Licence ou PPS : une ligne par question (question à gauche, réponse à droite, « À renseigner » pour une obligatoire vide, « — » pour une facultative, chevron commun ›) |
+| 4 | Compte | Les obligatoires remplies de la section, « 1 sur 5 », en Accent tant qu'il en manque, en Texte discret ensuite ; Santé n'en a pas : « Aucune blessure en cours » ou « Blessure en cours », en Texte discret ; Licence ou PPS non plus : son résumé (17) |
 | 6 | Repère du Palmarès | La dernière course **courue** sur 10 km, semi-marathon ou marathon (route), de moins de 12 mois, avec un temps (pas d'abandon) ; affiché tant qu'il diffère du repère d'allure saisi ; « Reprendre » en fait le repère d'allure |
 | 9 | Mon matériel | Une ligne par équipement (nom, puis type en Texte discret, chevron commun), « + Équipement » sous la liste (infobulle « Ajouter un équipement ») ; à droite du titre, « 2 équipements » (« 1 équipement », « Aucun équipement ») ; [Logistique](module-logistique-specification.md), § 3.4 |
 | 15 | Mes données | Dernière section, repliée d'office : une phrase en Texte discret et le bouton secondaire « Exporter » (bouton commun, audit, lot 4c) ; il télécharge `myruntools-mes-donnees-AAAA-MM-JJ.json` : une liste par table, les seules lignes du coureur (y compris séances, repas, courses, logistique, activités, analyses, partages), la connexion Strava sans ses jetons ; puis « Fichier téléchargé : N lignes. » ou « Export impossible pour l'instant, réessaie plus tard. ». Droit à la portabilité du RGPD (spécification générale, P9) ; sert aussi de sauvegarde personnelle |
-| 16 | Licence ou PPS | Dernière ligne de Santé ; à droite « PPS n° P1234567 », « Licence n° 1234567 » ou « — » (« Aucun » ou rien de saisi) ; question facultative, hors du résumé de la section. Le numéro est relu dans l'Inscription de la page d'une course pas encore inscrite ([Objectif](module-objectif-specification.md), § 3.4, n° 76) : on l'a sous la main au moment de s'inscrire |
+| 17 | Licence ou PPS | Section à part, entre Santé et Mon matériel (décidé le 20 déc. 2026 après essai : la question se perdait dans Santé) ; à droite, le résumé de 16 en Texte discret (« — » sans rien) ; sans obligatoire, repliée d'office ; `profil.html#licence` l'ouvre |
+| 16 | Type et numéro | Seule ligne de la section 17 ; à droite « PPS n° P1234567 », « Licence n° 1234567 » ou « — » (« Aucun » ou rien de saisi) ; question facultative. Le numéro est relu dans l'Inscription de la page d'une course pas encore inscrite ([Objectif](module-objectif-specification.md), § 3.4, n° 76) : on l'a sous la main au moment de s'inscrire |
 | 10 à 14 | Strava | Première section : état, « Synchroniser » ou le bouton officiel, menu « Plus », « Powered by Strava » ; [Connexion Strava](module-strava-specification.md), § 2 |
 
 **Sections repliables** (page seulement) : le titre de section, le chevron commun à gauche (design, § 1), le compte ou le résumé à droite ; un toucher ouvre ou ferme la liste (déroulé commun). Au premier affichage, une section est **ouverte s'il y manque une réponse obligatoire**, repliée sinon ; Santé et Mon matériel, sans obligatoire, sont repliées ; l'adresse `profil.html#materiel` (ou `#sante`…) ouvre la sienne. Ensuite chaque section garde l'état choisi, même après un enregistrement. Strava ne se replie pas. La feuille Mon profil (Mon plan, Nutrition) garde toutes ses sections dépliées : on l'ouvre pour compléter.
@@ -80,7 +81,7 @@ Site partagé en lecture seule : « Le profil n'est pas partagé. »
 | Santé | FC de repos | 30 à 120 bpm | — | `profils.fc_repos` |
 | Santé | Points fragiles et blessures passées | Texte libre, 300 caractères au plus (« tendinite d'Achille en 2024, genou droit sensible ») | — | `profil_entrainement.fragiles` |
 | Santé | Blessure en cours | Texte (300 caractères) et date de début (pas dans le futur) ; « Plus de blessure » l'efface | — | `profil_entrainement.blessure`, `blessure_debut` (évolution 034) |
-| Santé | Licence ou PPS | Un choix : Licencié FFA, Passe PPS, Aucun ; avec les deux premiers, le numéro (texte, 30 caractères au plus : « Le numéro tient en 30 caractères au plus. » ; espaces de début et de fin retirées ; vide accepté ; le numéro d'un autre type n'est pas repris). « Aucun » efface le numéro. Pas de date ni de validité : le site ne vérifie rien | — | `profil_entrainement.licence_type` (ffa, pps, aucun), `licence_numero` (évolution 065) |
+| Licence ou PPS | Type et numéro | Un choix : Licencié FFA, Passe PPS, Aucun ; avec les deux premiers, le numéro (texte, 30 caractères au plus : « Le numéro tient en 30 caractères au plus. » ; espaces de début et de fin retirées ; vide accepté ; le numéro d'un autre type n'est pas repris). « Aucun » efface le numéro. Pas de date ni de validité : le site ne vérifie rien | — | `profil_entrainement.licence_type` (ffa, pps, aucun), `licence_numero` (évolution 065) |
 
 Évolution `046-profil-simplifie.sql` : supprime `antecedents` et `seance_max_min`.
 
@@ -88,20 +89,20 @@ Site partagé en lecture seule : « Le profil n'est pas partagé. »
 
 ## 4. Données
 
-Aucune table nouvelle. Évolution `065-licence-pps.sql` (à coller dans l'éditeur SQL) : `licence_type` et `licence_numero` dans `profil_entrainement` ; comme le reste de Santé, jamais lisibles par le site partagé. Évolution `033-mon-profil.sql` (à coller dans l'éditeur SQL) : VMA et FC max de `profils` reprises dans `profil_entrainement` puis supprimées ; « Profil » ajouté au menu enregistré de chacun.
+Aucune table nouvelle. Évolution `065-licence-pps.sql` (à coller dans l'éditeur SQL) : `licence_type` et `licence_numero` dans `profil_entrainement` ; comme Santé, jamais lisibles par le site partagé. Évolution `033-mon-profil.sql` (à coller dans l'éditeur SQL) : VMA et FC max de `profils` reprises dans `profil_entrainement` puis supprimées ; « Profil » ajouté au menu enregistré de chacun.
 
 ## 5. Contrôles
 
 Jeu d'essai : données fictives du banc d'essai au mardi 20 octobre 2026 ; profil : sexe Homme seulement ; Palmarès : 10 km de Montauban (29 mars 2026, 49:18) et Semi de San Sebastián (4 oct. 2026, 1:56:05).
 
-- Mon plan : « Profil à compléter : niveau, distance moyenne par semaine, plus longue séance récente, ma semaine, repère d'allure. », bouton « Mon profil » ; la feuille : quatre sections, « Moi 3 sur 7 », « Mon niveau 0 sur 4 », « Ma semaine 0 sur 1 », Santé sans compte ; 21 lignes, 9 « À renseigner » ; Pointure, FC de repos et Licence ou PPS en « — ».
+- Mon plan : « Profil à compléter : niveau, distance moyenne par semaine, plus longue séance récente, ma semaine, repère d'allure. », bouton « Mon profil » ; la feuille : cinq sections, « Moi 3 sur 7 », « Mon niveau 0 sur 4 », « Ma semaine 0 sur 1 », Santé et Licence ou PPS sans compte ; 21 lignes, 9 « À renseigner » ; Pointure, FC de repos et Type et numéro en « — ».
 - Repère du Palmarès : « Semi en 1:56:05 · Semi de San Sebastián, dim. 4 oct. 2026 » ; 10 km en 00:45:30 saisi, puis « Reprendre » : semi en 6 965 secondes, la suggestion disparaît.
 - Même taille pour la liste et chaque question sur ordinateur, glissement à l'ouverture et au retour.
 - Ma semaine : mardi, jeudi, samedi ; 3 séances, longue le samedi ; renforcement mardi et jeudi, 1 : « mar., jeu., sam. · 3 séances, longue le samedi », « mar., jeu. · 1 séance » ; 8 refusé.
 - Refus : VMA 35, FC max 250, naissance en 2031, 31 février 1985, pointure 42,3 ; acceptés : FC max 186, FC de repos 52, pointure 42,5, poids 72,4 (virgule), taille 178, activité Peu actif ; mesures écrites dans `profils`, FC max et points fragiles avec le niveau ; « Moi 7 sur 7 » ; Mon plan : « Profil complet. ».
-- Page Mon profil : pas de ligne d'état ; sections « Strava », « Moi 3 sur 7 », « Mon niveau 0 sur 4 », « Ma semaine 0 sur 1 », « Santé », « Mon matériel », « Mes données » ; Moi, Mon niveau et Ma semaine ouvertes, Santé (« Aucune blessure en cours ») et Mon matériel repliées ; chevron commun sur les lignes ; onglet et titre « Mon profil » ; Santé ouverte d'un toucher ; Taille touchée : la question seule, sans « ‹ » ; 181 enregistré : feuille fermée, « Taille | 181 cm », « Moi 4 sur 7 », Santé toujours ouverte ; prénom vide refusé, « Camille » enregistré.
+- Page Mon profil : pas de ligne d'état ; sections « Strava », « Moi 3 sur 7 », « Mon niveau 0 sur 4 », « Ma semaine 0 sur 1 », « Santé », « Licence ou PPS », « Mon matériel », « Mes données » ; Moi, Mon niveau et Ma semaine ouvertes, Santé (« Aucune blessure en cours »), Licence ou PPS (« — ») et Mon matériel repliées ; chevron commun sur les lignes ; onglet et titre « Mon profil » ; Santé ouverte d'un toucher ; Taille touchée : la question seule, sans « ‹ » ; 181 enregistré : feuille fermée, « Taille | 181 cm », « Moi 4 sur 7 », Santé toujours ouverte ; prénom vide refusé, « Camille » enregistré.
 - Nutrition : « Calculé pour … » ouvre la feuille Mon profil, les mesures en tête ; poids 72,5 et activité Actif : deux écritures, besoin recalculé (2 401 kcal) ; panne : « Enregistrement impossible pour l'instant. », la question reste ouverte.
-- Licence ou PPS : Passe PPS et « P1234567 » : « Licence ou PPS | PPS n° P1234567 », rangés `pps` et `P1234567` ; Licencié FFA et « 1234567 » : « Licence n° 1234567 » ; Aucun : « — », numéro effacé ; 31 caractères refusés ; Santé garde « Aucune blessure en cours ».
+- Licence ou PPS : Passe PPS et « P1234567 » : « Type et numéro | PPS n° P1234567 », rangés `pps` et `P1234567` ; Licencié FFA et « 1234567 » : « Licence n° 1234567 » ; Aucun : « — », numéro effacé ; 31 caractères refusés ; Santé garde « Aucune blessure en cours ».
 - Profil express : voir le jeu d'essai de la [spécification générale](specification-generale.md), § 13 (Premiers pas).
 - Mes données : le fichier `myruntools-mes-donnees-2026-10-20.json` contient les séances du coureur, pas celles d'un autre coureur, et sa connexion Strava.
 - Menu par défaut : six onglets, Mon profil en dernier ; téléphone sans débordement ; site partagé : « Le profil n'est pas partagé. ».
