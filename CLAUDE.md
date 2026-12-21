@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Strava, tous les sports, construit (n° 37 ; `composants/sports.js`) ; évolutions 066 puis 067 et `strava-synchro` à coller. Avant : licence ou passe PPS, en section à part dans Mon profil (0.19, n° 40), évolution 065 collée, à essayer.
+- Dernier lot : Ma saison, tracé GPX en filigrane dans le fond des cartes d'étape, téléphone et ordinateur (Objectif 1.13, n° 14). Avant : Strava, tous les sports (n° 37 ; `composants/sports.js`) ; évolutions 066 puis 067 et `strava-synchro` à coller.
 - En suspens : MET des nouveaux types, codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : essais réels des n° 37, 39 et 40 ; MET des nouveaux types ; FC et plan (n° 22).

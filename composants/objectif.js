@@ -221,7 +221,7 @@
     miniatures(el, etapes);
   };
 
-  // Mini carte du tracé (§ 3.1, n° 14) : sur la carte d'une étape seulement, quand la course a un tracé ; ordinateur seulement (CSS).
+  // Tracé en filigrane (§ 3.1, n° 14) : sur la carte d'une étape seulement, quand la course a un tracé ; téléphone et ordinateur.
   // Dessinée une fois la feuille de route affichée : chaque tracé se télécharge, la liste n'attend pas.
   function miniatures(el, etapes) {
     if (!window.mrtTrace || !window.mrtTrace.miniature) return;
