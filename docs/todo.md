@@ -1,6 +1,6 @@
 # À faire
 
-Version 2.3 · 20 décembre 2026 · [Retour au sommaire](README.md) · n° 40 : licence ou passe PPS, construits ; évolution 065 à coller.
+Version 2.4 · 21 décembre 2026 · [Retour au sommaire](README.md) · n° 40 fait : licence ou passe PPS essayés en réel.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 41). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -12,13 +12,12 @@ Dans l'ordre :
 
 1. n° 39 · Mon plan : construction des séances et Me maintenir en forme : construit ; coller l'évolution 064 et la fonction `proposer-seances`, puis essayer en réel · **À toi**
 2. n° 37 · Strava, tous les sports : spécification validée, construction · **À moi**
-3. n° 40 · Licence ou PPS : construit, évolution 065 collée ; essayer en réel · **À toi**
-4. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
-5. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
-6. n° 35 puis n° 33 · version bêta, puis vidéo de présentation · **À toi** (décider)
-7. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; à relancer une fois avant la bêta, avec [le prompt](audit/prompt-audit.md) · **À toi** (décider)
-8. n° 12 · Logistique : à travailler et à tester · **À toi**
-9. n° 1 · Mon plan : ajouter le renforcement · **À moi**
+3. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
+4. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
+5. n° 35 puis n° 33 · version bêta, puis vidéo de présentation · **À toi** (décider)
+6. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; à relancer une fois avant la bêta, avec [le prompt](audit/prompt-audit.md) · **À toi** (décider)
+7. n° 12 · Logistique : à travailler et à tester · **À toi**
+8. n° 1 · Mon plan : ajouter le renforcement · **À moi**
 
 ## Chantiers, par module
 
@@ -108,7 +107,6 @@ Dans l'ordre :
 ### Mon profil et Préférences
 
 - [ ] **n° 7 · Changer son adresse e-mail** dans les Préférences (bloc Compte), avec confirmation envoyée à la nouvelle adresse · **À moi**.
-- [ ] **n° 40 · Licence ou PPS** : construit (Mon profil 0.19, section Licence ou PPS ; Objectif, n° 76), évolution 065 collée le 20 déc. ; essayer : section Licence ou PPS de Mon profil, Inscription d'une course pas inscrite · **À toi**.
 - [ ] **n° 8 · Refonte des Préférences** : s'inspirer d'Oleno et de Babelio ; plan de page d'abord · **À moi**.
 
 ### En un coup d'œil, menu et premiers pas
