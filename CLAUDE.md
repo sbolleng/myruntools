@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : kinésithérapie rangée en Renforcement (Strava 0.11), évolution 068 à coller. Avant : Ma saison, tracé GPX en filigrane (Objectif 1.13, n° 14) ; trajectoire du plan, 20 min pour un débutant (Préparation 3.45, Guide 0.8) ; MET des sports de Strava (Nutrition 1.67).
+- Dernier lot : kinésithérapie rangée en Renforcement (Strava 0.11), évolution 068 collée. Avant : Ma saison, tracé GPX en filigrane (Objectif 1.13, n° 14) ; trajectoire du plan, 20 min pour un débutant (Préparation 3.45, Guide 0.8) ; MET des sports de Strava (Nutrition 1.67).
 - En suspens : codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : essais réels des n° 37 et 39 (n° 40 fait) ; FC et plan (n° 22).
