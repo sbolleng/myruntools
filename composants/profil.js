@@ -1,6 +1,6 @@
 // ===== Mon profil : tout ce qui décrit le coureur =====
 //
-// docs/module-profil-specification.md. Une liste en quatre sections (Moi, Mon niveau, Ma semaine, Santé), repliables sur la page ; chaque ligne
+// docs/module-profil-specification.md. Une liste en cinq sections (Moi, Mon niveau, Ma semaine, Santé, Licence ou PPS), repliables sur la page ; chaque ligne
 // ouvre sa question, un écran par question, enregistrée à chaque choix. Deux usages, une seule liste :
 //   mrtProfil.page(el, etat)          la page Mon plan (profil.html) : la liste dans la page, une question en feuille
 //   mrtProfil.feuille({ etat, surMaj }) la feuille « Mon profil » (Mon plan, Nutrition) : la liste et ses questions
@@ -31,6 +31,8 @@
     sortie_tranche: [['-1h', 'Moins de 01:00:00'], ['1h-1h30', '01:00:00 à 01:30:00'], ['1h30-2h', '01:30:00 à 02:00:00'], ['2-3h', '02:00:00 à 03:00:00'], ['3h+', 'Plus de 03:00:00']],
     terrain: [['plat', 'Pas de dénivelé'], ['cotes', 'Petites côtes (moins de 50 m de D+)'], ['vallonne', 'Vallonné (50 à 500 m de D+)'], ['montagne', 'Montagne (plus de 500 m de D+)']],
     renfo_niveau: [['debutant', 'Débutant'], ['intermediaire', 'Intermédiaire'], ['confirme', 'Confirmé'], ['expert', 'Expert']],
+    // Licence ou PPS (sa section) : le numéro est relu dans l'Inscription d'une course pas encore inscrite (Objectif, n° 76).
+    licence_type: [['ffa', 'Licencié FFA'], ['pps', 'Passe PPS'], ['aucun', 'Aucun']],
     allure_type: [['vma', 'VMA'], ['5km', 'Temps sur 5 km'], ['10km', 'Temps sur 10 km'], ['semi', 'Temps sur semi-marathon'], ['marathon', 'Temps sur marathon'], ['inconnu', 'Je ne sais pas']]
   };
   const activites = () => Object.entries((window.mrtBesoin && window.mrtBesoin.ACTIVITES) || {}).map(([k, a]) => [k, a.libelle]);
@@ -53,8 +55,11 @@
     listeJours(joursDe(pr, 'jours_course')) + ' · ' + seances(pr.nb_sorties) + (pr.jour_long ? ', longue le ' + JOURS_LONGS[pr.jour_long - 1] : ''));
   const resumeRenfo = pr => (!pr.nb_renfo ? (pr.nb_renfo === 0 ? 'Aucune' : null) : (joursDe(pr, 'jours_renfo').length ? listeJours(joursDe(pr, 'jours_renfo')) + ' · ' : '') + seances(pr.nb_renfo));
 
+  // Licence ou PPS : « PPS n° P1234567 », « Licence n° 1234567 », le type seul sans numéro ; « Aucun » ou rien : « — ».
+  const resumeLicence = pr => (!pr || !['ffa', 'pps'].includes(pr.licence_type) ? null
+    : (pr.licence_type === 'pps' ? 'PPS' : 'Licence') + (pr.licence_numero ? ' n° ' + pr.licence_numero : ''));
   // Les lignes : [clé, question, résumé(mesures, entraînement), obligatoire, écran].
-  // Écrans : choix (une liste), nombre, date, texte, ligne (prénom, nom), semaine, allure.
+  // Écrans : choix (une liste), nombre, date, texte, ligne (prénom, nom), semaine, allure, blessure, licence.
   const NOMBRES = {
     poids: { table: 'mesures', unite: 'kg', min: 20, max: 300, pas: 0.1, ex: 'ex. 72', erreur: 'Le poids doit être compris entre 20 et 300 kg.' },
     taille: { table: 'mesures', unite: 'cm', min: 100, max: 250, pas: 1, ex: 'ex. 178', erreur: 'La taille doit être comprise entre 100 et 250 cm.' },
@@ -87,7 +92,10 @@
       ['fc_max', 'FC max', (m, e) => unite('fc_max', e.fc_max), false, 'nombre'],
       ['fc_repos', 'FC de repos', m => unite('fc_repos', m.fc_repos), false, 'nombre'],
       ['fragiles', 'Points fragiles et blessures passées', (m, e) => e.fragiles || null, false, 'texte'],
-      ['blessure', 'Blessure en cours', (m, e) => (e.blessure ? e.blessure + (e.blessure_debut ? ', depuis le ' + window.mrtFormat.date(e.blessure_debut, { annee: false }) : '') : null), false, 'blessure']]]
+      ['blessure', 'Blessure en cours', (m, e) => (e.blessure ? e.blessure + (e.blessure_debut ? ', depuis le ' + window.mrtFormat.date(e.blessure_debut, { annee: false }) : '') : null), false, 'blessure']]],
+    // Licence ou PPS : une section à part (n° 17), le résumé à droite ; la ligne « Type et numéro » (n° 16).
+    ['licence', 'Licence ou PPS', [
+      ['licence', 'Type et numéro', (m, e) => resumeLicence(e), false, 'licence']]]
   ];
   const LIGNES = SECTIONS.flatMap(s => s[2]);
   const ligneDe = cle => LIGNES.find(l => l[0] === cle);
@@ -124,7 +132,7 @@
 
   // La liste : un titre de section commun par section, le compte des obligatoires à droite ; chaque ligne ouvre sa question.
   // Sur la page (ouvert : l'état de chaque section), chaque section est repliable : le titre à chevron (mrt-chev) ouvre et ferme sa liste
-  // (details.mrt-deroule, en-tete.js) ; Santé, sans obligatoire, montre à droite s'il y a une blessure en cours. Dans la feuille, tout est déplié.
+  // (details.mrt-deroule, en-tete.js) ; Santé, sans obligatoire, montre à droite s'il y a une blessure en cours, Licence ou PPS son résumé. Dans la feuille, tout est déplié.
   const CHEVRON = '<svg class="mrt-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const sectionRepliable = (id, titre, droite, ouvert, corps) => '<section class="mrt-section mp-sec" id="' + id + '"><details class="mrt-deroule"' + (ouvert ? ' open' : '') + '>' +
     '<summary class="mrt-section-titre ps-section-t"><span class="mp-sec-t">' + CHEVRON + titre + '</span>' + droite + '</summary>' + corps + '</details></section>';
@@ -141,7 +149,8 @@
           (l[0] === 'allure' && sg ? suggestionHtml(sg) : '');
       }).join('') + '</div>';
       if (!ouvert) return '<section class="mrt-section" id="' + id + '"><h2 class="mrt-section-titre ps-section-t">' + titre + ' ' + compte + '</h2>' + lignes + '</section>';
-      const droite = compte || (id === 'sante' ? '<span class="mp-resume">' + (e.blessure ? 'Blessure en cours' : 'Aucune blessure en cours') + '</span>' : '');
+      const droite = compte || (id === 'sante' ? '<span class="mp-resume">' + (e.blessure ? 'Blessure en cours' : 'Aucune blessure en cours') + '</span>'
+        : id === 'licence' ? '<span class="mp-resume">' + esc(resumeLicence(e) || '—') + '</span>' : '');
       return sectionRepliable(id, titre, droite, ouvert[id], lignes);
     }).join('');
   }
@@ -344,12 +353,35 @@
       const g = corps.querySelector('[data-guerie]');
       if (g) g.addEventListener('click', () => garder('entrainement', { blessure: null, blessure_debut: null }));
     }
+    // Licence ou PPS : le type, puis le numéro (« Aucun » : enregistré aussitôt, numéro effacé).
+    function licence(type) {
+      versQuestion();
+      const t = type || e().licence_type, nom = t === 'ffa' ? 'Numéro de licence' : t === 'pps' ? 'Numéro du PPS' : null;
+      corps.innerHTML = barre('Licence ou PPS', true) + '<div class="ps-groupe-l">' + ECHELLES.licence_type.map(([k, lib]) =>
+        '<button type="button" class="ps-choix' + (t === k ? ' is-on' : '') + '" data-licence="' + k + '">' + lib + '<i aria-hidden="true">✓</i></button>').join('') + '</div>' +
+        (nom ? '<form class="ps-valeur" novalidate><label class="cal-champ"><span>' + nom + '</span><input class="mrt-champ" name="valeur" autocomplete="off" value="' +
+          esc(t === e().licence_type ? e().licence_numero || '' : '') + '"></label><button type="submit" class="mrt-btn is-principal">Enregistrer</button></form>' : '');
+      corps.querySelectorAll('[data-licence]').forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.licence === 'aucun') garder('entrainement', { licence_type: 'aucun', licence_numero: null }); else licence(b.dataset.licence);
+      }));
+      const f = corps.querySelector('.ps-valeur');
+      if (f) {
+        f.valeur.focus();
+        f.addEventListener('submit', ev => {
+          ev.preventDefault();
+          const v = f.valeur.value.trim();
+          if (v.length > 30) return void (msg().textContent = 'Le numéro tient en 30 caractères au plus.');
+          garder('entrainement', { licence_type: t, licence_numero: v || null });
+        });
+      }
+    }
     function question(k) {
       const l = ligneDe(k);
       if (!l) return;
       courante = k;
       semaineChangee = null;
       if (l[4] === 'blessure') return blessure();
+      if (l[4] === 'licence') return licence();
       if (l[4] === 'semaine') semaine(); else if (l[4] === 'allure') allure(); else if (l[4] === 'choix') choix(k, l[1]); else champ(k, l[1], l[4]);
     }
     let semaineDepart = '', semaineChangee = null;

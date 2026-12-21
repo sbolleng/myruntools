@@ -317,9 +317,29 @@
   const lienExterne = (url, txt, classe) => '<a class="mrt-lien pc-ext' + (classe ? ' ' + classe : '') + '" href="' + esc(url) + '" target="_blank" rel="noopener">' + txt + ' ' + FLECHE + '</a>';
   // Ligne Inscription de la page d'une course (audit, lot 3 : plus de bloc Inscription en double) : l'état, puis d'un toucher
   // le prix et le site d'inscription (l'ouverture est déjà dans l'état : « Ouvre le… ») ; une ligne simple s'il n'y a rien de plus.
-  function ligneInscription(c) {
+  // Licence ou PPS (n° 76) : relus dans Mon profil, pour une course à venir pas encore inscrite, jamais en lecture seule (edition absent).
+  // Lus une fois (profil_entrainement) ; tant qu'ils ne sont pas là, la ligne attend, puis l'Inscription est redessinée.
+  let licence;
+  const licenceVoulue = (c, edition) => !!edition && c.etat === 'a_venir' && !c.inscrit;
+  function lireLicence() {
+    if (licence !== undefined) return Promise.resolve(licence);
+    if (!lireLicence.p) lireLicence.p = window.mrtSupabase.from('profil_entrainement').select('*')
+      .then(({ data }) => (licence = (data && data[0]) || {}), () => (licence = {}));
+    return lireLicence.p;
+  }
+  function ligneLicence() {
+    if (licence === undefined) return ['', ''];
+    const t = licence.licence_type;
+    if (t === 'aucun') return null;
+    if (t !== 'ffa' && t !== 'pps') return ['PPS', '<a class="mrt-lien pc-a-renseigner" href="profil.html#licence">À renseigner ›</a>'];
+    return [t === 'ffa' ? 'Licence' : 'PPS', '<span class="ob-val">' + esc(licence.licence_numero || '—') + '</span>'];
+  }
+  function ligneInscription(c, edition) {
+    const lic = licenceVoulue(c, edition) ? ligneLicence() : null;
     const lignes = [['Prix', c.prix != null ? '<span class="ob-val">' + esc(nombre(c.prix)) + ' €</span>' : ''],
-      ['Site', lienSur(c.inscription) ? lienExterne(c.inscription, 'Site d\'inscription') : '']].filter(r => r[1]);
+      ['Site', lienSur(c.inscription) ? lienExterne(c.inscription, 'Site d\'inscription') : '']].filter(r => r[1]).concat(lic && lic[1] ? [lic] : []);
+    // Licence pas encore lue : l'Inscription garde son chevron ; « Aucun » sans prix ni site : la ligne simple, une fois lue.
+    if (lic && !lic[1] && !lignes.length) return '<details class="ob-ins-deroule" id="inscription"><summary class="ob-ligne"><span class="ob-lib">Inscription</span><span>' + dossardHtml(c, true) + ' ' + CHEVRON + '</span></summary><div class="ob-ins-corps"></div></details>';
     if (!lignes.length) return ligne('Inscription', dossardHtml(c, true));
     return '<details class="ob-ins-deroule" id="inscription"><summary class="ob-ligne"><span class="ob-lib">Inscription</span><span>' + dossardHtml(c, true) + ' ' + CHEVRON + '</span></summary>' +
       '<div class="ob-ins-corps">' + lignes.map(r => '<div class="pc-res-ligne"><span class="ob-lib">' + r[0] + '</span><span>' + r[1] + '</span></div>').join('') + '</div></details>';
@@ -493,7 +513,7 @@
         (enDirect ? ligne('Résultats', lienExterne(c.lien_resultats, 'En direct', 'is-direct')) : '') +
         // Météo (§ 5.4) : sous le compteur, lue ensuite (meteo.js) ; sur téléphone, elle prend toute la largeur, sous son libellé.
         (window.mrtMeteo && window.mrtMeteo.possible(c) ? '<div class="ob-ligne is-meteo"><span class="ob-lib">Météo</span>' + window.mrtMeteo.html(c) + '</div>' : '') +
-        ligneInscription(c) +
+        ligneInscription(c, edition) +
         (c.description || officiel || montrerVides ? '<div class="pc-fiche-bas">' + cellule('À propos de la course', texte(c.description)) + officiel + '</div>' : '') +
       '</div>' +
       (bas ? '<div class="pc-textes is-bas">' + bas + '</div>' : '') +
@@ -508,6 +528,13 @@
     el.dataset.pcId = id;
     brancherParcours(el, c, ctx);
     if (edition && window.mrtLogistique) window.mrtLogistique.brancher(el, c);
+    if (licenceVoulue(c, edition) && licence === undefined) lireLicence().then(() => {
+      const d = el.querySelector('#inscription');
+      if (!d || el.dataset.pcId !== id) return;
+      const ouvert = d.open;
+      d.outerHTML = ligneInscription(c, edition);
+      const n = el.querySelector('#inscription'); if (n && ouvert) n.open = true;
+    });
     if (ctx && !el.__prepBranche) { el.__prepBranche = true; window.mrtPreparation.brancher(el, ctx, c.id); }
     // Adresse en #preparation : la rubrique s'ouvre et se place en haut de l'écran, une seule fois.
     if (ctx.ancre === '#preparation' && !ctx.ancreFaite) {

@@ -1,6 +1,6 @@
 # À faire
 
-Version 2.2 · 20 décembre 2026 · [Retour au sommaire](README.md) · n° 40 : licence ou passe PPS, spécifiés.
+Version 2.3 · 20 décembre 2026 · [Retour au sommaire](README.md) · n° 40 : licence ou passe PPS, construits ; évolution 065 à coller.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 41). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -12,12 +12,13 @@ Dans l'ordre :
 
 1. n° 39 · Mon plan : construction des séances et Me maintenir en forme : construit ; coller l'évolution 064 et la fonction `proposer-seances`, puis essayer en réel · **À toi**
 2. n° 37 · Strava, tous les sports : spécification validée, construction · **À moi**
-3. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
-4. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
-5. n° 35 puis n° 33 · version bêta, puis vidéo de présentation · **À toi** (décider)
-6. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; à relancer une fois avant la bêta, avec [le prompt](audit/prompt-audit.md) · **À toi** (décider)
-7. n° 12 · Logistique : à travailler et à tester · **À toi**
-8. n° 1 · Mon plan : ajouter le renforcement · **À moi**
+3. n° 40 · Licence ou PPS : construit, évolution 065 collée ; essayer en réel · **À toi**
+4. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
+5. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
+6. n° 35 puis n° 33 · version bêta, puis vidéo de présentation · **À toi** (décider)
+7. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; à relancer une fois avant la bêta, avec [le prompt](audit/prompt-audit.md) · **À toi** (décider)
+8. n° 12 · Logistique : à travailler et à tester · **À toi**
+9. n° 1 · Mon plan : ajouter le renforcement · **À moi**
 
 ## Chantiers, par module
 
@@ -45,7 +46,7 @@ Dans l'ordre :
 ### Objectif (page d'une course)
 
 - [ ] **n° 2 · Objectif** · [Objectif](module-objectif-specification.md)
-  - **Mode course** (§ 3.11) : essai réel à faire ensemble (« Mode course » sur une course avec stratégie, puis l'écran le jour J) · **À toi**. Écran sobre en tronçons (20 déc. 2026) : fonction `proposer-strategie` recollée (mode `resume` en tronçons).
+  - **Mode course** (§ 3.11) : tableau vérifié sur une vraie stratégie (21 déc. 2026, le texte fait foi). Reste l'essai le jour J (top départ, tronçons touchés, carte « C'est aujourd'hui ») · **À toi**.
   - **Proposer une stratégie** (§ 3.10) : essai réel à confirmer · **À toi** ; Mes stats et la météo à ajouter à ce qui part à l'IA · **À moi**.
   - **Météo** sur la ville de la course (aujourd'hui seulement avec ses coordonnées) · **À moi**.
   - **GPX à plusieurs tracés** (toutes les distances d'une épreuve) : à essayer en réel · **En attente** d'un fichier.
@@ -107,7 +108,7 @@ Dans l'ordre :
 ### Mon profil et Préférences
 
 - [ ] **n° 7 · Changer son adresse e-mail** dans les Préférences (bloc Compte), avec confirmation envoyée à la nouvelle adresse · **À moi**.
-- [ ] **n° 40 · Licence ou PPS** : spécifié (Mon profil 0.18, § 3 ; Objectif 1.9, n° 76) ; à construire : évolution 065 (`licence_type`, `licence_numero`), question de Santé, ligne de l'Inscription, contrôles des deux groupes · **À moi**.
+- [ ] **n° 40 · Licence ou PPS** : construit (Mon profil 0.19, section Licence ou PPS ; Objectif, n° 76), évolution 065 collée le 20 déc. ; essayer : section Licence ou PPS de Mon profil, Inscription d'une course pas inscrite · **À toi**.
 - [ ] **n° 8 · Refonte des Préférences** : s'inspirer d'Oleno et de Babelio ; plan de page d'abord · **À moi**.
 
 ### En un coup d'œil, menu et premiers pas
