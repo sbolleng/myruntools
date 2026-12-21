@@ -245,8 +245,9 @@ module.exports = {
     pb.push(egal([true, true, true, false, false], await o.p.evaluate(() => { const S = window.mrtSports;
       return [S.generique('Vélo en extérieur', S.type('velo')), S.generique('Natation le soir', S.type('natation')), S.generique('Entraînement d\'après-midi 💪', S.type('renfo')),
         S.generique('Abdo', S.type('entrainement')), S.generique('Sortie avec le club', S.type('velo'))]; }), 'libellés : noms génériques reconnus, noms écrits gardés'));
-    pb.push(egal([7, null], await o.p.evaluate(() => { const B = window.mrtBesoin, v = B.activiteSeance({ type: 'velo', faite: true, duree_reelle_s: 5400, distance_reelle_km: 31.5 }, 15);
-      return [v && v.met, B.activiteSeance({ type: 'entrainement', faite: true, duree_reelle_s: 1200 }, 15)]; }), 'Nutrition : le vélo compte (21 km/h : 7 MET), l\'Entraînement (sans MET validé) non'));
+    pb.push(egal([7, 5, null], await o.p.evaluate(() => { const B = window.mrtBesoin, v = B.activiteSeance({ type: 'velo', faite: true, duree_reelle_s: 5400, distance_reelle_km: 31.5 }, 15);
+      const e = B.activiteSeance({ type: 'entrainement', faite: true, duree_reelle_s: 1200 }, 15);
+      return [v && v.met, e && e.met, B.activiteSeance({ type: 'velomobile', faite: true, duree_reelle_s: 3600 }, 15)]; }), 'Nutrition : le vélo compte (21 km/h : 7 MET), l\'Entraînement 5 MET, le Vélomobile (sans entrée) non'));
     pb.push(egal([6, true, null], await o.p.evaluate(s => { const l = window.mrtPourIA.seances(s), v = l.find(x => x.id === 'pv');
       return [l.length, l.some(x => x.type === 'randonnee'), v ? v.distance_reelle_km : 'absente']; }, db.seances.concat([{ id: 'pv', type: 'velo', faite: true, origine: 'saisie', realise_provenance: 'connexion', distance_reelle_km: 31.5 }])),
       'IA : les autres sports reçus de Strava sont retirés (hors plan) ou sans réalisé (séance associée) ; la randonnée part'));
