@@ -62,11 +62,11 @@
   const metVelo = kmh => (kmh >= 22 ? 10 : kmh >= 19 ? 7 : 5);
   // MET des sports de Strava (validés le 21 déc. 2026, Nutrition § 3) : 2024 Adult Compendium of Physical Activities (code entre
   // parenthèses), volet fauteuil pour la course en fauteuil et le handbike ; entrée la plus proche pour Padel, Pickleball
-  // (Paddleball, casual) et Hybrid Racing (Circuit training, vigorous) ; Kiné comme le Renforcement. Sortie gravel : paliers du Vélo.
+  // (Paddleball, casual) et Hybrid Racing (Circuit training, vigorous) ; la Kiné est du Renforcement. Sortie gravel : paliers du Vélo.
   const MET_SPORTS = {
     randonnee: 6, fauteuil: 7.9, // 17080, 90160
     vtt: 8.5, velo_electrique: 6, vtt_electrique: 6, handbike: 3.6, // 01009, 01084, 01084, 90122
-    entrainement: 5, hiit: 7, hybrid_racing: 7.5, kine: 3, // 02061, 02210, 02040, Renforcement
+    entrainement: 5, hiit: 7, hybrid_racing: 7.5, // 02061, 02210, 02040
     tennis: 6.8, padel: 6, pickleball: 6, racquetball: 7, squash: 7.3, badminton: 5.5, tennis_de_table: 4, // 15675, 15500, 15500, 15530, 15652, 15030, 15660
     surf: 3, paddle: 6.5, windsurf: 5, kayak: 5, aviron: 5.8, canoe: 5.8, voile: 3, // 18220, 18224, 18380, 18100, 18050, 18050, 18120
     patin: 7, ski_alpin: 6.3, snowboard: 6.3, ski_nordique: 8.5, ski_nordique_classique: 8.5, ski_nordique_libre: 13.3, // 19030, 19160, 19160, 19090, 19090, 19135

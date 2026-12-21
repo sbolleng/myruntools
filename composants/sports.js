@@ -6,7 +6,7 @@
 // l'association (association.js), Nutrition (besoin.js) et ce qui part à l'IA (donnees.js).
 //   mrtSports.GROUPES, mrtSports.LISTE          groupes dans l'ordre de Strava ; un objet par type { type, nom, groupe, mesures, codes, abr }
 //   mrtSports.type(t)                           le type de séance (objet), ou null
-//   mrtSports.parCode(code)                     le type d'un code Strava (Ride, WeightTraining…), ou null (code inconnu : ignoré)
+//   mrtSports.parCode(code)                     le type d'un code Strava (Ride, WeightTraining, PhysicalTherapy → renfo…), ou null (code inconnu : ignoré)
 //   mrtSports.parIntitule(texte)                { def, code } d'un intitulé de l'export (anglais, français ou code), ou null
 //   mrtSports.pratique(code, tapis)             pratique d'une activité : course, trail, tapis, marche, randonnee ou autre
 //   mrtSports.groupe(t), memeGroupe(t1, t2)     groupe d'un type ; deux types du même groupe (association)
@@ -29,12 +29,11 @@
     ['vtt_electrique', 'Sortie en VTT électrique', 2, 'D', ['EMountainBikeRide'], 'VTT élec.'],
     ['handbike', 'Handbike', 2, 'D', ['Handcycle']],
     ['velomobile', 'Vélomobile', 2, 'D', ['Velomobile']],
-    ['renfo', 'Renforcement', 3, 't', ['WeightTraining'], 'Renf.'],
+    ['renfo', 'Renforcement', 3, 't', ['WeightTraining', 'PhysicalTherapy'], 'Renf.'],
     ['entrainement', 'Entraînement', 3, 't', ['Workout'], 'Entraîn.'],
     ['hybrid_racing', 'Hybrid Racing', 3, 't', ['HybridRacing'], 'Hybrid'],
     ['hiit', 'HIIT', 3, 't', ['HighIntensityIntervalTraining']],
     ['crossfit', 'Crossfit', 3, 't', ['Crossfit']],
-    ['kine', 'Séance de kinésithérapie', 3, 't', ['PhysicalTherapy'], 'Kiné'],
     ['tennis', 'Tennis', 4, 't', ['Tennis']],
     ['padel', 'Padel', 4, 't', ['Padel']],
     ['pickleball', 'Pickleball', 4, 't', ['Pickleball']],
@@ -77,8 +76,10 @@
   const PAR_TYPE = Object.fromEntries(LISTE.map(d => [d.type, d]));
   const PAR_CODE = {};
   LISTE.forEach(d => d.codes.forEach(c => { PAR_CODE[c] = d; }));
-  // Nom du sport dans Strava, quand il diffère du nom du site.
+  // Nom du sport dans Strava, quand il diffère du nom du site : par type, et par code quand un type en a plusieurs (la
+  // kinésithérapie est rangée en Renforcement, 21 déc. 2026).
   const NOM_STRAVA = { renfo: 'Entraînement aux poids' };
+  const NOM_CODE = { WeightTraining: 'Entraînement aux poids', PhysicalTherapy: 'Séance de kinésithérapie' };
 
   // Clé de comparaison : minuscules, sans accent ni signe (« E-Bike Ride » → « ebikeride »).
   const cle = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
@@ -90,6 +91,7 @@
     INTITULES[cle(d.nom)] = INTITULES[cle(d.nom)] || { def: d, code: d.codes[0] };
     if (NOM_STRAVA[d.type]) INTITULES[cle(NOM_STRAVA[d.type])] = { def: d, code: d.codes[0] };
   });
+  Object.entries(NOM_CODE).forEach(([c, n]) => { INTITULES[cle(n)] = { def: PAR_CODE[c], code: c }; });
   Object.assign(INTITULES, { course: { def: PAR_TYPE.run, code: 'Run' }, trail: { def: PAR_TYPE.run, code: 'TrailRun' }, courseapied: { def: PAR_TYPE.run, code: 'Run' },
     coursevirtuelle: { def: PAR_TYPE.run, code: 'VirtualRun' }, tapis: { def: PAR_TYPE.run, code: 'VirtualRun' } });
 
@@ -109,19 +111,20 @@
   const MOTS = ['sortie', 'course', 'entrainement', 'matin', 'midi', 'apres', 'soir', 'nuit', 'exterieur', 'interieur',
     'le', 'la', 'l', 'du', 'de', 'd', 'dans', 'en', 'a', 'au'];
   const mots = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
-  function generique(nom, def) {
-    const permis = new Set(MOTS.concat(mots(def.nom), mots(NOM_STRAVA[def.type])));
+  function generique(nom, def, code) {
+    const permis = new Set(MOTS.concat(mots(def.nom), mots(NOM_STRAVA[def.type]), mots(NOM_CODE[code])));
     return mots(nom).every(m => permis.has(m));
   }
   const km = m => { const v = Math.round(m / 100) / 10; return String(v).replace('.', ',') + ' km'; };
   const duree = s => { const m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); };
   // Libellé d'une séance hors plan importée : la course à pied garde le nom de l'activité ; un autre sport aussi, sauf un nom
-  // générique, remplacé par « Type · distance » (type à distance) ou « Type · durée » ; le Renforcement prend le nom Strava.
+  // générique, remplacé par « Type · distance » (type à distance) ou « Type · durée » ; le Renforcement prend le nom Strava
+  // (« Entraînement aux poids », « Séance de kinésithérapie »).
   function libelle(a, def) {
     const nom = String((a && a.nom) || '').trim();
     if (!def || def.type === 'run') return (nom || 'Course à pied').slice(0, 100);
-    if (nom && !generique(nom, def)) return nom.slice(0, 100);
-    const titre = NOM_STRAVA[def.type] || def.nom;
+    if (nom && !generique(nom, def, a.sport)) return nom.slice(0, 100);
+    const titre = NOM_CODE[a.sport] || NOM_STRAVA[def.type] || def.nom;
     const mesure = def.mesures !== 't' && a.distance_m > 0 ? km(a.distance_m) : a.duree_s > 0 ? duree(a.duree_s) : '';
     return (mesure ? titre + ' · ' + mesure : titre).slice(0, 100);
   }

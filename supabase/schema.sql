@@ -14,6 +14,7 @@ create type theme         as enum ('bleu-orange', 'vert-rose', 'violet-turquoise
 create type sexe          as enum ('femme', 'homme', 'non_precise');
 create type phase_plan    as enum ('base', 'developpement', 'affutage', 'deload');
 create type seance_type   as enum ('run', 'renfo', 'velo', 'danse', 'natation', 'marche', 'crossfit', 'randonnee', 'fauteuil', 'vtt', 'gravel', 'velo_electrique', 'vtt_electrique', 'handbike', 'velomobile', 'entrainement', 'hybrid_racing', 'hiit', 'kine', 'tennis', 'padel', 'pickleball', 'racquetball', 'squash', 'badminton', 'tennis_de_table', 'surf', 'paddle', 'windsurf', 'kitesurf', 'kayak', 'aviron', 'canoe', 'voile', 'patin', 'ski_alpin', 'ski_nordique', 'ski_nordique_libre', 'ski_nordique_classique', 'ski_randonnee', 'snowboard', 'raquettes', 'football', 'basket', 'volley', 'cricket', 'roller', 'ski_roulettes', 'escalade', 'elliptique', 'escalier', 'yoga', 'skateboard', 'golf');  -- velo, danse : évolution 050 ; natation, marche, crossfit : 052 ; les sports de Strava : 066 (noms et groupes : composants/sports.js)
+-- 'kine' : plus utilisée, la kinésithérapie est du Renforcement (évolution 068).
 create type seance_intensite as enum ('facile', 'moderee', 'intense');
 create type seance_origine   as enum ('saisie', 'ia', 'import');  -- import : évolution 045
 create type seance_etat      as enum ('proposee', 'acceptee');

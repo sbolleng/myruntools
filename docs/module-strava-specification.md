@@ -1,6 +1,6 @@
 # Connexion Strava · spécification fonctionnelle
 
-Version 0.10 · 21 décembre 2026 · [Retour au sommaire](README.md) · Les sports de Strava comptent dans la dépense de Nutrition, avec un MET par type (§ 4 bis).
+Version 0.11 · 21 décembre 2026 · [Retour au sommaire](README.md) · La Séance de kinésithérapie de Strava est rangée en Renforcement (§ 4 bis) ; les sports comptent dans la dépense de Nutrition.
 
 ## 1. Rôle
 
@@ -71,7 +71,7 @@ Valeurs reprises : identifiant, sport Strava (son code, tel quel), date et heure
 
 ## 4 bis. Les sports
 
-Les types de séance du site **reprennent les sports de Strava**, leur nom et leur groupe, tels que l'application Strava les présente (« Ajouter une activité », liste relevée le 20 déc. 2026). Seule exception : « Entraînement aux poids » s'appelle **Renforcement**, le type que Mon plan, Nutrition et la légende utilisent déjà. La liste sert partout : choix de séance du Calendrier ([Calendrier](module-calendrier-specification.md), § 4.4), import de l'export, synchronisation, association.
+Les types de séance du site **reprennent les sports de Strava**, leur nom et leur groupe, tels que l'application Strava les présente (« Ajouter une activité », liste relevée le 20 déc. 2026). Seule exception : « Entraînement aux poids » s'appelle **Renforcement**, et la « Séance de kinésithérapie » y est rangée (21 déc. 2026) : c'est le type que Mon plan, Nutrition et la légende utilisent déjà. La liste sert partout : choix de séance du Calendrier ([Calendrier](module-calendrier-specification.md), § 4.4), import de l'export, synchronisation, association.
 
 **Mesures** : **D** = durée, distance et D+ ; **d** = durée et distance ; **t** = durée seule. La FC moyenne et maximale s'ajoute partout où la montre l'a mesurée.
 
@@ -88,12 +88,11 @@ Les types de séance du site **reprennent les sports de Strava**, leur nom et le
 | | Sortie en VTT électrique | `EMountainBikeRide` | D |
 | | Handbike | `Handcycle` | D |
 | | Vélomobile | `Velomobile` | D |
-| Renforcement | Renforcement | `WeightTraining` | t |
+| Renforcement | Renforcement (Entraînement aux poids, Séance de kinésithérapie) | `WeightTraining`, `PhysicalTherapy` | t |
 | | Entraînement | `Workout` | t |
 | | Hybrid Racing | à relever ¹ | t |
 | | HIIT | `HighIntensityIntervalTraining` | t |
 | | Crossfit | `Crossfit` | t |
-| | Séance de kinésithérapie | `PhysicalTherapy` | t |
 | Sports de raquette | Tennis, Padel ¹, Pickleball, Racquetball, Squash, Badminton, Tennis de table | `Tennis`, `Padel`, `Pickleball`, `Racquetball`, `Squash`, `Badminton`, `TableTennis` | t |
 | Sports nautiques | Natation | `Swim` | t (comme aujourd'hui) |
 | | Stand up paddle, Kayak, Aviron, Canoë | `StandUpPaddling`, `Kayaking`, `Rowing` et `VirtualRow`, `Canoeing` | d |
@@ -108,7 +107,7 @@ Les types de séance du site **reprennent les sports de Strava**, leur nom et le
 
 Les types qui existaient déjà (Course à pied, Renforcement, Vélo, Danse, Natation, Marche, Crossfit) gardent leurs mesures et leurs règles ; l'intensité ne se demande, une fois faite, que pour la Natation et le Vélo, comme aujourd'hui. Chaque nouveau type a un MET tiré du Compendium 2024 ([Nutrition](module-nutrition-specification.md), § 3.2) ; Vélomobile et Kitesurf, sans entrée, ne comptent pas dans la dépense.
 
-**Libellé** d'une séance hors plan reçue (hors course à pied, qui garde le nom de l'activité) : le nom de l'activité, sauf s'il est **générique** ; il devient alors « Type · distance » pour un type à distance (« Vélo · 12,7 km », « Randonnée · 6,9 km »), « Type · durée » sinon (« Natation · 30 min », « HIIT · 1 h 05 ») ; pour le Renforcement, le nom du sport Strava : « Entraînement aux poids · 30 min ». Un nom est générique s'il ne contient, emojis ôtés, que le nom du sport (celui de Strava ou du site, ou « Sortie », « Course », « Entraînement ») et un moment ou un lieu : « le matin », « du matin », « le midi », « l'après-midi », « d'après-midi », « dans l'après-midi », « le soir », « du soir », « de nuit », « la nuit », « en extérieur », « en intérieur ». « Vélo en extérieur », « Natation le soir » et « Entraînement d'après-midi 💪 » sont génériques ; « Abdo » ou « Sortie avec le club » ne le sont pas. Le libellé se modifie ensuite dans la fenêtre de la séance, comme tout libellé.
+**Libellé** d'une séance hors plan reçue (hors course à pied, qui garde le nom de l'activité) : le nom de l'activité, sauf s'il est **générique** ; il devient alors « Type · distance » pour un type à distance (« Vélo · 12,7 km », « Randonnée · 6,9 km »), « Type · durée » sinon (« Natation · 30 min », « HIIT · 1 h 05 ») ; pour le Renforcement, le nom du sport Strava : « Entraînement aux poids · 30 min », « Séance de kinésithérapie · 30 min ». Un nom est générique s'il ne contient, emojis ôtés, que le nom du sport (celui de Strava ou du site, ou « Sortie », « Course », « Entraînement ») et un moment ou un lieu : « le matin », « du matin », « le midi », « l'après-midi », « d'après-midi », « dans l'après-midi », « le soir », « du soir », « de nuit », « la nuit », « en extérieur », « en intérieur ». « Vélo en extérieur », « Natation le soir » et « Entraînement d'après-midi 💪 » sont génériques ; « Abdo » ou « Sortie avec le club » ne le sont pas. Le libellé se modifie ensuite dans la fenêtre de la séance, comme tout libellé.
 
 **Groupe et association** : une séance hors plan reçue ne s'associe qu'à une séance prévue **du même groupe** (Vélo prévu ↔ Sortie gravel reçue ; Renforcement ↔ HIIT) ; jamais la course à pied avec un autre groupe. Mêmes gestes et mêmes règles que pour la course (en cochant, 3 jours au plus ; « Associer » après coup ; « Dissocier » : Mes stats, § 6.1). Associée, la séance prévue garde son type et son libellé, et reçoit le réalisé selon ses propres mesures.
 
@@ -148,6 +147,8 @@ Tout ce qui arrive par la connexion est **marqué** (provenance `connexion`), po
 - `activites` : nouvelle colonne **`sport`** (code Strava, tel quel, 40 caractères au plus ; vide pour les activités déjà importées) ; `pratique` accepte la valeur **`autre`** (tous les sports hors course, trail, tapis, marche et randonnée).
 - `connexions_strava` : date du **rattrapage** des autres sports (§ 4), vide tant qu'il n'est pas fait ; lue et écrite par le navigateur (droits sur cette colonne seule).
 - **Marches et randonnées déjà importées** : leurs séances hors plan, rangées en Course à pied, passent en Marche ou en Randonnée (pratique de l'activité) ; une séance du plan déjà associée garde son type.
+
+Évolution `068-kine-en-renforcement.sql` (après la 067) : les séances reçues sous le type Séance de kinésithérapie passent en Renforcement ; la valeur `kine` reste dans `seance_type`, inutilisée.
 
 **Fonctions Supabase** : `strava-connexion` (échange du code, déconnexion) et `strava-synchro` ; secrets `STRAVA_CLIENT_ID` et `STRAVA_CLIENT_SECRET`, jamais dans le dépôt. L'identifiant de l'application (public) figure dans `composants/strava.js`.
 
