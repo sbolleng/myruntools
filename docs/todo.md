@@ -11,13 +11,13 @@ Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans l
 Dans l'ordre :
 
 1. n° 39 · Mon plan : construction des séances et Me maintenir en forme : construit ; coller l'évolution 064 et la fonction `proposer-seances`, puis essayer en réel · **À toi**
-1. n° 37 · Strava, tous les sports : construit ; coller les évolutions 066 puis 067, recoller `strava-synchro`, essayer en réel · **À toi**
-2. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
-3. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
-4. n° 35 puis n° 33 · version bêta, puis vidéo de présentation · **À toi** (décider)
-5. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; à relancer une fois avant la bêta, avec [le prompt](audit/prompt-audit.md) · **À toi** (décider)
-6. n° 12 · Logistique : à travailler et à tester · **À toi**
-7. n° 1 · Mon plan : ajouter le renforcement · **À moi**
+2. n° 37 · Strava, tous les sports : construit ; coller les évolutions 066 puis 067, recoller `strava-synchro`, essayer en réel · **À toi**
+3. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
+4. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
+5. n° 35 puis n° 33 · version bêta, puis vidéo de présentation · **À toi** (décider)
+6. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; à relancer une fois avant la bêta, avec [le prompt](audit/prompt-audit.md) · **À toi** (décider)
+7. n° 12 · Logistique : à travailler et à tester · **À toi**
+8. n° 1 · Mon plan : ajouter le renforcement · **À moi**
 
 ## Chantiers, par module
 
