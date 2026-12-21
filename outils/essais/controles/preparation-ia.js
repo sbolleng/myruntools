@@ -36,7 +36,7 @@ module.exports = {
           const interdits = new Set(((corps.contexte && corps.contexte.semaines) || []).flatMap(w => w.jours).filter(j => j.course || (j.reperes || []).some(x => /repos/.test(x))).map(j => j.date));
           // Semaines d'affûtage : durées réduites (le garde-fou veut 40 à 59 % des 3 semaines d'avant).
           const affutage = new Set(((corps.contexte && corps.contexte.semaines) || []).filter(w => w.phase === 'Affûtage').flatMap(w => w.jours.map(j => j.date)));
-          r = Object.assign({}, r, { seances: r.seances.map(x => { const date = new Date(Date.parse(x.date) + decal * 864e5).toISOString().slice(0, 10); return Object.assign({}, x, { date }, affutage.has(date) ? { duree_min: Math.max(1, Math.round(x.duree_min * 0.45)) } : {}); }).filter(x => !interdits.has(x.date)) });
+          r = Object.assign({}, r, { seances: r.seances.map(x => { const date = new Date(Date.parse(x.date) + decal * 864e5).toISOString().slice(0, 10); return Object.assign({}, x, { date }, affutage.has(date) ? { duree_min: Math.max(30, Math.round(x.duree_min * 0.45)) } : {}); }).filter(x => !interdits.has(x.date)) });
         }
         // Comme la vraie IA : chaque semaine qui porte une trajectoire (§ 4.1) la suit (sortie longue et son D+, volume, qualité).
         const trajs = ((corps.contexte && corps.contexte.semaines) || []).filter(w => w.trajectoire);
@@ -316,7 +316,7 @@ module.exports = {
       [33, 36, 39.5, 27.5, 43, 47, 51.5, 36, 56.5, 62, 66, 46, 69, 72, 36, 25]], [r.pic, Math.round(r.ref * 10) / 10, r.sl, r.dplus, r.vol],
       'trajectoire du Trail des Gorges (SL₀ 21,1 km : le semi couru le 4 octobre) : sorties longues, D+, volumes, SLpic 36 km, référence d\'affûtage 62,3 km'));
     const v = await calc({ nb_sorties: 3, terrain: 'vallonne' }), plat = await calc({ nb_sorties: 3, terrain: 'plat' }), q4 = await calc({ nb_sorties: 4, terrain: 'montagne' });
-    pb.push(egal([500, 40, [33, 36]], [Math.max(...v.dplus), Math.max(...plat.dplus), q4.vol.slice(0, 2)], 'terrain Vallonné : D+ à 500 m au plus ; Pas de dénivelé : 0, sauf la Corrida de Noël (S4, sa course : 40 m) ; 4 sorties : 33 puis 36 km'));
+    pb.push(egal([500, 40, [34, 37]], [Math.max(...v.dplus), Math.max(...plat.dplus), q4.vol.slice(0, 2)], 'terrain Vallonné : D+ à 500 m au plus ; Pas de dénivelé : 0, sauf la Corrida de Noël (S4, sa course : 40 m) ; 4 sorties : 34 (22 km + 3 sorties de 30 min à 8 km/h) puis 37 km'));
     // S4 réglée à la main en Affûtage : calculée en Allègement, signalée dans « Régler les phases ».
     const modif = [{ course: id(3) || null, lundi: '2026-12-07', phase: 'affutage' }];
     const m = await p.evaluate(m => { const c = document.getElementById('saison').__ctx; const g = c.courses.find(x => x.course === 'Trail des Gorges'); return m.map(x => Object.assign({}, x, { course: g.id })); }, modif);
@@ -387,6 +387,13 @@ module.exports = {
     });
     pb.push(egal([true, false, true], [lc[0].some(x => /lendemain de course/.test(x)), lc[1].some(x => /lendemain de course/.test(x)), lc[2].some(x => /la course tient lieu de sortie longue/.test(x))],
       'lendemain de course : endurance refusée, décrassage accepté ; sortie longue la semaine d\'une course refusée'));
+    // 30 min au moins par sortie (§ 4.1) : une Endurance de 20 min refusée, un Décrassage de 20 min accepté (mardi 10 novembre).
+    const court = await p.evaluate(() => {
+      const c = Object.assign({}, document.getElementById('saison').__ctx, { profil: { nb_sorties: 3, jours_course: [1, 2, 4, 6], jours_renfo: [] }, seances: [] });
+      const g = lib => window.mrtSeancesIA.gardeFous({ recommandation: '', seances: [{ date: '2026-11-10', type: 'run', libelle: lib, duree_min: 20, distance_km: 3, intensite: 'facile' }] }, c, '2026-11-09');
+      return [g('Endurance').some(x => /sortie de 20 min, 30 min au moins/.test(x)), g('Décrassage').some(x => /30 min au moins/.test(x))];
+    });
+    pb.push(egal([true, false], court, '30 min au moins par sortie : Endurance de 20 min refusée, Décrassage de 20 min accepté'));
     // Faute d'année de l'IA : « 2012-12-31 » ramené au 31 décembre 2026 (bloc du 21 décembre) ; hors de tout jour du bloc, laissé tel quel.
     const nd = await p.evaluate(() => window.mrtSeancesIA.normaliser({ seances: [{ date: '2012-12-31' }, { date: '2012-03-15' }, { date: '2026-12-22' }] }, '2026-12-21').seances.map(x => x.date));
     pb.push(egal(['2026-12-31', '2012-03-15', '2026-12-22'], nd, 'faute d\'année : date ramenée dans le bloc quand un seul jour correspond'));

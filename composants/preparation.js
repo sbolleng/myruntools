@@ -281,9 +281,10 @@
   const PLAFOND_DPLUS = { plat: 0, cotes: 50, vallonne: 500, montagne: Infinity };
   // Part de la sortie longue dans le volume de la semaine, selon le nombre de sorties.
   const partSL = n => (!n || n <= 3 ? 0.5 : n === 4 ? 0.4 : 1 / 3);
-  // Bornes basses des tranches du profil, quand aucune séance faite ne dit mieux : volume en km, plus longue sortie en minutes.
-  const V0_TRANCHE = { inconnu: 10, '0-20': 10, '20-40': 20, '40-60': 40, '60-80': 60, '80+': 80 };
-  const SL0_TRANCHE = { '-1h': 45, '1h-1h30': 60, '1h30-2h': 90, '2-3h': 120, '3h+': 180 };
+  // Milieu des tranches déclarées dans le profil (borne basse pour la dernière) : volume en km, plus longue sortie en minutes.
+  // La déclaration fixe le départ ; les séances faites ne peuvent que le relever (§ 4.1).
+  const V0_TRANCHE = { inconnu: 10, '0-20': 10, '20-40': 30, '40-60': 50, '60-80': 70, '80+': 80 };
+  const SL0_TRANCHE = { '-1h': 45, '1h-1h30': 75, '1h30-2h': 105, '2-3h': 150, '3h+': 180 };
   const bas05 = x => Math.floor(x * 2 + 1e-9) / 2, pres05 = x => Math.round(x * 2) / 2, d10 = x => Math.round(x / 10) * 10;
   // Vitesse d'endurance (km/h) d'après le repère d'allure : 65 % de la VMA ; VMA estimée d'un temps de course
   // (10 km à 90 %, semi à 85 %, marathon à 80 % de la VMA) ; sans repère, 8 km/h.
@@ -328,13 +329,19 @@
     const courues = (ctx.courses || []).filter(c => c.etat === 'courue' && c.date && c.date < depart && c.date >= addDays(depart, -30)).map(c => Number(c.distance) || 0);
     const sl0Fait = Math.max(0, ...faites.filter(s => s.date >= addDays(depart, -30)).map(kmDe), ...courues);
     const v0Fait = faites.filter(s => s.date >= addDays(depart, -28)).reduce((t, s) => t + kmDe(s), 0) / 4;
-    return { sl0: sl0Fait > 0 ? sl0Fait : bas05((SL0_TRANCHE[pr.sortie_tranche] || 60) / 60 * vitesseEndurance(pr)), v0: v0Fait > 0 ? v0Fait : (V0_TRANCHE[pr.volume_tranche] || 10) };
+    const slDecl = SL0_TRANCHE[pr.sortie_tranche] ? bas05(SL0_TRANCHE[pr.sortie_tranche] / 60 * vitesseEndurance(pr)) : 0, v0Decl = V0_TRANCHE[pr.volume_tranche] || 0;
+    // Le plus haut de la déclaration et du mesuré ; sans l'une ni l'autre : 1 h à la vitesse d'endurance, 10 km.
+    return { sl0: Math.max(sl0Fait, slDecl) || bas05(vitesseEndurance(pr)), v0: Math.max(v0Fait, v0Decl) || 10 };
   }
   // Trajectoire du maintien (§ 2.1) : sortie longue jusqu'à la visée de la distance d'entretien (110 % au plus de la plus longue des
   // 4 semaines d'avant), puis stable avec l'alternance ; volume tiré de la sortie longue, jamais sous 70 % de V₀ ; Allègement à 70 %.
   const PLANCHER_V0 = 0.7;
-  // Trois quarts : la sortie longue fait au plus 75 % du volume de sa semaine (§ 4.1) ; sinon la trajectoire se contredit.
-  const SL_MAX = 0.75, auMoins = (vol, sl) => Math.max(vol, Math.ceil(sl / SL_MAX * 2 - 1e-9) / 2);
+  // Trois quarts : la sortie longue fait au plus 75 % du volume de sa semaine ; 30 min au moins pour chaque autre sortie (§ 4.1).
+  const SL_MAX = 0.75, SORTIE_MIN = 30;
+  function auMoins(vol, sl, pr) {
+    const autres = (((pr && pr.nb_sorties) || 3) - 1) * SORTIE_MIN / 60 * vitesseEndurance(pr);
+    return Math.max(vol, Math.ceil(Math.max(sl / SL_MAX, sl + autres) * 2 - 1e-9) / 2);
+  }
   function trajectoireMaintien(ctx, sx, auj) {
     const pr = ctx.profil || {}, depart = lundiDe(auj), { sl0, v0 } = departDe(ctx, depart), slPic = sx.cfg.sl;
     const courseDe = l => ctx.courses.find(c => c.statut === 'confirmee' && c.etat === 'a_venir' && c.date && lundiDe(c.date) === l && c.role);
@@ -345,11 +352,11 @@
       if (w.phase === 'entretien') {
         sl = Math.max(0, Math.min(slPic, bas05(HAUSSE * Math.max(sl0, ...sls.slice(-4)))));
         if (charge && !charge.course && charge.sortieLongue >= slPic) sl = Math.min(sl, bas05(ALTERNANCE * slPic));
-        vol = auMoins(Math.max(Math.min(pres05(sl / partSL(pr.nb_sorties)), bas05(HAUSSE * (charge ? charge.volume : v0))), bas05(PLANCHER_V0 * v0)), sl);
+        vol = auMoins(Math.max(Math.min(pres05(sl / partSL(pr.nb_sorties)), bas05(HAUSSE * (charge ? charge.volume : v0))), bas05(PLANCHER_V0 * v0)), sl, pr);
         qualite = 1; k++;
       } else {
         const ref = charge || { volume: v0, sortieLongue: sl0 };
-        sl = bas05(ALLEGEMENT * ref.sortieLongue); vol = auMoins(bas05(ALLEGEMENT * ref.volume), sl); qualite = 0;
+        sl = bas05(ALLEGEMENT * ref.sortieLongue); vol = auMoins(bas05(ALLEGEMENT * ref.volume), sl, pr); qualite = 0;
       }
       const cs = courseDe(w.lundi);
       if (cs) sl = Number(cs.distance) || sl;
@@ -391,11 +398,11 @@
         // Sortie longue visée atteinte la semaine de charge d'avant : une semaine sur deux à 80 % (alternance).
         if (charge && !charge.course && charge.sortieLongue >= slPic) sl = Math.min(sl, bas05(ALTERNANCE * slPic));
         facteur = 0.5 + 0.5 * j / K;
-        vol = auMoins(Math.min(pres05(sl / partSL(pr.nb_sorties)), bas05(HAUSSE * (charge ? charge.volume : v0))), sl);
+        vol = auMoins(Math.min(pres05(sl / partSL(pr.nb_sorties)), bas05(HAUSSE * (charge ? charge.volume : v0))), sl, pr);
         qualite = 1; // Base : une séance courte (côtes courtes ou fartlek), d'intensité modérée
       } else if (ph === 'deload') {
         const ref = charge || { volume: v0, sortieLongue: sl0, facteur: 0.5 };
-        sl = bas05(ALLEGEMENT * ref.sortieLongue); vol = auMoins(bas05(ALLEGEMENT * ref.volume), sl); facteur = ref.facteur; qualite = 0;
+        sl = bas05(ALLEGEMENT * ref.sortieLongue); vol = auMoins(bas05(ALLEGEMENT * ref.volume), sl, pr); facteur = ref.facteur; qualite = 0;
       } else { // affûtage de fin de préparation
         if (reference == null) {
           const k = sx.semaines.indexOf(premierAff), prec = sx.semaines.slice(Math.max(0, k - 3), k).map(x => (out.has(x.lundi) ? out.get(x.lundi).volume : volumeFait(x.lundi)));
@@ -1301,6 +1308,6 @@
   }
 
   window.mrtPreparation = { traits, lisere, reel, allure, deplacable, NOMS, NOM_RENFO, AUTRES, sansDistance, avecIntensite, nomsDuType, lireLibelle, MOIS, JOURS, PHASES, NOM_PHASE, TYPES, INTENSITES, nombre, fenetre, croix, pied, titreFenetre, iso, parse, addDays, lundiDe, jourCourt, dateCourte, longue, courte, esc, famille, lienCourse,
-    ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, rubrique, brancher, ouvrirPreparer, REGLAGES,
+    ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, SORTIE_MIN, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, rubrique, brancher, ouvrirPreparer, REGLAGES,
     fenetreConseillee, minimumDe, texteAlerte, avisCourse, avisHtml, commentaireAvis, raisonAvis, sourcesHtml, suggestion, placeHtml, NIVEAUX };
 })();
