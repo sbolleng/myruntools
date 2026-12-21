@@ -11,7 +11,7 @@ Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans l
 Dans l'ordre :
 
 1. n° 39 · Mon plan : construction des séances et Me maintenir en forme : construit ; coller l'évolution 064 et la fonction `proposer-seances`, puis essayer en réel · **À toi**
-2. n° 37 · Strava, tous les sports : construit, MET en place ; évolutions et `strava-synchro` collées ; « Synchroniser » (rattrapage) et essayer en réel · **À toi**
+2. n° 37 · Strava, tous les sports : construit, MET en place ; évolution 068 à coller ; « Synchroniser » (rattrapage) et essayer en réel · **À toi**
 3. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
 4. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
 5. n° 35 puis n° 33 · version bêta, puis vidéo de présentation · **À toi** (décider)
@@ -100,6 +100,7 @@ Dans l'ordre :
   - Au-delà de 10 coureurs connectés : faire valider l'application par Strava (voir Points de vigilance).
 - [ ] **n° 37 · Tous les sports de Strava** · [Connexion Strava](module-strava-specification.md), § 4 bis · construit (20 déc.)
   - Évolutions 066 et 067 et fonction `strava-synchro` collées (21 déc.) ; « Synchroniser » une fois (rattrapage) et essayer en réel · **À toi**.
+  - Coller l'évolution 068 (kinésithérapie rangée en Renforcement) · **À toi**.
   - [x] MET des nouveaux types (Nutrition § 3.2, Compendium 2024) : validés et construits le 21 déc. ; Vélomobile et Kitesurf hors dépense.
   - Codes Strava à confirmer sur une activité réelle : Hybrid Racing, Padel, Basket-ball, Volley-ball, Cricket, Danse ; sports éventuels sous « Golf » dans l'appli Strava, à relever · **À toi**.
   - Intitulés exacts des types dans une archive réelle de l'export (anglais ou français), sans la verser au dépôt · **À toi**.

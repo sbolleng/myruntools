@@ -61,13 +61,13 @@ Fonction pure, sans accès à la base : profil + jour → besoin. Elle est dans 
 
 ### 3.2 MET des sports de Strava
 
-Une valeur par type, quelle que soit l'intensité (validé le 21 déc. 2026), tirée du *2024 Adult Compendium of Physical Activities* (Herrmann et al., pacompendium.com ; code de l'entrée entre parenthèses) : l'entrée « general » ou « modérée » quand il en propose plusieurs. Course en fauteuil et Handbike : volet *Wheelchair Users Compendium*, mesuré sur un métabolisme au repos propre aux personnes en fauteuil (ordre de grandeur). Sans entrée propre : Padel et Pickleball prennent le Paddleball (casual), Hybrid Racing le Circuit training (vigorous), la Kiné le Renforcement (3) ; Vélomobile et Kitesurf ne comptent pas. Sortie gravel : les paliers du Vélo (vitesse, sinon intensité).
+Une valeur par type, quelle que soit l'intensité (validé le 21 déc. 2026), tirée du *2024 Adult Compendium of Physical Activities* (Herrmann et al., pacompendium.com ; code de l'entrée entre parenthèses) : l'entrée « general » ou « modérée » quand il en propose plusieurs. Course en fauteuil et Handbike : volet *Wheelchair Users Compendium*, mesuré sur un métabolisme au repos propre aux personnes en fauteuil (ordre de grandeur). Sans entrée propre : Padel et Pickleball prennent le Paddleball (casual), Hybrid Racing le Circuit training (vigorous) ; la Séance de kinésithérapie est du Renforcement (3) ; Vélomobile et Kitesurf ne comptent pas. Sortie gravel : les paliers du Vélo (vitesse, sinon intensité).
 
 | Groupe | MET par type |
 | --- | --- |
 | Sports à pied | Randonnée 6 (17080) · Course en fauteuil 7,9 (90160) |
 | Sports sur roues | Sortie VTT 8,5 (01009) · Vélo électrique et VTT électrique 6 (01084) · Handbike 3,6 (90122) · Sortie gravel : comme le Vélo · Vélomobile : hors dépense |
-| Renforcement | Entraînement 5 (02061) · HIIT 7 (02210) · Hybrid Racing 7,5 (02040) · Kiné 3 |
+| Renforcement | Entraînement 5 (02061) · HIIT 7 (02210) · Hybrid Racing 7,5 (02040) |
 | Sports de raquette | Tennis 6,8 (15675) · Padel et Pickleball 6 (15500) · Racquetball 7 (15530) · Squash 7,3 (15652) · Badminton 5,5 (15030) · Tennis de table 4 (15660) |
 | Sports nautiques | Surf 3 (18220) · Stand up paddle 6,5 (18224) · Windsurf 5 (18380) · Kayak 5 (18100) · Aviron et Canoë 5,8 (18050) · Voile 3 (18120) · Kitesurf : hors dépense |
 | Sports d'hiver | Patin à glace 7 (19030) · Ski alpin et Snowboard 6,3 (19160, temps actif) · Ski nordique et Ski nordique classique 8,5 (19090) · Ski nordique libre 13,3 (19135) · Ski de randonnée 10,3 (19405) · Raquettes 5,3 (19190) |

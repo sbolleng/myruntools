@@ -241,6 +241,11 @@ module.exports = {
     pb.push(egal([[31.5, 120, 5400, 'connexion'], [null, null, 1800]], [[velo18.distance_reelle_km, velo18.denivele_reel_m, velo18.duree_reelle_s, velo18.realise_provenance], [renfo19.distance_reelle_km, renfo19.denivele_reel_m, renfo19.duree_reelle_s]],
       'tous les sports : réalisé selon les mesures du type'));
     pb.push(egal([['Run', 'course'], ['Workout', 'autre'], ['Hike', 'randonnee'], ['Ride', 'autre'], ['WeightTraining', 'autre']], db.activites.map(a => [a.sport, a.pratique]), 'tous les sports : sport et pratique des activités'));
+    // Kinésithérapie rangée en Renforcement (21 déc. 2026) : code, intitulé de l'export, libellé.
+    pb.push(egal(['renfo', 'renfo', 'PhysicalTherapy', 'Séance de kinésithérapie · 30 min', 'Gainage dos'], await o.p.evaluate(() => { const S = window.mrtSports, r = S.type('renfo');
+      return [S.parCode('PhysicalTherapy').type, S.parIntitule('Séance de kinésithérapie').def.type, S.parIntitule('Physical Therapy').code,
+        S.libelle({ nom: 'Séance de kinésithérapie du matin', sport: 'PhysicalTherapy', duree_s: 1800 }, r), S.libelle({ nom: 'Gainage dos', sport: 'PhysicalTherapy', duree_s: 1800 }, r)]; }),
+      'kinésithérapie : type Renforcement, libellé « Séance de kinésithérapie · 30 min » si le nom est générique'));
     // Libellés génériques, dépense de Nutrition, ce qui part à l'IA : les règles partagées.
     pb.push(egal([true, true, true, false, false], await o.p.evaluate(() => { const S = window.mrtSports;
       return [S.generique('Vélo en extérieur', S.type('velo')), S.generique('Natation le soir', S.type('natation')), S.generique('Entraînement d\'après-midi 💪', S.type('renfo')),

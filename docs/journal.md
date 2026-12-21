@@ -6,6 +6,7 @@ La plus récente en haut. Les décisions d'octobre 2026 sont dans l'[archive du 
 
 | Date | Sujet | Décision |
 | --- | --- | --- |
+| 21 déc. 2026 | Kinésithérapie rangée en Renforcement | La « Séance de kinésithérapie » de Strava (`PhysicalTherapy`) devient un code du Renforcement : plus de type à part ; libellé « Séance de kinésithérapie · 30 min » quand le nom est générique ; évolution 068 (séances déjà reçues). Strava 0.11. |
 | 21 déc. 2026 | MET des sports de Strava | Une valeur par type, tirée du 2024 Adult Compendium (entrée « general » ou modérée ; volet fauteuil pour Course en fauteuil et Handbike) ; Padel, Pickleball (Paddleball 6) et Hybrid Racing (Circuit vigoureux 7,5) à l'entrée la plus proche ; Kiné comme le Renforcement (3) ; Sortie gravel aux paliers du Vélo ; Vélomobile et Kitesurf hors dépense. Nutrition 1.67 (§ 3.2), Strava 0.10. |
 | 21 déc. 2026 | Licence ou PPS : fait | Essai réel concluant (section de Mon profil, ligne PPS d'une course pas inscrite) : n° 40 retiré de la todo. |
 | 21 déc. 2026 | Mon plan : départ de la trajectoire et 30 min par sortie | Essai réel : plan jugé faible (footings de 2,5 et 3,5 km, départ tiré d'une moyenne récente basse). Le départ (V₀, SL₀) devient le plus haut de la déclaration du profil et du mesuré ; une tranche vaut son milieu (20 à 40 km : 30 km ; 1 h 30 à 2 h : 1 h 45). Chaque autre sortie compte 30 min au moins dans le volume ; l'IA le reçoit, le garde-fou refuse une sortie de moins de 30 min sauf un Décrassage (Préparation 3.44). |
