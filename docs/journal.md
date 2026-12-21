@@ -6,6 +6,7 @@ La plus récente en haut. Les décisions d'octobre 2026 sont dans l'[archive du 
 
 | Date | Sujet | Décision |
 | --- | --- | --- |
+| 21 déc. 2026 | Ma saison : tracé en filigrane | Objectif 1.13 (§ 3.1, n° 14) : la mini carte encadrée (ordinateur seulement) devient le tracé en filigrane, dans le fond de la carte d'une étape, en bas à droite, derrière le texte, sur téléphone aussi : le trait seul, couleur Texte à 9 % (Accent à 16 % pour l'Objectif) ; plus de relief stylisé ni de départ et d'arrivée. Option A retenue sur maquette (filigrane, plutôt que mini carte réduite ou icône). |
 | 21 déc. 2026 | Mon plan : sortie minimale du débutant ; Guide | 20 min au moins par sortie pour un débutant (30 min pour les autres niveaux), dans le volume, la consigne de l'IA et le garde-fou (Préparation 3.45). Guide 0.8 : « Le volume et la sortie longue » (départ déclaré ou mesuré, 10 %, trois quarts, minimum par sortie), et ces choix dans les limites. |
 | 21 déc. 2026 | MET des sports de Strava | Une valeur par type, tirée du 2024 Adult Compendium (entrée « general » ou modérée ; volet fauteuil pour Course en fauteuil et Handbike) ; Padel, Pickleball (Paddleball 6) et Hybrid Racing (Circuit vigoureux 7,5) à l'entrée la plus proche ; Kiné comme le Renforcement (3) ; Sortie gravel aux paliers du Vélo ; Vélomobile et Kitesurf hors dépense. Nutrition 1.67 (§ 3.2), Strava 0.10. |
 | 21 déc. 2026 | Licence ou PPS : fait | Essai réel concluant (section de Mon profil, ligne PPS d'une course pas inscrite) : n° 40 retiré de la todo. |
