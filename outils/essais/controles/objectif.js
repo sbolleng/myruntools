@@ -258,24 +258,20 @@ module.exports = {
       pb.push(egal('Trail des Gorges.gpx', dl.suggestedFilename(), 'GPX : le bouton « ↓ GPX » télécharge le fichier, au nom de la course'));
       pb.push(egal([], o.erreurs, 'GPX, erreurs JavaScript'));
       await o.ctx.close();
-      // Mini carte de l'étape (§ 3.1, n° 14) : seulement avec un tracé, sous la date et le compteur, sur ordinateur
-      const mini = () => ({ cartes: document.querySelectorAll('.ob-carte .ob-mini').length, svg: document.querySelectorAll('.ob-mini svg .tr-mini-trace').length,
-        pointsDepartArrivee: document.querySelectorAll('.ob-mini .tr-mini-depart, .ob-mini .tr-mini-arrivee').length,
-        visible: !!document.querySelector('.ob-mini') && getComputedStyle(document.querySelector('.ob-mini')).display !== 'none' });
-      o = await ouvrir(nav, 'objectif.html', 1200, avecTrace, {}, PARIS);
-      await o.p.waitForSelector('.ob-carte .ob-mini svg', { timeout: 8000 });
-      const pos = await o.p.evaluate(() => { const m = document.querySelector('.ob-mini').getBoundingClientRect(), c = m.top, d = document.querySelector('.ob-mini').closest('.ob-carte');
-        const date = d.querySelector('.ob-date').getBoundingClientRect(), cr = d.getBoundingClientRect();
-        return { sousDate: m.top > date.bottom, dansCarte: m.bottom <= cr.bottom && m.right <= cr.right, droite: m.right > cr.right - 40, sansDebord: document.documentElement.scrollWidth <= innerWidth }; });
-      pb.push(egal({ cartes: 1, svg: 1, pointsDepartArrivee: 2, visible: true }, await o.p.evaluate(mini), 'mini carte : une seule étape a un tracé, tracé, départ et arrivée dessinés'),
-        egal({ sousDate: true, dansCarte: true, droite: true, sansDebord: true }, pos, 'mini carte : à droite, sous la date, dans la carte d\'étape'),
-        egal([], o.erreurs, 'mini carte, erreurs JavaScript'));
-      await o.ctx.close();
-      o = await ouvrir(nav, 'objectif.html', 390, avecTrace, {}, PARIS);
-      await o.p.waitForSelector('.ob-carte');
-      await o.p.waitForTimeout(600);
-      pb.push(egal(false, (await o.p.evaluate(mini)).visible, 'mini carte : absente sur téléphone'));
-      await o.ctx.close();
+      // Tracé en filigrane (§ 3.1, n° 14) : seulement avec un tracé, dans le fond de la carte d'étape, en bas à droite, derrière le texte ; téléphone et ordinateur
+      const mini = () => { const m = document.querySelector('.ob-mini'), c = m && m.closest('.ob-carte'), r = m && m.getBoundingClientRect(), cr = c && c.getBoundingClientRect(), st = m && getComputedStyle(m);
+        return { cartes: document.querySelectorAll('.ob-carte .ob-mini').length, svg: document.querySelectorAll('.ob-mini svg .tr-mini-trace').length,
+          decor: document.querySelectorAll('.ob-mini .tr-mini-relief, .ob-mini .tr-mini-depart, .ob-mini .tr-mini-arrivee').length,
+          visible: !!m && st.display !== 'none' && r.width > 0, pale: !!m && Number(st.opacity) <= 0.2, derriere: !!m && st.pointerEvents === 'none' && Number(st.zIndex) < 0 && !!document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2).closest('.ob-nom a'),
+          dansCarte: !!m && r.bottom <= cr.bottom && r.right <= cr.right && r.left >= cr.left, droite: !!m && r.right > cr.right - 40, sansDebord: document.documentElement.scrollWidth <= innerWidth }; };
+      for (const l of [1200, 390]) {
+        o = await ouvrir(nav, 'objectif.html', l, avecTrace, {}, PARIS);
+        await o.p.waitForSelector('.ob-carte .ob-mini svg', { timeout: 8000 });
+        pb.push(egal({ cartes: 1, svg: 1, decor: 0, visible: true, pale: true, derriere: true, dansCarte: true, droite: true, sansDebord: true }, await o.p.evaluate(mini),
+          'filigrane (' + l + ' px) : une seule étape a un tracé, le trait seul, pâle, derrière le texte, en bas à droite de la carte'),
+          egal([], o.erreurs, 'filigrane (' + l + ' px), erreurs JavaScript'));
+        await o.ctx.close();
+      }
       // Import depuis la page : Corrida de Noël, sans tracé.
       const imp = JSON.parse(JSON.stringify(db));
       imp.persister = true; imp.ecritures = [];

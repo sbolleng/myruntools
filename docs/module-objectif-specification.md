@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.12 · 20 décembre 2026 · [Retour au sommaire](README.md) · « PPS À renseigner › » (n° 76) mène à la section Licence ou PPS de Mon profil.
+Version 1.13 · 21 décembre 2026 · [Retour au sommaire](README.md) · Le tracé GPX passe en filigrane dans le fond de la carte d'une étape (n° 14), sur téléphone aussi.
 
 ## 1. Rôle
 
@@ -50,13 +50,13 @@ Plan de page d'une carte (ordinateur) :
  │    └──────────────────────────────────────────────────────────────────┘
 ```
 
-(1) trait du chemin, (2) pastille du chemin. Quand la course a un tracé GPX, (14) une mini carte s'ajoute en bas à droite (ordinateur) :
+(1) trait du chemin, (2) pastille du chemin. Quand la course a un tracé GPX, (14) le tracé s'ajoute en filigrane dans le fond de la carte, en bas à droite, derrière le texte (téléphone et ordinateur) :
 
 ```
- │    │ (8) Mont-Clair · Trail court                  ┌────────────────┐ │
- │    │ DISTANCE       24 km · 650 m D+               │ (14) mini carte│ │
- │    │ (9) OBJECTIF   (10) 02:45:00                  │     du tracé   │ │
- │    │ (11) INSCRIPTION   (12)● (13) Inscrit · n° 412    └────────────────┘ │
+ │    │ (8) Mont-Clair · Trail court                    ╭─╮              │
+ │    │ DISTANCE       24 km · 650 m D+               ╭╯ │  (14)        │
+ │    │ (9) OBJECTIF   (10) 02:45:00               ╭──╯  ╰─╮ filigrane  │
+ │    │ (11) INSCRIPTION   (12)● (13) Inscrit · n° 412       ╰──           │
 ```
  Le n° 7 (lien officiel) a été retiré : le site officiel n'est que sur la page de la course.
 
@@ -70,7 +70,7 @@ Plan de page d'une carte (ordinateur) :
 | — | Distance | DISTANCE `24 km · 650 m D+` | Ligne 4 | Libellé à gauche, valeur en Texte |
 | 9, 10 | Objectif | OBJECTIF `02:45:00` | Ligne 5 | Libellé à gauche, valeur en Accent ; ligne absente si l'objectif est vide |
 | 11 à 13 | Inscription | INSCRIPTION ● Inscrit · n° 412 | Ligne 6 | Libellé à gauche, puis le point et l'état (§ 3.5) |
-| 14 | Mini carte | Le tracé du GPX | Colonne de droite, sous la date (3) et le compteur (5), à côté des lignes 3 à 6, alignée en bas | Ordinateur seulement ; absente sans tracé ; carte d'étape seulement (ni groupe d'options, ni En un coup d'œil) ; SVG de 11,5 rem × 5,6 rem : tracé en Accent sur un fond topographique stylisé (courbes de niveau imaginées, pas le relief réel : un décor, dessiné d'après l'identifiant de la course, donc le même à chaque visite ; pas de fond de carte téléchargé), départ plein, arrivée à contour ; apparaît une fois la liste affichée (un tracé se télécharge par étape) ; ne reçoit pas le toucher : il ouvre la page de la course |
+| 14 | Tracé en filigrane | Le tracé du GPX | Fond de la carte, en bas à droite : sous la date (3) jusqu'au bas de la carte, 62 % de sa largeur au plus (22 rem sur ordinateur), derrière le texte | Téléphone et ordinateur ; absent sans tracé ; carte d'étape seulement (ni groupe d'options, ni En un coup d'œil) ; le trait seul, sans fond ni départ ni arrivée, en couleur Texte à 9 % d'opacité, en Accent à 16 % sur la carte de l'Objectif ; même épaisseur quelle que soit la taille ; la carte reste lisible, rien ne bouge ; apparaît une fois la liste affichée (un tracé se télécharge par étape) ; ne reçoit pas le toucher : il ouvre la page de la course |
 
 - **Trois styles de texte seulement**, un seul interligne (1,5), le même écart entre toutes les lignes : *Nom* (Space Grotesk 1 rem, 600), *Texte* (Space Grotesk 0,8 rem), *Libellé* (Space Mono 0,7 rem, capitales).
 - **Distance** : la distance, puis le D+ s'il est connu ; ligne absente si les deux sont vides.

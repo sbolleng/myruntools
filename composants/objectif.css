@@ -222,15 +222,11 @@ details.pc-section:not([open]) > summary { margin-bottom: 0; }
 .ob-ajout .ob-ico { width: 0.85rem; height: 0.85rem; }
 .pc-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; }
 
-/* Mini carte du tracé (§ 3.1, n° 14) : ordinateur seulement, en bas à droite de la carte d'une étape, sous la date et le compteur,
-   à côté des lignes d'infos. Pas de fond de carte téléchargé : des courbes de niveau stylisées et le tracé. Le toucher passe à la carte. */
-.ob-mini { display: none; }
-@media (min-width: 601px) {
-  .ob-carte.a-mini { grid-template-areas: "role cpt" "nom date" "info carte" "lignes carte"; }
-  .ob-carte.sans-cpt.a-mini { grid-template-areas: "role date" "nom nom" "info carte" "lignes carte"; }
-  .ob-carte.a-mini > .ob-mini { display: block; grid-area: carte; align-self: end; justify-self: end; width: 11.5rem; height: 5.6rem; overflow: hidden; pointer-events: none;
-    background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; }
-}
+/* Tracé en filigrane (§ 3.1, n° 14) : le tracé du GPX dans le fond de la carte d'une étape, en bas à droite, derrière le texte ;
+   téléphone et ordinateur. Très pâle (couleur Texte), en Accent un peu plus marqué sur la carte de l'Objectif. Le toucher passe à la carte. */
+.ob-carte.a-mini { overflow: hidden; isolation: isolate; } /* le filigrane passe sous le texte, au-dessus du fond de la carte ; le lien qui couvre la carte reste dessus */
+.ob-mini { position: absolute; z-index: -1; top: 2.6rem; right: 0.75rem; bottom: 0.75rem; width: min(62%, 22rem); pointer-events: none; color: var(--text); opacity: 0.09; }
+.ob-et.is-obj .ob-mini { color: var(--accent); opacity: 0.16; }
 
 /* Ligne Date d'une course à venir : le rond « Ajouter à l'agenda » à droite de la date. */
 .pc-datelig { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; } /* le rond à droite de la fiche, comme celui de la météo */

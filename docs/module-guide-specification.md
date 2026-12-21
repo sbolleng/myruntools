@@ -1,6 +1,6 @@
 # Guide · spécification fonctionnelle
 
-Version 0.7 · 20 décembre 2026 · [Retour au sommaire](README.md) · Construire le plan : les séances de qualité (tableau des doses) et Me maintenir en forme ; leurs sources.
+Version 0.8 · 21 décembre 2026 · [Retour au sommaire](README.md) · Construire le plan : « Le volume et la sortie longue » (départ, 10 %, trois quarts, 30 min par sortie, 20 min pour un débutant).
 
 ## 1. Rôle
 
@@ -24,6 +24,7 @@ Un article de lecture qui explique comment MyRunTools construit un plan de prép
     │     (7) frise d'une préparation : Entretien, 16 sem., Récupération ; │
     │     (8) ▸ Durée de la préparation, format par format)  │
     │ Trois rôles · Les phases (frise de 16 semaines numérotées) │
+    │ Le volume et la sortie longue (départ, 10 %, trois quarts, 30 min par sortie) │
     │ L'affûtage ((9) jauges 100 % / 40 à 59 %)              │
     │ La récupération ((10) exemples, un carré par jour)     │
     │ Quelle course avant l'Objectif ? (avis ; ▸ Préparatoire conseillée) │

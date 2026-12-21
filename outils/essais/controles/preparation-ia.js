@@ -388,12 +388,17 @@ module.exports = {
     pb.push(egal([true, false, true], [lc[0].some(x => /lendemain de course/.test(x)), lc[1].some(x => /lendemain de course/.test(x)), lc[2].some(x => /la course tient lieu de sortie longue/.test(x))],
       'lendemain de course : endurance refusée, décrassage accepté ; sortie longue la semaine d\'une course refusée'));
     // 30 min au moins par sortie (§ 4.1) : une Endurance de 20 min refusée, un Décrassage de 20 min accepté (mardi 10 novembre).
+    // Débutant : 20 min au moins ; une Endurance de 20 min acceptée, de 15 min refusée ; trajectoire à 4 sorties : 22 km + 3 × 20 min à 8 km/h (8 km) = 30 km en S1.
     const court = await p.evaluate(() => {
-      const c = Object.assign({}, document.getElementById('saison').__ctx, { profil: { nb_sorties: 3, jours_course: [1, 2, 4, 6], jours_renfo: [] }, seances: [] });
-      const g = lib => window.mrtSeancesIA.gardeFous({ recommandation: '', seances: [{ date: '2026-11-10', type: 'run', libelle: lib, duree_min: 20, distance_km: 3, intensite: 'facile' }] }, c, '2026-11-09');
-      return [g('Endurance').some(x => /sortie de 20 min, 30 min au moins/.test(x)), g('Décrassage').some(x => /30 min au moins/.test(x))];
+      const base = document.getElementById('saison').__ctx, prof = n => ({ nb_sorties: 3, jours_course: [1, 2, 4, 6], jours_renfo: [], niveau: n });
+      const g = (lib, min, n) => window.mrtSeancesIA.gardeFous({ recommandation: '', seances: [{ date: '2026-11-10', type: 'run', libelle: lib, duree_min: min, distance_km: 3, intensite: 'facile' }] }, Object.assign({}, base, { profil: prof(n), seances: [] }), '2026-11-09');
+      const P = window.mrtPreparation, c4 = Object.assign({}, base, { profil: { nb_sorties: 4, terrain: 'montagne', niveau: 'debutant' }, seances: [0, 1, 2, 3].flatMap(k => [2, 5].map(j => ({ id: 'd' + k + j, type: 'run', faite: true, date: P.addDays('2026-09-21', 7 * k + j), distance_km: 15 }))) });
+      const sx = P.planSaison(c4).saisons.find(x => x.course.course === 'Trail des Gorges');
+      return [g('Endurance', 20, 'intermediaire').some(x => /sortie de 20 min, 30 min au moins/.test(x)), g('Décrassage', 20, 'intermediaire').some(x => /min au moins/.test(x)),
+        g('Endurance', 20, 'debutant').some(x => /min au moins/.test(x)), g('Endurance', 15, 'debutant').some(x => /sortie de 15 min, 20 min au moins/.test(x)),
+        [...P.trajectoire(c4, sx, '2026-10-20').semaines.values()][0].volume];
     });
-    pb.push(egal([true, false], court, '30 min au moins par sortie : Endurance de 20 min refusée, Décrassage de 20 min accepté'));
+    pb.push(egal([true, false, false, true, 33], court, '30 min au moins par sortie : Endurance de 20 min refusée, Décrassage accepté ; débutant : 20 min acceptée, 15 min refusée ; volume en S1 à 4 sorties'));
     // Faute d'année de l'IA : « 2012-12-31 » ramené au 31 décembre 2026 (bloc du 21 décembre) ; hors de tout jour du bloc, laissé tel quel.
     const nd = await p.evaluate(() => window.mrtSeancesIA.normaliser({ seances: [{ date: '2012-12-31' }, { date: '2012-03-15' }, { date: '2026-12-22' }] }, '2026-12-21').seances.map(x => x.date));
     pb.push(egal(['2026-12-31', '2012-03-15', '2026-12-22'], nd, 'faute d\'année : date ramenée dans le bloc quand un seul jour correspond'));
