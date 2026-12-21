@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : MET des sports de Strava (Nutrition 1.67, § 3.2). Avant : Strava, tous les sports (n° 37 ; `composants/sports.js`), évolutions 066, 067 et `strava-synchro` collées. Avant : licence ou passe PPS, en section à part dans Mon profil (0.19, n° 40), évolution 065 collée, à essayer.
+- Dernier lot : MET des sports de Strava (Nutrition 1.67, § 3.2). Avant : trajectoire après le premier essai réel du n° 39 (Préparation 3.44) ; Strava, tous les sports (n° 37), évolutions 066, 067 et `strava-synchro` collées.
 - En suspens : codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : essais réels des n° 37, 39 et 40 ; FC et plan (n° 22).
+- Prochaine étape : essais réels des n° 37 et 39 (n° 40 fait) ; FC et plan (n° 22).
