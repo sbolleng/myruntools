@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.46 · 21 décembre 2026 · [Retour au sommaire](README.md) · Proposition à valider : une semaine bâtie à partir des séances, le but et le temps disponible, un test d'évaluation, la sortie longue en durée en trail (§ 4.3, § 4.4, § 5.0 bis).
+Version 3.47 · 21 décembre 2026 · [Retour au sommaire](README.md) · Validé : semaine bâtie à partir des séances, but (Finir, Viser un temps), engagement (En douceur, Équilibré, Engagé), temps disponible, test de 6 min, sortie longue en durée en trail ; à construire.
 
 ## 1. Rôle
 
@@ -240,7 +240,7 @@ L'**allure de course** (« allure spécifique ») est un détail du libellé (Se
 - jamais deux séances modérées ou intenses **deux jours de suite** ;
 - la réponse de l'IA donne, pour chaque Seuil, Fractionné ou Côtes, la **distance de travail** (`km_travail` : la somme des répétitions, sans échauffement ni récupération) : Seuil et côtes longues au plus 10 % du volume visé de la semaine, Fractionné et côtes courtes au plus 8 % (et 10 km), avec le plancher (3 km de seuil, 2 km de VMA).
 
-### 4.3 Une semaine bâtie à partir des séances (21 décembre 2026, à valider)
+### 4.3 Une semaine bâtie à partir des séances (21 décembre 2026, validé, à construire)
 
 **Pourquoi.** La trajectoire (§ 4.1) part des kilomètres : un volume, une sortie longue, puis l'IA répartit le reste. Un coureur au volume récent bas reçoit des séances trop courtes (2 ou 3 km) ; les minimums de 30 et 20 min du § 4.1 n'y répondent qu'en partie. Les plans publiés partent des séances : chacune a une durée qui a un sens, et le volume de la semaine en est la somme. Une fois construit, ce paragraphe remplace deux règles du § 4.1 : « Volume d'une semaine de charge » (la part de la sortie longue) et « 30 min au moins par séance ». La sortie longue, l'allègement, l'affûtage, les trois quarts et les garde-fous restent.
 
@@ -259,10 +259,25 @@ Le Décrassage (20 à 30 min) n'entre pas dans ces règles.
 
 1. **La sortie longue** : celle de la trajectoire (§ 4.1) ; en trail, une durée (plus bas).
 2. **Les séances de qualité** : leur nombre et leur dose (§ 4.2) ; chacune dure son travail plus 25 min (15 min d'échauffement, 10 de retour au calme), et au moins le minimum du niveau.
-3. **Les endurances** : les autres séances du profil. Chacune prend sa durée de départ la première semaine, puis 5 min de plus par semaine de charge, jusqu'au maximum du niveau. Elle ne dépasse jamais le temps disponible en semaine (§ 5.0 bis).
+3. **Les endurances** : les autres séances du profil. Chacune prend sa durée de départ la première semaine (selon l'engagement, plus bas), puis 5 min de plus par semaine de charge, jusqu'au maximum du niveau. Elle ne dépasse jamais le temps disponible en semaine (§ 5.0 bis).
 4. **Le volume** : la somme des séances. Les durées se convertissent à la vitesse d'endurance, la qualité comprise ; en trail, la sortie longue compte pour sa distance estimée.
-5. **La hausse bornée** : ce volume ne dépasse pas 110 % de la semaine de charge d'avant (de V₀ pour la première semaine). Tant qu'il reste sous le plus gros volume tenu sur 12 mois (§ 5.0 bis), la borne monte à 120 %. Au-delà de la borne, les endurances raccourcissent, de leur durée vers leur minimum. Si c'est encore trop, **une endurance est retirée** : mieux vaut moins de séances que des séances trop courtes. Puis une autre, s'il le faut, jusqu'à ne garder que la sortie longue et une qualité. Le jour retiré reste libre, et la recommandation du bloc le dit (« Deux séances cette semaine : ton volume récent est bas. »).
+5. **La hausse bornée** : ce volume ne dépasse pas la borne de l'engagement (plus bas) : 110 % de la semaine de charge d'avant pour Équilibré (de V₀ pour la première semaine), 120 % tant qu'il reste sous le plus gros volume tenu sur 12 mois (§ 5.0 bis). Au-delà de la borne, les endurances raccourcissent, de leur durée vers leur minimum. Si c'est encore trop, **une endurance est retirée** : mieux vaut moins de séances que des séances trop courtes. Puis une autre, s'il le faut, jusqu'à ne garder que la sortie longue et une qualité. Le jour retiré reste libre, et la recommandation du bloc le dit (« Deux séances cette semaine : ton volume récent est bas. »).
 6. **Les planchers** : la sortie longue, une qualité et les trois quarts (§ 4.1) passent avant la hausse bornée. Quand les trois quarts manquent, une endurance retirée revient, à son minimum.
+
+**L'engagement** (Mon profil, § 5.0 bis, n° Q10) règle la **quantité** : nombre de séances, durées, vitesse de hausse. Le but règle le **contenu** (§ 5.0 bis). Choix du module, à confronter plus tard à Koop et Daniels.
+
+| | En douceur | Équilibré (par défaut) | Engagé |
+|---|---|---|---|
+| Hausse bornée d'une semaine de charge à l'autre | 110 % | 110 % ; 120 % sous le plus gros volume des 12 mois | 115 % ; 120 % sous le plus gros volume des 12 mois |
+| Durée des endurances au départ | Le minimum du niveau | Le départ du niveau | Le départ du niveau + 10 min, sans dépasser le maximum |
+| Volume récent bas | Moins de séances (point 5) | Moins de séances (point 5) | Toutes les séances déclarées, à leur minimum : elles entrent dans les planchers (point 6) |
+| Séances de qualité | Une par semaine | Les règles du § 4.2 | Deux dès 4 séances, en Base aussi |
+| **Sortie longue** | **110 % de la plus longue séance des 30 jours d'avant, pour tous** (§ 3.2 : la seule règle appuyée par une étude ; hors du curseur) | idem | idem |
+
+- **Débutant** : Engagé reste possible, avec la hausse et les qualités d'Équilibré ; seule la durée de départ change.
+- **Blessure en cours** : le plan passe En douceur d'office, et la recommandation du bloc le dit (« Blessure en cours : plan En douceur jusqu'à ta guérison. ») ; le choix de Mon profil revient quand la blessure est guérie.
+- **Changement de cran** : c'est un changement de Mon profil ; le plan est refait d'office (§ 6, « Mise à jour »).
+- **Le temps disponible** plafonne tous les crans, Engagé compris.
 
 **Les autres semaines** :
 
@@ -286,7 +301,7 @@ Le Décrassage (20 à 30 min) n'entre pas dans ces règles.
 
 **L'IA reçoit** la semaine toute faite : pour chaque séance, son rôle (sortie longue, qualité, endurance) et sa durée. Les garde-fous vérifient les durées, en plus du volume. Une endurance plus courte que le minimum de son niveau est refusée ; le Décrassage fait exception.
 
-### 4.4 Test d'évaluation (21 décembre 2026, à valider)
+### 4.4 Test d'évaluation (21 décembre 2026, validé, à construire)
 
 **Pourquoi.** Sans repère d'allure (« Je ne sais pas »), les allures se donnent à l'effort (§ 4.2). Le plan ne peut alors ni chiffrer le seuil ou la VMA, ni estimer un temps. Un test la première semaine donne ce repère.
 
@@ -338,7 +353,7 @@ Un choix unique enregistre la réponse (dans Mon profil pour les questions du co
 | 4 | Tes blessures | **Points fragiles et blessures passées** (texte libre, 300 caractères au plus, facultatif : « tendinite d'Achille en 2024, genou droit sensible » ; l'IA prend des précautions) et **« Blessé en ce moment ? »** (pastilles Non, choisi d'office, et Oui) ; Oui ouvre « Quoi et où ? » (la blessure en cours : séances faciles seulement), obligatoire alors (« Décris la blessure, ou réponds « Non ». ») ; pas de date à saisir : celle du jour (gardée si la blessure ne change pas, modifiable dans Mon profil) ; « Continuer » |
 | 5 | Mon volume actuel | Distance moyenne par semaine et Plus longue séance récente, aujourd'hui, en pastilles (tranches du § 5.2) ; deux questions sur l'écran : pas de passage automatique, « Continuer » en bas à droite, grisé tant que les deux ne sont pas choisies (depuis le récapitulatif, il range et y ramène) |
 | 6 | Repère d'allure | VMA · 5 km · 10 km · Semi · Marathon · Je ne sais pas ; le champ (« h:mm:ss ») ; un résultat du Palmarès de moins de 12 mois sur ces distances, prérempli ; dessous : « Ton niveau d'aujourd'hui, pas un ancien record. » ; « Continuer » |
-| 6 bis | Ton but | Proposé pour tous les formats, avec trois buts (§ 5.0 bis, à valider). Aujourd'hui : course sur route seulement (pas en trail : l'effort y prime sur l'allure). « **Finir** » (dessous : « Les allures de course suivent ton temps estimé. ») et « **Viser un temps** » : le champ (« h:mm:ss »), prérempli par le temps estimé (Riegel, d'après le repère d'allure), dessous en Texte discret « Estimé d'après 10 km en 00:45:30 : 01:40:12. » ; plus de 5 % plus rapide que l'estimé : « Temps ambitieux : les allures suivront ce temps. » (Texte discret, rien de bloqué) ; « Continuer ». Le temps visé sert à l'allure de course des séances (§ 4.2) |
+| 6 bis | Ton but | Proposé pour tous les formats (§ 5.0 bis, à construire). Aujourd'hui : course sur route seulement (pas en trail : l'effort y prime sur l'allure). « **Finir** » (dessous : « Les allures de course suivent ton temps estimé. ») et « **Viser un temps** » : le champ (« h:mm:ss »), prérempli par le temps estimé (Riegel, d'après le repère d'allure), dessous en Texte discret « Estimé d'après 10 km en 00:45:30 : 01:40:12. » ; plus de 5 % plus rapide que l'estimé : « Temps ambitieux : les allures suivront ce temps. » (Texte discret, rien de bloqué) ; « Continuer ». Le temps visé sert à l'allure de course des séances (§ 4.2) |
 | 7 | Ma semaine | L'écran de Mon profil, section Course seulement (« Séances maximum par semaine » : l'IA en propose au plus autant) (le renforcement viendra à l'étape « ajouter le renforcement ») ; « Continuer » à la place d'Annuler et Enregistrer ; moins de jours possibles que de séances : « Choisis au moins N jours. » ; au moins une séance |
 | 8 | Début | Une tuile par départ : « **Plan de 16 semaines** » (« Recommandée » en Accent pour la durée conseillée), dessous la date seule, « à partir du lun. 16 nov. 2026 », rien de plus ; un départ dès le lundi qui vient quand il allonge le plan (« Plan de 19 semaines », à partir du lun. 26 oct. 2026) ; course trop proche : ce seul départ, plus court ; un Objectif juste avant : le départ au lundi qui suit sa récupération ; « **Personnaliser** » (« Régler les phases semaine par semaine » : la fenêtre « Régler les phases », une fois le plan construit). Sous la durée minimum du format, à la suite de la date : « plan court, 12 semaines au minimum ». Toujours un lundi, jamais en cours de semaine |
 | 9 | Récapitulatif | Le nom de la course en titre, dessous « dim. 7 mars 2027 · 16 semaines · 45 km » ; une ligne par réponse (Niveau, Blessures, Volume, Repère d'allure, Ma semaine, Début), chacune ramène à son écran ; **« Construire mon plan »** ; Me maintenir en forme : « Me maintenir en forme » en titre, dessous « Courte · 5 à 10 km · à partir du lun. 21 déc. 2026 » (le lundi qui vient, ou celui de la semaine en cours si c'est aujourd'hui), la ligne Distance en tête ; Viser un temps : une ligne But (« 01:40:00 ») |
@@ -370,9 +385,21 @@ Les autres formats n'ont pas de minimum publié trouvé : pas de signal.
 
 **Rôle Objectif** : il ne se donne plus que dans Mon plan (parcours) ; la fiche d'une course ne le propose plus (un Objectif y est affiché, sans choix), Préparatoire et Plaisir y restent en attendant l'étape « ajouter une course préparatoire ».
 
-### 5.0 bis Questions ajoutées au parcours (21 décembre 2026, à valider)
+### 5.0 bis Questions ajoutées au parcours (21 décembre 2026, validé, à construire)
 
-Trois écrans changent : 5 (une question de plus), 6 bis (pour tous les formats) et 7 (le temps disponible). Ce sont les écrans du parcours (P1 à P4, § 5.0) ; aucun style nouveau. Dans Mon profil, les mêmes questions s'ajoutent à Mon niveau et à Ma semaine ([Mon profil](module-profil-specification.md), à mettre à jour à la construction).
+Un écran s'ajoute, 3 bis (l'engagement), et trois changent : 5 (une question de plus), 6 bis (pour tous les formats) et 7 (le temps disponible). Ce sont les écrans du parcours (P1 à P4, § 5.0) ; aucun style nouveau. Dans Mon profil, l'engagement et le plus gros volume s'ajoutent à Mon niveau, le temps disponible à Ma semaine ([Mon profil](module-profil-specification.md), à mettre à jour à la construction).
+
+**Écran 3 bis, Ton engagement** (après Ton niveau ; enregistré dans Mon profil, comme le niveau) :
+
+```
+(P2) TON ENGAGEMENT
+(Q10) En douceur
+      Moins de séances, une hausse lente.
+      Équilibré                         Recommandée
+      Le plan qui suit ton niveau.
+      Engagé
+      Plus de temps de course, une hausse plus rapide.
+```
 
 **Écran 5, Mon volume actuel** :
 
@@ -391,11 +418,9 @@ Trois écrans changent : 5 (une question de plus), 6 bis (pour tous les formats)
 (P2) TON BUT
 (Q1) Finir                                       ✓
      Arriver au bout, à ton rythme.
-     Finir bien
-     Finir en forme, en gérant ton effort.
-     Performer
-     Viser un temps, avec des séances plus soutenues.
-(Q2) TON TEMPS VISÉ                        (Performer seulement)
+     Viser un temps
+     Tes allures suivent le temps que tu vises.
+(Q2) TON TEMPS VISÉ                   (Viser un temps seulement)
      [ 03:45:00 ]
 (Q3) Estimé d'après 10 km en 00:45:30 : 03:43:36.
 (P4)                                       [Continuer]
@@ -405,39 +430,42 @@ Trois écrans changent : 5 (une question de plus), 6 bis (pour tous les formats)
 
 ```
 (Q4) Durée max d'une séance en semaine
-     [45 min] [1 h] [1 h 30] [Sans limite]
+     [45 min] [1 h] [1 h 30] [Selon le plan]
 (Q5) Durée max de la sortie longue
-     [1 h 30] [2 h] [3 h] [4 h] [Sans limite]
+     [1 h 30] [2 h] [3 h] [4 h] [Selon le plan]
 ```
 
 **Écran 9, Récapitulatif** :
 
 ```
-(Q6) But                    Performer · 03:45:00            ›
+     Niveau                 Intermédiaire · Engagé           ›
+(Q6) But                    Viser un temps · 03:45:00        ›
      Ma semaine             3 séances · 1 h · sortie longue 3 h   ›
 (Q9) Sortie longue limitée à 3 h par ton temps disponible (3 h 35 conseillées).
+(Q11) Semaine 1 : 4 h 10 de course, environ 3 h aujourd'hui.
 ```
 
 | N° | Élément | Exemple | Place | Style |
 |---|---|---|---|---|
-| Q1 | Trois buts | Finir · Finir bien · Performer, chacun avec sa ligne | Écran 6 bis, désormais posé pour tous les formats (route et trail) | Lignes du profil (M6), seconde ligne en Texte discret |
-| Q2 | Temps visé | « 03:45:00 » (h:mm:ss) | Sous Performer, seulement s'il est choisi ; « Continuer » apparaît alors | Champ du site |
+| Q1 | Deux buts | Finir · Viser un temps, chacun avec sa ligne (ceux d'aujourd'hui) | Écran 6 bis, désormais posé pour tous les formats (route et trail) | Lignes du profil (M6), seconde ligne en Texte discret |
+| Q2 | Temps visé | « 03:45:00 » (h:mm:ss) | Sous Viser un temps, seulement s'il est choisi ; « Continuer » apparaît alors | Champ du site |
 | Q3 | Temps estimé | « Estimé d'après 10 km en 00:45:30 : 03:43:36. » | Sous le champ | Texte discret ; en trail, Riegel sur le km-effort (estimation grossière) ; sans repère d'allure, absent |
-| Q4 | Durée max d'une séance en semaine | 45 min · 1 h · 1 h 30 · Sans limite | Ma semaine, section Course | Pastilles ; Sans limite par défaut |
-| Q5 | Durée max de la sortie longue | 1 h 30 · 2 h · 3 h · 4 h · Sans limite | Ma semaine, section Course | Pastilles ; Sans limite par défaut |
-| Q6 | Ligne But | « Performer · 03:45:00 », « Finir bien » | Récapitulatif ; ramène à l'écran 6 bis | Ligne du récapitulatif |
+| Q4 | Durée max d'une séance en semaine | 45 min · 1 h · 1 h 30 · Selon le plan | Ma semaine, section Course | Pastilles ; Selon le plan par défaut : le plan décide (maximum du niveau) |
+| Q5 | Durée max de la sortie longue | 1 h 30 · 2 h · 3 h · 4 h · Selon le plan | Ma semaine, section Course | Pastilles ; Selon le plan par défaut : le plan décide (plafond du format, § 4.1) |
+| Q6 | Ligne But | « Viser un temps · 03:45:00 », « Finir » | Récapitulatif ; ramène à l'écran 6 bis | Ligne du récapitulatif |
 | Q7 | Plus gros volume sur 12 mois | Comme aujourd'hui · les tranches au-dessus de la distance moyenne | Écran 5, troisième question ; « Continuer » attend les trois réponses | Pastilles (tranches du § 5.2) |
+| Q10 | Engagement | En douceur · Équilibré (« Recommandée » en Accent) · Engagé, chacun avec sa ligne | Écran 3 bis ; Mon profil, section Mon niveau ; au récapitulatif, sur la ligne Niveau (« Intermédiaire · Engagé ») | Lignes du profil (M6), seconde ligne en Texte discret |
+| Q11 | Saut de départ | « Semaine 1 : 4 h 10 de course, environ 3 h aujourd'hui. » | Récapitulatif, sous la ligne Ma semaine, quand la première semaine dépasse de plus de 20 % la durée déclarée (moyenne et vitesse d'endurance) | Texte discret, rien de bloqué |
 | Q9 | Temps disponible trop court | « Sortie longue limitée à 3 h par ton temps disponible (3 h 35 conseillées). » | Récapitulatif, sous la ligne Ma semaine, seulement dans ce cas | Texte discret, rien de bloqué |
 
 **Ce que change le but** (choix du module) :
 
 | But | Effet sur le plan |
 |---|---|
-| Finir | Une qualité par semaine au plus, courte : fartlek, côtes courtes, Seuil en blocs ; pas de Fractionné VMA. Allure de course : le temps estimé. En trail, de la marche active en montée dans la sortie longue |
-| Finir bien | Les règles du § 4.2, sans changement |
-| Performer | Deux qualités dès 4 séances, en Base aussi (comme pour un Expert). En seconde moitié du développement, des blocs dans la sortie longue : à l'allure de course sur route, à l'effort de course en côte en trail. Allures : le temps visé |
+| Finir | Les familles du § 4.2 ; allure de course : le temps estimé ; pas de blocs d'allure de course dans la sortie longue. En trail, de la marche active en montée dans la sortie longue |
+| Viser un temps | Allures : le temps visé. En seconde moitié du développement, des blocs dans la sortie longue : à l'allure de course sur route, à l'effort de course en côte en trail |
 
-Un Objectif construit avant ce lot : un temps visé donne Performer, sinon Finir bien (les règles d'aujourd'hui).
+Le nombre de séances et leur durée ne dépendent pas du but, mais de l'engagement (§ 4.3). Un Objectif construit avant ce lot garde son but (temps visé ou non) : rien ne change.
 
 **Le plus gros volume sur 12 mois** : la moyenne d'au moins 4 semaines, en tranche ; on retient le milieu de la tranche (§ 4.1). Il permet de revenir plus vite à un volume déjà tenu (hausse bornée à 120 %, § 4.3). La sortie longue n'en profite pas : elle reste à 110 % de la plus longue séance des 30 jours d'avant (§ 3.2).
 
@@ -809,7 +837,7 @@ Trois zones titrées (Ressenti, Réalisé, Commentaire), en cartes, comme la fen
 | Séance enrichie : durée (min), distance (km), intensité (facile, modérée, intense) ; origine (saisie, IA) ; état (proposée, acceptée) | Table `seances`, nouvelles colonnes (les séances existantes : saisies, acceptées) | Créée (évolution 024) |
 | Propositions : date, bloc, essai, modèle, jetons, statut, réponse, raisons d'un refus | Table `propositions`, écrite par la fonction, lue par le site et la fonction (plafond) ; `corrections` écrite par le site | Créée (évolution 025) ; `corrections` (évolution 056, passée) |
 | Mode du plan (course ou maintien), distance d'entretien, temps visé | `profil_entrainement.plan_mode` (`course`, `forme` ; `course` par défaut), `forme_distance` (`courte`, `moyenne`, `longue`) ; `courses.temps_vise_s` (secondes, vide pour Finir) ; `allure_type` accepte `5km` | Évolution 064, passée |
-| But et temps disponible, plus gros volume, test (§ 4.3, § 4.4, § 5.0 bis) | `courses.but` (`finir`, `finir_bien`, `performer`) ; `profil_entrainement.volume_max_tranche` (tranches de `volume_tranche`, ou `idem`), `duree_max_semaine_min`, `duree_max_longue_min` (vides : sans limite) ; `seances.test_m` (distance des 6 min, m) | Évolution 069, à écrire |
+| Engagement, temps disponible, plus gros volume, test (§ 4.3, § 4.4, § 5.0 bis ; le but reste `courses.temps_vise_s`) | `profil_entrainement.engagement` (`douceur`, `equilibre`, `engage` ; vide : Équilibré), `volume_max_tranche` (tranches de `volume_tranche`, ou `idem`), `duree_max_semaine_min`, `duree_max_longue_min` (vides : Selon le plan) ; `seances.test_m` (distance des 6 min, m) | Évolution 069, à écrire |
 | Usage de l'IA : compte, date, usage (stratégie, lecture, analyse) | Table `usage_ia`, une ligne par appel accepté ; le compte la lit et y ajoute, sans modifier ni supprimer | Créée (évolution 059) |
 
 Ce qui se calcule n'est jamais rangé : préparations, phases non modifiées, jours de récupération, alertes, trajectoire (§ 4.1).
@@ -854,7 +882,7 @@ Irréversible : l'effort, les sensations, le réalisé et les analyses de l'IA p
 6. **Adaptation**. 6a **construit** (12 novembre 2026) : retour sur une séance, déplacer avec un conseil, détail dans les vues (§ 5.5), blessure en cours dans Mon profil, mention des données de santé ; évolution `034-retour-seance.sql`. 6b **construit** (12 novembre 2026) : réadaptation et historique (§ 6) ; évolution `035-motif-proposition.sql` ; fonction `proposer-seances` à recoller (motif, plafond hors réadaptation, consigne des retours).
 7. **Refonte de Mon plan, étape 1 : construire mon plan** (17 novembre 2026, construit) : parcours `composants/plan-parcours.js` (§ 5.0), niveau dans Mon profil, repère sur marathon, rôle Objectif donné dans Mon plan seulement, « Cap sur » le dernier Objectif ; évolution `038-construire-mon-plan.sql`. Étapes suivantes : la vue d'ensemble du plan, ajouter une course préparatoire, ajouter le renforcement.
 8. **Trajectoire du plan** (§ 4.1) **construit** (28 novembre 2026) : `trajectoire` dans `composants/preparation.js` (sans IA), envoyée avec chaque bloc et vérifiée par les garde-fous de `composants/seances-ia.js` ; l'IA rend aussi le D+ prévu de chaque séance (`denivele_m`, colonne existante) ; consigne de `proposer-seances` revue (**fonction à recoller** dans Supabase) ; message de « Régler les phases » ; sans évolution de la base. Contrôles : groupe `preparationTrajectoire`.
-9. **Semaine bâtie à partir des séances** (§ 4.3, § 4.4, § 5.0 bis ; n° 41, à valider) : but pour tous les formats, temps disponible, plus gros volume sur 12 mois, test de 6 min, sortie longue en durée en trail ; évolution 069 ; fonction `proposer-seances` à recoller.
+9. **Semaine bâtie à partir des séances** (§ 4.3, § 4.4, § 5.0 bis ; n° 41, validé le 21 décembre 2026, à construire) : but pour tous les formats, engagement, temps disponible, plus gros volume sur 12 mois, test de 6 min, sortie longue en durée en trail ; évolution 069 ; fonction `proposer-seances` à recoller.
 
 ## 9. Questions ouvertes
 
@@ -874,16 +902,15 @@ Irréversible : l'effort, les sensations, le réalisé et les analyses de l'IA p
 - [ ] **Préparatoire avant un ultra** : bornes de distance à fournir (« environ 50 km », « environ 80 km ») ; en attendant, Plaisir.
 - [ ] **Saison raccourcie** : faut-il une durée minimale sous laquelle la seconde saison n'a pas de base du tout ?
 
-- [ ] **Semaine bâtie à partir des séances, but, temps disponible, test** (§ 4.3, § 4.4, § 5.0 bis ; proposition du 21 décembre 2026, à valider avant de construire) :
-  - les durées par niveau (tableau du § 4.3) : minimum, départ, maximum, et le minimum d'une qualité ;
-  - un volume récent bas donne deux séances de durée normale plutôt que trois courtes (point 5 du § 4.3) ;
-  - la hausse bornée à 120 % tant que le volume reste sous le plus gros volume tenu sur 12 mois (pas de source trouvée : à confronter à Koop et Daniels) ;
-  - en trail, la sortie longue visée à 80 % du km-effort, à la vitesse d'endurance ;
-  - le test de 6 min pour tous les niveaux, débutant compris, ou un 5 km chronométré ;
-  - les effets des trois buts (tableau du § 5.0 bis) ;
-  - en trail, le temps visé prérempli par Riegel sur le km-effort, ou laissé vide ;
-  - le temps disponible revient sous une autre forme : la « Durée maximale d'une séance » avait été retirée le 21 novembre 2026 ; ce sont désormais deux durées, l'une pour les séances en semaine, l'autre pour la sortie longue ;
-  - au glossaire : **But** (Finir, Finir bien, Performer), **Temps visé**, **test de 6 min**.
+- [x] **Semaine bâtie à partir des séances, but, engagement, temps disponible, test** (§ 4.3, § 4.4, § 5.0 bis ; validé le 21 décembre 2026, chiffres en choix du module) :
+  - les durées par niveau (tableau du § 4.3) ; moins de séances plutôt que des séances trop courtes, jamais de séance sans durée minimale ;
+  - deux questions sans recouvrement : le **but** (Finir, Viser un temps) règle le contenu ; l'**engagement** (En douceur, Équilibré, Engagé ; dans Mon profil) règle la quantité ; « Finir bien » et « Performer » abandonnés ;
+  - hausse bornée selon l'engagement (110, 115, 120 %) ; la sortie longue reste à 110 % de la plus longue séance des 30 jours d'avant pour tous ;
+  - Engagé possible pour un Débutant, avec la hausse et les qualités d'Équilibré ; blessure en cours : En douceur d'office ; le saut de départ montré au récapitulatif (n° Q11) ;
+  - en trail, la sortie longue visée à 80 % du km-effort, à la vitesse d'endurance ; le temps visé prérempli par Riegel sur le km-effort ;
+  - le test de 6 min pour tous les niveaux ;
+  - le temps disponible revient (la « Durée maximale d'une séance » avait été retirée le 21 novembre 2026), en deux durées ; par défaut « Selon le plan » : c'est le plan qui décide ;
+  - au glossaire, à la construction : **But** (Finir, Viser un temps), **Engagement** (En douceur, Équilibré, Engagé), **Temps visé**, **test de 6 min**, **Selon le plan**.
 - [x] **Autres sports** : pas de question dans le parcours ; aucune séance d'un autre sport (vélo compris) tant que le coureur ne l'a pas demandée (retenu le 21 décembre 2026).
 - [ ] **Sources de la construction** : Koop, *Training Essentials for Ultrarunning*, et Daniels, *Daniels' Running Formula*, en priorité ; puis Pfitzinger (*Faster Road Racing*, *Advanced Marathoning*) et *Training for the Uphill Athlete*. Seules des règles d'une ligne, avec leur référence, entrent dans la spécification ; aucune page de livre dans le dépôt. Sans source, une règle reste marquée « choix du module ».
 
@@ -1027,10 +1054,12 @@ Résultats attendus, construction des séances et maintien (§ 2.1, § 4.2 ; gro
 
 - Semaine de charge, 3 séances, Intermédiaire : la sortie longue, une qualité d'au moins 40 min, une endurance de 40 min la première semaine, puis 45 min, et ainsi de suite jusqu'à 60 min ; le volume est leur somme.
 - Volume récent bas (déclaration « 0 à 20 km ») : l'endurance raccourcit jusqu'à 30 min, puis elle est retirée ; la semaine garde la sortie longue et une qualité, et la recommandation le dit. Aucune endurance sous 30 min (20 min pour un Débutant).
-- Plus gros volume sur 12 mois « 40 à 60 km », distance moyenne « 20 à 40 km » : hausse jusqu'à 120 % tant que le volume reste sous 50 km, puis 110 % ; la sortie longue reste à 110 % de la plus longue séance des 30 jours d'avant.
+- Plus gros volume sur 12 mois « 40 à 60 km », distance moyenne « 20 à 40 km », Équilibré : hausse jusqu'à 120 % tant que le volume reste sous 50 km, puis 110 % ; la sortie longue reste à 110 % de la plus longue séance des 30 jours d'avant.
+- Engagement : En douceur, endurances au minimum du niveau, une qualité, hausse de 110 % ; Engagé, endurances au départ + 10 min, deux qualités dès 4 séances, hausse de 115 %, volume récent bas : toutes les séances gardées à leur minimum ; Débutant Engagé : hausse et qualités d'Équilibré ; la sortie longue identique dans les trois crans. Blessure en cours : En douceur d'office, dit dans la recommandation. Saut de départ de plus de 20 % : la ligne Q11 au récapitulatif.
+- Temps disponible « Selon le plan » (par défaut) : maximum du niveau et plafond du format.
 - Allègement : chaque séance à 70 % de sa durée ; une séance sous son minimum est retirée. Affûtage : autant de séances que la semaine d'avant.
 - Durée max en semaine « 1 h » : aucune séance au-delà d'une heure, hors du jour de la sortie longue. Durée max de la sortie longue « 3 h », trail de 33 km et 1 189 m (3 h 35 visées à 10 km/h) : sortie longue de 3 h au plus, et la ligne Q9 au récapitulatif.
 - Trail : sortie longue en durée (« 2 h 15, 600 m D+, environ 18 km »), garde-fou en durée ; route : en km, sans changement.
-- But : l'écran 6 bis posé en trail comme sur route ; Finir : pas de Fractionné VMA, une qualité au plus ; Performer : le champ du temps visé, prérempli (Riegel ; en trail sur le km-effort : 03:43:36 d'après 10 km en 00:45:30 pour 33 km et 1 189 m) ; deux qualités dès 4 séances. Un Objectif avec un temps visé, construit avant : Performer ; sans : Finir bien.
+- But : l'écran 6 bis posé en trail comme sur route ; Finir : pas de blocs d'allure de course ; Viser un temps : le champ du temps visé, prérempli (Riegel ; en trail sur le km-effort : 03:43:36 d'après 10 km en 00:45:30 pour 33 km et 1 189 m). Un Objectif construit avant garde son but.
 - Repère « Je ne sais pas » : un « Fractionné : test de 6 min » la première semaine de charge du premier bloc ; « Distance en 6 min » de 1 420 m : « VMA de 14,2 km/h enregistrée dans Mon profil. », puis le plan mis à jour ; test pas fait : proposé encore une fois, à la revue suivante, puis plus rien.
 - Aucune séance d'un autre sport proposée.

@@ -1,6 +1,6 @@
 # À faire
 
-Version 2.7 · 21 décembre 2026 · [Retour au sommaire](README.md) · n° 41 : semaine bâtie à partir des séances, proposition à valider.
+Version 2.8 · 21 décembre 2026 · [Retour au sommaire](README.md) · n° 41 validé : semaine bâtie à partir des séances, but, engagement ; à construire.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 41). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -10,7 +10,7 @@ Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans l
 
 Dans l'ordre :
 
-1. n° 41 · Mon plan : semaine bâtie à partir des séances, but, temps disponible, test : proposition à valider · **À toi**
+1. n° 41 · Mon plan : semaine bâtie à partir des séances, but, engagement, temps disponible, test : validé, à construire · **À moi**
 2. n° 39 · Mon plan : construction des séances et Me maintenir en forme : construit, collé ; essais réels en cours · **À toi**
 3. n° 37 · Strava, tous les sports : construit, MET en place ; évolutions 066 à 068 collées ; « Synchroniser » (rattrapage) et essayer en réel · **À toi**
 4. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
@@ -32,9 +32,9 @@ Dans l'ordre :
   - Règles de la préparatoire avant un ultra (trail de 60 à 129 km, et 130 km ou plus) · **À moi** (me les trouver) ; en attendant, Plaisir. Piste à vérifier : une course d'environ 50 km 6 à 8 semaines avant un 100 km, ou une sortie de 40 à 60 km avant un premier 100 km (Run-Motion).
   - Plus tard : abonnement pour l'ouverture à tous ; vidéo tutoriel.
   - Idées : **Construire mon plan pas à pas** (d'après Kiprun : l'Objectif, le chrono visé, le coureur, la semaine, puis une synthèse « Plan de 16 semaines · J-112 », « C'est parti ») ; **visite guidée** à la première ouverture (bulles « Précédent », « Suivant », « C'est parti ! ») ; recommandation dans une voix de coach qui accompagne son équipe.
-- [ ] **n° 41 · Une semaine bâtie à partir des séances** · **À toi** (valider) · [Préparation](module-preparation-specification.md), § 4.3, § 4.4, § 5.0 bis
+- [ ] **n° 41 · Une semaine bâtie à partir des séances** · **À moi** (validé le 21 déc.) · [Préparation](module-preparation-specification.md), § 4.3, § 4.4, § 5.0 bis
   - Proposition du 21 déc., après la comparaison avec deux applications de course : durées des séances par niveau, moins de séances plutôt que trop courtes ; but pour tous les formats (Finir, Finir bien, Performer et temps visé) ; temps disponible ; plus gros volume sur 12 mois ; test de 6 min sans repère d'allure ; sortie longue en durée en trail.
-  - Points à trancher : § 9 de la spécification. Puis construction (évolution 069, fonction `proposer-seances` à recoller).
+  - Validé (Préparation 3.47) : but Finir · Viser un temps, engagement En douceur · Équilibré · Engagé dans Mon profil, temps disponible « Selon le plan » par défaut. Construction (évolution 069, fonction `proposer-seances` à recoller).
   - Sources : Koop et Daniels d'abord (pages à me donner, jamais versionnées).
 - [ ] **n° 39 · Construction des séances et Me maintenir en forme** · **À toi** · [Préparation](module-preparation-specification.md), § 2.1, § 4.2
   - Proposition sourcée du 20 déc. : répartition des intensités (80 % facile, pyramidal puis polarisé), familles et doses (Daniels), progression, par phase et format ; mode maintien (distance Courte, Moyenne, Longue ; Entretien par cycles de 4) ; parcours : Ta distance, Ton but (route), repère 5 km.
