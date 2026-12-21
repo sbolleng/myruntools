@@ -7,7 +7,7 @@ module.exports = {
     const pb = [];
     const { db, id } = jeuObjectif(db0);
     const moi = db.profils[0].id;
-    const COMPLET = { utilisateur: moi, niveau: 'intermediaire', volume_tranche: '20-40', sortie_tranche: '1h30-2h', jours_course: [2, 4, 6], nb_sorties: 3, jour_long: 6, allure_type: '10km', temps_10km_s: 2730, maj: '2026-10-01T10:00:00Z' };
+    const COMPLET = { utilisateur: moi, niveau: 'intermediaire', engagement: 'equilibre', volume_tranche: '20-40', volume_max_tranche: 'idem', sortie_tranche: '1h30-2h', jours_course: [2, 4, 6], nb_sorties: 3, jour_long: 6, allure_type: '10km', temps_10km_s: 2730, maj: '2026-10-01T10:00:00Z' };
     // Ni rôle (aucune course n'agit sur le plan), ni course courue (elles compteraient dans SL₀) ; séances faites au besoin.
     const copie = (profil, seances, f) => {
       const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.propositions = []; d.reglages = { plafondIA: 4 }; d.appels = [];
@@ -63,15 +63,15 @@ module.exports = {
       return [r, ia];
     };
     const [t20, ia20] = await traj(faites(10, 8));
-    pb.push(egal([[['entretien', 8.5, 18.5], ['entretien', 9, 19], ['entretien', 9.5, 19.5], ['deload', 6.5, 16.5], ['entretien', 10, 20], ['entretien', 8, 18]], 8, 20, 'deload', 'entretien'],
-      t20, 'trajectoire du maintien : sorties longues 8,5 · 9 · 9,5 · 6,5 · 10 · 8 ; volumes 18,5 · 19 · 19,5 · 16,5 · 20 · 18 (30 min au moins pour les 2 autres sorties) ; une semaine d\'Allègement sur quatre (§ 2.1, § 4.1)'));
+    pb.push(egal([[['entretien', 8.5, 21], ['entretien', 9, 22.5], ['entretien', 9.5, 24], ['deload', 6.5, 18.5], ['entretien', 10, 25], ['entretien', 8, 24]], 8, 20, 'deload', 'entretien'],
+      t20, 'trajectoire du maintien : sorties longues 8,5 · 9 · 9,5 · 6,5 · 10 · 8 ; volumes 21 · 22,5 · 24 · 18,5 · 25 · 24 (une qualité de 40 min, une endurance de 40 min puis 5 min de plus par semaine, § 4.3) ; une semaine d\'Allègement sur quatre (§ 2.1, § 4.1)'));
     const [tDecl] = await traj(faites(10, 8), true);
     pb.push(egal([16.5, 30], [tDecl[1], tDecl[2]], 'départ déclaré : 20 à 40 km (milieu : 30 km) et 1 h 30 à 2 h (105 min à 9,5 km/h : 16,5 km) l\'emportent sur le mesuré (V₀ 20 km, SL₀ 8 km)'));
     pb.push(egal(['alterner d\'une semaine à l\'autre : Fractionné, Seuil, Côtes', 1, 'Courte (5 à 10 km)', 1], ia20, 'contexte de l\'IA : la séance de qualité attendue, une au plus avec 3 sorties, la distance d\'entretien (§ 4.2)'));
     const [t40] = await traj(faites(20, 8));
     pb.push(egal([28, 28, 28], [t40[0][0][2], t40[0][1][2], t40[0][2][2]], 'trajectoire du maintien, V₀ 40 km : volumes des semaines de charge au moins 28 km (70 % de V₀)'));
 
-    // 3. Garde-fous de la construction des séances (§ 4.2), semaine du 19 octobre (volume visé 17 km, 3 sorties).
+    // 3. Garde-fous de la construction des séances (§ 4.2), semaine du 19 octobre (volume visé 22,5 km, 3 séances).
     d = copie({ plan_mode: 'forme', forme_distance: 'courte', forme_debut: '2026-10-19' }, faites(10, 8));
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
     await p.waitForSelector('.ps-maintien');
@@ -85,7 +85,7 @@ module.exports = {
       return [err(base), err([base[0], s('2026-10-22', 'Fractionné : 6 x 1 min', 4, 'intense', 1.5), base[2]]), err([s('2026-10-20', 'Seuil : 3 x 7 min', 5, 'moderee', 3.5), base[1], base[2]]), deSuite,
         [IA.plafondTravail('Seuil', 40), IA.plafondTravail('Seuil', 20), IA.plafondTravail('Fractionné', 30), IA.plafondTravail('Fractionné', 200)]];
     });
-    pb.push(egal([[], ['semaine du lun. 19 oct. 2026 : 2 séances modérées ou intenses, 1 au plus'], ['mar. 20 oct. 2026 : Seuil de 3,5 km de travail, 3 km au plus (10 % de 21 km)'],
+    pb.push(egal([[], ['semaine du lun. 19 oct. 2026 : 2 séances modérées ou intenses, 1 au plus'], ['mar. 20 oct. 2026 : Seuil de 3,5 km de travail, 3 km au plus (10 % de 22,5 km)'],
       ['mar. 20 oct. 2026 et mer. 21 oct. 2026 : deux séances modérées ou intenses de suite'], [4, 3, 2.4, 10]],
       gf, 'garde-fous : une séance dure au plus avec 3 sorties ; jamais deux jours de suite ; distance de travail sous 10 % (seuil, 3 km au moins) et 8 % (fractionné, 2 à 10 km) du volume (§ 4.2)'));
     // ✎ : l'écran Ta distance seul ; Moyenne s'enregistre aussitôt, retour au plan.
@@ -109,7 +109,7 @@ module.exports = {
     await p.fill('.pp-form [name="but"]', '00:42:00'); await p.click('[data-but="temps"]'); await pause();
     const note1 = await p.evaluate(() => [...document.querySelectorAll('.pp-form .pp-note')].map(e => e.textContent));
     await p.click('.pp [data-pp="continuer"]'); await vers(p, 'debut');
-    pb.push(egal([['FinirLes allures de course suivent ton temps estimé.', 'Viser un temps'], '00:45:30', ['Estimé d\'après 10 km en 00:45:30 : 00:45:30.'], ['Estimé d\'après 10 km en 00:45:30 : 00:45:30.', 'Temps ambitieux : les allures suivront ce temps.'], 'debut'],
+    pb.push(egal([['FinirArriver au bout, à ton rythme.', 'Viser un tempsTes allures suivent le temps que tu vises.'], '00:45:30', ['Estimé d\'après 10 km en 00:45:30 : 00:45:30.'], ['Estimé d\'après 10 km en 00:45:30 : 00:45:30.', 'Temps ambitieux : les allures suivront ce temps.'], 'debut'],
       [but0, val, note0, note1, await ecran(p)], 'Ton but : Finir ou Viser un temps, prérempli par le temps estimé ; plus de 5 % plus rapide : « Temps ambitieux » ; puis Début (§ 5.0, 6 bis)'));
     await ctx.close();
     return pb;

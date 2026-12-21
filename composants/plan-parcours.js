@@ -60,13 +60,13 @@
   const devient = (c, role) => esc(c.course) + ' devient ' + ROLE[role];
 
   // ----- Le parcours : la suite des écrans -----
-  const PROFIL = ['niveau', 'blessures', 'volume', 'allure', 'semaine'];
-  const TITRES = { plan: 'Ton plan', course: 'Ta course', distance: 'Ta distance', but: 'Ton but', conflit: 'Deux Objectifs se chevauchent', niveau: 'Ton niveau', blessures: 'Tes blessures', volume: 'Mon volume actuel',
+  const PROFIL = ['niveau', 'engagement', 'blessures', 'volume', 'allure', 'semaine'];
+  const TITRES = { plan: 'Ton plan', course: 'Ta course', distance: 'Ta distance', but: 'Ton but', conflit: 'Deux Objectifs se chevauchent', niveau: 'Ton niveau', engagement: 'Ton engagement', blessures: 'Tes blessures', volume: 'Mon volume actuel',
     allure: 'Repère d\'allure', semaine: 'Ma semaine', debut: 'Début', recap: 'Récapitulatif', prepa: 'Ta course préparatoire', avis: 'Ta course préparatoire' };
   const e = st => st.etat.entrainement || {};
   const semaineFaite = pr => !!PR().resumeCourse(pr) && PR().joursDe(pr, 'jours_course').length >= (pr.nb_sorties || 0);
   // Blessures : facultatif, posé une fois, au premier parcours (donc fait dès que le niveau l'est).
-  const FAIT = { niveau: pr => !!pr.niveau, blessures: pr => !!(pr.niveau || pr.fragiles || pr.blessure), volume: pr => !!pr.volume_tranche && !!pr.sortie_tranche, allure: pr => PR().allureFaite(pr), semaine: semaineFaite };
+  const FAIT = { niveau: pr => !!pr.niveau, engagement: pr => !!pr.engagement, blessures: pr => !!(pr.niveau || pr.fragiles || pr.blessure), volume: pr => !!pr.volume_tranche && !!pr.sortie_tranche && !!pr.volume_max_tranche, allure: pr => PR().allureFaite(pr), semaine: semaineFaite };
 
   // opts.prepa : l'ajout d'une course préparatoire (§ 5.1, n° 27), pour l'Objectif opts.objectif ; opts.fenetre : la fenêtre conseillée d'abord.
   function nouveau(ctx, opts) {
@@ -83,21 +83,23 @@
   }
   const AVIS = { conseillee: 'Conseillée', possible: 'Possible', deconseillee: 'Déconseillée' };
   const course = (ctx, st) => ctx.courses.find(c => c.id === st.courseId) || null;
-  // Écran « Ton but » (§ 5.0, 6 bis) : une course sur route seulement.
-  const surRoute = x => !!x && String(x.format || '').startsWith('route');
   function suite(ctx, st) {
     if (st.mode === 'prepa') return ['prepa', 'avis'];
     if (st.seul) return ['distance'];
     const profil = PROFIL.filter(k => !(st.sauter || []).includes(k));
     if (st.mode === 'forme') return ['plan', 'distance'].concat(profil, ['recap']);
     const x = course(ctx, st);
-    return ['plan', 'course'].concat(x && conflits(ctx, x).length ? ['conflit'] : [], profil, surRoute(x) ? ['but'] : [], ['debut', 'recap']);
+    return ['plan', 'course'].concat(x && conflits(ctx, x).length ? ['conflit'] : [], profil, x ? ['but'] : [], ['debut', 'recap']);
   }
   // Distance d'entretien (§ 2.1) : la choisie, sinon celle du profil.
   const DISTANCES = [['courte', 'Pour reprendre, ou courir 10 km à l\'aise.'], ['moyenne', 'Pour tenir un semi.'], ['longue', 'Pour garder tes longues distances.']];
   const distanceDe = (ctx, st) => st.distance || (ctx.profil || {}).forme_distance || null;
-  // Temps visé (§ 5.0, 6 bis) : le temps estimé d'après le repère d'allure (Riegel), en h:mm:ss.
-  const estimeDe = (st, x) => (x && Number(x.distance) > 0 ? P.tempsEstime(e(st), Number(x.distance)) : null);
+  // Temps visé (§ 5.0 bis, 6 bis) : le temps estimé d'après le repère d'allure (Riegel), en h:mm:ss ; en trail, sur le km-effort.
+  const estimeDe = (st, x) => (x && Number(x.distance) > 0 ? P.tempsEstime(e(st), P.estTrail(x) ? P.kmEffort(x) : Number(x.distance)) : null);
+  // Plus gros volume sur 12 mois (n° Q7) : « Comme aujourd'hui » et les tranches au-dessus de la distance moyenne (toutes pour « Aucune idée »).
+  const ORDRE_V = ['0-20', '20-40', '40-60', '60-80', '80+'];
+  const auDessus = (v, moy) => v === 'idem' || ORDRE_V.indexOf(v) > ORDRE_V.indexOf(moy);
+  const hMin = m => { m = Math.round(m); return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '') : m + ' min'; };
   const courant = st => st.pile[st.pile.length - 1];
   function aller(st, k) { st.msg = ''; st.detail = false; st.pile.push(k); }
   function suivant(ctx, st) {
@@ -138,6 +140,21 @@
   const pastille = (attr, val, on, lib) => '<button type="button" class="mrt-pastille" ' + attr + '="' + esc(val) + '" aria-pressed="' + on + '">' + lib + '</button>';
   const continuer = '<div class="pp-pied"><button type="button" class="mrt-btn is-principal" data-pp="continuer">Continuer</button></div>';
 
+  // Récapitulatif (§ 5.0 bis) : la sortie longue limitée par le temps disponible (n° Q9) ; la semaine 1 au-delà de 120 % de
+  // la semaine déclarée (n° Q11), en heures à la vitesse d'endurance. Texte discret, rien de bloqué.
+  function avertissements(ctx, st, x) {
+    const pr = e(st), d = st.debut || {}, out = [], lim = P.limiteDispo(pr, x);
+    if (lim) out.push('Sortie longue limitée à ' + hMin(lim.limite) + ' par ton temps disponible (' + hMin(lim.conseille) + ' conseillées).');
+    if (d.debut && d.n) {
+      try {
+        const plan = P.planDe(x, null, d.n), t = plan && P.trajectoire(Object.assign({}, ctx, { profil: pr }), plan, d.debut), w1 = t && t.semaines.get(plan.semaines[0].lundi);
+        const ve = P.vitesseEndurance(pr), h10 = km => hMin(Math.round(km / ve * 6) * 10);
+        if (w1 && t.v0 > 0 && w1.volume > 1.2 * t.v0) out.push('Semaine 1 : ' + h10(w1.volume) + ' de course, environ ' + h10(t.v0) + ' aujourd\'hui.');
+      } catch (err) { console.warn(err); }
+    }
+    return out.map(m => '<p class="pp-note">' + esc(m) + '</p>').join('');
+  }
+
   function ecran(ctx, st) {
     const k = courant(st), pr = e(st), x = course(ctx, st), PRf = PR();
     if (k === 'prepa') {
@@ -174,7 +191,7 @@
       // Finir, ou Viser un temps : le champ prérempli par le temps estimé ; plus de 5 % plus rapide que l'estimé, une note.
       const est = estimeDe(st, x), b = st.but || (st.but = { mode: Number(x.temps_vise_s) > 0 ? 'temps' : null, val: Number(x.temps_vise_s) > 0 ? PRf.enTemps(x.temps_vise_s) : est ? PRf.enTemps(est) : '' });
       const s0 = PRf.secondes(b.val), ambitieux = est && s0 > 0 && s0 < 0.95 * est;
-      return '<div class="ps-groupe-l">' + choix('data-but', 'finir', b.mode === 'finir', texte('Finir', 'Les allures de course suivent ton temps estimé.')) + choix('data-but', 'temps', b.mode === 'temps', 'Viser un temps') + '</div>' +
+      return '<div class="ps-groupe-l">' + choix('data-but', 'finir', b.mode === 'finir', texte('Finir', 'Arriver au bout, à ton rythme.')) + choix('data-but', 'temps', b.mode === 'temps', texte('Viser un temps', 'Tes allures suivent le temps que tu vises.')) + '</div>' +
         (b.mode === 'temps' ? '<form class="ps-valeur pp-form" novalidate><label class="cal-champ"><span>Temps visé</span><input class="mrt-champ" name="but" ' + window.mrtFormat.ATTR_DUREE + ' value="' + esc(b.val) + '"></label>' +
           (est ? '<p class="pp-note">Estimé d\'après ' + esc(PRf.resumeAllure(e(st)) || '') + ' : ' + PRf.enTemps(est) + '.</p>' : '') +
           (ambitieux ? '<p class="pp-note">Temps ambitieux : les allures suivront ce temps.</p>' : '') + '</form>' + continuer : '');
@@ -195,6 +212,8 @@
         colonne(cs.map(o => carte(o, 'Objectif en cours', true)).join(''), 'garder', plus ? 'Garder les Objectifs en cours' : 'Garder l\'Objectif en cours', devient(x, rx)) +
         colonne(carte(x, 'Nouvel Objectif', false), 'prendre', plus ? 'Remplacer les Objectifs en cours' : 'Remplacer l\'Objectif en cours', cs.map(o => devient(o, rolePerdant(ctx, o, x))).join(' · ')) + '</div>';
     }
+    if (k === 'engagement') return '<div class="ps-groupe-l">' + PRf.ECHELLES.engagement.map(([v, lib, sous]) => choix('data-val', v, pr.engagement === v,
+      texte(esc(lib) + (v === 'equilibre' ? ' <span class="pp-role">Recommandée</span>' : ''), esc(sous)))).join('') + '</div>';
     if (k === 'niveau') return '<div class="ps-groupe-l">' + PRf.ECHELLES.niveau.map(([v, lib]) => choix('data-val', v, pr.niveau === v, PRf.choixTexte('niveau', v, lib))).join('') + '</div>';
     if (k === 'blessures') {
       // Points fragiles (durables, antécédents compris) ; « Blessé en ce moment ? » Non (d'office) ou Oui, et alors « Quoi et où ? » ; la date : celle du jour.
@@ -206,7 +225,9 @@
     }
     if (k === 'volume') {
       const grp = (cle, lib) => '<div class="ps-sem-q"><p class="cal-champ"><span>' + lib + '</span></p><div class="ps-coches">' + PRf.ECHELLES[cle].map(([v, l]) => pastille('data-vol', cle + '|' + v, pr[cle] === v, l)).join('') + '</div></div>';
-      return '<div class="ps-groupe-l">' + grp('volume_tranche', 'Distance moyenne par semaine') + grp('sortie_tranche', 'Plus longue séance récente') + '</div>' +
+      return '<div class="ps-groupe-l">' + grp('volume_tranche', 'Distance moyenne par semaine') + grp('sortie_tranche', 'Plus longue séance récente') +
+        '<div class="ps-sem-q"><p class="cal-champ"><span>Plus gros volume par semaine, sur 12 mois</span></p><div class="ps-coches">' +
+        PRf.ECHELLES.volume_max_tranche.filter(([v]) => auDessus(v, pr.volume_tranche)).map(([v, l]) => pastille('data-vol', 'volume_max_tranche|' + v, pr.volume_max_tranche === v, l)).join('') + '</div></div></div>' +
         '<div class="pp-pied"><button type="button" class="mrt-btn is-principal" data-pp="continuer"' + (FAIT.volume(pr) ? '' : ' disabled') + '>Continuer</button></div>';
     }
     if (k === 'allure') {
@@ -217,21 +238,26 @@
         (t && t !== 'inconnu' ? '<form class="ps-valeur pp-form" novalidate><label class="cal-champ"><span>' + (t === 'vma' ? 'VMA (km/h)' : 'Temps') + '</span><input class="mrt-champ" name="valeur" ' + (t === 'vma' ? 'inputmode="decimal" placeholder="ex. 15,5"' : window.mrtFormat.ATTR_DUREE) +
           ' value="' + esc(val) + '"></label>' +
           (st.palmares && st.palmares.type === t ? '<p class="pp-note">Palmarès · ' + window.mrtFormat.date(st.palmares.course.date, { annee: true }) + '</p>' : '') + '</form>' +
-          '<p class="pp-note">Ton niveau d\'aujourd\'hui, pas un ancien record.</p>' + continuer : '');
+          '<p class="pp-note">Ton niveau d\'aujourd\'hui, pas un ancien record.</p>' + continuer
+        : t === 'inconnu' ? '<p class="pp-note">Un test de 6 min te sera proposé la première semaine.</p>' + continuer : '');
     }
     if (k === 'semaine') {
-      const b = st.sem || (st.sem = { jc: PRf.joursDe(pr, 'jours_course'), ns: pr.nb_sorties == null ? '' : String(pr.nb_sorties), jl: pr.jour_long || null });
+      const b = st.sem || (st.sem = { jc: PRf.joursDe(pr, 'jours_course'), ns: pr.nb_sorties == null ? '' : String(pr.nb_sorties), jl: pr.jour_long || null,
+        ds: Number(pr.duree_max_semaine_min) || 0, dl: Number(pr.duree_max_longue_min) || 0 });
       const q = (lib, html) => '<div class="ps-sem-q"><p class="cal-champ"><span>' + lib + '</span></p><div class="ps-coches">' + html + '</div></div>';
       return '<section class="mrt-section"><h2 class="mrt-section-titre">Course</h2><div class="ps-groupe-l">' +
         q('Jours possibles', PRf.JOURS_COURTS.map((j, i) => pastille('data-jc', i + 1, b.jc.includes(i + 1), j)).join('')) +
         '<label class="ps-sem-q ps-chiffre"><span>Séances maximum par semaine</span><input class="mrt-champ" name="nb_sorties" inputmode="numeric" maxlength="1" placeholder="1 à 7" value="' + esc(b.ns) + '"></label>' +
-        q('Sortie longue', b.jc.map(n => pastille('data-long', n, b.jl === n, PRf.JOURS_COURTS[n - 1])).join('') + pastille('data-long', 0, !b.jl, 'Peu importe')) + '</div></section>' + continuer;
+        q('Sortie longue', b.jc.map(n => pastille('data-long', n, b.jl === n, PRf.JOURS_COURTS[n - 1])).join('') + pastille('data-long', 0, !b.jl, 'Peu importe')) +
+        q('Durée max d\'une séance en semaine', PRf.DUREES_SEMAINE.map(([v, l]) => pastille('data-ds', v, b.ds === v, l)).join('')) +
+        q('Durée max de la sortie longue', PRf.DUREES_LONGUE.map(([v, l]) => pastille('data-dl', v, b.dl === v, l)).join('')) + '</div></section>' + continuer;
     }
     if (k === 'debut') return '<div class="ps-groupe-l">' + departs(ctx, st, x).map((o, i) => choix('data-debut', i, st.debut && st.debut.mode === o.mode,
       texte(o.titre + (o.reco ? ' <span class="pp-role">Recommandée</span>' : ''), o.sous))).join('') + '</div>';
     // Récapitulatif : une ligne par réponse, chacune ramène à son écran.
     const d = st.debut || {};
-    const lignesProfil = [['niveau', 'Niveau', PRf.libelleDe('niveau', pr.niveau)], ['blessures', 'Blessures', pr.blessure ? 'En ce moment : ' + pr.blessure : pr.fragiles || 'Rien à signaler'],
+    const niveauLib = pr.niveau ? PRf.libelleDe('niveau', pr.niveau) + ' · ' + PRf.libelleDe('engagement', pr.engagement || 'equilibre') : null;
+    const lignesProfil = [['niveau', 'Niveau', niveauLib], ['blessures', 'Blessures', pr.blessure ? 'En ce moment : ' + pr.blessure : pr.fragiles || 'Rien à signaler'],
       ['volume', 'Volume', pr.volume_tranche && pr.sortie_tranche ? PRf.libelleDe('volume_tranche', pr.volume_tranche) + ' · ' + PRf.libelleDe('sortie_tranche', pr.sortie_tranche) : null],
       ['allure', 'Repère d\'allure', PRf.resumeAllure(pr)], ['semaine', 'Ma semaine', PRf.resumeCourse(pr)]];
     const recapHtml = lignes => '<div class="ps-groupe-l pp-recap">' + lignes.map(([q, lib, r]) => '<button type="button" class="ps-ligne-q" data-recap="' + q + '"><span>' + lib + '</span><span class="ps-rep' + (r ? '' : ' is-a-faire') + '">' + esc(r || 'À renseigner') + '</span><i aria-hidden="true">›</i></button>').join('') + '</div>';
@@ -241,15 +267,16 @@
       return '<h2 class="ps-titre">Me maintenir en forme</h2><p class="ps-sous">' + (c ? esc(c.nom + ' · ' + c.km) + ' · ' : '') + 'à partir du ' + longue(lundiSuivant(auj())) + '</p>' +
         recapHtml([['distance', 'Distance', c ? c.nom + ' · ' + c.km : null]].concat(lignesProfil)) + pied;
     }
-    const lignes = [['niveau', 'Niveau', PRf.libelleDe('niveau', pr.niveau)], ['blessures', 'Blessures', pr.blessure ? 'En ce moment : ' + pr.blessure : pr.fragiles || 'Rien à signaler'],
+    const lignes = [['niveau', 'Niveau', niveauLib], ['blessures', 'Blessures', pr.blessure ? 'En ce moment : ' + pr.blessure : pr.fragiles || 'Rien à signaler'],
       ['volume', 'Volume', pr.volume_tranche && pr.sortie_tranche ? PRf.libelleDe('volume_tranche', pr.volume_tranche) + ' · ' + PRf.libelleDe('sortie_tranche', pr.sortie_tranche) : null],
       ['allure', 'Repère d\'allure', PRf.resumeAllure(pr)], ['semaine', 'Ma semaine', PRf.resumeCourse(pr)],
       ['debut', 'Début', d.mode === 'perso' ? 'Personnalisé' : d.debut ? longue(d.debut) + ' · ' + d.n + (d.n > 1 ? ' semaines' : ' semaine') : null]]
-      .concat(surRoute(x) && st.but && st.but.mode ? [['but', 'But', st.but.mode === 'temps' ? st.but.val : 'Finir']] : []);
+      .concat(st.but && st.but.mode ? [['but', 'But', st.but.mode === 'temps' ? 'Viser un temps · ' + st.but.val : 'Finir']] : []);
     const cs = changements(ctx, st, x);
     return '<h2 class="ps-titre">' + esc(x.course) + '</h2><p class="ps-sous">' + longue(x.date) + (d.n ? ' · ' + d.n + (d.n > 1 ? ' semaines' : ' semaine') : '') + (Number(x.distance) ? ' · ' + nombreFr(Number(x.distance)) + ' km' : '') + '</p>' +
       (cs.length ? '<p class="pp-note">' + cs.map(c => devient(c.course, c.role)).join(' · ') + '</p>' : '') +
       '<div class="ps-groupe-l pp-recap">' + lignes.map(([q, lib, r]) => '<button type="button" class="ps-ligne-q" data-recap="' + q + '"><span>' + lib + '</span><span class="ps-rep' + (r ? '' : ' is-a-faire') + '">' + esc(r || 'À renseigner') + '</span><i aria-hidden="true">›</i></button>').join('') + '</div>' +
+      avertissements(ctx, st, x) +
       '<div class="pp-pied">' + (st.attente ? '<p class="pp-attente" role="status">MyRunTools prépare tes séances…' + (ctx.ia && ctx.ia.blocs > 1 ? ' (bloc ' + ctx.ia.bloc + ' sur ' + ctx.ia.blocs + ')' : '') + '</p>' : '') + '<button type="button" class="mrt-btn is-principal" data-pp="construire"' + (st.encours ? ' disabled' : '') + '>' + (st.encours ? 'Construction en cours…' : 'Construire mon plan') + '</button></div>';
   }
 
@@ -353,7 +380,7 @@
         ctx.parcours = null;
         return ctx.actualiser();
       }
-      if (b('[data-val]') && courant(st) === 'niveau') { if (await ranger(ctx, st, { niveau: b('[data-val]').dataset.val })) suivant(ctx, st); return redessiner(); }
+      if (b('[data-val]') && ['niveau', 'engagement'].includes(courant(st))) { if (await ranger(ctx, st, { [courant(st)]: b('[data-val]').dataset.val })) suivant(ctx, st); return redessiner(); }
       // Les champs tapés restent quand l'écran se redessine.
       const lireBless = () => { const f = root.querySelector('.pp-form'); if (f && st.bless) { st.bless.fragiles = f.fragiles.value; if (f.blessure) st.bless.blessure = f.blessure.value; } };
       if (b('[data-blesse]') && st.bless) { lireBless(); st.bless.oui = b('[data-blesse]').dataset.blesse === 'oui'; st.msg = ''; return redessiner(); }
@@ -371,16 +398,16 @@
         await ranger(ctx, st, { [cle]: v }); // deux questions sur l'écran : « Continuer » (actif quand les deux sont choisies) passe à la suite
         return redessiner();
       }
-      if (act === 'continuer' && courant(st) === 'volume') { if (FAIT.volume(e(st))) suivant(ctx, st); else st.msg = 'Choisis la distance et la plus longue sortie.'; return redessiner(); }
+      if (act === 'continuer' && courant(st) === 'volume') { if (FAIT.volume(e(st))) suivant(ctx, st); else st.msg = 'Réponds aux trois questions.'; return redessiner(); }
       if (b('[data-allure]')) {
         const v = b('[data-allure]').dataset.allure;
-        if (v === 'inconnu') { if (await ranger(ctx, st, { allure_type: 'inconnu' })) suivant(ctx, st); return redessiner(); }
         st.allure = v; st.allureVal = st.palmares && st.palmares.type === v ? PRf.enTemps(st.palmares.s) : null; st.msg = '';
         return redessiner();
       }
       if (act === 'continuer' && courant(st) === 'allure') {
-        const tp = st.allure || e(st).allure_type, v = root.querySelector('.pp-form [name="valeur"]').value;
-        if (tp === 'vma') {
+        const tp = st.allure || e(st).allure_type, f = root.querySelector('.pp-form [name="valeur"]'), v = f ? f.value : '';
+        if (tp === 'inconnu') { if (await ranger(ctx, st, { allure_type: 'inconnu' })) suivant(ctx, st); }
+        else if (tp === 'vma') {
           const n = PRf.nombre(v);
           if (n === null || Number.isNaN(n) || n < 8 || n > 30) { st.msg = 'La VMA doit être comprise entre 8 et 30 km/h.'; return redessiner(); }
           if (await ranger(ctx, st, { allure_type: 'vma', vma: n })) suivant(ctx, st);
@@ -392,9 +419,11 @@
         st.allureVal = null;
         return redessiner();
       }
-      if (b('[data-jc], [data-long]') && st.sem) {
+      if (b('[data-jc], [data-long], [data-ds], [data-dl]') && st.sem) {
         lireSemaine(st);
-        const d = b('[data-jc], [data-long]').dataset;
+        const d = b('[data-jc], [data-long], [data-ds], [data-dl]').dataset;
+        if (d.ds != null) st.sem.ds = Number(d.ds);
+        if (d.dl != null) st.sem.dl = Number(d.dl);
         if (d.jc) { const n = Number(d.jc); st.sem.jc = st.sem.jc.includes(n) ? st.sem.jc.filter(y => y !== n) : st.sem.jc.concat([n]).sort((p, q) => p - q); if (st.sem.jl && !st.sem.jc.includes(st.sem.jl)) st.sem.jl = null; }
         if (d.long != null) st.sem.jl = Number(d.long) || null;
         return redessiner();
@@ -404,7 +433,7 @@
         const sm = st.sem;
         if (!/^[1-7]$/.test(sm.ns)) { st.msg = 'Un chiffre de 1 à 7.'; return redessiner(); }
         if (sm.jc.length < Number(sm.ns)) { st.msg = 'Choisis au moins ' + sm.ns + ' jours.'; return redessiner(); }
-        if (await ranger(ctx, st, { jours_course: sm.jc, nb_sorties: Number(sm.ns), jour_long: sm.jl })) { st.sem = null; suivant(ctx, st); }
+        if (await ranger(ctx, st, { jours_course: sm.jc, nb_sorties: Number(sm.ns), jour_long: sm.jl, duree_max_semaine_min: sm.ds || null, duree_max_longue_min: sm.dl || null })) { st.sem = null; suivant(ctx, st); }
         return redessiner();
       }
       if (b('[data-debut]')) { st.debut = departs(ctx, st, x)[Number(b('[data-debut]').dataset.debut)]; suivant(ctx, st); return redessiner(); }
@@ -456,8 +485,8 @@
     const sb = window.mrtSupabase, d = st.debut;
     const maj = [sb.from('courses').update({ role: 'objectif', statut: 'confirmee', groupe_options: x.statut === 'option' ? null : x.groupe_options || null,
       prepa_semaines: d.mode === 'lundi' && d.n !== x.prepaFormat ? d.n : null,
-      // Ton but (§ 5.0, 6 bis) : le temps visé d'une course sur route ; vide pour « Finir ».
-      ...(surRoute(x) && st.but && st.but.mode ? { temps_vise_s: st.but.mode === 'temps' ? PR().secondes(st.but.val) : null } : {}) }).eq('id', x.id)]
+      // Ton but (§ 5.0 bis, 6 bis) : le temps visé, route et trail ; vide pour « Finir ».
+      ...(st.but && st.but.mode ? { temps_vise_s: st.but.mode === 'temps' ? PR().secondes(st.but.val) : null } : {}) }).eq('id', x.id)]
       .concat(changements(ctx, st, x).map(c => sb.from('courses').update({ role: c.role }).eq('id', c.course.id)));
     const res = await Promise.all(maj), err = res.find(r => r.error);
     if (err) { console.warn(err.error); st.encours = false; st.msg = 'Enregistrement impossible pour l\'instant.'; return ctx.redessiner(); }

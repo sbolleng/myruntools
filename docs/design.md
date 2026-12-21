@@ -298,6 +298,10 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Phase d'allègement (semaine plus légère dans le développement) | **Allègement** (valeur stockée `deload`) | Deload |
 | Texte libre d'une course : pourquoi on la court | **Pourquoi cette course** | Rôle dans la préparation |
 | Légende des points du graphique de Ma saison | **Course** (point plein), **Option** (point vide), **Objectif** (losange) | Course de préparation, Course en option |
+| Parcours de Mon plan, ce que vise le coureur | **But** : **Finir**, **Viser un temps** ; le temps choisi : **Temps visé** | Objectif chrono, Performer |
+| Quantité d'entraînement choisie | **Engagement** : **En douceur**, **Équilibré**, **Engagé** | Niveau d'engagement, Normal |
+| Durée max laissée au plan | **Selon le plan** | Illimité, Sans limite |
+| Test sans repère d'allure | **test de 6 min** (libellé « Fractionné : test de 6 min ») | demi-Cooper (seulement en source) |
 | Section du ressenti d'une séance faite | **Ressenti** | Retour sur la séance, « à noter » |
 | Séance soutenue au seuil, en continu ou en blocs | **Seuil** ; l'allure de la course visée est un détail du libellé (« allure semi », « allure marathon »), pas un type | Tempo, allure spécifique (comme type) |
 | Plan sans Objectif | **Me maintenir en forme** (choix du parcours) ; ses semaines sont en phase **Entretien** ; **distance d'entretien** : Courte, Moyenne, Longue | Mode forme, maintien (à l'écran) |
