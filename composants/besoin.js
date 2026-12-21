@@ -60,6 +60,20 @@
   const metMarche = kmh => (kmh >= 5.5 ? 4 : 3);
   const MET_VELO_INTENSITE = { facile: 5, moderee: 7, intense: 10 };
   const metVelo = kmh => (kmh >= 22 ? 10 : kmh >= 19 ? 7 : 5);
+  // MET des sports de Strava (validés le 21 déc. 2026, Nutrition § 3) : 2024 Adult Compendium of Physical Activities (code entre
+  // parenthèses), volet fauteuil pour la course en fauteuil et le handbike ; entrée la plus proche pour Padel, Pickleball
+  // (Paddleball, casual) et Hybrid Racing (Circuit training, vigorous) ; Kiné comme le Renforcement. Sortie gravel : paliers du Vélo.
+  const MET_SPORTS = {
+    randonnee: 6, fauteuil: 7.9, // 17080, 90160
+    vtt: 8.5, velo_electrique: 6, vtt_electrique: 6, handbike: 3.6, // 01009, 01084, 01084, 90122
+    entrainement: 5, hiit: 7, hybrid_racing: 7.5, kine: 3, // 02061, 02210, 02040, Renforcement
+    tennis: 6.8, padel: 6, pickleball: 6, racquetball: 7, squash: 7.3, badminton: 5.5, tennis_de_table: 4, // 15675, 15500, 15500, 15530, 15652, 15030, 15660
+    surf: 3, paddle: 6.5, windsurf: 5, kayak: 5, aviron: 5.8, canoe: 5.8, voile: 3, // 18220, 18224, 18380, 18100, 18050, 18050, 18120
+    patin: 7, ski_alpin: 6.3, snowboard: 6.3, ski_nordique: 8.5, ski_nordique_classique: 8.5, ski_nordique_libre: 13.3, // 19030, 19160, 19160, 19090, 19090, 19135
+    ski_randonnee: 10.3, raquettes: 5.3, // 19405, 19190
+    football: 7, basket: 7.5, volley: 4, cricket: 4.8, // 15610, 15055, 15710, 15150
+    roller: 7, ski_roulettes: 6.8, escalade: 8, elliptique: 5, escalier: 9.3, yoga: 2.3, skateboard: 5, golf: 4.5 // 15590, 19310, 15533, 02048, 02065, 02175, 15580, 15255
+  };
   const metCourse = kmh => (0.2 * (kmh * 1000 / 60) + 3.5) / 3.5;
   // Une séance faite compte avec son réalisé quand il est saisi, sinon avec le prévu.
   const dureeDe = s => (s.faite && s.duree_reelle_s != null ? s.duree_reelle_s / 60 : s.duree_s / 60);  // en minutes
@@ -79,13 +93,12 @@
     if (s.type === 'crossfit') return { met: MET_CROSSFIT, heures };
     if (s.type === 'natation') return { met: metNatation(s.intensite), heures };
     if (s.type === 'marche') { const d = Number(distanceDe(s)); return { met: d > 0 ? metMarche(d / heures) : 3, heures }; }
-    if (s.type === 'velo') {
+    if (s.type === 'velo' || s.type === 'gravel') {
       const d = Number(distanceDe(s));
       return { met: d > 0 ? metVelo(d / heures) : MET_VELO_INTENSITE[s.intensite] || 7, heures };
     }
-    // Les autres types (sports de Strava ajoutés le 20 déc. 2026 : Randonnée, Sortie VTT, HIIT…) n'ont pas encore de MET validé :
-    // ils ne comptent pas dans la dépense (Connexion Strava, § 4 bis ; todo n° 37).
-    if (s.type && s.type !== 'run') return null;
+    // Les sports de Strava (20 déc. 2026) : une valeur par type, MET_SPORTS ; Vélomobile et Kitesurf, sans entrée, hors dépense.
+    if (s.type && s.type !== 'run') return MET_SPORTS[s.type] ? { met: MET_SPORTS[s.type], heures } : null;
     return { met: metCourse(vitesseSeance(s, vma)), heures };
   }
   // Séances qui comptent un jour donné : pas les propositions de l'IA en attente ; un jour passé, les séances faites seulement.

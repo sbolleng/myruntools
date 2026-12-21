@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : trajectoire après le premier essai réel du n° 39 : trois quarts, départ déclaré (milieu de tranche), 30 min par sortie (Préparation 3.44). Avant : Strava, tous les sports, construit (n° 37) ; évolutions 066 puis 067 et `strava-synchro` à coller ; licence ou PPS (n° 40).
-- En suspens : MET des nouveaux types, codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : essais réels des n° 37 et 39 (n° 40 fait) ; MET des nouveaux types ; FC et plan (n° 22).
+- Dernier lot : MET des sports de Strava (Nutrition 1.67, § 3.2). Avant : trajectoire après le premier essai réel du n° 39 (Préparation 3.44) ; Strava, tous les sports (n° 37), évolutions 066, 067 et `strava-synchro` collées.
+- En suspens : codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
+- Prochaine étape : essais réels des n° 37 et 39 (n° 40 fait) ; FC et plan (n° 22).

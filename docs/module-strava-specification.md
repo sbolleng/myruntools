@@ -1,6 +1,6 @@
 # Connexion Strava · spécification fonctionnelle
 
-Version 0.9 · 20 décembre 2026 · [Retour au sommaire](README.md) · Tous les sports de Strava arrivent, sous leur nom et leur groupe Strava (§ 4 bis), et s'associent à une séance du même groupe.
+Version 0.10 · 21 décembre 2026 · [Retour au sommaire](README.md) · Les sports de Strava comptent dans la dépense de Nutrition, avec un MET par type (§ 4 bis).
 
 ## 1. Rôle
 
@@ -106,7 +106,7 @@ Les types de séance du site **reprennent les sports de Strava**, leur nom et le
 
 ¹ Code à confirmer sur une activité réelle (premier essai) ; d'ici là, une activité de ce sport est ignorée si son code diffère.
 
-Les types qui existaient déjà (Course à pied, Renforcement, Vélo, Danse, Natation, Marche, Crossfit) gardent leurs mesures et leurs règles ; l'intensité ne se demande, une fois faite, que pour la Natation et le Vélo, comme aujourd'hui. Un nouveau type n'a pas encore de MET : il ne compte pas dans la dépense de Nutrition tant que sa valeur n'est pas validée ([todo](todo.md), n° 37).
+Les types qui existaient déjà (Course à pied, Renforcement, Vélo, Danse, Natation, Marche, Crossfit) gardent leurs mesures et leurs règles ; l'intensité ne se demande, une fois faite, que pour la Natation et le Vélo, comme aujourd'hui. Chaque nouveau type a un MET tiré du Compendium 2024 ([Nutrition](module-nutrition-specification.md), § 3.2) ; Vélomobile et Kitesurf, sans entrée, ne comptent pas dans la dépense.
 
 **Libellé** d'une séance hors plan reçue (hors course à pied, qui garde le nom de l'activité) : le nom de l'activité, sauf s'il est **générique** ; il devient alors « Type · distance » pour un type à distance (« Vélo · 12,7 km », « Randonnée · 6,9 km »), « Type · durée » sinon (« Natation · 30 min », « HIIT · 1 h 05 ») ; pour le Renforcement, le nom du sport Strava : « Entraînement aux poids · 30 min ». Un nom est générique s'il ne contient, emojis ôtés, que le nom du sport (celui de Strava ou du site, ou « Sortie », « Course », « Entraînement ») et un moment ou un lieu : « le matin », « du matin », « le midi », « l'après-midi », « d'après-midi », « dans l'après-midi », « le soir », « du soir », « de nuit », « la nuit », « en extérieur », « en intérieur ». « Vélo en extérieur », « Natation le soir » et « Entraînement d'après-midi 💪 » sont génériques ; « Abdo » ou « Sortie avec le club » ne le sont pas. Le libellé se modifie ensuite dans la fenêtre de la séance, comme tout libellé.
 
@@ -199,7 +199,7 @@ Réponse fictive de `strava-synchro` : six activités, une course de 10,2 km le 
 | Cocher le Renforcement « Gainage » du 20 octobre | Propose la séance du 19 (même groupe, 1 jour), pas l'« Abdo » du 16 (4 jours : feuille « Associer une séance » seulement) |
 | Libellés | « Vélo en extérieur », « Natation le soir », « Entraînement d'après-midi 💪 » : génériques ; « Abdo », « Sortie avec le club » : gardés |
 | Mes stats après la synchronisation | Volume, allures et meilleurs tronçons inchangés par le vélo, l'entraînement et le renforcement |
-| Nutrition, 18 octobre | Le vélo compte avec la règle du Vélo (21 km/h : 7 MET × poids × 1,5 h) ; l'« Abdo » du 16 (type Entraînement, sans MET validé) ne compte pas |
+| Nutrition, 18 octobre | Le vélo compte avec la règle du Vélo (21 km/h : 7 MET × poids × 1,5 h) ; l'« Abdo » du 16 (type Entraînement) compte à 5 MET ; un Vélomobile ne compte pas |
 | Rattrapage (connexion du 12 octobre, rattrapage vide, aucun export) | La synchronisation relit depuis le 12 septembre ; la course du 15 octobre, déjà reçue, est ignorée comme doublon ; la date du rattrapage est notée ; la synchronisation suivante reprend la fenêtre ordinaire |
 | Évolution de la base, une marche importée avant (séance hors plan Course à pied) | Elle devient une séance Marche ; une séance du plan Course à pied associée à une randonnée garde son type |
 | Bouton « Connecter » | Image officielle de Strava, classe `mrt-strava` ; « Powered by Strava » affiché une fois connecté ; contrôle « boutons » au vert |
