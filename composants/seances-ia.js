@@ -66,13 +66,8 @@
   };
   // Nombre de séances modérées ou intenses par semaine : une avec 3 sorties ou moins, ou pour un Débutant ; deux sinon ;
   // Base, Affûtage et Allègement : une (Expert : deux en Base).
-  function qualiteMax(pr, phase) {
-    pr = pr || {};
-    if ((pr.nb_sorties || 0) <= 3 || pr.niveau === 'debutant') return 1;
-    if (phase === 'affutage' || phase === 'deload' || phase === 'recuperation') return 1;
-    if (phase === 'base') return pr.niveau === 'expert' ? 2 : 1;
-    return 2;
-  }
+  // En douceur : une ; Engagé : deux dès 4 séances, en Base aussi (§ 4.3 ; calcul dans preparation.js).
+  const qualiteMax = (pr, phase) => P.qualitesDe(pr, phase);
   // Doses de la semaine de charge k (1, 2, …) : départ et progression du § 4.2.
   function doses(k, pr, trail) {
     k = Math.max(1, k || 1);
@@ -112,12 +107,46 @@
       sx && sx.maintien ? { maintien: 'Me maintenir en forme, distance ' + sx.cfg.nom.toLowerCase() + ' (' + sx.cfg.km + ') : garder l\'intensité, la sortie longue reste' } : {});
   }
   const kmTxt = v => Math.round(v * 10) / 10;
+  // Durée en texte (« 2 h 15 », « 45 min »).
+  const hMin = m => (m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(Math.round(m % 60)).padStart(2, '0') : '') : Math.round(m) + ' min');
+  // Semaine bâtie à partir des séances (§ 4.3) : ce que l'IA reçoit pour chaque séance.
+  function semaineType(w, pr) {
+    const s = w.seances;
+    if (!s) return null;
+    const ve = P.vitesseEndurance(pr), o = [];
+    if (w.course) o.push('la course de la semaine (sortie longue)');
+    else if (w.sortieLongue > 0) o.push('1 sortie longue de ' + (w.slMin ? hMin(w.slMin) + ' (environ ' + kmTxt(w.sortieLongue) + ' km' + (w.dplus ? ', ' + w.dplus + ' m D+' : '') + ')' : kmTxt(w.sortieLongue) + ' km (environ ' + hMin(w.sortieLongue / ve * 60) + ')'));
+    if (s.qualites) o.push(s.qualites + ' séance' + (s.qualites > 1 ? 's' : '') + ' de qualité d\'environ ' + hMin(s.duree_qualite) + ' (échauffement et retour au calme compris)');
+    if (s.endurances) o.push(s.endurances + ' endurance' + (s.endurances > 1 ? 's' : '') + ' d\'environ ' + hMin(s.duree_endurance));
+    return Object.assign({ seances: o.join(' ; ') }, s.retirees ? { note: s.retirees + ' séance' + (s.retirees > 1 ? 's' : '') + ' de moins que prévu au profil : volume récent bas, mieux vaut moins de séances que des séances trop courtes ; dis-le dans la recommandation' } : {});
+  }
+  // ----- Test d'évaluation (§ 4.4) -----
+  const TEST = 'Fractionné : test de 6 min';
+  const estTest = s => !!s && s.type === 'run' && /^fractionné\s*:\s*test de 6 min/i.test(String(s.libelle || ''));
+  // Semaine du bloc qui porte le test (repère « Je ne sais pas ») : la première semaine de charge sans récupération, course, ni
+  // jour repère, dès la semaine en cours ; aucun test déjà prévu ; proposé deux fois au plus (le premier, puis une fois encore).
+  function semaineDuTest(ctx, lundi, ps) {
+    const pr = ctx.profil || {}, auj = iso(new Date()), fin = addDays(lundi, 7 * BLOC - 1);
+    if (pr.allure_type !== 'inconnu' || pr.blessure) return null;
+    const remplacee = s => s.origine === 'ia' && !s.faite && s.date >= lundi && s.date <= fin;
+    const tests = (ctx.seances || []).filter(estTest);
+    if (tests.some(s => s.faite) || tests.some(s => s.date >= auj && !remplacee(s)) || tests.filter(s => s.date < auj).length >= 2) return null;
+    for (let i = 0; i < BLOC; i++) {
+      const l = addDays(lundi, 7 * i), x = P.phaseDe(ps, l);
+      if (addDays(l, 6) < auj || !x || !['base', 'developpement', 'entretien'].includes(x.phase)) continue;
+      if ([0, 1, 2, 3, 4, 5, 6].some(k => P.reperesDuJour(ps, addDays(l, k)).length || coursesDuJour(ctx, addDays(l, k)).length)) continue;
+      return l;
+    }
+    return null;
+  }
+  const NOM_ENGAGEMENT = { douceur: 'En douceur', equilibre: 'Équilibré', engage: 'Engagé' };
+  const dureesMin = pr => { const D = P.dureesDe(pr); return D.min + ' min pour une Endurance ou une Sortie longue, ' + D.qualite + ' min pour une séance de qualité (échauffement compris) ; sauf un Décrassage'; };
   // Ce qui part à l'IA passe par mrtPourIA (donnees.js ; docs/module-strava-specification.md, § 7).
   const sansStrava = ctx => (window.mrtPourIA ? Object.assign({}, ctx, { seances: window.mrtPourIA.seances(ctx.seances || []) }) : ctx);
   function contexte(ctx, lundi) {
     ctx = sansStrava(ctx);
     const ps = P.planSaison(ctx), pr = ctx.profil || {}, fin = addDays(lundi, 7 * BLOC - 1);
-    const semaines = [];
+    const semaines = [], lTest = semaineDuTest(ctx, lundi, ps);
     for (let i = 0; i < BLOC; i++) {
       const l = addDays(lundi, 7 * i), x = P.phaseDe(ps, l), jours = [];
       for (let k = 0; k < 7; k++) {
@@ -128,14 +157,18 @@
       // Trajectoire de la semaine (§ 4.1) : les chiffres à suivre, vérifiés par les garde-fous.
       const sxw = x && (x.saison || x.maintien), t = sxw ? P.trajectoire(ctx, sxw) : null, w = t && t.semaines.get(l);
       const traj = w ? Object.assign({ volume_km: kmTxt(w.volume), sortie_longue_km: kmTxt(w.sortieLongue) },
+        w.slMin ? { sortie_longue_min: w.slMin, sortie_longue_en_duree: 'trail : la sortie longue se juge à sa durée (- 15 % à + 5 %), sa distance n\'est qu\'une estimation' } : {},
         w.sortieLongue > 0 ? { sortie_longue_dplus_m: w.dplus } : { sortie_longue: 'aucune' },
+        (st => (st ? { semaine_type: st } : {}))(semaineType(w, pr)),
         w.course ? { note: 'la course de la semaine tient lieu de sortie longue : aucune autre sortie longue' } : {},
         // Une semaine avec des jours repères (récupération, allégés, repos) ne réclame pas de séance de qualité.
         w.qualite && !jours.some(j => j.reperes) ? { seances_de_qualite: w.phase === 'base' ? 'une, courte, d\'intensité modérée (côtes courtes ou fartlek)' : 'au moins une (intensité modérée ou intense)' + (w.phase === 'affutage' ? ', courte' : '') + (w.cotes ? ' ; une sur deux en côtes' : '') } : {},
         w.phase === 'deload' && x.phase === 'affutage' ? { note: 'affûtage réglé hors fin de préparation : semaine allégée' } : {},
         // Construction des séances (§ 4.2) : la séance attendue, la dose, les plafonds.
         (c => (c ? { construction: c } : {}))(construction(w, sxw, pr))) : null;
-      semaines.push(Object.assign({ lundi: l, phase: x ? NOM_PHASE[x.phase] : 'Entretien', semaine_de_maintien: x && x.maintien ? x.n : undefined, semaine_de_saison: x && x.saison ? (x.saison.semaines.findIndex(w => w.lundi === l) + 1) + ' sur ' + x.saison.semaines.length : null, jours }, traj ? { trajectoire: traj } : {}));
+      // Test d'évaluation (§ 4.4), porté par la semaine (avec ou sans trajectoire).
+      const test = l === lTest ? { seance: TEST, consigne: '15 à 20 min d\'endurance et quelques lignes droites, 6 min à l\'allure la plus rapide tenable d\'un bout à l\'autre, 10 min de retour au calme ; terrain plat (piste ou route) ; intensité intense ; il tient lieu de la séance de qualité de la semaine ; aucune séance modérée ou intense la veille ; libellé exact : « ' + TEST + ' »' } : null;
+      semaines.push(Object.assign({ lundi: l, phase: x ? NOM_PHASE[x.phase] : 'Entretien', semaine_de_maintien: x && x.maintien ? x.n : undefined, semaine_de_saison: x && x.saison ? (x.saison.semaines.findIndex(w => w.lundi === l) + 1) + ' sur ' + x.saison.semaines.length : null, jours }, traj ? { trajectoire: traj } : {}, test ? { test } : {}));
     }
     const sx = ps.saisons.find(s => s.jourJ >= lundi);
     const historique = ctx.seances.filter(s => s.date >= addDays(lundi, -28) && s.date < lundi).sort((a, b) => (a.date < b.date ? -1 : 1))
@@ -150,7 +183,10 @@
         Number(sx.course.temps_vise_s) > 0 ? { temps_vise: temps(Number(sx.course.temps_vise_s)) } : {}) : null,
       me_maintenir_en_forme: !sx && ps.maintien ? { distance: ps.maintien.cfg.nom + ' (' + ps.maintien.cfg.km + ')', sortie_longue_visee_km: ps.maintien.cfg.sl, plafond_sortie_longue_min: ps.maintien.cfg.plafond } : null,
       allures: allures(pr, sx || ps.maintien),
-      duree_minimale_d_une_sortie: P.sortieMin(pr) + ' min pour chaque sortie de course à pied, sauf un Décrassage',
+      duree_minimale_d_une_seance: dureesMin(pr),
+      temps_disponible: Object.assign({}, Number(pr.duree_max_semaine_min) > 0 ? { seance_en_semaine_au_plus: hMin(Number(pr.duree_max_semaine_min)) + ' (sauf le jour de la sortie longue)' } : {},
+        Number(pr.duree_max_longue_min) > 0 ? { sortie_longue_au_plus: hMin(Number(pr.duree_max_longue_min)) } : {}),
+      engagement: NOM_ENGAGEMENT[P.engagementDe(pr)] + (pr.blessure && pr.engagement !== 'douceur' ? ' (blessure en cours : plan En douceur jusqu\'à la guérison ; dis-le dans la recommandation)' : ''),
       semaines,
       profil: {
         niveau: (window.mrtProfil && window.mrtProfil.libelleDe('niveau', pr.niveau)) || null, je_cours_depuis: LIBELLES.anciennete[pr.anciennete] || null,
@@ -203,8 +239,13 @@
       if (String(s.libelle || '').trim() && !dispo.includes(nomOk.nom)) err.push(quand + ' : le libellé doit commencer par un nom de la liste (' + dispo.join(', ') + ')');
       if (String(s.description || '').length > 800) err.push(quand + ' : description de plus de 800 caractères');
       if (!Number.isInteger(s.duree_min) || s.duree_min < 1 || s.duree_min > 1440) err.push(quand + ' : durée invalide');
-      // § 4.1 : aucune sortie de moins de 30 min, 20 min pour un débutant (sauf un Décrassage).
-      else if (s.type === 'run' && nomOk.nom !== 'Décrassage' && s.duree_min < P.sortieMin(pr)) err.push(quand + ' : sortie de ' + s.duree_min + ' min, ' + P.sortieMin(pr) + ' min au moins (sauf un Décrassage)');
+      // § 4.3 : durées minimales du niveau (sauf un Décrassage), et temps disponible du profil.
+      else if (s.type === 'run' && nomOk.nom !== 'Décrassage') {
+        const D = P.dureesDe(pr), dS = Number(pr.duree_max_semaine_min) || Infinity, dL = Number(pr.duree_max_longue_min) || Infinity;
+        const qual = ['Seuil', 'Fractionné', 'Côtes'].includes(nomOk.nom), mini = Math.min(dS, qual ? D.qualite : D.min);
+        if (s.duree_min < mini) err.push(quand + ' : ' + (qual ? 'séance de qualité' : nomOk.nom) + ' de ' + s.duree_min + ' min, ' + mini + ' min au moins (sauf un Décrassage)');
+        if (nomOk.nom === 'Sortie longue' ? s.duree_min > dL + 5 : s.duree_min > dS) err.push(quand + ' : séance de ' + s.duree_min + ' min, ' + (nomOk.nom === 'Sortie longue' ? dL : dS) + ' min au plus (temps disponible)');
+      }
       const ok = possibles(pr, j);
       if (s.type === 'run' && !ok.includes('course')) err.push(quand + ' : jour non prévu pour courir');
       if (s.type === 'renfo' && !ok.includes('renforcement')) err.push(quand + ' : jour non prévu pour le renforcement');
@@ -246,8 +287,19 @@
       if (w.phase === 'affutage') {
         if (t.reference > 0) { const r = vol / t.reference; if (r < 0.40 || r > 0.59) err.push(quand + ' (affûtage) : ' + kmTxt(vol) + ' km, il faut entre 40 et 59 % de ' + kmTxt(t.reference) + ' km (moyenne des 3 semaines avant l\'affûtage)'); }
       } else if (w.volume > 0 && Math.abs(vol - w.volume) > 0.1 * w.volume) err.push(quand + ' : ' + kmTxt(vol) + ' km, il faut ' + kmTxt(w.volume) + ' km à 10 % près');
-      const runs = sem.filter(x => x.type === 'run'), sl = runs.reduce((m, x) => (!m || km(x) > km(m) || (km(x) === km(m) && (Number(x.denivele_m) || 0) > (Number(m.denivele_m) || 0)) ? x : m), null);
-      if (w.sortieLongue > 0 && sl) {
+      // En trail (§ 4.3), la sortie longue est la plus longue en durée, et se juge en durée.
+      const mn = x => (x.type === 'run' ? Number(x.duree_min) || (Number(P.reel(x).duree_s) || 0) / 60 : 0);
+      const runs = sem.filter(x => x.type === 'run'), mesure = w.slMin ? mn : km;
+      const sl = runs.reduce((m, x) => (!m || mesure(x) > mesure(m) || (mesure(x) === mesure(m) && (Number(x.denivele_m) || 0) > (Number(m.denivele_m) || 0)) ? x : m), null);
+      if (w.slMin && sl) {
+        const d = mn(sl);
+        if (d > 1.05 * w.slMin || d < 0.85 * w.slMin) err.push(quand + ' : sortie longue de ' + Math.round(d) + ' min, il faut ' + w.slMin + ' min (- 15 % à + 5 %)');
+        if (w.dplus > 0 && (Number(sl.denivele_m) || 0) < 0.8 * w.dplus) err.push(quand + ' : sortie longue avec ' + (Number(sl.denivele_m) || 0) + ' m de D+, il faut au moins ' + Math.round(0.8 * w.dplus) + ' m (80 % de ' + w.dplus + ' m)');
+        const dans = x => String(x.date) < sl.date && String(x.date) >= addDays(sl.date, -30);
+        const avant = restent.filter(dans).concat(seances.filter(dans)).map(mn).concat(ctx.courses.filter(c => c.date && (c.etat === 'courue' || (c.etat === 'a_venir' && c.statut === 'confirmee')) && dans(c)).map(c => P.dureeEffort(c, pr)));
+        const M = Math.max(t.sl0Min || 0, ...avant);
+        if (M > 0 && d > P.HAUSSE * M + 2) err.push(quand + ' : sortie longue de ' + Math.round(d) + ' min, plus de 110 % de la plus longue séance des 30 jours d\'avant (' + Math.round(M) + ' min)');
+      } else if (w.sortieLongue > 0 && sl) {
         const d = km(sl), plafond = (Number(sl.duree_min) || Number(sl.duree_s) / 60 || 0) >= t.plafondMin - 5;
         if (d > 1.05 * w.sortieLongue || (d < 0.85 * w.sortieLongue && !plafond)) err.push(quand + ' : sortie longue de ' + kmTxt(d) + ' km, il faut ' + kmTxt(w.sortieLongue) + ' km (- 15 % à + 5 %, ou ' + t.plafondMin + ' min au plus)');
         if (w.dplus > 0 && (Number(sl.denivele_m) || 0) < 0.8 * w.dplus) err.push(quand + ' : sortie longue avec ' + (Number(sl.denivele_m) || 0) + ' m de D+, il faut au moins ' + Math.round(0.8 * w.dplus) + ' m (80 % de ' + w.dplus + ' m)');
@@ -260,6 +312,13 @@
       }
       if (w.qualite && !sem.some(intense)) err.push(quand + ' : au moins une séance d\'intensité modérée ou intense');
     });
+    // Test d'évaluation (§ 4.4) : un seul, la semaine prévue, sans séance modérée ou intense la veille.
+    const lTest = semaineDuTest(ctx, lundi, ps);
+    if (lTest) {
+      const t6 = seances.filter(y => estTest(y) && lundiDe(String(y.date)) === lTest);
+      if (t6.length !== 1) err.push('semaine du ' + longue(lTest) + ' : un « ' + TEST + ' », et un seul (repère d\'allure inconnu)');
+      else if (seances.concat(restent).some(y => String(y.date) === addDays(t6[0].date, -1) && intense(y))) err.push(longue(t6[0].date) + ' : veille du test de 6 min, aucune séance modérée ou intense');
+    }
     // Construction des séances (§ 4.2) : nombre de séances dures par semaine, jamais deux jours de suite, distance de travail.
     lundis.forEach(l => {
       const x = P.phaseDe(ps, l), max = qualiteMax(pr, x ? x.phase : 'entretien');
@@ -405,5 +464,5 @@
   const STATUTS = { brute: 'En attente', acceptee: 'Acceptée', abandonnee: 'Abandonnée', echec: 'Impossible à vérifier' };
   const historique = ctx => (ctx.propositions || []).filter(x => x.statut !== 'invalide' && !(x.statut === 'echec' && x.essai === 2)).sort((a, b) => (a.cree < b.cree ? 1 : -1));
 
-  window.mrtSeancesIA = { qualiteMax, doses, plafondTravail, construction, normaliser, analyser, readapter, historique, MOTIFS, STATUTS, PLAFOND, seancesDe, recommandationDe, contexte, gardeFous, restantes, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
+  window.mrtSeancesIA = { qualiteMax, semaineDuTest, estTest, TEST, semaineType, doses, plafondTravail, construction, normaliser, analyser, readapter, historique, MOTIFS, STATUTS, PLAFOND, seancesDe, recommandationDe, contexte, gardeFous, restantes, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
 })();

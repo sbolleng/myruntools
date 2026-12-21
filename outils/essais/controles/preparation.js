@@ -41,12 +41,12 @@ module.exports = {
       pb.push(
         egal(['Trail des Gorges', 'dim. 7 mars 2027 · 45 km · 2 100 m D+', '137j', null, 'Début le lun. 16 nov. 2026', ['Changer d\'Objectif', 'Exporter'], ['Régler les phases', 'Autres actions']], [r.titre, r.sous, r.j, r.court, r.place, r.reglages, r.ronds],
           nom + ', carte de l\'Objectif : nom, date, distance et D+, compteur 137 j, début de la préparation ; ✎ Régler les phases, ⋯ Changer d\'Objectif et Exporter'),
-        egal('Tu pars de 21,1 km en sortie longue ; objectif 36 km la semaine du 15 févr., puis 2 semaines plus légères pour arriver frais.', r.fil, nom + ', bandeau : le fil du plan en une phrase, tiré de la trajectoire'),
+        egal('Tu pars de 2 h 38 en sortie longue ; objectif 4 h la semaine du 15 févr., puis 2 semaines plus légères pour arriver frais.', r.fil, nom + ', bandeau : le fil du plan en une phrase, tiré de la trajectoire'),
         egal(['2026-11-16', '2027-03-01', 16], r.semaines, nom + ', graphique : une barre par semaine de la préparation, du 16 novembre à la semaine du jour J'),
         egal(['ph-entretien', 'ph-base', 'ph-base', 'ph-recuperation', 'ph-recuperation', 'ph-entretien', 'ph-entretien', 'ph-base', 'ph-affutage', 'ph-recuperation'], r.phases,
           nom + ', phases : Entretien avant la saison, saison du Trail des Gorges dès le 16 novembre, Récupération jusqu\'au 17 avril, Entretien, saison du Trail des Crêtes dès le 10 mai, affûtage dès le 16 août'),
         egal(['2026-11-30 r-preparatoire', '2026-12-07 r-plaisir', '2027-03-01 r-objectif'], r.marques, nom + ', graphique : les courses de la préparation sous leur semaine, par rôle'),
-        egal(['Semaine 1 · du 16 nov. · Base', 'L\'endurance d\'abord : du volume facile et une séance courte d\'intensité modérée.', 'Sortie longue : prévue 22 km (560 m D+)'], [r.detail, r.raison, r.sl], nom + ', détail de la première semaine (avant le début) : phase, raison, sortie longue prévue'),
+        egal(['Semaine 1 · du 16 nov. · Base', 'L\'endurance d\'abord : du volume facile et une séance courte d\'intensité modérée.', 'Sortie longue : prévue 2 h 45 (environ 17,5 km, 450 m D+)'], [r.detail, r.raison, r.sl], nom + ', détail de la première semaine (avant le début) : phase, raison, sortie longue prévue'),
         egal([['Alertes (0)'], 0, ['ps-objectif', 'ps-bandeau', 'ps-graphe', 'ps-detail', 'ps-guide-bas']], [r.alertes, r.retires, r.ordre], nom + ', pas d\'alerte ; plus de frise par colonnes, de « Cette semaine », de « Mon profil » ni de lien « Mon calendrier » en double ; l\'ordre de la page'),
         egal(false, r.debordement, nom + ', débordement horizontal'),
         egal([], erreurs, nom + ', erreurs JavaScript'));
@@ -140,7 +140,7 @@ module.exports = {
     const pb = [];
     const { db, id } = jeuObjectif(db0);
     const moi = db.profils[0].id;
-    const COMPLET = { utilisateur: moi, niveau: 'intermediaire', volume_tranche: '20-40', sortie_tranche: '1h30-2h', jours_course: [2, 4, 6], nb_sorties: 3, jour_long: 6, allure_type: '10km', temps_10km_s: 2730 };
+    const COMPLET = { utilisateur: moi, niveau: 'intermediaire', engagement: 'equilibre', volume_tranche: '20-40', volume_max_tranche: 'idem', sortie_tranche: '1h30-2h', jours_course: [2, 4, 6], nb_sorties: 3, jour_long: 6, allure_type: '10km', temps_10km_s: 2730 };
     const copie = f => {
       const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.seances = []; d.propositions = []; d.profil_entrainement = []; d.reglages = { plafondIA: 4 }; d.appels = [];
       d.relais = corps => { d.appels.push(corps); return { status: 200, body: { id: 'prop-1', reponse: { recommandation: 'Entretien.', seances: [] } } }; };
@@ -172,10 +172,13 @@ module.exports = {
     if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'parcours-course.png') });
     await p.click('[data-filtre="confirmees"]'); await pause();
     await p.click('[data-course="' + id(3) + '"]'); await vers(p, 'niveau');
-    pb.push(egal([['DébutantTu cours depuis peu, jusqu\'à 10 km.', 'IntermédiaireTu cours chaque semaine, jusqu\'au semi ou à un trail court.', 'ConfirméMarathon ou trails de plus de 40 km, entraînement suivi.', 'ExpertEntraînement structuré depuis des années, tu vises la performance.'], 1, 25],
+    pb.push(egal([['DébutantTu cours depuis peu, jusqu\'à 10 km.', 'IntermédiaireTu cours chaque semaine, jusqu\'au semi ou à un trail court.', 'ConfirméMarathon ou trails de plus de 40 km, entraînement suivi.', 'ExpertEntraînement structuré depuis des années, tu vises la performance.'], 1, 20],
       [await choix(p), await p.locator('.pp [data-pp="retour"]').count(), await prog(p)], 'écran 3 : quatre niveaux décrits ; retour présent ; progression'));
     if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'parcours-niveau.png') });
-    await p.click('.pp [data-val="intermediaire"]'); await vers(p, 'blessures');
+    await p.click('.pp [data-val="intermediaire"]'); await vers(p, 'engagement');
+    pb.push(egal(['En douceurMoins de séances, une hausse lente.', 'Équilibré RecommandéeLe plan qui suit ton niveau.', 'EngagéPlus de temps de course, une hausse plus rapide.'], await choix(p),
+      'écran 3 bis : trois engagements décrits, Équilibré recommandé'));
+    await p.click('.pp [data-val="engage"]'); await vers(p, 'blessures');
     await p.waitForSelector('.pp-form [name="fragiles"]');
     const champs4 = await p.evaluate(() => [...document.querySelectorAll('.pp-form .cal-champ > span')].map(e => e.textContent).concat([document.querySelector('[data-blesse][aria-pressed="true"]').textContent, document.querySelectorAll('.pp-form [name="blessure"], .pp-form [type="date"]').length]));
     await p.fill('.pp-form [name="fragiles"]', 'genou droit'); await p.click('.pp [data-blesse="oui"]'); await pause();
@@ -189,9 +192,13 @@ module.exports = {
     const resteVolume = await ecran(p);
     const contGrise = await p.locator('.pp [data-pp="continuer"]').isDisabled();
     await p.click('.pp [data-vol="sortie_tranche|1h30-2h"]'); await pause();
+    const contGrise2 = await p.locator('.pp [data-pp="continuer"]').isDisabled();
+    const maxi = await p.evaluate(() => [...document.querySelectorAll('.pp [data-vol^="volume_max_tranche|"]')].map(b => b.textContent));
+    await p.click('.pp [data-vol="volume_max_tranche|60-80"]'); await pause();
     const contActif = !(await p.locator('.pp [data-pp="continuer"]').isDisabled());
     await p.click('.pp [data-pp="continuer"]'); await vers(p, 'allure');
-    pb.push(egal([true, true], [contGrise, contActif], 'écran 5 : « Continuer » grisé tant qu\'une des deux n\'est pas choisie, actif ensuite ; aucun passage automatique'));
+    pb.push(egal([true, true, true, ['Comme aujourd\'hui', '40 à 60 km', '60 à 80 km', 'Plus de 80 km']], [contGrise, contGrise2, contActif, maxi],
+      'écran 5 : « Continuer » grisé tant qu\'une des trois n\'est pas choisie, actif ensuite ; plus gros volume : « Comme aujourd\'hui » et les tranches au-dessus ; aucun passage automatique'));
     const allure0 = await p.evaluate(() => [document.querySelector('.pp [data-allure][aria-pressed="true"]').textContent, document.querySelector('.pp-form [name="valeur"]').value, document.querySelector('.pp-form .pp-note').textContent]);
     pb.push(egal(['volume', ['Semi', '01:56:05', 'Palmarès · 4 oct. 2026']], [resteVolume, allure0], 'écran 5 : « Continuer » ; écran 6 : le semi du Palmarès prérempli'));
     await p.click('.pp [data-allure="marathon"]'); await pause();
@@ -203,16 +210,25 @@ module.exports = {
     await p.click('.pp [data-jc="2"]'); await p.click('.pp [data-jc="4"]'); await p.fill('.pp [name="nb_sorties"]', '3');
     await p.click('.pp [data-pp="continuer"]'); await pause();
     const m3 = await msg(p);
-    await p.click('.pp [data-jc="7"]'); await p.click('.pp [data-long="7"]'); await p.click('.pp [data-pp="continuer"]'); await vers(p, 'debut');
-    pb.push(egal('Choisis au moins 3 jours.', m3, 'ma semaine : moins de jours que de séances refusé'));
+    const durees = await p.evaluate(() => [...document.querySelectorAll('.pp .ps-sem-q')].slice(-2).map(q => q.textContent));
+    await p.click('.pp [data-jc="7"]'); await p.click('.pp [data-long="7"]'); await p.click('.pp [data-ds="60"]'); await p.click('.pp [data-dl="180"]');
+    await p.click('.pp [data-pp="continuer"]'); await vers(p, 'but');
+    pb.push(egal(['Choisis au moins 3 jours.', ['Durée max d\'une séance en semaine45 min1 h1 h 30Selon le plan', 'Durée max de la sortie longue1 h 302 h3 h4 hSelon le plan']], [m3, durees],
+      'ma semaine : moins de jours que de séances refusé ; les deux durées max, « Selon le plan » compris'));
+    const buts = await choix(p);
+    await p.click('[data-but="temps"]'); await pause();
+    const but = await p.evaluate(() => [document.querySelector('.pp-form [name="but"]').value, document.querySelector('.pp-form .pp-note').textContent]);
+    await p.click('.pp [data-pp="continuer"]'); await vers(p, 'debut');
+    pb.push(egal([['FinirArriver au bout, à ton rythme.', 'Viser un tempsTes allures suivent le temps que tu vises.'], ['06:01:31', 'Estimé d\'après Marathon en 03:45:00 : 06:01:31.']], [buts, but],
+      'écran 6 bis en trail : Finir ou Viser un temps ; le temps estimé sur le km-effort (45 km, 2 100 m D+)'));
     if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'parcours-semaine.png') });
     const debuts = await choix(p);
     if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'parcours-debut.png') });
     await p.click('.pp [data-debut="0"]'); await vers(p, 'recap');
     const recap = await p.evaluate(() => [document.querySelector('.pp .ps-titre').textContent, document.querySelector('.pp .ps-sous').textContent,
-      [...document.querySelectorAll('.pp-recap .ps-ligne-q')].map(b => b.children[0].textContent + ' | ' + b.children[1].textContent)]);
+      [...document.querySelectorAll('.pp-recap .ps-ligne-q')].map(b => b.children[0].textContent + ' | ' + b.children[1].textContent), [...document.querySelectorAll('.pp-recap ~ .pp-note')].map(e => e.textContent)]);
     pb.push(egal([['Plan de 16 semaines Recommandéeà partir du lun. 16 nov. 2026', 'Plan de 19 semainesà partir du lun. 26 oct. 2026', 'PersonnaliserRégler les phases semaine par semaine'],
-      ['Trail des Gorges', 'dim. 7 mars 2027 · 16 semaines · 45 km', ['Niveau | Intermédiaire', 'Blessures | En ce moment : entorse de la cheville droite', 'Volume | 20 à 40 km · 01:30:00 à 02:00:00', 'Repère d\'allure | Marathon en 03:45:00', 'Ma semaine | mar., jeu., dim. · 3 séances, longue le dimanche', 'Début | lun. 16 nov. 2026 · 16 semaines']]],
+      ['Trail des Gorges', 'dim. 7 mars 2027 · 16 semaines · 45 km', ['Niveau | Intermédiaire · Engagé', 'Blessures | En ce moment : entorse de la cheville droite', 'Volume | 20 à 40 km · 01:30:00 à 02:00:00', 'Repère d\'allure | Marathon en 03:45:00', 'Ma semaine | mar., jeu., dim. · 3 séances, longue le dimanche · 1 h · sortie longue 3 h', 'Début | lun. 16 nov. 2026 · 16 semaines', 'But | Viser un temps · 06:01:31'], ['Sortie longue limitée à 3 h par ton temps disponible (4 h conseillées).']]],
       [debuts, recap], 'écran 8 : « Plan de 16 semaines » (recommandé), « Plan de 19 semaines » (dès lundi), personnaliser, la date seule dessous ; écran 9 : le récapitulatif'));
     if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'parcours-recap.png') });
     // Le récapitulatif ramène à une question, puis revient.
@@ -224,18 +240,18 @@ module.exports = {
     await p.click('[data-recap="niveau"]'); await vers(p, 'niveau');
     await p.click('.pp [data-val="confirme"]'); await vers(p, 'recap');
     const niveau2 = await p.evaluate(() => document.querySelector('[data-recap="niveau"] .ps-rep').textContent);
-    pb.push(egal('Confirmé', niveau2, 'récapitulatif : une ligne ramène à sa question, puis au récapitulatif'));
+    pb.push(egal('Confirmé · Engagé', niveau2, 'récapitulatif : une ligne ramène à sa question, puis au récapitulatif'));
     d.ecritures = [];
     await p.click('.pp [data-pp="construire"]');
     await p.waitForSelector('.ps-objectif .ps-titre');
     await p.waitForFunction(() => document.querySelector('.ps-bandeau .ps-ia-msg, .ps-bandeau .ps-reco'));
     const maj = d.ecritures.filter(x => x.table === 'courses').map(x => x.filtres + ' ' + JSON.stringify(x.corps));
     const pr = d.profil_entrainement[0] || {};
-    pb.push(egal([['?id=eq.' + id(3) + ' {"role":"objectif","statut":"confirmee","groupe_options":null,"prepa_semaines":null}'], 'Trail des Gorges', 1],
+    pb.push(egal([['?id=eq.' + id(3) + ' {"role":"objectif","statut":"confirmee","groupe_options":null,"prepa_semaines":null,"temps_vise_s":21691}'], 'Trail des Gorges', 1],
       [maj, (await p.textContent('.ps-objectif .ps-titre')).trim(), Math.min(d.appels.length, 1)], '« Construire mon plan » : Objectif confirmé, durée conseillée ; la page du plan ; l\'IA propose aussitôt le premier bloc'));
     pb.push(egal(['entorse de la cheville droite', '2026-10-20'], [pr.blessure, pr.blessure_debut], 'blessure en cours : datée du jour'));
-    pb.push(egal({ niveau: 'confirme', fragiles: 'genou droit', volume_tranche: '40-60', sortie_tranche: '1h30-2h', allure_type: 'marathon', temps_marathon_s: 13500, jours_course: [2, 4, 7], nb_sorties: 3, jour_long: 7 },
-      (({ niveau, fragiles, volume_tranche, sortie_tranche, allure_type, temps_marathon_s, jours_course, nb_sorties, jour_long }) => ({ niveau, fragiles, volume_tranche, sortie_tranche, allure_type, temps_marathon_s, jours_course, nb_sorties, jour_long }))(pr),
+    pb.push(egal({ niveau: 'confirme', engagement: 'engage', fragiles: 'genou droit', volume_tranche: '40-60', sortie_tranche: '1h30-2h', volume_max_tranche: '60-80', allure_type: 'marathon', temps_marathon_s: 13500, jours_course: [2, 4, 7], nb_sorties: 3, jour_long: 7, duree_max_semaine_min: 60, duree_max_longue_min: 180 },
+      (({ niveau, engagement, fragiles, volume_tranche, sortie_tranche, volume_max_tranche, allure_type, temps_marathon_s, jours_course, nb_sorties, jour_long, duree_max_semaine_min, duree_max_longue_min }) => ({ niveau, engagement, fragiles, volume_tranche, sortie_tranche, volume_max_tranche, allure_type, temps_marathon_s, jours_course, nb_sorties, jour_long, duree_max_semaine_min, duree_max_longue_min }))(pr),
       'les réponses rangées dans Mon profil'));
     pb.push(egal([], erreurs, 'parcours, erreurs JavaScript'));
     await ctx.close();
@@ -251,16 +267,16 @@ module.exports = {
     const conflit = await p.evaluate(() => [document.querySelector('.pp-alerte').textContent, document.querySelector('.pp .fc-libelle') ? 'libellé' : 'sans libellé',
       ...[...document.querySelectorAll('.pp-c-col')].map(c => [...c.querySelectorAll('.ob-role, .ob-date, .ob-nom, .ob-info, .ob-val, .mrt-btn.is-actif, .pp-note')].map(e => e.textContent.replace(/\s+/g, ' ').trim()).join(' | '))]);
     if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'parcours-conflit-tel.png') });
-    await p.click('[data-conflit="prendre"]'); await vers(p, 'debut');
+    await p.click('[data-conflit="prendre"]'); await vers(p, 'but');
     const sautes = await ecran(p);
     await p.click('.pp [data-pp="retour"]'); await vers(p, 'conflit');
     await p.click('[data-conflit="garder"]');
     await p.waitForFunction(() => !document.querySelector('.pp'));
     pb.push(egal([['Attention : deux Objectifs se chevauchent', 'sans libellé',
       'Objectif en cours | dim. 7 mars 2027 | Trail des Gorges | Mont-Clair · Trail long | 45 km · 2 100 m D+ | Garder l\'Objectif en cours | Trail des Crêtes devient Plaisir',
-      'Nouvel Objectif | dim. 2 mai 2027 | Trail des Crêtes | Mont-Clair · Ultra-trail | 60 km · 3 500 m D+ | Remplacer l\'Objectif en cours | Trail des Gorges devient Plaisir'], 'debut', ['?id=eq.' + id(7) + ' {"role":"plaisir"}']],
+      'Nouvel Objectif | dim. 2 mai 2027 | Trail des Crêtes | Mont-Clair · Ultra-trail | 60 km · 3 500 m D+ | Remplacer l\'Objectif en cours | Trail des Gorges devient Plaisir'], 'but', ['?id=eq.' + id(7) + ' {"role":"plaisir"}']],
       [conflit, sautes, d.ecritures.filter(x => x.table === 'courses').map(x => x.filtres + ' ' + JSON.stringify(x.corps))],
-      'chevauchement : choisir ; l\'autre devient Plaisir (pas de règle de préparatoire avant un ultra) ; profil complet : du conflit au début ; « Garder » range le rôle et ramène au plan'));
+      'chevauchement : choisir ; l\'autre devient Plaisir (pas de règle de préparatoire avant un ultra) ; profil complet : du conflit au but ; « Garder » range le rôle et ramène au plan'));
     pb.push(egal(false, await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), 'téléphone : pas de débordement'));
     pb.push(egal([], erreurs, 'chevauchement, erreurs JavaScript'));
     // 3. Préparatoire pertinente (règles fixes) : avant le Trail des Gorges (trail de 42 à 59 km : 21 à 30 km, 4 à 6 semaines).

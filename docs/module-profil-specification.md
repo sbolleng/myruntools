@@ -1,6 +1,6 @@
 # Mon profil · spécification fonctionnelle
 
-Version 0.19 · 20 décembre 2026 · [Retour au sommaire](README.md) · Licence ou PPS en section à part, entre Santé et Mon matériel, résumée à droite ; sa ligne devient « Type et numéro ».
+Version 0.20 · 21 décembre 2026 · [Retour au sommaire](README.md) · Engagement et plus gros volume sur 12 mois dans Mon niveau ; temps disponible (deux durées max) dans Ma semaine.
 
 ## 1. Rôle
 
@@ -73,9 +73,11 @@ Site partagé en lecture seule : « Le profil n'est pas partagé. »
 | Moi | Activité hors sport | Sédentaire, Peu actif, Actif, Très actif | Nutrition | `profils.activite` |
 | Moi | Pointure | 30 à 55, demi-pointures | — | `profils.pointure` |
 | Mon niveau | Niveau (Débutant, Intermédiaire, Confirmé, Expert, chacun décrit ; remplace « Je cours depuis » le 17 nov. 2026), Distance moyenne par semaine, Plus longue séance récente | Tranches ([Préparation](module-preparation-specification.md), § 5.2) | Mon plan (IA) | `profil_entrainement` |
+| Mon niveau | Engagement | En douceur, Équilibré (par défaut, montré quand rien n'est choisi), Engagé, chacun décrit ([Préparation](module-preparation-specification.md), § 4.3) | — | `profil_entrainement.engagement` (évolution 069) |
+| Mon niveau | Plus gros volume sur 12 mois | Comme aujourd'hui, ou une tranche de la distance moyenne | — | `profil_entrainement.volume_max_tranche` (évolution 069) |
 | Mon niveau | Repère d'allure | VMA (8 à 30 km/h), temps sur 10 km ou sur semi, ou « Je ne sais pas » | Mon plan (IA) | `profil_entrainement` |
 | Mon niveau | Terrains d'entraînement, Niveau en renforcement | Listes | — | `profil_entrainement` |
-| Ma semaine | Course | Jours possibles, nombre de séances (0 à 7), jour de la sortie longue | Mon plan (IA) | `profil_entrainement` |
+| Ma semaine | Course | Jours possibles, nombre de séances (0 à 7), jour de la sortie longue ; Durée max d'une séance en semaine (45 min, 1 h, 1 h 30, Selon le plan) et Durée max de la sortie longue (1 h 30, 2 h, 3 h, 4 h, Selon le plan ; vide = Selon le plan, évolution 069) | Mon plan (IA) | `profil_entrainement` |
 | Ma semaine | Renforcement | Jours possibles, nombre de séances (0 à 7) | — | `profil_entrainement` |
 | Santé | FC max | 100 à 230 bpm | — | `profil_entrainement.fc_max` |
 | Santé | FC de repos | 30 à 120 bpm | — | `profils.fc_repos` |

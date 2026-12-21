@@ -27,6 +27,10 @@
     // Niveau (remplace « Je cours depuis ») : chaque choix a sa ligne (Préparation, § 5.0).
     niveau: [['debutant', 'Débutant', 'Tu cours depuis peu, jusqu\'à 10 km.'], ['intermediaire', 'Intermédiaire', 'Tu cours chaque semaine, jusqu\'au semi ou à un trail court.'],
       ['confirme', 'Confirmé', 'Marathon ou trails de plus de 40 km, entraînement suivi.'], ['expert', 'Expert', 'Entraînement structuré depuis des années, tu vises la performance.']],
+    // Engagement (Préparation, § 4.3, § 5.0 bis) : la quantité ; Équilibré par défaut.
+    engagement: [['douceur', 'En douceur', 'Moins de séances, une hausse lente.'], ['equilibre', 'Équilibré', 'Le plan qui suit ton niveau.'], ['engage', 'Engagé', 'Plus de temps de course, une hausse plus rapide.']],
+    // Plus gros volume par semaine sur 12 mois (moyenne d'au moins 4 semaines) : revenir plus vite à un volume déjà tenu.
+    volume_max_tranche: [['idem', 'Comme aujourd\'hui'], ['20-40', '20 à 40 km'], ['40-60', '40 à 60 km'], ['60-80', '60 à 80 km'], ['80+', 'Plus de 80 km']],
     volume_tranche: [['inconnu', 'Aucune idée'], ['0-20', '0 à 20 km'], ['20-40', '20 à 40 km'], ['40-60', '40 à 60 km'], ['60-80', '60 à 80 km'], ['80+', 'Plus de 80 km']],
     sortie_tranche: [['-1h', 'Moins de 01:00:00'], ['1h-1h30', '01:00:00 à 01:30:00'], ['1h30-2h', '01:30:00 à 02:00:00'], ['2-3h', '02:00:00 à 03:00:00'], ['3h+', 'Plus de 03:00:00']],
     terrain: [['plat', 'Pas de dénivelé'], ['cotes', 'Petites côtes (moins de 50 m de D+)'], ['vallonne', 'Vallonné (50 à 500 m de D+)'], ['montagne', 'Montagne (plus de 500 m de D+)']],
@@ -44,6 +48,10 @@
   const JOURS_LONGS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
   const joursDe = (pr, k) => (Array.isArray(pr && pr[k]) ? pr[k].map(Number) : []);
   const seances = n => n + (n > 1 ? ' séances' : ' séance');
+  // Temps disponible (Préparation, § 5.0 bis) : en minutes ; 0 (rangé vide) : « Selon le plan », le plan décide.
+  const DUREES_SEMAINE = [[45, '45 min'], [60, '1 h'], [90, '1 h 30'], [0, 'Selon le plan']];
+  const DUREES_LONGUE = [[90, '1 h 30'], [120, '2 h'], [180, '3 h'], [240, '4 h'], [0, 'Selon le plan']];
+  const libDuree = (l, v) => ((l.find(x => x[0] === Number(v || 0)) || [])[1] || null);
   const listeJours = l => l.map(n => JOURS_COURTS[n - 1].toLowerCase()).join(', ');
 
   // Repère d'allure : complet s'il est « je ne sais pas », ou si la valeur de son type est là.
@@ -52,7 +60,8 @@
     pr.allure_type === '5km' ? '5 km en ' + enTemps(pr.temps_5km_s) : pr.allure_type === '10km' ? '10 km en ' + enTemps(pr.temps_10km_s) : pr.allure_type === 'marathon' ? 'Marathon en ' + enTemps(pr.temps_marathon_s) : 'Semi en ' + enTemps(pr.temps_semi_s));
   // Ma semaine : course complète avec au moins un jour et un nombre de séances ; renforcement, facultatif.
   const resumeCourse = pr => (!joursDe(pr, 'jours_course').length || !pr.nb_sorties ? null :
-    listeJours(joursDe(pr, 'jours_course')) + ' · ' + seances(pr.nb_sorties) + (pr.jour_long ? ', longue le ' + JOURS_LONGS[pr.jour_long - 1] : ''));
+    listeJours(joursDe(pr, 'jours_course')) + ' · ' + seances(pr.nb_sorties) + (pr.jour_long ? ', longue le ' + JOURS_LONGS[pr.jour_long - 1] : '') +
+    (Number(pr.duree_max_semaine_min) > 0 ? ' · ' + libDuree(DUREES_SEMAINE, pr.duree_max_semaine_min) : '') + (Number(pr.duree_max_longue_min) > 0 ? ' · sortie longue ' + libDuree(DUREES_LONGUE, pr.duree_max_longue_min) : ''));
   const resumeRenfo = pr => (!pr.nb_renfo ? (pr.nb_renfo === 0 ? 'Aucune' : null) : (joursDe(pr, 'jours_renfo').length ? listeJours(joursDe(pr, 'jours_renfo')) + ' · ' : '') + seances(pr.nb_renfo));
 
   // Licence ou PPS : « PPS n° P1234567 », « Licence n° 1234567 », le type seul sans numéro ; « Aucun » ou rien : « — ».
@@ -80,8 +89,10 @@
       ['pointure', 'Pointure', m => unite('pointure', m.pointure), false, 'nombre']]],
     ['niveau', 'Mon niveau', [
       ['niveau', 'Niveau', (m, e) => libelleDe('niveau', e.niveau), true, 'choix'],
+      ['engagement', 'Engagement', (m, e) => libelleDe('engagement', e.engagement || 'equilibre'), false, 'choix'],
       ['volume_tranche', 'Distance moyenne par semaine', (m, e) => libelleDe('volume_tranche', e.volume_tranche), true, 'choix'],
       ['sortie_tranche', 'Plus longue séance récente', (m, e) => libelleDe('sortie_tranche', e.sortie_tranche), true, 'choix'],
+      ['volume_max_tranche', 'Plus gros volume sur 12 mois', (m, e) => libelleDe('volume_max_tranche', e.volume_max_tranche), false, 'choix'],
       ['allure', 'Repère d\'allure', (m, e) => resumeAllure(e), true, 'allure'],
       ['terrain', 'Terrains d\'entraînement', (m, e) => (libelleDe('terrain', e.terrain) || '').replace(/ \(.*\)$/, '') || null, false, 'choix'],
       ['renfo_niveau', 'Niveau en renforcement', (m, e) => libelleDe('renfo_niveau', e.renfo_niveau), false, 'choix']]],
@@ -270,8 +281,9 @@
     // séances, un chiffre de 0 à 7. Gardés dans la feuille ; « Enregistrer » (en bas) les range.
     function semaine(brouillon) {
       versQuestion();
-      const p0 = e(), b = brouillon || { jc: joursDe(p0, 'jours_course'), jr: joursDe(p0, 'jours_renfo'), jl: p0.jour_long || null, ns: p0.nb_sorties, nr: p0.nb_renfo };
-      const sig = x => JSON.stringify([x.jc, x.jr, x.jl, x.ns == null ? null : String(x.ns), x.nr == null ? null : String(x.nr)]);
+      const p0 = e(), b = brouillon || { jc: joursDe(p0, 'jours_course'), jr: joursDe(p0, 'jours_renfo'), jl: p0.jour_long || null, ns: p0.nb_sorties, nr: p0.nb_renfo,
+        ds: Number(p0.duree_max_semaine_min) || 0, dl: Number(p0.duree_max_longue_min) || 0 };
+      const sig = x => JSON.stringify([x.jc, x.jr, x.jl, x.ns == null ? null : String(x.ns), x.nr == null ? null : String(x.nr), x.ds, x.dl]);
       if (!brouillon) semaineDepart = sig(b);
       // Quitter (croix, « ‹ », Échap) après un changement : la question « Fermer sans enregistrer ».
       semaineChangee = () => { lire(); return sig(b) !== semaineDepart; };
@@ -283,26 +295,31 @@
         section('Course',
           q('Jours possibles', JOURS_COURTS.map((j, i) => pastille('data-jc', i + 1, b.jc.includes(i + 1), j)).join('')) +
           chiffre('nb_sorties', 'Séances maximum par semaine', b.ns) +
-          q('Sortie longue', (b.jc.length ? b.jc.map(n => pastille('data-long', n, b.jl === n, JOURS_COURTS[n - 1])).join('') : '') + pastille('data-long', 0, !b.jl, 'Peu importe'))) +
+          q('Sortie longue', (b.jc.length ? b.jc.map(n => pastille('data-long', n, b.jl === n, JOURS_COURTS[n - 1])).join('') : '') + pastille('data-long', 0, !b.jl, 'Peu importe')) +
+          q('Durée max d\'une séance en semaine', DUREES_SEMAINE.map(([v, l]) => pastille('data-ds', v, b.ds === v, l)).join('')) +
+          q('Durée max de la sortie longue', DUREES_LONGUE.map(([v, l]) => pastille('data-dl', v, b.dl === v, l)).join(''))) +
         section('Renforcement',
           q('Jours possibles', JOURS_COURTS.map((j, i) => pastille('data-jr', i + 1, b.jr.includes(i + 1), j)).join('')) +
           chiffre('nb_renfo', 'Séances maximum par semaine', b.nr)) +
         '<div class="ps-pied"><button type="button" class="mrt-btn is-principal" data-enregistrer>Enregistrer</button></div>';
       const bascule = (l, n) => (l.includes(n) ? l.filter(x => x !== n) : l.concat([n]).sort((a, c) => a - c));
       const lire = () => corps.querySelectorAll('.ps-chiffre input').forEach(x => { const t = x.value.trim(); b[x.name === 'nb_sorties' ? 'ns' : 'nr'] = t === '' ? null : t; });
-      corps.querySelectorAll('button[data-jc], button[data-jr], button[data-long]').forEach(btn => btn.addEventListener('click', () => {
+      corps.querySelectorAll('button[data-jc], button[data-jr], button[data-long], button[data-ds], button[data-dl]').forEach(btn => btn.addEventListener('click', () => {
         lire();
         const d = btn.dataset;
         if (d.jc) { b.jc = bascule(b.jc, Number(d.jc)); if (b.jl && !b.jc.includes(b.jl)) b.jl = null; }
         if (d.jr) b.jr = bascule(b.jr, Number(d.jr));
         if (d.long) b.jl = Number(d.long) || null;
+        if (d.ds != null) b.ds = Number(d.ds);
+        if (d.dl != null) b.dl = Number(d.dl);
         semaine(b);
       }));
       corps.querySelector('[data-enregistrer]').addEventListener('click', () => {
         lire();
         if ([b.ns, b.nr].some(t => t !== null && !/^[0-7]$/.test(t))) { msg().textContent = 'Un chiffre de 0 à 7.'; return; }
         msg().textContent = '';
-        garder('entrainement', { jours_course: b.jc, jours_renfo: b.jr, jour_long: b.jl, nb_sorties: b.ns === null ? null : Number(b.ns), nb_renfo: b.nr === null ? null : Number(b.nr) });
+        garder('entrainement', { jours_course: b.jc, jours_renfo: b.jr, jour_long: b.jl, nb_sorties: b.ns === null ? null : Number(b.ns), nb_renfo: b.nr === null ? null : Number(b.nr),
+          duree_max_semaine_min: b.ds || null, duree_max_longue_min: b.dl || null });
       });
     }
     // Repère d'allure : son type, puis sa valeur (« Je ne sais pas » : enregistré aussitôt).
@@ -501,5 +518,5 @@
 
   // Pour le parcours de Mon plan (plan-parcours.js) : les mêmes échelles, résumés, contrôles et enregistrements.
   window.mrtProfil = { page, feuille, EXPRESS, expressFait, manquants, tousManquants, duPalmares, ECHELLES, libelleDe, choixTexte, ranger, lireEntrainement, faiteDe,
-    resumeAllure, resumeCourse, allureFaite, secondes, enTemps, nombre, virgule, CHAMP_TEMPS, NOM_TEMPS, BORNES_TEMPS, repereDe, JOURS_COURTS, JOURS_LONGS, joursDe };
+    resumeAllure, resumeCourse, allureFaite, DUREES_SEMAINE, DUREES_LONGUE, libDuree, secondes, enTemps, nombre, virgule, CHAMP_TEMPS, NOM_TEMPS, BORNES_TEMPS, repereDe, JOURS_COURTS, JOURS_LONGS, joursDe };
 })();

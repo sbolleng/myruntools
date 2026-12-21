@@ -358,6 +358,8 @@ module.exports = {
       /Ajouter une activité/, /Supprimer cette activité/, /^Activité$/, // « activité » : seulement pour l'import (Mes stats) et « Activité hors sport » /^Renfo$/, /^Réc\.$/, /^à noter$/, /course principale/, /^Ajouter$/,
       // Mon profil repensé (13 déc. 2026) : la section s'appelle « Strava », ses actions rares sont au menu « Plus ».
       /^Connexions$/, /^Export Strava$/,
+      // Mon plan, n° 41 (21 déc. 2026) : But (Finir, Viser un temps), Engagement, Selon le plan.
+      /Objectif chrono/, /Niveau d'engagement/, /\bIllimitée?\b/,
       // Flèches : dessinées (mrtIcone), jamais tapées.
       /[→←↑▲↻]/];
     const textes = p => p.evaluate(() => {

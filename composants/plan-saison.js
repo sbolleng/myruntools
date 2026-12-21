@@ -39,20 +39,27 @@
     affutage: 'Moins de kilomètres, le même rythme : on arrive frais le jour J.',
     entretien: 'Garder ton niveau : surtout de l\'endurance facile, et une séance de qualité pour garder l\'intensité.' };
   const km = v => String(Math.round(v * 10) / 10).replace('.', ',') + ' km';
+  // En trail, la sortie longue est une durée (§ 4.3) : « 2 h 45 », « 50 min ».
+  const hMin = m => { m = Math.round(m); return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '') : m + ' min'; };
+  const mesure = (plan, v) => (plan.duree ? hMin(v) : km(v));
   const jourMois = l => { const d = parse(l); return (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + MOIS[d.getMonth()]; };
   // Les semaines de la préparation de l'Objectif visé, du début au jour J : la phase, la sortie longue prévue (trajectoire, § 4.1 :
   // celle d'aujourd'hui pour les semaines à venir, celle du début pour les semaines passées) et la sortie longue faite
   // (la plus longue séance de course à pied faite de la semaine, ou une course courue).
   function semainesDuPlan(ctx, sx, lundi) {
     const maintenant = P.trajectoire(ctx, sx), debut = sx.premier < lundi ? P.trajectoire(ctx, sx, sx.premier) : maintenant;
-    const kmDe = s => (s && s.type === 'run' ? Number(P.reel(s).distance_km) || 0 : 0);
-    return { depart: debut, semaines: sx.semaines.map((w, i) => {
+    const duree = !!maintenant.trail, pr = ctx.profil || {};
+    // Trail : la sortie longue prévue et faite en minutes (une course à sa durée estimée, son km-effort à la vitesse d'endurance).
+    const kmDe = duree ? (s => (s && s.type === 'run' ? (Number(P.reel(s).duree_s) || 0) / 60 : 0)) : (s => (s && s.type === 'run' ? Number(P.reel(s).distance_km) || 0 : 0));
+    const courseDe = c => (duree ? P.dureeEffort(c, pr) : Number(c.distance) || 0);
+    return { depart: debut, duree, semaines: sx.semaines.map((w, i) => {
       const t = (w.lundi >= lundi ? maintenant : debut).semaines.get(w.lundi) || {};
       const fin = addDays(w.lundi, 6), dansSem = d => d && d >= w.lundi && d <= fin;
       const faite = w.lundi > lundi ? null : Math.max(0, ...(ctx.seances || []).filter(s => s.faite && dansSem(s.date)).map(kmDe),
-        ...(ctx.courses || []).filter(c => c.etat === 'courue' && dansSem(c.date)).map(c => Number(c.distance) || 0));
+        ...(ctx.courses || []).filter(c => c.etat === 'courue' && dansSem(c.date)).map(courseDe));
       const cs = (ctx.courses || []).filter(c => c.date && dansSem(c.date) && (c.statut === 'confirmee' || c.etat === 'courue') && (c.id === sx.course.id || roleDe(c)));
-      return { n: i + 1, lundi: w.lundi, phase: t.phase || w.phase, prevue: t.sortieLongue || 0, dplus: t.dplus || 0, faite, courses: cs };
+      const prevue = !duree ? t.sortieLongue || 0 : t.slMin || (t.course && t.sortieLongue ? Math.round(courseDe(cs.find(c => c.id !== sx.course.id) || { distance: t.sortieLongue, dplus: t.dplus })) : 0);
+      return { n: i + 1, lundi: w.lundi, phase: t.phase || w.phase, prevue, km: t.sortieLongue || 0, dplus: t.dplus || 0, faite, courses: cs };
     }) };
   }
   // (32) Le fil du plan en une phrase : d'où l'on part, la sortie longue visée et sa semaine, puis l'affûtage.
@@ -65,8 +72,8 @@
     const fin = aff ? ', puis ' + (aff > 1 ? aff + ' semaines plus légères' : 'une semaine plus légère') + ' pour arriver frais' : '';
     if (!pic) return '';
     const fini = s => s.replace(/\.*$/, '.'); // « 30 nov. » en fin de phrase : un seul point
-    if (pic.lundi < lundi) return fini('Sortie longue visée (' + km(pic.prevue) + ') : semaine du ' + jourMois(pic.lundi) + (aff ? '. Place à l\'affûtage' + fin.replace(', puis', ' :') : ''));
-    return fini((sx.premier < lundi ? 'Tu es parti de ' : 'Tu pars de ') + km(plan.depart.sl0) + ' en sortie longue ; objectif ' + km(pic.prevue) + ' la semaine du ' + jourMois(pic.lundi) + fin);
+    if (pic.lundi < lundi) return fini('Sortie longue visée (' + mesure(plan, pic.prevue) + ') : semaine du ' + jourMois(pic.lundi) + (aff ? '. Place à l\'affûtage' + fin.replace(', puis', ' :') : ''));
+    return fini((sx.premier < lundi ? 'Tu es parti de ' : 'Tu pars de ') + (plan.duree ? hMin(plan.depart.sl0Min) : km(plan.depart.sl0)) + ' en sortie longue ; objectif ' + mesure(plan, pic.prevue) + ' la semaine du ' + jourMois(pic.lundi) + fin);
   }
   // (3, 33) Le graphique de la sortie longue : une barre par semaine, prévue en contour, faite en plein, à la couleur de sa phase ;
   // la semaine en cours repérée ; un toucher montre le détail de la semaine (34).
@@ -74,12 +81,12 @@
     const ws = plan.semaines, max = Math.max(1, ...ws.map(w => Math.max(w.prevue, w.faite || 0)));
     const pc = v => Math.round(v / max * 100);
     const cols = ws.map(w => {
-      const lib = 'Semaine du ' + jourMois(w.lundi) + ' · ' + NOM_PHASE[w.phase] + ' · sortie longue prévue ' + (w.prevue ? km(w.prevue) : 'aucune') + (w.faite != null ? ', faite ' + (w.faite ? km(w.faite) : 'aucune') : '');
+      const lib = 'Semaine du ' + jourMois(w.lundi) + ' · ' + NOM_PHASE[w.phase] + ' · sortie longue prévue ' + (w.prevue ? mesure(plan, w.prevue) : 'aucune') + (w.faite != null ? ', faite ' + (w.faite ? mesure(plan, w.faite) : 'aucune') : '');
       return '<button type="button" class="ps-g-col ph-' + w.phase + (w.lundi === lundi ? ' is-courante' : '') + (w.lundi === choisie ? ' is-choisie' : '') + (w.lundi < lundi ? ' is-passee' : '') + '" data-semaine="' + w.lundi + '" aria-label="' + esc(lib) + '" title="' + esc(lib) + '">' +
         '<span class="ps-g-zone">' + (w.prevue ? '<span class="ps-g-prevue" style="height:' + pc(w.prevue) + '%"></span>' : '') + (w.faite ? '<span class="ps-g-faite" style="height:' + pc(w.faite) + '%"></span>' : '') + '</span>' +
         '<span class="ps-g-rep">' + w.courses.map(c => '<span class="ps-g-c r-' + (roleDe(c) || 'objectif') + '" title="' + esc(c.course) + '">' + window.mrtIcone.repere + '</span>').join('') + '</span></button>';
     }).join('');
-    return '<section class="ps-graphe"><div class="ps-g-tete"><h3 class="ps-libelle">Sortie longue</h3><span class="ps-g-max">' + km(max) + '</span></div>' +
+    return '<section class="ps-graphe"><div class="ps-g-tete"><h3 class="ps-libelle">Sortie longue</h3><span class="ps-g-max">' + mesure(plan, max) + '</span></div>' +
       '<div class="ps-g-cols">' + cols + '</div>' +
       '<div class="ps-g-bornes"><span>' + jourMois(ws[0].lundi) + '</span><span>' + (fin || 'Jour J') + '</span></div>' +
       '<p class="ps-g-legende"><span class="ps-g-l-faite"></span>faite <span class="ps-g-l-prevue"></span>prévue</p></section>';
@@ -88,10 +95,11 @@
   function detailHtml(plan, l, lundi) {
     const w = plan.semaines.find(x => x.lundi === l) || plan.semaines[0];
     const autre = w.courses.find(c => roleDe(c) === 'preparatoire' || roleDe(c) === 'plaisir');
-    const sl = w.prevue ? 'prévue ' + km(w.prevue) + (w.dplus ? ' (' + w.dplus + ' m D+)' : '') : 'pas de sortie longue prévue';
+    const sl = !w.prevue ? 'pas de sortie longue prévue' : plan.duree ? 'prévue ' + hMin(w.prevue) + ' (environ ' + km(w.km) + (w.dplus ? ', ' + w.dplus + ' m D+' : '') + ')'
+      : 'prévue ' + km(w.prevue) + (w.dplus ? ' (' + w.dplus + ' m D+)' : '');
     return '<div class="ps-detail" aria-live="polite"><p class="ps-detail-t">Semaine ' + w.n + ' · du ' + jourMois(w.lundi) + ' · <span class="ps-detail-ph ph-' + w.phase + '">' + NOM_PHASE[w.phase] + '</span>' + (w.lundi === lundi ? ' · cette semaine' : '') + '</p>' +
       (RAISON[w.phase] ? '<p class="ps-detail-r">' + RAISON[w.phase] + '</p>' : '') +
-      '<p class="ps-detail-sl">Sortie longue : ' + sl + (w.faite != null ? ' · faite ' + (w.faite ? km(w.faite) : 'aucune') : '') + (autre ? ' · ' + esc(autre.course) + ' en tient lieu' : '') + '</p>' +
+      '<p class="ps-detail-sl">Sortie longue : ' + sl + (w.faite != null ? ' · faite ' + (w.faite ? mesure(plan, w.faite) : 'aucune') : '') + (autre ? ' · ' + esc(autre.course) + ' en tient lieu' : '') + '</p>' +
       '<a class="mrt-lien" href="calendrier.html#semaines=' + w.lundi + '">Voir la semaine' + window.mrtIcone.droite + '</a></div>';
   }
 

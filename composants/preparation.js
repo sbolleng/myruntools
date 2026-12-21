@@ -277,8 +277,6 @@
   const plafondSL = c => PLAFOND_SL[c && c.format] || 240;
   // D+ maximal d'une sortie selon le terrain du profil (sans terrain : pas de plafond).
   const PLAFOND_DPLUS = { plat: 0, cotes: 50, vallonne: 500, montagne: Infinity };
-  // Part de la sortie longue dans le volume de la semaine, selon le nombre de sorties.
-  const partSL = n => (!n || n <= 3 ? 0.5 : n === 4 ? 0.4 : 1 / 3);
   // Milieu des tranches déclarées dans le profil (borne basse pour la dernière) : volume en km, plus longue sortie en minutes.
   // La déclaration fixe le départ ; les séances faites ne peuvent que le relever (§ 4.1).
   const V0_TRANCHE = { inconnu: 10, '0-20': 10, '20-40': 30, '40-60': 50, '60-80': 70, '80+': 80 };
@@ -328,17 +326,110 @@
     const sl0Fait = Math.max(0, ...faites.filter(s => s.date >= addDays(depart, -30)).map(kmDe), ...courues);
     const v0Fait = faites.filter(s => s.date >= addDays(depart, -28)).reduce((t, s) => t + kmDe(s), 0) / 4;
     const slDecl = SL0_TRANCHE[pr.sortie_tranche] ? bas05(SL0_TRANCHE[pr.sortie_tranche] / 60 * vitesseEndurance(pr)) : 0, v0Decl = V0_TRANCHE[pr.volume_tranche] || 0;
+    // En durée (trail, § 4.3) : la plus longue séance des 30 jours (minutes), les courses à leur durée estimée, la tranche déclarée.
+    const minDe = s => (s && s.type === 'run' ? (Number(reel(s).duree_s) || 0) / 60 : 0);
+    const sl0MinFait = Math.max(0, ...faites.filter(s => s.date >= addDays(depart, -30)).map(minDe),
+      ...(ctx.courses || []).filter(c => c.etat === 'courue' && c.date && c.date < depart && c.date >= addDays(depart, -30)).map(c => dureeEffort(c, pr)));
     // Le plus haut de la déclaration et du mesuré ; sans l'une ni l'autre : 1 h à la vitesse d'endurance, 10 km.
-    return { sl0: Math.max(sl0Fait, slDecl) || bas05(vitesseEndurance(pr)), v0: Math.max(v0Fait, v0Decl) || 10 };
+    return { sl0: Math.max(sl0Fait, slDecl) || bas05(vitesseEndurance(pr)), v0: Math.max(v0Fait, v0Decl) || 10, sl0Min: Math.floor(Math.max(sl0MinFait, SL0_TRANCHE[pr.sortie_tranche] || 0)) || 60 };
   }
   // Trajectoire du maintien (§ 2.1) : sortie longue jusqu'à la visée de la distance d'entretien (110 % au plus de la plus longue des
-  // 4 semaines d'avant), puis stable avec l'alternance ; volume tiré de la sortie longue, jamais sous 70 % de V₀ ; Allègement à 70 %.
+  // 4 semaines d'avant), puis stable avec l'alternance ; volume tiré des séances (§ 4.3), jamais sous 70 % de V₀ ; Allègement à 70 %.
   const PLANCHER_V0 = 0.7;
-  // Trois quarts : la sortie longue fait au plus 75 % du volume de sa semaine ; chaque autre sortie dure au moins 30 min, 20 min pour un débutant (§ 4.1).
-  const SL_MAX = 0.75, sortieMin = pr => ((pr && pr.niveau) === 'debutant' ? 20 : 30);
-  function auMoins(vol, sl, pr) {
-    const autres = (((pr && pr.nb_sorties) || 3) - 1) * sortieMin(pr) / 60 * vitesseEndurance(pr);
-    return Math.max(vol, Math.ceil(Math.max(sl / SL_MAX, sl + autres) * 2 - 1e-9) / 2);
+  // ----- Une semaine bâtie à partir des séances (§ 4.3) -----
+  // Durées d'une séance selon le niveau (minutes) : endurance (minimum, départ, maximum) et minimum d'une séance de qualité.
+  const DUREES = { debutant: { min: 20, depart: 30, max: 45, qualite: 30 }, intermediaire: { min: 30, depart: 40, max: 60, qualite: 40 },
+    confirme: { min: 40, depart: 45, max: 75, qualite: 45 }, expert: { min: 45, depart: 50, max: 90, qualite: 50 } };
+  const dureesDe = pr => DUREES[pr && pr.niveau] || DUREES.intermediaire;
+  const sortieMin = pr => dureesDe(pr).min;
+  // Engagement (Mon profil) : la quantité. hausse : borne d'une semaine de charge à l'autre ; retour : sous le plus gros volume des 12 mois ;
+  // depart : durée de départ des endurances (0 minimum, 1 départ, 2 départ + 10 min) ; garder : toutes les séances gardées à leur minimum.
+  const ENGAGEMENTS = { douceur: { hausse: 1.1, retour: 1.1, depart: 0, garder: false }, equilibre: { hausse: 1.1, retour: 1.2, depart: 1, garder: false },
+    engage: { hausse: 1.15, retour: 1.2, depart: 2, garder: true } };
+  // Le cran qui s'applique : En douceur pendant une blessure en cours ; Équilibré par défaut.
+  const engagementDe = pr => (pr && pr.blessure ? 'douceur' : pr && ENGAGEMENTS[pr.engagement] ? pr.engagement : 'equilibre');
+  // Règles du cran ; un Débutant Engagé garde la hausse et les qualités d'Équilibré (seule la durée de départ change).
+  function regleEngagement(pr) {
+    const e = engagementDe(pr);
+    if ((pr || {}).niveau === 'debutant' && e === 'engage') return Object.assign({}, ENGAGEMENTS.equilibre, { depart: 2, cle: e });
+    return Object.assign({ cle: e }, ENGAGEMENTS[e]);
+  }
+  // Séances de qualité d'une semaine (§ 4.2, § 4.3) : une avec 3 séances ou moins, pour un Débutant ou En douceur ; deux sinon ;
+  // Base : une (Expert ou Engagé : deux) ; Affûtage et Allègement : une.
+  function qualitesDe(pr, phase) {
+    pr = pr || {};
+    const e = regleEngagement(pr);
+    if (phase === 'affutage' || phase === 'deload' || phase === 'recuperation') return 1;
+    if (e.cle === 'douceur' || (pr.nb_sorties || 0) <= 3 || pr.niveau === 'debutant') return 1;
+    if (phase === 'base') return pr.niveau === 'expert' || e.cle === 'engage' ? 2 : 1;
+    return 2;
+  }
+  // Plus gros volume des 12 mois (milieu de la tranche ; « Comme aujourd'hui » : 0).
+  const volumeMaxDe = pr => V0_TRANCHE[(pr || {}).volume_max_tranche] || 0;
+  // Hausse bornée (§ 4.3) : volume au plus de la semaine de charge qui suit une semaine de volume v.
+  const borne = (pr, v) => { const e = regleEngagement(pr); return bas05(Math.max(e.hausse * v, Math.min(e.retour * v, volumeMaxDe(pr)))); };
+  const dispoSemaine = pr => Number((pr || {}).duree_max_semaine_min) || Infinity;
+  const dispoLongue = pr => Number((pr || {}).duree_max_longue_min) || Infinity;
+  // Trois quarts (§ 4.1) : la sortie longue fait au plus 75 % du volume de sa semaine.
+  const SL_MAX = 0.75, haut05 = x => Math.ceil(x * 2 - 1e-9) / 2;
+  // Une semaine de charge : la sortie longue (km), q qualités, les endurances ; k : rang de la semaine de charge ; cap : hausse bornée.
+  // Rend { volume, seances: { qualites, duree_qualite, endurances, duree_endurance, retirees } }.
+  function semaineDeCharge(pr, sl, q, k, cap, phase) {
+    pr = pr || {};
+    const D = dureesDe(pr), e = regleEngagement(pr), ve = vitesseEndurance(pr), n = Math.max(1, pr.nb_sorties || 3), dispo = dispoSemaine(pr);
+    const km = m => m / 60 * ve;
+    q = Math.max(0, Math.min(q, n - 1));
+    // Une qualité dure son travail (seuil ou côtes, § 4.2) plus 25 min d'échauffement et de retour au calme, au moins le minimum du niveau.
+    const dq = Math.min(dispo, Math.max(D.qualite, (phase === 'developpement' ? Math.min(35, 15 + 5 * (k - 1)) : 15) + 25));
+    const dep = e.depart === 0 ? D.min : e.depart === 1 ? D.depart : Math.min(D.max, D.depart + 10), dmin = Math.min(dispo, D.min);
+    let de = Math.max(dmin, Math.min(dispo, D.max, dep + 5 * (Math.max(1, k) - 1))), nE = n - 1 - q, retirees = 0;
+    const total = () => sl + km(q * dq + nE * de);
+    if (cap > 0 && total() > cap + 0.25) {
+      for (;;) {
+        if (nE > 0) {
+          const possible = (cap - sl - km(q * dq)) / ve * 60 / nE;
+          if (possible >= dmin) { de = Math.min(de, Math.floor(possible)); break; }
+          if (e.garder) { de = dmin; break; }
+          nE--; retirees++;
+        } else if (q > 1 && !e.garder) q--;
+        else break;
+      }
+    }
+    // Trois quarts : une endurance retirée revient (à son minimum), puis les endurances s'allongent ; sinon le volume monte.
+    while (sl > SL_MAX * total() + 1e-9 && retirees > 0) { nE++; retirees--; de = Math.max(de, dmin); }
+    if (nE > 0 && sl > SL_MAX * total()) de = Math.min(Math.max(dispo === Infinity ? D.max : dispo, dmin), Math.max(de, Math.ceil((sl / SL_MAX - sl - km(q * dq)) / ve * 60 / nE)));
+    if (!nE) de = 0;
+    return { volume: Math.max(pres05(total()), haut05(sl / SL_MAX)), seances: { qualites: q, duree_qualite: dq, endurances: nE, duree_endurance: de, retirees } };
+  }
+  // Allègement (§ 4.3) : chaque séance de la semaine de charge d'avant à 70 % de sa durée, jamais sous son minimum ; si la semaine
+  // dépasse alors 77 % de la semaine de charge (70 %, à 10 % près), une endurance est retirée (puis une autre).
+  function semaineAllegee(pr, sl, ref) {
+    const D = dureesDe(pr), ve = vitesseEndurance(pr), dmin = Math.min(dispoSemaine(pr), D.min);
+    const r = (ref && ref.seances) || { qualites: 1, duree_qualite: D.qualite, endurances: 0, duree_endurance: 0 };
+    let nE = r.endurances, retirees = 0;
+    const de = nE ? Math.max(dmin, Math.floor(ALLEGEMENT * r.duree_endurance)) : 0;
+    const q = Math.min(1, r.qualites), dq = q ? Math.max(Math.min(dispoSemaine(pr), D.qualite), Math.floor(ALLEGEMENT * r.duree_qualite)) : 0;
+    const total = () => sl + (q * dq + nE * de) / 60 * ve, cible = ref && ref.volume ? ALLEGEMENT * ref.volume : Infinity;
+    while (nE > 0 && total() > 1.1 * cible && sl <= SL_MAX * (total() - de / 60 * ve) + 1e-9) { nE--; retirees++; }
+    return { volume: Math.max(pres05(total()), haut05(sl / SL_MAX)), seances: { qualites: q, duree_qualite: dq, endurances: nE, duree_endurance: nE ? de : 0, retirees } };
+  }
+  // Affûtage (§ 4.3) : autant de séances que la semaine de charge d'avant, chacune au moins à son minimum.
+  function semaineAffutee(pr, vol, sl, ref) {
+    const D = dureesDe(pr), ve = vitesseEndurance(pr), r = (ref && ref.seances) || { qualites: 1, endurances: Math.max(0, ((pr || {}).nb_sorties || 3) - 2) };
+    const nE = r.endurances + (sl > 0 ? 0 : 1) + Math.max(0, r.qualites - 1), dq = Math.min(dispoSemaine(pr), D.qualite), dmin = Math.min(dispoSemaine(pr), D.min);
+    const de = nE ? Math.max(dmin, Math.floor((vol - sl - dq / 60 * ve) / ve * 60 / nE)) : 0;
+    return { qualites: 1, duree_qualite: dq, endurances: nE, duree_endurance: de, retirees: 0 };
+  }
+  // Durée estimée d'une course (minutes) : son km-effort à la vitesse d'endurance.
+  const dureeEffort = (c, pr) => ((Number(c.distance) || 0) + (Number(c.dplus) || 0) / 100) / vitesseEndurance(pr) * 60;
+  const estTrail = c => String((c && c.format) || '').startsWith('trail');
+  // Temps disponible et sortie longue (§ 5.0 bis, n° Q9) : { conseille, limite } en minutes quand la durée déclarée empêche
+  // d'atteindre la sortie longue visée de la course ; null sinon.
+  function limiteDispo(pr, c) {
+    const L = dispoLongue(pr), R = Number(c && c.distance) || 0;
+    if (L === Infinity || !R) return null;
+    const conseille = Math.min(plafondSL(c), Math.floor(SL_PART * (estTrail(c) ? R + (Number(c.dplus) || 0) / 100 : R) / vitesseEndurance(pr) * 60));
+    return conseille > L ? { conseille, limite: L } : null;
   }
   function trajectoireMaintien(ctx, sx, auj) {
     const pr = ctx.profil || {}, depart = lundiDe(auj), { sl0, v0 } = departDe(ctx, depart), slPic = sx.cfg.sl;
@@ -346,33 +437,45 @@
     const out = new Map(), sls = [];
     let charge = null, k = 0;
     sx.semaines.filter(w => w.lundi >= depart).forEach(w => {
-      let sl, vol, qualite;
+      let sl, vol, qualite, comp;
       if (w.phase === 'entretien') {
+        k++;
         sl = Math.max(0, Math.min(slPic, bas05(HAUSSE * Math.max(sl0, ...sls.slice(-4)))));
         if (charge && !charge.course && charge.sortieLongue >= slPic) sl = Math.min(sl, bas05(ALTERNANCE * slPic));
-        vol = auMoins(Math.max(Math.min(pres05(sl / partSL(pr.nb_sorties)), bas05(HAUSSE * (charge ? charge.volume : v0))), bas05(PLANCHER_V0 * v0)), sl, pr);
-        qualite = 1; k++;
+        const s = semaineDeCharge(pr, sl, qualitesDe(pr, 'entretien'), k, borne(pr, charge ? charge.volume : v0), 'entretien');
+        vol = Math.max(s.volume, bas05(PLANCHER_V0 * v0)); comp = s.seances; qualite = 1;
       } else {
         const ref = charge || { volume: v0, sortieLongue: sl0 };
-        sl = bas05(ALLEGEMENT * ref.sortieLongue); vol = auMoins(bas05(ALLEGEMENT * ref.volume), sl, pr); qualite = 0;
+        sl = bas05(ALLEGEMENT * ref.sortieLongue);
+        const s = semaineAllegee(pr, sl, ref); vol = s.volume; comp = s.seances; qualite = 0;
       }
       const cs = courseDe(w.lundi);
       if (cs) sl = Number(cs.distance) || sl;
-      out.set(w.lundi, { lundi: w.lundi, phase: w.phase, volume: vol, sortieLongue: sl, dplus: cs ? Number(cs.dplus) || 0 : 0, qualite, charge: k, maintien: sx.maintien, course: cs ? (roleDe(cs) || 'course') : null });
+      out.set(w.lundi, { lundi: w.lundi, phase: w.phase, volume: vol, sortieLongue: sl, dplus: cs ? Number(cs.dplus) || 0 : 0, qualite, charge: k, maintien: sx.maintien, course: cs ? (roleDe(cs) || 'course') : null, seances: comp });
       sls.push(sl);
-      if (w.phase === 'entretien') charge = { volume: vol, sortieLongue: sl, course: !!cs };
+      if (w.phase === 'entretien') charge = { volume: vol, sortieLongue: sl, course: !!cs, seances: comp };
     });
-    return { slPic, plafondMin: sx.cfg.plafond, densite: 0, reference: null, depart, sl0, v0, semaines: out, maintien: sx.maintien };
+    return { slPic, plafondMin: Math.min(sx.cfg.plafond, dispoLongue(pr)), densite: 0, reference: null, depart, sl0, v0, semaines: out, maintien: sx.maintien };
   }
 
   function trajectoire(ctx, sx, aujourdhui) {
     if (sx && sx.maintien) return trajectoireMaintien(ctx, sx, aujourdhui || iso(new Date()));
-    const pr = ctx.profil || {}, auj = aujourdhui || iso(new Date()), depart = lundiDe(auj);
+    const pr = ctx.profil || {}, auj = aujourdhui || iso(new Date()), depart = lundiDe(auj), ve = vitesseEndurance(pr);
     const obj = sx.course, R = Number(obj.distance) || 0, densite = R > 0 ? (Number(obj.dplus) || 0) / R : 0;
-    const trail = String(obj.format || '').startsWith('trail');
-    const slPic = pres05(SL_PART * R), plafondMin = plafondSL(obj), plafondD = PLAFOND_DPLUS[pr.terrain] != null ? PLAFOND_DPLUS[pr.terrain] : Infinity;
-    // Les courses courues comptent comme des séances (leur distance).
-    const { sl0, v0 } = departDe(ctx, depart);
+    const trail = estTrail(obj), dispoL = dispoLongue(pr);
+    const plafondMin = Math.min(plafondSL(obj), dispoL), plafondD = PLAFOND_DPLUS[pr.terrain] != null ? PLAFOND_DPLUS[pr.terrain] : Infinity;
+    // Sortie longue visée : route, 80 % de la distance (km), plafonnée par le temps disponible ; trail, une durée (§ 4.3) :
+    // 80 % du km-effort à la vitesse d'endurance, sous le plafond du format et le temps disponible.
+    const slPicMin = trail ? Math.min(plafondMin, Math.floor(SL_PART * (R + (Number(obj.dplus) || 0) / 100) / ve * 60)) : null;
+    const slPicRoute = dispoL < Infinity ? Math.min(pres05(SL_PART * R), bas05(dispoL / 60 * ve)) : pres05(SL_PART * R);
+    // Les courses courues comptent comme des séances (leur distance ; en trail, leur durée estimée).
+    const { sl0, v0, sl0Min } = departDe(ctx, depart);
+    // Trail : distance estimée d'une sortie de m minutes avec le facteur de D+ f (km-effort ramené au terrain), et son D+.
+    const enTrail = (m, f) => {
+      const effort = m / 60 * ve; let d = effort / (1 + densite * f / 100), dp = Math.min(plafondD, d10(d * densite * f));
+      d = bas05(effort - dp / 100); return { sl: Math.max(0, d), dplus: dp };
+    };
+    const slPic = trail ? enTrail(slPicMin, 1).sl : slPicRoute;
     const fin = affutageFinal(sx);
     const phaseCalc = w => (w.phase === 'affutage' && !fin.has(w.lundi) ? 'deload' : w.phase);
     const ws = sx.semaines.filter(w => w.lundi >= depart);
@@ -381,27 +484,36 @@
     const devs = sx.semaines.filter(w => phaseCalc(w) === 'developpement').map(w => w.lundi), rangs = sx.semaines.filter(w => ['base', 'developpement'].includes(phaseCalc(w))).map(w => w.lundi);
     // Une course de la semaine (autre que l'Objectif) tient lieu de sortie longue : sa distance, son D+.
     const courseDe = l => ctx.courses.find(c => c.statut === 'confirmee' && c.etat === 'a_venir' && c.date && lundiDe(c.date) === l && c.id !== obj.id);
-    const out = new Map(), sls = [];   // sls : sorties longues des semaines calculées, dans l'ordre
-    let charge = null;                 // dernière semaine de charge : { volume, sortieLongue, facteur }
+    const out = new Map(), sls = [];   // sls : sorties longues des semaines calculées, dans l'ordre (km ; minutes en trail)
+    let charge = null;                 // dernière semaine de charge : { volume, sortieLongue, slMin, facteur, seances }
     // Volume réel d'une semaine passée (référence d'affûtage quand elle précède le départ).
     const volumeFait = l => (ctx.seances || []).filter(s => s.faite && lundiDe(s.date) === l).reduce((t, s) => t + kmDe(s), 0);
     const premierAff = sx.semaines.find(w => fin.has(w.lundi));
     let reference = null;
     ws.forEach(w => {
-      const ph = phaseCalc(w), avant = sls.slice(-4), M = Math.max(sl0, ...avant);
-      let sl, vol, facteur, qualite;
+      const ph = phaseCalc(w), j = charges.indexOf(w.lundi) + 1, rang = Math.max(1, rangs.indexOf(w.lundi) + 1);
+      const pic = trail ? slPicMin : slPic, s0 = trail ? sl0Min : sl0, arr = trail ? (x => Math.floor(x + 1e-9)) : bas05;
+      const M = Math.max(s0, ...sls.slice(-4));
+      let slx, vol, facteur, qualite, comp;   // slx : sortie longue (km ; minutes en trail)
       if (ph === 'base' || ph === 'developpement') {
-        const j = charges.indexOf(w.lundi) + 1, lin = sl0 + (slPic - sl0) * j / K;
-        sl = Math.max(0, Math.min(slPic, bas05(HAUSSE * M), bas05(lin)));
+        slx = Math.max(0, Math.min(pic, arr(HAUSSE * M), arr(s0 + (pic - s0) * j / K)));
         // Sortie longue visée atteinte la semaine de charge d'avant : une semaine sur deux à 80 % (alternance).
-        if (charge && !charge.course && charge.sortieLongue >= slPic) sl = Math.min(sl, bas05(ALTERNANCE * slPic));
-        facteur = 0.5 + 0.5 * j / K;
-        vol = auMoins(Math.min(pres05(sl / partSL(pr.nb_sorties)), bas05(HAUSSE * (charge ? charge.volume : v0))), sl, pr);
-        qualite = 1; // Base : une séance courte (côtes courtes ou fartlek), d'intensité modérée
+        if (charge && !charge.course && charge.slx >= pic) slx = Math.min(slx, arr(ALTERNANCE * pic));
+        facteur = 0.5 + 0.5 * j / K; qualite = 1; // Base : une séance courte (côtes courtes ou fartlek), d'intensité modérée
       } else if (ph === 'deload') {
-        const ref = charge || { volume: v0, sortieLongue: sl0, facteur: 0.5 };
-        sl = bas05(ALLEGEMENT * ref.sortieLongue); vol = auMoins(bas05(ALLEGEMENT * ref.volume), sl, pr); facteur = ref.facteur; qualite = 0;
+        const ref = charge || { slx: s0, facteur: 0.5 };
+        slx = arr(ALLEGEMENT * ref.slx); facteur = ref.facteur; qualite = 0;
       } else { // affûtage de fin de préparation
+        // La moitié de la sortie longue visée, ou de la dernière de charge si la visée n'a pas été atteinte.
+        slx = w.lundi === lundiDe(sx.jourJ) ? 0 : arr(0.5 * Math.min(pic, charge ? charge.slx : pic)); facteur = 1; qualite = 1;
+      }
+      let sl, dplus;
+      if (trail) ({ sl, dplus } = enTrail(slx, facteur)); else { sl = slx; dplus = Math.min(plafondD, d10(sl * densite * facteur)); }
+      if (ph === 'base' || ph === 'developpement') {
+        const s = semaineDeCharge(pr, sl, qualitesDe(pr, ph), rang, borne(pr, charge ? charge.volume : v0), ph); vol = s.volume; comp = s.seances;
+      } else if (ph === 'deload') {
+        const s = semaineAllegee(pr, sl, charge); vol = s.volume; comp = s.seances;
+      } else {
         if (reference == null) {
           const k = sx.semaines.indexOf(premierAff), prec = sx.semaines.slice(Math.max(0, k - 3), k).map(x => (out.has(x.lundi) ? out.get(x.lundi).volume : volumeFait(x.lundi)));
           reference = prec.length ? prec.reduce((a, b) => a + b, 0) / prec.length : v0;
@@ -409,18 +521,18 @@
         const derniere = w.lundi === lundiDe(sx.jourJ);
         // Semaine du jour J : arrondi au 0,5 km supérieur, pour rester à 40 % au moins de la référence.
         vol = derniere ? Math.ceil(AFFUTAGE[1] * reference * 2 - 1e-9) / 2 : bas05(AFFUTAGE[0] * reference);
-        sl = derniere ? 0 : bas05(0.5 * slPic); facteur = 1; qualite = 1;
+        comp = semaineAffutee(pr, vol, sl, charge);
       }
-      let dplus = Math.min(plafondD, d10(sl * densite * facteur));
       const cs = courseDe(w.lundi);
       if (cs) { sl = Number(cs.distance) || sl; dplus = Number(cs.dplus) || 0; }
       const di = devs.indexOf(w.lundi);
       const x = { lundi: w.lundi, phase: ph, volume: vol, sortieLongue: sl, dplus, qualite, cotes: trail && ph === 'developpement', course: cs ? (roleDe(cs) || 'course') : null,
-        moitie: di < 0 ? null : di < devs.length / 2 ? 1 : 2, charge: Math.max(0, ...sx.semaines.filter(z => rangs.includes(z.lundi) && z.lundi <= w.lundi).map(z => rangs.indexOf(z.lundi) + 1)) };
-      out.set(w.lundi, x); sls.push(sl);
-      if (ph === 'base' || ph === 'developpement') charge = { volume: vol, sortieLongue: sl, facteur, course: !!cs };
+        moitie: di < 0 ? null : di < devs.length / 2 ? 1 : 2, charge: Math.max(0, ...sx.semaines.filter(z => rangs.includes(z.lundi) && z.lundi <= w.lundi).map(z => rangs.indexOf(z.lundi) + 1)), seances: comp };
+      if (trail && !cs) x.slMin = slx;
+      out.set(w.lundi, x); sls.push(slx);
+      if (ph === 'base' || ph === 'developpement') charge = { volume: vol, sortieLongue: sl, slx, facteur, course: !!cs, seances: comp };
     });
-    return { slPic, plafondMin, densite, reference, depart, sl0, v0, semaines: out };
+    return { slPic, slPicMin, trail, plafondMin, densite, reference, depart, sl0, v0, sl0Min, semaines: out };
   }
 
   // Repères d'un jour : allégé (avant une Préparatoire), repos (veille d'une Plaisir), récupération (après une course).
@@ -677,12 +789,34 @@
   const champCommentaire = x => '<label class="cal-champ"><span>Commentaire</span><textarea class="mrt-champ" name="commentaire" aria-label="Commentaire" maxlength="300" rows="2" placeholder="ex. genou sensible, pas disponible jeudi">' + esc(x.commentaire || '') + '</textarea><small class="cal-compteur">' + (x.commentaire || '').length + '/300</small></label>';
   // Réalisé d'une séance faite : durée, distance, dénivelé (le prévu en repère), l'allure calculée, fréquence cardiaque moyenne et maximale
   // (repliée derrière « + Fréquence cardiaque » dans la feuille, sauf si elle est déjà remplie).
+  // Test de 6 min (§ 4.4) : la distance courue (m) ; elle donne la VMA (distance ÷ 100), rangée dans Mon profil.
+  const estTest = x => !!(window.mrtSeancesIA && window.mrtSeancesIA.estTest && window.mrtSeancesIA.estTest(x));
+  const champTest = x => (estTest(x) ? '<label class="cal-champ cal-test"><span>Distance en 6 min (m)</span><input class="mrt-champ" name="test_m" inputmode="numeric" placeholder="ex. 1 420" value="' + esc(x.test_m != null ? x.test_m : '') + '"></label>' : '');
+  // { erreur } ou les champs à envoyer ({ test_m } ; rien hors d'un test, ou champ vide sur une séance qui n'en avait pas).
+  function lireTest(f, s) {
+    if (!f.test_m) return {};
+    const v = f.test_m.value.replace(/\s/g, ''), n = v === '' ? null : Number(v);
+    if (n !== null && !(Number.isInteger(n) && n >= 600 && n <= 3000)) return { erreur: 'La distance en 6 min doit être comprise entre 600 et 3 000 m.' };
+    return n !== null || (s && s.test_m != null) ? { test_m: n } : {};
+  }
+  // Après l'enregistrement : la VMA dans Mon profil (repère d'allure « VMA »), et le message.
+  // La ligne du profil est relue (la page, le Calendrier par exemple, ne l'a pas toujours).
+  async function rangerTest(ctx, m) {
+    if (!m) return;
+    const sb = window.mrtSupabase, vma = Math.round(m / 10) / 10, { data } = await sb.from('profil_entrainement').select('*').limit(1);
+    const ligne = Object.assign({}, (data && data[0]) || ctx.profil || {}, { allure_type: 'vma', vma, maj: new Date().toISOString() });
+    delete ligne.utilisateur;
+    const { error } = await sb.from('profil_entrainement').upsert(ligne);
+    if (error) return void console.warn(error);
+    ctx.profil = Object.assign({}, ctx.profil, { allure_type: 'vma', vma });
+    window.mrtConfirmer({ texte: 'VMA de ' + String(vma).replace('.', ',') + ' km/h enregistrée dans Mon profil.', action: 'Fermer', seul: true });
+  }
   function realiseHtml(x, replier) {
     const fcRemplie = x.fc_moyenne != null || x.fc_max != null;
     return '<div class="cal-champs3"><label class="cal-champ"><span>Durée</span><input class="mrt-champ" name="duree_reelle" ' + window.mrtFormat.ATTR_DUREE.replace(/placeholder="[^"]*"/, 'placeholder="' + (x.duree_s != null ? window.mrtFormat.duree(x.duree_s) : '00:00:00') + '"') + ' value="' + esc(x.duree_reelle_s != null ? window.mrtFormat.duree(x.duree_reelle_s) : '') + '"></label>' +
     '<label class="cal-champ cal-seul-course"><span>Distance (km)</span><input class="mrt-champ" name="distance_reelle" inputmode="decimal" placeholder="' + esc(x.distance_km != null ? String(x.distance_km).replace('.', ',') : '') + '" value="' + esc(x.distance_reelle_km != null ? String(x.distance_reelle_km).replace('.', ',') : '') + '"></label>' +
     '<label class="cal-champ cal-seul-course cal-seul-dplus"><span>D+ (m)</span><input class="mrt-champ" name="denivele_reel" inputmode="numeric" placeholder="' + esc(x.denivele_m != null ? x.denivele_m : '') + '" value="' + esc(x.denivele_reel_m != null ? x.denivele_reel_m : '') + '"></label></div>' +
-    '<p class="cal-allure" aria-live="polite"></p>' +
+    '<p class="cal-allure" aria-live="polite"></p>' + champTest(x) +
     (replier ? '<button type="button" class="mrt-lien cal-fc-ouvrir" data-fc' + (fcRemplie ? ' hidden' : '') + '>' + window.mrtIcone.plus + 'Fréquence cardiaque</button>' : '') +
     '<div class="cal-champs2 cal-fc"' + (replier && !fcRemplie ? ' hidden' : '') + '><label class="cal-champ"><span>FC moyenne (bpm)</span><input class="mrt-champ" name="fc_moyenne" inputmode="numeric" value="' + esc(x.fc_moyenne != null ? x.fc_moyenne : '') + '"></label>' +
     '<label class="cal-champ"><span>FC max (bpm)</span><input class="mrt-champ" name="fc_max" inputmode="numeric" value="' + esc(x.fc_max != null ? x.fc_max : '') + '"></label></div>';
@@ -830,16 +964,19 @@
       if (!sansDist && denivR !== null && !(Number.isInteger(denivR) && denivR >= 1 && denivR < 10000)) return void (m.textContent = 'Le dénivelé réalisé doit être un nombre de mètres entre 1 et 9 999.');
       if ([fcM, fcX].some(x => x !== null && !(Number.isInteger(x) && x >= 30 && x <= 250))) return void (m.textContent = 'La fréquence cardiaque doit être comprise entre 30 et 250 battements par minute.');
       if (fcM !== null && fcX !== null && fcM > fcX) return void (m.textContent = 'La FC moyenne ne peut pas dépasser la FC max.');
+      const test = lireTest(f, s);
+      if (test.erreur) return void (m.textContent = test.erreur);
       const brut = { duree_reelle_s: dureeR, distance_reelle_km: !sansDist && distR !== null ? Math.round(distR * 10) / 10 : null, denivele_reel_m: sansDist || sansDenivele(s.type) ? null : denivR, fc_moyenne: fcM, fc_max: fcX }, reelChamps = {};
       Object.keys(brut).forEach(k => { if (brut[k] !== null || s[k] != null) reelChamps[k] = brut[k]; });
       realiseSaisi(s, reelChamps);
-      const champs = Object.assign(lire(), reelChamps);
+      const champs = Object.assign(lire(), reelChamps, test);
       if (!champs.ressenti) return void (m.textContent = 'Note ton effort perçu pour enregistrer la séance faite.');
       const jf = f.querySelector('[data-groupe="jour_fait"] [aria-pressed="true"]');
       if (jf && jf.dataset.val !== s.date) Object.assign(champs, { date: jf.dataset.val, date_prevue: datePrevue(s, jf.dataset.val) });
       const { error } = await window.mrtSupabase.from('seances').update(champs).eq('id', s.id);
       if (error) { const m = voile.querySelector('.cal-msg'); m.textContent = error.code === 'PGRST204' || /column/i.test(String(error.message || '')) ? 'Enregistrement impossible : la base n\'est pas à jour (une évolution SQL reste à passer).' : 'Enregistrement impossible pour l\'instant.'; m.scrollIntoView({ block: 'nearest' }); console.warn(error); return; }
       range = true;
+      if (test.test_m && test.test_m !== s.test_m) await rangerTest(ctx, test.test_m);
       if (ctx.actualiser) await ctx.actualiser();
       // L'effort est noté : l'IA analyse la séance, dans cette même feuille (animation d'attente, puis le texte).
       if (analysable(s, champs)) analyseDans(voile, ctx, Object.assign({}, s, champs), fermer); else fermer();
@@ -1171,6 +1308,8 @@
         if ([fcM, fcX].some(x => x !== null && !(Number.isInteger(x) && x >= 30 && x <= 250))) return void (msg.textContent = 'La fréquence cardiaque doit être comprise entre 30 et 250 battements par minute.');
         if (fcM !== null && fcX !== null && fcM > fcX) return void (msg.textContent = 'La FC moyenne ne peut pas dépasser la FC max.');
       }
+      const test = faiteCochee ? lireTest(f, s) : {};
+      if (test.erreur) return void (msg.textContent = test.erreur);
       const reelChamps = {}, brut = { duree_reelle_s: faiteCochee ? dureeR : null, distance_reelle_km: faiteCochee && !sansDist && distR !== null ? Math.round(distR * 10) / 10 : null, denivele_reel_m: faiteCochee && !sansDist ? denivR : null, fc_moyenne: faiteCochee ? fcM : null, fc_max: faiteCochee ? fcX : null };
       Object.keys(brut).forEach(k => { if (brut[k] !== null || (s && s[k] != null)) reelChamps[k] = brut[k]; });
       realiseSaisi(s, reelChamps);
@@ -1180,12 +1319,13 @@
       const dMin = passee ? dureeR : duree, dKm = passee ? distR : distance, dDen = passee ? denivR : deniv;
       const champs = Object.assign({ date, type, libelle, duree_s: dMin, distance_km: sansDist || dKm === null ? null : Math.round(dKm * 10) / 10, intensite: passee && !avecIntensite(type) ? null : f.intensite.value || null }, retour(),
         // Le dénivelé n'est envoyé que s'il y en a un (ou s'il y en avait un) : la base peut ne pas avoir sa colonne (évolution 039).
-        !sansDist && dDen !== null ? { denivele_m: dDen } : (s && s.denivele_m != null ? { denivele_m: null } : {}), reelChamps, descChamps, degage ? { origine: 'saisie' } : {},
+        !sansDist && dDen !== null ? { denivele_m: dDen } : (s && s.denivele_m != null ? { denivele_m: null } : {}), reelChamps, test, descChamps, degage ? { origine: 'saisie' } : {},
         s ? { date_prevue: date === s.date ? (s.date_prevue || null) : datePrevue(s, date) } : {});
       const { error } = s ? await sb.from('seances').update(champs).eq('id', s.id)
         : await sb.from('seances').insert(Object.assign({ course: opts.course || null }, champs));
       if (error) return echec(error);
       v.fermer();
+      if (test.test_m && (!s || test.test_m !== s.test_m)) await rangerTest(ctx, test.test_m);
       if (s && date !== s.date) await conseiller(ctx, Object.assign({}, s, champs), s);
       await ctx.actualiser();
       // Séance faite avec son effort noté : l'IA l'analyse (feuille « Effort et sensations ») ; elle n'intervient jamais sur une séance à venir.
@@ -1308,6 +1448,6 @@
   }
 
   window.mrtPreparation = { traits, lisere, reel, allure, deplacable, NOMS, NOM_RENFO, AUTRES, sansDistance, sansDenivele, avecIntensite, nomsDuType, lireLibelle, MOIS, JOURS, PHASES, NOM_PHASE, TYPES, INTENSITES, nombre, fenetre, croix, pied, titreFenetre, iso, parse, addDays, lundiDe, jourCourt, dateCourte, longue, courte, esc, famille, lienCourse,
-    ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, sortieMin, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, rubrique, brancher, ouvrirPreparer, REGLAGES,
+    ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, sortieMin, DUREES, dureesDe, ENGAGEMENTS, engagementDe, regleEngagement, qualitesDe, borne, limiteDispo, estTrail, dureeEffort, V0_TRANCHE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, rubrique, brancher, ouvrirPreparer, REGLAGES,
     fenetreConseillee, minimumDe, texteAlerte, avisCourse, avisHtml, commentaireAvis, raisonAvis, sourcesHtml, suggestion, placeHtml, NIVEAUX };
 })();

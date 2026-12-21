@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.47 · 21 décembre 2026 · [Retour au sommaire](README.md) · Validé : semaine bâtie à partir des séances, but (Finir, Viser un temps), engagement (En douceur, Équilibré, Engagé), temps disponible, test de 6 min, sortie longue en durée en trail ; à construire.
+Version 3.48 · 21 décembre 2026 · [Retour au sommaire](README.md) · Construit : semaine bâtie à partir des séances, but pour tous les formats, engagement, temps disponible, test de 6 min, sortie longue en durée en trail ; résultats du § 10 fixés.
 
 ## 1. Rôle
 
@@ -240,7 +240,7 @@ L'**allure de course** (« allure spécifique ») est un détail du libellé (Se
 - jamais deux séances modérées ou intenses **deux jours de suite** ;
 - la réponse de l'IA donne, pour chaque Seuil, Fractionné ou Côtes, la **distance de travail** (`km_travail` : la somme des répétitions, sans échauffement ni récupération) : Seuil et côtes longues au plus 10 % du volume visé de la semaine, Fractionné et côtes courtes au plus 8 % (et 10 km), avec le plancher (3 km de seuil, 2 km de VMA).
 
-### 4.3 Une semaine bâtie à partir des séances (21 décembre 2026, validé, à construire)
+### 4.3 Une semaine bâtie à partir des séances (21 décembre 2026, construit)
 
 **Pourquoi.** La trajectoire (§ 4.1) part des kilomètres : un volume, une sortie longue, puis l'IA répartit le reste. Un coureur au volume récent bas reçoit des séances trop courtes (2 ou 3 km) ; les minimums de 30 et 20 min du § 4.1 n'y répondent qu'en partie. Les plans publiés partent des séances : chacune a une durée qui a un sens, et le volume de la semaine en est la somme. Une fois construit, ce paragraphe remplace deux règles du § 4.1 : « Volume d'une semaine de charge » (la part de la sortie longue) et « 30 min au moins par séance ». La sortie longue, l'allègement, l'affûtage, les trois quarts et les garde-fous restent.
 
@@ -281,8 +281,8 @@ Le Décrassage (20 à 30 min) n'entre pas dans ces règles.
 
 **Les autres semaines** :
 
-- **Allègement** : chaque séance de la semaine de charge d'avant passe à 70 % de sa durée. Une séance qui tomberait sous son minimum est retirée, comme au point 5.
-- **Affûtage** : la règle du § 4.1, et le nombre de séances est gardé (fréquence maintenue, § 3.2). Chaque séance reste au moins à son minimum.
+- **Allègement** : chaque séance de la semaine de charge d'avant passe à 70 % de sa durée, sans descendre sous son minimum. Une endurance n'est retirée que si la semaine dépasse encore 110 % de sa cible (70 % de la semaine de charge d'avant).
+- **Affûtage** : le nombre de séances est gardé (fréquence maintenue, § 3.2), chacune au moins à son minimum. La sortie longue y vaut 50 % du plus petit de la visée et de la dernière sortie longue de charge : elle ne dépasse jamais celle-ci.
 
 **Le temps disponible** (§ 5.0 bis) :
 
@@ -293,15 +293,16 @@ Le Décrassage (20 à 30 min) n'entre pas dans ces règles.
 **En trail, la sortie longue est une durée.** Cela vaut pour le Trail court, le Trail long et l'Ultra-trail. La sortie longue y est prévue et vérifiée en durée, avec son D+ ; sa distance n'est qu'une estimation (« environ 18 km »), car en trail l'allure dépend de la pente et du sol. Sur route, rien ne change : la sortie longue reste en km.
 
 - **SL₀** : la plus longue séance des 30 derniers jours, **en durée**. La déclaration (§ 4.1, milieu de la tranche) est déjà une durée.
-- **Sortie longue visée** : 80 % de la course en km-effort (distance + D+ ÷ 100), à la vitesse d'endurance du coureur. Elle reste sous le plafond du format et sous le temps disponible. Choix du module ; Koop raisonne en durée, à confronter. Exemple : un trail de 33 km et 1 189 m de D+ fait 44,9 km-effort ; 80 % font 35,9 km, soit 3 h 35 à 10 km/h, sous le plafond de 4 h.
+- **Sortie longue visée** : 80 % de la course en km-effort (distance + D+ ÷ 100), à la vitesse d'endurance du coureur. Elle reste sous le plafond du format et sous le temps disponible. Choix du module ; Koop raisonne en durée, à confronter. Exemple : un trail de 33 km et 1 189 m de D+ fait 44,9 km-effort ; 80 % font 35,9 km, soit 3 h 35 à 10 km/h : un Trail long les garde (plafond de 4 h), un Trail court s'arrête à 3 h.
 - **Progression** : les règles du § 4.1 (110 %, progression linéaire, alternance, allègement à 70 %) s'appliquent aux durées. Les durées s'arrondissent à la minute inférieure.
+- **Distance estimée** : le km-effort de la durée (durée × vitesse d'endurance), ramené au terrain : km-effort ÷ (1 + densité de D+ de la course × facteur du § 4.1 ÷ 100).
 - **D+** : la règle du § 4.1, sur la distance estimée.
 - **Garde-fous** : en trail, la sortie longue se compare en durée (− 15 % / + 5 % de la visée). Les 110 % de la plus longue séance des 30 jours d'avant se comptent aussi en durée.
 - **Envoi à l'IA** : « sortie longue : 2 h 15, 600 m D+ (environ 18 km) ».
 
 **L'IA reçoit** la semaine toute faite : pour chaque séance, son rôle (sortie longue, qualité, endurance) et sa durée. Les garde-fous vérifient les durées, en plus du volume. Une endurance plus courte que le minimum de son niveau est refusée ; le Décrassage fait exception.
 
-### 4.4 Test d'évaluation (21 décembre 2026, validé, à construire)
+### 4.4 Test d'évaluation (21 décembre 2026, construit)
 
 **Pourquoi.** Sans repère d'allure (« Je ne sais pas »), les allures se donnent à l'effort (§ 4.2). Le plan ne peut alors ni chiffrer le seuil ou la VMA, ni estimer un temps. Un test la première semaine donne ce repère.
 
@@ -318,6 +319,7 @@ Le Décrassage (20 à 30 min) n'entre pas dans ces règles.
   - Le profil a changé : le plan se met à jour (§ 6, « Mise à jour »), et les allures suivent.
 - **Test pas fait** : la revue suivante le propose encore une fois. Ensuite, plus rien : les allures restent à l'effort.
 - **Garde-fou** : au premier bloc, la semaine du test porte un seul « test de 6 min », de type Fractionné, sans séance modérée ou intense la veille.
+- **Envoi à l'IA** : la semaine du test porte « test » (le libellé et la consigne), qu'elle ait une trajectoire ou non (une semaine d'Entretien avant la préparation n'en a pas).
 
 ## 5. Page Mon plan
 
@@ -353,7 +355,7 @@ Un choix unique enregistre la réponse (dans Mon profil pour les questions du co
 | 4 | Tes blessures | **Points fragiles et blessures passées** (texte libre, 300 caractères au plus, facultatif : « tendinite d'Achille en 2024, genou droit sensible » ; l'IA prend des précautions) et **« Blessé en ce moment ? »** (pastilles Non, choisi d'office, et Oui) ; Oui ouvre « Quoi et où ? » (la blessure en cours : séances faciles seulement), obligatoire alors (« Décris la blessure, ou réponds « Non ». ») ; pas de date à saisir : celle du jour (gardée si la blessure ne change pas, modifiable dans Mon profil) ; « Continuer » |
 | 5 | Mon volume actuel | Distance moyenne par semaine et Plus longue séance récente, aujourd'hui, en pastilles (tranches du § 5.2) ; deux questions sur l'écran : pas de passage automatique, « Continuer » en bas à droite, grisé tant que les deux ne sont pas choisies (depuis le récapitulatif, il range et y ramène) |
 | 6 | Repère d'allure | VMA · 5 km · 10 km · Semi · Marathon · Je ne sais pas ; le champ (« h:mm:ss ») ; un résultat du Palmarès de moins de 12 mois sur ces distances, prérempli ; dessous : « Ton niveau d'aujourd'hui, pas un ancien record. » ; « Continuer » |
-| 6 bis | Ton but | Proposé pour tous les formats (§ 5.0 bis, à construire). Aujourd'hui : course sur route seulement (pas en trail : l'effort y prime sur l'allure). « **Finir** » (dessous : « Les allures de course suivent ton temps estimé. ») et « **Viser un temps** » : le champ (« h:mm:ss »), prérempli par le temps estimé (Riegel, d'après le repère d'allure), dessous en Texte discret « Estimé d'après 10 km en 00:45:30 : 01:40:12. » ; plus de 5 % plus rapide que l'estimé : « Temps ambitieux : les allures suivront ce temps. » (Texte discret, rien de bloqué) ; « Continuer ». Le temps visé sert à l'allure de course des séances (§ 4.2) |
+| 6 bis | Ton but | Proposé pour tous les formats, route et trail (§ 5.0 bis). « **Finir** » (dessous : « Arriver au bout, à ton rythme. ») et « **Viser un temps** » (dessous : « Tes allures suivent le temps que tu vises. ») : le champ (« h:mm:ss »), prérempli par le temps estimé (Riegel, d'après le repère d'allure ; en trail, sur le km-effort), dessous en Texte discret « Estimé d'après 10 km en 00:45:30 : 01:40:12. » ; plus de 5 % plus rapide que l'estimé : « Temps ambitieux : les allures suivront ce temps. » (Texte discret, rien de bloqué) ; « Continuer ». Le temps visé sert à l'allure de course des séances (§ 4.2) |
 | 7 | Ma semaine | L'écran de Mon profil, section Course seulement (« Séances maximum par semaine » : l'IA en propose au plus autant) (le renforcement viendra à l'étape « ajouter le renforcement ») ; « Continuer » à la place d'Annuler et Enregistrer ; moins de jours possibles que de séances : « Choisis au moins N jours. » ; au moins une séance |
 | 8 | Début | Une tuile par départ : « **Plan de 16 semaines** » (« Recommandée » en Accent pour la durée conseillée), dessous la date seule, « à partir du lun. 16 nov. 2026 », rien de plus ; un départ dès le lundi qui vient quand il allonge le plan (« Plan de 19 semaines », à partir du lun. 26 oct. 2026) ; course trop proche : ce seul départ, plus court ; un Objectif juste avant : le départ au lundi qui suit sa récupération ; « **Personnaliser** » (« Régler les phases semaine par semaine » : la fenêtre « Régler les phases », une fois le plan construit). Sous la durée minimum du format, à la suite de la date : « plan court, 12 semaines au minimum ». Toujours un lundi, jamais en cours de semaine |
 | 9 | Récapitulatif | Le nom de la course en titre, dessous « dim. 7 mars 2027 · 16 semaines · 45 km » ; une ligne par réponse (Niveau, Blessures, Volume, Repère d'allure, Ma semaine, Début), chacune ramène à son écran ; **« Construire mon plan »** ; Me maintenir en forme : « Me maintenir en forme » en titre, dessous « Courte · 5 à 10 km · à partir du lun. 21 déc. 2026 » (le lundi qui vient, ou celui de la semaine en cours si c'est aujourd'hui), la ligne Distance en tête ; Viser un temps : une ligne But (« 01:40:00 ») |
@@ -385,7 +387,7 @@ Les autres formats n'ont pas de minimum publié trouvé : pas de signal.
 
 **Rôle Objectif** : il ne se donne plus que dans Mon plan (parcours) ; la fiche d'une course ne le propose plus (un Objectif y est affiché, sans choix), Préparatoire et Plaisir y restent en attendant l'étape « ajouter une course préparatoire ».
 
-### 5.0 bis Questions ajoutées au parcours (21 décembre 2026, validé, à construire)
+### 5.0 bis Questions ajoutées au parcours (21 décembre 2026, construit)
 
 Un écran s'ajoute, 3 bis (l'engagement), et trois changent : 5 (une question de plus), 6 bis (pour tous les formats) et 7 (le temps disponible). Ce sont les écrans du parcours (P1 à P4, § 5.0) ; aucun style nouveau. Dans Mon profil, l'engagement et le plus gros volume s'ajoutent à Mon niveau, le temps disponible à Ma semaine ([Mon profil](module-profil-specification.md), à mettre à jour à la construction).
 
@@ -882,7 +884,7 @@ Irréversible : l'effort, les sensations, le réalisé et les analyses de l'IA p
 6. **Adaptation**. 6a **construit** (12 novembre 2026) : retour sur une séance, déplacer avec un conseil, détail dans les vues (§ 5.5), blessure en cours dans Mon profil, mention des données de santé ; évolution `034-retour-seance.sql`. 6b **construit** (12 novembre 2026) : réadaptation et historique (§ 6) ; évolution `035-motif-proposition.sql` ; fonction `proposer-seances` à recoller (motif, plafond hors réadaptation, consigne des retours).
 7. **Refonte de Mon plan, étape 1 : construire mon plan** (17 novembre 2026, construit) : parcours `composants/plan-parcours.js` (§ 5.0), niveau dans Mon profil, repère sur marathon, rôle Objectif donné dans Mon plan seulement, « Cap sur » le dernier Objectif ; évolution `038-construire-mon-plan.sql`. Étapes suivantes : la vue d'ensemble du plan, ajouter une course préparatoire, ajouter le renforcement.
 8. **Trajectoire du plan** (§ 4.1) **construit** (28 novembre 2026) : `trajectoire` dans `composants/preparation.js` (sans IA), envoyée avec chaque bloc et vérifiée par les garde-fous de `composants/seances-ia.js` ; l'IA rend aussi le D+ prévu de chaque séance (`denivele_m`, colonne existante) ; consigne de `proposer-seances` revue (**fonction à recoller** dans Supabase) ; message de « Régler les phases » ; sans évolution de la base. Contrôles : groupe `preparationTrajectoire`.
-9. **Semaine bâtie à partir des séances** (§ 4.3, § 4.4, § 5.0 bis ; n° 41, validé le 21 décembre 2026, à construire) : but pour tous les formats, engagement, temps disponible, plus gros volume sur 12 mois, test de 6 min, sortie longue en durée en trail ; évolution 069 ; fonction `proposer-seances` à recoller.
+9. **Semaine bâtie à partir des séances** (§ 4.3, § 4.4, § 5.0 bis ; n° 41, construit le 21 décembre 2026) : but pour tous les formats, engagement, temps disponible, plus gros volume sur 12 mois, test de 6 min, sortie longue en durée en trail ; évolution 069 ; fonction `proposer-seances` à recoller.
 
 ## 9. Questions ouvertes
 
@@ -939,25 +941,25 @@ Résultats attendus, trame :
 - Trail des Crêtes avancé au dim. 2 mai 2027 : alerte « Objectifs trop proches » (8 semaines) avec la suggestion de passer l'un en Préparatoire ; la seconde saison commence le lun. 8 mars, raccourcie.
 - Calendrier : le mardi 20 octobre sans fond (Entretien) ; le lun. 30 novembre en Base (préparation du Trail des Gorges), plus en affûtage de la Corrida de Noël.
 
-Résultats attendus, trajectoire (§ 4.1), préparation du Trail des Gorges (45 km, 2 100 m ; Base S1-S3, S5-S6 ; Allègement S4, S8, S12 ; Développement S7, S9-S11, S13-S14 ; Affûtage S15-S16), profil : 3 sorties, terrain Montagne ; séances faites : 15 km au plus, V₀ 30 km ; SL₀ 21,1 km (le semi couru le 4 octobre) :
+Résultats attendus, trajectoire (§ 4.1, § 4.3), préparation du Trail des Gorges passé sur route (format Marathon, pour une sortie longue en km ; 45 km, 2 100 m ; Base S1-S3, S5-S6 ; Allègement S4, S8, S12 ; Développement S7, S9-S11, S13-S14 ; Affûtage S15-S16), profil : 3 sorties, terrain Montagne ; séances faites : 15 km au plus, V₀ 30 km ; SL₀ 21,1 km (le semi couru le 4 octobre) :
 
 | Semaine | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Sortie longue (km) | 22 | 23,5 | 25 | 10 | 26,5 | 27,5 | 29 | 20 | 30,5 | 31,5 | 33 | 23 | 34,5 | 36 | 18 | — |
 | D+ (m) | 560 | 650 | 740 | 40 | 840 | 930 | 1 050 | 720 | 1 160 | 1 270 | 1 400 | 980 | 1 540 | 1 680 | 840 | — |
-| Volume (km) | 33 | 36 | 39,5 | 27,5 | 43 | 47 | 51,5 | 36 | 56,5 | 62 | 66 | 46 | 69 | 72 | 36 | 25 |
+| Volume (km) | 32,5 | 35 | 37 | 27,5 | 39 | 41 | 45 | 31 | 46,5 | 47,5 | 49 | 34 | 50,5 | 52 | 26 | 18,5 |
 
-- SLpic 36 km ; référence d'affûtage 62,3 km (46, 69, 72). Avec une course courue de 24 km le 11 octobre et aucune séance faite : SL₀ 24 km, sortie longue de 25 km en S1. S4 : la Corrida de Noël (10 km, 40 m) tient lieu de sortie longue.
-- 4 sorties, sans repère d'allure (8 km/h) : volumes 34 km (22 km + 3 × 4 km) puis 37 km. Garde-fou : une Endurance de 20 min refusée, un Décrassage de 20 min accepté ; débutant : une Endurance de 20 min acceptée, de 15 min refusée.
-- Trois quarts : même course courue de 24 km, aucune séance faite (V₀ 10 km) : volume de 33,5 km en S1 (25 km ÷ 0,75) ; hors affûtage, aucune sortie longue au-delà de 75 % de sa semaine. Garde-fous : à distance égale, la sortie longue retenue est celle qui porte le plus de D+.
+- Volume : la somme des séances (§ 4.3). SLpic 36 km ; référence d'affûtage 45,5 km. Avec une course courue de 24 km le 11 octobre et aucune séance faite : SL₀ 24 km, sortie longue de 25 km en S1. S4 : la Corrida de Noël (10 km, 40 m) tient lieu de sortie longue.
+- Durées minimales (§ 4.3) : Intermédiaire, une Endurance de 20 min refusée (« Endurance de 20 min, 30 min au moins »), un Décrassage de 20 min accepté ; Débutant, une Endurance de 20 min acceptée, de 15 min refusée.
+- Trois quarts : même course courue de 24 km, aucune séance faite (V₀ 10 km) : volume de 35,5 km en S1 (la sortie longue de 25 km et deux séances à leur minimum) ; hors affûtage, aucune sortie longue au-delà de 75 % de sa semaine. Garde-fous : à distance égale, la sortie longue retenue est celle qui porte le plus de D+.
 - SL₀ de 40 km (visée atteinte d'emblée) : sorties longues 36 · 28,5 · 36 · 10 · 28,5 · 36 · 28,5 · 19,5 · 36 · 28,5 · 36 · 25 · 28,5 · 36 · 18.
 - Trail du Lac (dim. 15 novembre) : une Endurance le lundi 16 refusée, un Décrassage accepté ; une « Sortie longue » le samedi 14 refusée.
 - Calendrier, vue Mois et export : la carte d'une séance avec D+ porte « 620 m D+ » devant son détail.
 - Terrain Vallonné : D+ plafonné à 500 m dès la semaine 2. Terrain Pas de dénivelé : D+ à 0 (sauf une course de la semaine, son propre D+), au moins une séance de côtes par semaine de développement reste demandée.
-- 4 sorties : volume = sortie longue / 0,4, borné à 110 % de la semaine de charge d'avant (S1 : 33 km, S2 : 36 km, comme pour 3 sorties).
 - S4 réglée à la main en Affûtage : calculée en Allègement (sortie longue : la Corrida), message dans « Régler les phases ».
-- Garde-fous, semaine S6 (47 km, sortie longue de 27,5 km et 930 m ; 26 km saisis le 6 décembre) : conforme, acceptée ; D+ de 300 m, 61,5 km, ou sortie longue de 30 km refusés ; sans séance modérée, refusée ; les 26 km en séance de l'IA du bloc (remplacée) ne comptent pas, une course courue de 26 km le 5 décembre compte. La semaine 16 à 25 km passe (la course Objectif ne dispense pas du contrôle), à 37 km elle est refusée (plus de 59 % de 62,3 km).
+- Garde-fous, semaine S6 (41 km, sortie longue de 27,5 km et 930 m ; 26 km saisis le 6 décembre) : conforme, acceptée ; D+ de 300 m, un volume sous les 41 km (« il faut 41 km »), ou une sortie longue au-delà de 110 % refusés ; sans séance modérée, refusée ; les 26 km en séance de l'IA du bloc (remplacée) ne comptent pas, une course courue de 26 km le 5 décembre compte. La semaine 16 à 25 km passe (la course Objectif ne dispense pas du contrôle), au-delà de 59 % de la référence d'affûtage elle est refusée.
 - Sortie longue de 36 km au-delà de 4 h à l'allure du coureur : acceptée plus courte, à 4 h.
+- En trail (format d'origine, 3 séances, 8 km/h) : visée de 240 min (plafond du Trail long ; 80 % du km-effort feraient 396 min) ; SL₀ 158 min (le semi couru, à sa durée estimée) ; sorties longues 165 · 172 · 180 · course · 187 · 195 · 202 · 141 · 210 · 217 · 225 · 157 · 232 · 240 · 120 min ; S6 : 195 min, environ 19 km et 660 m, semaine de 32,5 km. Garde-fou : une sortie plus longue que l'estimation en km acceptée ; 156 min refusés (« il faut 195 min (- 15 % à + 5 %) »).
 
 Résultats attendus, vue d'ensemble (§ 5.1, depuis le 19 nov. 2026 ; ils remplacent ceux de la page d'avant ci-dessous, gardés pour les règles) :
 
@@ -1017,11 +1019,11 @@ Résultats attendus, construire mon plan (§ 5.0 ; jeu d'essai sans Objectif, pr
 
 - Écran 1 : « Une course ou un trail », seul choix ; ni retour ni croix.
 - Écran 2 : Confirmées (par défaut) : Trail du Lac, Corrida de Noël, Trail des Gorges, Trail des Crêtes, chacune avec date, distance et D+ ; Toutes : plus Trail des Cimes, Ultra du Plateau, Trail de la Forêt (« date à préciser » : sa fiche s'ouvre) et Trail des Sommets ; « Ajouter une course » en tête.
-- Trail des Gorges choisi : écran 3, quatre niveaux décrits, la progression à 25 %. Écran 4 : « Points fragiles et blessures passées » et « Blessé en ce moment ? » (Non d'office), tout de suite affichés, sans choix d'antécédents, sans date ; Oui sans texte : « Décris la blessure, ou réponds « Non ». » (le texte tapé reste) ; entorse de la cheville droite : blessure datée du 20 oct. 2026
+- Trail des Gorges choisi : écran 3, quatre niveaux décrits, la progression à 20 % ; puis l'écran 3 bis (engagement). Écran 4 : « Points fragiles et blessures passées » et « Blessé en ce moment ? » (Non d'office), tout de suite affichés, sans choix d'antécédents, sans date ; Oui sans texte : « Décris la blessure, ou réponds « Non ». » (le texte tapé reste) ; entorse de la cheville droite : blessure datée du 20 oct. 2026
 - Écran 5 : la suite dès que la distance et la plus longue sortie sont choisies. Écran 6 : Semi et 1:56:05 préremplis, « Palmarès · 4 oct. 2026 » ; marathon en 1:40:00 refusé (« Le temps sur marathon s'écrit 3:45:00 (entre 1:50:00 et 8:00:00). »), 3:45:00 accepté.
 - Écran 7 : section Course seulement ; mardi et jeudi pour 3 séances : « Choisis au moins 3 jours. »
 - Écran 8 : « Plan de 16 semaines » (Recommandée, à partir du lun. 16 nov. 2026), « Plan de 19 semaines » (à partir du lun. 26 oct. 2026), « Personnaliser ».
-- Écran 9 : « Trail des Gorges », « dim. 7 mars 2027 · 16 semaines · 45 km », six lignes ; une ligne ramène à sa question puis au récapitulatif (volume : sans « Continuer », 40 à 60 km rangé d'un toucher). « Construire mon plan » : Trail des Gorges Objectif et Confirmée, durée conseillée (vide) ; la page du plan ; l'IA appelée pour le premier bloc ; les réponses rangées dans Mon profil.
+- Écran 9 : « Trail des Gorges », « dim. 7 mars 2027 · 16 semaines · 45 km », sept lignes (But compris) ; une ligne ramène à sa question puis au récapitulatif (volume : sans « Continuer », 40 à 60 km rangé d'un toucher). « Construire mon plan » : Trail des Gorges Objectif et Confirmée, durée conseillée (vide) ; la page du plan ; l'IA appelée pour le premier bloc ; les réponses rangées dans Mon profil.
 - Trail des Crêtes avancé au 2 mai 2027, profil complet, « + Objectif » : la croix ; Crêtes choisi : « Attention : deux Objectifs se chevauchent », sans libellé ; carte « Objectif en cours · dim. 7 mars 2027 · Trail des Gorges · Mont-Clair · Trail long · 45 km · 2 100 m D+ », bouton « Garder l'Objectif en cours », « Trail des Crêtes devient Plaisir » ; carte « Nouvel Objectif · dim. 2 mai 2027 · Trail des Crêtes · Mont-Clair · Ultra-trail · 60 km · 3 500 m D+ », bouton « Remplacer l'Objectif en cours », « Trail des Gorges devient Plaisir » ; « Remplacer » mène au début (questions du profil sautées) ; « Garder » range le rôle Plaisir du Trail des Crêtes et ramène au plan.
 - Préparatoire pertinente avant le Trail des Gorges : un trail de 25 km le 31 janv. 2027 : Préparatoire ; 11 semaines avant, 35 km, sur route ou après l'Objectif : Plaisir.
 - Profil changé le 19 oct. 2026 à 12 h, après la proposition acceptée du 19 oct. à 10 h : le plan est mis à jour d'office à l'arrivée (réadaptation, de la semaine en cours) ; changé avant : aucun appel. Dans Mon profil, niveau passé à Expert : « Mon plan : il sera mis à jour avec ces réponses. »
@@ -1050,16 +1052,19 @@ Résultats attendus, construction des séances et maintien (§ 2.1, § 4.2 ; gro
 - Phases : sans Objectif, en maintien, des semaines Entretien et une semaine d'Allègement sur quatre ; après la récupération du dernier Objectif, l'Entretien reprend au lieu de « plus de phase ».
 - Garde-fous, semaine du 19 octobre (21 km visés, 3 sorties) : Seuil de 3 km de travail, une endurance, la sortie longue : acceptée ; un Fractionné en plus : « 2 séances modérées ou intenses, 1 au plus » ; Seuil de 3,5 km : « 3 km au plus (10 % de 21 km) » ; à 4 sorties, Seuil le mardi et Fractionné le mercredi : « deux séances modérées ou intenses de suite ». Plafonds : seuil 4 km pour 40 km, 3 km pour 20 km (plancher) ; fractionné 2,4 km pour 30 km, 10 km au plus.
 
-**Semaine bâtie à partir des séances, but, temps disponible, test** (§ 4.3, § 4.4, § 5.0 bis ; à construire ; les chiffres seront fixés à la construction, avec le calcul) :
+**Semaine bâtie à partir des séances, but, temps disponible, test** (§ 4.3, § 4.4, § 5.0 bis ; n° 41, construit) : Trail des Gorges passé sur route, Intermédiaire, 4 séances, 20 à 40 km, sortie longue de 1 h 30 à 2 h, 10 km en 00:45:30 ; chaque semaine : volume, sortie longue, qualités × durée, endurances × durée (les 4 premières) :
 
-- Semaine de charge, 3 séances, Intermédiaire : la sortie longue, une qualité d'au moins 40 min, une endurance de 40 min la première semaine, puis 45 min, et ainsi de suite jusqu'à 60 min ; le volume est leur somme.
-- Volume récent bas (déclaration « 0 à 20 km ») : l'endurance raccourcit jusqu'à 30 min, puis elle est retirée ; la semaine garde la sortie longue et une qualité, et la recommandation le dit. Aucune endurance sous 30 min (20 min pour un Débutant).
-- Plus gros volume sur 12 mois « 40 à 60 km », distance moyenne « 20 à 40 km », Équilibré : hausse jusqu'à 120 % tant que le volume reste sous 50 km, puis 110 % ; la sortie longue reste à 110 % de la plus longue séance des 30 jours d'avant.
-- Engagement : En douceur, endurances au minimum du niveau, une qualité, hausse de 110 % ; Engagé, endurances au départ + 10 min, deux qualités dès 4 séances, hausse de 115 %, volume récent bas : toutes les séances gardées à leur minimum ; Débutant Engagé : hausse et qualités d'Équilibré ; la sortie longue identique dans les trois crans. Blessure en cours : En douceur d'office, dit dans la recommandation. Saut de départ de plus de 20 % : la ligne Q11 au récapitulatif.
-- Temps disponible « Selon le plan » (par défaut) : maximum du niveau et plafond du format.
-- Allègement : chaque séance à 70 % de sa durée ; une séance sous son minimum est retirée. Affûtage : autant de séances que la semaine d'avant.
-- Durée max en semaine « 1 h » : aucune séance au-delà d'une heure, hors du jour de la sortie longue. Durée max de la sortie longue « 3 h », trail de 33 km et 1 189 m (3 h 35 visées à 10 km/h) : sortie longue de 3 h au plus, et la ligne Q9 au récapitulatif.
-- Trail : sortie longue en durée (« 2 h 15, 600 m D+, environ 18 km »), garde-fou en durée ; route : en km, sans changement.
-- But : l'écran 6 bis posé en trail comme sur route ; Finir : pas de blocs d'allure de course ; Viser un temps : le champ du temps visé, prérempli (Riegel ; en trail sur le km-effort : 03:43:36 d'après 10 km en 00:45:30 pour 33 km et 1 189 m). Un Objectif construit avant garde son but.
-- Repère « Je ne sais pas » : un « Fractionné : test de 6 min » la première semaine de charge du premier bloc ; « Distance en 6 min » de 1 420 m : « VMA de 14,2 km/h enregistrée dans Mon profil. », puis le plan mis à jour ; test pas fait : proposé encore une fois, à la revue suivante, puis plus rien.
+| Engagement | S1 | S2 | S3 | S4 (allègement) |
+|---|---|---|---|---|
+| En douceur | 33 km · 22 · 1 × 40 min · 1 × 30 min | 35,5 · 23,5 · 1 × 40 · 1 × 35 | 37,5 · 25 · 1 × 40 · 1 × 40 | 28,5 · 10 · 1 × 40 · 1 × 30 |
+| Équilibré | 34,5 · 22 · 1 × 40 · 1 × 40 | 37 · 23,5 · 1 × 40 · 1 × 45 | 39,5 · 25 · 1 × 40 · 1 × 50 | 29,5 · 10 · 1 × 40 · 1 × 35 |
+| Engagé | 39,5 · 22 · 2 × 40 · 1 × 30 | 45 · 23,5 · 2 × 40 · 1 × 55 | 47 · 25 · 2 × 40 · 1 × 60 | 30,5 · 10 · 1 × 40 · 1 × 42 |
+
+- La sortie longue est la même dans les trois crans. Blessure en cours : Engagé donne exactement En douceur. Débutant Engagé : les qualités d'Équilibré. Volume récent bas (0 à 20 km, moins d'1 h) : Engagé garde toutes ses séances.
+- Temps disponible 1 h et 2 h : aucune séance de semaine au-delà de 60 min, sortie longue de 19 km au plus (2 h à la vitesse d'endurance). Trail court de 33 km et 1 189 m, 2 h déclarées, 10 km/h : « Sortie longue limitée à 2 h par ton temps disponible (3 h conseillées). » ; « Selon le plan » : rien.
+- Parcours (Trail des Gorges, trail) : écran 3 bis, « En douceur · Moins de séances, une hausse lente. », « Équilibré · Recommandée · Le plan qui suit ton niveau. », « Engagé · Plus de temps de course, une hausse plus rapide. » ; écran 5 : « Continuer » grisé tant qu'une des trois réponses manque, plus gros volume pour 20 à 40 km : Comme aujourd'hui, 40 à 60 km, 60 à 80 km, Plus de 80 km ; écran 7 : les deux durées max, « Selon le plan » compris ; écran 6 bis en trail : Finir, Viser un temps, prérempli à 06:01:31 d'après un marathon en 03:45:00 (66 km-effort). Récapitulatif : « Intermédiaire · Engagé », « … · 1 h · sortie longue 3 h », « Viser un temps · 06:01:31 », « Sortie longue limitée à 3 h par ton temps disponible (4 h conseillées). » ; le temps visé rangé sur la course, les réponses dans Mon profil.
+- Saut de départ (0 à 20 km, moins d'1 h, Engagé) : « Semaine 1 : 2 h 30 de course, environ 1 h aujourd'hui. »
+- Mon profil, Mon niveau : « Engagement · Équilibré » (par défaut), « Plus gros volume sur 12 mois · — ».
+- Repère « Je ne sais pas » : la note « Un test de 6 min te sera proposé la première semaine. » ; au 20 octobre, le test la semaine du 19 octobre, envoyé à l'IA ; aucun test si blessure en cours, repère connu ou test déjà fait. Garde-fous : aucun test, ou deux, refusés ; une séance intense la veille refusée.
+- Fenêtre du test fait : « Distance en 6 min (m) » (absente d'une autre séance) ; 450 m refusés (« La distance en 6 min doit être comprise entre 600 et 3 000 m. ») ; 1 420 m : « VMA de 14,2 km/h enregistrée dans Mon profil. », repère d'allure VMA à 14,2.
 - Aucune séance d'un autre sport proposée.
