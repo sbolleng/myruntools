@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : trajectoire : départ déclaré (milieu de tranche), trois quarts, 30 min par sortie, 20 min pour un débutant (Préparation 3.45, Guide 0.8). Avant : MET des sports de Strava (Nutrition 1.67) ; Strava, tous les sports (n° 37).
+- Dernier lot : proposition à valider, semaine bâtie à partir des séances, but, temps disponible, test de 6 min, sortie longue en durée en trail (Préparation 3.46, n° 41). Avant : départ déclaré, trois quarts, 30 min par sortie (Préparation 3.45, Guide 0.8).
 - En suspens : codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : essais réels des n° 37 et 39 (n° 40 fait) ; FC et plan (n° 22).
+- Prochaine étape : validation du n° 41 (§ 9 de Préparation), puis construction ; essais réels des n° 37 et 39 ; FC et plan (n° 22).
