@@ -1,6 +1,6 @@
 // ===== Mon profil : tout ce qui décrit le coureur =====
 //
-// docs/module-profil-specification.md. Une liste en quatre sections (Moi, Mon niveau, Ma semaine, Santé), repliables sur la page ; chaque ligne
+// docs/module-profil-specification.md. Une liste en cinq sections (Moi, Mon niveau, Ma semaine, Santé, Licence ou PPS), repliables sur la page ; chaque ligne
 // ouvre sa question, un écran par question, enregistrée à chaque choix. Deux usages, une seule liste :
 //   mrtProfil.page(el, etat)          la page Mon plan (profil.html) : la liste dans la page, une question en feuille
 //   mrtProfil.feuille({ etat, surMaj }) la feuille « Mon profil » (Mon plan, Nutrition) : la liste et ses questions
@@ -31,7 +31,7 @@
     sortie_tranche: [['-1h', 'Moins de 01:00:00'], ['1h-1h30', '01:00:00 à 01:30:00'], ['1h30-2h', '01:30:00 à 02:00:00'], ['2-3h', '02:00:00 à 03:00:00'], ['3h+', 'Plus de 03:00:00']],
     terrain: [['plat', 'Pas de dénivelé'], ['cotes', 'Petites côtes (moins de 50 m de D+)'], ['vallonne', 'Vallonné (50 à 500 m de D+)'], ['montagne', 'Montagne (plus de 500 m de D+)']],
     renfo_niveau: [['debutant', 'Débutant'], ['intermediaire', 'Intermédiaire'], ['confirme', 'Confirmé'], ['expert', 'Expert']],
-    // Licence ou PPS (Santé) : le numéro est relu dans l'Inscription d'une course pas encore inscrite (Objectif, n° 76).
+    // Licence ou PPS (sa section) : le numéro est relu dans l'Inscription d'une course pas encore inscrite (Objectif, n° 76).
     licence_type: [['ffa', 'Licencié FFA'], ['pps', 'Passe PPS'], ['aucun', 'Aucun']],
     allure_type: [['vma', 'VMA'], ['5km', 'Temps sur 5 km'], ['10km', 'Temps sur 10 km'], ['semi', 'Temps sur semi-marathon'], ['marathon', 'Temps sur marathon'], ['inconnu', 'Je ne sais pas']]
   };
@@ -92,8 +92,10 @@
       ['fc_max', 'FC max', (m, e) => unite('fc_max', e.fc_max), false, 'nombre'],
       ['fc_repos', 'FC de repos', m => unite('fc_repos', m.fc_repos), false, 'nombre'],
       ['fragiles', 'Points fragiles et blessures passées', (m, e) => e.fragiles || null, false, 'texte'],
-      ['blessure', 'Blessure en cours', (m, e) => (e.blessure ? e.blessure + (e.blessure_debut ? ', depuis le ' + window.mrtFormat.date(e.blessure_debut, { annee: false }) : '') : null), false, 'blessure'],
-      ['licence', 'Licence ou PPS', (m, e) => resumeLicence(e), false, 'licence']]]
+      ['blessure', 'Blessure en cours', (m, e) => (e.blessure ? e.blessure + (e.blessure_debut ? ', depuis le ' + window.mrtFormat.date(e.blessure_debut, { annee: false }) : '') : null), false, 'blessure']]],
+    // Licence ou PPS : une section à part (n° 17), le résumé à droite ; la ligne « Type et numéro » (n° 16).
+    ['licence', 'Licence ou PPS', [
+      ['licence', 'Type et numéro', (m, e) => resumeLicence(e), false, 'licence']]]
   ];
   const LIGNES = SECTIONS.flatMap(s => s[2]);
   const ligneDe = cle => LIGNES.find(l => l[0] === cle);
@@ -130,7 +132,7 @@
 
   // La liste : un titre de section commun par section, le compte des obligatoires à droite ; chaque ligne ouvre sa question.
   // Sur la page (ouvert : l'état de chaque section), chaque section est repliable : le titre à chevron (mrt-chev) ouvre et ferme sa liste
-  // (details.mrt-deroule, en-tete.js) ; Santé, sans obligatoire, montre à droite s'il y a une blessure en cours. Dans la feuille, tout est déplié.
+  // (details.mrt-deroule, en-tete.js) ; Santé, sans obligatoire, montre à droite s'il y a une blessure en cours, Licence ou PPS son résumé. Dans la feuille, tout est déplié.
   const CHEVRON = '<svg class="mrt-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const sectionRepliable = (id, titre, droite, ouvert, corps) => '<section class="mrt-section mp-sec" id="' + id + '"><details class="mrt-deroule"' + (ouvert ? ' open' : '') + '>' +
     '<summary class="mrt-section-titre ps-section-t"><span class="mp-sec-t">' + CHEVRON + titre + '</span>' + droite + '</summary>' + corps + '</details></section>';
@@ -147,7 +149,8 @@
           (l[0] === 'allure' && sg ? suggestionHtml(sg) : '');
       }).join('') + '</div>';
       if (!ouvert) return '<section class="mrt-section" id="' + id + '"><h2 class="mrt-section-titre ps-section-t">' + titre + ' ' + compte + '</h2>' + lignes + '</section>';
-      const droite = compte || (id === 'sante' ? '<span class="mp-resume">' + (e.blessure ? 'Blessure en cours' : 'Aucune blessure en cours') + '</span>' : '');
+      const droite = compte || (id === 'sante' ? '<span class="mp-resume">' + (e.blessure ? 'Blessure en cours' : 'Aucune blessure en cours') + '</span>'
+        : id === 'licence' ? '<span class="mp-resume">' + esc(resumeLicence(e) || '—') + '</span>' : '');
       return sectionRepliable(id, titre, droite, ouvert[id], lignes);
     }).join('');
   }

@@ -331,7 +331,7 @@
     if (licence === undefined) return ['', ''];
     const t = licence.licence_type;
     if (t === 'aucun') return null;
-    if (t !== 'ffa' && t !== 'pps') return ['PPS', '<a class="mrt-lien pc-a-renseigner" href="profil.html#sante">À renseigner ›</a>'];
+    if (t !== 'ffa' && t !== 'pps') return ['PPS', '<a class="mrt-lien pc-a-renseigner" href="profil.html#licence">À renseigner ›</a>'];
     return [t === 'ffa' ? 'Licence' : 'PPS', '<span class="ob-val">' + esc(licence.licence_numero || '—') + '</span>'];
   }
   function ligneInscription(c, edition) {
