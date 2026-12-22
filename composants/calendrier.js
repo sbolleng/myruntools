@@ -92,6 +92,8 @@
   const totalSemaine = (ctx, lundi) => totalPeriode(ctx, lundi, addDays(lundi, 6), lundi > lundiDe(iso(new Date())));
   const totalMois = (ctx, m) => totalPeriode(ctx, m + '-01', iso(new Date(an(m), rang(m) + 1, 0)), m + '-01' > iso(new Date()));
   window.mrtTotalSemaine = totalSemaine;
+  // Fond de phase d'un jour : les jours de récupération en Récupération, les autres à la phase de leur semaine ; l'Entretien n'en a pas.
+  const fondDuJour = (ps, jour) => { const p = ps && P.phaseDuJour(ps, jour); return p && p !== 'entretien' ? p : null; };
   // Place d'une semaine dans le plan de saison : « Semaine 3 sur 16 · Base » (la phase dans sa couleur) ; hors saison, la phase seule
   // (Entretien, Récupération) ; rien après le dernier Objectif.
   function semaineDuPlan(ps, lundi) {
@@ -130,7 +132,7 @@
     const o = opts || {}, auj = iso(new Date()), cc = contenus(ctx), imp = !!o.impression, courses = visibles(ctx.courses, debut, fin, auj), ps = planSaison(ctx);
     let h = '<div class="cal-m2' + (imp ? ' is-imp' : '') + '"><div class="cal-m2-tete"><span></span>' + ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'].map(j => '<span class="cal-libelle">' + j + '</span>').join('') + '</div>';
     for (let l = lundiDe(debut); l <= fin; l = addDays(l, 7)) {
-      const x = phaseDe(ps, l), ph = o.phases && x && x.phase !== 'entretien' ? x.phase : null, d = parse(l);
+      const x = phaseDe(ps, l), ph = o.phases && x && x.phase !== 'entretien' ? x.phase : null, d = parse(l); // ph : le liseré de la semaine ; le fond, jour par jour
       const total = totalSemaine(ctx, l);
       h += '<div class="cal-m2-ligne' + (ph ? ' ph-' + ph : '') + (l === lundiDe(auj) && !imp ? ' is-courante' : '') + '" data-semaine="' + l + '"><div class="cal-m2-sem">' +
         (x && x.saison ? '<b class="cal-libelle">Sem. ' + x.n + '</b>' : '') + '<span class="cal-m2-lundi">' + (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + MOIS[d.getMonth()] + '</span>' +
@@ -141,6 +143,8 @@
         if (j === auj && !imp) cls.push('auj');
         if (jd.getDay() === 0 || jd.getDay() === 6) cls.push('we');
         if (o.mois != null && jd.getMonth() !== o.mois) cls.push('hors');
+        const pj = o.phases ? fondDuJour(ps, j) : null;
+        if (pj) cls.push('ph-' + pj);
         const cs = courses.filter(c => c.date === j), rdv = imp ? [] : cc.rdvDuJour(j), se = ctx.seances.filter(s => s.date === j && s.etat !== 'proposee');
         h += '<div class="' + cls.join(' ') + '" data-jour="' + j + '"><span class="cal-m2-num' + (j === auj && !imp ? ' auj' : '') + '">' + jd.getDate() + '</span>' +
           cs.map(c => courseV2(ctx, c, imp)).join('') + rdv.map(c => cc.rdvHtml(c, true)).join('') + se.map(s => carteV2(ctx, s, imp)).join('') +
@@ -199,7 +203,6 @@
       return h ? '<div class="cal-legende">' + h + '</div>' : '';
     };
     // Phase d'un jour : celle de sa semaine dans le plan de saison (spécification Préparation, § 4) ; l'Entretien n'a pas de fond.
-    const phaseDuJour = (ps, jour) => { const x = ps && phaseDe(ps, lundiDe(jour)); return x && x.phase !== 'entretien' ? x.phase : null; };
     const { rdvDuJour, rdvHtml, courseHtml, plusHtml, carteHtml } = contenus(ctx);
 
     // Les 12 mois en petit (spécification § 3.3) : l'onglet du mois, son total, les initiales des jours, puis une case par jour (lundi à dimanche) ;
@@ -215,7 +218,7 @@
           if (j < auj) cls.push('passe');
           if (j === auj) { cls.push('auj'); tip.push('aujourd\'hui'); }
           if (c) { cls.push(couleur(c)); tip.push(c.nom + ' · ' + (c.courue ? 'courue' : c.validee ? 'confirmée' : 'en option')); }
-          const ph = phaseDuJour(plans, j);
+          const ph = fondDuJour(plans, j);
           if (ph) { cls.push('ph-' + ph); tip.push(NOM_PHASE[ph]); }
           const se = ctx.seances.filter(x => x.date === j);
           se.forEach(x => tip.push(TYPES[x.type] + ' ' + x.libelle + (x.faite ? ' (faite)' : '')));
@@ -235,7 +238,7 @@
       const mois = Array.from({ length: nb }, (_, i) => new Date(an(depart), rang(depart) + i, 1));
       const debut = iso(mois[0]), fin = iso(new Date(an(depart), rang(depart) + nb, 0));
       const ensuite = visibles(ctx.courses, debut, '9999-12-31', auj), liste = ensuite.filter(c => c.date <= fin);
-      const plans = phases ? planSaison(ctx) : null; // fond de chaque jour : la phase de sa semaine dans le plan de saison
+      const plans = phases ? planSaison(ctx) : null; // fond de chaque jour : sa phase dans le plan de saison
       const taille = mobile.matches ? 3 : Math.min(6, nb);
       // Année (12 mois) : une mini-grille par mois, sans noms ni numéros (sauf aujourd'hui) ; les couleurs seules (plan : phase, séance : point, course : case pleine).
       let h = nb === 12 ? miniMois(mois, liste, plans, auj) : '';
@@ -254,7 +257,7 @@
             if (sj === 0) cls.push('dim');
             if (j === auj) { cls.push('auj'); tip.push('aujourd\'hui'); }
             if (c) { cls.push(couleur(c)); tip.push(c.nom + ' · ' + (c.courue ? 'courue' : c.validee ? 'confirmée' : 'en option')); }
-            const ph = phaseDuJour(plans, j);
+            const ph = fondDuJour(plans, j);
             if (ph) { cls.push('ph-' + ph); tip.push(NOM_PHASE[ph]); }
             // Séances du jour : leur type en toutes lettres (« Course à pied · Renforcement »), atténué et précédé de « ✓ » quand elles sont faites ; une course l'emporte sur la case.
             const se = ctx.seances.filter(x => x.date === j);
@@ -289,13 +292,13 @@
     // Titre : la place de la semaine dans le plan (« Semaine 3 sur 16 · Base »), puis ses dates ; le total de la semaine à droite.
     const titreSemaine = l => 'Semaine ' + window.mrtFormat.semaine(l, { annee: true });
     function semaineHtml(l, plans) {
-      const auj = iso(new Date()), ph = phaseDuJour(plans, l), courses = visibles(ctx.courses, l, addDays(l, 6), auj), ps = planSaison(ctx), place = (x => x && x.saison ? semaineDuPlan(ps, l) : '')(phaseDe(ps, l)), total = totalSemaine(ctx, l);
-      // Repères du plan sur la ligne du jour (allégé, repos, récupération), venus de la semaine de Mon plan (audit, lot 4a).
-      const reperes = j => [...new Set(P.reperesDuJour(ps, j).map(r => (r.type === 'allege' ? 'Allégé' : r.type === 'repos' ? 'Repos' : 'Récupération')))].map(t => '<span class="cal-v-rep">' + t + '</span>').join('');
+      const auj = iso(new Date()), courses = visibles(ctx.courses, l, addDays(l, 6), auj), ps = planSaison(ctx), place = (x => x && x.saison ? semaineDuPlan(ps, l) : '')(phaseDe(ps, l)), total = totalSemaine(ctx, l);
+      // Repères du plan sur la ligne du jour : allégé, repos (audit, lot 4a) ; la récupération, une fois par semaine, sous le titre (n° 35 ; audit n° 2, C22).
+      const reperes = j => [...new Set(P.reperesDuJour(ps, j).filter(r => r.type !== 'recup').map(r => (r.type === 'allege' ? 'Allégé' : 'Repos')))].map(t => '<span class="cal-v-rep">' + t + '</span>').join('');
       let h = '<section class="cal-s-semaine' + (l === lundiDe(auj) ? ' is-courante' : '') + '" data-semaine="' + l + '"><div class="cal-s-tete"><h3 class="cal-s-titre cal-libelle">' + (place ? place + '<small class="cal-s-dates">' + window.mrtFormat.semaine(l, { annee: true }).replace(/^du/, 'Du') + '</small>' : titreSemaine(l)) + '</h3>' +
-        (total ? '<span class="cal-total">' + total + '</span>' : '') + '</div><div class="cal-s-jours">';
+        (total ? '<span class="cal-total">' + total + '</span>' : '') + '</div>' + P.recupsDeSemaine(ps, l).map(r => '<p class="cal-s-recup">' + esc(P.phraseRecup(r)) + '</p>').join('') + '<div class="cal-s-jours">';
       for (let i = 0; i < 7; i++) {
-        const j = addDays(l, i), d = parse(j), cls = ['cal-s-ligne'];
+        const j = addDays(l, i), d = parse(j), cls = ['cal-s-ligne'], ph = fondDuJour(plans, j);
         if (j < auj) cls.push('passe');
         if (d.getDay() === 0 || d.getDay() === 6) cls.push('we');
         if (ph) cls.push('ph-' + ph);

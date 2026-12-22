@@ -122,17 +122,19 @@
     activites: activites => (activites || []).filter(a => a.pratique !== 'autre')
   };
 
-  // Calendrier : séances et semaines dont la phase a été modifiée à la main (évolution 009).
+  // Calendrier : séances, semaines dont la phase a été modifiée à la main (évolution 009) et profil d'entraînement (le jour de la
+  // sortie longue, le maintien) ; le profil n'est lu que par son propriétaire (null sur un site partagé, ou s'il est illisible).
   // Site partagé (qui n'est pas l'utilisateur connecté) : sans ce qui vient de Strava.
   window.mrtLirePlan = async function (qui) {
     const db = window.mrtSupabase;
-    const [seances, semaines, moi] = await Promise.all([
+    const [seances, semaines, moi, profil] = await Promise.all([
       db.from('seances').select('*').eq('utilisateur', qui).order('date'),
       db.from('plan_semaines').select('*').eq('utilisateur', qui),
-      window.mrtIdentifiant ? window.mrtIdentifiant() : null
+      window.mrtIdentifiant ? window.mrtIdentifiant() : null,
+      db.from('profil_entrainement').select('*').eq('utilisateur', qui)
     ]);
     for (const x of [seances, semaines]) if (x.error) throw x.error;
-    return { seances: moi && qui !== moi ? sansStrava(seances.data) : seances.data, semaines: semaines.data };
+    return { seances: moi && qui !== moi ? sansStrava(seances.data) : seances.data, semaines: semaines.data, profil: (!profil.error && profil.data && profil.data[0]) || null };
   };
 
   // Nom affiché : « Course · Parcours », ou la course seule.
@@ -238,7 +240,7 @@
     const partage0 = !!(lireVue() && lireVue() !== id0);
     const avance = id0 && !partage0 ? {
       courses: lireCourses(id0).catch(err => { console.warn('Courses : lecture impossible', err); return []; }),
-      plan: opts.plan ? window.mrtLirePlan(id0).catch(err => { console.warn('Calendrier : séances illisibles', err); return { seances: [], semaines: [] }; }) : null
+      plan: opts.plan ? window.mrtLirePlan(id0).catch(err => { console.warn('Calendrier : séances illisibles', err); return { seances: [], semaines: [], profil: null }; }) : null
     } : null;
     const session = await window.mrtSession();
     if (!session) return new Promise(() => {}); // renvoi vers la connexion en cours

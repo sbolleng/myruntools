@@ -19,7 +19,7 @@ module.exports = {
     const pic = (v, depart, parti) => 'Ta plus grosse sortie longue : ' + v + ', la semaine du 15 févr. ' + (parti ? 'Tu es parti de ' : 'Tu pars de ') + depart + '.', semaine = v => 'C\'est la semaine de ta plus grosse sortie longue : ' + v + '.';
     const CAS = [
       ['trail', '2026-10-20', 'Début le lun. 16 nov. 2026', pic('04:00:00', '02:38:00')],
-      ['trail', '2026-11-16', 'Semaine 1 sur 16', pic('02:43:00', '01:00:00')],
+      ['trail', '2026-11-16', 'Semaine 1 sur 16', pic('02:29:00', '01:00:00')],
       ['trail', '2026-11-30', 'Semaine 3 sur 16', pic('02:16:00', '01:00:00', true)],
       ['trail', '2027-01-11', 'Semaine 9 sur 16', pic('01:34:00', '01:00:00', true)],
       ['trail', '2027-02-15', 'Semaine 14 sur 16', semaine('01:06:00')],
@@ -28,7 +28,7 @@ module.exports = {
       ['trail', '2027-03-03', 'Semaine 16 sur 16', AFF],
       ['trail', '2027-03-06', 'Semaine 16 sur 16', AFF],
       ['trail', '2027-03-07', 'Semaine 16 sur 16', 'C\'est aujourd\'hui : départ à 7 h 30.'],
-      ['marathon', '2026-11-20', 'Semaine 1 sur 16', pic('18 km', '8 km')],
+      ['marathon', '2026-11-20', 'Semaine 1 sur 16', pic('16,5 km', '8 km')],
       ['marathon', '2027-01-20', 'Semaine 10 sur 16', pic('10 km', '8 km', true)],
       ['marathon', '2027-02-17', 'Semaine 14 sur 16', semaine('8,5 km')],
       ['marathon', '2027-02-24', 'Semaine 15 sur 16', AFF],

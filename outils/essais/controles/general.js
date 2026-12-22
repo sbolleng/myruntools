@@ -973,7 +973,7 @@ module.exports = {
       });
       pb.push(egal({ masquee: false, titre: 'Guide · MyRunTools', robots: 'noindex', h1: ['Guide'], h1Invisible: true, visible: 'Du plan à l\'assiette',
         parties: ['Construire le plan', 'Bien manger pour courir', 'Nos sources et leurs limites'], menu: true, onglet: 0, ongletActif: 0, dernier: 'Mon palmarès',
-        frises: [27, 16], jours: [6, 41], deroules: 3, ouverts: 0, tuVous: false, sources: true, debordement: false }, r, 'guide (' + w + ' px)'));
+        frises: [27, 16], jours: [9, 41], deroules: 3, ouverts: 0, tuVous: false, sources: true, debordement: false }, r, 'guide (' + w + ' px)'));
       pb.push(egal([], erreurs, 'guide (' + w + ' px) : erreurs JavaScript'));
       if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'guide-' + w + '.png'), fullPage: true });
       if (w === 375) {

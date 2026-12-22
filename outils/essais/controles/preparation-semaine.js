@@ -26,13 +26,13 @@ module.exports = {
         sansLimite: P.limiteDispo({ allure_type: 'vma', vma: 10 / 0.65 }, { format: 'trail_court', distance: 33, dplus: 1189 }) };
     }, BASE);
     // Chaque semaine : [volume, sortie longue, qualités, durée d'une qualité, endurances, durée d'une endurance] ; les 4 premières (S4 allégée).
-    pb.push(egal({ douceur: [[33, 22, 1, 40, 1, 30], [35.5, 23.5, 1, 40, 1, 35], [37.5, 25, 1, 40, 1, 40], [28.5, 10, 1, 40, 1, 30]],
-      equilibre: [[34.5, 22, 1, 40, 1, 40], [37, 23.5, 1, 40, 1, 45], [39.5, 25, 1, 40, 1, 50], [29.5, 10, 1, 40, 1, 35]],
-      engage: [[39.5, 22, 2, 40, 1, 30], [45, 23.5, 2, 40, 1, 55], [47, 25, 2, 40, 1, 60], [30.5, 10, 1, 40, 1, 42]] },
+    pb.push(egal({ douceur: [[21, 0, 0, 0, 4, 33], [35, 23, 1, 40, 1, 35], [37.5, 25, 1, 40, 1, 40], [28.5, 10, 1, 40, 1, 30]],
+      equilibre: [[21, 0, 0, 0, 4, 33], [36.5, 23, 1, 40, 1, 45], [39.5, 25, 1, 40, 1, 50], [29.5, 10, 1, 40, 1, 35]],
+      engage: [[21, 0, 0, 0, 4, 33], [40.5, 23, 2, 40, 1, 30], [46.5, 25, 2, 40, 1, 55], [30, 10, 1, 40, 1, 38]] },
       { douceur: calc.douceur, equilibre: calc.equilibre, engage: calc.engage },
-      'engagement (§ 4.3), Intermédiaire, 4 séances : En douceur, une qualité, endurances au minimum (30 min) ; Équilibré, endurances au départ (40 min) ; Engagé, deux qualités, endurances jusqu\'à 60 min'));
-    pb.push(egal([true, true, true], [JSON.stringify(calc.blesse) === JSON.stringify(calc.douceur), calc.debutant.every((w, i) => w[2] === calc.debutantEq[i][2]), JSON.stringify(calc.bas) === JSON.stringify(calc.engage)],
-      'engagement : blessure en cours, En douceur d\'office ; Débutant Engagé, les qualités d\'Équilibré ; volume récent bas, Engagé garde toutes ses séances'));
+      'engagement (§ 4.3), Intermédiaire, 4 séances ; S1 en récupération, la même pour les trois : En douceur, une qualité, endurances au minimum (30 min) ; Équilibré, endurances au départ (40 min) ; Engagé, deux qualités, endurances jusqu\'à 60 min'));
+    pb.push(egal([true, true, true], [JSON.stringify(calc.blesse) === JSON.stringify(calc.douceur), calc.debutant.every((w, i) => w[2] === calc.debutantEq[i][2]), JSON.stringify(calc.bas.slice(1)) === JSON.stringify(calc.engage.slice(1))],
+      'engagement : blessure en cours, En douceur d\'office ; Débutant Engagé, les qualités d\'Équilibré ; volume récent bas, Engagé garde toutes ses séances (hors récupération)'));
     pb.push(egal([60, 19, { conseille: 180, limite: 120 }, null], [calc.dispoMax, calc.dispoSL, calc.limite, calc.sansLimite],
       'temps disponible : séances de semaine sous 1 h ; sortie longue sous 2 h (19 km à la vitesse d\'endurance) ; trail court de 33 km et 1 189 m, 2 h déclarées : limitée (3 h conseillées) ; « Selon le plan » : rien à dire'));
     // Test de 6 min (§ 4.4) : repère « Je ne sais pas ».
@@ -92,7 +92,7 @@ module.exports = {
     if ((await p.evaluate(() => document.querySelector('.pp').dataset.ecran)) === 'but') await p.click('.pp [data-pp="continuer"]');
     await vers('debut'); await p.click('.pp [data-debut="0"]'); await vers('recap');
     const notes = await p.evaluate(() => [...document.querySelectorAll('.pp-recap ~ .pp-note')].map(e => e.textContent));
-    pb.push(egal(['Semaine 1 : 02:30:00 de course, environ 01:00:00 aujourd\'hui.'], notes, 'récapitulatif (n° Q11) : la semaine 1 bien au-delà de la semaine déclarée, dit sans rien bloquer'));
+    pb.push(egal(['Semaine 2 : 02:30:00 de course, environ 01:00:00 aujourd\'hui.'], notes, 'récapitulatif (n° Q11) : la première semaine hors récupération bien au-delà de la semaine déclarée, dit sans rien bloquer'));
     pb.push(egal([], erreurs, 'saut de départ, erreurs JavaScript'));
     await ctx.close();
     return pb;

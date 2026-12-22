@@ -1,6 +1,6 @@
 # Calendrier · spécification fonctionnelle
 
-Version 0.51 · 20 décembre 2026 · [Retour au sommaire](README.md) · Les types de séance reprennent tous les sports de Strava, sous leurs groupes (§ 4.4).
+Version 0.52 · 22 décembre 2026 · [Retour au sommaire](README.md) · Récupération : une ligne par semaine sous son titre (n° 35), en rose les seuls jours concernés.
 
 ## 1. Rôle
 
@@ -31,7 +31,7 @@ Le zoom « une course » n'est pas une vue du Calendrier : c'est la rubrique **P
 
 **Bouton « Légende »** : le rond commun à « i », à droite de « Phases » ; éteint par défaut, retenu sur l'appareil (`mrt-calendrier-legende`), un seul réglage pour toutes les vues. Enfoncé, la légende s'affiche sous la période : types de séances (Sortie longue, Seuil, Fractionné, Côtes, Renforcement, Autre), Route et Trail (confirmée, option), Courue, Aujourd'hui. Éteint, aucune légende des séances ni des courses, nulle part ; la légende des phases suit le bouton « Phases ».
 
-**Bouton « Phases »** : le rond commun à l'œil (bascule : œil barré éteint, œil ouvert et Accent enfoncé ; nom dans l'info-bulle, design § 11) ; éteint par défaut ; un toucher l'enfonce ou l'éteint ; un seul réglage pour les trois vues, retenu sur l'appareil (`mrt-calendrier-phases`). Éteint : un calendrier sans préparation. Enfoncé : le fond des jours à la couleur de la phase de leur semaine, le même pour tous ses jours (les trois vues), et la légende des phases. La phase d'une semaine est celle du **plan de préparation** ([Préparation](module-preparation-specification.md), § 4) : la phase de la saison de l'Objectif qui la couvre ; hors saison, **Récupération** après un Objectif (couleur à part) ou **Entretien**, sans fond. Seuls les Objectifs confirmés façonnent le plan ; une Préparatoire, une Plaisir ou une option ne change pas la phase d'une semaine.
+**Bouton « Phases »** : le rond commun à l'œil (bascule : œil barré éteint, œil ouvert et Accent enfoncé ; nom dans l'info-bulle, design § 11) ; éteint par défaut ; un toucher l'enfonce ou l'éteint ; un seul réglage pour les trois vues, retenu sur l'appareil (`mrt-calendrier-phases`). Éteint : un calendrier sans préparation. Enfoncé : le fond des jours à la couleur de la phase de leur semaine (les trois vues), sauf les jours de récupération après une course, en Récupération, et la légende des phases. La phase d'une semaine est celle du **plan de préparation** ([Préparation](module-preparation-specification.md), § 4) : la phase de la saison de l'Objectif qui la couvre ; hors saison, **Récupération** après un Objectif (couleur à part) ou **Entretien**, sans fond. Seuls les Objectifs confirmés façonnent le plan ; une Préparatoire ou une Plaisir n'y change que sa récupération (une semaine passe en Récupération quand elle couvre le jour de la sortie longue de Mon profil, Préparation § 3.3) ; une option, rien.
 
 Les données viennent de la liste de courses de l'utilisateur, la même que pour Objectif ; les séances et les phases sont propres à la préparation (§ 7).
 
@@ -147,7 +147,7 @@ L'ancienne grille du mois (une case par jour) a été retirée le 27 novembre 20
     … les semaines suivantes arrivent au fil du défilement
 ```
 
-Plan enfoncé : le fond des lignes à la couleur de la phase de la semaine, le même pour ses sept jours (passés compris), un filet de la couleur pleine à gauche (5), et la légende des phases (2) en tête de liste ; pas de nom de phase écrit.
+Plan enfoncé : le fond des lignes à la couleur de la phase de la semaine (passés compris ; les jours de récupération, et eux seuls, en Récupération), un filet de la couleur pleine à gauche (5), et la légende des phases (2) en tête de liste ; pas de nom de phase écrit.
 
 Téléphone : même ordre ; la barre du haut sur une ligne.
 
@@ -164,6 +164,7 @@ Téléphone : même ordre ; la barre du haut sur une ligne.
 | 6, 7, 27 | Séance en **carte** (fond de surface, contour, coins arrondis) : liseré de 4 px à gauche, couleur du type de séance (§ 4.5, n° 31) ; le nom en gras (le libellé jusqu'aux deux-points) avec les trois traits de l'intensité ; dessous, type, durée, distance (Texte discret) et le picto du commentaire ; la case « faite » à droite ; toucher la carte : sa fenêtre ; glisser sur ordinateur | « 8×400 m / Course à pied · 1 h · 11 km » | Ligne du jour |
 | 28 | Total de la semaine | « 1/4 séances · 8/32 km · 1 h 45/3 h 10 » : fait sur prévu pour la semaine en cours et les passées, le prévu seul pour les suivantes ; séances proposées en attente non comptées ; rien sans séance | À droite du titre 4 |
 | 29 | Place dans la préparation | « Semaine 3 sur 16 · Base » (la phase dans sa couleur), dates dessous ; seulement dans une préparation | À la place du titre 4 |
+| 35 | Récupération : une fois par semaine concernée, en Texte discret | « Récupération jusqu'au mar. 22 déc. : séances faciles seulement. » | Sous le titre et le total |
 | 10 | « + » : ajouter une séance ce jour-là ; petit rond commun en Texte discret, Accent au survol | (+) | Bout de la ligne |
 | 5 | Fond de phase (Plan) | | Toute la ligne |
 
@@ -175,7 +176,7 @@ Fenêtre d'une séance : son plan (13 déc. 2026 : type et jour en lecture, ✎ 
 - **Liste** : la semaine en cours (ou celle de l'adresse) en tête, puis les suivantes ; trois au départ, deux de plus chaque fois que le bas de la liste approche de l'écran. Pas de flèches.
 - **Semaines passées** : le lien en ajoute quatre au-dessus à chaque toucher, sans que la semaine regardée ne bouge à l'écran. « Aujourd'hui » ramène à la semaine en cours et aux deux suivantes.
 - **Jours** : une ligne par jour, un même fond pour tous (passé compris ; seul le numéro d'un jour passé est atténué) ; le total de la semaine (28) ; le nom de la phase seulement dans la place de la semaine (29).
-- **Repères du plan** (audit, lot 4a) : « Allégé » (avant une Préparatoire), « Repos » (veille d'une Plaisir), « Récupération » (après une course), en Texte discret sous les séances du jour ; ils étaient dans « Cette semaine » de Mon plan, réduite à une ligne.
+- **Repères du plan** (audit, lot 4a) : « Allégé » (avant une Préparatoire), « Repos » (veille d'une Plaisir), en Texte discret sous les séances du jour. La récupération après une course se dit une fois par semaine, sous son titre (35), jamais sous chaque jour.
 - **Rendez-vous clés** : l'ouverture des inscriptions (`ouverture_inscriptions`) d'une course Confirmée ou Option.
 - **Toucher une course** (jour de course, rendez-vous clé) ouvre sa page, à la rubrique Préparation ; une course courue, son résultat.
 - **Séance** : un type, écrit en toutes lettres partout : Course à pied, ou un des sports de Strava, sous son nom Strava (Renforcement pour « Entraînement aux poids ») ; la liste, les groupes et les mesures de chaque type (durée, distance, D+) sont ceux de [Connexion Strava](module-strava-specification.md), § 4 bis. Vélo et Marche : durée, distance et D+ ; Danse, Natation, Crossfit : durée seulement, comme le Renforcement ; l'intensité se demande aussi pour une séance Faite de Natation ou de Vélo : elle compte pour la dépense ([Nutrition](module-nutrition-specification.md), § 3). Puis un libellé libre, une case « faite ». Elle se saisit à la main (§ 7) ou arrive de Strava, en séance hors plan (Connexion Strava ; [Mes stats](module-stats-specification.md), § 6).
@@ -372,7 +373,7 @@ Résultats attendus, vue Année (`calendrier.html#annee`) :
 - Jours d'octobre : « J 1 », « S 3 » et « D 4 » (samedi et dimanche marqués, filet sous le dimanche), « L 5 » ; onglet « oct. 26 » en Accent ; un jour passé (jeudi 15) a le fond d'un jour à venir (jeudi 22), un samedi un fond plus marqué.
 - Bouton « Phases » éteint : ni fond de phase ni légende des phases ; légende « Route confirmée, option », « Trail confirmée, option », courue, aujourd'hui.
 - Séances d'essai (Renforcement le 19, cochée ; Course à pied et Renforcement le 20) : « Renforcement » barré le 19, « Course à pied · Renforcement » le 20, rien le 21 ; infobulle du 20 : les deux séances avec leur libellé.
-- Plan enfoncé (retenu sur l'appareil) : légende des phases (Récupération et Entretien, en gris, comprises), fond de phase de chaque jour, sans barres : 1er, 12 et 20 octobre en Entretien, sans fond (le Trail du Lac est une Préparatoire) ; 16 novembre, base (saison du Trail des Gorges) ; 8 février, développement. Liseré de 3 px à gauche de la case : allègement (8 décembre), développement (12 janvier), affûtage (7 mars) ; le Trail des Gorges (7 mars) garde sa couleur ; infobulle du 20 octobre : la date, « aujourd'hui » et les séances, sans phase.
+- Plan enfoncé (retenu sur l'appareil) : légende des phases (Récupération et Entretien, en gris, comprises), fond de phase de chaque jour, sans barres : 1er, 12 et 20 octobre en Entretien, sans fond (le Trail du Lac est une Préparatoire) ; 16 novembre, récupération du Trail du Lac (jusqu'au 23), puis base (saison du Trail des Gorges) ; 8 février, développement. Liseré de 3 px à gauche de la case : allègement (8 décembre), développement (12 janvier), affûtage (7 mars) ; le Trail des Gorges (7 mars) garde sa couleur ; infobulle du 20 octobre : la date, « aujourd'hui » et les séances, sans phase.
 - Période suivante : `#annee=2027-04`, « Avril – septembre 2027 » : Trail des Cimes, Ultra du Plateau, Trail de la Forêt (options), Trail des Crêtes ; pas d'aujourd'hui. « Aujourd'hui » : de nouveau octobre. Menu, « Année » : deux blocs de six, « Octobre 2026 – septembre 2027 », retenu ; « 3 mois » : « Octobre – décembre 2026 ».
 - Toucher le 22 octobre : `#semaines=2026-10-19` ; toucher le Trail des Gorges : sa page en modale, rubrique Préparation ; toucher le Semi de San Sebastián : son résultat.
 - Trail des Gorges à 20 semaines : son plan part le 19 octobre, la semaine 12 (4 janvier) est en allègement ; Corrida de Noël en Triathlon S (format sans durée) : plus de plan, le 1er décembre n'est plus en affûtage (base du Trail des Gorges).
@@ -442,4 +443,4 @@ Résultats attendus, vue Mois (rendu) et export (§ 4.5, 4.6), séances d'essai 
 - Ajout d'une séance au 20 oct. (aujourd'hui), depuis le Calendrier comme depuis Ma nutrition : bascule sur « Faite ». Séance faite rouverte : la bascule sur « Faite », aucune case dans la fenêtre ; sur sa carte, la case cochée sans libellé. Sur téléphone (écran tactile), ronds, petit rond, cases et pastilles : 44 px touchables au moins.
 - Ajout d'une séance au 16 oct. (faite), Natation : l'intensité reste demandée avec le réalisé ; Crossfit : pas d'intensité.
 - Ouvrir le choix de séance d'un ajout : « Course à pied » (Endurance, Décrassage, Sortie longue, Seuil, Fractionné, Côtes), puis les huit groupes de Strava dans son ordre (Sports à pied : Marche, Randonnée, Course en fauteuil ; Sports sur roues : Vélo, Sortie VTT… ; Renforcement : Renforcement, Entraînement, Hybrid Racing, HIIT, Crossfit ; … Autres sports : … Danse, Skateboard, Golf) ; aucun intitulé ne se sélectionne. Ajout au 21 oct., Sortie gravel, 2 h, 45 km, 300 m D+ : séance de type Sortie gravel, à faire, liseré neutre ; ajout au 21 oct., Padel, 1 h : ni distance ni D+.
-- Vue Semaine au 9 nov. 2026 : « Allégé » sur les lignes du 12 au 14 novembre ; au 30 novembre : « Récupération » le 4 décembre, pas le 5.
+- Vue Semaine au 9 nov. 2026 : « Allégé » sur les lignes du 12 au 14 novembre ; au 17 novembre : « Semaine 1 sur 16 · Récupération », et « Récupération jusqu'au lun. 23 nov. : séances faciles seulement. » sous les semaines du 16 et du 23, rien sous les jours ; en rose, du 16 au 23 seulement ; au 30 novembre, rien.

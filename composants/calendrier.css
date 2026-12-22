@@ -271,11 +271,11 @@ b.cal-m2-nom { font-size: var(--t-second); }
 .cal-m2-course .cal-m2-nom { font-weight: 600; white-space: normal; }
 .cal-m2-case .cal-v-rdv { font-size: var(--t-micro); }
 /* Phases : le fond de la phase sur toute la ligne de la semaine, son liseré sur le libellé. */
-.cal-m2-ligne.ph-base .cal-m2-case { background: color-mix(in srgb, var(--ph-base) 38%, var(--surface)); }
-.cal-m2-ligne.ph-developpement .cal-m2-case { background: color-mix(in srgb, var(--ph-developpement) 38%, var(--surface)); }
-.cal-m2-ligne.ph-affutage .cal-m2-case { background: color-mix(in srgb, var(--ph-affutage) 38%, var(--surface)); }
-.cal-m2-ligne.ph-deload .cal-m2-case { background: color-mix(in srgb, var(--ph-deload) 38%, var(--surface)); }
-.cal-m2-ligne.ph-recuperation .cal-m2-case { background: color-mix(in srgb, var(--ph-recuperation) 38%, var(--surface)); }
+.cal-m2-case.ph-base { background: color-mix(in srgb, var(--ph-base) 38%, var(--surface)); }
+.cal-m2-case.ph-developpement { background: color-mix(in srgb, var(--ph-developpement) 38%, var(--surface)); }
+.cal-m2-case.ph-affutage { background: color-mix(in srgb, var(--ph-affutage) 38%, var(--surface)); }
+.cal-m2-case.ph-deload { background: color-mix(in srgb, var(--ph-deload) 38%, var(--surface)); }
+.cal-m2-case.ph-recuperation { background: color-mix(in srgb, var(--ph-recuperation) 38%, var(--surface)); }
 .cal-m2-ligne[class*="ph-"] .cal-m2-sem { box-shadow: inset 3px 0 0 var(--ph); padding-left: 0.5rem; }
 .cal-m2-ligne.ph-base { --ph: var(--ph-base); } .cal-m2-ligne.ph-developpement { --ph: var(--ph-developpement); } .cal-m2-ligne.ph-affutage { --ph: var(--ph-affutage); }
 .cal-m2-ligne.ph-deload { --ph: var(--ph-deload); } .cal-m2-ligne.ph-recuperation { --ph: var(--ph-recuperation); }
@@ -328,15 +328,15 @@ b.cal-m2-nom { font-size: var(--t-second); }
    avec le plan, la phase garde un cran de plus le week-end (comme 3 et 6 mois). ----- */
 .cal-m2-case.we, .cal-s-ligne.we { background: var(--case-we); }
 .cal-m2-case.auj { outline: 2px solid var(--text); outline-offset: -2px; }
-.cal-m2-ligne.ph-base .cal-m2-case.we, .cal-y-j.we.ph-base:not([data-course]) { background: color-mix(in srgb, var(--ph-base) 52%, var(--surface)); }
+.cal-m2-case.ph-base.we, .cal-y-j.we.ph-base:not([data-course]) { background: color-mix(in srgb, var(--ph-base) 52%, var(--surface)); }
 .cal-y-j.ph-base:not(.we):not([data-course]) { background: color-mix(in srgb, var(--ph-base) 38%, var(--surface)); }
-.cal-m2-ligne.ph-developpement .cal-m2-case.we, .cal-y-j.we.ph-developpement:not([data-course]) { background: color-mix(in srgb, var(--ph-developpement) 52%, var(--surface)); }
+.cal-m2-case.ph-developpement.we, .cal-y-j.we.ph-developpement:not([data-course]) { background: color-mix(in srgb, var(--ph-developpement) 52%, var(--surface)); }
 .cal-y-j.ph-developpement:not(.we):not([data-course]) { background: color-mix(in srgb, var(--ph-developpement) 38%, var(--surface)); }
-.cal-m2-ligne.ph-affutage .cal-m2-case.we, .cal-y-j.we.ph-affutage:not([data-course]) { background: color-mix(in srgb, var(--ph-affutage) 52%, var(--surface)); }
+.cal-m2-case.ph-affutage.we, .cal-y-j.we.ph-affutage:not([data-course]) { background: color-mix(in srgb, var(--ph-affutage) 52%, var(--surface)); }
 .cal-y-j.ph-affutage:not(.we):not([data-course]) { background: color-mix(in srgb, var(--ph-affutage) 38%, var(--surface)); }
-.cal-m2-ligne.ph-deload .cal-m2-case.we, .cal-y-j.we.ph-deload:not([data-course]) { background: color-mix(in srgb, var(--ph-deload) 52%, var(--surface)); }
+.cal-m2-case.ph-deload.we, .cal-y-j.we.ph-deload:not([data-course]) { background: color-mix(in srgb, var(--ph-deload) 52%, var(--surface)); }
 .cal-y-j.ph-deload:not(.we):not([data-course]) { background: color-mix(in srgb, var(--ph-deload) 38%, var(--surface)); }
-.cal-m2-ligne.ph-recuperation .cal-m2-case.we, .cal-y-j.we.ph-recuperation:not([data-course]) { background: color-mix(in srgb, var(--ph-recuperation) 52%, var(--surface)); }
+.cal-m2-case.ph-recuperation.we, .cal-y-j.we.ph-recuperation:not([data-course]) { background: color-mix(in srgb, var(--ph-recuperation) 52%, var(--surface)); }
 .cal-y-j.ph-recuperation:not(.we):not([data-course]) { background: color-mix(in srgb, var(--ph-recuperation) 38%, var(--surface)); }
 .cal-s-ligne.we.ph-base { background: color-mix(in srgb, var(--ph-base) 52%, var(--surface)); }
 .cal-s-ligne.we.ph-developpement { background: color-mix(in srgb, var(--ph-developpement) 52%, var(--surface)); }
@@ -347,5 +347,7 @@ b.cal-m2-nom { font-size: var(--t-second); }
 /* Téléphone : rendez-vous d'une journée à 2 rem touchables (audit du 1er déc. 2026). */
 @media (max-width: 600px) { .cal-v-rdv { padding-block: 0.4rem; margin-block: -0.4rem; } }
 
-/* Repères du plan sur la ligne d'un jour de la vue Semaine : Allégé, Repos, Récupération (audit, lot 4a) */
+/* (35) La récupération, une fois par semaine, sous le titre de la semaine (audit n° 2, lot 2) */
+.cal-s-recup { margin: 0 0 0.5rem; font-size: var(--t-petit); color: var(--muted); }
+/* Repères du plan sur la ligne d'un jour de la vue Semaine : Allégé, Repos (audit, lot 4a) */
 .cal-v-rep { display: block; font-size: var(--t-micro); color: var(--muted); }

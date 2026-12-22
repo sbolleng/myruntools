@@ -147,9 +147,10 @@
     if (lim) out.push('Sortie longue limitée à ' + chrono(lim.limite) + ' par ton temps disponible (' + chrono(lim.conseille) + ' conseillées).');
     if (d.debut && d.n) {
       try {
-        const plan = P.planDe(x, null, d.n), t = plan && P.trajectoire(Object.assign({}, ctx, { profil: pr }), plan, d.debut), w1 = t && t.semaines.get(plan.semaines[0].lundi);
+        const plan = P.planDe(x, null, d.n), t = plan && P.trajectoire(Object.assign({}, ctx, { profil: pr }), plan, d.debut), w = t && [...t.semaines.values()],
+          i1 = w ? w.findIndex(z => z.phase !== 'recuperation') : -1, w1 = i1 < 0 ? null : w[i1]; // une semaine de récupération ne dit rien de la charge
         const ve = P.vitesseEndurance(pr), h10 = km => chrono(Math.round(km / ve * 6) * 10);
-        if (w1 && t.v0 > 0 && w1.volume > 1.2 * t.v0) out.push('Semaine 1 : ' + h10(w1.volume) + ' de course, environ ' + h10(t.v0) + ' aujourd\'hui.');
+        if (w1 && t.v0 > 0 && w1.volume > 1.2 * t.v0) out.push('Semaine ' + (i1 + 1) + ' : ' + h10(w1.volume) + ' de course, environ ' + h10(t.v0) + ' aujourd\'hui.');
       } catch (err) { console.warn(err); }
     }
     return out.map(m => '<p class="pp-note">' + esc(m) + '</p>').join('');
