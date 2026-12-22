@@ -1,6 +1,6 @@
 # Design
 
-Version 0.81 · 22 décembre 2026 · [Retour au sommaire](README.md) · En un coup d'œil : « À régler » sous un filet, Demain sans filet.
+Version 0.82 · 22 décembre 2026 · [Retour au sommaire](README.md) · Parcours d'une course : lignes qui se touchent (`lp-ligne`), pente en trois forces de l'Accent.
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -273,7 +273,7 @@ Mêmes couleurs dans tous les thèmes (tons moyens, contraste ≥ 3:1 sur blanc 
 | Réglage discret | `mrt-choix` | Un choix en texte (durée de l'Année : 3, 6, 12 mois) |
 | En-tête triable | `mrt-tri` | Trier une colonne (Palmarès, tableau des Courses) |
 | Tuile de choix | `ps-choix`, `ps-ligne-q` | Une question, une ligne par réponse (Mon profil, parcours de Mon plan) |
-| Carte, case, point | `ob-carte`, `cal-carte`, `ps-sem`, `mg-pt`, `ac-course` (carte Prochaine course d'En un coup d'œil), `mrt-profil` (profil de la saison de l'en-tête, vers Ma saison), `mt-tuile` (tuile météo de cette carte, lien vers meteoblue), `lg-art-ouvrir` et `lg-eq-l` (ligne d'un article du matos, d'un équipement : ouvre sa petite feuille) | Tout le bloc s'ouvre d'un toucher |
+| Carte, case, point | `ob-carte`, `cal-carte`, `ps-sem`, `mg-pt`, `ac-course` (carte Prochaine course d'En un coup d'œil), `mrt-profil` (profil de la saison de l'en-tête, vers Ma saison), `mt-tuile` (tuile météo de cette carte, lien vers meteoblue), `lp-ligne` (point clé ou ravitaillement d'un parcours : montre son tronçon sur la carte et le profil), `lg-art-ouvrir` et `lg-eq-l` (ligne d'un article du matos, d'un équipement : ouvre sa petite feuille) | Tout le bloc s'ouvre d'un toucher |
 | Case à cocher | `mrt-coche` | « Faite » d'une séance, « Au menu » |
 | Confirmation | `mrtConfirmer` | Encadré sur le voile : question, « Annuler » (ou « Continuer la saisie »), l'action (en Alerte pour Supprimer, Fermer sans enregistrer) |
 
@@ -306,6 +306,7 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Séance soutenue au seuil, en continu ou en blocs | **Seuil** ; l'allure de la course visée est un détail du libellé (« allure semi », « allure marathon »), pas un type | Tempo, allure spécifique (comme type) |
 | Plan sans Objectif | **Me maintenir en forme** (choix du parcours) ; ses semaines sont en phase **Entretien** ; **distance d'entretien** : Courte, Moyenne, Longue | Mode forme, maintien (à l'écran) |
 | Type de séance très facile entre deux séances dures | **Décrassage** (abrégé « Décras. ») ; la phase garde le nom **Récupération** | Récupération (pour une séance) |
+| Lecture d'un parcours | **Ravitaillement** (ce qu'on y trouve : **Eau**, **Solide**), **Points clés**, **tronçon** (entre deux ravitaillements, ou d'une stratégie), **Passage** (l'heure à un point) | Ravito, segment |
 | Compte à rebours | « 138 j » (pages et profil de la saison) | J-138, « 311 jours » |
 | Dessin de la saison au bas de l'en-tête | **profil de la saison** | frise (réservée à Mon plan), ligne de temps |
 | Modules absents du menu | **Ajouter des modules** (lien d'En un coup d'œil, ligne du menu) | Pour aller plus loin |

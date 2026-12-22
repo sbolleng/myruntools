@@ -5,6 +5,7 @@
 //   mrtLectureParcours.remplir(el, c, { trace, montrer, saisir })   le bloc complet, une fois le tracé lu ; saisir() ouvre la fiche sur les
 //                                            ravitaillements (absent en lecture seule)
 //   mrtLectureParcours.pointsCles(c, trace)  les points clés, sans mise en page
+//   mrtLectureParcours.detail(c, km)         { nom, services } d'un ravitaillement, null si rien n'est saisi
 //   mrtLectureParcours.lignes(c, trace)      les lignes du tableau, sans mise en page (banc d'essai)
 // Style : composants/lecture-parcours.css.
 (function () {
@@ -12,6 +13,14 @@
   const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const km1 = v => F.nombre(Math.round(v * 10) / 10);
   const kmsDe = c => (Array.isArray(c.ravitaillements_km) ? c.ravitaillements_km.map(Number).filter(k => k > 0) : []);
+
+  // Ce qu'on sait d'un ravitaillement (n° 85, F58) : { nom, services }, d'après « ravitaillements_details » [{ km, nom, eau, solide }] ; null sans rien.
+  const SERVICES = [['eau', 'Eau'], ['solide', 'Solide']];
+  function detail(c, k) {
+    const d = (Array.isArray(c.ravitaillements_details) ? c.ravitaillements_details : []).find(x => x && Math.abs(Number(x.km) - k) < 0.05);
+    const nom = d ? String(d.nom || '').trim() : '', services = d ? SERVICES.filter(s => d[s[0]] === true).map(s => s[1]) : [];
+    return nom || services.length ? { nom, services } : null;
+  }
 
   // Temps visé, en secondes : « 06:30:00 » ou « Sub 06:30:00 » ; « Finisher » ou autre : null.
   const tempsVise = o => { const m = /^(?:sub\s+)?(\d{1,2}):(\d{2}):(\d{2})$/i.exec(String(o || '').trim()); return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : null; };
@@ -41,18 +50,18 @@
     return { au, strategie: vises.length > 0, mesure: relief ? 'le km-effort' : 'la distance' };
   }
 
-  // Une ligne par ravitaillement, puis l'arrivée : { nom, rang, de, km, dplus, dmoins, passage } ; D+ et D− depuis la ligne d'avant.
+  // Une ligne par ravitaillement, puis l'arrivée : { nom, services, rang, de, km, dplus, dmoins, passage } ; D+ et D− depuis la ligne d'avant.
   function lignes(c, t) {
     const kms = kmsDe(c), D = distance(c, t);
     if (!kms.length) return [];
     const p = passages(c, t), ok = fidele(c, t), bouts = kms.filter(k => !D || k < D).map((k, i) => ({ rang: i + 1, km: k }));
     if (D) bouts.push({ rang: null, km: D });
     return bouts.map((b, i) => {
-      const de = i ? bouts[i - 1].km : 0;
+      const de = i ? bouts[i - 1].km : 0, d = b.rang == null ? null : detail(c, b.km);
       // Le dernier tronçon va jusqu'au bout du tracé, même s'il finit un peu avant ou après la distance saisie.
       const fin = b.rang == null && ok ? t.km : b.km;
       const x = t && window.mrtTrace.entre && de < t.km && fin <= t.km + 0.05 && fin > de ? window.mrtTrace.entre(t, de, fin) : null;
-      return { rang: b.rang, nom: b.rang == null ? 'Arrivée' : 'N° ' + b.rang, de, km: b.km, fin, trace: !!x, dplus: x ? Math.round(x.dplus) : null, dmoins: x ? Math.round(x.dmoins) : null, passage: p ? p.au(b.km) : null };
+      return { rang: b.rang, nom: b.rang == null ? 'Arrivée' : (d && d.nom) || 'N° ' + b.rang, services: d ? d.services : [], de, km: b.km, fin, trace: !!x, dplus: x ? Math.round(x.dplus) : null, dmoins: x ? Math.round(x.dmoins) : null, passage: p ? p.au(b.km) : null };
     });
   }
 
@@ -115,7 +124,7 @@
     const corps = l.map(x => {
       const touche = actif && x.trace, p = x.passage, est = p && p.estime ? '≈ ' : '', h = p && heure(c, p.s);
       return '<li class="lp-ligne"' + (touche ? touchable(x.de, x.fin) : '') + '>' +
-        '<span class="lp-lieu">' + deux(esc(x.nom)) + '</span>' +
+        '<span class="lp-lieu">' + deux(esc(x.nom), x.services.join(' · ')) + '</span>' +
         '<span class="lp-n">' + deux(km1(x.km), '+' + km1(x.km - x.de) + ' km') + '</span>' +
         (relief ? '<span class="lp-n">' + (x.dplus == null ? deux('—') : deux(signe('+', x.dplus), signe('−', x.dmoins))) + '</span>' : '') +
         (temps ? '<span class="lp-n">' + (!p ? deux('—') : h ? deux(est + h, F.duree(p.s)) : deux(est + F.duree(p.s))) + '</span>' : '') + '</li>';
@@ -125,7 +134,7 @@
     const notes = [];
     if (strat) notes.push('Passages de ta stratégie' + (estime ? ' ; ≈ : estimés entre deux selon ' + pa.mesure + '.' : '.'));
     else if (estime) notes.push('≈ : estimé d\'après ton objectif, réparti selon ' + pa.mesure + '.');
-    return '<div class="lp-bloc lp-ravitos"' + colonnes + '><p class="pc-sous-titre">Ravitaillements</p>' +
+    return '<div class="lp-bloc lp-ravitos' + (l.some(x => x.rang && detail(c, x.km)) ? ' is-nommes' : '') + '"' + colonnes + '><p class="pc-sous-titre">Ravitaillements</p>' +
       '<p class="lp-tete" aria-hidden="true"><span>Lieu</span><span>Km</span>' + (relief ? '<span>D+ / D−</span>' : '') + (temps ? '<span>Passage</span>' : '') + '</p>' +
       '<ul class="lp-liste">' + corps + '</ul>' + (notes.length ? '<p class="lp-note">' + notes.join(' ') + '</p>' : '') + '</div>';
   }
@@ -150,5 +159,5 @@
     el.addEventListener('keydown', e => { const l = e.target.closest('[data-lp-de]'); if (l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choisir(l); } });
   }
 
-  window.mrtLectureParcours = { html, remplir, lignes, pointsCles };
+  window.mrtLectureParcours = { html, remplir, lignes, pointsCles, detail, SERVICES };
 })();

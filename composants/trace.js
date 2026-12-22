@@ -296,6 +296,8 @@
 
   // Profil altimétrique : courbe et aire en Accent ; altitudes mini et maxi à gauche, distances en bas ;
   // lignes horizontales à pas rond (n° 48) et lecture de la pente au survol (n° 49).
+  // Nom d'un ravitaillement : son lieu s'il est saisi (n° 85), sinon « Ravitaillement 1 ».
+  const nomRavito = (c, k, i) => { const d = window.mrtLectureParcours && window.mrtLectureParcours.detail(c, k); return d && d.nom ? esc(d.nom) : 'Ravitaillement ' + (i + 1); };
   // kms : les ravitaillements de la course (Objectif, § 3.10, n° 56), en traits pointillés sur le profil.
   function profil(t, bouton, kms) {
     const pts = t.points.filter(p => p[2] != null);
@@ -390,7 +392,7 @@
     borne(ll[ll.length - 1], 'Arrivée');
     // Ravitaillements (n° 78) : l'inverse des bornes, contour Accent et cœur sombre.
     (c.ravitaillements_km || []).filter(k => k > 0 && k < t.km).forEach((k, i) =>
-      L.circleMarker(position(t, k), { radius: 5, color: accent, weight: 3, fillColor: '#0b1220', fillOpacity: 1 }).bindTooltip('Ravitaillement ' + (i + 1) + ' · km ' + nombre(k)).addTo(carte));
+      L.circleMarker(position(t, k), { radius: 5, color: accent, weight: 3, fillColor: '#0b1220', fillOpacity: 1 }).bindTooltip(nomRavito(c, k, i) + ' · km ' + nombre(k)).addTo(carte));
     let surligne = null;
     surCarte = () => {
       if (surligne) { surligne.remove(); surligne = null; }
