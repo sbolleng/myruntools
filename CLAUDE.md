@@ -61,4 +61,4 @@ Spécification → validation → modèle de données si besoin → construction
 
 - Dernier lot : Parcours d'une course (Objectif 1.17, évolution 070) : points clés, ravitaillements en lignes, profil selon la pente, saisie sur la page au crayon (stratégie aussi). Avant : En un coup d'œil, « À régler » (spécification générale 0.67) ; n° 41 construit (Préparation 3.48, évolution 069).
 - En suspens : codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : décisions de l'audit n° 2 (`docs/audit/inventaire-2.md`, § 7), puis découpage en lots ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).
+- Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : valider les lots (§ 8), puis plan de page du lot 1 ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).

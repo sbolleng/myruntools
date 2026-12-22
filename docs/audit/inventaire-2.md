@@ -1,6 +1,6 @@
-# Audit d'ergonomie n° 2 · étape 1 : inventaire
+# Audit d'ergonomie n° 2 : inventaire, décisions, lots
 
-22 décembre 2026 · [Retour au sommaire](../README.md) · [Consigne de l'audit](prompt-audit.md) · Inventaire seul : rien n'est corrigé.
+22 décembre 2026 · [Retour au sommaire](../README.md) · [Consigne de l'audit](prompt-audit.md) · Rien n'est encore corrigé ; décisions au § 7, lots proposés au § 8.
 
 Trois questions pour chaque page : le coureur comprend-il **où il est**, **pourquoi on lui montre ça**, et **quoi faire ensuite** ?
 
@@ -148,6 +148,8 @@ Prises point par point. Elles l'emportent sur la colonne « Recommandation ».
 | C08 | 22 déc. 2026 | Page d'une course : des filets entre les sections ; seules les cartes (logement, transport) gardent leur cadre. |
 | C09 | 22 déc. 2026 | Un seul modèle : une phrase et un bouton, sans barre d'outils inutile. |
 | C10 | 22 déc. 2026 | Le crayon juste à gauche de la croix, partout. |
+| C11 | 22 déc. 2026 | Zones à toucher agrandies à 44 px sans changer le dessin ; dans le graphique de Mon plan, glisser le doigt choisit la semaine. |
+| C12 | 22 déc. 2026 | « + Logement », « + Transport », même tête de fenêtre pour un équipement, « Cap sur » aligné sur le contenu (896 px). |
 | C13 | 22 déc. 2026 | La séance d'abord : **réglé** par « À régler » (spécification générale 0.67), qui garde une ligne par course. |
 | C14 | 22 déc. 2026 | Une seule annonce le jour J ; « Départ dans » sans les zéros du début. |
 | C15 | 22 déc. 2026 | « Saisir ton résultat » : réglé. Le Cap ne change pas : il passe tout de suite à la course suivante, même en option. |
@@ -180,3 +182,24 @@ Prises point par point. Elles l'emportent sur la colonne « Recommandation ».
 | C42 | 22 déc. 2026 | Un résumé sous chaque titre replié : tracé et ravitaillements, semaine et phase, budget et matériel. |
 | C43 | 22 déc. 2026 | Séance déjà notée : lecture, puis crayon. Pas encore notée : saisie directe. |
 | C44 | 22 déc. 2026 | La charge n'est plus affichée dans la fenêtre d'une séance ; le calcul continue. |
+| C45 | 22 déc. 2026 | Sections repliées ; un lien venu d'une page ouvre la bonne section. |
+| C46 | 22 déc. 2026 | Une phrase sur ce que fait le site et « Créer un compte » en bouton secondaire ; texte à valider dans le plan de page. |
+
+## 8. Découpage en lots (étape 2, à valider)
+
+D'abord ce qui induit en erreur, ensuite ce qui oriente, puis page par page. Chaque lot passe par un plan de page en texte, validé avant la construction.
+
+| Lot | Thème | Constats | Pourquoi à cette place |
+| --- | --- | --- | --- |
+| 1 | Mon plan dit vrai | C05, C06, C28, C29, C30, C32, C33 | Deux bloquants ; les phrases sont réécrites une seule fois, avec les bons formats |
+| 2 | Récupération : une seule consigne | C22, C23 | Bloquant ; change une règle du plan, sources à chercher d'abord |
+| 3 | Haut de page et accueil | C01, C02, C14, C16 | Dernier bloquant ; se voit sur toutes les pages |
+| 4 | Mon calendrier | C24, C25, C26, C27 | Page la plus ouverte après l'accueil |
+| 5 | Ma saison et Mon palmarès | C17, C18, C19, C20, C21, C36, C37 | Mêmes tableaux, mêmes cartes |
+| 6 | Fenêtres et séance | C10, C43, C44 | Un seul modèle de fenêtre |
+| 7 | Page d'une course | C08, C12, C41, C42 | Après la fin des travaux en cours sur cette page |
+| 8 | Premiers pas | C09, C34, C45, C46 | Avant la bêta |
+| 9 | Finitions | C07, C11, C35 | Règles à étendre au contrôle « harmonisation » (et la hauteur des lignes de Mon profil, C40) |
+| 10 | Mes stats | C38, C39 | En toute fin : page travaillée dans une autre discussion |
+
+**Rien à construire** : C03, C15, C31, C40 (gardés tels quels), C04 et C13 (déjà réglés).
