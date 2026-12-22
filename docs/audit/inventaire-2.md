@@ -167,4 +167,8 @@ Prises point par point. Elles l'emportent sur la colonne « Recommandation ».
 | C29 | 22 déc. 2026 | Chaque phrase s'adapte à la course et au niveau (« Tu tiens déjà la distance : on l'entretient. ») ; contrôle rejoué sur 18 dates. |
 | C30 | 22 déc. 2026 | État « Course courue » : résultat à saisir, récupération avec sa date de fin, puis « Choisir mon prochain objectif ». |
 | C31 | 22 déc. 2026 | On ne change rien. |
+| C32 | 22 déc. 2026 | « faite » seulement quand la sortie longue est faite, ou la semaine finie. |
+| C33 | 22 déc. 2026 | « max. 04:21:00 » ; triangles et couleurs des phases expliqués dans un rond « i ». |
+| C34 | 22 déc. 2026 | Accroche au premier écran (« Tes semaines jusqu'à ta course, séance par séance. »), « Ton volume actuel », et ce qui manque à côté de « Continuer ». |
+| C35 | 22 déc. 2026 | Le besoin une seule fois, en grand ; « Dans la cible » en vert. |
 | C43 | 22 déc. 2026 | Séance déjà notée : lecture, puis crayon. Pas encore notée : saisie directe. |
