@@ -9,7 +9,7 @@
 //   mrtTrace.ranger(course, texte)    → Promise<erreur|null> : envoie le fichier, note son chemin dans la course et y remet à jour
 //                                       distance, D+ et D− d'après le tracé (sauf ranger(course, texte, { chiffres: false }))
 //   mrtTrace.retirer(course)          → Promise<erreur|null> : efface le fichier et le chemin
-//   mrtTrace.telecharger(course)      télécharge le fichier (nom : celui de la course)
+//   mrtTrace.telecharger(course)      télécharge le fichier (nom : celui de la course), ses ravitaillements ajoutés en points d'intérêt
 //   mrtTrace.dessiner(el, course, pret, options)  carte (Leaflet, fond OpenTopoMap) et profil dans el ; une seule fois par élément ; pret({ trace, montrer })
 //                                     dès que le tracé est lu : montrer(a, b) met en valeur le tronçon du km a au km b (carte et profil), montrer() montre tout ;
 //                                     ravitos({ ravitaillements_km, ravitaillements_details }) les replace ; poser(fn) : le profil sert à placer (n° 93),
@@ -154,8 +154,25 @@
     return t;
   }
   const nomFichier = c => (window.mrtNomCourse ? window.mrtNomCourse(c) : c.course).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() + '.gpx';
+  // Le fichier avec un point d'intérêt (<wpt>) par ravitaillement, avant les tracés (ordre voulu par le format GPX) ; le reste du fichier n'est pas
+  // touché. Un point du même nom déjà là, à moins de 100 m, n'est pas doublé (fichier téléchargé ici puis réimporté).
+  function avecRavitos(texte, c) {
+    const a = analyser(texte), t = a && proche(a.pistes, Number(c.distance)), tete = texte.search(/<(?:trk|rte)\b/);
+    const kms = t && tete >= 0 && Array.isArray(c.ravitaillements_km) ? c.ravitaillements_km.map(Number).filter(k => k > 0 && k < t.km) : [];
+    if (!kms.length) return texte;
+    const deja = enfants(a.doc, 'wpt').map(w => ({ nom: ((enfants(w, 'name')[0] || {}).textContent || '').trim(), lat: Number(w.getAttribute('lat')), lon: Number(w.getAttribute('lon')) }));
+    const points = kms.map((k, i) => {
+      const [lat, lon] = position(t, k), nom = nomRavito(c, k, i), d = window.mrtLectureParcours && window.mrtLectureParcours.detail(c, k);
+      if (deja.some(w => esc(w.nom) === nom && Math.hypot(w.lat - lat, (w.lon - lon) * Math.cos(lat * Math.PI / 180)) * 111195 < 100)) return '';
+      const alt = t.points.reduce((m, p) => (Math.abs(p[3] - k) < Math.abs(m[3] - k) ? p : m))[2];
+      return '<wpt lat="' + lat.toFixed(6) + '" lon="' + lon.toFixed(6) + '">' + (alt == null ? '' : '<ele>' + Math.round(alt) + '</ele>') +
+        '<name>' + nom + '</name><desc>' + ['km ' + nombre(k)].concat(d ? d.services : []).join(' · ') + '</desc></wpt>\n';
+    }).join('');
+    const r = texte.slice(0, tete) + points + texte.slice(tete);
+    return analyser(r) ? r : texte; // au moindre doute, le fichier d'origine
+  }
   async function telecharger(c) {
-    const t = await texteDe(c);
+    const brut = await texteDe(c), t = brut == null ? null : avecRavitos(brut, c);
     if (t == null) { window.mrtConfirmer({ texte: 'Téléchargement impossible pour l\'instant.', action: 'Fermer', seul: true }); return; }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([t], { type: 'application/gpx+xml' }));
@@ -383,7 +400,7 @@
     const texte = o.texte != null ? o.texte : await texteDe(c);
     const t = texte != null && lire(texte, Number(c.distance));
     if (!t) { el.innerHTML = '<p class="tr-attente">Tracé indisponible pour l\'instant.</p>'; el.__trace = false; return; }
-    const bouton = o.telecharger === false ? '<div class="tr-bas"></div>' : '<div class="tr-bas"><button type="button" class="mrt-btn tr-telecharger" title="Télécharger le GPX">' + FLECHE_BAS + 'GPX</button></div>';
+    const bouton = o.telecharger === false ? '<div class="tr-bas"></div>' : '<div class="tr-bas"><button type="button" class="mrt-btn tr-telecharger" title="Télécharger le GPX, ravitaillements saisis compris">' + FLECHE_BAS + 'GPX</button></div>';
     el.innerHTML = '<div class="tr-carte" role="img" aria-label="Carte du tracé"></div>' + (profil(t, bouton, c.ravitaillements_km) || bouton);
     if (o.telecharger !== false) el.querySelector('.tr-telecharger').addEventListener('click', () => telecharger(c));
     let reperage = null;
