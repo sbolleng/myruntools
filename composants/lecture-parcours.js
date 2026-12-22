@@ -150,7 +150,7 @@
   }
   function pointsHtml(c, t) {
     const l = pointsCles(c, t);
-    return l.length ? '<div class="lp-bloc lp-points" style="--lp-c:1"><p class="pc-sous-titre">Points clés</p><ul class="lp-liste">' + l.map(x =>
+    return l.length ? '<div class="lp-bloc lp-points mrt-rubrique" style="--lp-c:1"><h4 class="mrt-rub-titre">Points clés</h4><ul class="lp-liste">' + l.map(x =>
       '<li class="lp-ligne"' + touchable(x.de, x.a) + '><span class="lp-lieu">' + deux(x.nom, 'km ' + km1(x.de) + ' à ' + km1(x.a)) + '</span><span class="lp-n">' + deux(x.valeur, x.detail) + '</span></li>').join('') + '</ul></div>' : '';
   }
 
@@ -158,7 +158,7 @@
   const plus = (nom, haut, bas, alerte) => '<span class="lp-n lp-plus' + (haut ? '' : ' is-vide') + '"><span class="lp-nom">' + nom + '</span>' + deux(haut || '—', '') + (bas ? '<span class="lp-b' + (alerte ? ' is-retard' : '') + '">' + bas + '</span>' : '') + '</span>';
 
   // Titre du tableau, et son crayon (n° 87) hors lecture seule.
-  const titre = editer => '<div class="lp-titre"><p class="pc-sous-titre">Ravitaillements</p>' + (editer ? '<button type="button" class="mrt-rond" data-lp="modifier" aria-label="Modifier les ravitaillements" title="Modifier les ravitaillements">' + window.mrtIcone.crayon + '</button>' : '') + '</div>';
+  const titre = editer => '<div class="lp-titre"><h4 class="mrt-rub-titre">Ravitaillements</h4>' + (editer ? '<button type="button" class="mrt-rond" data-lp="modifier" aria-label="Modifier les ravitaillements" title="Modifier les ravitaillements">' + window.mrtIcone.crayon + '</button>' : '') + '</div>';
   // « 40 min », « 1 h 15 » ; « 1,65 L » à partir d'un litre.
   const ecart = s => { const m = Math.round(Math.abs(s) / 60); return m < 60 ? m + ' min' : F.heure(Math.floor(m / 60) + ':' + m % 60); };
   const texteMarge = s => ecart(s) + (Math.round(s / 60) < 0 ? ' de retard' : ' d\'avance');
@@ -195,7 +195,7 @@
     if (aPrevoir) notes.push('À prévoir depuis le ravitaillement précédent : ' + reperes + '.');
     else if ((c.glucides_h || c.eau_h) && c.etat === 'a_venir') notes.push('À prévoir (' + reperes + ') : ' + (tempsVise(c.objectif) ? 'les passages ne peuvent pas être estimés.' : 'il manque un temps visé dans l\'objectif de la course.'));
     if (meteo) notes.push(METEO);
-    return '<div class="lp-bloc lp-ravitos' + (meteo || l.some(x => x.rang && detail(c, x.km)) ? ' is-nommes' : '') + (limites || aPrevoir ? ' is-plus' : '') + '"' + colonnes + '>' + titre(editer) +
+    return '<div class="lp-bloc lp-ravitos mrt-rubrique' + (meteo || l.some(x => x.rang && detail(c, x.km)) ? ' is-nommes' : '') + (limites || aPrevoir ? ' is-plus' : '') + '"' + colonnes + '>' + titre(editer) +
       '<p class="lp-tete" aria-hidden="true"><span>Lieu</span><span>Km</span>' + (relief ? '<span>D+ / D−</span>' : '') + (temps ? '<span>Passage</span>' : '') + (limites ? '<span class="lp-plus">Barrière</span>' : '') + (aPrevoir ? '<span class="lp-plus">À prévoir</span>' : '') + '</p>' +
       '<ul class="lp-liste">' + corps + '</ul>' + (notes.length ? '<p class="lp-note">' + notes.join(' ') + '</p>' : '') + '</div>';
   }
@@ -206,7 +206,7 @@
     const depart = new Date(c.date + 'T' + String(c.heure).slice(0, 5) + ':00Z').getTime();
     const points = l.map(x => (x.trace && x.passage ? Object.assign(window.mrtTrace.lieu(t, x.fin), { quand: new Date(depart + x.passage.s * 1000).toISOString().slice(0, 13) }) : null));
     // L'attente à droite du titre, une seule pour toutes les lignes.
-    const titreT = el.querySelector('.lp-ravitos .lp-titre .pc-sous-titre');
+    const titreT = el.querySelector('.lp-ravitos .mrt-rub-titre');
     titreT.insertAdjacentHTML('afterend', window.mrtPatience('Chargement de la météo…'));
     const traits = titreT.nextElementSibling;
     const r = await window.mrtMeteo.passages(points).catch(e => { console.warn(e); return null; });
@@ -215,11 +215,11 @@
     places.forEach((p, i) => { if (r && r[i]) p.innerHTML = r[i]; else p.remove(); });
     if (!r) { const n = el.querySelector('.lp-ravitos .lp-note'); if (n) n.textContent = n.textContent.replace(METEO, 'Météo indisponible pour l\'instant.'); }
   }
-  // Course à venir sans ravitaillement : une ligne et l'action pour les saisir.
+  // Course à venir sans ravitaillement : le titre et le bouton de la saisie, à la même place (n° 82).
   const vide = (c, editer) => (editer && c.etat === 'a_venir' && !kmsDe(c).length
-    ? '<p class="lp-vide">Pas de ravitaillement saisi. <button type="button" class="mrt-lien" data-lp="modifier">Ajouter les ravitaillements</button></p>' : '');
+    ? '<div class="lp-bloc lp-vide mrt-rubrique"><h4 class="mrt-rub-titre">Ravitaillements</h4><button type="button" class="mrt-btn" data-lp="modifier">Ajouter un ravitaillement</button></div>' : '');
 
-  const html = (c, edition) => { const h = tableau(c, null, false); return h || c.gpx || edition ? '<div class="lp">' + h + '</div>' : ''; };
+  const html = (c, edition) => { const h = tableau(c, null, false); return h || c.gpx || edition ? '<div class="lp mrt-rubrique">' + h + '</div>' : ''; };
 
   // Le profil hors de l'écran (téléphone, bas du tableau) : la page remonte à la carte, sans quoi le geste ne montrerait rien.
   function amener(zone) {
@@ -249,11 +249,11 @@
       if (on && el.__lp.zone) amener(el.__lp.zone);
     };
     const survoler = l => { if (l !== survolee) { survolee = l; montrer(l || gardee()); } };
-    // Crayon (n° 87) ou « Ajouter les ravitaillements » (82) : la saisie prend la place du tableau ; la carte et le profil suivent la frappe.
+    // Crayon (n° 87) ou « Ajouter un ravitaillement » (82) : la saisie prend la place du tableau ; la carte et le profil suivent la frappe.
     const saisir = () => {
       const place = el.querySelector('.lp-ravitos, .lp-vide'), hote = document.createElement('div');
       let s = null;
-      hote.className = 'lp-bloc lp-saisie';
+      hote.className = 'lp-bloc lp-saisie mrt-rubrique';
       survolee = null;
       el.querySelectorAll('[data-lp-de]').forEach(x => x.setAttribute('aria-pressed', 'false'));
       montrer(null);

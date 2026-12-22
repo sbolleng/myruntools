@@ -11,7 +11,7 @@ const lu = p => p.waitForSelector('.tr-carte .leaflet-overlay-pane path', { time
 const vues = async p => (await p.evaluate(() => [...document.querySelectorAll('.lp-ravitos .lp-ligne')].map(l => [...l.children].filter(s => s.offsetParent).map(s => [...s.children].filter(x => x.offsetParent).map(x => (x.matches('.lp-meteo') ? '[m]' : x.textContent)).join(' / ')).join(' | ')))).map(simple);
 const tetes = p => p.evaluate(() => [...document.querySelectorAll('.lp-ravitos .lp-tete > span')].filter(x => x.offsetParent).map(x => x.textContent));
 const note = async p => simple(await p.evaluate(() => (document.querySelector('.lp-ravitos .lp-note') || { textContent: '' }).textContent));
-const depasse = p => p.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.lp-ravitos .lp-ligne > *, .sp-ligne > *, .sp-l > *')].some(x => x.offsetParent && (x.getBoundingClientRect().right > x.parentNode.getBoundingClientRect().right + 1 || (x.matches('.lp-n') && x.scrollWidth > x.clientWidth + 1))));
+const depasse = p => p.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.lp-ravitos .lp-ligne > *, .sp-ligne > *, .sp-grille > *')].some(x => x.offsetParent && (x.getBoundingClientRect().right > x.parentNode.getBoundingClientRect().right + 1 || (x.matches('.lp-n') && x.scrollWidth > x.clientWidth + 1))));
 const deplierFiche = p => p.evaluate(() => { const g = document.getElementById('fc-ravitaillements_km').closest('.fc-grille'); if (g.hidden) g.previousElementSibling.click(); });
 
 module.exports = {
@@ -78,7 +78,7 @@ module.exports = {
       const { p, ctx, erreurs } = await ouvrirDeplie(nav, url, w, db, {}, w === 390 ? Object.assign({}, PARIS, { mobile: true }) : PARIS);
       const range = () => db.courses.find(x => x.id === c.id);
       await lu(p); await p.click('[data-lp="modifier"]');
-      pb.push(egal([false, 'Repère au-delà de 2 h 30 : 60 à 70 g de glucides par heure, jusqu\'à 90 g si ton estomac y est entraîné. Barrière le lendemain ou après : ajoute le jour (« dim. 16:30 »).'], [await depasse(p), simple(await p.textContent('.sp-aide'))], 'saisie (' + w + ' px) : rien ne dépasse, le repère de cette course'));
+      pb.push(egal([false, 'Barrière le lendemain ou après : ajoute le jour (« dim. 16:30 »). | Repère au-delà de 2 h 30 : 60 à 70 g de glucides par heure, jusqu\'à 90 g si ton estomac y est entraîné.'], [await depasse(p), simple((await p.locator('.sp-aide').allTextContents()).join(' | '))], 'saisie (' + w + ' px) : rien ne dépasse, le repère de cette course'));
       await rv(p, 'arret', 0).fill('5 min'); await rv(p, 'barriere', 0).fill('9h15'); await rv(p, 'barriere', 1).fill('25:00'); await rc(p, 'barriere_arrivee').fill('Dimanche 1 h 05'); await rc(p, 'glucides_h').fill('50'); await rc(p, 'eau_h').fill('5000');
       await p.click('.lp-saisie [type="submit"]');
       pb.push(egal(['Barrière illisible (ex. 14:30, ou dim. 14:30).', 2, null], [await msg(p), await p.locator('.lp-saisie [aria-invalid="true"]').count(), range().glucides_h], 'saisie : la barrière et l\'eau illisibles signalées, rien de rangé'));
@@ -129,6 +129,34 @@ module.exports = {
       await ctx.close();
     };
     await Promise.all([page(1200), page(390), sansBase()]);
+    return pb;
+  },
+
+  // Rubriques (Objectif, § 3.4 ; design, § 3) : Parcours comme Logistique, sur la page et dans la fiche ; le bouton d'ajout à la même place en lecture et en saisie.
+  async rubriquesCourse(nav, db0) {
+    const pb = [];
+    // Titres d'un bloc, leur style (un seul attendu) et ceux qui portent un filet.
+    const lire = (p, sel) => p.evaluate(x => { const v = [...document.querySelectorAll(x + ' .mrt-rub-titre')].filter(t => t.offsetParent), s = t => { const c = getComputedStyle(t); return [c.fontFamily, c.fontSize, c.fontWeight, c.color, c.textTransform].join(); };
+      return { titres: v.map(t => t.textContent.trim()), styles: [...new Set(v.map(s))], filets: v.map(t => { const r = t.closest('.mrt-rubrique'); return !!r && parseFloat(getComputedStyle(r).borderTopWidth) > 0 || (!!r && r === r.parentNode.firstElementChild && !!r.parentNode.closest('.mrt-rubrique') && parseFloat(getComputedStyle(r.parentNode.closest('.mrt-rubrique')).borderTopWidth) > 0); }) }; }, sel);
+    const place = (p, sel) => p.evaluate(x => { const b = document.querySelector(x), t = b.closest('.mrt-rubrique').querySelector('.mrt-rub-titre').getBoundingClientRect(), r = b.getBoundingClientRect(); return [b.textContent.trim(), b.className, Math.round(r.left - t.left), Math.round(r.top - t.bottom), Math.round(r.height)]; }, sel);
+    await Promise.all([1200, 390].map(async w => {
+      const { db, page } = jeuParcours(db0, Object.assign({}, PLAN, VIDE, { ravitaillements_km: null, strategie: 'Stratégie\nPartir doucement.\n\nBoire et manger\nBoire tôt.' }));
+      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, w, db, {}, PARIS);
+      await lu(p); await p.evaluate(() => { document.querySelector('#logistique').open = true; }); await p.waitForSelector('#logistique .lg-ajouter');
+      const parcours = await lire(p, '#parcours'), logis = await lire(p, '#logistique'), lecture = await place(p, '#parcours .lp-vide .mrt-btn');
+      pb.push(egal([['Points clés', 'Ravitaillements', 'Stratégie de course'], [true, true, true], logis.styles], [parcours.titres, parcours.filets, parcours.styles], 'page (' + w + ' px) : les rubriques de Parcours, un filet avant chacune, le style de Logistique'));
+      pb.push(egal([1, 'Stratégie complète'], [logis.styles.length, simple(await p.textContent('.pc-st-complet > summary'))], 'un seul style ; « Stratégie complète », sans nombre de parties'));
+      pb.push(egal(['Ajouter un ravitaillement', 'mrt-btn'], lecture.slice(0, 2), 'page sans ravitaillement : le bouton de la saisie'));
+      await p.click('#parcours .lp-vide .mrt-btn'); await p.waitForSelector('.lp-saisie .sp-ligne');
+      pb.push(egal([['Points clés', 'Ravitaillements', 'Arrivée', 'À prévoir par heure', 'Stratégie de course'], logis.styles], await lire(p, '#parcours').then(r => [r.titres, r.styles]), 'saisie sur la page : les mêmes titres'));
+      await p.click('[data-sp="annuler"]'); await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche'); await deplierFiche(p);
+      await p.evaluate(() => { const b = document.querySelector('.fc-bloc-titre[data-bloc="logistique"]'); if (b.getAttribute('aria-expanded') === 'false') b.click(); }); await p.waitForSelector('.fc-logistique .lg-ajouter');
+      const fiche = await lire(p, '.fc-fiche');
+      pb.push(egal([['Ravitaillements', 'Arrivée', 'À prévoir par heure', 'Stratégie de course', 'Logement', 'Transport', 'Matériel', 'Notes complémentaires'], logis.styles], [fiche.titres, fiche.styles], 'fiche (' + w + ' px) : les mêmes rubriques, Notes complémentaires comprises'));
+      pb.push(egal(lecture, await place(p, '.fc-fiche [data-rv-act="ajouter"]'), 'fiche (' + w + ' px) : le même bouton, à la même place sous le titre'));
+      pb.push(egal([], erreurs, 'rubriques (' + w + ' px), erreurs JavaScript'));
+      await ctx.close();
+    }));
     return pb;
   },
 

@@ -27,7 +27,7 @@
 .fc-seul { grid-column: 1 / -1; }
 .fc-champ.fc-seul input { max-width: calc(50% - 0.5rem); }
 
-.fc-champ label, .fc-lib-seul {
+.fc-champ label:where(:not(.mrt-rub-titre)), .fc-lib-seul {
   display: block;
   margin-bottom: 0.3rem;
   font-family: 'Space Mono', monospace;
@@ -60,6 +60,7 @@
 /* Ouverture des inscriptions : date, heure et « Seul le mois est connu » sur une ligne. */
 .fc-ligne-ouv { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 0 1rem; align-items: end; }
 .fc-champ { min-width: 0; }
+.fc-champ > .mrt-rub-titre { display: block; }
 /* Champs (mrt-champ) : toute la largeur de leur colonne. */
 .fc-champ .mrt-champ { display: block; width: 100%; }
 .fc-champ .mrt-champ[hidden] { display: none; } /* « Nouveau groupe » : seulement quand on le choisit */
@@ -109,8 +110,6 @@
 .fc-champ textarea.mrt-champ { min-height: 4.5rem; }
 .fc-champ .fc-nouveau { margin-top: 0.4rem; }
 .fc-compte { margin: 0.15rem 0 0; font-size: var(--t-libelle); color: var(--muted); text-align: right; }
-/* Libellé lu par les lecteurs d'écran seulement : le titre du bloc le dit déjà. */
-.fc-sanslib > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ----- Barre du haut de la fiche (Objectif, § 3.8) : « Annuler », titre, « Enregistrer » ----- */
 .pc-barre.fc-barre { justify-content: space-between; margin-bottom: 0; }

@@ -506,11 +506,11 @@
     function message(ok) { const z = zone.querySelector('.lg-msg'); if (z) z.textContent = ok === false ? 'Enregistrement impossible. Réessaie dans un moment.' : ''; return ok; }
 
     function tout() {
-      const notes = page && c.logistique ? '<div class="lg-rubrique"><h4 class="lg-rub-titre">Notes complémentaires</h4><p>' + esc(c.logistique).replace(/\n/g, '<br>') + '</p></div>' : '';
+      const notes = page && c.logistique ? '<div class="mrt-rubrique"><h4 class="mrt-rub-titre lg-rub-titre">Notes complémentaires</h4><p>' + esc(c.logistique).replace(/\n/g, '<br>') + '</p></div>' : '';
       zone.innerHTML = '<div class="lg-ed" data-mode="' + mode + '"><div class="lg-total"></div><div class="lg-plan"></div>' +
-        '<div class="lg-rubrique"><h4 class="lg-rub-titre">Logement</h4><div class="lg-cartes" data-r="logement"></div></div>' +
-        '<div class="lg-rubrique"><h4 class="lg-rub-titre">Transport</h4><div class="lg-cartes" data-r="trajet"></div></div>' +
-        '<div class="lg-rubrique"><h4 class="lg-rub-titre lg-titre lg-matos-t">Matériel <span class="lg-compte"></span>' + (page ? '<span class="lg-actions"><button type="button" class="mrt-btn" data-ed="jour-j">Jour J</button></span>' : '') + '</h4><div class="lg-matos"></div></div>' +
+        '<div class="mrt-rubrique"><h4 class="mrt-rub-titre lg-rub-titre">Logement</h4><div class="lg-cartes" data-r="logement"></div></div>' +
+        '<div class="mrt-rubrique"><h4 class="mrt-rub-titre lg-rub-titre">Transport</h4><div class="lg-cartes" data-r="trajet"></div></div>' +
+        '<div class="mrt-rubrique"><h4 class="mrt-rub-titre lg-rub-titre lg-titre lg-matos-t">Matériel <span class="lg-compte"></span>' + (page ? '<span class="lg-actions"><button type="button" class="mrt-btn" data-ed="jour-j">Jour J</button></span>' : '') + '</h4><div class="lg-matos"></div></div>' +
         notes + '<p class="lg-msg" role="status"></p></div>';
       carte = plan(zone.querySelector('.lg-plan'), c, () => E.logements.filter(l => l.statut !== 'non_retenu'));
       rubrique('logement'); rubrique('trajet'); matos();

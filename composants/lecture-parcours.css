@@ -1,10 +1,8 @@
 /* ===== Lecture du parcours d'une course (lecture-parcours.js) · Objectif, § 3.4, n° 78 à 99 =====
    Sous le profil : les points clés, puis le tableau des ravitaillements. Une ligne = deux étages (la valeur, puis son détail en Texte discret). */
-.lp { margin: 0.4rem 0 1rem; }
 .lp:empty { display: none; }
-.lp-bloc + .lp-bloc { margin-top: 1rem; }
 .lp-titre { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.3rem; }
-.lp-titre .pc-sous-titre { margin-bottom: 0; }
+.lp-titre .mrt-rub-titre { margin-bottom: 0; }
 .lp-titre .mrt-patience { margin-right: auto; }
 .lp-tete, .lp-ligne { display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--lp-c, 3), 4.4rem); align-items: start; column-gap: 0.5rem; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border); }
 .lp-points .lp-ligne { grid-template-columns: minmax(0, 1fr) 8rem; }
@@ -37,4 +35,4 @@
 }
 @media (max-width: 699px) { .is-nommes .lp-lieu { flex-wrap: wrap; row-gap: 0; } .is-nommes .lp-meteo { width: 100%; } }
 @media (hover: hover) { .lp-ligne[role="button"]:hover:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--accent) 6%, transparent); } }
-.lp-note, .lp-vide { margin: 0.4rem 0 0; font-size: var(--t-second); color: var(--muted); }
+.lp-note { margin: 0.4rem 0 0; font-size: var(--t-second); color: var(--muted); }

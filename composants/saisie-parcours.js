@@ -40,20 +40,22 @@
   function ravitaillements(zone, o) {
     const c = o.course || {}, avecLieux = o.lieux !== false, avecReperes = o.reperes !== false, services = avecLieux ? window.mrtLectureParcours.SERVICES : [];
     const details = Array.isArray(c.ravitaillements_details) ? c.ravitaillements_details : [];
-    const barriere = (attr, v) => '<label class="sp-mini"><span>Barrière</span><input type="text" class="mrt-champ sp-heure" ' + attr + ' maxlength="16" value="' + esc(fmtBarriere(v)) + '" placeholder="ex. 14:30" autocomplete="off"></label>';
-    const mesure = (attr, nom, v, unite, ex) => '<label class="sp-mini"><span>' + nom + '</span><input type="text" class="mrt-champ sp-nb" ' + attr + ' inputmode="numeric" maxlength="7" value="' + (v == null ? '' : esc(v)) + '" placeholder="' + ex + '" autocomplete="off"><span>' + unite + '</span></label>';
+    const barriere = (attr, v) => '<label class="sp-champ"><span class="sp-lib">Barrière</span><input type="text" class="mrt-champ" ' + attr + ' maxlength="16" value="' + esc(fmtBarriere(v)) + '" placeholder="ex. 14:30" aria-label="Barrière" autocomplete="off"></label>';
+    const mesure = (attr, nom, v) => '<label class="sp-champ"><span class="sp-lib">' + nom + '</span><input type="text" class="mrt-champ" ' + attr + ' inputmode="numeric" maxlength="7" value="' + (v == null ? '' : esc(v)) + '" placeholder="—" aria-label="' + nom + '" autocomplete="off"></label>';
     const ligne = d => '<li class="sp-ligne" role="group"><span class="sp-km"><input type="text" class="mrt-champ" data-rv="km" inputmode="decimal" maxlength="8" value="' + (d ? fmt(d.km) : '') + '" placeholder="ex. 12" aria-label="Kilomètre" autocomplete="off"><span>km</span></span>' +
       (avecLieux ? '<input type="text" class="mrt-champ sp-lieu" data-rv="nom" maxlength="60" value="' + esc(d && d.nom) + '" placeholder="Lieu" aria-label="Lieu" autocomplete="off">' +
         '<span class="sp-services">' + services.map(([cle, lib]) => '<label class="mrt-pastille"><input type="checkbox" data-rv="' + cle + '"' + (d && d[cle] === true ? ' checked' : '') + '>' + lib + '</label>').join('') + '</span>' +
-        '<span class="sp-temps">' + mesure('data-rv="arret"', 'Arrêt', d && d.arret_min, 'min', '—') + barriere('data-rv="barriere"', d && d.barriere) + '</span>' : '') +
+        '<span class="sp-temps">' + mesure('data-rv="arret"', 'Arrêt (min)', d && d.arret_min) + barriere('data-rv="barriere"', d && d.barriere) + '</span>' : '') +
       '<button type="button" class="mrt-rond is-petit is-fermer" data-rv-act="retirer" aria-label="Retirer ce ravitaillement" title="Retirer ce ravitaillement">' + window.mrtIcone.fermer + '</button></li>';
     const depart = (Array.isArray(c.ravitaillements_km) ? c.ravitaillements_km : []).map(Number).filter(k => k > 0).map(k => Object.assign({ km: k }, details.find(x => x && Math.abs(Number(x.km) - k) < 0.05), { km: k }));
-    zone.innerHTML = '<ul class="sp-lignes' + (avecLieux ? '' : ' is-km') + '">' + depart.map(ligne).join('') + (!depart.length && o.premiere ? ligne() : '') + '</ul>' +
+    // Les noms des colonnes : au-dessus sur ordinateur, sur chaque champ en dessous de 900 px.
+    zone.innerHTML = (avecLieux ? '<p class="sp-tete" aria-hidden="true"><span>Km</span><span>Lieu</span><span>Services</span><span>Arrêt (min)</span><span>Barrière</span></p>' : '') + '<ul class="sp-lignes' + (avecLieux ? '' : ' is-km') + '">' + depart.map(ligne).join('') + (!depart.length && o.premiere ? ligne() : '') + '</ul>' +
       '<p class="sp-ajout"><button type="button" class="mrt-btn" data-rv-act="ajouter">Ajouter un ravitaillement</button><span class="sp-ou" hidden>ou directement sur le profil</span></p>' +
-      (avecReperes ? '<div class="sp-course"><p class="sp-l" role="group" aria-label="Arrivée"><span class="sp-lib">Arrivée</span>' + barriere('data-rc="barriere_arrivee"', c.barriere_arrivee) + '</p>' +
-        '<p class="sp-l" role="group" aria-label="Par heure"><span class="sp-lib">Par heure</span>' + mesure('data-rc="glucides_h"', 'Glucides', c.glucides_h, 'g', '—') + mesure('data-rc="eau_h"', 'Eau', c.eau_h, 'ml', '—') + '</p>' +
-        '<p class="sp-aide">' + esc(repere(c)) + ' Barrière le lendemain ou après : ajoute le jour (« dim. 16:30 »).</p></div>' : '');
-    const liste = zone.firstChild, ajouter = zone.querySelector('[data-rv-act="ajouter"]');
+      (avecReperes ? '<div class="mrt-rubrique is-suite" role="group" aria-label="Arrivée"><h4 class="mrt-rub-titre">Arrivée</h4><div class="sp-grille">' + barriere('data-rc="barriere_arrivee"', c.barriere_arrivee) + '</div>' +
+        '<p class="sp-aide">Barrière le lendemain ou après : ajoute le jour (« dim. 16:30 »).</p></div>' +
+        '<div class="mrt-rubrique" role="group" aria-label="À prévoir par heure"><h4 class="mrt-rub-titre">À prévoir par heure</h4><div class="sp-grille">' + mesure('data-rc="glucides_h"', 'Glucides (g)', c.glucides_h) + mesure('data-rc="eau_h"', 'Eau (ml)', c.eau_h) + '</div>' +
+        '<p class="sp-aide">' + esc(repere(c)) + '</p></div>' : '');
+    const liste = zone.querySelector('.sp-lignes'), ajouter = zone.querySelector('[data-rv-act="ajouter"]');
     const champ = (l, k) => l.querySelector('[data-rv="' + k + '"]');
     const commun = k => zone.querySelector('[data-rc="' + k + '"]');
     const lire1 = l => {
@@ -187,7 +189,7 @@
   }
 
   function ouvrir(hote, o) {
-    hote.innerHTML = '<form class="sp" novalidate><p class="pc-sous-titre">' + esc(o.titre) + '</p><div class="sp-corps"></div><p class="sp-msg" aria-live="polite"></p>' +
+    hote.innerHTML = '<form class="sp" novalidate><h4 class="mrt-rub-titre">' + esc(o.titre) + '</h4><div class="sp-corps"></div><p class="sp-msg" aria-live="polite"></p>' +
       '<p class="sp-pied"><button type="button" class="mrt-btn" data-sp="annuler">Annuler</button><button type="submit" class="mrt-btn is-principal">Enregistrer</button></p></form>';
     const form = hote.firstChild, msg = form.querySelector('.sp-msg'), valider = form.querySelector('[type="submit"]');
     const s = o.corps(form.querySelector('.sp-corps')), depart = s.etat();
