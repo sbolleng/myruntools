@@ -75,7 +75,7 @@ Les numéros **C01 à C46** sont stables. Ils ne se confondent pas avec les pré
 | N° | Gravité | Constat | Preuve | Recommandation |
 | --- | --- | --- | --- | --- |
 | C22 | Gênant | « Récupération » est répété sous chaque jour, jusqu'à 26 jours de suite. | [35](captures/35-mois-annee-tel.png) | Une fois, dans le titre de la semaine, avec sa fin : « Récupération jusqu'au 8 janv. ». |
-| C23 | **Bloquant** | Même semaine, deux consignes. Mon calendrier : « Récupération » chaque jour. Mon plan : « Développement : les séances dures arrivent », sortie longue prévue. Vu aussi avec les données du banc (semaine du 14 déc. : 6 jours de récupération, sortie longue de 3 h 07). La spécification interdit la sortie longue en récupération. | [31](captures/31-recuperation.png) ; `preparation.js:207` (jours), `:239` et `:258` (Objectif seulement) ; Préparation § 3.3 | **À trancher avec toi** : une récupération après une Préparatoire doit-elle alléger le plan ? Ma reco : oui, mais plus courte que la règle actuelle (26 jours après un trail de 28 km occupent près d'un quart du plan). |
+| C23 | **Bloquant** | Même semaine, deux consignes. Mon calendrier : « Récupération » chaque jour. Mon plan : « Développement : les séances dures arrivent », sortie longue prévue. Vu aussi avec les données du banc (semaine du 14 déc. : 6 jours de récupération, sortie longue de 3 h 07). La spécification interdit la sortie longue en récupération. L'IA, elle, suit la récupération (séances faciles seulement) : c'est Mon plan qui l'ignore. | [31](captures/31-recuperation.png) ; `preparation.js:207` (jours), `:239` et `:258` (Objectif seulement) ; Préparation § 3.3 | **À trancher avec toi** : une récupération après une Préparatoire doit-elle alléger le plan ? Ma reco : oui, mais plus courte que la règle actuelle (26 jours après un trail de 28 km occupent près d'un quart du plan). |
 | C24 | Gênant | Semaine au téléphone : nom coupé (« Footing en endurance fonda… »), « 74 / m D+ » à cheval sur deux lignes, « Renforcement / Renforcement ». | [35](captures/35-mois-annee-tel.png) | Nom sur deux lignes, espaces insécables, pas de type quand il répète le nom. |
 | C25 | Gênant | Mois au téléphone : « Footi… », « 3 × 10… », « Sorti… » sont illisibles. | [35](captures/35-mois-annee-tel.png) | Un nom court par type (EF, Seuil, VMA, SL, Renf.) avec la légende, ou la distance seule. |
 | C26 | Gênant | Année au téléphone : en défilant, plus aucun nom de mois au-dessus des colonnes. | [35](captures/35-mois-annee-tel.png) | En-tête des mois collé sous la barre. |
@@ -131,8 +131,16 @@ Les numéros **C01 à C46** sont stables. Ils ne se confondent pas avec les pré
 - Thèmes Vert et rose, Violet et turquoise, Noir et orange.
 - Un vrai téléphone : clavier ouvert, barres du navigateur, vraies séances de l'IA.
 
-## 7. À trancher avant le découpage
+## 7. Décisions
 
-1. **C23** : la récupération après une Préparatoire doit-elle alléger le plan, et pour combien de temps ?
-2. **C05** : « 2 h 16 » pour une durée prévue et « 02:16:00 » pour un résultat ?
-3. **C43** : une séance de l'IA déjà notée s'ouvre-t-elle en lecture ?
+Prises point par point. Elles l'emportent sur la colonne « Recommandation ».
+
+| N° | Date | Décision |
+| --- | --- | --- |
+| C01 | 22 déc. 2026 | Le bouton du menu porte le nom de la page (« ☰ Mon plan ▾ ») ; « Cap sur … » reste à côté, coupé si besoin. |
+| C05 | 22 déc. 2026 | Format chrono `hh:mm:ss` **partout** (la règle du design ne change pas) : Mon plan et les choix de Ma semaine s'y alignent. |
+| C13 | 22 déc. 2026 | La séance d'abord ; une inscription en entier le jour de son ouverture, puis une ligne « 3 inscriptions ouvertes › » sous les séances, hors compteur. |
+| C23 | 22 déc. 2026 | Récupération après une Préparatoire **moitié moins longue** que la règle actuelle, affichée dans les deux pages, sans sortie longue ; sources à chercher avant de l'écrire dans la spécification. |
+| C28 | 22 déc. 2026 | Trois phrases : avant la plus longue sortie, entre elle et l'affûtage, pendant l'affûtage. |
+| C30 | 22 déc. 2026 | État « Course courue » : résultat à saisir, récupération avec sa date de fin, puis « Choisir mon prochain objectif ». |
+| C43 | 22 déc. 2026 | Séance déjà notée : lecture, puis crayon. Pas encore notée : saisie directe. |
