@@ -79,6 +79,26 @@ module.exports = {
     }
     return pb;
   },
+  // Profil coloré selon la pente (n° 84).
+  async profilPente(nav, db0) {
+    const pb = [];
+    for (const w of [1200, 390]) {
+      const { db, page } = jeu(db0);
+      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, w, db, {}, PARIS);
+      await lu(p);
+      pb.push(egal([['is-1', 'is-2', 'is-1'], 'Pente moins de 8 % 8 à 15 % plus de 15 %', false], await p.evaluate(() => [[...document.querySelectorAll('.tr-profil .tr-raide')].map(x => x.getAttribute('class').replace('tr-raide ', '')),
+        [...document.querySelectorAll('.tr-legende > span')].map(x => x.textContent.replace(/\s+/g, ' ').trim()).join(' '), document.documentElement.scrollWidth > innerWidth]), 'pente (' + w + ' px) : 10 % puis 16 % en montée, 11 % en descente ; légende ; rien ne dépasse'));
+      if (w === 1200) pb.push(egal([[[2, 5, 1], [12.2, 13.5, 2], [16, 20, 1]], [], [], [5, 15, true]], await p.evaluate(() => {
+        const lire = s => { const pts = []; for (let i = 0; i <= 400; i++) { const k = i / 20; let a = s[0][1]; for (let j = 1; j < s.length; j++) if (k >= s[j - 1][0] && k <= s[j][0]) a = s[j - 1][1] + (s[j][1] - s[j - 1][1]) * (k - s[j - 1][0]) / (s[j][0] - s[j - 1][0]); pts.push([45, 4, a, k, false]); } return { points: pts, segments: [], km: 20 }; };
+        const zones = s => window.mrtTrace.pentes(lire(s)).map(z => [Math.round(z.de * 5) / 5, Math.round(z.a * 2) / 2, z.cran]);
+        return [zones([[0, 500], [2, 500], [5, 800], [8, 700], [12, 700], [13.5, 940], [16, 940], [20, 500]]), zones([[0, 100], [10, 400], [20, 100]]), zones([[0, 100], [5, 100], [5.1, 112], [20, 112]]),
+          (z => [z[0][0], z[z.length - 1][1], z.length <= 3])(zones([[0, 100], [5, 100]].concat(Array.from({ length: 40 }, (_, i) => [5 + (i + 1) / 4, 100 + (i % 2 ? 0 : 45)]), [[20, 100]])))];
+      }), 'zones : leurs km ; 3 % partout : aucune ; une bosse de 100 m : aucune ; 10 km en dents de scie (18 %, 250 m) : trois zones au plus, de bout en bout'));
+      pb.push(egal([], erreurs, 'pente (' + w + ' px), erreurs JavaScript'));
+      await ctx.close();
+    }
+    return pb;
+  },
   // Points clés (n° 83).
   async pointsCles(nav, db0) {
     const pb = [];

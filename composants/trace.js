@@ -15,6 +15,7 @@
 //   mrtTrace.chiffres(trace)          → { distance, dplus, dmoins } : km (une décimale), D+ et D− en m (variations de plus de 3 m)
 //   mrtTrace.entre(trace, a, b)       → { dplus, dmoins } en m du km a au km b (mêmes règles ; la somme des tronçons fait le total), null sans altitudes
 //   mrtTrace.raide(trace)             → { de, a, pente } : les 500 m qui montent le plus (altitude lissée, pente moyenne en %), null sans altitudes
+//   mrtTrace.pentes(trace)            → [{ de, a, cran }] : les zones de 8 à 15 % (1) et de plus de 15 % (2), en montée ou en descente
 //   mrtTrace.pente(trace, km)         → { alt, pente } : altitude lissée (m) et pente (%) sur 100 m centrés au kilomètre km
 //   mrtTrace.miniature(course)        → Promise<svg|null> : le tracé seul, en un trait (couleur du texte), filigrane de la carte d'une étape ; null sans tracé
 //   mrtTrace.lire(texte, km)          → { nom, points: [[lat, lon, alt|null, km, saut]], segments, km } : le tracé (le plus proche de km
@@ -268,6 +269,29 @@
     for (let v = (Math.floor(min / pas) + 1) * pas; v < max; v += pas) r.push(v);
     return { pas, valeurs: r };
   }
+  // Pente en trois crans (n° 84), en montée comme en descente : moins de 8 %, 8 à 15 %, plus de 15 %. Lue tous les 50 m sur une fenêtre d'un
+  // centième du parcours (200 à 500 m) ; les bouts plus courts que la fenêtre sont réunis, à leur cran moyen ; un bout court isolé rejoint le précédent : des zones, pas un code-barres.
+  // Rend [{ de, a, cran }], sans les zones du premier cran.
+  const CRANS = [8, 15];
+  function pentes(t) {
+    const alt = lisse(t), fin = alt.length - 1, f = Math.round(Math.min(0.5, Math.max(0.2, t.km / 100)) / PAS), r = [];
+    const joindre = (de, a, cran) => { const d = r[r.length - 1]; if (d && d.cran === cran) d.a = a; else r.push({ de, a, cran }); };
+    for (let i = 0; i < fin; i += 5) {
+      const m = i + 2, a = Math.max(0, m - (f >> 1)), b = Math.min(fin, m + (f >> 1)), p = Math.abs(alt[b] - alt[a]) / ((b - a) * PAS * 1000) * 100;
+      joindre(i, Math.min(fin, i + 5), p > CRANS[1] ? 2 : p >= CRANS[0] ? 1 : 0);
+    }
+    const zones = r.splice(0);
+    let att = null;
+    const poser = c => { joindre(att.de, att.a, c); att = null; }, avant = c => (r.length ? r[r.length - 1].cran : c);
+    zones.forEach(z => {
+      const l = z.a - z.de;
+      if (l >= f) { if (att) poser(avant(z.cran)); joindre(z.de, z.a, z.cran); return; }
+      att = { de: att ? att.de : z.de, a: z.a, s: (att ? att.s : 0) + l * z.cran };
+      if (att.a - att.de >= f) poser(Math.round(att.s / (att.a - att.de)));
+    });
+    if (att) poser(avant(0));
+    return r.filter(z => z.cran).map(z => ({ de: z.de * PAS, a: z.a * PAS, cran: z.cran }));
+  }
   const fmtPente = p => { const r = Math.round(p); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r) + ' %'; };
 
   // Profil altimétrique : courbe et aire en Accent ; altitudes mini et maxi à gauche, distances en bas ;
@@ -285,16 +309,22 @@
     const traits = li.valeurs.map(v => '<line class="tr-ligne" x1="0" x2="' + L + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" vector-effect="non-scaling-stroke"/>').join('');
     // Étiquette d'une ligne : seulement si elle ne recouvre pas l'altitude mini ou maxi.
     const etiq = li.valeurs.filter(v => pct(v) > 18 && pct(v) < 82).map(v => '<i style="top:' + pct(v).toFixed(1) + '%">' + v + '</i>').join('');
+    // Tranches raides : l'aire de la courbe, redessinée entre deux km, dans un Accent plus soutenu.
+    const raides = pentes(t).map(z => {
+      const pts2 = [[z.de, pente(t, z.de).alt]].concat(ech.filter(p => p[3] > z.de && p[3] < z.a).map(p => [p[3], p[2]]), [[z.a, pente(t, z.a).alt]]);
+      return '<path class="tr-raide is-' + z.cran + '" d="M' + x(z.de).toFixed(1) + ' ' + H + pts2.map(p => ' L' + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join('') + ' L' + x(Math.min(z.a, t.km)).toFixed(1) + ' ' + H + ' Z"/>';
+    }).join('');
+    const legende = raides ? '<p class="tr-legende"><span>Pente</span><span><i class="tr-cran"></i>moins de ' + CRANS[0] + ' %</span><span><i class="tr-cran is-1"></i>' + CRANS[0] + ' à ' + CRANS[1] + ' %</span><span><i class="tr-cran is-2"></i>plus de ' + CRANS[1] + ' %</span></p>' : '';
     return '<div class="tr-profil">' +
       '<div class="tr-alt"><span>' + Math.round(max) + ' m</span>' + etiq + '<span>' + Math.round(min) + ' m</span></div>' +
       '<div class="tr-trace" data-pas="' + li.pas + '"><svg viewBox="0 0 ' + L + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Profil altimétrique : de ' + Math.round(min) + ' à ' + Math.round(max) + ' m">' + traits +
-        '<path class="tr-aire" d="' + ligne + ' L' + L + ' ' + H + ' L0 ' + H + ' Z"/><path class="tr-courbe" d="' + ligne + '" vector-effect="non-scaling-stroke"/></svg>' +
-        (Array.isArray(kms) ? kms.filter(k => k > 0 && k < t.km).map(k => '<span class="tr-ravito' + (k / t.km > 0.9 ? ' is-fin' : '') + '" style="left:' + (k / t.km * 100).toFixed(2) + '%" title="Ravitaillement · km ' + nombre(k) + '"><i>' + nombre(k) + '</i></span>').join('') : '') +
+        '<path class="tr-aire" d="' + ligne + ' L' + L + ' ' + H + ' L0 ' + H + ' Z"/>' + raides + '<path class="tr-courbe" d="' + ligne + '" vector-effect="non-scaling-stroke"/></svg>' +
+        (Array.isArray(kms) ? kms.filter(k => k > 0 && k < t.km).map(k => '<span class="tr-ravito" style="left:' + (k / t.km * 100).toFixed(2) + '%" title="Ravitaillement · km ' + nombre(k) + '"><i>' + nombre(k) + '</i></span>').join('') : '') +
         '<span class="tr-voile" hidden></span><span class="tr-voile" hidden></span>' +
         '<div class="tr-reperes" hidden><span class="tr-trait"></span><span class="tr-bulle"></span></div></div>' +
       '<div class="tr-km"><span>0 km</span><i class="tr-pas">1 trait = ' + li.pas + ' m</i><span>' + nombre(t.km) + ' km</span></div>' +
       // Téléchargement (n° 27) : bouton à contour, à droite, sous la ligne des distances.
-      (bouton || '') + '</div>';
+      (bouton || '').replace('<div class="tr-bas">', '<div class="tr-bas">' + legende) + '</div>';
   }
 
   // Survol (souris) ou glissement du doigt sur le profil : trait vertical, bulle « km · altitude · pente »,
@@ -434,5 +464,5 @@
     return '<svg class="tr-mini" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path class="tr-mini-trace" d="' + d + '"/></svg>';
   }
 
-  window.mrtTrace = { texteDe, verifier, choisir, ranger, retirer, telecharger, dessiner, miniature, lire, pente, chiffres, entre, raide, MAX };
+  window.mrtTrace = { texteDe, verifier, choisir, ranger, retirer, telecharger, dessiner, miniature, lire, pente, chiffres, entre, raide, pentes, MAX };
 })();

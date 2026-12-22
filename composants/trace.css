@@ -5,6 +5,14 @@
 .tr-attente { color: var(--muted); padding: 0.5rem 0; }
 .tr-profil { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 90px auto; column-gap: 0.4rem; margin-top: 0.7rem; }
 .tr-aire { fill: color-mix(in srgb, var(--accent) 22%, transparent); stroke: none; }
+/* Pente (n° 84) : le même Accent, plus soutenu quand ça monte ou descend fort. */
+.tr-raide { stroke: none; fill: color-mix(in srgb, var(--accent) 38%, transparent); }
+.tr-raide.is-2 { fill: color-mix(in srgb, var(--accent) 85%, transparent); }
+.tr-legende { display: flex; flex-wrap: wrap; gap: 0.1rem 0.7rem; margin: 0 auto 0 0; font-size: var(--t-micro); color: var(--muted); }
+.tr-legende > span { display: inline-flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
+.tr-cran { width: 0.65rem; height: 0.65rem; border-radius: 2px; background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.tr-cran.is-1 { background: color-mix(in srgb, var(--accent) 52%, transparent); }
+.tr-cran.is-2 { background: color-mix(in srgb, var(--accent) 88%, transparent); }
 .tr-courbe { fill: none; stroke: var(--accent); stroke-width: 1.6; }
 .tr-alt { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; justify-content: space-between; text-align: right; }
 .tr-alt, .tr-km { font-family: 'Space Mono', monospace; font-size: var(--t-micro); color: var(--muted); }
@@ -12,7 +20,7 @@
 .tr-actions { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.6rem; }
 /* « ↓ GPX » : bouton à contour, à droite, juste sous la ligne des distances du profil. */
 .tr-profil .tr-bas { grid-column: 2; grid-row: 3; }
-.tr-bas { display: flex; justify-content: flex-end; margin-top: 0.4rem; }
+.tr-bas { display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem; margin-top: 0.4rem; }
 .tr-telecharger { display: inline-flex; align-items: center; gap: 0.35rem; }
 .tr-zone { margin-bottom: 1rem; }
 /* Plusieurs tracés dans le fichier : un bouton par tracé. */
@@ -54,7 +62,6 @@ html.tr-plein-ouvert { overflow: hidden; }
 /* Ravitaillements sur le profil (Objectif, § 3.10, n° 56) : trait pointillé vertical, km en haut. */
 .tr-ravito { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--muted); pointer-events: none; }
 .tr-ravito i { position: absolute; top: 0; left: 3px; font-family: 'Space Mono', monospace; font-size: var(--t-micro); font-style: normal; color: var(--muted); }
-.tr-ravito.is-fin i { left: auto; right: 3px; } /* près de l'arrivée : le km à gauche du trait, pour ne pas dépasser */
 /* Tronçon mis en valeur (Objectif, § 3.4, n° 79) : le reste du profil est voilé. */
 .tr-voile { position: absolute; top: 0; bottom: 0; background: var(--surface); opacity: 0.65; pointer-events: none; }
 .tr-pleine .tr-voile { background: var(--bg); }
