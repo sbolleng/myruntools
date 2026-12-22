@@ -92,7 +92,7 @@ module.exports = {
         async p => { const champ = p.locator('#logistique .lg-carte.is-ouverte [data-f="adresse"]'); await champ.click(); await champ.pressSequentially('rue des Crêtes'); }],
       ['OK d\'une stratégie', 'course.html?id=' + id(3), l, jeu(d => { d.relais = () => ({ status: 200, body: { strategie: 'Partir à l\'économie.', boire_manger: '- 60 g de glucides par heure.' } }); }), '.st-ok', 'seuls', 'Enregistrement de la stratégie…',
         async p => { await p.waitForSelector('.pc-titre'); await deplier(p, '#parcours'); await p.click('[data-st="proposer"]'); await p.waitForSelector('.st-proposition:not([hidden])'); await p.locator('[data-st="ok"]').scrollIntoViewIfNeeded(); await pose(p, '[data-st="ok"]'); }, p => p.click('[data-st="ok"]')],
-      ['association d\'une séance', 'calendrier.html#semaines=2026-10-12', l, jeu(horsPlan), '.as-msg', 'ligne', 'Association en cours…',
+      ['association d\'une séance', 'calendrier.html#semaines=2026-10-12', l, jeu(horsPlan), '.as-feuille .cal-msg', 'ligne', 'Association en cours…',
         async p => { await p.click('[data-carte="s-plan"] [data-edit]'); await p.click('[data-associer-f]'); await p.click('.as-feuille .ps-choix'); }, p => p.click('[data-associer-ok]')],
       ['association et effort', 'calendrier.html#semaines=2026-10-12', l, jeu(horsPlan), '.cal-feuille-retour .mc-pied', 'ligne', 'Association en cours…',
         async p => { await p.click('[data-carte="s-plan"] input[data-fait]'); await p.waitForSelector('.cal-feuille-retour .cal-strava:not([hidden]) .ps-choix.is-on'); await p.fill('.cal-feuille-retour .cal-curseur', '4'); }, p => p.click('.cal-feuille-retour .mc-pied .is-principal')],

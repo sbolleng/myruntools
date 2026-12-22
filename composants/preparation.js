@@ -808,8 +808,10 @@
   // Audit, lot 2c : toutes les fenêtres au modèle de la séance. La croix en haut ferme sans enregistrer (« Fermer sans
   // modifications ? » après une saisie) ; le bouton principal, collé en bas (cal-pied), est le seul qui range.
   const croix = () => '<div class="cal-barre"><span></span><button type="button" class="mrt-rond is-fermer" data-act="annuler" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>';
-  const pied = principal => '<div class="cal-pied">' + principal + '</div>';
-  const titreFenetre = t => '<p class="cal-panneau-titre" id="cal-titre">' + t + '</p><p class="cal-msg" role="alert"></p>';
+  const pied = principal => '<div class="cal-pied">' + MESSAGE + principal + '</div>';
+  const titreFenetre = t => '<p class="cal-panneau-titre" id="cal-titre">' + t + '</p>';
+  // Le message d'une fenêtre (erreur, attente) : dans le pied, au-dessus du bouton touché ; en haut du contenu, il serait hors de l'écran.
+  const MESSAGE = '<p class="cal-msg" role="alert"></p>';
   function fenetre(contenu, classe) {
     const voile = document.createElement('div');
     voile.className = 'cal-voile';
@@ -963,11 +965,11 @@
       '<div class="pc-barre"><span></span><button type="button" class="mrt-rond is-fermer" data-fermer aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>' +
       '<p class="fc-libelle">' + esc(TYPES[s.type] || '') + ' · ' + esc(jourPrevu) + '</p>' +
       '<h2 class="cal-retour-nom" id="cal-retour-nom">' + esc(nom.charAt(0).toUpperCase() + nom.slice(1)) + '</h2>' +
-      (detail ? '<p class="cal-retour-detail">' + esc(detail.charAt(0).toUpperCase() + detail.slice(1)) + '</p>' : '') + '<p class="cal-msg" role="alert"></p>' +
+      (detail ? '<p class="cal-retour-detail">' + esc(detail.charAt(0).toUpperCase() + detail.slice(1)) + '</p>' : '') +
       '<form class="cal-ecran" novalidate><div class="cal-strava" hidden></div>' + (aVenir ? '<div class="cal-champ cal-jour-fait"><span>Faite</span>' +
         pastilles('jour_fait', [[aujourdhui, 'Aujourd\'hui'], [s.date, jourPrevu.charAt(0).toUpperCase() + jourPrevu.slice(1)]], aujourdhui).replace('data-groupe="jour_fait"', 'data-groupe="jour_fait" data-requis') + '</div>' : '') +
         zonesRetour(s, true) +
-      '<div class="mc-pied"><button type="submit" class="mrt-btn is-principal">Enregistrer</button></div></form></div></div>';
+      '<div class="mc-pied">' + MESSAGE + '<button type="submit" class="mrt-btn is-principal">Enregistrer</button></div></form></div></div>';
     document.body.appendChild(voile);
     document.documentElement.classList.add('mc-ouvert');
     let range = false;
@@ -1033,13 +1035,11 @@
         if (jf && jf.dataset.val !== s.date) Object.assign(champs, { date: jf.dataset.val, date_prevue: datePrevue(s, jf.dataset.val) });
         const valider = f.querySelector('[type="submit"]');
         valider.disabled = true;
-        m.textContent = '';
-        // L'attente au-dessus du bouton touché : le message, en haut de la feuille, est hors de l'écran sur téléphone.
-        valider.insertAdjacentHTML('beforebegin', '<p class="cal-attente">' + window.mrtPatience('Association en cours…', 'ligne') + '</p>');
-        const libre = () => { valider.previousElementSibling.remove(); valider.disabled = false; };
-        if (!await window.mrtAssociation.associer(s, choisie)) { libre(); return void (m.textContent = 'Enregistrement impossible pour l\'instant.'); }
+        m.innerHTML = window.mrtPatience('Association en cours…', 'ligne');
+        const echec = () => { valider.disabled = false; m.textContent = 'Enregistrement impossible pour l\'instant.'; };
+        if (!await window.mrtAssociation.associer(s, choisie)) return echec();
         const { error } = await window.mrtSupabase.from('seances').update(champs).eq('id', s.id);
-        if (error) { libre(); m.textContent = 'Enregistrement impossible pour l\'instant.'; console.warn(error); return; }
+        if (error) { echec(); console.warn(error); return; }
         range = true;
         if (ctx.actualiser) await ctx.actualiser();
         const avecReel = Object.assign({}, s, Object.fromEntries(window.mrtAssociation.REALISE.map(k => [k, choisie[k] == null ? null : choisie[k]])), champs, { faite: true, realise_provenance: choisie.realise_provenance || 'export' });
@@ -1063,7 +1063,7 @@
       const jf = f.querySelector('[data-groupe="jour_fait"] [aria-pressed="true"]');
       if (jf && jf.dataset.val !== s.date) Object.assign(champs, { date: jf.dataset.val, date_prevue: datePrevue(s, jf.dataset.val) });
       const { error } = await window.mrtSupabase.from('seances').update(champs).eq('id', s.id);
-      if (error) { const m = voile.querySelector('.cal-msg'); m.textContent = error.code === 'PGRST204' || /column/i.test(String(error.message || '')) ? 'Enregistrement impossible : la base n\'est pas à jour (une évolution SQL reste à passer).' : 'Enregistrement impossible pour l\'instant.'; m.scrollIntoView({ block: 'nearest' }); console.warn(error); return; }
+      if (error) { m.textContent = error.code === 'PGRST204' || /column/i.test(String(error.message || '')) ? 'Enregistrement impossible : la base n\'est pas à jour (une évolution SQL reste à passer).' : 'Enregistrement impossible pour l\'instant.'; console.warn(error); return; }
       range = true;
       if (test.test_m && test.test_m !== s.test_m) await rangerTest(ctx, test.test_m);
       if (ctx.actualiser) await ctx.actualiser();
@@ -1077,11 +1077,10 @@
   // Le texte se range sur la séance (colonne « analyse_ia ») ; adapter le plan reste à la demande de l'utilisateur.
   const analysable = (avant, apres) => !!(window.mrtSeancesIA && apres.ressenti && (['ressenti', 'sensations', 'douleur', 'douleur_ou', 'commentaire'].some(k => (avant[k] == null ? null : avant[k]) !== (apres[k] == null ? null : apres[k]))));
   async function analyseDans(voile, ctx, s, fermer) {
-    const f = voile.querySelector('form'), msg = voile.querySelector('.cal-msg');
+    const f = voile.querySelector('form');
     const zone = document.createElement('div');
     zone.className = 'cal-analyse'; zone.setAttribute('aria-live', 'polite');
     if (f) f.replaceWith(zone); else voile.querySelector('.mc-corps').appendChild(zone);
-    if (msg) msg.textContent = '';
     zone.innerHTML = window.mrtPatience('Analyse de ta séance…', 'bloc');
     const r = await window.mrtSeancesIA.analyser(ctx, s);
     if (r.reserve) return fermer();
@@ -1252,12 +1251,12 @@
     // Partout la croix en haut et l'action principale collée en bas (§ 5.5, 20 et 27) ; dans une feuille (Nutrition, En un coup d'œil), la croix est celle de la feuille.
     let v;
     if (dans) {
-      dans.innerHTML = '<form class="cal-seance cal-ecran' + (verrou ? ' cal-seance-ia' : '') + '" novalidate><p class="cal-msg" role="alert"></p>' + champs +
-        '<div class="mc-pied"' + (lire ? ' hidden' : '') + '>' + principal + '</div></form>';
+      dans.innerHTML = '<form class="cal-seance cal-ecran' + (verrou ? ' cal-seance-ia' : '') + '" novalidate>' + champs +
+        '<div class="mc-pied"' + (lire ? ' hidden' : '') + '>' + MESSAGE + principal + '</div></form>';
       v = { querySelector: q => dans.querySelector(q), fermer: () => opts.apres && opts.apres() };
     } else {
       v = fenetre('<form novalidate' + (verrou ? ' class="cal-seance-ia"' : '') + '><div class="cal-barre"><span>' + (lire ? crayon : '') + '</span><button type="button" class="mrt-rond is-fermer" data-act="annuler" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>' +
-        titreFenetre(s ? '' : 'Ajouter une séance') + champs + '<div class="cal-pied"' + (lire ? ' hidden' : '') + '>' + principal + '</div></form>', 'cal-seance');
+        titreFenetre(s ? '' : 'Ajouter une séance') + champs + '<div class="cal-pied"' + (lire ? ' hidden' : '') + '>' + MESSAGE + principal + '</div></form>', 'cal-seance');
     }
     const f = v.querySelector('form'), msg = v.querySelector('.cal-msg'), retour = brancherRetour(f, () => { const d = hms(f.duree_reelle.value) != null ? hms(f.duree_reelle.value) : hms(f.duree.value); return Number.isInteger(d) ? d : null; });
     // Le choix de séance : la liste des courses, puis Renforcement ; un nom libre d'avant la liste reste proposé tel quel (avec son type).
@@ -1316,11 +1315,11 @@
     // Pas de focus sur un champ : sur téléphone, il ouvrirait le clavier et ferait remonter la fenêtre. La fenêtre prend la main (clavier d'ordinateur).
     if (!dans) v.querySelector('.cal-panneau').focus({ preventScroll: true });
     const sb = window.mrtSupabase;
-    // Échec : le message en tête de la fenêtre, ramené à l'écran ; une colonne inconnue de la base (évolution SQL pas encore passée) est dite.
+    // Échec : le message au-dessus du bouton ; une colonne inconnue de la base (évolution SQL pas encore passée) est dite.
     const echec = err => {
       const colonne = err && (err.code === 'PGRST204' || /column|colonne/i.test(String(err.message || '')));
       msg.textContent = colonne ? 'Enregistrement impossible : la base n\'est pas à jour (une évolution SQL reste à passer).' : 'Enregistrement impossible pour l\'instant.';
-      msg.scrollIntoView({ block: 'nearest' }); console.warn(err);
+      console.warn(err);
     };
     // « Annuler » après une saisie : la question « Fermer sans enregistrer », comme la fiche d'une course (design, § 1, Confirmations).
     const etatSaisie = () => [...f.querySelectorAll('input, select, textarea')].map(x => (x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value)).join('\u0001');

@@ -312,7 +312,6 @@
         '<div class="pc-barre fc-barre"><span></span><button type="button" class="mrt-rond is-fermer" data-fc="annuler" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>' +
         // Le mode, en libellé (capitales discrètes), comme le rôle et l'étape en consultation.
         '<p class="fc-libelle" id="fc-titre">' + titreForm + '</p>' +
-        '<p class="fc-msg" aria-live="polite"></p>' +
         (existe || marquer ? '' : REMPLIR) +
         BLOCS.map(([b, titre]) =>
           '<section class="fc-bloc">' +
@@ -322,7 +321,7 @@
           '</section>').join('') +
         // « Supprimer la course » : seul en bas, loin d'« Enregistrer », comme « Supprimer la séance » (design, § 11).
         (existe && !marquer ? '<div class="fc-bas-actions"><button type="button" class="mrt-btn is-danger" data-fc="supprimer">' + POUBELLE + 'Supprimer la course</button></div>' : '') +
-        '<div class="mc-pied"><button type="submit" class="mrt-btn is-principal fc-plein">Enregistrer</button></div>' +
+        '<div class="mc-pied"><p class="fc-msg" aria-live="polite"></p><button type="submit" class="mrt-btn is-principal fc-plein">Enregistrer</button></div>' +
       '</form>';
     hote.replaceChildren(racine);
     if (seule) {
