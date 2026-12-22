@@ -130,6 +130,10 @@ function simulerBase(ctx, db) {
         touchees.forEach(x => Object.assign(x, req.postDataJSON()));
         return route.fulfill({ contentType: 'application/json', body: JSON.stringify(touchees.map(x => ({ id: x.id }))) });
       }
+      // Évolution SQL pas encore passée : db.colonnesAbsentes (courses) ; Supabase refuse la ligne entière.
+      if (tab === 'courses' && (db.colonnesAbsentes || []).some(k => req.postData() && [].concat(req.postDataJSON()).some(l => k in l))) {
+        return route.fulfill({ status: 400, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"code":"PGRST204","message":"Could not find the column in the schema cache"}' });
+      }
       // Fiche v2 : les courses ajoutées ou modifiées s'écrivent dans la base simulée (db.persister).
       if (tab === 'courses' && db.persister && req.method() !== 'DELETE') {
         if (req.method() === 'POST') [].concat(req.postDataJSON()).forEach(l => db.courses.push(Object.assign({ utilisateur: db.profils[0].id }, l)));

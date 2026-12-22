@@ -127,6 +127,7 @@ create table courses (
   pourquoi   text, -- rôle dans la préparation
   strategie  text,
   ravitaillements_km numeric[] check (ravitaillements_km is null or cardinality(ravitaillements_km) <= 50), -- évolution 046
+  ravitaillements_details jsonb check (ravitaillements_details is null or (jsonb_typeof(ravitaillements_details) = 'array' and octet_length(ravitaillements_details::text) <= 10000)), -- évolution 070 : [{ km, nom, eau, solide }]
   logistique text,
 
   -- Préparation du Calendrier : durée en semaines, vide = celle du format

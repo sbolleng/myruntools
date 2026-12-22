@@ -92,7 +92,7 @@ module.exports = {
     const etat = p => p.evaluate(() => {
       const t = x => (x ? x.textContent.replace(/\s+/g, ' ').trim() : null), q = s => document.querySelector(s);
       const b = q('[data-st="proposer"]');
-      return { ravitos: t(q('.pc-ravitos')), strategie: [t(q('.pc-st-tete')), t(q('.pc-st-complet'))], bouton: b ? [b.getAttribute('aria-label') || t(b), b.disabled, b.hidden] : null, msg: t(q('.st-msg')),
+      return { ravitos: q('.lp-ravitos') ? [...document.querySelectorAll('.lp-ravitos .lp-ligne')].map(l => t(l.querySelector('.lp-n .lp-h'))).join(' · ') : null, strategie: [t(q('.pc-st-tete')), t(q('.pc-st-complet'))], bouton: b ? [b.getAttribute('aria-label') || t(b), b.disabled, b.hidden] : null, msg: t(q('.st-msg')),
         proposition: q('.st-proposition') ? !q('.st-proposition').hidden : null, titres: [...document.querySelectorAll('.st-texte .pc-sous-titre')].map(t),
         parcours: !!(q('#parcours') && q('#parcours').open) };
     });
@@ -102,11 +102,11 @@ module.exports = {
     let { p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(3), 1200, d, {}, PARIS);
     await p.waitForSelector('.pc-titre');
     let e = await etat(p);
-    pb.push(egal({ ravitos: 'Ravitaillements km 12 · 25 · 38', strategie: ['Stratégie de courseMode course', 'Stratégie complètePartir prudemment jusqu\'au premier ravitaillement.'], bouton: ['Refaire la stratégie avec l\'IA', false, false], msg: '', proposition: false, parcours: true },
+    pb.push(egal({ ravitos: '12 · 25 · 38 · 45', strategie: ['Stratégie de courseMode course', 'Stratégie complètePartir prudemment jusqu\'au premier ravitaillement.'], bouton: ['Refaire la stratégie avec l\'IA', false, false], msg: '', proposition: false, parcours: true },
       { ravitos: e.ravitos, strategie: e.strategie, bouton: e.bouton, msg: e.msg, proposition: e.proposition, parcours: e.parcours }, 'Trail des Gorges : ravitaillements, titre et ses actions, texte complet, Parcours ouvert'));
     const ordre = await p.evaluate(() => { const cl = el => [...el.children].map(x => x.className).filter(c => !/^tr-/.test(c));
       return [cl(document.querySelector('#parcours .pc-corps')), cl(document.querySelector('.pc-strategie')), cl(document.querySelector('.st-act'))]; });
-    pb.push(egal([['pc-ravitos', 'pc-strategie'], ['pc-st-tete', 'pc-st-complet mrt-deroule', 'st-zone'], ['mrt-rond', 'mrt-btn']], ordre,
+    pb.push(egal([['lp', 'pc-strategie'], ['pc-st-tete', 'pc-st-complet mrt-deroule', 'st-zone'], ['mrt-rond', 'mrt-btn']], ordre,
       'Parcours : ravitaillements puis stratégie (titre, texte complet, zone de proposition) ; à droite du titre, le rond puis la pastille, plus de carte Mode course'));
     // Ordinateur : les actions sur la ligne du titre, calées à droite.
     pb.push(egal([true, true], await p.evaluate(() => { const t = document.querySelector('.pc-st-tete'), a = document.querySelector('.st-act'), h = t.querySelector('.pc-sous-titre');
@@ -175,8 +175,8 @@ module.exports = {
     await p.click('.fc-plein');
     await p.waitForSelector('.fc-fiche', { state: 'detached' });
     pb.push(egal([10, 20.5, 30], d.courses.find(c => c.id === id(3)).ravitaillements_km, 'fiche : « 10; 20,5, 30 » rangé'));
-    await deplier(p); await p.waitForSelector('.pc-ravitos');
-    pb.push(egal('Ravitaillements km 10 · 20,5 · 30', (await p.textContent('.pc-ravitos')).replace(/\s+/g, ' ').trim(), 'page : les nouveaux ravitaillements'));
+    await deplier(p); await p.waitForSelector('.lp-ravitos');
+    pb.push(egal('10 · 20,5 · 30 · 45', (await etat(p)).ravitos, 'page : les nouveaux ravitaillements'));
     pb.push(egal([], erreurs, 'fiche, ravitaillements, erreurs JavaScript'));
     await ctx.close();
 

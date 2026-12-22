@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.14 · 22 décembre 2026 · [Retour au sommaire](README.md) · Ma saison : Saison et Toutes en pastilles, la première ligne ne bouge plus ; Finishers dans la fiche « + Course ».
+Version 1.15 · 22 décembre 2026 · [Retour au sommaire](README.md) · Parcours d'une course : points clés, tableau des ravitaillements avec heures de passage, profil coloré selon la pente, lieu et services.
 
 ## 1. Rôle
 
@@ -180,7 +180,15 @@ Plan de page (option A, retenue le 31 oct. 2026 après essai de l'option B ; num
 | 27 | GPX | « ↓ GPX » | Bouton à contour, à droite, juste sous la ligne des distances du profil ; télécharge le fichier rangé, au nom de la course ; aussi en lecture seule |
 | 28 | Import du GPX | « Importer un tracé », « Supprimer le tracé » | Formulaire, bloc Parcours, ligne « Tracé GPX » : deux boutons communs, sans ligne d'état ; « Importer un tracé » toujours présent, il remplace le tracé existant ; « Supprimer le tracé » (`mrt-btn is-danger`) quand il y en a un ; rangé (ou effacé) à « Enregistrer », avec la course ; dans 25 quand il est vide : rangé aussitôt, Parcours rouvert avec la carte ; fichier `.gpx` avec des points, 5 Mo au plus, sinon « Fichier .gpx attendu. », « Fichier trop lourd : 5 Mo au plus. » ou « Tracé illisible… » ; fichier à plusieurs tracés (toutes les distances d'une épreuve) : « Ce fichier contient N tracés : lequel garder ? », un bouton par tracé (nom · longueur), le plus proche de la distance de la course en premier, et « Annuler » ; seul le tracé choisi est rangé ; un fichier déjà rangé avec plusieurs tracés montre le plus proche de la distance ; pour corriger, « Importer un tracé » ; absent en lecture seule et pour une course courue |
 | 56 | Ravitaillements sur le profil | Trait pointillé vertical à chaque km de F57, le km en haut (« 12 ») | Dans le profil (32), Texte discret, `--t-micro` ; un km au-delà du tracé n'est pas dessiné |
-| 16 | Stratégie de course | Plan de course, allures, liaison avec la course suivante | Dans 25, sous le GPX ; sous-titre « Stratégie de course » en libellé ; absente si vide |
+| 84 | Pente | Sous la courbe, trois forces du même Accent : moins de 8 %, 8 à 15 %, plus de 15 %, en montée comme en descente | Dans le profil (32) ; pente lue sur un centième du parcours (200 à 500 m) ; les zones plus courtes sont réunies, à leur moyenne ; légende « Pente · moins de 8 % · 8 à 15 % · plus de 15 % » en `--t-micro`, à gauche du GPX (27) ; ni couleur ni légende sur un parcours sans pente de 8 % |
+| 78 | Ravitaillements sur la carte | Un point par km de F57, contour Accent, cœur sombre (l'inverse du départ et de l'arrivée) | Au survol ou au toucher : « Ravitaillement 1 · km 12 », ou le lieu (85) « La Ferme · km 12 » |
+| 83 | Points clés | Sous-titre « Points clés », jusqu'à quatre lignes : nom, « km 2,1 à 6,4 », valeur à droite. **Montée majeure** (le plus de D+ d'un trait, 100 m au moins), **Passage le plus raide** (les 500 m qui montent le plus, à partir de 10 %), **Plus longue portion sans ravitaillement** (en km-effort, départ et arrivée compris ; sa durée estimée), **Dernière montée** (100 m au moins ; la même que la majeure : une seule ligne, « Montée majeure, la dernière ») | Sous le GPX (27) ; calculés sur l'appareil d'après le tracé ; absents sans tracé, ou sans montée de 100 m ni passage de 10 % |
+| 80 | Tableau des ravitaillements | Une ligne par ravitaillement, puis l'arrivée ; colonnes Lieu (« N° 1 », ou 85), Km (et la distance depuis le précédent), D+ / D− (depuis le précédent, avec un tracé), Passage (81). Chaque cellule : la valeur, son détail dessous en Texte discret | Sous 83, avant la stratégie (16) ; remplace la ligne « Ravitaillements : km… » (52) ; sans tracé : Lieu, Km et Passage ; course courue : sans Passage |
+| 81 | Passage | Heure du jour, temps de course dessous (temps seul sans heure de départ ; « lun. 0 h 30 » le lendemain). Celui de la stratégie quand elle le donne ; sinon estimé, précédé de « ≈ » : l'objectif (temps visé, ou « Sub ») réparti selon le km-effort (distance + D+ ÷ 100), arrondi à la minute | Course à venir ; une note sous le tableau dit d'où viennent les heures ; colonne absente sans stratégie ni temps visé (« Finisher ») ; réparti selon la distance sur route quand le tracé manque ou ne correspond pas (plus de 5 % d'écart avec la distance saisie) ; en trail, pas d'estimation dans ce cas |
+| 79 | Tronçon mis en valeur | Toucher une ligne de 80 ou de 83 : le tronçon s'épaissit sur la carte, le reste pâlit, le reste du profil est voilé ; la retoucher montre tout | Ligne choisie : fond et trait à gauche en Accent ; aussi au clavier ; « Touche une ligne pour la voir sur la carte et le profil. » une fois, sous les listes |
+| 82 | Ajouter les ravitaillements | « Pas de ravitaillement saisi. Ajouter les ravitaillements » | À la place de 80 ; course à venir avec un tracé, hors site partagé ; ouvre la fiche sur F57 |
+| 85 | Lieu et services | « La Ferme », « Eau · Solide » (F58) | Colonne Lieu de 80, services dessous ; sur téléphone, lieu et services sur leur ligne, les chiffres dessous |
+| 16 | Stratégie de course | Plan de course, allures, liaison avec la course suivante | Dans 25, sous le tableau des ravitaillements (80) ; sous-titre « Stratégie de course » en libellé ; absente si vide |
 | 24 | Préparation | Dans l'ordre : 15, puis la place de la course dans le plan et son avis ([Préparation](module-preparation-specification.md), § 5.4), puis le lien « Voir dans Mon plan → » (`preparation.html#courses`) ; plus de plan propre à la course (12 nov. 2026) | Repliée comme les autres ; course à venir avec une date seulement ; date approximative : place calculée au 1er du mois, mentionnée sous la ligne ; ancre `#preparation` (ouverte quand on arrive par elle) ; lien absent en lecture seule |
 | 15 | Pourquoi cette course | Pourquoi cette course figure dans le plan | En tête de 24, sous-titre « Pourquoi cette course » (le nom du champ de la fiche) en libellé ; absent si vide |
 | 17 | Logistique | Transport, horaires, retrait du dossard | Dernier texte du cadre, juste avant la navigation |
@@ -472,7 +480,7 @@ Téléphone : le même ordre, l'encart sur toute la largeur.
 ```
 (25) ⌄ Parcours
      (26) carte · (32) profil · (27) ↓ GPX
-     (52) Ravitaillements : km 12 · 25 · 38
+     (83) points clés · (80) tableau des ravitaillements
      (16) STRATÉGIE DE COURSE              (53) [ Proposer une stratégie ]
           texte actuel (absent si vide)
 
@@ -490,7 +498,6 @@ Après (53) : la proposition s'affiche sous la stratégie
 
 | N° | Élément | Contenu | Style |
 |---|---|---|---|
-| 52 | Ravitaillements | « Ravitaillements : km 12 · 25 · 38 » (F57) | Libellé, puis valeurs en Texte ; absent si vide |
 | 53 | Proposer une stratégie | Sans stratégie, à droite du titre (16) ; avec une stratégie, c'est le rond « Refaire avec l'IA » (74, § 3.11). Envoie le contexte à l'IA ; « Proposition en cours… » sous la stratégie pendant l'attente (bouton grisé) ; masqué tant que la proposition (54) est affichée | Bouton commun |
 | 54 | Proposition | Deux parties titrées « Stratégie » (1 600 caractères au plus) et « Boire et manger » (900), en texte simple (paragraphes courts, tirets) ; rangée telle quelle, titres compris | Encadré en tirets fins (Bordure), coins de 8 px : pas de cadre dans le cadre des textes ; titres en libellé ; texte `--t-texte` |
 | 55 | OK | Range la proposition à la place de la stratégie (16), aussitôt, sans confirmation ; la proposition se ferme, 16 montre le nouveau texte, (53) revient | Bouton commun, à droite |
@@ -498,6 +505,8 @@ Après (53) : la proposition s'affiche sous la stratégie
 Pas d'autre bouton : quitter la page sans « OK » abandonne la proposition ; (53) se retouche pour en avoir une autre.
 
 **Ravitaillements (F57)** : nouvelle ligne du bloc Parcours (F46) de la fiche d'édition, sous le GPX : « Ravitaillements (km) », les kilomètres séparés par des virgules (« 12, 25, 38 » ; aussi « 12; 25 », « 12,25,38 », virgule décimale « 20,5 » ; une décimale au plus). Illisible : « Indique les km séparés par des virgules. » ; dans le désordre, à 0 ou au-delà de la distance : « Des km dans l'ordre, entre le départ et l'arrivée. ». Facultatif ; vide, l'IA n'en parle pas comme d'une donnée connue.
+
+**Lieu et services (F58)** : sous F57, dès qu'un km est écrit, une ligne par ravitaillement : « km 12 », le lieu (60 caractères au plus) et deux pastilles, Eau et Solide. Tout est facultatif. Un km corrigé garde son lieu et ses services ; un km retiré les perd à « Enregistrer ». Lieu et services ne sont pas envoyés à l'IA. Tant que la base n'a pas la colonne (évolution 070), les lignes n'apparaissent pas pour une course existante ; une nouvelle course est rangée sans elles, et un message le dit.
 
 **Contexte envoyé à l'IA**, jamais le nom de la course, son lieu, ni le nom ou l'adresse du coureur :
 
@@ -628,7 +637,7 @@ Retirés le 20 déc. 2026 : l'encadré du prochain passage (62), l'écart dans c
 | Place dans le plan | Statut, rôle, état, groupe d'options ([modèle de données](modele-donnees.md), § 4.1) | Rendu de l'étape |
 | Inscription | Inscrit, numéro, prix, ouverture des inscriptions | Ligne Inscription de la fiche (12), dépliable |
 | Préparation | Temps cible, rôle, enchaînement, stratégie, logistique | Cellules de l'étape |
-| Ravitaillements | Kilomètres des ravitaillements | Page (52), stratégie proposée (§ 3.10) |
+| Ravitaillements | Kilomètres des ravitaillements ; lieu et services (Eau, Solide) de chacun | Page (56, 78 à 85) ; les kilomètres seuls : stratégie proposée (§ 3.10) |
 | Stratégie de course | Points de passage (distance, temps visé), objectifs chiffrés, lien des résultats en direct | Suivi en course |
 | Résultat | Temps réalisé | Comparaison à l'objectif ; plus tard, Palmarès |
 
@@ -851,6 +860,14 @@ Résultats attendus, page d'une course :
 - Trail des Gorges, fiche encadrée : en bandeau « 45 km » DISTANCE, « 2 100 m » D+, « 2 100 m » D−, « 06:30:00 » OBJECTIF et « Sous 6 h 45 dans tous les cas. » ; puis DATE dim. 7 mars 2027 · 7 h 30 ; DÉPART DANS `137 j` `22 h` `30 min` `00 s` ; INSCRIPTION ● Inscrit · n° 1287 ; ni Prix, ni Résultats en direct (pas le jour J). L'état du dossard n'est écrit qu'une fois sur la page.
 - Trail des Gorges : « À propos de la course » repliée dans le cadre de la fiche, sous un filet ; puis un seul cadre : Parcours (la stratégie ; au lot GPX, « Importer un GPX »), Préparation, qui s'ouvre sur Pourquoi cette course, « Régler les phases », puis le plan de 16 semaines (durée par défaut du format Trail long ; Calendrier, § 5) ; Logistique en dernier ; pas de bloc Liens.
 - Trail des Gorges avec un GPX (boucle fictive de 5,4 km, de 500 à 620 m) : Parcours replié à l'arrivée ; une fois déplié : la carte (tracé, départ, arrivée), le profil (620 m et 500 m à gauche, 0 km et 5,4 km dessous), « ↓ GPX » sous les distances du profil, puis la stratégie ; le bouton télécharge « Trail des Gorges.gpx ».
+- Lecture du parcours (78 à 85), course fictive de 20 km, tracé de 540 m D+ (300 m du km 2 au km 5, 240 m du km 12 au km 13,5), ravitaillements 5 et 12, départ 7 h 30, objectif 02:32:24 :
+  - tableau : « N° 1 · 5 · +300 m · ≈ 8 h 18 (00:48:00) », « N° 2 · 12 · −100 m · ≈ 9 h (01:30:00) », « Arrivée · 20 · +240 m / −440 m · 10 h 02 (02:32:24) » ; note « ≈ : estimé d'après ton objectif, réparti selon le km-effort. » ;
+  - stratégie avec « Passage visé : 0:50:00 » au km 5 : « 8 h 20 », sans « ≈ » ; Finisher sans stratégie : pas de colonne Passage ; départ à 23 h : « ≈ lun. 0 h 30 » au km 12 ;
+  - ligne N° 2 touchée : km 5 à 12 en valeur sur la carte et le profil ; retouchée : tout le parcours ;
+  - points clés : montée majeure km 2,1 à 4,9 (+300 m), passage le plus raide km 12 à 12,5 (16 %), plus longue portion sans ravitaillement km 12 à 20 (≈ 01:02:24), dernière montée km 12 à 13,5 (+240 m) ; parcours plat : pas de points clés ;
+  - profil : trois zones de pente (8 à 15 %, plus de 15 %, 8 à 15 %) et leur légende ;
+  - sans ravitaillement : « Pas de ravitaillement saisi. Ajouter les ravitaillements » ouvre la fiche, le champ visible ; sans tracé : lignes sans D+, qui ne se touchent pas ;
+  - lieu et services : « Eau · Solide » sous le lieu ; fiche : « 5, 12 » corrigé en « 5, 13 » : les services suivent ; km vidés : lieux effacés ; base sans la colonne : la course s'enregistre quand même.
 - Même tracé : lignes d'altitude à 550 et 600 m (légende « 1 trait = 50 m »). Survol à 500 m du départ : « km 0,5 · 536 m · +7 % » et un repère sur la carte ; la souris sort : tout disparaît. Bouton plein écran : la carte s'agrandit, le bouton devient « Quitter le plein écran » ; Échap : retour à la page, la page de la course reste ouverte.
 - Importer la boucle fictive (5,4 km, 500 → 620 → 500 m) sur une course de 10 km : distance 5,4 km, D+ 120 m, D− 120 m, sur la page comme dans la fiche d'édition (où D+ corrigé à 125 puis « Enregistrer » garde 125). Altitudes 100, 102, 100, 101, 110, 108, 111, 105 : D+ 11 m, D− 6 m (le bruit de 3 m ou moins ne compte pas).
 - Corrida de Noël, fichier à deux tracés (« Le petit » 5,4 km, « Le grand » 10,7 km) : « Le grand · 10,7 km », « Le petit · 5,4 km », la petite croix ; « Le grand » : seul ce tracé est rangé. Tracé en deux segments éloignés : 5,3 km, le saut non compté.
@@ -946,7 +963,7 @@ Résultats attendus, remplir depuis la page de la course (§ 3.9) ; réponse de 
 **Proposer une stratégie (§ 3.10)** : Trail des Gorges, ravitaillements « 12, 25, 38 » ; fonction simulée.
 
 - Fiche d'édition, Parcours : « Ravitaillements (km) » sous le GPX, « 12, 25, 38 », exemple « ex. 12, 25, 38 » ; « 12, 50 » et « 25, 12 » refusés (« Des km dans l'ordre, entre le départ et l'arrivée. ») ; « douze » refusé (« Indique les km séparés par des virgules. ») ; « 10; 20,5, 30 » rangé [10, 20.5, 30], la page montre « km 10 · 20,5 · 30 ».
-- Page (1200 px) : « Ravitaillements : km 12 · 25 · 38 » au-dessus de la stratégie ; à droite du titre, sur sa ligne, le rond « Refaire la stratégie avec l'IA » puis la pastille « Mode course » ; dessous, « Stratégie complète » (« Partir prudemment jusqu'au premier ravitaillement. »).
+- Page (1200 px) : le tableau des ravitaillements (12, 25, 38, puis l'arrivée à 45) au-dessus de la stratégie ; à droite du titre, sur sa ligne, le rond « Refaire la stratégie avec l'IA » puis la pastille « Mode course » ; dessous, « Stratégie complète » (« Partir prudemment jusqu'au premier ravitaillement. »).
 - Contexte envoyé : un appel ; format Trail long, distance 45 km, D+ 2 100 m, objectif 06:30:00, départ 07:30, ravitaillements ; profil (FC max 182, points fragiles « genou ») ; un seul aliment, le favori « Gel coco » (1 pièce, 90 kcal, 22 g de glucides) ; ni « Trail des Gorges », ni « Mont-Clair », ni le nom du coureur.
 - Réponse simulée (le rond 74 touché) : « Proposition en cours… », puis l'encadré avec « Stratégie », « Boire et manger » et « OK » ; le rond masqué.
 - « OK » : la stratégie affichée est la proposition, rangée en base ; le cadre fermé, le bouton revenu.

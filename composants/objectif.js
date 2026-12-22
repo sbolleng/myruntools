@@ -388,9 +388,8 @@
       ? '<div class="tr-zone"></div>'
       : edition ? '<p class="tr-actions"><button type="button" class="mrt-btn" data-ob="importer">Importer un GPX</button><input type="file" class="tr-fichier" accept=".gpx" hidden></p>' +
         '<div class="tr-choix-zone" hidden></div><p class="tr-erreur" aria-live="polite"></p>' : '';
-    // Ravitaillements (52).
-    const kms = Array.isArray(c.ravitaillements_km) && c.ravitaillements_km.length ? c.ravitaillements_km : null;
-    const ravitos = kms ? '<p class="pc-ravitos"><span class="ob-lib">Ravitaillements</span> <span>km ' + kms.map(x => esc(nombre(x))).join(' · ') + '</span></p>' : '';
+    // Lecture du parcours (78 à 85) : tableau des ravitaillements ; complété une fois le tracé lu.
+    const lecture = window.mrtLectureParcours ? window.mrtLectureParcours.html(c) : '';
     // Stratégie à venir (§ 3.11) : le titre, ses actions à droite (Proposer une stratégie ; ou Refaire avec l'IA et Mode course), hors lecture seule ;
     // le texte complet dans une zone encadrée repliée ; sous le tout, le message et la proposition (53 à 55). Course courue : le texte, comme avant.
     const S = window.mrtStrategie, avenir = c.etat === 'a_venir' && S, actions = edition && avenir;
@@ -402,13 +401,15 @@
       : '<div class="pc-strategie"><div class="pc-st-tete">' + titre + (actions ? S.actions(c) : '') + '</div>' +
         (c.strategie ? '<details class="pc-st-complet mrt-deroule"><summary>' + CHEVRON + 'Stratégie complète' + (parties > 1 ? ' · ' + parties + ' parties' : '') + '</summary><div class="pc-st-texte">' + texteStrat + '</div></details>' : '') +
         (actions ? S.html(c) : '') + '</div>';
-    return cellule('Parcours', trace + ravitos + strategie, 'parcours');
+    return cellule('Parcours', trace + lecture + strategie, 'parcours');
   }
   // Tracé : dessiné à la première ouverture de Parcours (la carte a besoin de sa taille) ; import depuis la consultation.
-  function brancherParcours(el, c, ctx) {
+  function brancherParcours(el, c, ctx, edition) {
     const T = window.mrtTrace, parcours = el.querySelector('#parcours');
     if (!T || !parcours) return;
-    if (c.gpx) parcours.addEventListener('toggle', () => { if (parcours.open) T.dessiner(parcours.querySelector('.tr-zone'), c); });
+    const saisir = edition && c.etat === 'a_venir' ? () => edition.modifier(c.id, { champ: 'ravitaillements_km' }) : null;
+    const tracer = () => T.dessiner(parcours.querySelector('.tr-zone'), c, lu => { if (window.mrtLectureParcours) window.mrtLectureParcours.remplir(parcours.querySelector('.lp'), c, Object.assign({ saisir }, lu)); });
+    if (c.gpx) parcours.addEventListener('toggle', () => { if (parcours.open) tracer(); });
     const fichier = el.querySelector('.tr-fichier');
     if (fichier) fichier.addEventListener('change', async () => {
       const f = fichier.files[0], msg = el.querySelector('.tr-erreur'), b = el.querySelector('[data-ob="importer"]');
@@ -433,7 +434,7 @@
     });
     if (window.mrtStrategie) window.mrtStrategie.brancher(el, c, ctx, async () => { parcoursOuvert = c.id; if (ctx.actualiser) await ctx.actualiser(); });
     if (parcoursOuvert === c.id && !c.gpx) { parcoursOuvert = null; parcours.open = true; }
-    else if (parcoursOuvert === c.id && c.gpx) { parcoursOuvert = null; parcours.open = true; T.dessiner(parcours.querySelector('.tr-zone'), c); }
+    else if (parcoursOuvert === c.id && c.gpx) { parcoursOuvert = null; parcours.open = true; tracer(); }
     // À l'arrivée sur la page, Parcours reste replié comme les autres zones, renseigné ou non (il ne s'ouvre seul qu'après une action de sa part : import du tracé, stratégie rangée).
     el.dataset.pcOuvert = c.id;
   }
@@ -526,7 +527,7 @@
     replierCellules(el);
     el.querySelectorAll('.pc-cellule').forEach(d => { if (ouverts.includes(d.querySelector('summary').textContent.trim())) d.open = true; });
     el.dataset.pcId = id;
-    brancherParcours(el, c, ctx);
+    brancherParcours(el, c, ctx, edition);
     if (edition && window.mrtLogistique) window.mrtLogistique.brancher(el, c);
     if (licenceVoulue(c, edition) && licence === undefined) lireLicence().then(() => {
       const d = el.querySelector('#inscription');
@@ -630,7 +631,7 @@
     replierCellules(el);
     el.querySelectorAll('.pc-cellule').forEach(d => { if (ouverts.includes(d.querySelector('summary').textContent.trim())) d.open = true; });
     el.dataset.pcId = id;
-    brancherParcours(el, c, ctx);
+    brancherParcours(el, c, ctx, edition);
     if (edition && window.mrtLogistique) window.mrtLogistique.brancher(el, c);
     couperNoms();
     return c;

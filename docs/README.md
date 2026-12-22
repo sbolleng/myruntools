@@ -35,9 +35,9 @@ Une discussion par lot ; en ouvrir une nouvelle plutôt que de compacter une lon
 | Document | Contenu | État |
 | --- | --- | --- |
 | [Spécification générale](specification-generale.md) | Structure commune, en-tête, menu, page de connexion, thèmes, modules, préférences utilisateur, partage en lecture seule, données, e-mail de connexion, mesures communes (km-effort, allure-effort) | Version 0.67 |
-| [Design](design.md) | Règles communes (un seul accent, capitales, cadres, boutons, pastilles, champ, fenêtres, titres repliables, confirmations, zones de toucher, formats), échelle de sept tailles, couleurs des thèmes, typographies, tailles et disposition de l'en-tête, de la page de connexion et du menu, formulaires, bandeau, barre du Palmarès, panneau des boutons | Version 0.81 |
-| [Modèle de données](modele-donnees.md) | Tables Supabase, champs, liens, règles d'accès, partage, ce qui est calculé | Version 0.29 |
-| [Module Objectif](module-objectif-specification.md) | Premier module : la saison (feuille de route des courses), page d'une course, comptes à rebours, difficulté, suivi en course, météo | Version 1.14 |
+| [Design](design.md) | Règles communes (un seul accent, capitales, cadres, boutons, pastilles, champ, fenêtres, titres repliables, confirmations, zones de toucher, formats), échelle de sept tailles, couleurs des thèmes, typographies, tailles et disposition de l'en-tête, de la page de connexion et du menu, formulaires, bandeau, barre du Palmarès, panneau des boutons | Version 0.82 |
+| [Modèle de données](modele-donnees.md) | Tables Supabase, champs, liens, règles d'accès, partage, ce qui est calculé | Version 0.30 |
+| [Module Objectif](module-objectif-specification.md) | Premier module : la saison (feuille de route des courses), page d'une course, comptes à rebours, difficulté, lecture du parcours, suivi en course, météo | Version 1.15 |
 | [Préférences](module-preferences-specification.md) | Thème, ton des textes, modules du menu et leur ordre, cap de l'en-tête, partage, compte | Version 1.19 |
 | [Module Palmarès](module-palmares-specification.md) | Courses courues : colonnes, types et formats, records, tri, filtres, regroupement par type, édition, téléphone, graphique de progression | Version 1.35 |
 | [Réglages Supabase de la connexion](reglages-supabase-connexion.md) | Liste des réglages à faire dans le tableau de bord pour la connexion par mot de passe | Version 1.1 |
@@ -83,8 +83,9 @@ Chaque module suit le même cycle : spécification, validation, modèle de donn�
 
 En bref, dans l'ordre (« En ce moment » de la [todo](todo.md), même numéro ; le reste y est rangé par module, avec qui doit agir) :
 
-41. **Mon plan : semaine bâtie à partir des séances, but, engagement, temps disponible, test** : construit (Préparation 3.48) ; à toi : coller l'évolution 069, recoller la fonction `proposer-seances`, puis essayer en réel.
-39. **Mon plan : construction des séances et Me maintenir en forme** : construit ; à toi : coller l'évolution 064 et la fonction `proposer-seances`, puis essayer en réel.
+41. **Mon plan : semaine bâtie à partir des séances, but, engagement, temps disponible, test** : construit (Préparation 3.48) ; évolution 069 et fonction `proposer-seances` collées ; à toi : essayer en réel.
+2. **Parcours d'une course** : points clés, tableau des ravitaillements, profil selon la pente, construits (Objectif 1.15) ; à toi : coller l'évolution 070 (lieu et services), puis essayer.
+39. **Mon plan : construction des séances et Me maintenir en forme** : construit ; évolution 064 et fonction collées ; à toi : essayer en réel.
 37. **Strava, tous les sports** : construit (Strava 0.11), MET des nouveaux types en place (Nutrition 1.67) ; évolutions collées ; à toi : essayer en réel, confirmer quelques codes Strava.
 34. **Connexion Strava** : essai réel de « Déconnecter » (à toi).
 22. **Priorité : Mon plan et la fréquence cardiaque** : lier l'intensité du plan aux zones cardiaques (FC max, FC de repos).

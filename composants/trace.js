@@ -10,8 +10,12 @@
 //                                       distance, D+ et D− d'après le tracé (sauf ranger(course, texte, { chiffres: false }))
 //   mrtTrace.retirer(course)          → Promise<erreur|null> : efface le fichier et le chemin
 //   mrtTrace.telecharger(course)      télécharge le fichier (nom : celui de la course)
-//   mrtTrace.dessiner(el, course)     carte (Leaflet, fond OpenTopoMap) et profil dans el ; une seule fois par élément
+//   mrtTrace.dessiner(el, course, pret)  carte (Leaflet, fond OpenTopoMap) et profil dans el ; une seule fois par élément ; pret({ trace, montrer })
+//                                     dès que le tracé est lu : montrer(a, b) met en valeur le tronçon du km a au km b (carte et profil), montrer() montre tout
 //   mrtTrace.chiffres(trace)          → { distance, dplus, dmoins } : km (une décimale), D+ et D− en m (variations de plus de 3 m)
+//   mrtTrace.entre(trace, a, b)       → { dplus, dmoins } en m du km a au km b (mêmes règles ; la somme des tronçons fait le total), null sans altitudes
+//   mrtTrace.raide(trace)             → { de, a, pente } : les 500 m qui montent le plus (altitude lissée, pente moyenne en %), null sans altitudes
+//   mrtTrace.pentes(trace)            → [{ de, a, cran }] : les zones de 8 à 15 % (1) et de plus de 15 % (2), en montée ou en descente
 //   mrtTrace.pente(trace, km)         → { alt, pente } : altitude lissée (m) et pente (%) sur 100 m centrés au kilomètre km
 //   mrtTrace.miniature(course)        → Promise<svg|null> : le tracé seul, en un trait (couleur du texte), filigrane de la carte d'une étape ; null sans tracé
 //   mrtTrace.lire(texte, km)          → { nom, points: [[lat, lon, alt|null, km, saut]], segments, km } : le tracé (le plus proche de km
@@ -183,15 +187,36 @@
   // Chiffres du tracé : distance (km, une décimale), D+ et D− (m). Le GPS bouge de quelques mètres sans que le sol change :
   // une variation ne compte qu'une fois qu'elle dépasse 3 m depuis le dernier sommet ou creux.
   const SEUIL = 3;
-  function chiffres(t) {
-    const alts = t.points.filter(p => p[2] != null).map(p => p[2]);
-    let dp = 0, dm = 0, haut = null, ref = alts[0];
-    alts.forEach(a => {
+  // D+ et D− cumulés à chaque point qui a une altitude : [[km, D+, D−], …].
+  function cumuls(t) {
+    if (t.__cumuls) return t.__cumuls;
+    const pts = t.points.filter(p => p[2] != null);
+    let dp = 0, dm = 0, haut = null, ref = pts.length ? pts[0][2] : 0;
+    t.__cumuls = pts.map(p => {
+      const a = p[2];
       if (haut === null) { if (a - ref >= SEUIL) { haut = true; dp += a - ref; ref = a; } else if (ref - a >= SEUIL) { haut = false; dm += ref - a; ref = a; } }
       else if (haut) { if (a > ref) { dp += a - ref; ref = a; } else if (ref - a >= SEUIL) { haut = false; dm += ref - a; ref = a; } }
       else if (a < ref) { dm += ref - a; ref = a; } else if (a - ref >= SEUIL) { haut = true; dp += a - ref; ref = a; }
+      return [p[3], dp, dm];
     });
-    return { distance: Math.round(t.km * 10) / 10, dplus: alts.length ? Math.round(dp) : null, dmoins: alts.length ? Math.round(dm) : null };
+    return t.__cumuls;
+  }
+  function chiffres(t) {
+    const c = cumuls(t), fin = c[c.length - 1];
+    return { distance: Math.round(t.km * 10) / 10, dplus: fin ? Math.round(fin[1]) : null, dmoins: fin ? Math.round(fin[2]) : null };
+  }
+  // D+ et D− du km a au km b.
+  function entre(t, a, b) {
+    const c = cumuls(t);
+    if (c.length < 2) return null;
+    const au = km => {
+      let lo = 0, hi = c.length - 1;
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (c[m][0] <= km) lo = m; else hi = m; }
+      const d = c[hi][0] - c[lo][0], f = d > 0 ? Math.min(1, Math.max(0, (km - c[lo][0]) / d)) : 0;
+      return [1, 2].map(i => c[lo][i] + (c[hi][i] - c[lo][i]) * f);
+    };
+    const x = au(a), y = au(b);
+    return { dplus: y[0] - x[0], dmoins: y[1] - x[1] };
   }
 
   // Altitude lissée tous les 10 m (moyenne sur 50 m) : le GPS est bruité, une pente lue point par point serait absurde.
@@ -215,6 +240,14 @@
     const a = Math.max(0, i - 5), b = Math.min(n - 1, i + 5);
     return { alt: alt[i], pente: b > a ? (alt[b] - alt[a]) / ((b - a) * PAS * 1000) * 100 : 0 };
   }
+  // Les 500 m qui montent le plus.
+  function raide(t) {
+    if (cumuls(t).length < 2) return null;
+    const alt = lisse(t), n = Math.round(0.5 / PAS);
+    let m = null;
+    for (let i = 0; i + n < alt.length; i++) { const d = alt[i + n] - alt[i]; if (!m || d > m.d + 1e-6) m = { i, d }; }
+    return m ? { de: m.i * PAS, a: (m.i + n) * PAS, pente: m.d / 5 } : null;
+  }
   // Position (lat, lon) au kilomètre km.
   function position(t, km) {
     const P = t.points;
@@ -223,16 +256,48 @@
     const d = P[hi][3] - P[lo][3], f = d > 0 ? Math.min(1, Math.max(0, (km - P[lo][3]) / d)) : 0;
     return [P[lo][0] + (P[hi][0] - P[lo][0]) * f, P[lo][1] + (P[hi][1] - P[lo][1]) * f];
   }
+  // Le tracé du km a au km b, en segments [[lat, lon], …] (un saut entre deux segments du fichier n'est pas relié).
+  function portion(t, a, b) {
+    const segs = [[position(t, a)]];
+    t.points.forEach(p => { if (p[3] > a && p[3] < b) { if (p[4]) segs.push([]); segs[segs.length - 1].push([p[0], p[1]]); } });
+    segs[segs.length - 1].push(position(t, b));
+    return segs;
+  }
   // Lignes horizontales : un pas rond (10, 20, 50, 100, 200, 500, 1 000 m) qui donne trois à six lignes au plus.
   function lignes(min, max) {
     const pas = [10, 20, 50, 100, 200, 500, 1000, 2000].find(x => (max - min) / x <= 5) || 5000, r = [];
     for (let v = (Math.floor(min / pas) + 1) * pas; v < max; v += pas) r.push(v);
     return { pas, valeurs: r };
   }
+  // Pente en trois crans (n° 84), en montée comme en descente : moins de 8 %, 8 à 15 %, plus de 15 %. Lue tous les 50 m sur une fenêtre d'un
+  // centième du parcours (200 à 500 m) ; les bouts plus courts que la fenêtre sont réunis, à leur cran moyen ; un bout court isolé rejoint le précédent : des zones, pas un code-barres.
+  // Rend [{ de, a, cran }], sans les zones du premier cran.
+  const CRANS = [8, 15];
+  function pentes(t) {
+    const alt = lisse(t), fin = alt.length - 1, f = Math.round(Math.min(0.5, Math.max(0.2, t.km / 100)) / PAS), r = [];
+    const joindre = (de, a, cran) => { const d = r[r.length - 1]; if (d && d.cran === cran) d.a = a; else r.push({ de, a, cran }); };
+    for (let i = 0; i < fin; i += 5) {
+      const m = i + 2, a = Math.max(0, m - (f >> 1)), b = Math.min(fin, m + (f >> 1)), p = Math.abs(alt[b] - alt[a]) / ((b - a) * PAS * 1000) * 100;
+      joindre(i, Math.min(fin, i + 5), p > CRANS[1] ? 2 : p >= CRANS[0] ? 1 : 0);
+    }
+    const zones = r.splice(0);
+    let att = null;
+    const poser = c => { joindre(att.de, att.a, c); att = null; }, avant = c => (r.length ? r[r.length - 1].cran : c);
+    zones.forEach(z => {
+      const l = z.a - z.de;
+      if (l >= f) { if (att) poser(avant(z.cran)); joindre(z.de, z.a, z.cran); return; }
+      att = { de: att ? att.de : z.de, a: z.a, s: (att ? att.s : 0) + l * z.cran };
+      if (att.a - att.de >= f) poser(Math.round(att.s / (att.a - att.de)));
+    });
+    if (att) poser(avant(0));
+    return r.filter(z => z.cran).map(z => ({ de: z.de * PAS, a: z.a * PAS, cran: z.cran }));
+  }
   const fmtPente = p => { const r = Math.round(p); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r) + ' %'; };
 
   // Profil altimétrique : courbe et aire en Accent ; altitudes mini et maxi à gauche, distances en bas ;
   // lignes horizontales à pas rond (n° 48) et lecture de la pente au survol (n° 49).
+  // Nom d'un ravitaillement : son lieu s'il est saisi (n° 85), sinon « Ravitaillement 1 ».
+  const nomRavito = (c, k, i) => { const d = window.mrtLectureParcours && window.mrtLectureParcours.detail(c, k); return d && d.nom ? esc(d.nom) : 'Ravitaillement ' + (i + 1); };
   // kms : les ravitaillements de la course (Objectif, § 3.10, n° 56), en traits pointillés sur le profil.
   function profil(t, bouton, kms) {
     const pts = t.points.filter(p => p[2] != null);
@@ -246,15 +311,22 @@
     const traits = li.valeurs.map(v => '<line class="tr-ligne" x1="0" x2="' + L + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" vector-effect="non-scaling-stroke"/>').join('');
     // Étiquette d'une ligne : seulement si elle ne recouvre pas l'altitude mini ou maxi.
     const etiq = li.valeurs.filter(v => pct(v) > 18 && pct(v) < 82).map(v => '<i style="top:' + pct(v).toFixed(1) + '%">' + v + '</i>').join('');
+    // Tranches raides : l'aire de la courbe, redessinée entre deux km, dans un Accent plus soutenu.
+    const raides = pentes(t).map(z => {
+      const pts2 = [[z.de, pente(t, z.de).alt]].concat(ech.filter(p => p[3] > z.de && p[3] < z.a).map(p => [p[3], p[2]]), [[z.a, pente(t, z.a).alt]]);
+      return '<path class="tr-raide is-' + z.cran + '" d="M' + x(z.de).toFixed(1) + ' ' + H + pts2.map(p => ' L' + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join('') + ' L' + x(Math.min(z.a, t.km)).toFixed(1) + ' ' + H + ' Z"/>';
+    }).join('');
+    const legende = raides ? '<p class="tr-legende"><span>Pente</span><span><i class="tr-cran"></i>moins de ' + CRANS[0] + ' %</span><span><i class="tr-cran is-1"></i>' + CRANS[0] + ' à ' + CRANS[1] + ' %</span><span><i class="tr-cran is-2"></i>plus de ' + CRANS[1] + ' %</span></p>' : '';
     return '<div class="tr-profil">' +
       '<div class="tr-alt"><span>' + Math.round(max) + ' m</span>' + etiq + '<span>' + Math.round(min) + ' m</span></div>' +
       '<div class="tr-trace" data-pas="' + li.pas + '"><svg viewBox="0 0 ' + L + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Profil altimétrique : de ' + Math.round(min) + ' à ' + Math.round(max) + ' m">' + traits +
-        '<path class="tr-aire" d="' + ligne + ' L' + L + ' ' + H + ' L0 ' + H + ' Z"/><path class="tr-courbe" d="' + ligne + '" vector-effect="non-scaling-stroke"/></svg>' +
+        '<path class="tr-aire" d="' + ligne + ' L' + L + ' ' + H + ' L0 ' + H + ' Z"/>' + raides + '<path class="tr-courbe" d="' + ligne + '" vector-effect="non-scaling-stroke"/></svg>' +
         (Array.isArray(kms) ? kms.filter(k => k > 0 && k < t.km).map(k => '<span class="tr-ravito" style="left:' + (k / t.km * 100).toFixed(2) + '%" title="Ravitaillement · km ' + nombre(k) + '"><i>' + nombre(k) + '</i></span>').join('') : '') +
+        '<span class="tr-voile" hidden></span><span class="tr-voile" hidden></span>' +
         '<div class="tr-reperes" hidden><span class="tr-trait"></span><span class="tr-bulle"></span></div></div>' +
       '<div class="tr-km"><span>0 km</span><i class="tr-pas">1 trait = ' + li.pas + ' m</i><span>' + nombre(t.km) + ' km</span></div>' +
       // Téléchargement (n° 27) : bouton à contour, à droite, sous la ligne des distances.
-      (bouton || '') + '</div>';
+      (bouton || '').replace('<div class="tr-bas">', '<div class="tr-bas">' + legende) + '</div>';
   }
 
   // Survol (souris) ou glissement du doigt sur le profil : trait vertical, bulle « km · altitude · pente »,
@@ -282,7 +354,7 @@
     document.addEventListener('pointerdown', e => { if (!zone.contains(e.target)) cacher(); });
   }
 
-  async function dessiner(el, c) {
+  async function dessiner(el, c, pret) {
     if (!el || el.__trace) return;
     el.__trace = true;
     el.innerHTML = '<p class="tr-attente">Chargement du tracé…</p>';
@@ -294,6 +366,18 @@
     el.querySelector('.tr-telecharger').addEventListener('click', () => telecharger(c));
     let reperage = null;
     survol(el, t, p => { if (reperage) reperage(p); });
+    // Tronçon mis en valeur (n° 79) : le reste du profil est voilé, le reste du tracé pâlit sur la carte (dès qu'elle est là).
+    let tronc = null, surCarte = null;
+    const montrer = (a, b) => {
+      tronc = b > a ? [Math.max(0, a), Math.min(t.km, b)] : null;
+      const v = el.querySelectorAll('.tr-voile');
+      if (v.length) {
+        v.forEach(x => { x.hidden = !tronc; });
+        if (tronc) { v[0].style.cssText = 'left:0;width:' + (tronc[0] / t.km * 100).toFixed(2) + '%'; v[1].style.cssText = 'right:0;width:' + ((1 - tronc[1] / t.km) * 100).toFixed(2) + '%'; }
+      }
+      if (surCarte) surCarte();
+    };
+    if (pret) pret({ trace: t, montrer });
     let L;
     try { L = await leaflet(); } catch (e) { el.querySelector('.tr-carte').innerHTML = '<p class="tr-attente">Carte indisponible pour l\'instant.</p>'; return; }
     const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ffb700';
@@ -306,6 +390,16 @@
     const borne = (p, titre) => L.circleMarker(p, { radius: 6, color: '#0b1220', weight: 2, fillColor: accent, fillOpacity: 1 }).bindTooltip(titre).addTo(carte);
     borne(ll[0], 'Départ');
     borne(ll[ll.length - 1], 'Arrivée');
+    // Ravitaillements (n° 78) : l'inverse des bornes, contour Accent et cœur sombre.
+    (c.ravitaillements_km || []).filter(k => k > 0 && k < t.km).forEach((k, i) =>
+      L.circleMarker(position(t, k), { radius: 5, color: accent, weight: 3, fillColor: '#0b1220', fillOpacity: 1 }).bindTooltip(nomRavito(c, k, i) + ' · km ' + nombre(k)).addTo(carte));
+    let surligne = null;
+    surCarte = () => {
+      if (surligne) { surligne.remove(); surligne = null; }
+      trait.setStyle({ opacity: tronc ? 0.35 : 0.95 });
+      if (tronc) { surligne = L.polyline(portion(t, tronc[0], tronc[1]), { color: accent, weight: 6, opacity: 1, interactive: false }).addTo(carte); surligne.bringToBack(); trait.bringToBack(); }
+    };
+    if (tronc) surCarte();
     carte.fitBounds(trait.getBounds(), { padding: [12, 12] });
     // La carte naît dans un texte qui se déplie : sa taille est relue une fois l'ouverture finie.
     setTimeout(() => { carte.invalidateSize(); carte.fitBounds(trait.getBounds(), { padding: [12, 12] }); }, 300);
@@ -372,5 +466,5 @@
     return '<svg class="tr-mini" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path class="tr-mini-trace" d="' + d + '"/></svg>';
   }
 
-  window.mrtTrace = { texteDe, verifier, choisir, ranger, retirer, telecharger, dessiner, miniature, lire, pente, chiffres, MAX };
+  window.mrtTrace = { texteDe, verifier, choisir, ranger, retirer, telecharger, dessiner, miniature, lire, pente, chiffres, entre, raide, pentes, MAX };
 })();

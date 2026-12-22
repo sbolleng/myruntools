@@ -14,7 +14,7 @@ Dossier `composants/` : chaque composant a son fichier `.js` et sa feuille de st
 | `objectif`, `modale-course` | Page Saison et page d'une course en modale |
 | `calendrier` | Vues Semaine (par défaut), Mois (une ligne par semaine), 3 mois, 6 mois et Année au menu « Vue » ; bouton « Légende » ; bouton « Phases » |
 | `export-plan` | Export du plan en page à imprimer ou PDF (Calendrier et Mon plan) |
-| `trace` | Tracé GPX d'une course : import, carte Leaflet, profil, téléchargement |
+| `trace` | Tracé GPX d'une course : import, carte Leaflet, profil coloré selon la pente, téléchargement ; `entre(t, a, b)` (D+ et D− entre deux km), `raide(t)`, `pentes(t)` |
 | `besoin`, `nutrition` | Besoin du jour de Nutrition |
 | `preparation` | Préparation d'une course : plan, phases, séances, plan de préparation `planSaison` (partagé par le Calendrier, la page d'une course et Nutrition) ; avis des courses et préparatoire conseillée |
 | `plan-saison` | Page Mon plan (`preparation.html`) |
@@ -25,6 +25,7 @@ Dossier `composants/` : chaque composant a son fichier `.js` et sa feuille de st
 | `association` | Associer une séance hors plan importée à une séance du plan (Mes stats, § 6.1) : proposition sous la carte, petite feuille « Associer une séance », « Dissocier » et « Voir sur Strava ↗ » dans la fenêtre d'une séance |
 | `logistique` | Logistique d'une course : lecture sur la page de la course (`html`, `brancher`), saisie dans la fiche « Modifier la course » (`edition` : `valider`, `enregistrer`), « Ta course approche » d'En un coup d'œil (`approche`), « Mon matériel » de Mon profil (`materiel`) ; autocomplétion Photon, carte Leaflet |
 | `meteo` | Météo d'une course (Objectif, § 5.4) : `possible`, `html`, `remplir` ; Open-Meteo (prévision à J-15, archives sur 10 ans, point le plus haut du tracé) ; gardée sur l'appareil (`mrt-meteo-hab`, `mrt-meteo-sommet`) ; style `meteo.css` |
+| `lecture-parcours` | Lecture du parcours d'une course (Objectif, § 3.4, n° 78 à 85), dans Parcours : `html(c)` avant la lecture du tracé, puis `remplir(el, c, { trace, montrer, saisir })` (points clés, tableau des ravitaillements, tronçon touché) ; `lignes(c, trace)`, `pointsCles(c, trace)`, `detail(c, km)` pour les données seules |
 | `mode-course` | Mode course (Objectif, § 3.11) : `ouvrir(c)`, ou `ouvrir(c, { preparer })` qui ouvre l'écran sur « Préparation du mode course… » le temps que `preparer()` range le résumé (sinon son message reste à l'écran), plein écran en Blanc et orange d'après `courses.strategie_course` (chronos, prochain passage, passages à toucher, boire et manger, consigne, top départ) ; écran gardé allumé ; style `mode-course.css` |
 | `strategie` | « Proposer une stratégie » sur la page d'une course (Objectif, § 3.10) : contexte envoyé à l'IA, tronçons du tracé, actions à droite du titre de la stratégie (`actions(c)` : « Proposer une stratégie », ou le rond « Refaire avec l'IA » et « Mode course », § 3.11), proposition et « OK » ; chargé partout où s'ouvre la page d'une course |
 | `guide` | Guide (page `guide.html`, module facultatif en fin de menu : mise en page seulement) |
