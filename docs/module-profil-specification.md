@@ -77,7 +77,7 @@ Site partagé en lecture seule : « Le profil n'est pas partagé. »
 | Mon niveau | Plus gros volume sur 12 mois | Comme aujourd'hui, ou une tranche de la distance moyenne | — | `profil_entrainement.volume_max_tranche` (évolution 069) |
 | Mon niveau | Repère d'allure | VMA (8 à 30 km/h), temps sur 10 km ou sur semi, ou « Je ne sais pas » | Mon plan (IA) | `profil_entrainement` |
 | Mon niveau | Terrains d'entraînement, Niveau en renforcement | Listes | — | `profil_entrainement` |
-| Ma semaine | Course | Jours possibles, nombre de séances (0 à 7), jour de la sortie longue ; Durée max d'une séance en semaine (45 min, 1 h, 1 h 30, Selon le plan) et Durée max de la sortie longue (1 h 30, 2 h, 3 h, 4 h, Selon le plan ; vide = Selon le plan, évolution 069) | Mon plan (IA) | `profil_entrainement` |
+| Ma semaine | Course | Jours possibles, nombre de séances (0 à 7), jour de la sortie longue ; Durée max d'une séance en semaine (00:45:00, 01:00:00, 01:30:00, Selon le plan) et Durée max de la sortie longue (01:30:00, 02:00:00, 03:00:00, 04:00:00, Selon le plan ; vide = Selon le plan, évolution 069) | Mon plan (IA) | `profil_entrainement` |
 | Ma semaine | Renforcement | Jours possibles, nombre de séances (0 à 7) | — | `profil_entrainement` |
 | Santé | FC max | 100 à 230 bpm | — | `profil_entrainement.fc_max` |
 | Santé | FC de repos | 30 à 120 bpm | — | `profils.fc_repos` |

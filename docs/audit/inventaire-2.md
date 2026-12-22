@@ -191,7 +191,7 @@ D'abord ce qui induit en erreur, ensuite ce qui oriente, puis page par page. Cha
 
 | Lot | Thème | Constats | Pourquoi à cette place |
 | --- | --- | --- | --- |
-| 1 | Mon plan dit vrai | C05, C06, C28, C29, C30, C32, C33 | Deux bloquants ; les phrases sont réécrites une seule fois, avec les bons formats |
+| 1 (en ligne, 22 déc.) | Mon plan dit vrai | C05, C06, C28, C29, C30, C32, C33 | Deux bloquants ; les phrases sont réécrites une seule fois, avec les bons formats |
 | 2 | Récupération : une seule consigne | C22, C23 | Bloquant ; change une règle du plan, sources à chercher d'abord |
 | 3 | Haut de page et accueil | C01, C02, C14, C16 | Dernier bloquant ; se voit sur toutes les pages |
 | 4 | Mon calendrier | C24, C25, C26, C27 | Page la plus ouverte après l'accueil |

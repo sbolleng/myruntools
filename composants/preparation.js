@@ -44,12 +44,14 @@
   const realiseSaisi = (s, champs) => {
     if (s && s.realise_provenance && s.realise_provenance !== 'saisie' && Object.keys(champs).some(k => nb(champs[k]) !== nb(s[k]))) champs.realise_provenance = 'saisie';
   };
-  // Allure moyenne en min/km (« 6'20"/km ») à partir de la durée en secondes ; vide sans durée ni distance.
+  // Allure moyenne en min/km (« 6'20"/km ») à partir de la durée en secondes ; vide sans durée ni distance. Pour l'IA ; à l'écran : allureTxt.
   const allure = (sec, km) => { if (!(sec > 0 && km > 0)) return ''; const t = Math.round(sec / km); return Math.floor(t / 60) + '\'' + String(t % 60).padStart(2, '0') + '"/km'; };
+  // La même à l'écran, comme partout : « 6:20 /km » (formats communs, en-tete.js).
+  const allureTxt = (sec, km) => (sec > 0 && km > 0 ? window.mrtFormat.allure(Math.round(sec / km)) : '');
   // Moyenne affichée sous le réalisé : allure à pied (min/km), vitesse à vélo (km/h) ; rien pour les autres séances.
   const moyenne = (type, sec, km) => {
     if (SP.groupe(type) === 'Sports sur roues') return sec > 0 && km > 0 ? 'Vitesse moyenne : ' + (Math.round(km / sec * 36000) / 10).toLocaleString('fr-FR') + ' km/h' : '';
-    const a = type === 'run' ? allure(sec, km) : '';
+    const a = type === 'run' ? allureTxt(sec, km) : '';
     return a ? 'Allure moyenne : ' + a : '';
   };
   // Intensité : trois traits montants (un, deux ou trois allumés), gris, orange, rouge ; rien sans intensité (Calendrier, fenêtre d'une séance).
@@ -178,6 +180,7 @@
   const kmEffort = c => (Number(c.distance) || 0) + (Number(c.dplus) || 0) / 100;
   const joursRecup = c => Math.round(kmEffort(c) / 1.609);
   const ECART_OBJECTIFS = 12; // semaines au moins entre deux Objectifs
+  const PLUS_DURE = 1.1; // une course est « plus dure » que l'Objectif à partir de 10 % de km-effort en plus (choix du module)
   const ecartJours = (a, b) => Math.round((parse(b) - parse(a)) / 86400000);
 
   // La saison de chaque Objectif confirmé et à venir (le plan de sa course, raccourci s'il commence avant l'Objectif précédent),
@@ -216,11 +219,18 @@
       if (sx.affutage && r.recupFin >= sx.affutage && c.date < sx.jourJ) alertes.push({ type: 'recup-affutage', course: c, autre: sx.course, fin: r.recupFin, affutage: sx.affutage });
       const mini = Number(sx.course.distance) >= 42 ? 21 : 14;
       if (r.role === 'preparatoire' && ecartJours(c.date, sx.jourJ) < mini) alertes.push({ type: 'prepa-proche', course: c, autre: sx.course, jours: ecartJours(c.date, sx.jourJ), conseillees: mini / 7 });
-      if (c.date >= sx.premier && kmEffort(c) > kmEffort(sx.course)) alertes.push({ type: 'plus-longue', course: c, autre: sx.course });
+      if (c.date >= sx.premier && kmEffort(c) >= PLUS_DURE * kmEffort(sx.course)) alertes.push({ type: 'plus-longue', course: c, autre: sx.course });
     });
     const ps = { saisons, reperes, alertes, saisonDe };
     ps.maintien = maintienDe(ctx, ps);
     return ps;
+  }
+
+  // Le dernier Objectif passé (ou couru aujourd'hui) dont la récupération n'est pas finie : son repère, sinon null (Mon plan, « Course courue »).
+  function derniereCourue(ps) {
+    const auj = iso(new Date());
+    return ps.reperes.filter(r => r.role === 'objectif' && r.recupFin >= auj && (r.course.date < auj || (r.course.date === auj && r.course.etat === 'courue')))
+      .sort((a, b) => (a.course.date < b.course.date ? 1 : -1))[0] || null;
   }
 
   // ----- Me maintenir en forme (spécification Préparation, § 2.1) -----
@@ -627,7 +637,7 @@
     if (a.type === 'proches') return nom(a.autre) + ' et ' + nom(a.course) + ' : ' + a.semaines + ' semaines d\'écart (12 conseillées)';
     if (a.type === 'recup-affutage') return nom(a.course) + ' : récupération jusqu\'au ' + longue(a.fin) + ', sur l\'affûtage de ' + nom(a.autre);
     if (a.type === 'prepa-proche') return nom(a.course) + ' : à ' + a.jours + ' jours de ' + nom(a.autre) + ' (' + a.conseillees + ' semaines conseillées)';
-    return nom(a.course) + ' est plus longue que ' + nom(a.autre);
+    return nom(a.course) + ' est plus dure que ' + nom(a.autre);
   }
   // Une option est jugée comme si elle était confirmée : c'est ce qui aide à décider.
   const avecCourse = (ctx, c) => Object.assign({}, ctx, { courses: ctx.courses.filter(x => x.id !== c.id).concat([Object.assign({}, c, { statut: 'confirmee' })]) });
@@ -1108,10 +1118,10 @@
       const duree = sec => window.mrtFormat.duree(sec), course = !sansDistance(s.type);
       const stat = (lib, val) => '<div><dt>' + lib + '</dt><dd>' + val + '</dd></div>';
       const carte = '<p class="fc-libelle">Prévu</p><dl class="cal-prevu-stats">' + (s.duree_s ? stat('Durée', duree(s.duree_s)) : '') + (course && Number(s.distance_km) > 0 ? stat('Distance', esc(String(s.distance_km).replace('.', ',')) + ' km') : '') +
-        (course && Number(s.denivele_m) > 0 ? stat('D+', esc(s.denivele_m) + ' m') : '') + (s.intensite ? stat('Intensité', traits(s.intensite) + esc(INTENSITES[s.intensite] || '')) : '') + '</dl>' + etapes(s.description);
+        (course && Number(s.denivele_m) > 0 ? stat('D+', window.mrtFormat.nombre(s.denivele_m) + ' m') : '') + (s.intensite ? stat('Intensité', traits(s.intensite) + esc(INTENSITES[s.intensite] || '')) : '') + '</dl>' + etapes(s.description);
       const nom = '<div class="cal-ia-nom"><h3 class="cal-prevu-nom">' + esc(lu.nom) + '</h3>' + (lu.detail ? '<p class="cal-prevu-detail">' + esc(lu.detail) + '</p>' : '') + '</div>';
       if (!s.faite) return nom + '<div class="cal-prevu-lecture">' + carte + '</div>';
-      const resume = [s.duree_s ? duree(s.duree_s) : '', course && Number(s.distance_km) > 0 ? String(s.distance_km).replace('.', ',') + ' km' : '', course && Number(s.denivele_m) > 0 ? s.denivele_m + ' m' : '', INTENSITES[s.intensite] || ''].filter(Boolean).join(' · ');
+      const resume = [s.duree_s ? duree(s.duree_s) : '', course && Number(s.distance_km) > 0 ? String(s.distance_km).replace('.', ',') + ' km' : '', course && Number(s.denivele_m) > 0 ? window.mrtFormat.nombre(s.denivele_m) + ' m' : '', INTENSITES[s.intensite] || ''].filter(Boolean).join(' · ');
       return nom + '<details class="cal-prevu-replie"><summary><span class="fc-libelle">Prévu</span><span class="cal-prevu-resume">' + esc(resume) + '</span>' + window.mrtIcone.chevronBas + '</summary>' +
         '<div class="cal-prevu-lecture">' + carte + '</div></details>';
     };
@@ -1122,9 +1132,9 @@
     const vueLecture = () => {
       const r = reel(s), course = !sansDistance(s.type), nv = s.faite ? niveauRessenti(s.ressenti) : null;
       const chiffre = (lib, val) => '<div><dt>' + lib + '</dt><dd>' + val + '</dd></div>';
-      const al = course && s.type === 'run' ? allure(r.duree_s, Number(r.distance_km)) : '';
+      const al = course && s.type === 'run' ? allureTxt(r.duree_s, Number(r.distance_km)) : '';
       const chiffres = (r.duree_s ? chiffre('Durée', window.mrtFormat.duree(r.duree_s)) : '') + (course && Number(r.distance_km) > 0 ? chiffre('Distance', esc(String(r.distance_km).replace('.', ',')) + ' km') : '') +
-        (course && Number(r.denivele_m) > 0 ? chiffre('D+', esc(r.denivele_m) + ' m') : '') + (al ? chiffre('Allure', al) : '') + (s.intensite ? chiffre('Intensité', traits(s.intensite) + esc(INTENSITES[s.intensite] || '')) : '') +
+        (course && Number(r.denivele_m) > 0 ? chiffre('D+', window.mrtFormat.nombre(r.denivele_m) + ' m') : '') + (al ? chiffre('Allure', al) : '') + (s.intensite ? chiffre('Intensité', traits(s.intensite) + esc(INTENSITES[s.intensite] || '')) : '') +
         (s.faite && s.fc_moyenne ? chiffre('FC moyenne', esc(s.fc_moyenne) + ' bpm') : '');
       const bloc = (titre, corps) => '<section class="cal-lire-bloc"><h3 class="cal-lire-titre">' + titre + '</h3>' + corps + '</section>';
       const ligne = (lib, val) => '<div class="cal-lire-ligne"><span class="cal-lire-lib">' + lib + '</span><span class="cal-lire-val">' + val + '</span></div>';
@@ -1449,5 +1459,5 @@
 
   window.mrtPreparation = { traits, lisere, reel, allure, deplacable, NOMS, NOM_RENFO, AUTRES, sansDistance, sansDenivele, avecIntensite, nomsDuType, lireLibelle, MOIS, JOURS, PHASES, NOM_PHASE, TYPES, INTENSITES, nombre, fenetre, croix, pied, titreFenetre, iso, parse, addDays, lundiDe, jourCourt, dateCourte, longue, courte, esc, famille, lienCourse,
     ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, sortieMin, DUREES, dureesDe, ENGAGEMENTS, engagementDe, regleEngagement, qualitesDe, borne, limiteDispo, estTrail, dureeEffort, V0_TRANCHE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, rubrique, brancher, ouvrirPreparer, REGLAGES,
-    fenetreConseillee, minimumDe, texteAlerte, avisCourse, avisHtml, commentaireAvis, raisonAvis, sourcesHtml, suggestion, placeHtml, NIVEAUX };
+    fenetreConseillee, minimumDe, derniereCourue, texteAlerte, avisCourse, avisHtml, commentaireAvis, raisonAvis, sourcesHtml, suggestion, placeHtml, NIVEAUX };
 })();

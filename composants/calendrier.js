@@ -46,7 +46,7 @@
     const rdvHtml = (c, court) => '<a class="cal-v-rdv" href="' + lienCourse(c.id) + '"><svg class="cal-v-losange" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.8L9.2 5 5 9.2 0.8 5z" fill="currentColor"/></svg>Ouverture des inscriptions · ' + esc(c.course) + '</a>';
     // La séance : glissable (ordinateur), son type, son libellé, puis durée et distance ; un point à la couleur de son intensité ;
     // un picto quand elle a un commentaire (jamais sur le site partagé : le retour sur une séance n'est pas partagé).
-    const valeurs = (sec, km, dplus) => [sec ? window.mrtFormat.duree(sec) : '', Number(km) > 0 ? String(km).replace('.', ',') + ' km' : '', Number(dplus) > 0 ? dplus + ' m D+' : ''].filter(Boolean);
+    const valeurs = (sec, km, dplus) => [sec ? window.mrtFormat.duree(sec) : '', Number(km) > 0 ? String(km).replace('.', ',') + ' km' : '', Number(dplus) > 0 ? window.mrtFormat.nombre(dplus) + ' m D+' : ''].filter(Boolean);
     const detail = s => { const r = P.reel(s); return valeurs(r.duree_s, r.distance_km, r.denivele_m).join(' · '); };
     // Séance faite avec un réalisé (pas une séance hors plan) : le réalisé d'abord, puis le prévu entre parenthèses s'il diffère (Mes stats, § 6.1, 47).
     const detailCarte = s => {
@@ -111,7 +111,7 @@
     const l = P.lireLibelle(s.libelle), r = P.reel(s), ecr = !ctx.lectureSeule && !imp, tr = P.traits(s.intensite);
     const mesure = Number(r.distance_km) > 0 ? km(Number(r.distance_km)) + ' km' : Number(r.duree_s) > 0 ? dureeTxt(Number(r.duree_s)) : '';
     // D+ prévu (ou réalisé) devant le détail : « 850 m D+ · 26 km vallonnés ».
-    const det = [Number(r.denivele_m) > 0 ? r.denivele_m + ' m D+' : '', l.detail || ''].filter(Boolean).join(' · ');
+    const det = [Number(r.denivele_m) > 0 ? window.mrtFormat.nombre(r.denivele_m) + ' m D+' : '', l.detail || ''].filter(Boolean).join(' · ');
     // Téléphone : la mesure est masquée, les traits passent devant le nom abrégé (copie muette).
     const noms = '<span class="n-long">' + esc(l.nom) + '</span><span class="n-court">' + esc(l.abr) + '</span>';
     const lignes = (mesure ? '<b class="cal-m2-mes">' + tr + mesure + '</b><span class="cal-m2-nom">' + (tr ? '<span class="cal-m2-int-tel" aria-hidden="true">' + tr + '</span>' : '') + noms + '</span>'

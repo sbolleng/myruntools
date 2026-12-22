@@ -180,7 +180,7 @@
       // Plus loin (7 jours au plus) : le lien « Associer une séance ».
       const proches = await aCocher(ctx, s), marquer = conteneur.querySelector('[data-act="marquer"]');
       if (proches.length) {
-        const h = proches[0], det = [km(h), duree(h), h.denivele_reel_m ? h.denivele_reel_m + ' m D+' : ''].filter(Boolean).join(' · ');
+        const h = proches[0], det = [km(h), duree(h), h.denivele_reel_m ? window.mrtFormat.nombre(h.denivele_reel_m) + ' m D+' : ''].filter(Boolean).join(' · ');
         zone.classList.add('as-encart');
         zone.innerHTML = '<p class="fc-libelle">Ta séance sur Strava</p><p class="as-encart-l1">' + esc(DATE(h.date) + ' · ' + h.libelle) + '</p>' + (det ? '<p class="as-encart-l2">' + esc(det) + '</p>' : '') +
           (marquer ? '' : '<button type="button" class="mrt-btn" data-associer-f>Associer</button>');
