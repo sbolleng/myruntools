@@ -10,8 +10,9 @@
 //                                       distance, D+ et D− d'après le tracé (sauf ranger(course, texte, { chiffres: false }))
 //   mrtTrace.retirer(course)          → Promise<erreur|null> : efface le fichier et le chemin
 //   mrtTrace.telecharger(course)      télécharge le fichier (nom : celui de la course)
-//   mrtTrace.dessiner(el, course, pret)  carte (Leaflet, fond OpenTopoMap) et profil dans el ; une seule fois par élément ; pret({ trace, montrer })
-//                                     dès que le tracé est lu : montrer(a, b) met en valeur le tronçon du km a au km b (carte et profil), montrer() montre tout
+//   mrtTrace.dessiner(el, course, pret, options)  carte (Leaflet, fond OpenTopoMap) et profil dans el ; une seule fois par élément ; pret({ trace, montrer })
+//                                     dès que le tracé est lu : montrer(a, b) met en valeur le tronçon du km a au km b (carte et profil), montrer() montre tout ;
+//                                     ravitos({ ravitaillements_km, ravitaillements_details }) les replace ; options : { texte } un tracé pas encore rangé, { telecharger: false } sans « GPX »
 //   mrtTrace.chiffres(trace)          → { distance, dplus, dmoins } : km (une décimale), D+ et D− en m (variations de plus de 3 m)
 //   mrtTrace.entre(trace, a, b)       → { dplus, dmoins } en m du km a au km b (mêmes règles ; la somme des tronçons fait le total), null sans altitudes
 //   mrtTrace.raide(trace)             → { de, a, pente } : les 500 m qui montent le plus (altitude lissée, pente moyenne en %), null sans altitudes
@@ -298,7 +299,8 @@
   // lignes horizontales à pas rond (n° 48) et lecture de la pente au survol (n° 49).
   // Nom d'un ravitaillement : son lieu s'il est saisi (n° 85), sinon « Ravitaillement 1 ».
   const nomRavito = (c, k, i) => { const d = window.mrtLectureParcours && window.mrtLectureParcours.detail(c, k); return d && d.nom ? esc(d.nom) : 'Ravitaillement ' + (i + 1); };
-  // kms : les ravitaillements de la course (Objectif, § 3.10, n° 56), en traits pointillés sur le profil.
+  // Ravitaillements de la course (Objectif, § 3.10, n° 56), en traits pointillés sur le profil.
+  const traitsRavitos = (kms, t) => (Array.isArray(kms) ? kms : []).filter(k => k > 0 && k < t.km).map(k => '<span class="tr-ravito" style="left:' + (k / t.km * 100).toFixed(2) + '%" title="Ravitaillement · km ' + nombre(k) + '"><i>' + nombre(k) + '</i></span>').join('');
   function profil(t, bouton, kms) {
     const pts = t.points.filter(p => p[2] != null);
     if (pts.length < 2) return '';
@@ -321,7 +323,7 @@
       '<div class="tr-alt"><span>' + Math.round(max) + ' m</span>' + etiq + '<span>' + Math.round(min) + ' m</span></div>' +
       '<div class="tr-trace" data-pas="' + li.pas + '"><svg viewBox="0 0 ' + L + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Profil altimétrique : de ' + Math.round(min) + ' à ' + Math.round(max) + ' m">' + traits +
         '<path class="tr-aire" d="' + ligne + ' L' + L + ' ' + H + ' L0 ' + H + ' Z"/>' + raides + '<path class="tr-courbe" d="' + ligne + '" vector-effect="non-scaling-stroke"/></svg>' +
-        (Array.isArray(kms) ? kms.filter(k => k > 0 && k < t.km).map(k => '<span class="tr-ravito" style="left:' + (k / t.km * 100).toFixed(2) + '%" title="Ravitaillement · km ' + nombre(k) + '"><i>' + nombre(k) + '</i></span>').join('') : '') +
+        traitsRavitos(kms, t) +
         '<span class="tr-voile" hidden></span><span class="tr-voile" hidden></span>' +
         '<div class="tr-reperes" hidden><span class="tr-trait"></span><span class="tr-bulle"></span></div></div>' +
       '<div class="tr-km"><span>0 km</span><i class="tr-pas">1 trait = ' + li.pas + ' m</i><span>' + nombre(t.km) + ' km</span></div>' +
@@ -354,16 +356,16 @@
     document.addEventListener('pointerdown', e => { if (!zone.contains(e.target)) cacher(); });
   }
 
-  async function dessiner(el, c, pret) {
+  async function dessiner(el, c, pret, o = {}) {
     if (!el || el.__trace) return;
     el.__trace = true;
     el.innerHTML = '<p class="tr-attente">Chargement du tracé…</p>';
-    const texte = await texteDe(c);
+    const texte = o.texte != null ? o.texte : await texteDe(c);
     const t = texte != null && lire(texte, Number(c.distance));
     if (!t) { el.innerHTML = '<p class="tr-attente">Tracé indisponible pour l\'instant.</p>'; el.__trace = false; return; }
-    const bouton = '<div class="tr-bas"><button type="button" class="mrt-btn tr-telecharger" title="Télécharger le GPX">' + FLECHE_BAS + 'GPX</button></div>';
+    const bouton = o.telecharger === false ? '<div class="tr-bas"></div>' : '<div class="tr-bas"><button type="button" class="mrt-btn tr-telecharger" title="Télécharger le GPX">' + FLECHE_BAS + 'GPX</button></div>';
     el.innerHTML = '<div class="tr-carte" role="img" aria-label="Carte du tracé"></div>' + (profil(t, bouton, c.ravitaillements_km) || bouton);
-    el.querySelector('.tr-telecharger').addEventListener('click', () => telecharger(c));
+    if (o.telecharger !== false) el.querySelector('.tr-telecharger').addEventListener('click', () => telecharger(c));
     let reperage = null;
     survol(el, t, p => { if (reperage) reperage(p); });
     // Tronçon mis en valeur (n° 79) : le reste du profil est voilé, le reste du tracé pâlit sur la carte (dès qu'elle est là).
@@ -377,7 +379,16 @@
       }
       if (surCarte) surCarte();
     };
-    if (pret) pret({ trace: t, montrer });
+    // Ravitaillements changés dans la fiche (n° 86) : replacés sur le profil et la carte, sans tout redessiner.
+    let surRavitos = null;
+    const ravitos = saisie => {
+      c = Object.assign({}, c, saisie);
+      const premier = el.querySelector('.tr-voile');
+      el.querySelectorAll('.tr-ravito').forEach(x => x.remove());
+      if (premier) premier.insertAdjacentHTML('beforebegin', traitsRavitos(c.ravitaillements_km, t));
+      if (surRavitos) surRavitos();
+    };
+    if (pret) pret({ trace: t, montrer, ravitos });
     let L;
     try { L = await leaflet(); } catch (e) { el.querySelector('.tr-carte').innerHTML = '<p class="tr-attente">Carte indisponible pour l\'instant.</p>'; return; }
     const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ffb700';
@@ -391,8 +402,10 @@
     borne(ll[0], 'Départ');
     borne(ll[ll.length - 1], 'Arrivée');
     // Ravitaillements (n° 78) : l'inverse des bornes, contour Accent et cœur sombre.
-    (c.ravitaillements_km || []).filter(k => k > 0 && k < t.km).forEach((k, i) =>
-      L.circleMarker(position(t, k), { radius: 5, color: accent, weight: 3, fillColor: '#0b1220', fillOpacity: 1 }).bindTooltip(nomRavito(c, k, i) + ' · km ' + nombre(k)).addTo(carte));
+    const points = L.layerGroup().addTo(carte);
+    surRavitos = () => { points.clearLayers(); (c.ravitaillements_km || []).filter(k => k > 0 && k < t.km).forEach((k, i) =>
+      L.circleMarker(position(t, k), { radius: 5, color: accent, weight: 3, fillColor: '#0b1220', fillOpacity: 1 }).bindTooltip(nomRavito(c, k, i) + ' · km ' + nombre(k)).addTo(points)); };
+    surRavitos();
     let surligne = null;
     surCarte = () => {
       if (surligne) { surligne.remove(); surligne = null; }

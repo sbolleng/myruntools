@@ -49,6 +49,9 @@
 /* Champs (mrt-champ) : toute la largeur de leur colonne. */
 .fc-champ .mrt-champ { display: block; width: 100%; }
 .fc-champ .mrt-champ[hidden] { display: none; } /* « Nouveau groupe » : seulement quand on le choisit */
+/* Carte et profil du tracé (n° 86), sous les boutons du GPX. */
+.fc-trace[hidden] { display: none; }
+.fc-trace .tr-zone { margin-bottom: 0.4rem; }
 /* Lieu et services des ravitaillements (F58) : une ligne par km, les pastilles à droite (dessous sur téléphone). */
 .fc-ravitos { margin: 0 0 0.6rem; }
 .fc-ravitos[hidden] { display: none; }
