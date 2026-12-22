@@ -16,7 +16,7 @@ Dans l'ordre :
 4. n° 37 · Strava, tous les sports : construit, MET en place ; évolutions 066 à 068 collées ; « Synchroniser » (rattrapage) et essayer en réel · **À toi**
 5. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
 6. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
-7. n° 35 puis n° 33 · version bêta, puis vidéo de présentation · **À toi** (décider)
+7. n° 33 · vidéo de présentation · **À toi** (décider)
 8. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; à relancer une fois avant la bêta, avec [le prompt](audit/prompt-audit.md) · **À toi** (décider)
 9. n° 12 · Logistique : à travailler et à tester · **À toi**
 10. n° 1 · Mon plan : ajouter le renforcement · **À moi**
@@ -136,9 +136,9 @@ Dans l'ordre :
   - **Tester avec un compte non pilote** le message « Réservé aux comptes pilotes pour l'instant. » (Mon plan) · **À toi**.
   - **Surveiller** les premiers comptes (Authentication → Users) et les limites d'envoi d'e-mails (Resend, Rate Limits) · **À toi**.
   - Plus tard : alerte par e-mail à l'administrateur quand l'IA est en panne ; abonnement.
-- [ ] **n° 35 · Dire que MyRunTools est en version bêta** · **À toi** (décider) : les endroits (connexion et « Créer un compte », pied de page, mentions légales, En un coup d'œil, vidéo), la forme (mention « Bêta » ou phrase courte), le contenu (fonctions en évolution, données gardées, comment signaler un défaut, lien avec le n° 19). Plan de page d'abord ; le mot entre au glossaire.
+- [x] **n° 35 · Dire que MyRunTools est en version bêta** · **fait** (22 déc.) · [spécification générale](specification-generale.md), § 11 quater. Reste à décider quand retirer la mention · **À toi** ; proposé : essais réels des n° 41, 39, 37 et 34 faits, audit relancé (n° 36), suppression du compte depuis le site (n° 6).
 - [ ] **n° 33 · Vidéo de présentation, puis diffusion** (après le n° 32) · **À toi** (décider) : la publier sur LinkedIn, le site et Strava ; faire connaître le site (lien dans chaque publication, page d'accueil publique ?). Avant toute production : durée, écrans montrés, sous-titres, à confirmer ; compte d'essai et données fictives seulement.
-- [ ] **n° 19 · Bouton « Laisser un avis »** : un message à l'adresse contact@ du site ; place et forme (lien e-mail ou formulaire) · **À toi** (décider).
+- [x] **n° 19 · Donner mon avis** · **fait** (22 déc.) : lien du pied de page, par e-mail.
 
 ## Idées de modules
 

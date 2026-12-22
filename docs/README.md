@@ -34,8 +34,8 @@ Une discussion par lot ; en ouvrir une nouvelle plutôt que de compacter une lon
 
 | Document | Contenu | État |
 | --- | --- | --- |
-| [Spécification générale](specification-generale.md) | Structure commune, en-tête, menu, page de connexion, thèmes, modules, préférences utilisateur, partage en lecture seule, données, e-mail de connexion, mesures communes (km-effort, allure-effort) | Version 0.67 |
-| [Design](design.md) | Règles communes (un seul accent, capitales, cadres, boutons, pastilles, champ, fenêtres, titres repliables, confirmations, zones de toucher, formats), échelle de sept tailles, couleurs des thèmes, typographies, tailles et disposition de l'en-tête, de la page de connexion et du menu, formulaires, bandeau, barre du Palmarès, panneau des boutons | Version 0.82 |
+| [Spécification générale](specification-generale.md) | Structure commune, en-tête, menu, page de connexion, thèmes, modules, préférences utilisateur, partage en lecture seule, données, e-mail de connexion, mesures communes (km-effort, allure-effort) | Version 0.68 |
+| [Design](design.md) | Règles communes (un seul accent, capitales, cadres, boutons, pastilles, champ, fenêtres, titres repliables, confirmations, zones de toucher, formats), échelle de sept tailles, couleurs des thèmes, typographies, tailles et disposition de l'en-tête, de la page de connexion et du menu, formulaires, bandeau, barre du Palmarès, panneau des boutons | Version 0.83 |
 | [Modèle de données](modele-donnees.md) | Tables Supabase, champs, liens, règles d'accès, partage, ce qui est calculé | Version 0.30 |
 | [Module Objectif](module-objectif-specification.md) | Premier module : la saison (feuille de route des courses), page d'une course, comptes à rebours, difficulté, lecture du parcours, suivi en course, météo | Version 1.18 |
 | [Préférences](module-preferences-specification.md) | Thème, ton des textes, modules du menu et leur ordre, cap de l'en-tête, partage, compte | Version 1.19 |
@@ -89,7 +89,7 @@ En bref, dans l'ordre (« En ce moment » de la [todo](todo.md), même numéro ;
 37. **Strava, tous les sports** : construit (Strava 0.11), MET des nouveaux types en place (Nutrition 1.67) ; évolutions collées ; à toi : essayer en réel, confirmer quelques codes Strava.
 34. **Connexion Strava** : essai réel de « Déconnecter » (à toi).
 22. **Priorité : Mon plan et la fréquence cardiaque** : lier l'intensité du plan aux zones cardiaques (FC max, FC de repos).
-35. **Version bêta**, puis **33. vidéo de présentation** : endroits, forme et texte à décider (à toi).
+33. **Vidéo de présentation** : à décider (à toi) ; la version bêta (n° 35) est en ligne.
 36. **Audit d'ergonomie** ([propositions](audit/propositions.md), [prompt pour le refaire](audit/prompt-audit.md), D1 à D10 validées) : lot 1 (retouches sûres) et trois noms tranchés, en ligne le 18 déc. ; lot 2 (composants communs, fenêtres, retour du navigateur, barres d'outils), en ligne le 19 déc. ; lot 3 (fiche d'une course, Inscription, tableaux qui défilent, états vides), en ligne le 19 déc. ; lot 4 (Mon plan allégé, Ma saison absorbe Les courses, Mon profil et Réglages réunis, menu), en ligne le 19 déc ; lots 5 et 6 (navigation, Réglages, fenêtre d'une séance, Ma saison, Mon plan) et cadres harmonisés, en ligne le 20 déc. À relancer une fois avant la bêta (à toi de décider).
 12. **Logistique** : à travailler et à tester (à toi).
 1. **Mon plan** : ajouter le renforcement.

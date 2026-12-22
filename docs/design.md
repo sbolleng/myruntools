@@ -1,6 +1,6 @@
 # Design
 
-Version 0.82 · 22 décembre 2026 · [Retour au sommaire](README.md) · Parcours d'une course : lignes qui se touchent (`lp-ligne`), pente en trois forces de l'Accent.
+Version 0.83 · 22 décembre 2026 · [Retour au sommaire](README.md) · Ligne « Version bêta » de la page de connexion.
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -130,6 +130,7 @@ Sobre, sans en-tête ni menu, centrée dans la page, 22 rem de large au plus.
 | --- | --- | --- | --- |
 | « MyRunTools » | Space Grotesk, graisse 700, espacement −0,02 em | 2 rem | Texte |
 | Accroche | Space Grotesk | 0,85 rem | Texte discret |
+| « Version bêta · En savoir plus » (aussi sur « Créer un compte ») | Space Grotesk, lien (§ 1) | 0,8 rem | Texte discret, sous l'accroche |
 | Libellés « Adresse e-mail », « Mot de passe » | Space Mono, capitales, espacement 0,1 em | 0,7 rem | Texte discret |
 | Champs e-mail et mot de passe (œil en Texte discret à droite du mot de passe, Accent quand le mot de passe est visible) | Le champ commun (§ 1) : Space Grotesk | 0,85 rem | Texte ; fond Champ, bordure fine (Bordure), Accent au focus |
 | Bouton « Se connecter » | Bouton principal (§ 1) : Space Grotesk 600, casse normale | 0,8 rem | Accent plein, coins arrondis, toute la largeur |
@@ -315,6 +316,7 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Flèches | icônes dessinées (`mrtIcone`), jamais un caractère tapé (→, ←, ↑, ▲) | |
 | Choix du Calendrier (Semaine, Mois, Année…) | menu **Vue** | Périodicité |
 | Toutes les courses | vue **Toutes** de **Ma saison** (pastilles Saison et Toutes), en cartes ou en tableau : toutes les courses, resserrées par le bouton **Filtres** ; l'ancien module Les courses (clé « Courses à surveiller ») | Mes courses, Courses à surveiller, vues À surveiller / À venir |
+| État du site avant sa version stable | **Version bêta** | Test, essai, préversion |
 | Statut d'une course pas encore décidée | **Repérée** (valeur stockée `a_surveiller`) | À surveiller, candidate |
 | Courses déjà courues | vue et pastille **Courues** ; module **Mon palmarès** (menu et titre ; clé « Palmarès ») | Déjà couru |
 | Page d'accueil du site | **En un coup d'œil** | Accueil |
