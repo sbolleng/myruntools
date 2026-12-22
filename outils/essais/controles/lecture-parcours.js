@@ -201,7 +201,7 @@ module.exports = {
       pb.push(egal([], erreurs, 'saisie sur la page (' + w + ' px), erreurs JavaScript'));
       await ctx.close();
     }
-    // Sans tracé ni ravitaillement : « Ajouter les ravitaillements », une ligne vide prête ; panne : message, la saisie reste.
+    // Sans tracé ni ravitaillement : « Ajouter un ravitaillement », une ligne vide prête ; panne : message, la saisie reste.
     {
       const { db, page, c } = jeu(db0, { gpx: null, ravitaillements_km: null, ravitaillements_details: null });
       const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, 390, db, {}, PARIS);
