@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Parcours d'une course (Objectif 1.15, évolution 070) : points clés, tableau des ravitaillements, profil selon la pente, lieu et services. Avant : En un coup d'œil, « À régler » (spécification générale 0.67) ; n° 41 construit (Préparation 3.48, évolution 069).
+- Dernier lot : Parcours d'une course (Objectif 1.16, évolution 070) : points clés, tableau des ravitaillements, profil selon la pente, lieu et services. Avant : En un coup d'œil, « À régler » (spécification générale 0.67) ; n° 41 construit (Préparation 3.48, évolution 069).
 - En suspens : codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : décisions de l'audit n° 2 (`docs/audit/inventaire-2.md`, § 7), puis découpage en lots ; coller l'évolution 070, essais réels des n° 41, 39 et 37 ; FC et plan (n° 22).
+- Prochaine étape : décisions de l'audit n° 2 (`docs/audit/inventaire-2.md`, § 7), puis découpage en lots ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).

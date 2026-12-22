@@ -276,7 +276,7 @@
         return '<div class="fc-champ fc-large"><span class="fc-lib-seul">' + esc(lib) + '</span><div class="fc-gpx">' +
           '<button type="button" class="mrt-btn" data-fc="gpx-choisir">Importer un tracé</button>' +
           (valeur ? '<button type="button" class="mrt-btn is-danger" data-fc="gpx-supprimer">Supprimer le tracé</button>' : '') +
-          '<input type="file" class="fc-gpx-fichier" accept=".gpx" hidden></div><div class="tr-choix-zone" hidden></div><p class="fc-erreur" id="fc-gpx-err" aria-live="polite"></p></div>';
+          '<input type="file" class="fc-gpx-fichier" accept=".gpx" hidden></div><div class="tr-choix-zone" hidden></div><p class="fc-erreur" id="fc-gpx-err" aria-live="polite"></p><div class="fc-trace" hidden></div></div>';
       }
       if (genre === 'choix') {
         const opts = k === 'type' ? references.types.map(t => [t.id, t.libelle])
@@ -454,7 +454,29 @@
 
     // ----- Tracé GPX (à venir comme courue) : choisi ici, rangé avec la course -----
     const gpx = { fichier: null, texte: null, supprimer: false };
+    // Carte et profil (n° 86) : le tracé rangé, ou celui qu'on vient de choisir ; les ravitaillements suivent la saisie.
+    let surTrace = null, lieux = null;
+    const ravitosSaisis = () => {
+      const l = val('ravitaillements_km') ? parseKms(val('ravitaillements_km').value) : null;
+      return Number.isNaN(l) ? {} : { ravitaillements_km: l || [], ravitaillements_details: lieux ? lieux(l) : c.ravitaillements_details };
+    };
+    function tracer() {
+      const hote = $('.fc-trace');
+      surTrace = null;
+      hote.innerHTML = '';
+      hote.hidden = !(gpx.texte || (c.gpx && !gpx.supprimer));
+      if (hote.hidden) return;
+      const zone = hote.appendChild(Object.assign(document.createElement('div'), { className: 'tr-zone' }));
+      window.mrtTrace.dessiner(zone, Object.assign({}, c, ravitosSaisis()), lu => { if (zone.isConnected) { surTrace = lu; lu.ravitos(ravitosSaisis()); } }, { texte: gpx.texte, telecharger: false });
+    }
     const gpxZone = $('.fc-gpx');
+    // Le tracé rangé n'est lu que quand sa place arrive à l'écran (le bloc Parcours est souvent replié).
+    if (gpxZone && c.gpx && window.mrtTrace) {
+      const hote = $('.fc-trace'), vu = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { vu.disconnect(); if (!gpx.texte && !gpx.supprimer) tracer(); } });
+      hote.innerHTML = '<p class="tr-attente">Chargement du tracé…</p>';
+      hote.hidden = false;
+      vu.observe(hote);
+    }
     if (gpxZone) {
       const entree = $('.fc-gpx-fichier'), err = $('#fc-gpx-err');
       entree.addEventListener('change', async () => {
@@ -470,6 +492,7 @@
         zone.hidden = true;
         if (!choisi) return;
         gpx.fichier = f; gpx.texte = choisi.texte; gpx.supprimer = false;
+        tracer();
         // Distance, D+ et D− suivent le tracé (Objectif, § 3.4, n° 51) ; on peut encore les corriger avant « Enregistrer ».
         const t = window.mrtTrace.lire(choisi.texte), ch = t && window.mrtTrace.chiffres(t);
         if (ch) {
@@ -600,8 +623,9 @@
       dnf();
     }
     // Lieu et services des ravitaillements (F58) ; cachés tant que la base n'a pas la colonne (évolution 070).
-    const lieux = val('ravitaillements_km') && window.mrtLectureParcours && (!existe || 'ravitaillements_details' in c)
+    lieux = val('ravitaillements_km') && window.mrtLectureParcours && (!existe || 'ravitaillements_details' in c)
       ? lieuxRavitos($('.fc-ravitos'), val('ravitaillements_km'), c.ravitaillements_details) : null;
+    if (val('ravitaillements_km')) val('ravitaillements_km').addEventListener('input', () => { if (surTrace) surTrace.ravitos(ravitosSaisis()); });
     // Compteurs des textes limités (description, précisions).
     Object.keys(LONGUEURS).forEach(k => {
       const el = val(k);
@@ -723,7 +747,8 @@
       if (a === 'annuler') annuler();
       if (a === 'gpx-choisir') $('.fc-gpx-fichier').click();
       if (a === 'gpx-supprimer') {
-        gpx.fichier = null; gpx.supprimer = true;
+        gpx.fichier = null; gpx.texte = null; gpx.supprimer = true;
+        tracer();
         act.hidden = true;
         $('#fc-gpx-err').textContent = '';
       }

@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.0 · 22 décembre 2026 · [Retour au sommaire](README.md) · Parcours d'une course (n° 2) construit : à toi de coller l'évolution 070, puis d'essayer.
+Version 3.1 · 22 décembre 2026 · [Retour au sommaire](README.md) · Parcours d'une course (n° 2) construit, évolution 070 collée : à toi d'essayer.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 41). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -11,7 +11,7 @@ Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans l
 Dans l'ordre :
 
 1. n° 41 · Mon plan : semaine bâtie à partir des séances, but, engagement, temps disponible, test : construit, collé (22 déc.) ; essais réels · **À toi**
-2. n° 2 · Parcours d'une course (points clés, ravitaillements, pente) : construit ; coller l'évolution 070, saisir les lieux, vérifier sur une vraie course · **À toi**
+2. n° 2 · Parcours d'une course (points clés, ravitaillements, pente) : construit, évolution 070 collée ; saisir les lieux, vérifier sur une vraie course · **À toi**
 3. n° 39 · Mon plan : construction des séances et Me maintenir en forme : construit, collé ; essais réels en cours · **À toi**
 4. n° 37 · Strava, tous les sports : construit, MET en place ; évolutions 066 à 068 collées ; « Synchroniser » (rattrapage) et essayer en réel · **À toi**
 5. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
@@ -51,7 +51,7 @@ Dans l'ordre :
 ### Objectif (page d'une course)
 
 - [ ] **n° 2 · Objectif** · [Objectif](module-objectif-specification.md)
-  - **Lecture du parcours** (§ 3.4, n° 78 à 85) : construit le 22 déc. ; coller l'évolution 070 (lieu et services), puis comparer D+, points clés et heures de passage à une vraie course · **À toi**.
+  - **Lecture du parcours** (§ 3.4, n° 78 à 85) : construit le 22 déc., évolution 070 collée ; comparer D+, points clés et heures de passage à une vraie course · **À toi**.
   - **Mode course** (§ 3.11) : tableau vérifié sur une vraie stratégie (21 déc. 2026, le texte fait foi). Reste l'essai le jour J (top départ, tronçons touchés, carte « C'est aujourd'hui ») · **À toi**.
   - **Proposer une stratégie** (§ 3.10) : essai réel à confirmer · **À toi** ; Mes stats et la météo à ajouter à ce qui part à l'IA · **À moi**.
   - **Météo** sur la ville de la course (aujourd'hui seulement avec ses coordonnées) · **À moi**.

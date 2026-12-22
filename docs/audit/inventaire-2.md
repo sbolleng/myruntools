@@ -152,6 +152,10 @@ Prises point par point. Elles l'emportent sur la colonne « Recommandation ».
 | C14 | 22 déc. 2026 | Une seule annonce le jour J ; « Départ dans » sans les zéros du début. |
 | C15 | 22 déc. 2026 | « Saisir ton résultat » : réglé. Le Cap ne change pas : il passe tout de suite à la course suivante, même en option. |
 | C16 | 22 déc. 2026 | « 7 jours » : réglé. Le lien « Dernière course › » est retiré (le résultat est dans Mon palmarès). |
+| C17 | 22 déc. 2026 | Toutes : les courses à venir d'abord, puis une ligne « 38 courses courues » à déplier, rangées par année. |
+| C18 | 22 déc. 2026 | Tableau au téléphone : la date en première colonne, le nom et dessous la distance et le D+ (le lieu glisse avec le reste). |
+| C19 | 22 déc. 2026 | Une seule carte, celle de Saison ; le site officiel reste sur la page de la course. |
+| C20 | 22 déc. 2026 | « Confirmée · Préparatoire » au téléphone aussi ; un seul séparateur, « · ». |
 | C23 | 22 déc. 2026 | Récupération après une Préparatoire **moitié moins longue** que la règle actuelle, affichée dans les deux pages, sans sortie longue ; sources à chercher avant de l'écrire dans la spécification. |
 | C28 | 22 déc. 2026 | Trois phrases : avant la plus longue sortie, entre elle et l'affûtage, pendant l'affûtage. |
 | C30 | 22 déc. 2026 | État « Course courue » : résultat à saisir, récupération avec sa date de fin, puis « Choisir mon prochain objectif ». |

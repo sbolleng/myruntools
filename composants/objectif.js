@@ -408,7 +408,8 @@
     const T = window.mrtTrace, parcours = el.querySelector('#parcours');
     if (!T || !parcours) return;
     const saisir = edition && c.etat === 'a_venir' ? () => edition.modifier(c.id, { champ: 'ravitaillements_km' }) : null;
-    const tracer = () => T.dessiner(parcours.querySelector('.tr-zone'), c, lu => { if (window.mrtLectureParcours) window.mrtLectureParcours.remplir(parcours.querySelector('.lp'), c, Object.assign({ saisir }, lu)); });
+    const zone = parcours.querySelector('.tr-zone');
+    const tracer = () => T.dessiner(zone, c, lu => { if (window.mrtLectureParcours) window.mrtLectureParcours.remplir(parcours.querySelector('.lp'), c, Object.assign({ saisir, zone }, lu)); });
     if (c.gpx) parcours.addEventListener('toggle', () => { if (parcours.open) tracer(); });
     const fichier = el.querySelector('.tr-fichier');
     if (fichier) fichier.addEventListener('change', async () => {
