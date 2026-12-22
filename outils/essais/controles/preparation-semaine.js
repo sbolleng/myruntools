@@ -92,7 +92,7 @@ module.exports = {
     if ((await p.evaluate(() => document.querySelector('.pp').dataset.ecran)) === 'but') await p.click('.pp [data-pp="continuer"]');
     await vers('debut'); await p.click('.pp [data-debut="0"]'); await vers('recap');
     const notes = await p.evaluate(() => [...document.querySelectorAll('.pp-recap ~ .pp-note')].map(e => e.textContent));
-    pb.push(egal(['Semaine 1 : 2 h 30 de course, environ 1 h aujourd\'hui.'], notes, 'récapitulatif (n° Q11) : la semaine 1 bien au-delà de la semaine déclarée, dit sans rien bloquer'));
+    pb.push(egal(['Semaine 1 : 02:30:00 de course, environ 01:00:00 aujourd\'hui.'], notes, 'récapitulatif (n° Q11) : la semaine 1 bien au-delà de la semaine déclarée, dit sans rien bloquer'));
     pb.push(egal([], erreurs, 'saut de départ, erreurs JavaScript'));
     await ctx.close();
     return pb;
