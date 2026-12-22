@@ -1,6 +1,6 @@
 # Design
 
-Version 0.79 · 20 décembre 2026 · [Retour au sommaire](README.md) · Glossaire : les autres sports gardent leur nom Strava.
+Version 0.80 · 22 décembre 2026 · [Retour au sommaire](README.md) · Pastille de vue (Ma saison) : en contour, jamais pleine.
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -259,17 +259,17 @@ Mêmes couleurs dans tous les thèmes (tons moyens, contraste ≥ 3:1 sur blanc 
 | --- | --- | --- | --- | --- |
 | Principal | `mrt-btn is-principal` | Pilule Accent pleine, texte Fond, 0,8 rem, 600 | L'action qui conclut l'écran ; **un seul par écran** | Enregistrer, + Course, + Repas, Se connecter, Partager, Compléter |
 | Secondaire | `mrt-btn` | Pilule à contour fin (Bordure), texte en Texte ; icône facultative à gauche | Toute autre action | Personnaliser, Changer d'Objectif, Proposer une stratégie, Importer un tracé, Aujourd'hui, + Préparatoire, + Séance, les étapes des Premiers pas (sauf la prochaine à faire, en principal), Connecter Strava (Premiers pas) |
-| Menu | `mrt-btn` + chevron (`mrtIcone.chevronBas`) à droite ; la liste : `mrt-menu`, une ligne par choix `mrt-menu-l` | Le secondaire, chevron vers le bas (il tourne à l'ouverture) | Ouvre une liste de choix ou d'actions rarement utiles, pour ne pas charger l'écran | Vue (Calendrier), Affichage (Courses), Réglages du plan (Mon plan), Plus (Strava, Mon profil : Importer un export, Déconnecter) |
+| Menu | `mrt-btn` + chevron (`mrtIcone.chevronBas`) à droite ; la liste : `mrt-menu`, une ligne par choix `mrt-menu-l` | Le secondaire, chevron vers le bas (il tourne à l'ouverture) | Ouvre une liste de choix ou d'actions rarement utiles, pour ne pas charger l'écran | Vue (Calendrier), Réglages du plan (Mon plan), Plus (Strava, Mon profil : Importer un export, Déconnecter) |
 | Danger | `mrt-btn is-danger` | Pilule à contour Alerte, poubelle **et texte** « Supprimer … » ; plein Alerte au survol | Supprimer ; **toujours seul, en fin de contenu** de la fenêtre, loin d'« Enregistrer » (seul le bouton principal collé en bas vient après) | Supprimer la course, Supprimer la séance |
 | Rond | `mrt-rond` (`is-fermer` pour la croix ; `aria-pressed` pour une bascule) | Cercle de 2 rem, icône dessinée (`mrtIcone`) en Texte discret ; Accent quand il est actif ou enfoncé | Une action connue par son icône ; nom dans `aria-label` et `title` | Fermer, Modifier la course (crayon, Palmarès compris), Filtres, Colonnes, Grouper, Réduire, Exporter, Plein écran, Ajouter à l'agenda, ‹ ›, Phases (œil, bascule) |
 | Petit rond + | `mrt-rond is-petit` | Cercle de 1,5 rem, « + » dessiné en Texte discret (Accent au survol), zone de toucher de 2 rem | Ajouter une séance dans la case d'un jour, **rien d'autre** | Calendrier, Cette semaine de Mon plan |
-| Lien | `mrt-lien` (`is-danger` en Alerte) | Souligné, Texte discret, 0,8 rem, sans cadre ; chevron › (`mrtIcone.droite`) pour aller à une page du site, flèche ↗ pour un site extérieur | Aller ailleurs, ou une action mineure | Calendrier ›, Voir dans Mon plan ›, Site officiel ↗, Finishers ↗, Se déconnecter, Réorganiser, Compléter mon profil, Revenir aux règles générales, une course de « D'ici là » ou de « Courses de la préparation » |
+| Lien | `mrt-lien` (`is-danger` en Alerte) | Souligné, Texte discret, 0,8 rem, sans cadre ; chevron › (`mrtIcone.droite`) pour aller à une page du site, flèche ↗ pour un site extérieur | Aller ailleurs, ou une action mineure | Calendrier ›, Voir dans Mon plan ›, Site officiel ↗, Chercher sur Finishers ↗, Se déconnecter, Réorganiser, Compléter mon profil, Revenir aux règles générales, une course de « D'ici là » ou de « Courses de la préparation » |
 
 **Pas des boutons**, à garder distincts :
 
 | Élément | Classe | Sens, et lui seul |
 | --- | --- | --- |
-| Pastille | `mrt-pastille` | **Choisir** parmi d'autres (filtres, tri et colonnes, sexe) ; choisie : fond Accent, texte Fond ; jamais pour agir ni pour aller ailleurs |
+| Pastille | `mrt-pastille` | **Choisir** parmi d'autres (filtres, tri et colonnes, sexe) ; choisie : fond Accent, texte Fond ; jamais pour agir ni pour aller ailleurs. **Pastille de vue** (`is-vue` : Saison, Toutes de Ma saison) : la choisie en contour et texte Accent, jamais pleine, pour laisser le bouton principal seul en plein |
 | Réglage discret | `mrt-choix` | Un choix en texte (durée de l'Année : 3, 6, 12 mois) |
 | En-tête triable | `mrt-tri` | Trier une colonne (Palmarès, tableau des Courses) |
 | Tuile de choix | `ps-choix`, `ps-ligne-q` | Une question, une ligne par réponse (Mon profil, parcours de Mon plan) |
@@ -313,7 +313,7 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Exporter | bouton **Exporter** (infobulle « Exporter : imprimer ou PDF ») | Exporter (imprimer ou PDF) comme libellé |
 | Flèches | icônes dessinées (`mrtIcone`), jamais un caractère tapé (→, ←, ↑, ▲) | |
 | Choix du Calendrier (Semaine, Mois, Année…) | menu **Vue** | Périodicité |
-| Toutes les courses | vues **Toutes** et **Tableau** de **Ma saison** (menu de la vue : Saison, Toutes, Tableau ; audit, lot 4b) : toutes les courses, resserrées par le bouton **Filtres** ; l'ancien module Les courses (clé « Courses à surveiller ») | Mes courses, Courses à surveiller, vues À surveiller / À venir |
+| Toutes les courses | vue **Toutes** de **Ma saison** (pastilles Saison et Toutes), en cartes ou en tableau : toutes les courses, resserrées par le bouton **Filtres** ; l'ancien module Les courses (clé « Courses à surveiller ») | Mes courses, Courses à surveiller, vues À surveiller / À venir |
 | Statut d'une course pas encore décidée | **Repérée** (valeur stockée `a_surveiller`) | À surveiller, candidate |
 | Courses déjà courues | vue et pastille **Courues** ; module **Mon palmarès** (menu et titre ; clé « Palmarès ») | Déjà couru |
 | Page d'accueil du site | **En un coup d'œil** | Accueil |

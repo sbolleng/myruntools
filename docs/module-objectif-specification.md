@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.13 · 21 décembre 2026 · [Retour au sommaire](README.md) · Le tracé GPX passe en filigrane dans le fond de la carte d'une étape (n° 14), sur téléphone aussi.
+Version 1.14 · 22 décembre 2026 · [Retour au sommaire](README.md) · Ma saison : Saison et Toutes en pastilles, la première ligne ne bouge plus ; Finishers dans la fiche « + Course ».
 
 ## 1. Rôle
 
@@ -28,7 +28,7 @@ Aujourd'hui, côté trail, les courses du graphique de difficulté sont saisies 
 
 Le module a deux pages :
 
-- **Ma saison** (`objectif.html`) : la vue d'ensemble. En tête, la barre d'outils commune : le menu de la vue à gauche, « + Course » à droite. **Trois vues** (audit, lot 4b) : **Saison**, d'office à chaque visite : le **graphique de difficulté** (§ 5.2), affiché pour tous, repliable, puis la **saison** : une étape par course, dans l'ordre chronologique, la course objectif en dernier ; **Toutes** et **Tableau** : toutes les courses, en cartes par mois ou en tableau, avec Filtres, Colonnes et Finishers (l'ancienne page Les courses, [spécification](module-courses-a-surveiller-specification.md)). Toutes reprend Cartes ou Tableau comme la dernière fois sur l'appareil. L'adresse `objectif.html?vue=toutes` (ou `surveiller`, `venir`, `courue`, `ouvertes`, `tableau`) ouvre Toutes, préfiltrée ; l'ancienne adresse `courses-a-surveiller.html` y renvoie. Ni texte d'introduction, ni titre au-dessus, ni légende dessous.
+- **Ma saison** (`objectif.html`) : la vue d'ensemble. En tête, une ligne qui ne change jamais : les pastilles Saison et Toutes à gauche, « + Course » à droite. **Deux vues** : **Saison**, d'office à chaque visite : le **graphique de difficulté** (§ 5.2), affiché pour tous, repliable, puis la **saison** : une étape par course, dans l'ordre chronologique, la course objectif en dernier ; **Toutes** : toutes les courses, en cartes par mois ou en tableau, avec sur une deuxième ligne Filtres, Colonnes et la bascule Cartes / Tableau (l'ancienne page Les courses, [spécification](module-courses-a-surveiller-specification.md)). Toutes reprend Cartes ou Tableau comme la dernière fois sur l'appareil. L'adresse `objectif.html?vue=toutes` (ou `surveiller`, `venir`, `courue`, `ouvertes`, `tableau`) ouvre Toutes, préfiltrée ; l'ancienne adresse `courses-a-surveiller.html` y renvoie. Ni texte d'introduction, ni titre au-dessus, ni légende dessous.
 - **Page d'une course** : tout ce qu'il faut savoir sur une course (§ 3.4). C'est une **modale** : elle s'ouvre au-dessus de la page d'origine (saison, Calendrier ou En un coup d'œil) quand on touche une course, sans changer de page. Elle garde son adresse (`course.html?id=…`) : on peut la mettre en favori pour le jour J ; ouverte ainsi, elle s'affiche au-dessus de la saison. Le bouton retour du téléphone la ferme.
 
 **Construction en lots.** Premier lot : la saison et la page d'une course (cellules, comptes à rebours). Ensuite, chacun dans son lot : graphique de difficulté, badges UTMB, météo du jour J, suivi en course. Chacun est un module qu'on décide d'ajouter ou non, le moment venu.
@@ -403,6 +403,7 @@ Fiche « Ajouter une course » (édition)
 │ ┌ (F47) ─────────────────────────────────┐   │
 │ │ (F48) Tu as la page de la course       │   │
 │ │ (Finishers, site officiel…) ?          │   │
+│ │ Chercher sur Finishers ↗               │   │
 │ │ [ (F49) Remplir depuis la page de la course ]│
 │ └────────────────────────────────────────┘   │
 │ ⌄ (F3) Course                                │
@@ -430,7 +431,7 @@ Téléphone : le même ordre, l'encart sur toute la largeur.
 | N° | Nom | Exemple | Place | Style |
 | --- | --- | --- | --- | --- |
 | F47 | Encart | — | En tête de la fiche, au-dessus du bloc Course | Carte secondaire commune (`en-tete.css`) |
-| F48 | Phrase | « Tu as la page de la course (Finishers, site officiel…) ? » | Dans l'encart, fermé | Texte courant, couleur discrète |
+| F48 | Phrase | « Tu as la page de la course (Finishers, site officiel…) ? » | Dans l'encart, fermé | Texte courant, couleur discrète ; dessous, le lien « Chercher sur Finishers ↗ » (`mrt-lien`, logo devant, nouvel onglet) |
 | F49 | Ouvrir | « Remplir depuis la page de la course » | Sous la phrase | Bouton à contour |
 | F50 | Consigne | « Copie tout le texte de la page (Ctrl+A puis Ctrl+C ; sur téléphone, « Tout sélectionner » puis « Copier ») et colle-le ici. » | Remplace F48 et F49 | Petite taille, discrète |
 | F51 | Zone de collage | Exemple : « Colle ici le texte de la page » | Sous la consigne | Zone de texte commune, cinq lignes |
@@ -953,4 +954,4 @@ Résultats attendus, remplir depuis la page de la course (§ 3.9) ; réponse de 
 - Course courue : pas de bouton. Corrida de Noël, format effacé, sans stratégie : le titre « Stratégie de course » et, à sa droite, « Proposer une stratégie » grisé, « Indique d'abord la distance et le format de la course. », pas de ligne Ravitaillements.
 - Tronçons d'un tracé qui monte de 500 à 700 m en 2 km puis redescend : 4 tronçons, pente du premier 9,9 % (altitude lissée), une montée de 0 à 2 km et une descente de 2 à 4 km, de 198 m chacune.
 - Téléphone (390 px) : l'encadré sur toute la largeur, rien ne dépasse.
-- Ma saison : « Saison ▾ » et « + Course » seuls en tête, la saison dessous ; « Toutes » : les cartes par mois, Filtres et Finishers, la saison cachée ; `courses-a-surveiller.html?vue=courue` ouvre Ma saison, Toutes, préfiltrée sur Courue (7 courses).
+- Ma saison : les pastilles Saison et Toutes et « + Course » seuls en tête, la saison dessous ; « Toutes » : les cartes par mois, Filtres et la bascule Cartes / Tableau, la saison cachée ; `courses-a-surveiller.html?vue=courue` ouvre Ma saison, Toutes, préfiltrée sur Courue (7 courses).

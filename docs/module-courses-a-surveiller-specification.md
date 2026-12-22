@@ -1,10 +1,10 @@
 # Courses à surveiller · spécification fonctionnelle
 
-Version 0.15 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 4b : la page devient les vues Toutes et Tableau de Ma saison ; l'ancienne adresse y renvoie.
+Version 0.16 · 22 décembre 2026 · [Retour au sommaire](README.md) · Barre en deux lignes : Saison et Toutes en pastilles, les outils dessous ; Finishers dans la fiche d'ajout ; les repérées passées en fin de liste.
 
 ## 1. Rôle
 
-**Vues Toutes et Tableau de Ma saison** (audit, lot 4b) : plus d'onglet à part ; le menu de la vue de Ma saison propose Saison, Toutes (les cartes) et Tableau ([Objectif](module-objectif-specification.md), § 3). L'ancienne adresse `courses-a-surveiller.html` renvoie à `objectif.html?vue=…`, avec son filtre.
+**Vue Toutes de Ma saison** : pas d'onglet à part ; deux pastilles, Saison et Toutes, choisissent les courses affichées ([Objectif](module-objectif-specification.md), § 3) ; dans Toutes, un rond passe des cartes au tableau. L'adresse `courses-a-surveiller.html` renvoie à `objectif.html?vue=…`, avec son filtre.
 
 Toutes les courses de l'utilisateur sur une seule page : celles qu'il a repérées, celles de sa saison, celles qu'il a courues. Sa première fonction est la veille : repérer une course, savoir quand s'ouvrent ses inscriptions, aller voir son site officiel. La page s'ouvre sur **toutes les courses** ; les filtres, derrière un bouton, resserrent la liste.
 
@@ -22,17 +22,19 @@ Un rond « Filtres » (le même que le Palmarès) ouvre un panneau repliable au-
 
 **Statut « Repérée »** : une course repérée, pas encore décidée (valeur stockée `a_surveiller`, inchangée ; seul le libellé change). Les « À venir » d'avant sont les statuts Confirmée et Option réunis.
 
-**Ordre** : ce qui est à venir du plus proche au plus lointain (sans date à la fin), puis les courues, les plus récentes d'abord ; seule « Courue » filtrée : les plus récentes d'abord.
+**Ordre** : ce qui est à venir du plus proche au plus lointain (sans date à la fin), puis les courues et les **repérées passées**, les plus récentes d'abord ; seule « Courue » filtrée : les plus récentes d'abord. Une repérée est passée quand sa date l'est (le mois entier, si seul le mois est connu) : elle garde son statut, n'a plus de ligne Inscription et ne compte pas dans « Ouvertes ». Une course confirmée ou en option garde sa place tant qu'elle n'est pas marquée courue.
 
 L'adresse `courses-a-surveiller.html?vue=surveiller` (ou `venir`, `courue`, `ouvertes`) ouvre la page préfiltrée ; `tout` ou sans paramètre : aucun filtre. Les filtres ne sont pas retenus d'une visite à l'autre.
 
 ## 3. Plan de page
 
 ```
-(25) [Cartes ˅]  (30) (⚲ 2)   (31) 7 sur 17 courses   (32) Réinitialiser les filtres   (36) Finishers ↗  (22) [+ Course]
+(37) [Saison] [Toutes]                                                       (22) [+ Course]
+(30) (⚲ 2)   (31) 7 sur 17 courses                              (38) (Colonnes)   (25) (▤)
 ┌ panneau, replié par défaut ─────────────────────────────────────────────────────────────┐
 │ (33) STATUT  [Confirmée 5] [Option 2] [Repérée 3] [Courue 7]      INSCRIPTIONS [Ouvertes 1]   (35) ˄ │
 │ (34) ANNÉE   [Toutes] [2028] [2027] [2026] [2025]                                         │
+│ (32) Réinitialiser les filtres                                                            │
 └──────────────────────────────────────────────────────────────────────────────────────────┘
 (17) NOVEMBRE 2026
 ┌────────────────────────────┐ ┌────────────────────────────┐ ┌──────────────────
@@ -45,7 +47,9 @@ L'adresse `courses-a-surveiller.html?vue=surveiller` (ou `venir`, `courue`, `ouv
 └────────────────────────────┘ └────────────────────────────┘ └──────────────────
 ```
 
-Sur téléphone, le panneau passe sous la barre, les groupes l'un sous l'autre ; « + Course » passe sur sa ligne.
+Sur téléphone, le panneau passe sous la barre, les groupes l'un sous l'autre.
+
+**La première ligne (37, 22) est la même partout**, à la même place, sur téléphone comme sur ordinateur ; la vue Saison n'a qu'elle. La deuxième (30, 31, 38, 25) n'existe que dans Toutes.
 
 Cartes les moins larges possibles (18 rem au moins), **toutes de la même hauteur** (13 rem ; le nom sur deux lignes au plus, le lieu sur une), **toujours regroupées par mois** (ni regroupement ni tri à choisir en cartes) : un titre de mois (17), puis les cartes de ce mois côte à côte, autant de colonnes que l'écran en permet, **une seule sur téléphone**. Les courses sans date forment le dernier groupe, « Date à définir ». Le nombre de courses (31) n'est écrit que lorsqu'un filtre est actif. 
 
@@ -60,16 +64,17 @@ Cartes les moins larges possibles (18 rem au moins), **toutes de la même hauteu
 | 14 | Site officiel ↗ | | Bas droite | Lien souligné en Texte ; **absent quand `lien` n'est pas renseigné** |
 | 17 | Titre de mois | NOVEMBRE 2026, DATE À DÉFINIR | Au-dessus de chaque groupe, en cartes | Libellé, Texte discret, filet dessous |
 | 22 | Ajouter | + Course (« Ajouter une course » en infobulle) | Haut de page, à droite | Bouton principal ; absent en lecture seule |
-| 36 | Finishers | [logo] Finishers ↗ | À gauche de « + Course » (à droite sans lui) | Lien commun (`mrt-lien`, site extérieur), le logo de Finishers (carré bleu aux coins arrondis, 1,1 rem) devant le nom, lien vers finishers.com dans un nouvel onglet, pour chercher une course ; aussi en lecture seule |
-| 25 | Affichage | Liste à choix unique : « Cartes » ou « Tableau » (le choix en cours sur le bouton, avec un chevron) | Haut de page, à gauche | Même liste que le menu « Vue » du Calendrier : bouton `mrt-btn`, liste Surface 2, choix en cours en Accent avec un trait à gauche ; se ferme au choix, en touchant ailleurs ou par Échap ; mêmes dimensions (12 rem au moins), même en-tête « Vue » dans la liste (jamais de libellé dans la barre) ; en Accent ; choix gardé sur l'appareil (`mrt-courses-affichage`), cartes par défaut |
-| 30 | Filtres | Rond à trois traits, badge « 2 » | À droite de la liste d'affichage | Rond `mrt-rond` du Palmarès ; en Accent, avec le nombre de groupes filtrés, quand un filtre est actif ou le panneau ouvert ; ouvre et ferme le panneau |
+| 37 | Vue | Saison · Toutes | Ligne 1, à gauche | Pastilles de vue (`mrt-pastille is-vue`) : la choisie en contour et texte Accent, jamais pleine ; Saison d'office à chaque visite ; Toutes reprend le dernier affichage |
+| 25 | Cartes / Tableau | Picto de l'autre affichage | Ligne 2, tout à droite | Rond `mrt-rond`, « Afficher en tableau » ou « Afficher en cartes » en infobulle ; choix gardé sur l'appareil (`mrt-courses-affichage`), cartes par défaut |
+| 38 | Colonnes | Picto à trois colonnes | À gauche du 25, en tableau seulement | Rond `mrt-rond` ; ouvre le choix des colonnes |
+| 30 | Filtres | Rond à trois traits, badge « 2 » | Ligne 2, à gauche | Rond `mrt-rond` du Palmarès ; en Accent, avec le nombre de groupes filtrés, quand un filtre est actif ou le panneau ouvert ; ouvre et ferme le panneau |
 | 31 | Compte | 7 sur 17 courses | Après le bouton Filtres | Texte discret ; seulement avec un filtre actif |
-| 32 | Réinitialiser | Réinitialiser les filtres | Après le compte | Lien commun (`mrt-lien`) ; seulement avec un filtre actif |
+| 32 | Réinitialiser | Réinitialiser les filtres | En bas du panneau | Lien commun (`mrt-lien`) ; seulement avec un filtre actif |
 | 33 | Statut, Inscriptions | Pastilles avec compteurs | Panneau | Pastilles communes (`mrt-pastille`), cumulables dans un groupe ; Libellé en tête de chaque groupe |
 | 34 | Année | Toutes · 2028 · 2027 | Panneau | Pastilles à choix unique ; seulement avec plus d'une année |
 | 35 | Réduire | Chevron vers le haut | Panneau, en haut à droite | Rond `mrt-rond`, comme le Palmarès ; le panneau s'ouvre et se ferme en déroulé commun (`mrtDeroule`, fondu de 0,25 s et 0,2 s) |
 
-Numéros repris d'Objectif ([§ 3.1](module-objectif-specification.md)) pour les éléments communs ; ni rôle, ni objectif, ni compteur. Retirés : le trait et les pastilles du chemin (1, 2), le rond Détails (15) et, depuis la version 0.9, la rangée de pastilles de vues (20) et le choix d'année (24), passés dans le panneau.
+Numéros repris d'Objectif ([§ 3.1](module-objectif-specification.md)) pour les éléments communs ; ni rôle, ni objectif, ni compteur. Retirés : Finishers (36), passé dans la fiche d'ajout ([Objectif](module-objectif-specification.md), § 3.9), le trait et les pastilles du chemin (1, 2), le rond Détails (15) et, depuis la version 0.9, la rangée de pastilles de vues (20) et le choix d'année (24), passés dans le panneau.
 
 ### 3.1 Affichage en tableau
 
@@ -87,7 +92,7 @@ Toucher une ligne ouvre la fiche de modification (la page de la course en lectur
 
 **Colonnes triables, comme le Palmarès** : en tableau, chaque titre de colonne est un bouton avec le double triangle du Palmarès. Premier toucher : croissant ; deuxième : décroissant ; troisième : retour à l'ordre d'origine (date croissante, ou décroissante pour la seule Courue). La colonne triée est en Accent. Tri par Événement et Course : alphabétique ; Distance : numérique ; Date : chronologique ; Ouverture : les inscriptions déjà ouvertes d'abord, puis les plus proches, les inscrits puis les courues à la fin. Une valeur vide passe toujours en dernier. 
 
-**Aucune course** (compte neuf, audit lot 3) : « + Course » et la phrase « Aucune course pour l'instant : « + Course » range ici celles qui t'intéressent, à venir ou déjà courues. » seuls ; ni Vue, ni Filtres (30), ni Colonnes.
+**Aucune course** (compte neuf, audit lot 3) : « + Course » et la phrase « Aucune course pour l'instant : « + Course » range ici celles qui t'intéressent, à venir ou déjà courues. » seuls ; ni pastilles de vue, ni deuxième ligne.
 
 ## 4. La carte
 
@@ -133,7 +138,9 @@ Données fictives du banc d'essai (groupe `courses`), 20 octobre 2026, 10 h. Cou
 | Essai | Résultat attendu |
 | --- | --- |
 | Ouverture de la page | 17 courses, à venir d'abord puis les courues ; aucun filtre : pas de badge, de compte ni de lien « Réinitialiser » ; panneau replié ; aucune pastille de vue |
-| Boutons | Le rond Filtres fait 32 px, comme ceux du Palmarès (picto de 15 px) ; la liste d'affichage « Cartes » est à sa gauche, alignée ; elle s'ouvre sur Cartes et Tableau ; Échap ou un toucher ailleurs la ferme |
+| Boutons | Le rond Filtres fait 32 px, comme ceux du Palmarès (picto de 15 px) ; ligne 1 : Saison, Toutes (choisie, en contour) et « + Course », à la même place en Saison, en cartes et en tableau (375 et 1200 px) ; ligne 2 : Filtres à gauche, la bascule à droite |
+| Repérée passée | Datée d'hier : après « Ultra des Lacs », sans ligne Inscription, absente d'« Ouvertes » ; une repérée du mois en cours, mois seul, reste en tête |
+| Fiche « + Course » | Lien « Chercher sur Finishers ↗ », dans un nouvel onglet |
 | Panneau | Statuts Confirmée, Option, Repérée 3, Courue 7 ; Ouvertes 1 ; la flèche le replie en déroulé (hauteur et fondu animés, panneau caché à la fin) |
 | Repérée | Marathon de la Baie, Trail des Sommets, Ultra des Lacs ; titres avril 2027, septembre 2028, date à définir ; « Filtres · 1 actif », « 3 sur 17 courses » |
 | Carte du Marathon | Fond ; statut « Repérée » et date sur la même ligne, nom dessous ; ni compteur ni objectif ; « Ouvre le 3 nov. 2026 à 12 h » ; lien « Site officiel » dans un nouvel onglet ; Ultra des Lacs : lien grisé sans adresse, date « À définir », « Ouverture : janvier 2027 » ; « INSCRIPTION » ne recouvre pas la pastille |
@@ -145,10 +152,10 @@ Données fictives du banc d'essai (groupe `courses`), 20 octobre 2026, 10 h. Cou
 | + Course | Repérée seule filtrée : statut préchoisi Repérée ; sinon Confirmée ; Courue seule : fiche de résultat |
 | Fiche | Date et heure d'ouverture relues ; « Mois seulement » : la date devient un mois, l'heure se vide ; enregistré au 1er du mois, sans heure ; sans date d'ouverture, ni mois seul ni heure |
 | Ouverture le jour même | Avant l'heure : « Ouvre le 20 oct. 2026 à 14 h » ; après : « Inscription ouverte » |
-| Tableau | Choisi dans la liste d'affichage : colonnes Événement, Course, Distance · D+, Date, Ouverture des inscriptions ; sans titres de mois ; une ligne par course (Repérée : Marathon de la Baie, Trail des Sommets, Ultra des Lacs) ; l'heure sous la date (« 9 h ») ; « — » pour l'inscription d'une course courue ; le lien du nom n'ouvre pas la fiche, toucher une ligne l'ouvre ; le choix est gardé après rechargement, les filtres repartent à zéro ; tris des colonnes comme au § 3.1 |
+| Tableau | Choisi par la bascule : colonnes Événement, Course, Distance · D+, Date, Ouverture des inscriptions ; sans titres de mois ; une ligne par course (Repérée : Marathon de la Baie, Trail des Sommets, Ultra des Lacs) ; l'heure sous la date (« 9 h ») ; « — » pour l'inscription d'une course courue ; le lien du nom n'ouvre pas la fiche, toucher une ligne l'ouvre ; le choix est gardé après rechargement, les filtres repartent à zéro ; tris des colonnes comme au § 3.1 |
 | Ordinateur (1200 px) | Deux cartes du même mois côte à côte, moins de 420 px de large ; toutes les cartes de la même hauteur (aussi sur téléphone) |
 | Téléphone (390 px) | Rien ne dépasse ; une colonne ; statut et date sur la même ligne, le nom dessous |
 | Menu | Onglet « Courses » après Calendrier ; les cinq onglets tiennent à 375 et 390 px |
 | `?vue=courue` | Préfiltre Courue (7 courses, « Filtres · 1 actif ») |
 | Site partagé | Lecture seule, pas de bouton d'ajout ; toucher une carte ouvre la page de la course, pas la fiche |
-| Aucune course | « + Course » et la phrase seuls, sans Vue, Filtres ni Colonnes |
+| Aucune course | « + Course » et la phrase seuls, sans pastilles de vue ni outils |
