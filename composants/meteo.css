@@ -29,7 +29,9 @@
 .mt-heures li .mt-lib { min-width: 2.4rem; }
 /* Carte d'En un coup d'œil : une tuile (cadre fin), toute entière lien vers meteoblue ; ciel et température en grand, flèche ↗ à droite. */
 .mt-tuile { display: flex; align-items: center; gap: 0.8rem; padding: 0.55rem 0.8rem; color: var(--text); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; }
-.mt-tuile:hover, .mt-tuile:focus-visible { border-color: var(--accent); }
+a.mt-tuile:hover, a.mt-tuile:focus-visible { border-color: var(--accent); }
+div.mt-tuile { color: var(--muted); } /* pendant la lecture : la phrase et les trois traits de l'attente */
+.pc-fiche .mt-meteo > .mrt-patience { align-self: flex-start; }
 .mt-tuile .mt-lignes { flex: 1; }
 .mt-grand .mt-ciel { gap: 0.4rem; }
 .mt-grand .mt-ciel .mt-ico { width: 1.6rem; height: 1.6rem; color: var(--text); }

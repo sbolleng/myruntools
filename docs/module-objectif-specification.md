@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.22 · 22 décembre 2026 · [Retour au sommaire](README.md) · Attente commune (trois traits) pour la page d'une course, le tracé, l'import d'un GPX, la lecture d'un texte et le mode course.
+Version 1.23 · 22 décembre 2026 · [Retour au sommaire](README.md) · Attente commune (trois traits) pour la météo et après « OK » sur une stratégie proposée.
 
 ## 1. Rôle
 
@@ -818,6 +818,7 @@ Un seul composant, à deux places : la carte **Prochaine course** d'En un coup d
 - **Prévisions détaillées** : dans la fiche, un rond (nuage dessiné) à droite de la ligne principale ; sur la carte d'En un coup d'œil, la tuile entière ; ouvre la semaine de meteoblue au point du départ, dans un nouvel onglet.
 - **Mise en cache** : prévision gardée 15 minutes ; d'habitude, voir plus haut.
 - **Après la course** : plus de météo, ni sur En un coup d'œil ni sur la page de la course.
+- **Attente** ([design](design.md), § 1) : à la première lecture, les trois traits à droite du libellé « Météo » (fiche de la course) ; dans le cadre de la tuile, « Chargement de la météo… » et les traits (En un coup d'œil). Rien si la météo est déjà gardée.
 - **Erreur** : « Météo indisponible pour l'instant » (« D'habitude » reste s'il est déjà gardé).
 - **Site partagé** : affichée (rien de personnel).
 
@@ -1045,7 +1046,7 @@ Résultats attendus, remplir depuis la page de la course (§ 3.9) ; réponse de 
 - Page (1200 px) : le tableau des ravitaillements (12, 25, 38, puis l'arrivée à 45) au-dessus de la stratégie ; à droite du titre, sur sa ligne, les ronds « Refaire la stratégie avec l'IA » et « Modifier la stratégie », puis la pastille « Mode course » ; dessous, « Stratégie complète » (« Partir prudemment jusqu'au premier ravitaillement. »).
 - Contexte envoyé : un appel ; format Trail long, distance 45 km, D+ 2 100 m, objectif 06:30:00, départ 07:30, ravitaillements ; profil (FC max 182, points fragiles « genou ») ; un seul aliment, le favori « Gel coco » (1 pièce, 90 kcal, 22 g de glucides) ; ni « Trail des Gorges », ni « Mont-Clair », ni le nom du coureur.
 - Réponse simulée (le rond 74 touché) : les trois traits à droite de « Stratégie complète », sur la même ligne, sans phrase affichée (sans stratégie : à droite du titre) ; retirés à la réponse, puis l'encadré avec « Stratégie », « Boire et manger » et « OK » ; le rond masqué.
-- « OK » : la stratégie affichée est la proposition, rangée en base ; le cadre fermé, le bouton revenu.
+- « OK » : grisé, les trois traits de l'attente à sa gauche jusqu'à la page redessinée ; la stratégie affichée est la proposition, rangée en base ; le cadre fermé, le bouton revenu.
 - Réponse 403 `reserve` : « Réservé aux comptes pilotes pour l'instant. » ; 502 : « La proposition n'a pas abouti. Réessaie dans un moment. » ; stratégie inchangée.
 - Course courue : pas de bouton. Corrida de Noël, format effacé, sans stratégie : le titre « Stratégie de course » et, à sa droite, « Proposer une stratégie » grisé, « Indique d'abord la distance et le format de la course. », pas de ligne Ravitaillements.
 - Tronçons d'un tracé qui monte de 500 à 700 m en 2 km puis redescend : 4 tronçons, pente du premier 9,9 % (altitude lissée), une montée de 0 à 2 km et une descente de 2 à 4 km, de 198 m chacune.

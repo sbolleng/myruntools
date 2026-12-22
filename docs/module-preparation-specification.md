@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.50 · 22 décembre 2026 · [Retour au sommaire](README.md) · Attente commune (trois traits) dans le bandeau de MyRunTools et pendant « Construire mon plan ».
+Version 3.51 · 22 décembre 2026 · [Retour au sommaire](README.md) · Attente commune (trois traits) dans « Effort et sensations » quand la séance Strava est associée.
 
 ## 1. Rôle
 
@@ -760,7 +760,7 @@ Les zones (28, 56, Commentaire, 31) se suivent l'une sous l'autre ; le schéma l
 | 24 | Prévu | Bloc gris titré « Prévu » : durée, distance, D+, intensité en traits, étapes numérotées en Accent |
 | 25 | Ta séance sur Strava | Séance du plan pas faite : la séance Strava que la feuille « Effort et sensations » choisira (hors plan, non gardée, **3 jours au plus**, la plus proche d'abord ; [Mes stats](module-stats-specification.md), § 6.1, 52) ; date, libellé, distance, durée, D+. Séance de l'IA : rien d'autre dans l'encart, le bouton 27 devient « Associer et noter ». Séance saisie à la main : bouton secondaire « Associer » dans l'encart (petite feuille 41). Aucune à 3 jours mais une à 7 jours au plus : pas d'encart, le lien « Associer une séance » (petite feuille 41) |
 | 26 | Supprimer la séance | Bouton Danger seul en fin de contenu, de l'espace dessous : plus rien ne le chevauche |
-| 27 | Bouton principal | Collé en bas, pleine largeur, toujours à la même place. Séance de l'IA à faire : « Marquer comme faite » (« Associer et noter » avec l'encart 25) : la séance devient faite, la fenêtre se ferme et la feuille « Effort et sensations » s'ouvre (la séance Strava déjà choisie) ; la fermer sans effort noté la rend à faire. Sinon « Enregistrer » |
+| 27 | Bouton principal | Collé en bas, pleine largeur, toujours à la même place. Séance de l'IA à faire : « Marquer comme faite » (« Associer et noter » avec l'encart 25) : la séance devient faite, la fenêtre se ferme et la feuille « Effort et sensations » s'ouvre (la séance Strava déjà choisie ; à « Enregistrer », « Association en cours… » et les trois traits de l'attente au-dessus du bouton) ; la fermer sans effort noté la rend à faire. Sinon « Enregistrer » |
 | 28 | Ressenti | Zone titrée : effort perçu (8, 14, 15), sensations (16, 17), douleur et où (11, 12) |
 | 29 | Prévu replié | Séance faite : une ligne grise « Prévu » et son résumé (durée · distance · D+ · intensité), un chevron ; déplié : la carte 24 |
 | 30 | Allure moyenne | Calculée du réalisé, dans la zone Réalisé (56) |

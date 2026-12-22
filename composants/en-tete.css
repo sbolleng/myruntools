@@ -59,6 +59,12 @@ a { color: var(--text); text-underline-offset: 0.2em; text-decoration-color: var
 .mrt-patience-bloc .mrt-trait { width: 6px; }
 @keyframes mrt-allume { 0%, 70%, 100% { background: var(--trait, var(--border)); } 25%, 50% { background: var(--accent); } }
 @media (prefers-reduced-motion: reduce) { .mrt-trait { animation: none; background: var(--accent); } }
+/* Ouverture d'une page : l'attente se voit alors que le reste est masqué, sans prendre de place (rien ne bouge à l'affichage), et seulement après
+   0,4 s. Sous l'en-tête et le menu ; à l'arrivée sur le site (rien de dessiné), au milieu de l'écran. */
+.mrt-ouverture { visibility: visible; position: relative; height: 0; pointer-events: none; animation: mrt-fondu 0.2s ease-out 0.4s both; }
+.mrt-ouverture .mrt-patience-bloc { padding-top: 3rem; }
+html.mrt-attente .mrt-ouverture { position: fixed; inset: 0; height: auto; display: grid; place-items: center; }
+html.mrt-attente .mrt-ouverture .mrt-patience-bloc { padding: 0; }
 main { max-width: 960px; margin: 0 auto; padding: 2rem; font-size: var(--t-texte); } /* tailles des pages : docs/design.md § 3 */
 .muted { color: var(--muted); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: var(--pad-cadre); margin-bottom: 1rem; }

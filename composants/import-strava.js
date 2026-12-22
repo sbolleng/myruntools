@@ -367,6 +367,7 @@
     $('[data-importer]').addEventListener('click', async () => {
       if (!prep) return;
       const b = $('[data-importer]'); b.disabled = true;
+      $('.st-msg').innerHTML = window.mrtPatience('Import en cours…', 'ligne');
       if (!await enregistrer(prep)) { $('.st-msg').textContent = 'Import impossible pour l\'instant.'; b.disabled = false; return; }
       const res = { ajoutees: prep.bilan.nouvelles };
       fermer();

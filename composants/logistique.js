@@ -275,10 +275,12 @@
 
   // ===================== Autocomplétion (adresse, matos) =====================
   // wrap : l'élément .lg-auto qui contient le champ ; source(q, signal) rend [{ texte, aside, valeur }] (ou null : service absent) ;
-  // choisir(item) ; la liste s'affiche sous le champ pendant la frappe ; flèches, Entrée, Échap.
+  // choisir(item) ; la liste s'affiche sous le champ pendant la frappe ; flèches, Entrée, Échap. Une réponse qui tarde (plus de 150 ms) : les trois
+  // traits de l'attente au bout du champ, jusqu'à la dernière réponse demandée.
   function autocompletion(wrap, source, choisir, attente) {
     const champ = wrap.querySelector('input');
-    let liste = null, items = [], actif = -1, minuteur = null, ctrl = null, pour = null, fermeture = null; // pour : le texte des propositions affichées
+    let liste = null, items = [], actif = -1, minuteur = null, ctrl = null, pour = null, fermeture = null, tour = 0; // pour : le texte des propositions affichées
+    const traits = on => { const t = wrap.querySelector('.mrt-patience'); if (on && !t) champ.insertAdjacentHTML('afterend', window.mrtPatience('Recherche en cours…')); else if (!on && t) t.remove(); wrap.classList.toggle('is-cherche', on); };
     const fermer = () => { if (liste) liste.remove(); liste = null; items = []; actif = -1; pour = null; champ.setAttribute('aria-expanded', 'false'); };
     const montrer = () => {
       if (!items.length) { fermer(); return; }
@@ -290,7 +292,10 @@
       const q = champ.value.trim();
       if (ctrl) ctrl.abort();
       ctrl = window.AbortController ? new AbortController() : null;
+      const n = ++tour, signe = setTimeout(() => { if (n === tour) traits(true); }, 150);
       const r = await source(q, ctrl && ctrl.signal);
+      clearTimeout(signe);
+      if (n === tour) traits(false);
       if (r === undefined || champ.value.trim() !== q) return; // réponse dépassée
       items = r || []; pour = q; actif = items.length ? 0 : -1; montrer();
     };
