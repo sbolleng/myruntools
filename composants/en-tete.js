@@ -613,11 +613,11 @@
     poserBeta();
   }
   // Languette BÊTA (spécification générale, § 11 quater) : au bord droit de toutes les pages ; son menu : avis, bug, en savoir plus.
-  // Elle glisse depuis le bord une fois par visite. À retirer avec la bêta.
+  // Elle apparaît en fondu une fois par visite. À retirer avec la bêta.
   function poserBeta() {
     const d = document.createElement('div'), CLE = 'mrt-beta-vue';
     d.className = 'mrt-beta';
-    d.innerHTML = '<button type="button" class="mrt-beta-b" aria-expanded="false" aria-controls="mrt-beta-m" aria-label="Version bêta : donner ton avis ou signaler un bug" title="Version bêta">Bêta</button>' +
+    d.innerHTML = '<button type="button" class="mrt-beta-b" aria-expanded="false" aria-controls="mrt-beta-m" aria-label="Version bêta : donner ton avis ou signaler un bug" title="Version bêta"><span>Bêta</span></button>' +
       '<nav class="mrt-menu" id="mrt-beta-m" aria-label="Version bêta" hidden><span class="mrt-beta-t">Version bêta</span><a class="mrt-menu-l" href="#" data-avis>Donner mon avis</a>' +
       '<a class="mrt-menu-l" href="#" data-avis="bug">Signaler un bug</a><a class="mrt-menu-l" href="' + piedLien + '#beta">En savoir plus' + window.mrtIcone.droite + '</a></nav>';
     document.body.appendChild(d);
@@ -629,7 +629,7 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) { regler(false); b.focus(); } });
     try {
       if (!sessionStorage.getItem(CLE)) { d.classList.add('is-arrivee'); b.addEventListener('animationend', () => { sessionStorage.setItem(CLE, '1'); d.classList.remove('is-arrivee'); }); }
-    } catch (err) { /* stockage indisponible : pas de glissement */ }
+    } catch (err) { /* stockage indisponible : pas de fondu */ }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poserPied); else poserPied();
 

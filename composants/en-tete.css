@@ -474,17 +474,19 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
 
 /* Languette BÊTA (design, § 11, exceptions) : au bord droit de l'écran, à mi-hauteur, au-dessus des barres du bas, sous le menu et les fenêtres.
    Zone de toucher bornée à la marge de la page (24 px) : au-delà, elle capterait les « + » et les chevrons du bord des cartes. */
-.mrt-beta { position: fixed; right: 0; top: 50%; z-index: 60; transform: translateY(-50%); }
-.mrt-beta-b { position: relative; display: block; padding: 0.7rem 0.22rem; writing-mode: vertical-rl; rotate: 180deg; font-family: 'Space Mono', monospace; font-size: var(--t-micro); font-weight: 700; line-height: 1; letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--accent); background: var(--surface); border: 1px solid var(--accent); border-left: 0; border-radius: 0 8px 8px 0; cursor: pointer; }
-.mrt-beta-b::after { content: ''; position: absolute; inset: -0.5rem -0.35rem -0.5rem 0; }
+/* Safari (iPhone) : largeur et hauteur fixes, texte pivoté ; ni écriture verticale dans le bouton, ni glissement, qui la laissaient à moitié hors de l'écran. */
+.mrt-beta { position: fixed; right: 0; top: 50%; z-index: 60; width: 1.1rem; height: 3.5rem; margin-top: -1.75rem; }
+.mrt-beta-b { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; appearance: none; -webkit-appearance: none;
+  color: var(--accent); background: var(--surface); border: 1px solid var(--accent); border-right: 0; border-radius: 8px 0 0 8px; cursor: pointer; }
+.mrt-beta-b span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); font-family: 'Space Mono', monospace; font-size: var(--t-micro); font-weight: 700; line-height: 1; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; }
+.mrt-beta-b::after { content: ''; position: absolute; inset: -0.5rem 0 -0.5rem -0.25rem; }
 .mrt-beta-b:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mrt-beta .mrt-menu { top: 50%; right: calc(100% + 0.4rem); min-width: 12rem; margin: 0; transform: translateY(-50%); }
 .mrt-beta .mrt-menu-l { text-decoration: none; white-space: nowrap; }
 .mrt-beta-t { padding: 0.35rem 1.1rem 0.45rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.mrt-beta.is-arrivee .mrt-beta-b { animation: mrt-beta-arrivee 0.5s ease-out 0.6s backwards; }
+.mrt-beta.is-arrivee .mrt-beta-b { animation: mrt-beta-arrivee 0.8s ease-out; }
 html.mrt-attente .mrt-beta-b, html.mrt-attente-contenu .mrt-beta-b { animation-play-state: paused; } /* pas avant que la page se voie */
-@keyframes mrt-beta-arrivee { from { translate: 110% 0; } }
+@keyframes mrt-beta-arrivee { from { opacity: 0; } }
 html.mc-ouvert .mrt-beta { display: none; }
 @media (prefers-reduced-motion: reduce) { .mrt-beta.is-arrivee .mrt-beta-b { animation: none; } }
 @media print { .mrt-beta { display: none; } }
