@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.69 · 22 décembre 2026 · [Retour au sommaire](README.md) · Sur téléphone, le bouton du menu porte le nom de la page ; une course s'annonce une seule fois la veille et le jour J ; plus de lien « Dernière course › ».
+Version 0.70 · 22 décembre 2026 · [Retour au sommaire](README.md) · Languette BÊTA au bord droit de l'écran : donner son avis, signaler un bug.
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -451,7 +451,17 @@ Le site se dit en version bêta, sans bandeau ni fenêtre à fermer :
 
 - **Connexion** et **Créer un compte** : sous l'accroche, « Version bêta · En savoir plus », vers la rubrique M13.
 - **Pied de page** (M12) : « Version bêta » mène à M13 ; « Donner mon avis » ouvre un e-mail à l'adresse de contact, objet « Mon avis sur MyRunTools », avec la page (sans ses paramètres) et la version du site déjà notées. L'adresse n'est assemblée qu'au toucher.
-- **Rien** dans l'en-tête ni dans En un coup d'œil.
+- **Languette BÊTA** : au bord droit de l'écran, à mi-hauteur, sur toutes les pages, toujours visible au défilement. Un toucher ouvre un menu : « Donner mon avis » (l'e-mail du pied de page) ; « Signaler un bug » (objet « Bug sur MyRunTools », trois questions : ce que je faisais, ce qui s'est passé, ce que j'attendais ; page, version, taille de l'écran et navigateur déjà notés, lisibles avant l'envoi) ; « En savoir plus › » (M13). Il se ferme au choix, en touchant ailleurs ou par Échap. Elle glisse depuis le bord une seule fois par visite (jamais si l'appareil demande moins d'animations). Absente quand une fenêtre ou une fiche est ouverte, en mode course et à l'impression.
+- **Rien** dans l'en-tête. Quand la bêta prend fin : retirer la languette, la ligne de connexion, le lien du pied de page et la rubrique.
+
+```
+│  carte                  ┌┤      │   ┌──────────────────┐ ┌┤
+│                         │B│      │   │ VERSION BÊTA     │ │B│
+│                         │Ê│  →   │   │ Donner mon avis  │ │Ê│
+│                         │T│      │   │ Signaler un bug  │ │T│
+│                         │A│      │   │ En savoir plus › │ │A│
+│  carte                  └┤      │   └──────────────────┘ └┤
+```
 
 ## 12. Technique
 
@@ -536,6 +546,7 @@ Résultats attendus :
 - Objectif en tête du menu : ouvrir le site mène à Ma saison, avec le grand en-tête ; toucher Palmarès : barre fine, l'en-tête se réduit ; toucher En un coup d'œil : cette page, en barre fine ; revenir à Objectif : l'en-tête se déplie.
 - En un coup d'œil masqué dans le menu : ouvrir le site mène au premier module du menu (ici Ma saison), avec le grand en-tête ; le nom de l'application y mène aussi.
 - Mentions légales : la page s'ouvre sans être connecté ; aucun nom de personne ; contact, hébergeurs, crédits ; « Retour » mène à la connexion sans session, à l'accueil avec.
+- Languette BÊTA (390 et 1200 px) : collée au bord droit, sans défilement en largeur ; menu de trois lignes, fermé par Échap ou un toucher ailleurs ; e-mail de bug avec la page, la version, l'écran et le navigateur ; cachée sous une fiche ; un seul glissement par visite.
 - Version bêta : la ligne de la connexion et de « Créer un compte » mène à la rubrique ; « Donner mon avis » prépare un e-mail avec la page et la version ; pied sur deux lignes sur téléphone.
 - Pied de page « Mentions légales » en bas de chaque page, connexion comprise ; il ouvre la page des mentions.
 - Mentions légales : l'adresse de contact n'apparaît pas en clair dans le code de la page ; pas de défilement en largeur sur téléphone ; chaque page porte `noindex`.

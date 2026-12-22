@@ -443,7 +443,7 @@ module.exports = {
     const pb = [];
     // mrt-strava : le bouton officiel « Connect with Strava » (design, § 11, exceptions), le seul admis hors du panneau.
     const COMMUNS = /\bmrt-(btn|rond|lien|pastille|choix|tri|gear|barre-cap|tab|menu-l|strava)\b/;
-    const AUTRES = /\b(pref-tete|mg-titre|mg-pt|fc-bloc-titre|cal-carte-txt|cal-se-txt|cal-m2-txt|cal-m2-course|cal-v-course|cal-v-rdv|cal-voisin|ob-carte|ps-g-col|ps-choix|ps-ligne-q|is-precedente|is-suivante|ob-ins|pc-lieu|nu-ligne|nu-aliment|cal-info|cal-a-j|cal-y-j|ac-course|mt-tuile|lp-ligne)\b/;
+    const AUTRES = /\b(pref-tete|mg-titre|mg-pt|fc-bloc-titre|cal-carte-txt|cal-se-txt|cal-m2-txt|cal-m2-course|cal-v-course|cal-v-rdv|cal-voisin|ob-carte|ps-g-col|ps-choix|ps-ligne-q|is-precedente|is-suivante|ob-ins|pc-lieu|nu-ligne|nu-aliment|cal-info|cal-a-j|cal-y-j|ac-course|mt-tuile|lp-ligne|mrt-beta-b)\b/;
     const releve = p => p.evaluate(([c, a]) => {
       const COM = new RegExp(c), AUT = new RegExp(a);
       const vis = e => { const r = e.getBoundingClientRect(), st = getComputedStyle(e); return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.opacity !== '0'; };
