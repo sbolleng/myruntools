@@ -283,6 +283,33 @@ module.exports = {
     }
     return pb;
   },
+  // GPX téléchargé (n° 27, 94) : les ravitaillements en points d'intérêt, avant le tracé, qui n'est pas touché.
+  async gpxRavitaillements(nav, db0) {
+    const pb = [], fs = require('fs');
+    const dl = async (champs, fichier) => {
+      const { db, page } = jeu(db0, champs);
+      if (fichier) Object.keys(db.fichiers).forEach(k => { db.fichiers[k] = fichier; });
+      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, 1200, db, {}, PARIS);
+      await lu(p);
+      const [f] = await Promise.all([p.waitForEvent('download'), p.click('.tr-telecharger')]);
+      const texte = fs.readFileSync(await f.path(), 'utf8');
+      const lus = await p.evaluate(x => { const d = new DOMParser().parseFromString(x, 'application/xml'); return { valide: !d.getElementsByTagName('parsererror').length,
+        points: [...d.getElementsByTagNameNS('*', 'wpt')].map(w => [Number(w.getAttribute('lat')).toFixed(3), w.getAttribute('lon'), ...[...w.children].map(e => e.localName + ' ' + e.textContent)].join(' | ')),
+        ordre: [...d.documentElement.children].map(e => e.localName).filter((e, i, l) => e !== l[i - 1]).join(' ') }; }, texte);
+      pb.push(egal([], erreurs, 'GPX téléchargé, erreurs JavaScript'));
+      await ctx.close();
+      return { texte, ...lus };
+    };
+    const [nommes, sans, repris] = await Promise.all([
+      dl({ ravitaillements_details: DETAILS, ravitaillements_km: [5, 12, 25] }), dl({ ravitaillements_km: null }),
+      // Fichier qui a déjà un point du même nom au même endroit, et un autre point.
+      dl({ ravitaillements_details: DETAILS }, TRACE.replace('<trk>', '<wpt lat="' + (45 + 5 / 111.1949).toFixed(6) + '" lon="4"><name>Bois &lt;b&gt;Clair&lt;/b&gt;</name></wpt><wpt lat="45" lon="4"><name>Parking</name></wpt><trk>'))]);
+    pb.push(egal({ valide: true, ordre: 'wpt trk', points: ['45.045 | 4.000000 | ele 800 | name Bois <b>Clair</b> | desc km 5 · Eau · Solide', '45.108 | 4.000000 | ele 700 | name Ravitaillement 2 | desc km 12 · Eau'] },
+      { valide: nommes.valide, ordre: nommes.ordre, points: nommes.points.map(simple) }, 'deux points d\'intérêt, avant le tracé ; un km au-delà de l\'arrivée n\'y est pas'));
+    pb.push(egal([TRACE, TRACE], [sans.texte, nommes.texte.replace(/<wpt[\s\S]*?<\/wpt>\n/g, '')], 'sans ravitaillement : le fichier tel quel ; avec : le tracé n\'est pas touché'));
+    pb.push(egal([true, 3, 1, true], [repris.valide, repris.points.length, repris.points.filter(x => /Clair/.test(x)).length, repris.points.some(x => /Ravitaillement 2/.test(x))], 'fichier qui a déjà ce point : pas de doublon, ses autres points gardés'));
+    return pb;
+  },
   // Carte et profil dans la fiche (n° 86) : tracé rangé, ravitaillements au fil de la saisie, tracé choisi puis supprimé.
   async carteFiche(nav, db0) {
     const pb = [];

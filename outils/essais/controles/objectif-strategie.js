@@ -133,6 +133,27 @@ module.exports = {
     pb.push(egal([], erreurs, 'proposer une stratégie, erreurs JavaScript'));
     await ctx.close();
 
+    // 1 bis. Attente : trois traits à droite de « Stratégie complète » (sans stratégie, à droite du titre), plus de phrase affichée ; retirés à la réponse.
+    for (const [quoi, strategie, largeur] of [['avec une stratégie', 'Partir prudemment.', 1200], ['sans stratégie', null, 1200], ['avec une stratégie, téléphone', 'Partir prudemment.', 390], ['sans stratégie, téléphone', null, 390]]) {
+      d = copie({ status: 200, body: REPONSE, attente: 1200 });
+      d.courses.find(c => c.id === id(3)).strategie = strategie;
+      ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(3), largeur, d, {}, PARIS));
+      await p.waitForSelector('[data-st="proposer"]');
+      await p.click('[data-st="proposer"]');
+      await p.waitForSelector('.mrt-patience');
+      if (CAPTURES) await p.locator('.pc-strategie').screenshot({ path: path.join(DOSSIER, 'captures', 'strategie-attente-' + (strategie ? 'refaire' : 'premiere') + '-' + largeur + '.png') });
+      pb.push(egal({ nombre: 1, traits: 3, lu: 'Proposition en cours…', msg: '', droite: true, ligne: true, deborde: false }, await p.evaluate(avec => {
+        const t = document.querySelector('.mrt-patience'), r = t.getBoundingClientRect(), l = document.querySelector(avec ? '.pc-st-complet > summary' : '.pc-st-tete .pc-sous-titre'), m = document.createRange();
+        m.selectNodeContents(l); if (avec) m.setEndBefore(t);
+        const n = m.getBoundingClientRect();
+        return { nombre: document.querySelectorAll('.mrt-patience').length, traits: t.querySelectorAll('b').length, lu: t.textContent, msg: document.querySelector('.st-msg').textContent,
+          droite: r.left > n.right && r.left - n.right < 16, ligne: Math.abs((r.top + r.bottom) / 2 - (n.top + n.bottom) / 2) <= 3, deborde: document.documentElement.scrollWidth > window.innerWidth };
+      }, !!strategie), 'attente ' + quoi + ' : les trois traits à droite, sur la même ligne, sans phrase'));
+      await p.waitForSelector('.st-proposition:not([hidden])');
+      pb.push(egal([0, []], [await p.locator('.mrt-patience').count(), erreurs], 'attente ' + quoi + ' : les traits retirés à la réponse'));
+      await ctx.close();
+    }
+
     // 2. Compte non pilote, panne : message, stratégie inchangée.
     for (const [rep, msg] of [[{ status: 403, body: { code: 'reserve' } }, 'Réservé aux comptes pilotes pour l\'instant.'], [{ status: 429, body: { code: 'plafond', prochaine: '2026-11-01' } }, 'Plus de proposition de stratégie ce mois-ci : la prochaine le 1er du mois prochain.'], [{ status: 502, body: { code: 'ia' } }, 'La proposition n\'a pas abouti. Réessaie dans un moment.']]) {
       d = copie(rep);

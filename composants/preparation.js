@@ -997,15 +997,13 @@
   // Elle se lance quand l'effort est noté, et seulement si le retour est nouveau ou changé (modifier la date ou la durée ne la relance pas).
   // Le texte se range sur la séance (colonne « analyse_ia ») ; adapter le plan reste à la demande de l'utilisateur.
   const analysable = (avant, apres) => !!(window.mrtSeancesIA && apres.ressenti && (['ressenti', 'sensations', 'douleur', 'douleur_ou', 'commentaire'].some(k => (avant[k] == null ? null : avant[k]) !== (apres[k] == null ? null : apres[k]))));
-  // Trois traits qui s'allument l'un après l'autre (figés si l'appareil demande moins de mouvement).
-  const attente = texte => '<div class="cal-attente" role="status"><span class="cal-attente-traits" aria-hidden="true"><b></b><b></b><b></b></span><p>' + esc(texte) + '</p></div>';
   async function analyseDans(voile, ctx, s, fermer) {
     const f = voile.querySelector('form'), msg = voile.querySelector('.cal-msg');
     const zone = document.createElement('div');
     zone.className = 'cal-analyse'; zone.setAttribute('aria-live', 'polite');
     if (f) f.replaceWith(zone); else voile.querySelector('.mc-corps').appendChild(zone);
     if (msg) msg.textContent = '';
-    zone.innerHTML = attente('Analyse de ta séance…');
+    zone.innerHTML = window.mrtPatience('Analyse de ta séance…', true);
     const r = await window.mrtSeancesIA.analyser(ctx, s);
     if (r.reserve) return fermer();
     if (r.message) { zone.innerHTML = '<p class="cal-msg" role="alert">' + esc(r.message) + '</p>'; return; }
@@ -1015,7 +1013,7 @@
     const b = zone.querySelector('[data-adapter]');
     if (!b) return;
     b.addEventListener('click', async () => {
-      zone.innerHTML = attente('Adaptation de ton plan…');
+      zone.innerHTML = window.mrtPatience('Adaptation de ton plan…', true);
       // Sur Mon plan, la page suit l'adaptation (ctx.surCommentaire) ; ailleurs, on appelle la réadaptation directement.
       let a;
       if (ctx.surCommentaire) { await ctx.surCommentaire(); a = ctx.ia && ctx.ia.message ? { message: ctx.ia.message } : { id: true }; } else a = await window.mrtSeancesIA.readapter(ctx);

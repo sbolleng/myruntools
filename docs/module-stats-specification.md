@@ -30,7 +30,7 @@ Le renforcement n'entre pas dans les stats (pour l'instant). Aucun texte de la p
 │ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐         │
 │ │ VMA          │ │ SEUIL        │ │ 5 KM         │         │
 │ │ 13,5 km/h    │ │ 11,9 km/h    │ │ 00:23:59     │ (20)    │
-│ │ 4:26/km      │ │ 5:03/km      │ │ 4:48/km      │         │
+│ │ 4:26 /km      │ │ 5:03 /km      │ │ 4:48 /km      │         │
 │ │ +1,2 km/h    │ │ +1,0 km/h    │ │ −2:24        │ (21)    │
 │ └──────────────┘ └──────────────┘ └──────────────┘         │
 │ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐         │
@@ -83,7 +83,7 @@ Téléphone : tuiles (20) sur deux colonnes (VMA, Seuil / 5 km, 10 km / Semi, Ma
 | 1 | Période | 12 mois (le mois en cours et les 11 précédents, par défaut), Année (civile en cours), Depuis le début ; retenue sur l'appareil. Elle règle les graphiques (7 à 13), pas les temps estimés (19), qui portent toujours sur les 6 derniers mois | Bouton Menu (design, § 11) : le nom de la période et ▾ ; il ouvre le menu commun « Période », la période en cours marquée ; infobulle « Période : 12 mois » |
 | 2 | Importer | Ouvre la feuille d'import (§ 6) | Bouton commun |
 | 3 | Analyse | Libellé « Analyse · au » + date ; texte de l'IA (§ 5) ; pas de bouton | Carte ; libellé `--t-libelle` ; texte `--t-texte` |
-| 4 | Efforts retenus | Dans la feuille du calcul (il n'est plus sur la page) : les courses du Palmarès et les meilleurs tronçons des 6 derniers mois (§ 3.2.1) ; distance, temps, allure, date, origine (nom de la course, ou libellé de la séance avec km et D+) ; l'effort de référence en Accent ; un effort écarté reste dans la liste, en Texte discret, avec « écarté » ; un tronçon de trail, en Texte discret, avec « trail, non compté » | Tableau ; une ligne par cellule : plus large que l'écran, il défile, avec un dégradé et une flèche au bord droit (indice commun, design § 1) |
+| 4 | Efforts retenus | Dans la feuille du calcul (il n'est plus sur la page) : les courses du Palmarès et les meilleurs tronçons des 6 derniers mois (§ 3.2.1) : par distance, le meilleur tronçon de course de chaque mois et le meilleur tronçon de trail ; rangés par distance, les efforts comptés avant le trail, du plus récent au plus ancien ; distance, temps, allure, date, origine (nom de la course, ou libellé de la séance avec km et D+) ; l'effort de référence en Accent ; un effort écarté reste dans la liste, en Texte discret, avec « écarté » ; un tronçon de trail, en Texte discret, avec « trail, non compté » | Tableau ; une ligne par cellule : plus large que l'écran, il défile, avec un dégradé et une flèche au bord droit (indice commun, design § 1) |
 | 6 | Allures d'entraînement | Cinq plages : n°, type, allure (§ 3.3) | Tableau |
 | 7 | Bilan de la période | Trois tuiles : volume total, D+ cumulé, cadence (écart) (§ 3.4) ; pleine largeur | Grand chiffre (1,5 rem), libellé `--t-libelle` |
 | 8 | Volume mensuel | Barres, km par mois | Graphique |
@@ -99,7 +99,7 @@ Téléphone : tuiles (20) sur deux colonnes (VMA, Seuil / 5 km, 10 km / Semi, Ma
 | 21 | Évolution | Dans la tuile : l'écart avec le calcul fait à la fin du mois précédent (§ 3.2.4) : « −2:24 », « +0:02 », « +1,2 km/h » ou « Stable » ; absent sans calcul au mois précédent | Texte discret, 0,8 rem ; pas de pastille (la pastille sert à choisir), pas de couleur |
 | 22 | Aide des temps estimés | L'effort de référence et la date de comparaison (§ 3.2.4) | Texte secondaire |
 | 23 | Voir le calcul | Ouvre la feuille « Calcul des temps estimés » ; absent quand les temps viennent de Mon profil (§ 3.2.2) | Lien (›) |
-| 24 | Vitesse selon la durée | Graphique : durée en abscisse (h:mm, de 0 au marathon estimé), vitesse en km/h en ordonnée ; la courbe des temps estimés (Accent) ; les courses du Palmarès (rond plein, Texte), les meilleurs tronçons (rond creux, Texte discret), les efforts écartés (croix, Texte discret) ; les six repères estimés sur la courbe (petit carré Accent, nom à côté) ; un point touché montre « 10 km · 00:50:00 · 15 oct. 2026 » | Même dessin que les graphiques de la page |
+| 24 | Vitesse selon la durée | Graphique : durée en abscisse (h:mm, de 0 au marathon estimé, repères toutes les 15 min, 30 min ou 1 h), vitesse en km/h en ordonnée ; la courbe des temps estimés (Accent) ; les courses du Palmarès (rond plein, Texte), les meilleurs tronçons (rond creux, Texte discret), les efforts écartés (croix, Texte discret) ; les six repères estimés sur la courbe (petit carré Accent, nom à côté ; celui du Seuil dessous, près du 10 km) ; le trail n'y est pas ; un point touché montre « 10 km · 00:50:00 · 15 oct. 2026 » | Même dessin que les graphiques de la page |
 | 25 | Texte du calcul | Trois phrases (§ 3.2.3) | Texte `--t-texte` |
 
 Graphiques : même dessin que le graphique de progression du Palmarès ([Palmarès](module-palmares-specification.md), § 12), SVG natif, axes à `--t-libelle` (comme les autres graphiques du site), un seul accent ; un point touché montre sa valeur. Un mois sans donnée n'a ni barre ni point.
@@ -140,7 +140,7 @@ Une courbe vitesse-durée, tirée des meilleurs efforts du coureur, donne le tem
 **Fenêtre** : les 6 derniers mois, jusqu'à aujourd'hui (pas la période (1)).
 
 - **Courses** : les courses **courues** du Palmarès sur route, à distance fixe, avec un temps (pas d'abandon).
-- **Meilleurs tronçons** (§ 3.1) des séances de **course** (pas le trail, que le D+ ralentit ; pas le tapis).
+- **Meilleurs tronçons** (§ 3.1) des séances de **course** (pas le trail, que le D+ ralentit ; pas le tapis) : pour chaque distance, le meilleur de chaque mois.
 - **Équivalent 10 km** d'un effort de distance D en temps T : T × (10 000 ÷ D)^e, où e est l'exposant du coureur (§ 3.2.3).
 - **Effort écarté** : un tronçon dont l'équivalent 10 km est plus de 10 % plus rapide que le meilleur équivalent d'une autre séance ou d'une course (erreur de GPS probable). Une course n'est jamais écartée.
 - **Référence** : le meilleur équivalent 10 km des efforts retenus. Un footing tranquille ne le baisse pas : seul le meilleur effort compte.
@@ -164,7 +164,7 @@ Une courbe vitesse-durée, tirée des meilleurs efforts du coureur, donne le tem
 #### 3.2.4 Évolution (21) et aide (22)
 
 - **Évolution** : le même calcul fait au dernier jour du mois précédent (fenêtre des 6 mois qui finissent ce jour-là, sans le repli sur Mon profil) ; écart du temps (« −2:24 », en m:ss, « +0:02 » sous la minute) ou de la vitesse (« +1,2 km/h ») ; « Stable » sous 0,5 % ; absente si ce calcul n'a aucun effort.
-- **Aide** : « D'après ton 10 km du 15 oct. 2026 (00:50:00), le meilleur de tes 6 derniers mois. » (une course : « D'après Semi de San Sebastián, 1:56:05, le 4 oct. 2026, … ») ; puis « Évolution depuis le 30 sept. » quand elle s'affiche.
+- **Aide** : « D'après ton 10 km du 15 oct. 2026 (00:50:00), le meilleur de tes 6 derniers mois. » (une course : « D'après Semi de San Sebastián, 01:56:05, le 4 oct. 2026, le meilleur de tes 6 derniers mois. ») ; puis « Évolution depuis le 30 sept. » quand elle s'affiche.
 
 ### 3.3 Allures d'entraînement
 
@@ -348,8 +348,8 @@ Résultats attendus :
 - **Cadence** : août 168 ; sept. 166 ; oct. 170. **Efficience cardiaque** : août 750 ; sept. 729 ; oct. 734.
 - **Écart de spécificité** : réel août 10,0 ; sept. 21,4 ; oct. 28,1 m/km ; cible sept. 15,0 ; oct. 20,0 ; nov. 25,0 … avril 2027 50,0 ; étiquette « · 50 m/km » ; sans cet Objectif, graphique masqué.
 - **Bilan de la période** : 70 km ; 1 600 m ; +2 pas/min.
-- **Meilleurs tronçons** (feuille du calcul, 4) : 1 km 5:00, 5 km 25:00, 10 km 50:00 (15 oct.) ; 1 km 5:30, 5 km 27:30, 10 km 55:00 (15 août) ; 15 km 1:37:30, 20 km 2:10:00 (12 sept., « trail, non compté ») ; le tapis n'y est pas ; le Semi de San Sebastián en tête de liste des courses ; le 10 km du 15 oct. en Accent.
-- **Temps estimés** (19), exposant 1,06 (une seule course au Palmarès) ; référence : le 10 km du 15 oct. (00:50:00), le Semi valant 00:52:37 et le 10 km du 15 août 00:55:00 : VMA 13,5 km/h (4:26/km), Seuil 11,9 km/h (5:03/km), 5 km 00:23:59 (4:48/km), 10 km 00:50:00 (5:00/km), semi 01:50:19 (5:14/km), marathon 03:50:01 (5:27/km). Aide : « D'après ton 10 km du 15 oct. 2026 (00:50:00), le meilleur de tes 6 derniers mois. Évolution depuis le 30 sept. »
+- **Efforts retenus** (feuille du calcul, 4) : 1 km 00:05:00 (15 oct.), 00:05:30 (15 août), 00:06:30 (12 sept., « trail, non compté ») ; 5 km 00:25:00, 00:27:30, 00:32:30 (trail) ; 10 km 00:50:00 (en Accent), 00:55:00, 01:05:00 (trail) ; 15 km 01:37:30 et 20 km 02:10:00 (trail) ; Semi-marathon 01:56:05, Semi de San Sebastián ; le tapis n'y est pas. Graphique : 7 efforts (sans le trail), 6 repères, la courbe ; « Meilleurs tronçons » n'est plus sur la page.
+- **Temps estimés** (19), exposant 1,06 (une seule course au Palmarès) ; référence : le 10 km du 15 oct. (00:50:00), le Semi valant 00:52:37 et le 10 km du 15 août 00:55:00 : VMA 13,5 km/h (4:26 /km), Seuil 11,9 km/h (5:03 /km), 5 km 00:23:59 (4:48 /km), 10 km 00:50:00 (5:00 /km), semi 01:50:19 (5:14 /km), marathon 03:50:01 (5:27 /km). Aide : « D'après ton 10 km du 15 oct. 2026 (00:50:00), le meilleur de tes 6 derniers mois. Évolution depuis le 30 sept. »
 - **Évolution** (calcul au 30 sept., référence : le 10 km du 15 août) : VMA +1,2 km/h, Seuil +1,0 km/h, 5 km −2:24, 10 km −5:00, semi −11:02, marathon −23:00.
 - **Texte du calcul** : « Quand la distance double, tu perds 4,2 % de vitesse (valeur moyenne : … ». Avec en plus un 10 km fictif au Palmarès en 00:50:00 le 20 sept. 2026 : exposant tiré des courses 1,13, ramené à 1,12 ; « tu perds 8,7 % de vitesse (d'après tes courses). » ; 5 km 00:23:00, semi 01:55:22, marathon 04:10:46, VMA 15,1 km/h, Seuil 11,8 km/h.
 - **Effort écarté** : un tronçon fictif de 1 km en 2:30 ajouté à la séance du 15 oct. (équivalent 00:28:42, bien plus rapide que le Semi) : écarté, croix sur le graphique, « écarté » dans la liste ; les temps estimés ne changent pas.

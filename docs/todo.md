@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.1 · 22 décembre 2026 · [Retour au sommaire](README.md) · Parcours d'une course (n° 2) construit, évolution 070 collée : à toi d'essayer.
+Version 3.2 · 22 décembre 2026 · [Retour au sommaire](README.md) · Parcours d'une course (n° 2) : suite retenue (barrières et arrêts, météo, glucides et eau par ravitaillement).
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 41). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -51,7 +51,8 @@ Dans l'ordre :
 ### Objectif (page d'une course)
 
 - [ ] **n° 2 · Objectif** · [Objectif](module-objectif-specification.md)
-  - **Lecture du parcours** (§ 3.4, n° 78 à 85) : construit le 22 déc., évolution 070 collée ; comparer D+, points clés et heures de passage à une vraie course · **À toi**.
+  - **Lecture du parcours** (§ 3.4, n° 78 à 94) : construit le 22 déc., évolution 070 collée ; comparer D+, points clés et heures de passage à une vraie course ; vérifier sur ta montre que le GPX téléchargé montre les ravitaillements (n° 94) · **À toi**.
+  - **Parcours, suite** (retenue le 22 déc.) · **À toi** (valider le plan de page), puis **À moi**, lot par lot : barrières horaires et temps d'arrêt par ravitaillement ; météo à chaque passage ; glucides et eau d'un ravitaillement au suivant (repères : Objectif, § 3.10).
   - **Mode course** (§ 3.11) : tableau vérifié sur une vraie stratégie (21 déc. 2026, le texte fait foi). Reste l'essai le jour J (top départ, tronçons touchés, carte « C'est aujourd'hui ») · **À toi**.
   - **Proposer une stratégie** (§ 3.10) : essai réel à confirmer · **À toi** ; Mes stats et la météo à ajouter à ce qui part à l'IA · **À moi**.
   - **Météo** sur la ville de la course (aujourd'hui seulement avec ses coordonnées) · **À moi**.
