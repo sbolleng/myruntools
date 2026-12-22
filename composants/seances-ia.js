@@ -160,6 +160,7 @@
         w.slMin ? { sortie_longue_min: w.slMin, sortie_longue_en_duree: 'trail : la sortie longue se juge à sa durée (- 15 % à + 5 %), sa distance n\'est qu\'une estimation' } : {},
         w.sortieLongue > 0 ? { sortie_longue_dplus_m: w.dplus } : { sortie_longue: 'aucune' },
         (st => (st ? { semaine_type: st } : {}))(semaineType(w, pr)),
+        w.phase === 'recuperation' ? { note: 'semaine de récupération après une course : séances faciles seulement, aucune sortie longue' } : {},
         w.course ? { note: 'la course de la semaine tient lieu de sortie longue : aucune autre sortie longue' } : {},
         // Une semaine avec des jours repères (récupération, allégés, repos) ne réclame pas de séance de qualité.
         w.qualite && !jours.some(j => j.reperes) ? { seances_de_qualite: w.phase === 'base' ? 'une, courte, d\'intensité modérée (côtes courtes ou fartlek)' : 'au moins une (intensité modérée ou intense)' + (w.phase === 'affutage' ? ', courte' : '') + (w.cotes ? ' ; une sur deux en côtes' : '') } : {},
@@ -259,6 +260,7 @@
       const reps = P.reperesDuJour(ps, j);
       if (reps.some(r => r.type === 'repos')) err.push(quand + ' : jour de repos (veille de course), aucune séance');
       if (reps.some(r => r.type === 'recup') && s.intensite !== 'facile') err.push(quand + ' : jour de récupération, séance facile seulement');
+      if (reps.some(r => r.type === 'recup') && s.type === 'run' && nomOk.nom === 'Sortie longue') err.push(quand + ' : jour de récupération, pas de sortie longue');
       const l = lundiDe(j); vol[l] = (vol[l] || 0) + (Number(s.duree_min) || 0);
       nb[l] = nb[l] || { run: 0, renfo: 0 }; if (nb[l][s.type] != null) nb[l][s.type]++;
     });

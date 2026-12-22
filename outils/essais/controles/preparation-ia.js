@@ -44,6 +44,8 @@ module.exports = {
           r = Object.assign({}, r, { seances: r.seances.map(x => Object.assign({}, x)) });
           trajs.forEach(w => {
             const t = w.trajectoire, fin = new Date(Date.parse(w.lundi) + 6 * 864e5).toISOString().slice(0, 10);
+            // Semaine de récupération (§ 3.3) : aucune sortie longue, la séance devient une endurance.
+            if (t.sortie_longue === 'aucune') r.seances.filter(x => x.libelle === 'Sortie longue' && x.date >= w.lundi && x.date <= fin).forEach(x => { x.libelle = 'Endurance'; });
             const runs = r.seances.filter(x => x.type === 'run' && x.date >= w.lundi && x.date <= fin);
             if (!runs.length) return;
             const sl = runs[runs.length - 1], autres = runs.slice(0, -1), slKm = t.sortie_longue_km || 0;
@@ -325,12 +327,12 @@ module.exports = {
       return { pic: t.slPic, ref: t.reference, sl: ws.map(w => w.sortieLongue), dplus: ws.map(w => w.dplus), vol: ws.map(w => w.volume), phases: ws.map(w => w.phase), hors: P.affutageHorsFin(sx).map(w => w.n) };
     }, [profil, modifs]);
     const r = await calc({ nb_sorties: 3, terrain: 'montagne' });
-    pb.push(egal([36, 45.5, [22, 23.5, 25, 10, 26.5, 27.5, 29, 20, 30.5, 31.5, 33, 23, 34.5, 36, 18, 0],
-      [560, 650, 740, 40, 840, 930, 1050, 720, 1160, 1270, 1400, 980, 1540, 1680, 840, 0],
-      [32.5, 35, 37, 27.5, 39, 41, 45, 31, 46.5, 47.5, 49, 34, 50.5, 52, 26, 18.5]], [r.pic, Math.round(r.ref * 10) / 10, r.sl, r.dplus, r.vol],
-      'trajectoire du Trail des Gorges passé sur route (SL₀ 21,1 km : le semi couru le 4 octobre) : sorties longues, D+, volumes (somme des séances, § 4.3), SLpic 36 km, référence d\'affûtage 45,5 km'));
+    pb.push(egal([36, 45.5, [0, 23, 25, 10, 26.5, 27.5, 29, 20, 30.5, 31.5, 33, 23, 34.5, 36, 18, 0],
+      [0, 630, 740, 40, 840, 930, 1050, 720, 1160, 1270, 1400, 980, 1540, 1680, 840, 0],
+      [21, 33, 36, 27, 39, 41, 45, 31, 46.5, 47.5, 49, 34, 50.5, 52, 26, 18.5]], [r.pic, Math.round(r.ref * 10) / 10, r.sl, r.dplus, r.vol],
+      'trajectoire du Trail des Gorges passé sur route (SL₀ 21,1 km : le semi couru le 4 octobre ; S1 en récupération du Trail du Lac, sans sortie longue) : sorties longues, D+, volumes (somme des séances, § 4.3), SLpic 36 km, référence d\'affûtage 45,5 km'));
     const v = await calc({ nb_sorties: 3, terrain: 'vallonne' }), plat = await calc({ nb_sorties: 3, terrain: 'plat' }), q4 = await calc({ nb_sorties: 4, terrain: 'montagne' });
-    pb.push(egal([500, 40, [32.5, 35]], [Math.max(...v.dplus), Math.max(...plat.dplus), q4.vol.slice(0, 2)], 'terrain Vallonné : D+ à 500 m au plus ; Pas de dénivelé : 0, sauf la Corrida de Noël (S4, sa course : 40 m) ; 4 séances : 32,5 puis 35 km'));
+    pb.push(egal([500, 40, [21, 33]], [Math.max(...v.dplus), Math.max(...plat.dplus), q4.vol.slice(0, 2)], 'terrain Vallonné : D+ à 500 m au plus ; Pas de dénivelé : 0, sauf la Corrida de Noël (S4, sa course : 40 m) ; 4 séances : 21 km en récupération puis 33 km'));
     // S4 réglée à la main en Affûtage : calculée en Allègement, signalée dans « Régler les phases ».
     const modif = [{ course: id(3) || null, lundi: '2026-12-07', phase: 'affutage' }];
     const m = await p.evaluate(m => { const c = document.getElementById('saison').__ctx; const g = c.courses.find(x => x.course === 'Trail des Gorges'); return m.map(x => Object.assign({}, x, { course: g.id })); }, modif);
@@ -373,16 +375,16 @@ module.exports = {
     pb.push(egal([true, true, false], [gf[6].some(x => /au moins une séance/.test(x)), gf[7].some(x => /plus de 110 %/.test(x)), gf[8].some(x => /plus de 110 %/.test(x))],
       'Base sans qualité refusée ; séance de l\'IA remplacée hors du contrôle des 110 % ; une course compte comme séance'));
     pb.push(egal([0, true], [gf[4].length, gf[5].some(x => /il faut entre 40 et 59 %/.test(x))], 'semaine du jour J : 25 km accepté, 37 km refusé (affûtage contrôlé malgré la course Objectif)'));
-    // Une course courue dans les 30 jours compte dans SL₀ : 24 km le 11 octobre, sortie longue de 25 km en S1.
+    // Une course courue dans les 30 jours compte dans SL₀ : 24 km le 11 octobre, sortie longue de 26 km en S2 (S1 : récupération).
     const cc = await p.evaluate(() => {
       const P = window.mrtPreparation, base = window.__route(document.getElementById('saison').__ctx);
       const c = Object.assign({}, base, { profil: { nb_sorties: 3, terrain: 'montagne' }, seances: [], courses: base.courses.concat([{ id: 'cc', course: 'Course C', statut: 'confirmee', etat: 'courue', date: '2026-10-11', distance: 24, role: 'plaisir' }]) });
       const sx = P.planSaison(c).saisons.find(x => x.course.course === 'Trail des Gorges');
       return [...P.trajectoire(c, sx, '2026-10-20').semaines.values()].map(w => [w.sortieLongue, w.volume, w.phase]);
     });
-    pb.push(egal(25, cc[0][0], 'course courue (24 km) comptée dans SL₀ : 25 km en S1'));
-    // Trois quarts : sans séance faite (V₀ 10 km), la sortie longue de 25 km garde ses deux séances (planchers, § 4.3) : 35,5 km ; jamais plus de 75 % de la semaine (hors affûtage).
-    pb.push(egal([35.5, []], [cc[0][1], cc.filter(w => w[2] !== 'affutage' && w[0] > 0.75 * w[1] + 1e-9).map(w => w.join(' / '))], 'trois quarts : V₀ 10 km et sortie longue de 25 km, volume de 35,5 km en S1 (la sortie longue et deux séances à leur minimum) ; aucune sortie longue au-delà de 75 % de sa semaine'));
+    pb.push(egal([0, 26], [cc[0][0], cc[1][0]], 'course courue (24 km) comptée dans SL₀ : 26 km en S2 (110 % au plus), S1 en récupération'));
+    // Trois quarts : sans séance faite (V₀ 10 km), la sortie longue de 26 km garde ses deux séances (planchers, § 4.3) : 37,5 km ; jamais plus de 75 % de la semaine (hors affûtage).
+    pb.push(egal([37.5, []], [cc[1][1], cc.filter(w => w[2] !== 'affutage' && w[0] > 0.75 * w[1] + 1e-9).map(w => w.join(' / '))], 'trois quarts : V₀ 10 km et sortie longue de 26 km, volume de 37,5 km en S2 (la sortie longue et deux séances) ; aucune sortie longue au-delà de 75 % de sa semaine'));
     // Alternance : SL₀ de 40 km, la sortie longue visée (36 km) est atteinte d'emblée ; la semaine de charge suivante descend à 80 % (28,5 km).
     const alt = await p.evaluate(() => {
       const P = window.mrtPreparation, base = window.__route(document.getElementById('saison').__ctx);
@@ -391,7 +393,7 @@ module.exports = {
       const sx = P.planSaison(c).saisons.find(x => x.course.course === 'Trail des Gorges');
       return [...P.trajectoire(c, sx, '2026-10-20').semaines.values()].map(w => w.sortieLongue);
     });
-    pb.push(egal([36, 28.5, 36, 10, 28.5, 36, 28.5, 19.5, 36, 28.5, 36, 25, 28.5, 36, 18, 0], alt, 'alternance : visée atteinte, une semaine de charge sur deux à 80 % (28,5 km)'));
+    pb.push(egal([0, 36, 28.5, 10, 36, 28.5, 36, 25, 28.5, 36, 28.5, 19.5, 36, 28.5, 14, 0], alt, 'alternance : visée atteinte, une semaine de charge sur deux à 80 % (28,5 km)'));
     // Trail (§ 4.3) : la sortie longue est une durée. Trail des Gorges (45 km, 2 100 m), 3 séances, 8 km/h : visée de 240 min (plafond
     // du format ; 80 % du km-effort ferait 396 min) ; SL₀ : le semi couru le 4 octobre, à sa durée estimée ; garde-fou en durée.
     await p.evaluate(() => { window.__trail = true; });
@@ -409,7 +411,7 @@ module.exports = {
       return { min: t.slPicMin, sl0: t.sl0Min, sl: ws.map(w => w.slMin || 0), w6: [w6.slMin, w6.sortieLongue, w6.dplus, w6.volume],
         ok: g(autres(reste).concat([s('2026-12-27', w6.slMin, w6.sortieLongue + 3, w6.dplus)])), court: g(autres(reste).concat([s('2026-12-27', Math.round(0.8 * w6.slMin), w6.sortieLongue, w6.dplus)])) };
     });
-    pb.push(egal([240, 158, [165, 172, 180, 0, 187, 195, 202, 141, 210, 217, 225, 157, 232, 240, 120, 0], [195, 19, 660, 32.5], [], ['semaine du lun. 21 déc. 2026 : sortie longue de 156 min, il faut 195 min (- 15 % à + 5 %)']], [tr.min, tr.sl0, tr.sl, tr.w6, tr.ok, tr.court.filter(x => /min, il faut/.test(x))],
+    pb.push(egal([240, 158, [0, 172, 180, 0, 187, 195, 202, 141, 210, 217, 225, 157, 232, 240, 120, 0], [195, 19, 660, 32.5], [], ['semaine du lun. 21 déc. 2026 : sortie longue de 156 min, il faut 195 min (- 15 % à + 5 %)']], [tr.min, tr.sl0, tr.sl, tr.w6, tr.ok, tr.court.filter(x => /min, il faut/.test(x))],
       'trail : sortie longue en durée (visée, SL₀, progression en minutes ; S6) ; garde-fou en durée : une distance plus longue que l\'estimation acceptée, 80 % de la durée refusée'));
     await p.evaluate(() => { window.__trail = false; });
     // Lendemain d'une course et semaine de course (Trail du Lac, dim. 15 novembre ; bloc du 9 novembre).
@@ -430,9 +432,9 @@ module.exports = {
       const sx = P.planSaison(c4).saisons.find(x => x.course.course === 'Trail des Gorges');
       return [g('Endurance', 20, 'intermediaire').some(x => /Endurance de 20 min, 30 min au moins/.test(x)), g('Décrassage', 20, 'intermediaire').some(x => /min au moins/.test(x)),
         g('Endurance', 20, 'debutant').some(x => /min au moins/.test(x)), g('Endurance', 15, 'debutant').some(x => /Endurance de 15 min, 20 min au moins/.test(x)),
-        [...P.trajectoire(c4, sx, '2026-10-20').semaines.values()][0].volume];
+        [...P.trajectoire(c4, sx, '2026-10-20').semaines.values()][1].volume];
     });
-    pb.push(egal([true, false, false, true, 33], court, 'durées minimales (§ 4.3) : Intermédiaire, Endurance de 20 min refusée, Décrassage accepté ; Débutant : 20 min acceptée, 15 min refusée ; volume en S1 à 4 séances'));
+    pb.push(egal([true, false, false, true, 33], court, 'durées minimales (§ 4.3) : Intermédiaire, Endurance de 20 min refusée, Décrassage accepté ; Débutant : 20 min acceptée, 15 min refusée ; volume en S2 (S1 : récupération) à 4 séances'));
     // Faute d'année de l'IA : « 2012-12-31 » ramené au 31 décembre 2026 (bloc du 21 décembre) ; hors de tout jour du bloc, laissé tel quel.
     const nd = await p.evaluate(() => window.mrtSeancesIA.normaliser({ seances: [{ date: '2012-12-31' }, { date: '2012-03-15' }, { date: '2026-12-22' }] }, '2026-12-21').seances.map(x => x.date));
     pb.push(egal(['2026-12-31', '2012-03-15', '2026-12-22'], nd, 'faute d\'année : date ramenée dans le bloc quand un seul jour correspond'));

@@ -176,9 +176,32 @@
 
   // Rôle dans le plan : l'ancien « objectif intermédiaire » compte comme un Objectif.
   const roleDe = c => (c.role === 'objectif_intermediaire' ? 'objectif' : c.role);
-  // Kilomètres-effort : la distance, plus le dénivelé positif compté 1 km pour 100 m ; jours de récupération : un par mile.
+  // Kilomètres-effort : la distance, plus le dénivelé positif compté 1 km pour 100 m.
   const kmEffort = c => (Number(c.distance) || 0) + (Number(c.dplus) || 0) / 100;
-  const joursRecup = c => Math.round(kmEffort(c) / 1.609);
+  // ----- Récupération après une course (§ 3.3) -----
+  // Pendant une préparation (Préparatoire, Plaisir) : un jour facile par 3 km de course (Daniels), sans compter le D+.
+  // Après un Objectif : un jour par mile de km-effort ; la préparation suivante l'arrête, jamais sous la règle courte.
+  const recupCourte = c => Math.round((Number(c.distance) || 0) / 3);
+  const joursRecup = c => (roleDe(c) === 'objectif' ? Math.round(kmEffort(c) / 1.609) : recupCourte(c));
+  // Dernier jour de récupération ; suivante : premier lundi de la préparation qui suit la course (vide : aucune).
+  function finRecup(c, suivante) {
+    const fin = addDays(c.date, joursRecup(c)), courte = addDays(c.date, recupCourte(c));
+    if (roleDe(c) !== 'objectif' || !suivante || suivante > fin) return fin;
+    const veille = addDays(suivante, -1);
+    return veille > courte ? veille : courte;
+  }
+  // Jour de la sortie longue (1 : lundi … 7 : dimanche) : celui de Mon profil ; « Peu importe » : le dernier jour où l'on court ; sinon dimanche.
+  function jourLongue(pr) {
+    const n = Number((pr || {}).jour_long), js = ((pr || {}).jours_course || []).map(Number).filter(x => x >= 1 && x <= 7);
+    return n >= 1 && n <= 7 ? n : js.length ? Math.max(...js) : 7;
+  }
+  // La récupération qui prend la semaine : celle qui couvre le jour de la sortie longue ; null dans la semaine d'une course (elle tient
+  // lieu de sortie longue). recups : [{ course, recupDebut, recupFin }].
+  function recupDeSemaine(recups, courses, lundi, pr) {
+    const j = addDays(lundi, jourLongue(pr) - 1), dimanche = addDays(lundi, 6);
+    if (courses.some(c => c.statut === 'confirmee' && c.role && c.date && c.date >= lundi && c.date <= dimanche && (c.etat === 'a_venir' || c.etat === 'courue'))) return null;
+    return recups.find(r => j >= r.recupDebut && j <= r.recupFin) || null;
+  }
   const ECART_OBJECTIFS = 12; // semaines au moins entre deux Objectifs
   const PLUS_DURE = 1.1; // une course est « plus dure » que l'Objectif à partir de 10 % de km-effort en plus (choix du module)
   const ecartJours = (a, b) => Math.round((parse(b) - parse(a)) / 86400000);
@@ -189,15 +212,16 @@
     // Une course sans rôle (hors plan, évolution 040) n'agit pas sur le plan.
     const confirmees = ctx.courses.filter(c => c.statut === 'confirmee' && c.role && c.date && (c.etat === 'a_venir' || c.etat === 'courue'));
     const objectifs = confirmees.filter(c => c.etat === 'a_venir' && roleDe(c) === 'objectif').sort((a, b) => (a.date < b.date ? -1 : 1));
-    const saisons = [], alertes = [];
+    const saisons = [], alertes = [], courus = confirmees.filter(c => c.etat === 'courue' && roleDe(c) === 'objectif');
     let avant = null;
     objectifs.forEach(c => {
       if (avant && ecartJours(avant.date, c.date) < ECART_OBJECTIFS * 7)
         alertes.push({ type: 'proches', course: c, autre: avant, semaines: Math.floor(ecartJours(avant.date, c.date) / 7) });
       const plan = planDe(c, modifsDe(ctx.semaines, c.id));
       if (plan) {
-        // Commencée avant l'Objectif précédent : elle part de la semaine qui le suit ; la base se réduit la première.
-        const depart = avant ? addDays(lundiDe(avant.date), 7) : null;
+        // Commencée avant l'Objectif précédent, couru ou non : elle part de la semaine qui le suit ; la base se réduit la première.
+        const passe = courus.filter(x => x.date < c.date).map(x => x.date).sort().pop() || '', prec = avant && avant.date > passe ? avant.date : passe;
+        const depart = prec ? addDays(lundiDe(prec), 7) : null;
         const semaines = depart && plan.premier < depart ? plan.semaines.filter(w => w.lundi >= depart) : plan.semaines;
         if (semaines.length) saisons.push({ course: c, plan, semaines, premier: semaines[0].lundi, jourJ: c.date, raccourcie: semaines.length < plan.semaines.length,
           affutage: (semaines.find(w => w.phase === 'affutage') || {}).lundi || null });
@@ -207,7 +231,8 @@
     const saisonDe = jour => saisons.find(x => jour >= x.premier && jour <= x.jourJ) || null;
     // Repères : récupération après toute course (même courue) ; jours allégés avant une Préparatoire ; repos la veille d'une Plaisir.
     const reperes = confirmees.filter(c => roleDe(c) !== 'objectif' || c.etat === 'a_venir' || c.etat === 'courue').map(c => {
-      const role = roleDe(c), r = { course: c, role, recupDebut: addDays(c.date, 1), recupFin: addDays(c.date, joursRecup(c)), jours: joursRecup(c) };
+      const role = roleDe(c), fin = finRecup(c, (saisons.find(x => x.jourJ > c.date) || {}).premier);
+      const r = { course: c, role, recupDebut: addDays(c.date, 1), recupFin: fin, jours: ecartJours(c.date, fin) };
       if (c.etat === 'a_venir' && role === 'preparatoire') { r.allegeDebut = addDays(c.date, -3); r.allegeFin = addDays(c.date, -1); }
       if (c.etat === 'a_venir' && role === 'plaisir') r.repos = addDays(c.date, -1);
       return r;
@@ -221,7 +246,7 @@
       if (r.role === 'preparatoire' && ecartJours(c.date, sx.jourJ) < mini) alertes.push({ type: 'prepa-proche', course: c, autre: sx.course, jours: ecartJours(c.date, sx.jourJ), conseillees: mini / 7 });
       if (c.date >= sx.premier && kmEffort(c) >= PLUS_DURE * kmEffort(sx.course)) alertes.push({ type: 'plus-longue', course: c, autre: sx.course });
     });
-    const ps = { saisons, reperes, alertes, saisonDe };
+    const ps = { saisons, reperes, alertes, saisonDe, recupDe: lundi => recupDeSemaine(reperes, ctx.courses, lundi, ctx.profil) };
     ps.maintien = maintienDe(ctx, ps);
     return ps;
   }
@@ -232,6 +257,18 @@
     return ps.reperes.filter(r => r.role === 'objectif' && r.recupFin >= auj && (r.course.date < auj || (r.course.date === auj && r.course.etat === 'courue')))
       .sort((a, b) => (a.course.date < b.course.date ? 1 : -1))[0] || null;
   }
+
+  // La récupération du jour (la plus longue s'il y en a deux), quel que soit le rôle de la course ; null sinon.
+  function recupEnCours(ps) {
+    const auj = iso(new Date());
+    return ps.reperes.filter(r => auj >= r.recupDebut && auj <= r.recupFin).sort((a, b) => (a.recupFin < b.recupFin ? 1 : -1))[0] || null;
+  }
+  // Les récupérations qui touchent une semaine (une seule ligne quand l'une contient l'autre), et leur phrase, la même dans Mon plan et Mon calendrier.
+  function recupsDeSemaine(ps, lundi) {
+    const rs = ps.reperes.filter(r => r.recupDebut <= addDays(lundi, 6) && r.recupFin >= lundi && r.recupFin >= r.recupDebut).sort((a, b) => (a.recupFin < b.recupFin ? 1 : -1));
+    return rs.filter((r, i) => !rs.slice(0, i).some(x => x.recupDebut <= r.recupDebut)).reverse();
+  }
+  const phraseRecup = r => 'Récupération jusqu\'au ' + window.mrtFormat.date(r.recupFin, { semaine: true, annee: false }) + ' : séances faciles seulement.';
 
   // ----- Me maintenir en forme (spécification Préparation, § 2.1) -----
   // Un plan sans Objectif : des semaines d'Entretien par cycles de 4 (3 de charge, 1 d'Allègement), comptés depuis le premier lundi
@@ -264,14 +301,26 @@
   function phaseDe(ps, lundi) {
     const dimanche = addDays(lundi, 6);
     const sx = ps.saisons.find(x => lundi >= x.premier && lundi <= lundiDe(x.jourJ));
-    if (sx) { const w = sx.semaines.find(x => x.lundi === lundi); return { phase: w.phase, n: w.n, modifiee: w.modifiee, saison: sx }; }
+    // La récupération d'une course l'emporte sur la phase quand elle prend la sortie longue (§ 3.3) ; dessous : la phase du plan.
+    // L'affûtage de fin de préparation garde son nom : il est déjà léger.
+    const prise = ps.recupDe(lundi);
+    if (sx) {
+      const w = sx.semaines.find(x => x.lundi === lundi), o = { phase: w.phase, n: w.n, modifiee: w.modifiee, saison: sx };
+      return prise && !affutageFinal(sx).has(lundi) ? Object.assign(o, { phase: 'recuperation', dessous: w.phase, apres: prise.course }) : o;
+    }
     const recup = ps.reperes.find(r => r.role === 'objectif' && r.recupDebut <= dimanche && r.recupFin >= lundi && lundi > r.course.date);
-    if (recup) return { phase: 'recuperation', saison: null, apres: recup.course };
+    if (recup) return { phase: 'recuperation', dessous: 'entretien', saison: null, apres: recup.course };
     const suivante = ps.saisons.find(x => x.premier > lundi);
     // Me maintenir en forme (§ 2.1) : Entretien ou Allègement selon le cycle ; après le dernier Objectif aussi.
     const m = ps.maintien && ps.maintien.semaines.find(w => w.lundi === lundi);
-    if (m) return { phase: m.phase, n: m.n, saison: null, maintien: ps.maintien, vers: suivante || null };
+    if (m) return Object.assign({ phase: m.phase, n: m.n, saison: null, maintien: ps.maintien, vers: suivante || null }, prise ? { phase: 'recuperation', dessous: m.phase, apres: prise.course } : {});
     return suivante ? { phase: 'entretien', saison: null, vers: suivante } : null;
+  }
+  // Phase d'un jour (fond du Calendrier) : Récupération pour les seuls jours de récupération, sinon la phase de sa semaine.
+  function phaseDuJour(ps, jour) {
+    if (ps.reperes.some(r => jour >= r.recupDebut && jour <= r.recupFin)) return 'recuperation';
+    const x = phaseDe(ps, lundiDe(jour));
+    return x ? x.dessous || x.phase : null;
   }
 
   // ----- Trajectoire du plan (spécification Préparation, § 4.1) -----
@@ -423,6 +472,20 @@
     while (nE > 0 && total() > 1.1 * cible && sl <= SL_MAX * (total() - de / 60 * ve) + 1e-9) { nE--; retirees++; }
     return { volume: Math.max(pres05(total()), haut05(sl / SL_MAX)), seances: { qualites: q, duree_qualite: dq, endurances: nE, duree_endurance: nE ? de : 0, retirees } };
   }
+  // Semaine de récupération (§ 3.3) : ni sortie longue ni qualité ; autant de séances, toutes en endurance, et 70 % au plus du volume
+  // de la semaine de charge d'avant (une séance de moins quand leur minimum ne tient pas).
+  function semaineRecup(pr, ref) {
+    const D = dureesDe(pr), ve = vitesseEndurance(pr), dmin = Math.min(dispoSemaine(pr), D.min), cible = ALLEGEMENT * ((ref && ref.volume) || 0);
+    const r = (ref && ref.seances) || { qualites: 0, endurances: Math.max(0, ((pr || {}).nb_sorties || 3) - 1) };
+    let nE = r.qualites + r.endurances + 1;
+    while (nE > 1 && nE * dmin / 60 * ve > cible) nE--;
+    const de = Math.max(dmin, Math.min(dispoSemaine(pr), D.max, Math.floor(cible / ve * 60 / nE)));
+    return { phase: 'recuperation', volume: pres05(nE * de / 60 * ve), sortieLongue: 0, dplus: 0, qualite: 0, course: null,
+      seances: { qualites: 0, duree_qualite: 0, endurances: nE, duree_endurance: de, retirees: 0 } };
+  }
+  // Les récupérations des courses confirmées, pour la trajectoire d'une saison (la course de la saison à part).
+  const recupsPour = (ctx, sx) => ctx.courses.filter(c => c.statut === 'confirmee' && c.role && c.date && c.id !== sx.course.id && c.date < sx.jourJ && (c.etat === 'a_venir' || c.etat === 'courue'))
+    .map(c => ({ course: c, recupDebut: addDays(c.date, 1), recupFin: finRecup(c, sx.maintien ? null : sx.premier) }));
   // Affûtage (§ 4.3) : autant de séances que la semaine de charge d'avant, chacune au moins à son minimum.
   function semaineAffutee(pr, vol, sl, ref) {
     const D = dureesDe(pr), ve = vitesseEndurance(pr), r = (ref && ref.seances) || { qualites: 1, endurances: Math.max(0, ((pr || {}).nb_sorties || 3) - 2) };
@@ -444,10 +507,14 @@
   function trajectoireMaintien(ctx, sx, auj) {
     const pr = ctx.profil || {}, depart = lundiDe(auj), { sl0, v0 } = departDe(ctx, depart), slPic = sx.cfg.sl;
     const courseDe = l => ctx.courses.find(c => c.statut === 'confirmee' && c.etat === 'a_venir' && c.date && lundiDe(c.date) === l && c.role);
-    const out = new Map(), sls = [];
+    const out = new Map(), sls = [], recups = recupsPour(ctx, sx);
     let charge = null, k = 0;
     sx.semaines.filter(w => w.lundi >= depart).forEach(w => {
       let sl, vol, qualite, comp;
+      if (recupDeSemaine(recups, ctx.courses, w.lundi, pr)) {
+        out.set(w.lundi, Object.assign({ lundi: w.lundi, charge: k, maintien: sx.maintien }, semaineRecup(pr, charge || { volume: v0 })));
+        sls.push(0); return;
+      }
       if (w.phase === 'entretien') {
         k++;
         sl = Math.max(0, Math.min(slPic, bas05(HAUSSE * Math.max(sl0, ...sls.slice(-4)))));
@@ -499,9 +566,15 @@
     // Volume réel d'une semaine passée (référence d'affûtage quand elle précède le départ).
     const volumeFait = l => (ctx.seances || []).filter(s => s.faite && lundiDe(s.date) === l).reduce((t, s) => t + kmDe(s), 0);
     const premierAff = sx.semaines.find(w => fin.has(w.lundi));
+    // Une récupération qui couvre le jour de la sortie longue prend la semaine (§ 3.3) ; les autres gardent leur place dans la montée.
+    const recups = recupsPour(ctx, sx), enRecup = l => !!recupDeSemaine(recups, ctx.courses, l, pr);
     let reference = null;
     ws.forEach(w => {
       const ph = phaseCalc(w), j = charges.indexOf(w.lundi) + 1, rang = Math.max(1, rangs.indexOf(w.lundi) + 1);
+      if (ph !== 'affutage' && enRecup(w.lundi)) {
+        out.set(w.lundi, Object.assign({ lundi: w.lundi, cotes: false, moitie: null, charge: rang }, semaineRecup(pr, charge || { volume: v0 })));
+        sls.push(0); return;
+      }
       const pic = trail ? slPicMin : slPic, s0 = trail ? sl0Min : sl0, arr = trail ? (x => Math.floor(x + 1e-9)) : bas05;
       const M = Math.max(s0, ...sls.slice(-4));
       let slx, vol, facteur, qualite, comp;   // slx : sortie longue (km ; minutes en trail)
@@ -515,7 +588,7 @@
         slx = arr(ALLEGEMENT * ref.slx); facteur = ref.facteur; qualite = 0;
       } else { // affûtage de fin de préparation
         // La moitié de la sortie longue visée, ou de la dernière de charge si la visée n'a pas été atteinte.
-        slx = w.lundi === lundiDe(sx.jourJ) ? 0 : arr(0.5 * Math.min(pic, charge ? charge.slx : pic)); facteur = 1; qualite = 1;
+        slx = w.lundi === lundiDe(sx.jourJ) || enRecup(w.lundi) ? 0 : arr(0.5 * Math.min(pic, charge ? charge.slx : pic)); facteur = 1; qualite = 1;
       }
       let sl, dplus;
       if (trail) ({ sl, dplus } = enTrail(slx, facteur)); else { sl = slx; dplus = Math.min(plafondD, d10(sl * densite * facteur)); }
@@ -611,7 +684,7 @@
   const SRC = {
     norris: ['Laura Norris', 'https://lauranorrisrunning.com/tune-up-races/'],
     mh: ['Marathon Handbook', 'https://marathonhandbook.com/tune-up-race/'],
-    recup: ['Trainingplan.dev', 'https://www.trainingplan.dev/blog/posts/post-race-recovery'],
+    daniels: ['Daniels', 'https://us.humankinetics.com/blogs/excerpt/sample-running-program-from-daniels-running-formula'],
     bosquet: ['Bosquet, 2007', 'https://pubmed.ncbi.nlm.nih.gov/17762369/'],
     parry: ['Coach Parry', 'https://blog.coachparry.com/how-many-marathons-should-you-run-in-a-year-the-truth/']
   };
@@ -631,7 +704,7 @@
     if (d >= 21) return { texte: 'un 10 km ou un 15 km', min: 3, max: 6, sources: [SRC.norris, SRC.mh] };
     return null;
   }
-  const SOURCES_ALERTE = { 'recup-affutage': [SRC.recup, SRC.bosquet], 'prepa-proche': [SRC.mh, SRC.norris], 'plus-longue': [], proches: [SRC.parry] };
+  const SOURCES_ALERTE = { 'recup-affutage': [SRC.daniels, SRC.bosquet], 'prepa-proche': [SRC.mh, SRC.norris], 'plus-longue': [], proches: [SRC.parry] };
   // Texte d'une alerte (§ 3.4) : une ligne, le fait et, entre parenthèses, ce qui est conseillé ; nom(c) écrit le nom d'une course.
   function texteAlerte(a, nom) {
     if (a.type === 'proches') return nom(a.autre) + ' et ' + nom(a.course) + ' : ' + a.semaines + ' semaines d\'écart (12 conseillées)';
@@ -662,7 +735,7 @@
   // Raison d'un avis (HTML) et ses sources ; nom(c) écrit le nom d'une course.
   function raisonAvis(av, nom) {
     if (av.niveau === 'deconseillee') return { html: texteAlerte(av.alerte, nom), sources: SOURCES_ALERTE[av.alerte.type] || [] };
-    if (av.role === 'plaisir') return { html: 'Sans affûtage ; récupération finie avant l\'affûtage de ' + nom(av.objectif), sources: [SRC.recup] };
+    if (av.role === 'plaisir') return { html: 'Sans affûtage ; récupération finie avant l\'affûtage de ' + nom(av.objectif), sources: [SRC.daniels] };
     const avant = av.semaines + ' semaines avant ' + nom(av.objectif);
     if (!av.fenetre) return { html: avant + ' (aucune fenêtre conseillée pour cet Objectif)', sources: [] };
     return { html: avant + (av.niveau === 'conseillee' ? ' : dans la fenêtre conseillée (' : ' (conseillé : ') + av.fenetre.min + ' à ' + av.fenetre.max + ' semaines)', sources: av.fenetre.sources };
@@ -670,13 +743,13 @@
   const sourcesHtml = s => (s.length ? '<span class="pr-sources">Sources : ' + s.map(([n, u]) => '<a class="mrt-lien" href="' + u + '" target="_blank" rel="noopener">' + esc(n) + '</a>').join(', ') + '</span>' : '');
   // Le pourquoi de l'avis en une ou deux phrases, 200 caractères au plus (§ 3.5) : bâti par les règles, jamais par l'IA.
   function commentaireAvis(av) {
-    const o = av.objectif.course, j = av.jours + ' jours', mini = 'mini-affûtage de 3 jours';
+    const o = av.objectif.course, j = av.jours + (av.jours > 1 ? ' jours' : ' jour'), mini = 'mini-affûtage de 3 jours';
     let t;
     if (av.niveau === 'deconseillee') {
       const a = av.alerte;
       t = a.type === 'prepa-proche' ? 'Trop proche de ' + o + ' : ' + a.jours + ' jours seulement, pour ' + a.conseillees + ' semaines conseillées. Récupération de ' + j + ' : elle mordrait sur la préparation finale.'
         : a.type === 'recup-affutage' ? 'Sa récupération (' + j + ') irait jusqu\'au ' + longue(a.fin) + ', pendant l\'affûtage de ' + o + ' : les deux dernières semaines doivent rester légères.'
-        : 'Plus longue que ' + o + ' : elle fatiguerait plus qu\'elle ne prépare. Récupération de ' + j + '.';
+        : 'Plus dure que ' + o + ' : elle fatiguerait plus qu\'elle ne prépare. Récupération de ' + j + '.';
     } else if (av.role === 'plaisir') t = 'Course plaisir : pas d\'affûtage, repos la veille, récupération de ' + j + ' finie avant l\'affûtage de ' + o + '.';
     else if (!av.fenetre) t = 'Aucune fenêtre conseillée pour un Objectif de ce format, et aucun conflit : ' + mini + ', récupération de ' + j + ' finie avant l\'affûtage.';
     else if (av.niveau === 'conseillee') t = av.semaines + ' semaines avant ' + o + ', dans la fenêtre conseillée (' + av.fenetre.min + ' à ' + av.fenetre.max + '). Elle compte comme séance de qualité de sa semaine : ' + mini + ', récupération de ' + j + '.';
@@ -717,7 +790,7 @@
     }
     const w = phaseDe(ps, lundiDe(c.date));
     const place = !w ? 'hors préparation' : w.saison ? 'semaine ' + w.n + ' sur ' + w.saison.semaines.length + ' de la préparation de ' + nomSimple(w.saison.course)
-      : w.phase === 'recuperation' ? 'en Récupération après ' + nomSimple(w.apres) : 'en Entretien, avant la préparation de ' + nomSimple(w.vers.course);
+      : w.phase === 'recuperation' ? 'en Récupération après ' + nomSimple(w.apres) : 'en Entretien' + (w.vers ? ', avant la préparation de ' + nomSimple(w.vers.course) : '');
     const j = joursRecup(c);
     const recup = j ? ', ' + j + (j > 1 ? ' jours' : ' jour') + ' de récupération' : '';
     const reperes = role === 'preparatoire' ? '3 jours allégés avant' + recup : role === 'plaisir' ? 'repos la veille' + recup : '';
@@ -1056,6 +1129,7 @@
     const reps = reperesDuJour(ps, j);
     if (reps.some(r => r.type === 'repos')) out.push('c\'est la veille d\'une course Plaisir : repos conseillé');
     if (reps.some(r => r.type === 'recup') && se.intensite !== 'facile') out.push('c\'est un jour de récupération : séance facile seulement');
+    else if (reps.some(r => r.type === 'recup') && se.type === 'run' && lireLibelle(se.libelle).nom === 'Sortie longue') out.push('c\'est un jour de récupération : pas de sortie longue');
     if (se.type !== 'run' && se.type !== 'renfo') return out; // les règles de la semaine ne portent que sur la course et le renforcement
     const jour = (parse(j).getDay() + 6) % 7 + 1, liste = k => (Array.isArray(pr[k]) ? pr[k].map(Number) : []);
     if (se.type === 'run' && liste('jours_course').length && !liste('jours_course').includes(jour)) out.push('ce jour n\'est pas prévu pour courir (Mon profil)');
@@ -1457,5 +1531,5 @@
 
   window.mrtPreparation = { traits, lisere, reel, allure, deplacable, NOMS, NOM_RENFO, AUTRES, sansDistance, sansDenivele, avecIntensite, nomsDuType, lireLibelle, MOIS, JOURS, PHASES, NOM_PHASE, TYPES, INTENSITES, nombre, fenetre, croix, pied, titreFenetre, iso, parse, addDays, lundiDe, jourCourt, dateCourte, longue, courte, esc, famille, lienCourse,
     ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, sortieMin, DUREES, dureesDe, ENGAGEMENTS, engagementDe, regleEngagement, qualitesDe, borne, limiteDispo, estTrail, dureeEffort, V0_TRANCHE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, rubrique, brancher, ouvrirPreparer, REGLAGES,
-    fenetreConseillee, minimumDe, derniereCourue, texteAlerte, avisCourse, avisHtml, commentaireAvis, raisonAvis, sourcesHtml, suggestion, placeHtml, NIVEAUX };
+    fenetreConseillee, minimumDe, derniereCourue, recupEnCours, recupsDeSemaine, phraseRecup, phaseDuJour, texteAlerte, avisCourse, avisHtml, commentaireAvis, raisonAvis, sourcesHtml, suggestion, placeHtml, NIVEAUX };
 })();

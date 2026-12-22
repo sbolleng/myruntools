@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.50 · 22 décembre 2026 · [Retour au sommaire](README.md) · Attente commune (trois traits) dans le bandeau de MyRunTools et pendant « Construire mon plan ».
+Version 3.51 · 22 décembre 2026 · [Retour au sommaire](README.md) · Récupération : un jour par 3 km après une Préparatoire ou une Plaisir, sans sortie longue, la même consigne dans Mon plan et Mon calendrier (§ 3.3).
 
 ## 1. Rôle
 
@@ -72,8 +72,9 @@ Le rôle Objectif intermédiaire disparaît : les courses qui l'avaient passent 
 | Mini-affûtage d'une Préparatoire | Les 3 jours qui précèdent la course, allégés | [Roadman Cycling](https://roadmancycling.com/answers/planning-a-b-c-races), [Active.com](https://www.active.com/triathlon/articles/how-triathletes-taper-for-an-a-race?page=3) (2 à 3 jours ; 3 retenus) |
 | Place d'une Préparatoire | 3 à 6 semaines avant l'Objectif pour un marathon ou plus, 2 semaines au moins jusqu'au semi-marathon ; plus près, alerte (plus loin, c'est une course d'entraînement comme une autre) | [Marathon Handbook](https://marathonhandbook.com/tune-up-race/), [Laura Norris](https://lauranorrisrunning.com/tune-up-races/) |
 | Plaisir | Repos la veille | Choix du module (une course C se court sans affûtage) |
-| Récupération après une course | Un jour sans séance intense par mile couru (1,609 km), arrondi au jour le plus proche, pour tous les rôles | [Trainingplan.dev](https://www.trainingplan.dev/blog/posts/post-race-recovery), [Marathon Handbook](https://marathonhandbook.com/how-many-days-to-take-off-after-a-half-marathon/) |
-| Distance d'un trail | En **km-effort** : distance + D+ / 100 | Proposition du module, validée le 8 novembre 2026 (aucune règle publiée trouvée) |
+| Récupération après une Préparatoire ou une Plaisir | Un jour facile par 3 km de course, arrondi au jour le plus proche ; le D+ n'est pas compté | [Daniels](https://us.humankinetics.com/blogs/excerpt/sample-running-program-from-daniels-running-formula) (un jour facile par 3 km, après toute course) ; proche de [Laura Norris](https://lauranorrisrunning.com/tune-up-races/) (4 à 7 jours après un semi) et de [U-Trail](https://www2.u-trail.com/infos-entrainement-combien-de-jours-faut-il-couper-apres-un-trail/) (reprise normale 7 à 10 jours après un trail de 20 à 30 km). Lus par extraits de recherche |
+| Récupération après un Objectif | Un jour sans séance intense par mile de km-effort (1,609 km), arrondi au jour le plus proche | [Trainingplan.dev](https://www.trainingplan.dev/blog/posts/post-race-recovery), [Marathon Handbook](https://marathonhandbook.com/how-many-days-to-take-off-after-a-half-marathon/) |
+| Distance d'un trail | En **km-effort** : distance + D+ / 100 (récupération après un Objectif, comparaison de deux courses) | Proposition du module, validée le 8 novembre 2026 (aucune règle publiée trouvée) |
 | Espacement de deux Objectifs | 12 semaines au moins ; une à deux grandes courses par an (un à trois ultras) | [Coach Parry](https://blog.coachparry.com/how-many-marathons-should-you-run-in-a-year-the-truth/), [CTS Trainright](https://trainright.com/how-many-ultramarathons-should-your-race/) |
 | Hausse d'une séance (trajectoire, § 4.1) | Une séance ne dépasse pas de plus de 10 % la plus longue des 30 jours d'avant | [Frandsen, Nielsen et al., BJSM 2025](https://blogs.bmj.com/bjsm/?p=11751) (5 205 coureurs : risque de blessure accru au-delà ; la hausse d'une semaine à l'autre et le rapport charge aiguë / chronique prédisent mal) ; étude d'observation |
 | Plus longue sortie d'une préparation | 80 % de la distance de l'Objectif ; plafond de durée selon le format (§ 4.1) | Plans publiés de 30 km : 70 à 90 % de la distance, ou 2 h 30 à 3 h ([Runnea](https://www.runnea.co.uk/articles/running-training/trail-running-training-plan-kilometers-16098/), [TrainingPeaks](https://www.trainingpeaks.com/training-plans/running/trail/tp-576795/30k-trail-running-training-plan-competitive-28w-en), [U-Trail](https://www2.u-trail.com/entrainement-30km/)) ; 80 % retenu au milieu de la fourchette (validé le 28 nov. 2026) |
@@ -83,9 +84,11 @@ Seuls l'affûtage et la hausse d'une séance reposent sur des études scientifiq
 
 ### 3.3 Récupération
 
-- **Jours de récupération** = arrondi(km-effort ÷ 1,609). Exemples : un 10 km sur route (10,4 km-effort avec 40 m de D+) donne 6 jours ; un trail de 45 km et 2 100 m de D+ (66 km-effort) en donne 41.
+- **Après une Préparatoire ou une Plaisir** : arrondi(distance ÷ 3) jours, D+ non compté. Un 10 km : 3 jours ; un semi : 7 ; un trail de 28 km : 9 ; un marathon : 14 ; un trail de 45 km : 15 ; un ultra de 80 km : 27.
+- **Après un Objectif** : arrondi(km-effort ÷ 1,609) jours. Un trail de 45 km et 2 100 m de D+ (66 km-effort) : 41 jours. Si la préparation suivante commence avant, la récupération s'arrête la veille, sans descendre sous la règle des 3 km.
 - **Pendant la récupération** : séances faciles seulement (ni fractionné, ni allure course, ni sortie longue), quelle que soit la phase de la semaine.
-- **Après un Objectif** : la récupération sépare deux préparations ; ses semaines s'affichent en **Récupération**.
+- **Semaine de récupération** : quand la récupération couvre le **jour de la sortie longue** (Mon profil ; « Peu importe » : le dernier jour où l'on court ; sans profil : dimanche), la semaine passe en **Récupération** : pas de sortie longue ni de séance de qualité, volume de 70 % au plus de la dernière semaine de charge (celui d'un Allègement ; choix du module). Sinon elle garde sa phase, et les seuls jours concernés restent faciles. Exceptions : la semaine d'une course (la course tient lieu de sortie longue) et l'affûtage de fin de préparation, qui garde son nom.
+- **La même consigne partout** : Mon plan (bandeau, graphique, détail de la semaine), Mon calendrier (titre de la semaine, ligne de récupération, fond des jours) et l'IA lisent la même règle. Les séances déjà au calendrier ne bougent pas.
 
 ### 3.4 Alertes
 
@@ -141,8 +144,8 @@ La distance est celle de la course (les sources parlent en kilomètres réels, p
 
 - **Phases d'une préparation** : les règles du [Calendrier](module-calendrier-specification.md), § 5.1, appliquées à la préparation de l'Objectif : affûtage sur les 2 dernières semaines, allègement toutes les 4 semaines, le reste réparti entre base et développement. Les phases modifiées à la main restent possibles (« Régler les phases », sur l'Objectif).
 - **Saison raccourcie** (Objectifs trop proches) : elle garde son affûtage, puis le allègement, puis le développement ; la base est réduite en premier.
-- **Phases hors préparation** : **Récupération** (§ 3.3) et **Entretien** ; deux phases nouvelles, à côté de Base, Développement, Affûtage et Allègement. Récupération a sa couleur (fond, liseré, légende du Calendrier) ; Entretien n'en a pas : pas de fond au Calendrier, nommée seulement dans la frise et les semaines de la page. Après le dernier Objectif et sa récupération, plus de phase.
-- **Insertion des courses** : un mini-affûtage, un repos la veille ou une récupération ne changent pas la phase de la semaine ; ils s'appliquent aux jours concernés, et l'IA en tient compte (§ 6).
+- **Récupération** (§ 3.3, dans une préparation ou après) et **Entretien** (hors préparation) : deux phases à côté de Base, Développement, Affûtage et Allègement. Récupération a sa couleur (fond, liseré, légende du Calendrier) ; Entretien n'en a pas : pas de fond au Calendrier, nommée seulement dans la frise et les semaines de la page. Après le dernier Objectif et sa récupération, plus de phase.
+- **Insertion des courses** : un mini-affûtage ou un repos la veille ne changent pas la phase de la semaine, une récupération seulement quand elle couvre le jour de la sortie longue (§ 3.3) ; ils s'appliquent aux jours concernés, et l'IA en tient compte (§ 6).
 
 ### 4.1 Trajectoire du plan (28 novembre 2026)
 
@@ -506,7 +509,7 @@ Téléphone : même ordre ; la frise montre 4 semaines à la fois.
 | 29 | Exporter | Dernière ligne du menu des réglages (25) ; sur le site partagé, le menu ne contient qu'elle : le plan, de la semaine en cours à celle de l'Objectif, en page à imprimer ou en PDF ([Calendrier](module-calendrier-specification.md), § 4.6) ; seul bouton sur le site partagé |
 | 3 | Frise | Tout le plan, par semaine, de la semaine en cours (ou du début de la préparation, s'il est passé) à la fin de la dernière récupération : le lundi en **JJ/MM**, la course de la semaine (▲, par rôle ; une option en italique), la phase (fond de la phase) ; les semaines consécutives d'une même phase forment un seul bloc (un fond, le nom de la phase une fois), chaque semaine y gardant son lundi, sa course et son lien ; la semaine en cours cerclée d'Accent ; une case mène au Calendrier, sur sa semaine. La frise s'ouvre sur la semaine en cours ; « ‹ » et « › » font défiler de 4 semaines, seulement quand tout ne tient pas ; le nom de chaque course à la verticale, lu de bas en haut, entier (8 rem au plus), la case s'allongeant d'autant ; le nom de la phase dans une nuance foncée de sa couleur |
 | 9 | Bandeau de MyRunTools | Toujours ouvert, sous la frise : les alertes (§ 3.4), la **préparatoire conseillée** (16 : « Préparatoire conseillée : un trail de 21 à 30 km, sur un terrain proche, du … au …. Ajouter », tant que sa fenêtre n'est pas passée et qu'aucune Préparatoire conseillée n'y est ; « Ajouter » ouvre l'ajout, la fenêtre d'abord), la recommandation de l'IA (deux phrases au plus) ; pendant un travail de l'IA, la phrase et les trois traits de l'attente à sa droite : « MyRunTools prépare tes séances… », « …met à jour ton plan… (bloc 2 sur 5) » ou « …révise tes prochaines semaines… » ; un profil incomplet : « Pour que MyRunTools propose tes séances : Compléter mon profil ». Ni « Refaire », ni compteur, ni message « a changé » : le plan se met à jour seul (§ 6) |
-| 19, 20, 22 | Cette semaine | **Une seule ligne** (audit, lot 4a) : le libellé, le total fait sur prévu (« Aucune séance prévue » sinon), le lien « Calendrier › » à droite, vers la semaine en cours au Calendrier (`calendrier.html#semaines=…`). Mon plan est la page du plan, le Calendrier celle des séances : on y coche, ajoute et ouvre les séances ; les repères (Allégé, Repos, Récupération) y sont sur la ligne du jour |
+| 19, 20, 22 | Cette semaine | **Une seule ligne** (audit, lot 4a) : le libellé, le total fait sur prévu (« Aucune séance prévue » sinon), le lien « Calendrier › » à droite, vers la semaine en cours au Calendrier (`calendrier.html#semaines=…`). Mon plan est la page du plan, le Calendrier celle des séances : on y coche, ajoute et ouvre les séances ; les repères (Allégé, Repos) y sont sur la ligne du jour, la récupération sous le titre de la semaine |
 | 30 | Guide | Lien commun en bas de la page, « Comment MyRunTools construit ton plan », vers le Guide (`guide.html#saison`) ; absent du site partagé (le Guide demande une connexion). Il remplace le rond « i » (19 déc. 2026) |
 
 ### 5.1 bis Plan de page : comprendre son plan (audit, lot 6b, 19 décembre 2026, construit)
@@ -519,7 +522,8 @@ Téléphone : même ordre ; la frise montre 4 semaines à la fois.
     (31) SEMAINE 6 SUR 15
     (26) Avant : Trail des 2 Baies ›
     (35) ✎  (36) ⋯                                     (27) + Préparatoire
-(9) ┃ (32) Ta plus grosse sortie longue : 04:00:00, la semaine du 15 févr.
+(9) ┃ (41) Trail de la Vallée : récupération jusqu'au mar. 22 déc., séances faciles seulement.
+    ┃ (32) Ta plus grosse sortie longue : 04:00:00, la semaine du 15 févr.
     ┃      Tu es parti de 02:38:00.
     ┃      (les alertes et la préparatoire conseillée, s'il y en a)
 (3)  SORTIE LONGUE (37) i                          max. 04:00:00
@@ -539,9 +543,10 @@ Téléphone : même ordre ; toutes les semaines de la préparation tiennent dans
 | 1 | Carte de l'Objectif | Le nom (lien vers sa page) et le compte à rebours à droite ; dessous, la date, la distance et le D+ |
 | 31 | Place dans la préparation | « Semaine 6 sur 15 » (semaine en cours / semaines de la préparation) ; avant le début : « Début le lun. 4 janv. » |
 | 26, 27 | Courses de la préparation, + Préparatoire | Les courses inchangées (§ 5.1) ; « + Préparatoire » en bouton principal, comme « + Course » de Ma saison (seul bouton principal de la page) |
-| 9, 32 | Bandeau de MyRunTools | **La seule voix de la page.** En tête, le fil du plan en une phrase (32, tableau ci-dessous). Après une revue (§ 6), la phrase dit ce qui a changé et pourquoi. Dessous, la récupération d'un Objectif qui vient de finir (38 à 40), les alertes et la préparatoire conseillée |
-| 3, 33 | Graphique de la sortie longue | Remplace la frise : du début de la préparation à l'Objectif, une barre par semaine. Hauteur : la sortie longue de la trajectoire (prévue, en contour) et celle faite (en plein : la plus longue séance ou course faite de la semaine). Couleur : la phase. Repères : « aujourd'hui » (filet pointillé) et le jour J (▲, avec les courses de la saison) ; échelle en km à gauche, discrète |
-| 34 | Détail d'une semaine | Au toucher d'une barre (la semaine en cours d'office) : la phase et sa raison en une ligne (ci-dessous), la sortie longue prévue et faite, son D+ ; la semaine de l'Objectif : « Pas de sortie longue : c'est la semaine de ta course » ; lien « Voir la semaine › » vers Mon calendrier. **« Faite »** (ici et dans la barre) : semaine en cours, seulement quand une séance atteint 85 % de la sortie longue prévue ou qu'une course est courue ; semaine finie, la plus longue séance, ou « pas faite » |
+| 9, 32 | Bandeau de MyRunTools | **La seule voix de la page.** En tête, la récupération en cours (41), puis le fil du plan en une phrase (32, tableau ci-dessous). Après une revue (§ 6), la phrase dit ce qui a changé et pourquoi. Dessous, les alertes et la préparatoire conseillée |
+| 41 | Récupération en cours | Du lendemain d'une course à la fin de sa récupération, quel que soit son rôle : « Trail de la Vallée : récupération jusqu'au mar. 22 déc., séances faciles seulement. » (le nom mène à la course) ; après un Objectif sans résultat : « … · Saisir ton résultat » |
+| 3, 33 | Graphique de la sortie longue | Remplace la frise : du début de la préparation à l'Objectif, une barre par semaine. Hauteur : la sortie longue de la trajectoire (prévue, en contour) et celle faite (en plein : la plus longue séance ou course faite de la semaine). Couleur : la phase ; une semaine de récupération n'a pas de barre prévue. Repères : « aujourd'hui » (filet pointillé) et le jour J (▲, avec les courses de la saison) ; échelle en km à gauche, discrète |
+| 34 | Détail d'une semaine | Au toucher d'une barre (la semaine en cours d'office) : la phase et sa raison en une ligne (ci-dessous), la sortie longue prévue et faite, son D+ ; la semaine de l'Objectif : « Pas de sortie longue : c'est la semaine de ta course » ; une semaine touchée par une récupération : « Récupération jusqu'au mar. 22 déc. : séances faciles seulement. », et « Pas de sortie longue » si elle la prend toute (§ 3.3) ; lien « Voir la semaine › » vers Mon calendrier. **« Faite »** (ici et dans la barre) : semaine en cours, seulement quand une séance atteint 85 % de la sortie longue prévue ou qu'une course est courue ; semaine finie, la plus longue séance, ou « pas faite » |
 | 37 | Légende | Petit « i » à côté du titre du graphique : il ouvre et referme une ligne avec la couleur de chaque phase, ▲ Course et « max. : la plus longue du graphique » ; à droite, « max. 04:00:00 » |
 | 35 | Régler les phases | Rond ✎ : la fenêtre « Régler les phases » (§ 5.3), ex-« Personnaliser » du menu 25 |
 | 36 | Autres actions | Rond ⋯ : un petit menu, « Changer d'Objectif » et « Exporter » (29) ; sur le site partagé, Exporter seul |
@@ -573,7 +578,7 @@ Téléphone : même ordre ; toutes les semaines de la préparation tiennent dans
 
 - (38) Bouton principal, qui ouvre la fiche du résultat ; le résultat saisi, le temps (ou « DNF ») prend sa place.
 - (40) Le parcours (§ 5.0) ; fermé sans choisir, il ramène à la course. Récupération finie : la page est le parcours.
-- **La suite est déjà choisie** (autre Objectif confirmé, ou Me maintenir en forme) : la page est celle de la suite, et une ligne du bandeau rappelle « Trail des Gorges : récupération jusqu'au sam. 17 avr. · Saisir ton résultat ».
+- **La suite est déjà choisie** (autre Objectif confirmé, ou Me maintenir en forme) : la page est celle de la suite, et la ligne 41 du bandeau rappelle « Trail des Gorges : récupération jusqu'au sam. 17 avr. · Saisir ton résultat ».
 - Site partagé : ni bouton ni lien.
 
 **Raison de chaque phase** :
@@ -584,10 +589,11 @@ Téléphone : même ordre ; toutes les semaines de la préparation tiennent dans
 | Développement | Les séances dures arrivent : une à deux fois par semaine, en côtes. (« en côtes » pour un trail seulement) |
 | Allègement | On souffle pour assimiler : environ 30 % de moins que la semaine d'avant |
 | Affûtage | Moins de kilomètres, le même rythme : on arrive frais le jour J |
+| Récupération | Récupération jusqu'au mar. 22 déc. : séances faciles seulement |
 
 **Retirés** : 25 (menu « Réglages du plan » ; « Mon profil » y faisait doublon avec la pastille), 19 et 20 (la ligne « Cette semaine » : c'est le rôle de Mon calendrier ; seul le lien 22 reste), la frise par colonnes de même hauteur (3, devenue le graphique).
 
-**Tranché le 19 décembre 2026** : le graphique s'arrête au jour J (pas de semaines de récupération) ; une préparation très longue garde toutes ses semaines, en barres plus fines. Textes des phases validés.
+**Tranché le 19 décembre 2026** : le graphique s'arrête au jour J (pas de semaines de récupération après l'Objectif) ; une préparation très longue garde toutes ses semaines, en barres plus fines. Textes des phases validés.
 
 **Ajout d'une préparatoire (27)**, dans la page, comme le parcours (barre, progression, croix) :
 
@@ -665,7 +671,7 @@ Toute fenêtre ou feuille du module (profil, et les suivantes) reprend la feuill
 La rubrique Préparation de la page d'une course ([Objectif](module-objectif-specification.md), § 3.4, C24) et le bloc Préparation de sa fiche (F39 à F42) montrent sa **place dans la saison**, en lecture, au lieu d'un plan propre à la course :
 
 - **Objectif** : « Objectif · préparation de 16 semaines, du lun. 16 nov. 2026 au dim. 7 mars 2027 » (« (raccourcie) » si elle l'est), puis la frise des phases de sa saison ; sans durée de format : « Objectif · pas encore de plan : ce format n'a pas de durée de préparation par défaut. » (une durée se choisit dans Mon plan, rond 17).
-- **Préparatoire, Plaisir** : une ligne, « Préparatoire · semaine 9 sur 16 de la préparation de Gorges · 3 jours allégés avant, 19 jours de récupération » (hors saison : « en Entretien, avant la saison de … » ou « en Récupération après … » ; Plaisir : « repos la veille ») ; puis l'avis (§ 3.5) ; une option : « (option) », jugée comme si elle était confirmée.
+- **Préparatoire, Plaisir** : une ligne, « Préparatoire · semaine 9 sur 16 de la préparation de Gorges · 3 jours allégés avant, 8 jours de récupération » (hors saison : « en Entretien, avant la saison de … » ou « en Récupération après … » ; Plaisir : « repos la veille ») ; puis l'avis (§ 3.5) ; une option : « (option) », jugée comme si elle était confirmée.
 - Puis le lien d'action **« Voir dans Mon plan → »** (`preparation.html#courses`), absent en lecture seule ; la mention de la date approximative reste. Plus de semaines ni de séances dans la rubrique : elles sont dans Mon plan et le Calendrier.
 - Dans la fiche, la place se recalcule à chaque changement de date, de format, de distance, de D+, de statut ou de rôle ; dessous : « Les phases se règlent dans Mon plan, une fois la course enregistrée. ».
 
@@ -835,7 +841,7 @@ Trois zones titrées (Ressenti, Réalisé, Commentaire), en cartes, comme la fen
   - dates dans le bloc (une date hors du bloc dont le jour et le mois ne tombent que sur un seul jour du bloc y est d'abord ramenée : faute d'année de l'IA, « 2012-12-31 » pour « 2026-12-31 »), type connu, libellé de 1 à 100 caractères, durée de 1 à 1 440 minutes ;
   - une course seulement un jour possible pour courir, un renforcement seulement un jour possible pour le renforcement ; pas plus de sorties ni de renforcements par semaine que prévu ; aucune séance un jour de course ni la veille d'une Plaisir (repos) ;
   - durées maximales respectées (séance, semaine) ;
-  - séances faciles seulement pendant une récupération ;
+  - séances faciles seulement pendant une récupération, et aucune « Sortie longue » ;
   - volume des semaines d'affûtage entre 40 et 59 % de la référence fixe de la trajectoire (§ 4.1 : moyenne des 3 semaines qui précèdent l'affûtage), et non plus des 3 semaines d'avant chacune ;
   - trajectoire (§ 4.1, 28 novembre 2026), comparée en distance : volume de la semaine à ± 10 % du visé ; sortie longue à − 15 % / + 5 % de la visée, sauf si son plafond de durée est atteint ; jamais plus de 110 % de la plus longue séance des 30 jours d'avant (séances qui restent, proposition, courses, et SL₀ de la trajectoire ; pas les séances de l'IA du bloc, qui vont être remplacées) ; D+ de la sortie longue au moins 80 % du visé ;
   - au moins une séance d'intensité modérée ou intense par semaine de base, de développement, d'affûtage et d'entretien en maintien ;
@@ -919,7 +925,7 @@ Irréversible : l'effort, les sensations, le réalisé et les analyses de l'IA p
 ## 9. Questions ouvertes
 
 - [x] **Construction des séances et maintien** (§ 2.1, § 4.2, validé le 20 décembre 2026) : les sorties longues visées du maintien (10, 16, 24 km) et leurs plafonds ; le plancher de volume à 70 % de V₀ ; les doses de départ et la progression ; le plancher de 15 min de seuil et 8 min de VMA ; aucun nouveau type de séance (allure de course en détail du libellé, « tempo » = Seuil) ; l'écran Ton but en route seulement. Sources à relire sur les pages entières.
-- [ ] **Calendrier et maintien** : le Calendrier ne lit pas Mon profil ; les semaines d'Allègement du maintien n'y ont pas de fond (l'Entretien n'en a pas).
+- [x] **Calendrier et maintien** (22 décembre 2026) : le Calendrier lit Mon profil (jour de la sortie longue, maintien) ; les semaines d'Allègement et de récupération du maintien y ont leur fond, l'Entretien n'en a pas.
 - [x] **Rôles** : trois rôles, Objectif, Préparatoire et Plaisir ; l'intermédiaire passe en Objectif ; Plaisir compte pour la récupération et les alertes (retenu le 8 novembre 2026).
 - [x] **Plusieurs Objectifs** : une préparation par Objectif ; alerte sous 12 semaines d'écart (retenu le 8 novembre 2026).
 - [x] **Valeurs des règles** : sources publiées (§ 3.2) ; km-effort pour le trail (retenu le 8 novembre 2026).
@@ -963,10 +969,10 @@ Résultats attendus, trame :
 
 - Deux préparations : vers le Trail des Gorges (16 semaines, du lun. 16 nov. 2026 au dim. 7 mars 2027 ; phases du [Calendrier](module-calendrier-specification.md), § 10, plan du Trail des Gorges), puis vers le Trail des Crêtes (16 semaines, du lun. 10 mai au sam. 28 août 2027 ; affûtage les semaines du 16 et du 23 août).
 - Avant la première préparation : Entretien (semaines du 19 octobre au 9 novembre). Après le Trail des Gorges : Récupération jusqu'au sam. 17 avril 2027 (66 km-effort, 41 jours), puis Entretien jusqu'au dim. 9 mai.
-- Trail du Lac (Préparatoire) : jours allégés du jeu. 12 au sam. 14 novembre ; récupération de 19 jours (30,5 km-effort), jusqu'au ven. 4 décembre.
-- Corrida de Noël (Plaisir) : repos le sam. 12 décembre ; récupération de 6 jours, jusqu'au sam. 19 décembre ; la phase de ses semaines ne change pas.
+- Trail du Lac (Préparatoire) : jours allégés du jeu. 12 au sam. 14 novembre ; récupération de 8 jours (24 km), jusqu'au lun. 23 novembre : la semaine du 16 novembre, première de la préparation, est en Récupération (sans sortie longue) ; celle du 23, en Base, a la sortie longue.
+- Corrida de Noël (Plaisir) : repos le sam. 12 décembre ; récupération de 3 jours, jusqu'au mer. 16 décembre ; la phase de ses semaines ne change pas.
 - 25 semaines entre les deux Objectifs : pas d'alerte. Options (Cimes, Plateau) en pointillé, sans règle.
-- Ultra du Plateau confirmé : 83 km-effort, récupération de 52 jours, jusqu'au mar. 17 août 2027 ; alerte « Récupération dans un affûtage » (affûtage du Trail des Crêtes dès le lun. 16 août) ; pas d'alerte « Préparatoire trop proche » (9 semaines avant).
+- Ultra du Plateau confirmé et reculé au sam. 31 juillet 2027 : 55 km, récupération de 18 jours, jusqu'au mer. 18 août ; alerte « Récupération dans un affûtage » (affûtage du Trail des Crêtes dès le lun. 16 août) ; pas d'alerte « Préparatoire trop proche » (4 semaines avant). À sa date (26 juin), aucune alerte.
 - Trail des Cimes confirmé et avancé au sam. 14 août 2027 : alertes « Préparatoire trop proche » (14 jours avant un ultra-trail) et « Récupération dans un affûtage ».
 - Trail des Crêtes avancé au dim. 2 mai 2027 : alerte « Objectifs trop proches » (8 semaines) avec la suggestion de passer l'un en Préparatoire ; la seconde saison commence le lun. 8 mars, raccourcie.
 - Calendrier : le mardi 20 octobre sans fond (Entretien) ; le lun. 30 novembre en Base (préparation du Trail des Gorges), plus en affûtage de la Corrida de Noël.
@@ -994,7 +1000,7 @@ Résultats attendus, trajectoire (§ 4.1, § 4.3), préparation du Trail des Gor
 Résultats attendus, vue d'ensemble (§ 5.1, depuis le 19 nov. 2026 ; ils remplacent ceux de la page d'avant ci-dessous, gardés pour les règles) :
 
 - Carte : « Trail des Gorges », « dim. 7 mars 2027 · 45 km · 2 100 m D+ », « 137 j », les boutons Mon profil, Changer d'Objectif, Personnaliser ; sur le site partagé, sans boutons ni « + ».
-- Frise : du lun. 19 oct. 2026 au lun. 25 oct. 2027, la semaine du 19 octobre cerclée ; Entretien jusqu'au 9 novembre, Base dès le 16 novembre, Récupération du 8 mars au 12 avril, saison du Trail des Crêtes dès le 10 mai ; ▲ Trail du Lac dans la semaine du 9 novembre ; un bloc par suite de semaines de même phase (Entretien du 19 octobre au 9 novembre : un bloc, « Entretien » écrit une fois) ; « 1er févr. », « 1er mars » ; seule la flèche « › » au départ, puis les deux ; une case mène à `calendrier.html#semaines=` sa semaine. Au 30 novembre : la frise part du 16 novembre.
+- Frise : du lun. 19 oct. 2026 au lun. 25 oct. 2027, la semaine du 19 octobre cerclée ; Entretien jusqu'au 9 novembre, Récupération la semaine du 16 novembre, Base dès le 23, Récupération du 8 mars au 12 avril, saison du Trail des Crêtes dès le 10 mai ; ▲ Trail du Lac dans la semaine du 9 novembre ; un bloc par suite de semaines de même phase (Entretien du 19 octobre au 9 novembre : un bloc, « Entretien » écrit une fois) ; « 1er févr. », « 1er mars » ; seule la flèche « › » au départ, puis les deux ; une case mène à `calendrier.html#semaines=` sa semaine. Au 30 novembre : la frise part du 16 novembre.
 - Ni état du profil, ni « En cours »/« Tout », ni plein écran, ni historique, ni courses du plan, ni « Proposer les séances ».
 - Trail des Gorges en 8 semaines : « Plan court : 8 semaines (12 au minimum) ».
 - IA : à l'arrivée sans proposition, 12 séances écrites d'office, propositions acceptées (5 blocs jusqu'à l'Objectif) ; recommandation de trois phrases : deux montrées, sans « Refaire » ; au retour, pas de nouvel appel ; saison changée : le plan est refait d'office (5 appels hors plafond), la séance de l'IA non faite est remplacée, la saisie et la faite restent ; une proposition en attente d'avant s'écrit sans appel ; plafond atteint : rien d'office ; profil incomplet : « Compléter mon profil », aucun appel ; un commentaire : réadaptation écrite d'office, « Commentaire pris en compte : MyRunTools a réadapté tes séances. » dans le Calendrier.
@@ -1007,17 +1013,18 @@ Résultats attendus, page et profil :
 - Après le Trail des Gorges (Trail des Crêtes en option) : 8 mars, « Course courue », « Saisir ton résultat », récupération jusqu'au sam. 17 avr. ; résultat de 07:12:40, affiché ; 18 avril, le parcours. Trail des Crêtes confirmé : la page passe à lui, la récupération dans le bandeau.
 - Mercredi de la semaine 1, sortie longue prévue de 02:10:00 : un footing de 50 min ou de 1 h 50 n'est pas « faite », 1 h 51 l'est.
 - Préparatoire de 55 km et 2 100 m avant le Trail des Gorges : « est plus dure que » ; de 50 km (8 % de plus) : pas d'alerte.
-- Au 30 novembre, au Calendrier : « Récupération » sur la ligne du ven. 4 décembre (pas le 5) ; place de la semaine « Semaine 3 sur 16 · Base ».
+- Récupération, une seule consigne (§ 3.3), au 17 novembre : bandeau « Trail du Lac : récupération jusqu'au lun. 23 nov., séances faciles seulement. » ; semaine 1 en Récupération, « Pas de sortie longue », dans Mon plan comme dans Mon calendrier ; jour de sortie longue lundi : la semaine 2 aussi. Deux Objectifs, le premier (45 km, 2 100 m D+) le 6 décembre : récupération jusqu'au 16 janvier sans suite ; jusqu'au 27 décembre si la préparation suivante commence le 28 ; jusqu'au 21 (15 jours) si elle commence le 7. « Sortie longue » de l'IA refusée le 22 novembre, acceptée le 24.
+- Au 30 novembre, au Calendrier : plus aucune récupération ; place de la semaine « Semaine 3 sur 16 · Base ».
 - Calendrier, mars 2027 : affûtage le 2 mars, Récupération le 9, d'une autre couleur.
 - Sans Objectif à venir : le message, pas de frise. Site partagé en lecture seule : la saison s'affiche, sans « + ».
 Résultats attendus, un seul plan (§ 3.5 et 5.4) :
 
-- Courses du plan, dans l'ordre : Trail du Lac (Possible : 16 semaines avant Trail des Gorges, conseillé 4 à 6), Corrida de Noël (Possible), Trail des Gorges (Objectif, rond « Régler les phases »), Trail des Cimes (Possible, 12 semaines avant Trail des Crêtes, conseillé 4 à 8), Ultra du Plateau (Déconseillée : récupération jusqu'au mar. 17 août 2027, sur l'affûtage de Trail des Crêtes ; sources Trainingplan.dev et Bosquet ; pas de « Passer en Plaisir »), Trail de la Forêt (Conseillée : 8 semaines avant Trail des Crêtes), Trail des Crêtes (Objectif) ; ordre de la page : le bloc, les courses du plan, la préparatoire conseillée.
+- Courses du plan, dans l'ordre : Trail du Lac (Possible : 16 semaines avant Trail des Gorges, conseillé 4 à 6), Corrida de Noël (Possible), Trail des Gorges (Objectif, rond « Régler les phases »), Trail des Cimes (Possible, 12 semaines avant Trail des Crêtes, conseillé 4 à 8), Ultra du Plateau (Possible ; reculé au 31 juillet, Déconseillée : récupération jusqu'au mer. 18 août 2027, sur l'affûtage de Trail des Crêtes ; sources Daniels et Bosquet ; pas de « Passer en Plaisir »), Trail de la Forêt (Conseillée : 8 semaines avant Trail des Crêtes), Trail des Crêtes (Objectif) ; ordre de la page : le bloc, les courses du plan, la préparatoire conseillée.
 - Préparatoire conseillée : « avant Trail des Gorges : un trail de 21 à 30 km, sur un terrain proche, du dim. 24 janv. 2027 au dim. 7 févr. 2027. », sources Marathon Handbook et Laura Norris, aucune course repérée, « + Course » (fiche : Confirmée, Préparatoire ; « + Course » sur téléphone).
 - Une course repérée le dim. 31 janvier 2027 : proposée avec « Confirmer » ; confirmée, elle passe Préparatoire et Conseillée (« 5 semaines avant Trail des Gorges : dans la fenêtre conseillée (4 à 6 semaines) ») ; la préparatoire conseillée disparaît.
 - La Corrida de Noël en Préparatoire le lun. 15 février 2027 : Déconseillée (« à 20 jours de Trail des Gorges (3 semaines conseillées) »), « Passer en Plaisir » ; après confirmation : rôle Plaisir écrit, Possible.
 - Rond « Régler les phases » sur la frise (Trail des Gorges) et sur chaque Objectif des courses du plan, jamais sur une autre course ; 20 semaines et une semaine en Base : durée écrite sur l'Objectif, seule la semaine modifiée rangée ; « Revenir aux règles générales » : plus rien de rangé.
-- Page du Trail des Gorges : « Objectif · préparation de 16 semaines, du lun. 16 nov. 2026 au dim. 7 mars 2027 », la frise de sa préparation, « Voir dans Mon plan → » ; ni semaines ni réglage. Trail du Lac : « Préparatoire · en Entretien, avant la saison de Trail des Gorges · 3 jours allégés avant, 19 jours de récupération », Possible. Corrida de Noël : « Plaisir · semaine 4 sur 16 de la saison de Trail des Gorges · repos la veille, 6 jours de récupération ». Trail des Cimes : « Préparatoire (option) · semaine 3 sur 16 de la saison de Trail des Crêtes · 3 jours allégés avant, 42 jours de récupération ». Format sans durée : « pas encore de plan » ; 10 semaines choisies dans Mon plan : saison de 10 semaines.
+- Page du Trail des Gorges : « Objectif · préparation de 16 semaines, du lun. 16 nov. 2026 au dim. 7 mars 2027 », la frise de sa préparation, « Voir dans Mon plan → » ; ni semaines ni réglage. Trail du Lac : « Préparatoire · en Entretien, avant la saison de Trail des Gorges · 3 jours allégés avant, 8 jours de récupération », Possible. Corrida de Noël : « Plaisir · semaine 4 sur 16 de la saison de Trail des Gorges · repos la veille, 3 jours de récupération ». Trail des Cimes : « Préparatoire (option) · semaine 3 sur 16 de la saison de Trail des Crêtes · 3 jours allégés avant, 14 jours de récupération ». Format sans durée : « pas encore de plan » ; 10 semaines choisies dans Mon plan : saison de 10 semaines.
 - Fiche d'une course neuve (Trail, Trail court, sam. 12 juin 2027) : « Préparatoire · semaine 5 sur 16 de la préparation de Trail des Crêtes · 3 jours allégés avant ».
 - Onglet, titre de page et lien d'En un coup d'œil : « Mon plan ».
 

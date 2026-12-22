@@ -66,8 +66,8 @@ module.exports = {
       const { p, ctx } = await ouvrir(nav, 'calendrier.html#annee', w, db, { 'mrt-calendrier-phases': '1' }, PARIS);
       const r = await lire(p);
       pb.push(
-        egal([true, 136, 0, [null, null, null, 'ph-base', 'ph-developpement']], [r.plan, r.nbPhases, r.barres, [r.p1, r.p12, r.p20, r.p0116, r.p0208]],
-          nom + ', bouton « Plan » enfoncé (retenu sur l\'appareil) : le fond de phase du plan de saison (Entretien sans fond jusqu\'au 15 novembre, saison du Trail des Gorges dès le 16), pas de barres'),
+        egal([true, 143, 0, [null, null, null, 'ph-recuperation', 'ph-developpement']], [r.plan, r.nbPhases, r.barres, [r.p1, r.p12, r.p20, r.p0116, r.p0208]],
+          nom + ', bouton « Plan » enfoncé (retenu sur l\'appareil) : le fond de phase du plan de saison (Entretien sans fond jusqu\'au 15 novembre, saison du Trail des Gorges dès le 16, d\'abord les 8 jours de récupération du Trail du Lac ; les 7 jours du semi du 4 octobre), pas de barres'),
         egal([['3px', 'rgb(143, 168, 201)'], ['3px', 'rgb(230, 184, 77)'], ['3px', 'rgb(180, 142, 240)'], 'rgb(217, 88, 42)', true],
           [r.l12, r.l20, r.lGorges, r.gorges, r.titre20.endsWith('aujourd\'hui · Course à pied 8×400 m · Renforcement Gainage 20 min')], nom + ', liseré de 3 px de la couleur pleine de la phase (deload le 8 décembre, développement le 12 janvier, affûtage le 7 mars), une course garde sa couleur, infobulle : les séances (Entretien : pas de phase)'),
         egal(LEGENDE.concat([['Phases', 'Base', 'Développement', 'Affûtage', 'Allègement', 'Récupération', 'Entretien']]), r.legende, nom + ', légende des phases, Récupération et Entretien comprises'),
@@ -109,7 +109,7 @@ module.exports = {
     durees.courses.find(c => c.course === 'Corrida de Noël').format = 'tri_s';
     ({ p, ctx } = await ouvrir(nav, 'calendrier.html#annee', 1200, durees, { 'mrt-calendrier-phases': '1' }, PARIS));
     r = await lire(p);
-    pb.push(egal(['ph-base', 'ph-base', 'ph-base', 'ph-deload'], await p.evaluate(() => ['2026-11-23', '2026-12-01', '2026-12-14', '2027-01-04'].map(j => (document.querySelector('.cal-a-j[data-jour="' + j + '"]').className.match(/ph-\w+/) || [null])[0])),
+    pb.push(egal(['ph-base', 'ph-base', 'ph-base', 'ph-deload'], await p.evaluate(() => ['2026-11-24', '2026-12-01', '2026-12-17', '2027-01-04'].map(j => (document.querySelector('.cal-a-j[data-jour="' + j + '"]').className.match(/ph-\w+/) || [null])[0])),
       'Trail des Gorges à 20 semaines (début le 19 octobre : base jusqu\'en décembre, deload semaine 12) ; Corrida de Noël sans durée : plus de plan, le 1er décembre n\'est plus en affûtage'));
     await ctx.close();
     return pb;
@@ -497,7 +497,7 @@ module.exports = {
     d.courses = d.courses.filter(c => c.id !== id(3));
     ({ p, ctx } = await ouvrir(nav, 'calendrier.html', 1200, d, { 'mrt-calendrier-phases': '1' }, { fuseau: 'Europe/Paris', maintenant: new Date('2026-12-14T10:00:00+01:00') }));
     r = await lire(p);
-    pb.push(egal(['Semaine du 14 au 20 déc.', []], [r.semaines[0], r.phases.filter(x => x[0] >= '2026-12-14' && x[0] <= '2026-12-20')], 'semaine sans prépa en cours : pas de fond de phase'));
+    pb.push(egal(['Semaine du 14 au 20 déc.', ['14', '15', '16'].map(j => ['2026-12-' + j, 'ph-recuperation'])], [r.semaines[0], r.phases.filter(x => x[0] >= '2026-12-14' && x[0] <= '2026-12-20')], 'semaine sans prépa en cours : pas de fond de phase, sauf les 3 jours de récupération de la Corrida (10 km)'));
     await ctx.close();
     // Lecture seule
     const autre = '00000000-0000-0000-0000-00000000000b';
@@ -550,20 +550,21 @@ module.exports = {
     await ctx.close();
     // Une Préparatoire avant la saison, une Plaisir dans la saison, une option (jugée comme si elle était confirmée).
     ({ p, ctx } = await ouvertePrep(copie(), id(1)));
-    pb.push(egal({ ligne: 'Préparatoire · en Entretien, avant la préparation de Trail des Gorges · 3 jours allégés avant, 19 jours de récupération', avis: 'Possible', raison: '16 semaines avant Trail des Gorges (conseillé : 4 à 6 semaines)',
+    pb.push(egal({ ligne: 'Préparatoire · en Entretien, avant la préparation de Trail des Gorges · 3 jours allégés avant, 8 jours de récupération', avis: 'Possible', raison: '16 semaines avant Trail des Gorges (conseillé : 4 à 6 semaines)',
       sources: 'Sources : Marathon Handbook, Laura Norris', lien: ['Voir dans Mon plan preparation.html'], reglage: 0, semaines: 0 }, await place(p), 'Trail du Lac : Préparatoire hors fenêtre, Possible, avec ses sources'));
     await ctx.close();
     ({ p, ctx } = await ouvertePrep(copie(), id(2)));
-    pb.push(egal(['Plaisir · semaine 4 sur 16 de la préparation de Trail des Gorges · repos la veille, 6 jours de récupération', 'Possible', 'Sans affûtage ; récupération finie avant l\'affûtage de Trail des Gorges'],
+    pb.push(egal(['Plaisir · semaine 4 sur 16 de la préparation de Trail des Gorges · repos la veille, 3 jours de récupération', 'Possible', 'Sans affûtage ; récupération finie avant l\'affûtage de Trail des Gorges'],
       Object.values(await place(p)).slice(0, 3), 'Corrida de Noël : Plaisir dans la saison, Possible'));
     await ctx.close();
     ({ p, ctx } = await ouvertePrep(copie(), id(4)));
-    pb.push(egal(['Préparatoire (option) · semaine 3 sur 16 de la préparation de Trail des Crêtes · 3 jours allégés avant, 42 jours de récupération', 'Possible', '12 semaines avant Trail des Crêtes (conseillé : 4 à 8 semaines)'],
+    pb.push(egal(['Préparatoire (option) · semaine 3 sur 16 de la préparation de Trail des Crêtes · 3 jours allégés avant, 14 jours de récupération', 'Possible', '12 semaines avant Trail des Crêtes (conseillé : 4 à 8 semaines)'],
       Object.values(await place(p)).slice(0, 3), 'Trail des Cimes (option) : jugée comme si elle était confirmée'));
     await ctx.close();
-    ({ p, ctx } = await ouvertePrep(copie(), id(5)));
-    pb.push(egal(['Déconseillée', 'Ultra du Plateau : récupération jusqu\'au mar. 17 août 2027, sur l\'affûtage de Trail des Crêtes', 'Sources : Trainingplan.dev, Bosquet, 2007'],
-      Object.values(await place(p)).slice(1, 4), 'Ultra du Plateau (option) : Déconseillée, l\'alerte et ses sources'));
+    d = copie(); d.courses.find(c => c.id === id(5)).date = '2027-07-31';
+    ({ p, ctx } = await ouvertePrep(d, id(5)));
+    pb.push(egal(['Déconseillée', 'Ultra du Plateau : récupération jusqu\'au mer. 18 août 2027, sur l\'affûtage de Trail des Crêtes', 'Sources : Daniels, Bosquet, 2007'],
+      Object.values(await place(p)).slice(1, 4), 'Ultra du Plateau (option), au 31 juillet : Déconseillée, l\'alerte et ses sources'));
     await ctx.close();
     ({ p, ctx } = await ouvrir(nav, 'course.html?id=' + GORGES, 1200, copie(), {}, PARIS));
     pb.push(egal(0, await p.evaluate(() => window.scrollY), 'sans #preparation : pas de défilement'));

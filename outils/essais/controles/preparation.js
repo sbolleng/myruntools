@@ -43,10 +43,10 @@ module.exports = {
           nom + ', carte de l\'Objectif : nom, date, distance et D+, compteur 137 j, début de la préparation ; ✎ Régler les phases, ⋯ Changer d\'Objectif et Exporter'),
         egal('Ta plus grosse sortie longue : 04:00:00, la semaine du 15 févr. Tu pars de 02:38:00.', r.fil, nom + ', bandeau : le fil du plan en une phrase, tiré de la trajectoire'),
         egal(['2026-11-16', '2027-03-01', 16], r.semaines, nom + ', graphique : une barre par semaine de la préparation, du 16 novembre à la semaine du jour J'),
-        egal(['ph-entretien', 'ph-base', 'ph-base', 'ph-recuperation', 'ph-recuperation', 'ph-entretien', 'ph-entretien', 'ph-base', 'ph-affutage', 'ph-recuperation'], r.phases,
-          nom + ', phases : Entretien avant la saison, saison du Trail des Gorges dès le 16 novembre, Récupération jusqu\'au 17 avril, Entretien, saison du Trail des Crêtes dès le 10 mai, affûtage dès le 16 août'),
+        egal(['ph-entretien', 'ph-recuperation', 'ph-base', 'ph-recuperation', 'ph-recuperation', 'ph-entretien', 'ph-entretien', 'ph-base', 'ph-affutage', 'ph-recuperation'], r.phases,
+          nom + ', phases : Entretien avant la saison, saison du Trail des Gorges dès le 16 novembre (d\'abord la récupération du Trail du Lac), Récupération jusqu\'au 17 avril, Entretien, saison du Trail des Crêtes dès le 10 mai, affûtage dès le 16 août'),
         egal(['2026-11-30 r-preparatoire', '2026-12-07 r-plaisir', '2027-03-01 r-objectif'], r.marques, nom + ', graphique : les courses de la préparation sous leur semaine, par rôle'),
-        egal(['Semaine 1 · du 16 nov. · Base', 'L\'endurance d\'abord : du volume facile et une séance courte d\'intensité modérée.', 'Sortie longue : prévue 02:45:00 (environ 17,5 km, 450 m D+)'], [r.detail, r.raison, r.sl], nom + ', détail de la première semaine (avant le début) : phase, raison, sortie longue prévue'),
+        egal(['Semaine 1 · du 16 nov. · Récupération', 'Récupération jusqu\'au lun. 23 nov. : séances faciles seulement.', 'Pas de sortie longue'], [r.detail, r.raison, r.sl], nom + ', détail de la première semaine (avant le début) : la récupération du Trail du Lac, sa consigne, pas de sortie longue'),
         egal([['Alertes (0)'], 0, ['ps-objectif', 'ps-bandeau', 'ps-graphe', 'ps-detail', 'ps-guide-bas']], [r.alertes, r.retires, r.ordre], nom + ', pas d\'alerte ; plus de frise par colonnes, de « Cette semaine », de « Mon profil » ni de lien « Mon calendrier » en double ; l\'ordre de la page'),
         egal(false, r.debordement, nom + ', débordement horizontal'),
         egal([], erreurs, nom + ', erreurs JavaScript'));
@@ -73,21 +73,21 @@ module.exports = {
     r = await lire(p);
     const cal = await ouvrir(nav, 'calendrier.html', 1200, copie(), {}, { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-30T10:00:00+01:00') });
     await cal.p.waitForSelector('.cal-s-ligne'); r.reperes = (await lire(cal.p)).reperes; await cal.ctx.close();
-    pb.push(egal([true, false, '2026-11-30', '2026-11-16', 'Semaine 3 sur 16', true], [r.reperes.includes('2026-12-04 Récupération'), r.reperes.includes('2026-12-05 Récupération'), r.courante, r.semaines[0], r.place, / Tu es parti de /.test(r.fil)],
-      'au 30 novembre : récupération du Trail du Lac jusqu\'au 4 décembre ; le graphique part du début de la préparation, la semaine en cours repérée, « Semaine 3 sur 16 », « Tu es parti de »'));
+    pb.push(egal([0, '2026-11-30', '2026-11-16', 'Semaine 3 sur 16', true], [r.reperes.filter(x => /Récupération/.test(x)).length, r.courante, r.semaines[0], r.place, / Tu es parti de /.test(r.fil)],
+      'au 30 novembre : plus de « Récupération » dans les lignes des jours ; le graphique part du début de la préparation, la semaine en cours repérée, « Semaine 3 sur 16 », « Tu es parti de »'));
     await ctx.close();
     // Alertes, dans le bandeau de MyRunTools.
-    ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, copie(d => { course(d, 5).statut = 'confirmee'; }), {}, PARIS));
+    ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, copie(d => { course(d, 5).statut = 'confirmee'; course(d, 5).date = '2027-07-31'; }), {}, PARIS));
     await p.waitForSelector('.ps-objectif');
     r = await lire(p);
-    pb.push(egal([['Alertes (1)', 'recup-affutage'], true, 1], [r.alertes, /^Ultra du Plateau : récupération jusqu'au .*17 août.*, sur l'affûtage de Trail des Crêtes$/.test(r.textesAlertes[0]), await p.locator('.ps-bandeau .ps-alerte').count()],
-      'Ultra du Plateau confirmé : récupération dans l\'affûtage du Trail des Crêtes, l\'alerte dans le bandeau'));
+    pb.push(egal([['Alertes (1)', 'recup-affutage'], true, 1], [r.alertes, /^Ultra du Plateau : récupération jusqu'au .*18 août.*, sur l'affûtage de Trail des Crêtes$/.test(r.textesAlertes[0]), await p.locator('.ps-bandeau .ps-alerte').count()],
+      'Ultra du Plateau confirmé au 31 juillet : récupération dans l\'affûtage du Trail des Crêtes, l\'alerte dans le bandeau'));
     await ctx.close();
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, copie(d => { course(d, 7).date = '2027-05-02'; }), {}, PARIS));
     await p.waitForSelector('.ps-objectif');
     r = await lire(p);
-    pb.push(egal([['Alertes (1)', 'proches'], true, 'ph-developpement'], [r.alertes, r.textesAlertes[0] === 'Trail des Gorges et Trail des Crêtes : 8 semaines d\'écart (12 conseillées)', r.phases[3]],
-      'données d\'avant le parcours, Trail des Crêtes au 2 mai : alerte Objectifs trop proches ; saison raccourcie, le 8 mars en développement'));
+    pb.push(egal([['Alertes (1)', 'proches'], true, 'ph-recuperation'], [r.alertes, r.textesAlertes[0] === 'Trail des Gorges et Trail des Crêtes : 8 semaines d\'écart (12 conseillées)', r.phases[3]],
+      'données d\'avant le parcours, Trail des Crêtes au 2 mai : alerte Objectifs trop proches ; la saison suivante commence le 8 mars, par la récupération'));
     await ctx.close();
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, copie(d => { course(d, 4).statut = 'confirmee'; course(d, 4).date = '2027-08-14'; }), {}, PARIS));
     await p.waitForSelector('.ps-objectif');

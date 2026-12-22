@@ -160,7 +160,7 @@ Prises point par point. Elles l'emportent sur la colonne « Recommandation ».
 | C20 | 22 déc. 2026 | « Confirmée · Préparatoire » au téléphone aussi ; un seul séparateur, « · ». |
 | C21 | 22 déc. 2026 | Colonne « Inscription », date sur une ligne. |
 | C22 | 22 déc. 2026 | « Récupération jusqu'au … » une fois par semaine, dans son titre ; plus sous chaque jour. |
-| C23 | 22 déc. 2026 | Récupération après une Préparatoire **moitié moins longue** que la règle actuelle, affichée dans les deux pages, sans sortie longue ; sources à chercher avant de l'écrire dans la spécification. |
+| C23 | 22 déc. 2026 | Récupération après une Préparatoire **moitié moins longue** que la règle actuelle, affichée dans les deux pages, sans sortie longue. Sources trouvées, règle retenue au lot 2 : un jour par 3 km de course, D+ non compté, plus court que la moitié (28 km : 9 jours au lieu de 26). |
 | C24 | 22 déc. 2026 | Nom entier (deux lignes si besoin), type retiré quand il répète le nom, nombres insécables. |
 | C25 | 22 déc. 2026 | Mois au téléphone : un nom court par type (EF, SL, Seuil, Renf.…), expliqué dans la légende. |
 | C26 | 22 déc. 2026 | Année au téléphone : le nom des mois reste collé sous la barre en défilant. |
@@ -192,7 +192,7 @@ D'abord ce qui induit en erreur, ensuite ce qui oriente, puis page par page. Cha
 | Lot | Thème | Constats | Pourquoi à cette place |
 | --- | --- | --- | --- |
 | 1 (en ligne, 22 déc.) | Mon plan dit vrai | C05, C06, C28, C29, C30, C32, C33 | Deux bloquants ; les phrases sont réécrites une seule fois, avec les bons formats |
-| 2 | Récupération : une seule consigne | C22, C23 | Bloquant ; change une règle du plan, sources à chercher d'abord |
+| 2 (en ligne, 22 déc.) | Récupération : une seule consigne | C22, C23 | Bloquant ; change une règle du plan, sources à chercher d'abord |
 | 3 | Haut de page et accueil | C01, C02, C14, C16 | Dernier bloquant ; se voit sur toutes les pages |
 | 4 | Mon calendrier | C24, C25, C26, C27 | Page la plus ouverte après l'accueil |
 | 5 | Ma saison et Mon palmarès | C17, C18, C19, C20, C21, C36, C37 | Mêmes tableaux, mêmes cartes |
