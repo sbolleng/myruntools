@@ -2,7 +2,8 @@
 //
 // docs/module-preparation-specification.md, § 5.1. renderSaison(élément, ctx) dessine la page Mon plan : la carte de l'Objectif
 // visé, sa place dans la préparation, ✎ (phases) et ⋯ (Changer d'Objectif, Exporter) ; le bandeau de MyRunTools (le fil du plan,
-// les alertes, la recommandation) ; le graphique de la sortie longue (faite, prévue) et le détail d'une semaine (§ 5.1 bis, audit, lot 6b). Sans Objectif à venir : le parcours
+// les alertes, la recommandation) ; le graphique de la sortie longue (faite, prévue) et le détail d'une semaine (§ 5.1 bis, audit, lot 6b).
+// Après la course : son résultat et la récupération (« Course courue »). Sans Objectif à venir : le parcours
 // « Construire mon plan » (plan-parcours.js, § 5.0). Les séances proposées par l'IA s'écrivent d'office (§ 6) : il n'y a
 // rien à accepter ; chacune reste modifiable.
 // Le calcul (saisons, repères, alertes, phases) est dans preparation.js, partagé avec le Calendrier ; les séances aussi.
@@ -32,17 +33,21 @@
     objectif: '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 14V2.5M3.5 3h8l-1.8 2.7 1.8 2.8h-8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' };
 
   PICTO.points = '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.3" fill="currentColor"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="12.5" cy="8" r="1.3" fill="currentColor"/></svg>';
+  PICTO.info = '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 7.2v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="4.9" r="0.85" fill="currentColor"/></svg>'; // celui de l'effort perçu (preparation.js)
   // Audit, lot 6b (spécification, § 5.1 bis) : la raison de chaque phase, en une ligne.
   const RAISON = { base: 'L\'endurance d\'abord : du volume facile et une séance courte d\'intensité modérée.',
-    developpement: 'Les séances dures arrivent : qualité une à deux fois par semaine, en côtes pour un trail.',
     deload: 'On souffle pour assimiler : environ 30 % de moins que la semaine d\'avant.',
     affutage: 'Moins de kilomètres, le même rythme : on arrive frais le jour J.',
     entretien: 'Garder ton niveau : surtout de l\'endurance facile, et une séance de qualité pour garder l\'intensité.' };
+  // « en côtes » pour un trail seulement (audit n° 2, C29).
+  const raisonDe = (phase, trail) => (phase === 'developpement' ? 'Les séances dures arrivent : une à deux fois par semaine' + (trail ? ', en côtes.' : '.') : RAISON[phase] || '');
+  const F = window.mrtFormat;
   const km = v => String(Math.round(v * 10) / 10).replace('.', ',') + ' km';
-  // En trail, la sortie longue est une durée (§ 4.3) : « 2 h 45 », « 50 min ».
-  const hMin = m => { m = Math.round(m); return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '') : m + ' min'; };
-  const mesure = (plan, v) => (plan.duree ? hMin(v) : km(v));
+  // En trail, la sortie longue est une durée (§ 4.3), écrite comme partout : « 02:45:00 ».
+  const chrono = m => F.duree(Math.round(m) * 60);
+  const mesure = (plan, v) => (plan.duree ? chrono(v) : km(v));
   const jourMois = l => { const d = parse(l); return (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + MOIS[d.getMonth()]; };
+  const SL_FAITE = 0.85;
   // Les semaines de la préparation de l'Objectif visé, du début au jour J : la phase, la sortie longue prévue (trajectoire, § 4.1 :
   // celle d'aujourd'hui pour les semaines à venir, celle du début pour les semaines passées) et la sortie longue faite
   // (la plus longue séance de course à pied faite de la semaine, ou une course courue).
@@ -55,38 +60,60 @@
     return { depart: debut, duree, semaines: sx.semaines.map((w, i) => {
       const t = (w.lundi >= lundi ? maintenant : debut).semaines.get(w.lundi) || {};
       const fin = addDays(w.lundi, 6), dansSem = d => d && d >= w.lundi && d <= fin;
-      const faite = w.lundi > lundi ? null : Math.max(0, ...(ctx.seances || []).filter(s => s.faite && dansSem(s.date)).map(kmDe),
-        ...(ctx.courses || []).filter(c => c.etat === 'courue' && dansSem(c.date)).map(courseDe));
+      const courues = (ctx.courses || []).filter(c => c.etat === 'courue' && dansSem(c.date));
+      const plusLongue = w.lundi > lundi ? null : Math.max(0, ...(ctx.seances || []).filter(s => s.faite && dansSem(s.date)).map(kmDe), ...courues.map(courseDe));
       const cs = (ctx.courses || []).filter(c => c.date && dansSem(c.date) && (c.statut === 'confirmee' || c.etat === 'courue') && (c.id === sx.course.id || roleDe(c)));
       const prevue = !duree ? t.sortieLongue || 0 : t.slMin || (t.course && t.sortieLongue ? Math.round(courseDe(cs.find(c => c.id !== sx.course.id) || { distance: t.sortieLongue, dplus: t.dplus })) : 0);
+      // La semaine en cours : « faite » seulement quand la sortie longue l'est (85 % de la prévue, la tolérance des séances de l'IA) ou
+      // qu'une course a été courue ; un footing du mardi n'est pas la sortie longue (audit n° 2, C32).
+      const faite = w.lundi === lundi && !courues.length && !(prevue > 0 && plusLongue >= SL_FAITE * prevue) ? null : plusLongue;
       return { n: i + 1, lundi: w.lundi, phase: t.phase || w.phase, prevue, km: t.sortieLongue || 0, dplus: t.dplus || 0, faite, courses: cs };
     }) };
   }
-  // (32) Le fil du plan en une phrase : d'où l'on part, la sortie longue visée et sa semaine, puis l'affûtage.
-  function filDuPlan(sx, plan, lundi) {
-    const slPic = plan.depart.slPic, ws = plan.semaines, charge = w => w.phase === 'base' || w.phase === 'developpement';
-    // La sortie longue visée : le plus haut des semaines de charge (hors semaines d'une course), la dernière fois qu'il est atteint (juste avant l'affûtage).
-    const charges = ws.filter(w => charge(w) && !w.courses.some(c => roleDe(c) === 'preparatoire' || roleDe(c) === 'plaisir')), haut = Math.max(0, ...charges.map(w => w.prevue)), pic = charges.filter(w => w.prevue >= haut).pop();
-    void slPic;
-    let aff = 0; for (let i = ws.length - 1; i >= 0 && ws[i].phase === 'affutage'; i--) aff++;
-    const fin = aff ? ', puis ' + (aff > 1 ? aff + ' semaines plus légères' : 'une semaine plus légère') + ' pour arriver frais' : '';
-    if (!pic) return '';
+  // (32) Le fil du plan en une phrase, juste à toutes les dates (audit n° 2, C28, C29) : avant la plus longue sortie, sa semaine,
+  // entre elle et l'affûtage, l'affûtage, le jour J. L'affûtage n'est annoncé que lorsqu'il a commencé.
+  function filDuPlan(sx, plan, lundi, auj) {
     const fini = s => s.replace(/\.*$/, '.'); // « 30 nov. » en fin de phrase : un seul point
-    if (pic.lundi < lundi) return fini('Sortie longue visée (' + mesure(plan, pic.prevue) + ') : semaine du ' + jourMois(pic.lundi) + (aff ? '. Place à l\'affûtage' + fin.replace(', puis', ' :') : ''));
-    return fini((sx.premier < lundi ? 'Tu es parti de ' : 'Tu pars de ') + (plan.duree ? hMin(plan.depart.sl0Min) : km(plan.depart.sl0)) + ' en sortie longue ; objectif ' + mesure(plan, pic.prevue) + ' la semaine du ' + jourMois(pic.lundi) + fin);
+    if (auj === sx.jourJ) return fini('C\'est aujourd\'hui' + (sx.course.heure ? ' : départ à ' + F.heure(sx.course.heure) : ''));
+    const ws = plan.semaines;
+    let aff = 0; for (let i = ws.length - 1; i >= 0 && ws[i].phase === 'affutage'; i--) aff++;
+    const affutage = aff ? ws[ws.length - aff].lundi : null;
+    if (affutage && lundi >= affutage) return 'Place à l\'affûtage : ' + (aff > 1 ? aff + ' semaines plus légères' : 'une semaine plus légère') + ' pour arriver frais.';
+    // La plus longue sortie à venir : le plus haut des semaines de charge (hors semaines d'une course), la dernière fois qu'il est atteint.
+    // Elle est « passée » quand ce qui reste est sous la plus longue sortie déjà faite (5 % de tolérance), ou à la fois sous la visée du
+    // plan et sous la plus longue course courue. Une semaine sans rien de noté ne compte pas, comme dans la trajectoire.
+    const charges = ws.filter(w => (w.phase === 'base' || w.phase === 'developpement') && !w.courses.some(c => roleDe(c) === 'preparatoire' || roleDe(c) === 'plaisir'));
+    const reste = charges.filter(w => w.lundi >= lundi), haut = Math.max(0, ...reste.map(w => w.prevue)), pic = haut > 0 ? reste.filter(w => w.prevue >= haut).pop() : null;
+    const passe = l => Math.max(0, ...l.filter(w => w.lundi < lundi).map(w => w.faite || 0)), visee = plan.duree ? plan.depart.slPicMin : plan.depart.slPic;
+    if (!pic || haut < 0.95 * passe(charges) || (haut < 0.95 * visee && haut < 0.95 * passe(ws))) return !charges.length ? '' : fini('Ta plus grosse sortie longue est passée. Encore du travail' + (affutage ? ' : l\'affûtage commence le ' + jourMois(affutage) : ' avant ta course'));
+    if (pic.lundi === lundi) return 'C\'est la semaine de ta plus grosse sortie longue : ' + mesure(plan, haut) + '.';
+    const depart = plan.duree ? plan.depart.sl0Min : plan.depart.sl0;
+    if (visee > 0 && depart >= visee) return 'Tu tiens déjà la distance : on l\'entretient.';
+    return fini('Ta plus grosse sortie longue : ' + mesure(plan, haut) + ', la semaine du ' + jourMois(pic.lundi)) + (depart < haut ? (sx.premier < lundi ? ' Tu es parti de ' : ' Tu pars de ') + mesure(plan, depart) + '.' : '');
   }
+  // Après un Objectif (audit n° 2, C30) : P.derniereCourue, tant que sa récupération n'est pas finie.
+  const jourSem = l => F.date(l, { semaine: true, annee: false });
+  const resultatDe = c => (c.etat !== 'courue' ? '' : c.dnf ? 'DNF' : c.temps != null ? F.duree(Number(c.temps)) : '');
+  // La suite est déjà choisie (un autre Objectif, ou Me maintenir en forme) : une ligne du bandeau rappelle la récupération et le résultat à saisir.
+  const recupHtml = (ctx, r) => (r ? '<p class="ps-recup">' + nom(r.course) + ' : récupération jusqu\'au ' + esc(jourSem(r.recupFin)) +
+    (ctx.lectureSeule || resultatDe(r.course) ? '' : ' <span class="ps-insec">· <button type="button" class="mrt-lien" data-resultat="' + esc(r.course.id) + '">Saisir ton résultat</button></span>') + '</p>' : '');
   // (3, 33) Le graphique de la sortie longue : une barre par semaine, prévue en contour, faite en plein, à la couleur de sa phase ;
   // la semaine en cours repérée ; un toucher montre le détail de la semaine (34).
-  function grapheHtml(plan, lundi, choisie, fin) {
+  function grapheHtml(plan, lundi, choisie, fin, legende) {
     const ws = plan.semaines, max = Math.max(1, ...ws.map(w => Math.max(w.prevue, w.faite || 0)));
     const pc = v => Math.round(v / max * 100);
     const cols = ws.map(w => {
-      const lib = 'Semaine du ' + jourMois(w.lundi) + ' · ' + NOM_PHASE[w.phase] + ' · sortie longue prévue ' + (w.prevue ? mesure(plan, w.prevue) : 'aucune') + (w.faite != null ? ', faite ' + (w.faite ? mesure(plan, w.faite) : 'aucune') : '');
+      const lib = 'Semaine du ' + jourMois(w.lundi) + ' · ' + NOM_PHASE[w.phase] + ' · sortie longue prévue ' + (w.prevue ? mesure(plan, w.prevue) : 'aucune') + (w.faite ? ', faite ' + mesure(plan, w.faite) : w.faite === 0 && w.prevue ? ', pas faite' : '');
       return '<button type="button" class="ps-g-col ph-' + w.phase + (w.lundi === lundi ? ' is-courante' : '') + (w.lundi === choisie ? ' is-choisie' : '') + (w.lundi < lundi ? ' is-passee' : '') + '" data-semaine="' + w.lundi + '" aria-label="' + esc(lib) + '" title="' + esc(lib) + '">' +
         '<span class="ps-g-zone">' + (w.prevue ? '<span class="ps-g-prevue" style="height:' + pc(w.prevue) + '%"></span>' : '') + (w.faite ? '<span class="ps-g-faite" style="height:' + pc(w.faite) + '%"></span>' : '') + '</span>' +
         '<span class="ps-g-rep">' + w.courses.map(c => '<span class="ps-g-c r-' + (roleDe(c) || 'objectif') + '" title="' + esc(c.course) + '">' + window.mrtIcone.repere + '</span>').join('') + '</span></button>';
     }).join('');
-    return '<section class="ps-graphe"><div class="ps-g-tete"><h3 class="ps-libelle">Sortie longue</h3><span class="ps-g-max">' + mesure(plan, max) + '</span></div>' +
+    // (37) Le « i » : ce que veulent dire les couleurs (les phases du graphique), le triangle et « max. » (audit n° 2, C33).
+    const phases = [...new Set(ws.map(w => w.phase))], courses = ws.some(w => w.courses.length);
+    const aide = '<div class="ps-g-aide" id="ps-g-legende"' + (legende ? '' : ' hidden') + '>' + phases.map(p => '<span><i class="ps-g-k ph-' + p + '"></i>' + NOM_PHASE[p] + '</span>').join('') +
+      (courses ? '<span>' + window.mrtIcone.repere + 'Course</span>' : '') + '<span>max. : la plus longue du graphique</span></div>';
+    return '<section class="ps-graphe"><div class="ps-g-tete"><h3 class="ps-libelle">Sortie longue<button type="button" class="cal-info ps-g-i" data-legende aria-expanded="' + !!legende + '" aria-controls="ps-g-legende" aria-label="Légende du graphique" title="Légende">' + PICTO.info + '</button></h3>' +
+      '<span class="ps-g-max">max. ' + mesure(plan, max) + '</span></div>' + aide +
       '<div class="ps-g-cols">' + cols + '</div>' +
       '<div class="ps-g-bornes"><span>' + jourMois(ws[0].lundi) + '</span><span>' + (fin || 'Jour J') + '</span></div>' +
       '<p class="ps-g-legende"><span class="ps-g-l-faite"></span>faite <span class="ps-g-l-prevue"></span>prévue</p></section>';
@@ -95,18 +122,19 @@
   function detailHtml(plan, l, lundi) {
     const w = plan.semaines.find(x => x.lundi === l) || plan.semaines[0];
     const autre = w.courses.find(c => roleDe(c) === 'preparatoire' || roleDe(c) === 'plaisir');
-    const sl = !w.prevue ? 'pas de sortie longue prévue' : plan.duree ? 'prévue ' + hMin(w.prevue) + ' (environ ' + km(w.km) + (w.dplus ? ', ' + w.dplus + ' m D+' : '') + ')'
-      : 'prévue ' + km(w.prevue) + (w.dplus ? ' (' + w.dplus + ' m D+)' : '');
+    const jourJ = w.courses.some(c => roleDe(c) === 'objectif'), sl = plan.duree ? 'prévue ' + chrono(w.prevue) + ' (environ ' + km(w.km) + (w.dplus ? ', ' + F.nombre(w.dplus) + '\u00a0m\u00a0D+' : '') + ')'
+      : 'prévue ' + km(w.prevue) + (w.dplus ? ' (' + F.nombre(w.dplus) + '\u00a0m\u00a0D+)' : '');
     return '<div class="ps-detail" aria-live="polite"><p class="ps-detail-t">Semaine ' + w.n + ' · du ' + jourMois(w.lundi) + ' · <span class="ps-detail-ph ph-' + w.phase + '">' + NOM_PHASE[w.phase] + '</span>' + (w.lundi === lundi ? ' · cette semaine' : '') + '</p>' +
-      (RAISON[w.phase] ? '<p class="ps-detail-r">' + RAISON[w.phase] + '</p>' : '') +
-      '<p class="ps-detail-sl">Sortie longue : ' + sl + (w.faite != null ? ' · faite ' + (w.faite ? mesure(plan, w.faite) : 'aucune') : '') + (autre ? ' · ' + esc(autre.course) + ' en tient lieu' : '') + '</p>' +
+      (raisonDe(w.phase, plan.duree) ? '<p class="ps-detail-r">' + raisonDe(w.phase, plan.duree) + '</p>' : '') +
+      '<p class="ps-detail-sl">' + (w.prevue ? 'Sortie longue : ' + sl : jourJ ? 'Pas de sortie longue : c\'est la semaine de ta course' : 'Pas de sortie longue prévue') + (w.faite ? ' · faite ' + mesure(plan, w.faite) : w.faite === 0 && w.prevue ? ' · pas faite' : '') + (autre ? ' · ' + esc(autre.course) + ' en tient lieu' : '') + '</p>' +
       '<a class="mrt-lien" href="calendrier.html#semaines=' + w.lundi + '">Voir la semaine' + window.mrtIcone.droite + '</a></div>';
   }
 
   // (9) Le bandeau de MyRunTools, toujours ouvert : les alertes, la préparatoire conseillée, la recommandation de l'IA.
-  function bandeauHtml(ctx, lundi, alertes, o, fil) {
+  function bandeauHtml(ctx, lundi, alertes, o, fil, recup) {
     const al = alertes.map(a => '<li class="ps-alerte" data-alerte="' + a.type + '">' + texteAlerte(a) + '</li>').join('');
     const lignes = fil ? ['<p class="ps-fil">' + esc(fil) + '</p>'] : [];
+    if (recup) lignes.push(recup);
     // (16) La préparatoire conseillée, tant que sa fenêtre n'est pas passée et qu'aucune Préparatoire conseillée n'y est.
     const sg = !ctx.lectureSeule && o ? P.suggestion(ctx, o) : null;
     if (sg) lignes.push('<p class="ps-sg-ligne"><b>Préparatoire conseillée</b> : ' + sg.fenetre.texte + ', du ' + P.longue(sg.debut) + ' au ' + P.longue(sg.fin) + '. <button type="button" class="mrt-lien" data-prepa="fenetre">Ajouter une course</button></p>');
@@ -179,11 +207,24 @@
       let h = '<section class="ob-carte sans-cpt ps-objectif ps-maintien"><h2 class="ps-titre">Me maintenir en forme</h2><p class="ps-sous">' + esc(m.cfg.nom + ' · ' + m.cfg.km) + '</p>' +
         '<p class="ps-place">' + (w0 ? 'Semaine ' + w0.n + ' · ' + NOM_PHASE[w0.phase] : 'Début le ' + esc(P.longue(m.premier))) + '</p>' +
         '<div class="ps-saison"><div class="ps-outils"><span class="ps-ronds">' + reglages + '</span></div></div></section>';
-      h += bandeauHtml(ctx, lundi, ps.alertes, null, fil);
-      root.innerHTML = '<div class="ps-vue"><div class="ps-cadre ps-volet ps-volet-objectif">' + h + '</div><div class="ps-cadre ps-volet ps-volet-graphe">' + grapheHtml(plan, lundi, ctx.semaineVue, jourMois(addDays(vue.semaines[vue.semaines.length - 1].lundi, 6))) + detailHtml(plan, ctx.semaineVue, lundi) + '</div>' +
+      h += bandeauHtml(ctx, lundi, ps.alertes, null, fil, recupHtml(ctx, P.derniereCourue(ps)));
+      root.innerHTML = '<div class="ps-vue"><div class="ps-cadre ps-volet ps-volet-objectif">' + h + '</div><div class="ps-cadre ps-volet ps-volet-graphe">' + grapheHtml(plan, lundi, ctx.semaineVue, jourMois(addDays(vue.semaines[vue.semaines.length - 1].lundi, 6)), ctx.legende) + detailHtml(plan, ctx.semaineVue, lundi) + '</div>' +
         '<p class="mrt-guide ps-guide-bas"><a class="mrt-lien" href="guide.html#saison">Comment MyRunTools construit ton plan</a></p></div>';
       if (M.couperNoms) M.couperNoms();
       automatique(lundi);
+    }
+
+    // L'état « Course courue » (§ 5.1 bis, n° 38 à 40) : le résultat (ou le bouton pour le saisir), la récupération, le prochain Objectif.
+    function dessinerCourue(r) {
+      const c = r.course, M = window.mrtCartes, t = resultatDe(c);
+      ctx.planVu = null; ctx.objectifVise = null; ctx.maintienVu = null;
+      root.innerHTML = '<div class="ps-vue"><div class="ps-cadre ps-volet ps-volet-objectif"><section class="ob-carte sans-cpt ps-objectif ps-courue">' +
+        '<h2 class="ps-titre"><a href="' + lien(c) + '">' + M.nomHtml(c) + '</a></h2><p class="ps-sous">Course courue · ' + esc(F.date(c.date, { semaine: true })) + '</p>' +
+        (t ? '<p class="ps-resultat">' + t + '</p>' : ctx.lectureSeule ? '' : '<div class="ps-saison"><button type="button" class="mrt-btn is-principal" data-resultat="' + esc(c.id) + '">Saisir ton résultat</button></div>') + '</section>' +
+        '<section class="ps-bandeau"><p class="ps-fil">Récupération jusqu\'au ' + esc(jourSem(r.recupFin)) + ' : séances faciles seulement.</p>' +
+        (ctx.lectureSeule ? '' : '<p class="ps-suite"><button type="button" class="mrt-lien" data-parcours>Choisir ton prochain Objectif' + window.mrtIcone.droite + '</button></p>') + '</section></div>' +
+        (ctx.lectureSeule ? '' : '<p class="mrt-guide ps-guide-bas"><a class="mrt-lien" href="guide.html#saison">Comment MyRunTools construit ton plan</a></p>') + '</div>';
+      if (M.couperNoms) M.couperNoms();
     }
 
     function dessiner() {
@@ -194,6 +235,9 @@
         if (ctx.profil === undefined) { root.innerHTML = '<div class="ps-cadre"></div>'; return; }
         if (ps.maintien) return dessinerMaintien(ps, lundi);
       }
+      // L'Objectif est couru et rien n'est encore choisi : la course, son résultat et la récupération, jusqu'à la fin de celle-ci (audit n° 2, C30).
+      const finie = !prochaine && !ctx.parcours && P.derniereCourue(ps);
+      if (finie) return dessinerCourue(finie);
       // Le parcours « Construire mon plan » (§ 5.0) : la page elle-même, sans Objectif à venir ou après « Changer d'Objectif ».
       if (!ctx.lectureSeule && window.mrtParcours && (ctx.parcours || !prochaine)) {
         if (!ctx.parcours) ctx.parcours = window.mrtParcours.nouveau(ctx);
@@ -232,9 +276,9 @@
       const plan = semainesDuPlan(ctx, prochaine, lundi);
       ctx.planVu = plan;
       if (!ctx.semaineVue || !plan.semaines.some(w => w.lundi === ctx.semaineVue)) ctx.semaineVue = plan.semaines.some(w => w.lundi === lundi) ? lundi : plan.semaines[0].lundi;
-      h += bandeauHtml(ctx, lundi, ps.alertes, o, filDuPlan(prochaine, plan, lundi));
+      h += bandeauHtml(ctx, lundi, ps.alertes, o, filDuPlan(prochaine, plan, lundi, auj), recupHtml(ctx, P.derniereCourue(ps)));
       // Deux blocs (design.md, § 1 : un cadre par bloc) : l'Objectif et son fil, avec ses actions (✎, ⋯, + Préparatoire) ; puis le graphique et la semaine choisie.
-      const blocs = '<div class="ps-cadre ps-volet ps-volet-objectif">' + h + '</div><div class="ps-cadre ps-volet ps-volet-graphe">' + grapheHtml(plan, lundi, ctx.semaineVue) + detailHtml(plan, ctx.semaineVue, lundi) + '</div>';
+      const blocs = '<div class="ps-cadre ps-volet ps-volet-objectif">' + h + '</div><div class="ps-cadre ps-volet ps-volet-graphe">' + grapheHtml(plan, lundi, ctx.semaineVue, null, ctx.legende) + detailHtml(plan, ctx.semaineVue, lundi) + '</div>';
       ctx.objectifVise = o;
       root.innerHTML = '<div class="ps-vue">' + blocs + (ctx.lectureSeule ? '' : '<p class="mrt-guide ps-guide-bas"><a class="mrt-lien" href="guide.html#saison">Comment MyRunTools construit ton plan</a></p>') + '</div>';
       M.lancerCompteurs(); // compte à rebours commun à Ma saison (jours pleins jusqu'au départ)
@@ -338,6 +382,11 @@
       if (bouton && menu) { const ouvert = menu.hidden; menu.hidden = !ouvert; bouton.setAttribute('aria-expanded', String(ouvert)); return; }
       if (menu && !menu.hidden && e.target.closest('.mrt-menu-l')) { menu.hidden = true; root.querySelector('[data-reglages]').setAttribute('aria-expanded', 'false'); }
       if (e.target.closest('[data-profil]')) return ouvrirProfil(ctx);
+      // « Saisir ton résultat » : la fiche du résultat, comme à l'accueil ; le « i » du graphique : la légende, dessous.
+      const res = e.target.closest('[data-resultat]');
+      if (res) { if (window.mrtOuvrirCourse) window.mrtOuvrirCourse(res.dataset.resultat, '', { marquer: true }); return; }
+      const info = e.target.closest('[data-legende]');
+      if (info) { ctx.legende = !ctx.legende; info.setAttribute('aria-expanded', String(ctx.legende)); root.querySelector('#ps-g-legende').hidden = !ctx.legende; return; }
       if (e.target.closest('[data-distance]') && window.mrtParcours) { ctx.parcours = window.mrtParcours.nouveau(ctx, { distance: true }); dessiner(); return window.scrollTo(0, 0); }
       if (e.target.closest('[data-exporter]') && !ctx.objectifVise && ctx.maintienVu) {
         const v = ctx.maintienVu, l = P.lundiDe(iso(new Date()));

@@ -250,22 +250,35 @@
 
 /* ===== Audit, lot 6b (spécification Préparation, § 5.1 bis) : ✎ et ⋯, le fil du plan, le graphique de la sortie longue, le détail d'une semaine ===== */
 .ps-ronds { display: inline-flex; align-items: center; gap: 0.5rem; }
+.ps-recup, .ps-suite { margin: 0; font-size: var(--t-second); color: var(--text); }
+.ps-insec { white-space: nowrap; }
+.ps-resultat { grid-column: 1 / -1; margin: 0.6rem 0 0; font-family: 'Space Mono', monospace; font-size: var(--t-titre); font-weight: 700; color: var(--text); } /* (38) le temps, après la course */
+.ps-courue { padding-bottom: 0; border-bottom: 0; }
 .ps-fil { margin: 0; font-size: var(--t-second); font-weight: 600; line-height: 1.5; color: var(--text); }
 .ps-graphe { margin-top: 0; }
 .ps-g-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; }
 .ps-g-tete .ps-libelle { margin: 0; }
 .ps-g-max { font-size: var(--t-petit); color: var(--muted); }
+/* (37) Le « i » de la légende : petit, collé au titre ; la zone à toucher fait 44 px. */
+.ps-g-i { position: relative; vertical-align: middle; } /* le reste : cal-info (preparation.css) */
+.ps-g-i::after { content: ''; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+.ps-g-i[aria-expanded="true"] { color: var(--accent); }
+.ps-g-aide { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; margin-top: 0.6rem; font-size: var(--t-petit); color: var(--text); }
+.ps-g-aide[hidden] { display: none; }
+.ps-g-aide span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.ps-g-aide .mrt-ico { width: 0.8rem; height: 0.8rem; }
+.ps-g-k { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; background: var(--ph, var(--muted)); }
 .ps-g-cols { display: flex; align-items: stretch; gap: 3px; margin-top: 0.5rem; }
 .ps-g-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 0.25rem; padding: 0.2rem 0 0; background: none; border: 0; border-radius: 4px; cursor: pointer; color: var(--text); }
 .ps-g-zone { position: relative; display: block; height: 7rem; border-bottom: 1px solid var(--border); }
 .ps-g-prevue, .ps-g-faite { position: absolute; left: 12%; right: 12%; bottom: 0; border-radius: 3px 3px 0 0; }
 .ps-g-prevue { border: 1.5px solid var(--ph, var(--muted)); border-bottom: 0; }
 .ps-g-faite { background: var(--ph, var(--muted)); }
-.ps-g-col.ph-base { --ph: var(--ph-base); }
-.ps-g-col.ph-developpement { --ph: var(--ph-developpement); }
-.ps-g-col.ph-affutage { --ph: var(--ph-affutage); }
-.ps-g-col.ph-deload { --ph: var(--ph-deload); }
-.ps-g-col.ph-recuperation { --ph: var(--ph-recuperation); }
+:is(.ps-g-col, .ps-g-k).ph-base { --ph: var(--ph-base); }
+:is(.ps-g-col, .ps-g-k).ph-developpement { --ph: var(--ph-developpement); }
+:is(.ps-g-col, .ps-g-k).ph-affutage { --ph: var(--ph-affutage); }
+:is(.ps-g-col, .ps-g-k).ph-deload { --ph: var(--ph-deload); }
+:is(.ps-g-col, .ps-g-k).ph-recuperation { --ph: var(--ph-recuperation); }
 .ps-g-col.is-courante .ps-g-zone::before { content: ''; position: absolute; inset: -0.2rem auto 0 50%; border-left: 1px dashed var(--accent); }
 .ps-g-col.is-choisie { background: var(--case); }
 .ps-g-col:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

@@ -41,12 +41,12 @@ module.exports = {
       pb.push(
         egal(['Trail des Gorges', 'dim. 7 mars 2027 · 45 km · 2 100 m D+', '137j', null, 'Début le lun. 16 nov. 2026', ['Changer d\'Objectif', 'Exporter'], ['Régler les phases', 'Autres actions']], [r.titre, r.sous, r.j, r.court, r.place, r.reglages, r.ronds],
           nom + ', carte de l\'Objectif : nom, date, distance et D+, compteur 137 j, début de la préparation ; ✎ Régler les phases, ⋯ Changer d\'Objectif et Exporter'),
-        egal('Tu pars de 2 h 38 en sortie longue ; objectif 4 h la semaine du 15 févr., puis 2 semaines plus légères pour arriver frais.', r.fil, nom + ', bandeau : le fil du plan en une phrase, tiré de la trajectoire'),
+        egal('Ta plus grosse sortie longue : 04:00:00, la semaine du 15 févr. Tu pars de 02:38:00.', r.fil, nom + ', bandeau : le fil du plan en une phrase, tiré de la trajectoire'),
         egal(['2026-11-16', '2027-03-01', 16], r.semaines, nom + ', graphique : une barre par semaine de la préparation, du 16 novembre à la semaine du jour J'),
         egal(['ph-entretien', 'ph-base', 'ph-base', 'ph-recuperation', 'ph-recuperation', 'ph-entretien', 'ph-entretien', 'ph-base', 'ph-affutage', 'ph-recuperation'], r.phases,
           nom + ', phases : Entretien avant la saison, saison du Trail des Gorges dès le 16 novembre, Récupération jusqu\'au 17 avril, Entretien, saison du Trail des Crêtes dès le 10 mai, affûtage dès le 16 août'),
         egal(['2026-11-30 r-preparatoire', '2026-12-07 r-plaisir', '2027-03-01 r-objectif'], r.marques, nom + ', graphique : les courses de la préparation sous leur semaine, par rôle'),
-        egal(['Semaine 1 · du 16 nov. · Base', 'L\'endurance d\'abord : du volume facile et une séance courte d\'intensité modérée.', 'Sortie longue : prévue 2 h 45 (environ 17,5 km, 450 m D+)'], [r.detail, r.raison, r.sl], nom + ', détail de la première semaine (avant le début) : phase, raison, sortie longue prévue'),
+        egal(['Semaine 1 · du 16 nov. · Base', 'L\'endurance d\'abord : du volume facile et une séance courte d\'intensité modérée.', 'Sortie longue : prévue 02:45:00 (environ 17,5 km, 450 m D+)'], [r.detail, r.raison, r.sl], nom + ', détail de la première semaine (avant le début) : phase, raison, sortie longue prévue'),
         egal([['Alertes (0)'], 0, ['ps-objectif', 'ps-bandeau', 'ps-graphe', 'ps-detail', 'ps-guide-bas']], [r.alertes, r.retires, r.ordre], nom + ', pas d\'alerte ; plus de frise par colonnes, de « Cette semaine », de « Mon profil » ni de lien « Mon calendrier » en double ; l\'ordre de la page'),
         egal(false, r.debordement, nom + ', débordement horizontal'),
         egal([], erreurs, nom + ', erreurs JavaScript'));
@@ -73,7 +73,7 @@ module.exports = {
     r = await lire(p);
     const cal = await ouvrir(nav, 'calendrier.html', 1200, copie(), {}, { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-30T10:00:00+01:00') });
     await cal.p.waitForSelector('.cal-s-ligne'); r.reperes = (await lire(cal.p)).reperes; await cal.ctx.close();
-    pb.push(egal([true, false, '2026-11-30', '2026-11-16', 'Semaine 3 sur 16', 'Tu es parti de'], [r.reperes.includes('2026-12-04 Récupération'), r.reperes.includes('2026-12-05 Récupération'), r.courante, r.semaines[0], r.place, (r.fil || '').slice(0, 14)],
+    pb.push(egal([true, false, '2026-11-30', '2026-11-16', 'Semaine 3 sur 16', true], [r.reperes.includes('2026-12-04 Récupération'), r.reperes.includes('2026-12-05 Récupération'), r.courante, r.semaines[0], r.place, / Tu es parti de /.test(r.fil)],
       'au 30 novembre : récupération du Trail du Lac jusqu\'au 4 décembre ; le graphique part du début de la préparation, la semaine en cours repérée, « Semaine 3 sur 16 », « Tu es parti de »'));
     await ctx.close();
     // Alertes, dans le bandeau de MyRunTools.
@@ -213,7 +213,7 @@ module.exports = {
     const durees = await p.evaluate(() => [...document.querySelectorAll('.pp .ps-sem-q')].slice(-2).map(q => q.textContent));
     await p.click('.pp [data-jc="7"]'); await p.click('.pp [data-long="7"]'); await p.click('.pp [data-ds="60"]'); await p.click('.pp [data-dl="180"]');
     await p.click('.pp [data-pp="continuer"]'); await vers(p, 'but');
-    pb.push(egal(['Choisis au moins 3 jours.', ['Durée max d\'une séance en semaine45 min1 h1 h 30Selon le plan', 'Durée max de la sortie longue1 h 302 h3 h4 hSelon le plan']], [m3, durees],
+    pb.push(egal(['Choisis au moins 3 jours.', ['Durée max d\'une séance en semaine00:45:0001:00:0001:30:00Selon le plan', 'Durée max de la sortie longue01:30:0002:00:0003:00:0004:00:00Selon le plan']], [m3, durees],
       'ma semaine : moins de jours que de séances refusé ; les deux durées max, « Selon le plan » compris'));
     const buts = await choix(p);
     await p.click('[data-but="temps"]'); await pause();
@@ -228,7 +228,7 @@ module.exports = {
     const recap = await p.evaluate(() => [document.querySelector('.pp .ps-titre').textContent, document.querySelector('.pp .ps-sous').textContent,
       [...document.querySelectorAll('.pp-recap .ps-ligne-q')].map(b => b.children[0].textContent + ' | ' + b.children[1].textContent), [...document.querySelectorAll('.pp-recap ~ .pp-note')].map(e => e.textContent)]);
     pb.push(egal([['Plan de 16 semaines Recommandéeà partir du lun. 16 nov. 2026', 'Plan de 19 semainesà partir du lun. 26 oct. 2026', 'PersonnaliserRégler les phases semaine par semaine'],
-      ['Trail des Gorges', 'dim. 7 mars 2027 · 16 semaines · 45 km', ['Niveau | Intermédiaire · Engagé', 'Blessures | En ce moment : entorse de la cheville droite', 'Volume | 20 à 40 km · 01:30:00 à 02:00:00', 'Repère d\'allure | Marathon en 03:45:00', 'Ma semaine | mar., jeu., dim. · 3 séances, longue le dimanche · 1 h · sortie longue 3 h', 'Début | lun. 16 nov. 2026 · 16 semaines', 'But | Viser un temps · 06:01:31'], ['Sortie longue limitée à 3 h par ton temps disponible (4 h conseillées).']]],
+      ['Trail des Gorges', 'dim. 7 mars 2027 · 16 semaines · 45 km', ['Niveau | Intermédiaire · Engagé', 'Blessures | En ce moment : entorse de la cheville droite', 'Volume | 20 à 40 km · 01:30:00 à 02:00:00', 'Repère d\'allure | Marathon en 03:45:00', 'Ma semaine | mar., jeu., dim. · 3 séances, longue le dimanche · 01:00:00 · sortie longue 03:00:00', 'Début | lun. 16 nov. 2026 · 16 semaines', 'But | Viser un temps · 06:01:31'], ['Sortie longue limitée à 03:00:00 par ton temps disponible (04:00:00 conseillées).']]],
       [debuts, recap], 'écran 8 : « Plan de 16 semaines » (recommandé), « Plan de 19 semaines » (dès lundi), personnaliser, la date seule dessous ; écran 9 : le récapitulatif'));
     if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'parcours-recap.png') });
     // Le récapitulatif ramène à une question, puis revient.

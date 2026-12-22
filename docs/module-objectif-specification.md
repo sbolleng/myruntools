@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.21 · 22 décembre 2026 · [Retour au sommaire](README.md) · Attente commune (trois traits) pour la page d'une course, le tracé, l'import d'un GPX, la lecture d'un texte et le mode course.
+Version 1.22 · 22 décembre 2026 · [Retour au sommaire](README.md) · Attente commune (trois traits) pour la page d'une course, le tracé, l'import d'un GPX, la lecture d'un texte et le mode course.
 
 ## 1. Rôle
 
@@ -270,7 +270,7 @@ Site partagé en lecture seule : aucun de ces boutons.
 - **Boutons** : les boutons communs du site (design, § 1) ; « + Course » est un bouton principal, le crayon « Modifier » un bouton rond ; « Retenir cette course », « Marquer comme courue » et « Régler les phases » des boutons à contour, comme « Annuler » ; « Enregistrer » est le bouton principal (plein), le seul de la fiche.
 - **Obligatoires** marqués d'une étoile en Accent, en exposant (en haut à droite du libellé), sans légende : course ; type et format ; date (ou mois) et **distance**, pour une course Confirmée ou Option (une course Repérée peut rester sans date ni distance : l'étoile disparaît) ; pour une course courue, le **temps**, sauf si « DNF » est cochée. Décidé le 10 nov. 2026.
 - **Exemples** dans les champs vides : « ex. 07:30 », « ex. Mont-Clair », `00:00:00` en fond du champ de durée (Moins de… et Temps précis), « ex. Partir prudemment, sous 4 h dans tous les cas », « ex. https://… ».
-- **Objectif normé** : une liste à choix unique (« Aucun », « Finisher », « Moins de… (Sub) », « Temps précis »), puis la durée si le choix en demande une ; rangé : « Finisher », « Sub 03:00:00 » (ou « Sub 01:30:00 », « Sub 00:45:00 »), ou un temps `hh:mm:ss`. Tout le reste (intention, fourchette, contexte) va dans **Précisions sur l'objectif** (nom décidé le 10 nov. 2026).
+- **Objectif normé** : une liste à choix unique (« Aucun », « Finisher », « Moins de… (Sub) », « Temps précis »), puis la durée si le choix en demande une ; « Proposer un objectif » à droite, pour une course à venir (§ 3.12) ; rangé : « Finisher », « Sub 03:00:00 » (ou « Sub 01:30:00 », « Sub 00:45:00 »), ou un temps `hh:mm:ss`. Tout le reste (intention, fourchette, contexte) va dans **Précisions sur l'objectif** (nom décidé le 10 nov. 2026).
 - **Contrôles de saisie** :
   - date du jour ou à venir (une date passée déjà enregistrée reste modifiable) ; heure : `07:30`, `7h30`, `730` ;
   - objectif : avec « Temps précis », une durée tapée en chiffres seuls (`024500`, rangés par la droite) et affichée `hh:mm:ss` (« 02:45:00 ») ; ou « Finisher » ; ou « Sub » suivi d'une durée `hh:mm:ss` (« Sub 03:00:00 »). Majuscules remises à l'enregistrement (« finisher » devient « Finisher »). Durée vide : « Indique la durée. » ; durée illisible (minutes ou secondes au-dessus de 59) : « Durée illisible (ex. 03:00:00). » (Moins de…) ou « Durée illisible (ex. 02:45:00). » (Temps précis) ;
@@ -635,6 +635,71 @@ Course courue : le texte de la stratégie comme avant, sans action. Site partag�
 
 Retirés le 20 déc. 2026 : l'encadré du prochain passage (62), l'écart dans cet encadré (63) et la liste des passages (64), remplacés par 75 et 77.
 
+### 3.12 Proposer un objectif
+
+**Principe** : dans la fiche d'une course **à venir**, un bouton propose un temps à viser, en trois niveaux. C'est un calcul, pas une IA : le même coureur et la même course donnent toujours le même temps, d'où l'absence de bouton pour le refaire. Il est refait à chaque ouverture. Ouvert à tous les comptes ; rien n'est rangé en base.
+
+```
+OBJECTIF
+[ Temps précis        ▾ ] [ 06:30:00 ]  (59) [ Proposer un objectif ]
+
+┌ (60) Proposer un objectif ─────────── (✕) ┐
+│ (61) (Assuré) (● Réaliste) (Ambitieux)     │
+│ (62) 06:10:00                              │
+│      8:13 /km · 5:36 /km-effort            │
+│ (63) D'après ton 10 km du 15 oct. 2026     │
+│      (00:50:00), prolongé sur 45 km et     │
+│      2 100 m D+, soit 66 km-effort.        │
+│      Réaliste reprend ce temps tel quel.   │
+│ ────────────────────────────────────────── │
+│ (64) Sans tracé, ce temps s'appuie sur la  │
+│      distance et le D+ saisis : un tracé   │
+│      donnerait ceux du parcours.           │
+│      Importer un tracé                     │
+├────────────────────────────────────────────┤
+│ (65) [ Ajouter à l'objectif ]              │
+└────────────────────────────────────────────┘
+```
+
+Téléphone : la liste, la durée, puis (59) l'un sous l'autre ; la fenêtre glisse du bas.
+
+| N° | Élément | Règle | Style |
+|---|---|---|---|
+| F59 | Proposer un objectif | À droite de l'Objectif (de la durée quand elle est affichée) ; grisé sans type ni distance ; absent pour une course courue | Bouton Secondaire |
+| F60 | Fenêtre | Croix, Échap, toucher à côté ou retour : elle se ferme seule, la fiche reste, rien n'est ajouté. Pendant la lecture : les trois traits et « Calcul en cours… » ([Design](design.md), § 1) | Petite feuille |
+| F61 | Niveau | Assuré, **Réaliste** (choisi d'office), Ambitieux ; le temps change aussitôt | Pastille |
+| F62 | Temps | `hh:mm:ss`, arrondi à la minute sur route, à 5 min en trail ; dessous l'allure au km et, en trail avec D+, au km-effort | Space Mono gras, Titre, Accent ; allures en Petit, Texte discret |
+| F63 | Explication | Deux phrases : d'où vient le temps, ce que fait le niveau | Texte |
+| F64 | Tracé manquant | Trail sans tracé seulement (sur route, le D+ n'entre pas dans le calcul) | Second, Texte discret ; lien |
+| F65 | Ajouter à l'objectif | Met « Moins de… (Sub) » et le temps dans la fiche, sans toucher aux précisions ; « Enregistrer » de la fiche range la course | Bouton Principal |
+
+**Calcul**
+
+1. **Référence** : la même que les temps estimés de Mes stats ([Mes stats](module-stats-specification.md), § 3.2) : le meilleur effort des 6 derniers mois, sinon le repère de Mon profil, et l'exposant du coureur (1,06 par défaut).
+2. **Distance** : celle de la course sur route ; en trail, le **km-effort** (distance + D+ ÷ 100). D+ vide : compté 0 et signalé, « (D+ non renseigné) ».
+3. **Trails comparables** (trail seulement) : ceux du Palmarès au même format, ou à ± 30 % de la distance, des 24 derniers mois, 5 au plus. Pour chacun, temps réel ÷ temps que ce calcul donnait **à la date de la course** ; la moyenne corrige le temps, bornée entre 0,9 et 1,5. Ignorés : un trail sans D+, abandonné, ou sans effort retenu dans les 6 mois qui le précèdent.
+4. **Niveau** :
+
+| Niveau | Route | Trail |
+|---|---|---|
+| Assuré | + 5 % | + 10 % |
+| Réaliste | temps calculé | temps calculé |
+| Ambitieux | − 3 % | − 5 % |
+
+Ces écarts sont un choix du projet, à ajuster à l'usage. Le temps vaut pour la forme d'aujourd'hui : aucun progrès n'est supposé d'ici la course. Il est moins sûr quand la course est bien plus longue que l'effort de référence.
+
+**Importer un tracé** (F64) : choisir un fichier remplit distance, D+ et D− dans la fiche, comme dans Parcours ; le calcul se refait dans la fenêtre et la mention disparaît. Fichier refusé : la raison s'affiche sous le lien. Plusieurs tracés dans le fichier : la fenêtre laisse choisir dans Parcours, puis revient.
+
+**Explication (F63)**
+
+- Première phrase : « D'après ton 10 km du 15 oct. 2026 (00:50:00) », « D'après Semi de San Sebastián, 01:56:05, le 4 oct. 2026 », « D'après ton repère de Mon profil : 10 km en 00:50:00 » ou « D'après ta VMA de Mon profil (15,0 km/h) » ; puis « , prolongé sur 45 km et 2 100 m D+, soit 66 km-effort » (absent quand la course a déjà la distance de l'effort) ; puis « , et corrigé d'après ton trail comparable » (ou « tes 3 trails comparables »).
+- Seconde phrase : « Assuré ajoute 10 % de marge à ce temps. », « Réaliste reprend ce temps tel quel. » ou « Ambitieux retire 5 % à ce temps. »
+
+**Messages**, sans le bouton (65)
+
+- Ni effort ni repère : « Renseigne ta VMA dans Mon profil. » et le lien « Mon profil » (après une saisie, la question habituelle avant de quitter la fiche).
+- Panne : « Calcul impossible pour l'instant. Réessaie dans un moment. »
+
 ## 4. Données d'une course
 
 | Groupe | Champs | Sert à |
@@ -986,3 +1051,15 @@ Résultats attendus, remplir depuis la page de la course (§ 3.9) ; réponse de 
 - Tronçons d'un tracé qui monte de 500 à 700 m en 2 km puis redescend : 4 tronçons, pente du premier 9,9 % (altitude lissée), une montée de 0 à 2 km et une descente de 2 à 4 km, de 198 m chacune.
 - Téléphone (390 px) : l'encadré sur toute la largeur, rien ne dépasse.
 - Ma saison : les pastilles Saison et Toutes et « + Course » seuls en tête, la saison dessous ; « Toutes » : les cartes par mois, Filtres et la bascule Cartes / Tableau, la saison cachée ; `courses-a-surveiller.html?vue=courue` ouvre Ma saison, Toutes, préfiltrée sur Courue (7 courses).
+
+**Proposer un objectif (§ 3.12)** : un 10 km en 00:50:00 le 15 oct. 2026 dans une séance importée, aucune course courue (exposant 1,06).
+
+- Trail des Gorges (45 km, 2 100 m, sans tracé) : Réaliste choisi d'office, 06:10:00, « 8:13 /km · 5:36 /km-effort », « D'après ton 10 km du 15 oct. 2026 (00:50:00), prolongé sur 45 km et 2 100 m D+, soit 66 km-effort. Réaliste reprend ce temps tel quel. » ; Assuré 06:45:00 (9:00, 6:08) ; Ambitieux 05:50:00 (7:47, 5:18).
+- Croix, Échap et retour : la fenêtre seule se ferme, la fiche et son objectif (06:30:00) restent.
+- Assuré puis « Ajouter à l'objectif » : « Moins de… (Sub) » et 06:45:00 dans la fiche, précisions gardées, rien d'écrit en base ; « Enregistrer » range « Sub 06:45:00 ».
+- « Importer un tracé » : un fichier texte est refusé dans la fenêtre ; un tracé de 5,4 km et 120 m remplit la fiche, le calcul se refait, la mention disparaît ; un fichier à deux tracés : choix dans Parcours, puis la fenêtre revient.
+- Semi de 21,1 km sur route : 01:56:00 (5:30), 01:50:00 (5:13), 01:47:00 (5:04), rien sur le tracé ; 10 km : « prolongé » absent.
+- Un trail comparable (40 km, 2 000 m, 14 juin 2026) couru 10 % plus lentement que le calcul : 07:25:00, 06:45:00, 06:25:00, « et corrigé d'après ton trail comparable » ; trois fois plus lentement : correction bornée à 1,5 ; deux fois plus vite : 0,9 ; sans D+, abandonné ou sans effort avant lui : ignoré.
+- D+ vide : 04:30:00, 04:05:00, 03:55:00, « (D+ non renseigné) ». VMA 15,0 km/h seule, semi : 01:44:00, 01:39:00, 01:36:00.
+- Distance vide : bouton grisé. Ni effort ni repère : « Renseigne ta VMA dans Mon profil. », sans bouton. Panne de lecture : le message. Course courue : pas de bouton.
+- Téléphone (390 px) : liste, durée, bouton l'un sous l'autre ; fenêtre entière à l'écran.

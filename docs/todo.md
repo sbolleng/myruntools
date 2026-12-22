@@ -17,7 +17,7 @@ Dans l'ordre :
 5. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
 6. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
 7. n° 33 · vidéo de présentation · **À toi** (décider)
-8. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; à relancer une fois avant la bêta, avec [le prompt](audit/prompt-audit.md) · **À toi** (décider)
+8. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; relancé le 22 déc. : [inventaire n° 2](audit/inventaire-2.md), 46 constats tranchés, dix lots validés ; lot 1 (Mon plan dit vrai) en ligne, lot 2 (récupération, sources à chercher) en plan de page · **À moi**
 9. n° 12 · Logistique : à travailler et à tester · **À toi**
 10. n° 1 · Mon plan : ajouter le renforcement · **À moi**
 
@@ -55,6 +55,7 @@ Dans l'ordre :
   - **Parcours, suite** (retenue le 22 déc.) · **À toi** (valider le plan de page), puis **À moi**, lot par lot : barrières horaires et temps d'arrêt par ravitaillement ; météo à chaque passage ; glucides et eau d'un ravitaillement au suivant (repères : Objectif, § 3.10).
   - **Mode course** (§ 3.11) : tableau vérifié sur une vraie stratégie (21 déc. 2026, le texte fait foi). Reste l'essai le jour J (top départ, tronçons touchés, carte « C'est aujourd'hui ») · **À toi**.
   - **Proposer une stratégie** (§ 3.10) : essai réel à confirmer · **À toi** ; Mes stats et la météo à ajouter à ce qui part à l'IA · **À moi**.
+  - **Proposer un objectif** (§ 3.12) : construit le 22 déc. ; comparer les trois temps à une vraie course, puis ajuster les écarts (+ 10 % et − 5 % en trail, + 5 % et − 3 % sur route) · **À toi**.
   - **Météo** sur la ville de la course (aujourd'hui seulement avec ses coordonnées) · **À moi**.
   - **GPX à plusieurs tracés** (toutes les distances d'une épreuve) : à essayer en réel · **En attente** d'un fichier.
   - **Cap de l'en-tête** choisi depuis la page d'une course (aujourd'hui seulement dans les Préférences) · **À moi**.

@@ -49,8 +49,8 @@
   const joursDe = (pr, k) => (Array.isArray(pr && pr[k]) ? pr[k].map(Number) : []);
   const seances = n => n + (n > 1 ? ' séances' : ' séance');
   // Temps disponible (Préparation, § 5.0 bis) : en minutes ; 0 (rangé vide) : « Selon le plan », le plan décide.
-  const DUREES_SEMAINE = [[45, '45 min'], [60, '1 h'], [90, '1 h 30'], [0, 'Selon le plan']];
-  const DUREES_LONGUE = [[90, '1 h 30'], [120, '2 h'], [180, '3 h'], [240, '4 h'], [0, 'Selon le plan']];
+  const DUREES_SEMAINE = [45, 60, 90, 0].map(m => [m, m ? window.mrtFormat.duree(m * 60) : 'Selon le plan']);
+  const DUREES_LONGUE = [90, 120, 180, 240, 0].map(m => [m, m ? window.mrtFormat.duree(m * 60) : 'Selon le plan']);
   const libDuree = (l, v) => ((l.find(x => x[0] === Number(v || 0)) || [])[1] || null);
   const listeJours = l => l.map(n => JOURS_COURTS[n - 1].toLowerCase()).join(', ');
 

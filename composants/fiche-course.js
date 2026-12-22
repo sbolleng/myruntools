@@ -239,8 +239,8 @@
         const o = decouperObjectif(valeur), avec = o.type === 'sub' || o.type === 'temps';
         input = '<div class="fc-objectif"><select class="mrt-champ" id="fc-objectif_type" data-k="objectif_type" aria-label="Type d\'objectif">' +
           OBJECTIFS.map(([v, l]) => '<option value="' + v + '"' + (v === o.type ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>' +
-          '<input class="mrt-champ" type="text" id="' + id + '" data-k="' + k + '" value="' + esc(o.val) + '" ' + window.mrtFormat.ATTR_DUREE + ' aria-label="Durée de l\'objectif"' +
-          (avec ? '' : ' hidden') + '></div>';
+          '<div class="fc-objectif-suite"><input class="mrt-champ" type="text" id="' + id + '" data-k="' + k + '" value="' + esc(o.val) + '" ' + window.mrtFormat.ATTR_DUREE + ' aria-label="Durée de l\'objectif"' +
+          (avec ? '' : ' hidden') + '>' + (venir && window.mrtProposerObjectif ? '<button type="button" class="mrt-btn" data-fc="objectif-proposer">Proposer un objectif</button>' : '') + '</div></div>';
       } else if (genre === 'groupe') {
         const noms = (groupes || []).slice();
         if (valeur && !noms.includes(valeur)) noms.push(valeur);
@@ -380,7 +380,8 @@
       history.back();
     }
     async function surRetour() {
-      if (!entree) return;
+      // Retour sur l'entrée de la fiche : c'est une petite feuille ouverte par-dessus qui vient de se fermer.
+      if (!entree || (history.state && history.state.mrtFiche)) return;
       entree = false;
       // Saisie en cours : la feuille reste le temps de la question, son entrée d'historique est remise ; abandon accepté : « Annuler ».
       if (etat() !== depart) {
@@ -397,7 +398,7 @@
     }
 
     // ----- Tracé GPX (à venir comme courue) : choisi ici, rangé avec la course -----
-    const gpx = { fichier: null, texte: null, supprimer: false };
+    const gpx = { fichier: null, texte: null, supprimer: false, suite: null }; // suite : l'import vient de « Proposer un objectif »
     // Carte et profil (n° 86) : le tracé rangé, ou celui qu'on vient de choisir ; les ravitaillements suivent la saisie.
     let surTrace = null, ravitos = null;
     const ravitosSaisis = () => (ravitos ? ravitos.saisis() : {});
@@ -425,12 +426,20 @@
         const f = entree.files[0];
         entree.value = '';
         if (!f) return;
-        const v = await window.mrtTrace.verifier(f);
+        const v = await window.mrtTrace.verifier(f), suite = gpx.suite, plusieurs = !v.erreur && v.pistes.length > 1;
+        gpx.suite = null;
         err.textContent = v.erreur || '';
-        if (v.erreur) return;
+        if (v.erreur) { if (suite) suite.erreur(v.erreur); return; }
         // Plusieurs tracés dans le fichier : on garde celui de la course.
         const zone = $('.tr-choix-zone');
-        const choisi = v.pistes.length > 1 ? await window.mrtTrace.choisir(zone, v.pistes, parseNombre(val('distance').value)) : v.pistes[0];
+        if (suite && plusieurs) {
+          // Le choix se fait dans le bloc Parcours ; la fenêtre de l'objectif revient ensuite, recalculée.
+          suite.choix();
+          const t = $('.fc-bloc-titre[data-bloc="parcours"]');
+          if (t.getAttribute('aria-expanded') === 'false') t.click();
+          requestAnimationFrame(() => zone.scrollIntoView({ block: 'center' }));
+        }
+        const choisi = plusieurs ? await window.mrtTrace.choisir(zone, v.pistes, parseNombre(val('distance').value)) : v.pistes[0];
         zone.hidden = true;
         if (!choisi) return;
         gpx.fichier = f; gpx.texte = choisi.texte; gpx.supprimer = false;
@@ -444,7 +453,38 @@
             val(k).dispatchEvent(new Event('change', { bubbles: true }));
           });
         }
+        if (suite) { if (plusieurs) proposerObjectif(); else suite.fini(); }
       });
+    }
+
+    // ----- Proposer un objectif (Objectif, § 3.12) : la fenêtre lit la course telle qu'elle est saisie, tracé compris -----
+    const boutonObjectif = $('[data-fc="objectif-proposer"]');
+    function proposerObjectif() {
+      const n = k => { const x = parseNombre(val(k).value); return Number.isNaN(x) ? null : x; };
+      window.mrtProposerObjectif.ouvrir({
+        utilisateur: c.utilisateur, typeDe, saisie: () => etat() !== depart,
+        course: () => ({ id: c.id, type: val('type').value, format: val('format').value, distance: n('distance'), dplus: n('dplus'), trace: !!(gpx.texte || (c.gpx && !gpx.supprimer)) }),
+        importer: suite => { gpx.suite = suite; $('.fc-gpx-fichier').click(); },
+        // « Moins de… » et le temps, dans la fiche seulement : « Enregistrer » range la course, comme pour toute saisie.
+        retenir: t => {
+          val('objectif_type').value = 'sub';
+          val('objectif').hidden = false;
+          val('objectif').value = t;
+          erreur('objectif', '');
+          boutonObjectif.focus({ preventScroll: true });
+        }
+      });
+    }
+    if (boutonObjectif) {
+      // Sans distance ni type, rien à calculer.
+      const maj = () => {
+        const manque = !(parseNombre(val('distance').value) > 0) || !val('type').value;
+        boutonObjectif.disabled = manque;
+        boutonObjectif.title = manque ? 'Indique d\'abord le type et la distance de la course' : '';
+      };
+      racine.addEventListener('input', maj);
+      racine.addEventListener('change', maj);
+      maj();
     }
 
     // ----- Plan de préparation (mode à venir) -----
@@ -686,7 +726,8 @@
       if (!act) return;
       const a = act.dataset.fc;
       if (a === 'annuler') annuler();
-      if (a === 'gpx-choisir') $('.fc-gpx-fichier').click();
+      if (a === 'gpx-choisir') { gpx.suite = null; $('.fc-gpx-fichier').click(); }
+      if (a === 'objectif-proposer') proposerObjectif();
       if (a === 'gpx-supprimer') {
         gpx.fichier = null; gpx.texte = null; gpx.supprimer = true;
         tracer();

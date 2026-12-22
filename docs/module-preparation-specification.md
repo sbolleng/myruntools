@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.49 · 22 décembre 2026 · [Retour au sommaire](README.md) · Attente commune (trois traits) dans le bandeau de MyRunTools et pendant « Construire mon plan ».
+Version 3.50 · 22 décembre 2026 · [Retour au sommaire](README.md) · Attente commune (trois traits) dans le bandeau de MyRunTools et pendant « Construire mon plan ».
 
 ## 1. Rôle
 
@@ -96,7 +96,7 @@ Le plan signale ces conflits, sans rien bloquer ; chacun mène à la course conc
 | Objectifs trop proches | Moins de 12 semaines entre deux Objectifs ; suggestion : passer l'un en Préparatoire |
 | Récupération dans un affûtage | La récupération d'une Préparatoire ou d'une Plaisir finit pendant l'affûtage d'un Objectif |
 | Préparatoire trop proche | Moins de 3 semaines avant un Objectif de la distance du marathon ou plus, moins de 2 semaines avant un Objectif plus court (§ 3.2) |
-| Course plus longue que l'Objectif | Une Préparatoire ou une Plaisir de plus de km-effort que l'Objectif de sa préparation |
+| Course plus dure que l'Objectif | Une Préparatoire ou une Plaisir dont le km-effort dépasse de 10 % ou plus celui de l'Objectif de sa préparation (choix du module ; le D+ compte autant que la distance) |
 
 ### 3.5 Avis sur une course et préparatoire conseillée
 
@@ -432,9 +432,9 @@ Un écran s'ajoute, 3 bis (l'engagement), et trois changent : 5 (une question de
 
 ```
 (Q4) Durée max d'une séance en semaine
-     [45 min] [1 h] [1 h 30] [Selon le plan]
+     [00:45:00] [01:00:00] [01:30:00] [Selon le plan]
 (Q5) Durée max de la sortie longue
-     [1 h 30] [2 h] [3 h] [4 h] [Selon le plan]
+     [01:30:00] [02:00:00] [03:00:00] [04:00:00] [Selon le plan]
 ```
 
 **Écran 9, Récapitulatif** :
@@ -442,9 +442,9 @@ Un écran s'ajoute, 3 bis (l'engagement), et trois changent : 5 (une question de
 ```
      Niveau                 Intermédiaire · Engagé           ›
 (Q6) But                    Viser un temps · 03:45:00        ›
-     Ma semaine             3 séances · 1 h · sortie longue 3 h   ›
-(Q9) Sortie longue limitée à 3 h par ton temps disponible (3 h 35 conseillées).
-(Q11) Semaine 1 : 4 h 10 de course, environ 3 h aujourd'hui.
+     Ma semaine             3 séances · 01:00:00 · sortie longue 03:00:00   ›
+(Q9) Sortie longue limitée à 03:00:00 par ton temps disponible (03:35:00 conseillées).
+(Q11) Semaine 1 : 04:10:00 de course, environ 03:00:00 aujourd'hui.
 ```
 
 | N° | Élément | Exemple | Place | Style |
@@ -452,13 +452,13 @@ Un écran s'ajoute, 3 bis (l'engagement), et trois changent : 5 (une question de
 | Q1 | Deux buts | Finir · Viser un temps, chacun avec sa ligne (ceux d'aujourd'hui) | Écran 6 bis, désormais posé pour tous les formats (route et trail) | Lignes du profil (M6), seconde ligne en Texte discret |
 | Q2 | Temps visé | « 03:45:00 » (h:mm:ss) | Sous Viser un temps, seulement s'il est choisi ; « Continuer » apparaît alors | Champ du site |
 | Q3 | Temps estimé | « Estimé d'après 10 km en 00:45:30 : 03:43:36. » | Sous le champ | Texte discret ; en trail, Riegel sur le km-effort (estimation grossière) ; sans repère d'allure, absent |
-| Q4 | Durée max d'une séance en semaine | 45 min · 1 h · 1 h 30 · Selon le plan | Ma semaine, section Course | Pastilles ; Selon le plan par défaut : le plan décide (maximum du niveau) |
-| Q5 | Durée max de la sortie longue | 1 h 30 · 2 h · 3 h · 4 h · Selon le plan | Ma semaine, section Course | Pastilles ; Selon le plan par défaut : le plan décide (plafond du format, § 4.1) |
+| Q4 | Durée max d'une séance en semaine | 00:45:00 · 01:00:00 · 01:30:00 · Selon le plan | Ma semaine, section Course | Pastilles ; Selon le plan par défaut : le plan décide (maximum du niveau) |
+| Q5 | Durée max de la sortie longue | 01:30:00 · 02:00:00 · 03:00:00 · 04:00:00 · Selon le plan | Ma semaine, section Course | Pastilles ; Selon le plan par défaut : le plan décide (plafond du format, § 4.1) |
 | Q6 | Ligne But | « Viser un temps · 03:45:00 », « Finir » | Récapitulatif ; ramène à l'écran 6 bis | Ligne du récapitulatif |
 | Q7 | Plus gros volume sur 12 mois | Comme aujourd'hui · les tranches au-dessus de la distance moyenne | Écran 5, troisième question ; « Continuer » attend les trois réponses | Pastilles (tranches du § 5.2) |
 | Q10 | Engagement | En douceur · Équilibré (« Recommandée » en Accent) · Engagé, chacun avec sa ligne | Écran 3 bis ; Mon profil, section Mon niveau ; au récapitulatif, sur la ligne Niveau (« Intermédiaire · Engagé ») | Lignes du profil (M6), seconde ligne en Texte discret |
 | Q11 | Saut de départ | « Semaine 1 : 4 h 10 de course, environ 3 h aujourd'hui. » | Récapitulatif, sous la ligne Ma semaine, quand la première semaine dépasse de plus de 20 % la durée déclarée (moyenne et vitesse d'endurance) | Texte discret, rien de bloqué |
-| Q9 | Temps disponible trop court | « Sortie longue limitée à 3 h par ton temps disponible (3 h 35 conseillées). » | Récapitulatif, sous la ligne Ma semaine, seulement dans ce cas | Texte discret, rien de bloqué |
+| Q9 | Temps disponible trop court | « Sortie longue limitée à 03:00:00 par ton temps disponible (03:35:00 conseillées). » | Récapitulatif, sous la ligne Ma semaine, seulement dans ce cas | Texte discret, rien de bloqué |
 
 **Ce que change le but** (choix du module) :
 
@@ -519,14 +519,14 @@ Téléphone : même ordre ; la frise montre 4 semaines à la fois.
     (31) SEMAINE 6 SUR 15
     (26) Avant : Trail des 2 Baies ›
     (35) ✎  (36) ⋯                                     (27) + Préparatoire
-(9) ┃ (32) Tu pars de 18 km en sortie longue ; objectif 26,5 km la semaine du 15 févr.,
-    ┃      puis 2 semaines plus légères pour arriver frais.
+(9) ┃ (32) Ta plus grosse sortie longue : 04:00:00, la semaine du 15 févr.
+    ┃      Tu es parti de 02:38:00.
     ┃      (les alertes et la préparatoire conseillée, s'il y en a)
-(3)  SORTIE LONGUE
+(3)  SORTIE LONGUE (37) i                          max. 04:00:00
      █ █ ▆ █ ▇ ┆▢ ▢ ▢ ▢ ▢ ▢ ▢ ▢ ▢ ▲
                ┆ aujourd'hui      jour J
     (33) une barre par semaine : hauteur = sortie longue ; faite en plein, prévue en contour ;
-         couleur = phase ; la semaine en cours en contour, qui se remplit au fil des jours
+         couleur = phase ; la semaine en cours en contour, pleine quand sa sortie longue est faite
 (34) Semaine touchée (sous le graphique) : sa phase et à quoi elle sert, sa sortie longue
      (prévue, faite), son D+, ses séances de qualité ; lien vers cette semaine dans Mon calendrier
 (30) Comment MyRunTools construit ton plan
@@ -539,19 +539,49 @@ Téléphone : même ordre ; toutes les semaines de la préparation tiennent dans
 | 1 | Carte de l'Objectif | Le nom (lien vers sa page) et le compte à rebours à droite ; dessous, la date, la distance et le D+ |
 | 31 | Place dans la préparation | « Semaine 6 sur 15 » (semaine en cours / semaines de la préparation) ; avant le début : « Début le lun. 4 janv. » |
 | 26, 27 | Courses de la préparation, + Préparatoire | Les courses inchangées (§ 5.1) ; « + Préparatoire » en bouton principal, comme « + Course » de Ma saison (seul bouton principal de la page) |
-| 9, 32 | Bandeau de MyRunTools | **La seule voix de la page.** En tête, le fil du plan en une phrase (32), tiré de la trajectoire (§ 4.1) : d'où l'on part (SL₀), la sortie longue visée (la plus haute des semaines de charge, hors semaines d'une course, la dernière fois qu'elle est atteinte : juste avant l'affûtage) et sa semaine, puis l'affûtage. Après une revue (§ 6), la phrase dit ce qui a changé et pourquoi. Dessous, les alertes et la préparatoire conseillée, comme aujourd'hui |
+| 9, 32 | Bandeau de MyRunTools | **La seule voix de la page.** En tête, le fil du plan en une phrase (32, tableau ci-dessous). Après une revue (§ 6), la phrase dit ce qui a changé et pourquoi. Dessous, la récupération d'un Objectif qui vient de finir (38 à 40), les alertes et la préparatoire conseillée |
 | 3, 33 | Graphique de la sortie longue | Remplace la frise : du début de la préparation à l'Objectif, une barre par semaine. Hauteur : la sortie longue de la trajectoire (prévue, en contour) et celle faite (en plein : la plus longue séance ou course faite de la semaine). Couleur : la phase. Repères : « aujourd'hui » (filet pointillé) et le jour J (▲, avec les courses de la saison) ; échelle en km à gauche, discrète |
-| 34 | Détail d'une semaine | Au toucher d'une barre (la semaine en cours d'office) : la phase et sa raison en une ligne (ci-dessous), la sortie longue prévue et faite, son D+, les séances de qualité prévues ; lien « Voir la semaine › » vers Mon calendrier |
+| 34 | Détail d'une semaine | Au toucher d'une barre (la semaine en cours d'office) : la phase et sa raison en une ligne (ci-dessous), la sortie longue prévue et faite, son D+ ; la semaine de l'Objectif : « Pas de sortie longue : c'est la semaine de ta course » ; lien « Voir la semaine › » vers Mon calendrier. **« Faite »** (ici et dans la barre) : semaine en cours, seulement quand une séance atteint 85 % de la sortie longue prévue ou qu'une course est courue ; semaine finie, la plus longue séance, ou « pas faite » |
+| 37 | Légende | Petit « i » à côté du titre du graphique : il ouvre et referme une ligne avec la couleur de chaque phase, ▲ Course et « max. : la plus longue du graphique » ; à droite, « max. 04:00:00 » |
 | 35 | Régler les phases | Rond ✎ : la fenêtre « Régler les phases » (§ 5.3), ex-« Personnaliser » du menu 25 |
 | 36 | Autres actions | Rond ⋯ : un petit menu, « Changer d'Objectif » et « Exporter » (29) ; sur le site partagé, Exporter seul |
 | 30 | Guide | Le lien du Guide, inchangé. Le lien vers Mon calendrier (22) est retiré : « Voir la semaine » du détail (34, la semaine en cours d'office) en tient lieu |
+
+**Le fil du plan (32), juste à toutes les dates** (22 décembre 2026) :
+
+| Moment | Texte |
+|---|---|
+| Avant la plus grosse sortie longue | Ta plus grosse sortie longue : 04:00:00, la semaine du 15 févr. Tu es parti de 02:38:00. (« Tu pars de » avant la première semaine et pendant celle-ci ; pas de départ s'il dépasse la visée) |
+| Le départ atteint déjà la visée (§ 4.1) | Tu tiens déjà la distance : on l'entretient. |
+| La semaine même | C'est la semaine de ta plus grosse sortie longue : 04:00:00. |
+| Entre elle et l'affûtage | Ta plus grosse sortie longue est passée. Encore du travail : l'affûtage commence le 22 févr. |
+| Affûtage | Place à l'affûtage : 2 semaines plus légères pour arriver frais. |
+| Jour J | C'est aujourd'hui : départ à 7 h 30. (« C'est aujourd'hui. » sans heure) |
+
+- **La plus grosse sortie longue** : la plus haute des semaines de charge à venir, hors semaines d'une course, la dernière fois qu'elle est atteinte.
+- **Passée** : ce qui reste est sous 95 % de la plus longue déjà faite, ou à la fois sous 95 % de la visée et de la plus longue course courue. Une semaine sans rien de noté ne compte pas, comme dans la trajectoire.
+
+**Après la course** (22 décembre 2026) : du lendemain de l'Objectif (ou du jour même, résultat saisi) à la fin de sa récupération, tant que rien d'autre n'est choisi :
+
+```
+(1)  Trail des Gorges
+     Course courue · dim. 7 mars 2027
+(38) (Saisir ton résultat)                puis : 07:12:40
+(39) ┃ Récupération jusqu'au sam. 17 avr. : séances faciles seulement.
+(40) ┃ Choisir ton prochain Objectif ›
+```
+
+- (38) Bouton principal, qui ouvre la fiche du résultat ; le résultat saisi, le temps (ou « DNF ») prend sa place.
+- (40) Le parcours (§ 5.0) ; fermé sans choisir, il ramène à la course. Récupération finie : la page est le parcours.
+- **La suite est déjà choisie** (autre Objectif confirmé, ou Me maintenir en forme) : la page est celle de la suite, et une ligne du bandeau rappelle « Trail des Gorges : récupération jusqu'au sam. 17 avr. · Saisir ton résultat ».
+- Site partagé : ni bouton ni lien.
 
 **Raison de chaque phase** :
 
 | Phase | Une ligne |
 |---|---|
 | Base | L'endurance d'abord : du volume facile et une séance courte d'intensité modérée |
-| Développement | Les séances dures arrivent : qualité une à deux fois par semaine, en côtes pour un trail |
+| Développement | Les séances dures arrivent : une à deux fois par semaine, en côtes. (« en côtes » pour un trail seulement) |
 | Allègement | On souffle pour assimiler : environ 30 % de moins que la semaine d'avant |
 | Affûtage | Moins de kilomètres, le même rythme : on arrive frais le jour J |
 
@@ -973,6 +1003,10 @@ Résultats attendus, page et profil :
 
 - Titre « Trail des Gorges », dessous « dim. 7 mars 2027 · 137 j », puis « Entretien » (place de la semaine) ; ni état de la semaine ni titre « Bloc en cours » ; frise « Saison » par défaut, de la semaine du 19 octobre 2026 à celle du 1er mars 2027, nom de la phase écrit sur la barre ; « Tout » : de la semaine du 19 octobre 2026 à celle du 25 octobre 2027 (fin de la récupération du Trail des Crêtes, 59 jours) ; courses de la frise : Trail du Lac (Préparatoire), Corrida de Noël (Plaisir), Trail des Gorges (Objectif), Trail des Cimes, Ultra du Plateau et Trail de la Forêt (options), Trail des Crêtes (Objectif) ; aucune alerte : rien d'affiché. Plein écran : un rond sur ordinateur, aucun sur téléphone.
 - Cette semaine : une ligne, « Cette semaine · Aucune séance prévue · Calendrier › », le lien vers `calendrier.html#semaines=2026-10-19` ; ni lignes de jours ni « + ». Au 9 novembre, au Calendrier : « Allégé » sur les lignes du 12 au 14 novembre.
+- Fil du plan rejoué sur 18 dates (un trail, un marathon, un 10 km), sans autre séance notée : trail, 20 oct. « Ta plus grosse sortie longue : 04:00:00, la semaine du 15 févr. Tu pars de 02:38:00. » ; 22 févr. et 6 mars « Place à l'affûtage… » ; 7 mars « C'est aujourd'hui : départ à 7 h 30. » ; avec 3 h le 10 janvier et 01:15:00 les autres dimanches, 15 févr. : « Ta plus grosse sortie longue est passée… ». Jamais « Place à l'affûtage » hors de l'affûtage ni « en côtes » sur route.
+- Après le Trail des Gorges (Trail des Crêtes en option) : 8 mars, « Course courue », « Saisir ton résultat », récupération jusqu'au sam. 17 avr. ; résultat de 07:12:40, affiché ; 18 avril, le parcours. Trail des Crêtes confirmé : la page passe à lui, la récupération dans le bandeau.
+- Mercredi de la semaine 1, sortie longue prévue de 02:10:00 : un footing de 50 min ou de 1 h 50 n'est pas « faite », 1 h 51 l'est.
+- Préparatoire de 55 km et 2 100 m avant le Trail des Gorges : « est plus dure que » ; de 50 km (8 % de plus) : pas d'alerte.
 - Au 30 novembre, au Calendrier : « Récupération » sur la ligne du ven. 4 décembre (pas le 5) ; place de la semaine « Semaine 3 sur 16 · Base ».
 - Calendrier, mars 2027 : affûtage le 2 mars, Récupération le 9, d'une autre couleur.
 - Sans Objectif à venir : le message, pas de frise. Site partagé en lecture seule : la saison s'affiche, sans « + ».
@@ -1042,7 +1076,7 @@ Résultats attendus, fenêtre d'une séance (§ 5.5, 20 à 31 ; séance de l'IA 
 - À faire : « Course à pied · mer. 21 oct. » et ✎ en tête ; « Seuil », « 3 x 8 min » ; la carte « Prévu » (Durée 00:55:00, Distance 10 km, D+ 120 m, Intensité Modérée, deux traits), trois étapes ; aucun champ ; en haut la croix seule ; en bas « Marquer comme faite », pas d'« Enregistrer » ; sans séance Strava à 3 jours, pas d'encart.
 - ✎ : le champ de date (✓ ✕), le reste estompé, le bouton du bas inactif ; ✕ : la ligne revient, rien d'écrit ; ✎, 23 oct., ✓ : écrit `date` 2026-10-23 et `date_prevue` 2026-10-21, fenêtre fermée ; rouverte : « ven. 23 oct. ».
 - « Marquer comme faite » : écrit `faite`, la fenêtre se ferme, la feuille « Effort et sensations » s'ouvre ; fermée sans effort, la séance redevient à faire.
-- Séance de l'IA faite rouverte (Footing, 45 min, 8 km) : « FAITE » cochée dans l'en-tête, ✎ ; « Prévu » replié « 00:45:00 · 8 km · Facile » ; zones Ressenti, Réalisé, Commentaire ; « Supprimer la séance » au-dessus de « Enregistrer » ; réalisé 50 min, 8,2 km : « Allure moyenne : 6'06"/km » ; ✎ au 17 oct. : « sam. 17 oct. » à l'écran, rien d'écrit avant « Enregistrer », puis le réalisé et `date` 2026-10-17 écrits.
+- Séance de l'IA faite rouverte (Footing, 45 min, 8 km) : « FAITE » cochée dans l'en-tête, ✎ ; « Prévu » replié « 00:45:00 · 8 km · Facile » ; zones Ressenti, Réalisé, Commentaire ; « Supprimer la séance » au-dessus de « Enregistrer » ; réalisé 50 min, 8,2 km : « Allure moyenne : 6:06 /km » ; ✎ au 17 oct. : « sam. 17 oct. » à l'écran, rien d'écrit avant « Enregistrer », puis le réalisé et `date` 2026-10-17 écrits.
 - Séance Strava du jeu. 15 oct. (Endurance du soir, 12 km, 1 h, 60 m) : séance de l'IA du 16 oct. : encart « Ta séance sur Strava », « jeu. 15 oct. · Endurance du soir », « 12 km · 01:00:00 · 60 m D+ », bouton du bas « Associer et noter » ; séance saisie à la main du 17 oct. : le même encart avec « Associer », « Enregistrer » en bas ; séance du 20 oct. (5 jours) : pas d'encart, le lien « Associer une séance ».
 
 Résultats attendus, construction des séances et maintien (§ 2.1, § 4.2 ; groupe `preparationMaintien`) :
@@ -1061,9 +1095,9 @@ Résultats attendus, construction des séances et maintien (§ 2.1, § 4.2 ; gro
 | Engagé | 39,5 · 22 · 2 × 40 · 1 × 30 | 45 · 23,5 · 2 × 40 · 1 × 55 | 47 · 25 · 2 × 40 · 1 × 60 | 30,5 · 10 · 1 × 40 · 1 × 42 |
 
 - La sortie longue est la même dans les trois crans. Blessure en cours : Engagé donne exactement En douceur. Débutant Engagé : les qualités d'Équilibré. Volume récent bas (0 à 20 km, moins d'1 h) : Engagé garde toutes ses séances.
-- Temps disponible 1 h et 2 h : aucune séance de semaine au-delà de 60 min, sortie longue de 19 km au plus (2 h à la vitesse d'endurance). Trail court de 33 km et 1 189 m, 2 h déclarées, 10 km/h : « Sortie longue limitée à 2 h par ton temps disponible (3 h conseillées). » ; « Selon le plan » : rien.
+- Temps disponible 1 h et 2 h : aucune séance de semaine au-delà de 60 min, sortie longue de 19 km au plus (2 h à la vitesse d'endurance). Trail court de 33 km et 1 189 m, 2 h déclarées, 10 km/h : « Sortie longue limitée à 02:00:00 par ton temps disponible (03:00:00 conseillées). » ; « Selon le plan » : rien.
 - Parcours (Trail des Gorges, trail) : écran 3 bis, « En douceur · Moins de séances, une hausse lente. », « Équilibré · Recommandée · Le plan qui suit ton niveau. », « Engagé · Plus de temps de course, une hausse plus rapide. » ; écran 5 : « Continuer » grisé tant qu'une des trois réponses manque, plus gros volume pour 20 à 40 km : Comme aujourd'hui, 40 à 60 km, 60 à 80 km, Plus de 80 km ; écran 7 : les deux durées max, « Selon le plan » compris ; écran 6 bis en trail : Finir, Viser un temps, prérempli à 06:01:31 d'après un marathon en 03:45:00 (66 km-effort). Récapitulatif : « Intermédiaire · Engagé », « … · 1 h · sortie longue 3 h », « Viser un temps · 06:01:31 », « Sortie longue limitée à 3 h par ton temps disponible (4 h conseillées). » ; le temps visé rangé sur la course, les réponses dans Mon profil.
-- Saut de départ (0 à 20 km, moins d'1 h, Engagé) : « Semaine 1 : 2 h 30 de course, environ 1 h aujourd'hui. »
+- Saut de départ (0 à 20 km, moins d'1 h, Engagé) : « Semaine 1 : 02:30:00 de course, environ 01:00:00 aujourd'hui. »
 - Mon profil, Mon niveau : « Engagement · Équilibré » (par défaut), « Plus gros volume sur 12 mois · — ».
 - Repère « Je ne sais pas » : la note « Un test de 6 min te sera proposé la première semaine. » ; au 20 octobre, le test la semaine du 19 octobre, envoyé à l'IA ; aucun test si blessure en cours, repère connu ou test déjà fait. Garde-fous : aucun test, ou deux, refusés ; une séance intense la veille refusée.
 - Fenêtre du test fait : « Distance en 6 min (m) » (absente d'une autre séance) ; 450 m refusés (« La distance en 6 min doit être comprise entre 600 et 3 000 m. ») ; 1 420 m : « VMA de 14,2 km/h enregistrée dans Mon profil. », repère d'allure VMA à 14,2.

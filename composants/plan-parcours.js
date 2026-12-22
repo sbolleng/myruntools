@@ -99,7 +99,7 @@
   // Plus gros volume sur 12 mois (n° Q7) : « Comme aujourd'hui » et les tranches au-dessus de la distance moyenne (toutes pour « Aucune idée »).
   const ORDRE_V = ['0-20', '20-40', '40-60', '60-80', '80+'];
   const auDessus = (v, moy) => v === 'idem' || ORDRE_V.indexOf(v) > ORDRE_V.indexOf(moy);
-  const hMin = m => { m = Math.round(m); return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '') : m + ' min'; };
+  const chrono = m => window.mrtFormat.duree(Math.round(m) * 60);
   const courant = st => st.pile[st.pile.length - 1];
   function aller(st, k) { st.msg = ''; st.detail = false; st.pile.push(k); }
   function suivant(ctx, st) {
@@ -144,11 +144,11 @@
   // la semaine déclarée (n° Q11), en heures à la vitesse d'endurance. Texte discret, rien de bloqué.
   function avertissements(ctx, st, x) {
     const pr = e(st), d = st.debut || {}, out = [], lim = P.limiteDispo(pr, x);
-    if (lim) out.push('Sortie longue limitée à ' + hMin(lim.limite) + ' par ton temps disponible (' + hMin(lim.conseille) + ' conseillées).');
+    if (lim) out.push('Sortie longue limitée à ' + chrono(lim.limite) + ' par ton temps disponible (' + chrono(lim.conseille) + ' conseillées).');
     if (d.debut && d.n) {
       try {
         const plan = P.planDe(x, null, d.n), t = plan && P.trajectoire(Object.assign({}, ctx, { profil: pr }), plan, d.debut), w1 = t && t.semaines.get(plan.semaines[0].lundi);
-        const ve = P.vitesseEndurance(pr), h10 = km => hMin(Math.round(km / ve * 6) * 10);
+        const ve = P.vitesseEndurance(pr), h10 = km => chrono(Math.round(km / ve * 6) * 10);
         if (w1 && t.v0 > 0 && w1.volume > 1.2 * t.v0) out.push('Semaine 1 : ' + h10(w1.volume) + ' de course, environ ' + h10(t.v0) + ' aujourd\'hui.');
       } catch (err) { console.warn(err); }
     }
@@ -308,7 +308,7 @@
       st.palmares = PR().duPalmares(st.etat) || null;
       if (st.palmares && !PR().allureFaite(e(st))) { st.allure = st.palmares.type; st.allureVal = PR().enTemps(st.palmares.s); }
     }
-    const fermable = st.mode === 'prepa' || P.enMaintien(ctx.profil) || ctx.courses.some(c => c.statut === 'confirmee' && aVenir(c) && roleDe(c) === 'objectif');
+    const fermable = st.mode === 'prepa' || P.enMaintien(ctx.profil) || !!P.derniereCourue(P.planSaison(ctx)) || ctx.courses.some(c => c.statut === 'confirmee' && aVenir(c) && roleDe(c) === 'objectif');
     root.innerHTML = '<div class="pp" data-ecran="' + k + '"><div class="pp-barre">' +
       (st.pile.length > 1 ? '<button type="button" class="mrt-rond" data-pp="retour" aria-label="Écran précédent" title="Retour">' + window.mrtIcone.gauche + '</button>' : '<span class="pp-place"></span>') +
       '<span class="pp-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>' +

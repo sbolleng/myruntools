@@ -727,7 +727,9 @@
 
   // ----- Petite feuille (29 nov. 2026) : glisse du bas sur téléphone, centrée sur ordinateur ; croix, Échap, toucher à côté ou retour la ferment -----
   // Sert à modifier un article du matos et un équipement de Mon matériel, par-dessus la liste (qui garde sa place).
-  function feuille(titre, corps) {
+  // opts.bouton : le bouton du bas à la place d'« Enregistrer » ; opts.surFermer : prévenu, quelle que soit la façon (« Proposer un objectif »).
+  function feuille(titre, corps, opts) {
+    opts = opts || {};
     const voile = document.createElement('div');
     voile.className = 'mc-voile lg-voile';
     voile.innerHTML = '<div class="mc-panneau mc-etroit mc-court lg-feuille" role="dialog" aria-modal="true" aria-label="' + esc(titre) + '" tabindex="-1"><div class="mc-corps">' +
@@ -735,7 +737,7 @@
       '<div class="pc-barre"><h2 class="lg-feuille-t">' + esc(titre) + '</h2>' +
       '<button type="button" class="mrt-rond is-fermer" data-feuille-fermer aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>' +
       '<div class="lg-feuille-c">' + corps + '</div>' +
-      '<div class="mc-pied"><button type="submit" form="lg-feuille-form" class="mrt-btn is-principal">Enregistrer</button></div></div></div>';
+      '<div class="mc-pied">' + (opts.bouton || '<button type="submit" form="lg-feuille-form" class="mrt-btn is-principal">Enregistrer</button>') + '</div></div></div>';
     document.body.appendChild(voile);
     window.mrtFeuilleOuverte = true;
     const avant = document.documentElement.classList.contains('mc-ouvert');
@@ -749,7 +751,9 @@
     const demander = async () => { if (etat() !== depart && !(await window.mrtConfirmer(window.mrtAbandon))) return; fermer(); };
     // Le retour du téléphone ne ferme que la feuille (la page de la course dessous l'ignore tant que la feuille est ouverte) ;
     // après une saisie, la feuille reste le temps de la question, son entrée d'historique remise.
-    const retour = async () => {
+    // Ce retour est celui de la feuille : ni la page de la course ni la fiche ouvertes dessous ne le voient (elles se fermeraient).
+    const retour = async e => {
+      e.stopImmediatePropagation();
       if (etat() !== depart) {
         try { history.pushState(Object.assign({}, history.state, { lgFeuille: true }), ''); } catch (e) { /* sans historique */ }
         if (!(await window.mrtConfirmer(window.mrtAbandon))) return;
@@ -760,6 +764,7 @@
     const fermer = parRetour => {
       if (!ouverte) return; ouverte = false; window.mrtFeuilleOuverte = false;
       voile.remove();
+      if (opts.surFermer) opts.surFermer();
       if (!avant) document.documentElement.classList.remove('mc-ouvert');
       window.removeEventListener('keydown', echap, true); window.removeEventListener('popstate', retour, true);
       // Fermée autrement (croix, Échap, Enregistrer) : son entrée d'historique est retirée, sans que la page dessous ne réagisse.
@@ -847,5 +852,5 @@
     recharger();
   }
 
-  window.mrtLogistique = { html, brancher, edition, approche, materiel, totalDe, GROUPES };
+  window.mrtLogistique = { html, brancher, edition, approche, materiel, totalDe, feuille, GROUPES };
 })();

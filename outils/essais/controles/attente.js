@@ -10,6 +10,9 @@ module.exports = {
     const seules = fs.readdirSync(dossier).filter(f => f.endsWith('.js')).flatMap(f => fs.readFileSync(path.join(dossier, f), 'utf8').split('\n')
       .map((l, i) => [f + ':' + (i + 1), l.replace(/^\s*\/\/.*$/, '')]).filter(([, l]) => PHRASES.test(l) && !COURTS.test(l) && !/mrtPatience\(/.test(l) && !/^\s*attente: '/.test(l)).map(([ou]) => ou));
     pb.push(egal([], seules, 'code : toute phrase d\'attente passe par mrtPatience'));
+    // La forme : rien (traits seuls), « ligne » ou « bloc » ; toute autre valeur retomberait sans bruit sur les traits seuls.
+    const formes = fs.readdirSync(dossier).filter(f => f.endsWith('.js')).flatMap(f => (fs.readFileSync(path.join(dossier, f), 'utf8').match(/mrtPatience\([^\n]*?, *(true|false|null|'(?!ligne'|bloc')[a-z]*') *\)/g) || []).map(x => f + ' : ' + x));
+    pb.push(egal([], formes, 'code : mrtPatience, forme « ligne » ou « bloc », ou rien'));
 
     // 2. À l'écran : la base répond lentement (db.latence) le temps de lire l'attente, puis d'un coup : les traits s'en vont.
     const { db, id } = jeuObjectif(db0), U = db.profils[0].id;

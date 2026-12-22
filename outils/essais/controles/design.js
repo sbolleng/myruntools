@@ -191,6 +191,7 @@ module.exports = {
     pb.push(egal(['Réduire les filtres', true], await p.evaluate(() => { const b = document.querySelector('.pv2-panel:not(.pv2-cols) .pv2-close'); return [b.getAttribute('aria-label'), b.classList.contains('mrt-rond')]; }), 'panneau des filtres : rond commun « Réduire »'));
     await ctx.close();
     ({ p, ctx } = await ouvrir(nav, 'profil.html#partage', 1200, copie(), {}, PARIS));
+    await p.locator('main .mrt-champ:visible').first().waitFor({ timeout: 10000 }).catch(() => {}); // la section s'ouvre après la lecture des données
     pb.push(egal(COMMUN, await champs(p), 'Réglages (Partage) : champs communs'));
     await ctx.close();
     ({ p, ctx } = await ouvrir(nav, 'index.html', 1200, copie(), {}, PARIS));

@@ -348,7 +348,7 @@ module.exports = {
       pb.push(egal(['00:45:00', '8'], [await o.p.getAttribute('.cal-seance [name="duree_reelle"]', 'placeholder'), await o.p.getAttribute('.cal-seance [name="distance_reelle"]', 'placeholder')], 'zone Réalisé : le prévu en repère'));
       await o.p.fill('.cal-seance [name="duree_reelle"]', '005000'); await o.p.fill('.cal-seance [name="distance_reelle"]', '8,2'); await o.p.fill('.cal-seance [name="denivele_reel"]', '95');
       await o.p.fill('.cal-seance [name="fc_moyenne"]', '152'); await o.p.fill('.cal-seance [name="fc_max"]', '171');
-      pb.push(egal('Allure moyenne : 6\'06"/km', await o.p.textContent('.cal-allure'), 'allure calculée du réalisé (50 min, 8,2 km)'));
+      pb.push(egal('Allure moyenne : 6:06 /km', await o.p.textContent('.cal-allure'), 'allure calculée du réalisé (50 min, 8,2 km)'));
       await o.p.fill('.cal-seance [name="fc_moyenne"]', '180');
       await o.p.click('.cal-seance button[type="submit"]');
       pb.push(egal('La FC moyenne ne peut pas dépasser la FC max.', await o.p.textContent('.cal-msg'), 'FC moyenne au-dessus de la FC max : refusée'));
