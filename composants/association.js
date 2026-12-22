@@ -113,8 +113,7 @@
         return '<button type="button" class="ps-choix" role="radio" aria-checked="false" data-id="' + esc(x.id) + '"><span class="ps-choix-t">' + esc(DATE(x.date) + (h ? ' ' + h : '') + ' · ' + x.libelle) +
           (det ? '<small>' + esc(det) + '</small>' : '') + '</span><i aria-hidden="true">✓</i></button>';
       }).join('') + '</div>' : '<p class="as-vide">Aucune séance hors plan importée dans les 7 jours autour.</p>') +
-      '<p class="as-msg" role="alert"></p></div>' +
-      '<div class="mc-pied"><button type="button" class="mrt-btn is-principal" data-associer-ok disabled>Associer</button></div></div>';
+      '<div class="mc-pied"><p class="cal-msg" role="alert"></p><button type="button" class="mrt-btn is-principal" data-associer-ok disabled>Associer</button></div></div>';
     document.body.appendChild(voile);
     document.documentElement.classList.add('mc-ouvert');
     const $ = q => voile.querySelector(q);
@@ -135,8 +134,8 @@
       if (!hors) return;
       const b = ev.currentTarget;
       b.disabled = true;
-      $('.as-msg').innerHTML = window.mrtPatience('Association en cours…', 'ligne');
-      if (!await associer(plan, hors)) { $('.as-msg').textContent = 'Association impossible pour l\'instant.'; b.disabled = false; return; }
+      $('.cal-msg').innerHTML = window.mrtPatience('Association en cours…', 'ligne');
+      if (!await associer(plan, hors)) { $('.cal-msg').textContent = 'Association impossible pour l\'instant.'; b.disabled = false; return; }
       fermer();
       if (ctx.actualiser) await ctx.actualiser();
     });

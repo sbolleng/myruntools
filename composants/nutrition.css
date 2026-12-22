@@ -59,6 +59,7 @@
 .nu-qte { text-align: center; }
 .nu-ajouter { width: 100%; min-height: 2.75rem; }
 .nu-msg { margin: 0.6rem 0 0; font-size: var(--t-petit); color: var(--red); }
+.mc-pied .nu-msg { margin: 0 0 0.6rem; }
 .nu-msg:empty { display: none; }
 
 /* Carte 4 : journal du jour */

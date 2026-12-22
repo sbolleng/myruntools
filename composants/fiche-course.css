@@ -116,7 +116,7 @@
 .pc-barre.fc-barre { justify-content: space-between; margin-bottom: 0; }
 /* Le mode (« Modifier la course »…) : un libellé, comme « Préparatoire · Étape 2 sur 14 » en consultation. */
 .fc-libelle { margin: 0.2rem 0 0.6rem; font-family: 'Space Mono', monospace; font-size: var(--t-petit); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.fc-fiche .fc-msg { margin: 0.4rem 0 0; }
+.fc-fiche .fc-msg { margin: 0 0 0.6rem; min-height: 0; } /* dans le pied, au-dessus d'« Enregistrer » */
 .fc-fiche .fc-msg:empty { display: none; }
 .fc-fiche form > .fc-bloc:first-of-type { border-top: 0; }
 /* Résultat : temps et allure sur une demi-ligne chacun, puis les classements. */
