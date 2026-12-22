@@ -130,7 +130,7 @@ module.exports = {
     ({ p, ctx } = await editer(3, jeu()));
     await ctx.route('**/rest/v1/profil_entrainement*', async r => { await new Promise(f => setTimeout(f, 400)); return r.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"panne"}' }); });
     await p.click(B);
-    pb.push(egal(['Calcul en cours…', 3, false], await p.evaluate(() => [document.querySelector('.po-corps').textContent, document.querySelectorAll('.po-corps .mrt-patience b').length, !document.querySelector('.lg-feuille .mc-pied').hidden]), 'attente : les trois traits, sans bouton'));
+    pb.push(egal(['Calcul en cours…', 3, false], await p.evaluate(() => [document.querySelector('.po-corps').textContent, document.querySelectorAll('.po-corps .mrt-patience .mrt-trait').length, !document.querySelector('.lg-feuille .mc-pied').hidden]), 'attente : les trois traits, sans bouton'));
     await p.waitForFunction(() => /impossible/.test((document.querySelector('.lg-feuille .po-texte') || {}).textContent));
     pb.push(egal(['Calcul impossible pour l\'instant. Réessaie dans un moment.', false], [await p.textContent('.po-texte'), await p.isVisible('[data-po="ajouter"]')], 'panne : message, sans bouton'));
     await ctx.close();

@@ -1,6 +1,6 @@
 # Connexion Strava · spécification fonctionnelle
 
-Version 0.11 · 21 décembre 2026 · [Retour au sommaire](README.md) · La Séance de kinésithérapie de Strava est rangée en Renforcement (§ 4 bis) ; les sports comptent dans la dépense de Nutrition.
+Version 0.12 · 22 décembre 2026 · [Retour au sommaire](README.md) · Attente commune (trois traits) à droite de « Synchroniser ».
 
 ## 1. Rôle
 
@@ -33,7 +33,7 @@ Section **Strava**, la première de Mon profil (le plus visible : c'est le régl
 | 1 | Section | Section commune de Mon profil, en tête de page, non repliable |
 | 2 | Connecter | **Bouton officiel de Strava** « Connect with Strava » (§ 7) ; ouvre la page d'autorisation de Strava ; aussi quand la connexion a expiré |
 | 3 | État | Deux lignes : « Connecté », puis « Synchronisé le 20 oct. à 8 h 42 » (formats communs : « 9 h », « 18 h 42 ») ou « Jamais synchronisé » ; « Non connecté », puis l'invitation ; « Connexion expirée », puis « Reconnecte Strava pour recevoir tes séances. » en Alerte |
-| 4 | Synchroniser | Bouton secondaire, à gauche ; « Synchronisation… » pendant l'appel |
+| 4 | Synchroniser | Bouton secondaire, à gauche ; pendant l'appel (et au retour de la connexion), les trois traits de l'attente à sa droite ([design](design.md), § 1), bouton grisé |
 | 5 | Plus | Bouton Menu (design, § 11), à droite : les actions rares, « Importer un export » (la feuille d'import de [Mes stats](module-stats-specification.md), § 6 ; dessous, en Texte discret, « Dernier import le 28 nov. 2026 » ou « Jamais importé », relu après chaque import) et, si une connexion existe, « Déconnecter » (confirmation « Déconnecter Strava ? Les séances reçues de Strava perdent leur réalisé ; ce que tu as saisi reste. ») ; un choix, un toucher ailleurs ou Échap le referme |
 | 6 | Bilan | Après une synchronisation ou un import : le même bilan que l'import (nouvelles, ignorées) ; « Rien de nouveau. » sinon |
 | 7 | Mention | « Powered by Strava » (image officielle, 20 px de haut), une fois connecté, dans la section |

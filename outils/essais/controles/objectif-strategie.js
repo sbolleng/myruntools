@@ -146,7 +146,7 @@ module.exports = {
         const t = document.querySelector('.mrt-patience'), r = t.getBoundingClientRect(), l = document.querySelector(avec ? '.pc-st-complet > summary' : '.pc-st-tete .pc-sous-titre'), m = document.createRange();
         m.selectNodeContents(l); if (avec) m.setEndBefore(t);
         const n = m.getBoundingClientRect();
-        return { nombre: document.querySelectorAll('.mrt-patience').length, traits: t.querySelectorAll('b').length, lu: t.textContent, msg: document.querySelector('.st-msg').textContent,
+        return { nombre: document.querySelectorAll('.mrt-patience').length, traits: t.querySelectorAll('.mrt-trait').length, lu: t.textContent, msg: document.querySelector('.st-msg').textContent,
           droite: r.left > n.right && r.left - n.right < 16, ligne: Math.abs((r.top + r.bottom) / 2 - (n.top + n.bottom) / 2) <= 3, deborde: document.documentElement.scrollWidth > window.innerWidth };
       }, !!strategie), 'attente ' + quoi + ' : les trois traits à droite, sur la même ligne, sans phrase'));
       await p.waitForSelector('.st-proposition:not([hidden])');
@@ -245,11 +245,12 @@ module.exports = {
       return [document.querySelectorAll('.pc-mode-course').length, document.querySelectorAll('.st-digest').length, b && b.textContent.trim(), document.querySelector('.pc-st-complet').open,
         Math.abs(b.getBoundingClientRect().right - t.getBoundingClientRect().right) <= 1]; }),
       'stratégie sans résumé : « Mode course » à droite du titre (calé à droite sur téléphone), ni carte ni aperçu, texte complet replié'));
-    await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco .mco-msg');
-    pb.push(egal(['Préparation du mode course…', 0, 1], [(await p.textContent('.mco .mco-msg')).trim(), await p.locator('.mco-troncon').count(), await p.locator('.mco [data-mco="fermer"]').count()],
-      'au toucher, l\'écran du mode course s\'ouvre aussitôt sur « Préparation du mode course… », avec la croix'));
+    await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco .mrt-patience-bloc');
+    if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'attente-mode-course-390.png') });
+    pb.push(egal(['Préparation du mode course…', 0, 1], [(await p.textContent('.mco .mrt-patience-bloc')).trim(), await p.locator('.mco-troncon').count(), await p.locator('.mco [data-mco="fermer"]').count()],
+      'au toucher, l\'écran du mode course s\'ouvre aussitôt sur l\'attente (les trois traits, « Préparation du mode course… »), avec la croix'));
     await p.waitForSelector('.mco-troncon');
-    pb.push(egal(['resume', lac.strategie, 6, 0], [d.appels[0] && d.appels[0].mode, d.appels[0] && d.appels[0].strategie, await p.locator('.mco-troncon').count(), await p.locator('.mco-msg').count()],
+    pb.push(egal(['resume', lac.strategie, 6, 0], [d.appels[0] && d.appels[0].mode, d.appels[0] && d.appels[0].strategie, await p.locator('.mco-troncon').count(), await p.locator('.mco-msg, .mco .mrt-patience').count()],
       'le texte de la stratégie part à résumer, puis l\'écran se dessine : les six tronçons, plus de message'));
     const range = (d.ecritures.find(e => e.table === 'courses' && e.corps && e.corps.strategie_course) || {}).corps;
     pb.push(egal([6, 500, true], [range && range.strategie_course.troncons.length, range && range.strategie_course.eau_ml_h, !!(range && range.strategie_course.source)], 'le résumé est rangé avec la course (avec l\'empreinte du texte), sans « OK »'));

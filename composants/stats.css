@@ -59,6 +59,7 @@
 .st-strava-etat small { display: block; margin-top: 0.15rem; font-size: var(--t-second); color: var(--muted); }
 .st-strava-etat small.is-alerte { color: var(--red); }
 .st-strava-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.st-strava-actions .mrt-patience { margin-right: auto; } /* attente : juste à droite du bouton */
 .st-plus { position: relative; margin-left: auto; }
 .st-plus .mrt-menu { right: 0; top: 100%; }
 .st-plus .mrt-menu-l small { display: block; margin-top: 0.1rem; font-size: var(--t-second); color: var(--muted); } /* date du dernier import, sous « Importer un export » */

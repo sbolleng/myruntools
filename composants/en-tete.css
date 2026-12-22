@@ -47,16 +47,18 @@ a { color: var(--text); text-underline-offset: 0.2em; text-decoration-color: var
 /* Texte pour les lecteurs d'écran seulement (titre de page, design § 3) : invisible, mais lu. */
 .mrt-sr { font-size: var(--t-texte); position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 /* Attente (design, § 1) : trois traits qui s'allument l'un après l'autre (mrtPatience, en-tete.js), la seule animation de chargement du site.
-   À côté d'un titre : les traits seuls ; à la place d'un contenu (mrt-patience-bloc) : plus grands, centrés, la phrase dessous. */
+   À droite d'un titre ou d'un bouton : les traits seuls ; dans une ligne de message (mrt-patience-ligne) : la phrase, puis les traits ;
+   à la place d'un contenu (mrt-patience-bloc) : plus grands, centrés, la phrase dessous. */
 .mrt-patience { position: relative; display: inline-flex; flex: none; align-items: flex-end; gap: 3px; height: 1rem; }
-.mrt-patience b { width: 4px; border-radius: 2px; background: var(--border); animation: mrt-trait 1.3s ease-in-out infinite; }
-.mrt-patience b:nth-child(1) { height: 35%; } .mrt-patience b:nth-child(2) { height: 65%; animation-delay: 0.22s; } .mrt-patience b:nth-child(3) { height: 100%; animation-delay: 0.44s; }
+.mrt-trait { width: 4px; border-radius: 2px; background: var(--trait, var(--border)); animation: mrt-allume 1.3s ease-in-out infinite; }
+.mrt-trait:nth-child(1) { height: 35%; } .mrt-trait:nth-child(2) { height: 65%; animation-delay: 0.22s; } .mrt-trait:nth-child(3) { height: 100%; animation-delay: 0.44s; }
+.mrt-patience-ligne .mrt-patience { height: 0.9em; margin-left: 0.25em; vertical-align: -0.05em; }
 .mrt-patience-bloc { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; padding: 1.6rem 0 1.2rem; color: var(--muted); font-size: var(--t-texte); }
 .mrt-patience-bloc p { margin: 0; }
 .mrt-patience-bloc .mrt-patience { gap: 5px; height: 1.8rem; }
-.mrt-patience-bloc .mrt-patience b { width: 6px; }
-@keyframes mrt-trait { 0%, 70%, 100% { background: var(--border); } 25%, 50% { background: var(--accent); } }
-@media (prefers-reduced-motion: reduce) { .mrt-patience b { animation: none; background: var(--accent); } }
+.mrt-patience-bloc .mrt-trait { width: 6px; }
+@keyframes mrt-allume { 0%, 70%, 100% { background: var(--trait, var(--border)); } 25%, 50% { background: var(--accent); } }
+@media (prefers-reduced-motion: reduce) { .mrt-trait { animation: none; background: var(--accent); } }
 main { max-width: 960px; margin: 0 auto; padding: 2rem; font-size: var(--t-texte); } /* tailles des pages : docs/design.md § 3 */
 .muted { color: var(--muted); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: var(--pad-cadre); margin-bottom: 1rem; }

@@ -210,7 +210,7 @@
     const items = (o.importer ? '<button type="button" class="mrt-menu-l" role="menuitem" data-import><span>Importer un export' + dernier + '</span></button>' : '') +
       (etat ? '<button type="button" class="mrt-menu-l" role="menuitem" data-strava-deconnecter>Déconnecter</button>' : '');
     return '<div class="st-strava" data-strava><p class="st-strava-etat" data-strava-etat>' + esc(titre) + '<small' + (etat && etat.etat === 'expire' ? ' class="is-alerte"' : '') + '>' + esc(detail) + '</small></p>' +
-      '<div class="st-strava-actions">' + (connecte ? '<button type="button" class="mrt-btn" data-strava-synchro' + (enCours ? ' disabled' : '') + '>' + (enCours ? 'Synchronisation…' : 'Synchroniser') + '</button>' : boutonConnecter()) +
+      '<div class="st-strava-actions">' + (connecte ? '<button type="button" class="mrt-btn" data-strava-synchro' + (enCours ? ' disabled' : '') + '>Synchroniser</button>' : boutonConnecter()) + (enCours ? window.mrtPatience('Synchronisation…') : '') +
       (items ? '<span class="st-plus"><button type="button" class="mrt-btn" data-strava-plus aria-expanded="false" aria-controls="st-strava-menu">Plus' + window.mrtIcone.chevronBas + '</button>' +
         '<span class="mrt-menu" id="st-strava-menu" role="menu" hidden>' + items + '</span></span>' : '') + '</div>' +
       (message ? '<p class="st-strava-bilan" role="status">' + esc(message) + '</p>' : '') + mentionHtml() + '</div>';

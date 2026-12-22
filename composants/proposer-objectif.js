@@ -71,7 +71,7 @@
 
   function ouvrir(o) {
     let donnees = null, niveau = 'realiste', r = null, ouverte = true;
-    const f = window.mrtLogistique.feuille('Proposer un objectif', '<div class="po-corps" aria-live="polite">' + window.mrtPatience('Calcul en cours…', true) + '</div>',
+    const f = window.mrtLogistique.feuille('Proposer un objectif', '<div class="po-corps" aria-live="polite">' + window.mrtPatience('Calcul en cours…', 'bloc') + '</div>',
       { bouton: '<button type="button" class="mrt-btn is-principal" data-po="ajouter">Ajouter à l\'objectif</button>', surFermer: () => { ouverte = false; } });
     const corps = f.el.querySelector('.po-corps'), pied = f.el.querySelector('.mc-pied');
     pied.hidden = true;

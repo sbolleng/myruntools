@@ -319,7 +319,7 @@
     }
     function htmlProduits() {
       const R0 = S.recherche;
-      if (R0.etat === 'cours') return '<p class="nu-vide">Recherche…</p>';
+      if (R0.etat === 'cours') return window.mrtPatience('Recherche…', 'bloc');
       if (R0.etat === 'erreur') return '<p class="nu-vide">Open Food Facts est saturé, réessaie dans un instant.</p>';
       if (R0.etat === 'ok' && !R0.resultats.length) return R0.mes.length ? '' : '<p class="nu-vide">Aucun résultat.</p>';
       if (R0.etat !== 'ok') return '';
@@ -860,7 +860,7 @@
     if (ctx.lectureSeule) { el.innerHTML = vide('Les données de nutrition ne sont pas partagées.'); return; }
     const jour = iso(new Date());
     if (B.manquants(ctx.profil, jour).length) { el.innerHTML = vide('Complète ton profil sur la page Nutrition.'); return; }
-    el.innerHTML = vide('Chargement…');
+    el.innerHTML = window.mrtPatience('Chargement…', 'bloc');
     let j, seances = [], vma = null;
     try {
       const r0 = await Promise.all([lireJour(ctx.id, jour), sb().from('seances').select('*').eq('utilisateur', ctx.id).eq('date', jour), lireVma(ctx.id, ctx.profil)]);

@@ -332,7 +332,7 @@
     const page = mode === 'page';
     const E = { logements: [], trajets: [], catalogue: [], matos: [], equipements: [], suppr: { logement: new Set(), trajet: new Set() }, retires: new Set(), ouverts: new Set(), nonRetenus: { logement: false, trajet: false },
       matosOuvert: null, ranger: 'autres', imposeAjout: false, detail: false, avant: null, aRetirer: [], charge: false, matosAvant: new Set() };
-    zone.innerHTML = '<p class="pc-vide">Chargement…</p>';
+    zone.innerHTML = window.mrtPatience('Chargement…', 'bloc');
     zone.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') e.preventDefault(); });
     let carte = null;
     const liste = r => (r === 'logement' ? E.logements : E.trajets);

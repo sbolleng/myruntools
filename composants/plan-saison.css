@@ -217,6 +217,7 @@
 .ps-bandeau .ps-profil-change { margin: 0; padding: 0; border: 0; background: none; }
 .ps-reco, .ps-bandeau .ps-ia-aide { margin: 0; font-size: var(--t-second); color: var(--text); }
 .ps-reco .ps-ia-reste { color: var(--muted); }
+.ps-bandeau .mrt-patience { --trait: var(--bord-champ); } /* au repos, les traits de l'attente se voient sur le fond Case */
 .ps-bandeau .ps-ia-msg { margin: 0; }
 /* (26) Courses de la saison, dans la carte de l'Objectif : un lien par course (nom et « › »), « + Préparatoire » ; de l'air avant et après. */
 /* (26, 27) les courses et « + Préparatoire » à gauche ; (25, 30) les réglages et le rond « i » tout à droite, sur la même ligne. */
