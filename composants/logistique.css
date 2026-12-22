@@ -3,9 +3,7 @@
 /* ----- Page de la course (lecture) ----- */
 .lg-cellule > summary::after { content: attr(data-total); margin-left: auto; font-family: 'Space Mono', monospace; font-size: var(--t-second); font-weight: 400; color: var(--accent); }
 .lg-cellule[data-total=""] > summary::after { content: none; }
-.lg-corps .lg-rubrique + .lg-rubrique { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
-/* Titre d'une rubrique (Logement, Transport, Matos, Notes) : titre de section, comme les titres repliables (design, § 3). */
-.lg-rub-titre { margin: 0 0 0.4rem; font-size: var(--t-texte); font-weight: 600; color: var(--text); }
+/* Rubriques (Logement, Transport, Matériel, Notes) : mrt-rubrique et mrt-rub-titre, communs. */
 .lg-rub-titre .lg-compte { font-family: 'Space Mono', monospace; font-size: var(--t-second); font-weight: 400; color: var(--muted); }
 .lg-corps .lg-plan { margin: 0.6rem 0 0; }
 .lg-titre { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 0.8rem; }
@@ -84,7 +82,6 @@ html.lg-plein-ouvert { overflow: hidden; }
 .lg-art.is-grand .lg-art-l { flex: 1; min-width: 0; }
 
 /* ----- Fiche « Modifier la course », bloc Logistique ----- */
-.lg-ed .lg-rubrique + .lg-rubrique { margin-top: 1.4rem; }
 .lg-rub-t { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.5rem; }
 .lg-somme { font-size: var(--t-second); color: var(--muted); }
 .lg-carte { margin-bottom: 0.6rem; padding: 0.7rem 0.8rem; background: var(--case); border: 1px solid transparent; border-radius: 8px; }
@@ -163,7 +160,6 @@ html.lg-plein-ouvert { overflow: hidden; }
 /* ----- 0.8 : un seul bloc, le même sur la page et dans la fiche ----- */
 .lg-ed > .lg-total:empty { display: none; }
 .lg-ed > .lg-plan { margin: 0 0 1rem; }
-.lg-ed .lg-rubrique + .lg-rubrique { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 .lg-carte .lg-bas { margin-top: 0.15rem; }
 .lg-carte-h .lg-carte-nom { cursor: default; }
 .lg-carte-h .mrt-rond { margin-left: 0.2rem; }

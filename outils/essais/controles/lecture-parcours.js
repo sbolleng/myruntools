@@ -72,7 +72,7 @@ module.exports = {
       const { db, page } = jeu(db0, { ravitaillements_km: null });
       const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, 1200, db, {}, PARIS);
       await lu(p);
-      pb.push(egal('Pas de ravitaillement saisi. Ajouter les ravitaillements', simple(await p.textContent('.lp-vide')), 'sans ravitaillement : une phrase et l\'action'));
+      pb.push(egal('Ravitaillements | Ajouter un ravitaillement', (await p.evaluate(() => [...document.querySelector('.lp-vide').children].map(x => x.textContent).join(' | '))), 'sans ravitaillement : le titre et le bouton'));
       pb.push(egal([[null, null], [true, true]], await p.evaluate(() => ['courue', 'a_venir'].map(etat => window.mrtLectureParcours.lignes({ etat, type: 'route', distance: 10, objectif: '01:00:00', ravitaillements_km: [5] }, null).map(x => x.passage && x.passage.s > 0))), 'course courue : pas de passage ; route sans tracé : réparti selon la distance'));
       pb.push(egal([], erreurs, 'sans ravitaillement, erreurs JavaScript'));
       await ctx.close();

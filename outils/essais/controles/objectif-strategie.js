@@ -106,10 +106,10 @@ module.exports = {
       { ravitos: e.ravitos, strategie: e.strategie, bouton: e.bouton, msg: e.msg, proposition: e.proposition, parcours: e.parcours }, 'Trail des Gorges : ravitaillements, titre et ses actions, texte complet, Parcours ouvert'));
     const ordre = await p.evaluate(() => { const cl = el => [...el.children].map(x => x.className).filter(c => !/^tr-/.test(c));
       return [cl(document.querySelector('#parcours .pc-corps')), cl(document.querySelector('.pc-strategie')), cl(document.querySelector('.st-act'))]; });
-    pb.push(egal([['lp', 'pc-strategie'], ['pc-st-tete', 'pc-st-complet mrt-deroule', 'st-zone'], ['mrt-rond', 'mrt-rond', 'mrt-btn']], ordre,
+    pb.push(egal([['mrt-rubrique', 'lp mrt-rubrique', 'pc-strategie mrt-rubrique'], ['pc-st-tete', 'pc-st-complet mrt-deroule', 'st-zone'], ['mrt-rond', 'mrt-rond', 'mrt-btn']], ordre,
       'Parcours : ravitaillements puis stratégie (titre, texte complet, zone de proposition) ; à droite du titre, les ronds « Refaire » et crayon, puis la pastille, plus de carte Mode course'));
     // Ordinateur : les actions sur la ligne du titre, calées à droite.
-    pb.push(egal([true, true], await p.evaluate(() => { const t = document.querySelector('.pc-st-tete'), a = document.querySelector('.st-act'), h = t.querySelector('.pc-sous-titre');
+    pb.push(egal([true, true], await p.evaluate(() => { const t = document.querySelector('.pc-st-tete'), a = document.querySelector('.st-act'), h = t.querySelector('.mrt-rub-titre');
       const rt = t.getBoundingClientRect(), ra = a.getBoundingClientRect(), rh = h.getBoundingClientRect();
       return [Math.abs(ra.right - rt.right) <= 1, Math.abs((ra.top + ra.bottom) / 2 - (rh.top + rh.bottom) / 2) <= 2]; }), 'ordinateur : les actions à droite du titre, sur sa ligne'));
     await p.click('[data-st="proposer"]');
@@ -143,7 +143,7 @@ module.exports = {
       await p.waitForSelector('.mrt-patience');
       if (CAPTURES) await p.locator('.pc-strategie').screenshot({ path: path.join(DOSSIER, 'captures', 'strategie-attente-' + (strategie ? 'refaire' : 'premiere') + '-' + largeur + '.png') });
       pb.push(egal({ nombre: 1, traits: 3, lu: 'Proposition en cours…', msg: '', droite: true, ligne: true, deborde: false }, await p.evaluate(avec => {
-        const t = document.querySelector('.mrt-patience'), r = t.getBoundingClientRect(), l = document.querySelector(avec ? '.pc-st-complet > summary' : '.pc-st-tete .pc-sous-titre'), m = document.createRange();
+        const t = document.querySelector('.mrt-patience'), r = t.getBoundingClientRect(), l = document.querySelector(avec ? '.pc-st-complet > summary' : '.pc-st-tete .mrt-rub-titre'), m = document.createRange();
         m.selectNodeContents(l); if (avec) m.setEndBefore(t);
         const n = m.getBoundingClientRect();
         return { nombre: document.querySelectorAll('.mrt-patience').length, traits: t.querySelectorAll('.mrt-trait').length, lu: t.textContent, msg: document.querySelector('.st-msg').textContent,

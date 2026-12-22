@@ -46,6 +46,10 @@ a { color: var(--text); text-underline-offset: 0.2em; text-decoration-color: var
 }
 /* Texte pour les lecteurs d'écran seulement (titre de page, design § 3) : invisible, mais lu. */
 .mrt-sr { font-size: var(--t-texte); position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Rubrique d'un bloc repliable (Parcours, Logistique d'une course) : un titre en gras, un filet avant chaque suivante ;
+   is-suite : le filet aussi après autre chose qu'une rubrique (des champs, une carte). */
+.mrt-rub-titre { margin: 0 0 0.4rem; font-size: var(--t-texte); font-weight: 600; color: var(--text); }
+.mrt-rubrique + .mrt-rubrique, .mrt-rubrique.is-suite { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 /* Attente (design, § 1) : trois traits qui s'allument l'un après l'autre (mrtPatience, en-tete.js), la seule animation de chargement du site.
    À droite d'un titre ou d'un bouton : les traits seuls ; dans une ligne de message (mrt-patience-ligne) : la phrase, puis les traits ;
    à la place d'un contenu (mrt-patience-bloc) : plus grands, centrés, la phrase dessous. */
