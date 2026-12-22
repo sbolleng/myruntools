@@ -12,7 +12,7 @@ Dossier `composants/` : chaque composant a son fichier `.js` et sa feuille de st
 | `palmares` | Palmarès |
 | `fiche-course` | Fiche d'une course |
 | `objectif`, `modale-course` | Page Saison et page d'une course en modale |
-| `calendrier` | Vues Semaine (par défaut), Mois (une ligne par semaine), 3 mois, 6 mois et Année au menu « Vue » ; bouton « Légende » ; bouton « Phases » |
+| `calendrier` | Vues Semaine (par défaut), Mois (une ligne par semaine), 3 mois, 6 mois et Année au menu « Vue » ; menu « ⋯ » (`#cal-actions` : phases, légende, exporter) |
 | `export-plan` | Export du plan en page à imprimer ou PDF (Calendrier et Mon plan) |
 | `trace` | Tracé GPX d'une course : import, carte Leaflet, profil coloré selon la pente, téléchargement, aussi dans la fiche (`dessiner(el, c, pret, { texte, telecharger })`) ; `entre(t, a, b)` (D+ et D− entre deux km), `raide(t)`, `pentes(t)` |
 | `besoin`, `nutrition` | Besoin du jour de Nutrition |

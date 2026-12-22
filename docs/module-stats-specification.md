@@ -1,6 +1,6 @@
 # Mes stats · spécification fonctionnelle
 
-Version 0.18 · 22 décembre 2026 · [Retour au sommaire](README.md) · Attente commune (trois traits) pour « Importer », « Associer » et « Dissocier ».
+Version 0.19 · 22 décembre 2026 · [Retour au sommaire](README.md) · Carte d'une séance : le prévu et « Strava · hors plan » sur une seconde ligne (§ 6.1, n° 47 à 49).
 
 ## 1. Rôle
 
@@ -258,10 +258,12 @@ L'association se fait **en cochant la séance du plan** : la feuille « Effort e
 
 ```
 VUE SEMAINE (Calendrier) ET « CETTE SEMAINE » (Mon plan)
- 15 │▌     ▂▄ Endurance                            (46) FAITE  ☑  (+)
-JEU.│▌(47) Course à pied · 48:08 · 8,9 km · 25 m D+ (prévu 32:00 · 5 km)
- 16 │┆(48) Course en extérieur                  (49) HORS PLAN  ☑  (+)
-VEN.│┆     Strava · 38:36 · 6,4 km · 44 m D+
+ 15 │▌     ▂▄ Endurance                                  (46)  ☑  (+)
+JEU.│▌(47) 00:48:08 · 8,9 km · 25 m D+
+    │▌     prévu 00:32:00 · 5 km
+ 16 │┆(48) Course en extérieur                                  ☑  (+)
+VEN.│┆     00:38:36 · 6,4 km · 44 m D+
+    │┆(49) Strava · hors plan
 
 FEUILLE « EFFORT ET SENSATIONS », en cochant une séance du plan
 ┌ (50) COURSE À PIED · MER. 9 DÉC.                      ✕ ┐
@@ -290,10 +292,10 @@ PETITE FEUILLE « ASSOCIER UNE SÉANCE »
 
 | N° | Élément | Contenu |
 |---|---|---|
-| 46 | État « faite » | « FAITE » devant la case cochée, nom lisible : **plus de texte barré**, nulle part (vues compactes : case cochée, ou « ✓ » devant quand il n'y a pas de case) |
-| 47 | Réalisé | Séance faite avec un réalisé : le réalisé d'abord, puis « (prévu …) » s'il diffère |
-| 48 | Carte d'une séance hors plan importée | Bord gauche en pointillés, ni traits d'intensité, son nom ; ligne discrète « Strava · durée · distance · D+ » ; aucune question dessous |
-| 49 | Mention | « HORS PLAN » à la place de « FAITE » |
+| 46 | État « faite » | La case cochée, sans libellé à côté, nom lisible : **plus de texte barré**, nulle part (vues compactes : case cochée, ou « ✓ » devant quand il n'y a pas de case) |
+| 47 | Réalisé | Séance faite avec un réalisé : le réalisé d'abord, puis « prévu … » sur la ligne suivante s'il diffère |
+| 48 | Carte d'une séance hors plan importée | Bord gauche en pointillés, ni traits d'intensité, son nom ; ligne discrète « durée · distance · D+ » ; aucune question dessous |
+| 49 | Mention | « Strava · hors plan », en seconde ligne |
 | 50–51 | En-tête de la feuille | Type, jour, nom et détail de la séance du plan (inchangés) |
 | 52–53 | Ta séance sur Strava | Tuiles de choix : les séances hors plan importées, non associées, **du même groupe** que la séance du plan (Course à pied avec Course à pied ; Vélo avec les sports sur roues… : Connexion Strava, § 4 bis), à **3 jours au plus** de la séance du plan ; la plus proche en date d'abord (puis la distance la plus proche du prévu), **déjà choisie** ; date, libellé, distance, durée. Aucune : la partie n'apparaît pas |
 | 54 | Saisir à la main | Dernière tuile ; rend les champs du réalisé vides et modifiables |
@@ -341,7 +343,7 @@ Résultats attendus :
 - **Import** : bilan « 6 activités : 6 nouvelles » ; après « Importer » : « 6 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier. » ; la séance du plan du 15 octobre n'est pas faite et n'est pas faite ; la séance hors plan porte « Strava » en tête et « Hors plan » ; cadences enregistrées 168, 164, 172, 170 ; A4 devient une séance hors plan Vélo (pratique « autre »), A5 une séance Randonnée ; volume, allures et meilleurs tronçons sont ceux d'avant cette version (A4 n'y compte pas).
 - **Associer** (en cochant) : la séance du 15 octobre est faite, réalisé 12,0 km, 1:00:00, 60 m, FC 152 ; la séance hors plan du 15 octobre a disparu ; « Associer » de l'encart « Ta séance sur Strava » de la fenêtre d'une autre séance du plan (saisie à la main, 17 octobre) liste les séances hors plan des 7 jours autour, du même groupe seulement (ni la randonnée du 10 octobre, ni le vélo du 3). **Dissocier** : la séance hors plan revient, la séance du 15 octobre n'est plus faite. Second import du même fichier : « 6 activités : 0 nouvelle, 6 déjà importées », « Importer » grisé, rien d'écrit. Un fichier texte : « Ce fichier n'est pas un export Strava. »
 - **Cocher** : séance du plan « Endurance » le 15 octobre et séance hors plan importée de 12 km le même jour : aucune question sous les cartes ; cocher la séance du plan ouvre la feuille avec « Ta séance sur Strava » (la séance du 15 choisie, « Saisir à la main » en dernier), distance réalisée 12 en lecture ; effort 4, Enregistrer : associée. Avec « Saisir à la main » : champs vides et modifiables, la séance Strava reste hors plan.
-- **Carte faite** : après Associer, « FAITE », puis « Course à pied · 01:01:00 · 10,2 km · 60 m D+ (prévu 01:00:00 · 10 km) » ; aucun texte barré.
+- **Carte faite** : après Associer, la case cochée, « 01:01:00 · 10,2 km · 60 m D+ », puis « prévu 01:00:00 · 10 km » sur sa ligne ; aucun texte barré.
 - **Association sans écraser** : avec un réalisé saisi (11,0 km) sur la séance du 15 octobre avant l'import, puis Associer : il reste à 11,0 km ; la cadence 170 lui est rattachée.
 - **Volume** : août 10,0 ; sept. 28,0 ; oct. 32,0 km. **D+** : 100 ; 600 ; 900 m (le vélo n'y est pas).
 - **Allure-effort** : août 5:00 ; sept. 5:00 ; oct. 5:00 /km-effort (la randonnée n'y entre pas).

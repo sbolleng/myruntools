@@ -32,7 +32,6 @@
     profil: '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.2" r="2.7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.8 14c.6-2.9 2.6-4.4 5.2-4.4s4.6 1.5 5.2 4.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
     objectif: '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 14V2.5M3.5 3h8l-1.8 2.7 1.8 2.8h-8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' };
 
-  PICTO.points = '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.3" fill="currentColor"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="12.5" cy="8" r="1.3" fill="currentColor"/></svg>';
   PICTO.info = '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 7.2v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="4.9" r="0.85" fill="currentColor"/></svg>'; // celui de l'effort perçu (preparation.js)
   // Audit, lot 6b (spécification, § 5.1 bis) : la raison de chaque phase, en une ligne.
   const RAISON = { base: 'L\'endurance d\'abord : du volume facile et une séance courte d\'intensité modérée.',
@@ -201,7 +200,7 @@
       const item = (attr, picto, texte) => '<button type="button" class="mrt-menu-l" role="menuitem" ' + attr + '>' + picto + texte + '</button>';
       const items = item('data-parcours', PICTO.objectif, 'Préparer une course') + (window.mrtExport ? item('data-exporter', PICTO.exporter, 'Exporter') : '');
       const reglages = '<button type="button" class="mrt-rond" data-distance aria-label="Changer de distance" title="Changer de distance">' + window.mrtIcone.crayon + '</button>' +
-        '<div class="ps-reglages"><button type="button" class="mrt-rond" data-reglages aria-expanded="false" aria-controls="ps-reglages-menu" aria-label="Autres actions" title="Autres actions">' + PICTO.points + '</button>' +
+        '<div class="ps-reglages"><button type="button" class="mrt-rond" data-reglages aria-expanded="false" aria-controls="ps-reglages-menu" aria-label="Autres actions" title="Autres actions">' + window.mrtIcone.points + '</button>' +
         '<div class="mrt-menu" id="ps-reglages-menu" role="menu" hidden>' + items + '</div></div>';
       const plan = semainesDuPlan(ctx, vue, lundi);
       ctx.planVu = plan; ctx.objectifVise = null; ctx.maintienVu = vue;
@@ -256,7 +255,7 @@
       const item = (attr, picto, texte) => '<button type="button" class="mrt-menu-l" role="menuitem" ' + attr + '>' + picto + texte + '</button>';
       const items = (ctx.lectureSeule ? '' : item('data-parcours', PICTO.objectif, 'Changer d\'Objectif')) + (window.mrtExport ? item('data-exporter', PICTO.exporter, 'Exporter') : '');
       const reglages = (ctx.lectureSeule ? '' : '<button type="button" class="mrt-rond" data-preparer="' + esc(o.id) + '" aria-label="Régler les phases" title="Régler les phases">' + window.mrtIcone.crayon + '</button>') +
-        (items ? '<div class="ps-reglages"><button type="button" class="mrt-rond" data-reglages aria-expanded="false" aria-controls="ps-reglages-menu" aria-label="Autres actions" title="Autres actions">' + PICTO.points + '</button>' +
+        (items ? '<div class="ps-reglages"><button type="button" class="mrt-rond" data-reglages aria-expanded="false" aria-controls="ps-reglages-menu" aria-label="Autres actions" title="Autres actions">' + window.mrtIcone.points + '</button>' +
         '<div class="mrt-menu" id="ps-reglages-menu" role="menu" hidden>' + items + '</div></div>' : '');
       // (26) Les courses de la saison : les Préparatoires et les Plaisirs avant l'Objectif, puis lui ; chacune ouvre sa feuille (28).
       const avant = ctx.courses.filter(c => c.statut === 'confirmee' && c.etat === 'a_venir' && c.date && c.date >= auj && c.date < o.date && (roleDe(c) === 'preparatoire' || roleDe(c) === 'plaisir'))

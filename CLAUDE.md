@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : languette BÊTA (spécification générale 0.70, design 0.93) : au bord droit de toutes les pages, donner son avis ou signaler un bug par e-mail. Avant : audit n° 2, lot 3, haut de page et accueil (Spécification générale 0.69, design 0.92, Objectif 1.26) : le bouton du menu porte le nom de la page (contrôle « nomPage »), une course annoncée une fois, compte à rebours sans zéro en tête.
+- Dernier lot : audit n° 2, lot 4, Mon calendrier (Calendrier 0.53, design 0.94, Mes stats 0.19) : noms entiers, noms courts au téléphone, noms des mois collés sous la barre, menu « ⋯ » (contrôle « calendrierLisible ») ; export clair depuis un thème sombre. Avant : languette BÊTA (spécification générale 0.70) ; audit n° 2, lot 3, haut de page et accueil.
 - En suspens : codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : lots 1 à 3 en ligne, plan de page du lot 4 (Mon calendrier) à écrire ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).
+- Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : lots 1 à 4 en ligne, plan de page du lot 5 (Ma saison et Mon palmarès) à écrire ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).

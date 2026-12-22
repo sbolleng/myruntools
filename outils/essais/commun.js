@@ -257,6 +257,11 @@ async function modifier(p) {
   const b = p.locator('.cal-seance [data-act="modifier"]');
   if (await b.count() && await b.isVisible()) await b.click();
 }
+// Menu « ⋯ » du Calendrier (36) : l'ouvre, puis choisit [data-plan], [data-legende] ou [data-exporter].
+async function actionCalendrier(p, sel) {
+  if (await p.locator('#cal-actions').isHidden()) await p.click('[data-reglages]');
+  await p.click('#cal-actions ' + sel);
+}
 async function reglage(p, sel) {
   await p.waitForSelector('[data-reglages]');
   // Audit, lot 6b : ✎ (Régler les phases) n'est plus dans le menu ⋯ : un rond à côté.
@@ -416,4 +421,4 @@ const jeuParcours = (db0, champs) => {
   return { db, page: 'course.html?id=' + c.id, c };
 };
 
-module.exports = { zlib, zip, TRACE, jeuParcours, modifier, ouvrirDeplie, deplier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };
+module.exports = { zlib, zip, TRACE, jeuParcours, modifier, ouvrirDeplie, deplier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, actionCalendrier, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };

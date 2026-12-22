@@ -1,6 +1,6 @@
 # Calendrier · spécification fonctionnelle
 
-Version 0.52 · 22 décembre 2026 · [Retour au sommaire](README.md) · Récupération : une ligne par semaine sous son titre (n° 35), en rose les seuls jours concernés.
+Version 0.53 · 22 décembre 2026 · [Retour au sommaire](README.md) · Se lit sans aide : noms entiers, noms courts au téléphone, noms des mois collés sous la barre, menu « ⋯ » où chaque action porte son nom (n° 36 à 38).
 
 ## 1. Rôle
 
@@ -25,13 +25,14 @@ Le zoom « une course » n'est pas une vue du Calendrier : c'est la rubrique **P
 **Barre du haut**, la même sur les trois vues, sur une ligne (téléphone compris) :
 
 - **Menu « Vue »** (25), à gauche : un bouton qui porte le nom de la vue ouverte (« Semaine ⌄ ») ; touché, il déroule la liste « Semaine », « Mois » (§ 4.5), « 3 mois », « 6 mois », « Année » (12 mois) sous le libellé « PÉRIODICITÉ », le choix en cours repéré. La liste se ferme au choix, en touchant ailleurs ou par Échap (la main revient au bouton) ; ouverte au clavier, la main va au choix en cours. Chaque choix change l'adresse : le retour du navigateur ramène à la vue d'avant. « 3 mois », « 6 mois » et « Année » ouvrent la grille de l'Année sur cette durée, retenue sur l'appareil, à partir du mois en cours (ou du premier mois déjà affiché).
-- **Bouton « Phases »** (26) et bouton **« Aujourd'hui »** (22, à contour), à droite ; « Aujourd'hui » ramène au mois en cours (Année, Mois) ou à la semaine en cours (Semaine). À leur gauche, sur ordinateur seulement, le rond **« plein écran »** (élément commun, [design](design.md)) : le Calendrier prend tout l'écran avec sa barre ; Échap ou le même rond pour sortir.
+- **Menu « ⋯ »** (36), un rond à droite : « Afficher les phases » (26), « Afficher la légende » (37) et « Exporter … » (34), chacun avec son picto et son nom. Une action en cours s'appelle « Masquer … » ; l'export dit ce qu'il enregistre : « Exporter ces semaines (PDF ou papier) », « le mois », « ces 3 mois », « ces 6 mois », « l'année ». Il se ferme comme le menu « Vue », un seul des deux ouvert à la fois. Même barre sur téléphone et sur ordinateur.
+- **« Aujourd'hui »** (22, à contour), au bout de la barre, ramène au mois en cours (Année, Mois) ou à la semaine en cours (Semaine). À gauche de « ⋯ », sur ordinateur seulement, le rond **« plein écran »** (élément commun, [design](design.md)) : le Calendrier prend tout l'écran avec sa barre ; Échap ou le même rond pour sortir.
 
 **Adresse** : `#semaines=AAAA-MM-JJ` (cette semaine en tête de liste ; sans adresse, la semaine en cours), `#mois=AAAA-MM`, `#annee=AAAA-MM` (premier mois affiché ; sans date, le mois en cours). Le bouton retour du navigateur ramène à la vue d'avant.
 
-**Bouton « Légende »** : le rond commun à « i », à droite de « Phases » ; éteint par défaut, retenu sur l'appareil (`mrt-calendrier-legende`), un seul réglage pour toutes les vues. Enfoncé, la légende s'affiche sous la période : types de séances (Sortie longue, Seuil, Fractionné, Côtes, Renforcement, Autre), Route et Trail (confirmée, option), Courue, Aujourd'hui. Éteint, aucune légende des séances ni des courses, nulle part ; la légende des phases suit le bouton « Phases ».
+**Légende** (37, menu « ⋯ ») : masquée par défaut, retenue sur l'appareil (`mrt-calendrier-legende`), un seul réglage pour toutes les vues. Affichée, elle est sous la période : types de séances (Sortie longue, Seuil, Fractionné, Côtes, Renforcement, Autre), Route et Trail (confirmée, option), Courue, Aujourd'hui. Sur téléphone, là où les noms sont abrégés (Mois, 3 et 6 mois), elle donne le **nom court** devant le nom entier, Endurance et Décrassage compris (« **SL** Sortie longue », « **EF** Endurance »). Masquée, aucune légende des séances ni des courses, nulle part ; la légende des phases suit « Afficher les phases ».
 
-**Bouton « Phases »** : le rond commun à l'œil (bascule : œil barré éteint, œil ouvert et Accent enfoncé ; nom dans l'info-bulle, design § 11) ; éteint par défaut ; un toucher l'enfonce ou l'éteint ; un seul réglage pour les trois vues, retenu sur l'appareil (`mrt-calendrier-phases`). Éteint : un calendrier sans préparation. Enfoncé : le fond des jours à la couleur de la phase de leur semaine (les trois vues), sauf les jours de récupération après une course, en Récupération, et la légende des phases. La phase d'une semaine est celle du **plan de préparation** ([Préparation](module-preparation-specification.md), § 4) : la phase de la saison de l'Objectif qui la couvre ; hors saison, **Récupération** après un Objectif (couleur à part) ou **Entretien**, sans fond. Seuls les Objectifs confirmés façonnent le plan ; une Préparatoire ou une Plaisir n'y change que sa récupération (une semaine passe en Récupération quand elle couvre le jour de la sortie longue de Mon profil, Préparation § 3.3) ; une option, rien.
+**Phases** (26, menu « ⋯ » ; « Plan » ou « Phases » enfoncé, dans la suite : phases affichées) : masquées par défaut ; un seul réglage pour les trois vues, retenu sur l'appareil (`mrt-calendrier-phases`). Masquées : un calendrier sans préparation. Affichées : le fond des jours à la couleur de la phase de leur semaine (les trois vues), sauf les jours de récupération après une course, en Récupération, et la légende des phases. La phase d'une semaine est celle du **plan de préparation** ([Préparation](module-preparation-specification.md), § 4) : la phase de la saison de l'Objectif qui la couvre ; hors saison, **Récupération** après un Objectif (couleur à part) ou **Entretien**, sans fond. Seuls les Objectifs confirmés façonnent le plan ; une Préparatoire ou une Plaisir n'y change que sa récupération (une semaine passe en Récupération quand elle couvre le jour de la sortie longue de Mon profil, Préparation § 3.3) ; une option, rien.
 
 Les données viennent de la liste de courses de l'utilisateur, la même que pour Objectif ; les séances et les phases sont propres à la préparation (§ 7).
 
@@ -44,7 +45,7 @@ La grille d'un calendrier mural : une colonne par mois, une ligne par jour ; une
 Jeu d'essai, au 20 octobre 2026, Plan enfoncé ; ┃ : le liseré de 3 px à gauche de la case, de la couleur pleine de la phase de la semaine (le fond de la case est de la même couleur, plus pâle).
 
 ```
-(25) [6 mois ⌄]                                       (26) [Plan]   (22) [Aujourd'hui]
+(25) [6 mois ⌄]                                            (36) (⋯)   (22) [Aujourd'hui]
 (14) ‹ avr.–sept. 26        (18) Octobre 2026 – mars 2027        avr.–sept. 27 ›
 (2) ROUTE ■ confirmée ▣ option  TRAIL ■ confirmée ▣ option  ■ courue  ▢ aujourd'hui  PHASES ■ base ■ développement ■ affûtage ■ allègement ■ récupération
 (3)  [ OCT. 26 ]   [ NOV. ]   [ DÉC. ]   [ JANV. 27 ]   [ FÉVR. ]   [ MARS ]      six colonnes de mois, détail d'une colonne :
@@ -66,12 +67,12 @@ Téléphone : trois mois par bloc (6 mois : deux blocs, octobre-décembre puis j
 | N° | Élément | Exemple | Place |
 | --- | --- | --- | --- |
 | 25 | Menu « Vue » (§ 2) : la durée de l'Année est un de ses choix | « 6 mois ⌄ » | Barre du haut, à gauche |
-| 26 | Bouton « Phases » (§ 2) | éteint | Barre du haut, à droite |
+| 36 | Menu « ⋯ » (§ 2) : phases (26), légende (37), exporter (34), chacun avec son nom | « Afficher les phases » | Barre du haut, à droite |
 | 22 | « Aujourd'hui » : la période du mois en cours | | Barre du haut, à droite |
 | 18 | Titre de la période | « Octobre 2026 – mars 2027 » | Au centre, entre deux filets |
 | 14 | Flèches, avec la période voisine | « ‹ avr.–sept. 26 » | De chaque côté du titre |
 | 2 | Légende : familles (route, trail : confirmée, option), courue, aujourd'hui ; Plan enfoncé, les phases | | Sous la période |
-| 3 | Onglet du mois (l'année au premier mois et en janvier) ; le mois en cours en Accent | « oct. 26 » | Haut de chaque colonne |
+| 3 | Onglet du mois (l'année au premier mois et en janvier) ; le mois en cours en Accent ; il reste collé sous la barre du haut tant que ses jours défilent | « oct. 26 » | Haut de chaque colonne |
 | 4 | Initiale et numéro du jour (téléphone : le numéro seul) | « L 19 » | À gauche des cases de chaque mois |
 | 5 | Case d'un jour | | Colonne du mois, cases jointives |
 | 28 | Samedi et dimanche : fond plus marqué | | Colonne du mois |
@@ -111,7 +112,7 @@ Vue d'ensemble de l'année : les couleurs plutôt que les textes. Quatre mois pa
 
 | N° | Élément | Exemple | Style |
 | --- | --- | --- | --- |
-| 1 | Onglet du mois | « OCT. 26 » | Comme 3 et 6 mois : Space Mono, capitales, fond Bordure, le mois en cours en Accent |
+| 1 | Onglet du mois | « OCT. 26 » | Comme 3 et 6 mois : Space Mono, capitales, fond Bordure, le mois en cours en Accent, collé sous la barre en défilant |
 | 2 | Case du jour | | Fond Case, espace de 1 px, coins de 4 px ; samedi et dimanche fond Case du week-end (un cran sous la Bordure, design § 2) ; Plan : la couleur de la phase (un cran de plus le week-end) |
 | 3 | Numéro | « 14 » | Très petit, gras, Texte discret à 50 % |
 | 4 | Course | Case pleine | Route ou trail plein (confirmée), à 50 % (option), Texte discret (courue) ; numéro en encre |
@@ -131,15 +132,16 @@ L'ancienne grille du mois (une case par jour) a été retirée le 27 novembre 20
 ### 4.3 Vue Semaine : plan de page
 
 ```
-(25) [Semaine ⌄]                                          (26) [Plan]   (22) [Aujourd'hui]
+(25) [Semaine ⌄]                                             (36) (⋯)   (22) [Aujourd'hui]
 ──────────────────────────────────────────────────────────────────────────────────────────
                          (24) ↑ Afficher les semaines passées
 (4) SEMAINE DU 19 AU 25 OCT.                                         (28) 1/4 séances · 8/32 km
     ┌──────┬────────────────────────────────────────────────────────────────┐
-(3) │  19  │ (6, 27) ┌ Gainage 30 min ───────────────────────── ☑ ┐ (10) + │
-    │ LUN. │         └ Renforcement · 30 min ─────────────────────┘        │
-(15)│ (20) │ (7)     ┌ ● 8×400 m ────────────────────────────── ☐ ┐      + │  ← cerclée
-    │ MAR. │         └ Course à pied · 1 h · 11 km ───────────────┘        │
+(3) │  19  │ (6)     ┌ Renforcement ──────────────────────────── ☑ ┐ (10) + │
+    │ LUN. │ (7)     │ 00:33:35                                    │        │
+    │      │ (38)    └ prévu 00:30:00 ─────────────────────────────┘        │
+(15)│ (20) │         ┌ ▂▄▆ Fractionné ────────────────────────── ☐ ┐      + │  ← cerclée
+    │ MAR. │         └ 01:00:00 · 11 km · 49 m D+ ─────────────────┘        │
     │  …   │                                                                  │
     └──────┴────────────────────────────────────────────────────────────────┘
     SEMAINE DU 26 OCT. AU 1ER NOV.
@@ -153,15 +155,18 @@ Téléphone : même ordre ; la barre du haut sur une ligne.
 
 | N° | Élément | Exemple | Place |
 | --- | --- | --- | --- |
-| 25, 26, 22 | Menu « Vue », bouton « Phases », « Aujourd'hui » (la semaine en cours, en tête) | « Semaine ⌄ » | Barre du haut |
+| 25, 36, 22 | Menu « Vue », menu « ⋯ », « Aujourd'hui » (la semaine en cours, en tête) | « Semaine ⌄ » | Barre du haut |
 | 24 | Lien « Afficher les semaines passées » | ↑ Afficher les semaines passées | Tête de liste |
 | 2 | Légende des phases (Plan) | | Tête de liste |
 | 4 | Titre de la semaine (la semaine en cours en Texte) | « Semaine du 19 au 25 oct. » | Au-dessus de ses sept jours |
 | 3 | Numéro et nom du jour, centrés l'un sur l'autre | « 19 / lun. » | Début de la ligne |
 | 15 | Aujourd'hui | numéro dans un rond Accent, ligne cerclée | Ligne du jour |
-| 17 | Course du jour | « Trail du Lac » | Ligne du jour |
+| 17 | Course du jour : nom entier, sur deux lignes au besoin | « Trail du Lac » | Ligne du jour |
 | 8 | Rendez-vous clé | Losange dessiné, puis « Ouverture des inscriptions · Corrida de Noël » | Ligne du jour |
-| 6, 7, 27 | Séance en **carte** (fond de surface, contour, coins arrondis) : liseré de 4 px à gauche, couleur du type de séance (§ 4.5, n° 31) ; le nom en gras (le libellé jusqu'aux deux-points) avec les trois traits de l'intensité ; dessous, type, durée, distance (Texte discret) et le picto du commentaire ; la case « faite » à droite ; toucher la carte : sa fenêtre ; glisser sur ordinateur | « 8×400 m / Course à pied · 1 h · 11 km » | Ligne du jour |
+| 27 | Séance en **carte** (fond de surface, contour, coins arrondis) : liseré de 4 px à gauche, couleur du type de séance (§ 4.5, n° 31) ; la case « faite » à droite ; toucher la carte : sa fenêtre ; glisser sur ordinateur | | Ligne du jour |
+| 6 | Nom, en gras (le libellé jusqu'aux deux-points), toujours **entier**, sur plusieurs lignes au besoin ; devant, les trois traits de l'intensité | « Fractionné » | Haut de la carte |
+| 7 | Mesures : durée, distance, D+ (Texte discret) et le picto du commentaire. Un nombre et son unité ne se séparent jamais ; la ligne se coupe après un « · ». Le type ne s'écrit devant que s'il apprend quelque chose : ni pour un nom de la liste, ni quand le nom le dit déjà | « 01:00:00 · 11 km · 49 m D+ » ; « Course à pied · 00:40:00 » pour un nom libre | Sous le nom |
+| 38 | Seconde ligne : le prévu, quand le réalisé en diffère ; « Strava · hors plan » pour une séance hors plan importée | « prévu 00:30:00 » | Sous les mesures |
 | 28 | Total de la semaine | « 1/4 séances · 8/32 km · 1 h 45/3 h 10 » : fait sur prévu pour la semaine en cours et les passées, le prévu seul pour les suivantes ; séances proposées en attente non comptées ; rien sans séance | À droite du titre 4 |
 | 29 | Place dans la préparation | « Semaine 3 sur 16 · Base » (la phase dans sa couleur), dates dessous ; seulement dans une préparation | À la place du titre 4 |
 | 35 | Récupération : une fois par semaine concernée, en Texte discret | « Récupération jusqu'au mar. 22 déc. : séances faciles seulement. » | Sous le titre et le total |
@@ -189,7 +194,7 @@ Fenêtre d'une séance : son plan (13 déc. 2026 : type et jour en lecture, ✎ 
 Dans l'esprit d'un plan d'entraînement imprimé : une ligne par semaine, son libellé dans une colonne à gauche, une colonne par jour ; chaque séance en carte, un liseré à gauche de la couleur de son type de séance, l'intensité en trois traits comme dans le Mois. Les deux vues restent au menu jusqu'au choix.
 
 ```
-(25) [Mois ⌄]                                   (34) [⤓] (26) [Phases] (22) [Aujourd'hui]
+(25) [Mois ⌄]                                              (36) (⋯)   (22) [Aujourd'hui]
 (9) ‹ sept.                    (18) Octobre 2026                        nov. ›
 (2) PHASES … (Phases ; pas de légende des liserés)
 (3)             LUN.       MAR.       MER.       JEU.       VEN.       SAM.       DIM.
@@ -203,16 +208,18 @@ Dans l'esprit d'un plan d'entraînement imprimé : une ligne par semaine, son li
                 (31) carte d'une séance : liseré (type), traits (intensité), mesure en gras, nom, détail, case « faite »
 ```
 
-Téléphone : le libellé de la semaine (30) passe au-dessus de ses sept jours, sur une ligne (« 19 oct. · Entretien », le total à droite) ; dans les cases, le numéro et le nom abrégé de chaque séance avec son liseré, les traits de l'intensité au-dessus du nom, ni mesure, ni case, ni « + » ; toucher la case ouvre sa semaine.
+Téléphone : le libellé de la semaine (30) passe au-dessus de ses sept jours, sur une ligne (« 19 oct. · Entretien », le total à droite) ; dans les cases, le numéro et le **nom court** de chaque séance avec son liseré, les traits de l'intensité au-dessus du nom, ni mesure, ni case, ni « + » ; toucher la case ouvre sa semaine. Noms courts : EF (Endurance), SL (Sortie longue), Décr. (Décrassage), Seuil, Frac. (Fractionné), Côtes, Renf. (Renforcement) ; un autre sport, son abréviation, sur deux lignes s'il le faut (« Bad-minton », « Ski rando. ») ; un nom libre de course à pied, « Autre » (« Course » ferait croire à une compétition) ; la légende les explique (§ 2). Le nom d'une course tient en trois lignes au plus.
+
+Tablette (960 px et moins) : les traits et la case « faite » sur une première ligne, la mesure dessous.
 
 | N° | Élément | Exemple | Place |
 | --- | --- | --- | --- |
-| 25, 26, 22, 9, 18 | Comme l'Année et la Semaine ; « Aujourd'hui » : le mois en cours | « Mois ⌄ » | Barre du haut, période |
-| 34 | « Exporter » : rond à contour, picto de téléchargement (§ 4.6) | ⤓ | Barre du haut, à droite, avant le rond « Phases » |
+| 25, 36, 22, 9, 18 | Comme l'Année et la Semaine ; « Aujourd'hui » : le mois en cours | « Mois ⌄ » | Barre du haut, période |
+| 34 | « Exporter le mois (PDF ou papier) » (§ 4.6) | ⤓ | Dans le menu « ⋯ » (36) |
 | 33 | (retiré) Légende des liserés : aucune, à l'écran comme à l'export | | |
 | 30 | Libellé de la semaine : place dans la préparation (« Sem. 3 », en libellé, seulement dans une préparation), date du lundi, nom de la phase dans sa couleur, total (28) | « SEM. 3 · 30 nov. · Base · 1/4 séances » | Colonne de gauche |
 | 19 | Numéro du jour | « 20 » ; aujourd'hui dans un rond Accent | Coin haut gauche de la case |
-| 31 | Carte d'une séance : liseré de 4 px à gauche, couleur du type de séance (nom de la liste) : Sortie longue bleu, Seuil jaune, Fractionné rouge, Côtes violet, Renforcement vert ; Endurance, Récupération et un nom libre en Bordure (neutre) ; les trois traits de l'intensité (comme le Mois, rien sans intensité) devant la mesure en gras (distance, sinon durée, sinon le nom), le nom dessous, le détail du libellé en discret, précédé du D+ prévu s'il y en a (« 620 m D+ · 26 km vallonnés ») ; case « faite » ; faite : barrée | « 7 km / Endurance » | Case du jour, une carte par séance |
+| 31 | Carte d'une séance : liseré de 4 px à gauche, couleur du type de séance (nom de la liste) : Sortie longue bleu, Seuil jaune, Fractionné rouge, Côtes violet, Renforcement vert ; Endurance, Récupération et un nom libre en Bordure (neutre) ; les trois traits de l'intensité (comme le Mois, rien sans intensité) devant la mesure en gras (distance, sinon durée), la case « faite » au bout de cette ligne ; le nom dessous, sur toute la largeur de la carte, trois lignes au plus ; le détail du libellé en discret, précédé du D+ prévu s'il y en a (« 620 m D+ · 26 km vallonnés ») ; faite : en Texte discret | « 7 km / Endurance » | Case du jour, une carte par séance |
 | 17 | Course : carte au liseré et au contour de sa famille (fond teinté si confirmée), sa distance en gras, son nom | « 24 km / Trail du Lac » | Case du jour |
 | 32 | (retiré le 27 nov. 2026 : plus de « Repos », un jour vide reste vide) | | |
 | 21 | Jours des mois voisins : contenu atténué (proposition B, retenue le 20 nov. 2026) | 28, 29, 30 sept. | Ligne de la semaine |
@@ -225,9 +232,9 @@ Règles : du lundi de la semaine du 1er au dimanche de la semaine du dernier jou
 
 Le plan sur papier ou en PDF, à l'image d'un plan d'entraînement imprimé, dans le style de MyRunTools.
 
-- **Où** : le rond « Exporter » (34) de la barre du Calendrier, dans toutes les vues ; le bouton « Exporter » de Mon plan, avec les réglages du plan (Préparation, § 5.1, n° 29 ; aussi sur le site partagé).
+- **Où** : « Exporter … » (34) dans le menu « ⋯ » du Calendrier, dans toutes les vues ; « Exporter » de Mon plan, avec les réglages du plan (Préparation, § 5.1, n° 29 ; aussi sur le site partagé).
 - **Quoi** : Calendrier, la période affichée (Semaine : les semaines de la liste ; Mois : les semaines du mois ; Année : sa période) ; Mon plan, de la semaine en cours à celle de l'Objectif.
-- **Page** : A4 à l'horizontale, fond blanc (couleurs du thème Blanc et orange, quel que soit le thème) ; en haut, le titre (« Calendrier · Octobre 2026 », « Mon plan · Trail des Gorges »), sans légende, un filet Accent dessous ; la grille de Mois V2 (§ 4.5) sans « + » ni rendez-vous, la case « faite » dessinée (pleine si faite), le fond de phase (Calendrier : si Phases est enfoncé ; Mon plan : toujours) ; six semaines par page, l'en-tête répété ; en pied, « MyRunTools » et « Exporté le 20 oct. 2026 · page 1 sur 4 ».
+- **Page** : A4 à l'horizontale, fond blanc, marges et week-ends compris (couleurs du thème Blanc et orange, quel que soit le thème) ; en haut, le titre (« Calendrier · Octobre 2026 », « Mon plan · Trail des Gorges »), sans légende, un filet Accent dessous ; la grille de Mois V2 (§ 4.5) sans « + » ni rendez-vous, la case « faite » dessinée (pleine si faite), le fond de phase (Calendrier : si Phases est enfoncé ; Mon plan : toujours) ; six semaines par page, l'en-tête répété ; en pied, « MyRunTools » et « Exporté le 20 oct. 2026 · page 1 sur 4 ».
 - **Comment** : la fenêtre d'impression du navigateur s'ouvre ; « Enregistrer en PDF » donne le fichier. Seule la page exportée s'imprime ; rien ne change à l'écran.
 
 ### 4.7 Repères communs à toutes les vues
@@ -306,7 +313,7 @@ Les sources donnent des fourchettes, souvent pour un public précis (débutant o
 
 ## 6. Téléphone
 
-Barre du haut sur une ligne : le menu « Vue », « Phases » et « Aujourd'hui », boutons resserrés ; les périodes voisines réduites à leurs flèches. Année : trois mois par bloc, le numéro du jour sans son initiale, barres de 10 px. Mois : le libellé de la semaine au-dessus de ses jours, le numéro et le nom abrégé dans chaque case (§ 4.5). Semaine et rubrique Préparation : un jour par ligne. Rien ne déborde de l'écran.
+Barre du haut sur une ligne : le menu « Vue », le menu « ⋯ » et « Aujourd'hui », boutons resserrés ; les périodes voisines réduites à leurs flèches. Année : trois mois par bloc, le numéro du jour sans son initiale, barres de 10 px. Mois : le libellé de la semaine au-dessus de ses jours, le numéro et le nom court dans chaque case (§ 4.5). Semaine et rubrique Préparation : un jour par ligne. Rien ne déborde de l'écran.
 
 ## 7. Données
 
@@ -435,7 +442,7 @@ Résultats attendus, rubrique Préparation de la page d'une course :
 Résultats attendus, vue Mois (rendu) et export (§ 4.5, 4.6), séances d'essai du Mois avec durée et distance (Fractionné 1 h, Endurance 7 km, Sortie longue 12,5 km Modérée) :
 
 - `calendrier.html#mois` : menu « Mois » (choix : Semaine, Mois, 3 mois, 6 mois, Année) ; « Octobre 2026 » ; cinq lignes (lundis 28 sept. à 26 oct.) ; 28, 29, 30 sept. et 1er nov. atténués ; le numéro dans chaque case.
-- Cartes : 19, Renforcement (liseré vert, sans traits, « Renforcement » en gras, « Gainage 30 min », barrée) ; 20, « 1 h / Fractionné / 8×400 m » (rouge, trois traits) ; 22, « 7 km / Endurance » (neutre, un trait) ; 24, « 12,5 km / Sortie longue / 620 m D+ » (bleu, deux traits). Pas de légende des liserés. les 21, 23 et 25 restent vides (plus de « Repos ») ; libellé de la semaine du 19 : « 19 oct. », Entretien, « 1/4 séances · 0/19,5 km ». Ordinateur : 4 cases « faite », 35 « + » ; téléphone : ni l'un ni l'autre, noms abrégés ; aucun débordement.
+- Cartes : 19, Renforcement (liseré vert, sans traits ni mesure, « Renforcement », « Gainage 30 min », en Texte discret) ; 20, « 1 h / Fractionné / 8×400 m » (rouge, trois traits) ; 22, « 7 km / Endurance » (neutre, un trait) ; 24, « 12,5 km / Sortie longue / 620 m D+ » (bleu, deux traits). Pas de légende des liserés. les 21, 23 et 25 restent vides (plus de « Repos ») ; libellé de la semaine du 19 : « 19 oct. », Entretien, « 1/4 séances · 0/19,5 km ». Ordinateur : 4 cases « faite », 35 « + » ; téléphone : ni l'un ni l'autre, noms courts ; aucun débordement.
 - `#mois=2026-12`, Phases enfoncé : chaque libellé commence par « Sem. n », la semaine du 7 déc. en Allègement (fond de phase) ; mois précédent : le Trail du Lac en carte le 15 nov. (« 24 km », trail) ; toucher le 18 nov. : `#semaines=2026-11-16`.
 - Exporter (Calendrier, Mois d'octobre) : une page « Calendrier · Octobre 2026 », fond blanc, cinq semaines, ni case ni « + », la case du 19 dessinée pleine ; pied « MyRunTools » et « Exporté le 20 oct. 2026 » ; invisible à l'écran, seule à l'impression.
 - Exporter (Mon plan) : « Mon plan · Trail des Gorges », 20 semaines du 19 oct. 2026 au 1er mars 2027, quatre pages, fond de phase.
@@ -444,3 +451,9 @@ Résultats attendus, vue Mois (rendu) et export (§ 4.5, 4.6), séances d'essai 
 - Ajout d'une séance au 16 oct. (faite), Natation : l'intensité reste demandée avec le réalisé ; Crossfit : pas d'intensité.
 - Ouvrir le choix de séance d'un ajout : « Course à pied » (Endurance, Décrassage, Sortie longue, Seuil, Fractionné, Côtes), puis les huit groupes de Strava dans son ordre (Sports à pied : Marche, Randonnée, Course en fauteuil ; Sports sur roues : Vélo, Sortie VTT… ; Renforcement : Renforcement, Entraînement, Hybrid Racing, HIIT, Crossfit ; … Autres sports : … Danse, Skateboard, Golf) ; aucun intitulé ne se sélectionne. Ajout au 21 oct., Sortie gravel, 2 h, 45 km, 300 m D+ : séance de type Sortie gravel, à faire, liseré neutre ; ajout au 21 oct., Padel, 1 h : ni distance ni D+.
 - Vue Semaine au 9 nov. 2026 : « Allégé » sur les lignes du 12 au 14 novembre ; au 17 novembre : « Semaine 1 sur 16 · Récupération », et « Récupération jusqu'au lun. 23 nov. : séances faciles seulement. » sous les semaines du 16 et du 23, rien sous les jours ; en rose, du 16 au 23 seulement ; au 30 novembre, rien.
+- **Se lit sans aide** (audit n° 2, lot 4 ; contrôle « calendrierLisible »), semaine du 19 octobre : Renforcement fait en 00:33:35 (prévu 00:25:00) ; « Footing en endurance fondamentale avec 6 lignes droites » (nom libre, 40 min, 6,9 km, 49 m D+) ; Endurance faite (8,1 km, prévu 8 km) ; « Course à pied le midi », importée de Strava, hors plan ; Décrassage ; Badminton ; Sortie longue.
+  - Semaine, 360, 390 et 1 200 px : tous les noms entiers ; « Course à pied · 00:40:00 · 6,9 km · 49 m D+ » pour le seul nom libre, le type jamais répété ailleurs ; « prévu 00:45:00 · 8 km · 65 m D+ » et « Strava · hors plan » sur leur ligne ; aucun nombre séparé de son unité.
+  - Mois au téléphone : Renf., Autre, EF, Autre, Décr., Badminton (deux lignes), SL, tous entiers à 360 px ; légende affichée, le nom court devant le nom entier. Ordinateur et tablette : « Renforcement », « Sortie longue » et « 00:33:35 » entiers.
+  - 3 et 6 mois, Année, en défilant : l'onglet du mois juste sous la barre, rien ne passe dessus.
+  - Menu « ⋯ » : « Afficher les phases », « Afficher la légende », « Exporter ces semaines (PDF ou papier) » ; légende affichée, « Masquer la légende » ; l'export devient « le mois », « ces 3 mois », « ces 6 mois », « l'année » ; Échap ferme et rend la main au bouton ; ouvrir le menu « Vue » le ferme.
+  - Export depuis Bleu et orange : week-ends et marges clairs.

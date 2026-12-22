@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : un groupe par fonction, tiré du jeu d'essai de la spécification.
-const { chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
+const { chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, actionCalendrier, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
 
 module.exports = {
   // Repasse de navigation et de design (30 oct. 2026) : croix de « Course introuvable », course courue ouverte de partout,
@@ -94,15 +94,15 @@ module.exports = {
     await p.click('[data-menu]'); await p.click('.cal-menu [data-periode="12"]'); await pause();
     pb.push(egal([['Année', true, 'false', ['Semaine', 'Mois', '3 mois', '6 mois', 'Année *']], 1, '#annee'], [await vues(), await p.locator('.cal-y').count(), await p.evaluate(() => location.hash)],
       'choisir « Année » : la vue Année, le menu refermé'));
-    await p.click('[data-plan]'); await pause();
-    pb.push(egal(['true', '1', true], [await p.getAttribute('[data-plan]', 'aria-pressed'), await p.evaluate(() => localStorage.getItem('mrt-calendrier-phases')), await p.locator('.cal-y-j[class*="ph-"]').count() > 0],
-      'bouton « Plan » : enfoncé, les fonds de phase, retenu sur l\'appareil'));
-    await p.click('[data-plan]'); await pause();
+    await actionCalendrier(p, '[data-plan]'); await pause();
+    pb.push(egal(['Masquer les phases', '1', true], [await p.textContent('[data-plan]'), await p.evaluate(() => localStorage.getItem('mrt-calendrier-phases')), await p.locator('.cal-y-j[class*="ph-"]').count() > 0],
+      '« ⋯ », Afficher les phases : les fonds de phase, retenu sur l\'appareil'));
+    await actionCalendrier(p, '[data-plan]'); await pause();
     await p.click('[data-menu]'); await p.click('.cal-menu [data-vue="mois"]'); await pause();
     await p.click('[aria-label="Mois suivant"]'); await pause(); await p.click('[aria-label="Mois suivant"]'); await pause();
     const loin = await p.textContent('.cal-titre');
     await p.click('.cal-auj'); await pause();
-    pb.push(egal(['Décembre 2026', 'Octobre 2026', 'Mois', 'false'], [loin, await p.textContent('.cal-titre'), (await vues())[0], await p.getAttribute('[data-plan]', 'aria-pressed')],
+    pb.push(egal(['Décembre 2026', 'Octobre 2026', 'Mois', 'Afficher les phases'], [loin, await p.textContent('.cal-titre'), (await vues())[0], await p.textContent('[data-plan]')],
       '« Aujourd\'hui » ramène au mois en cours'));
     await ctx.close();
 
