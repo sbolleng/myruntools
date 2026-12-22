@@ -156,6 +156,15 @@
       : forme === 'ligne' ? '<span class="mrt-patience-ligne" role="status">' + t + '\u00a0' + traits + '</span>'
       : '<span class="mrt-patience" role="status">' + trois + '<span class="mrt-sr">' + t + '</span></span>';
   };
+  // Ouverture d'une page encore masquée (session.js) : l'attente à la place du contenu, ou au milieu de l'écran à l'arrivée sur le site (pas encore
+  // d'en-tête). Elle ne se montre qu'après 0,4 s (feuille de style) : une page rapide s'ouvre sans elle. mrtAfficher la retire.
+  const contenu = document.querySelector('main');
+  if (contenu && /(^| )mrt-attente/.test(document.documentElement.className)) {
+    const o = document.createElement('div');
+    o.className = 'mrt-ouverture';
+    o.innerHTML = window.mrtPatience('Chargement…', 'bloc');
+    contenu.before(o);
+  }
   // Plein écran (ordinateur) : un rond à mettre dans une zone qui porte data-plein-cible ; la zone prend tout l'écran, Échap ou le même rond en sort.
   // Le rond est redessiné avec sa zone : il se met dans l'état du moment. Absent sans plein écran (téléphone, navigateur sans la fonction : css).
   const pleinOn = () => !!document.fullscreenElement;

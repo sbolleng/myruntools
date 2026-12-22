@@ -1,6 +1,6 @@
 # Mes stats · spécification fonctionnelle
 
-Version 0.17 · 22 décembre 2026 · [Retour au sommaire](README.md) · Attente commune (trois traits) pendant l'analyse et la lecture d'un export.
+Version 0.18 · 22 décembre 2026 · [Retour au sommaire](README.md) · Attente commune (trois traits) pour « Importer », « Associer » et « Dissocier ».
 
 ## 1. Rôle
 
@@ -237,7 +237,7 @@ Ni FC de repos ni FC max (elles servent aux zones et restent dans Mon profil) ; 
 |---|---|---|
 | 15 | Feuille | Feuille commune, titre « Importer mes activités » ; aide en texte secondaire |
 | 16 | Bilan | Après lecture du fichier, avant tout enregistrement : nombre d'activités, nouvelles, déjà importées, ignorées ; barre d'avancement pendant la lecture |
-| 17 | Importer | Enregistre ; puis « 6 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier. », la feuille se ferme, la page se recalcule et l'analyse est refaite |
+| 17 | Importer | Enregistre (« Import en cours… » et les trois traits de l'attente, [design](design.md), § 1) ; puis « 6 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier. », la feuille se ferme, la page se recalcule et l'analyse est refaite |
 
 **Lecture**, dans le navigateur : le fichier ZIP n'est jamais envoyé ; seules les valeurs ci-dessous sont enregistrées.
 
@@ -303,13 +303,13 @@ PETITE FEUILLE « ASSOCIER UNE SÉANCE »
 | 41 | Feuille « Associer une séance » | Petite feuille, pour associer après coup, depuis la fenêtre d'une séance du plan pas faite ([Préparation](module-preparation-specification.md), § 5.5, 25) : bouton secondaire « Associer » de l'encart « Ta séance sur Strava » (séance saisie à la main, séance Strava à 3 jours au plus), ou lien « Associer une séance » (séance Strava à 4 à 7 jours). Séance de l'IA : l'encart n'a pas de bouton, celui du bas devient « Associer et noter » (feuille « Effort et sensations », 52) |
 | 42 | Rappel | La séance du plan et sa date |
 | 43 | Liste | Tuiles de choix : les séances hors plan importées non associées, du même groupe, des 7 jours avant et après la séance, la plus proche en date d'abord ; date et heure, libellé, distance, durée |
-| 44 | Associer | Bouton principal, collé en bas, inactif tant que rien n'est choisi |
+| 44 | Associer | Bouton principal, collé en bas, inactif tant que rien n'est choisi ; touché : grisé, « Association en cours… » et les trois traits de l'attente sous la liste |
 
 **Associer** (même règle pour tous les sports, dans un même groupe) : la séance du plan devient faite, garde son type et son libellé, et reçoit le réalisé (durée, distance, D+, FC, selon les mesures de son type), sauf si elle a déjà un réalisé saisi (la saisie l'emporte) ; l'activité lui est rattachée (cadence, meilleurs temps) ; un retour saisi sur la séance hors plan (effort, sensations, douleur, commentaire) passe sur elle ; la séance hors plan est **supprimée** (elle ne compte pas deux fois). « Associé. »
 
 **Voir sur Strava ↗** : lien de la fenêtre d'une séance hors plan importée, vers l'activité sur strava.com.
 
-**Dissocier** : lien de la fenêtre d'une séance associée ; confirmation « Dissocier cette séance ? » ; la séance hors plan revient (valeurs de l'activité, retour compris), la séance du plan perd le réalisé venu de l'activité et n'est plus faite.
+**Dissocier** : lien de la fenêtre d'une séance associée ; confirmation « Dissocier cette séance ? » ; les trois traits de l'attente à droite du lien ; la séance hors plan revient (valeurs de l'activité, retour compris), la séance du plan perd le réalisé venu de l'activité et n'est plus faite.
 
 **Erreurs** : fichier qui n'est pas un ZIP, ou ZIP sans `activities.csv` : « Ce fichier n'est pas un export Strava. » ; panne d'enregistrement : « Import impossible pour l'instant. », rien n'est enregistré.
 

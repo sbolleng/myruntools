@@ -384,6 +384,21 @@ async function ouvrirDeplie(...a) {
   await deplier(r.p);
   return r;
 }
+// Archive ZIP fictive : fichiers rangés tels quels (0) ou compressés (8).
+const zlib = require('zlib');
+const zip = fichiers => {
+  const locaux = [], centraux = []; let pos = 0;
+  for (const [nom, contenu, comp] of fichiers) {
+    const brut = Buffer.isBuffer(contenu) ? contenu : Buffer.from(contenu), data = comp ? zlib.deflateRawSync(brut) : brut, n = Buffer.from(nom);
+    const l = Buffer.alloc(30); l.writeUInt32LE(0x04034b50, 0); l.writeUInt16LE(20, 4); l.writeUInt16LE(comp ? 8 : 0, 8); l.writeUInt32LE(data.length, 18); l.writeUInt32LE(brut.length, 22); l.writeUInt16LE(n.length, 26);
+    const c = Buffer.alloc(46); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6); c.writeUInt16LE(comp ? 8 : 0, 10); c.writeUInt32LE(data.length, 20); c.writeUInt32LE(brut.length, 24); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(pos, 42);
+    locaux.push(l, n, data); centraux.push(c, n); pos += 30 + n.length + data.length;
+  }
+  const cd = Buffer.concat(centraux), e = Buffer.alloc(22);
+  e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(fichiers.length, 8); e.writeUInt16LE(fichiers.length, 10); e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(pos, 16);
+  return Buffer.concat([...locaux, cd, e]);
+};
+
 // ----- Lecture du parcours d'une course (lecture-parcours.js, parcours-passages.js) -----
 // Tracé fictif de 20 km vers le nord, un point tous les 50 m : plat 2 km, +300 m en 3 km, −100 m en 3 km, plat 4 km, +240 m en 1,5 km (16 %), plat 2,5 km,
 // −440 m en 4 km. D+ 540 m, D− 540 m.
@@ -401,4 +416,4 @@ const jeuParcours = (db0, champs) => {
   return { db, page: 'course.html?id=' + c.id, c };
 };
 
-module.exports = { TRACE, jeuParcours, modifier, ouvrirDeplie, deplier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };
+module.exports = { zlib, zip, TRACE, jeuParcours, modifier, ouvrirDeplie, deplier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };

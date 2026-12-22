@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : ravitaillements d'une course (Objectif 1.23, évolution 071) : arrêts, barrières et marges, météo du passage, glucides et eau à prévoir. Avant : attente commune en trois traits (`mrtPatience`, design 0.87) à tous les chargements et appels de l'IA, contrôle « attente » du banc ; restent les attentes sans aucun signe (ouverture d'une page, météo, recherche d'adresse).
+- Dernier lot : attente commune en trois traits (`mrtPatience`, design 0.88) partout, y compris à l'ouverture d'une page (après 0,4 s), pour la météo et la recherche d'adresse ; contrôle « attente » du banc. Avant : ravitaillements d'une course (Objectif 1.23, évolution 071) : arrêts, barrières et marges, météo du passage, glucides et eau à prévoir ; audit n° 2, lot 1 (Préparation 3.49).
 - En suspens : codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : lot 1 en ligne, plan de page du lot 2 (récupération, sources à chercher) à écrire ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).

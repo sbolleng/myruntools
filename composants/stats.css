@@ -11,6 +11,7 @@
 .st-texte p:last-child { margin-bottom: 0; }
 .st-msg { margin: 0 0 0.4rem; font-size: var(--t-petit); color: var(--red); }
 .st-msg:empty { display: none; }
+.st-msg .mrt-patience-ligne { color: var(--text); } /* une attente n'est pas une erreur */
 .st-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; align-items: stretch; } /* deux cartes d'une rangée de même hauteur : plus de vide sous la plus courte */
 .st-grille > * { min-width: 0; }
 @media (max-width: 860px) { .st-grille { grid-template-columns: 1fr; } }

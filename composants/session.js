@@ -187,6 +187,7 @@
     const h = document.documentElement;
     if (h.classList.contains('mrt-attente-contenu')) h.classList.add('mrt-fondu');
     h.classList.remove('mrt-attente', 'mrt-attente-contenu');
+    document.querySelectorAll('.mrt-ouverture').forEach(o => o.remove()); // l'attente de l'ouverture (en-tete.js)
   };
   // Pages publiques : connexion, création d'un compte, nouveau mot de passe, mentions légales.
   const surConnexion = /(connexion|creer-compte|nouveau-mot-de-passe|mentions-legales|confidentialite)\.html$/.test(location.pathname);
