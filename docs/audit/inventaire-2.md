@@ -161,6 +161,10 @@ Prises point par point. Elles l'emportent sur la colonne « Recommandation ».
 | C23 | 22 déc. 2026 | Récupération après une Préparatoire **moitié moins longue** que la règle actuelle, affichée dans les deux pages, sans sortie longue ; sources à chercher avant de l'écrire dans la spécification. |
 | C24 | 22 déc. 2026 | Nom entier (deux lignes si besoin), type retiré quand il répète le nom, nombres insécables. |
 | C25 | 22 déc. 2026 | Mois au téléphone : un nom court par type (EF, SL, Seuil, Renf.…), expliqué dans la légende. |
+| C26 | 22 déc. 2026 | Année au téléphone : le nom des mois reste collé sous la barre en défilant. |
+| C27 | 22 déc. 2026 | « Afficher les phases », « Exporter » et « Légende » dans un « ⋯ », avec leur nom. |
 | C28 | 22 déc. 2026 | Trois phrases : avant la plus longue sortie, entre elle et l'affûtage, pendant l'affûtage. |
+| C29 | 22 déc. 2026 | Chaque phrase s'adapte à la course et au niveau (« Tu tiens déjà la distance : on l'entretient. ») ; contrôle rejoué sur 18 dates. |
 | C30 | 22 déc. 2026 | État « Course courue » : résultat à saisir, récupération avec sa date de fin, puis « Choisir mon prochain objectif ». |
+| C31 | 22 déc. 2026 | On ne change rien. |
 | C43 | 22 déc. 2026 | Séance déjà notée : lecture, puis crayon. Pas encore notée : saisie directe. |
