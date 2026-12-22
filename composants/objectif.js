@@ -108,26 +108,34 @@
     ? '<a class="ob-ext" href="' + esc(c.lien) + '" target="_blank" rel="noopener" title="Site officiel" aria-label="Site officiel">' + FLECHE + '</a>' : '');
 
   // Compteur (§ 5.1), mis à jour par un seul minuteur pour toute la page : sur la page d'une course, quatre cases (j, h, min, s) ;
-  // sur une carte (court), les jours seuls (« 137 j »), puis les heures et les minutes le dernier jour.
+  // sur une carte (court), les jours seuls (« 137 j »), puis les heures et les minutes le dernier jour. Jamais de zéro en tête
+  // (« 2 h 59 min 57 s », pas « 0 j 02 h … »). Le jour de la course, départ passé : « Départ donné à 8 h 30 » (on court encore),
+  // « Aujourd'hui » sans heure connue ; « Course courue » dès le lendemain.
   // Mois seul : compteur pour une course confirmée (jusqu'au 1er du mois), aucun pour une option.
   const sansCompteur = c => !c.date || (c.date_approx && c.statut !== 'confirmee');
-  const compteurHtml = (c, court) => (sansCompteur(c) ? '' : '<div class="ob-cpt' + (court ? ' is-court' : '') + '" data-depart="' + depart(c).getTime() + '"></div>');
+  const compteurHtml = (c, court) => (sansCompteur(c) ? '' : '<div class="ob-cpt' + (court ? ' is-court' : '') + '" data-depart="' + depart(c).getTime() + '"' +
+    (c.date_approx ? '' : ' data-jour="' + c.date + '"' + (c.heure ? ' data-heure="' + F.heure(String(c.heure).slice(0, 5)) + '"' : '')) + '></div>');
   let minuteur = null;
   function tic() {
     const maintenant = Date.now();
     document.querySelectorAll('.ob-cpt[data-depart]').forEach(el => {
       const ms = Number(el.dataset.depart) - maintenant;
       if (ms <= 0) {
-        if (!el.classList.contains('is-fini')) { el.classList.add('is-fini'); el.textContent = 'Course courue'; }
+        // Sur la page d'une course, le libellé « Départ dans » devient « Départ » : « Départ · Donné à 8 h 30 ».
+        const lib = el.classList.contains('is-court') ? null : el.closest('.ob-ligne') && el.closest('.ob-ligne').querySelector('.ob-lib');
+        const jour = el.dataset.jour === aujourdhui(), h = el.dataset.heure;
+        const mot = !jour ? 'Course courue' : !h ? 'Aujourd\'hui' : (lib ? 'Donné à ' : 'Départ donné à ') + h;
+        if (el.textContent !== mot) { el.classList.add('is-fini'); el.textContent = mot; if (lib) lib.textContent = 'Départ'; }
         return;
       }
       const t = { j: Math.floor(ms / 864e5), h: Math.floor(ms % 864e5 / 36e5), m: Math.floor(ms % 36e5 / 6e4), s: Math.floor(ms % 6e4 / 1e3) };
-      const unites = el.classList.contains('is-court') ? (t.j >= 1 ? ['j'] : ['h', 'm']) : ['j', 'h', 'm', 's'];
+      const debut = ['j', 'h', 'm', 's'].slice(['j', 'h', 'm', 's'].findIndex(u => t[u] || u === 's')); // sans les zéros du début
+      const unites = !el.classList.contains('is-court') ? debut : t.j ? ['j'] : debut.length > 1 ? debut.filter(u => u !== 's') : debut;
       if (el.dataset.unites !== unites.join()) {
         el.dataset.unites = unites.join();
         el.innerHTML = unites.map(u => '<span class="ob-cpt-case"><b data-u="' + u + '"></b>' + UNITE[u] + '</span>').join('');
       }
-      el.querySelectorAll('b').forEach(b => { const v = t[b.dataset.u]; b.textContent = b.dataset.u === 'j' ? v : pad(v); });
+      el.querySelectorAll('b').forEach(b => { const v = t[b.dataset.u]; b.textContent = b.dataset.u === unites[0] ? v : pad(v); });
     });
   }
   function lancerCompteurs() {

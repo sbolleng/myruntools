@@ -241,10 +241,11 @@ html.mrt-fondu main { animation: mrt-fondu 0.2s ease-out; }
   .mrt-pf-lab > span { display: none; } /* les jours seuls */
   .mrt-pf-avatar { width: 1.8rem; height: 1.8rem; }
   .mrt-bar { margin: 1.1rem -0.8rem 0; }
-  /* Menu : une barre « Menu ▾ » et l'engrenage ; sur les pages sans en-tête, « Cap sur … » entre les deux (la barre fine s'y fond). */
+  /* Menu : une barre, le bouton au nom de la page (« ☰ Mon plan ») et la pastille ; sur les pages sans en-tête, « Cap sur … » entre les deux (la barre fine s'y fond). */
   .mrt-barre { display: none; }
   .mrt-nav-inner { display: none; }
   .mrt-nav-tel { position: relative; display: flex; align-items: center; gap: 0.8rem; padding: 0.45rem 0.8rem; }
+  .mrt-nav-menu { flex: none; white-space: nowrap; } /* le nom de la page ne se coupe jamais : « Cap sur … » cède la place */
   .mrt-nav-tel .mrt-barre-cap { flex: 1; min-width: 0; }
   .mrt-nav-tel .mrt-gear { margin-left: auto; margin-right: -0.6rem; }
   .mrt-nav-tel .mrt-gear.mrt-moi { margin-right: 0; }

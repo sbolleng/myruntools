@@ -36,7 +36,7 @@ module.exports = {
     await p.click('[data-course="' + SEMI + '"]'); await p.waitForSelector('.mc-panneau .pc-titre');
     pb.push(egal([SEMI, 'Résultat'], [await p.evaluate(() => history.state && history.state.mrtCourse), (await resultat(p)).sur], 'Calendrier, vue Année : une course courue ouvre son résultat'));
     await ctx.close();
-    // N3 : sur téléphone (375 et 390 px), « Menu ▾ » à la place des onglets, sur toutes les pages (12 déc. 2026) : la liste des modules construits,
+    // N3 : sur téléphone (375 et 390 px), le bouton du menu à la place des onglets, sur toutes les pages (12 déc. 2026) : la liste des modules construits,
     // la page ouverte en Accent, dans l'écran ; l'engrenage à droite de la barre.
     for (const w of [375, 390]) for (const [pg, ici] of [['index.html', 'En un coup d\'œil'], ['palmares.html', 'Mon palmarès']]) {
       ({ p, ctx } = await ouvrir(nav, pg, w, copie(), {}, PARIS));
@@ -48,7 +48,7 @@ module.exports = {
           return { onglets: [...document.querySelectorAll('.mrt-tab')].filter(t => t.offsetParent).length, liste: l.map(x => x.textContent.trim()), ici: on.map(x => x.textContent.trim()),
             accent: on.length === 1 && getComputedStyle(on[0]).color === getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().replace(/^#ffb700$/i, 'rgb(255, 183, 0)'),
             dedans: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, engrenage: g.left > b.right && Math.round(innerWidth - g.right) < 20 };
-        }), 'menu à ' + w + ' px, ' + pg + ' : « Menu ▾ », la liste des modules (page ouverte en Accent) dans l\'écran, l\'engrenage à droite'));
+        }), 'menu à ' + w + ' px, ' + pg + ' : le bouton du menu, la liste des modules (page ouverte en Accent) dans l\'écran, l\'engrenage à droite'));
       await ctx.close();
     }
 

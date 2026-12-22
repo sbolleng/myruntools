@@ -364,8 +364,21 @@ module.exports = {
 
     // Au départ du Trail du Lac
     ({ p, ctx } = await ouvrir(nav, 'objectif.html', 1200, db, {}, { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-15T09:00:00+01:00') }));
-    pb.push(egal('Course courue', (await cartes(p))[0].compteur, 'au départ : Course courue'));
+    pb.push(egal('Départ donné à 9 h', (await cartes(p))[0].compteur, 'au départ : « Départ donné à 9 h », jusqu\'au soir (audit n° 2, C14)'));
     await ctx.close();
+    // Le jour de la course : jamais de zéro en tête (carte, puis page de la course) ; départ passé, on court encore ; heure inconnue : « Aujourd'hui ».
+    const sansHeure = JSON.parse(JSON.stringify(db)); sansHeure.courses.find(c => c.id === id(1)).heure = null;
+    for (const [t, base, carte, fiche] of [['06:00:03', db, '2h 59min', 'Départ dans | 2h 59min 57s'], ['08:29:55', db, '30min', 'Départ dans | 30min 05s'], ['08:59:20', db, '40s', 'Départ dans | 40s'],
+      ['14:00:00', db, 'Départ donné à 9 h', 'Départ | Donné à 9 h'], ['14:00:00', sansHeure, 'Aujourd\'hui', 'Départ | Aujourd\'hui']]) {
+      const quand = { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-15T' + t + '+01:00') };
+      ({ p, ctx } = await ouvrir(nav, 'objectif.html', 390, base, {}, quand)); await p.clock.setFixedTime(quand.maintenant); await p.clock.runFor(1000);
+      const surCarte = (await cartes(p))[0].compteur; await ctx.close();
+      ({ p, ctx } = await ouvrir(nav, 'course.html?id=' + id(1), 390, base, {}, quand)); await p.clock.setFixedTime(quand.maintenant); await p.clock.runFor(1000);
+      const surFiche = await p.evaluate(() => { const l = document.querySelector('.pc-fiche .ob-cpt').closest('.ob-ligne'), c = [...l.querySelectorAll('.ob-cpt-case')], n = x => x.textContent.replace(/[\u00a0\u202f]/g, ' ');
+        return n(l.querySelector('.ob-lib')) + ' | ' + (c.length ? c.map(n).join(' ') : n(l.querySelector('.ob-cpt'))); });
+      pb.push(egal([carte, fiche], [surCarte, surFiche], 'le 15 nov. à ' + t + (base === db ? '' : ', heure de départ inconnue')));
+      await ctx.close();
+    }
 
     // Téléphone : rôle à gauche, aligné sur le compteur ; date juste dessous, à droite, même si le rôle passe sur deux lignes ;
     // un interligne avant le nom ; rien ne dépasse ; ni titre ni légende.
