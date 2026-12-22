@@ -1,4 +1,4 @@
-// Passages d'une course (module-objectif-specification.md, § 3.4, n° 95 à 101 ; F59, F60 ; § 10) : arrêts, barrières horaires, glucides et eau à prévoir,
+// Passages d'une course (module-objectif-specification.md, § 3.4, n° 95 à 101 ; F66, F67 ; § 10) : arrêts, barrières horaires, glucides et eau à prévoir,
 // météo de chaque passage. Même course fictive que lecture-parcours.js (commun.js, jeuParcours) : 20 km, ravitaillements 5 et 12, 7 h 30, 02:32:24.
 const { ouvrirDeplie, PARIS, egal, jeuParcours } = require('../commun');
 const simple = t => String(t).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();

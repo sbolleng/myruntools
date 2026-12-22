@@ -1,4 +1,4 @@
-// ===== Saisie du parcours d'une course (Objectif, § 3.4, n° 87 à 101 ; § 3.10, F57 à F60) =====
+// ===== Saisie du parcours d'une course (Objectif, § 3.4, n° 87 à 101 ; § 3.10, F57, F58, F66, F67) =====
 // Les ravitaillements, une ligne chacun (km, lieu, Eau, Solide, arrêt, barrière), puis la barrière de l'arrivée et les repères par heure, dans la fiche comme sur la page ; sur la page, un crayon ouvre la saisie sur place
 // (ravitaillements, stratégie), avec « Annuler · Enregistrer », rangée aussitôt.
 //   mrtSaisieParcours.ravitaillements(zone, { course, lieux, reperes, premiere, change })   les lignes dans zone ; lieux : false sans la
