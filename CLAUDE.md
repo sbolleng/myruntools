@@ -61,4 +61,4 @@ Spécification → validation → modèle de données si besoin → construction
 
 - Dernier lot : Parcours d'une course (Objectif 1.15, évolution 070) : points clés, tableau des ravitaillements, profil selon la pente, lieu et services. Avant : En un coup d'œil, « À régler » (spécification générale 0.67) ; n° 41 construit (Préparation 3.48, évolution 069).
 - En suspens : codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : coller l'évolution 070, essais réels des n° 41, 39 et 37 ; FC et plan (n° 22).
+- Prochaine étape : essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).
