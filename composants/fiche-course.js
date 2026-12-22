@@ -174,6 +174,7 @@
   const RP_X = '<button type="button" class="mrt-rond is-petit is-fermer fc-rp-x" data-fc="rp-fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button>';
   const REMPLIR = '<section class="fc-remplir">' +
     '<div class="fc-rp-ferme"><p class="fc-rp-phrase">Tu as la page de la course (Finishers, site officiel…) ?</p>' +
+      '<p class="fc-rp-lien"><a class="mrt-lien fc-finishers" href="https://www.finishers.com/" target="_blank" rel="noopener"><img src="composants/images/finishers.png" alt="" width="18" height="18">Chercher sur Finishers ' + window.mrtCartes.FLECHE + '</a></p>' +
       '<button type="button" class="mrt-btn" data-fc="rp-ouvrir">Remplir depuis la page de la course</button></div>' +
     // Encart ouvert : la croix en haut à droite, comme une fenêtre (plus de lien « Fermer »).
     '<div class="fc-rp-ouvert" hidden>' + RP_X + '<p class="fc-rp-consigne">Copie tout le texte de la page (Ctrl+A puis Ctrl+C ; sur téléphone, « Tout sélectionner » puis « Copier ») et colle-le ici.</p>' +

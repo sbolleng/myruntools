@@ -9,17 +9,22 @@
   // Les statuts de la page (une course courue n'a plus que « Courue »), dans l'ordre du filtre.
   const CATS = [['confirmee', 'Confirmée'], ['option', 'Option'], ['a_surveiller', STATUTS_LIB.a_surveiller], ['courue', 'Courue']];
 
-  // Toutes les courses sauf les abandonnées : ce qui reste à venir du plus proche au plus lointain (sans date à la fin), puis les courues, les plus récentes d'abord.
+  // Toutes les courses sauf les abandonnées : ce qui reste à venir du plus proche au plus lointain (sans date à la fin), puis les courues et les repérées passées, les plus récentes d'abord.
   const croissant = (a, b) => (!a.date ? (b.date ? 1 : 0) : !b.date ? -1 : a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
   const categorie = c => (c.etat === 'courue' ? 'courue' : c.statut);
-  const toutes = courses => courses.filter(c => c.etat === 'a_venir').sort(croissant).concat(courses.filter(c => c.etat === 'courue').sort((a, b) => croissant(b, a)));
+  // Une course repérée dont la date est passée (le mois entier, si seul le mois est connu) : rangée avec les courues, sans inscription.
+  const passee = c => { if (c.etat !== 'a_venir' || c.statut !== 'a_surveiller' || !c.date) return false;
+    const d = new Date(), auj = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), n = c.date_approx ? 7 : 10;
+    return c.date.slice(0, n) < auj.slice(0, n); };
+  const finie = c => c.etat === 'courue' || passee(c);
+  const toutes = courses => courses.filter(c => c.etat === 'a_venir' && !passee(c)).sort(croissant).concat(courses.filter(finie).sort((a, b) => croissant(b, a)));
   // Filtres : au choix dans un même groupe (statut), ET entre groupes. « Ouvertes » : à venir, pas inscrit, ouverture atteinte (date et heure).
   const passe = (c, etat) => (!etat.cats.length || etat.cats.includes(categorie(c))) &&
-    (!etat.ouvertes || (c.etat === 'a_venir' && window.mrtCartes.dossardEtat(c) === 'ouvert')) &&
+    (!etat.ouvertes || (!finie(c) && window.mrtCartes.dossardEtat(c) === 'ouvert')) &&
     (!etat.annee || (c.date && c.date.slice(0, 4) === etat.annee));
 
   // Tri par ouverture des inscriptions : les plus proches d'abord, puis les dates inconnues ; les inscrits à la fin.
-  const cleOuverture = c => (c.etat === 'courue' ? '99' : c.inscrit ? '9' : c.ouverture_inscriptions ? '0' + c.ouverture_inscriptions + (c.ouverture_heure || '') : '5');
+  const cleOuverture = c => (finie(c) ? '99' : c.inscrit ? '9' : c.ouverture_inscriptions ? '0' + c.ouverture_inscriptions + (c.ouverture_heure || '') : '5');
 
   const statut = c => (c.etat === 'courue' ? 'Courue' : c.statut === 'option' ? 'Option' + (c.groupe_options ? ' · ' + c.groupe_options : '') : STATUTS_LIB[c.statut]);
   const classe = c => (c.etat === 'courue' ? 'is-courue' : c.statut === 'confirmee' ? '' : 'is-opt');
@@ -37,7 +42,7 @@
       (site ? '<p class="cs-bas"><a class="mrt-lien cs-site" href="' + esc(site) + '" target="_blank" rel="noopener">Site officiel ' + FLECHE + '</a></p>' : '') +
       (lieuFormat(c) ? '<p class="ob-info">' + esc(lieuFormat(c)) + '</p>' : '') +
       '<div class="ob-lignes">' + (dist ? ligne('Distance', '<span class="ob-val">' + esc(dist) + '</span>') : '') +
-        (c.etat === 'courue' ? '' : ligne('Inscription', dossardHtml(c, true))) + '</div></article>';
+        (finie(c) ? '' : ligne('Inscription', dossardHtml(c, true))) + '</div></article>';
   }
 
   // Tableau : toutes les colonnes d'une page de course, au choix (rond « Colonnes », comme le Palmarès) ; une ligne par course.
@@ -72,7 +77,7 @@
     { k: 'precisions', lib: 'Précisions sur l\'objectif', cle: c => c.objectif_precisions || null, html: c => texteLong(c.objectif_precisions) },
     { k: 'description', lib: 'Description', cle: c => c.description || null, html: c => texteLong(c.description) },
     { k: 'site', lib: 'Site officiel', cle: c => (lienSur(c.lien) ? '1' : null), html: c => lienTxt(c.lien, 'Site officiel') },
-    { k: 'ouverture', lib: 'Ouverture des inscriptions', def: true, cle: cleOuverture, html: c => (c.etat === 'courue' ? '' : dossardHtml(c, true)) },
+    { k: 'ouverture', lib: 'Ouverture des inscriptions', def: true, cle: cleOuverture, html: c => (finie(c) ? '' : dossardHtml(c, true)) },
     { k: 'inscription', lib: 'Site d\'inscription', cle: c => (lienSur(c.inscription) ? '1' : null), html: c => lienTxt(c.inscription, 'S\'inscrire') },
     { k: 'dossard', lib: 'Numéro de dossard', cle: c => c.dossard || null, txt: c => c.dossard || '' },
     { k: 'prix', lib: 'Prix', cle: c => (c.prix != null ? Number(c.prix) : null), txt: c => (c.prix != null ? nb(c.prix) + ' €' : '') },
@@ -105,9 +110,10 @@
   }
   // Pictos : le filtre (trois traits), le chevron du panneau et celui du menu d'affichage ; le double triangle des colonnes triables (comme le Palmarès).
   const FILTRE = '<svg class="cs-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M4.75 8h6.5M7 11.5h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-  const CHEVRON = '<svg class="cs-menu-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const AFFICHAGES = [['cartes', 'Cartes'], ['tableau', 'Tableau']];
   const REDUIRE = '<svg class="cs-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // Bascule Cartes / Tableau : le picto montre l'autre affichage.
+  const picto = d => '<svg class="cs-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+  const CARTES_ICO = picto('M2.5 2.5h11V7h-11z M2.5 9h11v4.5h-11z'), TABLEAU_ICO = picto('M2.5 3h11v10h-11z M2.5 6.3h11 M2.5 9.7h11 M6.5 6.3V13');
   const TRI = window.mrtIcone.tri; // en-tête triable commun (mrt-tri), comme le Palmarès
   const COLONNES_ICO = '<svg class="cs-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v9h-11z M6.2 3.5v9 M9.8 3.5v9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   const CLE_COLS = 'mrt-courses-colonnes';
@@ -117,12 +123,11 @@
   const lireMode = () => { try { return localStorage.getItem(CLE_MODE) === 'tableau' ? 'tableau' : 'cartes'; } catch (e) { return 'cartes'; } };
   const ecrireMode = m => { try { localStorage.setItem(CLE_MODE, m); } catch (e) { /* stockage indisponible */ } };
 
-  // etat.saison (Ma saison, audit, lot 4b) : le menu de la vue propose Saison (la feuille de route, dessinée par la page), Toutes et Tableau ;
+  // etat.mode : 'saison' (la feuille de route, dessinée par la page), 'cartes' ou 'tableau' (Toutes, le dernier affichage choisi sur l'appareil) ;
   // etat.surVue(mode) est appelé à chaque dessin, pour que la page montre ou cache sa feuille de route.
-  const VUES_SAISON = [['saison', 'Saison'], ['cartes', 'Toutes'], ['tableau', 'Tableau']];
   window.renderCourses = function (el, courses, edition, etat) {
-    if (!etat.mode) etat.mode = etat.saison ? 'saison' : lireMode();
-    const vueSaison = etat.mode === 'saison', vues = etat.saison ? VUES_SAISON : AFFICHAGES;
+    if (!etat.mode) etat.mode = 'saison';
+    const vueSaison = etat.mode === 'saison';
     if (!etat.cats) etat.cats = [];
     if (!etat.cols) etat.cols = lireCols();
     // Colonnes affichées : Événement d'abord, puis celles choisies dans l'ordre de la liste.
@@ -158,25 +163,22 @@
       '<button type="button" class="mrt-rond cs-fermer" data-cs="fermer" aria-label="Réduire les filtres" title="Réduire">' + REDUIRE + '</button>' +
       champ('Statut', CATS.map(([k, lib]) => pastille('cat', k, lib + ' <span class="cs-n">' + nbCat(k) + '</span>', etat.cats.includes(k))).join('')) +
       champ('Inscriptions', pastille('ouvertes', '1', 'Ouvertes <span class="cs-n">' + tous.filter(c => passe(c, { cats: [], ouvertes: true })).length + '</span>', !!etat.ouvertes)) +
-      (annees.length > 1 ? champ('Année', pastille('annee', '', 'Toutes', !etat.annee) + annees.map(a => pastille('annee', a, a, a === etat.annee)).join('')) : '') + '</div>';
+      (annees.length > 1 ? champ('Année', pastille('annee', '', 'Toutes', !etat.annee) + annees.map(a => pastille('annee', a, a, a === etat.annee)).join('')) : '') +
+      (actifs ? '<button type="button" class="mrt-lien cs-raz" data-cs="raz">Réinitialiser les filtres</button>' : '') + '</div>';
     const panneauCols = tab ? '<div class="cs-panneau" id="cs-colonnes"' + (etat.panneauCols ? '' : ' hidden') + '>' +
       '<button type="button" class="mrt-rond cs-fermer" data-cs="fermer-cols" aria-label="Réduire les colonnes" title="Réduire">' + REDUIRE + '</button>' +
       champ('Colonnes', COLS.filter(c => !c.fixe).map(c => pastille('colonne', c.k, esc(c.lib), etat.cols.includes(c.k))).join('')) + '</div>' : '';
-    // Affichage : une liste à choix unique (Cartes ou Tableau), comme le menu « Vue » du Calendrier ; le bouton Filtres est à sa droite.
-    const nomAffichage = vues.find(x => x[0] === etat.mode)[1];
-    const affichage = '<div class="cs-affichage"><button type="button" class="mrt-btn cs-menu-btn" data-cs="menu" aria-expanded="false" aria-controls="cs-menu" aria-label="Affichage : ' + nomAffichage + '">' + nomAffichage + CHEVRON + '</button>' +
-      '<nav class="cs-menu" id="cs-menu" aria-label="Vue" hidden><span class="cs-lib">Vue</span>' + vues.map(([k, lib]) =>
-        '<button type="button" data-mode="' + k + '" aria-pressed="' + (etat.mode === k) + '">' + lib + '</button>').join('') + '</nav></div>';
-    // Aucune course (audit, lot 3) : ni Vue, ni Filtres, ni Colonnes ; « + Course » et la phrase seuls.
-    // Vue Saison : le menu de la vue et « + Course » seuls ; filtres, colonnes et Finishers vont avec Toutes et Tableau.
-    const haut = '<div class="cs-barre' + (tous.length ? '' : ' cs-sans') + (vueSaison ? ' cs-saison' : '') + '">' + affichage + (vueSaison ? '' : '<button type="button" class="mrt-rond cs-filtre' + (actifs ? ' is-on' : '') + '" data-cs="filtres" aria-expanded="' + !!etat.panneau + '" aria-controls="cs-filtres" aria-label="' + libFiltres + '" title="Filtres">' +
+    // Ligne 1, la même partout : Saison ou Toutes à gauche, « + Course » à droite. Ligne 2, dans Toutes seulement : les outils de la liste.
+    // Aucune course (audit, lot 3) : « + Course » et la phrase seuls.
+    const vue = (cle, lib, on) => '<button type="button" class="mrt-pastille is-vue" data-vue="' + cle + '" aria-pressed="' + on + '">' + lib + '</button>';
+    const autre = tab ? 'Afficher en cartes' : 'Afficher en tableau';
+    const haut = '<div class="cs-barre">' + (tous.length ? '<div class="cs-vues" role="group" aria-label="Courses affichées">' + vue('saison', 'Saison', vueSaison) + vue('toutes', 'Toutes', !vueSaison) + '</div>' : '') +
+      (edition ? '<button type="button" class="ob-ajout mrt-btn is-principal" data-cs="ajouter" title="Ajouter une course" aria-label="Ajouter une course">' + PLUS + 'Course</button>' : '') + '</div>' +
+      (vueSaison || !tous.length ? '' : '<div class="cs-outils"><button type="button" class="mrt-rond cs-filtre' + (actifs ? ' is-on' : '') + '" data-cs="filtres" aria-expanded="' + !!etat.panneau + '" aria-controls="cs-filtres" aria-label="' + libFiltres + '" title="Filtres">' +
         FILTRE + (actifs ? '<span class="cs-badge">' + actifs + '</span>' : '') + '</button>' +
-      (tab ? '<button type="button" class="mrt-rond cs-cols-btn" data-cs="colonnes" aria-expanded="' + !!etat.panneauCols + '" aria-controls="cs-colonnes" aria-label="Ajouter ou retirer des colonnes" title="Ajouter ou retirer des colonnes">' + COLONNES_ICO + '</button>' : '') +
-      (actifs ? '<span class="cs-compte" aria-live="polite">' + liste.length + ' sur ' + tous.length + ' course' + (tous.length > 1 ? 's' : '') + '</span>' +
-        '<button type="button" class="mrt-lien cs-raz" data-cs="raz">Réinitialiser les filtres</button>' : '') +
-      // Finishers (calendrier des courses en ligne), à côté d'« + Course » : pour en trouver une.
-      '<a class="mrt-lien cs-finishers" href="https://www.finishers.com/" target="_blank" rel="noopener" title="Chercher une course sur Finishers"><img class="cs-finishers-logo" src="composants/images/finishers.png" alt="" width="18" height="18">Finishers ' + FLECHE + '</a>') +
-      (edition ? '<button type="button" class="ob-ajout mrt-btn is-principal" data-cs="ajouter" title="Ajouter une course" aria-label="Ajouter une course">' + PLUS + 'Course</button>' : '') + '</div>' + (vueSaison ? '' : panneau + panneauCols);
+      (actifs ? '<span class="cs-compte" aria-live="polite">' + liste.length + ' sur ' + tous.length + ' course' + (tous.length > 1 ? 's' : '') + '</span>' : '') +
+      '<span class="cs-droite">' + (tab ? '<button type="button" class="mrt-rond cs-cols-btn" data-cs="colonnes" aria-expanded="' + !!etat.panneauCols + '" aria-controls="cs-colonnes" aria-label="Ajouter ou retirer des colonnes" title="Ajouter ou retirer des colonnes">' + COLONNES_ICO + '</button>' : '') +
+      '<button type="button" class="mrt-rond" data-mode="' + (tab ? 'cartes' : 'tableau') + '" aria-label="' + autre + '" title="' + autre + '">' + (tab ? CARTES_ICO : TABLEAU_ICO) + '</button></span></div>' + panneau + panneauCols);
 
     const redessiner = () => window.renderCourses(el, courses, edition, etat);
 
@@ -215,15 +217,6 @@
     const panneauEl = el.querySelector('#cs-filtres'), boutonFiltres = el.querySelector('[data-cs="filtres"]');
     const regler = ouvrir => { etat.panneau = ouvrir; window.mrtDeroule(panneauEl, ouvrir); boutonFiltres.setAttribute('aria-expanded', String(ouvrir)); };
     sur('[data-cs="filtres"]', () => regler(!etat.panneau));
-    // Menu d'affichage : un toucher sur son bouton l'ouvre ou le ferme ; il se ferme au choix, en touchant ailleurs, par Échap.
-    const menu = el.querySelector('#cs-menu'), boutonMenu = el.querySelector('[data-cs="menu"]');
-    const ouvrirMenu = ouvert => { menu.hidden = !ouvert; boutonMenu.setAttribute('aria-expanded', String(ouvert)); };
-    boutonMenu.addEventListener('click', e => { ouvrirMenu(menu.hidden); if (!menu.hidden && e.detail === 0) menu.querySelector('[aria-pressed="true"]').focus(); });
-    if (!el.__menuFerme) {
-      el.__menuFerme = true;
-      document.addEventListener('click', e => { const m = el.querySelector('#cs-menu'); if (m && !e.target.closest('.cs-affichage') && !m.hidden) { m.hidden = true; el.querySelector('[data-cs="menu"]').setAttribute('aria-expanded', 'false'); } });
-      document.addEventListener('keydown', e => { const m = el.querySelector('#cs-menu'); if (e.key === 'Escape' && m && !m.hidden) { m.hidden = true; const b = el.querySelector('[data-cs="menu"]'); b.setAttribute('aria-expanded', 'false'); b.focus(); } });
-    }
     sur('[data-cs="fermer"]', () => regler(false));
     const colsEl = el.querySelector('#cs-colonnes'), boutonCols = el.querySelector('[data-cs="colonnes"]');
     const reglerCols = ouvrir => { etat.panneauCols = ouvrir; window.mrtDeroule(colsEl, ouvrir); boutonCols.setAttribute('aria-expanded', String(ouvrir)); };
@@ -233,7 +226,10 @@
     sur('[data-cs="raz"]', () => { etat.cats = []; etat.ouvertes = false; etat.annee = null; redessiner(); });
     sur('[data-cat]', b => { const k = b.dataset.cat; etat.cats = etat.cats.includes(k) ? etat.cats.filter(x => x !== k) : etat.cats.concat(k); redessiner(); });
     sur('[data-ouvertes]', () => { etat.ouvertes = !etat.ouvertes; redessiner(); });
-    el.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { etat.mode = b.dataset.mode; if (etat.mode !== 'saison') ecrireMode(etat.mode); redessiner(); }));
+    // Changer de vue ou d'affichage ; au clavier, la main reste sur le bouton touché.
+    const passer = (mode, sel) => { etat.mode = mode; if (mode !== 'saison') ecrireMode(mode); redessiner(); el.querySelector(sel).focus({ preventScroll: true }); };
+    sur('[data-vue]', b => { const k = b.dataset.vue; if ((k === 'saison') !== vueSaison) passer(k === 'saison' ? 'saison' : lireMode(), '[data-vue="' + k + '"]'); });
+    sur('[data-mode]', b => passer(b.dataset.mode, '[data-mode]'));
     el.querySelectorAll('[data-col]').forEach(b => b.addEventListener('click', () => {
       const k = b.dataset.col;
       if (etat.col !== k) { etat.col = k; etat.dir = 'asc'; } else if (etat.dir === 'asc') etat.dir = 'desc'; else etat.col = null;

@@ -27,13 +27,13 @@ module.exports = {
     }));
     // Filtres : le panneau s'ouvre au premier choix ; « vue » reproduit les anciennes vues (aucun filtre, ou un choix de statuts, ou Ouvertes).
     const vue = async (p, v) => {
-      if (await p.locator('[data-cs="raz"]').count()) await p.click('[data-cs="raz"]');
+      if (await p.locator('[data-cs="raz"]').count()) { if (await p.locator('#cs-filtres[hidden]').count()) await p.click('[data-cs="filtres"]'); await p.click('[data-cs="raz"]'); }
       if (v === 'tout') return;
       if (await p.locator('#cs-filtres[hidden]').count()) await p.click('[data-cs="filtres"]');
       if (v === 'ouvertes') await p.click('[data-ouvertes]');
       else for (const k of { surveiller: ['a_surveiller'], venir: ['confirmee', 'option'], courue: ['courue'] }[v]) await p.click('[data-cat="' + k + '"]');
     };
-    const affiche = async (p, m) => { await p.click('[data-cs="menu"]'); await p.click('#cs-menu [data-mode="' + m + '"]'); };
+    const affiche = async (p, m) => { await p.click('[data-mode="' + m + '"]'); };
     const barre = p => p.evaluate(() => ({ vues: [...document.querySelectorAll('[data-cat], [data-ouvertes]')].map(b => b.textContent.replace(/\s+/g, ' ').trim() + (b.getAttribute('aria-pressed') === 'true' ? ' *' : '')),
       compte: document.querySelectorAll('.cs-carte, .cs-ligne').length + ' courses', groupes: [...document.querySelectorAll('[data-groupe]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : '')), tris: [...document.querySelectorAll('[data-tri]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : '')),
       annees: [...document.querySelectorAll('[data-annee]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : '')),
@@ -42,11 +42,11 @@ module.exports = {
     // Ouverture : toutes les courses, sans filtre, panneau replié ; le bouton Filtres ouvre les statuts avec leurs compteurs.
     let { p, ctx, erreurs } = await neuve(1200);
     let b = await barre(p), k = await cartes(p);
-    pb.push(egal([17, 0, 0, 0, 'false', 'Filtres'], [k.length, await p.locator('.cs-compte').count(), await p.locator('.cs-badge').count(), await p.locator('[data-vue], .cs-vues').count(), await p.getAttribute('[data-cs="filtres"]', 'aria-expanded'), await p.getAttribute('[data-cs="filtres"]', 'aria-label')],
-      'ouverture : les 17 courses, aucun filtre, ni compteur ni pastilles de vue, panneau replié'));
-    // Audit, lot 2a : « + Course » sur ordinateur comme sur téléphone ; Finishers, un site extérieur, en lien.
-    pb.push(egal(['Course', 'Ajouter une course', true, false], await p.evaluate(() => { const a = document.querySelector('[data-cs="ajouter"]'), f = document.querySelector('.cs-finishers');
-      return [a.textContent.trim(), a.getAttribute('aria-label'), f.classList.contains('mrt-lien'), f.classList.contains('mrt-btn')]; }), 'ordinateur : « + Course » (nom complet pour les lecteurs d\'écran) ; Finishers en lien'));
+    pb.push(egal([17, 0, 0, 0, 'false', 'Filtres'], [k.length, await p.locator('.cs-compte').count(), await p.locator('.cs-badge').count(), await p.locator('.cs-raz').count(), await p.getAttribute('[data-cs="filtres"]', 'aria-expanded'), await p.getAttribute('[data-cs="filtres"]', 'aria-label')],
+      'ouverture : les 17 courses, aucun filtre, ni compteur ni « Réinitialiser », panneau replié'));
+    // Audit, lot 2a : « + Course » sur ordinateur comme sur téléphone ; Finishers n'est plus dans la barre, mais dans la fiche d'ajout.
+    pb.push(egal(['Course', 'Ajouter une course', 0], await p.evaluate(() => { const a = document.querySelector('[data-cs="ajouter"]');
+      return [a.textContent.trim(), a.getAttribute('aria-label'), document.querySelectorAll('#courses [href*="finishers"]').length]; }), 'ordinateur : « + Course » (nom complet pour les lecteurs d\'écran) ; plus de Finishers dans la barre'));
     pb.push(egal(['Trail du Lac · Le Tour du Lac', 'Semi de San Sebastián'], [k[0].nom, k.find(x => x.statut === 'Courue').nom], 'ouverture : à venir d\'abord, puis les courues'));
     pb.push(egal(true, await p.locator('#cs-filtres').isHidden(), 'ouverture : panneau de filtres caché'));
     await p.click('[data-cs="filtres"]');
@@ -57,18 +57,12 @@ module.exports = {
     pb.push(egal(true, await p.evaluate(() => { const h = document.querySelector('#cs-filtres'); return h.hidden || !!h.__deroule; }), 'la flèche replie le panneau en déroulé'));
     await p.waitForFunction(() => document.querySelector('#cs-filtres').hidden);
     pb.push(egal([[32, 32], [15]], await p.evaluate(() => { const r = document.querySelector('[data-cs="filtres"]').getBoundingClientRect(), i = document.querySelector('[data-cs="filtres"] svg').getBoundingClientRect(); return [[Math.round(r.width), Math.round(r.height)], [Math.round(i.width)]]; }), 'rond Filtres : 32 px, picto 15 px (comme le Palmarès)'));
-    // Affichage : une liste à choix unique (Cartes ou Tableau), le bouton Filtres à sa droite.
-    pb.push(egal([true, 'Toutes', true], await p.evaluate(() => { const m = document.querySelector('[data-cs="menu"]').getBoundingClientRect(), f = document.querySelector('[data-cs="filtres"]').getBoundingClientRect();
-      return [f.left >= m.right, document.querySelector('[data-cs="menu"]').textContent.trim(), Math.abs((m.top + m.height / 2) - (f.top + f.height / 2)) < 2]; }), 'affichage : liste « Cartes » à gauche, bouton Filtres à sa droite, alignés'));
-    pb.push(egal([true, 'false'], [await p.locator('#cs-menu').isHidden(), await p.getAttribute('[data-cs="menu"]', 'aria-expanded')], 'liste d\'affichage fermée à l\'ouverture'));
-    await p.click('[data-cs="menu"]');
-    pb.push(egal([['Saison', 'Toutes *', 'Tableau'], 'true'], [await p.evaluate(() => [...document.querySelectorAll('#cs-menu [data-mode]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : ''))), await p.getAttribute('[data-cs="menu"]', 'aria-expanded')], 'liste d\'affichage : Cartes (choisi) et Tableau'));
-    pb.push(egal([true, 'Vue'], await p.evaluate(() => [document.querySelector('#cs-menu').getBoundingClientRect().width >= 190, document.querySelector('#cs-menu .cs-lib').textContent]), 'liste d\'affichage : 12 rem au moins, en-tête « Vue », comme le Calendrier'));
-    await p.keyboard.press('Escape');
-    pb.push(egal(true, await p.locator('#cs-menu').isHidden(), 'Échap ferme la liste'));
-    await p.click('[data-cs="menu"]'); await p.click('h1, body', { position: { x: 5, y: 600 } });
-    pb.push(egal(true, await p.locator('#cs-menu').isHidden(), 'un toucher ailleurs ferme la liste'));
-    pb.push(egal(0, await p.locator('.cs-barre > .cs-lib, .cs-barre > .cs-reglage').count(), 'pas de libellé « Vue » dans la barre (seulement en tête de la liste)'));
+    // Deux lignes : les pastilles de vue et « + Course » ; puis Filtres à gauche, la bascule Cartes / Tableau à droite.
+    pb.push(egal([['Saison', 'Toutes *'], 'Afficher en tableau', true, true], await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), f = r('[data-cs="filtres"]'), m = r('[data-mode]');
+      return [[...document.querySelectorAll('.cs-barre [data-vue]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : '')), document.querySelector('[data-mode]').getAttribute('aria-label'),
+        f.top >= r('.cs-barre').bottom, m.left > f.right && Math.abs(m.top - f.top) < 1]; }), 'barre : Saison et Toutes (choisie), les outils sur la deuxième ligne'));
+    pb.push(egal([true, true], await p.evaluate(() => { const st = getComputedStyle(document.querySelector('[data-vue="toutes"]')), a = getComputedStyle(document.querySelector('[data-cs="ajouter"]')).backgroundColor;
+      return [st.color === a && st.borderTopColor === a, st.backgroundColor === 'rgba(0, 0, 0, 0)']; }), 'pastille de vue choisie : contour et texte Accent, jamais pleine'));
     await vue(p, 'surveiller');
     b = await barre(p); k = await cartes(p);
     pb.push(egal([0, ['avril 2027', 'septembre 2028', 'Date à définir'], 'Filtres · 1 actif', '3 sur 17 courses'], [await p.locator('[data-groupe], [data-tri]').count(), b.reperes, await p.getAttribute('[data-cs="filtres"]', 'aria-label'), await t(p, '.cs-compte')], 'Repérée : titres de mois, un filtre actif, compte « 3 sur 17 courses »'));
@@ -108,7 +102,7 @@ module.exports = {
     const lignes = () => p.evaluate(() => ({ en: [...document.querySelectorAll('.cs-tableau thead th')].map(x => x.textContent),
       l: [...document.querySelectorAll('.cs-ligne')].map(r => [...r.children].map(x => x.innerText.replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim())),
       lien: [...document.querySelectorAll('.cs-ligne .cs-lien-nom')].map(x => x.getAttribute('href')) }));
-    pb.push(egal([0, 'Toutes *'], [await p.locator('.cs-tableau').count(), (await p.evaluate(() => [...document.querySelectorAll('[data-mode]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : '')))).find(x => x.endsWith('*'))], 'affichage par défaut : les cartes (Toutes)'));
+    pb.push(egal([0, 'Toutes *'], [await p.locator('.cs-tableau').count(), (await p.evaluate(() => [...document.querySelectorAll('[data-vue]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : '')))).find(x => x.endsWith('*'))], 'affichage par défaut : les cartes (Toutes)'));
     await affiche(p, 'tableau');
     let tb = await lignes();
     pb.push(egal(['Événement', 'Course', 'Distance · D+', 'Date', 'Ouverture des inscriptions'], tb.en, 'tableau : les colonnes par défaut'));
@@ -269,21 +263,43 @@ module.exports = {
     pb.push(egal([], o.erreurs, 'téléphone : erreurs JavaScript'));
     await o.ctx.close();
 
-    // Ma saison (audit, lot 4b) : la vue Saison d'office (feuille de route, « Saison ▾ » et « + Course » seuls) ; Toutes cache la feuille de route ;
-    // l'ancienne adresse Les courses renvoie à Toutes, avec son filtre.
+    // Ma saison : la vue Saison d'office (feuille de route, pastilles et « + Course » seuls) ; Toutes cache la feuille de route et reprend
+    // le dernier affichage ; « + Course » ne bouge pas d'une vue à l'autre, sur téléphone comme sur ordinateur.
+    const CHOISIE = '[data-vue][aria-pressed="true"]';
+    for (const l of [375, 1200]) {
+      o = await neuve(l, 'objectif.html');
+      const place = () => o.p.evaluate(() => ['[data-vue="saison"]', '[data-vue="toutes"]', '[data-cs="ajouter"]'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top + scrollY)]; }));
+      const p1 = await place(); await o.p.click('[data-vue="toutes"]'); const p2 = await place(); await o.p.click('[data-mode="tableau"]'); const p3 = await place();
+      pb.push(egal([p1, p1], [p2, p3], l + ' px : la première ligne ne bouge pas de Saison à Toutes, cartes ou tableau'));
+      await o.p.click('[data-vue="saison"]'); await o.p.click('[data-vue="toutes"]');
+      pb.push(egal(1, await o.p.locator('.cs-tableau').count(), l + ' px : Toutes reprend le tableau, dernier affichage choisi'));
+      await o.ctx.close();
+    }
     o = await neuve(1200, 'objectif.html');
-    const saison = () => o.p.evaluate(() => ({ vue: document.querySelector('[data-cs="menu"]').textContent.trim(), feuille: !document.getElementById('feuille-de-route').hidden,
-      etapes: document.querySelectorAll('.ob-et').length > 0, outils: document.querySelectorAll('.cs-barre [data-cs="filtres"], .cs-barre .cs-finishers, .ob-haut').length,
-      ajout: document.querySelectorAll('.cs-barre [data-cs="ajouter"]').length, cartes: document.querySelectorAll('.cs-carte').length }));
-    pb.push(egal({ vue: 'Saison', feuille: true, etapes: true, outils: 0, ajout: 1, cartes: 0 }, await saison(), 'Ma saison : vue Saison d\'office, la feuille de route, « Saison ▾ » et « + Course » seuls'));
-    await o.p.click('[data-cs="menu"]'); await o.p.click('#cs-menu [data-mode="cartes"]');
+    const saison = () => o.p.evaluate(sel => ({ vue: document.querySelector(sel).textContent.trim(), feuille: !document.getElementById('feuille-de-route').hidden,
+      etapes: document.querySelectorAll('.ob-et').length > 0, outils: document.querySelectorAll('.cs-outils button, .ob-haut').length,
+      ajout: document.querySelectorAll('.cs-barre [data-cs="ajouter"]').length, cartes: document.querySelectorAll('.cs-carte').length }), CHOISIE);
+    pb.push(egal({ vue: 'Saison', feuille: true, etapes: true, outils: 0, ajout: 1, cartes: 0 }, await saison(), 'Ma saison : vue Saison d\'office, la feuille de route, les pastilles et « + Course » seuls'));
+    await o.p.click('[data-vue="toutes"]');
     const vt = await saison();
-    pb.push(egal(['Toutes', false, 2, true], [vt.vue, vt.feuille, vt.outils, vt.cartes > 0], 'Ma saison, Toutes : les cartes, Filtres et Finishers ; la feuille de route cachée'));
+    pb.push(egal(['Toutes', false, 2, true], [vt.vue, vt.feuille, vt.outils, vt.cartes > 0], 'Ma saison, Toutes : les cartes, Filtres et la bascule ; la feuille de route cachée'));
     pb.push(egal([], o.erreurs, 'Ma saison : erreurs JavaScript'));
     await o.ctx.close();
     o = await neuve(1200, 'courses-a-surveiller.html?vue=courue');
     await o.p.waitForURL(/objectif\.html\?vue=courue/); await o.p.waitForSelector('.cs-carte');
-    pb.push(egal([7, 'Toutes'], [(await cartes(o.p)).length, (await o.p.textContent('[data-cs="menu"]')).trim()], 'ancienne adresse Les courses : Ma saison, Toutes, préfiltrée sur Courue'));
+    pb.push(egal([7, 'Toutes'], [(await cartes(o.p)).length, (await o.p.textContent(CHOISIE)).trim()], 'ancienne adresse Les courses : Ma saison, Toutes, préfiltrée sur Courue'));
+    await o.ctx.close();
+    // Repérées dont la date est passée : après ce qui est à venir, mêlées aux courues, sans inscription ni « Ouvertes » ; un mois seul en cours n'est pas passé.
+    const vieux = JSON.parse(JSON.stringify(db)), rep = (n, x) => vieux.courses.push(Object.assign({}, base, { id: id(n), lien: null, lieu: null, ouverture_inscriptions: '2026-01-01' }, x));
+    rep(20, { course: 'Trail Passé', date: '2026-10-19' }); rep(21, { course: 'Trail du Mois', date: '2026-10-01', date_approx: true });
+    o = await neuve(1200, PAGE, vieux);
+    let kv = await cartes(o.p); const rang = n => kv.findIndex(x => x.nom === n);
+    pb.push(egal([0, true, false], [rang('Trail du Mois'), rang('Trail Passé') > rang('Ultra des Lacs'), kv[rang('Trail Passé')].lignes.some(l => l.startsWith('Inscription'))], 'repérée passée : en fin de liste, sans inscription ; mois en cours : encore à venir'));
+    await vue(o.p, 'ouvertes');
+    pb.push(egal(false, (await cartes(o.p)).some(x => x.nom === 'Trail Passé'), 'repérée passée : jamais dans Ouvertes'));
+    await o.p.click('[data-cs="ajouter"]'); await o.p.waitForSelector('.fc-fiche');
+    pb.push(egal(['https://www.finishers.com/', '_blank', true], await o.p.evaluate(() => { const a = document.querySelector('.fc-remplir .fc-finishers'); return [a.getAttribute('href'), a.target, a.classList.contains('mrt-lien')]; }), 'fiche « + Course » : le lien « Chercher sur Finishers »'));
+    pb.push(egal([], o.erreurs, 'repérées passées : erreurs JavaScript'));
     await o.ctx.close();
     // Adresse : ?vue=courue ouvre la vue demandée ; site partagé : lecture seule, pas de bouton d'ajout.
     o = await neuve(1200, 'objectif.html?vue=courue');
