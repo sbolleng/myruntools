@@ -33,4 +33,4 @@ Dossier `composants/` : chaque composant a son fichier `.js` et sa feuille de st
 | `profil` | Mon profil (page `profil.html`, partie Le coureur) et feuille commune de Mon plan et Nutrition |
 | `reglages` | Partie Réglages de Mon profil (`mrtReglages(cible, page)` ; l'ancienne page Préférences) : rubriques repliables `pref-rub` (ligne `pref-tete` : nom, valeur `pref-valeur`, chevron), groupes `pref-groupe` ; `mrtReglagesOuvrir(id)` déplie une rubrique ; pastille de l'en-tête : `mrt-moi` (en-tete.js) |
 | `courses` | Cartes de toutes les courses avec filtres (Statut dont Repérée, Ouvertes, Année) |
-| `graphique` | Graphiques dans le temps : difficulté d'Objectif, progression du Palmarès |
+| `graphique` | Graphiques dans le temps : difficulté d'Objectif, progression du Palmarès, graphiques de Mes stats ; abscisse donnée (`axeX`) et courbe continue (`courbe`) pour la vitesse selon la durée de Mes stats |

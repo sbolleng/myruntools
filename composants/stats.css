@@ -27,6 +27,17 @@
 .st-tuile-l { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .st-grand { font-size: 1.5rem; font-weight: 600; line-height: 1.2; color: var(--text); white-space: nowrap; } /* grands chiffres d'un résultat (design, § 3) */
 @media (max-width: 600px) { .st-grand { font-size: var(--t-nom); } }
+/* Temps estimés (19) : six tuiles, trois colonnes sur ordinateur, deux sur téléphone ; allure et évolution en Texte discret */
+.st-tuiles-est { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 0.8rem; }
+@media (max-width: 600px) { .st-tuiles-est { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.st-tuile-s { font-size: var(--t-second); color: var(--muted); }
+.st-lien-calcul { margin: 0.4rem 0 0; }
+.st-grille > .st-progression { grid-column: 1 / -1; } /* bilan de la période en pleine largeur */
+/* Feuille « Calcul des temps estimés » */
+.st-calcul .st-calcul-texte { margin: 0.8rem 0 1.2rem; }
+.st-calcul .st-g-calcul.card { margin-bottom: 0; }
+.st-table tr.is-ref td { color: var(--accent); }
+.st-table tr.is-discret td { color: var(--muted); }
 /* Feuille d'import */
 .st-import .st-aide { margin: 0 0 0.9rem; }
 .st-fichier { cursor: pointer; }

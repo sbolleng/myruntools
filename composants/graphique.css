@@ -37,6 +37,11 @@
 .mg-pt.is-discret::after { background: var(--muted); }
 .mg-pt.is-vide::after { background: var(--surface); border: 2px solid var(--accent); box-sizing: border-box; }
 .mg-pt.is-losange::after { width: 10px; height: 10px; border-radius: 1px; transform: translate(-50%, -50%) rotate(45deg); }
+.mg-pt.is-texte::after { background: var(--text); }
+.mg-pt.is-creux::after { width: 9px; height: 9px; background: var(--surface); border: 2px solid var(--muted); box-sizing: border-box; }
+.mg-pt.is-carre::after { width: 8px; height: 8px; border-radius: 1px; }
+.mg-pt.is-croix::after { width: 11px; height: 11px; border-radius: 0; box-shadow: none; background:
+  linear-gradient(45deg, transparent 43%, var(--muted) 43%, var(--muted) 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, var(--muted) 43%, var(--muted) 57%, transparent 57%); }
 .mg-pt.is-grand::after { width: 15px; height: 15px; border-radius: 2px; transform: translate(-50%, -50%) rotate(45deg); }
 .mg-pt.is-on::after, .mg-pt:focus-visible::after { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
 .mg-pt.is-discret.is-on::after, .mg-pt.is-discret:focus-visible::after { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--muted); }

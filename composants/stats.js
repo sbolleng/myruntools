@@ -17,6 +17,8 @@
   // Temps : « 25:14 », « 1:56:05 » ; allure : « 5:03 ».
   const temps = s => window.mrtFormat.duree(Math.round(s)); // « 01:56:05 », « 00:25:00 » : la durée commune (design, § 1, Formats)
   const allure = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + pad(s % 60); };
+  // Écart de temps : « 2:24 », « 0:02 », « 1:02:00 ».
+  const duree = s => { s = Math.round(s); return s >= 3600 ? Math.floor(s / 3600) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60) : allure(s); };
   const PRATIQUES_COURSE = new Set(['course', 'trail', 'tapis']);
   const MOIS_LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   const cleMois = d => d.getFullYear() + '-' + pad(d.getMonth() + 1);
@@ -27,8 +29,6 @@
 
   // Distances des meilleurs temps et des temps estimés.
   const MEILLEURS = [['1000', '1 km', 1], ['5000', '5 km', 5], ['10000', '10 km', 10], ['15000', '15 km', 15], ['20000', '20 km', 20], ['21097', 'Semi-marathon', 21.0975], ['30000', '30 km', 30], ['42195', 'Marathon', 42.195]];
-  const ESTIMES = [['5 km', 5, 0.95], ['10 km', 10, 0.90], ['Semi-marathon', 21.0975, 0.85], ['Marathon', 42.195, 0.80]];
-  const FORMATS = { route_5km: ['5 km', 5], route_10km: ['10 km', 10], route_semi: ['Semi', 21.0975], route_marathon: ['Marathon', 42.195] };
   const REPERES = { '5km': ['5 km', 5, 'temps_5km_s', 0.95], '10km': ['10 km', 10, 'temps_10km_s', 0.90], semi: ['Semi', 21.0975, 'temps_semi_s', 0.85], marathon: ['Marathon', 42.195, 'temps_marathon_s', 0.80] };
   const ALLURES = [['1', 'Endurance', null, 0.75], ['2', 'Marathon', 0.75, 0.85], ['3', 'Seuil', 0.85, 0.92], ['4', 'VMA', 0.95, 1.05], ['5', 'Sprint', 1.05, null]];
   const ZONES = [['Z1', 'Récupération', 0.5, 0.6], ['Z2', 'Endurance fondamentale', 0.6, 0.7], ['Z3', 'Tempo', 0.7, 0.8], ['Z4', 'Seuil', 0.8, 0.9], ['Z5', 'VMA', 0.9, 1]];
@@ -44,7 +44,7 @@
   // Valeurs d'une séance : réalisé, sinon prévu ; pratique, cadence et meilleurs temps de son activité.
   function valeurs(s, act) {
     const v = (r, p) => (s[r] != null ? Number(s[r]) : s[p] != null ? Number(s[p]) : null);
-    return { date: s.date, duree: (d => (d == null ? null : d / 60))(v('duree_reelle_s', 'duree_s')),  // en minutes
+    return { id: s.id, date: s.date, duree: (d => (d == null ? null : d / 60))(v('duree_reelle_s', 'duree_s')),  // en minutes
       dist: v('distance_reelle_km', 'distance_km'), dplus: v('denivele_reel_m', 'denivele_m') || 0,
       fc: s.fc_moyenne != null ? Number(s.fc_moyenne) : null, pratique: act ? act.pratique : 'course', cadence: act && act.cadence ? Number(act.cadence) : null,
       meilleurs: act && act.meilleurs, libelle: s.libelle };
@@ -70,6 +70,109 @@
     if (!sxx) return null;
     const pente = pts.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / sxx;
     return { pente, a: x => my + pente * (x - mx) };
+  }
+
+  // ----- Temps estimés (§ 3.2) : une courbe vitesse-durée tirée des meilleurs efforts des 6 derniers mois.
+  // Courses du Palmarès sur route (distance fixe) ; meilleurs tronçons des séances de course (le meilleur de chaque mois, par distance).
+  const FORMATS_EST = { route_5km: 5, route_10km: 10, route_20km: 20, route_semi: 21.0975, route_marathon: 42.195 };
+  const NOM_DIST = { 5: '5 km', 10: '10 km', 20: '20 km', 21.0975: 'Semi-marathon', 42.195: 'Marathon' };
+  const TUILES = [['vma', 'VMA', 360], ['seuil', 'Seuil', 3600], ['5km', '5 km', 5], ['10km', '10 km', 10], ['semi', 'Semi', 21.0975], ['marathon', 'Marathon', 42.195]];
+  const EXPO = 1.06, EXPO_MIN = 1.03, EXPO_MAX = 1.12, ECART_GPS = 1.10, STABLE = 0.005;
+  const moisAvant = (d, n) => new Date(d.getFullYear(), d.getMonth() - n, d.getDate());
+  // Équivalent 10 km d'un effort ; temps sur une distance ; vitesse tenue sur une durée (km/h).
+  const eq10 = (s, km, e) => s * Math.pow(10 / km, e);
+  const tempsSur = (ref, km, e) => ref * Math.pow(km / 10, e);
+  const vitesseSur = (ref, t, e) => 10 * Math.pow(t / ref, 1 / e) / t * 3600;
+
+  // Exposant du coureur (§ 3.2.3) : ses courses sur route des 24 derniers mois, s'il y en a deux de distances bien différentes.
+  function exposant(courses, debut, fin) {
+    const best = {};
+    courses.forEach(c => { if (c.etat === 'courue' && !c.dnf && Number(c.temps) > 0 && FORMATS_EST[c.format] && c.date && c.date >= debut && c.date <= fin) {
+      const km = FORMATS_EST[c.format]; if (!best[km] || Number(c.temps) < best[km]) best[km] = Number(c.temps); } });
+    const kms = Object.keys(best).map(Number);
+    if (kms.length < 2 || Math.max(...kms) < 2 * Math.min(...kms)) return { e: EXPO, courses: false };
+    const pts = kms.map(k => [Math.log(k), Math.log(best[k])]), n = pts.length;
+    const mx = pts.reduce((s, p) => s + p[0], 0) / n, my = pts.reduce((s, p) => s + p[1], 0) / n;
+    const pente = pts.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / pts.reduce((s, p) => s + (p[0] - mx) ** 2, 0);
+    return { e: Math.min(EXPO_MAX, Math.max(EXPO_MIN, pente)), courses: true, brut: pente };
+  }
+
+  // Les efforts d'une fenêtre de 6 mois finissant le jour « quand », et la référence (meilleur équivalent 10 km).
+  function efforts(e, quand, seances) {
+    const fin = iso(quand), debut = iso(moisAvant(quand, 6));
+    const ex = exposant(e.courses || [], iso(moisAvant(quand, 24)), fin);
+    const liste = [];
+    (e.courses || []).forEach(c => { if (c.etat === 'courue' && !c.dnf && Number(c.temps) > 0 && FORMATS_EST[c.format] && c.date && c.date >= debut && c.date <= fin)
+      liste.push({ origine: 'course', km: FORMATS_EST[c.format], nom: NOM_DIST[FORMATS_EST[c.format]], s: Number(c.temps), date: c.date, source: 'c' + (c.id || c.course), libelle: c.course }); });
+    const parCle = {};
+    seances.filter(v => v.date >= debut && v.date <= fin && v.meilleurs && (v.pratique === 'course' || v.pratique === 'trail')).forEach(v => {
+      MEILLEURS.forEach(([cle, nom, km]) => {
+        const s = Number(v.meilleurs[cle]);
+        if (!(s > 0)) return;
+        // Course : le meilleur de chaque mois ; trail (non compté) : le meilleur de la fenêtre.
+        const k = v.pratique + '|' + cle + (v.pratique === 'course' ? '|' + v.date.slice(0, 7) : '');
+        if (!parCle[k] || s < parCle[k].s) parCle[k] = { origine: v.pratique === 'trail' ? 'trail' : 'troncon', km, nom, s, date: v.date, source: 's' + v.id, libelle: v.libelle, dist: v.dist, dplus: v.dplus };
+      });
+    });
+    Object.values(parCle).forEach(x => liste.push(x));
+    liste.forEach(x => { x.eq = eq10(x.s, x.km, ex.e); x.vitesse = x.km / x.s * 3600; });
+    // Effort écarté (erreur de GPS probable) : un tronçon plus de 10 % plus rapide que le meilleur effort d'une autre séance ou d'une course.
+    const comptes = liste.filter(x => x.origine !== 'trail');
+    comptes.filter(x => x.origine === 'troncon').forEach(x => {
+      const autres = comptes.filter(y => y.source !== x.source).map(y => y.eq);
+      if (autres.length && x.eq * ECART_GPS < Math.min(...autres)) x.ecarte = true;
+    });
+    const retenus = comptes.filter(x => !x.ecarte);
+    const ref = retenus.length ? retenus.reduce((a, b) => (b.eq < a.eq ? b : a)) : null;
+    if (ref) ref.reference = true;
+    // Par distance, les efforts comptés avant le trail, du plus récent au plus ancien.
+    liste.sort((a, b) => a.km - b.km || (a.origine === 'trail') - (b.origine === 'trail') || (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    return { debut, fin, expo: ex, liste, ref };
+  }
+
+  function valeursEstimees(ref, e) {
+    const o = {};
+    TUILES.forEach(([cle, , x]) => { o[cle] = cle === 'vma' || cle === 'seuil' ? vitesseSur(ref, x, e) : tempsSur(ref, x, e); });
+    return o;
+  }
+
+  function estimer(e, auj, seances) {
+    const en = e.entrainement || {};
+    const cur = efforts(e, auj, seances);
+    let ref = cur.ref ? cur.ref.eq : null, source = 'efforts', texte = '';
+    if (cur.ref) {
+      const r = cur.ref;
+      texte = r.origine === 'course' ? 'D\'après ' + r.libelle + ', ' + temps(r.s) + ', le ' + F().date(r.date) + ', le meilleur de tes 6 derniers mois.'
+        : 'D\'après ton ' + r.nom.toLowerCase() + ' du ' + F().date(r.date) + ' (' + temps(r.s) + '), le meilleur de tes 6 derniers mois.';
+    } else if (REPERES[en.allure_type] && Number(en[REPERES[en.allure_type][2]]) > 0) {
+      // Repli sur Mon profil (§ 3.2.2) : un temps sur 10 km ou sur semi compte comme une course.
+      const r = REPERES[en.allure_type], s = Number(en[r[2]]);
+      ref = eq10(s, r[1], cur.expo.e); source = 'repere';
+      texte = 'D\'après ton repère de Mon profil : ' + r[0] + ' en ' + temps(s) + '.';
+    } else if (Number(en.vma) > 0) {
+      // Une VMA compte comme 6 minutes à cette vitesse.
+      ref = eq10(360, Number(en.vma) / 10, cur.expo.e); source = 'vma';
+      texte = 'D\'après ta VMA de Mon profil (' + virgule(Number(en.vma), 1) + ' km/h).';
+    }
+    if (ref == null) return null;
+    const v = valeursEstimees(ref, cur.expo.e);
+    // Évolution (§ 3.2.4) : le même calcul au dernier jour du mois précédent, sans le repli sur Mon profil.
+    let evol = null, depuis = null;
+    if (source === 'efforts') {
+      const veille = new Date(auj.getFullYear(), auj.getMonth(), 0), prec = efforts(e, veille, seances);
+      if (prec.ref) { evol = valeursEstimees(prec.ref.eq, prec.expo.e); depuis = veille; }
+    }
+    if (depuis) { const m = F().MOIS[depuis.getMonth()]; texte += ' Évolution depuis le ' + F().jour(depuis.getDate()) + ' ' + m + (m.endsWith('.') ? '' : '.'); }
+    const tuiles = TUILES.map(([cle, nom, x]) => {
+      const vitesse = cle === 'vma' || cle === 'seuil', val = v[cle];
+      let ecart = null;
+      if (evol) {
+        const d = val - evol[cle];
+        ecart = Math.abs(d) < STABLE * evol[cle] ? 'Stable' : vitesse ? (d > 0 ? '+' : '−') + virgule(Math.abs(d), 1) + ' km/h' : (d > 0 ? '+' : '−') + duree(Math.abs(d));
+      }
+      return { cle, nom, vitesse, valeur: val, allure: vitesse ? 3600 / val : val / x, ecart };
+    });
+    return { source, texte, expo: cur.expo, efforts: source === 'efforts' ? cur.liste : [], ref, tuiles, depuis: depuis ? iso(depuis) : null };
   }
 
   function calculer(e) {
@@ -104,30 +207,17 @@
     const avecAllure = mois.filter(m => m.allure != null).map(m => [indexMois(m.mois), m.allure]);
     const tend = tendance(avecAllure);
 
-    // Meilleurs tronçons (§ 3.1) : traces des séances de course et de trail de la période.
+    // Temps estimés (§ 3.2), sur les 6 derniers mois (pas la période) ; meilleurs tronçons (§ 3.1) : le meilleur de chaque distance.
+    const estimes = estimer(e, auj, faites.map(s => valeurs(s, parSeance[s.id])));
     const meilleurs = [];
     MEILLEURS.forEach(([cle, nom, km]) => {
-      let mieux = null;
-      dans.forEach(v => { if ((v.pratique === 'course' || v.pratique === 'trail') && v.meilleurs && v.meilleurs[cle] > 0 && (!mieux || v.meilleurs[cle] < mieux.s)) mieux = { s: v.meilleurs[cle], v }; });
-      if (mieux) meilleurs.push({ nom, temps: mieux.s, allure: mieux.s / km, date: mieux.v.date, seance: mieux.v.libelle, dist: mieux.v.dist, dplus: mieux.v.dplus });
+      const l = (estimes ? estimes.efforts : []).filter(x => x.origine !== 'course' && !x.ecarte && x.km === km);
+      if (l.length) { const m = l.reduce((a, b) => (b.s < a.s ? b : a)); meilleurs.push({ nom, temps: m.s, allure: m.s / km, date: m.date, seance: m.libelle, dist: m.dist, dplus: m.dplus, trail: m.origine === 'trail' }); }
     });
-
-    // Temps estimés (§ 3.2) : la dernière course sur route de moins de 12 mois, sinon le repère d'allure en temps, sinon la VMA.
-    const en = e.entrainement || {}, il12 = iso(new Date(auj.getFullYear() - 1, auj.getMonth(), auj.getDate()));
-    const course = (e.courses || []).filter(c => c.etat === 'courue' && !c.dnf && Number(c.temps) > 0 && FORMATS[c.format] && c.date && c.date >= il12 && c.date <= aujIso)
-      .sort((x, y) => (x.date < y.date ? 1 : -1))[0];
-    let ref = null;
-    if (course) ref = { km: FORMATS[course.format][1], s: Number(course.temps), texte: 'Estimés d\'après : ' + FORMATS[course.format][0] + ' en ' + temps(course.temps) + ', ' + F().date(course.date) + '.' };
-    else if (REPERES[en.allure_type] && Number(en[REPERES[en.allure_type][2]]) > 0) {
-      const r = REPERES[en.allure_type];
-      ref = { km: r[1], s: Number(en[r[2]]), texte: 'Estimés d\'après ton repère d\'allure : ' + r[0] + ' en ' + temps(en[r[2]]) + '.' };
-    }
+    const en = e.entrainement || {};
     // VMA (§ 3.3) : celle de Mon profil, sinon celle du repère d'allure en temps.
     let vma = Number(en.vma) > 0 ? Number(en.vma) : null;
     if (!vma && REPERES[en.allure_type] && Number(en[REPERES[en.allure_type][2]]) > 0) { const r = REPERES[en.allure_type]; vma = r[1] / (Number(en[r[2]]) / 3600) / r[3]; }
-    let estimes = null;
-    if (ref) estimes = { texte: ref.texte, lignes: ESTIMES.map(([nom, km]) => { const s = ref.s * Math.pow(km / ref.km, 1.06); return { nom, temps: s, allure: s / km }; }) };
-    else if (vma) estimes = { texte: 'Estimés d\'après ta VMA (' + virgule(vma, 1) + ' km/h).', lignes: ESTIMES.map(([nom, km, p]) => { const s = km / (vma * p) * 3600; return { nom, temps: s, allure: s / km }; }) };
     const allures = vma ? ALLURES.map(([n, type, a, z]) => ({ n, type, lente: a == null ? null : 3600 / (vma * a), rapide: z == null ? null : 3600 / (vma * z) })) : null;
 
     // Bilan de la période (§ 3.4).
@@ -159,7 +249,7 @@
     }
     const specificite = { masque: !objectifs.some(o => o.dkm >= 10), objectifs, cible };
 
-    return { debut: b.debut, fin: b.fin, mois, tendance: tend ? { pente: tend.pente, a: tend.a } : null, meilleurs, estimes, allures, progression, zones, specificite, vide: !faites.length };
+    return { aujourdhui: aujIso, debut: b.debut, fin: b.fin, mois, tendance: tend ? { pente: tend.pente, a: tend.a } : null, meilleurs, estimes, allures, progression, zones, specificite, vide: !faites.length };
   }
 
   // ----- Échelle d'un axe : un pas de 1, 2 ou 5 × 10^n, quatre graduations environ.
@@ -186,11 +276,13 @@
   const lienProfil = t => '<p class="st-vide">' + t + ' <button type="button" class="mrt-lien" data-profil>Mon profil</button></p>';
 
   function htmlTableaux(r) {
-    const meilleurs = carte('st-meilleurs', 'Meilleurs tronçons', r.meilleurs.length ? tableau(['Distance', 'Temps', 'Allure', 'Date', 'Séance'], r.meilleurs.map(m => [esc(m.nom), temps(m.temps), allure(m.allure) + ' /km',
-      F().date(m.date), esc(m.seance) + (m.dist ? '<span class="st-sous">' + virgule(m.dist, 1) + ' km' + (m.dplus ? ' · ' + nombre(m.dplus) + ' m D+' : '') + '</span>' : '')]))
-      : '<p class="st-vide">Pas encore de meilleur temps : importe tes activités.</p>');
-    const estimes = carte('st-estimes', 'Temps estimés', r.estimes ? tableau(['Distance', 'Temps', 'Allure'], r.estimes.lignes.map(l => [l.nom, temps(l.temps), allure(l.allure) + ' /km'])) +
-      '<p class="st-aide">' + esc(r.estimes.texte) + '</p>' : lienProfil('Renseigne ta VMA dans'));
+    // Temps estimés (19) : six tuiles, l'aide (22) et « Voir le calcul » (23), absent quand les temps viennent de Mon profil.
+    const es = r.estimes;
+    const estimes = carte('st-estimes', 'Temps estimés · au ' + F().date(r.aujourdhui), es ? '<div class="st-tuiles st-tuiles-est">' + es.tuiles.map(x =>
+      '<div class="st-tuile" data-tuile="' + x.cle + '"><span class="st-tuile-l">' + x.nom + '</span><span class="st-grand">' + (x.vitesse ? virgule(x.valeur, 1) + ' km/h' : temps(x.valeur)) + '</span>' +
+      '<span class="st-tuile-s">' + allure(x.allure) + ' /km</span>' + (x.ecart ? '<span class="st-tuile-s st-evol">' + esc(x.ecart) + '</span>' : '') + '</div>').join('') + '</div>' +
+      '<p class="st-aide">' + esc(es.texte) + '</p>' + (es.source === 'efforts' ? '<p class="st-lien-calcul"><button type="button" class="mrt-lien" data-calcul>Voir le calcul' + window.mrtIcone.droite + '</button></p>' : '')
+      : lienProfil('Renseigne ta VMA dans'));
     const allures = carte('st-allures', 'Allures d\'entraînement', r.allures ? tableau(['N°', 'Type', 'Allure'], r.allures.map(a => [a.n, a.type,
       a.lente == null ? 'plus lente que ' + allure(a.rapide) + ' /km' : a.rapide == null ? 'plus rapide que ' + allure(a.lente) + ' /km' : allure(a.lente) + ' à ' + allure(a.rapide) + ' /km']))
       : lienProfil('Renseigne ta VMA dans'));
@@ -200,7 +292,7 @@
       tuile('Cadence', p.cadence == null ? '—' : (p.cadence > 0 ? '+' : p.cadence < 0 ? '−' : '') + Math.abs(p.cadence) + ' pas/min') + '</div>');
     const zones = carte('st-zones', 'Zones cardiaques', r.zones ? tableau(['Zone', 'Nom', 'Plage'], r.zones.map(z => [z.z, z.nom, z.de + ' – ' + z.a + ' bpm']))
       : lienProfil('Renseigne ta FC max et ta FC de repos dans'));
-    return { meilleurs, estimes, allures, progression, zones };
+    return { estimes, allures, progression, zones };
   }
 
   // Un graphique mensuel : barres ou courbe, une valeur par mois.
@@ -259,8 +351,8 @@
     return {
       periode, mois: m.map(x => ({ mois: x.mois, volume_km: x.volume, dplus_m: x.dplus, allure_effort_s_par_km_effort: x.allure, cadence_pas_min: x.cadence, battements_par_km_effort: x.efficience, dplus_par_km: x.dkm })),
       tendance_allure_effort_s_par_mois: r.tendance ? Math.round(r.tendance.pente * 10) / 10 : null,
-      meilleurs_temps: r.meilleurs.map(x => ({ distance: x.nom, temps: temps(x.temps), date: x.date })),
-      temps_estimes: r.estimes ? r.estimes.lignes.map(l => ({ distance: l.nom, temps: temps(l.temps) })) : null,
+      meilleurs_temps: r.meilleurs.map(x => ({ distance: x.nom, temps: temps(x.temps), date: x.date, trail: x.trail || undefined })),
+      temps_estimes: r.estimes ? r.estimes.tuiles.map(x => ({ repere: x.nom, valeur: x.vitesse ? virgule(x.valeur, 1) + ' km/h' : temps(x.valeur), evolution_depuis_fin_du_mois_precedent: x.ecart })) : null,
       allures: r.allures ? r.allures.map(a => ({ type: a.type, de: a.lente ? allure(a.lente) : null, a: a.rapide ? allure(a.rapide) : null })) : null,
       zones: r.zones, progression: r.progression,
       objectifs: r.specificite.objectifs.map(o => ({ date: o.date, dplus_par_km: o.dkm })), cible_dplus_par_km: r.specificite.masque ? null : r.specificite.cible,
@@ -268,6 +360,65 @@
     };
   }
 
+
+  // ----- Feuille « Calcul des temps estimés » (§ 2) : le graphique vitesse-durée (24), le texte du calcul (25), les efforts retenus (4).
+  function texteCalcul(es) {
+    const perte = virgule((Math.pow(2, es.expo.e - 1) - 1) * 100, 1);
+    return ['Chaque point est un effort : une distance courue en un temps donné, en course ou à l\'entraînement. Ton meilleur effort des 6 derniers mois fixe la courbe, qui le prolonge sur toutes les durées.',
+      'Quand la distance double, tu perds ' + perte + ' % de vitesse ' + (es.expo.courses ? '(d\'après tes courses).' : '(valeur moyenne : il faut deux courses sur route de distances bien différentes pour calculer la tienne).'),
+      'Sur marathon, l\'estimation suppose l\'entraînement qui va avec : sans sorties longues, compte plus.'];
+  }
+  function graphiqueCalcul(el, es) {
+    const e = es.expo.e, ref = es.ref, marathon = es.tuiles.find(x => x.cle === 'marathon').valeur;
+    const fin = marathon * 1.04, pas = [900, 1800, 3600].find(p => fin / p <= 6) || 3600;
+    const hm = t => Math.floor(t / 3600) + ':' + pad(Math.round(t % 3600 / 60));
+    const reperes = [];
+    for (let t = pas; t <= fin; t += pas) reperes.push({ t: t * 1000, txt: hm(t) });
+    const courbe = [];
+    for (let k = 0; k <= 60; k++) { const t = 150 + (fin - 150) * k / 60; courbe.push([t * 1000, vitesseSur(ref, t, e)]); }
+    const vus = es.efforts.filter(x => x.origine !== 'trail');
+    const points = vus.map((x, k) => ({ id: 'e' + k, t: x.s * 1000, y: x.vitesse, forme: x.ecarte ? 'croix' : x.origine === 'course' ? 'texte' : 'creux',
+      aria: x.nom + ' · ' + temps(x.s) + ' · ' + F().date(x.date) + (x.ecarte ? ', écarté' : ''),
+      bulle: { valeur: x.nom + ' · ' + temps(x.s), nom: F().date(x.date) + ' · ' + x.libelle, details: x.ecarte ? 'écarté' : '' } }));
+    es.tuiles.forEach(x => {
+      const t = x.vitesse ? (x.cle === 'vma' ? 360 : 3600) : x.valeur, v = x.vitesse ? x.valeur : TUILES.find(y => y[0] === x.cle)[2] / x.valeur * 3600;
+      // Le seuil (1 h) tombe près du 10 km : son étiquette passe dessous.
+      points.push({ id: 'r' + x.cle, t: t * 1000, y: v, forme: 'carre', etiquette: x.nom, dessous: x.cle === 'seuil', aria: x.nom + ' estimé : ' + (x.vitesse ? virgule(x.valeur, 1) + ' km/h' : temps(x.valeur)),
+        bulle: { valeur: x.vitesse ? virgule(x.valeur, 1) + ' km/h' : temps(x.valeur), nom: x.nom + ' estimé' } });
+    });
+    const ech = echelle(points.map(p => p.y).concat(courbe.map(c => c[1])), { pasMin: 1 });
+    return window.mrtGraphique(el, { cle: 'mrt-stats-calcul', titre: 'Vitesse selon la durée', fixe: true, debut: 0, fin: fin * 1000,
+      axeX: { reperes }, courbe, axeY: { libelle: 'km/h', min: ech.min, max: ech.max, pas: ech.pas, fmt: v => String(v) }, points, etiquettesHautGauche: true });
+  }
+  function feuilleCalcul(r) {
+    const es = r && r.estimes;
+    if (!es || es.source !== 'efforts') return;
+    const lignes = es.efforts.map(x => {
+      const etat = x.origine === 'trail' ? 'trail, non compté' : x.ecarte ? 'écarté' : '';
+      const origine = x.origine === 'course' ? esc(x.libelle) : esc(x.libelle) + (x.dist || etat ? '<span class="st-sous">' + [x.dist ? virgule(x.dist, 1) + ' km' + (x.dplus ? ' · ' + nombre(x.dplus) + ' m D+' : '') : '', etat].filter(Boolean).join(' · ') + '</span>' : '');
+      return '<tr' + (x.reference ? ' class="is-ref"' : etat ? ' class="is-discret"' : '') + '><td>' + esc(x.nom) + '</td><td>' + temps(x.s) + '</td><td>' + allure(x.s / x.km) + ' /km</td><td>' + F().date(x.date) + '</td><td>' + origine + '</td></tr>';
+    });
+    const voile = document.createElement('div');
+    voile.className = 'mc-voile';
+    voile.innerHTML = '<div class="mc-panneau st-calcul" role="dialog" aria-modal="true" aria-labelledby="st-calcul-t" tabindex="-1"><div class="mc-corps">' +
+      '<div class="pc-barre"><span></span><button type="button" class="mrt-rond is-fermer" data-fermer aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>' +
+      '<p class="fc-libelle" id="st-calcul-t">Calcul des temps estimés</p>' +
+      '<div class="st-g-calcul"></div>' +
+      '<div class="st-texte st-calcul-texte">' + texteCalcul(es).map(x => '<p>' + esc(x) + '</p>').join('') + '</div>' +
+      '<section class="st-efforts"><h2 class="mg-titre is-fixe st-titre">Efforts retenus · 6 derniers mois</h2><div class="table-scroll"><table class="st-table"><thead><tr><th>Distance</th><th>Temps</th><th>Allure</th><th>Date</th><th>Origine</th></tr></thead><tbody>' +
+      lignes.join('') + '</tbody></table></div></section></div></div>';
+    document.body.appendChild(voile);
+    document.documentElement.classList.add('mc-ouvert');
+    const fermer = () => { voile.remove(); retour.retirer(); document.documentElement.classList.remove('mc-ouvert'); document.removeEventListener('keydown', clavier); };
+    const retour = window.mrtRetour(() => fermer()); // retour du navigateur : comme la croix
+    const clavier = ev => { if (ev.key === 'Escape') fermer(); };
+    document.addEventListener('keydown', clavier);
+    voile.addEventListener('mousedown', ev => { if (ev.target === voile) fermer(); });
+    voile.querySelector('[data-fermer]').addEventListener('click', fermer);
+    graphiqueCalcul(voile.querySelector('.st-g-calcul'), es);
+    voile.querySelectorAll('.table-scroll').forEach(x => window.mrtSuite(x));
+    voile.querySelector('.mc-panneau').focus();
+  }
 
   async function page(el, ctx) {
     if (ctx.lectureSeule) { el.innerHTML = '<div class="card"><p class="st-vide">Les stats ne sont pas partagées.</p></div>'; return; }
@@ -304,10 +455,11 @@
         (message ? '<p class="st-info" role="status">' + esc(message) + '</p>' : '') +
         '<div class="st-zone-analyse">' + htmlAnalyse() + '</div>' +
         (r.vide ? '<div class="card"><p class="st-vide">Aucune séance faite pour l\'instant. Importe ton historique Strava ou note tes séances dans Mon calendrier.</p>' +
-          '<button type="button" class="mrt-btn is-principal" data-importer>Importer</button></div>' :
-        '<div class="st-grille">' + t.meilleurs + t.estimes + t.allures + t.progression +
+          '<button type="button" class="mrt-btn is-principal" data-importer>Importer</button></div>' + t.estimes :
+        // Page réorganisée (version 0.16) : temps estimés sous l'analyse, allures et zones côte à côte, bilan en pleine largeur, puis les graphiques.
+        t.estimes + '<div class="st-grille">' + t.allures + t.zones + t.progression +
           '<div class="st-g" data-g="volume"></div><div class="st-g" data-g="dplus"></div><div class="st-g" data-g="allure"></div><div class="st-g" data-g="cadence"></div>' +
-          '<div class="st-g" data-g="efficience"></div>' + (r.specificite.masque ? '' : '<div class="st-g" data-g="specificite"></div>') + '</div>' + t.zones) + (window.mrtStrava ? window.mrtStrava.mentionHtml() : '');
+          '<div class="st-g" data-g="efficience"></div>' + (r.specificite.masque ? '' : '<div class="st-g" data-g="specificite"></div>') + '</div>') + (window.mrtStrava ? window.mrtStrava.mentionHtml() : '');
       if (window.mrtStrava) window.mrtStrava.secours(el);
       if (r.vide) return;
       el.querySelectorAll('.table-scroll').forEach(s => window.mrtSuite(s)); // tableau plus large que l'écran : l'indice commun
@@ -359,6 +511,7 @@
       if (ev.target.closest('[data-periode-menu]')) { menuPeriode(el.querySelector('#st-periodes').hidden); return; }
       const choix = ev.target.closest('[data-periode]');
       if (choix) { periode = choix.dataset.periode; ecrire(CLE_PERIODE, periode); dessiner(); return; }
+      if (ev.target.closest('[data-calcul]')) { feuilleCalcul(el.__resultat); return; }
       if (ev.target.closest('[data-importer]')) window.mrtImport.feuille({ id: ctx.id, surFin: async res => {
         donnees = await lireTout(ctx);
         dessiner(window.mrtImport.finTexte(res));
@@ -373,5 +526,5 @@
     if (!analyse && donnees.seances.some(s => s.type === 'run' && s.faite)) analyser('premiere');
   }
 
-  window.mrtStats = { calculer, page, contexteIA, nettoyer, temps, allure };
+  window.mrtStats = { calculer, page, contexteIA, nettoyer, temps, allure, texteCalcul };
 })();
