@@ -53,6 +53,51 @@
     const v = parts.map(x => (/^\d+([.,]\d)?$/.test(x) ? Number(x.replace(',', '.')) : NaN));
     return v.some(Number.isNaN) ? NaN : v;
   }
+  // Lieu et services des ravitaillements (F58) : une ligne par km de F57. « zone » reçoit les lignes, « champ » est F57, « avant » les détails rangés.
+  // Les détails suivent leur km ; un km corrigé, même effacé puis retapé (un seul change dans une liste de même longueur), garde les siens. Rend lire(kms) → [{ km, nom, eau, solide }] ou null.
+  function lieuxRavitos(zone, champ, avant) {
+    const services = window.mrtLectureParcours.SERVICES, dits = new Map();
+    (Array.isArray(avant) ? avant : []).forEach(d => { if (d && Number(d.km) > 0) dits.set(Number(d.km), { nom: String(d.nom || ''), eau: d.eau === true, solide: d.solide === true }); });
+    const vide = () => ({ nom: '', eau: false, solide: false });
+    const surs = new Set(dits.keys()), listes = new Map(); // km rangés ou renseignés à la main ; dernière liste lue de chaque longueur
+    let kms = null;
+    function dessiner() {
+      const l = parseKms(champ.value);
+      if (Number.isNaN(l)) return; // saisie en cours : les lignes restent
+      const neufs = [...new Set(l || [])].slice(0, 50);
+      if (kms && String(kms) === String(neufs)) return;
+      const avantL = listes.get(neufs.length), change = avantL ? neufs.filter((k, j) => k !== avantL[j]) : [];
+      if (change.length === 1 && !surs.has(change[0])) {
+        const d = dits.get(avantL[neufs.indexOf(change[0])]);
+        if (d) dits.set(change[0], Object.assign({}, d)); else dits.delete(change[0]);
+      }
+      kms = neufs;
+      listes.set(kms.length, kms);
+      zone.hidden = !kms.length;
+      zone.innerHTML = '<p class="fc-lib-seul">Lieu et services (facultatif)</p>' + kms.map(k => {
+        const d = dits.get(k) || vide(), km = 'km ' + String(k).replace('.', ',');
+        return '<div class="fc-ravito" role="group" aria-label="Ravitaillement, ' + km + '" data-rv-km="' + k + '"><span class="fc-ravito-km">' + km + '</span>' +
+          '<input type="text" class="mrt-champ" data-rv="nom" maxlength="60" value="' + esc(d.nom) + '" placeholder="Lieu" aria-label="Lieu, ' + km + '" autocomplete="off">' +
+          '<span class="fc-ravito-services">' + services.map(([cle, lib]) => '<label class="mrt-pastille"><input type="checkbox" data-rv="' + cle + '"' + (d[cle] ? ' checked' : '') + '>' + lib + '</label>').join('') + '</span></div>';
+      }).join('');
+    }
+    const noter = e => {
+      const l = e.target.closest('[data-rv-km]'), cle = e.target.dataset.rv;
+      if (!l || !cle) return;
+      const k = Number(l.dataset.rvKm), d = dits.get(k) || vide();
+      d[cle] = cle === 'nom' ? e.target.value : e.target.checked;
+      dits.set(k, d);
+      surs.add(k);
+    };
+    zone.addEventListener('input', noter);
+    zone.addEventListener('change', noter);
+    champ.addEventListener('input', dessiner);
+    dessiner();
+    return liste => {
+      const l = (liste || []).map(k => { const d = dits.get(k) || vide(); return { km: k, nom: d.nom.trim() || null, eau: d.eau, solide: d.solide }; }).filter(d => d.nom || d.eau || d.solide);
+      return l.length ? l : null;
+    };
+  }
   const fmtKms = l => (Array.isArray(l) && l.length ? l.map(x => String(x).replace('.', ',')).join(', ') : '');
   const parseNombre = str => { const s = String(str || '').trim().replace(',', '.'); return s === '' ? null : (isNaN(s) ? NaN : Number(s)); };
   const trailSelonDistance = km => (km < 21 ? 'trail_decouverte' : km < 42 ? 'trail_court' : km < 80 ? 'trail_long' : 'trail_ultra');
@@ -285,6 +330,7 @@
       const classes = 'fc-champ' + (k === 'distance' ? ' fc-seul' : '') + (['place', 'effectif', 'place_sexe', 'effectif_sexe'].includes(k) ? ' fc-moitie' : ['categorie', 'place_categorie', 'effectif_categorie'].includes(k) ? ' fc-tiers' : '') + (['long', 'url', 'objectif', 'groupe'].includes(genre) ? ' fc-large' : '') + (k === 'logistique' ? ' fc-sanslib' : '');
       const attrs = genre === 'groupe' ? ' data-champ="groupe_options"' + (c.statut === 'option' ? '' : ' hidden') : '';
       const html = '<div class="' + classes + '"' + attrs + '><label for="' + (k === 'objectif' ? 'fc-objectif_type' : id) + '">' + esc(lib) + (oblig ? ' <span class="fc-oblig" aria-hidden="true">*</span>' : '') + '</label>' + input + '<p class="fc-erreur" id="' + id + '-err" aria-live="polite"></p></div>';
+      if (genre === 'kms') return html + '<div class="fc-ravitos fc-large" hidden></div>';
       return jourInconnu ? '<div class="fc-ligne-date">' + html + jourInconnu + '</div>' : ouverture ? '<div class="fc-ligne-ouv">' + html + ouverture + '</div>' : ligneRes ? '<div class="fc-ligne-res">' + html + ligneRes + '</div>' : html;
     };
     // Blocs ouverts : les mêmes pour une course nouvelle ou existante, les titres des autres restent visibles d'un coup d'œil :
@@ -370,7 +416,7 @@
     }
     // « Annuler » : rien n'est rangé ; une saisie en cours demande d'abord confirmation.
     let depart = '';
-    const etat = () => JSON.stringify([...racine.querySelectorAll('[data-k]')].map(e => (e.type === 'checkbox' ? e.checked : e.value))) +
+    const etat = () => JSON.stringify([...racine.querySelectorAll('[data-k], [data-rv]')].map(e => (e.type === 'checkbox' ? e.checked : e.value))) +
       (gpx.fichier ? 'gpx:' + gpx.fichier.name : gpx.supprimer ? 'gpx:-' : '');
     // Confirmation du site (en-tete.js, mrtConfirmer), comme toutes les questions.
     async function annuler() {
@@ -553,6 +599,9 @@
       val('dnf').addEventListener('change', dnf);
       dnf();
     }
+    // Lieu et services des ravitaillements (F58) ; cachés tant que la base n'a pas la colonne (évolution 070).
+    const lieux = val('ravitaillements_km') && window.mrtLectureParcours && (!existe || 'ravitaillements_details' in c)
+      ? lieuxRavitos($('.fc-ravitos'), val('ravitaillements_km'), c.ravitaillements_details) : null;
     // Compteurs des textes limités (description, précisions).
     Object.keys(LONGUEURS).forEach(k => {
       const el = val(k);
@@ -650,6 +699,7 @@
         ok = erreur(k, msg) && ok;
         out[k] = v;
       }
+      if (lieux) { const l = lieux(out.ravitaillements_km); if (existe || l) out.ravitaillements_details = l; }
       if (venir && !out.ouverture_inscriptions) { out.ouverture_approx = false; out.ouverture_heure = null; } // sans date d'ouverture, ni mois seul ni heure
       if (venir && !out.inscrit) out.dossard = null; // un numéro de dossard suppose d'être inscrit
       if (!venir) {
@@ -717,11 +767,12 @@
           lignes = [...m].map(([lundi, phase]) => ({ course: id, lundi, phase }));
         }
       }
-      const db = window.mrtSupabase.from('courses');
-      const { error } = existe
-        ? await db.update(champs).eq('id', c.id)
-        : await db.insert(Object.assign(venir ? { etat: 'a_venir' } : { statut: 'confirmee', etat: 'courue' }, champs));
+      const ranger = () => { const db = window.mrtSupabase.from('courses'); return existe ? db.update(champs).eq('id', c.id) : db.insert(Object.assign(venir ? { etat: 'a_venir' } : { statut: 'confirmee', etat: 'courue' }, champs)); };
+      let { error } = await ranger(), sansLieux = false;
+      // Évolution 070 pas encore passée : la course est rangée sans les lieux des ravitaillements.
+      if (error && error.code === 'PGRST204' && 'ravitaillements_details' in champs) { delete champs.ravitaillements_details; ({ error } = await ranger()); sansLieux = !error; }
       if (error) { $('.fc-msg').textContent = 'Enregistrement impossible pour l\'instant.'; btn.disabled = false; console.warn(error); return; }
+      if (sansLieux) await window.mrtConfirmer({ texte: 'Course enregistrée, mais pas les lieux des ravitaillements : la base n\'est pas à jour (une évolution SQL reste à passer).', action: 'Fermer', seul: true });
       if (lignes && id) {
         const sb = window.mrtSupabase;
         let r = existe ? await sb.from('plan_semaines').delete().eq('course', id) : {};
