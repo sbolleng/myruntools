@@ -20,6 +20,9 @@
 //   ligne      : identifiants des points reliés, dans l'ordre ; ligneDiscrete : ligne fine, Texte discret ;
 //                etiquettesDessous : étiquettes centrées sous les points ; etiquettesHautGauche : coin bas droit de l'étiquette sur le coin haut gauche du point (haut droite près du bord gauche)
 //   tendance   : { y0, y1 } droite de debut à fin, facultative
+//   axeX       : { reperes: [{ t, txt }] } : repères de l'abscisse donnés (durées de Mes stats), à la place des mois ; ni coches ni écart minimal d'un jour
+//   courbe     : [[t, y], …] courbe continue (Accent), sans points (Mes stats : vitesse selon la durée)
+//                dessous (point) : son étiquette sous lui (deux repères voisins) ; formes en plus : 'texte' (plein, Texte), 'creux' (creux, Texte discret), 'croix' (Texte discret), 'carre' (petit carré Accent)
 //   barres     : largeur (en % du tracé) : chaque point de forme 'barre' porte une barre qui monte du bas du tracé (Mes stats)
 //   ligne2     : identifiants d'une seconde série reliée en pointillé discret (cible de Mes stats)
 //   vide       : texte à la place du tracé (pas assez de points)
@@ -73,7 +76,7 @@
       corps.innerHTML = '<p class="mg-vide">' + esc(cfg.vide) + '</p>' + (cfg.bas || '');
       return;
     }
-    const ay = cfg.axeY, d0 = cfg.debut, d1 = Math.max(cfg.fin, cfg.debut + 864e5);
+    const ay = cfg.axeY, d0 = cfg.debut, d1 = cfg.axeX ? Math.max(cfg.fin, cfg.debut + 1) : Math.max(cfg.fin, cfg.debut + 864e5);
     // Marges intérieures : un point au bord reste entier.
     const xAt = t => 2 + 96 * (t - d0) / (d1 - d0);
     const yAt = v => { const r = (v - ay.min) / (ay.max - ay.min); return 4 + 92 * (ay.inverse ? r : 1 - r); };
@@ -91,6 +94,7 @@
     if (cfg.barres) pts.filter(p => p.forme === 'barre').forEach(p => { svg += '<rect class="mg-barre" x="' + (p.x - cfg.barres / 2) + '" y="' + p.yy + '" width="' + cfg.barres + '" height="' + Math.max(0, 96 - p.yy) + '"/>'; });
     const chemin2 = (cfg.ligne2 || []).map(i => parId[i]).filter(Boolean);
     if (chemin2.length > 1) svg += '<polyline class="mg-ligne is-cible" points="' + chemin2.map(p => p.x + ',' + p.yy).join(' ') + '"/>';
+    if (cfg.courbe && cfg.courbe.length > 1) svg += '<polyline class="mg-ligne" points="' + cfg.courbe.map(c => xAt(c[0]) + ',' + yAt(c[1])).join(' ') + '"/>';
     if (chemin.length > 1) svg += '<polyline class="mg-ligne' + (cfg.ligneDiscrete ? ' is-discrete' : '') + '" points="' + chemin.map(p => p.x + ',' + p.yy).join(' ') + '"/>';
     pts.filter(p => p.t2 != null).forEach(p => { svg += '<line class="mg-periode" x1="' + p.x1 + '" x2="' + p.x2 + '" y1="' + p.yy + '" y2="' + p.yy + '"/>'; });
 
@@ -103,10 +107,10 @@
           '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + svg + '</svg>' +
           pts.map((p, k) => '<button type="button" class="mg-pt is-' + p.forme + (p.t2 != null ? ' is-periode' : '') + '" data-k="' + k + '" style="' + pos(p) + '" aria-label="' + esc(p.aria) + '"></button>' +
             (p.marque ? '<span class="mg-marque" style="' + pos(p) + '" aria-hidden="true">' + esc(p.marque) + '</span>' : '') +
-            (p.etiquette ? '<span class="mg-etiq' + (cfg.etiquettesHautGauche ? (p.x < 22 ? ' is-haut-droite' : ' is-haut-gauche') : cfg.etiquettesDessous ? ' is-dessous' + (p.x < 8 ? ' is-debut' : p.x > 92 ? ' is-fin' : '') : p.x > 50 ? ' is-gauche' : '') + '" style="' + pos(p) + '">' + esc(p.etiquette) + '</span>' : '')).join('') +
+            (p.etiquette ? '<span class="mg-etiq' + (p.dessous ? ' is-dessous' : cfg.etiquettesHautGauche ? (p.x < 22 ? ' is-haut-droite' : ' is-haut-gauche') : cfg.etiquettesDessous ? ' is-dessous' + (p.x < 8 ? ' is-debut' : p.x > 92 ? ' is-fin' : '') : p.x > 50 ? ' is-gauche' : '') + '" style="' + pos(p) + '">' + esc(p.etiquette) + '</span>' : '')).join('') +
           '<div class="mg-bulle" role="status" hidden></div>' +
         '</div>' +
-        '<div class="mg-gx">' + coches(d0, d1).map(t => '<i class="mg-coche" style="left:' + xAt(t) + '%"></i>').join('') + reperes(d0, d1, largeurTrace(el)).map(r => '<span style="left:' + xAt(r.t) + '%">' + esc(r.txt) + '</span>').join('') + '</div>' +
+        '<div class="mg-gx">' + (cfg.axeX ? [] : coches(d0, d1)).map(t => '<i class="mg-coche" style="left:' + xAt(t) + '%"></i>').join('') + (cfg.axeX ? cfg.axeX.reperes : reperes(d0, d1, largeurTrace(el))).map(r => '<span style="left:' + xAt(r.t) + '%">' + esc(r.txt) + '</span>').join('') + '</div>' +
       '</div>' + (cfg.bas || '');
 
     // Bulle : survol (souris), toucher ou clavier ; une seule à la fois ; toucher ailleurs la ferme.

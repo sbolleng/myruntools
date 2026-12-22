@@ -94,10 +94,34 @@ module.exports = {
     pb.push(egal([['1 km', 300, '2026-10-15'], ['5 km', 1500, '2026-10-15'], ['10 km', 3000, '2026-10-15'], ['15 km', 5850, '2026-09-12'], ['20 km', 7800, '2026-09-12']],
       r.meilleurs.map(m => [m.nom, m.temps, m.date]), 'meilleurs temps (pas de semi, de 30 km ni de marathon ; ni le tapis)'));
     const texte = s => o.p.$$eval(s + ' tbody tr', l => l.map(x => [...x.children].map(c => c.textContent.trim()).join(' | ')));
-    pb.push(egal(['5 km | 00:25:14 | 5:03 /km', '10 km | 00:52:37 | 5:16 /km', 'Semi-marathon | 01:56:05 | 5:30 /km', 'Marathon | 04:02:02 | 5:44 /km'], await texte('.st-estimes'), 'temps estimés d\'après le semi'));
+    const tuiles = () => o.p.$$eval('.st-estimes .st-tuile', l => l.map(x => [...x.children].map(c => c.textContent.trim()).join(' | ')));
+    // Temps estimés (§ 3.2) : référence = le 10 km du 15 oct. ; évolution depuis le 30 sept. (référence : le 10 km du 15 août).
+    pb.push(egal('Temps estimés · au 20 oct. 2026', (await o.p.textContent('.st-estimes .st-titre')).trim(), 'temps estimés : titre et date'));
+    pb.push(egal(['VMA | 13,5 km/h | 4:26 /km | +1,2 km/h', 'Seuil | 11,9 km/h | 5:03 /km | +1,0 km/h', '5 km | 00:23:59 | 4:48 /km | −2:24', '10 km | 00:50:00 | 5:00 /km | −5:00',
+      'Semi | 01:50:19 | 5:14 /km | −11:02', 'Marathon | 03:50:01 | 5:27 /km | −23:00'], await tuiles(), 'temps estimés : six tuiles et évolution'));
+    pb.push(egal('D\'après ton 10 km du 15 oct. 2026 (00:50:00), le meilleur de tes 6 derniers mois. Évolution depuis le 30 sept.', await o.p.textContent('.st-estimes .st-aide'), 'temps estimés : aide'));
+    pb.push(egal([1, 0, 0], [await o.p.locator('.st-estimes [data-calcul]').count(), await o.p.locator('.st-meilleurs').count(), await o.p.locator('.st-estimes table').count()], 'temps estimés : « Voir le calcul », plus de tableau des meilleurs tronçons sur la page'));
+    pb.push(egal(['st-estimes', 'st-allures', 'st-zones', 'st-progression'], await o.p.$$eval('#stats .st-carte', l => l.map(x => [...x.classList].find(c => c.startsWith('st-') && c !== 'st-carte'))), 'ordre : temps estimés, allures, zones, bilan'));
+    // Feuille du calcul : graphique, texte, efforts retenus.
+    await o.p.click('[data-calcul]');
+    await o.p.waitForSelector('.st-calcul');
+    pb.push(egal('Calcul des temps estimés', await o.p.textContent('#st-calcul-t'), 'feuille du calcul : titre'));
+    pb.push(egal(['1 km | 00:05:00 | 5:00 /km | 15 oct. 2026 | Endurance du soir12,0 km · 60 m D+', '1 km | 00:05:30 | 5:30 /km | 15 août 2026 | Course du matin10,0 km · 100 m D+',
+      '1 km | 00:06:30 | 6:30 /km | 12 sept. 2026 | Trail des bois20,0 km · 600 m D+ · trail, non compté', '5 km | 00:25:00 | 5:00 /km | 15 oct. 2026 | Endurance du soir12,0 km · 60 m D+',
+      '5 km | 00:27:30 | 5:30 /km | 15 août 2026 | Course du matin10,0 km · 100 m D+', '5 km | 00:32:30 | 6:30 /km | 12 sept. 2026 | Trail des bois20,0 km · 600 m D+ · trail, non compté',
+      '10 km | 00:50:00 | 5:00 /km | 15 oct. 2026 | Endurance du soir12,0 km · 60 m D+', '10 km | 00:55:00 | 5:30 /km | 15 août 2026 | Course du matin10,0 km · 100 m D+',
+      '10 km | 01:05:00 | 6:30 /km | 12 sept. 2026 | Trail des bois20,0 km · 600 m D+ · trail, non compté', '15 km | 01:37:30 | 6:30 /km | 12 sept. 2026 | Trail des bois20,0 km · 600 m D+ · trail, non compté',
+      '20 km | 02:10:00 | 6:30 /km | 12 sept. 2026 | Trail des bois20,0 km · 600 m D+ · trail, non compté', 'Semi-marathon | 01:56:05 | 5:30 /km | 4 oct. 2026 | Semi de San Sebastián'],
+      await texte('.st-calcul'), 'feuille du calcul : efforts retenus (le tapis n\'y est pas)'));
+    pb.push(egal(['is-ref', 'Endurance du soir'], await o.p.$eval('.st-calcul tr.is-ref', x => [x.className, x.children[4].firstChild.textContent]), 'feuille du calcul : l\'effort de référence en Accent'));
+    pb.push(egal('Quand la distance double, tu perds 4,2 % de vitesse (valeur moyenne : il faut deux courses sur route de distances bien différentes pour calculer la tienne).', await o.p.textContent('.st-calcul-texte p:nth-child(2)'), 'feuille du calcul : exposant par défaut'));
+    pb.push(egal([7, 6, 0, 1], [await o.p.locator('.st-calcul .mg-pt.is-creux, .st-calcul .mg-pt.is-texte').count(), await o.p.locator('.st-calcul .mg-pt.is-carre').count(),
+      await o.p.locator('.st-calcul .mg-pt.is-croix').count(), await o.p.locator('.st-calcul polyline.mg-ligne').count()], 'graphique vitesse-durée : 7 efforts (sans le trail), 6 repères, la courbe'));
+    await o.p.click('.st-calcul [data-fermer]');
+    pb.push(egal(0, await o.p.locator('.st-calcul').count(), 'feuille du calcul fermée'));
     pb.push(egal(['1 | Endurance | plus lente que 5:20 /km', '2 | Marathon | 5:20 à 4:42 /km', '3 | Seuil | 4:42 à 4:21 /km', '4 | VMA | 4:13 à 3:49 /km', '5 | Sprint | plus rapide que 3:49 /km'], await texte('.st-allures'), 'allures d\'entraînement'));
     pb.push(egal(['Z1 | Récupération | 119 – 132 bpm', 'Z2 | Endurance fondamentale | 132 – 146 bpm', 'Z3 | Tempo | 146 – 159 bpm', 'Z4 | Seuil | 159 – 173 bpm', 'Z5 | VMA | 173 – 186 bpm'], await texte('.st-zones'), 'zones cardiaques'));
-    pb.push(egal(['70 km', '1 600 m', '+2 pas/min'], await o.p.$$eval('.st-grand', l => l.map(x => x.textContent)), 'tuiles de progression'));
+    pb.push(egal(['70 km', '1 600 m', '+2 pas/min'], await o.p.$$eval('.st-progression .st-grand', l => l.map(x => x.textContent)), 'tuiles de progression'));
     pb.push(egal(6, await o.p.locator('.st-g .mg-titre').count(), 'six graphiques, écart de spécificité compris'));
     pb.push(egal(true, (await o.p.textContent('[data-g="specificite"]')).includes('Trail d\'essai · 50 m/km'), 'écart de spécificité : étiquette de l\'Objectif'));
     pb.push(egal(0, await o.p.locator('.st-analyse').count(), 'compte non pilote : pas de bloc d\'analyse, même après un import'));
@@ -184,13 +208,49 @@ module.exports = {
     pb.push(egal([], o.erreurs, 'feuille d\'association : erreurs JavaScript'));
     await o.ctx.close();
 
+    // Temps estimés, variantes (§ 8) : la période n'y change rien ; exposant tiré des courses (borné) ; tronçon écarté (erreur de GPS).
+    {
+      const act = (strava, date, pratique, meilleurs, seance) => ({ id: 'a' + strava, utilisateur: U, strava_id: strava, date, pratique, meilleurs, seance, provenance: 'export' });
+      const seance = (id, date, libelle, km, s) => ({ id, utilisateur: U, date, type: 'run', libelle, faite: true, distance_km: km, duree_s: s, distance_reelle_km: km, duree_reelle_s: s, origine: 'import' });
+      const base = d => {
+        d.seances.push(seance('s-a1', '2026-08-15', 'Course du matin', 10, 3300), seance('s-a6', '2026-10-15', 'Endurance du soir', 12, 3600));
+        d.activites = [act('101', '2026-08-15', 'course', { 1000: 330, 5000: 1650, 10000: 3300 }, 's-a1'), act('106', '2026-10-15', 'course', { 1000: 300, 5000: 1500, 10000: 3000 }, 's-a6')];
+      };
+      const tuilesDe = p => p.$$eval('.st-estimes .st-tuile', l => l.map(x => [...x.children].slice(0, 2).map(c => c.textContent.trim()).join(' | ')));
+      db = jeu(base);
+      o = await ouvrir(nav, 'stats.html', 1200, db, {}, PARIS);
+      const avant = await tuilesDe(o.p);
+      pb.push(egal('10 km | 00:50:00', avant[3], 'variantes : même référence qu\'après l\'import'));
+      await o.p.click('[data-periode-menu]'); await o.p.click('[data-periode="tout"]');
+      pb.push(egal(avant, await tuilesDe(o.p), 'période « Depuis le début » : temps estimés inchangés'));
+      await o.ctx.close();
+      db = jeu(d => { base(d); d.courses.push({ id: 'c-10', utilisateur: U, course: '10 km fictif', format: 'route_10km', date: '2026-09-20', distance: 10, statut: 'confirmee', role: 'plaisir', etat: 'courue', temps: 3000, dnf: false }); });
+      o = await ouvrir(nav, 'stats.html', 1200, db, {}, PARIS);
+      pb.push(egal(['VMA | 15,1 km/h', 'Seuil | 11,8 km/h', '5 km | 00:23:00', '10 km | 00:50:00', 'Semi | 01:55:22', 'Marathon | 04:10:46'], await tuilesDe(o.p), 'exposant tiré des courses (1,13), ramené à 1,12'));
+      await o.p.click('[data-calcul]'); await o.p.waitForSelector('.st-calcul');
+      pb.push(egal(true, (await o.p.textContent('.st-calcul-texte')).includes('tu perds 8,7 % de vitesse (d\'après tes courses).'), 'exposant tiré des courses : texte du calcul'));
+      await o.ctx.close();
+      db = jeu(d => { base(d); d.activites[1].meilleurs[1000] = 150; });
+      o = await ouvrir(nav, 'stats.html', 1200, db, {}, PARIS);
+      pb.push(egal(avant, await tuilesDe(o.p), 'tronçon de 1 km en 2:30 : écarté, temps estimés inchangés'));
+      await o.p.click('[data-calcul]'); await o.p.waitForSelector('.st-calcul');
+      pb.push(egal([1, true], [await o.p.locator('.st-calcul .mg-pt.is-croix').count(), (await o.p.textContent('.st-calcul tr.is-discret')).includes('écarté')], 'tronçon écarté : croix sur le graphique, « écarté » dans la liste'));
+      pb.push(egal([], o.erreurs, 'temps estimés : erreurs JavaScript'));
+      await o.ctx.close();
+      db = jeu(base);
+      o = await ouvrir(nav, 'stats.html', 390, db, {}, PARIS);
+      pb.push(egal(2, await o.p.$eval('.st-tuiles-est', x => getComputedStyle(x).gridTemplateColumns.split(' ').length), 'téléphone : tuiles des temps estimés sur deux colonnes'));
+      pb.push(egal(true, await o.p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'téléphone : pas de débordement'));
+      await o.ctx.close();
+    }
+
     // Sans le semi : temps estimés d'après la VMA ; sans FC de repos : le lien vers Mon profil ; sans Objectif : pas d'écart de spécificité.
     db = jeu(d => { d.courses = []; d.profils[0].fc_repos = null; });
     o = await ouvrir(nav, 'stats.html', 1200, db, {}, PARIS);
-    pb.push(egal(['5 km | 00:21:03 | 4:13 /km', '10 km | 00:44:27 | 4:27 /km', 'Semi-marathon | 01:39:17 | 4:42 /km', 'Marathon | 03:30:59 | 5:00 /km'],
-      await o.p.$$eval('.st-estimes tbody tr', l => l.map(x => [...x.children].map(c => c.textContent.trim()).join(' | '))), 'temps estimés d\'après la VMA'));
-    pb.push(egal(['Estimés d\'après ta VMA (15,0 km/h).', 'Renseigne ta FC max et ta FC de repos dans Mon profil', 0],
-      [await o.p.textContent('.st-estimes .st-aide'), (await o.p.textContent('.st-zones .st-vide')).trim(), await o.p.locator('[data-g="specificite"]').count()], 'sans FC de repos ni Objectif'));
+    pb.push(egal(['VMA | 15,0 km/h | 4:00 /km', 'Seuil | 13,2 km/h | 4:33 /km', '5 km | 00:21:30 | 4:18 /km', '10 km | 00:44:49 | 4:29 /km', 'Semi | 01:38:54 | 4:41 /km', 'Marathon | 03:26:12 | 4:53 /km'],
+      await o.p.$$eval('.st-estimes .st-tuile', l => l.map(x => [...x.children].map(c => c.textContent.trim()).join(' | '))), 'temps estimés d\'après la VMA de Mon profil, sans évolution'));
+    pb.push(egal(['D\'après ta VMA de Mon profil (15,0 km/h).', 0, 'Renseigne ta FC max et ta FC de repos dans Mon profil', 0],
+      [await o.p.textContent('.st-estimes .st-aide'), await o.p.locator('[data-calcul]').count(), (await o.p.textContent('.st-zones .st-vide')).trim(), await o.p.locator('[data-g="specificite"]').count()], 'sans FC de repos ni Objectif ; pas de « Voir le calcul »'));
     await o.p.click('.st-zones [data-profil]');
     pb.push(egal(1, await o.p.locator('.ps-profil').count(), 'lien vers la feuille Mon profil'));
     await o.ctx.close();
