@@ -169,7 +169,8 @@ module.exports = {
     await p.click('.fc-plein');
     await p.waitForSelector('.fc-fiche', { state: 'detached' });
     pb.push(egal([12, 20.5, 38], d.courses.find(c => c.id === id(3)).ravitaillements_km, 'fiche : « 20,5 » rangé'));
-    await deplier(p); await p.waitForSelector('.lp-ravitos');
+    // La page s'affiche d'abord telle quelle, puis se relit : on attend la relecture (sans elle, l'attente échoue).
+    await deplier(p); await p.waitForFunction(() => /20,5/.test((document.querySelector('.lp-ravitos') || {}).textContent || ''), null, { timeout: 8000 });
     pb.push(egal('12 · 20,5 · 38 · 45', (await etat(p)).ravitos, 'page : les nouveaux ravitaillements'));
     pb.push(egal([], erreurs, 'fiche, ravitaillements, erreurs JavaScript'));
     await ctx.close();
