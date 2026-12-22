@@ -78,8 +78,7 @@
   const signe = (s, m) => (m ? s : '') + F.nombre(m) + ' m';
 
   // Ce qui se touche : une ligne et son tronçon, du km a au km b.
-  const TITRE = ' title="Montrer ce tronçon sur la carte et le profil"';
-  const touchable = (a, b) => ' role="button" tabindex="0" aria-pressed="false" data-lp-de="' + a + '" data-lp-a="' + b + '"' + TITRE;
+  const touchable = (a, b) => ' role="button" tabindex="0" aria-pressed="false" data-lp-de="' + a + '" data-lp-a="' + b + '"';
 
   // Points clés (n° 83) : montée majeure (le plus de D+ d'un trait, 100 m au moins : les montées envoyées à l'IA, strategie.js), les 500 m les plus
   // raides (10 % au moins), la plus longue portion sans ravitaillement (en km-effort), la dernière montée. Rien sur un parcours sans relief.
@@ -144,17 +143,31 @@
 
   const html = c => { const h = tableau(c, null, false); return h || c.gpx ? '<div class="lp">' + h + '</div>' : ''; };
 
+  // Le profil hors de l'écran (téléphone, bas du tableau) : la page remonte à la carte, sans quoi le geste ne montrerait rien.
+  function amener(zone) {
+    const r = (zone.querySelector('.tr-profil') || zone).getBoundingClientRect();
+    if (r.top >= 0 && r.bottom <= innerHeight) return;
+    zone.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
   function remplir(el, c, p) {
     if (!el) return;
-    const lignesHtml = pointsHtml(c, p.trace) + (tableau(c, p.trace, true) || vide(c, p.saisir));
-    el.innerHTML = lignesHtml + (/data-lp-de=/.test(lignesHtml) ? '<p class="lp-note lp-geste">Touche une ligne pour la voir sur la carte et le profil.</p>' : '');
+    el.innerHTML = pointsHtml(c, p.trace) + (tableau(c, p.trace, true) || vide(c, p.saisir));
     if (el.__lpBranche) return;
     el.__lpBranche = true;
+    // À la souris, le tronçon suit la ligne survolée ; un clic, un toucher ou Entrée le garde (et amène le profil à l'écran), un second le rend.
+    let survolee = null;
+    const montrer = l => { if (l) p.montrer(Number(l.dataset.lpDe), Number(l.dataset.lpA)); else p.montrer(); };
+    const gardee = () => el.querySelector('[data-lp-de][aria-pressed="true"]');
     const choisir = l => {
       const on = l.getAttribute('aria-pressed') !== 'true';
       el.querySelectorAll('[data-lp-de]').forEach(x => x.setAttribute('aria-pressed', x === l && on ? 'true' : 'false'));
-      if (on) p.montrer(Number(l.dataset.lpDe), Number(l.dataset.lpA)); else p.montrer();
+      montrer(on ? l : survolee);
+      if (on && p.zone) amener(p.zone);
     };
+    const survoler = l => { if (l !== survolee) { survolee = l; montrer(l || gardee()); } };
+    el.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') survoler(e.target.closest('[data-lp-de]')); });
+    el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') survoler(null); });
     el.addEventListener('click', e => { if (e.target.closest('[data-lp="saisir"]')) { p.saisir(); return; } const l = e.target.closest('[data-lp-de]'); if (l) choisir(l); });
     el.addEventListener('keydown', e => { const l = e.target.closest('[data-lp-de]'); if (l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choisir(l); } });
   }

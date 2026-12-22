@@ -37,12 +37,22 @@ module.exports = {
       const etat = () => p.evaluate(() => ({ choisies: [...document.querySelectorAll('.lp-ravitos .lp-ligne')].map(l => l.getAttribute('aria-pressed')),
         voiles: [...document.querySelectorAll('.tr-voile')].map(v => (v.hidden ? null : v.style.width)), traits: document.querySelectorAll('.tr-carte .leaflet-overlay-pane path').length }));
       pb.push(egal({ choisies: ['false', 'false', 'false'], voiles: [null, null], traits: 5 }, await etat(), 'au départ : aucun tronçon choisi ; carte : tracé, départ, arrivée, deux ravitaillements'));
-      await p.locator('.lp-ravitos .lp-ligne').nth(1).click();
+      // À la souris : survoler suffit, quitter la ligne montre tout ; un clic garde le tronçon, et le profil est à l'écran.
+      const ailleurs = () => p.mouse.move(1, 1), RIEN = { choisies: ['false', 'false', 'false'], voiles: [null, null], traits: 5 };
+      await p.locator('.lp-ravitos .lp-ligne').nth(1).hover();
+      pb.push(egal({ choisies: ['false', 'false', 'false'], voiles: ['25%', '40%'], traits: 6 }, await etat(), 'ligne survolée : son tronçon, sans la choisir'));
+      await ailleurs();
+      pb.push(egal(RIEN, await etat(), 'souris partie : tout le parcours'));
+      await p.locator('.lp-ravitos .lp-ligne').nth(1).click(); await ailleurs();
+      await p.waitForFunction(() => { const r = document.querySelector('.tr-profil').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; });
       pb.push(egal({ choisies: ['false', 'true', 'false'], voiles: ['25%', '40%'], traits: 6 }, await etat(), 'ligne touchée : km 5 à 12 sur le profil et la carte, le reste voilé'));
+      await p.locator('.lp-ravitos .lp-ligne').nth(2).hover();
+      const dessus = await etat(); await ailleurs();
+      pb.push(egal([['60%', '0%'], ['25%', '40%']], [dessus.voiles, (await etat()).voiles], 'ligne gardée : une autre survolée la remplace le temps du survol'));
       await p.locator('.lp-ravitos .lp-ligne').nth(0).focus(); await p.keyboard.press('Enter');
       pb.push(egal({ choisies: ['true', 'false', 'false'], voiles: ['0%', '75%'], traits: 6 }, await etat(), 'clavier : une autre ligne la remplace'));
-      await p.locator('.lp-ravitos .lp-ligne').nth(0).click();
-      pb.push(egal({ choisies: ['false', 'false', 'false'], voiles: [null, null], traits: 5 }, await etat(), 'ligne retouchée : tout le parcours'));
+      await p.locator('.lp-ravitos .lp-ligne').nth(0).click(); await ailleurs();
+      pb.push(egal(RIEN, await etat(), 'ligne retouchée : tout le parcours'));
       pb.push(egal([false, true], await p.evaluate(() => [document.documentElement.scrollWidth > innerWidth, [...document.querySelectorAll('.lp-ligne > span')].every(s => s.scrollWidth <= s.clientWidth + 1)]), 'rien ne dépasse (' + w + ' px)'));
       pb.push(egal([], erreurs, 'ravitaillements (' + w + ' px), erreurs JavaScript'));
       await ctx.close();
@@ -151,6 +161,39 @@ module.exports = {
     }
     return pb;
   },
+  // Carte et profil dans la fiche (n° 86) : tracé rangé, ravitaillements au fil de la saisie, tracé choisi puis supprimé.
+  async carteFiche(nav, db0) {
+    const pb = [];
+    for (const w of [1200, 390]) {
+      const { db, page, c } = jeu(db0);
+      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, w, db, {}, PARIS);
+      await lu(p); await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche');
+      await p.locator('.fc-trace').scrollIntoViewIfNeeded();
+      await p.waitForSelector('.fc-trace .leaflet-overlay-pane path', { timeout: 8000, state: 'attached' });
+      const etat = () => p.evaluate(() => [document.querySelectorAll('.fc-trace .leaflet-overlay-pane path').length, [...document.querySelectorAll('.fc-trace .tr-ravito i')].map(x => x.textContent), document.querySelectorAll('.fc-trace .tr-telecharger').length]);
+      pb.push(egal([5, ['5', '12'], 0], await etat(), 'fiche (' + w + ' px) : carte, profil et ravitaillements du tracé rangé, sans « GPX »'));
+      await p.fill('#fc-ravitaillements_km', '5, 12, 16,5');
+      pb.push(egal([6, ['5', '12', '16,5'], 0], await etat(), 'km ajouté : placé aussitôt sur la carte et le profil'));
+      await p.fill('#fc-ravitaillements_km', '5, 12, x');
+      pb.push(egal([6, ['5', '12', '16,5'], 0], await etat(), 'saisie illisible : les repères restent'));
+      pb.push(egal(false, await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), 'fiche (' + w + ' px) : rien ne dépasse'));
+      await p.fill('#fc-ravitaillements_km', '');
+      await p.click('[data-fc="gpx-supprimer"]');
+      pb.push(egal([true, 0], await p.evaluate(() => [document.querySelector('.fc-trace').hidden, document.querySelectorAll('.fc-trace *').length]), '« Supprimer le tracé » : la carte part'));
+      await p.setInputFiles('.fc-gpx-fichier', { name: 'essai.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(TRACE) });
+      await p.waitForSelector('.fc-trace .leaflet-overlay-pane path', { timeout: 8000, state: 'attached' });
+      pb.push(egal([[3, [], 0], 0], [await etat(), db.ecritures.length], 'tracé choisi : montré avant « Enregistrer », rien de rangé'));
+      pb.push(egal([], erreurs, 'carte de la fiche (' + w + ' px), erreurs JavaScript'));
+      await ctx.close();
+    }
+    // Sans tracé : pas de carte.
+    const { db, page } = jeu(db0, { gpx: null });
+    const { p, ctx } = await ouvrirDeplie(nav, page, 1200, db, {}, PARIS);
+    await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche');
+    pb.push(egal(true, await p.evaluate(() => document.querySelector('.fc-trace').hidden), 'sans tracé : pas de carte'));
+    await ctx.close();
+    return pb;
+  },
   // Profil coloré selon la pente (n° 84).
   async profilPente(nav, db0) {
     const pb = [];
@@ -185,7 +228,7 @@ module.exports = {
       const { db, page } = jeu(db0, champs);
       const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, w, db, {}, PARIS);
       await lu(p);
-      pb.push(egal(attendu, await points(p), 'points clés, ' + quoi), egal('Touche une ligne pour la voir sur la carte et le profil.', simple(await p.textContent('.lp-geste')), quoi + ' : le geste, écrit une fois, en dernier'));
+      pb.push(egal(attendu, await points(p), 'points clés, ' + quoi), egal(0, await p.locator('text=Touche une ligne').count(), quoi + ' : pas de mode d\'emploi'));
       await p.locator('.lp-points .lp-ligne').nth(1).click();
       pb.push(egal([['60%', '37.5%'], 1], await p.evaluate(() => [[...document.querySelectorAll('.tr-voile')].map(v => v.style.width), document.querySelectorAll('.lp-ligne[aria-pressed="true"]').length]), quoi + ' : toucher un point clé montre son tronçon'));
       pb.push(egal(false, await p.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.lp-ligne > span')].some(s => s.scrollWidth > s.clientWidth + 1)), quoi + ' : rien ne dépasse'), egal([], erreurs, quoi + ', erreurs JavaScript'));

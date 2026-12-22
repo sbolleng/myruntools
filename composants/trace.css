@@ -22,7 +22,7 @@
 .tr-profil .tr-bas { grid-column: 2; grid-row: 3; }
 .tr-bas { display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem; margin-top: 0.4rem; }
 .tr-telecharger { display: inline-flex; align-items: center; gap: 0.35rem; }
-.tr-zone { margin-bottom: 1rem; }
+.tr-zone { margin-bottom: 1rem; scroll-margin-top: 5rem; }
 /* Plusieurs tracés dans le fichier : un bouton par tracé. */
 .tr-choix-tete { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; }
 .tr-choix-titre { margin: 0.4rem 0; color: var(--muted); }
