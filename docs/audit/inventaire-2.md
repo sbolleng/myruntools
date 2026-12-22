@@ -171,4 +171,8 @@ Prises point par point. Elles l'emportent sur la colonne « Recommandation ».
 | C33 | 22 déc. 2026 | « max. 04:21:00 » ; triangles et couleurs des phases expliqués dans un rond « i ». |
 | C34 | 22 déc. 2026 | Accroche au premier écran (« Tes semaines jusqu'à ta course, séance par séance. »), « Ton volume actuel », et ce qui manque à côté de « Continuer ». |
 | C35 | 22 déc. 2026 | Le besoin une seule fois, en grand ; « Dans la cible » en vert. |
+| C36 | 22 déc. 2026 | Le temps à droite, toujours visible ; le nom sur deux lignes si besoin ; le reste glisse. |
+| C37 | 22 déc. 2026 | Bouton « Voir 12 courses » collé en bas du panneau ; le nombre suit les choix et un toucher ferme. |
+| C38 | 22 déc. 2026 | **À reprendre en toute fin** : la page Mes stats se travaille dans une autre discussion. |
+| C39 | 22 déc. 2026 | « Connecter Strava » en principal, « Importer un fichier » en second, plus d'« Importer » en tête une fois Strava connecté ; zone « Tempo » renommée. À faire avec C38, même page. |
 | C43 | 22 déc. 2026 | Séance déjà notée : lecture, puis crayon. Pas encore notée : saisie directe. |
