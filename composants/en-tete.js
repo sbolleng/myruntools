@@ -579,12 +579,22 @@
     if (/\/docs\//.test(location.pathname) || document.querySelector('.mrt-pied')) return;
     const f = document.createElement('footer');
     f.className = 'mrt-pied';
-    // « Mentions légales · Confidentialité » ; sur l'une de ces deux pages, son nom en texte simple.
+    // « Version bêta · Donner mon avis », puis « Mentions légales · Confidentialité » (deux lignes sur téléphone) ; sur l'une de ces deux pages, son nom en texte simple.
     const lienOu = (re, href, nom) => (re.test(location.pathname) ? '<span>' + nom + '</span>' : '<a href="' + href + '">' + nom + '</a>');
-    f.innerHTML = lienOu(/mentions-legales\.html$/, piedLien, 'Mentions légales') + ' · ' + lienOu(/confidentialite\.html$/, piedConf, 'Confidentialité');
+    f.innerHTML = '<span class="mrt-pied-l">' + lienOu(/mentions-legales\.html$/, piedLien + '#beta', 'Version bêta') + ' · <a href="#" data-avis>Donner mon avis</a></span><span class="mrt-pied-sep"> · </span>' +
+      '<span class="mrt-pied-l">' + lienOu(/mentions-legales\.html$/, piedLien, 'Mentions légales') + ' · ' + lienOu(/confidentialite\.html$/, piedConf, 'Confidentialité') + '</span>';
     document.body.appendChild(f);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poserPied); else poserPied();
+
+  // Donner mon avis : un e-mail au contact, la page (sans ses paramètres) et la version du site déjà notées ; l'adresse n'est assemblée qu'au toucher.
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-avis]');
+    if (!a) return;
+    const v = document.querySelector('meta[name="site-version"]'), page = location.pathname.split('/').pop() || 'index.html';
+    a.href = 'mailto:' + ['contact', 'myruntools.fr'].join('@') + '?subject=' + encodeURIComponent('Mon avis sur MyRunTools') +
+      '&body=' + encodeURIComponent('\r\n\r\nPage : ' + page + (v ? '\r\nVersion du site : ' + v.content.slice(0, 7) : ''));
+  });
 
   document.addEventListener('click', e => {
     const resume = e.target.closest('details.mrt-deroule > summary');

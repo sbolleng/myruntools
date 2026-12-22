@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.67 · 22 décembre 2026 · [Retour au sommaire](README.md) · Aujourd'hui en deux temps : ce qui est prévu (et Demain), puis « À régler » (inscriptions, résultats) ; un seul lien, Mon calendrier.
+Version 0.68 · 22 décembre 2026 · [Retour au sommaire](README.md) · Version bêta : une ligne sur la connexion et « Créer un compte », le pied de page, une rubrique des mentions légales ; « Donner mon avis » par e-mail.
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -396,6 +396,7 @@ Page publique `mentions-legales.html` : visible sans être connecté, non index�
 ```
 ┌────────────────────────────────────────────┐
 │ (M1) Mentions légales                      │
+│ (M13) VERSION BÊTA  ce que ça veut dire, avis │
 │ (M2) ÉDITEUR        Particulier, non professionnel │
 │ (M3) PUBLICATION    l'éditeur              │
 │ (M4) CONTACT        adresse e-mail         │
@@ -407,7 +408,7 @@ Page publique `mentions-legales.html` : visible sans être connecté, non index�
 │ (M10) Mise à jour : date                   │
 │ (M11) ← Retour                             │
 └────────────────────────────────────────────┘
-(M12) pied de page de toutes les pages : Mentions légales · Confidentialité
+(M12) pied de page de toutes les pages : Version bêta · Donner mon avis · Mentions légales · Confidentialité
 ```
 
 | N° | Élément | Contenu |
@@ -423,7 +424,8 @@ Page publique `mentions-legales.html` : visible sans être connecté, non index�
 | M9 | Données personnelles | Une phrase et le lien vers la politique de confidentialité (§ 11 ter) |
 | M10 | Mise à jour | Date de la dernière modification |
 | M11 | Retour | Vers En un coup d'œil si connecté, sinon vers la page de connexion |
-| M12 | Pied de page | « Mentions légales · Confidentialité », petit, en Texte discret, en bas de **toutes** les pages, page de connexion comprise ; sur l'une de ces deux pages, son nom en texte simple |
+| M12 | Pied de page | « Version bêta · Donner mon avis · Mentions légales · Confidentialité » (deux lignes sur téléphone), petit, en Texte discret, en bas de **toutes** les pages, page de connexion comprise ; sur l'une de ces deux pages, son nom en texte simple (« Version bêta » aussi, sur les mentions) |
+| M13 | Version bêta | Première rubrique (`#beta`) : le site est en cours de mise au point, les données restent dans le compte et s'exportent depuis Mon profil, « Donne ton avis » (§ 11 quater) |
 
 ## 11 ter. Confidentialité
 
@@ -445,6 +447,14 @@ Page publique `confidentialite.html` (lot RGPD, 20 nov. 2026), au gabarit des me
 | P12 | Retour | Vers En un coup d'œil si connecté, sinon vers la connexion |
 
 Tout changement de prestataire ou de donnée recueillie met la page à jour (P7, P4, P11).
+
+## 11 quater. Version bêta
+
+Le site se dit en version bêta, sans bandeau ni fenêtre à fermer :
+
+- **Connexion** et **Créer un compte** : sous l'accroche, « Version bêta · En savoir plus », vers la rubrique M13.
+- **Pied de page** (M12) : « Version bêta » mène à M13 ; « Donner mon avis » ouvre un e-mail à l'adresse de contact, objet « Mon avis sur MyRunTools », avec la page (sans ses paramètres) et la version du site déjà notées. L'adresse n'est assemblée qu'au toucher.
+- **Rien** dans l'en-tête ni dans En un coup d'œil.
 
 ## 12. Technique
 
@@ -508,7 +518,7 @@ Résultats attendus :
 - Inscription ouverte : le lien mène à la page ; cinq champs obligatoires, prénom et nom côte à côte à 390 px, deux yeux, pas de case de confidentialité sans politique.
 - Créer un compte : un champ vide, 13 caractères, deux saisies différentes, un mot de passe égal à l'adresse sont refusés, sans rien envoyer ; accepté, le prénom et le nom partent avec la demande, le lien de retour mène à la connexion, le message est neutre et le formulaire disparaît.
 - Politique renseignée : deux cases ; politique non cochée : « Accepte la politique de confidentialité. » ; santé non cochée : « Accepte l'enregistrement de tes données de santé… » ; les deux cochées : envoyé, avec la date des deux accords.
-- Confidentialité : page publique, rubriques P2 à P10, contact assemblé par le script (jamais en clair), sept prestataires, retour vers la connexion sans session ; pied « Mentions légales · Confidentialité » sur chaque page ; M9 mène à la politique.
+- Confidentialité : page publique, rubriques P2 à P10, contact assemblé par le script (jamais en clair), sept prestataires, retour vers la connexion sans session ; pied « Version bêta · Donner mon avis · Mentions légales · Confidentialité » sur chaque page ; M9 mène à la politique.
 - Création de comptes désactivée dans Supabase : « Les inscriptions ne sont pas encore ouvertes. ».
 - Lien de confirmation : la session ouverte est refermée, l'adresse préremplie, « Adresse confirmée, tu peux te connecter. » ; lien périmé : « Lien expiré : crée de nouveau ton compte… ».
 - A partage son site avec B : B voit A dans « Espaces partagés avec moi » ; « Voir son espace » affiche l'en-tête, le menu, le thème et le Palmarès de A, avec le bandeau « Lecture seule · espace de A ».
@@ -529,5 +539,6 @@ Résultats attendus :
 - Objectif en tête du menu : ouvrir le site mène à Ma saison, avec le grand en-tête ; toucher Palmarès : barre fine, l'en-tête se réduit ; toucher En un coup d'œil : cette page, en barre fine ; revenir à Objectif : l'en-tête se déplie.
 - En un coup d'œil masqué dans le menu : ouvrir le site mène au premier module du menu (ici Ma saison), avec le grand en-tête ; le nom de l'application y mène aussi.
 - Mentions légales : la page s'ouvre sans être connecté ; aucun nom de personne ; contact, hébergeurs, crédits ; « Retour » mène à la connexion sans session, à l'accueil avec.
+- Version bêta : la ligne de la connexion et de « Créer un compte » mène à la rubrique ; « Donner mon avis » prépare un e-mail avec la page et la version ; pied sur deux lignes sur téléphone.
 - Pied de page « Mentions légales » en bas de chaque page, connexion comprise ; il ouvre la page des mentions.
 - Mentions légales : l'adresse de contact n'apparaît pas en clair dans le code de la page ; pas de défilement en largeur sur téléphone ; chaque page porte `noindex`.
