@@ -43,62 +43,6 @@
   // Temps : toujours hh:mm:ss. Allure (par km) : m:ss.
   const fmtDuree = s => (s == null ? '' : pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60));
   const fmtAllure = s => (s == null ? '' : Math.floor(s / 60) + ':' + pad(s % 60));
-  // Ravitaillements (Objectif, § 3.10, F57) : « 12, 25, 38 » ; séparés par une virgule suivie d'une espace, un point-virgule ou une espace,
-  // ou par des virgules seules (« 12,25,38 ») ; la virgule décimale reste lue (« 12,5, 25 »). Rend une liste, null (vide) ou NaN.
-  function parseKms(str) {
-    const t = String(str || '').trim();
-    if (!t) return null;
-    let parts = t.split(/\s*;\s*|,\s+|\s+/).filter(Boolean);
-    if (parts.length === 1 && (t.match(/,/g) || []).length > 1) parts = t.split(',');
-    const v = parts.map(x => (/^\d+([.,]\d)?$/.test(x) ? Number(x.replace(',', '.')) : NaN));
-    return v.some(Number.isNaN) ? NaN : v;
-  }
-  // Lieu et services des ravitaillements (F58) : une ligne par km de F57. « zone » reçoit les lignes, « champ » est F57, « avant » les détails rangés.
-  // Les détails suivent leur km ; un km corrigé, même effacé puis retapé (un seul change dans une liste de même longueur), garde les siens. Rend lire(kms) → [{ km, nom, eau, solide }] ou null.
-  function lieuxRavitos(zone, champ, avant) {
-    const services = window.mrtLectureParcours.SERVICES, dits = new Map();
-    (Array.isArray(avant) ? avant : []).forEach(d => { if (d && Number(d.km) > 0) dits.set(Number(d.km), { nom: String(d.nom || ''), eau: d.eau === true, solide: d.solide === true }); });
-    const vide = () => ({ nom: '', eau: false, solide: false });
-    const surs = new Set(dits.keys()), listes = new Map(); // km rangés ou renseignés à la main ; dernière liste lue de chaque longueur
-    let kms = null;
-    function dessiner() {
-      const l = parseKms(champ.value);
-      if (Number.isNaN(l)) return; // saisie en cours : les lignes restent
-      const neufs = [...new Set(l || [])].slice(0, 50);
-      if (kms && String(kms) === String(neufs)) return;
-      const avantL = listes.get(neufs.length), change = avantL ? neufs.filter((k, j) => k !== avantL[j]) : [];
-      if (change.length === 1 && !surs.has(change[0])) {
-        const d = dits.get(avantL[neufs.indexOf(change[0])]);
-        if (d) dits.set(change[0], Object.assign({}, d)); else dits.delete(change[0]);
-      }
-      kms = neufs;
-      listes.set(kms.length, kms);
-      zone.hidden = !kms.length;
-      zone.innerHTML = '<p class="fc-lib-seul">Lieu et services (facultatif)</p>' + kms.map(k => {
-        const d = dits.get(k) || vide(), km = 'km ' + String(k).replace('.', ',');
-        return '<div class="fc-ravito" role="group" aria-label="Ravitaillement, ' + km + '" data-rv-km="' + k + '"><span class="fc-ravito-km">' + km + '</span>' +
-          '<input type="text" class="mrt-champ" data-rv="nom" maxlength="60" value="' + esc(d.nom) + '" placeholder="Lieu" aria-label="Lieu, ' + km + '" autocomplete="off">' +
-          '<span class="fc-ravito-services">' + services.map(([cle, lib]) => '<label class="mrt-pastille"><input type="checkbox" data-rv="' + cle + '"' + (d[cle] ? ' checked' : '') + '>' + lib + '</label>').join('') + '</span></div>';
-      }).join('');
-    }
-    const noter = e => {
-      const l = e.target.closest('[data-rv-km]'), cle = e.target.dataset.rv;
-      if (!l || !cle) return;
-      const k = Number(l.dataset.rvKm), d = dits.get(k) || vide();
-      d[cle] = cle === 'nom' ? e.target.value : e.target.checked;
-      dits.set(k, d);
-      surs.add(k);
-    };
-    zone.addEventListener('input', noter);
-    zone.addEventListener('change', noter);
-    champ.addEventListener('input', dessiner);
-    dessiner();
-    return liste => {
-      const l = (liste || []).map(k => { const d = dits.get(k) || vide(); return { km: k, nom: d.nom.trim() || null, eau: d.eau, solide: d.solide }; }).filter(d => d.nom || d.eau || d.solide);
-      return l.length ? l : null;
-    };
-  }
-  const fmtKms = l => (Array.isArray(l) && l.length ? l.map(x => String(x).replace('.', ',')).join(', ') : '');
   const parseNombre = str => { const s = String(str || '').trim().replace(',', '.'); return s === '' ? null : (isNaN(s) ? NaN : Number(s)); };
   const trailSelonDistance = km => (km < 21 ? 'trail_decouverte' : km < 42 ? 'trail_court' : km < 80 ? 'trail_long' : 'trail_ultra');
 
@@ -152,7 +96,7 @@
     ['dossard', 'Numéro de dossard', 'texte', 'dossard'],
     ['prix', 'Prix (€)', 'nombre', 'dossard'],
     ['gpx', 'Tracé GPX', 'fichier', 'parcours'],
-    ['ravitaillements_km', 'Ravitaillements (km)', 'kms', 'parcours'],
+    ['ravitaillements_km', 'Ravitaillements', 'ravitaillements', 'parcours'],
     ['strategie', 'Stratégie de course', 'long', 'parcours'],
     ['pourquoi', 'Pourquoi cette course', 'long', 'preparation'],
     ['logistique', 'Notes complémentaires', 'long', 'logistique'],
@@ -207,7 +151,7 @@
     course: 'ex. Forez Trails', parcours: 'ex. L\'Olmetoise (facultatif)', distance: 'ex. 24,4', dplus: 'ex. 933', dmoins: 'ex. 930',
     heure: 'ex. 07:30', ouverture_heure: 'ex. 12:00', lieu: 'ex. Mont-Clair',
     description: 'Texte libre pour donner des détails sur la course : ex. boucle par les crêtes, 3 ravitaillements, barrière horaire au km 30, descente technique', objectif: 'ex. 02:45:00, Finisher ou Sub 3h', objectif_precisions: 'ex. Partir prudemment, sous 4 h dans tous les cas', dossard: 'ex. 412', prix: 'ex. 85',
-    inscription: 'ex. https://…', lien: 'ex. https://…', lien_resultats: 'ex. https://…', groupe_nouveau: 'ex. Printemps 2027', ravitaillements_km: 'ex. 12, 25, 38',
+    inscription: 'ex. https://…', lien: 'ex. https://…', lien_resultats: 'ex. https://…', groupe_nouveau: 'ex. Printemps 2027',
     temps: 'ex. 00:00:00', allure: 'ex. 5:24 ou 524',
     place: 'ex. 99', effectif: 'ex. 873', place_categorie: 'ex. 12', effectif_categorie: 'ex. 140', place_sexe: 'ex. 15', effectif_sexe: 'ex. 310',
     montre_distance: 'ex. 24,1', montre_dplus: 'ex. 932', montre_dmoins: 'ex. 935', montre_temps: 'ex. 00:00:00', montre_allure: 'ex. 7:18 ou 718', fc_moyenne: 'ex. 163'
@@ -278,6 +222,8 @@
           (valeur ? '<button type="button" class="mrt-btn is-danger" data-fc="gpx-supprimer">Supprimer le tracé</button>' : '') +
           '<input type="file" class="fc-gpx-fichier" accept=".gpx" hidden></div><div class="tr-choix-zone" hidden></div><p class="fc-erreur" id="fc-gpx-err" aria-live="polite"></p><div class="fc-trace" hidden></div></div>';
       }
+      // Ravitaillements (Objectif, § 3.10, F57) : une ligne chacun, par saisie-parcours.js, comme sur la page de la course.
+      if (genre === 'ravitaillements') return '<div class="fc-large"><span class="fc-lib-seul" id="' + id + '-lib">' + esc(lib) + '</span><div class="fc-ravitos" id="' + id + '" data-k="' + k + '" role="group" aria-labelledby="' + id + '-lib"></div><p class="fc-erreur" id="' + id + '-err" aria-live="polite"></p></div>';
       if (genre === 'choix') {
         const opts = k === 'type' ? references.types.map(t => [t.id, t.libelle])
           : k === 'role' ? ROLES
@@ -312,10 +258,9 @@
           : genre === 'heure' ? (valeur ? String(valeur).slice(0, 5) : '')
           : genre === 'date' && venir && c.date_approx && valeur ? String(valeur).slice(0, 7)
           : genre === 'dateLibre' && c.ouverture_approx && valeur ? String(valeur).slice(0, 7)
-          : genre === 'kms' ? fmtKms(valeur)
           : valeur == null ? '' : genre === 'nombre' ? String(valeur).replace('.', ',') : String(valeur);
         const type = genre === 'date' ? (venir && c.date_approx ? 'month' : 'date') : genre === 'dateLibre' ? (c.ouverture_approx ? 'month' : 'date') : 'text';
-        const saisie = genre === 'duree' ? ' ' + window.mrtFormat.ATTR_DUREE : genre === 'nombre' || genre === 'kms' ? ' inputmode="decimal"' : genre === 'entier' ? ' inputmode="numeric"' : genre === 'url' ? ' inputmode="url"' : '';
+        const saisie = genre === 'duree' ? ' ' + window.mrtFormat.ATTR_DUREE : genre === 'nombre' ? ' inputmode="decimal"' : genre === 'entier' ? ' inputmode="numeric"' : genre === 'url' ? ' inputmode="url"' : '';
         const borne = genre !== 'date' ? '' : venir ? ' min="' + (c.date_approx ? today().slice(0, 7) : today()) + '"' : ' max="' + today() + '"';
         input = '<input class="mrt-champ" type="' + type + '" id="' + id + '" data-k="' + k + '" value="' + esc(v) + '"' + saisie + borne + (AIDE[k] && genre !== 'duree' ? ' placeholder="' + AIDE[k] + '"' : '') + ' autocomplete="off">';
       }
@@ -330,7 +275,6 @@
       const classes = 'fc-champ' + (k === 'distance' ? ' fc-seul' : '') + (['place', 'effectif', 'place_sexe', 'effectif_sexe'].includes(k) ? ' fc-moitie' : ['categorie', 'place_categorie', 'effectif_categorie'].includes(k) ? ' fc-tiers' : '') + (['long', 'url', 'objectif', 'groupe'].includes(genre) ? ' fc-large' : '') + (k === 'logistique' ? ' fc-sanslib' : '');
       const attrs = genre === 'groupe' ? ' data-champ="groupe_options"' + (c.statut === 'option' ? '' : ' hidden') : '';
       const html = '<div class="' + classes + '"' + attrs + '><label for="' + (k === 'objectif' ? 'fc-objectif_type' : id) + '">' + esc(lib) + (oblig ? ' <span class="fc-oblig" aria-hidden="true">*</span>' : '') + '</label>' + input + '<p class="fc-erreur" id="' + id + '-err" aria-live="polite"></p></div>';
-      if (genre === 'kms') return html + '<div class="fc-ravitos fc-large" hidden></div>';
       return jourInconnu ? '<div class="fc-ligne-date">' + html + jourInconnu + '</div>' : ouverture ? '<div class="fc-ligne-ouv">' + html + ouverture + '</div>' : ligneRes ? '<div class="fc-ligne-res">' + html + ligneRes + '</div>' : html;
     };
     // Blocs ouverts : les mêmes pour une course nouvelle ou existante, les titres des autres restent visibles d'un coup d'œil :
@@ -416,7 +360,7 @@
     }
     // « Annuler » : rien n'est rangé ; une saisie en cours demande d'abord confirmation.
     let depart = '';
-    const etat = () => JSON.stringify([...racine.querySelectorAll('[data-k], [data-rv]')].map(e => (e.type === 'checkbox' ? e.checked : e.value))) +
+    const etat = () => JSON.stringify([...racine.querySelectorAll('[data-k]')].map(e => (e.type === 'checkbox' ? e.checked : e.value))) + (ravitos ? ravitos.etat() : '') +
       (gpx.fichier ? 'gpx:' + gpx.fichier.name : gpx.supprimer ? 'gpx:-' : '');
     // Confirmation du site (en-tete.js, mrtConfirmer), comme toutes les questions.
     async function annuler() {
@@ -455,11 +399,8 @@
     // ----- Tracé GPX (à venir comme courue) : choisi ici, rangé avec la course -----
     const gpx = { fichier: null, texte: null, supprimer: false };
     // Carte et profil (n° 86) : le tracé rangé, ou celui qu'on vient de choisir ; les ravitaillements suivent la saisie.
-    let surTrace = null, lieux = null;
-    const ravitosSaisis = () => {
-      const l = val('ravitaillements_km') ? parseKms(val('ravitaillements_km').value) : null;
-      return Number.isNaN(l) ? {} : { ravitaillements_km: l || [], ravitaillements_details: lieux ? lieux(l) : c.ravitaillements_details };
-    };
+    let surTrace = null, ravitos = null;
+    const ravitosSaisis = () => (ravitos ? ravitos.saisis() : {});
     function tracer() {
       const hote = $('.fc-trace');
       surTrace = null;
@@ -622,10 +563,9 @@
       val('dnf').addEventListener('change', dnf);
       dnf();
     }
-    // Lieu et services des ravitaillements (F58) ; cachés tant que la base n'a pas la colonne (évolution 070).
-    lieux = val('ravitaillements_km') && window.mrtLectureParcours && (!existe || 'ravitaillements_details' in c)
-      ? lieuxRavitos($('.fc-ravitos'), val('ravitaillements_km'), c.ravitaillements_details) : null;
-    if (val('ravitaillements_km')) val('ravitaillements_km').addEventListener('input', () => { if (surTrace) surTrace.ravitos(ravitosSaisis()); });
+    // Ravitaillements (F57) ; lieu et services cachés tant que la base n'a pas la colonne (évolution 070).
+    if (val('ravitaillements_km')) ravitos = window.mrtSaisieParcours.ravitaillements(val('ravitaillements_km'), { kms: c.ravitaillements_km, details: c.ravitaillements_details,
+      lieux: !existe || 'ravitaillements_details' in c, change: () => { if (surTrace) surTrace.ravitos(ravitosSaisis()); } });
     // Compteurs des textes limités (description, précisions).
     Object.keys(LONGUEURS).forEach(k => {
       const el = val(k);
@@ -704,11 +644,12 @@
             if (!msg) v += '-01';
           } else if (venir && v && v < today() && v !== c.date) msg = 'La date d\'une course à venir ne peut pas être dans le passé.';
           else if (!venir && v && v > today()) msg = 'La date d\'une course courue ne peut pas être dans le futur.';
-        } else if (genre === 'kms') {
-          v = parseKms(el.value);
-          const dist = parseNombre(val('distance').value);
-          if (Number.isNaN(v)) { msg = 'Indique les km séparés par des virgules.'; v = null; }
-          else if (v && v.some((x, i) => x <= 0 || (dist > 0 && x >= dist) || (i && x <= v[i - 1]))) { msg = 'Des km dans l\'ordre, entre le départ et l\'arrivée.'; v = null; }
+        } else if (genre === 'ravitaillements') {
+          const lu = ravitos.lire(parseNombre(val('distance').value));
+          msg = lu.message || '';
+          v = lu.champs ? lu.champs.ravitaillements_km : null;
+          // Nouvelle course sans lieu ni service : la colonne n'est pas envoyée (évolution 070).
+          if (lu.champs && lu.champs.ravitaillements_details !== undefined && (existe || lu.champs.ravitaillements_details)) out.ravitaillements_details = lu.champs.ravitaillements_details;
         } else if (genre === 'duree' || genre === 'allure') {
           v = genre === 'duree' ? parseDuree(el.value) : parseAllure(el.value);
           if (Number.isNaN(v)) msg = 'Durée illisible (' + AIDE[k] + ').';
@@ -723,7 +664,6 @@
         ok = erreur(k, msg) && ok;
         out[k] = v;
       }
-      if (lieux) { const l = lieux(out.ravitaillements_km); if (existe || l) out.ravitaillements_details = l; }
       if (venir && !out.ouverture_inscriptions) { out.ouverture_approx = false; out.ouverture_heure = null; } // sans date d'ouverture, ni mois seul ni heure
       if (venir && !out.inscrit) out.dossard = null; // un numéro de dossard suppose d'être inscrit
       if (!venir) {
