@@ -106,8 +106,8 @@ module.exports = {
       { ravitos: e.ravitos, strategie: e.strategie, bouton: e.bouton, msg: e.msg, proposition: e.proposition, parcours: e.parcours }, 'Trail des Gorges : ravitaillements, titre et ses actions, texte complet, Parcours ouvert'));
     const ordre = await p.evaluate(() => { const cl = el => [...el.children].map(x => x.className).filter(c => !/^tr-/.test(c));
       return [cl(document.querySelector('#parcours .pc-corps')), cl(document.querySelector('.pc-strategie')), cl(document.querySelector('.st-act'))]; });
-    pb.push(egal([['lp', 'pc-strategie'], ['pc-st-tete', 'pc-st-complet mrt-deroule', 'st-zone'], ['mrt-rond', 'mrt-btn']], ordre,
-      'Parcours : ravitaillements puis stratégie (titre, texte complet, zone de proposition) ; à droite du titre, le rond puis la pastille, plus de carte Mode course'));
+    pb.push(egal([['lp', 'pc-strategie'], ['pc-st-tete', 'pc-st-complet mrt-deroule', 'st-zone'], ['mrt-rond', 'mrt-rond', 'mrt-btn']], ordre,
+      'Parcours : ravitaillements puis stratégie (titre, texte complet, zone de proposition) ; à droite du titre, les ronds « Refaire » et crayon, puis la pastille, plus de carte Mode course'));
     // Ordinateur : les actions sur la ligne du titre, calées à droite.
     pb.push(egal([true, true], await p.evaluate(() => { const t = document.querySelector('.pc-st-tete'), a = document.querySelector('.st-act'), h = t.querySelector('.pc-sous-titre');
       const rt = t.getBoundingClientRect(), ra = a.getBoundingClientRect(), rh = h.getBoundingClientRect();
@@ -159,24 +159,18 @@ module.exports = {
       'Corrida de Noël sans format, sans stratégie : le titre et la pastille grisée à sa droite, message ; pas de ravitaillements'));
     await ctx.close();
 
-    // 4. Fiche d'édition : « Ravitaillements (km) » dans Parcours.
+    // 4. Fiche d'édition : un ravitaillement corrigé (détail de la saisie : lecture-parcours.js, « lieuxRavitaillements »).
     d = copie();
     ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(3), 1200, d, {}, PARIS));
     await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche');
     await ouvrirBloc(p, 'parcours');
-    const lib = await p.evaluate(() => { const c = document.getElementById('fc-ravitaillements_km'); return [c.closest('.fc-champ').querySelector('label').textContent.trim(), c.value, c.getAttribute('placeholder')]; });
-    pb.push(egal(['Ravitaillements (km)', '12, 25, 38', 'ex. 12, 25, 38'], lib, 'fiche : « Ravitaillements (km) », valeur et exemple'));
-    for (const [saisie, msg] of [['12, 50', 'Des km dans l\'ordre, entre le départ et l\'arrivée.'], ['25, 12', 'Des km dans l\'ordre, entre le départ et l\'arrivée.'], ['douze', 'Indique les km séparés par des virgules.']]) {
-      await p.fill('#fc-ravitaillements_km', saisie);
-      await p.click('.fc-plein'); await pause();
-      pb.push(egal(msg, await p.textContent('#fc-ravitaillements_km-err'), 'fiche : « ' + saisie + ' » refusé'));
-    }
-    await p.fill('#fc-ravitaillements_km', '10; 20,5, 30');
+    pb.push(egal(['12', '25', '38'], await p.evaluate(() => [...document.querySelectorAll('.sp-ligne [data-rv="km"]')].map(x => x.value)), 'fiche : une ligne par ravitaillement'));
+    await p.locator('.sp-ligne [data-rv="km"]').nth(1).fill('20,5');
     await p.click('.fc-plein');
     await p.waitForSelector('.fc-fiche', { state: 'detached' });
-    pb.push(egal([10, 20.5, 30], d.courses.find(c => c.id === id(3)).ravitaillements_km, 'fiche : « 10; 20,5, 30 » rangé'));
+    pb.push(egal([12, 20.5, 38], d.courses.find(c => c.id === id(3)).ravitaillements_km, 'fiche : « 20,5 » rangé'));
     await deplier(p); await p.waitForSelector('.lp-ravitos');
-    pb.push(egal('10 · 20,5 · 30 · 45', (await etat(p)).ravitos, 'page : les nouveaux ravitaillements'));
+    pb.push(egal('12 · 20,5 · 38 · 45', (await etat(p)).ravitos, 'page : les nouveaux ravitaillements'));
     pb.push(egal([], erreurs, 'fiche, ravitaillements, erreurs JavaScript'));
     await ctx.close();
 

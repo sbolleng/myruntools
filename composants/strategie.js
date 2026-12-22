@@ -138,20 +138,21 @@
     const zone = el.querySelector('.st-zone');
     if (!zone) return;
     const bouton = el.querySelector('[data-st="proposer"]'), msg = zone.querySelector('.st-msg'), cadre = zone.querySelector('.st-proposition');
+    const crayon = el.querySelector('[data-st="modifier"]') || {}; // pas d'écriture à la main pendant une proposition : l'une effacerait l'autre
     if (!bouton || bouton.disabled) return;
     let texte = null;
     bouton.addEventListener('click', async () => {
-      bouton.disabled = true;
+      bouton.disabled = crayon.disabled = true;
       msg.textContent = 'Proposition en cours…';
       const r = await proposer(c, ctx);
-      bouton.disabled = false;
+      bouton.disabled = crayon.disabled = false;
       msg.textContent = r.message || '';
       if (!r.texte) return;
       texte = r.texte;
       const esc = s => String(s).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
       cadre.querySelector('.st-texte').innerHTML = window.mrtTexteStrategie ? window.mrtTexteStrategie(texte) : '<p>' + esc(texte).replace(/\n/g, '<br>') + '</p>';
       cadre.hidden = false;
-      bouton.hidden = true;
+      bouton.hidden = crayon.hidden = true;
     });
     cadre.querySelector('[data-st="ok"]').addEventListener('click', async e => {
       const ok = e.currentTarget;
@@ -162,7 +163,7 @@
       c.strategie = texte;
       msg.textContent = '';
       cadre.hidden = true;
-      bouton.hidden = false;
+      bouton.hidden = crayon.hidden = false;
       if (apres) await apres();
     });
   }
@@ -178,9 +179,11 @@
   const manque = c => !(num(c.distance) > 0) || !c.format;
   const avecTexte = c => !!String(c.strategie || '').trim();
   const off = c => (manque(c) ? ' disabled' : '');
-  const actions = c => '<div class="st-act">' + (!avecTexte(c) ? '<button type="button" class="mrt-btn" data-st="proposer"' + off(c) + '>Proposer une stratégie</button>'
-    : '<button type="button" class="mrt-rond" data-st="proposer" aria-label="Refaire la stratégie avec l\'IA" title="Refaire la stratégie avec l\'IA"' + off(c) + '>' + window.mrtIcone.refaire + '</button>' +
-      '<button type="button" class="mrt-btn" data-st="mode-course">' + window.mrtIcone.chrono + 'Mode course</button>') + '</div>';
+  // Crayon (n° 92), sur la page à venir comme courue : la stratégie s'écrit sur place (saisie-parcours.js, branché par objectif.js).
+  const crayon = c => { const mot = avecTexte(c) ? 'Modifier la stratégie' : 'Écrire la stratégie'; return '<button type="button" class="mrt-rond" data-st="modifier" aria-label="' + mot + '" title="' + mot + '">' + window.mrtIcone.crayon + '</button>'; };
+  const actions = c => (c.etat !== 'a_venir' ? '<div class="st-act">' + crayon(c) + '</div>' : '<div class="st-act">' + (!avecTexte(c) ? crayon(c) + '<button type="button" class="mrt-btn" data-st="proposer"' + off(c) + '>Proposer une stratégie</button>'
+    : '<button type="button" class="mrt-rond" data-st="proposer" aria-label="Refaire la stratégie avec l\'IA" title="Refaire la stratégie avec l\'IA"' + off(c) + '>' + window.mrtIcone.refaire + '</button>' + crayon(c) +
+      '<button type="button" class="mrt-btn" data-st="mode-course">' + window.mrtIcone.chrono + 'Mode course</button>') + '</div>');
   function html(c) {
     return '<div class="st-zone"><p class="st-msg" aria-live="polite">' + (manque(c) ? MSG.manque : '') + '</p>' +
       '<div class="st-proposition" hidden><div class="st-texte"></div><p class="st-ok"><button type="button" class="mrt-btn" data-st="ok">OK</button></p></div></div>';

@@ -1,9 +1,9 @@
 // ===== Lecture du parcours d'une course (Objectif, § 3.4) =====
 // Dans Parcours, sous la carte et le profil : les points clés, puis le tableau des ravitaillements (n° 78 à 85). Toucher une ligne met son tronçon
 // en valeur sur la carte et le profil (mrtTrace.dessiner, montrer). Tout est calculé sur l'appareil, d'après le tracé, les km saisis, la stratégie et l'objectif.
-//   mrtLectureParcours.html(c)               le bloc, avant la lecture du tracé (distances seules), ou '' s'il n'a rien à montrer
-//   mrtLectureParcours.remplir(el, c, { trace, montrer, saisir })   le bloc complet, une fois le tracé lu ; saisir() ouvre la fiche sur les
-//                                            ravitaillements (absent en lecture seule)
+//   mrtLectureParcours.html(c, edition)      le bloc, avant la lecture du tracé (distances seules), ou '' s'il n'a rien à montrer
+//   mrtLectureParcours.remplir(el, c, { editer, trace, montrer, ravitos, zone })   le bloc branché ; d'abord sans tracé, puis avec, une fois lu ;
+//                                            editer : crayon et saisie sur place (saisie-parcours.js), absent en lecture seule
 //   mrtLectureParcours.pointsCles(c, trace)  les points clés, sans mise en page
 //   mrtLectureParcours.detail(c, km)         { nom, services } d'un ravitaillement, null si rien n'est saisi
 //   mrtLectureParcours.lignes(c, trace)      les lignes du tableau, sans mise en page (banc d'essai)
@@ -115,14 +115,16 @@
       '<li class="lp-ligne"' + touchable(x.de, x.a) + '><span class="lp-lieu">' + deux(x.nom, 'km ' + km1(x.de) + ' à ' + km1(x.a)) + '</span><span class="lp-n">' + deux(x.valeur, x.detail) + '</span></li>').join('') + '</ul></div>' : '';
   }
 
-  function tableau(c, t, actif) {
+  // Titre du tableau, et son crayon (n° 87) hors lecture seule.
+  const titre = editer => '<div class="lp-titre"><p class="pc-sous-titre">Ravitaillements</p>' + (editer ? '<button type="button" class="mrt-rond" data-lp="modifier" aria-label="Modifier les ravitaillements" title="Modifier les ravitaillements">' + window.mrtIcone.crayon + '</button>' : '') + '</div>';
+  function tableau(c, t, editer) {
     const l = lignes(c, t);
     if (!l.length) return '';
     const relief = l.some(x => x.dplus != null), temps = l.some(x => x.rang && x.passage); // l'arrivée seule n'apprend rien
     const colonnes = ' style="--lp-c:' + (1 + relief + temps) + '"';
     const corps = l.map(x => {
-      const touche = actif && x.trace, p = x.passage, est = p && p.estime ? '≈ ' : '', h = p && heure(c, p.s);
-      return '<li class="lp-ligne"' + (touche ? touchable(x.de, x.fin) : '') + '>' +
+      const p = x.passage, est = p && p.estime ? '≈ ' : '', h = p && heure(c, p.s);
+      return '<li class="lp-ligne"' + (x.trace ? touchable(x.de, x.fin) : '') + '>' +
         '<span class="lp-lieu">' + deux(esc(x.nom), x.services.join(' · ')) + '</span>' +
         '<span class="lp-n">' + deux(km1(x.km), '+' + km1(x.km - x.de) + ' km') + '</span>' +
         (relief ? '<span class="lp-n">' + (x.dplus == null ? deux('—') : deux(signe('+', x.dplus), signe('−', x.dmoins))) + '</span>' : '') +
@@ -133,15 +135,15 @@
     const notes = [];
     if (strat) notes.push('Passages de ta stratégie' + (estime ? ' ; ≈ : estimés entre deux selon ' + pa.mesure + '.' : '.'));
     else if (estime) notes.push('≈ : estimé d\'après ton objectif, réparti selon ' + pa.mesure + '.');
-    return '<div class="lp-bloc lp-ravitos' + (l.some(x => x.rang && detail(c, x.km)) ? ' is-nommes' : '') + '"' + colonnes + '><p class="pc-sous-titre">Ravitaillements</p>' +
+    return '<div class="lp-bloc lp-ravitos' + (l.some(x => x.rang && detail(c, x.km)) ? ' is-nommes' : '') + '"' + colonnes + '>' + titre(editer) +
       '<p class="lp-tete" aria-hidden="true"><span>Lieu</span><span>Km</span>' + (relief ? '<span>D+ / D−</span>' : '') + (temps ? '<span>Passage</span>' : '') + '</p>' +
       '<ul class="lp-liste">' + corps + '</ul>' + (notes.length ? '<p class="lp-note">' + notes.join(' ') + '</p>' : '') + '</div>';
   }
-  // Tracé sans ravitaillement, course à venir : une ligne et l'action pour les saisir.
-  const vide = (c, saisir) => (saisir && c.etat === 'a_venir' && !kmsDe(c).length
-    ? '<p class="lp-vide">Pas de ravitaillement saisi. <button type="button" class="mrt-lien" data-lp="saisir">Ajouter les ravitaillements</button></p>' : '');
+  // Course à venir sans ravitaillement : une ligne et l'action pour les saisir.
+  const vide = (c, editer) => (editer && c.etat === 'a_venir' && !kmsDe(c).length
+    ? '<p class="lp-vide">Pas de ravitaillement saisi. <button type="button" class="mrt-lien" data-lp="modifier">Ajouter les ravitaillements</button></p>' : '');
 
-  const html = c => { const h = tableau(c, null, false); return h || c.gpx ? '<div class="lp">' + h + '</div>' : ''; };
+  const html = (c, edition) => { const h = tableau(c, null, false); return h || c.gpx || edition ? '<div class="lp">' + h + '</div>' : ''; };
 
   // Le profil hors de l'écran (téléphone, bas du tableau) : la page remonte à la carte, sans quoi le geste ne montrerait rien.
   function amener(zone) {
@@ -152,23 +154,53 @@
 
   function remplir(el, c, p) {
     if (!el) return;
-    el.innerHTML = pointsHtml(c, p.trace) + (tableau(c, p.trace, true) || vide(c, p.saisir));
+    const E = window.mrtSaisieParcours;
+    el.__lp = Object.assign({ montrer() {}, ravitos() {} }, p);
+    // Saisie en cours : elle reste, le tracé qui vient d'être lu prend ses ravitaillements.
+    if (el.__lpSuivre) { el.__lpSuivre(); return; }
+    const dessiner = () => { const q = el.__lp; el.innerHTML = pointsHtml(c, q.trace) + (tableau(c, q.trace, !!(q.editer && E)) || vide(c, q.editer && E)); };
+    dessiner();
     if (el.__lpBranche) return;
     el.__lpBranche = true;
     // À la souris, le tronçon suit la ligne survolée ; un clic, un toucher ou Entrée le garde (et amène le profil à l'écran), un second le rend.
     let survolee = null;
-    const montrer = l => { if (l) p.montrer(Number(l.dataset.lpDe), Number(l.dataset.lpA)); else p.montrer(); };
+    const montrer = l => { if (l) el.__lp.montrer(Number(l.dataset.lpDe), Number(l.dataset.lpA)); else el.__lp.montrer(); };
     const gardee = () => el.querySelector('[data-lp-de][aria-pressed="true"]');
     const choisir = l => {
       const on = l.getAttribute('aria-pressed') !== 'true';
       el.querySelectorAll('[data-lp-de]').forEach(x => x.setAttribute('aria-pressed', x === l && on ? 'true' : 'false'));
       montrer(on ? l : survolee);
-      if (on && p.zone) amener(p.zone);
+      if (on && el.__lp.zone) amener(el.__lp.zone);
     };
     const survoler = l => { if (l !== survolee) { survolee = l; montrer(l || gardee()); } };
+    // Crayon (n° 87) ou « Ajouter les ravitaillements » (82) : la saisie prend la place du tableau ; la carte et le profil suivent la frappe.
+    const saisir = () => {
+      const place = el.querySelector('.lp-ravitos, .lp-vide'), hote = document.createElement('div');
+      let s = null;
+      hote.className = 'lp-bloc lp-saisie';
+      survolee = null;
+      el.querySelectorAll('[data-lp-de]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+      montrer(null);
+      place.replaceWith(hote);
+      el.__lpSuivre = () => { if (s) el.__lp.ravitos(s.saisis()); };
+      E.ouvrir(hote, {
+        titre: 'Ravitaillements', course: c,
+        corps: zone => {
+          s = E.ravitaillements(zone, { kms: c.ravitaillements_km, details: c.ravitaillements_details, lieux: 'ravitaillements_details' in c, premiere: true, change: () => el.__lpSuivre() });
+          return { lire: () => s.lire(distance(c, el.__lp.trace)), etat: s.etat };
+        },
+        fin: () => {
+          el.__lpSuivre = null;
+          dessiner();
+          el.__lp.ravitos({ ravitaillements_km: c.ravitaillements_km, ravitaillements_details: c.ravitaillements_details });
+          const b = el.querySelector('[data-lp="modifier"]');
+          if (b) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' }); }
+        }
+      });
+    };
     el.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') survoler(e.target.closest('[data-lp-de]')); });
     el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') survoler(null); });
-    el.addEventListener('click', e => { if (e.target.closest('[data-lp="saisir"]')) { p.saisir(); return; } const l = e.target.closest('[data-lp-de]'); if (l) choisir(l); });
+    el.addEventListener('click', e => { if (e.target.closest('[data-lp="modifier"]')) { saisir(); return; } const l = e.target.closest('[data-lp-de]'); if (l) choisir(l); });
     el.addEventListener('keydown', e => { const l = e.target.closest('[data-lp-de]'); if (l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choisir(l); } });
   }
 

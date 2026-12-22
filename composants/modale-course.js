@@ -52,17 +52,22 @@
       try { history.replaceState(null, '', origineUrl); } catch (e) { /* adresse inchangée */ }
     }
 
+    // Saisie ouverte sur la page (ravitaillements, stratégie : saisie-parcours.js) et modifiée : on demande avant de la quitter.
+    const enSaisie = () => !!(window.mrtSaisieParcours && window.mrtSaisieParcours.modifiee(el));
+    const libre = async () => !enSaisie() || window.mrtConfirmer(window.mrtAbandon);
+    async function quitter() { if (await libre()) fermer(); }
+
     function clavier(e) {
       // Un formulaire ou une fenêtre ouverts par-dessus gardent la touche Échap pour eux.
       if (e.key !== 'Escape' || document.querySelector('.cal-voile')) return;
-      if (saisie) saisie.annuler(); else fermer();
+      if (saisie) saisie.annuler(); else quitter();
     }
 
     // Édition : la fiche remplace la consultation dans la même feuille ; à la fin, retour à la consultation, relue
     // après un enregistrement (une course qui quitte la feuille de route ferme la feuille).
     async function editer(extra) {
       const c = ctx.courses.find(x => x.id === id);
-      if (!c || saisie) return;
+      if (!c || saisie || !(await libre())) return;
       const references = await window.mrtReferences();
       if (!ctx) return;
       const groupes = [...new Set(ctx.courses.filter(x => x.statut === 'option' && x.groupe_options).map(x => x.groupe_options))];
@@ -106,7 +111,7 @@
       if (voile) {
         // Déjà ouverte (précédente, suivante, autre candidate) : l'entrée d'historique est remplacée, pas ajoutée.
         if (ctx && o.toutOuvert != null) ctx.toutOuvert = !!o.toutOuvert;
-        if (ctx && i !== id) { if (poussee) historique('replaceState', i, ancre); afficher(i, ancre); }
+        if (ctx && i !== id) { if (!(await libre())) return; if (poussee) historique('replaceState', i, ancre); afficher(i, ancre); }
         else if (ctx && ancre === '#ouverture' && edition && !saisie) edition.modifier(i, { champ: 'ouverture_inscriptions' });
         return;
       }
@@ -122,13 +127,13 @@
       document.body.appendChild(voile);
       document.documentElement.classList.add('mc-ouvert');
       document.addEventListener('keydown', clavier);
-      voile.addEventListener('click', e => { if (e.target !== voile) return; if (saisie) saisie.annuler(); else fermer(); });
+      voile.addEventListener('click', e => { if (e.target !== voile) return; if (saisie) saisie.annuler(); else quitter(); });
       panneau.focus({ preventScroll: true });
       if (!o.direct && !o.deja) poussee = historique('pushState', i, ancre);
       else poussee = !!o.deja;
       const plan = await page.relirePlan();
       if (!voile) return; // fermée pendant la lecture
-      ctx = { courses: opts.courses(), seances: plan.seances, semaines: plan.semaines, lectureSeule: page.lectureSeule, modale: { fermer }, ordre: opts.ordre,
+      ctx = { courses: opts.courses(), seances: plan.seances, semaines: plan.semaines, lectureSeule: page.lectureSeule, modale: { fermer: quitter, libre }, ordre: opts.ordre,
         feminin: opts.feminin != null ? opts.feminin : feminin(), toutOuvert: !!o.toutOuvert };
       ctx.relire = async () => {
         const [courses, p] = await Promise.all([page.relire(), page.relirePlan()]);
@@ -169,6 +174,7 @@
       const etat = e.state;
       // En édition, le retour fait comme « Annuler » : la feuille reste, son entrée d'historique est remise.
       if (voile && saisie) { if (poussee) historique('pushState', id, ''); saisie.annuler(); return; }
+      if (voile && enSaisie()) { if (poussee) historique('pushState', id, ''); quitter(); return; }
       if (voile && !(etat && etat.mrtCourse)) { poussee = false; retirer(); }
       else if (voile && etat.mrtCourse !== id) afficher(etat.mrtCourse, '');
       else if (!voile && etat && etat.mrtCourse) ouvrir(etat.mrtCourse, '', { deja: true });
