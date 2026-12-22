@@ -5,6 +5,7 @@
 .lp-bloc + .lp-bloc { margin-top: 1rem; }
 .lp-titre { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.3rem; }
 .lp-titre .pc-sous-titre { margin-bottom: 0; }
+.lp-titre .mrt-patience { margin-right: auto; }
 .lp-tete, .lp-ligne { display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--lp-c, 3), 4.4rem); align-items: start; column-gap: 0.5rem; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border); }
 .lp-points .lp-ligne { grid-template-columns: minmax(0, 1fr) 8rem; }
 .lp-tete { margin: 0; padding-block: 0.2rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }

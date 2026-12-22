@@ -133,8 +133,10 @@
     $('[data-associer-ok]').addEventListener('click', async ev => {
       const hors = seances(ctx).find(x => x.id === choisi);
       if (!hors) return;
-      ev.currentTarget.disabled = true;
-      if (!await associer(plan, hors)) { $('.as-msg').textContent = 'Association impossible pour l\'instant.'; ev.currentTarget.disabled = false; return; }
+      const b = ev.currentTarget;
+      b.disabled = true;
+      $('.as-msg').innerHTML = window.mrtPatience('Association en cours…', 'ligne');
+      if (!await associer(plan, hors)) { $('.as-msg').textContent = 'Association impossible pour l\'instant.'; b.disabled = false; return; }
       fermer();
       if (ctx.actualiser) await ctx.actualiser();
     });
@@ -170,7 +172,12 @@
       zone.querySelector('[data-dissocier]').addEventListener('click', async e => {
         e.preventDefault(); e.stopPropagation();
         if (!(await window.mrtConfirmer({ texte: 'Dissocier cette séance ?', action: 'Dissocier' }))) return;
-        if (!await dissocier(s)) return void window.mrtConfirmer({ texte: 'Dissociation impossible pour l\'instant.', action: 'Fermer', seul: true });
+        const b = zone.querySelector('[data-dissocier]');
+        b.disabled = true;
+        b.insertAdjacentHTML('afterend', window.mrtPatience('Dissociation en cours…'));
+        const fait = await dissocier(s);
+        b.disabled = false; zone.querySelector('.mrt-patience').remove();
+        if (!fait) return void window.mrtConfirmer({ texte: 'Dissociation impossible pour l\'instant.', action: 'Fermer', seul: true });
         if (fermer) fermer();
         if (ctx.actualiser) await ctx.actualiser();
       });

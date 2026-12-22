@@ -200,7 +200,9 @@
   async function remplir(el, c, opts) {
     if (!el || !possible(c)) { if (el) el.remove(); return; }
     const fiche = !!(opts && opts.fiche), cleDessin = c.id + (fiche ? '|fiche' : '');
+    // Rien à montrer encore : l'attente, à droite du libellé « Météo » (fiche de la course), ou dans le cadre de la tuile (En un coup d'œil).
     if (derniers.has(cleDessin)) el.innerHTML = derniers.get(cleDessin);
+    else el.innerHTML = fiche ? window.mrtPatience('Chargement de la météo…') : '<div class="mt-tuile">' + window.mrtPatience('Chargement de la météo…', 'ligne') + '</div>';
     const h = heures(c), depart = { lat: Number(c.latitude), lon: Number(c.longitude), alt: null };
     el.dataset.course = c.id;
     const avecPrev = joursAvant(c.date) <= HORIZON;

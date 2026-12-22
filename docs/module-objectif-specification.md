@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.23 · 22 décembre 2026 · [Retour au sommaire](README.md) · Ravitaillements : arrêt, barrière horaire et marge, météo du passage, glucides et eau à prévoir (évolution 071).
+Version 1.24 · 22 décembre 2026 · [Retour au sommaire](README.md) · Attente commune (trois traits) pour la météo et après « OK » sur une stratégie proposée.
 
 ## 1. Rôle
 
@@ -200,7 +200,7 @@ Plan de page (option A, retenue le 31 oct. 2026 après essai de l'option B ; num
 | 95 | Arrêt | « arrêt 5 min » (saisie : « Arrêt 5 min », F66) | Sous l'heure de passage (81), Texte discret ; sous 900 px, sa ligne. Les heures estimées (« ≈ ») en tiennent compte ; l'objectif et les passages de la stratégie ne changent pas ; des arrêts plus longs que le temps restant : pas d'estimation |
 | 96 | Barrière | « 9 h 15 », « dim. 1 h 05 » le lendemain (F66) | Colonne Barrière de 80, Space Mono ; sous 900 px, une ligne sous les chiffres (absente si vide). Course à venir ; colonne absente si aucune n'est saisie |
 | 97 | Marge | « 40 min d'avance », « 10 min de retard » | Sous 96, Texte discret ; en retard : Alerte. Comptée à la sortie du ravitaillement, arrêt compris ; absente sans heure de passage |
-| 98 | Météo du passage | Ciel (icône), température, pluie en % | Sous le lieu (85), Texte discret. À partir de J-15, avec un tracé et une heure de départ ; à l'heure et à l'altitude du passage, arrivée comprise, en un seul appel (§ 5.4) ; un passage au-delà de la prévision n'en a pas ; service en panne : « Météo indisponible pour l'instant. » dans la note |
+| 98 | Météo du passage | Ciel (icône), température, pluie en % | Sous le lieu (85), Texte discret. À partir de J-15, avec un tracé et une heure de départ ; à l'heure et à l'altitude du passage, arrivée comprise, en un seul appel (§ 5.4) ; un passage au-delà de la prévision n'en a pas ; pendant l'appel, les trois traits de l'attente à droite du titre du tableau ; service en panne : « Météo indisponible pour l'instant. » dans la note |
 | 99 | À prévoir | « 75 g », « 750 ml » dessous (« 1,65 L » à partir d'un litre) | Dernière colonne de 80, Space Mono ; sous 900 px, une ligne. Glucides et eau depuis le ravitaillement précédent (ou le départ) : la durée du tronçon, sans les arrêts, par les repères (100), au plus proche 5 g et 50 ml. Repères saisis sans heure de passage : la note dit ce qui manque |
 | 100 | Repères par heure | « Glucides 50 g », « Eau 600 ml » (F67) | Saisie (87, F57), sous les lignes : deux petits champs ; dessous, en Texte discret, le repère du § 3.10 qui convient au format et au temps visé |
 | 101 | Barrière de l'arrivée | « Arrivée · Barrière 16:30 » (F66) | Même place que 100, au-dessus ; dans le tableau, comme 96 sur la ligne Arrivée |
@@ -830,6 +830,7 @@ Un seul composant, à deux places : la carte **Prochaine course** d'En un coup d
 - **Prévisions détaillées** : dans la fiche, un rond (nuage dessiné) à droite de la ligne principale ; sur la carte d'En un coup d'œil, la tuile entière ; ouvre la semaine de meteoblue au point du départ, dans un nouvel onglet.
 - **Mise en cache** : prévision gardée 15 minutes ; d'habitude, voir plus haut.
 - **Après la course** : plus de météo, ni sur En un coup d'œil ni sur la page de la course.
+- **Attente** ([design](design.md), § 1) : à la première lecture, les trois traits à droite du libellé « Météo » (fiche de la course) ; dans le cadre de la tuile, « Chargement de la météo… » et les traits (En un coup d'œil). Rien si la météo est déjà gardée.
 - **Erreur** : « Météo indisponible pour l'instant » (« D'habitude » reste s'il est déjà gardé).
 - **Site partagé** : affichée (rien de personnel).
 
@@ -1061,7 +1062,7 @@ Résultats attendus, remplir depuis la page de la course (§ 3.9) ; réponse de 
 - Page (1200 px) : le tableau des ravitaillements (12, 25, 38, puis l'arrivée à 45) au-dessus de la stratégie ; à droite du titre, sur sa ligne, les ronds « Refaire la stratégie avec l'IA » et « Modifier la stratégie », puis la pastille « Mode course » ; dessous, « Stratégie complète » (« Partir prudemment jusqu'au premier ravitaillement. »).
 - Contexte envoyé : un appel ; format Trail long, distance 45 km, D+ 2 100 m, objectif 06:30:00, départ 07:30, ravitaillements ; profil (FC max 182, points fragiles « genou ») ; un seul aliment, le favori « Gel coco » (1 pièce, 90 kcal, 22 g de glucides) ; ni « Trail des Gorges », ni « Mont-Clair », ni le nom du coureur.
 - Réponse simulée (le rond 74 touché) : les trois traits à droite de « Stratégie complète », sur la même ligne, sans phrase affichée (sans stratégie : à droite du titre) ; retirés à la réponse, puis l'encadré avec « Stratégie », « Boire et manger » et « OK » ; le rond masqué.
-- « OK » : la stratégie affichée est la proposition, rangée en base ; le cadre fermé, le bouton revenu.
+- « OK » : grisé, les trois traits de l'attente à sa gauche jusqu'à la page redessinée ; la stratégie affichée est la proposition, rangée en base ; le cadre fermé, le bouton revenu.
 - Réponse 403 `reserve` : « Réservé aux comptes pilotes pour l'instant. » ; 502 : « La proposition n'a pas abouti. Réessaie dans un moment. » ; stratégie inchangée.
 - Course courue : pas de bouton. Corrida de Noël, format effacé, sans stratégie : le titre « Stratégie de course » et, à sa droite, « Proposer une stratégie » grisé, « Indique d'abord la distance et le format de la course. », pas de ligne Ravitaillements.
 - Tronçons d'un tracé qui monte de 500 à 700 m en 2 km puis redescend : 4 tronçons, pente du premier 9,9 % (altitude lissée), une montée de 0 à 2 km et une descente de 2 à 4 km, de 198 m chacune.

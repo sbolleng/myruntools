@@ -1,6 +1,6 @@
 # Logistique d'une course · spécification fonctionnelle
 
-Version 0.14 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 2c : petite feuille d'un article ou d'un équipement, la croix en haut, « Enregistrer » en bas, question avant de fermer un changement ; « + Équipement ».
+Version 0.15 · 22 décembre 2026 · [Retour au sommaire](README.md) · Attente commune (trois traits) au bout du champ pendant la recherche d'une adresse.
 
 ## 1. Rôle
 
@@ -85,7 +85,7 @@ Carte dépliée (crayon) :
 | 25 | Notes complémentaires | Texte libre (le champ de la fiche) ; sur la page, en dernière rubrique. |
 | 26 | Menu d'itinéraires | Un toucher sur l'adresse : Google Maps, Waze et l'application de l'appareil (Plans sur iPhone et iPad, au choix sur Android, OpenStreetMap sur ordinateur). |
 | 27 | Carte (logement, transport) | Résumé : nom ou mode, lien ↗, état, prix, crayon ; logement : adresse, distance au départ, arrivée, départ ; transport : aller (et retour). Option : contour en tirets. |
-| 29–34, 38–40 | Champs | Logement : nom, lien, adresse (autocomplétion Photon, les plus proches du départ d'abord, avec la distance ; une adresse saisie à la main reçoit ses coordonnées à l'enregistrement), arrivée, départ, prix. Transport : aller, retour (aller-retour), prix, lien. Voiture : De, À et prix seulement. |
+| 29–34, 38–40 | Champs | Logement : nom, lien, adresse (autocomplétion Photon, les plus proches du départ d'abord, avec la distance ; les trois traits de l'attente au bout du champ quand la réponse tarde ; une adresse saisie à la main reçoit ses coordonnées à l'enregistrement), arrivée, départ, prix. Transport : aller, retour (aller-retour), prix, lien. Voiture : De, À et prix seulement. |
 | 35, 41 | Ajouter un logement, un transport | Bouton secondaire ; la nouvelle carte, dépliée, est en Option. |
 | 42 | Ajouter un article | Autocomplétion sur le catalogue ; « Ajouter « … » comme nouvel article » s'il n'existe pas. |
 | 61 | Ranger dans, Imposé | Au-dessus du champ d'ajout : pastilles En course, Avant-après, Autres (Autres par défaut) et case Imposé. Le choix vaut pour les articles ajoutés ensuite, tant qu'on ne le change pas ; un article du catalogue ajouté dans un autre groupe y est rangé (pour les autres courses aussi). |

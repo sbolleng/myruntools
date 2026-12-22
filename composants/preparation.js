@@ -1031,9 +1031,15 @@
         ['sensations', 'douleur', 'douleur_ou', 'commentaire'].forEach(k => { if (champs[k] == null && choisie[k] != null) delete champs[k]; }); // un retour déjà saisi sur la séance Strava la suit
         const jf = f.querySelector('[data-groupe="jour_fait"] [aria-pressed="true"]');
         if (jf && jf.dataset.val !== s.date) Object.assign(champs, { date: jf.dataset.val, date_prevue: datePrevue(s, jf.dataset.val) });
-        if (!await window.mrtAssociation.associer(s, choisie)) return void (m.textContent = 'Enregistrement impossible pour l\'instant.');
+        const valider = f.querySelector('[type="submit"]');
+        valider.disabled = true;
+        m.textContent = '';
+        // L'attente au-dessus du bouton touché : le message, en haut de la feuille, est hors de l'écran sur téléphone.
+        valider.insertAdjacentHTML('beforebegin', '<p class="cal-attente">' + window.mrtPatience('Association en cours…', 'ligne') + '</p>');
+        const libre = () => { valider.previousElementSibling.remove(); valider.disabled = false; };
+        if (!await window.mrtAssociation.associer(s, choisie)) { libre(); return void (m.textContent = 'Enregistrement impossible pour l\'instant.'); }
         const { error } = await window.mrtSupabase.from('seances').update(champs).eq('id', s.id);
-        if (error) { m.textContent = 'Enregistrement impossible pour l\'instant.'; console.warn(error); return; }
+        if (error) { libre(); m.textContent = 'Enregistrement impossible pour l\'instant.'; console.warn(error); return; }
         range = true;
         if (ctx.actualiser) await ctx.actualiser();
         const avecReel = Object.assign({}, s, Object.fromEntries(window.mrtAssociation.REALISE.map(k => [k, choisie[k] == null ? null : choisie[k]])), champs, { faite: true, realise_provenance: choisie.realise_provenance || 'export' });

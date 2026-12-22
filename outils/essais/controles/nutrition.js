@@ -441,6 +441,7 @@ module.exports = {
     pb.push(egal([0, true], [await p.locator('.nu-feuille .cal-seul-course:visible').count(), await p.locator('.nu-feuille .cal-intensite').isVisible()], 'natation : durée et intensité, ni distance ni D+'));
     await p.click('.nu-feuille button[type="submit"]');
     await ecrit(d, e => e.table === 'seances' && e.methode === 'POST');
+    for (let k = 0; k < 30 && await kcal(p) !== '2 537 kcal'; k++) await new Promise(f => setTimeout(f, 100)); // la page se redessine après l'écriture
     const sn = d.ecritures.filter(e => e.table === 'seances' && e.methode === 'POST').pop().corps;
     pb.push(egal([{ type: 'natation', libelle: 'Natation', duree_s: 3600, intensite: 'facile', faite: false }, '2 537 kcal'], [{ type: sn.type, libelle: sn.libelle, duree_s: sn.duree_s, intensite: sn.intensite, faite: sn.faite }, await kcal(p)], 'séance de natation : rangée dans le Calendrier, comptée dans le besoin (6 MET × 70 kg × 1 h)'));
     await ctx.close();

@@ -205,7 +205,12 @@
     if (!places.length || !meteoDe(c, t, l)) return;
     const depart = new Date(c.date + 'T' + String(c.heure).slice(0, 5) + ':00Z').getTime();
     const points = l.map(x => (x.trace && x.passage ? Object.assign(window.mrtTrace.lieu(t, x.fin), { quand: new Date(depart + x.passage.s * 1000).toISOString().slice(0, 13) }) : null));
+    // L'attente à droite du titre, une seule pour toutes les lignes.
+    const titreT = el.querySelector('.lp-ravitos .lp-titre .pc-sous-titre');
+    titreT.insertAdjacentHTML('afterend', window.mrtPatience('Chargement de la météo…'));
+    const traits = titreT.nextElementSibling;
     const r = await window.mrtMeteo.passages(points).catch(e => { console.warn(e); return null; });
+    traits.remove();
     if (!places[0].isConnected) return; // redessiné entre-temps
     places.forEach((p, i) => { if (r && r[i]) p.innerHTML = r[i]; else p.remove(); });
     if (!r) { const n = el.querySelector('.lp-ravitos .lp-note'); if (n) n.textContent = n.textContent.replace(METEO, 'Météo indisponible pour l\'instant.'); }

@@ -163,14 +163,17 @@
     cadre.querySelector('[data-st="ok"]').addEventListener('click', async e => {
       const ok = e.currentTarget;
       ok.disabled = true;
+      ok.insertAdjacentHTML('beforebegin', window.mrtPatience('Enregistrement de la stratégie…'));
+      const fini = () => { ok.previousElementSibling.remove(); ok.disabled = false; };
       const { error } = await sb().from('courses').update({ strategie: texte }).eq('id', c.id);
-      ok.disabled = false;
-      if (error) { console.warn(error); msg.textContent = 'Enregistrement impossible pour l\'instant.'; return; }
+      if (error) { fini(); console.warn(error); msg.textContent = 'Enregistrement impossible pour l\'instant.'; return; }
       c.strategie = texte;
       msg.textContent = '';
+      // La proposition reste, avec l'attente, jusqu'à la page redessinée.
+      if (apres) await apres();
+      fini();
       cadre.hidden = true;
       bouton.hidden = crayon.hidden = false;
-      if (apres) await apres();
     });
   }
 
