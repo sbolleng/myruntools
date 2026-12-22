@@ -2,7 +2,7 @@
 // Dans Parcours, sous la carte et le profil : les points clés, puis le tableau des ravitaillements (n° 78 à 85). Toucher une ligne met son tronçon
 // en valeur sur la carte et le profil (mrtTrace.dessiner, montrer). Tout est calculé sur l'appareil, d'après le tracé, les km saisis, la stratégie et l'objectif.
 //   mrtLectureParcours.html(c, edition)      le bloc, avant la lecture du tracé (distances seules), ou '' s'il n'a rien à montrer
-//   mrtLectureParcours.remplir(el, c, { editer, trace, montrer, ravitos, zone })   le bloc branché ; d'abord sans tracé, puis avec, une fois lu ;
+//   mrtLectureParcours.remplir(el, c, { editer, trace, montrer, ravitos, poser, zone })   le bloc branché ; d'abord sans tracé, puis avec, une fois lu ;
 //                                            editer : crayon et saisie sur place (saisie-parcours.js), absent en lecture seule
 //   mrtLectureParcours.pointsCles(c, trace)  les points clés, sans mise en page
 //   mrtLectureParcours.detail(c, km)         { nom, services } d'un ravitaillement, null si rien n'est saisi
@@ -155,9 +155,9 @@
   function remplir(el, c, p) {
     if (!el) return;
     const E = window.mrtSaisieParcours;
-    el.__lp = Object.assign({ montrer() {}, ravitos() {} }, p);
+    el.__lp = Object.assign({ montrer() {}, ravitos() {}, poser() { return false; } }, p);
     // Saisie en cours : elle reste, le tracé qui vient d'être lu prend ses ravitaillements.
-    if (el.__lpSuivre) { el.__lpSuivre(); return; }
+    if (el.__lpRelier) { el.__lpRelier(); return; }
     const dessiner = () => { const q = el.__lp; el.innerHTML = pointsHtml(c, q.trace) + (tableau(c, q.trace, !!(q.editer && E)) || vide(c, q.editer && E)); };
     dessiner();
     if (el.__lpBranche) return;
@@ -182,15 +182,18 @@
       el.querySelectorAll('[data-lp-de]').forEach(x => x.setAttribute('aria-pressed', 'false'));
       montrer(null);
       place.replaceWith(hote);
-      el.__lpSuivre = () => { if (s) el.__lp.ravitos(s.saisis()); };
+      const suivre = () => { if (s) el.__lp.ravitos(s.saisis()); };
+      el.__lpRelier = () => { suivre(); s.profil(el.__lp.poser(s.poser)); }; // le profil sert aussi à placer (n° 93)
       E.ouvrir(hote, {
         titre: 'Ravitaillements', course: c,
         corps: zone => {
-          s = E.ravitaillements(zone, { kms: c.ravitaillements_km, details: c.ravitaillements_details, lieux: 'ravitaillements_details' in c, premiere: true, change: () => el.__lpSuivre() });
+          s = E.ravitaillements(zone, { kms: c.ravitaillements_km, details: c.ravitaillements_details, lieux: 'ravitaillements_details' in c, premiere: true, change: suivre });
+          el.__lpRelier();
           return { lire: () => s.lire(distance(c, el.__lp.trace)), etat: s.etat };
         },
         fin: () => {
-          el.__lpSuivre = null;
+          el.__lpRelier = null;
+          el.__lp.poser(null);
           dessiner();
           el.__lp.ravitos({ ravitaillements_km: c.ravitaillements_km, ravitaillements_details: c.ravitaillements_details });
           const b = el.querySelector('[data-lp="modifier"]');

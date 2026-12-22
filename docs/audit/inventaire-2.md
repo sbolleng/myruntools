@@ -1,6 +1,6 @@
 # Audit d'ergonomie n° 2 : inventaire, décisions, lots
 
-22 décembre 2026 · [Retour au sommaire](../README.md) · [Consigne de l'audit](prompt-audit.md) · Rien n'est encore corrigé ; décisions au § 7, lots proposés au § 8.
+22 décembre 2026 · [Retour au sommaire](../README.md) · [Consigne de l'audit](prompt-audit.md) · Rien n'est encore corrigé ; décisions au § 7, lots au § 8.
 
 Trois questions pour chaque page : le coureur comprend-il **où il est**, **pourquoi on lui montre ça**, et **quoi faire ensuite** ?
 
@@ -185,7 +185,7 @@ Prises point par point. Elles l'emportent sur la colonne « Recommandation ».
 | C45 | 22 déc. 2026 | Sections repliées ; un lien venu d'une page ouvre la bonne section. |
 | C46 | 22 déc. 2026 | Une phrase sur ce que fait le site et « Créer un compte » en bouton secondaire ; texte à valider dans le plan de page. |
 
-## 8. Découpage en lots (étape 2, à valider)
+## 8. Découpage en lots (validé le 22 décembre 2026)
 
 D'abord ce qui induit en erreur, ensuite ce qui oriente, puis page par page. Chaque lot passe par un plan de page en texte, validé avant la construction.
 

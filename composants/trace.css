@@ -48,6 +48,9 @@
 .tr-trait { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid var(--text); opacity: 0.7; }
 .tr-bulle { position: absolute; top: 2px; white-space: nowrap; padding: 0.15rem 0.4rem; border-radius: 4px; background: var(--surface2); color: var(--text); border: 1px solid var(--border); font-family: 'Space Mono', monospace; font-size: var(--t-micro); }
 .tr-bulle b { font-weight: 700; }
+/* Pose d'un ravitaillement (n° 93) : le curseur « + » à la souris ; au doigt, « Ajouter » sous la lecture. */
+.tr-trace.is-pose { cursor: copy; }
+.tr-poser { display: block; width: 100%; margin: 0.25rem 0 0.15rem; pointer-events: auto; }
 .tr-montee { color: var(--accent); }
 .tr-descente { color: var(--muted); }
 /* Plein écran : la carte prend la place, le profil reste dessous. */

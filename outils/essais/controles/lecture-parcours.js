@@ -231,6 +231,58 @@ module.exports = {
     }
     return pb;
   },
+  // Poser un ravitaillement sur le profil (n° 93) : à la souris, un clic ; au doigt, viser puis « Ajouter » ; seulement quand une saisie est ouverte.
+  async poserProfil(nav, db0) {
+    const pb = [];
+    const kms = async p => (await rang(p)).map(x => x[0]), bulle = async p => simple(await p.evaluate(() => (document.querySelector('.tr-reperes').hidden ? '' : document.querySelector('.tr-bulle').textContent)));
+    const place = async (p, k) => { const z = p.locator('.tr-trace'); await z.evaluate(x => x.scrollIntoView({ block: 'center' })); const r = await z.boundingBox(); return [r.x + r.width * k / 20, r.y + r.height / 2]; };
+    // 1. Souris : la page, puis la fiche.
+    {
+      const { db, page, c } = jeu(db0, { ravitaillements_details: DETAILS });
+      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, 1200, db, {}, PARIS);
+      await lu(p);
+      await p.mouse.click(...await place(p, 9));
+      pb.push(egal([0, false], [await p.locator('.sp-ligne').count(), await p.evaluate(() => document.querySelector('.tr-trace').classList.contains('is-pose'))], 'en lecture : un clic sur le profil n\'ajoute rien'));
+      await p.click('[data-lp="modifier"]');
+      pb.push(egal(true, await p.isVisible('.sp-ou'), 'saisie ouverte : « ou directement sur le profil »'));
+      await p.mouse.click(...await place(p, 9));
+      pb.push(egal([['5', '9', '12'], 'Ajouté au km 9', ['5', '9', '12']], [await kms(p), await bulle(p), await p.evaluate(() => [...document.querySelectorAll('.tr-ravito i')].map(x => x.textContent))], 'clic au km 9 : une ligne à sa place, son repère, et c\'est dit'));
+      await p.mouse.click(...await place(p, 9));
+      pb.push(egal([3, 'Déjà un ravitaillement au km 9'], [(await kms(p)).length, await bulle(p)], 'second clic au même endroit : pas de doublon'));
+      const [x, y] = await place(p, 15); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 60, y); await p.mouse.up();
+      pb.push(egal(3, (await kms(p)).length, 'glisser à la souris n\'ajoute rien'));
+      const [x0, y0] = await place(p, 0); await p.mouse.click(x0 + 0.5, y0);
+      pb.push(egal([3, 'Entre le départ et l\'arrivée'], [(await kms(p)).length, await bulle(p)], 'au départ : refusé'));
+      // Une ligne vide sert d'abord ; la ligne où l'on écrit garde son curseur.
+      await p.click('[data-rv-act="ajouter"]'); await p.mouse.click(...await place(p, 16));
+      pb.push(egal(['5', '9', '12', '16'], await kms(p), 'ligne vide : remplie, pas une de plus'));
+      await p.click('.lp-saisie [type="submit"]'); await p.waitForSelector('.lp-saisie', { state: 'detached' });
+      pb.push(egal([[5, 9, 12, 16], false], [db.courses.find(v => v.id === c.id).ravitaillements_km, await p.evaluate(() => document.querySelector('.tr-trace').classList.contains('is-pose'))], 'rangé ; le profil redevient une lecture'));
+      await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche'); await p.locator('.fc-trace').scrollIntoViewIfNeeded(); await p.waitForSelector('.fc-trace .tr-trace');
+      await p.mouse.click(...await place(p, 7));
+      pb.push(egal([['5', '7', '9', '12', '16'], true], [await kms(p), await p.isVisible('.sp-ou')], 'fiche : le même geste'));
+      await p.evaluate(() => { document.querySelector('[data-fc="gpx-supprimer"]').click(); });
+      pb.push(egal(false, await p.isVisible('.sp-ou'), 'fiche, tracé supprimé : le profil n\'est plus proposé'));
+      pb.push(egal([], erreurs, 'poser à la souris, erreurs JavaScript'));
+      await ctx.close();
+    }
+    // 2. Doigt : toucher montre la lecture et « Ajouter » ; rien n'est posé avant.
+    {
+      const { db, page } = jeu(db0, { ravitaillements_details: DETAILS });
+      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, 390, db, {}, Object.assign({}, PARIS, { mobile: true }));
+      await lu(p); await p.tap('[data-lp="modifier"]');
+      await p.touchscreen.tap(...await place(p, 9)); await p.waitForSelector('.tr-poser');
+      const vise = /^km (\d+(?:,\d)?) · /.exec(await bulle(p));
+      pb.push(egal([2, true, true], [(await kms(p)).length, !!vise && Math.abs(Number(vise[1].replace(',', '.')) - 9) <= 0.2, await p.evaluate(() => { const b = document.querySelector('.tr-bulle').getBoundingClientRect(), z = document.querySelector('.tr-trace').getBoundingClientRect(); return b.left >= z.left - 1 && b.right <= z.right + 1 && document.documentElement.scrollWidth <= innerWidth; })], 'doigt : la lecture et « Ajouter », rien de posé ; la bulle ne dépasse pas'));
+      await p.waitForTimeout(400); await p.tap('.tr-poser');
+      pb.push(egal([['5', vise && vise[1], '12'], 'Ajouté au km ' + (vise && vise[1])], [await kms(p), await bulle(p)], 'doigt : « Ajouter » pose le km lu'));
+      await p.tap('[data-sp="annuler"]'); await p.touchscreen.tap(...await place(p, 15));
+      pb.push(egal(0, await p.locator('.tr-poser').count(), 'doigt, saisie fermée : la lecture seule'));
+      pb.push(egal([], erreurs, 'poser au doigt, erreurs JavaScript'));
+      await ctx.close();
+    }
+    return pb;
+  },
   // Carte et profil dans la fiche (n° 86) : tracé rangé, ravitaillements au fil de la saisie, tracé choisi puis supprimé.
   async carteFiche(nav, db0) {
     const pb = [];

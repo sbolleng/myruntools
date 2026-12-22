@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.17 · 22 décembre 2026 · [Retour au sommaire](README.md) · Ravitaillements : une ligne chacun, à la place du champ des km ; ravitaillements et stratégie se modifient aussi sur la page, au crayon.
+Version 1.18 · 22 décembre 2026 · [Retour au sommaire](README.md) · Un ravitaillement se pose aussi en touchant le profil, quand la saisie est ouverte.
 
 ## 1. Rôle
 
@@ -195,6 +195,7 @@ Plan de page (option A, retenue le 31 oct. 2026 après essai de l'option B ; num
 | 90 | Retirer | Croix, « Retirer ce ravitaillement » | À droite de la ligne, sans question : rien n'est rangé avant « Enregistrer » |
 | 91 | Annuler · Enregistrer | « Annuler », « Enregistrer » | Sur la page seulement, sous la saisie (ravitaillements ou stratégie) : rangé aussitôt, sans redessiner la carte ni fermer l'autre saisie ; dans la fiche, tout part avec son « Enregistrer » (F25). Quitter la page avec une saisie modifiée (croix, Échap, retour, crayon, autre course) : « Tes modifications ne sont pas enregistrées. » |
 | 92 | Crayon de la stratégie | Rond « Modifier la stratégie » ; sans stratégie, « Écrire la stratégie » | À droite du titre de 16, après « Refaire avec l'IA » (74), hors site partagé ; course courue : seulement si elle a une stratégie. Le texte s'écrit à sa place, dans un champ qui suit sa hauteur ; « ## » fait un titre, « - » une puce. Masqué tant qu'une proposition (54) est affichée ; rangée, la stratégie s'affiche dépliée et les heures de 81 la suivent |
+| 93 | Poser sur le profil | Souris : un clic au km voulu. Doigt : toucher ou glisser pour viser, puis « Ajouter » dans la bulle (49) | Quand la saisie (88) est ouverte, sur la page ou dans la fiche, avec un tracé qui a des altitudes ; sinon le profil se lit seulement. La ligne arrive à sa place, km rempli au dixième (une ligne vide sert d'abord), et s'allume un instant ; le curseur ne bouge pas ; la bulle dit « Ajouté au km 13,4 », ou « Déjà un ravitaillement au km 13,4 ». À côté de 89 : « ou directement sur le profil » |
 | 16 | Stratégie de course | Plan de course, allures, liaison avec la course suivante | Dans 25, sous le tableau des ravitaillements (80) ; sous-titre « Stratégie de course » en libellé ; absente si vide |
 | 24 | Préparation | Dans l'ordre : 15, puis la place de la course dans le plan et son avis ([Préparation](module-preparation-specification.md), § 5.4), puis le lien « Voir dans Mon plan → » (`preparation.html#courses`) ; plus de plan propre à la course (12 nov. 2026) | Repliée comme les autres ; course à venir avec une date seulement ; date approximative : place calculée au 1er du mois, mentionnée sous la ligne ; ancre `#preparation` (ouverte quand on arrive par elle) ; lien absent en lecture seule |
 | 15 | Pourquoi cette course | Pourquoi cette course figure dans le plan | En tête de 24, sous-titre « Pourquoi cette course » (le nom du champ de la fiche) en libellé ; absent si vide |
@@ -644,7 +645,7 @@ Retirés le 20 déc. 2026 : l'encadré du prochain passage (62), l'écart dans c
 | Place dans le plan | Statut, rôle, état, groupe d'options ([modèle de données](modele-donnees.md), § 4.1) | Rendu de l'étape |
 | Inscription | Inscrit, numéro, prix, ouverture des inscriptions | Ligne Inscription de la fiche (12), dépliable |
 | Préparation | Temps cible, rôle, enchaînement, stratégie, logistique | Cellules de l'étape |
-| Ravitaillements | Kilomètres des ravitaillements ; lieu et services (Eau, Solide) de chacun | Page (56, 78 à 92) ; les kilomètres seuls : stratégie proposée (§ 3.10) |
+| Ravitaillements | Kilomètres des ravitaillements ; lieu et services (Eau, Solide) de chacun | Page (56, 78 à 93) ; les kilomètres seuls : stratégie proposée (§ 3.10) |
 | Stratégie de course | Points de passage (distance, temps visé), objectifs chiffrés, lien des résultats en direct | Suivi en course |
 | Résultat | Temps réalisé | Comparaison à l'objectif ; plus tard, Palmarès |
 
@@ -867,7 +868,7 @@ Résultats attendus, page d'une course :
 - Trail des Gorges, fiche encadrée : en bandeau « 45 km » DISTANCE, « 2 100 m » D+, « 2 100 m » D−, « 06:30:00 » OBJECTIF et « Sous 6 h 45 dans tous les cas. » ; puis DATE dim. 7 mars 2027 · 7 h 30 ; DÉPART DANS `137 j` `22 h` `30 min` `00 s` ; INSCRIPTION ● Inscrit · n° 1287 ; ni Prix, ni Résultats en direct (pas le jour J). L'état du dossard n'est écrit qu'une fois sur la page.
 - Trail des Gorges : « À propos de la course » repliée dans le cadre de la fiche, sous un filet ; puis un seul cadre : Parcours (la stratégie ; au lot GPX, « Importer un GPX »), Préparation, qui s'ouvre sur Pourquoi cette course, « Régler les phases », puis le plan de 16 semaines (durée par défaut du format Trail long ; Calendrier, § 5) ; Logistique en dernier ; pas de bloc Liens.
 - Trail des Gorges avec un GPX (boucle fictive de 5,4 km, de 500 à 620 m) : Parcours replié à l'arrivée ; une fois déplié : la carte (tracé, départ, arrivée), le profil (620 m et 500 m à gauche, 0 km et 5,4 km dessous), « ↓ GPX » sous les distances du profil, puis la stratégie ; le bouton télécharge « Trail des Gorges.gpx ».
-- Lecture et saisie du parcours (78 à 92), course fictive de 20 km, tracé de 540 m D+ (300 m du km 2 au km 5, 240 m du km 12 au km 13,5), ravitaillements 5 et 12, départ 7 h 30, objectif 02:32:24 :
+- Lecture et saisie du parcours (78 à 93), course fictive de 20 km, tracé de 540 m D+ (300 m du km 2 au km 5, 240 m du km 12 au km 13,5), ravitaillements 5 et 12, départ 7 h 30, objectif 02:32:24 :
   - tableau : « N° 1 · 5 · +300 m · ≈ 8 h 18 (00:48:00) », « N° 2 · 12 · −100 m · ≈ 9 h (01:30:00) », « Arrivée · 20 · +240 m / −440 m · 10 h 02 (02:32:24) » ; note « ≈ : estimé d'après ton objectif, réparti selon le km-effort. » ;
   - stratégie avec « Passage visé : 0:50:00 » au km 5 : « 8 h 20 », sans « ≈ » ; Finisher sans stratégie : pas de colonne Passage ; départ à 23 h : « ≈ lun. 0 h 30 » au km 12 ;
   - ligne N° 2 survolée : km 5 à 12 en valeur sur la carte et le profil ; souris partie : tout le parcours ; cliquée ou touchée : le tronçon reste, le profil est à l'écran ; retouchée : tout le parcours ;
@@ -877,6 +878,7 @@ Résultats attendus, page d'une course :
   - sans ravitaillement : « Pas de ravitaillement saisi. Ajouter les ravitaillements » ouvre la saisie, une ligne vide et le curseur sur le km ; sans tracé : lignes sans D+, qui ne se touchent pas ;
   - lieu et services : « Eau · Solide » sous le lieu ; fiche : km 12 corrigé en 13, ses services suivent ; ligne ajoutée à 9,5 : en dernier tant qu'on l'écrit, puis entre 5 et 13 ; « douze », 0, 20, un second 5, un service sans km : refusés, le km signalé, rien de rangé ; lignes retirées : rangé vide ; base sans la colonne : les km seuls, la course s'enregistre ;
   - page, crayon des ravitaillements : les lignes à la place du tableau ; km changé : la carte et le profil suivent ; « Annuler » : tout revient, rien de rangé ; « Enregistrer » ou Entrée : rangé dans l'ordre, tableau à jour, même carte ;
+  - profil, saisie ouverte : clic au km 9 : une ligne 9 entre 5 et 12, son repère, « Ajouté au km 9 » ; second clic : pas de doublon ; au départ ou en glissant à la souris : rien ; au doigt : la lecture et « Ajouter », rien de posé avant ; en lecture, le clic n'ajoute rien ;
   - page, crayon de la stratégie : son texte, sans les autres actions ; rangée, elle s'affiche dépliée, les heures suivent, la saisie des ravitaillements restée ouverte est intacte ; vidée : « Proposer une stratégie » et « Écrire la stratégie » ; Échap ou le crayon du haut avec un texte modifié : question, « Continuer la saisie » le garde.
 - Même tracé : lignes d'altitude à 550 et 600 m (légende « 1 trait = 50 m »). Survol à 500 m du départ : « km 0,5 · 536 m · +7 % » et un repère sur la carte ; la souris sort : tout disparaît. Bouton plein écran : la carte s'agrandit, le bouton devient « Quitter le plein écran » ; Échap : retour à la page, la page de la course reste ouverte.
 - Importer la boucle fictive (5,4 km, 500 → 620 → 500 m) sur une course de 10 km : distance 5,4 km, D+ 120 m, D− 120 m, sur la page comme dans la fiche d'édition (où D+ corrigé à 125 puis « Enregistrer » garde 125). Altitudes 100, 102, 100, 101, 110, 108, 111, 105 : D+ 11 m, D− 6 m (le bruit de 3 m ou moins ne compte pas).

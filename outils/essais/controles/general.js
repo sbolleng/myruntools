@@ -890,9 +890,9 @@ module.exports = {
     await p.waitForTimeout(800);
     const v = await lire(p);
     pb.push(egal(true, /mentions-legales\.html$/.test(p.url()), 'mentions, visiteur : la page reste ouverte'));
-    pb.push(egal({ titre: 'Mentions légales', rubriques: ['Éditeur', 'Directeur de la publication', 'Contact', 'Hébergement du site', 'Hébergement des données', 'Propriété intellectuelle', 'Crédits', 'Données personnelles'],
-      contact: ['contact@myruntools.fr', 'mailto:contact@myruntools.fr'], enClair: false, robots: 'noindex', retour: 'connexion.html', entete: 0, pied: 'Mentions légales · Confidentialité', lienPied: 1, large: false },
-      v, 'mentions, visiteur : rubriques M2 à M9, contact assemblé par le script, noindex, retour vers la connexion, sans en-tête'));
+    pb.push(egal({ titre: 'Mentions légales', rubriques: ['Version bêta', 'Éditeur', 'Directeur de la publication', 'Contact', 'Hébergement du site', 'Hébergement des données', 'Propriété intellectuelle', 'Crédits', 'Données personnelles'],
+      contact: ['contact@myruntools.fr', 'mailto:contact@myruntools.fr'], enClair: false, robots: 'noindex', retour: 'connexion.html', entete: 0, pied: 'Version bêta · Donner mon avis · Mentions légales · Confidentialité', lienPied: 2, large: false },
+      v, 'mentions, visiteur : rubriques Version bêta et M2 à M9, contact assemblé par le script, noindex, retour vers la connexion, sans en-tête'));
     pb.push(egal([], erreurs, 'mentions : aucune erreur'));
     await ctx.close();
     // Téléphone : rien ne déborde.
@@ -914,15 +914,26 @@ module.exports = {
       ({ p, ctx } = await contexte(!/connexion|creer-compte|mot-de-passe|confidentialite/.test(page)));
       await p.goto(RACINE + page);
       await p.waitForSelector('.mrt-pied', { timeout: 4000 }).catch(() => {});
-      vus.push([page, await p.evaluate(() => [document.querySelectorAll('.mrt-pied').length, [...document.querySelectorAll('.mrt-pied a')].map(a => a.href).join(' ')])]);
+      vus.push([page, await p.evaluate(() => [document.querySelectorAll('.mrt-pied').length, [...document.querySelectorAll('.mrt-pied a')].map(a => (a.hasAttribute('data-avis') ? 'avis' : a.href)).join(' ')])]);
       await ctx.close();
     }
-    pb.push(egal(pages.map(f => [f, [1, RACINE + 'mentions-legales.html ' + RACINE + 'confidentialite.html']]), vus, 'pied de page « Mentions légales · Confidentialité » sur chaque page'));
+    pb.push(egal(pages.map(f => [f, [1, RACINE + 'mentions-legales.html#beta avis ' + RACINE + 'mentions-legales.html ' + RACINE + 'confidentialite.html']]), vus, 'pied de page « Version bêta · Donner mon avis · Mentions légales · Confidentialité » sur chaque page'));
+    // Version bêta (§ 11 quater) : la ligne des deux pages publiques mène à la rubrique ; « Donner mon avis » prépare l'e-mail, l'adresse absente avant le toucher ; pied sur deux lignes au téléphone.
+    ({ p, ctx } = await contexte(false, 390));
+    for (const page of ['connexion.html', 'creer-compte.html']) {
+      await p.goto(RACINE + page); await p.waitForSelector('.mrt-pied');
+      pb.push(egal(['Version bêta · En savoir plus', 'mentions-legales.html#beta', true], await p.evaluate(() => { const l = document.querySelectorAll('.mrt-pied-l');
+        return [document.querySelector('.beta').textContent, document.querySelector('.beta a').getAttribute('href'), l[1].getBoundingClientRect().top >= l[0].getBoundingClientRect().bottom]; }), page + ' : ligne « Version bêta », pied sur deux lignes'));
+    }
+    await p.click('.beta a'); await p.waitForSelector('#beta');
+    const avis = await p.evaluate(() => { const a = document.querySelector('.mrt-pied [data-avis]'), avant = a.getAttribute('href'); addEventListener('click', e => e.preventDefault()); a.click(); return [avant, decodeURIComponent(a.href)]; });
+    pb.push(egal(['#', true, true, true], [avis[0], avis[1].startsWith('mailto:contact@myruntools.fr?subject=Mon avis sur MyRunTools'), avis[1].includes('Page : mentions-legales.html'), avis[1].includes('Version du site : ')], 'Donner mon avis : e-mail préparé, page et version notées'));
+    await ctx.close();
     // Confidentialité (§ 11 ter) : page publique, rubriques P2 à P10, contact assemblé par le script, prestataires, retour ; lien depuis les mentions.
     ({ p, ctx } = await contexte(false));
     await p.goto(RACINE + 'confidentialite.html'); await p.waitForSelector('.mrt-pied');
     pb.push(egal({ titre: 'Confidentialité', rubriques: ['En bref', 'Responsable', 'Données recueillies', 'Pourquoi', 'Qui y accède', 'Prestataires', 'Durée de conservation', 'Tes droits', 'Sur ton appareil'],
-      contact: 'contact@myruntools.fr', enClair: false, prestataires: 7, pied: 'Mentions légales · Confidentialité', retour: 'connexion.html', entete: 0 },
+      contact: 'contact@myruntools.fr', enClair: false, prestataires: 7, pied: 'Version bêta · Donner mon avis · Mentions légales · Confidentialité', retour: 'connexion.html', entete: 0 },
       await p.evaluate(() => ({ titre: document.querySelector('h1').textContent, rubriques: [...document.querySelectorAll('.mrt-section-titre')].map(h => h.textContent),
         contact: document.querySelector('.contact').textContent, enClair: document.documentElement.outerHTML.split('<script')[0].includes('contact@myruntools.fr'),
         prestataires: document.querySelectorAll('#p7 tbody tr').length, pied: document.querySelector('.mrt-pied').textContent, retour: document.getElementById('p12').getAttribute('href'),

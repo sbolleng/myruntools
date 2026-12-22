@@ -1,9 +1,10 @@
-// ===== Saisie du parcours d'une course (Objectif, § 3.4, n° 87 à 92 ; § 3.10, F57) =====
+// ===== Saisie du parcours d'une course (Objectif, § 3.4, n° 87 à 93 ; § 3.10, F57) =====
 // Les ravitaillements, une ligne chacun (km, lieu, Eau, Solide), dans la fiche comme sur la page ; sur la page, un crayon ouvre la saisie sur place
 // (ravitaillements, stratégie), avec « Annuler · Enregistrer », rangée aussitôt.
 //   mrtSaisieParcours.ravitaillements(zone, { kms, details, lieux, premiere, change })   les lignes dans zone ; lieux : false sans la colonne
-//        (évolution 070) ; premiere : une ligne vide d'emblée ; change() à chaque frappe. Rend { lire(distance), saisis(), etat() } :
-//        lire → { message } ou { champs } à ranger ; saisis → ce qui est déjà lisible (repères de la carte) ; etat → pour savoir si on a modifié
+//        (évolution 070) ; premiere : une ligne vide d'emblée ; change() à chaque frappe. Rend { lire(distance), saisis(), etat(), poser(km), profil(oui) } :
+//        lire → { message } ou { champs } à ranger ; saisis → ce qui est déjà lisible (repères de la carte) ; etat → pour savoir si on a modifié ;
+//        poser → un ravitaillement au km touché sur le profil (n° 93), rend le mot à montrer ; profil → dire que le profil sert aussi
 //   mrtSaisieParcours.texte(zone, valeur)      la stratégie, en texte libre ; rend { lire(), etat() }
 //   mrtSaisieParcours.ouvrir(hote, { titre, course, corps(zone), fin(range) })   la saisie à la place de hote ; corps rend { lire, etat } ;
 //        « Enregistrer » range les champs dans la course (base et objet) ; fin(true) une fois rangé, fin(false) à « Annuler »
@@ -25,8 +26,8 @@
       '<button type="button" class="mrt-rond is-petit is-fermer" data-rv-act="retirer" aria-label="Retirer ce ravitaillement" title="Retirer ce ravitaillement">' + window.mrtIcone.fermer + '</button></li>';
     const depart = (Array.isArray(o.kms) ? o.kms : []).map(Number).filter(k => k > 0).map(k => Object.assign({ km: k }, details.find(x => x && Math.abs(Number(x.km) - k) < 0.05), { km: k }));
     zone.innerHTML = '<ul class="sp-lignes' + (avecLieux ? '' : ' is-km') + '">' + depart.map(ligne).join('') + (!depart.length && o.premiere ? ligne() : '') + '</ul>' +
-      '<button type="button" class="mrt-btn sp-ajouter" data-rv-act="ajouter">Ajouter un ravitaillement</button>';
-    const liste = zone.firstChild, ajouter = zone.querySelector('.sp-ajouter');
+      '<p class="sp-ajout"><button type="button" class="mrt-btn" data-rv-act="ajouter">Ajouter un ravitaillement</button><span class="sp-ou" hidden>ou directement sur le profil</span></p>';
+    const liste = zone.firstChild, ajouter = zone.querySelector('[data-rv-act="ajouter"]');
     const champ = (l, k) => l.querySelector('[data-rv="' + k + '"]');
     const lire1 = l => { const d = { brut: champ(l, 'km').value.trim(), nom: avecLieux ? champ(l, 'nom').value.trim() : '' }; services.forEach(([cle]) => { d[cle] = champ(l, cle).checked; });
       return Object.assign(d, { km: lireKm(d.brut), rempli: !!d.nom || services.some(([cle]) => d[cle]) }); };
@@ -43,7 +44,7 @@
 
     function maj() {
       lignes().forEach(l => { const k = lireKm(champ(l, 'km').value); l.setAttribute('aria-label', 'Ravitaillement' + (k == null ? '' : ', km ' + fmt(k))); });
-      ajouter.hidden = liste.children.length >= MAX;
+      ajouter.parentNode.hidden = liste.children.length >= MAX;
       if (o.change) o.change();
     }
     // Les lignes se rangent par km, les lignes sans km en dernier ; la ligne où l'on écrit ne quitte pas la page (elle garde le curseur).
@@ -106,6 +107,23 @@
         });
         return message ? { message } : { champs: champs(bons.sort(parKm)) };
       },
+      // La ligne vide, s'il y en a une, sert d'abord. Le curseur ne bouge pas : on peut en poser plusieurs de suite.
+      poser(k) {
+        if (lignes().some(l => lireKm(champ(l, 'km').value) === k)) return 'Déjà un ravitaillement au km ' + fmt(k);
+        let l = lignes().find(x => { const d = lire1(x); return !d.brut && !d.rempli; });
+        if (!l) {
+          if (liste.children.length >= MAX) return MAX + ' ravitaillements au plus';
+          liste.insertAdjacentHTML('beforeend', ligne());
+          l = liste.lastElementChild;
+        }
+        champ(l, 'km').value = fmt(k);
+        champ(l, 'km').removeAttribute('aria-invalid');
+        ranger();
+        l.classList.add('is-neuve');
+        maj();
+        return 'Ajouté au km ' + fmt(k);
+      },
+      profil(oui) { zone.querySelector('.sp-ou').hidden = !oui; },
       saisis() {
         const vus = new Set();
         return champs(lignes().map(lire1).filter(d => d.km > 0 && !vus.has(d.km) && vus.add(d.km)).sort(parKm));

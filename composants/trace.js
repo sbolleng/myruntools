@@ -12,7 +12,8 @@
 //   mrtTrace.telecharger(course)      télécharge le fichier (nom : celui de la course)
 //   mrtTrace.dessiner(el, course, pret, options)  carte (Leaflet, fond OpenTopoMap) et profil dans el ; une seule fois par élément ; pret({ trace, montrer })
 //                                     dès que le tracé est lu : montrer(a, b) met en valeur le tronçon du km a au km b (carte et profil), montrer() montre tout ;
-//                                     ravitos({ ravitaillements_km, ravitaillements_details }) les replace ; options : { texte } un tracé pas encore rangé, { telecharger: false } sans « GPX »
+//                                     ravitos({ ravitaillements_km, ravitaillements_details }) les replace ; poser(fn) : le profil sert à placer (n° 93),
+//                                     fn(km) rend le mot à montrer, poser(null) arrête ; rend false sans profil ; options : { texte } un tracé pas encore rangé, { telecharger: false } sans « GPX »
 //   mrtTrace.chiffres(trace)          → { distance, dplus, dmoins } : km (une décimale), D+ et D− en m (variations de plus de 3 m)
 //   mrtTrace.entre(trace, a, b)       → { dplus, dmoins } en m du km a au km b (mêmes règles ; la somme des tronçons fait le total), null sans altitudes
 //   mrtTrace.raide(trace)             → { de, a, pente } : les 500 m qui montent le plus (altitude lissée, pente moyenne en %), null sans altitudes
@@ -333,27 +334,46 @@
 
   // Survol (souris) ou glissement du doigt sur le profil : trait vertical, bulle « km · altitude · pente »,
   // repère sur la carte (n° 50, via marque(lat, lon) ou marque(null)).
+  // Pose d'un ravitaillement (n° 93), tant qu'une saisie est ouverte : un clic de souris au km lu ; au doigt, on vise d'abord,
+  // puis « Ajouter » apparaît dans la bulle. Rend la fonction qui règle la pose, null sans profil.
   function survol(el, t, marque) {
     const zone = el.querySelector('.tr-trace');
-    if (!zone) return;
+    if (!zone) return null;
     const rep = zone.querySelector('.tr-reperes'), trait = rep.querySelector('.tr-trait'), bulle = rep.querySelector('.tr-bulle');
-    const cacher = () => { rep.hidden = true; marque(null); };
+    let lu = null, poser = null, appui = null, offert = 0;
+    const cacher = () => { rep.hidden = true; lu = null; marque(null); };
+    const caler = () => { const l = zone.getBoundingClientRect().width, w = bulle.offsetWidth; bulle.style.left = Math.min(Math.max(lu.f * l - w / 2, 0), Math.max(0, l - w)) + 'px'; };
     const montrer = e => {
       const r = zone.getBoundingClientRect();
-      if (!r.width) return;
+      if (!r.width || e.target.closest('.tr-poser')) return;
       const f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), km = f * t.km, m = pente(t, km);
       rep.hidden = false;
       trait.style.left = (f * 100) + '%';
       bulle.innerHTML = 'km ' + nombre(km) + ' · ' + Math.round(m.alt) + ' m · <b class="' + (m.pente < -0.5 ? 'tr-descente' : 'tr-montee') + '">' + fmtPente(m.pente) + '</b>';
-      const w = bulle.offsetWidth;
-      bulle.style.left = Math.min(Math.max(f * r.width - w / 2, 0), Math.max(0, r.width - w)) + 'px';
+      lu = { f, km: Math.round(km * 10) / 10 };
+      caler();
       marque(position(t, km));
     };
+    zone.addEventListener('pointerdown', e => { appui = { x: e.clientX, souris: e.pointerType === 'mouse' }; });
+    zone.addEventListener('pointerup', e => {
+      if (!poser || !lu || e.pointerType === 'mouse' || e.target.closest('.tr-poser')) return;
+      if (!bulle.querySelector('.tr-poser')) bulle.insertAdjacentHTML('beforeend', '<button type="button" class="mrt-btn tr-poser" aria-label="Ajouter un ravitaillement au km ' + nombre(lu.km) + '">Ajouter</button>');
+      offert = e.timeStamp;
+      caler();
+    });
+    zone.addEventListener('click', e => {
+      if (!poser || !lu) return;
+      // Le bouton vient de paraître sous le doigt qui se lève : ce clic-là n'est pas pour lui. À la souris, glisser n'est pas cliquer.
+      if (e.target.closest('.tr-poser') ? e.timeStamp - offert < 350 : !appui || !appui.souris || Math.abs(e.clientX - appui.x) > 4) return;
+      bulle.textContent = lu.km > 0 && lu.km < t.km ? poser(lu.km) : 'Entre le départ et l\'arrivée';
+      caler();
+    });
     zone.addEventListener('pointermove', montrer);
     zone.addEventListener('pointerdown', montrer);
     zone.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') cacher(); });
     // Au doigt, la lecture reste affichée jusqu'au prochain toucher ailleurs.
     document.addEventListener('pointerdown', e => { if (!zone.contains(e.target)) cacher(); });
+    return fn => { poser = fn; zone.classList.toggle('is-pose', !!fn); if (!fn) cacher(); };
   }
 
   async function dessiner(el, c, pret, o = {}) {
@@ -367,7 +387,8 @@
     el.innerHTML = '<div class="tr-carte" role="img" aria-label="Carte du tracé"></div>' + (profil(t, bouton, c.ravitaillements_km) || bouton);
     if (o.telecharger !== false) el.querySelector('.tr-telecharger').addEventListener('click', () => telecharger(c));
     let reperage = null;
-    survol(el, t, p => { if (reperage) reperage(p); });
+    const pose = survol(el, t, p => { if (reperage) reperage(p); });
+    const poser = fn => { if (pose) pose(fn); return !!pose; };
     // Tronçon mis en valeur (n° 79) : le reste du profil est voilé, le reste du tracé pâlit sur la carte (dès qu'elle est là).
     let tronc = null, surCarte = null;
     const montrer = (a, b) => {
@@ -388,7 +409,7 @@
       if (premier) premier.insertAdjacentHTML('beforebegin', traitsRavitos(c.ravitaillements_km, t));
       if (surRavitos) surRavitos();
     };
-    if (pret) pret({ trace: t, montrer, ravitos });
+    if (pret) pret({ trace: t, montrer, ravitos, poser });
     let L;
     try { L = await leaflet(); } catch (e) { el.querySelector('.tr-carte').innerHTML = '<p class="tr-attente">Carte indisponible pour l\'instant.</p>'; return; }
     const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ffb700';

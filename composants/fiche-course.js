@@ -404,11 +404,12 @@
     function tracer() {
       const hote = $('.fc-trace');
       surTrace = null;
+      if (ravitos) ravitos.profil(false);
       hote.innerHTML = '';
       hote.hidden = !(gpx.texte || (c.gpx && !gpx.supprimer));
       if (hote.hidden) return;
       const zone = hote.appendChild(Object.assign(document.createElement('div'), { className: 'tr-zone' }));
-      window.mrtTrace.dessiner(zone, Object.assign({}, c, ravitosSaisis()), lu => { if (zone.isConnected) { surTrace = lu; lu.ravitos(ravitosSaisis()); } }, { texte: gpx.texte, telecharger: false });
+      window.mrtTrace.dessiner(zone, Object.assign({}, c, ravitosSaisis()), lu => { if (zone.isConnected) { surTrace = lu; lu.ravitos(ravitosSaisis()); if (ravitos) ravitos.profil(lu.poser(ravitos.poser)); } }, { texte: gpx.texte, telecharger: false });
     }
     const gpxZone = $('.fc-gpx');
     // Le tracé rangé n'est lu que quand sa place arrive à l'écran (le bloc Parcours est souvent replié).

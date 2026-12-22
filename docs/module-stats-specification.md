@@ -1,6 +1,6 @@
 # Mes stats · spécification fonctionnelle
 
-Version 0.15 · 20 décembre 2026 · [Retour au sommaire](README.md) · L'import garde tous les sports (types de Strava), hors des chiffres de la page ; association dans le même groupe.
+Version 0.16 · 22 décembre 2026 · [Retour au sommaire](README.md) · Temps estimés tirés de tous les efforts des 6 derniers mois (courbe vitesse-durée), avec VMA et seuil estimés et leur évolution ; page réorganisée, meilleurs tronçons dans la feuille du calcul.
 
 ## 1. Rôle
 
@@ -25,43 +25,88 @@ Le renforcement n'entre pas dans les stats (pour l'instant). Aucun texte de la p
 ├───────────────────────────────────────────────────────────┤
 │ (3) ANALYSE · au 21 nov. 2026                              │
 │     Texte de l'IA, 1 500 caractères au plus                │
+├───────────────────────────────────────────────────────────┤
+│ (19) TEMPS ESTIMÉS · au 20 oct. 2026                       │
+│ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐         │
+│ │ VMA          │ │ SEUIL        │ │ 5 KM         │         │
+│ │ 13,5 km/h    │ │ 11,9 km/h    │ │ 00:23:59     │ (20)    │
+│ │ 4:26/km      │ │ 5:03/km      │ │ 4:48/km      │         │
+│ │ +1,2 km/h    │ │ +1,0 km/h    │ │ −2:24        │ (21)    │
+│ └──────────────┘ └──────────────┘ └──────────────┘         │
+│ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐         │
+│ │ 10 KM        │ │ SEMI         │ │ MARATHON     │         │
+│ └──────────────┘ └──────────────┘ └──────────────┘         │
+│ (22) D'après ton 10 km du 15 oct. 2026 (00:50:00), le      │
+│      meilleur de tes 6 derniers mois. Évolution depuis le  │
+│      30 sept.                                              │
+│ (23) Voir le calcul ›                                      │
 ├────────────────────────────┬──────────────────────────────┤
-│ (4) MEILLEURS TEMPS        │ (5) TEMPS ESTIMÉS            │
-├────────────────────────────┼──────────────────────────────┤
-│ (6) ALLURES D'ENTRAÎNEMENT │ (7) PROGRESSION              │
-├────────────────────────────┼──────────────────────────────┤
+│ (6) ALLURES D'ENTRAÎNEMENT │ (14) ZONES CARDIAQUES        │
+├────────────────────────────┴──────────────────────────────┤
+│ (7) BILAN DE LA PÉRIODE                                    │
+├────────────────────────────┬──────────────────────────────┤
 │ (8) VOLUME MENSUEL         │ (9) D+ MENSUEL               │
 ├────────────────────────────┼──────────────────────────────┤
 │ (10) ALLURE-EFFORT         │ (11) CADENCE                 │
 ├────────────────────────────┼──────────────────────────────┤
 │ (12) EFFICIENCE CARDIAQUE  │ (13) ÉCART DE SPÉCIFICITÉ    │
-├────────────────────────────┴──────────────────────────────┤
-│ (14) ZONES CARDIAQUES                                      │
-└───────────────────────────────────────────────────────────┘
+└────────────────────────────┴──────────────────────────────┘
 Sous chaque graphique (8 à 13) : (18) une ligne d'aide fixe
+Téléphone : tuiles (20) sur deux colonnes (VMA, Seuil / 5 km, 10 km / Semi, Marathon)
+```
+
+**Feuille « Calcul des temps estimés »** (ouverte par (23) ; feuille commune, plein écran sur téléphone)
+
+```
+┌───────────────────────────────────────────────────────────┐
+│ Calcul des temps estimés                              (✕) │
+├───────────────────────────────────────────────────────────┤
+│ (24) VITESSE SELON LA DURÉE                                │
+│  km/h                                                      │
+│  14 ┤ ■VMA                                                 │
+│     │  ●■5 km                                              │
+│  12 ┤     ●  ■10 km ○                                      │
+│     │  ○       ●            ■Semi                          │
+│  10 ┤                                      ■Marathon       │
+│     └────┬────────┬────────┬────────┬────────┬──           │
+│        0:30     1:00     1:30     2:00     3:00   durée    │
+├───────────────────────────────────────────────────────────┤
+│ (25) Texte du calcul (§ 3.2.3)                             │
+├───────────────────────────────────────────────────────────┤
+│ (4) EFFORTS RETENUS · 6 derniers mois                      │
+│     Distance · Temps · Allure · Date · Origine             │
+└───────────────────────────────────────────────────────────┘
 ```
 
 | N° | Élément | Contenu | Style |
 |---|---|---|---|
-| 1 | Période | 12 mois (le mois en cours et les 11 précédents, par défaut), Année (civile en cours), Depuis le début ; retenue sur l'appareil | Bouton Menu (design, § 11) : le nom de la période et ▾ ; il ouvre le menu commun « Période », la période en cours marquée ; infobulle « Période : 12 mois » |
+| 1 | Période | 12 mois (le mois en cours et les 11 précédents, par défaut), Année (civile en cours), Depuis le début ; retenue sur l'appareil. Elle règle les graphiques (7 à 13), pas les temps estimés (19), qui portent toujours sur les 6 derniers mois | Bouton Menu (design, § 11) : le nom de la période et ▾ ; il ouvre le menu commun « Période », la période en cours marquée ; infobulle « Période : 12 mois » |
 | 2 | Importer | Ouvre la feuille d'import (§ 6) | Bouton commun |
 | 3 | Analyse | Libellé « Analyse · au » + date ; texte de l'IA (§ 5) ; pas de bouton | Carte ; libellé `--t-libelle` ; texte `--t-texte` |
-| 4 | Meilleurs tronçons | Distance, temps, allure, date, séance (libellé, km, D+) (§ 3.1) | Tableau ; une ligne par cellule : plus large que l'écran, il défile, avec un dégradé et une flèche au bord droit (indice commun, design § 1) |
-| 5 | Temps estimés | 5 km, 10 km, semi-marathon, marathon : temps, allure ; une ligne d'aide dit la base du calcul (§ 3.2) | Tableau |
+| 4 | Efforts retenus | Dans la feuille du calcul (il n'est plus sur la page) : les courses du Palmarès et les meilleurs tronçons des 6 derniers mois (§ 3.2.1) ; distance, temps, allure, date, origine (nom de la course, ou libellé de la séance avec km et D+) ; l'effort de référence en Accent ; un effort écarté reste dans la liste, en Texte discret, avec « écarté » ; un tronçon de trail, en Texte discret, avec « trail, non compté » | Tableau ; une ligne par cellule : plus large que l'écran, il défile, avec un dégradé et une flèche au bord droit (indice commun, design § 1) |
 | 6 | Allures d'entraînement | Cinq plages : n°, type, allure (§ 3.3) | Tableau |
-| 7 | Bilan de la période | Trois tuiles : volume total, D+ cumulé, cadence (écart) (§ 3.4) | Grand chiffre (1,5 rem), libellé `--t-libelle` |
+| 7 | Bilan de la période | Trois tuiles : volume total, D+ cumulé, cadence (écart) (§ 3.4) ; pleine largeur | Grand chiffre (1,5 rem), libellé `--t-libelle` |
 | 8 | Volume mensuel | Barres, km par mois | Graphique |
 | 9 | D+ mensuel | Barres, m par mois | Graphique |
 | 10 | Allure-effort | Barres, min:s par km-effort ; barre plus haute = plus rapide ; droite de tendance | Graphique |
 | 11 | Cadence | Courbe, pas/min ; repère horizontal à 170 | Graphique |
 | 12 | Efficience cardiaque | Courbe, battements par km-effort | Graphique |
 | 13 | Écart de spécificité | Courbe D+ par km, réel (Accent) et cible (trait discret, pointillé), une étiquette par Objectif (« Nom · 50 m/km ») ; masqué si aucun Objectif ne dépasse 10 m/km | Graphique |
-| 14 | Zones cardiaques | Z1 à Z5, nom et plage en bpm (§ 3.5) | Tableau, pleine largeur |
+| 14 | Zones cardiaques | Z1 à Z5, nom et plage en bpm (§ 3.5) ; à côté des allures | Tableau |
 | 18 | Aide | Une phrase fixe par graphique (§ 3.6) | Texte secondaire |
+| 19 | Temps estimés | Libellé « Temps estimés · au » + date du jour ; six tuiles (20) ; aide (22) ; lien (23) ; pleine largeur, sous l'analyse (§ 3.2) | Carte ; libellé `--t-libelle` |
+| 20 | Tuile | Libellé (VMA, Seuil, 5 km, 10 km, Semi, Marathon) ; grand chiffre : vitesse en km/h, une décimale (VMA, Seuil) ou temps h:mm:ss (distances) ; dessous l'allure en min:s par km ; trois colonnes sur ordinateur, deux sur téléphone | Comme les tuiles du bilan (7) : grand chiffre 1,5 rem, libellé `--t-libelle` ; allure en Texte discret |
+| 21 | Évolution | Dans la tuile : l'écart avec le calcul fait à la fin du mois précédent (§ 3.2.4) : « −2:24 », « +0:02 », « +1,2 km/h » ou « Stable » ; absent sans calcul au mois précédent | Texte discret, 0,8 rem ; pas de pastille (la pastille sert à choisir), pas de couleur |
+| 22 | Aide des temps estimés | L'effort de référence et la date de comparaison (§ 3.2.4) | Texte secondaire |
+| 23 | Voir le calcul | Ouvre la feuille « Calcul des temps estimés » ; absent quand les temps viennent de Mon profil (§ 3.2.2) | Lien (›) |
+| 24 | Vitesse selon la durée | Graphique : durée en abscisse (h:mm, de 0 au marathon estimé), vitesse en km/h en ordonnée ; la courbe des temps estimés (Accent) ; les courses du Palmarès (rond plein, Texte), les meilleurs tronçons (rond creux, Texte discret), les efforts écartés (croix, Texte discret) ; les six repères estimés sur la courbe (petit carré Accent, nom à côté) ; un point touché montre « 10 km · 00:50:00 · 15 oct. 2026 » | Même dessin que les graphiques de la page |
+| 25 | Texte du calcul | Trois phrases (§ 3.2.3) | Texte `--t-texte` |
 
 Graphiques : même dessin que le graphique de progression du Palmarès ([Palmarès](module-palmares-specification.md), § 12), SVG natif, axes à `--t-libelle` (comme les autres graphiques du site), un seul accent ; un point touché montre sa valeur. Un mois sans donnée n'a ni barre ni point.
 
-Page vide (aucune séance faite) : « Aucune séance faite pour l'instant. Importe ton historique Strava ou note tes séances dans le Calendrier. », bouton principal « Importer » dans la carte, seul : le bouton (2) n'est pas affiché.
+Le n° 5 (tableau des temps estimés) est remplacé par le bloc 19 ; le n° 4 passe de la page à la feuille du calcul.
+
+Page vide (aucune séance faite) : « Aucune séance faite pour l'instant. Importe ton historique Strava ou note tes séances dans le Calendrier. », bouton principal « Importer » dans la carte, seul : le bouton (2) n'est pas affiché. Le bloc 19 reste, d'après Mon profil (§ 3.2.2).
 
 ## 3. Calculs
 
@@ -84,20 +129,46 @@ Tendance de l'allure-effort : droite des moindres carrés sur les mois de la pé
 
 ### 3.1 Meilleurs tronçons
 
-Distances : 1 km, 5 km, 10 km, 15 km, 20 km, semi-marathon, 30 km, marathon. Pour chacune, le temps le plus court sur un tronçon continu de cette distance, dans les traces des séances importées de la période (course et trail ; pas le tapis, dont la distance n'est pas mesurée par le GPS). Une distance sans tronçon n'a pas de ligne. Les temps sont calculés à l'import (§ 6), les traces elles-mêmes ne sont pas gardées.
+Distances : 1 km, 5 km, 10 km, 15 km, 20 km, semi-marathon, 30 km, marathon. Pour chacune et pour chaque séance importée de course ou de trail (pas le tapis, dont la distance n'est pas mesurée par le GPS), le temps le plus court sur un tronçon continu de cette distance. Ils sont calculés à l'import (§ 6) ou lus à la synchronisation ([Connexion Strava](module-strava-specification.md)) ; les traces elles-mêmes ne sont pas gardées. Ils servent aux temps estimés (§ 3.2) et sont listés dans la feuille du calcul (4), sur les 6 derniers mois.
 
 ### 3.2 Temps estimés
 
-- **Avec une course** : la dernière course **courue** du Palmarès sur route, de 5 km, 10 km, semi-marathon ou marathon, de moins de 12 mois, avec un temps. Formule de Riegel : T₂ = T₁ × (D₂ ÷ D₁)^1,06. Aide : « Estimés d'après : Semi en 1:56:05, 4 oct. 2026. »
-- **Sinon, avec la VMA** de Mon profil : 5 km à 95 % de la VMA, 10 km à 90 %, semi à 85 %, marathon à 80 %. Aide : « Estimés d'après ta VMA (15,0 km/h). »
-- Repère d'allure donné en temps (10 km ou semi) : il sert de course de référence.
-- Ni course ni VMA : « Renseigne ta VMA dans Mon profil. », lien vers la feuille Mon profil.
+Une courbe vitesse-durée, tirée des meilleurs efforts du coureur, donne le temps qu'il peut tenir sur chaque distance et la vitesse qu'il peut tenir sur chaque durée. Calcul refait à chaque affichage, dans le navigateur ; pas d'IA, rien d'enregistré.
 
-Temps à la seconde, allure en min:s par km.
+#### 3.2.1 Efforts
+
+**Fenêtre** : les 6 derniers mois, jusqu'à aujourd'hui (pas la période (1)).
+
+- **Courses** : les courses **courues** du Palmarès sur route, à distance fixe, avec un temps (pas d'abandon).
+- **Meilleurs tronçons** (§ 3.1) des séances de **course** (pas le trail, que le D+ ralentit ; pas le tapis).
+- **Équivalent 10 km** d'un effort de distance D en temps T : T × (10 000 ÷ D)^e, où e est l'exposant du coureur (§ 3.2.3).
+- **Effort écarté** : un tronçon dont l'équivalent 10 km est plus de 10 % plus rapide que le meilleur équivalent d'une autre séance ou d'une course (erreur de GPS probable). Une course n'est jamais écartée.
+- **Référence** : le meilleur équivalent 10 km des efforts retenus. Un footing tranquille ne le baisse pas : seul le meilleur effort compte.
+
+#### 3.2.2 Valeurs
+
+- **Distances** (5 km, 10 km, semi, marathon) : temps = référence × (D ÷ 10 000)^e, à la seconde ; allure en min:s par km.
+- **VMA** : la vitesse tenue **6 minutes** sur la courbe ; **Seuil** : la vitesse tenue **1 heure**. Distance tenue en t secondes : 10 000 × (t ÷ référence)^(1 ÷ e) ; vitesse en km/h, une décimale.
+- **Sans effort dans la fenêtre** : le repère de Mon profil devient le seul effort. Une VMA compte comme 6 minutes à cette vitesse ; un temps sur 10 km ou sur semi, comme une course. Aide : « D'après ta VMA de Mon profil (15,0 km/h). » ou « D'après ton repère de Mon profil : 10 km en 00:45:30. » ; pas d'évolution, pas de lien (23).
+- **Ni effort ni repère** : à la place des tuiles, « Renseigne ta VMA dans Mon profil. », lien vers la feuille Mon profil.
+
+#### 3.2.3 Exposant du coureur
+
+- Il dit combien le coureur ralentit quand la distance augmente. Par défaut **1,06** (formule de Riegel, 1981).
+- **Tiré de ses courses** quand le Palmarès a, sur **24 mois**, au moins deux courses sur route courues dont la plus longue fait au moins le double de la plus courte : le meilleur temps de chaque distance, puis la droite des moindres carrés de ln(temps) selon ln(distance) ; sa pente est l'exposant, ramenée entre **1,03 et 1,12**.
+- **Texte du calcul (25)** :
+  - « Chaque point est un effort : une distance courue en un temps donné, en course ou à l'entraînement. Ton meilleur effort des 6 derniers mois fixe la courbe, qui le prolonge sur toutes les durées. »
+  - « Quand la distance double, tu perds 4,2 % de vitesse » + « (d'après tes courses). » ou « (valeur moyenne : il faut deux courses sur route de distances bien différentes pour calculer la tienne). » ; perte = 2^(e − 1) − 1, une décimale.
+  - « Sur marathon, l'estimation suppose l'entraînement qui va avec : sans sorties longues, compte plus. »
+
+#### 3.2.4 Évolution (21) et aide (22)
+
+- **Évolution** : le même calcul fait au dernier jour du mois précédent (fenêtre des 6 mois qui finissent ce jour-là, sans le repli sur Mon profil) ; écart du temps (« −2:24 », en m:ss, « +0:02 » sous la minute) ou de la vitesse (« +1,2 km/h ») ; « Stable » sous 0,5 % ; absente si ce calcul n'a aucun effort.
+- **Aide** : « D'après ton 10 km du 15 oct. 2026 (00:50:00), le meilleur de tes 6 derniers mois. » (une course : « D'après Semi de San Sebastián, 1:56:05, le 4 oct. 2026, … ») ; puis « Évolution depuis le 30 sept. » quand elle s'affiche.
 
 ### 3.3 Allures d'entraînement
 
-D'après la VMA de Mon profil (ou, à défaut, celle qu'on tire du repère d'allure : vitesse du 10 km ÷ 0,90, du semi ÷ 0,85).
+D'après la VMA de Mon profil (ou, à défaut, celle qu'on tire du repère d'allure : vitesse du 10 km ÷ 0,90, du semi ÷ 0,85), comme Mon plan : Mon profil reste la seule source des allures, la VMA estimée (19) ne la remplace pas.
 
 | N° | Type | Plage |
 |---|---|---|
@@ -107,7 +178,7 @@ D'après la VMA de Mon profil (ou, à défaut, celle qu'on tire du repère d'all
 | 4 | VMA | 95 à 105 % |
 | 5 | Sprint | plus de 105 % |
 
-Allures en min:s par km, à la seconde ; « plus lente que » pour la 1, « plus rapide que » pour la 5. Sans VMA ni repère : le même message qu'en § 3.2.
+Allures en min:s par km, à la seconde ; « plus lente que » pour la 1, « plus rapide que » pour la 5. Sans VMA ni repère : le même message qu'en § 3.2.2.
 
 ### 3.4 Bilan de la période
 
@@ -139,7 +210,7 @@ Ni FC de repos ni FC max (elles servent aux zones et restent dans Mon profil) ; 
 ## 5. Analyse de l'IA
 
 - Un seul bloc (3), en haut de la page, **1 500 caractères au plus** : un court paragraphe par graphique qui a quelque chose à dire (progression, recul, point faible), puis deux ou trois pistes d'amélioration. Tutoiement, phrases factuelles, chiffres tirés des données seulement ; ni appareil, ni provenance, ni renforcement ; vocabulaire du glossaire.
-- Données envoyées : les valeurs mensuelles de la période, les meilleurs temps, les temps estimés, les allures, les zones, les Objectifs à venir (nom, date, distance, D+) et le niveau de Mon profil ; jamais le nom ni l'adresse.
+- Données envoyées : les valeurs mensuelles de la période, les meilleurs tronçons, les temps estimés (VMA, seuil, distances, évolution), les allures, les zones, les Objectifs à venir (nom, date, distance, D+) et le niveau de Mon profil ; jamais le nom ni l'adresse.
 - Refaite après chaque import, et seulement alors (pas de bouton pour la relancer) ; l'analyse est enregistrée et s'affiche telle quelle à la visite suivante, avec sa date.
 - Réservée aux pilotes au début, comme les séances de l'IA (secret `PILOTES`) ; pour les autres, le bloc n'apparaît pas.
 - Première visite avec des séances faites et sans analyse : une première analyse est demandée ; rien ne s'affiche avant la réponse, et une panne reste alors silencieuse.
@@ -277,10 +348,15 @@ Résultats attendus :
 - **Cadence** : août 168 ; sept. 166 ; oct. 170. **Efficience cardiaque** : août 750 ; sept. 729 ; oct. 734.
 - **Écart de spécificité** : réel août 10,0 ; sept. 21,4 ; oct. 28,1 m/km ; cible sept. 15,0 ; oct. 20,0 ; nov. 25,0 … avril 2027 50,0 ; étiquette « · 50 m/km » ; sans cet Objectif, graphique masqué.
 - **Bilan de la période** : 70 km ; 1 600 m ; +2 pas/min.
-- **Meilleurs tronçons** : 1 km 5:00, 5 km 25:00, 10 km 50:00 (15 oct.) ; 15 km 1:37:30, 20 km 2:10:00 (12 sept.) ; pas de ligne pour le semi, le 30 km ni le marathon ; le tapis n'y est pas.
-- **Temps estimés**, d'après le semi : 5 km 00:25:14 (5:03/km), 10 km 00:52:37 (5:16/km), semi 01:56:05 (5:30/km), marathon 04:02:02 (5:44/km). Sans le semi au Palmarès, d'après la VMA : 00:21:03, 00:44:27, 01:39:17, 03:30:59.
+- **Meilleurs tronçons** (feuille du calcul, 4) : 1 km 5:00, 5 km 25:00, 10 km 50:00 (15 oct.) ; 1 km 5:30, 5 km 27:30, 10 km 55:00 (15 août) ; 15 km 1:37:30, 20 km 2:10:00 (12 sept., « trail, non compté ») ; le tapis n'y est pas ; le Semi de San Sebastián en tête de liste des courses ; le 10 km du 15 oct. en Accent.
+- **Temps estimés** (19), exposant 1,06 (une seule course au Palmarès) ; référence : le 10 km du 15 oct. (00:50:00), le Semi valant 00:52:37 et le 10 km du 15 août 00:55:00 : VMA 13,5 km/h (4:26/km), Seuil 11,9 km/h (5:03/km), 5 km 00:23:59 (4:48/km), 10 km 00:50:00 (5:00/km), semi 01:50:19 (5:14/km), marathon 03:50:01 (5:27/km). Aide : « D'après ton 10 km du 15 oct. 2026 (00:50:00), le meilleur de tes 6 derniers mois. Évolution depuis le 30 sept. »
+- **Évolution** (calcul au 30 sept., référence : le 10 km du 15 août) : VMA +1,2 km/h, Seuil +1,0 km/h, 5 km −2:24, 10 km −5:00, semi −11:02, marathon −23:00.
+- **Texte du calcul** : « Quand la distance double, tu perds 4,2 % de vitesse (valeur moyenne : … ». Avec en plus un 10 km fictif au Palmarès en 00:50:00 le 20 sept. 2026 : exposant tiré des courses 1,13, ramené à 1,12 ; « tu perds 8,7 % de vitesse (d'après tes courses). » ; 5 km 00:23:00, semi 01:55:22, marathon 04:10:46, VMA 15,1 km/h, Seuil 11,8 km/h.
+- **Effort écarté** : un tronçon fictif de 1 km en 2:30 ajouté à la séance du 15 oct. (équivalent 00:28:42, bien plus rapide que le Semi) : écarté, croix sur le graphique, « écarté » dans la liste ; les temps estimés ne changent pas.
+- **Repli sur Mon profil** : sans A1, A6 ni le Semi, d'après la VMA de 15 km/h : VMA 15,0 km/h, Seuil 13,2 km/h, 5 km 00:21:30, 10 km 00:44:49, semi 01:38:54, marathon 03:26:12 ; aide « D'après ta VMA de Mon profil (15,0 km/h). » ; ni évolution ni « Voir le calcul ». Sans VMA non plus : « Renseigne ta VMA dans Mon profil. ».
+- **Période** : passer de 12 mois à « Depuis le début » ne change pas le bloc 19.
 - **Allures** : 1 plus lente que 5:20 ; 2 de 5:20 à 4:42 ; 3 de 4:42 à 4:21 ; 4 de 4:13 à 3:49 ; 5 plus rapide que 3:49.
 - **Zones** : Z1 119–132, Z2 132–146, Z3 146–159, Z4 159–173, Z5 173–186 bpm ; sans FC de repos : le message et le lien vers Mon profil.
 - **Analyse** (réponse simulée) : au plus 1 500 caractères ; un texte de 1 600 est coupé à la dernière phrase entière ; aucun des mots « Huawei », « Garmin », « Strava », « montre », « renforcement » dans le texte affiché ; bloc sans bouton ; panne après un import : « Analyse impossible pour l'instant. », l'analyse précédente reste ; utilisateur non pilote : pas de bloc.
 - **Période** : « Année » donne les mêmes mois (tous en 2026) ; « Depuis le début » commence en août.
-- **Divers** : page absente du menu par défaut, présente une fois cochée ; site partagé : « Les stats ne sont pas partagées. » ; page vide : le message et le bouton « Importer » ; téléphone sans débordement ; contrôle « vocabulaire » sans écart.
+- **Divers** : page absente du menu par défaut, présente une fois cochée ; site partagé : « Les stats ne sont pas partagées. » ; page vide : le message et le bouton « Importer » ; téléphone sans débordement, tuiles (20) sur deux colonnes ; contrôle « vocabulaire » sans écart.
