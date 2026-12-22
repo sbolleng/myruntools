@@ -908,7 +908,7 @@ Résultats attendus, formulaire en détail (écritures relues par le banc d'essa
 - Téléphone : la fiche ne déborde pas.
 - Site partagé en lecture seule : ni « + », ni « Modifier », ni « Retenir ».
 - Trail du Lac passé (10 octobre 2026, Confirmée, À venir, jamais marquée courue) : première étape de la saison, compteur « Course courue », bouton « Marquer comme courue » sur sa page ; l'en-tête garde « Cap sur Trail des Crêtes » et « 5 courses ». Une Option passée n'apparaît pas.
-- Même cas, sur l'accueil : « Prochaine course » montre la Corrida de Noël, « D'ici là » commence par la Corrida de Noël ; « Aujourd'hui » porte une ligne « Course · Trail du Lac · en retard · 10 oct. 2026 · saisis ton résultat » ; cocher sa case ouvre la fiche « Marquer comme courue » et la case reste vide. Sur sa page, le bandeau « À faire » précède le bouton.
+- Même cas, sur l'accueil : « Prochaine course » montre la Corrida de Noël, « D'ici là » commence par la Corrida de Noël ; « À régler » porte une ligne « Saisir ton résultat », « Trail du Lac · 10 oct. 2026 » dessous ; cocher sa case ouvre la fiche « Marquer comme courue » et la case reste vide. Sur sa page, le bandeau « À faire » précède le bouton.
 
 Résultats attendus, fiche d'une course (§ 3.8) :
 
