@@ -1,6 +1,6 @@
 # Logistique d'une course · spécification fonctionnelle
 
-Version 0.15 · 22 décembre 2026 · [Retour au sommaire](README.md) · Attente commune (trois traits) au bout du champ pendant la recherche d'une adresse.
+Version 0.16 · 22 décembre 2026 · [Retour au sommaire](README.md) · Dans la fiche, « Notes complémentaires » a son titre et son filet, comme sur la page.
 
 ## 1. Rôle
 
@@ -82,7 +82,7 @@ Carte dépliée (crayon) :
 | N° | Élément | Rôle |
 | --- | --- | --- |
 | 1, 2 | Total et détail | Dossard + confirmés ; un clic sur « Total » donne le détail, une ligne par poste, les options à part (« En option : … »). |
-| 25 | Notes complémentaires | Texte libre (le champ de la fiche) ; sur la page, en dernière rubrique. |
+| 25 | Notes complémentaires | Texte libre (le champ de la fiche) ; dernière rubrique, sur la page comme dans la fiche. |
 | 26 | Menu d'itinéraires | Un toucher sur l'adresse : Google Maps, Waze et l'application de l'appareil (Plans sur iPhone et iPad, au choix sur Android, OpenStreetMap sur ordinateur). |
 | 27 | Carte (logement, transport) | Résumé : nom ou mode, lien ↗, état, prix, crayon ; logement : adresse, distance au départ, arrivée, départ ; transport : aller (et retour). Option : contour en tirets. |
 | 29–34, 38–40 | Champs | Logement : nom, lien, adresse (autocomplétion Photon, les plus proches du départ d'abord, avec la distance ; les trois traits de l'attente au bout du champ quand la réponse tarde ; une adresse saisie à la main reçoit ses coordonnées à l'enregistrement), arrivée, départ, prix. Transport : aller, retour (aller-retour), prix, lien. Voiture : De, À et prix seulement. |
@@ -93,7 +93,7 @@ Carte dépliée (crayon) :
 | 50 | Carte des logements | **Bandeau** de 110 px (pleine largeur), d'office en tête du bloc, plus pâle que la carte du tracé (tuiles estompées), inerte (ni glisser, ni zoom, ni boutons) et légendé « Départ et logements · Agrandir » : on ne le confond pas avec la carte du tracé. Centré sur le départ : drapeau à damier (Accent) pour le départ, maison pour un logement (pleine : confirmé ; en tirets : option) ; les non retenus n'y sont pas. **Un toucher** n'importe où l'agrandit en **plein écran** (navigateur, sinon la page entière sur iPhone) : carte déplaçable et zoomable, croix en haut à droite, liste des logements en bas (nom, distance au départ, prix) ; toucher un nom centre la carte sur son repère et l'allume. Croix ou Échap : retour au bandeau (Échap ne ferme pas la page de la course). Survol d'une carte de logement, ou toucher de son nom : son repère grossit et passe en Accent. | Départ sans coordonnées : cherchées d'après le lieu de la course (Photon), puis rangées avec la course ; un lieu modifié dans la fiche les fait rechercher. Le bandeau reste sous la barre fixe de la feuille (crayon, croix).
 | 53, 54, 55 | Mode, Aller-retour, État | Listes et case à cocher, sur une ligne. |
 | 56 | Supprimer ce logement, ce transport | Lien en Alerte, après confirmation. Page : effectif aussitôt ; fiche : à « Enregistrer ». |
-| 57, 58 | Titres et filets | Titres de section (gras) ; un filet entre deux rubriques. |
+| 57, 58 | Titres et filets | Titres de rubrique (gras) ; un filet entre deux rubriques ([design](design.md), § 3) ; les mêmes dans Parcours. |
 | 59 | Ligne d'un article | Case « Pris » (seule cible pour cocher), puis le nom, « Imposé » s'il l'est, l'équipement choisi et un chevron › ; toucher le nom (ou Entrée) ouvre la petite feuille de l'article (29 nov. 2026 : plus de crayon ni de poubelle par ligne). |
 | 60 | Réglages d'un article | Dans la petite feuille : nom (renommer l'article au catalogue), Ranger dans (En course, Avant-après, Autres), Imposé, équipement (s'il en existe un du type évoqué par le nom). |
 | 62 | Petite feuille d'un article | Glisse du bas sur téléphone, centrée sur ordinateur, par-dessus la liste, qui garde sa place. Titre « Modifier l'article » et la croix en haut, « Enregistrer » (principal) en bas. Page : enregistré aussitôt en base ; fiche : avec la fiche. Se ferme par la croix, Échap, un toucher à côté ou le retour du navigateur ou du téléphone, sans rien enregistrer ni fermer la page de la course ; après un changement, « Tes modifications ne sont pas enregistrées. » d'abord. Même feuille pour un équipement (Mon matériel). |

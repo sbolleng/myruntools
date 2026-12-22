@@ -398,19 +398,18 @@
         '<div class="tr-choix-zone" hidden></div><p class="tr-erreur" aria-live="polite"></p>' : '';
     // Lecture du parcours (78 à 85) : tableau des ravitaillements ; complété une fois le tracé lu.
     const lecture = window.mrtLectureParcours ? window.mrtLectureParcours.html(c, edition) : '';
-    return cellule('Parcours', trace + lecture + strategieHtml(c, edition), 'parcours');
+    return cellule('Parcours', (trace ? '<div class="mrt-rubrique">' + trace + '</div>' : '') + lecture + strategieHtml(c, edition), 'parcours');
   }
     // Stratégie à venir (§ 3.11) : le titre, ses actions à droite (Proposer une stratégie ; ou Refaire avec l'IA et Mode course), hors lecture seule ;
     // le texte complet dans une zone encadrée repliée ; sous le tout, le message et la proposition (53 à 55). Course courue : le texte, comme avant.
   function strategieHtml(c, edition) {
     const S = window.mrtStrategie, avenir = c.etat === 'a_venir' && S, actions = edition && avenir;
     const texteStrat = c.strategie ? texteStrategie(String(c.strategie).replace(/^Stratégie\n/, '')) : '';
-    const parties = (String(c.strategie || '').match(/^(Stratégie|Boire et manger)$/gm) || []).length;
-    const titre = '<p class="pc-sous-titre">Stratégie de course</p>';
-    return !avenir ? (c.strategie ? '<div class="pc-strategie"><div class="pc-st-tete">' + titre + (edition && S ? S.actions(c) : '') + '</div>' + texteStrat + '</div>' : '')
+    const titre = '<h4 class="mrt-rub-titre">Stratégie de course</h4>';
+    return !avenir ? (c.strategie ? '<div class="pc-strategie mrt-rubrique"><div class="pc-st-tete">' + titre + (edition && S ? S.actions(c) : '') + '</div>' + texteStrat + '</div>' : '')
       : !c.strategie && !actions ? ''
-      : '<div class="pc-strategie"><div class="pc-st-tete">' + titre + (actions ? S.actions(c) : '') + '</div>' +
-        (c.strategie ? '<details class="pc-st-complet mrt-deroule"><summary>' + CHEVRON + 'Stratégie complète' + (parties > 1 ? ' · ' + parties + ' parties' : '') + '</summary><div class="pc-st-texte">' + texteStrat + '</div></details>' : '') +
+      : '<div class="pc-strategie mrt-rubrique"><div class="pc-st-tete">' + titre + (actions ? S.actions(c) : '') + '</div>' +
+        (c.strategie ? '<details class="pc-st-complet mrt-deroule"><summary>' + CHEVRON + 'Stratégie complète</summary><div class="pc-st-texte">' + texteStrat + '</div></details>' : '') +
         (actions ? S.html(c) : '') + '</div>';
   }
   // La stratégie : IA et mode course (strategie.js), et son crayon (n° 92) qui l'ouvre à l'écriture, à sa place. Rangée, elle est redessinée seule :
@@ -523,9 +522,7 @@
     const officiel = lienSur(c.lien) ? lienExterne(c.lien, 'Site officiel', 'pc-officiel') : '';
     const liensHaut = [lienSur(c.inscription) && !c.inscrit ? lienExterne(c.inscription, 'S\'inscrire', dossard(c).etat === 'ouvert' ? 'is-ouvert' : '') : ''].filter(Boolean);
     const enDirect = !c.date_approx && c.date === aujourdhui() && lienSur(c.lien_resultats);
-    // Sous-titres des textes : en libellé (Space Mono, capitales), comme ceux de la fiche.
-    const sousTitre = t => '<p class="pc-sous-titre">' + t + '</p>';
-    const preparation = (c.pourquoi ? '<div class="pc-role">' + sousTitre('Pourquoi cette course') + texte(c.pourquoi) + '</div>' : '') +
+    const preparation = (c.pourquoi ? '<div class="pc-role">' + '<h4 class="mrt-rub-titre">Pourquoi cette course</h4>' + texte(c.pourquoi) + '</div>' : '') +
       (ctx && window.mrtPreparation.aPlan(c) ? '<div class="cal-lignes">' + window.mrtPreparation.rubrique(ctx, c) + '</div>' : '');
     // Textes, dans un seul cadre : Inscription (toujours là), Parcours, Préparation, Logistique.
     const bas = parcoursHtml(c, edition) + cellule('Préparation', preparation, 'preparation') + logistiqueHtml(c, edition);
@@ -648,7 +645,7 @@
     // Sous le Résultat et la Montre, tout ce qui a été saisi, replié, dans un seul cadre comme pour une course à venir :
     // À propos, Parcours (carte, stratégie), Préparation (son rôle ; pas de plan : il n'est pas rangé), Logistique.
     const bas = cellule('À propos de la course', texte(c.description)) + parcoursHtml(c, edition) +
-      cellule('Préparation', c.pourquoi ? '<div class="pc-role"><p class="pc-sous-titre">Pourquoi cette course</p>' + texte(c.pourquoi) + '</div>' : '', 'preparation') +
+      cellule('Préparation', c.pourquoi ? '<div class="pc-role"><h4 class="mrt-rub-titre">Pourquoi cette course</h4>' + texte(c.pourquoi) + '</div>' : '', 'preparation') +
       logistiqueHtml(c, edition);
     el.innerHTML = barre +
       '<div class="pc-haut"><h2 class="pc-titre">' + nomHtml(c) + lienOfficiel(c) + '</h2></div>' +

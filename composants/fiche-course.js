@@ -158,6 +158,7 @@
     montre_distance: 'ex. 24,1', montre_dplus: 'ex. 932', montre_dmoins: 'ex. 935', montre_temps: 'ex. 00:00:00', montre_allure: 'ex. 7:18 ou 718', fc_moyenne: 'ex. 163'
   };
   // Textes limités, avec un compteur sous le champ.
+  const RUBRIQUES = ['strategie', 'logistique']; // des textes à la suite d'autres rubriques de leur bloc : leur titre et leur filet
   const LONGUEURS = { description: 1000, objectif_precisions: 100 };
   const milliers = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
   // Remplir depuis la page de la course (Objectif, § 3.9) : encart F47 à F56, en ajout seulement.
@@ -224,7 +225,7 @@
           '<input type="file" class="fc-gpx-fichier" accept=".gpx" hidden></div><div class="tr-choix-zone" hidden></div><p class="fc-erreur" id="fc-gpx-err" aria-live="polite"></p><div class="fc-trace" hidden></div></div>';
       }
       // Ravitaillements (Objectif, § 3.10, F57) : une ligne chacun, par saisie-parcours.js, comme sur la page de la course.
-      if (genre === 'ravitaillements') return '<div class="fc-large"><span class="fc-lib-seul" id="' + id + '-lib">' + esc(lib) + '</span><div class="fc-ravitos" id="' + id + '" data-k="' + k + '" role="group" aria-labelledby="' + id + '-lib"></div><p class="fc-erreur" id="' + id + '-err" aria-live="polite"></p></div>';
+      if (genre === 'ravitaillements') return '<div class="fc-large mrt-rubrique is-suite"><h4 class="mrt-rub-titre" id="' + id + '-lib">' + esc(lib) + '</h4><div class="fc-ravitos" id="' + id + '" data-k="' + k + '" role="group" aria-labelledby="' + id + '-lib"></div><p class="fc-erreur" id="' + id + '-err" aria-live="polite"></p></div>';
       if (genre === 'choix') {
         const opts = k === 'type' ? references.types.map(t => [t.id, t.libelle])
           : k === 'role' ? ROLES
@@ -273,9 +274,9 @@
       // Résultat : le temps, la case DNF et l'allure moyenne sur une seule ligne.
       const ligneRes = k === 'temps' ? '<div class="fc-champ fc-bas">' + champ(CHAMPS.find(f => f[0] === 'dnf')) + '</div>' + champ(CHAMPS.find(f => f[0] === 'allure')) : '';
       const ouverture = k === 'ouverture_inscriptions' ? champ(CHAMPS.find(f => f[0] === 'ouverture_heure')) + champ(CHAMPS.find(f => f[0] === 'ouverture_approx')) : '';
-      const classes = 'fc-champ' + (k === 'distance' ? ' fc-seul' : '') + (['place', 'effectif', 'place_sexe', 'effectif_sexe'].includes(k) ? ' fc-moitie' : ['categorie', 'place_categorie', 'effectif_categorie'].includes(k) ? ' fc-tiers' : '') + (['long', 'url', 'objectif', 'groupe'].includes(genre) ? ' fc-large' : '') + (k === 'logistique' ? ' fc-sanslib' : '');
+      const classes = 'fc-champ' + (k === 'distance' ? ' fc-seul' : '') + (['place', 'effectif', 'place_sexe', 'effectif_sexe'].includes(k) ? ' fc-moitie' : ['categorie', 'place_categorie', 'effectif_categorie'].includes(k) ? ' fc-tiers' : '') + (['long', 'url', 'objectif', 'groupe'].includes(genre) ? ' fc-large' : '') + (RUBRIQUES.includes(k) ? ' mrt-rubrique is-suite' : '');
       const attrs = genre === 'groupe' ? ' data-champ="groupe_options"' + (c.statut === 'option' ? '' : ' hidden') : '';
-      const html = '<div class="' + classes + '"' + attrs + '><label for="' + (k === 'objectif' ? 'fc-objectif_type' : id) + '">' + esc(lib) + (oblig ? ' <span class="fc-oblig" aria-hidden="true">*</span>' : '') + '</label>' + input + '<p class="fc-erreur" id="' + id + '-err" aria-live="polite"></p></div>';
+      const html = '<div class="' + classes + '"' + attrs + '><label' + (RUBRIQUES.includes(k) ? ' class="mrt-rub-titre"' : '') + ' for="' + (k === 'objectif' ? 'fc-objectif_type' : id) + '">' + esc(lib) + (oblig ? ' <span class="fc-oblig" aria-hidden="true">*</span>' : '') + '</label>' + input + '<p class="fc-erreur" id="' + id + '-err" aria-live="polite"></p></div>';
       return jourInconnu ? '<div class="fc-ligne-date">' + html + jourInconnu + '</div>' : ouverture ? '<div class="fc-ligne-ouv">' + html + ouverture + '</div>' : ligneRes ? '<div class="fc-ligne-res">' + html + ligneRes + '</div>' : html;
     };
     // Blocs ouverts : les mêmes pour une course nouvelle ou existante, les titres des autres restent visibles d'un coup d'œil :

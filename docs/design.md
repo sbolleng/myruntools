@@ -1,6 +1,6 @@
 # Design
 
-Version 0.90 · 22 décembre 2026 · [Retour au sommaire](README.md) · Le message d'une fenêtre se lit au-dessus de son bouton, dans le pied collé en bas (§ 1).
+Version 0.91 · 22 décembre 2026 · [Retour au sommaire](README.md) · Rubrique d'un bloc repliable : un titre en gras et un filet, les mêmes dans Parcours, Préparation et Logistique (§ 3).
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -87,11 +87,12 @@ Taille de base du texte : 19 px sur ordinateur, 17 px sur téléphone.
 | Titre de la page (nom de la course sur sa page) | 1,4 à 2 rem | Space Grotesk 700, Accent |
 | Titre d'une section (Préférences) | 1 rem | Space Grotesk 600, Texte |
 | Titre repliable (textes, blocs du formulaire, groupes) | 0,85 rem | Space Grotesk 600, Texte, chevron à gauche |
+| Titre d'une rubrique, dans un bloc repliable (Logement, Ravitaillements, Stratégie de course) | 0,85 rem | Space Grotesk 600, Texte (`mrt-rub-titre`) ; un filet (Bordure) avant chaque rubrique suivante (`mrt-rubrique`), 1 rem de part et d'autre |
 | Texte courant, tableaux, champs, listes | 0,85 rem | Space Grotesk, normal ; jamais en gras, sauf un nom mis en avant (600) |
 | Texte secondaire (aide, explication) | 0,8 rem | Texte discret |
 | Boutons | 0,8 rem | Space Grotesk 600, casse normale |
 | Messages (« Enregistré », erreurs) | 0,75 rem | Texte discret, ou Alerte |
-| Libellé (donnée, champ, colonne, sous-titre dans un bloc, en-tête compris) | 0,7 rem | Space Mono, capitales, espacement 0,1 em, Texte discret ; le mode d'une fiche et le titre d'une fenêtre à 0,75 rem |
+| Libellé (donnée, champ, colonne, sous-titre dans une rubrique, en-tête compris) | 0,7 rem | Space Mono, capitales, espacement 0,1 em, Texte discret ; le mode d'une fiche et le titre d'une fenêtre à 0,75 rem |
 
 **Titre de page** : chaque page a un seul `<h1>`, du nom de son onglet, invisible à l'œil mais lu par les lecteurs d'écran (classe commune `mrt-sr`, taille de l'échelle) ; En un coup d'œil a le sien dans le grand en-tête, Préparation le nom de l'Objectif visé en `<h2>` visible. Aucun titre visible en plus : l'onglet actif suffit.
 

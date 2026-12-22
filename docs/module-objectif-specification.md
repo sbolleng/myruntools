@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.24 · 22 décembre 2026 · [Retour au sommaire](README.md) · Attente commune (trois traits) pour la météo et après « OK » sur une stratégie proposée.
+Version 1.25 · 22 décembre 2026 · [Retour au sommaire](README.md) · Parcours présenté comme Logistique : titres en gras, filets, « Ajouter un ravitaillement » au même endroit en lecture et en saisie.
 
 ## 1. Rôle
 
@@ -182,15 +182,15 @@ Plan de page (option A, retenue le 31 oct. 2026 après essai de l'option B ; num
 | 56 | Ravitaillements sur le profil | Trait pointillé vertical à chaque km de F57, le km en haut (« 12 ») | Dans le profil (32), Texte discret, `--t-micro` ; un km au-delà du tracé n'est pas dessiné |
 | 84 | Pente | Sous la courbe, trois forces du même Accent : moins de 8 %, 8 à 15 %, plus de 15 %, en montée comme en descente | Dans le profil (32) ; pente lue sur un centième du parcours (200 à 500 m) ; les zones plus courtes sont réunies, à leur moyenne ; légende « Pente · moins de 8 % · 8 à 15 % · plus de 15 % » en `--t-micro`, à gauche du GPX (27) ; ni couleur ni légende sur un parcours sans pente de 8 % |
 | 78 | Ravitaillements sur la carte | Un point par km de F57, contour Accent, cœur sombre (l'inverse du départ et de l'arrivée) | Au survol ou au toucher : « Ravitaillement 1 · km 12 », ou le lieu (85) « La Ferme · km 12 » |
-| 83 | Points clés | Sous-titre « Points clés », jusqu'à quatre lignes : nom, « km 2,1 à 6,4 », valeur à droite. **Montée majeure** (le plus de D+ d'un trait, 100 m au moins), **Passage le plus raide** (les 500 m qui montent le plus, à partir de 10 %), **Plus longue portion sans ravitaillement** (en km-effort, départ et arrivée compris ; sa durée estimée), **Dernière montée** (100 m au moins ; la même que la majeure : une seule ligne, « Montée majeure, la dernière ») | Sous le GPX (27) ; calculés sur l'appareil d'après le tracé ; absents sans tracé, ou sans montée de 100 m ni passage de 10 % |
+| 83 | Points clés | Rubrique « Points clés », jusqu'à quatre lignes : nom, « km 2,1 à 6,4 », valeur à droite. **Montée majeure** (le plus de D+ d'un trait, 100 m au moins), **Passage le plus raide** (les 500 m qui montent le plus, à partir de 10 %), **Plus longue portion sans ravitaillement** (en km-effort, départ et arrivée compris ; sa durée estimée), **Dernière montée** (100 m au moins ; la même que la majeure : une seule ligne, « Montée majeure, la dernière ») | Sous le GPX (27) ; calculés sur l'appareil d'après le tracé ; absents sans tracé, ou sans montée de 100 m ni passage de 10 % |
 | 80 | Tableau des ravitaillements | Une ligne par ravitaillement, puis l'arrivée ; colonnes Lieu (« N° 1 », ou 85), Km (et la distance depuis le précédent), D+ / D− (depuis le précédent, avec un tracé), Passage (81). Chaque cellule : la valeur, son détail dessous en Texte discret | Sous 83, avant la stratégie (16) ; remplace la ligne « Ravitaillements : km… » (52) ; sans tracé : Lieu, Km et Passage ; course courue : sans Passage |
 | 81 | Passage | Heure du jour, temps de course dessous (temps seul sans heure de départ ; « lun. 0 h 30 » le lendemain). Celui de la stratégie quand elle le donne ; sinon estimé, précédé de « ≈ » : l'objectif (temps visé, ou « Sub ») réparti selon le km-effort (distance + D+ ÷ 100), arrondi à la minute | Course à venir ; une note sous le tableau dit d'où viennent les heures ; colonne absente sans stratégie ni temps visé (« Finisher ») ; réparti selon la distance sur route quand le tracé manque ou ne correspond pas (plus de 5 % d'écart avec la distance saisie) ; en trail, pas d'estimation dans ce cas |
 | 79 | Tronçon mis en valeur | Survoler (souris) une ligne de 80 ou de 83 : le tronçon s'épaissit sur la carte, le reste pâlit, le reste du profil est voilé ; quitter la ligne montre tout. Cliquer, toucher ou Entrée le garde, un second geste le rend | Ligne gardée : fond et trait à gauche en Accent ; si le profil n'est pas à l'écran (téléphone), la page remonte à la carte ; pas de mode d'emploi écrit |
-| 82 | Ajouter les ravitaillements | « Pas de ravitaillement saisi. Ajouter les ravitaillements » | À la place de 80 ; course à venir, avec ou sans tracé, hors site partagé ; ouvre la saisie sur place (88), une ligne vide prête |
+| 82 | Ajouter un ravitaillement | Le titre « Ravitaillements », puis le bouton « Ajouter un ravitaillement » | À la place de 80 ; le même bouton, au même endroit que dans la saisie (88) ; course à venir, avec ou sans tracé, hors site partagé ; ouvre la saisie sur place, une ligne vide prête |
 | 85 | Lieu et services | « La Ferme », « Eau · Solide » (F58) | Colonne Lieu de 80, services dessous ; sur téléphone, lieu et services sur leur ligne, les chiffres dessous |
 | 86 | Carte dans la fiche | La carte (26, 78) et le profil (32, 56, 84) du tracé, sans « GPX » | Formulaire, bloc Parcours, sous les boutons de 28, dès qu'un tracé existe ou vient d'être choisi ; les ravitaillements s'y placent au fil de la saisie (88) ; part avec « Supprimer le tracé » |
 | 87 | Crayon des ravitaillements | Rond « Modifier les ravitaillements » | À droite du titre de 80, course à venir comme courue, hors site partagé ; la saisie (88 à 91) prend la place du tableau, la carte et le profil suivent la frappe |
-| 88 | Ligne d'un ravitaillement | « 13,4 km », « Le Moulin », Eau, Solide | Sur la page (87) et dans la fiche (F57), la même ; toujours modifiable, sans carte à déplier ; sur téléphone, Eau et Solide passent sous le lieu. Les lignes se rangent seules par km, une fois qu'on a quitté celle qu'on écrit |
+| 88 | Ligne d'un ravitaillement | « 13,4 km », « Le Moulin », Eau, Solide | Sur la page (87) et dans la fiche (F57), la même ; toujours modifiable, sans carte à déplier ; un filet entre deux lignes ; les noms (Km, Lieu, Services, Arrêt (min), Barrière) en tête de colonne sur ordinateur, au-dessus de l'arrêt et de la barrière sous 900 px ; sur téléphone, Eau et Solide passent sous le lieu. Les lignes se rangent seules par km, une fois qu'on a quitté celle qu'on écrit |
 | 89 | Ajouter un ravitaillement | « Ajouter un ravitaillement » | Sous les lignes : une ligne vide en dernier, le curseur sur son km ; absent à 50 lignes |
 | 90 | Retirer | Croix, « Retirer ce ravitaillement » | À droite de la ligne, sans question : rien n'est rangé avant « Enregistrer » |
 | 91 | Annuler · Enregistrer | « Annuler », « Enregistrer » | Sur la page seulement, sous la saisie (ravitaillements ou stratégie) : rangé aussitôt, sans redessiner la carte ni fermer l'autre saisie ; dans la fiche, tout part avec son « Enregistrer » (F25). Quitter la page avec une saisie modifiée (croix, Échap, retour, crayon, autre course) : « Tes modifications ne sont pas enregistrées. » |
@@ -202,13 +202,15 @@ Plan de page (option A, retenue le 31 oct. 2026 après essai de l'option B ; num
 | 97 | Marge | « 40 min d'avance », « 10 min de retard » | Sous 96, Texte discret ; en retard : Alerte. Comptée à la sortie du ravitaillement, arrêt compris ; absente sans heure de passage |
 | 98 | Météo du passage | Ciel (icône), température, pluie en % | Sous le lieu (85), Texte discret. À partir de J-15, avec un tracé et une heure de départ ; à l'heure et à l'altitude du passage, arrivée comprise, en un seul appel (§ 5.4) ; un passage au-delà de la prévision n'en a pas ; pendant l'appel, les trois traits de l'attente à droite du titre du tableau ; service en panne : « Météo indisponible pour l'instant. » dans la note |
 | 99 | À prévoir | « 75 g », « 750 ml » dessous (« 1,65 L » à partir d'un litre) | Dernière colonne de 80, Space Mono ; sous 900 px, une ligne. Glucides et eau depuis le ravitaillement précédent (ou le départ) : la durée du tronçon, sans les arrêts, par les repères (100), au plus proche 5 g et 50 ml. Repères saisis sans heure de passage : la note dit ce qui manque |
-| 100 | Repères par heure | « Glucides 50 g », « Eau 600 ml » (F67) | Saisie (87, F57), sous les lignes : deux petits champs ; dessous, en Texte discret, le repère du § 3.10 qui convient au format et au temps visé |
-| 101 | Barrière de l'arrivée | « Arrivée · Barrière 16:30 » (F66) | Même place que 100, au-dessus ; dans le tableau, comme 96 sur la ligne Arrivée |
-| 16 | Stratégie de course | Plan de course, allures, liaison avec la course suivante | Dans 25, sous le tableau des ravitaillements (80) ; sous-titre « Stratégie de course » en libellé ; absente si vide |
+| 100 | À prévoir par heure | « Glucides (g) 50 », « Eau (ml) 600 » (F67) | Saisie (87, F57), dernière rubrique : deux champs, leur nom au-dessus ; dessous, en Texte discret, le repère du § 3.10 qui convient au format et au temps visé |
+| 101 | Barrière de l'arrivée | Rubrique « Arrivée », champ « Barrière » 16:30 (F66) | Juste avant 100 ; dessous, comment donner le jour ; dans le tableau, comme 96 sur la ligne Arrivée |
+| 16 | Stratégie de course | Plan de course, allures, liaison avec la course suivante | Dans 25, sous le tableau des ravitaillements (80) ; rubrique « Stratégie de course » ; absente si vide |
 | 24 | Préparation | Dans l'ordre : 15, puis la place de la course dans le plan et son avis ([Préparation](module-preparation-specification.md), § 5.4), puis le lien « Voir dans Mon plan → » (`preparation.html#courses`) ; plus de plan propre à la course (12 nov. 2026) | Repliée comme les autres ; course à venir avec une date seulement ; date approximative : place calculée au 1er du mois, mentionnée sous la ligne ; ancre `#preparation` (ouverte quand on arrive par elle) ; lien absent en lecture seule |
-| 15 | Pourquoi cette course | Pourquoi cette course figure dans le plan | En tête de 24, sous-titre « Pourquoi cette course » (le nom du champ de la fiche) en libellé ; absent si vide |
+| 15 | Pourquoi cette course | Pourquoi cette course figure dans le plan | En tête de 24, rubrique « Pourquoi cette course » (le nom du champ de la fiche) ; absent si vide |
 | 17 | Logistique | Transport, horaires, retrait du dossard | Dernier texte du cadre, juste avant la navigation |
 | 20, 21 | Navigation | « Course précédente » et « Course suivante » (flèches dessinées) dans la saison | Libellé, puis le nom en Texte |
+
+**Rubriques** ([design](design.md), § 3) : dans Parcours, Préparation et Logistique, sur la page comme dans la fiche, chaque partie a un titre en gras et un filet avant elle ; les noms de champs et de colonnes restent en libellé.
 
 Ne sont plus affichés sur la page (ils restent dans le formulaire) : Prix (14), Précisions de l'objectif (23), le bloc Liens (19), réparti entre 30, 29 et 31.
 
@@ -583,14 +585,14 @@ La météo du jour J (§ 5.4) s'y ajoutera quand elle sera construite.
 Ordinateur
 STRATÉGIE DE COURSE                        (74) (⟳)  (59) [ ⏱ Mode course ]
 (73) ┌──────────────────────────────────────────────────────────────┐
-     │ ▸ Stratégie complète · 2 parties                             │   zone encadrée, repliée
+     │ ▸ Stratégie complète                                         │   zone encadrée, repliée
      └──────────────────────────────────────────────────────────────┘
 
 Téléphone (trop étroit : les actions passent sous le titre, toujours à droite)
 STRATÉGIE DE COURSE
                          (74) (⟳)  (59) [ ⏱ Mode course ]
 (73) ┌───────────────────────────────────────────┐
-     │ ▸ Stratégie complète · 2 parties          │
+     │ ▸ Stratégie complète                      │
      └───────────────────────────────────────────┘
 ```
 
@@ -598,7 +600,7 @@ STRATÉGIE DE COURSE
 |---|---|---|---|
 | 74 | Refaire avec l'IA | Rond à droite du titre « Stratégie de course » (16) quand une stratégie existe, nommé « Refaire la stratégie avec l'IA » : ouvre la proposition (§ 3.10, 53 à 55), qui s'affiche sous la stratégie. Sans stratégie, c'est la pastille « Proposer une stratégie » (53), l'état vide, à la même place | Rond commun, icône de deux flèches en cercle ; grisé sans distance ou sans format |
 | 59 | Mode course | À droite du rond 74 : ouvre l'écran (60 à 68), qui prépare d'abord le résumé s'il manque ou n'est plus à jour | Bouton commun, icône de chrono à gauche ; seule pastille de la zone |
-| 73 | Stratégie complète | Le texte entier, replié d'emblée ; « Stratégie complète · 2 parties » (nombre de parties titrées) ; un toucher le déplie | Zone encadrée (Bordure, coins de 8 px), titre repliable |
+| 73 | Stratégie complète | Le texte entier, replié d'emblée ; un toucher le déplie | Zone encadrée (Bordure, coins de 8 px), titre repliable |
 
 Retirés le 12 déc. 2026 : la carte Mode course (60'), son aperçu du résumé (70 à 72) et le bouton « Ouvrir le mode course » ; leurs numéros ne servent plus.
 
@@ -954,7 +956,7 @@ Résultats attendus, page d'une course :
   - fiche : carte et profil du tracé rangé ; une ligne ajoutée à 16,5 : un troisième repère aussitôt ; un km illisible : les autres restent ; « Supprimer le tracé » : la carte part ; un GPX choisi : montré avant « Enregistrer » ;
   - points clés : montée majeure km 2,1 à 4,9 (+300 m), passage le plus raide km 12 à 12,5 (16 %), plus longue portion sans ravitaillement km 12 à 20 (≈ 01:02:24), dernière montée km 12 à 13,5 (+240 m) ; parcours plat : pas de points clés ;
   - profil : trois zones de pente (8 à 15 %, plus de 15 %, 8 à 15 %) et leur légende ;
-  - sans ravitaillement : « Pas de ravitaillement saisi. Ajouter les ravitaillements » ouvre la saisie, une ligne vide et le curseur sur le km ; sans tracé : lignes sans D+, qui ne se touchent pas ;
+  - sans ravitaillement : « Ajouter un ravitaillement », sous le titre, ouvre la saisie, une ligne vide et le curseur sur le km ; sans tracé : lignes sans D+, qui ne se touchent pas ;
   - lieu et services : « Eau · Solide » sous le lieu ; fiche : km 12 corrigé en 13, ses services suivent ; ligne ajoutée à 9,5 : en dernier tant qu'on l'écrit, puis entre 5 et 13 ; « douze », 0, 20, un second 5, un service sans km : refusés, le km signalé, rien de rangé ; lignes retirées : rangé vide ; base sans la colonne : les km seuls, la course s'enregistre ;
   - page, crayon des ravitaillements : les lignes à la place du tableau ; km changé : la carte et le profil suivent ; « Annuler » : tout revient, rien de rangé ; « Enregistrer » ou Entrée : rangé dans l'ordre, tableau à jour, même carte ;
   - profil, saisie ouverte : clic au km 9 : une ligne 9 entre 5 et 12, son repère, « Ajouté au km 9 » ; second clic : pas de doublon ; au départ ou en glissant à la souris : rien ; au doigt : la lecture et « Ajouter », rien de posé avant ; en lecture, le clic n'ajoute rien ;
@@ -963,6 +965,7 @@ Résultats attendus, page d'une course :
   - barrières de nuit, départ samedi 20 h : « 21 h 30 », « dim. 1 h 10 », « dim. 3 h » ; « lun. 16:30 » : 44 h 30 après le départ ; sans heure de départ : l'heure seule ;
   - saisie : « 25:00 », 5 000 ml, un arrêt « x » : refusés, rien de rangé ; « 9h15 » et « Dimanche 1 h 05 » rangés 09:15 et dim 01:05 ; base sans l'évolution 071 : l'arrêt et la barrière se rangent, pas les repères ;
   - météo, J-11 : un seul appel, trois passages à 800, 700 et 500 m ; J-16 : aucun appel ; J-15, course de nuit : seuls les passages avant minuit ; service en panne : c'est dit dans la note ;
+  - rubriques : Points clés, Ravitaillements, Stratégie de course sur la page ; Ravitaillements, Arrivée, À prévoir par heure, Stratégie de course dans la fiche : même titre et mêmes filets que Logistique ;
   - page, crayon de la stratégie : son texte, sans les autres actions ; rangée, elle s'affiche dépliée, les heures suivent, la saisie des ravitaillements restée ouverte est intacte ; vidée : « Proposer une stratégie » et « Écrire la stratégie » ; Échap ou le crayon du haut avec un texte modifié : question, « Continuer la saisie » le garde.
 - Même tracé : lignes d'altitude à 550 et 600 m (légende « 1 trait = 50 m »). Survol à 500 m du départ : « km 0,5 · 536 m · +7 % » et un repère sur la carte ; la souris sort : tout disparaît. Bouton plein écran : la carte s'agrandit, le bouton devient « Quitter le plein écran » ; Échap : retour à la page, la page de la course reste ouverte.
 - Importer la boucle fictive (5,4 km, 500 → 620 → 500 m) sur une course de 10 km : distance 5,4 km, D+ 120 m, D− 120 m, sur la page comme dans la fiche d'édition (où D+ corrigé à 125 puis « Enregistrer » garde 125). Altitudes 100, 102, 100, 101, 110, 108, 111, 105 : D+ 11 m, D− 6 m (le bruit de 3 m ou moins ne compte pas).
