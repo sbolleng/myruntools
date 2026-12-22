@@ -144,10 +144,15 @@ Prises point par point. Elles l'emportent sur la colonne « Recommandation ».
 | C04 | 22 déc. 2026 | **Réglé** par la barre claire de Ma saison (Objectif 1.14). |
 | C05 | 22 déc. 2026 | Format chrono `hh:mm:ss` **partout** (la règle du design ne change pas) : Mon plan et les choix de Ma semaine s'y alignent. |
 | C06 | 22 déc. 2026 | « 6:28 /km » et « 1 350 m » partout (`mrtFormat`). |
-| C13 | 22 déc. 2026 | La séance d'abord : **réglé** par « À régler » (spécification générale 0.67), compteur retiré. Reste à confirmer : regrouper les inscriptions sur une ligne quand il y en a plusieurs. |
+| C07 | 22 déc. 2026 | Bord à bord partout au téléphone ; les cartes d'une liste gardent leur marge. |
+| C08 | 22 déc. 2026 | Page d'une course : des filets entre les sections ; seules les cartes (logement, transport) gardent leur cadre. |
+| C09 | 22 déc. 2026 | Un seul modèle : une phrase et un bouton, sans barre d'outils inutile. |
+| C10 | 22 déc. 2026 | Le crayon juste à gauche de la croix, partout. |
+| C13 | 22 déc. 2026 | La séance d'abord : **réglé** par « À régler » (spécification générale 0.67), qui garde une ligne par course. |
+| C14 | 22 déc. 2026 | Une seule annonce le jour J ; « Départ dans » sans les zéros du début. |
+| C15 | 22 déc. 2026 | « Saisir ton résultat » : réglé. Le Cap ne change pas : il passe tout de suite à la course suivante, même en option. |
+| C16 | 22 déc. 2026 | « 7 jours » : réglé. Le lien « Dernière course › » est retiré (le résultat est dans Mon palmarès). |
 | C23 | 22 déc. 2026 | Récupération après une Préparatoire **moitié moins longue** que la règle actuelle, affichée dans les deux pages, sans sortie longue ; sources à chercher avant de l'écrire dans la spécification. |
 | C28 | 22 déc. 2026 | Trois phrases : avant la plus longue sortie, entre elle et l'affûtage, pendant l'affûtage. |
 | C30 | 22 déc. 2026 | État « Course courue » : résultat à saisir, récupération avec sa date de fin, puis « Choisir mon prochain objectif ». |
 | C43 | 22 déc. 2026 | Séance déjà notée : lecture, puis crayon. Pas encore notée : saisie directe. |
-
-**En partie réglés** par la même mise à jour : C15 (« Saisir ton résultat » en tête d'« À régler » ; le Cap saute encore sur une option) et C16 (« 7 jours » retiré ; « Dernière course › » encore seule en bas).
