@@ -1,0 +1,19 @@
+/* ===== Saisie du parcours d'une course (saisie-parcours.js) · Objectif, § 3.4, n° 87 à 92 =====
+   Une ligne par ravitaillement : km, lieu, services, croix. Sur téléphone, les services passent sous le lieu. */
+.sp { margin: 0; }
+.sp-lignes { list-style: none; margin: 0; padding: 0; }
+.sp-ligne { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr) auto auto; align-items: center; gap: 0.4rem 0.75rem; padding: 0.35rem 0; }
+.sp-lignes.is-km .sp-ligne { grid-template-columns: 7.2rem auto; justify-content: start; }
+.sp-km { display: flex; align-items: center; gap: 0.4rem; font-family: 'Space Mono', monospace; font-size: var(--t-second); color: var(--muted); }
+.sp-km .mrt-champ { width: 5.4rem; min-width: 0; font-variant-numeric: tabular-nums; }
+.sp-lieu, .sp-texte { width: 100%; }
+.sp-services { display: flex; gap: 0.4rem; }
+.sp-ajouter { margin-top: 0.4rem; }
+.sp-ajouter[hidden] { display: none; }
+.sp-texte { display: block; min-height: 9rem; resize: vertical; line-height: 1.5; }
+.sp-msg { min-height: 1.1em; margin: 0.4rem 0 0; font-size: var(--t-second); color: var(--red); }
+.sp-pied { display: flex; justify-content: flex-end; gap: 0.5rem; margin: 0.4rem 0 0; }
+@media (max-width: 600px) {
+  .sp-ligne { grid-template-columns: 7.2rem minmax(0, 1fr) auto; }
+  .sp-services { grid-column: 2 / -1; grid-row: 2; }
+}

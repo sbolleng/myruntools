@@ -389,33 +389,58 @@
       : edition ? '<p class="tr-actions"><button type="button" class="mrt-btn" data-ob="importer">Importer un GPX</button><input type="file" class="tr-fichier" accept=".gpx" hidden></p>' +
         '<div class="tr-choix-zone" hidden></div><p class="tr-erreur" aria-live="polite"></p>' : '';
     // Lecture du parcours (78 à 85) : tableau des ravitaillements ; complété une fois le tracé lu.
-    const lecture = window.mrtLectureParcours ? window.mrtLectureParcours.html(c) : '';
+    const lecture = window.mrtLectureParcours ? window.mrtLectureParcours.html(c, edition) : '';
+    return cellule('Parcours', trace + lecture + strategieHtml(c, edition), 'parcours');
+  }
     // Stratégie à venir (§ 3.11) : le titre, ses actions à droite (Proposer une stratégie ; ou Refaire avec l'IA et Mode course), hors lecture seule ;
     // le texte complet dans une zone encadrée repliée ; sous le tout, le message et la proposition (53 à 55). Course courue : le texte, comme avant.
+  function strategieHtml(c, edition) {
     const S = window.mrtStrategie, avenir = c.etat === 'a_venir' && S, actions = edition && avenir;
     const texteStrat = c.strategie ? texteStrategie(String(c.strategie).replace(/^Stratégie\n/, '')) : '';
     const parties = (String(c.strategie || '').match(/^(Stratégie|Boire et manger)$/gm) || []).length;
     const titre = '<p class="pc-sous-titre">Stratégie de course</p>';
-    const strategie = !avenir ? (c.strategie ? '<div class="pc-strategie">' + titre + texteStrat + '</div>' : '')
+    return !avenir ? (c.strategie ? '<div class="pc-strategie"><div class="pc-st-tete">' + titre + (edition && S ? S.actions(c) : '') + '</div>' + texteStrat + '</div>' : '')
       : !c.strategie && !actions ? ''
       : '<div class="pc-strategie"><div class="pc-st-tete">' + titre + (actions ? S.actions(c) : '') + '</div>' +
         (c.strategie ? '<details class="pc-st-complet mrt-deroule"><summary>' + CHEVRON + 'Stratégie complète' + (parties > 1 ? ' · ' + parties + ' parties' : '') + '</summary><div class="pc-st-texte">' + texteStrat + '</div></details>' : '') +
         (actions ? S.html(c) : '') + '</div>';
-    return cellule('Parcours', trace + lecture + strategie, 'parcours');
+  }
+  // La stratégie : IA et mode course (strategie.js), et son crayon (n° 92) qui l'ouvre à l'écriture, à sa place. Rangée, elle est redessinée seule :
+  // ni la carte, ni une autre saisie ouverte ne bougent ; les heures de passage du tableau la suivent.
+  function brancherStrategie(el, c, ctx, edition) {
+    const S = window.mrtStrategie, E = window.mrtSaisieParcours, zone = el.querySelector('.pc-strategie');
+    if (!S || !zone) return;
+    const redessiner = ouverte => {
+      const lp = el.querySelector('.lp');
+      zone.outerHTML = strategieHtml(c, edition);
+      brancherStrategie(el, c, ctx, edition);
+      const d = el.querySelector('.pc-st-complet'), b = el.querySelector('[data-st="modifier"]');
+      if (d) d.open = ouverte;
+      if (b) b.focus({ preventScroll: true });
+      if (lp && lp.__lp) window.mrtLectureParcours.remplir(lp, c, lp.__lp);
+    };
+    S.brancher(el, c, ctx, async () => redessiner(true));
+    const crayon = zone.querySelector('[data-st="modifier"]');
+    if (crayon) crayon.addEventListener('click', () => {
+      const d = zone.querySelector('.pc-st-complet'), avant = !!(d && d.open);
+      E.ouvrir(zone, { titre: 'Stratégie de course', course: c, corps: z => E.texte(z, c.strategie), fin: range => redessiner(range || avant) });
+    });
   }
   // Tracé : dessiné à la première ouverture de Parcours (la carte a besoin de sa taille) ; import depuis la consultation.
   function brancherParcours(el, c, ctx, edition) {
     const T = window.mrtTrace, parcours = el.querySelector('#parcours');
     if (!T || !parcours) return;
-    const saisir = edition && c.etat === 'a_venir' ? () => edition.modifier(c.id, { champ: 'ravitaillements_km' }) : null;
     const zone = parcours.querySelector('.tr-zone');
-    const tracer = () => T.dessiner(zone, c, lu => { if (window.mrtLectureParcours) window.mrtLectureParcours.remplir(parcours.querySelector('.lp'), c, Object.assign({ saisir, zone }, lu)); });
+    const lecture = lu => { if (window.mrtLectureParcours) window.mrtLectureParcours.remplir(parcours.querySelector('.lp'), c, Object.assign({ editer: !!edition, zone }, lu)); };
+    lecture();
+    const tracer = () => T.dessiner(zone, c, lecture);
     if (c.gpx) parcours.addEventListener('toggle', () => { if (parcours.open) tracer(); });
     const fichier = el.querySelector('.tr-fichier');
     if (fichier) fichier.addEventListener('change', async () => {
       const f = fichier.files[0], msg = el.querySelector('.tr-erreur'), b = el.querySelector('[data-ob="importer"]');
       if (!f) return;
       fichier.value = '';
+      if (ctx.modale && ctx.modale.libre && !(await ctx.modale.libre())) return; // la page est relue après l'import : une saisie ouverte serait perdue
       const v = await T.verifier(f);
       msg.textContent = v.erreur || '';
       if (v.erreur) return;
@@ -433,10 +458,10 @@
       parcoursOuvert = c.id; // la page redessinée rouvre Parcours, avec la carte
       if (ctx.actualiser) await ctx.actualiser();
     });
-    if (window.mrtStrategie) window.mrtStrategie.brancher(el, c, ctx, async () => { parcoursOuvert = c.id; if (ctx.actualiser) await ctx.actualiser(); });
+    brancherStrategie(el, c, ctx, edition);
     if (parcoursOuvert === c.id && !c.gpx) { parcoursOuvert = null; parcours.open = true; }
     else if (parcoursOuvert === c.id && c.gpx) { parcoursOuvert = null; parcours.open = true; tracer(); }
-    // À l'arrivée sur la page, Parcours reste replié comme les autres zones, renseigné ou non (il ne s'ouvre seul qu'après une action de sa part : import du tracé, stratégie rangée).
+    // À l'arrivée sur la page, Parcours reste replié comme les autres zones, renseigné ou non (il ne s'ouvre seul qu'après une action de sa part : import du tracé).
     el.dataset.pcOuvert = c.id;
   }
 

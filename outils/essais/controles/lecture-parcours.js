@@ -20,6 +20,11 @@ const jeu = (db0, champs) => {
 // Une ligne du tableau : ses cellules, chaque cellule avec ses étages.
 const tableau = async p => (await p.evaluate(() => [...document.querySelectorAll('.lp-ravitos .lp-ligne')].map(l => [...l.children].map(s => [...s.children].map(x => x.textContent).join(' / ')).join(' | ')))).map(simple);
 const note = async p => simple(await p.evaluate(() => (document.querySelector('.lp-ravitos .lp-note') || { textContent: '' }).textContent));
+const DETAILS = [{ km: 5, nom: 'Bois <b>Clair</b>', eau: true, solide: true }, { km: 12, nom: null, eau: true, solide: false }];
+// Saisie des ravitaillements (saisie-parcours.js), dans la fiche ou sur la page : ses lignes, le km de la i-ième, rien qui dépasse.
+const rang = p => p.evaluate(() => [...document.querySelectorAll('.sp-ligne')].map(l => ['km', 'nom', 'eau', 'solide'].map(k => { const x = l.querySelector('[data-rv="' + k + '"]'); return x.type === 'checkbox' ? x.checked : x.value; })));
+const km = (p, i) => p.locator('.sp-ligne [data-rv="km"]').nth(i);
+const deborde = p => p.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.sp-ligne > *')].some(x => x.getBoundingClientRect().right > x.parentNode.getBoundingClientRect().right + 1));
 const lu = p => p.waitForSelector('.tr-carte .leaflet-overlay-pane path', { timeout: 8000, state: 'attached' }); // un tracé plein nord n'a pas de largeur
 
 module.exports = {
@@ -76,28 +81,23 @@ module.exports = {
       if (champs.gpx === null) pb.push(egal([['N° 1 | 5 / +5 km', 'N° 2 | 12 / +7 km', 'Arrivée | 20 / +8 km'], 0], [l, await p.locator('.lp-ligne[role="button"]').count()], 'sans tracé : les distances seules, lignes qui ne se touchent pas'));
       await ctx.close();
     }
-    // 3. Tracé sans ravitaillement : l'action pour les saisir ouvre la fiche sur le champ.
+    // 3. Tracé sans ravitaillement : l'action pour les saisir.
     {
       const { db, page } = jeu(db0, { ravitaillements_km: null });
       const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, 1200, db, {}, PARIS);
       await lu(p);
       pb.push(egal('Pas de ravitaillement saisi. Ajouter les ravitaillements', simple(await p.textContent('.lp-vide')), 'sans ravitaillement : une phrase et l\'action'));
       pb.push(egal([[null, null], [true, true]], await p.evaluate(() => ['courue', 'a_venir'].map(etat => window.mrtLectureParcours.lignes({ etat, type: 'route', distance: 10, objectif: '01:00:00', ravitaillements_km: [5] }, null).map(x => x.passage && x.passage.s > 0))), 'course courue : pas de passage ; route sans tracé : réparti selon la distance'));
-      await p.click('[data-lp="saisir"]'); await p.waitForSelector('.fc-fiche');
-      pb.push(egal(true, await p.evaluate(() => { const c = document.getElementById('fc-ravitaillements_km'); return !!c && c.getBoundingClientRect().height > 0; }), '« Ajouter les ravitaillements » : la fiche s\'ouvre, le champ visible'));
       pb.push(egal([], erreurs, 'sans ravitaillement, erreurs JavaScript'));
       await ctx.close();
     }
     return pb;
   },
-  // Lieu et services (n° 85, F58) : affichage, saisie dans la fiche, base sans la colonne (évolution 070).
+  // Ravitaillements dans la fiche (F57, n° 88 à 90) et leur affichage (n° 85) : une ligne chacun ; base sans la colonne (évolution 070).
   async lieuxRavitaillements(nav, db0) {
     const pb = [];
-    const DETAILS = [{ km: 5, nom: 'Bois <b>Clair</b>', eau: true, solide: true }, { km: 12, nom: null, eau: true, solide: false }];
     const lieux = async p => (await tableau(p)).map(x => x.split(' | ')[0]);
-    const fiche = async p => { await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche'); };
-    const rang = p => p.evaluate(() => (document.querySelector('.fc-ravitos').hidden ? null : [...document.querySelectorAll('.fc-ravito')].map(l => [l.querySelector('.fc-ravito-km').textContent, l.querySelector('[data-rv="nom"]').value, l.querySelector('[data-rv="eau"]').checked, l.querySelector('[data-rv="solide"]').checked])));
-    const large = p => p.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.fc-ravito > *')].some(x => x.getBoundingClientRect().right > document.querySelector('.fc-ravitos').getBoundingClientRect().right + 1));
+    const fiche = async p => { await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche'); await p.evaluate(() => { const g = document.getElementById('fc-ravitaillements_km').closest('.fc-grille'); if (g.hidden) g.previousElementSibling.click(); }); };
     // 1. Page puis fiche, sur ordinateur et téléphone.
     for (const w of [1200, 390]) {
       const { db, page, c } = jeu(db0, { ravitaillements_details: DETAILS });
@@ -110,53 +110,123 @@ module.exports = {
       }
       pb.push(egal(false, await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), 'page (' + w + ' px) : rien ne dépasse'));
       await fiche(p);
-      await p.evaluate(() => { const g = document.getElementById('fc-ravitaillements_km').closest('.fc-grille'); if (g.hidden) g.previousElementSibling.click(); });
-      pb.push(egal([['km 5', 'Bois <b>Clair</b>', true, true], ['km 12', '', true, false]], await rang(p), 'fiche (' + w + ' px) : une ligne par km, remplie'), egal(false, await large(p), 'fiche (' + w + ' px) : rien ne dépasse'));
-      // Un km corrigé garde son lieu et ses services ; un km ajouté : une ligne vide ; une saisie illisible laisse les lignes.
-      await p.fill('#fc-ravitaillements_km', '5, 13');
-      pb.push(egal([['km 5', 'Bois <b>Clair</b>', true, true], ['km 13', '', true, false]], await rang(p), 'km corrigé : ses services suivent'));
-      await p.click('#fc-ravitaillements_km'); await p.keyboard.press('End');
-      for (const t of ['Backspace', 'Backspace', '1', '4']) await p.keyboard.press(t);
-      pb.push(egal([['km 5', 'Bois <b>Clair</b>', true, true], ['km 14', '', true, false]], await rang(p), 'km effacé puis retapé au clavier : ses services suivent'));
-      await p.fill('#fc-ravitaillements_km', '5, 13'); await p.fill('#fc-ravitaillements_km', '5, 13, 17,5'); await p.fill('#fc-ravitaillements_km', '5, 13, 17,5, x');
-      pb.push(egal(3, (await rang(p)).length, 'km ajouté : une ligne de plus ; saisie illisible : les lignes restent'));
-      await p.fill('#fc-ravitaillements_km', '5, 13, 17,5');
-      await p.fill('[data-rv-km="17.5"] [data-rv="nom"]', '  Col du Vent '); await p.locator('[data-rv-km="13"] .mrt-pastille').nth(0).click(); await p.locator('[data-rv-km="5"] .mrt-pastille').nth(1).click();
+      pb.push(egal([['5', 'Bois <b>Clair</b>', true, true], ['12', '', true, false]], await rang(p), 'fiche (' + w + ' px) : une ligne par ravitaillement, remplie'), egal(false, await deborde(p), 'fiche (' + w + ' px) : rien ne dépasse'),
+        egal(['Ravitaillements', 0], [await p.textContent('#fc-ravitaillements_km-lib'), await p.locator('input#fc-ravitaillements_km').count()], 'fiche : « Ravitaillements », plus de champ des km'));
+      // Km corrigé : le lieu et les services restent ; ligne ajoutée : le curseur sur son km ; elle se range par km une fois quittée.
+      await km(p, 1).fill('13');
+      await p.click('[data-rv-act="ajouter"]');
+      pb.push(egal([3, 2, true], await p.evaluate(() => { const l = [...document.querySelectorAll('.sp-ligne')], a = document.activeElement; return [l.length, l.indexOf(a.closest('.sp-ligne')), a.dataset.rv === 'km']; }), '« Ajouter un ravitaillement » : une ligne vide en dernier, prête à écrire'));
+      await p.keyboard.type('9,5'); await p.keyboard.press('Tab'); await p.keyboard.type('  Col du Vent ');
+      pb.push(egal(['5', '13', '9,5'], (await rang(p)).map(x => x[0]), 'ligne en cours de saisie : elle ne bouge pas'));
+      await p.locator('.sp-ligne').nth(0).locator('.mrt-pastille').nth(1).click();
+      await p.waitForFunction(() => document.querySelectorAll('.sp-ligne [data-rv="km"]')[1].value === '9,5');
+      pb.push(egal([['5', 'Bois <b>Clair</b>', true, false], ['9,5', '  Col du Vent ', false, false], ['13', '', true, false]], await rang(p), 'ligne quittée : rangée par km ; la pastille touchée est la bonne'));
       await p.click('.fc-plein'); await p.waitForSelector('.fc-fiche', { state: 'detached' });
       const range = db.courses.find(x => x.id === c.id);
-      pb.push(egal([[5, 13, 17.5], [{ km: 5, nom: 'Bois <b>Clair</b>', eau: true, solide: false }, { km: 17.5, nom: 'Col du Vent', eau: false, solide: false }]], [range.ravitaillements_km, range.ravitaillements_details], 'rangé : seulement les ravitaillements renseignés, espaces ôtées'));
+      pb.push(egal([[5, 9.5, 13], [{ km: 5, nom: 'Bois <b>Clair</b>', eau: true, solide: false }, { km: 9.5, nom: 'Col du Vent', eau: false, solide: false }, { km: 13, nom: null, eau: true, solide: false }]], [range.ravitaillements_km, range.ravitaillements_details], 'rangé : les km dans l\'ordre, leurs lieux et services, espaces ôtées'));
       await p.waitForFunction(() => document.querySelectorAll('.lp-ravitos .lp-ligne').length === 4);
-      pb.push(egal(['Bois <b>Clair</b> / Eau', 'N° 2', 'Col du Vent', 'Arrivée'], await lieux(p), 'page relue après « Enregistrer »'), egal([], erreurs, 'lieux (' + w + ' px), erreurs JavaScript'));
+      pb.push(egal(['Bois <b>Clair</b> / Eau', 'Col du Vent', 'N° 3 / Eau', 'Arrivée'], await lieux(p), 'page relue après « Enregistrer »'), egal([], erreurs, 'lieux (' + w + ' px), erreurs JavaScript'));
       await ctx.close();
     }
-    // 2. Km vidés : les lignes disparaissent, les lieux aussi.
+    // 2. Contrôles, puis tout retiré.
     {
       const { db, page, c } = jeu(db0, { ravitaillements_details: DETAILS });
       const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, 1200, db, {}, PARIS);
-      await lu(p); await fiche(p); await p.fill('#fc-ravitaillements_km', '');
-      pb.push(egal(null, await rang(p), 'km vidés : plus de lignes'));
+      await lu(p); await fiche(p);
+      for (const [saisie, msg, fautif] of [['douze', 'Km illisible (ex. 12,5).', '1'], ['20', 'Un ravitaillement se place entre le départ et l\'arrivée.', '1'], ['0', 'Un ravitaillement se place entre le départ et l\'arrivée.', '1'], ['5', 'Deux ravitaillements au même km.', null], ['', 'Indique le km de chaque ravitaillement.', null]]) {
+        await p.locator('.sp-ligne', { has: p.locator('[data-rv="nom"]:placeholder-shown') }).locator('[data-rv="km"]').fill(saisie);
+        await p.click('.fc-plein');
+        await p.waitForFunction(m => document.getElementById('fc-ravitaillements_km-err').textContent.replace(/[\u00a0\u202f]/g, ' ') === m, msg);
+        pb.push(egal([1, 0], [await p.locator('.sp-ligne [aria-invalid="true"]').count(), db.ecritures.length], 'fiche : « ' + saisie + ' » refusé, le km signalé, rien de rangé'));
+      }
+      for (let i = 0; i < 2; i++) await p.locator('[data-rv-act="retirer"]').first().click();
+      pb.push(egal([0, 'ajouter'], await p.evaluate(() => [document.querySelectorAll('.sp-ligne').length, document.activeElement.dataset.rvAct]), 'croix : les lignes partent, le curseur sur « Ajouter »'));
+      await p.click('[data-rv-act="ajouter"]'); // une ligne restée vide ne compte pas
       await p.click('.fc-plein'); await p.waitForSelector('.fc-fiche', { state: 'detached' });
       const range = db.courses.find(x => x.id === c.id);
-      pb.push(egal([null, null], [range.ravitaillements_km, range.ravitaillements_details], 'km vidés : rangé vide'), egal([], erreurs, 'km vidés, erreurs JavaScript'));
+      pb.push(egal([null, null], [range.ravitaillements_km, range.ravitaillements_details], 'tout retiré : rangé vide'), egal([], erreurs, 'contrôles de la fiche, erreurs JavaScript'));
       await ctx.close();
     }
-    // 3. Évolution 070 pas passée : course existante, les km seuls, comme avant ; nouvelle course, rangée sans les lieux, avec un message.
+    // 3. Évolution 070 pas passée : course existante, les km seuls ; nouvelle course, rangée sans les lieux, avec un message.
     {
       const { db, page, c } = jeu(db0); db.colonnesAbsentes = ['ravitaillements_details'];
       const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, 1200, db, {}, PARIS);
       await lu(p); await fiche(p);
-      pb.push(egal(null, await rang(p), 'sans la colonne : pas de lignes Lieu'));
-      await p.fill('#fc-ravitaillements_km', '6, 12'); await p.click('.fc-plein'); await p.waitForSelector('.fc-fiche', { state: 'detached' });
+      pb.push(egal([2, 0], [await p.locator('.sp-ligne [data-rv="km"]').count(), await p.locator('.sp-ligne [data-rv="nom"], .sp-ligne .mrt-pastille').count()], 'sans la colonne : les km seuls'));
+      await km(p, 0).fill('6'); await p.click('.fc-plein'); await p.waitForSelector('.fc-fiche', { state: 'detached' });
       pb.push(egal([6, 12], db.courses.find(x => x.id === c.id).ravitaillements_km, 'sans la colonne : la course se range'));
       await p.goto(p.url().replace(/course\.html.*/, 'objectif.html')); await p.click('[data-cs="ajouter"]'); await p.waitForSelector('.fc-fiche');
       await p.fill('#fc-course', 'Trail des Lacs'); await p.fill('#fc-date', '2027-06-12'); await p.dispatchEvent('#fc-date', 'change');
       await p.selectOption('#fc-type', 'trail'); await p.selectOption('#fc-format', { index: 1 }); await p.fill('#fc-distance', '30');
       await p.evaluate(() => { const g = document.getElementById('fc-ravitaillements_km').closest('.fc-grille'); if (g.hidden) g.previousElementSibling.click(); });
-      await p.fill('#fc-ravitaillements_km', '10'); await p.fill('[data-rv-km="10"] [data-rv="nom"]', 'Le Lac'); await p.click('.fc-plein');
+      await p.click('[data-rv-act="ajouter"]'); await km(p, 0).fill('10'); await p.fill('.sp-ligne [data-rv="nom"]', 'Le Lac'); await p.click('.fc-plein');
       await p.waitForFunction(() => /pas les lieux des ravitaillements/.test(document.body.innerText));
       const neuve = db.courses.find(x => x.course === 'Trail des Lacs');
       pb.push(egal([[10], false], [neuve && neuve.ravitaillements_km, !!neuve && 'ravitaillements_details' in neuve], 'nouvelle course sans la colonne : rangée, sans les lieux, et c\'est dit'));
       pb.push(egal([], erreurs.filter(e => !/400/.test(e)), 'sans la colonne, erreurs JavaScript'));
+      await ctx.close();
+    }
+    return pb;
+  },
+  // Crayons de la page (n° 87 à 92) : ravitaillements et stratégie écrits sur place, rangés aussitôt ; question avant de quitter une saisie modifiée.
+  async saisiePage(nav, db0) {
+    const pb = [];
+    const reperes = p => p.evaluate(() => [document.querySelectorAll('.tr-carte .leaflet-overlay-pane path').length, [...document.querySelectorAll('.tr-ravito i')].map(x => x.textContent)]);
+    for (const w of [1200, 390]) {
+      const { db, page, c } = jeu(db0, { ravitaillements_details: DETAILS, strategie: 'Partir doucement.' });
+      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, w, db, {}, PARIS);
+      const base = () => db.courses.find(x => x.id === c.id);
+      await lu(p);
+      const carte = await p.evaluate(() => { window.__carte = document.querySelector('.tr-carte'); return !!window.__carte; });
+      // « Annuler » : le tableau et les repères reviennent, rien de rangé.
+      await p.click('[data-lp="modifier"]');
+      pb.push(egal([[['5', 'Bois <b>Clair</b>', true, true], ['12', '', true, false]], 0, 4, false], [await rang(p), await p.locator('.lp-ravitos').count(), await p.locator('.lp-points .lp-ligne').count(), await deborde(p)], 'crayon (' + w + ' px) : les lignes à la place du tableau, les points clés restent, rien ne dépasse'));
+      await km(p, 1).fill('14');
+      pb.push(egal([5, ['5', '14']], await reperes(p), 'km changé : la carte et le profil suivent'));
+      await p.click('[data-sp="annuler"]'); await p.mouse.move(1, 1); // sinon la ligne revenue sous la souris s'allume
+      pb.push(egal([['N° 2 / Eau', 12], [5, ['5', '12']], 0], [[(await tableau(p))[1].split(' | ')[0], base().ravitaillements_km[1]], await reperes(p), db.ecritures.length], '« Annuler » : tout revient, rien de rangé'));
+      // Km fautif, puis « Enregistrer » : rangé, tableau et points clés à jour, la carte pas redessinée.
+      await p.click('[data-lp="modifier"]'); await km(p, 1).fill('25'); await p.click('.lp-saisie [type="submit"]');
+      pb.push(egal(['Un ravitaillement se place entre le départ et l\'arrivée.', 0], [simple(await p.textContent('.sp-msg')), db.ecritures.length], 'km au-delà de l\'arrivée : message, rien de rangé'));
+      await km(p, 1).fill('14'); await p.click('[data-rv-act="ajouter"]'); await p.keyboard.type('8'); await p.keyboard.press('Enter');
+      await p.waitForSelector('.lp-saisie', { state: 'detached' }); await p.mouse.move(1, 1);
+      pb.push(egal([[5, 8, 14], [5, 14]], [base().ravitaillements_km, base().ravitaillements_details.map(d => d.km)], '« Enregistrer » (Entrée) : rangé dans l\'ordre'));
+      pb.push(egal([4, true, [6, ['5', '8', '14']], 'modifier'], [(await tableau(p)).length, await p.evaluate(() => window.__carte.isConnected), await reperes(p), await p.evaluate(() => document.activeElement.dataset.lp)], 'tableau à jour, même carte, le curseur sur le crayon'), egal(true, carte, 'carte lue'));
+      // Stratégie : écrite sur place ; une saisie de ravitaillements ouverte ne bouge pas ; les heures suivent.
+      await p.click('[data-lp="modifier"]'); await km(p, 0).fill('6');
+      await p.click('[data-st="modifier"]');
+      pb.push(egal(['Partir doucement.', 0], [await p.inputValue('.sp-texte'), await p.locator('.st-act').count()], 'stratégie : son texte, sans les autres actions'));
+      await p.fill('.sp-texte', 'Stratégie\n## Départ · km 0 à 6\n- Passage visé : 0:50:00\n\n## Suite · km 6 à 20\n- Passage visé : 2:40:00');
+      await p.click('.pc-strategie [type="submit"]'); await p.waitForSelector('.pc-st-complet');
+      pb.push(egal([true, 'Départ · km 0 à 6', '6', true], [/Passage visé : 0:50:00/.test(base().strategie), simple(await p.textContent('.pc-st-titre')), await km(p, 0).inputValue(), await p.evaluate(() => document.querySelector('.pc-st-complet').open)], 'stratégie rangée, dépliée ; l\'autre saisie est intacte'));
+      await p.click('.lp-saisie [type="submit"]'); await p.waitForSelector('.lp-saisie', { state: 'detached' });
+      pb.push(egal('8 h 20 / 00:50:00', (await tableau(p))[0].split(' | ')[3], 'heures de passage : celles de la nouvelle stratégie'));
+      // Quitter avec une saisie modifiée : question ; sans changement, la page se ferme.
+      await p.click('[data-st="modifier"]'); await p.fill('.sp-texte', 'Autre chose');
+      const question = () => p.waitForSelector('.mrt-dialogue');
+      await p.keyboard.press('Escape'); await question();
+      await p.click('.mrt-dialogue >> text=Continuer la saisie'); await p.waitForSelector('.mrt-dialogue', { state: 'detached' });
+      pb.push(egal('Autre chose', await p.inputValue('.sp-texte'), 'Échap : on demande ; « Continuer la saisie » garde le texte'));
+      await p.click('[data-ob="modifier"]'); await question(); await p.click('.mrt-dialogue >> text=Continuer la saisie'); await p.waitForSelector('.mrt-dialogue', { state: 'detached' });
+      pb.push(egal([0, 1], [await p.locator('.fc-fiche').count(), await p.locator('.sp-texte').count()], 'crayon de la page : la même question'));
+      await p.fill('.sp-texte', ''); await p.click('.pc-strategie [type="submit"]'); await p.waitForSelector('[data-st="modifier"][aria-label="Écrire la stratégie"]');
+      pb.push(egal([null, 1], [base().strategie, await p.locator('.st-act .mrt-btn').count()], 'stratégie vidée : rangée vide ; « Proposer une stratégie » et « Écrire la stratégie »'));
+      await p.click('[data-st="modifier"]'); await p.click('.pc-fermer'); await p.waitForSelector('.mc-voile', { state: 'detached' });
+      pb.push(egal([], erreurs, 'saisie sur la page (' + w + ' px), erreurs JavaScript'));
+      await ctx.close();
+    }
+    // Sans tracé ni ravitaillement : « Ajouter les ravitaillements », une ligne vide prête ; panne : message, la saisie reste.
+    {
+      const { db, page, c } = jeu(db0, { gpx: null, ravitaillements_km: null, ravitaillements_details: null });
+      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, 390, db, {}, PARIS);
+      await p.click('.lp-vide [data-lp="modifier"]');
+      pb.push(egal([[['', '', false, false]], 'km'], [await rang(p), await p.evaluate(() => document.activeElement.dataset.rv)], 'aucun ravitaillement : une ligne vide, le curseur sur le km'));
+      await p.keyboard.type('10 km'); db.colonnesAbsentes = ['ravitaillements_km'];
+      await p.click('.lp-saisie [type="submit"]'); await p.waitForFunction(() => /impossible/.test(document.querySelector('.sp-msg').textContent));
+      pb.push(egal('10 km', await km(p, 0).inputValue(), 'panne : message, la saisie reste'));
+      db.colonnesAbsentes = [];
+      await p.click('.lp-saisie [type="submit"]'); await p.waitForSelector('.lp-ravitos');
+      pb.push(egal([[10], null], [db.courses.find(x => x.id === c.id).ravitaillements_km, db.courses.find(x => x.id === c.id).ravitaillements_details || null], 'puis rangé'), egal([], erreurs.filter(e => !/400/.test(e)), 'sans tracé, erreurs JavaScript'));
       await ctx.close();
     }
     return pb;
@@ -172,12 +242,12 @@ module.exports = {
       await p.waitForSelector('.fc-trace .leaflet-overlay-pane path', { timeout: 8000, state: 'attached' });
       const etat = () => p.evaluate(() => [document.querySelectorAll('.fc-trace .leaflet-overlay-pane path').length, [...document.querySelectorAll('.fc-trace .tr-ravito i')].map(x => x.textContent), document.querySelectorAll('.fc-trace .tr-telecharger').length]);
       pb.push(egal([5, ['5', '12'], 0], await etat(), 'fiche (' + w + ' px) : carte, profil et ravitaillements du tracé rangé, sans « GPX »'));
-      await p.fill('#fc-ravitaillements_km', '5, 12, 16,5');
+      await p.click('[data-rv-act="ajouter"]'); await km(p, 2).fill('16,5');
       pb.push(egal([6, ['5', '12', '16,5'], 0], await etat(), 'km ajouté : placé aussitôt sur la carte et le profil'));
-      await p.fill('#fc-ravitaillements_km', '5, 12, x');
-      pb.push(egal([6, ['5', '12', '16,5'], 0], await etat(), 'saisie illisible : les repères restent'));
+      await km(p, 0).fill('x');
+      pb.push(egal([5, ['12', '16,5'], 0], await etat(), 'km illisible : les autres repères restent'));
       pb.push(egal(false, await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), 'fiche (' + w + ' px) : rien ne dépasse'));
-      await p.fill('#fc-ravitaillements_km', '');
+      for (let i = 0; i < 3; i++) await p.locator('[data-rv-act="retirer"]').first().click();
       await p.click('[data-fc="gpx-supprimer"]');
       pb.push(egal([true, 0], await p.evaluate(() => [document.querySelector('.fc-trace').hidden, document.querySelectorAll('.fc-trace *').length]), '« Supprimer le tracé » : la carte part'));
       await p.setInputFiles('.fc-gpx-fichier', { name: 'essai.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(TRACE) });
