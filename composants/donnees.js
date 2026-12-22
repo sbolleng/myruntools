@@ -11,7 +11,7 @@
   // « En un coup d'œil » (index.html) : un module comme les autres, le premier par défaut ; son « œil » est un picto.
   const MODULES = [
     { nom: 'En un coup d\'œil', page: 'index.html', picto: 'oeil' },
-    { nom: 'Objectif', libelle: 'Ma saison', page: 'objectif.html' }, // les courses à venir, rangées en saison ; vues Toutes et Tableau : toutes les courses (l'ancienne page Les courses, audit, lot 4b)
+    { nom: 'Objectif', libelle: 'Ma saison', page: 'objectif.html' }, // les courses à venir, rangées en saison ; vue Toutes, en cartes ou en tableau : toutes les courses (l'ancienne page Les courses, audit, lot 4b)
     { nom: 'Calendrier', libelle: 'Mon calendrier', page: 'calendrier.html' }, // ta saison en calendrier, avec tes propres rendez-vous ; juste après Ma saison (audit, lot 5a)
     { nom: 'Préparation', libelle: 'Mon plan', page: 'preparation.html', defaut: false, aide: 'Ta préparation, ses phases, tes courses et les séances proposées.' }, // facultatif : à cocher dans les Préférences ou au pas à pas d'En un coup d'œil
     { nom: 'Nutrition', libelle: 'Ma nutrition', page: 'nutrition.html', defaut: false, aide: 'Ton besoin du jour et ton journal des repas.' }, // facultatif

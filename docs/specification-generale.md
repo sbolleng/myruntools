@@ -314,7 +314,7 @@ Sur ordinateur (18 déc. 2026) : Aujourd'hui sur toute la largeur, puis les bloc
 
 | Module | Rôle | Jalon |
 | --- | --- | --- |
-| Ma saison | Les courses à venir, rangées en saison jusqu'à la course objectif ; vues Toutes et Tableau : toutes les courses (repérées, en option, confirmées, courues), l'ancien module Les courses (audit, lot 4b) ([spécification](module-objectif-specification.md)) ; libellé du menu « Ma saison » (le nom rangé dans les préférences reste « Objectif ») | 1 |
+| Ma saison | Les courses à venir, rangées en saison jusqu'à la course objectif ; vue Toutes, en cartes ou en tableau : toutes les courses (repérées, en option, confirmées, courues), l'ancien module Les courses (audit, lot 4b) ([spécification](module-objectif-specification.md)) ; libellé du menu « Ma saison » (le nom rangé dans les préférences reste « Objectif ») | 1 |
 | Calendrier | Ta saison en trois vues : semaine (par défaut), mois et année, au menu « Vue » ; bouton « Phases » ; la préparation d'une course est sur sa page ([spécification](module-calendrier-specification.md)) | 1 |
 | Préparation | Plan de préparation : une saison par Objectif, les autres courses insérées selon leur rôle (Préparatoire, Plaisir), récupération et alertes ; séances proposées par une IA à venir ([spécification](module-preparation-specification.md)) ; à cocher dans les Préférences | 1 |
 | Ma nutrition | Journal alimentaire, cibles du jour, calcul du besoin, conseils | 1 |
