@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Mes stats 0.16, temps estimés tirés de tous les efforts des 6 derniers mois (VMA, seuil, évolution, feuille du calcul), page réorganisée. Avant : version bêta (spécification générale 0.68) : ligne sur la connexion, pied de page avec « Donner mon avis », rubrique des mentions légales.
+- Dernier lot : attente commune en trois traits (`mrtPatience`, design 0.84), posée sur la stratégie d'une course (Objectif 1.19) et l'analyse d'une séance ; autres attentes du site à passer. Avant : Mes stats 0.16, temps estimés tirés de tous les efforts des 6 derniers mois (VMA, seuil, évolution, feuille du calcul), page réorganisée.
 - En suspens : codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).
