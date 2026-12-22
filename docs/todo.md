@@ -16,7 +16,7 @@ Dans l'ordre :
 4. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
 5. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
 6. n° 35 puis n° 33 · version bêta, puis vidéo de présentation · **À toi** (décider)
-7. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; à relancer une fois avant la bêta, avec [le prompt](audit/prompt-audit.md) · **À toi** (décider)
+7. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; relancé le 22 déc. : [inventaire n° 2](audit/inventaire-2.md), 46 constats · **À toi** (valider avant le découpage en lots)
 8. n° 12 · Logistique : à travailler et à tester · **À toi**
 9. n° 1 · Mon plan : ajouter le renforcement · **À moi**
 

@@ -61,4 +61,4 @@ Spécification → validation → modèle de données si besoin → construction
 
 - Dernier lot : n° 41 construit (Préparation 3.48, Mon profil 0.20) : semaine bâtie à partir des séances, engagement, temps disponible, but pour tous les formats, test de 6 min, sortie longue en durée en trail ; évolution 069.
 - En suspens : codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : coller l'évolution 069 et recoller `proposer-seances`, essais réels des n° 41, 39 et 37 ; FC et plan (n° 22).
+- Prochaine étape : valider l'inventaire de l'audit n° 2 (`docs/audit/inventaire-2.md`), puis découper en lots ; coller l'évolution 069 et recoller `proposer-seances`, essais réels des n° 41, 39 et 37 ; FC et plan (n° 22).
