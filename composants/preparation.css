@@ -192,14 +192,7 @@
 .cal-fc-ouvrir { display: block; margin: 0 0 1rem; }
 .cal-fc[hidden], .cal-fc-ouvrir[hidden] { display: none; }
 
-/* ----- Analyse de la séance faite par l'IA : attente (trois traits qui s'allument), texte, retour de l'adaptation ----- */
-.cal-attente { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; padding: 1.6rem 0 1.2rem; color: var(--muted); font-size: var(--t-texte); }
-.cal-attente p { margin: 0; }
-.cal-attente-traits { display: inline-flex; align-items: flex-end; gap: 5px; height: 1.8rem; }
-.cal-attente-traits b { width: 6px; border-radius: 2px; background: var(--border); animation: cal-trait 1.3s ease-in-out infinite; }
-.cal-attente-traits b:nth-child(1) { height: 35%; } .cal-attente-traits b:nth-child(2) { height: 65%; animation-delay: 0.22s; } .cal-attente-traits b:nth-child(3) { height: 100%; animation-delay: 0.44s; }
-@keyframes cal-trait { 0%, 70%, 100% { background: var(--border); } 25%, 50% { background: var(--accent); } }
-@media (prefers-reduced-motion: reduce) { .cal-attente-traits b { animation: none; background: var(--accent); } }
+/* ----- Analyse de la séance faite par l'IA : texte, retour de l'adaptation (attente : mrt-patience, en-tete.css) ----- */
 .cal-analyse .fc-libelle, .cal-analyse-lue .fc-libelle { margin: 0.6rem 0 0.4rem; }
 .cal-analyse-texte { margin: 0 0 0.8rem; font-size: var(--t-texte); line-height: 1.55; white-space: pre-line; color: var(--text); }
 .cal-analyse-ok { margin: 0.4rem 0 0; font-size: var(--t-texte); color: var(--accent); }

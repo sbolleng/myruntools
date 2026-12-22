@@ -145,6 +145,14 @@
     // Chevron des titres repliables : tourné vers la droite quand c'est replié (mrt-chev, en-tete.css).
     chevron: '<svg class="mrt-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
+  // Attente (design, § 1) : trois traits qui s'allument l'un après l'autre, la seule animation de chargement du site (figés si l'appareil demande
+  // moins d'animations). mrtPatience(texte) : les traits seuls, à côté d'un titre, le texte pour les lecteurs d'écran ;
+  // mrtPatience(texte, true) : à la place d'un contenu, plus grands, la phrase dessous.
+  window.mrtPatience = (texte, bloc) => {
+    const t = String(texte).replace(/&/g, '&amp;').replace(/</g, '&lt;'), traits = '<b></b><b></b><b></b>';
+    return bloc ? '<div class="mrt-patience-bloc" role="status"><span class="mrt-patience" aria-hidden="true">' + traits + '</span><p>' + t + '</p></div>'
+      : '<span class="mrt-patience" role="status">' + traits + '<span class="mrt-sr">' + t + '</span></span>';
+  };
   // Plein écran (ordinateur) : un rond à mettre dans une zone qui porte data-plein-cible ; la zone prend tout l'écran, Échap ou le même rond en sort.
   // Le rond est redessiné avec sa zone : il se met dans l'état du moment. Absent sans plein écran (téléphone, navigateur sans la fonction : css).
   const pleinOn = () => !!document.fullscreenElement;

@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.18 · 22 décembre 2026 · [Retour au sommaire](README.md) · Un ravitaillement se pose aussi en touchant le profil, quand la saisie est ouverte.
+Version 1.19 · 22 décembre 2026 · [Retour au sommaire](README.md) · Proposition d'une stratégie : les trois traits de l'attente à la place de « Proposition en cours… ».
 
 ## 1. Rôle
 
@@ -506,7 +506,7 @@ Après (53) : la proposition s'affiche sous la stratégie
 
 | N° | Élément | Contenu | Style |
 |---|---|---|---|
-| 53 | Proposer une stratégie | Sans stratégie, à droite du titre (16) ; avec une stratégie, c'est le rond « Refaire avec l'IA » (74, § 3.11). Envoie le contexte à l'IA ; « Proposition en cours… » sous la stratégie pendant l'attente (bouton grisé) ; masqué tant que la proposition (54) est affichée | Bouton commun |
+| 53 | Proposer une stratégie | Sans stratégie, à droite du titre (16) ; avec une stratégie, c'est le rond « Refaire avec l'IA » (74, § 3.11). Envoie le contexte à l'IA ; pendant l'attente, les trois traits ([design](design.md), § 1) à droite de « Stratégie complète » (73) ou, sans stratégie, à droite du titre (16), bouton grisé ; masqué tant que la proposition (54) est affichée | Bouton commun |
 | 54 | Proposition | Deux parties titrées « Stratégie » (1 600 caractères au plus) et « Boire et manger » (900), en texte simple (paragraphes courts, tirets) ; rangée telle quelle, titres compris | Encadré en tirets fins (Bordure), coins de 8 px : pas de cadre dans le cadre des textes ; titres en libellé ; texte `--t-texte` |
 | 55 | OK | Range la proposition à la place de la stratégie (16), aussitôt, sans confirmation ; la proposition se ferme, 16 montre le nouveau texte, (53) revient | Bouton commun, à droite |
 
@@ -977,7 +977,7 @@ Résultats attendus, remplir depuis la page de la course (§ 3.9) ; réponse de 
 - Fiche d'édition, Parcours : trois lignes sous « Ravitaillements », 12, 25 et 38 ; 25 corrigé en « 20,5 » : rangé [12, 20.5, 38], la page montre 12, 20,5, 38, puis l'arrivée à 45.
 - Page (1200 px) : le tableau des ravitaillements (12, 25, 38, puis l'arrivée à 45) au-dessus de la stratégie ; à droite du titre, sur sa ligne, les ronds « Refaire la stratégie avec l'IA » et « Modifier la stratégie », puis la pastille « Mode course » ; dessous, « Stratégie complète » (« Partir prudemment jusqu'au premier ravitaillement. »).
 - Contexte envoyé : un appel ; format Trail long, distance 45 km, D+ 2 100 m, objectif 06:30:00, départ 07:30, ravitaillements ; profil (FC max 182, points fragiles « genou ») ; un seul aliment, le favori « Gel coco » (1 pièce, 90 kcal, 22 g de glucides) ; ni « Trail des Gorges », ni « Mont-Clair », ni le nom du coureur.
-- Réponse simulée (le rond 74 touché) : « Proposition en cours… », puis l'encadré avec « Stratégie », « Boire et manger » et « OK » ; le rond masqué.
+- Réponse simulée (le rond 74 touché) : les trois traits à droite de « Stratégie complète », sur la même ligne, sans phrase affichée (sans stratégie : à droite du titre) ; retirés à la réponse, puis l'encadré avec « Stratégie », « Boire et manger » et « OK » ; le rond masqué.
 - « OK » : la stratégie affichée est la proposition, rangée en base ; le cadre fermé, le bouton revenu.
 - Réponse 403 `reserve` : « Réservé aux comptes pilotes pour l'instant. » ; 502 : « La proposition n'a pas abouti. Réessaie dans un moment. » ; stratégie inchangée.
 - Course courue : pas de bouton. Corrida de Noël, format effacé, sans stratégie : le titre « Stratégie de course » et, à sa droite, « Proposer une stratégie » grisé, « Indique d'abord la distance et le format de la course. », pas de ligne Ravitaillements.

@@ -143,8 +143,14 @@
     let texte = null;
     bouton.addEventListener('click', async () => {
       bouton.disabled = crayon.disabled = true;
-      msg.textContent = 'Proposition en cours…';
+      msg.textContent = '';
+      // Attente : les trois traits à droite de « Stratégie complète » ; sans stratégie, à droite du titre.
+      const complet = el.querySelector('.pc-st-complet > summary');
+      if (complet) complet.insertAdjacentHTML('beforeend', window.mrtPatience('Proposition en cours…'));
+      else el.querySelector('.pc-st-tete .pc-sous-titre').insertAdjacentHTML('afterend', window.mrtPatience('Proposition en cours…'));
+      const traits = el.querySelector('.pc-strategie .mrt-patience');
       const r = await proposer(c, ctx);
+      traits.remove();
       bouton.disabled = crayon.disabled = false;
       msg.textContent = r.message || '';
       if (!r.texte) return;
