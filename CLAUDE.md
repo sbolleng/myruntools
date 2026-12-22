@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : audit n° 2, lot 1, Mon plan dit vrai (Préparation 3.49) : phrases selon la date, « Course courue » après l'Objectif, formats. Avant : ravitaillements dans le GPX téléchargé (Objectif 1.20) ; suite du Parcours d'une course retenue dans la todo (n° 2). Avant : attente commune en trois traits (`mrtPatience`, design 0.84), posée sur la stratégie d'une course (Objectif 1.19) et l'analyse d'une séance ; autres attentes du site à passer ; Mes stats 0.16, temps estimés tirés de tous les efforts des 6 derniers mois.
+- Dernier lot : audit n° 2, lot 1, Mon plan dit vrai (Préparation 3.49) : phrases selon la date, « Course courue » après l'Objectif, formats. Avant : « Proposer un objectif » dans la fiche d'une course (Objectif 1.21, § 3.12), calcul partagé avec Mes stats (`temps-estimes.js`) ; attente commune en trois traits (`mrtPatience`), autres attentes du site à passer.
 - En suspens : codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : lot 1 en ligne, plan de page du lot 2 (récupération, sources à chercher) à écrire ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).
