@@ -222,7 +222,7 @@
     if (defile) {
       const cadre = defile.parentElement, mesurer = () => {
         cadre.classList.remove('is-large');
-        if (tel) window.mrtColonneNom(defile, 88); // le début de la colonne suivante reste en vue
+        if (tel) window.mrtColonneNom(defile, 100); // l'inscription (courses.css, cs-ins) reste en vue
         if (!tel && defile.scrollWidth > defile.clientWidth + 1) cadre.classList.add('is-large');
         if (window.mrtSuite) window.mrtSuite(defile);
       };

@@ -76,6 +76,8 @@
 .cs-tableau td { padding: 0.6rem 0.45rem; }
 .cs-tableau.is-large table { width: max-content; min-width: 0; }
 .cs-tableau.is-large td { white-space: nowrap; }
-/* Téléphone : la date et le nom d'abord ; l'inscription et le lieu, à droite, sur plusieurs lignes. */
+/* Téléphone : la date, le nom et l'inscription, sur plusieurs lignes ; le lieu glisse. */
 .cs-tableau .mrt-tab-tel .mrt-tri { padding: 0.6rem 0.6rem 0.6rem 0; }
 .cs-tableau .mrt-tab-tel td.cs-large > * { display: flex; align-items: baseline; width: 8.5rem; white-space: normal; }
+.cs-tableau .mrt-tab-tel td.cs-ins > * { width: 5.7rem; }
+@media (max-width: 600px) { .cs-tableau .mrt-suite { width: 1rem; } } /* la flèche dans la marge : l'inscription reste lisible */

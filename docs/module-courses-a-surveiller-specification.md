@@ -101,7 +101,7 @@ Au choix (25), les mêmes courses, les mêmes filtres : un tableau dans un cadre
 
 Les autres rubriques d'une page de course s'ajoutent par le rond Colonnes (38).
 
-**Téléphone** : Date (l'année sous le jour), Événement (le nom entier, course et parcours, la distance dessous), le début de l'Inscription ; puis, en glissant, l'Inscription, les colonnes ajoutées et le Lieu. **Le nom reste au bord gauche** quand le reste glisse.
+**Téléphone** : Date (l'année sous le jour), Événement (le nom entier, course et parcours, la distance dessous) et l'Inscription, sur plusieurs lignes, en vue sans glisser ; puis, en glissant, le Lieu. Une colonne ajoutée se range à sa place dans l'ordre de la page de course. **Le nom reste au bord gauche** quand le reste glisse.
 
 Toucher une ligne ouvre la page de la course ; sur ordinateur, le lien du nom ouvre le site officiel.
 
@@ -168,7 +168,7 @@ Données fictives du banc d'essai (groupe `courses`), 20 octobre 2026, 10 h. Cou
 | Ouverture le jour même | Avant l'heure : « Ouvre le 20 oct. 2026 à 14 h » ; après : « Inscription ouverte » |
 | Tableau | Choisi par la bascule : colonnes Date, Événement, Course, Distance · D+, Inscription (Repérée : Marathon de la Baie, Trail des Sommets, Ultra des Lacs, sans titre de groupe) ; l'heure sous la date (« 9 h ») ; « — » pour l'inscription d'une course courue ; sans filtre : « À venir · 10 courses » ouvert, « Courses passées · 7 courses » fermé, chacun se plie et se déplie ; toucher une ligne ouvre la page de la course ; le choix est gardé après rechargement, les filtres repartent à zéro ; tris des colonnes comme au § 3.1 |
 | Ordinateur (1200 px) | Trois cartes par rangée, de la même hauteur ; le compteur en haut à droite, la date dessous |
-| Téléphone (390 px) | Rien ne dépasse ; une colonne ; statut et compteur sur la même ligne, la date et le nom entier dessous. Tableau : Date, Événement, Inscription, Lieu ; « 15 nov. » et « 2026 » dessous, « 24 km · 650 m D+ » sous le nom ; en glissant, le nom reste au bord gauche |
+| Téléphone (390 px) | Rien ne dépasse ; une colonne ; statut et compteur sur la même ligne, la date et le nom entier dessous. Tableau : Date, Événement, Inscription, Lieu ; « 15 nov. » et « 2026 » dessous, « 24 km · 650 m D+ » sous le nom, l'inscription entière ; en glissant, le nom reste au bord gauche |
 | Menu | Onglet « Courses » après Calendrier ; les cinq onglets tiennent à 375 et 390 px |
 | `?vue=courue` | Préfiltre Courue (7 courses, « Filtres · 1 actif ») |
 | Site partagé | Lecture seule, pas de bouton d'ajout ; toucher une carte ouvre la page de la course, pas la fiche |

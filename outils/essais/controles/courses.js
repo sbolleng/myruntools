@@ -263,11 +263,11 @@ module.exports = {
     // Audit n° 2, lot 5 : la date et le nom (sa distance dessous) d'abord ; le nom reste en place quand le reste glisse ; l'indice commun au bord droit.
     await o.p.waitForTimeout(200);
     const glisse = x => o.p.evaluate(x => { const s = document.querySelector('.cs-tableau .table-scroll'); s.scrollLeft = x; const c = s.getBoundingClientRect(), r = q => s.querySelector('.cs-ligne ' + q).getBoundingClientRect();
-      return { nom: Math.round(r('.is-nom').left - c.left), entier: r('.mrt-nom').right <= c.right, inscription: r('.cs-ins').left < c.right - 40 }; }, x);
+      return { nom: Math.round(r('.is-nom').left - c.left), entier: r('.mrt-nom').right <= c.right, inscription: r('.cs-ins > *').right <= c.right + 1 }; }, x);
     pb.push(egal(['Date', 'Événement', 'Inscription', 'Lieu'], await o.p.evaluate(() => [...document.querySelectorAll('.cs-tableau thead th')].map(x => x.textContent)), 'téléphone, tableau : Date, Événement, Inscription, Lieu'));
     pb.push(egal(['15 nov.2026', '24 km · 650 m D+', true], await o.p.evaluate(() => { const l = document.querySelector('.cs-ligne'), n = x => x.textContent.replace(/[\u00a0\u202f]/g, ' '); return [n(l.children[0]), n(l.querySelector('.is-nom .mrt-sous')), !document.querySelector('.cs-tableau .mrt-suite').hidden]; }), 'téléphone, tableau : l\'année sous le jour, la distance sous le nom, l\'indice au bord droit'));
     const avant = await glisse(0), apres = await glisse(999);
-    pb.push(egal([true, true, true, 0, true], [avant.nom > 30, avant.entier, avant.inscription, apres.nom, apres.entier], 'téléphone, tableau : le nom entier en vue, le début de l\'inscription aussi ; en glissant, le nom reste au bord gauche'));
+    pb.push(egal([true, true, true, 0, true], [avant.nom > 30, avant.entier, avant.inscription, apres.nom, apres.entier], 'téléphone, tableau : le nom entier et l\'inscription en vue ; en glissant, le nom reste au bord gauche'));
     pb.push(egal([], o.erreurs, 'téléphone : erreurs JavaScript'));
     await o.ctx.close();
 
