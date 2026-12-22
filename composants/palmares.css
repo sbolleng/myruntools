@@ -10,7 +10,9 @@
 .pv2-badge[hidden] { display: none; }
 .pv2-ico { width: 0.95rem; height: 0.95rem; flex: none; }
 .pv2-count { font-size: var(--t-second); color: var(--muted); }
-.pv2-clear[hidden], .pv2-count[hidden] { display: none; }
+.pv2-clear[hidden], .pv2-count[hidden], .pv2-filtre-ouvert .pv2-clear { display: none; } /* panneau ouvert : « Réinitialiser » est à son pied */
+.pv2-panel .mrt-pied-panneau { grid-column: 1 / -1; margin: 0 -1.1rem -1rem; }
+.pv2-paire { display: inline-flex; align-items: center; gap: 0.5rem; }
 .pv2-panel {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -79,7 +81,13 @@
 .pv2-rec { margin-left: 0.3rem; }
 .pv2-table td.pv2-none { padding: 1.4rem; text-align: center; color: var(--muted); }
 @media (max-width: 600px) {
-  .pv2-panel { grid-template-columns: 1fr; }
+  .pv2-panel { grid-template-columns: minmax(0, 1fr); }
+  .pv2-paire > span { min-width: 1.4rem; }
+  /* La date au bord gauche du cadre, le temps au bord droit : la flèche « continue à droite » tient dans sa marge. */
+  .pv2-table.mrt-tab-tel .pv2-sort { padding: 0.6rem 0.6rem 0.6rem 0; }
+  .pv2-table.mrt-tab-tel td.pv2-temps { padding-right: 1.1rem; }
+  .pv2-table.mrt-tab-tel .pv2-rec { margin-left: 0.1rem; }
+  .pv2-card .mrt-suite { width: 1rem; }
 }
 
 /* Boutons ronds communs (mrt-rond) : regroupement, à droite de Filtres, Accent quand actif ; ajout, tout à droite. */
@@ -87,7 +95,9 @@
 .pv2-add { margin-left: auto; }
 .pv2-add .pv2-ico { width: 0.85rem; height: 0.85rem; }
 @media (max-width: 600px) {
-  .pv2-count { order: 3; flex-basis: 100%; margin-left: 0; }
+  /* Seconde ligne : le nombre de courses et « Réinitialiser les filtres » ; « + Course » reste sur la première. */
+  .pv2-count { order: 3; flex: 1 0 calc(100% - 11.5rem); margin-left: 0; }
+  .pv2-clear { order: 4; }
   /* Les mêmes marges que le cadre Progression : « Résultats » aligné sur « Progression ». */
 }
 .pv2-paysage { display: none; margin: -0.3rem 0 0.7rem; font-size: var(--t-second); color: var(--muted); }
@@ -100,26 +110,7 @@
   .pv2-deborde:not(.pv2-vide) .pv2-paysage { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 0.5rem 0 1rem; text-align: center; }
   .pv2-paysage-ico { flex: none; width: 1.2rem; height: 1.2rem; color: var(--muted); }
 }
-/* Groupe : le titre repliable commun (0,85 rem, 600, Texte, chevron discret) ; le nombre de courses en Texte discret. */
-.pv2-table tr.pv2-group-row th { text-align: left; padding: 1rem 0 0.35rem; border-bottom: 1px solid var(--border); }
-.pv2-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2rem; /* zone de toucher */
-  padding: 0.2rem 0;
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: var(--t-texte);
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--text);
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-.pv2-group-n { font-weight: 400; color: var(--muted); }
-.pv2-table tbody tr.pv2-group-row:first-child th { padding-top: 0.4rem; }
+/* Groupes par type : l'élément commun (mrt-groupe, en-tete.css). */
 
 /* Crayon de ligne : nuance des flèches de tri, visible au survol de la ligne */
 /* Crayon : zone de toucher de 2 rem (marge invisible). */
@@ -137,7 +128,7 @@
 @media (hover: hover) {
   .pv2-sort:hover { color: var(--text); }
   .pv2-table tbody tr:hover .pv2-edit { opacity: 1; }
-  .pv2-editable tbody tr:not(.pv2-group-row):hover td { background: color-mix(in srgb, var(--surface2) 45%, transparent); }
+  .pv2-editable tbody tr:not(.pv2-group-row):hover td, .pv2-editable .pv2-table.mrt-tab-tel tr:hover td.is-nom { background: color-mix(in srgb, var(--surface2) 45%, var(--surface)); }
 }
 
 .pv2-graphe { margin-top: 1rem; }

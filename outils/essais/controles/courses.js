@@ -20,11 +20,16 @@ module.exports = {
     };
     const t = async (p, sel) => ((await p.textContent(sel)) || '').replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim();
     const cartes = p => p.evaluate(() => [...document.querySelectorAll('.cs-liste .cs-carte')].map(c => {
-      const tx = x => (x ? x.textContent.replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim() : null), a = c.querySelector('.cs-site[href]');
+      const tx = x => (x ? x.textContent.replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim() : null);
       return { nom: tx(c.querySelector('.ob-nom')), statut: tx(c.querySelector('.ob-role')), date: tx(c.querySelector('.ob-date')), info: tx(c.querySelector('.ob-info')),
-        lignes: [...c.querySelectorAll('.ob-ligne')].map(l => tx(l.children[0]) + ' | ' + tx(l.children[1])), lien: a ? a.getAttribute('href') : null, cible: a ? a.target : null,
-        grise: !!c.querySelector('.cs-site.is-off'), compteur: !!c.querySelector('.ob-cpt'), pt: c.className.replace('ob-carte cs-carte', '').trim() };
+        lignes: [...c.querySelectorAll('.ob-ligne')].map(l => tx(l.children[0]) + ' | ' + tx(l.children[1])),
+        site: !!c.querySelector('.cs-site, .ob-ext'), compteur: !!c.querySelector('.ob-cpt'), pt: c.className.replace('ob-carte cs-carte', '').trim() };
     }));
+    // Courses passées : une ligne par course (jour, nom et distance, temps et allure), par année.
+    const passees = p => p.evaluate(() => [...document.querySelectorAll('.cs-passee')].map(l => {
+      const tx = x => (x ? x.textContent.replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim() : null), n = l.querySelector('.cs-passee-nom'), v = l.querySelector('.cs-passee-temps');
+      return { nom: tx(l.querySelector('.cs-passee-lib')), jour: tx(l.children[0]), distance: tx(n.querySelector('.mrt-sous')), allure: tx(v.querySelector('.mrt-sous')), temps: tx(v).replace(tx(v.querySelector('.mrt-sous')) || '', '').trim(), hauteur: l.offsetHeight }; }));
+    const total = async p => (await cartes(p)).length + (await passees(p)).length;
     // Filtres : le panneau s'ouvre au premier choix ; « vue » reproduit les anciennes vues (aucun filtre, ou un choix de statuts, ou Ouvertes).
     const vue = async (p, v) => {
       if (await p.locator('[data-cs="raz"]').count()) { if (await p.locator('#cs-filtres[hidden]').count()) await p.click('[data-cs="filtres"]'); await p.click('[data-cs="raz"]'); }
@@ -35,19 +40,19 @@ module.exports = {
     };
     const affiche = async (p, m) => { await p.click('[data-mode="' + m + '"]'); };
     const barre = p => p.evaluate(() => ({ vues: [...document.querySelectorAll('[data-cat], [data-ouvertes]')].map(b => b.textContent.replace(/\s+/g, ' ').trim() + (b.getAttribute('aria-pressed') === 'true' ? ' *' : '')),
-      compte: document.querySelectorAll('.cs-carte, .cs-ligne').length + ' courses', groupes: [...document.querySelectorAll('[data-groupe]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : '')), tris: [...document.querySelectorAll('[data-tri]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : '')),
+      compte: document.querySelectorAll('.cs-carte, .cs-ligne, .cs-passee').length + ' courses', groupes: [...document.querySelectorAll('[data-groupe]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : '')), tris: [...document.querySelectorAll('[data-tri]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : '')),
       annees: [...document.querySelectorAll('[data-annee]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : '')),
-      reperes: [...document.querySelectorAll('.cs-mois')].map(x => x.textContent) }));
+      reperes: [...document.querySelectorAll('.cs-annee')].map(x => x.textContent.replace(/\u00a0/g, ' ')) }));
 
     // Ouverture : toutes les courses, sans filtre, panneau replié ; le bouton Filtres ouvre les statuts avec leurs compteurs.
     let { p, ctx, erreurs } = await neuve(1200);
     let b = await barre(p), k = await cartes(p);
-    pb.push(egal([17, 0, 0, 0, 'false', 'Filtres'], [k.length, await p.locator('.cs-compte').count(), await p.locator('.cs-badge').count(), await p.locator('.cs-raz').count(), await p.getAttribute('[data-cs="filtres"]', 'aria-expanded'), await p.getAttribute('[data-cs="filtres"]', 'aria-label')],
+    pb.push(egal([17, 0, 0, 0, 'false', 'Filtres'], [await total(p), await p.locator('.cs-compte').count(), await p.locator('.cs-badge').count(), await p.locator('.cs-raz').count(), await p.getAttribute('[data-cs="filtres"]', 'aria-expanded'), await p.getAttribute('[data-cs="filtres"]', 'aria-label')],
       'ouverture : les 17 courses, aucun filtre, ni compteur ni « Réinitialiser », panneau replié'));
     // Audit, lot 2a : « + Course » sur ordinateur comme sur téléphone ; Finishers n'est plus dans la barre, mais dans la fiche d'ajout.
     pb.push(egal(['Course', 'Ajouter une course', 0], await p.evaluate(() => { const a = document.querySelector('[data-cs="ajouter"]');
       return [a.textContent.trim(), a.getAttribute('aria-label'), document.querySelectorAll('#courses [href*="finishers"]').length]; }), 'ordinateur : « + Course » (nom complet pour les lecteurs d\'écran) ; plus de Finishers dans la barre'));
-    pb.push(egal(['Trail du Lac · Le Tour du Lac', 'Semi de San Sebastián'], [k[0].nom, k.find(x => x.statut === 'Courue').nom], 'ouverture : à venir d\'abord, puis les courues'));
+    pb.push(egal([10, 'Trail du Lac · Le Tour du Lac', 'Semi de San Sebastián', false, 'Courses passées · 7'], [k.length, k[0].nom, (await passees(p))[0].nom, await p.evaluate(() => document.querySelector('.cs-passees').open), await t(p, '.cs-passees summary')], 'ouverture : les cartes de ce qui est à venir, puis « Courses passées », replié'));
     pb.push(egal(true, await p.locator('#cs-filtres').isHidden(), 'ouverture : panneau de filtres caché'));
     await p.click('[data-cs="filtres"]');
     b = await barre(p);
@@ -65,14 +70,12 @@ module.exports = {
       return [st.color === a && st.borderTopColor === a, st.backgroundColor === 'rgba(0, 0, 0, 0)']; }), 'pastille de vue choisie : contour et texte Accent, jamais pleine'));
     await vue(p, 'surveiller');
     b = await barre(p); k = await cartes(p);
-    pb.push(egal([0, ['avril 2027', 'septembre 2028', 'Date à définir'], 'Filtres · 1 actif', '3 sur 17 courses'], [await p.locator('[data-groupe], [data-tri]').count(), b.reperes, await p.getAttribute('[data-cs="filtres"]', 'aria-label'), await t(p, '.cs-compte')], 'Repérée : titres de mois, un filtre actif, compte « 3 sur 17 courses »'));
+    pb.push(egal([0, [], 'Filtres · 1 actif', '3 sur 17 courses'], [await p.locator('[data-groupe], [data-tri]').count(), b.reperes, await p.getAttribute('[data-cs="filtres"]', 'aria-label'), await t(p, '.cs-compte')], 'Repérée : ni titre ni pli, un filtre actif, compte « 3 sur 17 courses »'));
     pb.push(egal(['Marathon de la Baie', 'Trail des Sommets', 'Ultra des Lacs'], k.map(x => x.nom), 'Repérée : ordre chronologique, sans date à la fin'));
-    pb.push(egal({ nom: 'Marathon de la Baie', statut: 'Repérée', date: '11 avr. 2027', info: 'La Baie · Marathon', lignes: ['Distance | 42,195 km', 'Inscription | Ouvre le 3 nov. 2026 à 12 h'], lien: 'https://example.org/baie', cible: '_blank', grise: false, compteur: false, pt: 'is-opt' },
-      k[0], 'carte : statut à la place du rôle, ni compteur ni objectif, dossard avec l\'heure, lien « Site officiel »'));
+    pb.push(egal({ nom: 'Marathon de la Baie', statut: 'Repérée · Préparatoire', date: '11 avr. 2027', info: 'La Baie · Marathon', lignes: ['Distance | 42,195 km', 'Inscription | Ouvre le 3 nov. 2026 à 12 h'], site: false, compteur: false, pt: 'is-opt sans-cpt' },
+      k[0], 'carte d\'une course repérée : statut et rôle, pas de compteur, inscription avec l\'heure, ni « Site officiel »'));
     pb.push(egal(['Ouverture : janvier 2027', 'Ouverture à venir'], [k[2].lignes[0].split(' | ')[1] || k[2].lignes[0], k[1].lignes[1].split(' | ')[1]].map(x => x.replace(/^Inscription \| /, '')), 'dossard : mois seul, puis ouverture inconnue'));
-    pb.push(egal([null, false, 'À définir'], [k[2].lien, k[2].grise, k[2].date], 'sans site officiel : aucun lien (ni grisé) ; sans date : « À définir »'));
-    pb.push(egal([1, 0, 0, 3], await p.evaluate(() => [document.querySelectorAll('.cs-carte .cs-site').length, document.querySelectorAll('.cs-detail').length, document.querySelectorAll('.cs-carte .ob-cpt, .cs-carte .ob-cible').length,
-      [...document.querySelectorAll('.cs-carte')].filter(c => getComputedStyle(c).backgroundColor !== 'rgba(0, 0, 0, 0)').length]), 'lien « Site officiel » sur chaque carte qui a une adresse ; plus de bouton Détails ; aucun compteur ; un fond sur chaque carte'));
+    pb.push(egal('À définir', k[2].date, 'sans date : « À définir »'));
 
     // Inscriptions ouvertes : à venir, pas inscrit, ouverture atteinte.
     await vue(p, 'ouvertes');
@@ -81,20 +84,24 @@ module.exports = {
     await vue(p, 'venir');
     pb.push(egal(['Trail du Lac · Le Tour du Lac', 'Corrida de Noël', 'Trail des Gorges', 'Trail des Cimes', 'Ultra du Plateau · Le 55', 'Trail de la Forêt', 'Trail des Crêtes'], (await cartes(p)).map(x => x.nom), 'À venir : la feuille de route'));
 
-    // Courues : du plus récent au plus ancien, sans dossard, avec l'année.
+    // Courues : par année, du plus récent au plus ancien ; un filtre ouvre le pli tout seul ; une ligne par course.
     await vue(p, 'courue');
-    k = await cartes(p); b = await barre(p);
-    pb.push(egal(['Semi de San Sebastián', '10 km de Montauban'], k.slice(0, 2).map(x => x.nom), 'Courues : les plus récentes d\'abord'));
-    pb.push(egal([7, 'Courue', 0, 'is-courue'], [k.length, k[0].statut, k.filter(x => x.lignes.some(l => l.startsWith('Inscription'))).length, k[0].pt.split(' ')[0]], 'Courues : statut, sans dossard, pastille atténuée'));
-    pb.push(egal([['Toutes *', '2028', '2027', '2026', '2025'], '7 courses'], [b.annees, b.compte], 'Courue : année dans le panneau, 7 cartes'));
+    const f = await passees(p); b = await barre(p);
+    pb.push(egal([true, 0, ['Semi de San Sebastián', '10 km de Montauban'], 7], [await p.evaluate(() => document.querySelector('.cs-passees').open), (await cartes(p)).length, f.slice(0, 2).map(x => x.nom), f.length], 'Courue : « Courses passées » ouvert d\'office, les plus récentes d\'abord'));
+    pb.push(egal([['2026 · 3 courses', '2025 · 4 courses'], [true, true, true], true], [b.reperes, [/^\d+(er)? \S+$/.test(f[0].jour), /^\d\d:\d\d:\d\d/.test(f[0].temps), /\/km$/.test(f[0].allure || '')], f.every(x => x.distance == null || / km/.test(x.distance))], 'courses passées : par année ; le jour, le temps, l\'allure et la distance'));
+    pb.push(egal([['Toutes *', '2028', '2027', '2026', '2025'], '7 courses'], [b.annees, b.compte], 'Courue : année dans le panneau, 7 courses'));
+    // Pied du panneau : le nombre suit les choix ; « Voir 4 courses » ferme le panneau ; rien ne correspond : bouton inactif.
     await p.click('[data-annee="2025"]');
-    pb.push(egal(4, (await cartes(p)).length, 'année 2025 : 4 courses'));
+    pb.push(egal([4, 'Voir 4 courses', false], [await total(p), await t(p, '[data-cs="voir"]'), await p.isDisabled('[data-cs="voir"]')], 'année 2025 : 4 courses, « Voir 4 courses »'));
+    await p.click('[data-annee="2028"]');
+    pb.push(egal([0, 'Aucune course', true], [await total(p), await t(p, '[data-cs="voir"]'), await p.isDisabled('[data-cs="voir"]')], 'aucune course ne correspond : bouton inactif'));
+    await p.click('[data-annee="2025"]'); await p.click('[data-cs="voir"]');
+    await p.waitForFunction(() => document.querySelector('#cs-filtres').hidden);
+    pb.push(egal([4, 'false', true], [await total(p), await p.getAttribute('[data-cs="filtres"]', 'aria-expanded'), await p.evaluate(() => document.activeElement === document.querySelector('[data-cs="filtres"]'))], '« Voir 4 courses » : panneau fermé, filtres gardés'));
 
     // Tout : ce qui reste à faire, puis les courues.
     await vue(p, 'tout');
-    await p.click('[data-annee=""]');
-    k = await cartes(p);
-    pb.push(egal([17, 'Trail du Lac · Le Tour du Lac', 'Semi de San Sebastián'], [k.length, k[0].nom, k.find(x => x.statut === 'Courue').nom], 'Tout : 17 courses, à venir d\'abord puis les courues'));
+    pb.push(egal([17, false], [await total(p), await p.evaluate(() => document.querySelector('.cs-passees').open)], 'sans filtre : 17 courses, « Courses passées » de nouveau replié'));
     pb.push(egal([], erreurs, 'erreurs JavaScript'));
 
     // Tableau : les colonnes de la veille, une ligne par course, sans regroupement ; choix gardé sur l'appareil.
@@ -105,18 +112,18 @@ module.exports = {
     pb.push(egal([0, 'Toutes *'], [await p.locator('.cs-tableau').count(), (await p.evaluate(() => [...document.querySelectorAll('[data-vue]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : '')))).find(x => x.endsWith('*'))], 'affichage par défaut : les cartes (Toutes)'));
     await affiche(p, 'tableau');
     let tb = await lignes();
-    pb.push(egal(['Événement', 'Course', 'Distance · D+', 'Date', 'Ouverture des inscriptions'], tb.en, 'tableau : les colonnes par défaut'));
-    pb.push(egal([0, 0], [await p.locator('.cs-ligne-mois').count(), await p.locator('[data-groupe]').count()], 'tableau : pas de regroupement par mois, pas de choix de regroupement'));
-    pb.push(egal([['Marathon de la Baie La Baie', '—', '42,195 km', '11 avr. 2027', 'Ouvre le 3 nov. 2026 à 12 h'], ['Trail des Sommets Haut-Val', '—', '80 km · 5 000 m D+', '10 sept. 2028', 'Ouverture à venir'],
-      ['Ultra des Lacs', '—', '—', 'À définir', 'Ouverture : janvier 2027']], tb.l, 'tableau : une ligne par course'));
+    pb.push(egal(['Date', 'Événement', 'Course', 'Distance · D+', 'Inscription'], tb.en, 'tableau : les colonnes par défaut'));
+    pb.push(egal([0, 0], [await p.locator('.mrt-groupe').count(), await p.locator('[data-groupe]').count()], 'tableau, rien de passé : pas de titre de groupe'));
+    pb.push(egal([['11 avr. 2027', 'Marathon de la Baie La Baie', '—', '42,195 km', 'Ouvre le 3 nov. 2026 à 12 h'], ['10 sept. 2028', 'Trail des Sommets Haut-Val', '—', '80 km · 5 000 m D+', 'Ouverture à venir'],
+      ['À définir', 'Ultra des Lacs', '—', '—', 'Ouverture : janvier 2027']], tb.l, 'tableau : une ligne par course'));
     // Colonnes triables : toucher une colonne trie (croissant, décroissant, puis retour à l'ordre d'origine) ; plus de choix « Tri ».
-    const ordre = () => p.evaluate(() => ({ noms: [...document.querySelectorAll('.cs-ligne td:first-child strong')].map(x => x.textContent), mois: document.querySelectorAll('.cs-ligne-mois').length,
+    const ordre = () => p.evaluate(() => ({ noms: [...document.querySelectorAll('.cs-ligne td.is-nom strong')].map(x => x.textContent),
       sens: [...document.querySelectorAll('.cs-tableau thead th')].map(t => t.getAttribute('aria-sort')[0]).join('') }));
     pb.push(egal(0, await p.locator('[data-tri]').count(), 'tableau : pas de choix Tri'));
-    pb.push(egal(['nnnan', 0], [(await ordre()).sens, (await ordre()).mois], 'tableau : par défaut Date croissante, sans titres de mois'));
+    pb.push(egal('annnn', (await ordre()).sens, 'tableau : par défaut Date croissante'));
     await p.click('[data-col="distance"]');
     let o2 = await ordre();
-    pb.push(egal([['Marathon de la Baie', 'Trail des Sommets', 'Ultra des Lacs'], 'nnann'], [o2.noms, o2.sens], 'colonne Distance : croissante, sans distance en dernier'));
+    pb.push(egal([['Marathon de la Baie', 'Trail des Sommets', 'Ultra des Lacs'], 'nnnan'], [o2.noms, o2.sens], 'colonne Distance : croissante, sans distance en dernier'));
     await p.click('[data-col="distance"]');
     o2 = await ordre();
     pb.push(egal(['Trail des Sommets', 'Marathon de la Baie', 'Ultra des Lacs'], o2.noms, 'colonne Distance : décroissante'));
@@ -126,25 +133,25 @@ module.exports = {
     pb.push(egal(['Marathon de la Baie', 'Trail des Sommets', 'Ultra des Lacs'], (await ordre()).noms, 'colonne Événement : alphabétique'));
     await p.click('[data-col="evenement"]'); await p.click('[data-col="evenement"]');
     o2 = await ordre();
-    pb.push(egal(['nnnan', 0], [o2.sens, o2.mois], 'troisième toucher : retour à l\'ordre d\'origine'));
+    pb.push(egal('annnn', o2.sens, 'troisième toucher : retour à l\'ordre d\'origine'));
     // Colonnes au choix : rond « Colonnes » (tableau seulement), toutes les rubriques d'une page de course, choix gardé sur l'appareil.
     pb.push(egal([1, 1], [await p.locator('[data-cs="colonnes"]').count(), await p.locator('#cs-colonnes[hidden]').count()], 'tableau : rond « Colonnes », panneau replié'));
     await p.click('[data-cs="colonnes"]');
     pb.push(egal([true, true, true, true], [await p.locator('[data-colonne="statut"]').count() === 1, await p.locator('[data-colonne="lieu"]').count() === 1, await p.locator('[data-colonne="strategie"]').count() === 1, await p.locator('[data-colonne="fc_moyenne"]').count() === 1], 'colonnes proposées : statut, lieu, stratégie, FC moyenne…'));
-    pb.push(egal(0, await p.locator('[data-colonne="evenement"]').count(), 'Événement : toujours là, sans case'));
+    pb.push(egal(0, await p.locator('[data-colonne="evenement"], [data-colonne="date"]').count(), 'Date et Événement : toujours là, sans case'));
     await p.click('[data-colonne="lieu"]'); await p.click('[data-colonne="statut"]');
     tb = await lignes();
-    pb.push(egal(['Événement', 'Course', 'Statut', 'Distance · D+', 'Date', 'Lieu', 'Ouverture des inscriptions'], tb.en, 'colonnes ajoutées : à leur place dans l\'ordre de la page de course'));
-    pb.push(egal(['Repérée', 'Haut-Val'], [tb.l[1][2], tb.l[1][5]], 'colonnes Statut et Lieu : valeurs'));
+    pb.push(egal(['Date', 'Événement', 'Course', 'Statut', 'Distance · D+', 'Lieu', 'Inscription'], tb.en, 'colonnes ajoutées : à leur place dans l\'ordre de la page de course'));
+    pb.push(egal(['Repérée', 'Haut-Val'], [tb.l[1][3], tb.l[1][5]], 'colonnes Statut et Lieu : valeurs'));
     await p.click('[data-col="lieu"]');
     pb.push(egal('Haut-Val', (await lignes()).l[0][5], 'colonne ajoutée : triable (Haut-Val avant La Baie)'));
     await p.reload(); await p.waitForSelector('.cs-barre'); await vue(p, 'surveiller');
     pb.push(egal(['Statut', 'Lieu'], (await lignes()).en.filter(x => ['Statut', 'Lieu'].includes(x)), 'colonnes choisies : gardées après rechargement'));
     await p.click('[data-cs="colonnes"]'); await p.waitForSelector('#cs-colonnes:not([hidden])');
     await p.click('[data-colonne="lieu"]'); await p.click('[data-colonne="statut"]');
-    pb.push(egal(['Événement', 'Course', 'Distance · D+', 'Date', 'Ouverture des inscriptions'], (await lignes()).en, 'colonnes retirées : retour aux colonnes par défaut'));
+    pb.push(egal(['Date', 'Événement', 'Course', 'Distance · D+', 'Inscription'], (await lignes()).en, 'colonnes retirées : retour aux colonnes par défaut'));
     await vue(p, 'venir');
-    pb.push(egal('15 nov. 2026 9 h', (await lignes()).l[0][3], 'tableau : l\'heure de départ sous la date'));
+    pb.push(egal('15 nov. 2026 9 h', (await lignes()).l[0][0], 'tableau : l\'heure de départ sous la date'));
     await vue(p, 'courue');
     pb.push(egal([7, '—'], [(await lignes()).l.length, (await lignes()).l[0][4]], 'tableau, Courues : une ligne par course, pas de dossard'));
     await vue(p, 'surveiller');
@@ -152,14 +159,15 @@ module.exports = {
     pb.push(egal(['Ultra des Lacs', 0], [await t(p, '.pc-titre'), await p.locator('.fc-fiche').count()], 'tableau : toucher une ligne ouvre la page de la course'));
     await p.click('[data-ob="fermer"]'); await pause();
     await p.reload(); await p.waitForSelector('.cs-barre');
-    pb.push(egal(17, await p.locator('.cs-ligne').count(), 'tableau : l\'affichage choisi est gardé après rechargement (les filtres, eux, repartent à zéro)'));
+    pb.push(egal([10, ['À venir · 10 courses true', 'Courses passées · 7 courses false']], [await p.locator('.cs-ligne').count(), await p.evaluate(() => [...document.querySelectorAll('.mrt-groupe')].map(g => g.textContent.replace(/\s+/g, ' ').trim().replace(/(\S)·/, '$1 ·') + ' ' + g.getAttribute('aria-expanded')))],
+      'tableau : l\'affichage choisi est gardé après rechargement (les filtres, eux, repartent à zéro) ; deux groupes, les courses passées repliées'));
+    await p.click('[data-pli="passees"]'); await p.click('[data-pli="venir"]');
+    pb.push(egal([7, 'passees', '2026'], [await p.locator('.cs-ligne').count(), await p.evaluate(() => document.querySelector('.mrt-groupe[aria-expanded="true"]').dataset.pli), (await lignes()).l[0][0].slice(-4)], 'tableau : chaque groupe se plie et se déplie'));
     await affiche(p, 'cartes');
-    pb.push(egal([0, 17], [await p.locator('.cs-tableau').count(), await p.locator('.cs-carte').count()], 'retour aux cartes'));
+    pb.push(egal([0, 10], [await p.locator('.cs-tableau').count(), await p.locator('.cs-carte').count()], 'retour aux cartes'));
 
-    // Toucher une carte : la fiche de modification (course à venir, sans date, courue) ; le lien « Site officiel » ne l'ouvre pas.
+    // Toucher une carte : la fiche de modification (course à venir, sans date, courue).
     await vue(p, 'surveiller');
-    await p.click('.cs-site[href]');
-    pb.push(egal(0, await p.locator('.fc-fiche').count(), 'le lien « Site officiel » n\'ouvre pas la fiche'));
     const ouverts = () => p.evaluate(() => ({ ouvert: document.querySelectorAll('.mc-panneau details.pc-cellule[open], .mc-panneau details.is-montre[open]').length, ferme: document.querySelectorAll('.mc-panneau details.pc-cellule:not([open]):not(.is-vide), .mc-panneau details.is-montre:not([open]):not(.is-vide)').length,
       vides: [...document.querySelectorAll('.mc-panneau details.is-vide')].filter(d => !d.open && /Non renseigné/.test(d.textContent)).length, total: document.querySelectorAll('.mc-panneau details.pc-cellule, .mc-panneau details.is-montre').length }));
     await p.locator('.cs-carte').nth(0).click(); await p.waitForSelector('.mc-panneau .pc-titre');
@@ -175,7 +183,7 @@ module.exports = {
     pb.push(egal('Ultra des Lacs', await t(p, '.pc-titre'), 'course sans date : sa page'));
     await p.click('[data-ob="fermer"]'); await pause();
     await vue(p, 'courue');
-    await p.locator('.cs-carte').nth(0).click(); await p.waitForSelector('.mc-panneau .pc-titre');
+    await p.locator('.cs-passee').nth(0).click(); await p.waitForSelector('.mc-panneau .pc-titre');
     ov = await ouverts();
     pb.push(egal(['Semi de San Sebastián', 0], [await t(p, '.pc-titre'), ov.ouvert], 'course courue : sa page, Résultat visible, Montre et zones repliées à l\'arrivée'));
     await p.click('[data-ob="fermer"]'); await pause();
@@ -236,30 +244,30 @@ module.exports = {
     pb.push(egal(['Ultra des Lacs', 'Ultra du Plateau · Le 55'], (await cartes(o.p)).map(x => x.nom), 'Inscriptions ouvertes : l\'heure d\'ouverture atteinte le jour même compte, pas avant ; par date de course'));
     await o.ctx.close();
 
-    // Ordinateur : les cartes d'un même mois côte à côte, étroites ; toutes de la même hauteur (même téléphone).
-    const memeMois = JSON.parse(JSON.stringify(db)); memeMois.courses.find(c => c.id === id(9)).date = '2027-04-20';
-    o = await neuve(1200, PAGE, memeMois); await vue(o.p, 'surveiller');
-    pb.push(egal([true, true], await o.p.evaluate(() => { const [a, b] = [...document.querySelectorAll('.cs-carte')].map(c => c.getBoundingClientRect());
-      return [Math.abs(a.top - b.top) < 2 && b.left >= a.right, a.width < 420]; }), 'ordinateur : deux cartes du même mois côte à côte, moins de 420 px de large'));
-    await vue(o.p, 'tout');
-    pb.push(egal([1, 1], await o.p.evaluate(() => [new Set([...document.querySelectorAll('.cs-carte')].map(c => Math.round(c.getBoundingClientRect().height))).size, document.querySelectorAll('.cs-mois').length > 3 ? 1 : 0]), 'Tout : toutes les cartes de la même hauteur, regroupées par mois'));
+    // Ordinateur : trois cartes côte à côte, de la même hauteur dans une rangée ; le compteur et le rôle comme dans Saison.
+    o = await neuve(1200);
+    pb.push(egal([3, 1, true, true, 'Confirmée · Préparatoire'], await o.p.evaluate(() => { const c = [...document.querySelectorAll('.cs-carte')].map(x => [x, x.getBoundingClientRect()]), rang = c.filter(x => Math.abs(x[1].top - c[0][1].top) < 2);
+      const r = s => c[0][0].querySelector(s).getBoundingClientRect();
+      return [rang.length, new Set(rang.map(x => Math.round(x[1].height))).size, Math.abs(r('.ob-role').top - r('.ob-cpt').top) <= 2, r('.ob-date').top >= r('.ob-cpt').bottom, c[0][0].querySelector('.ob-role').textContent.replace(/\u00a0/g, ' ')]; }), 'ordinateur : trois cartes par rangée, de la même hauteur ; le compteur en haut à droite, la date dessous'));
     await o.ctx.close();
 
     // Téléphone : rien ne dépasse, les vues défilent, statut et date sur une ligne.
     o = await neuve(390, PAGE, db, {});
     pb.push(egal({ deborde: false, surLaPage: true }, await o.p.evaluate(() => ({ deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth,
       surLaPage: !!document.querySelector('[data-cs="filtres"]') })), 'téléphone : rien ne dépasse, bouton Filtres présent'));
-    pb.push(egal([true, true], await o.p.evaluate(() => { const c = document.querySelector('.cs-carte'), r = x => c.querySelector(x).getBoundingClientRect();
-      return [Math.abs(r('.ob-role').top - r('.ob-date').top) < 2, r('.ob-nom').top >= r('.ob-role').bottom - 1]; }), 'téléphone : statut et date sur la même ligne, le nom dessous'));
+    pb.push(egal([true, true, false], await o.p.evaluate(() => { const c = document.querySelector('.cs-carte'), r = x => c.querySelector(x).getBoundingClientRect(), n = [...document.querySelectorAll('.cs-carte .ob-nom')];
+      return [Math.abs(r('.ob-role').top - r('.ob-cpt').top) <= 2, r('.ob-nom').top >= r('.ob-date').bottom, n.some(x => x.scrollHeight > x.clientHeight + 1)]; }), 'téléphone : statut et compteur sur la même ligne, la date et le nom entier dessous'));
     pb.push(egal(1, await o.p.evaluate(() => new Set([...document.querySelectorAll('.cs-carte')].map(c => c.getBoundingClientRect().left)).size), 'téléphone : une seule colonne'));
-    pb.push(egal(1, await o.p.evaluate(() => new Set([...document.querySelectorAll('.cs-carte')].map(c => Math.round(c.getBoundingClientRect().height))).size), 'téléphone : toutes les cartes de la même hauteur'));
     await affiche(o.p, 'tableau');
     pb.push(egal(false, await o.p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), 'téléphone, tableau : rien ne dépasse de la page (le tableau défile dans son cadre)'));
-    // Audit, lot 6a : comme le Palmarès, une ligne par course et l'indice commun au bord droit.
+    // Audit n° 2, lot 5 : la date et le nom (sa distance dessous) d'abord ; le nom reste en place quand le reste glisse ; l'indice commun au bord droit.
     await o.p.waitForTimeout(200);
-    pb.push(egal({ large: true, ligne: 'nowrap', indice: true }, await o.p.evaluate(() => ({ large: document.querySelector('.cs-tableau').classList.contains('is-large'),
-      ligne: getComputedStyle(document.querySelector('.cs-tableau td')).whiteSpace, indice: !!document.querySelector('.cs-tableau .mrt-suite:not([hidden])') })),
-      'téléphone, tableau : une ligne par course, l\'indice au bord droit (comme le Palmarès)'));
+    const glisse = x => o.p.evaluate(x => { const s = document.querySelector('.cs-tableau .table-scroll'); s.scrollLeft = x; const c = s.getBoundingClientRect(), r = q => s.querySelector('.cs-ligne ' + q).getBoundingClientRect();
+      return { nom: Math.round(r('.is-nom').left - c.left), entier: r('.mrt-nom').right <= c.right, inscription: r('.cs-ins > *').right <= c.right + 1 }; }, x);
+    pb.push(egal(['Date', 'Événement', 'Inscription', 'Lieu'], await o.p.evaluate(() => [...document.querySelectorAll('.cs-tableau thead th')].map(x => x.textContent)), 'téléphone, tableau : Date, Événement, Inscription, Lieu'));
+    pb.push(egal(['15 nov.2026', '24 km · 650 m D+', true], await o.p.evaluate(() => { const l = document.querySelector('.cs-ligne'), n = x => x.textContent.replace(/[\u00a0\u202f]/g, ' '); return [n(l.children[0]), n(l.querySelector('.is-nom .mrt-sous')), !document.querySelector('.cs-tableau .mrt-suite').hidden]; }), 'téléphone, tableau : l\'année sous le jour, la distance sous le nom, l\'indice au bord droit'));
+    const avant = await glisse(0), apres = await glisse(999);
+    pb.push(egal([true, true, true, 0, true], [avant.nom > 30, avant.entier, avant.inscription, apres.nom, apres.entier], 'téléphone, tableau : le nom entier et l\'inscription en vue ; en glissant, le nom reste au bord gauche'));
     pb.push(egal([], o.erreurs, 'téléphone : erreurs JavaScript'));
     await o.ctx.close();
 
@@ -286,15 +294,15 @@ module.exports = {
     pb.push(egal([], o.erreurs, 'Ma saison : erreurs JavaScript'));
     await o.ctx.close();
     o = await neuve(1200, 'courses-a-surveiller.html?vue=courue');
-    await o.p.waitForURL(/objectif\.html\?vue=courue/); await o.p.waitForSelector('.cs-carte');
-    pb.push(egal([7, 'Toutes'], [(await cartes(o.p)).length, (await o.p.textContent(CHOISIE)).trim()], 'ancienne adresse Les courses : Ma saison, Toutes, préfiltrée sur Courue'));
+    await o.p.waitForURL(/objectif\.html\?vue=courue/); await o.p.waitForSelector('.cs-passee');
+    pb.push(egal([7, 'Toutes'], [await total(o.p), (await o.p.textContent(CHOISIE)).trim()], 'ancienne adresse Les courses : Ma saison, Toutes, préfiltrée sur Courue'));
     await o.ctx.close();
     // Repérées dont la date est passée : après ce qui est à venir, mêlées aux courues, sans inscription ni « Ouvertes » ; un mois seul en cours n'est pas passé.
     const vieux = JSON.parse(JSON.stringify(db)), rep = (n, x) => vieux.courses.push(Object.assign({}, base, { id: id(n), lien: null, lieu: null, ouverture_inscriptions: '2026-01-01' }, x));
     rep(20, { course: 'Trail Passé', date: '2026-10-19' }); rep(21, { course: 'Trail du Mois', date: '2026-10-01', date_approx: true });
     o = await neuve(1200, PAGE, vieux);
-    let kv = await cartes(o.p); const rang = n => kv.findIndex(x => x.nom === n);
-    pb.push(egal([0, true, false], [rang('Trail du Mois'), rang('Trail Passé') > rang('Ultra des Lacs'), kv[rang('Trail Passé')].lignes.some(l => l.startsWith('Inscription'))], 'repérée passée : en fin de liste, sans inscription ; mois en cours : encore à venir'));
+    const pv = await passees(o.p);
+    pb.push(egal(['Trail du Mois', 'Trail Passé', 'Repérée', 8], [(await cartes(o.p))[0].nom, pv[0].nom, pv[0].temps, pv.length], 'repérée passée : dans « Courses passées », « Repérée » à la place du temps ; mois en cours : encore à venir'));
     await vue(o.p, 'ouvertes');
     pb.push(egal(false, (await cartes(o.p)).some(x => x.nom === 'Trail Passé'), 'repérée passée : jamais dans Ouvertes'));
     await o.p.click('[data-cs="ajouter"]'); await o.p.waitForSelector('.fc-fiche');
@@ -303,7 +311,7 @@ module.exports = {
     await o.ctx.close();
     // Adresse : ?vue=courue ouvre la vue demandée ; site partagé : lecture seule, pas de bouton d'ajout.
     o = await neuve(1200, 'objectif.html?vue=courue');
-    pb.push(egal([7, 'Filtres · 1 actif'], [(await cartes(o.p)).length, await o.p.getAttribute('[data-cs="filtres"]', 'aria-label')], '?vue=courue : préfiltre sur Courue (7 courses)'));
+    pb.push(egal([7, 'Filtres · 1 actif'], [await total(o.p), await o.p.getAttribute('[data-cs="filtres"]', 'aria-label')], '?vue=courue : préfiltre sur Courue (7 courses)'));
     await o.ctx.close();
     const autre = '00000000-0000-0000-0000-00000000000b';
     const partage = JSON.parse(JSON.stringify(db));
@@ -311,10 +319,52 @@ module.exports = {
     partage.rpc = { partages_avec_moi: [{ id: autre, prenom: 'Autre', nom: 'Essai' }] };
     partage.preferences.push({ utilisateur: autre, theme: 'vert-rose', course_cap: null, modules: null, palmares_groupe: false });
     o = await neuve(1200, PAGE, partage, { 'mrt-vue': autre });
-    pb.push(egal([0, 18], [await o.p.locator('[data-cs="ajouter"]').count(), (await cartes(o.p)).length], 'site partagé : lecture seule, sans ajout'));
+    pb.push(egal([0, 18], [await o.p.locator('[data-cs="ajouter"]').count(), await total(o.p)], 'site partagé : lecture seule, sans ajout'));
     await vue(o.p, 'surveiller');
     await o.p.locator('.cs-carte').nth(0).click(); await o.p.waitForSelector('.mc-panneau .pc-titre');
     pb.push(egal(['Marathon de la Baie', 0], [await t(o.p, '.pc-titre'), await o.p.locator('.fc-fiche').count()], 'site partagé : toucher une carte ouvre la page de la course, pas la fiche'));
+    await o.ctx.close();
+    return pb;
+  },
+
+  // Audit n° 2, lot 5 (design, § 1) : au téléphone, une liste de courses montre d'emblée la date, le nom entier et le résultat ; le reste
+  // glisse, le nom reste en place. Pied du panneau de filtres toujours en vue ; une course au mois seul est à venir jusqu'à la fin du mois.
+  async saisonPalmares(nav, db0) {
+    const { db, id } = jeuObjectif(db0), pb = [], txt = "x => x.textContent.replace(/[\\u00a0\\u202f]/g, ' ').replace(/\\s+/g, ' ').trim()";
+    const long = db.courses.find(c => c.etat === 'courue'); long.course = 'Trail de la Vallée des Merveilles et des Lacs d\'Altitude'; long.parcours = 'Le Petit Tour (boucle nord, départ différé)';
+    for (const l of [360, 390]) {
+      const o = await ouvrir(nav, 'palmares.html', l, db, {}, { hauteur: 800 }); await o.p.waitForTimeout(200);
+      const vu = x => o.p.evaluate(([x, f]) => { const tx = eval(f), s = document.querySelector('.pv2-card .table-scroll'); s.scrollLeft = x; const c = s.getBoundingClientRect(), L = [...s.querySelectorAll('tbody tr[data-id]')], r = e => e.getBoundingClientRect();
+        return { colonnes: [...s.querySelectorAll('thead th')].slice(0, 4).map(tx), noms: L.every(k => { const n = k.querySelector('.is-nom'), b = r(n); return b.left >= c.left - 1 && r(n.querySelector('.mrt-nom')).right <= c.right + 1 && n.querySelector('.mrt-nom').scrollWidth <= n.querySelector('.mrt-nom').clientWidth + 1; }),
+          temps: L.every(k => r(k.querySelector('.pv2-temps')).right <= c.right + 1), distance: L.filter(k => / km/.test((k.querySelector('.is-nom .mrt-sous') || {}).textContent || '')).length > 0, allure: L.filter(k => /\/km/.test((k.querySelector('.pv2-temps .mrt-sous') || {}).textContent || '')).length > 0,
+          annee: tx(L[0].querySelector('.mrt-sous')), deborde: document.documentElement.scrollWidth > innerWidth }; }, [x, txt]);
+      const a = await vu(0), b = await vu(999);
+      pb.push(egal([['Date', 'Course', 'Temps', 'Type'], true, true, true, true, '2026', false], [a.colonnes, a.noms, a.temps, a.distance, a.allure, a.annee, a.deborde], l + ' px, Mon palmarès : la date, le nom entier avec sa distance et le temps avec son allure, sans glisser'));
+      pb.push(egal(true, b.noms, l + ' px, Mon palmarès : en glissant, le nom reste en place'));
+      // Panneau plus haut que l'écran : son pied reste en vue ; « Voir 7 courses » le ferme et ramène au début de la liste.
+      await vu(0); await o.p.click('.pv2-btn'); await o.p.waitForFunction(() => !document.querySelector('.pv2-panel:not(.pv2-cols)').__deroule);
+      const pied = () => o.p.evaluate(() => { const v = document.querySelector('[data-act="voir"]').getBoundingClientRect(); return v.top > 0 && v.bottom <= innerHeight; });
+      const p0 = await pied(); await o.p.evaluate(() => scrollTo(0, 300)); const p1 = await pied();
+      pb.push(egal([true, true, true], [p0, p1, await o.p.evaluate(() => document.querySelector('.pv2-panel:not(.pv2-cols)').offsetHeight > innerHeight)], l + ' px : le pied du panneau, toujours en vue'));
+      await o.p.click('[data-act="voir"]'); await o.p.waitForFunction(() => document.querySelector('.pv2-panel:not(.pv2-cols)').hidden);
+      pb.push(egal(true, await o.p.evaluate(() => { const t = document.querySelector('.pv2-table').getBoundingClientRect().top; return t > 0 && t < innerHeight; }), l + ' px : « Voir 7 courses » ferme le panneau, la liste est en vue'));
+      const medailles = await o.p.evaluate(() => [...document.querySelectorAll('.pv2-rec')].map(x => x.closest('tr').dataset.id).sort());
+      pb.push(egal([], o.erreurs, l + ' px, Mon palmarès : erreurs JavaScript')); await o.ctx.close();
+      // Ma saison, courses passées : mêmes courses en 🥇 ; rien ne dépasse, le nom long entier.
+      const s = await ouvrir(nav, 'objectif.html?vue=toutes', l, db); await s.p.waitForSelector('.cs-passees'); await s.p.click('.cs-passees summary'); await s.p.waitForTimeout(350);
+      pb.push(egal([medailles, false, true], await s.p.evaluate(() => [[...document.querySelectorAll('.cs-passee [role="img"]')].map(x => x.closest('a').dataset.id).sort(), document.documentElement.scrollWidth > innerWidth,
+        [...document.querySelectorAll('.cs-passee')].every(k => k.scrollWidth <= k.clientWidth + 1 && k.querySelector('.cs-passee-lib').getBoundingClientRect().right <= k.querySelector('.cs-passee-temps').getBoundingClientRect().left)]), l + ' px, courses passées : les records du Palmarès, noms entiers, rien ne dépasse'));
+      pb.push(egal([], s.erreurs, l + ' px, Ma saison : erreurs JavaScript')); await s.ctx.close();
+    }
+    // Course confirmée connue au mois seulement (octobre 2026, on est le 20) : « Ce mois-ci » ; ni « Course courue », ni « Saisis ton résultat ».
+    const m = JSON.parse(JSON.stringify(db)), c = m.courses.find(x => x.id === id(1) || (x.etat === 'a_venir' && x.statut === 'confirmee')); Object.assign(c, { date: '2026-10-01', date_approx: true, heure: null, statut: 'confirmee', etat: 'a_venir' });
+    let o = await ouvrir(nav, 'objectif.html', 390, m); await o.p.waitForSelector('.ob-carte');
+    pb.push(egal(['Ce mois-ci', 'octobre 2026'], await o.p.evaluate(i => { const k = document.querySelector('.ob-carte[data-id="' + i + '"]'), tx = q => k.querySelector(q).textContent.replace(/\u00a0/g, ' ').trim(); return [tx('.ob-cpt'), tx('.ob-date').toLowerCase()]; }, c.id), 'mois seul, mois en cours : « Ce mois-ci » sur la carte'));
+    await o.p.click('.ob-carte[data-id="' + c.id + '"] .ob-nom a'); await o.p.waitForSelector('.mc-panneau .pc-titre');
+    pb.push(egal([true, false], await o.p.evaluate(() => { const x = document.querySelector('.mc-panneau').textContent; return [/Ce mois-ci/.test(x), /Course courue|la course a eu lieu/.test(x)]; }), 'mois seul, mois en cours : la page de la course'));
+    await o.ctx.close();
+    o = await ouvrir(nav, 'index.html', 390, m); await o.p.waitForSelector('.ac-bloc');
+    pb.push(egal(false, /Saisir ton résultat/.test(await o.p.textContent('body')), 'mois seul, mois en cours : pas de « Saisir ton résultat » à l\'accueil'));
     await o.ctx.close();
     return pb;
   },

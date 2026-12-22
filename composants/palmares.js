@@ -25,8 +25,11 @@
     'Fast hiking': ['Ultra-randonnée', 'Randonnée rapide'],
     'Triathlon': ['Triathlon XS', 'Triathlon S', 'Triathlon M', 'Triathlon L', 'Ironman 70.3', 'Triathlon XL', 'Ironman']
   };
-  // Formats à distance fixe : les seuls qui ont un record.
-  const RECORD_SUBS = new Set(['5 km', '10 km', '20 km', 'Semi-marathon', 'Marathon', '100 km'].concat(TYPES['Triathlon']));
+  // Formats à distance fixe : les seuls qui ont un record (donnees.js, commun avec les courses passées de Ma saison).
+  const RECORD_SUBS = window.mrtFormatsRecord;
+  // Téléphone (audit n° 2, lot 5) : la date, le nom avec sa distance dessous, le temps avec son allure ; le reste à droite.
+  const TEL = window.matchMedia('(max-width: 600px)');
+  const nfDist = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
   // Les choix des filtres suivent l'ordre de la liste, pas l'alphabet.
   const CHOICE_ORDER = Object.keys(TYPES).concat(...Object.values(TYPES));
 
@@ -211,7 +214,22 @@
     const shownCols = () => COLUMNS.filter(c => state.shown.has(c.key));
     // Colonnes du tableau : groupé, la colonne Type est redondante avec les
     // intertitres ; elle reste filtrable.
-    const tableCols = () => shownCols().filter(c => !(state.group && c.key === 'type'));
+    // Téléphone : Distance et D+ passent sous le nom, l'allure sous le temps ; le temps suit le nom.
+    const tableCols = () => {
+      const l = shownCols().filter(c => !(state.group && c.key === 'type'));
+      if (!TEL.matches) return l;
+      const temps = state.shown.has('time'), tete = ['date', 'course', 'time'], fondues = ['dist', 'dplus'].concat(temps ? 'pace' : []);
+      return tete.map(k => l.find(c => c.key === k)).filter(Boolean).concat(l.filter(c => !tete.includes(c.key) && !fondues.includes(c.key)));
+    };
+    const sous = html => (html ? '<span class="mrt-sous">' + html + '</span>' : '');
+    // Une cellule sur téléphone ; les autres colonnes gardent leur cellule ordinaire.
+    function celluleTel(c, r, rec) {
+      const vu = k => state.shown.has(k) && r.v[k] != null, txt = fmtCell(c, r.v[c.key], r);
+      if (c.key === 'date') return '<td class="pv2-n">' + window.mrtDateTel(txt) + '</td>';
+      if (c.key === 'course') return '<td class="is-nom"><div class="mrt-nom">' + txt + sous([vu('dist') ? nfDist.format(r.v.dist) + ' km' : '', vu('dplus') ? nf0.format(r.v.dplus) + ' m D+' : ''].filter(Boolean).join(' · ')) + '</div></td>';
+      if (c.key === 'time') return '<td class="pv2-n pv2-temps">' + txt + rec + sous(vu('pace') ? fmtCell(colOf('pace'), r.v.pace, r) : '') + '</td>';
+      return null;
+    }
     const colOf = key => COLUMNS.find(c => c.key === key);
 
     function compare(a, b) {
@@ -248,7 +266,7 @@
         '<button type="button" class="pv2-rond mrt-rond pv2-toggle" data-act="group" aria-pressed="false" aria-label="Grouper par type" title="Grouper par type">' + LAYERS + '</button>' +
         '<button type="button" class="pv2-rond mrt-rond pv2-cols-btn" data-act="cols" aria-expanded="false" aria-controls="' + uid + '-cols" aria-label="Ajouter ou retirer des colonnes" title="Ajouter ou retirer des colonnes">' + COLONNES + '</button>' +
         '<span class="pv2-count" aria-live="polite" hidden></span>' +
-        '<button type="button" class="pv2-clear mrt-lien" data-act="clear" hidden>Réinitialiser les filtres</button>' +
+        '<button type="button" class="pv2-clear mrt-lien" data-act="clear" hidden>Réinitialiser les filtres</button>' + // panneau ouvert : au pied du panneau
         (cfg.editable ? '<button type="button" class="pv2-add mrt-btn is-principal" data-act="add" title="Ajouter une course" aria-label="Ajouter une course">' + PLUS + 'Course</button>' : '') +
       '</div>' +
       '<div class="pv2-panel" id="' + uid + '-filters" hidden></div>' +
@@ -282,8 +300,8 @@
             '<div class="pv2-row">' + [''].concat(years).map(y =>
               '<label class="pv2-check mrt-pastille"><input type="radio" name="' + uid + '-annee" data-f="' + c.key + '" data-part="year" value="' + y + '"' +
                 ((f.year || '') === y ? ' checked' : '') + '> ' + (y || 'Toutes') + '</label>').join('') + '</div>' +
-            '<div class="pv2-row"><span>du</span><input class="mrt-champ" type="date" data-f="' + c.key + '" data-part="from" value="' + esc(f.from || '') + '" aria-label="Du">' +
-            '<span>au</span><input class="mrt-champ" type="date" data-f="' + c.key + '" data-part="to" value="' + esc(f.to || '') + '" aria-label="Au"></div>';
+            '<div class="pv2-row"><span class="pv2-paire"><span>du</span><input class="mrt-champ" type="date" data-f="' + c.key + '" data-part="from" value="' + esc(f.from || '') + '" aria-label="Du"></span>' +
+            '<span class="pv2-paire"><span>au</span><input class="mrt-champ" type="date" data-f="' + c.key + '" data-part="to" value="' + esc(f.to || '') + '" aria-label="Au"></span></div>';
         } else if (c.kind === 'text') {
           body = '<input class="mrt-champ" type="search" id="' + id + '" data-f="' + c.key + '" data-part="q" value="' + esc(f.q || '') + '" placeholder="contient…" autocomplete="off">';
         } else if (c.kind === 'choice') {
@@ -300,12 +318,15 @@
         }
         const content = c.kind === 'date' ? body : '<div class="pv2-row">' + body + '</div>';
         return '<fieldset class="pv2-field"><legend class="pv2-legend">' + esc(c.label) + '</legend>' + content + '</fieldset>';
-      }).join('');
+      }).join('') +
+        // Collé en bas de l'écran tant que le panneau est plus haut que lui : le nombre suit les choix, un toucher ferme (audit n° 2, lot 5).
+        '<div class="mrt-pied-panneau"><button type="button" class="mrt-lien" data-act="raz" title="Réinitialiser les filtres" hidden>Réinitialiser</button><button type="button" class="mrt-btn" data-act="voir"></button></div>';
     }
 
     function renderTable() {
-      const cols = tableCols();
+      const cols = tableCols(), tel = TEL.matches;
       const list = visibleRows();
+      $('table').classList.toggle('mrt-tab-tel', tel);
       const actif = document.activeElement;
       const focused = actif && actif.dataset && actif.dataset.sort && !actif.classList.contains('pv2-tri') ? actif.dataset.sort : null;
 
@@ -316,14 +337,14 @@
         // (coupure possible après une espace ou un trait d'union).
         const cut = Math.max(c.label.lastIndexOf(' '), c.label.lastIndexOf('-')) + 1;
         const label = esc(c.label.slice(0, cut)) + '<span class="pv2-nw">' + esc(c.label.slice(cut)) + SORT_ICON + '</span>';
-        return '<th aria-sort="' + aria + '"><button type="button" class="mrt-tri pv2-sort" data-sort="' + c.key + '">' + label + '</button></th>';
+        return '<th' + (tel && c.key === 'course' ? ' class="is-nom"' : '') + ' aria-sort="' + aria + '"><button type="button" class="mrt-tri pv2-sort" data-sort="' + c.key + '">' + label + '</button></th>';
       }).join('') +
         '<th class="pv2-pad-cell"></th></tr>';
 
       const line = r => '<tr' + (cfg.onOpen && r.id ? ' data-id="' + esc(r.id) + '"' : '') + '>' + cols.map(c => {
         const rec = c.key === 'time' && r.record ? ' <span class="pv2-rec" role="img" aria-label="record" title="Record · ' + esc(r.v.sub) + '">🥇</span>' : '';
         const cls = c.kind === 'text' ? ' class="pv2-t"' : c.kind === 'choice' ? '' : ' class="pv2-n"';
-        return '<td' + cls + '>' + fmtCell(c, r.v[c.key], r) + rec + '</td>';
+        return (tel && celluleTel(c, r, rec)) || '<td' + cls + '>' + fmtCell(c, r.v[c.key], r) + rec + '</td>';
       }).join('') + '<td class="pv2-pad">' + (cfg.editable && r.id ? '<button type="button" class="mrt-rond pv2-edit" data-edit="' + esc(r.id) + '" aria-label="Modifier la course" title="Modifier la course">' + window.mrtIcone.crayon + '</button>' : '') + '</td></tr>';
       let body;
       if (!list.length) body = '<tr><td class="pv2-none" colspan="' + (cols.length + 1) + '">' + (rows.length ? 'Aucune course ne correspond aux filtres.' : 'Aucune course courue pour l\'instant : « + Course » range ici tes résultats.') + '</td></tr>';
@@ -336,8 +357,8 @@
         types.sort((a, b) => rank(a) - rank(b) || collator.compare(String(a), String(b)));
         body = types.map(t => {
           const items = list.filter(r => r.v.type === t), open = !state.folded.has(String(t));
-          return '<tr class="pv2-group-row"><th colspan="' + (cols.length + 1) + '"><button type="button" class="pv2-group" data-group="' + esc(t) + '" aria-expanded="' + open + '">' +
-            CHEVRON + esc(t == null ? 'Sans type' : t) + '<span class="pv2-group-n">· ' + items.length + (items.length > 1 ? ' courses' : ' course') + '</span></button></th></tr>' +
+          return '<tr class="pv2-group-row mrt-groupe-ligne"><th colspan="' + (cols.length + 1) + '"><button type="button" class="pv2-group mrt-groupe" data-group="' + esc(t) + '" aria-expanded="' + open + '">' +
+            CHEVRON + esc(t == null ? 'Sans type' : t) + '<span class="pv2-group-n mrt-groupe-n">· ' + items.length + (items.length > 1 ? ' courses' : ' course') + '</span></button></th></tr>' +
             (open ? items.map(line).join('') : '');
         }).join('');
       }
@@ -362,7 +383,10 @@
         b.hidden = state.group && b.dataset.sort === 'type'; // groupé : pas de colonne Type, pas de tri par type
         b.querySelector('.pv2-sens').innerHTML = on ? window.mrtIcone[state.sort.dir === 'asc' ? 'haut' : 'bas'] : '';
       });
-      $('[data-act="clear"]').hidden = n === 0;
+      $('[data-act="clear"]').hidden = $('[data-act="raz"]').hidden = n === 0;
+      const voir = $('[data-act="voir"]');
+      voir.disabled = !list.length;
+      voir.textContent = list.length ? 'Voir ' + list.length + (list.length > 1 ? ' courses' : ' course') : 'Aucune course';
 
       if (focused) { const b = root.querySelector('th [data-sort="' + focused + '"]'); if (b) b.focus(); }
       fitTable();
@@ -444,7 +468,8 @@
     function fitTable() {
       const scroll = $('.table-scroll'), table = $('table');
       table.classList.remove('pv2-wide');
-      if (scroll.scrollWidth > scroll.clientWidth + 1) table.classList.add('pv2-wide');
+      if (TEL.matches) window.mrtColonneNom(scroll, state.shown.has('time') ? 'suivante' : 24); // le temps, toujours en vue
+      else if (scroll.scrollWidth > scroll.clientWidth + 1) table.classList.add('pv2-wide');
       suite();
     }
     // Le tableau continue à droite : l'indice commun (en-tete.js) ; la ligne d'invitation n'apparaît que s'il déborde.
@@ -465,6 +490,7 @@
     const derouler = (el, open) => (window.mrtDeroule ? window.mrtDeroule(el, open) : (el.hidden = !open));
     function setPanel(open) {
       derouler(panel, open);
+      root.classList.toggle('pv2-filtre-ouvert', open);
       $('.pv2-btn').setAttribute('aria-expanded', String(open));
     }
     function setCols(open) {
@@ -501,7 +527,8 @@
       if (act.dataset.act === 'filters-close') { setPanel(false); $('.pv2-btn').focus(); }
       if (act.dataset.act === 'cols-close') { setCols(false); $('.pv2-cols-btn').focus(); }
       if (act.dataset.act === 'cols') setCols($('.pv2-cols-btn').getAttribute('aria-expanded') !== 'true');
-      if (act.dataset.act === 'clear') { state.filters = {}; renderPanel(); renderTable(); }
+      if (act.dataset.act === 'voir') { setPanel(false); $('.pv2-btn').focus({ preventScroll: true }); window.mrtRemonter(root); }
+      if (act.dataset.act === 'clear' || act.dataset.act === 'raz') { state.filters = {}; renderPanel(); renderTable(); }
       if (act.dataset.act === 'add' && cfg.onAdd) cfg.onAdd();
       if (act.dataset.act === 'group') {
         state.group = !state.group;
@@ -549,6 +576,7 @@
 
     renderPanel();
     renderTable();
+    TEL.addEventListener('change', () => renderTable());
     // Remplace les courses (après un ajout, une modification ou une
     // suppression) en gardant tri, filtres, colonnes et groupes repliés.
     return {

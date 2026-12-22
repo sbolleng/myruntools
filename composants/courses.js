@@ -1,11 +1,11 @@
 // ===== Courses : toutes les courses de l'utilisateur, en cartes ou en tableau, derrière un bouton Filtres =====
 //
 // Décrit par docs/module-courses-a-surveiller-specification.md ; style : composants/courses.css (et objectif.css, dont la
-// carte est reprise). Cartes d'Objectif sans rôle, objectif ni compteur, rangées en colonnes (une sur téléphone).
-//   renderCourses(el, courses, edition, etat)   la barre (filtres, affichage) et la liste ; etat : { cats, ouvertes, annee, panneau, mode, col, dir }, modifié sur place
+// carte est reprise telle quelle : mrtCartes.carteCourse), rangées en colonnes (une sur téléphone). Ce qui est à venir d'abord, puis
+// « Courses passées », à déplier : une ligne par course, par année.
+//   renderCourses(el, courses, edition, etat)   la barre (filtres, affichage) et la liste ; etat : { cats, ouvertes, annee, panneau, mode, col, dir, plis }, modifié sur place
 (function () {
-  const { MOIS_LONG } = window.mrtFormat;
-  const { esc, nomHtml, couperNoms, dateCourte, ligne, distance, lieuFormat, dossardHtml, lienSur, FLECHE, PLUS, STATUTS_LIB } = window.mrtCartes;
+  const { esc, nomHtml, couperNoms, dateCourte, distance, dossardHtml, lienSur, pageCourse, FLECHE, PLUS, STATUTS_LIB } = window.mrtCartes;
   // Les statuts de la page (une course courue n'a plus que « Courue »), dans l'ordre du filtre.
   const CATS = [['confirmee', 'Confirmée'], ['option', 'Option'], ['a_surveiller', STATUTS_LIB.a_surveiller], ['courue', 'Courue']];
 
@@ -14,8 +14,8 @@
   const categorie = c => (c.etat === 'courue' ? 'courue' : c.statut);
   // Une course repérée dont la date est passée (le mois entier, si seul le mois est connu) : rangée avec les courues, sans inscription.
   const passee = c => { if (c.etat !== 'a_venir' || c.statut !== 'a_surveiller' || !c.date) return false;
-    const d = new Date(), auj = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), n = c.date_approx ? 7 : 10;
-    return c.date.slice(0, n) < auj.slice(0, n); };
+    const d = new Date(), auj = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    return window.mrtDernierJour(c) < auj; };
   const finie = c => c.etat === 'courue' || passee(c);
   const toutes = courses => courses.filter(c => c.etat === 'a_venir' && !passee(c)).sort(croissant).concat(courses.filter(finie).sort((a, b) => croissant(b, a)));
   // Filtres : au choix dans un même groupe (statut), ET entre groupes. « Ouvertes » : à venir, pas inscrit, ouverture atteinte (date et heure).
@@ -26,27 +26,33 @@
   // Tri par ouverture des inscriptions : les plus proches d'abord, puis les dates inconnues ; les inscrits à la fin.
   const cleOuverture = c => (finie(c) ? '99' : c.inscrit ? '9' : c.ouverture_inscriptions ? '0' + c.ouverture_inscriptions + (c.ouverture_heure || '') : '5');
 
-  const statut = c => (c.etat === 'courue' ? 'Courue' : c.statut === 'option' ? 'Option' + (c.groupe_options ? ' · ' + c.groupe_options : '') : STATUTS_LIB[c.statut]);
-  const classe = c => (c.etat === 'courue' ? 'is-courue' : c.statut === 'confirmee' ? '' : 'is-opt');
+  const statut = c => (c.etat === 'courue' ? 'Courue' : c.statut === 'option' ? 'Option' + (c.groupe_options ? '\u00a0· ' + c.groupe_options.replace(/ (?=\d)/g, '\u00a0') : '') : STATUTS_LIB[c.statut]);
+  // Une carte de Toutes : celle de la Saison, son cadre en pointillé pour une option ou une course repérée. Toucher la carte ouvre la course.
+  const carte = c => window.mrtCartes.carteCourse(c, { classe: ('cs-carte ' + (c.statut === 'confirmee' ? '' : 'is-opt ') + window.mrtCartes.classeRole(c)).trim(), statut: statut(c) });
 
-  // Une carte : statut et date sur la première ligne, le nom dessous, puis « Site officiel » (comme sur la page d'une course).
-  // Toucher la carte ouvre la page de la course, tous les blocs ouverts ; « Site officiel » est un lien à part, absent quand
-  // le site n'est pas renseigné.
-  function carte(c) {
-    const site = lienSur(c.lien);
-    const dist = distance(c);
-    return '<article class="ob-carte cs-carte ' + classe(c) + '" data-id="' + esc(c.id) + '" tabindex="0" role="button" aria-label="Ouvrir ' + esc(window.mrtNomCourse(c)) + '">' +
-      '<span class="ob-role">' + esc(statut(c)) + '</span><span class="ob-date">' + dateCourte(c) + '</span>' +
-      '<h3 class="ob-nom">' + nomHtml(c) + '</h3>' +
-      // « Site officiel » seulement s'il y a une adresse : pas de lien mort grisé (audit, B21).
-      (site ? '<p class="cs-bas"><a class="mrt-lien cs-site" href="' + esc(site) + '" target="_blank" rel="noopener">Site officiel ' + FLECHE + '</a></p>' : '') +
-      (lieuFormat(c) ? '<p class="ob-info">' + esc(lieuFormat(c)) + '</p>' : '') +
-      '<div class="ob-lignes">' + (dist ? ligne('Distance', '<span class="ob-val">' + esc(dist) + '</span>') : '') +
-        (finie(c) ? '' : ligne('Inscription', dossardHtml(c, true))) + '</div></article>';
+  // Courses passées (n° 39 à 41) : une ligne par course, le jour, le nom et sa distance, le temps et l'allure ; une course repérée
+  // dont la date est passée dit « Repérée » à la place du temps.
+  const nomLigne = c => window.mrtNomCourse(c).replace(' · ', '\u00a0· '); // le point ne commence jamais une ligne
+  const nbCourses = n => n + (n > 1 ? ' courses' : ' course');
+  const jourSeul = c => (!c.date ? 'À définir' : c.date_approx ? window.mrtFormat.date(c.date.slice(0, 7)).replace(/[ \u00a0]\d{4}$/, '') : window.mrtFormat.date(c.date, { annee: false }));
+  function lignePassee(c, records) {
+    const d = distance(c), M = window.mrtFormat;
+    const temps = c.etat !== 'courue' ? '<span class="cs-reperee">' + STATUTS_LIB.a_surveiller + '</span>'
+      : c.dnf ? 'DNF' : c.temps != null ? M.duree(c.temps) + (records.has(c.id) ? ' <span role="img" aria-label="record" title="Record · ' + esc(c.formatLibelle) + '">🥇</span>' : '') : '<span class="cs-reperee">—</span>';
+    return '<a class="cs-passee" href="' + pageCourse(c) + '" data-id="' + esc(c.id) + '"><span>' + jourSeul(c) + '</span>' +
+      '<span class="cs-passee-nom"><span class="cs-passee-lib">' + esc(nomLigne(c)) + '</span>' + (d ? '<span class="mrt-sous">' + esc(d) + '</span>' : '') + '</span>' +
+      '<span class="cs-passee-temps">' + temps + (c.etat === 'courue' && !c.dnf && c.allure != null ? '<span class="mrt-sous">' + M.allure(c.allure) + '</span>' : '') + '</span></a>';
+  }
+  // Par année, la plus récente d'abord ; une course sans date en dernier.
+  function anneesHtml(liste, records) {
+    const annees = [...new Set(liste.map(c => (c.date ? c.date.slice(0, 4) : '')))].sort().reverse();
+    return annees.map(a => { const l = liste.filter(c => (c.date ? c.date.slice(0, 4) : '') === a);
+      return '<h3 class="cs-annee ob-lib">' + (a || 'Date à définir') + ' · ' + nbCourses(l.length) + '</h3>' + l.map(c => lignePassee(c, records)).join(''); }).join('');
   }
 
   // Tableau : toutes les colonnes d'une page de course, au choix (rond « Colonnes », comme le Palmarès) ; une ligne par course.
-  // Par défaut : Événement (toujours là), Course, Distance · D+, Date, Ouverture des inscriptions.
+  // Par défaut : Date et Événement (toujours là), Course, Distance · D+, Inscription. tel : la cellule sur téléphone (la date sur deux lignes ;
+  // le nom avec, dessous, la distance : les colonnes Course et Distance · D+ y sont fondues, le lieu vient au bout).
   const heureTxt = h => window.mrtFormat.heure(h);
   const tiret = '<span class="cs-sous">—</span>';
   const nb = window.mrtFormat.nombre;
@@ -60,7 +66,10 @@
   const vit = c => (c.dnf ? null : c.vitesse || (c.allure ? Math.round(36000 / c.allure) / 10 : null));
   // k, libellé, texte affiché (ou html), valeur de tri (texte, nombre ou null), html (le texte est alors déjà du html)
   const COLS = [
-    { k: 'evenement', lib: 'Événement', fixe: true, cle: c => c.course.toLowerCase(),
+    { k: 'date', lib: 'Date', fixe: true, cls: 'cs-date', cle: c => c.date || null, tel: c => window.mrtDateTel(dateCourte(c)),
+      html: c => dateCourte(c) + (c.heure && !c.date_approx ? '<br><span class="cs-sous">' + heureTxt(c.heure) + '</span>' : '') },
+    { k: 'evenement', lib: 'Événement', fixe: true, cls: 'is-nom', cle: c => c.course.toLowerCase(),
+      tel: (c, avecDistance) => '<div class="mrt-nom"><strong>' + esc(nomLigne(c)) + '</strong>' + (avecDistance && distance(c) ? '<span class="mrt-sous">' + esc(distance(c)) + '</span>' : '') + '</div>',
       html: c => '<strong>' + esc(c.course) + '</strong>' + (c.lieu ? '<br><span class="cs-sous">' + esc(c.lieu) + '</span>' : '') },
     { k: 'course', lib: 'Course', def: true, cle: c => (c.parcours || '').toLowerCase() || null, txt: c => (c.parcours && c.parcours !== c.course ? c.parcours : '') },
     { k: 'statut', lib: 'Statut', cle: c => statut(c), txt: c => statut(c) },
@@ -69,15 +78,13 @@
     { k: 'format', lib: 'Format', cle: c => c.formatLibelle || null, txt: c => c.formatLibelle || '' },
     { k: 'distance', lib: 'Distance · D+', def: true, cle: c => (c.distance != null ? Number(c.distance) : null), txt: c => distance(c) || '' },
     { k: 'dmoins', lib: 'D−', cle: c => (c.dmoins != null ? Number(c.dmoins) : null), txt: c => (c.dmoins != null ? nb(c.dmoins) + ' m' : '') },
-    { k: 'date', lib: 'Date', def: true, cle: c => c.date || null,
-      html: c => dateCourte(c) + (c.heure && !c.date_approx ? '<br><span class="cs-sous">' + heureTxt(c.heure) + '</span>' : '') },
     { k: 'heure', lib: 'Heure de départ', cle: c => (c.heure && !c.date_approx ? String(c.heure).slice(0, 5) : null), txt: c => (c.heure && !c.date_approx ? heureTxt(c.heure) : '') },
-    { k: 'lieu', lib: 'Lieu', cle: c => (c.lieu || '').toLowerCase() || null, txt: c => c.lieu || '' },
+    { k: 'lieu', lib: 'Lieu', cls: 'cs-large', cle: c => (c.lieu || '').toLowerCase() || null, html: c => (c.lieu ? '<span>' + esc(c.lieu) + '</span>' : '') },
     { k: 'objectif', lib: 'Objectif', cle: c => c.objectif || null, txt: c => c.objectif || '' },
     { k: 'precisions', lib: 'Précisions sur l\'objectif', cle: c => c.objectif_precisions || null, html: c => texteLong(c.objectif_precisions) },
     { k: 'description', lib: 'Description', cle: c => c.description || null, html: c => texteLong(c.description) },
     { k: 'site', lib: 'Site officiel', cle: c => (lienSur(c.lien) ? '1' : null), html: c => lienTxt(c.lien, 'Site officiel') },
-    { k: 'ouverture', lib: 'Ouverture des inscriptions', def: true, cle: cleOuverture, html: c => (finie(c) ? '' : dossardHtml(c, true)) },
+    { k: 'ouverture', lib: 'Inscription', def: true, cls: 'cs-large cs-ins', cle: cleOuverture, html: c => (finie(c) ? '' : dossardHtml(c, true)) },
     { k: 'inscription', lib: 'Site d\'inscription', cle: c => (lienSur(c.inscription) ? '1' : null), html: c => lienTxt(c.inscription, 'S\'inscrire') },
     { k: 'dossard', lib: 'Numéro de dossard', cle: c => c.dossard || null, txt: c => c.dossard || '' },
     { k: 'prix', lib: 'Prix', cle: c => (c.prix != null ? Number(c.prix) : null), txt: c => (c.prix != null ? nb(c.prix) + ' €' : '') },
@@ -101,12 +108,12 @@
     { k: 'fc_moyenne', lib: 'FC moyenne', cle: c => (c.fc_moyenne != null ? Number(c.fc_moyenne) : null), txt: c => (c.fc_moyenne != null ? c.fc_moyenne + ' bpm' : '') }
   ];
   const parCle = k => COLS.find(c => c.k === k);
-  const cellule = (col, c) => {
-    const h = col.html ? col.html(c) : col.txt(c) ? esc(col.txt(c)) : '';
-    return '<td>' + (h || tiret) + '</td>';
+  const cellule = (col, c, tel) => {
+    const h = tel && col.tel ? col.tel(c, tel.distance) : col.html ? col.html(c) : col.txt(c) ? esc(col.txt(c)) : '';
+    return '<td' + (col.cls ? ' class="' + col.cls + '"' : '') + '>' + (h || tiret) + '</td>';
   };
-  function ligneTableau(c, cols) {
-    return '<tr class="cs-ligne" data-id="' + esc(c.id) + '" tabindex="0" role="button" aria-label="Ouvrir ' + esc(window.mrtNomCourse(c)) + '">' + cols.map(col => cellule(col, c)).join('') + '</tr>';
+  function ligneTableau(c, cols, tel) {
+    return '<tr class="cs-ligne" data-id="' + esc(c.id) + '" tabindex="0" role="button" aria-label="Ouvrir ' + esc(window.mrtNomCourse(c)) + '">' + cols.map(col => cellule(col, c, tel)).join('') + '</tr>';
   }
   // Pictos : le filtre (trois traits), le chevron du panneau et celui du menu d'affichage ; le double triangle des colonnes triables (comme le Palmarès).
   const FILTRE = '<svg class="cs-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M4.75 8h6.5M7 11.5h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
@@ -114,6 +121,7 @@
   // Bascule Cartes / Tableau : le picto montre l'autre affichage.
   const picto = d => '<svg class="cs-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   const CARTES_ICO = picto('M2.5 2.5h11V7h-11z M2.5 9h11v4.5h-11z'), TABLEAU_ICO = picto('M2.5 3h11v10h-11z M2.5 6.3h11 M2.5 9.7h11 M6.5 6.3V13');
+  const CHEVRON = window.mrtIcone.chevron; // titres repliables
   const TRI = window.mrtIcone.tri; // en-tête triable commun (mrt-tri), comme le Palmarès
   const COLONNES_ICO = '<svg class="cs-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v9h-11z M6.2 3.5v9 M9.8 3.5v9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   const CLE_COLS = 'mrt-courses-colonnes';
@@ -123,15 +131,21 @@
   const lireMode = () => { try { return localStorage.getItem(CLE_MODE) === 'tableau' ? 'tableau' : 'cartes'; } catch (e) { return 'cartes'; } };
   const ecrireMode = m => { try { localStorage.setItem(CLE_MODE, m); } catch (e) { /* stockage indisponible */ } };
 
+  const TEL = window.matchMedia('(max-width: 600px)'); // téléphone : le tableau tient la date, le nom et la distance sans glisser
   // etat.mode : 'saison' (la feuille de route, dessinée par la page), 'cartes' ou 'tableau' (Toutes, le dernier affichage choisi sur l'appareil) ;
   // etat.surVue(mode) est appelé à chaque dessin, pour que la page montre ou cache sa feuille de route.
   window.renderCourses = function (el, courses, edition, etat) {
     if (!etat.mode) etat.mode = 'saison';
     const vueSaison = etat.mode === 'saison';
     if (!etat.cats) etat.cats = [];
+    if (!etat.plis) etat.plis = {}; // groupes ouverts ou fermés à la main (venir, passees) ; sans choix : À venir ouvert, Courses passées fermé, sauf avec un filtre
+    window.mrtCartes.majCap(courses);
     if (!etat.cols) etat.cols = lireCols();
-    // Colonnes affichées : Événement d'abord, puis celles choisies dans l'ordre de la liste.
-    const cols = COLS.filter(c => c.fixe || etat.cols.includes(c.k));
+    // Colonnes affichées : Date et Événement d'abord, puis celles choisies dans l'ordre de la liste ; téléphone : Course et Distance · D+
+    // sont dans la cellule du nom, le lieu au bout.
+    const tel = TEL.matches ? { distance: etat.cols.includes('distance') } : null;
+    const cols = COLS.filter(c => (c.fixe || etat.cols.includes(c.k)) && !(tel && ['course', 'distance'].includes(c.k)));
+    if (tel && !etat.cols.includes('lieu')) cols.push(parCle('lieu'));
     if (etat.col && !cols.some(c => c.k === etat.col)) etat.col = null;
     const tous = toutes(courses);
     // Année : un filtre du panneau, s'il y a plus d'une année.
@@ -141,7 +155,7 @@
     const actifs = (etat.cats.length ? 1 : 0) + (etat.ouvertes ? 1 : 0) + (etat.annee ? 1 : 0);
     const seulesCourues = etat.cats.length === 1 && etat.cats[0] === 'courue';
     const tab = etat.mode === 'tableau';
-    // Cartes : toujours par date, regroupées par mois ; tableau : les colonnes se trient (premier toucher croissant, deuxième décroissant, troisième : ordre d'origine).
+    // Cartes : toujours par date ; tableau : les colonnes se trient dans chaque groupe (premier toucher croissant, deuxième décroissant, troisième : ordre d'origine).
     const col = tab ? etat.col : null;
     if (tab && col) {
       const f = parCle(col).cle, sens = etat.dir === 'desc' ? -1 : 1;
@@ -153,7 +167,9 @@
         return (u < v ? -1 : u > v ? 1 : 0) * sens || croissant(x, y);
       });
     }
-    const parMois = !tab;
+    // Ce qui est à venir, puis les courses passées (courues, et repérées dont la date est passée), dans un groupe à plier.
+    const venir = liste.filter(c => !finie(c)), passees = liste.filter(finie);
+    const ouvert = { venir: etat.plis.venir !== false, passees: etat.plis.passees == null ? !!actifs || !venir.length : etat.plis.passees };
 
     const pastille = (attr, cle, texte, on) => '<button type="button" class="mrt-pastille cs-pastille' + (on ? ' is-on' : '') + '" data-' + attr + '="' + cle + '" aria-pressed="' + on + '">' + texte + '</button>';
     const nbCat = k => tous.filter(c => categorie(c) === k).length;
@@ -164,7 +180,8 @@
       champ('Statut', CATS.map(([k, lib]) => pastille('cat', k, lib + ' <span class="cs-n">' + nbCat(k) + '</span>', etat.cats.includes(k))).join('')) +
       champ('Inscriptions', pastille('ouvertes', '1', 'Ouvertes <span class="cs-n">' + tous.filter(c => passe(c, { cats: [], ouvertes: true })).length + '</span>', !!etat.ouvertes)) +
       (annees.length > 1 ? champ('Année', pastille('annee', '', 'Toutes', !etat.annee) + annees.map(a => pastille('annee', a, a, a === etat.annee)).join('')) : '') +
-      (actifs ? '<button type="button" class="mrt-lien cs-raz" data-cs="raz">Réinitialiser les filtres</button>' : '') + '</div>';
+      '<div class="mrt-pied-panneau">' + (actifs ? '<button type="button" class="mrt-lien cs-raz" data-cs="raz" title="Réinitialiser les filtres">Réinitialiser</button>' : '') +
+        '<button type="button" class="mrt-btn" data-cs="voir"' + (liste.length ? '' : ' disabled') + '>' + (liste.length ? 'Voir ' + nbCourses(liste.length) : 'Aucune course') + '</button></div></div>';
     const panneauCols = tab ? '<div class="cs-panneau" id="cs-colonnes"' + (etat.panneauCols ? '' : ' hidden') + '>' +
       '<button type="button" class="mrt-rond cs-fermer" data-cs="fermer-cols" aria-label="Réduire les colonnes" title="Réduire">' + REDUIRE + '</button>' +
       champ('Colonnes', COLS.filter(c => !c.fixe).map(c => pastille('colonne', c.k, esc(c.lib), etat.cols.includes(c.k))).join('')) + '</div>' : '';
@@ -182,30 +199,31 @@
 
     const redessiner = () => window.renderCourses(el, courses, edition, etat);
 
-    // Regroupées par mois (tri par date) : un titre, puis les cartes du mois côte à côte ; « Date à définir » en dernier.
-    const groupes = [];
-    liste.forEach(c => {
-      const m = parMois ? (c.date ? c.date.slice(0, 7) : 'sans') : '';
-      if (!groupes.length || groupes[groupes.length - 1].m !== m) groupes.push({ m, cartes: [] });
-      groupes[groupes.length - 1].cartes.push(c);
-    });
-    const html = groupes.map(g => '<section class="cs-groupe">' + (g.m ? '<h2 class="cs-mois ob-lib">' +
-      (g.m === 'sans' ? 'Date à définir' : MOIS_LONG[Number(g.m.slice(5)) - 1] + ' ' + g.m.slice(0, 4)) + '</h2>' : '') +
-      '<div class="cs-grille">' + g.cartes.map(carte).join('') + '</div></section>').join('');
-    // Tableau : les mêmes groupes (titres de mois en lignes), dans un cadre ; il défile sur le côté s'il est plus large que l'écran.
-    const tableau = '<div class="cs-tableau"><div class="table-scroll"><table><thead><tr>' + cols.map(({ k, lib }) => {
-        const actif = col ? col === k : k === 'date' && cols.some(x => x.k === 'date'), sens = col ? etat.dir : seulesCourues ? 'desc' : 'asc';
-        return '<th aria-sort="' + (actif ? (sens === 'desc' ? 'descending' : 'ascending') : 'none') + '"><button type="button" class="mrt-tri" data-col="' + k + '">' + lib + TRI + '</button></th>';
+    // Cartes : à venir côte à côte, puis « Courses passées · 40 » (39), à déplier : par année (40), une ligne par course (41).
+    const html = (venir.length ? '<div class="cs-grille">' + venir.map(carte).join('') + '</div>' : '') +
+      (passees.length ? '<details class="mrt-deroule cs-passees"' + (ouvert.passees ? ' open' : '') + '><summary class="mg-titre" data-pli-cartes>' + CHEVRON + '<span>Courses passées <span class="mrt-groupe-n">· ' + passees.length + '</span></span></summary><div class="cs-annees">' +
+        anneesHtml(passees, window.mrtRecords(courses)) + '</div></details>' : '');
+    // Tableau : dans un cadre, les deux mêmes groupes, à plier comme au Palmarès (sans course passée, pas de titre de groupe) ; il défile sur le côté s'il est plus large que l'écran.
+    const groupe = (cle, lib, l) => (!l.length ? '' : '<tr class="mrt-groupe-ligne"><th colspan="' + cols.length + '"><button type="button" class="mrt-groupe" data-pli="' + cle + '" aria-expanded="' + ouvert[cle] + '">' + CHEVRON + lib +
+      '<span class="mrt-groupe-n">· ' + nbCourses(l.length) + '</span></button></th></tr>' + (ouvert[cle] ? l.map(c => ligneTableau(c, cols, tel)).join('') : ''));
+    const tableau = '<div class="cs-tableau"><div class="table-scroll"><table' + (tel ? ' class="mrt-tab-tel"' : '') + '><thead><tr>' + cols.map(({ k, lib, cls }) => {
+        const actif = col ? col === k : k === 'date', sens = col ? etat.dir : seulesCourues ? 'desc' : 'asc';
+        return '<th' + (cls === 'is-nom' ? ' class="is-nom"' : '') + ' aria-sort="' + (actif ? (sens === 'desc' ? 'descending' : 'ascending') : 'none') + '"><button type="button" class="mrt-tri" data-col="' + k + '">' + lib + TRI + '</button></th>';
       }).join('') + '</tr></thead><tbody>' +
-      liste.map(c => ligneTableau(c, cols)).join('') + '</tbody></table></div></div>';
+      (passees.length ? groupe('venir', 'À venir', venir) + groupe('passees', 'Courses passées', passees) : venir.map(c => ligneTableau(c, cols, tel)).join('')) + '</tbody></table></div></div>';
     el.innerHTML = haut + (vueSaison ? '' : liste.length ? (etat.mode === 'tableau' ? tableau : '<div class="cs-liste">' + html + '</div>') : '<p class="ob-vide cs-vide">' + (actifs ? 'Aucune course ne correspond aux filtres.' : 'Aucune course pour l\'instant : « + Course » range ici celles qui t\'intéressent, à venir ou déjà courues.') + '</p>');
+    if (!vueSaison) window.mrtCartes.lancerCompteurs();
     couperNoms();
+    // Passer du téléphone à l'ordinateur (écran tourné, fenêtre élargie) : le tableau change de colonnes.
+    el.__redessiner = redessiner;
+    if (!el.__tel) { el.__tel = true; TEL.addEventListener('change', () => el.__redessiner()); }
     // Audit, lot 6a : tableau plus large que son cadre : une ligne par course et l'indice commun au bord droit, comme le Palmarès.
     const defile = el.querySelector('.cs-tableau .table-scroll');
     if (defile) {
       const cadre = defile.parentElement, mesurer = () => {
         cadre.classList.remove('is-large');
-        if (defile.scrollWidth > defile.clientWidth + 1) cadre.classList.add('is-large');
+        if (tel) window.mrtColonneNom(defile, 100); // l'inscription (courses.css, cs-ins) reste en vue
+        if (!tel && defile.scrollWidth > defile.clientWidth + 1) cadre.classList.add('is-large');
         if (window.mrtSuite) window.mrtSuite(defile);
       };
       mesurer();
@@ -223,9 +241,14 @@
     sur('[data-cs="colonnes"]', () => reglerCols(!etat.panneauCols));
     sur('[data-cs="fermer-cols"]', () => reglerCols(false));
     sur('[data-colonne]', b => { const k = b.dataset.colonne; etat.cols = etat.cols.includes(k) ? etat.cols.filter(x => x !== k) : etat.cols.concat(k); ecrireCols(etat.cols); redessiner(); });
-    sur('[data-cs="raz"]', () => { etat.cats = []; etat.ouvertes = false; etat.annee = null; redessiner(); });
-    sur('[data-cat]', b => { const k = b.dataset.cat; etat.cats = etat.cats.includes(k) ? etat.cats.filter(x => x !== k) : etat.cats.concat(k); redessiner(); });
-    sur('[data-ouvertes]', () => { etat.ouvertes = !etat.ouvertes; redessiner(); });
+    sur('[data-cs="voir"]', () => { regler(false); boutonFiltres.focus({ preventScroll: true }); window.mrtRemonter(el); });
+    // Un filtre qui change : les deux groupes reviennent à leur état d'office (tout ouvert avec un filtre).
+    const filtrer = () => { etat.plis = {}; redessiner(); };
+    sur('[data-cs="raz"]', () => { etat.cats = []; etat.ouvertes = false; etat.annee = null; filtrer(); });
+    sur('[data-cat]', b => { const k = b.dataset.cat; etat.cats = etat.cats.includes(k) ? etat.cats.filter(x => x !== k) : etat.cats.concat(k); filtrer(); });
+    sur('[data-ouvertes]', () => { etat.ouvertes = !etat.ouvertes; filtrer(); });
+    sur('[data-pli]', b => { const k = b.dataset.pli; etat.plis[k] = !ouvert[k]; redessiner(); el.querySelector('[data-pli="' + k + '"]').focus({ preventScroll: true }); });
+    sur('[data-pli-cartes]', b => { etat.plis.passees = !b.parentNode.open; });
     // Changer de vue ou d'affichage ; au clavier, la main reste sur le bouton touché.
     const passer = (mode, sel) => { etat.mode = mode; if (mode !== 'saison') ecrireMode(mode); redessiner(); el.querySelector(sel).focus({ preventScroll: true }); };
     sur('[data-vue]', b => { const k = b.dataset.vue; if ((k === 'saison') !== vueSaison) passer(k === 'saison' ? 'saison' : lireMode(), '[data-vue="' + k + '"]'); });
@@ -235,10 +258,14 @@
       if (etat.col !== k) { etat.col = k; etat.dir = 'asc'; } else if (etat.dir === 'asc') etat.dir = 'desc'; else etat.col = null;
       redessiner();
     }));
-    sur('[data-annee]', b => { etat.annee = b.dataset.annee || null; redessiner(); });
-    // Toucher une carte (hors lien « Site officiel ») : la fiche de modification ; en lecture seule, la page de la course.
+    sur('[data-annee]', b => { etat.annee = b.dataset.annee || null; filtrer(); });
+    // Toucher une carte ou une ligne : la page de la course, blocs vides compris. Les cartes et les courses passées sont des liens (nouvel onglet possible).
     const ouvrir = id => window.mrtOuvrirCourse(id, '', { toutOuvert: true });
-    el.querySelectorAll('.cs-carte, .cs-ligne').forEach(k => {
+    el.querySelectorAll('.cs-carte .ob-nom a, .cs-passee').forEach(a => a.addEventListener('click', e => {
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault(); ouvrir(a.closest('[data-id]').dataset.id);
+    }));
+    el.querySelectorAll('.cs-ligne').forEach(k => {
       k.addEventListener('click', e => { if (!e.target.closest('a')) ouvrir(k.dataset.id); });
       k.addEventListener('keydown', e => { if (e.target === k && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ouvrir(k.dataset.id); } });
     });

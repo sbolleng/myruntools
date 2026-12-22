@@ -246,8 +246,10 @@
     // Date courte : sans l'année dans les douze mois.
     const avantDepart = c => parseDate(c.date, c.heure) - maintenant;
     const etat = c => { const n = Math.floor(avantDepart(c) / DAY); return n >= 1 ? n : c.j > auj ? 'demain' : 'aujourdhui'; };
+    // Datée au mois seulement, pendant ce mois : « Ce mois-ci ».
+    const m = new Date(maintenant), mois = m.getFullYear() + '-' + String(m.getMonth() + 1).padStart(2, '0'), ceMois = c => c.approx && c.date.slice(0, 7) === mois;
     const MOTS = { demain: 'Demain', aujourdhui: 'Aujourd\'hui' };
-    const jours = c => { const e = etat(c); return typeof e === 'number' ? nf.format(e) + '\u00a0j' : MOTS[e]; };
+    const jours = c => { const e = etat(c); return ceMois(c) ? 'Ce mois-ci' : typeof e === 'number' ? nf.format(e) + '\u00a0j' : MOTS[e]; };
     const quand = c => (c.approx ? window.mrtFormat.date(c.date.slice(0, 7)) : window.mrtFormat.date(c.date, { annee: c.j - auj <= 365 ? false : undefined }));
     const aVenir = pics.filter(c => c.j >= auj), prochaine = aVenir[0];
     let h = '<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">' +
@@ -268,7 +270,7 @@
     h += '<span class="mrt-pf-avatar" style="' + at(xa, f(xa)) + '">' + COUREUR + '</span>';
     // Lecteurs d'écran : une phrase ; tout le profil ouvre Ma saison.
     const dire = c => { const e = etat(c);
-      return esc(c.nom) + (typeof e === 'number' ? ' dans ' + nf.format(e) + ' jour' + (e > 1 ? 's' : '') : e === 'demain' ? ' demain' : ' aujourd\'hui'); };
+      return esc(c.nom) + (ceMois(c) ? ' ce mois-ci' : typeof e === 'number' ? ' dans ' + nf.format(e) + ' jour' + (e > 1 ? 's' : '') : e === 'demain' ? ' demain' : ' aujourd\'hui'); };
     return '<a class="mrt-profil" href="' + lien('objectif.html') + '" aria-label="Ma saison : ' + aVenir.map(dire).join(', ') + '.">' + h + '</a>';
   }
   // Noms du profil : de gauche à droite, un nom qui chevauche un nom déjà gardé se masque ; ceux de la prochaine course et du cap passent d'abord.
@@ -521,6 +523,25 @@
   };
   // Fermer une saisie sans l'enregistrer (croix, Échap, clic à côté, retour du navigateur) : la même question partout,
   // qui dit clairement que rien n'est rangé ; « Enregistrer » reste le seul bouton qui range (audit, lot 2c).
+  // Tableau de courses sur téléphone (audit n° 2, lot 5 ; Ma saison et Mon palmarès), posé sur la table avec `mrt-tab-tel` : la date sur deux lignes,
+  // puis le nom et, dessous, sa distance ; la colonne du nom (is-nom) prend la place que lui laisse ce qui doit rester en vue à sa droite
+  // et ne bouge pas quand le reste glisse. mrtColonneNom(scroll, droite) : droite, la largeur gardée en px, ou « suivante » (la colonne d'après entière).
+  window.mrtColonneNom = function (scroll, droite) {
+    const t = scroll.querySelector('table'), nom = t && t.querySelector('td.is-nom');
+    if (!nom) return;
+    const l = x => (x ? x.getBoundingClientRect().width : 0), texte = nom.querySelector('.mrt-nom');
+    t.style.setProperty('--col-nom', '6rem'); t.style.minWidth = '0'; // largeurs naturelles des autres colonnes
+    const place = scroll.clientWidth - l(nom.previousElementSibling) - (droite === 'suivante' ? l(nom.nextElementSibling) : droite) - (l(nom) - l(texte));
+    t.style.setProperty('--col-nom', Math.max(112, Math.floor(place)) + 'px'); t.style.minWidth = '';
+  };
+  // « 13 déc. 2026 » sur deux lignes : le jour, l'année dessous en petit.
+  window.mrtDateTel = texte => String(texte).replace(/^(.+?)[ \u00a0]+(\d{4})$/, '$1<span class="mrt-sous">$2</span>');
+  // Fermer un panneau de filtres par « Voir 12 courses » : la liste revient en vue si on avait défilé plus bas.
+  window.mrtRemonter = function (el) {
+    const h = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mrt-nav-h')) || 0, y = el.getBoundingClientRect().top;
+    if (y < h) window.scrollBy(0, y - h - 16);
+  };
+
   // Tableau plus large que son cadre (audit, lot 3) : au bord droit, un dégradé et une flèche en Accent montrent qu'il continue ;
   // retirés une fois au bout. mrtSuite(scroll) pose l'indice sur un `.table-scroll` et rend sa mise à jour ; surMaj(deborde) en option.
   window.mrtSuite = function (scroll, surMaj) {

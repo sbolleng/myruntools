@@ -1,6 +1,5 @@
 /* ===== Courses (courses.js) · docs/module-courses-a-surveiller-specification.md =====
-   La carte est celle d'Objectif (objectif.css) : statut et date sur la première ligne, le nom dessous, ni rôle ni compteur.
-   Cartes les moins larges possibles, de même hauteur, regroupées par mois et rangées côte à côte quand l'écran le permet (une colonne sur téléphone).
+   La carte est celle de la Saison (objectif.css), rangée côte à côte quand l'écran le permet (une colonne sur téléphone) ; puis les courses passées, à déplier.
    Rien d'écrit en dur : les rôles de couleur du thème. */
 .cs-barre, .cs-outils { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1.1rem; }
 .cs-vues { display: flex; gap: 0.5rem; }
@@ -12,7 +11,7 @@
 .cs-filtre.is-on, .cs-filtre[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
 .cs-badge { position: absolute; top: -0.3rem; right: -0.35rem; min-width: 1rem; height: 1rem; padding: 0 0.2rem; font-family: 'Space Mono', monospace; font-size: var(--t-micro); font-weight: 700; line-height: 1rem; text-align: center; color: var(--bg); background: var(--accent); border-radius: 999px; }
 .cs-compte { font-size: var(--t-second); color: var(--muted); }
-.cs-raz { flex-basis: 100%; text-align: left; }
+.cs-panneau .mrt-pied-panneau { flex: 1 0 calc(100% + 4.1rem); margin: 0 -3rem -1rem -1.1rem; } /* jusqu'aux bords du panneau */
 /* Panneau repliable au-dessus de la liste : un groupe de pastilles par critère ; la flèche le replie. */
 .cs-panneau { display: flex; flex-wrap: wrap; gap: 1rem 2rem; position: relative; margin-bottom: 1.2rem; padding: 1rem 3rem 1rem 1.1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 .cs-panneau[hidden] { display: none; }
@@ -22,27 +21,30 @@
 .cs-fermer { position: absolute; top: 0.5rem; right: 0.5rem; }
 @media (max-width: 600px) { .cs-pastille { white-space: nowrap; } }
 
-/* Liste : cartes de 18 rem au moins, autant de colonnes que la largeur en permet. */
-.cs-groupe + .cs-groupe { margin-top: 1.4rem; }
-.cs-mois { margin: 0 0 0.6rem; padding-bottom: 0.3rem; font-weight: 400; border-bottom: 1px solid var(--border); }
+/* À venir : la carte de la Saison (objectif.css), 18 rem au moins, autant de colonnes que la largeur en permet ; dans une colonne étroite,
+   sa disposition du téléphone à toutes les largeurs. Pointillé, sans fond : option et course repérée. */
 .cs-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 0.8rem; }
+.cs-carte { grid-template-areas: "role cpt" "role date" "nom nom" "info info" "lignes lignes"; column-gap: 0.6rem; align-content: start; margin: 0; }
+.cs-carte.sans-cpt { grid-template-areas: "role date" "nom nom" "info info" "lignes lignes"; }
+.cs-carte > .ob-role { white-space: normal; }
+.cs-carte > .ob-nom { margin-top: 0.9rem; }
+.cs-carte.is-opt { border-style: dashed; background: transparent; }
+.cs-carte.is-obj { border-color: var(--accent); }
 
-/* Carte : fond comme celle d'Objectif ; statut et date en tête, le nom dessous ; pointillé : option et repérée ; courue atténuée. */
-.cs-carte { grid-template-areas: "role date" "nom nom" "bas bas" "info info" "lignes lignes"; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto 1fr; align-content: start; margin: 0; cursor: pointer; background: var(--surface);
-  height: 13rem; overflow: hidden; } /* toutes les cartes ont la même hauteur ; le nom tient sur deux lignes au plus */
-.cs-carte:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.cs-carte.is-opt { border-style: dashed; }
-.cs-carte.is-courue { opacity: 0.85; } /* atténuée, le Texte discret restant lisible (4,5) */
-.t-blanc-orange .cs-carte.is-courue { opacity: 0.92; } /* fond blanc : un peu moins atténuée pour garder 4,5 */
-.cs-carte > .ob-role { grid-area: role; min-width: 0; white-space: normal; } /* « Option · Printemps 2027 » passe à la ligne plutôt que de recouvrir la date */
-.cs-carte > .ob-date { align-self: start; }
-.cs-carte > .ob-date { grid-area: date; justify-self: end; }
-.cs-carte .ob-nom { margin-top: 0.15rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.cs-carte .ob-info { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cs-carte .ob-ligne { grid-template-columns: 6.2rem minmax(0, 1fr); }
-/* Le lien « Site officiel » reste un lien à part ; grisé quand le site n'est pas renseigné. */
-.cs-bas { grid-area: bas; margin: 0.15rem 0 0.2rem; display: flex; justify-content: flex-start; }
-.cs-site { display: inline-flex; align-items: center; gap: 0.25rem; } /* lien d'action commun (mrt-lien), flèche à droite */
+/* Courses passées (39) : un cadre à déplier ; par année (40), une ligne par course (41) : le jour, le nom et sa distance, le temps et l'allure. */
+.cs-passees { padding: var(--pad-cadre); font-size: var(--t-texte); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.cs-grille + .cs-passees { margin-top: 1.2rem; }
+.cs-annee { margin: 1.2rem 0 0; padding-bottom: 0.3rem; font-weight: 400; border-bottom: 1px solid var(--border); }
+.cs-passee { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) 5.5rem; gap: 0.6rem; padding: 0.55rem 0; line-height: 1.4; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--border); }
+.cs-passee:last-child { border-bottom: 0; padding-bottom: 0; }
+.cs-passee-temps { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cs-passee-lib { text-wrap: pretty; }
+.cs-reperee { color: var(--muted); }
+.cs-passee:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) {
+  .cs-carte.is-opt:hover { background: var(--surface); }
+  .cs-passee:hover .cs-passee-lib { text-decoration: underline; }
+}
 .cs-vide { margin-top: 0.5rem; }
 
 .cs-lib { padding: 0.35rem 1.1rem 0.45rem; } /* l'en-tête « Vue » du menu du Calendrier */
@@ -50,9 +52,11 @@
 /* Tableau : colonnes de la veille dans un cadre ; une ligne par course, toucher une ligne ouvre la fiche. */
 .cs-tableau { padding: var(--pad-cadre); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 .cs-tableau table { min-width: 44rem; }
-.cs-tableau tbody tr:last-child td { border-bottom: 0; }
+.cs-tableau .mrt-tab-tel { min-width: 100%; }
+.cs-tableau tbody tr:last-child td, .cs-tableau tbody tr:last-child th { border-bottom: 0; }
+.cs-date, .cs-ins { white-space: nowrap; } /* la date et l'inscription sur une ligne */
 .cs-ligne { cursor: pointer; }
-.cs-ligne:hover td { background: color-mix(in srgb, var(--border) 35%, transparent); }
+.cs-ligne:hover td, .cs-tableau .mrt-tab-tel .cs-ligne:hover td.is-nom { background: color-mix(in srgb, var(--border) 35%, var(--surface)); }
 .cs-ligne:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .cs-ligne td strong { font-weight: 600; color: var(--text); }
 .cs-sous { font-size: var(--t-petit); color: var(--muted); }
@@ -72,3 +76,8 @@
 .cs-tableau td { padding: 0.6rem 0.45rem; }
 .cs-tableau.is-large table { width: max-content; min-width: 0; }
 .cs-tableau.is-large td { white-space: nowrap; }
+/* Téléphone : la date, le nom et l'inscription, sur plusieurs lignes ; le lieu glisse. */
+.cs-tableau .mrt-tab-tel .mrt-tri { padding: 0.6rem 0.6rem 0.6rem 0; }
+.cs-tableau .mrt-tab-tel td.cs-large > * { display: flex; align-items: baseline; width: 8.5rem; white-space: normal; }
+.cs-tableau .mrt-tab-tel td.cs-ins > * { width: 5.7rem; }
+@media (max-width: 600px) { .cs-tableau .mrt-suite { width: 1rem; } } /* la flèche dans la marge : l'inscription reste lisible */

@@ -54,7 +54,7 @@ module.exports = {
       { role: corrida.role, compteur: corrida.compteur, lignes: corrida.lignes }, 'Corrida de Noël'));
     pb.push(egal({ role: 'Confirmée · Objectif', cle: false, compteur: '137j', objectif: 'Objectif | 06:30:00' },
       { role: gorges.role, cle: /is-obj/.test(gorges.classes), compteur: gorges.compteur, objectif: gorges.lignes[1] }, 'Trail des Gorges'));
-    pb.push(egal({ opt: true, role: 'Préparatoire • 2 options', cands: [
+    pb.push(egal({ opt: true, role: '2 options · Préparatoire', cands: [
       { nom: 'Trail des Cimes', date: '30 mai 2027', lignes: ['Distance | 42 km · 2 500 m D+', 'Inscription | Ouvre le 10 janv. 2027'], compteur: false, role: false },
       { nom: 'Ultra du Plateau · Le 55', date: '26 juin 2027', lignes: ['Distance | 55 km · 2 800 m D+', 'Inscription | Inscription ouverte'], compteur: false, role: false }] },
       { opt: /is-opt/.test(groupe.classes), role: groupe.role, cands: groupe.cands }, 'Printemps 2027'));
@@ -338,12 +338,12 @@ module.exports = {
       pb.push(egal(['Course introuvable.', ['fermer']], [r.vide, r.barre], 'course introuvable (' + n + '), la croix seule'));
     }
 
-    // Trail des Cimes sorti du groupe : « • 1 candidat » (plus d'indicateur D'ici là : les courses jusqu'au cap sont sur le profil de la saison).
+    // Trail des Cimes sorti du groupe : « 1 option · Préparatoire » (plus d'indicateur D'ici là : les courses jusqu'au cap sont sur le profil de la saison).
     const seul = JSON.parse(JSON.stringify(db));
     seul.courses.find(c => c.id === id(4)).groupe_options = null;
     ({ p, ctx } = await ouvrir(nav, 'objectif.html', 1200, seul, {}, PARIS));
     k = await cartes(p);
-    pb.push(egal('Préparatoire • 1 option', k.find(x => x.nom === 'Printemps 2027').role, 'groupe d\'un seul candidat'));
+    pb.push(egal('1 option · Préparatoire', k.find(x => x.nom === 'Printemps 2027').role, 'groupe d\'un seul candidat'));
     await ctx.close();
 
     // Course et parcours trop longs pour une ligne : le parcours passe à la ligne, sans le point.
@@ -389,10 +389,10 @@ module.exports = {
         aDroite: Math.round(b('.ob-cpt').right) === Math.round(b('.ob-date').right),
         interligne: Math.round(b('.ob-nom').top - Math.max(b('.ob-date').bottom, b('.ob-role').bottom)) >= 15,
         dedans: b('.ob-role').right <= b('.ob-cpt').left && b('.ob-cpt').right <= carte.right };
-    }).concat([{ debordement: document.documentElement.scrollWidth > innerWidth, roleDeuxLignes: [...document.querySelectorAll('.ob-carte > .ob-role')].some(r => r.getBoundingClientRect().height > 20),
+    }).concat([{ debordement: document.documentElement.scrollWidth > innerWidth, roleEntier: [...document.querySelectorAll('.ob-carte > .ob-role')].filter(r => / · (Objectif|Préparatoire|Plaisir)$/.test(r.textContent.replace(/\u00a0/g, ' '))).every(r => (r.querySelector('.ob-role-plan') || r).offsetParent && r.scrollWidth <= r.clientWidth + 1),
       titreOuLegende: !!document.querySelector('#feuille-de-route h2, .ob-legende') }]));
     const t0 = { aligne: true, dateDessous: true, aDroite: true, interligne: true, dedans: true };
-    pb.push(egal([t0, t0, t0, t0, { debordement: false, roleDeuxLignes: false, titreOuLegende: false }], tel, 'téléphone (compteur réduit aux jours : le rôle tient sur une ligne)'));
+    pb.push(egal([t0, t0, t0, t0, { debordement: false, roleEntier: true, titreOuLegende: false }], tel, 'téléphone (compteur réduit aux jours ; le rôle affiché, sur deux lignes au besoin)'));
     // Sans compteur (Trail de la Forêt) : la date remonte, son haut aligné sur celui du rôle.
     const sansCpt = () => p.evaluate(() => { const c = [...document.querySelectorAll('.ob-carte')].find(x => /Forêt/.test(x.textContent)), b = s => c.querySelector(':scope > ' + s).getBoundingClientRect();
       return Math.abs(b('.ob-date').top - b('.ob-role').top) <= 1 && b('.ob-date').bottom <= b('.ob-nom').top; });

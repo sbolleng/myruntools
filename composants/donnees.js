@@ -144,10 +144,21 @@
   // Courses à venir de la page Objectif, de la plus proche à la plus lointaine :
   // celles qui peuvent servir de cap.
   const parDate = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
-  window.mrtCoursesCap = courses => courses.filter(c => PLAN.has(c.statut) && c.etat === 'a_venir' && c.date && c.date >= today()).sort(parDate);
+  // Dernier jour possible d'une course : sa date ; connue au mois seulement (rangée au 1er), la fin de ce mois. Elle est à venir jusque-là.
+  window.mrtDernierJour = c => { if (!c.date || !c.date_approx) return c.date; const [a, m] = c.date.split('-').map(Number); return c.date.slice(0, 8) + String(new Date(a, m, 0).getDate()).padStart(2, '0'); };
+  const pasFinie = c => window.mrtDernierJour(c) >= today();
+  window.mrtCoursesCap = courses => courses.filter(c => PLAN.has(c.statut) && c.etat === 'a_venir' && c.date && pasFinie(c)).sort(parDate);
   // Courses de la feuille de route : les mêmes, plus les courses confirmées dont la date est passée et qui
   // ne sont pas encore marquées courues (elles restent là jusqu'à ce qu'on saisisse leur résultat).
-  window.mrtCoursesRoute = courses => courses.filter(c => c.etat === 'a_venir' && c.date && (c.date >= today() ? PLAN.has(c.statut) : c.statut === 'confirmee')).sort(parDate);
+  window.mrtCoursesRoute = courses => courses.filter(c => c.etat === 'a_venir' && c.date && (pasFinie(c) ? PLAN.has(c.statut) : c.statut === 'confirmee')).sort(parDate);
+
+  // Formats à distance fixe : les seuls qui ont un record 🥇 (Palmarès, § 5) ; mrtRecords rend les courses qui en portent un (Ma saison, courses passées).
+  window.mrtFormatsRecord = new Set(['5 km', '10 km', '20 km', 'Semi-marathon', 'Marathon', '100 km', 'Triathlon XS', 'Triathlon S', 'Triathlon M', 'Triathlon L', 'Ironman 70.3', 'Triathlon XL', 'Ironman']);
+  window.mrtRecords = courses => {
+    const l = courses.filter(c => c.etat === 'courue' && !c.dnf && c.temps != null && window.mrtFormatsRecord.has(c.formatLibelle)), mieux = {};
+    l.forEach(c => { const t = Number(c.temps); if (!(mieux[c.formatLibelle] <= t)) mieux[c.formatLibelle] = t; });
+    return new Set(l.filter(c => Number(c.temps) === mieux[c.formatLibelle]).map(c => c.id));
+  };
 
   // Objectifs à venir (rôle donné dans Mon plan), du plus proche au plus lointain : ceux que les Préférences proposent comme cap.
   window.mrtObjectifsCap = courses => window.mrtCoursesCap(courses).filter(c => c.statut === 'confirmee' && (c.role === 'objectif' || c.role === 'objectif_intermediaire'));
@@ -173,8 +184,8 @@
         cible: cap.objectif
       };
       // Profil de la saison (spécification générale, § 4) : les courses Confirmées (une course courue garde son sommet) entre
-      // 30 jours avant aujourd'hui et le cap ; datée au mois seulement : au 1er du mois. Le cap, quel que soit son statut.
-      const debut = plusJoursIso(today(), -30), jour = c => (c.date_approx ? c.date.slice(0, 7) + '-01' : c.date);
+      // 30 jours avant aujourd'hui et le cap ; datée au mois seulement : au 1er du mois, puis à sa fin une fois le mois entamé. Le cap, quel que soit son statut.
+      const debut = plusJoursIso(today(), -30), jour = c => (!c.date_approx ? c.date : c.date < today() && pasFinie(c) ? window.mrtDernierJour(c) : c.date.slice(0, 7) + '-01');
       const effort = c => (c.distance != null ? Number(c.distance) + (c.dplus != null ? Number(c.dplus) / 100 : 0) : null);
       saison = courses.filter(c => c.id === cap.id || (c.date && (c.statut === 'confirmee' || c.etat === 'courue') && c.etat !== 'abandonnee' &&
         jour(c) >= debut && jour(c) <= jour(cap)))

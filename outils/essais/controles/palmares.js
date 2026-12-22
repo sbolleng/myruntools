@@ -27,7 +27,12 @@ module.exports = {
     pb.push(egal(['true', 'Date↓'], [await p.getAttribute('.pv2-btn', 'aria-expanded'), await p.evaluate(() => { const b = document.querySelector('.pv2-tri[aria-pressed="true"]'); return b.textContent + (b.querySelector('.pv2-sens .mrt-ico path').getAttribute('d').includes('12.5V') ? '↑' : '↓'); })], 'panneau ouvert ; tri en cours : Date, plus récente d\'abord'));
     await p.click('.pv2-panel label.pv2-check:has(input[value="Trail"])');
     pb.push(egal(['3 courses sur 7', '1', 'Filtres · 1 actif'], [await p.textContent('.pv2-count'), await p.textContent('.pv2-badge'), await p.getAttribute('.pv2-btn', 'aria-label')], 'pastille Trail : 3 courses, pastille « 1 » sur le bouton'));
-    await p.click('[data-act="clear"]');
+    // Audit n° 2, lot 5 : le pied du panneau, « Réinitialiser » et « Voir 3 courses » ; le nombre suit les choix.
+    const pied = () => p.evaluate(() => { const v = document.querySelector('[data-act="voir"]'); return [v.textContent, v.disabled, !document.querySelector('[data-act="raz"]').hidden, !!document.querySelector('.pv2-bar [data-act="clear"]').offsetParent]; });
+    pb.push(egal(['Voir 3 courses', false, true, false], await pied(), 'pied du panneau : « Voir 3 courses », « Réinitialiser » au pied, plus dans la barre'));
+    await p.fill('.pv2-panel input[data-f="course"]', 'zzz');
+    pb.push(egal(['Aucune course', true, true, false], await pied(), 'aucune course ne correspond : bouton inactif'));
+    await p.click('[data-act="raz"]');
     await p.click('.pv2-panel label.pv2-check:has(input[data-part="year"][value="2025"])');
     const en2025 = await p.textContent('.pv2-count');
     await p.click('.pv2-panel label.pv2-check:has(input[data-part="year"][value=""])');

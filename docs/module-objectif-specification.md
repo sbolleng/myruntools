@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.26 · 22 décembre 2026 · [Retour au sommaire](README.md) · Compte à rebours sans zéro en tête ; le jour de la course, départ passé : « Départ donné à 9 h » jusqu'au soir (§ 5.1).
+Version 1.27 · 22 décembre 2026 · [Retour au sommaire](README.md) · Le rôle écrit aussi au téléphone ; « 2 options · Préparatoire » ; une course au mois seul reste à venir jusqu'à la fin du mois, « Ce mois-ci » (§ 5.1).
 
 ## 1. Rôle
 
@@ -75,10 +75,10 @@ Plan de page d'une carte (ordinateur) :
 - **Trois styles de texte seulement**, un seul interligne (1,5), le même écart entre toutes les lignes : *Nom* (Space Grotesk 1 rem, 600), *Texte* (Space Grotesk 0,8 rem), *Libellé* (Space Mono 0,7 rem, capitales).
 - **Distance** : la distance, puis le D+ s'il est connu ; ligne absente si les deux sont vides.
 - **Objectif** : trois formes seulement, `hh:mm:ss` (« 02:45:00 »), « Finisher », ou « Sub » suivi d'une durée (« Sub 03:00:00 », « Sub 01:30:00 », « Sub 00:45:00 »). Les durées sont écrites `hh:mm:ss` sur tout le site, une seule forme de saisie (§ « Durées », design § 1).
-- **Date approximative** (mois seul) : pour une course Confirmée, compteur jusqu'au 1er du mois, à minuit ; pour une option, pas de compteur.
+- **Date approximative** (mois seul) : pour une course Confirmée, compteur jusqu'au 1er du mois, à minuit, puis « Ce mois-ci » jusqu'à la fin du mois ; pour une option, pas de compteur.
 - **Sans compteur** (option dont seul le mois est connu) : la date remonte en ligne 1, à droite, son haut aligné sur celui du rôle.
 - **Course · Parcours** trop longs pour une ligne : le parcours passe à la ligne suivante, sans le point.
-- **Téléphone**, de haut en bas : rôle à gauche, son haut aligné sur celui du compteur à droite (un rôle trop long passe sur deux lignes, à côté du compteur et de la date) ; date juste sous le compteur, à droite ; un interligne ; nom ; puis les autres lignes sur toute la largeur. Pour une option, sans rôle ni compteur : date, un interligne, nom.
+- **Téléphone**, de haut en bas : statut et rôle à gauche (« CONFIRMÉE · PRÉPARATOIRE », comme sur ordinateur), leur haut aligné sur celui du compteur à droite (un rôle trop long passe sur deux lignes, à côté du compteur et de la date) ; date juste sous le compteur, à droite ; un interligne ; nom ; puis les autres lignes sur toute la largeur. Pour une option, sans rôle ni compteur : date, un interligne, nom.
 - Toucher la carte (hors lien d'inscription) ouvre la page de la course. Pas de lien vers le site officiel sur la carte : deux cibles voisines prêteraient à confusion ; il est sur la page de la course.
 - Une option isolée ne porte pas le mot « Option » : son cadre et son trait en pointillé suffisent.
 
@@ -241,12 +241,12 @@ Sur la saison et sur la page de la course : un point, puis l'état. L'état se d
 **Affichage** (maquette `docs/maquettes/objectif.html`) :
 
 - Une seule carte par groupe, placée dans la saison à la date de sa première option.
-- En tête : le nom du groupe (« Printemps 2027 »), dans le style du nom d'une course, en couleur Texte ; dessous, le rôle et « • x options », x étant calculé : le nombre de courses du groupe au statut Option et à l'état À venir (« • 1 option » au singulier).
+- En tête : le nom du groupe (« Printemps 2027 »), dans le style du nom d'une course, en couleur Texte ; dessous, « x options · Rôle » (« 2 options · Préparatoire »), x étant calculé : le nombre de courses du groupe au statut Option et à l'état À venir (« 1 option » au singulier).
 - Puis un bloc par option, dans l'ordre chronologique, séparé par un filet : nom et date, lieu · format, distance, dossard. Ni rôle, ni objectif, ni compteur.
 - Toucher une option ouvre sa page.
 
-- **Rôles différents** : si les options n'ont pas le même rôle, les rôles se suivent (« Préparatoire · Plaisir • 2 options »).
-- **Une seule option** : le groupe reste un groupe (« • 1 option ») tant qu'il n'est pas retenu.
+- **Rôles différents** : si les options n'ont pas le même rôle, les deux sont dits (« 2 options · Objectif ou Préparatoire »).
+- **Une seule option** : le groupe reste un groupe (« 1 option · Préparatoire ») tant qu'il n'est pas retenu.
 
 **Gestion** (§ 3.7) : un groupe se crée dans le formulaire d'une course, champ Groupe d'options ; une option se retient depuis sa page.
 
@@ -736,7 +736,7 @@ Cette liste vit dans Supabase, une par utilisateur ; elle ne contient ni réserv
 
 - Quatre cases (jours, heures, minutes, secondes : `25 j` `23 h` `00 min` `00 s`), sur chaque étape de la saison (sauf les options d'un groupe) et dans la fiche de la page de la course (§ 3.4) ; chiffres en Accent, unités en Texte discret. **Jamais de zéro en tête** : le dernier jour, `2 h` `59 min` `57 s`, puis `30 min` `05 s` ; après la première case, deux chiffres. Sur une carte : les jours seuls, puis les heures et les minutes le dernier jour. Mise à jour chaque seconde, un seul minuteur pour toute la page.
 - Le temps restant est le temps réel jusqu'au départ : un changement d'heure (été, hiver) d'ici là est compté.
-- Date approximative (mois seul) : jusqu'au 1er du mois, à minuit, pour une course Confirmée ; pas de compte à rebours pour une option.
+- Date approximative (mois seul) : jusqu'au 1er du mois, à minuit, pour une course Confirmée ; pas de compte à rebours pour une option. Pendant ce mois, « Ce mois-ci » : la course est à venir jusqu'au dernier jour (`mrtDernierJour`, `donnees.js`), sur les cartes, sur sa page, dans l'en-tête et à l'accueil ; « Course courue » et « Saisir ton résultat » le mois d'après.
 - L'heure de départ est saisie en heure locale de la course, sans fuseau ; elle est lue dans le fuseau du navigateur. Correct tant que la course et le coureur sont dans le même fuseau (France, Espagne, Italie). Une course dans un autre fuseau demandera de préciser le fuseau (à traiter le moment venu).
 - Le jour de la course, une fois le départ passé, le coureur court encore : « Départ donné à 9 h » jusqu'au soir, en Libellé, sur les cartes ; « Départ · Donné à 9 h » sur la page de la course ; « Aujourd'hui » si l'heure est inconnue ; rien à côté du titre de Mon plan, dont la phrase le dit déjà (« C'est aujourd'hui : départ à 9 h. »). « Course courue » à partir du lendemain.
 
@@ -919,15 +919,16 @@ Résultats attendus, saison :
 - Trail du Lac : rôle PRÉPARATOIRE ; compteur `26 j` (une heure de plus avec le passage à l'heure d'hiver, le 25 octobre) ; « Trail du Lac · Le Tour du Lac », sans lien vers le site officiel ; date 15 NOV. 2026 ; « Mont-Clair · Trail court » ; DISTANCE 24 km · 650 m D+ ; OBJECTIF 02:45:00 ; INSCRIPTION ● Inscrit · n° 412.
 - Corrida de Noël : rôle PLAISIR ; compteur `54 j` ; DISTANCE 10 km · 40 m D+ ; OBJECTIF Sub 45 min ; INSCRIPTION ○ Ouvre le 1er nov. 2026.
 - Trail des Gorges : rôle OBJECTIF INTERMÉDIAIRE en Accent, pastille pleine en Accent ; compteur `137 j` ; OBJECTIF 06:30:00.
-- Printemps 2027 : une seule carte, en pointillé ; « Printemps 2027 », puis « PRÉPARATOIRE • 2 CANDIDATS » ; Trail des Cimes (30 MAI 2027, INSCRIPTION ○ Ouvre le 10 janv. 2027), puis Ultra du Plateau · Le 55 (26 JUIN 2027, INSCRIPTION ● Inscription ouverte ↗, en Alerte) ; ni rôle, ni objectif, ni compteur pour les options.
-- Trail des Cimes sorti du groupe (groupe vidé dans ses données) : la carte Printemps 2027 affiche « • 1 option », Trail des Cimes devient une option isolée, et l'en-tête affiche « 6 courses ».
+- Printemps 2027 : une seule carte, en pointillé ; « Printemps 2027 », puis « 2 OPTIONS · PRÉPARATOIRE » ; Trail des Cimes (30 MAI 2027, INSCRIPTION ○ Ouvre le 10 janv. 2027), puis Ultra du Plateau · Le 55 (26 JUIN 2027, INSCRIPTION ● Inscription ouverte ↗, en Alerte) ; ni rôle, ni objectif, ni compteur pour les options.
+- Trail des Cimes sorti du groupe (groupe vidé dans ses données) : la carte Printemps 2027 affiche « 1 option · Préparatoire », Trail des Cimes devient une option isolée, et l'en-tête affiche « 6 courses ».
 - Trail de la Forêt : cadre en pointillé, pastille vide ; rôle PRÉPARATOIRE, sans le mot « Option » ; date JUILLET 2027 ; pas de compteur ; pas de ligne Objectif ; INSCRIPTION ○ Ouverture à renseigner.
 - Trail des Crêtes : rôle OBJECTIF PRINCIPAL en Accent, cadre en Accent, pastille cerclée ; compteur `311 j` ; OBJECTIF Finisher ; INSCRIPTION ● Inscrit · n° 88.
 - Une seconde plus tard, les secondes de chaque compteur sont passées à 59 (`25 j 23 h 59 min 59 s` pour Trail du Lac).
 - Le 15 novembre 2026, Trail du Lac (départ à 9 h), sur sa carte puis sur sa page : à 6 h 00 min 03 s, `2 h 59 min` et « Départ dans » `2 h 59 min 57 s` ; à 8 h 29 min 55 s, `30 min` et `30 min 05 s` ; à 8 h 59 min 20 s, `40 s` ; à 9 h et à 14 h, « Départ donné à 9 h » et « Départ · Donné à 9 h » ; sans heure de départ, « Aujourd'hui ».
 - Toucher la carte du Trail du Lac ouvre sa page ; aucune carte ne porte de lien vers le site officiel ; toucher « Inscription ouverte ↗ » ouvre le site d'inscription de l'Ultra du Plateau.
 - Toucher Trail des Cimes, dans la carte du groupe, ouvre la page de Trail des Cimes.
-- Téléphone : sur chaque carte, le rôle à gauche aligné sur le compteur à droite (OBJECTIF INTERMÉDIAIRE sur deux lignes), la date dessous à droite, un interligne, puis le nom ; rien ne dépasse de l'écran.
+- Trail du Lac au 1er octobre 2026, « seul le mois est connu » (on est le 20) : « Ce mois-ci » sur sa carte et sur sa page ; ni « Course courue », ni « Saisir ton résultat ».
+- Téléphone : sur chaque carte, le statut et le rôle à gauche alignés sur le compteur à droite (sur deux lignes au besoin), la date dessous à droite, un interligne, puis le nom ; rien ne dépasse de l'écran.
 - Trail de la Forêt (sans compteur) : la date JUILLET 2027 en haut à droite, face au rôle.
 - Trail du Lac avec le parcours « Le Grand Tour du Lac de Mont-Clair », sur téléphone : « Trail du Lac » puis, à la ligne, le parcours, sans le point.
 - Trail de la Forêt passé en Confirmée : compteur `253 j`, jusqu'au 1er juillet 2027 à minuit.

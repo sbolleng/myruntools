@@ -106,15 +106,15 @@ module.exports = {
     await filtre(p, '.pv2-panel label.pv2-check:has(input[value="Trail"])');
     g = await lire(p);
     pb.push(egal([3, '', false], [g.points.length, g.droite, g.tendance], 'progression, filtre Trail : 3 points, pas de tendance (deux formats)'));
-    await p.click('[data-act="clear"]');
+    await p.click('[data-act="raz"]');
     await filtre(p, '.pv2-panel label.pv2-check:has(input[value="10 km"])');
     g = await lire(p);
     pb.push(egal([['10 km de Montauban, 5:08 par km | is-plein', '10 km de Montauban, 4:55 par km | is-plein'], false], [g.points, g.tendance], 'progression, filtre 10 km : 2 points, pas de tendance'));
-    await p.click('[data-act="clear"]');
+    await p.click('[data-act="raz"]');
     await p.fill('.pv2-panel input[data-f="course"]', 'sete');
     g = await lire(p);
     pb.push(egal('Pas assez de courses pour un graphique', g.vide, 'progression, « sete » : pas assez de courses'));
-    await p.click('[data-act="clear"]');
+    await p.click('[data-act="raz"]');
     pb.push(egal({ coches: 19, dates: ['mai 25', 'juil.', 'sept.', 'nov.', 'janv. 26', 'mars', 'mai', 'juil.', 'sept.'] }, await p.evaluate(() => ({ coches: document.querySelectorAll('.pv2-graphe .mg-coche').length,
       dates: [...document.querySelectorAll('.pv2-graphe .mg-gx span')].map(x => x.textContent) })), 'progression, ordinateur : une coche par mois, une date tous les 2 mois'));
     pb.push(egal([], erreurs, 'progression : erreurs JavaScript'));

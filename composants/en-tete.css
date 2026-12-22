@@ -468,6 +468,22 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
   .mrt-pied a::after { content: ''; position: absolute; inset: -1rem -0.2rem; }
 }
 /* Tableau plus large que son cadre : dégradé vers le fond du cadre et flèche en Accent au bord droit (window.mrtSuite). */
+.mrt-sous { display: block; font-size: var(--t-petit); color: var(--muted); } /* seconde ligne d'une cellule : année, distance, allure */
+/* Tableau de courses sur téléphone (mrtColonneNom) : le nom, entier, garde sa place quand les autres colonnes glissent dessous. */
+.mrt-tab-tel { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; }
+.mrt-tab-tel td, .cs-tableau .mrt-tab-tel td, .pv2-table.mrt-tab-tel td { padding: 0.5625rem 0.6rem 0.5625rem 0; line-height: 1.1875rem; white-space: nowrap; } /* hauteurs en pixels entiers : le filet de la colonne fixe reste aligné sur les autres */
+.mrt-tab-tel .mrt-sous { line-height: 1.0625rem; }
+.mrt-tab-tel .is-nom, .cs-tableau .mrt-tab-tel td.is-nom, .pv2-table.mrt-tab-tel td.is-nom { position: sticky; left: 0; z-index: 2; white-space: normal; background: var(--surface); } /* au-dessus de l'Inscription (z-index 1), qui glisse dessous */
+.mrt-tab-tel .mrt-nom { width: var(--col-nom, 10rem); overflow-wrap: break-word; text-wrap: pretty; }
+/* Groupe repliable d'un tableau de courses (type au Palmarès, À venir et Courses passées dans Ma saison) : le titre repliable commun,
+   le nombre de courses en Texte discret ; il reste à gauche quand le tableau glisse. */
+tr.mrt-groupe-ligne th { text-align: left; padding: 1rem 0 0.35rem; border-bottom: 1px solid var(--border); }
+tbody tr.mrt-groupe-ligne:first-child th { padding-top: 0.4rem; }
+.mrt-groupe { position: sticky; left: 0; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2rem; padding: 0.2rem 0; font-family: 'Space Grotesk', sans-serif; font-size: var(--t-texte); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text); background: none; border: none; cursor: pointer; }
+.mrt-groupe-n { font-weight: 400; color: var(--muted); }
+/* Pied d'un panneau de filtres : « Réinitialiser » et « Voir 12 courses », collés en bas de l'écran tant que le panneau est plus haut que lui. */
+.mrt-pied-panneau { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 1.1rem calc(0.7rem + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); border-radius: 0 0 8px 8px; }
+.mrt-pied-panneau .mrt-btn { margin-left: auto; }
 .mrt-suite-hote { position: relative; }
 .mrt-suite { position: absolute; display: flex; align-items: center; justify-content: flex-end; width: 2.6rem; pointer-events: none; color: var(--accent); background: linear-gradient(to right, transparent, var(--surface) 85%); }
 .mrt-suite[hidden] { display: none; }
