@@ -1,0 +1,22 @@
+/* ===== Lecture du parcours d'une course (lecture-parcours.js) · Objectif, § 3.4, n° 78 à 85 =====
+   Sous le profil : le tableau des ravitaillements. Une ligne = deux étages (la valeur, puis son détail en Texte discret). */
+.lp { margin: 0.4rem 0 1rem; }
+.lp:empty { display: none; }
+.lp-bloc + .lp-bloc { margin-top: 1rem; }
+.lp-tete, .lp-ligne { display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--lp-c, 3), 4.4rem); align-items: start; column-gap: 0.5rem; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border); }
+.lp-tete { margin: 0; padding-block: 0.2rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.lp-tete > span:nth-child(n+2), .lp-n { text-align: right; }
+.lp-tete > span { white-space: nowrap; }
+.lp-liste { list-style: none; margin: 0; padding: 0; }
+.lp-ligne { min-height: 2.75rem; }
+.lp-ligne:last-child { border-bottom: none; }
+.lp-h, .lp-b { display: block; }
+.lp-n { font-family: 'Space Mono', monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lp-n .lp-h { font-size: var(--t-second); }
+.lp-b { font-size: var(--t-petit); color: var(--muted); }
+.lp-ligne[role="button"] { cursor: pointer; }
+.lp-ligne[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 10%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+.lp-ligne:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (min-width: 700px) { .lp-tete, .lp-ligne { grid-template-columns: minmax(0, 1fr) repeat(var(--lp-c, 3), 7rem); } }
+@media (hover: hover) { .lp-ligne[role="button"]:hover:not([aria-pressed="true"]) { background: var(--surface2); } }
+.lp-note, .lp-vide { margin: 0.4rem 0 0; font-size: var(--t-second); color: var(--muted); }

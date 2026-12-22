@@ -5,6 +5,7 @@
 //   mrtModeCourse.ouvrir(c)         l'écran : pleine page sur téléphone, fenêtre de la taille d'un téléphone sur ordinateur
 //   mrtModeCourse.ouvrir(c, { preparer })   l'écran s'ouvre aussitôt sur « Préparation du mode course… » ; preparer() (async) range le résumé
 //                                   dans c.strategie_course et rend {} ou { message } : sans résumé au retour, le message reste à l'écran
+//   mrtModeCourse.passages(c)       passages visés de la stratégie : [{ km, s }] (tableau des ravitaillements, lecture-parcours.js)
 //   mrtModeCourse.integrer(el, c)   le même contenu dans une carte de la page (le jour de la course, En un coup d'œil)
 // Sur l'appareil : « mrt-top-<course> » (heure du top départ) et « mrt-troncons-<course> » (heure de fin de chaque tronçon touché).
 // Style : composants/mode-course.css.
@@ -68,6 +69,13 @@
       const av = k ? t[k - 1].temps_s : 0, d = x.au_km - x.du_km;
       return x.temps_s != null && av != null && d > 0 && x.temps_s > av ? Object.assign({}, x, { allure: '≈' + mmss((x.temps_s - av) / d) }) : x;
     });
+  };
+  // Passages visés de la stratégie, dans l'ordre : [{ km, s }] (secondes depuis le départ). Le texte seul, ou complété par son résumé s'il est à jour.
+  const passages = c => {
+    if (!c || !String(c.strategie || '').trim()) return [];
+    const S = window.mrtStrategie, r = c.strategie_course;
+    const l = (r && S && r.source === S.empreinte(c.strategie) ? tronconsDe(c).map(x => ({ km: Number(x.au_km), s: x.temps_s })) : blocs(c.strategie).map(x => ({ km: x.au, s: x.temps_s })));
+    return l.filter(x => x.km > 0 && x.s > 0).sort((a, b) => a.km - b.km).filter((x, i, t) => !i || x.s > t[i - 1].s);
   };
   const avecResume = c => troncons(c && c.strategie_course).length > 0;
   // Un ravitaillement tombe en fin de tronçon (à 300 m près) : la goutte.
@@ -176,5 +184,5 @@
   const ouvrir = (c, opts) => lancer(c, null, opts && opts.preparer);
   const integrer = (el, c) => lancer(c, el);
 
-  window.mrtModeCourse = { ouvrir, integrer, avecResume };
+  window.mrtModeCourse = { ouvrir, integrer, avecResume, passages };
 })();

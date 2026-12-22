@@ -10,8 +10,10 @@
 //                                       distance, D+ et D− d'après le tracé (sauf ranger(course, texte, { chiffres: false }))
 //   mrtTrace.retirer(course)          → Promise<erreur|null> : efface le fichier et le chemin
 //   mrtTrace.telecharger(course)      télécharge le fichier (nom : celui de la course)
-//   mrtTrace.dessiner(el, course)     carte (Leaflet, fond OpenTopoMap) et profil dans el ; une seule fois par élément
+//   mrtTrace.dessiner(el, course, pret)  carte (Leaflet, fond OpenTopoMap) et profil dans el ; une seule fois par élément ; pret({ trace, montrer })
+//                                     dès que le tracé est lu : montrer(a, b) met en valeur le tronçon du km a au km b (carte et profil), montrer() montre tout
 //   mrtTrace.chiffres(trace)          → { distance, dplus, dmoins } : km (une décimale), D+ et D− en m (variations de plus de 3 m)
+//   mrtTrace.entre(trace, a, b)       → { dplus, dmoins } en m du km a au km b (mêmes règles ; la somme des tronçons fait le total), null sans altitudes
 //   mrtTrace.pente(trace, km)         → { alt, pente } : altitude lissée (m) et pente (%) sur 100 m centrés au kilomètre km
 //   mrtTrace.miniature(course)        → Promise<svg|null> : le tracé seul, en un trait (couleur du texte), filigrane de la carte d'une étape ; null sans tracé
 //   mrtTrace.lire(texte, km)          → { nom, points: [[lat, lon, alt|null, km, saut]], segments, km } : le tracé (le plus proche de km
@@ -183,15 +185,36 @@
   // Chiffres du tracé : distance (km, une décimale), D+ et D− (m). Le GPS bouge de quelques mètres sans que le sol change :
   // une variation ne compte qu'une fois qu'elle dépasse 3 m depuis le dernier sommet ou creux.
   const SEUIL = 3;
-  function chiffres(t) {
-    const alts = t.points.filter(p => p[2] != null).map(p => p[2]);
-    let dp = 0, dm = 0, haut = null, ref = alts[0];
-    alts.forEach(a => {
+  // D+ et D− cumulés à chaque point qui a une altitude : [[km, D+, D−], …].
+  function cumuls(t) {
+    if (t.__cumuls) return t.__cumuls;
+    const pts = t.points.filter(p => p[2] != null);
+    let dp = 0, dm = 0, haut = null, ref = pts.length ? pts[0][2] : 0;
+    t.__cumuls = pts.map(p => {
+      const a = p[2];
       if (haut === null) { if (a - ref >= SEUIL) { haut = true; dp += a - ref; ref = a; } else if (ref - a >= SEUIL) { haut = false; dm += ref - a; ref = a; } }
       else if (haut) { if (a > ref) { dp += a - ref; ref = a; } else if (ref - a >= SEUIL) { haut = false; dm += ref - a; ref = a; } }
       else if (a < ref) { dm += ref - a; ref = a; } else if (a - ref >= SEUIL) { haut = true; dp += a - ref; ref = a; }
+      return [p[3], dp, dm];
     });
-    return { distance: Math.round(t.km * 10) / 10, dplus: alts.length ? Math.round(dp) : null, dmoins: alts.length ? Math.round(dm) : null };
+    return t.__cumuls;
+  }
+  function chiffres(t) {
+    const c = cumuls(t), fin = c[c.length - 1];
+    return { distance: Math.round(t.km * 10) / 10, dplus: fin ? Math.round(fin[1]) : null, dmoins: fin ? Math.round(fin[2]) : null };
+  }
+  // D+ et D− du km a au km b.
+  function entre(t, a, b) {
+    const c = cumuls(t);
+    if (c.length < 2) return null;
+    const au = km => {
+      let lo = 0, hi = c.length - 1;
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (c[m][0] <= km) lo = m; else hi = m; }
+      const d = c[hi][0] - c[lo][0], f = d > 0 ? Math.min(1, Math.max(0, (km - c[lo][0]) / d)) : 0;
+      return [1, 2].map(i => c[lo][i] + (c[hi][i] - c[lo][i]) * f);
+    };
+    const x = au(a), y = au(b);
+    return { dplus: y[0] - x[0], dmoins: y[1] - x[1] };
   }
 
   // Altitude lissée tous les 10 m (moyenne sur 50 m) : le GPS est bruité, une pente lue point par point serait absurde.
@@ -223,6 +246,13 @@
     const d = P[hi][3] - P[lo][3], f = d > 0 ? Math.min(1, Math.max(0, (km - P[lo][3]) / d)) : 0;
     return [P[lo][0] + (P[hi][0] - P[lo][0]) * f, P[lo][1] + (P[hi][1] - P[lo][1]) * f];
   }
+  // Le tracé du km a au km b, en segments [[lat, lon], …] (un saut entre deux segments du fichier n'est pas relié).
+  function portion(t, a, b) {
+    const segs = [[position(t, a)]];
+    t.points.forEach(p => { if (p[3] > a && p[3] < b) { if (p[4]) segs.push([]); segs[segs.length - 1].push([p[0], p[1]]); } });
+    segs[segs.length - 1].push(position(t, b));
+    return segs;
+  }
   // Lignes horizontales : un pas rond (10, 20, 50, 100, 200, 500, 1 000 m) qui donne trois à six lignes au plus.
   function lignes(min, max) {
     const pas = [10, 20, 50, 100, 200, 500, 1000, 2000].find(x => (max - min) / x <= 5) || 5000, r = [];
@@ -251,6 +281,7 @@
       '<div class="tr-trace" data-pas="' + li.pas + '"><svg viewBox="0 0 ' + L + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Profil altimétrique : de ' + Math.round(min) + ' à ' + Math.round(max) + ' m">' + traits +
         '<path class="tr-aire" d="' + ligne + ' L' + L + ' ' + H + ' L0 ' + H + ' Z"/><path class="tr-courbe" d="' + ligne + '" vector-effect="non-scaling-stroke"/></svg>' +
         (Array.isArray(kms) ? kms.filter(k => k > 0 && k < t.km).map(k => '<span class="tr-ravito" style="left:' + (k / t.km * 100).toFixed(2) + '%" title="Ravitaillement · km ' + nombre(k) + '"><i>' + nombre(k) + '</i></span>').join('') : '') +
+        '<span class="tr-voile" hidden></span><span class="tr-voile" hidden></span>' +
         '<div class="tr-reperes" hidden><span class="tr-trait"></span><span class="tr-bulle"></span></div></div>' +
       '<div class="tr-km"><span>0 km</span><i class="tr-pas">1 trait = ' + li.pas + ' m</i><span>' + nombre(t.km) + ' km</span></div>' +
       // Téléchargement (n° 27) : bouton à contour, à droite, sous la ligne des distances.
@@ -282,7 +313,7 @@
     document.addEventListener('pointerdown', e => { if (!zone.contains(e.target)) cacher(); });
   }
 
-  async function dessiner(el, c) {
+  async function dessiner(el, c, pret) {
     if (!el || el.__trace) return;
     el.__trace = true;
     el.innerHTML = '<p class="tr-attente">Chargement du tracé…</p>';
@@ -294,6 +325,18 @@
     el.querySelector('.tr-telecharger').addEventListener('click', () => telecharger(c));
     let reperage = null;
     survol(el, t, p => { if (reperage) reperage(p); });
+    // Tronçon mis en valeur (n° 79) : le reste du profil est voilé, le reste du tracé pâlit sur la carte (dès qu'elle est là).
+    let tronc = null, surCarte = null;
+    const montrer = (a, b) => {
+      tronc = b > a ? [Math.max(0, a), Math.min(t.km, b)] : null;
+      const v = el.querySelectorAll('.tr-voile');
+      if (v.length) {
+        v.forEach(x => { x.hidden = !tronc; });
+        if (tronc) { v[0].style.cssText = 'left:0;width:' + (tronc[0] / t.km * 100).toFixed(2) + '%'; v[1].style.cssText = 'right:0;width:' + ((1 - tronc[1] / t.km) * 100).toFixed(2) + '%'; }
+      }
+      if (surCarte) surCarte();
+    };
+    if (pret) pret({ trace: t, montrer });
     let L;
     try { L = await leaflet(); } catch (e) { el.querySelector('.tr-carte').innerHTML = '<p class="tr-attente">Carte indisponible pour l\'instant.</p>'; return; }
     const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ffb700';
@@ -306,6 +349,16 @@
     const borne = (p, titre) => L.circleMarker(p, { radius: 6, color: '#0b1220', weight: 2, fillColor: accent, fillOpacity: 1 }).bindTooltip(titre).addTo(carte);
     borne(ll[0], 'Départ');
     borne(ll[ll.length - 1], 'Arrivée');
+    // Ravitaillements (n° 78) : l'inverse des bornes, contour Accent et cœur sombre.
+    (c.ravitaillements_km || []).filter(k => k > 0 && k < t.km).forEach((k, i) =>
+      L.circleMarker(position(t, k), { radius: 5, color: accent, weight: 3, fillColor: '#0b1220', fillOpacity: 1 }).bindTooltip('Ravitaillement ' + (i + 1) + ' · km ' + nombre(k)).addTo(carte));
+    let surligne = null;
+    surCarte = () => {
+      if (surligne) { surligne.remove(); surligne = null; }
+      trait.setStyle({ opacity: tronc ? 0.35 : 0.95 });
+      if (tronc) { surligne = L.polyline(portion(t, tronc[0], tronc[1]), { color: accent, weight: 6, opacity: 1, interactive: false }).addTo(carte); surligne.bringToBack(); trait.bringToBack(); }
+    };
+    if (tronc) surCarte();
     carte.fitBounds(trait.getBounds(), { padding: [12, 12] });
     // La carte naît dans un texte qui se déplie : sa taille est relue une fois l'ouverture finie.
     setTimeout(() => { carte.invalidateSize(); carte.fitBounds(trait.getBounds(), { padding: [12, 12] }); }, 300);
@@ -372,5 +425,5 @@
     return '<svg class="tr-mini" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path class="tr-mini-trace" d="' + d + '"/></svg>';
   }
 
-  window.mrtTrace = { texteDe, verifier, choisir, ranger, retirer, telecharger, dessiner, miniature, lire, pente, chiffres, MAX };
+  window.mrtTrace = { texteDe, verifier, choisir, ranger, retirer, telecharger, dessiner, miniature, lire, pente, chiffres, entre, MAX };
 })();

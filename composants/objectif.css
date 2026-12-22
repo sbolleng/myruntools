@@ -232,8 +232,7 @@ details.pc-section:not([open]) > summary { margin-bottom: 0; }
 .pc-datelig { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; } /* le rond à droite de la fiche, comme celui de la météo */
 .pc-datelig .mrt-rond .ob-ico { width: 0.95rem; height: 0.95rem; }
 @media (max-width: 600px) { .ob-carte .ob-role-plan { display: none; } } /* téléphone : le statut seul sur les cartes, pour tenir sur une ligne */
-/* Proposer une stratégie (Objectif, § 3.10) : ravitaillements (52), message, proposition (54) et « OK » (55), sous la stratégie. */
-.pc-ravitos { margin: 0.2rem 0 0.5rem; }
+/* Proposer une stratégie (Objectif, § 3.10) : message, proposition (54) et « OK » (55), sous la stratégie. */
 .st-msg { margin-top: 0.4rem; font-size: var(--t-second); color: var(--muted); }
 .st-msg:empty { display: none; }
 .st-proposition { margin-top: 0.6rem; padding: 0.55rem 0.8rem; border: 1px dashed var(--border); border-radius: 8px; }

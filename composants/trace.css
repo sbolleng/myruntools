@@ -54,3 +54,6 @@ html.tr-plein-ouvert { overflow: hidden; }
 /* Ravitaillements sur le profil (Objectif, § 3.10, n° 56) : trait pointillé vertical, km en haut. */
 .tr-ravito { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--muted); pointer-events: none; }
 .tr-ravito i { position: absolute; top: 0; left: 3px; font-family: 'Space Mono', monospace; font-size: var(--t-micro); font-style: normal; color: var(--muted); }
+/* Tronçon mis en valeur (Objectif, § 3.4, n° 79) : le reste du profil est voilé. */
+.tr-voile { position: absolute; top: 0; bottom: 0; background: var(--surface); opacity: 0.65; pointer-events: none; }
+.tr-pleine .tr-voile { background: var(--bg); }
