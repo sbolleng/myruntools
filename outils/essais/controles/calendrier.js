@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : un groupe par fonction, tiré du jeu d'essai de la spécification.
-const { modifier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
+const { modifier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, actionCalendrier, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
 
 module.exports = {
   // Spécification du Calendrier, § 10 : vue Année (la grille ; bouton « Plan » : barres aux couleurs des phases).
@@ -30,7 +30,7 @@ module.exports = {
         p1: phase('2026-10-01'), p12: phase('2026-10-12'), p20: phase('2026-10-20'), p0116: phase('2026-11-16'), p0208: phase('2027-02-08'), l12: lisere('2026-12-08'), l20: lisere('2027-01-12'), lGorges: lisere('2027-03-07'),
         titre20: (document.querySelector('.cal-a-j[data-jour="2026-10-20"]') || {}).title || '',
         legende: [...document.querySelectorAll('.cal-legende > span')].map(e => e.classList.contains('cal-groupe') ? [e.querySelector('b').textContent, ...[...e.querySelectorAll(':scope > span')].map(x => x.textContent)] : e.textContent),
-        plan: document.querySelector('[data-plan]').getAttribute('aria-pressed') === 'true',
+        plan: document.querySelector('[data-plan]').textContent === 'Masquer les phases',
         auj: [...document.querySelectorAll('.cal-a-j.auj')].map(j => j.dataset.jour),
         // Jours d'octobre : initiale et numéro à gauche de la case, samedi et dimanche (we), filet sous le dimanche (dim).
         jours10: ['2026-10-01', '2026-10-03', '2026-10-04', '2026-10-05'].map(j => { const c = document.querySelector('.cal-a-j[data-jour="' + j + '"]'); return c && [c.previousElementSibling.textContent, c.classList.contains('we'), c.classList.contains('dim')]; }),
@@ -90,9 +90,9 @@ module.exports = {
     r = await lire(p);
     pb.push(egal([[3], 'Octobre – décembre 2026'], [r.blocs, r.titre], '3 mois : un bloc de trois'));
     await p.click('[data-menu]'); await p.click('.cal-menu [data-periode="6"]'); await pause();
-    await p.click('[data-plan]'); await pause();
+    await actionCalendrier(p, '[data-plan]'); await pause();
     pb.push(egal([true, true, '1'], [(await lire(p)).plan, (await lire(p)).nbPhases > 0, await p.evaluate(() => localStorage.getItem('mrt-calendrier-phases'))], 'bouton « Plan » d\'un toucher : enfoncé, les fonds de phase, retenu sur l\'appareil'));
-    await p.click('[data-plan]'); await pause();
+    await actionCalendrier(p, '[data-plan]'); await pause();
     pb.push(egal([false, 0, '0'], [(await lire(p)).plan, (await lire(p)).nbPhases, await p.evaluate(() => localStorage.getItem('mrt-calendrier-phases'))], 'Plan éteint : plus de fonds de phase'));
     await p.click('.cal-a-j[data-jour="2026-10-22"]');
     pb.push(egal('#semaines=2026-10-19', await p.evaluate(() => location.hash), 'toucher le 22 octobre : la vue Semaine, depuis le lundi 19'));
@@ -135,7 +135,7 @@ module.exports = {
         tete: [...r.querySelectorAll('.cal-m2-tete span')].map(s => s.textContent),
         lignes: lignes.map(l => l.dataset.semaine), libelles: lignes.map(l => l.querySelector('.cal-m2-sem').innerText.replace(/\s+/g, ' ').trim()),
         hors: [...r.querySelectorAll('.cal-m2-case.hors')].map(c => c.dataset.jour), nums: [...r.querySelectorAll('.cal-m2-case')].slice(0, 3).map(c => c.querySelector('.cal-m2-num').textContent),
-        cartes: [...r.querySelectorAll('.cal-m2-se')].map(e => [e.closest('[data-jour]').dataset.jour, [...e.classList].find(c => c.startsWith('l-')), (m => m && (m.querySelector('.n-long') || m).textContent)(e.querySelector('.cal-m2-mes')), (e.querySelector('span.cal-m2-nom .n-long') || {}).textContent, (e.querySelector('.cal-m2-det') || {}).textContent || '', e.classList.contains('faite'), e.querySelectorAll('.cal-m2-mes .cal-int b.on').length]),
+        cartes: [...r.querySelectorAll('.cal-m2-se')].map(e => [e.closest('[data-jour]').dataset.jour, [...e.classList].find(c => c.startsWith('l-')), e.querySelector('.cal-m2-mes').textContent.trim(), e.querySelector('.cal-m2-nom .n-long').textContent, (e.querySelector('.cal-m2-det') || {}).textContent || '', e.classList.contains('faite'), e.querySelectorAll('.cal-m2-mes .cal-int b.on').length]),
         repos: [...r.querySelectorAll('.cal-repos')].map(e => e.closest('[data-jour]').dataset.jour),
         courses: [...r.querySelectorAll('.cal-m2-course')].map(e => [e.closest('[data-jour]').dataset.jour, e.textContent, [...e.classList].find(c => /^c-|^courue$/.test(c))]),
         cases: r.querySelectorAll('input[type="checkbox"]').length, coches: [...r.querySelectorAll('.cal-m2-coche')].map(e => e.classList.contains('on')), plus: r.querySelectorAll('[data-ajout]').length,
@@ -151,9 +151,9 @@ module.exports = {
         egal(['Mois', ['Semaine', 'Mois *', '3 mois', '6 mois', 'Année'], 'Octobre 2026'], [r.vue, r.menu, r.titre], nom + ', menu « Vue » : Mois V2 à côté de Mois, mois en cours'),
         egal([['', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'], ['2026-09-28', '2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26'], ['2026-09-28', '2026-09-29', '2026-09-30', '2026-11-01'], ['28', '29', '30']],
           [r.tete, r.lignes, r.hors, r.nums], nom + ', une ligne par semaine (cinq), jours des mois voisins atténués, numéro du jour dans chaque case'),
-        egal([['2026-10-19', 'l-renfo', 'Renforcement', undefined, 'Gainage 30 min', true, 0], ['2026-10-20', 'l-frac', '01:00:00', 'Fractionné', '8×400 m', false, 3],
+        egal([['2026-10-19', 'l-renfo', '', 'Renforcement', 'Gainage 30 min', true, 0], ['2026-10-20', 'l-frac', '01:00:00', 'Fractionné', '8×400 m', false, 3],
           ['2026-10-22', 'l-neutre', '7 km', 'Endurance', '', false, 1], ['2026-10-24', 'l-sl', '12,5 km', 'Sortie longue', '620 m D+', false, 2]], r.cartes,
-          nom + ', cartes : liseré du type de séance (Renforcement, Fractionné, Endurance neutre, Sortie longue), traits de l\'intensité, mesure en gras (distance, sinon durée, sinon le nom), nom, détail (D+ prévu devant)'),
+          nom + ', cartes : liseré du type de séance (Renforcement, Fractionné, Endurance neutre, Sortie longue), traits de l\'intensité, mesure en gras (distance, sinon durée), nom dessous, détail (D+ prévu devant)'),
         egal([], r.repos, nom + ', plus de « Repos » : un jour vide reste vide'),
         egal([true, true], [r.libelles[3].includes('19 oct.'), r.libelles[3].includes('1/4 séances · 0/19,5 km')], nom + ', libellé de la semaine : date du lundi, total'),
         egal([w < 600 ? 0 : 4, w < 600 ? 0 : 35], [r.cases === 4 && w < 600 ? 0 : r.cases, w < 600 ? 0 : r.plus], nom + ', case « faite » et « + » (ordinateur ; masqués sur téléphone)'),
@@ -191,7 +191,7 @@ module.exports = {
     {
       const { p, ctx, erreurs } = await ouvrir(nav, 'calendrier.html#mois', 1200, copie(), {}, PARIS);
       await p.evaluate(() => { window.__imprime = 0; window.print = () => { window.__imprime++; }; });
-      await p.click('.cal-haut [data-exporter]');
+      await actionCalendrier(p, '[data-exporter]');
       const r = await lire(p, '.xp-zone');
       const x = await p.evaluate(() => ({ n: window.__imprime, pages: document.querySelectorAll('.xp-page').length, titre: document.querySelector('.xp-titre').textContent,
         blanc: document.querySelector('.xp-zone').classList.contains('t-blanc-orange'), cache: getComputedStyle(document.querySelector('.xp-zone')).display, pied: document.querySelector('.xp-pied').textContent }));
@@ -403,7 +403,7 @@ module.exports = {
         courante: (document.querySelector('.cal-s-semaine.is-courante .cal-s-titre') || {}).textContent || null,
         dates: [...document.querySelectorAll('.cal-s-semaine:first-of-type .cal-s-date')].map(e => e.textContent),
         auj: [...document.querySelectorAll('.cal-s-ligne.auj')].map(e => e.dataset.jourLigne),
-        seances: [...document.querySelectorAll('.cal-s-ligne .cal-carte')].map(e => [ligne(e), (e.querySelector('.cal-carte-det').textContent + ' ' + e.querySelector('.cal-carte-nom').textContent).replace(/\s+/g, ' ').trim(), e.querySelector('input').checked]),
+        seances: [...document.querySelectorAll('.cal-s-ligne .cal-carte')].map(e => [ligne(e), [...e.querySelectorAll('.cal-carte-det, .cal-carte-nom')].map(x => x.textContent.replace(/\s+/g, ' ').trim()).join(' / '), e.querySelector('input').checked]),
         rdv: [...document.querySelectorAll('.cal-s-ligne .cal-v-rdv')].map(e => [ligne(e), e.textContent]),
         courses: [...document.querySelectorAll('.cal-s-ligne .cal-v-course')].map(e => [ligne(e), e.textContent, [...e.classList].find(c => /^c-|^courue$/.test(c))]),
         plus: document.querySelectorAll('.cal-s-ligne [data-ajout]').length,
@@ -424,7 +424,7 @@ module.exports = {
         egal([['Semaine', ['Semaine *', 'Mois', '3 mois', '6 mois', 'Année']], true, 'Afficher les semaines passées'], [r.vue, r.uneLigne, r.passees], nom + ', vue Semaine par défaut (menu « Vue »), barre du haut sur une ligne, lien vers les semaines passées'),
         egal([SEMAINES, 'Semaine du 19 au 25 oct.'], [r.semaines.slice(0, 3), r.courante], nom + ', la semaine en cours d\'abord, puis les suivantes'),
         egal([['19lun.', '20mar.', '21mer.', '22jeu.', '23ven.', '24sam.', '25dim.'], ['2026-10-20']], [r.dates, r.auj], nom + ', numéro et nom de chaque jour, aujourd\'hui mis en avant'),
-        egal([[['2026-10-19', 'Renforcement Gainage 30 min', true], ['2026-10-20', 'Course à pied 8×400 m', false], ['2026-10-22', 'Course à pied Footing 45 min', false], ['2026-10-24', 'Course à pied Sortie 1 h 30', false]],
+        egal([[['2026-10-19', 'Gainage 30 min / Renforcement', true], ['2026-10-20', '8×400 m / Course à pied', false], ['2026-10-22', 'Footing 45 min / Course à pied', false], ['2026-10-24', 'Sortie 1 h 30 / Course à pied', false]],
           [['2026-11-01', 'Ouverture des inscriptions · Corrida de Noël']]], [r.seances, r.rdv], nom + ', séances à cocher, rendez-vous clé'),
         egal([r.semaines.length * 7, false, false], [r.plus, /Faites/.test(r.texte), /Développement/.test(r.texte)], nom + ', un « + » par jour ; ni « Faites », ni nom de phase'),
         egal(['1/4 séances', ''], r.totaux, nom + ', total de la semaine en cours (fait sur prévu), rien sans séance'),
@@ -458,12 +458,12 @@ module.exports = {
     await p.click('.cal-seance button[type="submit"]');
     await p.waitForFunction(() => !document.querySelector('.cal-voile')); await pause();
     pb.push(egal([{ date: '2026-10-21', type: 'run', libelle: 'Endurance : 30 min' }, true], [(({ date, type, libelle }) => ({ date, type, libelle }))(d.seances[d.seances.length - 1]),
-      (await lire(p)).seances.some(x => x[0] === '2026-10-21' && x[1] === 'Course à pied Endurance')], 'séance ajoutée : écriture, affichée au bon jour'));
+      (await lire(p)).seances.some(x => x[0] === '2026-10-21' && x[1] === 'Endurance')], 'séance ajoutée : écriture, affichée au bon jour'));
     await p.click('[data-edit="se-3"]'); await modifier(p);
     await p.selectOption('.cal-seance [name="nom"]', 'Renforcement'); await p.fill('.cal-seance [name="detail"]', 'Gainage 20 min');
     await p.click('.cal-seance button[type="submit"]');
     await p.waitForFunction(() => !document.querySelector('.cal-voile')); await pause();
-    pb.push(egal(['Renforcement Renforcement'], (await lire(p)).seances.filter(x => x[0] === '2026-10-22').map(x => x[1]), 'séance modifiée'));
+    pb.push(egal(['Renforcement'], (await lire(p)).seances.filter(x => x[0] === '2026-10-22').map(x => x[1]), 'séance modifiée'));
     await p.click('[data-edit="se-3"]');
     await p.click('[data-act="supprimer"]');
     await p.waitForFunction(() => !document.querySelector('.cal-voile')); await pause();
@@ -652,6 +652,93 @@ module.exports = {
       await o.p.waitForSelector('[data-reglages]'); await reglage(o.p, '[data-preparer]');
       await o.p.screenshot({ path: path.join(DOSSIER, 'captures', 'calendrier-preparer.png') });
       await o.ctx.close();
+    }
+    return pb;
+  },
+
+  // Audit n° 2, lot 4 (spécification du Calendrier, § 10, « Se lit sans aide ») : rien de coupé (noms, mesures), noms courts du téléphone
+  // expliqués dans la légende, noms des mois collés sous la barre, menu « ⋯ » où chaque action porte son nom.
+  async calendrierLisible(nav, db0) {
+    const pb = [];
+    const { db: base } = jeuObjectif(db0);
+    const moi = base.profils[0].id, LONG = 'Footing en endurance fondamentale avec 6 lignes droites';
+    const s = (id, date, type, libelle, o) => Object.assign({ id, utilisateur: moi, date, type, libelle, faite: false, course: null }, o);
+    base.seances = [
+      s('l-1', '2026-10-19', 'renfo', 'Renforcement', { faite: true, duree_s: 1500, duree_reelle_s: 2015 }),
+      s('l-2', '2026-10-20', 'run', LONG, { intensite: 'facile', duree_s: 2400, distance_km: 6.9, denivele_m: 49 }),
+      s('l-3', '2026-10-21', 'run', 'Endurance : 45 min', { intensite: 'facile', faite: true, duree_s: 2700, distance_km: 8, denivele_m: 65, duree_reelle_s: 2795, distance_reelle_km: 8.1, denivele_reel_m: 66 }),
+      s('l-4', '2026-10-22', 'run', 'Course à pied le midi', { faite: true, origine: 'import', duree_s: 2415, distance_km: 6.9, denivele_m: 49 }),
+      s('l-5', '2026-10-23', 'run', 'Décrassage', { intensite: 'facile', distance_km: 5 }),
+      s('l-6', '2026-10-24', 'badminton', 'Badminton', { duree_s: 3600 }),
+      s('l-7', '2026-10-25', 'run', 'Sortie longue', { intensite: 'facile', distance_km: 21.5, denivele_m: 1421 })];
+    base.plan_semaines = [];
+    const copie = () => { const d = JSON.parse(JSON.stringify(base)); d.ecritures = []; return d; };
+    // Coupé : un texte plus large ou plus haut que sa place.
+    const coupes = (p, sel) => p.evaluate(q => [...document.querySelectorAll(q)].filter(e => e.getClientRects().length && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 3)).map(e => e.textContent), sel);
+    // Semaine : nom entier, type seulement s'il apprend quelque chose, prévu et « hors plan » sur leur ligne, un nombre jamais séparé de son unité.
+    for (const w of [360, 390, 1200]) {
+      const { p, ctx, erreurs } = await ouvrir(nav, 'calendrier.html#semaines=2026-10-19', w, copie(), {}, PARIS);
+      const cartes = await p.$$eval('.cal-s-semaine:first-of-type .cal-carte', l => l.map(c => [...c.querySelectorAll('.cal-carte-nom, .cal-carte-det')].map(x => x.textContent)));
+      pb.push(egal([['Renforcement', '00:33:35', 'prévu 00:25:00'], [LONG, 'Course à pied · 00:40:00 · 6,9 km · 49 m D+'], ['Endurance', '00:46:35 · 8,1 km · 66 m D+', 'prévu 00:45:00 · 8 km · 65 m D+'],
+        ['Course à pied le midi', '00:40:15 · 6,9 km · 49 m D+', 'Strava · hors plan'], ['Décrassage', '5 km'], ['Badminton', '01:00:00'], ['Sortie longue', '21,5 km · ' + '1 421 m D+']], cartes, w + ' px, Semaine : nom, mesures, prévu et « hors plan » sur leur ligne, type jamais répété'));
+      pb.push(egal([[], [], false], [await coupes(p, '.cal-carte-nom, .cal-carte-det, .cal-v-course'), cartes.flat().filter(t => /\d (m|km|D\+)|m D\+/.test(t)), await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)],
+        w + ' px, Semaine : rien de coupé, espaces insécables entre un nombre et son unité, pas de débordement'));
+      pb.push(egal([], erreurs, w + ' px, Semaine : erreurs JavaScript'));
+      await ctx.close();
+    }
+    // Mois : téléphone, un nom court entier par séance ; ordinateur et tablette, nom de la liste, durée et distance entiers.
+    for (const w of [360, 390, 768, 1200]) {
+      const { p, ctx } = await ouvrir(nav, 'calendrier.html#mois=2026-10', w, copie(), { 'mrt-calendrier-legende': '1' }, PARIS);
+      const tel = w < 600, r = await p.evaluate(() => ({ noms: [...document.querySelectorAll('.cal-m2-se')].map(e => [...e.querySelectorAll('.n-court, .n-long')].filter(x => x.getClientRects().length).map(x => x.textContent.replace(/\u00ad/g, '')).join('')),
+        legende: [...document.querySelectorAll('.cal-legende .cal-groupe:first-child > span')].map(x => x.textContent) }));
+      pb.push(egal(tel ? ['Renf.', 'Autre', 'EF', 'Autre', 'Décr.', 'Badminton', 'SL'] : ['Renforcement', LONG, 'Endurance', 'Course à pied le midi', 'Décrassage', 'Badminton', 'Sortie longue'], r.noms, w + ' px, Mois : ' + (tel ? 'noms courts' : 'noms entiers')));
+      pb.push(egal(tel ? ['SL Sortie longue', 'Seuil', 'Frac. Fractionné', 'Côtes', 'Renf. Renforcement', 'EF Endurance', 'Décr. Décrassage', 'Autre'] : ['Sortie longue', 'Seuil', 'Fractionné', 'Côtes', 'Renforcement', 'Autre'], r.legende,
+        w + ' px, Mois : légende' + (tel ? ', le nom court devant le nom entier' : ' sans nom court')));
+      pb.push(egal([], (await coupes(p, '.cal-m2-se :is(.cal-m2-nom, .cal-m2-mes)')).filter(t => !t.includes(LONG)), w + ' px, Mois : ni nom ni mesure coupés (un nom libre très long : trois lignes au plus)'));
+      await ctx.close();
+    }
+    // 3 et 6 mois, Année : en défilant, les noms des mois restent collés sous la barre.
+    for (const [w, per] of [[390, '6'], [390, '12'], [1200, '6']]) {
+      const { p, ctx } = await ouvrir(nav, 'calendrier.html#annee=2026-10', w, copie(), { 'mrt-calendrier-mois': per }, PARIS);
+      const colle = await p.evaluate(async () => {
+        const m = document.querySelector('.cal-a-mois'), j = document.querySelector('.cal-a-j[data-jour="2026-10-15"], .cal-y-j[data-jour="2026-10-15"]');
+        window.scrollTo({ top: scrollY + j.getBoundingClientRect().top - 220, behavior: 'instant' }); await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+        const b = document.querySelector('.cal-haut').getBoundingClientRect(), r = m.getBoundingClientRect();
+        // Le nom du mois est au premier plan : rien ne passe dessus.
+        return [Math.abs(r.top - b.bottom) <= 2, document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2).closest('.cal-a-mois') === m];
+      });
+      pb.push(egal([true, true], colle, w + ' px, ' + (per === '12' ? 'Année' : per + ' mois') + ' : nom du mois collé sous la barre en défilant'));
+      await ctx.close();
+    }
+    // Menu « ⋯ » : chaque action a son nom, l'export dit ce qu'il enregistre ; il se ferme par Échap, en touchant ailleurs, et à l'ouverture de l'autre menu.
+    {
+      const { p, ctx, erreurs } = await ouvrir(nav, 'calendrier.html', 390, copie(), {}, PARIS);
+      const items = () => p.$$eval('#cal-actions .mrt-menu-l', l => l.map(e => e.textContent)), ouvert = () => p.locator('#cal-actions').isVisible();
+      pb.push(egal([['Afficher les phases', 'Afficher la légende', 'Exporter ces semaines (PDF ou papier)'], false], [await items(), await ouvert()], 'menu « ⋯ » fermé, trois actions nommées'));
+      await p.click('[data-reglages]');
+      pb.push(egal([true, true], [await ouvert(), await p.evaluate(() => { const r = document.querySelector('#cal-actions').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })], 'un toucher : le menu s\'ouvre, dans l\'écran'));
+      await p.keyboard.press('Escape');
+      pb.push(egal([false, true], [await ouvert(), await p.evaluate(() => document.activeElement === document.querySelector('[data-reglages]'))], 'Échap : fermé, la main au bouton'));
+      await p.click('[data-reglages]'); await p.click('[data-menu]');
+      pb.push(egal([false, true], [await ouvert(), await p.locator('.cal-menu').isVisible()], 'un seul menu ouvert à la fois'));
+      await p.click('.cal-menu [data-vue="mois"]'); await pause();
+      await actionCalendrier(p, '[data-legende]'); await pause();
+      pb.push(egal([['Afficher les phases', 'Masquer la légende', 'Exporter le mois (PDF ou papier)'], false, 1], [await items(), await ouvert(), await p.locator('.cal-legende').count()], 'légende affichée : l\'action devient « Masquer », le menu refermé'));
+      for (const [per, texte] of [['3', 'ces 3 mois'], ['6', 'ces 6 mois'], ['12', 'l\'année']]) {
+        await p.click('[data-menu]'); await p.click('.cal-menu [data-periode="' + per + '"]'); await pause();
+        pb.push(egal('Exporter ' + texte + ' (PDF ou papier)', (await items())[2], per + ' mois : l\'export dit ce qu\'il enregistre'));
+      }
+      pb.push(egal([], erreurs, 'menu « ⋯ » : erreurs JavaScript'));
+      await ctx.close();
+    }
+    // Export depuis un thème sombre : la page reste claire, week-ends compris (spécification, § 4.6).
+    {
+      const d = copie(); d.preferences[0].theme = 'bleu-orange';
+      const { p, ctx } = await ouvrir(nav, 'calendrier.html#mois', 1200, d, { 'mrt-theme': 'bleu-orange' }, PARIS);
+      await p.evaluate(() => { window.print = () => {}; });
+      await actionCalendrier(p, '[data-exporter]'); await p.emulateMedia({ media: 'print' });
+      pb.push(egal(['rgb(232, 236, 242)', 'light'], await p.evaluate(() => [getComputedStyle(document.querySelector('.xp-zone .cal-m2-case.we')).backgroundColor, getComputedStyle(document.documentElement).colorScheme]), 'export, thème sombre : week-ends et marges clairs'));
+      await ctx.close();
     }
     return pb;
   },

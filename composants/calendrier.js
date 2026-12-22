@@ -46,31 +46,34 @@
     const rdvHtml = (c, court) => '<a class="cal-v-rdv" href="' + lienCourse(c.id) + '"><svg class="cal-v-losange" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.8L9.2 5 5 9.2 0.8 5z" fill="currentColor"/></svg>Ouverture des inscriptions · ' + esc(c.course) + '</a>';
     // La séance : glissable (ordinateur), son type, son libellé, puis durée et distance ; un point à la couleur de son intensité ;
     // un picto quand elle a un commentaire (jamais sur le site partagé : le retour sur une séance n'est pas partagé).
-    const valeurs = (sec, km, dplus) => [sec ? window.mrtFormat.duree(sec) : '', Number(km) > 0 ? String(km).replace('.', ',') + ' km' : '', Number(dplus) > 0 ? window.mrtFormat.nombre(dplus) + ' m D+' : ''].filter(Boolean);
-    const detail = s => { const r = P.reel(s); return valeurs(r.duree_s, r.distance_km, r.denivele_m).join(' · '); };
-    // Séance faite avec un réalisé (pas une séance hors plan) : le réalisé d'abord, puis le prévu entre parenthèses s'il diffère (Mes stats, § 6.1, 47).
-    const detailCarte = s => {
-      const reel = detail(s);
-      if (!s.faite || s.origine === 'import' || ![s.duree_reelle_s, s.distance_reelle_km, s.denivele_reel_m].some(v => v != null)) return reel;
-      const prevu = valeurs(s.duree_s, s.distance_km, s.denivele_m).join(' · ');
-      return prevu && prevu !== reel ? reel + ' (prévu ' + prevu + ')' : reel;
+    // Un nombre et son unité ne se coupent jamais en fin de ligne (« 49 m D+ ») ; la ligne se coupe après un « · ».
+    const SEP = '\u00a0· ';
+    const valeurs = (sec, km, dplus) => [sec ? window.mrtFormat.duree(sec) : '', Number(km) > 0 ? String(km).replace('.', ',') + '\u00a0km' : '', Number(dplus) > 0 ? window.mrtFormat.nombre(dplus) + '\u00a0m\u00a0D+' : ''].filter(Boolean);
+    const detail = s => { const r = P.reel(s); return valeurs(r.duree_s, r.distance_km, r.denivele_m).join(SEP); };
+    // (38) Le prévu d'une séance faite avec un réalisé (pas une séance hors plan), s'il en diffère : sur sa propre ligne (Mes stats, § 6.1, 47).
+    const prevuCarte = s => {
+      if (!s.faite || s.origine === 'import' || ![s.duree_reelle_s, s.distance_reelle_km, s.denivele_reel_m].some(v => v != null)) return '';
+      const prevu = valeurs(s.duree_s, s.distance_km, s.denivele_m).join(SEP);
+      return prevu && prevu !== detail(s) ? 'prévu ' + prevu : '';
     };
     const COMMENTAIRE = '<svg class="cal-v-com" viewBox="0 0 16 16" aria-label="Commentaire" role="img"><path d="M3 3.5h10v7H7l-3 2.5v-2.5H3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
     // Intensité : trois traits (comme un signal), un, deux ou trois allumés, du gris au rouge en passant par l'orange ; rien sans intensité.
     const traitsHtml = P.traits;
     const plusHtml = jour => (!ctx.lectureSeule ? '<button type="button" class="mrt-rond is-petit cal-v-plus" data-ajout="' + jour + '" aria-label="Ajouter une séance le ' + longue(jour) + '">' + window.mrtIcone.plus + '</button>' : '');
-    // Carte d'une séance (vue Semaine du Calendrier) : liseré à gauche (type de séance, P.lisere), traits de l'intensité et nom (le libellé avant « : »),
-    // puis type, durée, distance et picto du commentaire ; la case « faite » à droite ; « à noter » ; toucher la carte ouvre sa fenêtre.
+    // Carte d'une séance (vue Semaine du Calendrier) : liseré à gauche (type de séance, P.lisere), traits de l'intensité et nom entier (le libellé avant « : »),
+    // puis durée, distance, D+ et picto du commentaire, le prévu dessous ; la case « faite » à droite ; toucher la carte ouvre sa fenêtre.
     const carteHtml = s => {
-      const lib = String(s.libelle || ''), nom = P.lireLibelle(lib).nom; // nom de la liste (un ancien nom reconnu prend le nouveau)
-      // Séance hors plan importée (48) : « Strava » en tête, bord en pointillés, ni traits d'intensité ; « Hors plan » (49) à droite.
+      const lib = String(s.libelle || ''), l = P.lireLibelle(lib), type = TYPES[s.type] || ''; // l.nom : nom de la liste (un ancien nom reconnu prend le nouveau)
+      // Le type ne s'écrit que s'il apprend quelque chose : ni pour un nom de la liste (« Seuil » se court), ni quand le nom le dit déjà.
+      const dit = (l.def && (l.def.type || 'run') === s.type) || lib.toLowerCase().startsWith(type.toLowerCase());
+      // Séance hors plan importée (48) : bord en pointillés, ni traits d'intensité ; « Strava · hors plan » (49) sur la seconde ligne.
       const hors = s.origine === 'import';
-      const ligne2 = (hors ? ['Strava', detail(s)] : [TYPES[s.type], detailCarte(s)]).filter(Boolean).join(' · ');
+      const ligne1 = [hors || dit ? '' : type, detail(s)].filter(Boolean).join(SEP), ligne2 = hors ? 'Strava' + SEP + 'hors plan' : prevuCarte(s), com = s.commentaire && !ctx.lectureSeule ? COMMENTAIRE : '';
       return '<div class="cal-carte ' + P.lisere(s) + (s.faite ? ' faite' : '') + (hors ? ' is-hors-plan' : '') + '"' + (!ctx.lectureSeule ? (P.deplacable(s) ? ' draggable="true" data-drag="' + esc(s.id) + '"' : '') + ' data-carte="' + esc(s.id) + '"' : '') + '>' +
         (!ctx.lectureSeule ? '<button type="button" class="cal-carte-txt" data-edit="' + esc(s.id) + '" title="' + esc(lib) + (s.intensite ? ' · ' + (P.INTENSITES[s.intensite] || '') : '') + '">' : '<span class="cal-carte-txt" title="' + esc(lib) + '">') +
-        '<span class="cal-carte-nom">' + (hors ? '' : traitsHtml(s.intensite)) + esc(hors ? lib : nom) + '</span>' +
-        '<span class="cal-carte-det">' + esc(ligne2) + (s.commentaire && !ctx.lectureSeule ? COMMENTAIRE : '') + '</span>' + (!ctx.lectureSeule ? '</button>' : '</span>') +
-        (hors ? '<span class="cal-carte-etat">Hors plan</span>' : '') + // « Faite » : la case seule le dit (aria-label), sans libellé à côté
+        '<span class="cal-carte-nom">' + (hors ? '' : traitsHtml(s.intensite)) + '<span>' + esc(hors ? lib : l.nom) + '</span></span>' +
+        (ligne1 || com ? '<span class="cal-carte-det">' + esc(ligne1) + com + '</span>' : '') + (ligne2 ? '<span class="cal-carte-det cal-carte-prevu">' + esc(ligne2) + '</span>' : '') +
+        (!ctx.lectureSeule ? '</button>' : '</span>') + // « Faite » : la case seule le dit (aria-label), sans libellé à côté
         '<label class="mrt-coche">' + '<input type="checkbox" data-fait="' + esc(s.id) + '"' + (s.faite ? ' checked' : '') + (!ctx.lectureSeule ? '' : ' disabled') + ' aria-label="Faite"></label></div>' +
         (window.mrtAssociation ? window.mrtAssociation.ligneHtml(ctx, s) : ''); // question d'association (Mes stats, § 6.1, 40 et 45)
     };
@@ -109,15 +112,19 @@
   // le nom dessous ; un jour vide reste vide. Pas de légende des liserés.
   // opts.mois : rang du mois (jours voisins atténués) ; opts.phases : fond de phase ; opts.impression : sans « + » ni lien (export).
   const dureeTxt = sec => window.mrtFormat.duree(sec);
+  // Nom court d'une séance (Mois sur téléphone) : celui de la liste (EF, SL, Décr., Seuil…) ; un nom libre : celui de son sport,
+  // « Autre » pour la course à pied (« Course » ferait croire à une compétition). Expliqués dans la légende.
+  const nomCourt = (s, l) => (l.def ? l.abr : s.type === 'run' ? 'Autre' : (P.AUTRES.find(x => x.type === s.type) || { abr: l.nom }).abr);
   function carteV2(ctx, s, imp) {
     const l = P.lireLibelle(s.libelle), r = P.reel(s), ecr = !ctx.lectureSeule && !imp, tr = P.traits(s.intensite);
     const mesure = Number(r.distance_km) > 0 ? km(Number(r.distance_km)) + ' km' : Number(r.duree_s) > 0 ? dureeTxt(Number(r.duree_s)) : '';
     // D+ prévu (ou réalisé) devant le détail : « 850 m D+ · 26 km vallonnés ».
     const det = [Number(r.denivele_m) > 0 ? window.mrtFormat.nombre(r.denivele_m) + ' m D+' : '', l.detail || ''].filter(Boolean).join(' · ');
-    // Téléphone : la mesure est masquée, les traits passent devant le nom abrégé (copie muette).
-    const noms = '<span class="n-long">' + esc(l.nom) + '</span><span class="n-court">' + esc(l.abr) + '</span>';
-    const lignes = (mesure ? '<b class="cal-m2-mes">' + tr + mesure + '</b><span class="cal-m2-nom">' + (tr ? '<span class="cal-m2-int-tel" aria-hidden="true">' + tr + '</span>' : '') + noms + '</span>'
-      : '<b class="cal-m2-mes cal-m2-nom">' + tr + noms + '</b>') + (det ? '<small class="cal-m2-det">' + esc(det) + '</small>' : '');
+    // Première ligne : traits et mesure, la case « faite » à côté ; le nom dessous, sur toute la largeur.
+    // Téléphone : la mesure est masquée, les traits passent devant le nom court (copie muette).
+    const noms = '<span class="n-long">' + esc(l.nom) + '</span><span class="n-court">' + esc(nomCourt(s, l)) + '</span>';
+    const lignes = '<b class="cal-m2-mes">' + (tr + mesure || '&nbsp;') + '</b><span class="cal-m2-nom">' + (tr ? '<span class="cal-m2-int-tel" aria-hidden="true">' + tr + '</span>' : '') + noms + '</span>' +
+      (det ? '<small class="cal-m2-det">' + esc(det) + '</small>' : '');
     return '<div class="cal-m2-se ' + P.lisere(s) + (s.faite ? ' faite' : '') + '"' + (ecr && P.deplacable(s) ? ' draggable="true" data-drag="' + esc(s.id) + '"' : '') + ' title="' + esc(s.libelle) + (s.intensite ? ' · ' + (P.INTENSITES[s.intensite] || '') : '') + '">' +
       (ecr ? '<button type="button" class="cal-m2-txt" data-edit="' + esc(s.id) + '">' : '<span class="cal-m2-txt">') + lignes + (ecr ? '</button>' : '</span>') +
       (imp ? '<i class="cal-m2-coche' + (s.faite ? ' on' : '') + '" aria-hidden="true"></i>' : '<label class="mrt-coche">' + '<input type="checkbox" data-fait="' + esc(s.id) + '"' + (s.faite ? ' checked' : '') + (ecr ? '' : ' disabled') + ' aria-label="Faite">' + '</label>') + '</div>';
@@ -174,18 +181,23 @@
     };
 
     // ----- Éléments communs -----
-    // Barre du haut : le menu « Périodicité » (son bouton porte la vue ouverte) à gauche ; le bouton « Plan » et « Aujourd'hui » à droite.
+    // Barre du haut : le menu « Périodicité » (son bouton porte la vue ouverte) à gauche ; à droite, le plein écran (ordinateur), le menu « ⋯ » (36 :
+    // phases, légende, exporter, chacun avec son nom ; la barre est la même partout) et « Aujourd'hui ».
     // Année : la durée choisie (3, 6 ou 12 mois) est un choix du menu ; depart garde le premier mois affiché.
     const haut = (vue, depart) => {
       const est = x => x[0] === vue && (vue !== 'annee' || Number(x[2]) === periode());
-      const nom = VUES.find(est)[1], plan = phasesVisibles();
+      const nom = VUES.find(est)[1], quoi = vue === 'semaines' ? 'ces semaines' : vue === 'mois' ? 'le mois' : periode() === 12 ? 'l\'année' : 'ces ' + periode() + ' mois';
+      const item = (attr, picto, texte) => '<button type="button" class="mrt-menu-l" role="menuitem" ' + attr + '>' + picto + texte + '</button>';
+      const bascule = (attr, on, picto, quoi) => item(attr, picto, (on ? 'Masquer ' : 'Afficher ') + quoi);
       return '<div class="cal-haut"><div class="cal-periodicite">' +
         '<button type="button" class="mrt-btn cal-menu-btn" data-menu aria-expanded="false" aria-controls="cal-menu" aria-label="Vue : ' + nom + '">' + nom + CHEVRON + '</button>' +
         '<nav class="cal-menu" id="cal-menu" aria-label="Vue" hidden><span class="cal-libelle">Vue</span>' + VUES.map(x =>
           '<a href="#' + x[0] + (x[2] && depart ? '=' + depart : '') + '" data-vue="' + x[0] + '"' + (x[2] ? ' data-periode="' + x[2] + '"' : '') +
           (est(x) ? ' class="is-on" aria-current="true"' : '') + '>' + x[1] + '</a>').join('') + '</nav></div>' +
-        '<div class="cal-options">' + window.mrtPleinEcran.bouton() + window.mrtExport.bouton() + '<button type="button" class="mrt-rond cal-plan" data-plan aria-pressed="' + plan + '" aria-label="Phases" title="' + (plan ? 'Masquer les phases de la préparation' : 'Afficher les phases de la préparation') + '">' + (plan ? window.mrtIcone.oeil : window.mrtIcone.oeilBarre) + '</button>' +
-        '<button type="button" class="mrt-rond cal-leg" data-legende aria-pressed="' + legendeVisible() + '" aria-label="Légende" title="' + (legendeVisible() ? 'Masquer la légende' : 'Afficher la légende') + '">' + window.mrtIcone.info + '</button>' +
+        '<div class="cal-options">' + window.mrtPleinEcran.bouton() +
+        '<button type="button" class="mrt-rond" data-reglages aria-expanded="false" aria-controls="cal-actions" aria-label="Autres actions" title="Autres actions">' + window.mrtIcone.points + '</button>' +
+        '<div class="mrt-menu" id="cal-actions" role="menu" hidden>' + bascule('data-plan', phasesVisibles(), phasesVisibles() ? window.mrtIcone.oeilBarre : window.mrtIcone.oeil, 'les phases') +
+        bascule('data-legende', legendeVisible(), window.mrtIcone.info, 'la légende') + item('data-exporter', window.mrtExport.icone, 'Exporter ' + quoi + ' (PDF ou papier)') + '</div>' +
         '<button type="button" class="mrt-btn cal-auj" data-auj>Aujourd\'hui</button></div></div>';
     };
     // Période (Année, Mois) : titre au centre, la période voisine et sa flèche de chaque côté.
@@ -195,10 +207,15 @@
       '<a class="cal-voisin is-suiv" href="' + apres[1] + '" aria-label="' + apres[2] + '"><span class="cal-voisin-txt">' + apres[0] + '</span><span class="mrt-rond">' + window.mrtIcone.droite + '</span></a></div>';
     const legendePhases = () => '<span class="cal-groupe"><b class="cal-libelle">Phases</b>' + PHASES.concat([['recuperation', NOM_PHASE.recuperation], ['entretien', NOM_PHASE.entretien]]).map(([k, nom]) => '<span><i class="cal-k ph-' + k + '"></i>' + nom + '</span>').join('') + '</span>';
     // Légende : types de séances, courses (route, trail ; confirmée ou option), puis les phases quand elles sont affichées. Bouton « Légende » éteint : aucune légende nulle part.
-    const TYPES_LEG = [['l-sl', 'Sortie longue'], ['l-seuil', 'Seuil'], ['l-frac', 'Fractionné'], ['l-cotes', 'Côtes'], ['l-renfo', 'Renforcement'], ['l-neutre', 'Autre']];
+    // Téléphone, là où les noms sont abrégés (Mois, 3 et 6 mois) : le nom court devant le nom entier, Endurance et Décrassage compris.
+    const TYPES_LEG = [['l-sl', 'Sortie longue'], ['l-seuil', 'Seuil'], ['l-frac', 'Fractionné'], ['l-cotes', 'Côtes'], ['l-renfo', 'Renforcement'], ['l-neutre', 'Endurance', true], ['l-neutre', 'Décrassage', true], ['l-neutre', 'Autre']];
+    const typesLeg = courts => TYPES_LEG.filter(x => courts || !x[2]).map(([k, nom]) => {
+      const abr = courts ? P.lireLibelle(nom).abr : nom;
+      return '<span><i class="cal-k cal-k-se ' + k + '"></i>' + (abr !== nom ? '<b>' + abr + '</b> ' : '') + nom + '</span>';
+    }).join('');
     const famille = (nom, f) => '<span class="cal-groupe"><b class="cal-libelle">' + nom + '</b><span><i class="cal-k c-' + f + '-v"></i>Confirmée</span><span><i class="cal-k c-' + f + '-n"></i>Option</span></span>';
-    const legende = phases => {
-      const h = (legendeVisible() ? '<span class="cal-groupe"><b class="cal-libelle">Séances</b>' + TYPES_LEG.map(([k, nom]) => '<span><i class="cal-k cal-k-se ' + k + '"></i>' + nom + '</span>').join('') + '</span>' +
+    const legende = (phases, abreges) => {
+      const h = (legendeVisible() ? '<span class="cal-groupe"><b class="cal-libelle">Séances</b>' + typesLeg(abreges && mobile.matches) + '</span>' +
         famille('Route', 'route') + famille('Trail', 'trail') + '<span><i class="cal-k courue"></i>Courue</span><span><i class="cal-k cal-k-auj"></i>Aujourd\'hui</span>' : '') + (phases ? legendePhases() : '');
       return h ? '<div class="cal-legende">' + h + '</div>' : '';
     };
@@ -275,7 +292,7 @@
       };
       return haut('annee', depart) + bande(titre(depart, nb), '', [titre(decaler(depart, -nb), nb, true), '#annee=' + decaler(depart, -nb), 'Période précédente'],
         [titre(decaler(depart, nb), nb, true), '#annee=' + decaler(depart, nb), 'Période suivante']) +
-        legende(phases) + '<div class="cal-a-blocs">' + h + '</div>';
+        legende(phases, nb !== 12) + '<div class="cal-a-blocs">' + h + '</div>';
     }
 
     // ----- Mois : une ligne par semaine, une colonne par jour (spécification § 4.5) -----
@@ -283,7 +300,7 @@
       const phases = phasesVisibles(), debut = lundiDe(m + '-01'), fin = addDays(lundiDe(iso(new Date(an(m), rang(m) + 1, 0))), 6);
       const court = x => MOIS[rang(x)] + (an(x) !== an(m) ? ' ' + String(an(x)).slice(2) : '');
       return haut('mois') + bande(cap(MOIS_LONG[rang(m)]) + ' ' + an(m), totalMois(ctx, m) ? '<span class="cal-total">' + totalMois(ctx, m) + '</span>' : '', [court(decaler(m, -1)), '#mois=' + decaler(m, -1), 'Mois précédent'],
-        [court(decaler(m, 1)), '#mois=' + decaler(m, 1), 'Mois suivant']) + legende(phases) + grilleSemaines(ctx, debut, fin, { mois: rang(m), phases });
+        [court(decaler(m, 1)), '#mois=' + decaler(m, 1), 'Mois suivant']) + legende(phases, true) + grilleSemaines(ctx, debut, fin, { mois: rang(m), phases });
     }
 
     // ----- Semaine : un jour par ligne ; les semaines suivantes au fil du défilement, les passées par un lien (spécification § 4.3 et 4.4) -----
@@ -331,6 +348,9 @@
     }
 
     // ----- Affichage et événements -----
+    // Année : les noms des mois se collent sous la barre du haut, dont la hauteur dépend de l'écran (calendrier.css, --cal-haut-h).
+    const mesurerBarre = () => { const b = root.querySelector('.cal-haut'); if (b) root.style.setProperty('--cal-haut-h', b.offsetHeight + 'px'); };
+    window.addEventListener('resize', mesurerBarre);
     let vueDessinee = null;
     function dessiner() {
       const vue = lireHash();
@@ -344,6 +364,7 @@
       // Barre de la page hors cadre (design.md, § 1 : un bouton à côté de ce qu'il modifie) : elle agit sur tout le Calendrier.
       const fin = h.indexOf('</div></div>', h.indexOf('data-auj')) + 12;
       root.innerHTML = h.slice(0, fin) + '<div class="cal-cadre cal-vue-' + vue.v + '">' + h.slice(fin) + '</div>';
+      mesurerBarre();
       // Semaine : quand le bas de la liste approche de l'écran, deux semaines de plus.
       if (observateur) { observateur.disconnect(); const f = root.querySelector('.cal-fin'); if (f) observateur.observe(f); }
       const change = vueDessinee !== null && vueDessinee !== vue.v;
@@ -354,29 +375,35 @@
       if (lireHash().v === 'semaines' && es.some(x => x.isIntersecting) && liste.nb < 104) { liste.nb += 2; dessiner(); }
     }, { rootMargin: '300px' }) : null;
 
-    // Menu « Périodicité » : un toucher sur son bouton l'ouvre ou le ferme ; il se ferme aussi au choix, en touchant ailleurs, par Échap.
-    const menu = () => root.querySelector('.cal-menu');
-    function ouvrirMenu(ouvert) {
-      const m = menu(), b = root.querySelector('[data-menu]');
-      if (!m || m.hidden === !ouvert) return;
-      m.hidden = !ouvert; b.setAttribute('aria-expanded', String(ouvert));
+    // Menus « Périodicité » et « ⋯ » : un toucher sur leur bouton les ouvre ou les ferme ; ils se ferment aussi au choix, en touchant ailleurs, par Échap ;
+    // un seul ouvert à la fois.
+    const MENUS = [['[data-menu]', '.cal-menu'], ['[data-reglages]', '#cal-actions']];
+    function fermerMenus(sauf) {
+      let ferme = null;
+      MENUS.forEach(([b, m]) => {
+        const menu = root.querySelector(m);
+        if (!menu || menu.hidden || m === sauf) return;
+        menu.hidden = true; ferme = root.querySelector(b); ferme.setAttribute('aria-expanded', 'false');
+      });
+      return ferme;
     }
-    document.addEventListener('click', e => { if (!e.target.closest('.cal-periodicite')) ouvrirMenu(false); });
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && menu() && !menu().hidden) { ouvrirMenu(false); root.querySelector('[data-menu]').focus(); }
-    });
+    document.addEventListener('click', e => { if (!MENUS.some(([b, m]) => e.target.closest(b) || e.target.closest(m))) fermerMenus(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { const b = fermerMenus(); if (b) b.focus(); } });
 
     root.addEventListener('click', e => {
       const t = e.target;
-      if (t.closest('[data-menu]')) {
-        ouvrirMenu(menu().hidden);
-        if (!menu().hidden && e.detail === 0) menu().querySelector('a.is-on').focus(); // ouvert au clavier : le choix en cours
+      const m = MENUS.find(([b]) => t.closest(b));
+      if (m) {
+        const menu = root.querySelector(m[1]);
+        fermerMenus(m[1]);
+        menu.hidden = !menu.hidden; root.querySelector(m[0]).setAttribute('aria-expanded', String(!menu.hidden));
+        if (!menu.hidden && e.detail === 0) (menu.querySelector('a.is-on') || menu.firstElementChild).focus(); // ouvert au clavier : le choix en cours, sinon le premier
         return;
       }
       const lien = t.closest('.cal-menu a');
       if (lien) {
         // Le lien change l'adresse, la vue suit ; un choix de durée (Année) est retenu sur l'appareil, et redessine même à adresse égale.
-        ouvrirMenu(false);
+        fermerMenus();
         if (lien.dataset.periode) {
           e.preventDefault(); ranger('mrt-calendrier-mois', lien.dataset.periode);
           const cible = lien.getAttribute('href');
@@ -384,9 +411,16 @@
         }
         return;
       }
-      if (t.closest('[data-exporter]')) { exporter(); return; }
-      if (t.closest('[data-legende]')) { ranger('mrt-calendrier-legende', legendeVisible() ? '0' : '1'); dessiner(); return; }
-      if (t.closest('[data-plan]')) { ranger('mrt-calendrier-phases', phasesVisibles() ? '0' : '1'); dessiner(); return; }
+      if (t.closest('[data-exporter]')) { fermerMenus(); exporter(); return; }
+      // Phases et légende : la page redessinée, le menu est refermé ; au clavier, la main revient au bouton « ⋯ ».
+      const bascule = t.closest('[data-legende], [data-plan]');
+      if (bascule) {
+        if (bascule.matches('[data-legende]')) ranger('mrt-calendrier-legende', legendeVisible() ? '0' : '1');
+        else ranger('mrt-calendrier-phases', phasesVisibles() ? '0' : '1');
+        dessiner();
+        if (e.detail === 0) root.querySelector('[data-reglages]').focus();
+        return;
+      }
       if (t.closest('[data-passees]')) {
         // Quatre semaines passées de plus, au-dessus, sans que la semaine regardée ne bouge à l'écran.
         const ref = root.querySelector('.cal-s-semaine'), haut0 = ref.getBoundingClientRect().top, l = ref.dataset.semaine;
@@ -417,7 +451,7 @@
     root.setAttribute('data-plein-cible', ''); // plein écran (ordinateur) : tout le Calendrier
     P.brancher(root, ctx, null);
     window.addEventListener('hashchange', () => { if (dessiner()) window.scrollTo(0, 0); });
-    if (mobile.addEventListener) mobile.addEventListener('change', () => { if (lireHash().v === 'annee') dessiner(); });
+    if (mobile.addEventListener) mobile.addEventListener('change', () => { if (lireHash().v !== 'semaines') dessiner(); });
     dessiner();
   };
 })();

@@ -194,7 +194,7 @@ D'abord ce qui induit en erreur, ensuite ce qui oriente, puis page par page. Cha
 | 1 (en ligne, 22 déc.) | Mon plan dit vrai | C05, C06, C28, C29, C30, C32, C33 | Deux bloquants ; les phrases sont réécrites une seule fois, avec les bons formats |
 | 2 (en ligne, 22 déc.) | Récupération : une seule consigne | C22, C23 | Bloquant ; change une règle du plan, sources à chercher d'abord |
 | 3 (en ligne, 22 déc.) | Haut de page et accueil | C01, C14, C16 | Dernier bloquant ; se voit sur toutes les pages |
-| 4 | Mon calendrier | C24, C25, C26, C27 | Page la plus ouverte après l'accueil |
+| 4 (en ligne, 22 déc.) | Mon calendrier | C24, C25, C26, C27 | Page la plus ouverte après l'accueil |
 | 5 | Ma saison et Mon palmarès | C17, C18, C19, C20, C21, C36, C37 | Mêmes tableaux, mêmes cartes |
 | 6 | Fenêtres et séance | C10, C43, C44 | Un seul modèle de fenêtre |
 | 7 | Page d'une course | C08, C12, C41, C42 | Après la fin des travaux en cours sur cette page |

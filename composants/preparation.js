@@ -29,9 +29,9 @@
   // Noms normalisés des séances de course (liste courte, d'après les usages courants) : le nom, son abréviation (Mois sur téléphone),
   // l'intensité proposée ; le libellé d'une séance est « Nom » ou « Nom : détail » (le détail, libre, vient après « : »).
   const NOMS = [
-    { nom: 'Endurance', abr: 'End.', titre: 'Endurance fondamentale', intensite: 'facile' },
-    { nom: 'Décrassage', abr: 'Décras.', titre: 'Footing très lent entre deux séances dures', intensite: 'facile', ancien: 'Récupération' }, // ancien : nom d'avant, encore lu dans les séances enregistrées
-    { nom: 'Sortie longue', abr: 'S. longue', titre: 'Sortie longue', intensite: 'facile' },
+    { nom: 'Endurance', abr: 'EF', titre: 'Endurance fondamentale', intensite: 'facile' },
+    { nom: 'Décrassage', abr: 'Décr.', titre: 'Footing très lent entre deux séances dures', intensite: 'facile', ancien: 'Récupération' }, // ancien : nom d'avant, encore lu dans les séances enregistrées
+    { nom: 'Sortie longue', abr: 'SL', titre: 'Sortie longue', intensite: 'facile' },
     { nom: 'Seuil', abr: 'Seuil', titre: 'Allure seuil (tempo)', intensite: 'moderee' },
     { nom: 'Fractionné', abr: 'Frac.', titre: 'Fractionné (VMA)', intensite: 'intense' },
     { nom: 'Côtes', abr: 'Côtes', titre: 'Répétitions en côte', intensite: 'intense' }

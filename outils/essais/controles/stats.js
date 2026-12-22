@@ -139,8 +139,8 @@ module.exports = {
     db = jeu(hors);
     o = await ouvrir(nav, 'calendrier.html#semaines=2026-10-12', 1200, db, {}, PARIS);
     await o.p.waitForSelector('[data-carte="s-imp"]');
-    pb.push(egal([0, true, 'Hors plan'], [await o.p.locator('.as-prop').count(), (await o.p.textContent('[data-carte="s-imp"] .cal-carte-det')).startsWith('Strava'), (await o.p.textContent('[data-carte="s-imp"] .cal-carte-etat')).trim()],
-      'association : aucune question sous les cartes ; séance hors plan marquée « Strava », « Hors plan »'));
+    pb.push(egal([0, 'Strava · hors plan'], [await o.p.locator('.as-prop').count(), (await o.p.textContent('[data-carte="s-imp"] .cal-carte-prevu')).trim()],
+      'association : aucune question sous les cartes ; séance hors plan marquée « Strava · hors plan », sur la seconde ligne'));
     // Cocher la séance du plan : « Ta séance sur Strava », la séance du jour choisie, le réalisé en lecture ; effort, Enregistrer.
     await o.p.click('[data-carte="s-plan"] input[data-fait]');
     await o.p.waitForSelector('.cal-feuille-retour .cal-strava:not([hidden]) .ps-choix.is-on');

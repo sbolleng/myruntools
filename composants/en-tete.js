@@ -125,6 +125,8 @@
     oeil: icone('M1.5 8C3 5 5.3 3.5 8 3.5S13 5 14.5 8C13 11 10.7 12.5 8 12.5S3 11 1.5 8zM8 6.3a1.7 1.7 0 1 1 0 3.4a1.7 1.7 0 1 1 0-3.4z'),
     oeilBarre: icone('M1.5 8C3 5 5.3 3.5 8 3.5S13 5 14.5 8C13 11 10.7 12.5 8 12.5S3 11 1.5 8zM3 13.5L13 2.5'),
     haut: icone('M8 12.5V3.5M4.5 7L8 3.5 11.5 7'),
+    // Trois points : le rond « Autres actions » (Mon plan, Calendrier).
+    points: '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.3" fill="currentColor"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="12.5" cy="8" r="1.3" fill="currentColor"/></svg>',
     // Trois traits égaux : le menu du site sur téléphone, seul bouton Menu sans chevron (design, § 8 et 11).
     menu: icone('M2.5 4.5h11M2.5 8h11M2.5 11.5h11'),
     // Chevron d'un bouton Menu (design, § 11) : vers le bas, il tourne quand le menu est ouvert (classe mrt-ico-bas, en-tete.css).

@@ -243,8 +243,8 @@ module.exports = {
     ({ p, ctx, erreurs } = await ouvrir(nav, 'calendrier.html', 1200, d, {}, PARIS));
     await p.waitForSelector('[data-drag="se-r"]');
     pb.push(egal([1, 1], [await p.locator('[data-carte="se-f"]').count(), await p.locator('[data-drag="se-f"]').count()], 'séance à venir d\'une semaine suivante : tuile cliquable et glissable'));
-    pb.push(egal(['SeuilCourse à pied · 01:00:00 · 11 km', 1, 0], await p.evaluate(() => { const e = document.querySelector('[data-drag="se-r"]'); return [e.textContent.replace(/\s+/g, ' ').trim(), e.querySelectorAll('.cal-int.i-intense .on').length === 3 ? 1 : 0, e.querySelectorAll('.cal-v-com').length]; }),
-      'vue en carte : le nom, dessous le type, la durée et la distance ; trois traits d\'intensité (intense), pas de picto sans commentaire'));
+    pb.push(egal(['Seuil01:00:00 · 11 km', 1, 0], await p.evaluate(() => { const e = document.querySelector('[data-drag="se-r"]'); return [e.textContent.replace(/\s+/g, ' ').trim(), e.querySelectorAll('.cal-int.i-intense .on').length === 3 ? 1 : 0, e.querySelectorAll('.cal-v-com').length]; }),
+      'vue en carte : le nom, dessous la durée et la distance, sans le type (« Seuil » suffit) ; trois traits d\'intensité (intense), pas de picto sans commentaire'));
     await p.click('[data-edit="se-r"]'); await modifier(p); await p.waitForSelector('.cal-seance .cal-retour', { state: 'attached' });
     pb.push(egal([true, 'Ressenti'], [await p.evaluate(() => document.querySelector('.cal-si-faite').hidden), await p.textContent('.cal-retour .cal-zone-t')], 'fenêtre : zone « Ressenti » (puis Réalisé, Commentaire), cachée tant qu\'elle n\'est pas faite'));
     await p.click('.cal-seance [data-quand="passee"]');
