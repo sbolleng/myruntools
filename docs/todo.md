@@ -54,6 +54,7 @@ Dans l'ordre :
   - **Lecture du parcours** (§ 3.4, n° 78 à 85) : construit le 22 déc., évolution 070 collée ; comparer D+, points clés et heures de passage à une vraie course · **À toi**.
   - **Mode course** (§ 3.11) : tableau vérifié sur une vraie stratégie (21 déc. 2026, le texte fait foi). Reste l'essai le jour J (top départ, tronçons touchés, carte « C'est aujourd'hui ») · **À toi**.
   - **Proposer une stratégie** (§ 3.10) : essai réel à confirmer · **À toi** ; Mes stats et la météo à ajouter à ce qui part à l'IA · **À moi**.
+  - **Proposer un objectif** (§ 3.12) : construit le 22 déc. ; comparer les trois temps à une vraie course, puis ajuster les écarts (+ 10 % et − 5 % en trail, + 5 % et − 3 % sur route) · **À toi**.
   - **Météo** sur la ville de la course (aujourd'hui seulement avec ses coordonnées) · **À moi**.
   - **GPX à plusieurs tracés** (toutes les distances d'une épreuve) : à essayer en réel · **En attente** d'un fichier.
   - **Cap de l'en-tête** choisi depuis la page d'une course (aujourd'hui seulement dans les Préférences) · **À moi**.
