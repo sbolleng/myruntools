@@ -1,6 +1,6 @@
 # Guide · spécification fonctionnelle
 
-Version 0.8 · 21 décembre 2026 · [Retour au sommaire](README.md) · Construire le plan : « Le volume et la sortie longue » (départ, 10 %, trois quarts, 30 min par sortie, 20 min pour un débutant).
+Version 0.9 · 22 décembre 2026 · [Retour au sommaire](README.md) · « La récupération » : un jour par 3 km après une Préparatoire ou une Plaisir, sources Daniels et U-Trail ajoutées.
 
 ## 1. Rôle
 
@@ -68,7 +68,7 @@ Téléphone : même ordre ; frises et jauges en largeur de l'écran, tableaux qu
 
 Banc d'essai, groupe `guide` (et `uniformite`, `vocabulaire`, `affichage`) :
 
-- À 1 200 et 375 px : page affichée, sans erreur ; titre « Guide · MyRunTools » ; `noindex` ; un seul h1, « Guide », invisible ; titre visible « Du plan à l'assiette » ; trois parties dans l'ordre ; frises de 27 et 16 semaines ; 6 et 41 jours de récupération ; trois déroulés fermés ; ni « tu » ni « vous » ; liens des sources dans un nouvel onglet ; aucun débordement, déroulé ouvert compris (375 px).
+- À 1 200 et 375 px : page affichée, sans erreur ; titre « Guide · MyRunTools » ; `noindex` ; un seul h1, « Guide », invisible ; titre visible « Du plan à l'assiette » ; trois parties dans l'ordre ; frises de 27 et 16 semaines ; 9 et 41 jours de récupération ; trois déroulés fermés ; ni « tu » ni « vous » ; liens des sources dans un nouvel onglet ; aucun débordement, déroulé ouvert compris (375 px).
 - Guide coché : le dernier onglet du menu, actif sur sa page. Menu par défaut : pas d'onglet Guide (facultatif) ; « Pour aller plus loin » propose Mon plan, Ma nutrition, Mes stats et Guide.
 - Sans session : renvoi vers la connexion.
 - Mon plan et Nutrition : un lien d'action vers la partie du Guide qui les explique, en bas de page.
