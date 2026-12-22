@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Parcours présenté comme Logistique, rubriques communes `mrt-rubrique` (Objectif 1.25, design 0.91, contrôle « rubriquesCourse »). Avant : message d'une fenêtre au-dessus de son bouton (design 0.90, contrôle « messages ») ; audit n° 2, lot 2, la récupération, une seule consigne (Préparation 3.52), contrôle « planRecuperation » ; ravitaillements d'une course (évolution 071 collée).
+- Dernier lot : audit n° 2, lot 3, haut de page et accueil (Spécification générale 0.69, design 0.92, Objectif 1.26) : le bouton du menu porte le nom de la page (contrôle « nomPage »), une course annoncée une fois, compte à rebours sans zéro en tête. Avant : Parcours présenté comme Logistique, rubriques communes `mrt-rubrique` (contrôle « rubriquesCourse ») ; message d'une fenêtre au-dessus de son bouton (contrôle « messages ») ; audit n° 2, lot 2, la récupération.
 - En suspens : codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : lots 1 et 2 en ligne, plan de page du lot 3 (haut de page et accueil) à écrire ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).
+- Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : lots 1 à 3 en ligne, plan de page du lot 4 (Mon calendrier) à écrire ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).

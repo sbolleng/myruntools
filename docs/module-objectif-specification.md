@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.25 · 22 décembre 2026 · [Retour au sommaire](README.md) · Parcours présenté comme Logistique : titres en gras, filets, « Ajouter un ravitaillement » au même endroit en lecture et en saisie.
+Version 1.26 · 22 décembre 2026 · [Retour au sommaire](README.md) · Compte à rebours sans zéro en tête ; le jour de la course, départ passé : « Départ donné à 9 h » jusqu'au soir (§ 5.1).
 
 ## 1. Rôle
 
@@ -161,7 +161,7 @@ Plan de page (option A, retenue le 31 oct. 2026 après essai de l'option B ; num
 | 22 | Fiche | Les chiffres (9, 11) en bandeau, un filet, puis 34, 13, 31, 75, 12, un filet, puis 18 | Encadrée comme une carte ; libellé à gauche, valeur à droite ; une ligne sans valeur n'est pas affichée. Un seul rythme : 0,75 rem entre deux lignes, 0,3 rem entre les lignes d'un même groupe (météo) ; les ronds (agenda, prévisions détaillées) à droite de la fiche, sans grandir leur ligne |
 | 33 | Lieu | « ⌖ Mont-Clair » | Sous le titre, après le format (6), en Texte discret, souligné ; lien vers OpenStreetMap, nouvel onglet, sur les coordonnées si elles sont connues, sinon sur une recherche du nom ; absent si le lieu est vide |
 | 34 | Date | « dim. 7 mars 2027 · 7 h 30 » | Première ligne sous les chiffres ; heure vide (ou date au mois seul) : la date seule, sans tiret ; le rond « Ajouter à l'agenda » à droite de la fiche |
-| 13 | Départ dans | Compte à rebours (§ 5.1) | Quatre cases, j, h, min, s ; pas pour une option au mois seul |
+| 13 | Départ dans | Compte à rebours (§ 5.1) | Quatre cases, j, h, min, s, sans les zéros du début ; départ passé, le libellé devient « Départ », la valeur « Donné à 9 h » ; pas pour une option au mois seul |
 | 31 | Résultats en direct | Libellé RÉSULTATS, valeur « En direct ↗ » | Le jour de la course seulement, si le lien est connu ; ensuite, rien : le résultat est dans le Palmarès et dans la consultation de la course courue (§ 3.8) |
 | 9 | Chiffres de la course | « 45 km » DISTANCE, « 2 100 m » D+, « 2 100 m » D− | En tête de la fiche, en bandeau : chaque chiffre en Space Mono 700, taille Titre, l'unité en Texte discret, le libellé dessous ; séparés d'un filet vertical ; chacun seulement s'il est connu (sans trou) ; milliers séparés d'une espace fine. Téléphone : les trois sur une ligne, l'objectif sur la suivante, sous un filet. Un filet sépare le bandeau du reste de la fiche ; sans aucun chiffre ni objectif, pas de bandeau |
 | 11 | Objectif | « 06:30:00 », dessous « Sous 6 h 45 dans tous les cas. » | Dernier du bandeau (9), même taille, en Accent ; libellé OBJECTIF dessous, puis les précisions de l'objectif, en Petit, Texte discret |
@@ -734,11 +734,11 @@ Cette liste vit dans Supabase, une par utilisateur ; elle ne contient ni réserv
 
 ### 5.1 Comptes à rebours
 
-- Quatre cases (jours, heures, minutes, secondes : `25 j` `23 h` `00 min` `00 s`), sur chaque étape de la saison (sauf les options d'un groupe) et dans la fiche de la page de la course (§ 3.4) ; chiffres en Accent, unités en Texte discret. Heures, minutes et secondes sur deux chiffres. Mise à jour chaque seconde, un seul minuteur pour toute la page.
+- Quatre cases (jours, heures, minutes, secondes : `25 j` `23 h` `00 min` `00 s`), sur chaque étape de la saison (sauf les options d'un groupe) et dans la fiche de la page de la course (§ 3.4) ; chiffres en Accent, unités en Texte discret. **Jamais de zéro en tête** : le dernier jour, `2 h` `59 min` `57 s`, puis `30 min` `05 s` ; après la première case, deux chiffres. Sur une carte : les jours seuls, puis les heures et les minutes le dernier jour. Mise à jour chaque seconde, un seul minuteur pour toute la page.
 - Le temps restant est le temps réel jusqu'au départ : un changement d'heure (été, hiver) d'ici là est compté.
 - Date approximative (mois seul) : jusqu'au 1er du mois, à minuit, pour une course Confirmée ; pas de compte à rebours pour une option.
 - L'heure de départ est saisie en heure locale de la course, sans fuseau ; elle est lue dans le fuseau du navigateur. Correct tant que la course et le coureur sont dans le même fuseau (France, Espagne, Italie). Une course dans un autre fuseau demandera de préciser le fuseau (à traiter le moment venu).
-- Après le départ, le compteur est remplacé par « Course courue », en Libellé.
+- Le jour de la course, une fois le départ passé, le coureur court encore : « Départ donné à 9 h » jusqu'au soir, en Libellé, sur les cartes ; « Départ · Donné à 9 h » sur la page de la course ; « Aujourd'hui » si l'heure est inconnue ; rien à côté du titre de Mon plan, dont la phrase le dit déjà (« C'est aujourd'hui : départ à 9 h. »). « Course courue » à partir du lendemain.
 
 ### 5.2 Graphique de difficulté
 
@@ -924,7 +924,7 @@ Résultats attendus, saison :
 - Trail de la Forêt : cadre en pointillé, pastille vide ; rôle PRÉPARATOIRE, sans le mot « Option » ; date JUILLET 2027 ; pas de compteur ; pas de ligne Objectif ; INSCRIPTION ○ Ouverture à renseigner.
 - Trail des Crêtes : rôle OBJECTIF PRINCIPAL en Accent, cadre en Accent, pastille cerclée ; compteur `311 j` ; OBJECTIF Finisher ; INSCRIPTION ● Inscrit · n° 88.
 - Une seconde plus tard, les secondes de chaque compteur sont passées à 59 (`25 j 23 h 59 min 59 s` pour Trail du Lac).
-- Au 15 novembre 2026 à 9 h, le compteur du Trail du Lac affiche « Course courue ».
+- Le 15 novembre 2026, Trail du Lac (départ à 9 h), sur sa carte puis sur sa page : à 6 h 00 min 03 s, `2 h 59 min` et « Départ dans » `2 h 59 min 57 s` ; à 8 h 29 min 55 s, `30 min` et `30 min 05 s` ; à 8 h 59 min 20 s, `40 s` ; à 9 h et à 14 h, « Départ donné à 9 h » et « Départ · Donné à 9 h » ; sans heure de départ, « Aujourd'hui ».
 - Toucher la carte du Trail du Lac ouvre sa page ; aucune carte ne porte de lien vers le site officiel ; toucher « Inscription ouverte ↗ » ouvre le site d'inscription de l'Ultra du Plateau.
 - Toucher Trail des Cimes, dans la carte du groupe, ouvre la page de Trail des Cimes.
 - Téléphone : sur chaque carte, le rôle à gauche aligné sur le compteur à droite (OBJECTIF INTERMÉDIAIRE sur deux lignes), la date dessous à droite, un interligne, puis le nom ; rien ne dépasse de l'écran.
@@ -1039,7 +1039,7 @@ Résultats attendus, fiche d'une course (§ 3.8) :
 - Première place : « 1er » pour un coureur, « 1re » pour une coureuse ; chaque valeur sur une ligne.
 - Course non terminée (DNF) : « DNF » à la place du temps, ni vitesse ni allure. Case « DNF » cochée : temps et allure vidés et grisés, étoile du temps retirée ; temps, DNF et allure moyenne sur la même ligne, dans cet ordre.
 - Crayon de la feuille : bascule en édition ; la croix sans saisie revient à la consultation. Crayon de la ligne du tableau : ouvre directement l'édition ; le retour du navigateur la ferme, le Palmarès reste. « Course suivante » et « précédente » suivent l'ordre du tableau, tri et filtres compris.
-- Semi de San Sebastián ouvert par son adresse, ou touché dans la vue Année du Calendrier, ou depuis « Dernière course » sur l'accueil : sa consultation (section Résultat, ligne Temps) ; par son adresse, une seule course voisine (la plus récente n'a pas de « précédente ») ; la croix laisse la saison.
+- Semi de San Sebastián ouvert par son adresse, ou touché dans la vue Année du Calendrier, ou depuis Mon palmarès : sa consultation (section Résultat, ligne Temps) ; par son adresse, une seule course voisine (la plus récente n'a pas de « précédente ») ; la croix laisse la saison.
 - « + Course » puis le retour du navigateur : sans saisie, la fiche se ferme et la saison reste ; après une saisie, « Tes modifications ne sont pas enregistrées. » ; « Continuer la saisie » : la fiche reste ; « Fermer sans enregistrer » : elle se ferme. La croix retire aussi l'entrée d'historique de la fiche.
 - Site partagé en lecture seule : toucher une ligne ouvre la consultation, sans crayon ni « Importer un GPX ».
 - Téléphone (390 px) : édition en plein écran ; la croix en haut à droite, visible sans défiler, « Enregistrer » en bas de la fiche, pleine largeur ; « MODIFIER LA COURSE » en libellé dessous ; « Supprimer la course » seul en bas de la fiche; rien ne dépasse.
