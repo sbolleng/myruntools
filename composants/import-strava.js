@@ -349,7 +349,7 @@
     $('input[type=file]').addEventListener('change', async ev => {
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
-      prep = null; $('[data-importer]').disabled = true; $('.st-msg').textContent = ''; $('.st-bilan').textContent = 'Lecture du fichier…';
+      prep = null; $('[data-importer]').disabled = true; $('.st-msg').textContent = ''; $('.st-bilan').innerHTML = window.mrtPatience('Lecture du fichier…', 'ligne');
       const barre = $('.st-avance');
       let existantes = [];
       try {

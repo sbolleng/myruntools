@@ -121,7 +121,7 @@
       origineUrl = fichier() === 'course.html' ? 'objectif.html' : fichier() + location.search + location.hash;
       voile = document.createElement('div');
       voile.className = 'mc-voile';
-      voile.innerHTML = '<div class="mc-panneau" role="dialog" aria-modal="true" aria-label="Course" tabindex="-1"><div class="mc-corps"><p class="ob-vide mc-attente">Chargement…</p></div></div>';
+      voile.innerHTML = '<div class="mc-panneau" role="dialog" aria-modal="true" aria-label="Course" tabindex="-1"><div class="mc-corps">' + window.mrtPatience('Chargement…', 'bloc') + '</div></div>';
       panneau = voile.firstChild;
       corps = panneau.firstChild;
       document.body.appendChild(voile);

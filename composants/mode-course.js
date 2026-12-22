@@ -107,8 +107,9 @@
     const barre = () => '<div class="mco-barre"><span class="mco-nom">' + esc(window.mrtNomCourse ? window.mrtNomCourse(c) : c.course) + (c.objectif ? ' · <b>' + esc(c.objectif) + '</b>' : '') + '</span>' +
         (integre ? '<button type="button" class="mrt-rond" data-mco="plein" aria-label="Plein écran" title="Plein écran">' + ICO_PLEIN + '</button>'
           : '<button type="button" class="mrt-rond is-fermer" data-mco="fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button>') + '</div>';
-    // Écran d'attente : la barre (croix) et un message au milieu (préparation, ou ce qui l'empêche).
-    const attente = texte => { voile.innerHTML = barre() + '<div class="mco-attente"><p class="mco-msg" role="status" aria-live="polite">' + esc(texte) + '</p></div>'; };
+    // Écran d'attente : la barre (croix) et, au milieu, l'attente de la préparation ou ce qui l'empêche.
+    const milieu = html => { voile.innerHTML = barre() + '<div class="mco-attente">' + html + '</div>'; };
+    const empeche = texte => milieu('<p class="mco-msg" role="status" aria-live="polite">' + esc(texte) + '</p>');
     // Tronçon en cours : après le dernier tronçon touché « fini » ; sans toucher, d'après le temps de course (le premier dont le passage visé est à venir).
     const enCours = (t, faits, ecoule) => {
       const touches = Object.keys(faits).map(Number);
@@ -168,13 +169,13 @@
     });
     voile.addEventListener('keydown', e => { const p = e.target.closest('[data-mco-troncon]'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); p.click(); } });
     if (preparer) {
-      attente('Préparation du mode course…');
+      milieu(window.mrtPatience('Préparation du mode course…', 'bloc'));
       (async () => {
         let res = {};
         try { res = (await preparer()) || {}; } catch (e) { console.warn(e); res = { message: 'Le mode course n\'a pas pu être préparé. Réessaie dans un moment.' }; }
         if (ferme) return;
         // Un résumé (le nouveau, ou l'ancien si la mise à jour a échoué : en course, pas toujours de réseau) : l'écran se dessine.
-        if (avecResume(c)) { pret = true; dessiner(); } else attente(res.message || 'Le mode course n\'a pas pu être préparé. Réessaie dans un moment.');
+        if (avecResume(c)) { pret = true; dessiner(); } else empeche(res.message || 'Le mode course n\'a pas pu être préparé. Réessaie dans un moment.');
       })();
     } else dessiner();
     // Dans une carte de la page : le minuteur s'arrête quand la carte quitte la page.

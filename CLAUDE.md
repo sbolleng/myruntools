@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : ravitaillements dans le GPX téléchargé (Objectif 1.20) ; suite du Parcours d'une course retenue dans la todo (n° 2). Avant : attente commune en trois traits (`mrtPatience`, design 0.84), posée sur la stratégie d'une course (Objectif 1.19) et l'analyse d'une séance ; autres attentes du site à passer ; Mes stats 0.16, temps estimés tirés de tous les efforts des 6 derniers mois.
+- Dernier lot : attente commune en trois traits (`mrtPatience`, design 0.85) à tous les chargements et appels de l'IA, contrôle « attente » du banc ; restent les attentes sans aucun signe (ouverture d'une page, météo, recherche d'adresse). Avant : ravitaillements dans le GPX téléchargé (Objectif 1.20) ; suite du Parcours d'une course retenue dans la todo (n° 2).
 - En suspens : codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).

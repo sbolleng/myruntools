@@ -415,7 +415,7 @@
     // Le tracé rangé n'est lu que quand sa place arrive à l'écran (le bloc Parcours est souvent replié).
     if (gpxZone && c.gpx && window.mrtTrace) {
       const hote = $('.fc-trace'), vu = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { vu.disconnect(); if (!gpx.texte && !gpx.supprimer) tracer(); } });
-      hote.innerHTML = '<p class="tr-attente">Chargement du tracé…</p>';
+      hote.innerHTML = window.mrtPatience('Chargement du tracé…', 'bloc');
       hote.hidden = false;
       vu.observe(hote);
     }
@@ -768,7 +768,7 @@
       const appliquer = p => { const n = remplirAvec(p); texte.value = ''; btn.disabled = true; vue('ferme'); msg.textContent = n ? RP_MSG.fait(n) : RP_MSG.rien; };
       btn.addEventListener('click', async () => {
         btn.disabled = true;
-        msg.textContent = RP_MSG.attente;
+        msg.innerHTML = window.mrtPatience(RP_MSG.attente, 'ligne');
         const corps = { texte: texte.value.slice(0, RP_MAX), aujourdhui: today(), types: references.types.map(t => ({ id: t.id, libelle: t.libelle })),
           formats: references.sous.map(x => ({ id: x.id, libelle: x.libelle, type: x.type })) };
         let data = null, code = null, panne = false;

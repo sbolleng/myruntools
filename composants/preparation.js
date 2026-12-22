@@ -993,7 +993,7 @@
     zone.className = 'cal-analyse'; zone.setAttribute('aria-live', 'polite');
     if (f) f.replaceWith(zone); else voile.querySelector('.mc-corps').appendChild(zone);
     if (msg) msg.textContent = '';
-    zone.innerHTML = window.mrtPatience('Analyse de ta séance…', true);
+    zone.innerHTML = window.mrtPatience('Analyse de ta séance…', 'bloc');
     const r = await window.mrtSeancesIA.analyser(ctx, s);
     if (r.reserve) return fermer();
     if (r.message) { zone.innerHTML = '<p class="cal-msg" role="alert">' + esc(r.message) + '</p>'; return; }
@@ -1003,7 +1003,7 @@
     const b = zone.querySelector('[data-adapter]');
     if (!b) return;
     b.addEventListener('click', async () => {
-      zone.innerHTML = window.mrtPatience('Adaptation de ton plan…', true);
+      zone.innerHTML = window.mrtPatience('Adaptation de ton plan…', 'bloc');
       // Sur Mon plan, la page suit l'adaptation (ctx.surCommentaire) ; ailleurs, on appelle la réadaptation directement.
       let a;
       if (ctx.surCommentaire) { await ctx.surCommentaire(); a = ctx.ia && ctx.ia.message ? { message: ctx.ia.message } : { id: true }; } else a = await window.mrtSeancesIA.readapter(ctx);

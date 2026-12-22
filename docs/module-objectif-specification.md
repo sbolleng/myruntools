@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.20 · 22 décembre 2026 · [Retour au sommaire](README.md) · Le GPX téléchargé contient les ravitaillements saisis.
+Version 1.21 · 22 décembre 2026 · [Retour au sommaire](README.md) · Attente commune (trois traits) pour la page d'une course, le tracé, l'import d'un GPX, la lecture d'un texte et le mode course.
 
 ## 1. Rôle
 
@@ -454,7 +454,7 @@ Téléphone : le même ordre, l'encart sur toute la largeur.
 | F51 | Zone de collage | Exemple : « Colle ici le texte de la page » | Sous la consigne | Zone de texte commune, cinq lignes |
 | F52 | Fermer | Petite croix | En haut à droite de l'encart | Petit bouton rond (croix) ; replie l'encart (F48, F49), zone vidée |
 | F53 | Remplir | « Remplir » | En bas à droite | Bouton à contour (« Enregistrer » reste le seul bouton plein) ; grisé tant que F51 est vide |
-| F54 | Message | « Lecture du texte… » ; puis le résultat ou l'erreur (ci-dessous) | Sous les boutons | Message commun |
+| F54 | Message | « Lecture du texte… » et les trois traits de l'attente ([design](design.md), § 1) ; puis le résultat ou l'erreur (ci-dessous) | Sous les boutons | Message commun |
 | F55 | Question | « Plusieurs parcours trouvés : lequel ? » | Remplace F50 à F53 | Texte courant |
 | F56 | Un parcours | « Le 25 · 25 km · 900 m D+ » (nom, distance, D+ s'ils sont connus) | Un bouton par parcours, l'un sous l'autre | Boutons à contour |
 
@@ -472,7 +472,7 @@ Téléphone : le même ordre, l'encart sur toute la largeur.
 
 | Cas | Message |
 | --- | --- |
-| Pendant l'attente | « Lecture du texte… » (F53 grisé) |
+| Pendant l'attente | « Lecture du texte… », les trois traits à sa droite (F53 grisé) |
 | Champs remplis | « N champs remplis : vérifie-les avant d'enregistrer. » (« 1 champ rempli… ») |
 | Rien trouvé, ou tous les champs déjà remplis | « Aucune information à ajouter n'a été trouvée dans ce texte. » |
 | Compte non pilote | « Réservé aux comptes pilotes pour l'instant. » |
@@ -564,7 +564,7 @@ La météo du jour J (§ 5.4) s'y ajoutera quand elle sera construite.
 
 **Principe** (4 déc. 2026) : en course, on ouvre le téléphone et on lit la stratégie d'un coup d'œil, sur **un seul écran, sans défilement, en gros**. Le texte de la stratégie (16) est trop long pour ça : l'IA le **résume une fois**, avant la course, en passages, rythme de boire et manger et une consigne, sans rien y ajouter ; le résumé est validé par « OK » et rangé avec la course. En course, plus rien n'est demandé au réseau.
 
-**Préparer** : rien à demander. Le résumé se prépare **au premier toucher** de « Mode course » (59) : l'écran s'ouvre aussitôt et dit « Préparation du mode course… » au milieu, sous sa barre (croix comprise) ; la fonction `proposer-strategie`, mode `resume`, reçoit le texte de la stratégie (et distance, objectif, heure, ravitaillements) ; le résumé est rangé avec la course (`strategie_course`, évolution 057, avec l'empreinte du texte) et l'écran se dessine, sans aperçu ni « OK ». Un résumé fait d'après un autre texte (empreinte différente) est refait de la même façon au toucher suivant. Si la mise à jour échoue (plafond mensuel, compte réservé, panne) : un ancien résumé s'ouvre quand même (en course, pas toujours de réseau) ; sans ancien résumé, le message reste au milieu de l'écran, la croix le ferme. Résumé fait mais pas rangé (réseau) : il sert pour cette ouverture.
+**Préparer** : rien à demander. Le résumé se prépare **au premier toucher** de « Mode course » (59) : l'écran s'ouvre aussitôt sur les trois traits de l'attente et « Préparation du mode course… », au milieu, sous sa barre (croix comprise) ; la fonction `proposer-strategie`, mode `resume`, reçoit le texte de la stratégie (et distance, objectif, heure, ravitaillements) ; le résumé est rangé avec la course (`strategie_course`, évolution 057, avec l'empreinte du texte) et l'écran se dessine, sans aperçu ni « OK ». Un résumé fait d'après un autre texte (empreinte différente) est refait de la même façon au toucher suivant. Si la mise à jour échoue (plafond mensuel, compte réservé, panne) : un ancien résumé s'ouvre quand même (en course, pas toujours de réseau) ; sans ancien résumé, le message reste au milieu de l'écran, la croix le ferme. Résumé fait mais pas rangé (réseau) : il sert pour cette ouverture.
 
 **Sur la page de la course** (course à venir qui a une stratégie), dans Parcours : un seul bloc, la stratégie, ses actions **à droite de son titre** ; pas d'aperçu du mode course sur la page (l'écran se suffit, et le résumé ne se lit qu'en course). Règle : une pastille n'est qu'une action, **au plus une par zone** ; une action connue par son icône est un rond.
 
@@ -812,7 +812,7 @@ Trail des Gorges a aussi : rôle dans la préparation « Répétition générale
 
 Mode course (§ 3.11), Trail du Lac (15 nov. 2026, 9 h) avec une stratégie, ravitaillements km 7,5 et 15,5 ; fonction simulée qui rend 6 tronçons : 0 → 2,9 (14:30, 5:00), 2,9 → 7,5 (55:54, 9:00), 7,5 → 12,1 (1:21:58, 5:40), 12,1 → 15,5 (1:38:25, 4:50), 15,5 → 16,9 (1:45:27, 5:30/4:50), 16,9 → 17,9 (1:54:27, marche) ; 500 ml/h, « 30 g toutes les 30 min », « Marche dès que la pente dépasse 15 % » :
 
-- Sans résumé (390 px) : « Mode course » à droite du titre de la stratégie, ni carte ni aperçu, texte complet replié ; touché : l'écran s'ouvre aussitôt sur « Préparation du mode course… » (avec la croix), le texte part en mode `resume`, puis les six tronçons s'affichent ; le résumé est rangé avec son empreinte, sans « OK » ; un second toucher l'ouvre sans nouvel appel.
+- Sans résumé (390 px) : « Mode course » à droite du titre de la stratégie, ni carte ni aperçu, texte complet replié ; touché : l'écran s'ouvre aussitôt sur l'attente, « Préparation du mode course… » (avec la croix), le texte part en mode `resume`, puis les six tronçons s'affichent ; le résumé est rangé avec son empreinte, sans « OK » ; un second toucher l'ouvre sans nouvel appel.
 - Le texte fait foi (390 px) : trois blocs, résumé avec un passage faux (1:23:20 au lieu de 1:29:20) et une allure vide : « 1|0 → 3|21:00|7:00 », « 2|3 → 7|48:20|≈6:50 », « 3|7 → 13|1:29:20|6:50 ».
 - Résumé à jour d'un seul tronçon : « Refaire » est un rond, une seule pastille ; l'écran s'ouvre sans appel, un tronçon, eau et glucides entiers.
 - Ordinateur (1280 px) : fenêtre de 390 px sur un fond assombri ; Échap la ferme avec son fond.

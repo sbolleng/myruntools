@@ -146,12 +146,15 @@
     chevron: '<svg class="mrt-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
   // Attente (design, § 1) : trois traits qui s'allument l'un après l'autre, la seule animation de chargement du site (figés si l'appareil demande
-  // moins d'animations). mrtPatience(texte) : les traits seuls, à côté d'un titre, le texte pour les lecteurs d'écran ;
-  // mrtPatience(texte, true) : à la place d'un contenu, plus grands, la phrase dessous.
-  window.mrtPatience = (texte, bloc) => {
-    const t = String(texte).replace(/&/g, '&amp;').replace(/</g, '&lt;'), traits = '<b></b><b></b><b></b>';
-    return bloc ? '<div class="mrt-patience-bloc" role="status"><span class="mrt-patience" aria-hidden="true">' + traits + '</span><p>' + t + '</p></div>'
-      : '<span class="mrt-patience" role="status">' + traits + '<span class="mrt-sr">' + t + '</span></span>';
+  // moins d'animations). Trois formes :
+  //   mrtPatience(texte)            les traits seuls, à droite d'un titre ou d'un bouton ; le texte pour les lecteurs d'écran
+  //   mrtPatience(texte, 'ligne')   dans une ligne de message : la phrase, puis les traits à sa droite
+  //   mrtPatience(texte, 'bloc')    à la place d'un contenu : plus grands, centrés, la phrase dessous
+  window.mrtPatience = (texte, forme) => {
+    const t = String(texte).replace(/&/g, '&amp;').replace(/</g, '&lt;'), trois = '<span class="mrt-trait"></span>'.repeat(3), traits = '<span class="mrt-patience" aria-hidden="true">' + trois + '</span>';
+    return forme === 'bloc' ? '<div class="mrt-patience-bloc" role="status">' + traits + '<p>' + t + '</p></div>'
+      : forme === 'ligne' ? '<span class="mrt-patience-ligne" role="status">' + t + '\u00a0' + traits + '</span>'
+      : '<span class="mrt-patience" role="status">' + trois + '<span class="mrt-sr">' + t + '</span></span>';
   };
   // Plein écran (ordinateur) : un rond à mettre dans une zone qui porte data-plein-cible ; la zone prend tout l'écran, Échap ou le même rond en sort.
   // Le rond est redessiné avec sa zone : il se met dans l'état du moment. Absent sans plein écran (téléphone, navigateur sans la fonction : css).

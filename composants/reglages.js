@@ -65,7 +65,7 @@
     rubrique('bloc-cap', 'Objectif principal', SIMPLE) + rubrique('bloc-modules', 'Modules', SIMPLE) +
     '<div class="pref-groupe">Compte et partage</div>' +
     rubrique('bloc-compte', 'Compte', `
-    <p id="compte" class="muted">Chargement…</p>
+    <p id="compte" class="muted">${window.mrtPatience('Chargement…', 'ligne')}</p>
     <div id="mdp-zone" hidden>
       <button type="button" class="mrt-btn" id="mdp-ouvrir" aria-expanded="false" aria-controls="form-mdp">Changer le mot de passe</button>
       <form id="form-mdp" class="pref-mdp" hidden>

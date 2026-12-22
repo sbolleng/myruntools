@@ -263,11 +263,13 @@ module.exports = {
     const aff = await o.p.textContent('.st-analyse .st-texte');
     pb.push(egal([true, true, false], [aff.length <= 1500, /\.$/.test(aff.trim()), /huawei|garmin|strava|montre|renforcement/i.test(aff)], 'analyse : 1 500 caractères au plus, phrase entière, sans appareil ni renforcement'));
     await o.ctx.close();
-    db = jeu(d => { d.analyses_stats = [{ id: 'a1', utilisateur: U, cree: '2026-10-19T07:00:00Z', motif: 'import', texte: 'Analyse précédente.' }]; d.relais = () => ({ status: 502, body: { code: 'ia' } }); });
+    db = jeu(d => { d.analyses_stats = [{ id: 'a1', utilisateur: U, cree: '2026-10-19T07:00:00Z', motif: 'import', texte: 'Analyse précédente.' }]; d.relais = () => ({ status: 502, body: { code: 'ia' }, attente: 800 }); });
     o = await ouvrir(nav, 'stats.html', 1200, db, {}, PARIS);
     pb.push(egal([0, 'Analyse précédente.'], [await o.p.locator('.st-analyse button').count(), (await o.p.textContent('.st-texte')).trim()], 'bloc d\'analyse : le texte et sa date, sans bouton'));
     await importer(o.p, ZIP);
     await o.p.click('.st-import [data-importer]');
+    await o.p.waitForSelector('.st-analyse .mrt-patience-bloc');
+    pb.push(egal(['Analyse en cours…', 0], [(await o.p.textContent('.st-analyse .mrt-patience-bloc')).trim(), await o.p.locator('.st-texte').count()], 'pendant l\'analyse : l\'attente commune (les trois traits) à la place du texte'));
     await o.p.waitForSelector('.st-analyse .st-msg');
     pb.push(egal(['Analyse impossible pour l\'instant.', 'Analyse précédente.'], [(await o.p.textContent('.st-analyse .st-msg')).trim(), (await o.p.textContent('.st-texte')).trim()], 'panne de l\'IA : l\'analyse précédente reste'));
     await o.ctx.close();

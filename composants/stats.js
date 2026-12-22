@@ -437,7 +437,7 @@
       return '<section class="card st-analyse" aria-live="polite"><div class="st-analyse-haut"><h2 class="st-libelle">Analyse · au ' + date + '</h2>' +
         '</div>' +
         (panne ? '<p class="st-msg">Analyse impossible pour l\'instant.</p>' : '') +
-        (enCours ? '<p class="st-texte">Analyse en cours…</p>' : analyse ? '<div class="st-texte">' + esc(analyse.texte).split(/\n+/).map(x => '<p>' + x + '</p>').join('') + '</div>' : '') + '</section>';
+        (enCours ? window.mrtPatience('Analyse en cours…', 'bloc') : analyse ? '<div class="st-texte">' + esc(analyse.texte).split(/\n+/).map(x => '<p>' + x + '</p>').join('') + '</div>' : '') + '</section>';
     };
 
     const dessiner = message => {

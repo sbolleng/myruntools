@@ -396,7 +396,7 @@
   async function dessiner(el, c, pret, o = {}) {
     if (!el || el.__trace) return;
     el.__trace = true;
-    el.innerHTML = '<p class="tr-attente">Chargement du tracé…</p>';
+    el.innerHTML = window.mrtPatience('Chargement du tracé…', 'bloc');
     const texte = o.texte != null ? o.texte : await texteDe(c);
     const t = texte != null && lire(texte, Number(c.distance));
     if (!t) { el.innerHTML = '<p class="tr-attente">Tracé indisponible pour l\'instant.</p>'; el.__trace = false; return; }

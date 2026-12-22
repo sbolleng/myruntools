@@ -242,8 +242,13 @@ module.exports = {
     const niveau2 = await p.evaluate(() => document.querySelector('[data-recap="niveau"] .ps-rep').textContent);
     pb.push(egal('Confirmé · Engagé', niveau2, 'récapitulatif : une ligne ramène à sa question, puis au récapitulatif'));
     d.ecritures = [];
+    // Pendant la construction (§ 5.0 bis) : les traits de l'attente à gauche du bouton grisé, au nom inchangé ; seuls, puis avec la phrase.
+    await p.evaluate(() => { window.__attentes = []; new MutationObserver(() => { const pied = document.querySelector('.pp-pied'), a = pied && pied.querySelector('.mrt-patience'); if (!a) return;
+      const b = pied.querySelector('button'), x = (a.closest('.mrt-patience-ligne') ? 'ligne' : 'seuls') + ' | ' + pied.textContent.replace(/[\s\u00a0]+/g, ' ').trim() + ' | ' + b.disabled + ' | ' + (a.getBoundingClientRect().right <= b.getBoundingClientRect().left);
+      if (!window.__attentes.includes(x)) window.__attentes.push(x); }).observe(document.body, { childList: true, subtree: true }); });
     await p.click('.pp [data-pp="construire"]');
     await p.waitForSelector('.ps-objectif .ps-titre');
+    pb.push(egal(['seuls | Construction en cours…Construire mon plan | true | true', 'ligne | MyRunTools prépare tes séances… Construire mon plan | true | true'], (await p.evaluate(() => window.__attentes)).filter(x => !/bloc \d/.test(x)), 'construire : l\'attente à gauche du bouton grisé'));
     await p.waitForFunction(() => document.querySelector('.ps-bandeau .ps-ia-msg, .ps-bandeau .ps-reco'));
     const maj = d.ecritures.filter(x => x.table === 'courses').map(x => x.filtres + ' ' + JSON.stringify(x.corps));
     const pr = d.profil_entrainement[0] || {};

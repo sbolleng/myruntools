@@ -450,13 +450,16 @@
       zone.hidden = true;
       if (!choisi) return;
       b.disabled = true;
-      msg.textContent = 'Envoi du GPX…';
+      b.insertAdjacentHTML('afterend', window.mrtPatience('Envoi du GPX…')); // les traits de l'attente, jusqu'à la page redessinée
+      const traits = b.nextElementSibling;
       const err = await T.ranger(c, choisi.texte);
-      b.disabled = false;
       msg.textContent = err || '';
-      if (err) return;
-      parcoursOuvert = c.id; // la page redessinée rouvre Parcours, avec la carte
-      if (ctx.actualiser) await ctx.actualiser();
+      if (!err) {
+        parcoursOuvert = c.id; // la page redessinée rouvre Parcours, avec la carte
+        if (ctx.actualiser) await ctx.actualiser();
+      }
+      traits.remove();
+      b.disabled = false;
     });
     brancherStrategie(el, c, ctx, edition);
     if (parcoursOuvert === c.id && !c.gpx) { parcoursOuvert = null; parcours.open = true; }

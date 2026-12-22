@@ -48,4 +48,5 @@
 .mco-integre .mco-troncon { min-height: 2.75rem; }
 /* Attente : « Préparation du mode course… », ou ce qui empêche l'écran (plafond, panne), au milieu de l'écran, sous la barre. */
 .mco-attente { flex: 1; display: flex; align-items: center; justify-content: center; padding: 1rem; text-align: center; }
+.mco-attente .mrt-patience-bloc { padding: 0; font-size: var(--t-nom); }
 .mco-msg { margin: 0; font-size: var(--t-nom); color: var(--muted); }

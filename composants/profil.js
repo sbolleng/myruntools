@@ -496,7 +496,7 @@
       const bx = ev.target.closest('[data-exporter]');
       if (bx) {
         const msg = el.querySelector('.mp-donnees-msg');
-        bx.disabled = true; msg.textContent = 'Préparation du fichier…';
+        bx.disabled = true; msg.innerHTML = window.mrtPatience('Préparation du fichier…', 'ligne');
         try { const n = await exporter(etat.id); msg.textContent = 'Fichier téléchargé : ' + n + (n > 1 ? ' lignes.' : ' ligne.'); }
         catch (e) { console.warn(e); msg.textContent = 'Export impossible pour l\'instant, réessaie plus tard.'; }
         bx.disabled = false;
