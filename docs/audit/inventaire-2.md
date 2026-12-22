@@ -156,7 +156,11 @@ Prises point par point. Elles l'emportent sur la colonne « Recommandation ».
 | C18 | 22 déc. 2026 | Tableau au téléphone : la date en première colonne, le nom et dessous la distance et le D+ (le lieu glisse avec le reste). |
 | C19 | 22 déc. 2026 | Une seule carte, celle de Saison ; le site officiel reste sur la page de la course. |
 | C20 | 22 déc. 2026 | « Confirmée · Préparatoire » au téléphone aussi ; un seul séparateur, « · ». |
+| C21 | 22 déc. 2026 | Colonne « Inscription », date sur une ligne. |
+| C22 | 22 déc. 2026 | « Récupération jusqu'au … » une fois par semaine, dans son titre ; plus sous chaque jour. |
 | C23 | 22 déc. 2026 | Récupération après une Préparatoire **moitié moins longue** que la règle actuelle, affichée dans les deux pages, sans sortie longue ; sources à chercher avant de l'écrire dans la spécification. |
+| C24 | 22 déc. 2026 | Nom entier (deux lignes si besoin), type retiré quand il répète le nom, nombres insécables. |
+| C25 | 22 déc. 2026 | Mois au téléphone : un nom court par type (EF, SL, Seuil, Renf.…), expliqué dans la légende. |
 | C28 | 22 déc. 2026 | Trois phrases : avant la plus longue sortie, entre elle et l'affûtage, pendant l'affûtage. |
 | C30 | 22 déc. 2026 | État « Course courue » : résultat à saisir, récupération avec sa date de fin, puis « Choisir mon prochain objectif ». |
 | C43 | 22 déc. 2026 | Séance déjà notée : lecture, puis crayon. Pas encore notée : saisie directe. |
