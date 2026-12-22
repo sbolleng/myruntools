@@ -58,15 +58,15 @@
 <script src="composants/fiche-course.js?v=__VERSION__"></script>
 <script src="composants/modale-course.js?v=__VERSION__"></script>
 <script>
-  // Ma saison (audit, lot 4b) : la vue Saison (la feuille de route, d'office), Toutes (toutes les courses, en cartes) et Tableau,
-  // dans le menu de la vue (courses.js). L'adresse peut ouvrir Toutes, préfiltrée : ?vue=toutes, surveiller, venir, courue, ouvertes ou tableau
+  // Ma saison (audit, lot 4b) : la vue Saison (la feuille de route, d'office), Toutes (toutes les courses, en cartes ou en tableau),
+  // par deux pastilles (courses.js). L'adresse peut ouvrir Toutes, préfiltrée : ?vue=toutes, surveiller, venir, courue, ouvertes ou tableau
   // (l'ancienne page Les courses y renvoie).
   mrtPage({ courant: 'objectif.html' }).then(page => {
     let courses = page.courses;
     const barre = document.getElementById('courses'), el = document.getElementById('feuille-de-route'), effort = document.getElementById('difficulte');
     const demandee = new URLSearchParams(location.search).get('vue');
     const filtres = { surveiller: ['a_surveiller'], venir: ['confirmee', 'option'], courue: ['courue'] }[demandee];
-    const etat = { saison: true, cats: filtres || [], ouvertes: demandee === 'ouvertes', annee: null, panneau: false,
+    const etat = { cats: filtres || [], ouvertes: demandee === 'ouvertes', annee: null, panneau: false,
       // Toutes : en cartes ou en tableau, comme la dernière fois sur cet appareil.
       mode: demandee === 'tableau' ? 'tableau' : ['toutes', 'tout', 'surveiller', 'venir', 'courue', 'ouvertes'].includes(demandee) ? (localStorage.getItem('mrt-courses-affichage') === 'tableau' ? 'tableau' : 'cartes') : 'saison',
       surVue: mode => {

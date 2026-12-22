@@ -49,12 +49,12 @@
       (!c.date || c.date >= jour) && plusJours(c.ouverture_inscriptions, -1) <= jour && (!c.inscrit || inscritsDuJour.has(c.id)))
       .sort((a, b) => (a.ouverture_inscriptions < b.ouverture_inscriptions ? -1 : 1));
   };
-  const etatInscription = c => {
+  // Ce qui suit le nom de la course : l'heure d'ouverture tant que les inscriptions ne sont pas ouvertes, sinon rien.
+  const ouverture = c => {
     const jour = jourIso(), o = c.ouverture_inscriptions, h = c.ouverture_heure ? String(c.ouverture_heure).slice(0, 5) : '';
-    if (o > jour) return '<span class="ac-ouvre">ouvre demain' + (h ? ' à ' + esc(F.heure(h)) : '') + '</span>';
-    if (o === jour && h && h > heureMaintenant()) return '<span class="ac-ouvre">ouvre aujourd\'hui à ' + esc(F.heure(h)) + '</span>';
-    const C = window.mrtCartes, url = C && C.lienSur(c.inscription) ? c.inscription : '';
-    return url ? '<a class="ob-ins is-ouvert" href="' + esc(url) + '" target="_blank" rel="noopener">Inscription ouverte ' + C.FLECHE + '</a>' : '<span class="ob-ins is-ouvert">Inscription ouverte</span>';
+    if (o > jour) return 'ouvre demain' + (h ? ' à ' + F.heure(h) : '');
+    if (o === jour && h && h > heureMaintenant()) return 'ouvre aujourd\'hui à ' + F.heure(h);
+    return '';
   };
 
   // Carte de la prochaine course (18 déc. 2026, comme les cartes de Ma saison) : titre (13) et chevron, nom (14), lieu · format (29),
@@ -104,8 +104,9 @@
     }
   };
 
-  // ----- Aujourd'hui : en tête de page, une seule liste à cocher (spécification générale, § 5 bis) -----
-  // Jour J, courses en retard, course du jour, inscriptions à faire, séances du jour ; une ligne faite descend, estompée.
+  // ----- Aujourd'hui : en tête de page (spécification générale, § 5 bis) -----
+  // En haut, ce qui est prévu : Jour J, course du jour, séances du jour, puis Demain. Sous un filet, « À régler » (48) : ce qui attend
+  // sans être daté d'aujourd'hui (résultat à saisir, inscription à faire), l'action d'abord, la course dessous. Une ligne faite descend, estompée.
   function aujourdhui(courses, nutrition) {
     // Toujours affiché (décidé le 27 nov. 2026) ; en lecture seule, sans case ni saisie.
     const nu = nutrition || {}, lecture = !nutrition || !!nutrition.lectureSeule;
@@ -115,42 +116,44 @@
     // Une ligne : la case, puis le nom (une ligne, coupé au besoin) et, dessous, « type · état » en petit.
     const corps = (nom, meta) => '<span class="ac-jour-corps"><span class="ac-jour-nom">' + nom + '</span><span class="ac-jour-meta">' + meta + '</span></span>';
     const ligne = (contenu, fait) => '<li class="ac-jour-ligne' + (fait ? ' is-fait' : '') + '">' + contenu + '</li>';
-    const tete = [], aFaire = [], faits = [];
+    const tete = [], aFaire = [], faits = [], regler = [], regles = [];
     const j = lecture ? null : jourJ(courses);
     if (j) tete.push('<li class="ac-jour-ligne ac-jourj"><span class="ac-jour-type">Jour J</span><a href="' + pageCourse(j) + '">' + esc(window.mrtNomCourse(j)) + window.mrtIcone.droite + '</a></li>');
-    courses.filter(enRetard).sort((a, b) => (a.date < b.date ? -1 : 1)).forEach(c => aFaire.push(ligne(case_('data-course-faite="' + esc(c.id) + '"', false, 'Marquer comme courue') +
-      corps('<a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>', 'Course · <span class="ac-retard">en retard · ' + esc(dateCourte(c.date)) + ' · saisis ton résultat</span>'))));
     courses.filter(c => c.etat === 'a_venir' && c.date === jour && !c.date_approx && c.statut !== 'a_surveiller')
       .forEach(c => tete.push(ligne(corps('<a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>', 'Course · aujourd\'hui'))));
-    if (!lecture) inscriptions(courses).forEach(c => {
-      const fait = inscritsDuJour.has(c.id);
-      (fait ? faits : aFaire).push(ligne(case_('data-inscrit="' + esc(c.id) + '"' + (fait ? ' disabled' : ''), fait, 'Inscrit') +
-        corps('<a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>', (fait ? 'Inscription · inscrit' : (o => /ac-ouvre/.test(o) ? 'Inscription · ' + o : o)(etatInscription(c)))), fait)); // « Inscription ouverte » se suffit
-    });
+    const lienCourse = c => '<a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>';
+    // Site partagé : rien à régler pour le visiteur.
+    if (!lecture) {
+      courses.filter(enRetard).sort((a, b) => (a.date < b.date ? -1 : 1)).forEach(c => regler.push(ligne(case_('data-course-faite="' + esc(c.id) + '"', false, 'Marquer comme courue') +
+        corps('<a href="' + pageCourse(c) + '" data-resultat="' + esc(c.id) + '">Saisir ton résultat</a>', lienCourse(c) + ' · <span class="ac-retard">' + esc(dateCourte(c.date)) + '</span>'))));
+      inscriptions(courses).forEach(c => {
+        const fait = inscritsDuJour.has(c.id), attente = ouverture(c), C = window.mrtCartes;
+        const site = !fait && !attente && C && C.lienSur(c.inscription) ? c.inscription : '';
+        const etat = fait ? 'inscrit' : attente;
+        (fait ? regles : regler).push(ligne(case_('data-inscrit="' + esc(c.id) + '"' + (fait ? ' disabled' : ''), fait, 'Inscrit') +
+          corps(site ? '<a href="' + esc(site) + '" target="_blank" rel="noopener">S\'inscrire ' + C.FLECHE + '</a>' : 'S\'inscrire', lienCourse(c) + (etat ? ' · ' + esc(etat) : '')), fait));
+      });
+    }
     (lecture ? [] : (nu.seances || []).filter(x => x.date === jour && x.etat !== 'proposee')).forEach(x => {
       const fait = !!x.faite, P = window.mrtPreparation;
       (fait ? faits : aFaire).push(ligne(case_('data-faite="' + esc(x.id) + '"', fait, 'Faite') +
         corps(esc(x.libelle || (P && P.TYPES && P.TYPES[x.type]) || x.type), esc((P && P.TYPES && P.TYPES[x.type]) || x.type) + (x.duree_s ? ' · ' + esc(dureeTxt(x.duree_s)) : '')), fait));
     });
-    const lignes = tete.concat(aFaire, faits), total = aFaire.length + faits.length;
-    return '<section class="ac-bloc ac-aujourdhui" data-bloc="aujourdhui"><h2 class="ac-titre"><span><span class="ac-titre-t">Aujourd\'hui · ' + esc(jourCourt(jour)) + '</span>' +
-      (total && !lecture ? ' <span class="ac-compte" aria-label="' + faits.length + ' fait sur ' + total + '">' + faits.length + '/' + total + '</span>' : '') + '</span>' +
-      '<a class="mrt-lien" href="calendrier.html">Mon calendrier' + window.mrtIcone.droite + '</a></h2>' +
-      (lignes.length ? '<ul class="ac-jour">' + lignes.join('') + '</ul>' : vide('Rien de prévu aujourd\'hui.')) + demain(courses, nu, lecture) + '</section>';
+    const lignes = tete.concat(aFaire, faits), aRegler = regler.concat(regles), suite = demain(courses, nu, lecture);
+    // Rien ni aujourd'hui ni demain : une seule ligne (47).
+    const prevu = !lignes.length && !suite ? vide('Rien de prévu aujourd\'hui ni demain')
+      : (lignes.length ? '<ul class="ac-jour">' + lignes.join('') + '</ul>' : vide('Rien de prévu')) +
+        '<p class="ac-demain"><span class="ac-jour-type">Demain</span><span class="ac-demain-v">' + (suite || '<span class="ac-vide">Rien de prévu</span>') + '</span></p>';
+    return '<section class="ac-bloc ac-aujourdhui" data-bloc="aujourdhui"><h2 class="ac-titre"><span class="ac-titre-t">Aujourd\'hui · ' + esc(jourCourt(jour)) + '</span>' +
+      '<a class="mrt-lien" href="calendrier.html">Mon calendrier' + window.mrtIcone.droite + '</a></h2>' + prevu +
+      (aRegler.length ? '<div class="ac-regler"><h3 class="ac-jour-type">À régler</h3><ul class="ac-jour">' + aRegler.join('') + '</ul></div>' : '') + '</section>';
   }
 
-  // Demain (9, 10 ; 12 déc. 2026) : la dernière ligne d'Aujourd'hui, sous un filet ; « 7 jours › » déplie dessous les sept prochains jours
-  // (séances et courses, un jour par ligne).
+  // Demain (9) : les courses confirmées et les séances du lendemain, sur une ligne ; vide s'il n'y a rien.
   function demain(courses, nu, lecture) {
-    const seances = lecture ? [] : (nu.seances || []).filter(x => x.etat !== 'proposee');
-    const duJour = iso => courses.filter(c => c.etat === 'a_venir' && c.date === iso && !c.date_approx && c.statut === 'confirmee').map(c => '<a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>')
-      .concat(seances.filter(x => x.date === iso).map(nomSeance));
-    const jour = jourIso(), lignes = [];
-    for (let i = 1; i <= 7; i++) { const iso = plusJours(jour, i), l = duJour(iso); if (l.length) lignes.push('<li><span class="ac-jour-type">' + esc(jourCourt(iso)) + '</span> ' + l.join(' · ') + '</li>'); }
-    const d = duJour(plusJours(jour, 1));
-    return '<div class="ac-demain"><p class="ac-demain-l"><span class="ac-jour-type">Demain</span><span class="ac-demain-v">' + (d.length ? d.join(' · ') : '<span class="ac-vide">Rien de prévu</span>') + '</span>' +
-      '<button type="button" class="mrt-lien ac-7j" aria-expanded="false">7 jours' + window.mrtIcone.droite + '</button></p>' +
-      '<ul class="ac-semaine" hidden>' + (lignes.length ? lignes.join('') : '<li class="ac-vide">Rien de prévu ces sept jours.</li>') + '</ul></div>';
+    const iso = plusJours(jourIso(), 1), seances = lecture ? [] : (nu.seances || []).filter(x => x.etat !== 'proposee' && x.date === iso);
+    return courses.filter(c => c.etat === 'a_venir' && c.date === iso && !c.date_approx && c.statut === 'confirmee').map(c => '<a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>')
+      .concat(seances.map(nomSeance)).join(' · ');
   }
 
   // Barre d'ajout (n° 18, 19) : collée en bas sur téléphone ; sur ordinateur, en bas à droite du grand en-tête (en haut de la page
@@ -248,8 +251,6 @@
     el.innerHTML = '<div class="ac-grille">' + pas + dec + (complet ? barre + aujourdhui(courses, nutrition) + rangee +
       liens(courses, blocs, prefs, !lecture && !dec) : '') + '</div>';
     document.body.classList.toggle('ac-avec-barre', !!barre);
-    const sept = el.querySelector('.ac-7j');
-    if (sept) sept.addEventListener('click', () => { const ul = el.querySelector('.ac-semaine'), ouvert = ul.hidden; ul.hidden = !ouvert; sept.setAttribute('aria-expanded', String(ouvert)); });
     el.querySelectorAll('[data-menu]').forEach(c => c.addEventListener('change', () => { c.disabled = true; nutrition.basculerModule(c.dataset.menu, c.checked); }));
     const compris = el.querySelector('[data-compris]');
     if (compris) compris.addEventListener('click', () => { compris.disabled = true; nutrition.decouverteVue(); });
@@ -281,6 +282,12 @@
     el.querySelectorAll('[data-course-faite]').forEach(c => c.addEventListener('change', () => {
       c.checked = false;
       if (window.mrtOuvrirCourse) window.mrtOuvrirCourse(c.dataset.courseFaite, '', { marquer: true });
+    }));
+    // « Saisir ton résultat » : la même fiche que la case.
+    el.querySelectorAll('[data-resultat]').forEach(a => a.addEventListener('click', e => {
+      if (!window.mrtOuvrirCourse) return;
+      e.preventDefault(); e.stopPropagation();
+      window.mrtOuvrirCourse(a.dataset.resultat, '', { marquer: true });
     }));
     el.querySelectorAll('[data-faite]').forEach(c => c.addEventListener('change', async () => {
       const { error } = await window.mrtSupabase.from('seances').update({ faite: c.checked }).eq('id', c.dataset.faite);

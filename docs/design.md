@@ -1,6 +1,6 @@
 # Design
 
-Version 0.79 · 20 décembre 2026 · [Retour au sommaire](README.md) · Glossaire : les autres sports gardent leur nom Strava.
+Version 0.81 · 22 décembre 2026 · [Retour au sommaire](README.md) · En un coup d'œil : « À régler » sous un filet, Demain sans filet.
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -183,7 +183,7 @@ Ils reprennent le style du site : rien de nouveau, des éléments déjà présen
 - **Barre d'ajout** (ordinateur) : en tête du contenu, sous le menu, avant Aujourd'hui (après les Premiers pas), alignée à droite, 1 rem au-dessus d'Aujourd'hui ; « + Séance » (secondaire) puis « + Repas » (principal), écart 0,5 rem. Téléphone : collée en bas de l'écran.
 - **Ajouter des modules** (ordinateur) : un lien commun (`mrt-lien`) en bas de page, après « Dernière course › » ; sur téléphone, la dernière ligne du menu (§ 8).
 - **Prochaine course** : comme les cartes de Ma saison. Titre de cadre commun, chevron (`mrtIcone.droite`) en Texte discret à droite ; le nom (course · épreuve) en 1 rem, 600 ; lieu · format en 0,8 rem, Texte discret ; puis les lignes à libellé des cartes (`ob-lignes` : Date, Distance, Objectif, Inscription s'il reste à faire ; libellé en Space Mono, capitales, Texte discret ; l'objectif en Accent), 0,55 rem au-dessus. Toute la carte ouvre la course (§ 11).
-- **Ligne Demain** (dans Aujourd'hui) : sous un filet (Bordure), 0,75 rem au-dessus et au-dessous ; « Demain » en libellé, la séance en Texte 0,8 rem, « 7 jours › » à droite.
+- **Aujourd'hui** : « Demain » en libellé, la séance en Texte 0,8 rem, 0,75 rem au-dessus, sans filet ; **À régler** sous un filet (Bordure), 0,75 rem au-dessus et au-dessous : un libellé, puis des lignes à cocher, l'action en Texte et la course dessous en Texte discret ; pas d'Alerte pour une inscription ouverte (seule la date d'un résultat en retard).
 - **Météo** (tuile de la carte Prochaine course) : un libellé à gauche (« D'habitude », « Au sommet ») dans une colonne commune, en libellé (Space Mono, capitales, 0,7 rem, Texte discret) ; les valeurs à droite, alignées sur un même bord ; un seul écart de 0,3 rem entre deux lignes, qu'une ligne passe à la ligne ou non (interligne 1,5) ; l'altitude du sommet sous son libellé, en 0,65 rem. La prévision n'a pas de libellé : sa ligne commence dans la colonne des valeurs. Le même écart que la météo de la fiche d'une course (Objectif, § 5.4).
 - **Passage** grand en-tête ↔ barre fine : 0,45 s, ease-out ; la barre part de la hauteur de l'en-tête (5 rem de marge haute et basse), le nom du cap grossi 1,8 fois et en Accent, et se réduit ; l'en-tête part de la hauteur de la barre et se déplie. Aucun passage si l'utilisateur a demandé à réduire les animations.
 - **Sans page blanche** : pendant la visite, l'en-tête et le menu de la page précédente sont gardés ; la page suivante les dessine aussitôt (le passage commence tout de suite), seul le contenu attend la base, puis arrive en fondu (0,2 s).
@@ -259,17 +259,17 @@ Mêmes couleurs dans tous les thèmes (tons moyens, contraste ≥ 3:1 sur blanc 
 | --- | --- | --- | --- | --- |
 | Principal | `mrt-btn is-principal` | Pilule Accent pleine, texte Fond, 0,8 rem, 600 | L'action qui conclut l'écran ; **un seul par écran** | Enregistrer, + Course, + Repas, Se connecter, Partager, Compléter |
 | Secondaire | `mrt-btn` | Pilule à contour fin (Bordure), texte en Texte ; icône facultative à gauche | Toute autre action | Personnaliser, Changer d'Objectif, Proposer une stratégie, Importer un tracé, Aujourd'hui, + Préparatoire, + Séance, les étapes des Premiers pas (sauf la prochaine à faire, en principal), Connecter Strava (Premiers pas) |
-| Menu | `mrt-btn` + chevron (`mrtIcone.chevronBas`) à droite ; la liste : `mrt-menu`, une ligne par choix `mrt-menu-l` | Le secondaire, chevron vers le bas (il tourne à l'ouverture) | Ouvre une liste de choix ou d'actions rarement utiles, pour ne pas charger l'écran | Vue (Calendrier), Affichage (Courses), Réglages du plan (Mon plan), Plus (Strava, Mon profil : Importer un export, Déconnecter) |
+| Menu | `mrt-btn` + chevron (`mrtIcone.chevronBas`) à droite ; la liste : `mrt-menu`, une ligne par choix `mrt-menu-l` | Le secondaire, chevron vers le bas (il tourne à l'ouverture) | Ouvre une liste de choix ou d'actions rarement utiles, pour ne pas charger l'écran | Vue (Calendrier), Réglages du plan (Mon plan), Plus (Strava, Mon profil : Importer un export, Déconnecter) |
 | Danger | `mrt-btn is-danger` | Pilule à contour Alerte, poubelle **et texte** « Supprimer … » ; plein Alerte au survol | Supprimer ; **toujours seul, en fin de contenu** de la fenêtre, loin d'« Enregistrer » (seul le bouton principal collé en bas vient après) | Supprimer la course, Supprimer la séance |
 | Rond | `mrt-rond` (`is-fermer` pour la croix ; `aria-pressed` pour une bascule) | Cercle de 2 rem, icône dessinée (`mrtIcone`) en Texte discret ; Accent quand il est actif ou enfoncé | Une action connue par son icône ; nom dans `aria-label` et `title` | Fermer, Modifier la course (crayon, Palmarès compris), Filtres, Colonnes, Grouper, Réduire, Exporter, Plein écran, Ajouter à l'agenda, ‹ ›, Phases (œil, bascule) |
 | Petit rond + | `mrt-rond is-petit` | Cercle de 1,5 rem, « + » dessiné en Texte discret (Accent au survol), zone de toucher de 2 rem | Ajouter une séance dans la case d'un jour, **rien d'autre** | Calendrier, Cette semaine de Mon plan |
-| Lien | `mrt-lien` (`is-danger` en Alerte) | Souligné, Texte discret, 0,8 rem, sans cadre ; chevron › (`mrtIcone.droite`) pour aller à une page du site, flèche ↗ pour un site extérieur | Aller ailleurs, ou une action mineure | Calendrier ›, Voir dans Mon plan ›, Site officiel ↗, Finishers ↗, Se déconnecter, Réorganiser, Compléter mon profil, Revenir aux règles générales, une course de « D'ici là » ou de « Courses de la préparation » |
+| Lien | `mrt-lien` (`is-danger` en Alerte) | Souligné, Texte discret, 0,8 rem, sans cadre ; chevron › (`mrtIcone.droite`) pour aller à une page du site, flèche ↗ pour un site extérieur | Aller ailleurs, ou une action mineure | Calendrier ›, Voir dans Mon plan ›, Site officiel ↗, Chercher sur Finishers ↗, Se déconnecter, Réorganiser, Compléter mon profil, Revenir aux règles générales, une course de « D'ici là » ou de « Courses de la préparation » |
 
 **Pas des boutons**, à garder distincts :
 
 | Élément | Classe | Sens, et lui seul |
 | --- | --- | --- |
-| Pastille | `mrt-pastille` | **Choisir** parmi d'autres (filtres, tri et colonnes, sexe) ; choisie : fond Accent, texte Fond ; jamais pour agir ni pour aller ailleurs |
+| Pastille | `mrt-pastille` | **Choisir** parmi d'autres (filtres, tri et colonnes, sexe) ; choisie : fond Accent, texte Fond ; jamais pour agir ni pour aller ailleurs. **Pastille de vue** (`is-vue` : Saison, Toutes de Ma saison) : la choisie en contour et texte Accent, jamais pleine, pour laisser le bouton principal seul en plein |
 | Réglage discret | `mrt-choix` | Un choix en texte (durée de l'Année : 3, 6, 12 mois) |
 | En-tête triable | `mrt-tri` | Trier une colonne (Palmarès, tableau des Courses) |
 | Tuile de choix | `ps-choix`, `ps-ligne-q` | Une question, une ligne par réponse (Mon profil, parcours de Mon plan) |
@@ -313,10 +313,11 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Exporter | bouton **Exporter** (infobulle « Exporter : imprimer ou PDF ») | Exporter (imprimer ou PDF) comme libellé |
 | Flèches | icônes dessinées (`mrtIcone`), jamais un caractère tapé (→, ←, ↑, ▲) | |
 | Choix du Calendrier (Semaine, Mois, Année…) | menu **Vue** | Périodicité |
-| Toutes les courses | vues **Toutes** et **Tableau** de **Ma saison** (menu de la vue : Saison, Toutes, Tableau ; audit, lot 4b) : toutes les courses, resserrées par le bouton **Filtres** ; l'ancien module Les courses (clé « Courses à surveiller ») | Mes courses, Courses à surveiller, vues À surveiller / À venir |
+| Toutes les courses | vue **Toutes** de **Ma saison** (pastilles Saison et Toutes), en cartes ou en tableau : toutes les courses, resserrées par le bouton **Filtres** ; l'ancien module Les courses (clé « Courses à surveiller ») | Mes courses, Courses à surveiller, vues À surveiller / À venir |
 | Statut d'une course pas encore décidée | **Repérée** (valeur stockée `a_surveiller`) | À surveiller, candidate |
 | Courses déjà courues | vue et pastille **Courues** ; module **Mon palmarès** (menu et titre ; clé « Palmarès ») | Déjà couru |
 | Page d'accueil du site | **En un coup d'œil** | Accueil |
+| Ce qui attend sans être daté d'aujourd'hui (inscription, résultat) | **À régler** (groupe du bloc Aujourd'hui) ; « À faire » reste l'état d'une séance | Todo, À faire (pour ce groupe) |
 | Une course d'un groupe d'options | **option** | candidat, candidate |
 | Séance de course | **Séance** ; type **Course à pied** ; « sortie » seulement dans « sortie longue » ; **Séance** aussi dans Nutrition (« Ajouter une séance ») | Sortie, Entraînement (séance), activité (séance), Plus longue sortie |
 | Séance de renforcement | **Renforcement** (abrégé « Renf. ») | Musculation, Renfo |

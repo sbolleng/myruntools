@@ -196,7 +196,7 @@
     couperNoms();
   };
 
-  // Briques de la carte, partagées avec les vues Toutes et Tableau de Ma saison (courses.js).
+  // Briques de la carte, partagées avec la vue Toutes de Ma saison (courses.js).
   window.mrtCartes = { compteurHtml, lancerCompteurs, dossardEtat: c => dossard(c).etat, esc, nomHtml, couperNoms, dateCourte, ligne, distance, lieuFormat, dossardHtml, lienSur, pageCourse, FLECHE, PLUS, STATUTS_LIB };
 
   // opts.sansAjout (Ma saison, audit, lot 4b) : « + Course » est dans la barre de la vue, au-dessus.
