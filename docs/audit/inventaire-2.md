@@ -139,7 +139,7 @@ Prises point par point. Elles l'emportent sur la colonne « Recommandation ».
 | N° | Date | Décision |
 | --- | --- | --- |
 | C01 | 22 déc. 2026 | Le bouton du menu porte le nom de la page (« ☰ Mon plan ▾ ») ; « Cap sur … » reste à côté, coupé si besoin. |
-| C02 | 22 déc. 2026 | La course en gras, l'épreuve dessous, plus discrète ; où la place manque (barre), la course seule. |
+| C02 | 22 déc. 2026 | Gardé tel quel (revu au plan de page du lot 3) : les noms de course et d'épreuve ne changent nulle part. |
 | C03 | 22 déc. 2026 | On ne change rien. |
 | C04 | 22 déc. 2026 | **Réglé** par la barre claire de Ma saison (Objectif 1.14). |
 | C05 | 22 déc. 2026 | Format chrono `hh:mm:ss` **partout** (la règle du design ne change pas) : Mon plan et les choix de Ma semaine s'y alignent. |
@@ -193,7 +193,7 @@ D'abord ce qui induit en erreur, ensuite ce qui oriente, puis page par page. Cha
 | --- | --- | --- | --- |
 | 1 (en ligne, 22 déc.) | Mon plan dit vrai | C05, C06, C28, C29, C30, C32, C33 | Deux bloquants ; les phrases sont réécrites une seule fois, avec les bons formats |
 | 2 (en ligne, 22 déc.) | Récupération : une seule consigne | C22, C23 | Bloquant ; change une règle du plan, sources à chercher d'abord |
-| 3 | Haut de page et accueil | C01, C02, C14, C16 | Dernier bloquant ; se voit sur toutes les pages |
+| 3 | Haut de page et accueil | C01, C14, C16 | Dernier bloquant ; se voit sur toutes les pages |
 | 4 | Mon calendrier | C24, C25, C26, C27 | Page la plus ouverte après l'accueil |
 | 5 | Ma saison et Mon palmarès | C17, C18, C19, C20, C21, C36, C37 | Mêmes tableaux, mêmes cartes |
 | 6 | Fenêtres et séance | C10, C43, C44 | Un seul modèle de fenêtre |
@@ -202,4 +202,4 @@ D'abord ce qui induit en erreur, ensuite ce qui oriente, puis page par page. Cha
 | 9 | Finitions | C07, C11, C35 | Règles à étendre au contrôle « harmonisation » (et la hauteur des lignes de Mon profil, C40) |
 | 10 | Mes stats | C38, C39 | En toute fin : page travaillée dans une autre discussion |
 
-**Rien à construire** : C03, C15, C31, C40 (gardés tels quels), C04 et C13 (déjà réglés).
+**Rien à construire** : C02, C03, C15, C31, C40 (gardés tels quels), C04 et C13 (déjà réglés).
