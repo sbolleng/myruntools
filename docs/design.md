@@ -1,6 +1,6 @@
 # Design
 
-Version 0.84 · 22 décembre 2026 · [Retour au sommaire](README.md) · Une seule animation d'attente : les trois traits.
+Version 0.85 · 22 décembre 2026 · [Retour au sommaire](README.md) · Règle « Une phrase juste à toutes les dates » ; durées en `hh:mm:ss` partout.
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
