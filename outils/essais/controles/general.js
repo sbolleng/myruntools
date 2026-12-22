@@ -45,7 +45,7 @@ module.exports = {
           nom + ', profil de la saison : « 25 j » sur le Trail du Lac (minuit, heure inconnue), « 1 015 j » près du drapeau (à 93 %), l\'avatar à aujourd\'hui (bord gauche au 20 sept.), un anneau par course confirmée, noms sur ordinateur seulement, aucun chrono, vers Ma saison'),
         egal([true, true], [/^Ma saison : Trail du Lac dans 25 jours, /.test(r.aria || ''), /, Trail des Crêtes dans 1 015 jours\.$/.test(r.aria || '')], nom + ', profil lu par un lecteur d\'écran : « Ma saison : Trail du Lac dans 25 jours, … Trail des Crêtes dans 1 015 jours. »'),
         egal({ pleine: true, touche: 0 }, { pleine: r.profilPleineLargeur, touche: r.profilToucheMenu }, nom + ', profil d\'un bord à l\'autre, il touche le menu'),
-        ...(tel ? [egal({ marque: false, onglets: 0, menuTel: true, ajout: false }, { marque: r.marque, onglets: r.onglets, menuTel: r.menuTel, ajout: r.ajoutEnTete }, nom + ', ni nom ni engrenage dans l\'en-tête ; « Menu ▾ » et l\'engrenage sous le profil ; aucune rangée d\'onglets')]
+        ...(tel ? [egal({ marque: false, onglets: 0, menuTel: true, ajout: false }, { marque: r.marque, onglets: r.onglets, menuTel: r.menuTel, ajout: r.ajoutEnTete }, nom + ', ni nom ni engrenage dans l\'en-tête ; le bouton du menu et l\'engrenage sous le profil ; aucune rangée d\'onglets')]
                 : [egal({ marqueVsTitre: 0, ajoutEnTete: false, ajoutAvantAujourdhui: true, menuTel: false }, { marqueVsTitre: r.marqueVsTitre, ajoutEnTete: r.ajoutEnTete, ajoutAvantAujourdhui: r.ajoutAvantAujourdhui, menuTel: r.menuTel }, nom + ', MyRunTools à la hauteur de « Cap sur » ; barre d\'ajout hors de l\'en-tête, en tête du contenu, sous le menu, avant Aujourd\'hui, alignée à droite')]),
         egal(false, r.debordement, nom + ', débordement horizontal'),
         egal([], erreurs, nom + ', erreurs JavaScript'));
@@ -58,7 +58,7 @@ module.exports = {
       pb.push(egal('Aujourd\'hui', (await lire(o.p)).jours[0], 'le 15 nov. : « Aujourd\'hui » au-dessus du Trail du Lac (heure inconnue : toute la journée)'));
       await o.ctx.close();
     }
-    // Départ connu (9 h) : « Demain » la veille au soir, « Course courue » une fois parti, comme la carte.
+    // Départ connu (9 h) : « Demain » la veille au soir, « Aujourd'hui » tout le jour même, départ donné ou non (audit n° 2, lot 3).
     {
       const neuf = JSON.parse(JSON.stringify(db0));
       neuf.courses.find(c => c.course === 'Trail du Lac').heure = '09:00:00';
@@ -68,7 +68,7 @@ module.exports = {
         vu.push((await lire(o.p)).jours[0]);
         await o.ctx.close();
       }
-      pb.push(egal(['Demain', 'Aujourd\'hui', 'Course courue'], vu, 'départ à 9 h : « Demain » la veille à 20 h, « Aujourd\'hui » à 8 h, « Course courue » à 9 h 30'));
+      pb.push(egal(['Demain', 'Aujourd\'hui', 'Aujourd\'hui'], vu, 'départ à 9 h : « Demain » la veille à 20 h, « Aujourd\'hui » à 8 h et encore à 9 h 30 : on court'));
     }
     // Sans D+ : la distance seule, pas d'indicateur D+ sur téléphone ; date connue au jour près (30 août 2029), départ à 5 h : « 1 044 j » (jusqu'à l'heure de départ, comme les cartes).
     const sansDplus = JSON.parse(JSON.stringify(db0));
@@ -91,7 +91,7 @@ module.exports = {
     // Le grand en-tête sur la page de démarrage (par défaut l'Accueil) ; ailleurs une barre fine : « Cap sur … » (vers l'Accueil) et l'engrenage.
     for (const [page, entete] of [['index.html', true], ['objectif.html', false], ['palmares.html', false], ['calendrier.html', false], ['profil.html#reglages', false], ['course.html?id=00000000-0000-0000-0001-000000000020', false]]) {
       const o = await ouvrir(nav, page, 390, db0);
-      // Téléphone : la barre fine se fond dans la barre du menu (« Menu ▾ », « Cap sur … », l'engrenage) ; l'engrenage n'est plus dans l'en-tête.
+      // Téléphone : la barre fine se fond dans la barre du menu (le nom de la page, « Cap sur … », la pastille) ; l'engrenage n'est plus dans l'en-tête.
       pb.push(egal({ entete, barre: entete ? null : 'Cap sur Trail des Crêtes', engrenage: true, actif: page === 'profil.html#reglages', dansLeMenu: true }, await o.p.evaluate(() => {
         const vu = e => !!e && !!e.offsetParent, g = [...document.querySelectorAll('.mrt-gear')].find(vu), b = [...document.querySelectorAll('.mrt-barre-cap')].find(vu);
         return { entete: !!document.querySelector('.mrt-header'), barre: b ? b.textContent : null, engrenage: !!g && g.getAttribute('href').endsWith('profil.html') && g.classList.contains('mrt-moi'),
@@ -99,6 +99,31 @@ module.exports = {
       }), page.replace(/\?.*/, '') + ' : en-tête, barre fine et engrenage, dans la barre du menu sur téléphone'));
       await o.ctx.close();
     }
+    return pb;
+  },
+
+  // La page dit son nom (design, § 1 ; audit n° 2, C01) : sur téléphone, le bouton du menu porte le nom de la page ouverte, en entier, sur une ligne ;
+  // « Cap sur … » se coupe à sa place ; compte neuf compris.
+  async nomPage(nav, db0) {
+    const pb = [], long = JSON.parse(JSON.stringify(db0));
+    long.preferences[0].modules = ['Préparation', 'Nutrition', 'Stats'];
+    const cap = long.courses.find(c => c.course === 'Trail des Crêtes'); cap.course = 'Grand Trail des Crêtes et des Volcans d\'Auvergne'; cap.parcours = null;
+    const neuf = JSON.parse(JSON.stringify(db0)); neuf.courses = [];
+    const lire = q => q.evaluate(() => {
+      const b = document.querySelector('.mrt-nav-menu'), c = document.querySelector('.mrt-nav-tel .mrt-barre-cap'), g = document.querySelector('.mrt-nav-tel .mrt-gear').getBoundingClientRect(), r = b.getBoundingClientRect();
+      return { nom: b.textContent.trim(), lu: b.getAttribute('aria-label'), chevron: b.querySelectorAll('.mrt-ico-bas').length, icones: b.querySelectorAll('svg').length, coupe: b.scrollWidth > b.clientWidth + 1 || r.height > 40,
+        cap: !c || (c.getBoundingClientRect().width > 90 && c.getBoundingClientRect().left >= r.right && c.getBoundingClientRect().right <= g.left), deborde: document.documentElement.scrollWidth > innerWidth };
+    });
+    const PAGES = [['index.html', 'En un coup d\'œil'], ['objectif.html', 'Ma saison'], ['course.html?id=00000000-0000-0000-0001-000000000020', 'Ma saison'], ['calendrier.html', 'Mon calendrier'], ['preparation.html', 'Mon plan'], ['nutrition.html', 'Ma nutrition'],
+      ['palmares.html', 'Mon palmarès'], ['stats.html', 'Mes stats'], ['profil.html', 'Mon profil'], ['guide.html', 'Guide']];
+    for (const w of [390, 360]) for (const [page, nom] of PAGES) {
+      const o = await ouvrir(nav, page, w, long, {}, PARIS);
+      pb.push(egal({ nom, lu: nom + ', ouvrir le menu', chevron: 0, icones: 1, coupe: false, cap: true, deborde: false }, await lire(o.p), page.replace(/\?.*/, '') + ' à ' + w + ' px : le bouton du menu dit « ' + nom + ' »'));
+      await o.ctx.close();
+    }
+    const o = await ouvrir(nav, 'objectif.html', 390, neuf, {}, PARIS);
+    pb.push(egal(['Ma saison', true], [(await lire(o.p)).nom, /^Bienvenue/.test(await o.p.textContent('.mrt-nav-tel .mrt-barre-cap'))], 'compte neuf : « Ma saison », puis « Bienvenue »'));
+    await o.ctx.close();
     return pb;
   },
 
@@ -248,9 +273,9 @@ module.exports = {
     pb.push(egal([['activite'], 'Aujourd\'hui · mar. 20 oct.'], [await p.evaluate(() => [...document.querySelectorAll('.ac-barre [data-rapide]')].map(b => b.dataset.rapide)),
       (await p.textContent('.ac-titre-t')).replace(/[\u00a0\u202f]/g, ' ')], 'barre d\'ajout : sans Nutrition, « Ajouter une séance » seul ; date du jour dans le titre'));
     pb.push(egal([], await p.evaluate(() => [...document.querySelectorAll('.ac-barre .is-principal')].map(b => b.dataset.rapide)), 'Premiers pas là (profil incomplet) : les boutons de la barre en secondaire'));
-    pb.push(egal(['Dernière course Ajouter des modules', 'profil.html#bloc-modules', 'Mon calendrier', 0], [(await p.innerText('.ac-liens')).replace(/\s+/g, ' ').trim(), await p.getAttribute('.ac-plus-modules', 'href'),
+    pb.push(egal(['Ajouter des modules', 'profil.html#bloc-modules', 'Mon calendrier', 0], [(await p.innerText('.ac-liens')).replace(/\s+/g, ' ').trim(), await p.getAttribute('.ac-plus-modules', 'href'),
       (await p.textContent('.ac-aujourdhui .ac-titre a')).trim(), await p.locator('[data-bloc="dicila"], [data-bloc="decouvrir"]').count()],
-      'bas de page : « Dernière course › » puis « Ajouter des modules › » (section Menu des Préférences) ; « Mon calendrier › » dans le titre d\'Aujourd\'hui ; ni D\'ici là ni « Pour aller plus loin »'));
+      'bas de page : « Ajouter des modules › » seul (section Menu des Préférences) ; « Mon calendrier › » dans le titre d\'Aujourd\'hui ; ni D\'ici là ni « Pour aller plus loin »'));
     pb.push(egal(['Prochaine course', true, 'Trail du Lac · Le Tour du Lac', 'Mont-Clair · Trail court', ['Date dim. 15 nov. · 9 h', 'Distance 24 km · 650 m D+', 'Objectif 02:45:00'], '02:45:00', 'Space Mono', 0],
       await p.evaluate(() => { const t = e => e.textContent.replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim(), q = s => document.querySelector(s);
         return [t(q('.ac-course .ac-titre')), !!q('.ac-course .ac-titre > .mrt-ico'), t(q('.ac-course-nom')), t(q('.ac-course-l2')),
@@ -273,7 +298,7 @@ module.exports = {
     await ctx.close();
     ({ p, ctx } = await ouvrir(nav, 'index.html', 390, choix, {}, PARIS));
     pb.push(egal(['aujourdhui', 'prochaine', 'nutrition'], await blocs(p), 'blocs dans l\'ordre proposé, l\'ancien choix enregistré ignoré (téléphone : une colonne)'));
-    pb.push(egal([1, false], [await p.locator('.ac-liens a:not(.ac-plus-modules)').count(), await p.isVisible('.ac-plus-modules')], 'Dernière course : un lien en bas ; téléphone : « Ajouter des modules » est dans le menu, pas en bas de page'));
+    pb.push(egal([0, false], [await p.locator('.ac-liens a:not(.ac-plus-modules)').count(), await p.isVisible('.ac-plus-modules')], 'pas de lien « Dernière course › » en bas de page (Mon palmarès le montre) ; téléphone : « Ajouter des modules » est dans le menu, pas en bas de page'));
     pb.push(egal(['fixed', true], await p.evaluate(() => { const b = document.querySelector('.ac-barre').getBoundingClientRect(); return [getComputedStyle(document.querySelector('.ac-barre')).position, Math.abs(b.bottom - innerHeight) < 2]; }),
       'téléphone : la barre d\'ajout est collée en bas de l\'écran'));
     await ctx.close();
@@ -316,32 +341,49 @@ module.exports = {
     pb.push(egal([{ statut: 'a_surveiller', groupe_options: null }, { inscrit: true, statut: 'confirmee', groupe_options: null }], ins.ecritures.filter(e => e.table === 'courses').map(e => e.corps),
       'Ultra du Plateau (option d\'un groupe) cochée : les autres options passent Repérée, elle Confirmée et inscrite'));
     await ctx.close();
-    // Jour J : de la veille à 12 h (Trail du Lac, 15 nov.) ; la page de la course s'ouvre d'office une fois par jour.
-    ({ p, ctx } = await ouvrir(nav, 'index.html', 390, db, {}, { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-14T11:59:00+01:00') }));
-    pb.push(egal([0, 0], [await p.locator('.ac-jourj').count(), await p.locator('.mc-voile').count()], 'Jour J : rien la veille à 11 h 59'));
+    // Jour J (audit n° 2, C14) : une course s'annonce une seule fois, « Demain » la veille, « Jour J » le jour même ; sa page s'ouvre d'office
+    // une fois par jour, de la veille à 12 h au jour de la course (Trail du Lac, 15 nov. à 9 h).
+    const annonce = q => q.evaluate(() => { const t = e => e.textContent.replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim(), a = document.querySelector('.ac-aujourdhui');
+      return [[...a.querySelectorAll('.ac-jourj')].map(t).join('|'), t(a.querySelector('.ac-demain-v') || document.createElement('i')), (a.textContent.match(/Trail du Lac/g) || []).length, t(document.querySelector('.ac-course .ac-titre'))]; });
+    const NOM = 'Trail du Lac · Le Tour du Lac', le = t => ({ fuseau: 'Europe/Paris', maintenant: new Date('2026-11-' + t + ':00+01:00') });
+    ({ p, ctx } = await ouvrir(nav, 'index.html', 390, db, {}, le('14T11:59')));
+    pb.push(egal([['', NOM, 1, 'Ta course approche'], 0], [await annonce(p), await p.locator('.mc-voile').count()], 'la veille à 11 h 59 : la course dans « Demain », une seule fois ; sa page ne s\'ouvre pas'));
     await ctx.close();
-    ({ p, ctx } = await ouvrir(nav, 'index.html', 390, db, {}, { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-14T12:00:00+01:00') }));
+    ({ p, ctx } = await ouvrir(nav, 'index.html', 390, db, {}, le('14T12:00')));
     await p.waitForSelector('.mc-voile .pc-titre');
     const vuJ = await p.evaluate(() => localStorage.getItem('mrt-jourj'));
-    pb.push(egal([true, id(1) + '|2026-11-14'], [/Trail du Lac/.test(await p.textContent('.mc-voile .pc-titre')), vuJ], 'Jour J, la veille à 12 h : la page de la course s\'ouvre d\'office, retenue sur l\'appareil'));
-    pb.push(egal(0, await p.locator('.mc-panneau details.pc-cellule[open]').count(), 'Jour J : la page ouverte d\'office a toutes ses zones repliées, comme à chaque arrivée'));
+    pb.push(egal([true, id(1) + '|2026-11-14'], [/Trail du Lac/.test(await p.textContent('.mc-voile .pc-titre')), vuJ], 'la veille à 12 h : la page de la course s\'ouvre d\'office, retenue sur l\'appareil'));
+    pb.push(egal(0, await p.locator('.mc-panneau details.pc-cellule[open]').count(), 'la page ouverte d\'office a toutes ses zones repliées, comme à chaque arrivée'));
     await p.click('.mc-voile [data-ob="fermer"]'); await p.waitForSelector('.mc-voile', { state: 'detached' });
-    pb.push(egal('JOUR J Trail du Lac · Le Tour du Lac', (await p.innerText('.ac-jourj')).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^Jour J/i, 'JOUR J'), 'la croix ramène à la page ; la ligne « Jour J » en tête d\'Aujourd\'hui'));
+    pb.push(egal(['', NOM, 1, 'Ta course approche'], await annonce(p), 'la croix ramène à la page ; la veille après 12 h : toujours « Demain » seul, pas de ligne « Jour J »'));
+    await p.click('.ac-demain-course'); await p.waitForSelector('.mc-voile .pc-titre');
+    pb.push(egal(1, await p.locator('.mc-voile').count(), 'la course de « Demain » rouvre sa page'));
+    await ctx.close();
+    ({ p, ctx } = await ouvrir(nav, 'index.html', 390, db, { 'mrt-jourj': vuJ }, le('14T15:00')));
+    await p.waitForTimeout(300);
+    pb.push(egal(0, await p.locator('.mc-voile').count(), 'second passage le même jour : pas d\'ouverture d\'office'));
+    await ctx.close();
+    // Le jour même, avec un nom long : une seule ligne « Jour J », son libellé jamais coupé ; la carte « C'est aujourd'hui », même sans stratégie.
+    const nomLong = JSON.parse(JSON.stringify(db)); nomLong.courses.find(c => c.id === id(1)).course = 'Trail du Lac et des Hauts Plateaux du Mont-Clair';
+    for (const w of [390, 360]) {
+      ({ p, ctx } = await ouvrir(nav, 'index.html', w, nomLong, { 'mrt-jourj': id(1) + '|2026-11-15' }, le('15T08:00')));
+      pb.push(egal([['Jour JTrail du Lac et des Hauts Plateaux du Mont-Clair · Le Tour du Lac', 'Rien de prévu', 1, 'C\'est aujourd\'hui'], 1, false], [await annonce(p),
+        await p.evaluate(() => { const e = document.querySelector('.ac-jourj .ac-jour-type'); return Math.round(e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight)); }), await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)],
+        'jour J à ' + w + ' px : la course une seule fois, « Jour J » sur une ligne, « C\'est aujourd\'hui »'));
+      await ctx.close();
+    }
+    ({ p, ctx } = await ouvrir(nav, 'index.html', 390, db, { 'mrt-jourj': id(1) + '|2026-11-15' }, le('15T08:00')));
     await p.click('.ac-jourj a'); await p.waitForSelector('.mc-voile .pc-titre');
     pb.push(egal(1, await p.locator('.mc-voile').count(), 'la ligne « Jour J » rouvre la course'));
     await ctx.close();
-    ({ p, ctx } = await ouvrir(nav, 'index.html', 390, db, { 'mrt-jourj': vuJ }, { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-14T15:00:00+01:00') }));
-    await p.waitForTimeout(300);
-    pb.push(egal([0, 1], [await p.locator('.mc-voile').count(), await p.locator('.ac-jourj').count()], 'second passage le même jour : pas d\'ouverture d\'office, la ligne reste'));
-    await ctx.close();
-    ({ p, ctx } = await ouvrir(nav, 'index.html', 390, db, {}, { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-16T09:00:00+01:00') }));
+    ({ p, ctx } = await ouvrir(nav, 'index.html', 390, db, {}, le('16T09:00')));
     pb.push(egal(0, await p.locator('.ac-jourj').count(), 'le lendemain de la course : plus de ligne Jour J'));
     await ctx.close();
-    // Course avec un résumé de stratégie : pas d'ouverture d'office (le mode course est dans la carte), la ligne « Jour J » reste.
+    // Course avec un résumé de stratégie : pas d'ouverture d'office (le mode course est dans la carte), la ligne de la course reste.
     const avecResume = JSON.parse(JSON.stringify(db)); avecResume.courses.find(c => c.id === id(1)).strategie_course = { source: 'x', passages: [{ km: 6, nom: 'Ravito 1', temps: '0:42' }], eau_ml_h: null, glucides: '', consigne: '' };
-    ({ p, ctx } = await ouvrir(nav, 'index.html', 390, avecResume, {}, { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-14T12:00:00+01:00') }));
-    await p.waitForSelector('.ac-jourj'); await p.waitForTimeout(300);
-    pb.push(egal([0, 1, null], [await p.locator('.mc-voile').count(), await p.locator('.ac-jourj').count(), await p.evaluate(() => localStorage.getItem('mrt-jourj'))], 'Jour J avec un résumé de stratégie : pas d\'ouverture d\'office, la ligne « Jour J » reste'));
+    ({ p, ctx } = await ouvrir(nav, 'index.html', 390, avecResume, {}, le('14T12:00')));
+    await p.waitForSelector('.ac-demain-course'); await p.waitForTimeout(300);
+    pb.push(egal([0, 1, null], [await p.locator('.mc-voile').count(), await p.locator('.ac-demain-course').count(), await p.evaluate(() => localStorage.getItem('mrt-jourj'))], 'avec un résumé de stratégie : pas d\'ouverture d\'office, la ligne de la course reste'));
     await ctx.close();
     // Course passée non saisie : à faire dans « Aujourd'hui » tant que le résultat n'est pas enregistré ; plus « Prochaine course ».
     const retard = JSON.parse(JSON.stringify(db)); retard.courses.find(c => c.id === id(1)).date = '2026-10-10';
@@ -394,7 +436,7 @@ module.exports = {
       await o.p.click('.mrt-nav-menu');
       pb.push(egal([['En un coup d\'œil *', 'Ma saison', 'Mon calendrier', 'Mon palmarès', 'Mon profil et réglages', 'Guide', 'Ajouter des modules', 'Se déconnecter'], 'true', 0], [await menuTel(o.p),
         await o.p.getAttribute('.mrt-nav-menu', 'aria-expanded'), await o.p.locator('.ac-decouvrir').count()],
-        'téléphone : « Menu ▾ » ouvre la liste (la page ouverte en Accent), sous un filet Mon profil et réglages, Guide, « Ajouter des modules », Se déconnecter ; plus de « Pour aller plus loin »'));
+        'téléphone : le bouton du menu ouvre la liste (la page ouverte en Accent), sous un filet Mon profil et réglages, Guide, « Ajouter des modules », Se déconnecter ; plus de « Pour aller plus loin »'));
       await o.p.mouse.click(200, 700);
       pb.push(egal([true, 'false'], [await o.p.locator('.mrt-nav-liste').isHidden(), await o.p.getAttribute('.mrt-nav-menu', 'aria-expanded')], 'un toucher à côté ferme la liste'));
       await o.p.click('.mrt-nav-menu');

@@ -45,6 +45,8 @@ module.exports = {
         egal([place, fil], [await texte(p, '.ps-place'), await texte(p, '.ps-fil')], cas + 'place dans la préparation et fil du plan'),
         // Quelle que soit la phrase : l'affûtage n'est annoncé que pendant l'affûtage, « en côtes » que pour un trail, une durée en hh:mm:ss, pas de double point.
         egal([/^(Place à|C'est aujourd'hui)/.test(fil), false, false], [phase === 'ph-affutage', nom !== 'trail' && nom !== 'suivi' && /côtes/.test(tout), /\.\.|\bundefined\b|\bNaN\b|\d h \d\d (en|la|\()|\d min\b/.test(tout)], cas + 'affûtage annoncé à temps, côtes, formats'),
+        // Le jour de la course, départ passé : la phrase dit déjà l'heure, pas de compteur à côté du titre.
+        egal(auj !== '2027-03-07', await p.isVisible('.ps-objectif .ob-cpt'), cas + 'compteur à côté du titre'),
         egal([], erreurs, cas + 'erreurs JavaScript')];
       await ctx.close();
       return r;

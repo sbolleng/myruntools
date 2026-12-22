@@ -25,6 +25,7 @@
 .ob-cpt-case { display: inline-flex; align-items: baseline; gap: 0.15rem; padding: 0 0.4rem; line-height: 1.5; text-transform: none; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; }
 .ob-cpt-case b { font-weight: 400; color: var(--accent); font-variant-numeric: tabular-nums; }
 .ob-cpt.is-fini { color: var(--muted); }
+.pc-fiche .ob-cpt.is-fini { font: inherit; letter-spacing: normal; text-transform: none; color: var(--text); } /* « Donné à 8 h 30 » : une valeur, comme la date au-dessus */
 
 /* Dossard : un point, puis l'état ; point plein en Accent (inscrit), anneau en Accent (ouvre bientôt), Alerte (inscription ouverte). */
 .ob-ins { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 0.45rem; color: var(--muted); text-decoration: none; }

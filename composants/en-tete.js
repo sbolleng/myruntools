@@ -125,6 +125,8 @@
     oeil: icone('M1.5 8C3 5 5.3 3.5 8 3.5S13 5 14.5 8C13 11 10.7 12.5 8 12.5S3 11 1.5 8zM8 6.3a1.7 1.7 0 1 1 0 3.4a1.7 1.7 0 1 1 0-3.4z'),
     oeilBarre: icone('M1.5 8C3 5 5.3 3.5 8 3.5S13 5 14.5 8C13 11 10.7 12.5 8 12.5S3 11 1.5 8zM3 13.5L13 2.5'),
     haut: icone('M8 12.5V3.5M4.5 7L8 3.5 11.5 7'),
+    // Trois traits égaux : le menu du site sur téléphone, seul bouton Menu sans chevron (design, § 8 et 11).
+    menu: icone('M2.5 4.5h11M2.5 8h11M2.5 11.5h11'),
     // Chevron d'un bouton Menu (design, § 11) : vers le bas, il tourne quand le menu est ouvert (classe mrt-ico-bas, en-tete.css).
     chevronBas: icone('M4 6l4 4 4-4').replace('class="mrt-ico"', 'class="mrt-ico mrt-ico-bas"'),
     // Deux flèches en cercle : refaire avec l'IA (stratégie d'une course).
@@ -238,12 +240,11 @@
     const trait = a => 'M' + a.map(P).join(' L');
     const at = (x, y) => 'left:' + (x * 100).toFixed(2) + '%;bottom:' + (y * 100).toFixed(2) + '%';
     // Jours : comme les cartes de Ma saison, des jours entiers jusqu'à l'heure de départ (minuit si elle est inconnue) : « 26 j ».
-    // Dans les dernières 24 heures : « Demain » la veille ; « Aujourd'hui » le jour même, jusqu'au départ (toute la journée si l'heure est inconnue) ;
-    // puis « Course courue ». Date courte : sans l'année dans les douze mois.
+    // Dans les dernières 24 heures : « Demain » la veille ; « Aujourd'hui » tout le jour même, départ donné ou non (on court encore).
+    // Date courte : sans l'année dans les douze mois.
     const avantDepart = c => parseDate(c.date, c.heure) - maintenant;
-    const etat = c => { const ms = avantDepart(c), n = Math.floor(ms / DAY);
-      return n >= 1 ? n : c.j > auj ? 'demain' : ms > 0 || !c.heure ? 'aujourdhui' : 'courue'; };
-    const MOTS = { demain: 'Demain', aujourdhui: 'Aujourd\'hui', courue: 'Course courue' };
+    const etat = c => { const n = Math.floor(avantDepart(c) / DAY); return n >= 1 ? n : c.j > auj ? 'demain' : 'aujourdhui'; };
+    const MOTS = { demain: 'Demain', aujourdhui: 'Aujourd\'hui' };
     const jours = c => { const e = etat(c); return typeof e === 'number' ? nf.format(e) + '\u00a0j' : MOTS[e]; };
     const quand = c => (c.approx ? window.mrtFormat.date(c.date.slice(0, 7)) : window.mrtFormat.date(c.date, { annee: c.j - auj <= 365 ? false : undefined }));
     const aVenir = pics.filter(c => c.j >= auj), prochaine = aVenir[0];
@@ -265,7 +266,7 @@
     h += '<span class="mrt-pf-avatar" style="' + at(xa, f(xa)) + '">' + COUREUR + '</span>';
     // Lecteurs d'écran : une phrase ; tout le profil ouvre Ma saison.
     const dire = c => { const e = etat(c);
-      return esc(c.nom) + (typeof e === 'number' ? ' dans ' + nf.format(e) + ' jour' + (e > 1 ? 's' : '') : e === 'courue' ? ' courue' : e === 'demain' ? ' demain' : ' aujourd\'hui'); };
+      return esc(c.nom) + (typeof e === 'number' ? ' dans ' + nf.format(e) + ' jour' + (e > 1 ? 's' : '') : e === 'demain' ? ' demain' : ' aujourd\'hui'); };
     return '<a class="mrt-profil" href="' + lien('objectif.html') + '" aria-label="Ma saison : ' + aVenir.map(dire).join(', ') + '.">' + h + '</a>';
   }
   // Noms du profil : de gauche à droite, un nom qui chevauche un nom déjà gardé se masque ; ceux de la prochaine course et du cap passent d'abord.
@@ -283,7 +284,7 @@
     });
   }
 
-  // ===== Menu du téléphone : « Menu ▾ » ouvre la liste ; un toucher ailleurs (ou Échap) la ferme =====
+  // ===== Menu du téléphone : le bouton au nom de la page (« ☰ Mon plan ») ouvre la liste ; un toucher ailleurs (ou Échap) la ferme =====
   function menuTelephone(nav) {
     const btn = nav.querySelector('.mrt-nav-menu'), liste = nav.querySelector('.mrt-nav-liste');
     if (!btn || !liste) return;
@@ -368,16 +369,19 @@
       const ici = (window.mrtModules || []).find(m => m.page === cfg.courant);
       if (ici) modules = modules.concat([ici]);
     }
+    // Nom de la page ouverte, sur le bouton du menu (téléphone) : celui de son onglet ; Mon profil et le Guide, sans onglet, ont le leur.
+    const ouverte = (window.mrtModules || []).concat(modules).find(m => m.page && m.page === cfg.courant);
+    const nomPage = ouverte ? ouverte.libelle || ouverte.nom : { 'profil.html': 'Mon profil', 'guide.html': 'Guide' }[cfg.courant] || 'Menu';
     nav.innerHTML = '<div class="mrt-nav-inner">' + modules.map(m => {
       const titre = m.picto ? ' aria-label="' + esc(m.nom) + '" title="' + esc(m.nom) + '"' : '';
       if (!m.page) return '<span class="mrt-tab is-soon" title="Bientôt">' + nomOnglet(m) + '</span>';
       const on = m.page === cfg.courant;
       return '<a class="mrt-tab' + (on ? ' is-on' : '') + '" href="' + lien(m.page) + '"' + titre + (on ? ' aria-current="page"' : '') + '>' + nomOnglet(m) + '</a>';
     }).join('') + '</div>' +
-      // Téléphone (spécification générale, § 5) : « Menu ▾ » à gauche, l'engrenage à droite ; sur les pages sans en-tête,
+      // Téléphone (spécification générale, § 5) : à gauche le bouton du menu, qui porte le nom de la page (« ☰ Mon plan »), la pastille à droite ; sur les pages sans en-tête,
       // « Cap sur … » entre les deux (la barre fine ne fait qu'une avec elle). La liste : une ligne par module, le nom complet ;
       // sous un filet (audit, lot 4c) : Mon profil et réglages, Guide, « Ajouter des modules » quand un module à cocher manque au menu, Se déconnecter.
-      '<div class="mrt-nav-tel"><button type="button" class="mrt-btn mrt-nav-menu" aria-expanded="false" aria-controls="mrt-menu-site">Menu' + window.mrtIcone.chevronBas + '</button>' +
+      '<div class="mrt-nav-tel"><button type="button" class="mrt-btn mrt-nav-menu" aria-expanded="false" aria-controls="mrt-menu-site" aria-label="' + esc(nomPage) + ', ouvrir le menu">' + window.mrtIcone.menu + esc(nomPage) + '</button>' +
       (cfg.sansEnTete ? '<a class="mrt-barre-cap" href="' + lien(cfg.accueil || 'index.html') + '">' +
         (!o.nom && cfg.bienvenue != null ? 'Bienvenue' + (cfg.bienvenue ? ', <b>' + esc(cfg.bienvenue) + '</b>' : '') : 'Cap sur <b>' + esc(o.nom || dash) + '</b>') + '</a>' : '') +
       engrenage +

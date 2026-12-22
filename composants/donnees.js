@@ -23,19 +23,18 @@
   const PLAN = new Set(['option', 'confirmee']); // statuts de la page Objectif
   window.mrtModules = MODULES;
   // Blocs de la page En un coup d'œil, dans l'ordre par défaut ; bientot : pas encore construit (jamais affiché sur la page,
-  // annoncé dans les Préférences) ; masque : décoché par défaut.
+  // annoncé dans les Préférences).
   // Ordre proposé (spécification générale, § 5 bis, 12 déc. 2026) : Prochaine course, Nutrition (Aujourd'hui, Demain compris, est toujours
-  // en tête, hors liste) ; Dernière course masquée par défaut : un simple lien en bas de page. D'ici là retiré (les courses jusqu'au cap
+  // en tête, hors liste). D'ici là retiré (les courses jusqu'au cap
   // sont sur le profil de la saison) ; Demain n'a plus son bloc (12 déc. 2026) : un identifiant « demain » encore enregistré est ignoré.
   window.mrtBlocsAccueil = [
     { id: 'prochaine', nom: 'Prochaine course' },
     { id: 'nutrition', nom: 'Nutrition', module: 'Nutrition' }, // affiché seulement si le module Nutrition est dans le menu
-    { id: 'derniere', nom: 'Dernière course', masque: true },
     { id: 'pensebete', nom: 'Pense-bête', bientot: true }
   ];
-  // Blocs affichés (audit, lot 5b : plus de choix des blocs) : l'ordre proposé, sans les blocs masqués ni « bientôt » ;
+  // Blocs affichés (audit, lot 5b : plus de choix des blocs) : l'ordre proposé, sans les blocs « bientôt » ;
   // Nutrition seulement si le module est activé. Un choix encore enregistré (preferences.accueil_blocs) est ignoré.
-  window.mrtBlocsAffiches = prefs => window.mrtBlocsAccueil.filter(b => !b.masque && !b.bientot && (!b.module || modulesAffiches(prefs).some(m => m.nom === b.module)));
+  window.mrtBlocsAffiches = prefs => window.mrtBlocsAccueil.filter(b => !b.bientot && (!b.module || modulesAffiches(prefs).some(m => m.nom === b.module)));
   // Modules du menu (audit, lot 5b) : l'ordre du catalogue, toujours ; le socle (sans « defaut: false ») est toujours là,
   // les options (Mon plan, Ma nutrition, Mes stats) seulement si elles sont activées (leur clé dans preferences.modules).
   // L'ordre enregistré et les modules du socle retirés d'un ancien menu ne comptent plus.

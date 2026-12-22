@@ -1,6 +1,6 @@
 # Préférences · spécification fonctionnelle
 
-Version 1.22 · 19 décembre 2026 · [Retour au sommaire](README.md) · Audit, lot 5b : rubriques repliables en trois groupes ; Menu et En un coup d'œil remplacés par Modules (options à activer).
+Version 1.23 · 22 décembre 2026 · [Retour au sommaire](README.md) · En un coup d'œil : plus de lien « Dernière course › ».
 
 ## 1. Objet
 
@@ -54,7 +54,7 @@ Ton des textes (1)
 
 - Les options à activer, chacune avec la case commune, son nom et sa phrase : **Mon plan**, **Ma nutrition**, **Mes stats**. Une option cochée entre au menu, à sa place dans l'ordre du catalogue (spécification générale, § 7) ; décochée, elle en sort.
 - Sous la liste : « Toujours au menu : En un coup d'œil, Ma saison, Mon calendrier, Mon palmarès. » Le socle ne se décoche pas et l'ordre du menu ne se choisit pas (audit, lot 5b) : En un coup d'œil est toujours la page de démarrage. Un menu enregistré avant (ordre, modules du socle retirés) ne compte plus.
-- **En un coup d'œil** n'a plus de réglage : ses blocs suivent l'ordre proposé (Aujourd'hui, Prochaine course, Nutrition si Ma nutrition est activée, puis le lien Dernière course).
+- **En un coup d'œil** n'a plus de réglage : ses blocs suivent l'ordre proposé (Aujourd'hui, Prochaine course, Nutrition si Ma nutrition est activée).
 - « Revoir la découverte » (bouton à contour, sous la liste), une fois le bloc Découvrir MyRunTools rangé par « J'ai compris » : il revient sur En un coup d'œil.
 - Valeur de la ligne : les options activées (« Mon plan · Ma nutrition »), ou « Aucun ». « Ajouter des modules » (menu du téléphone, bas d'En un coup d'œil) ouvre cette rubrique, dépliée.
 

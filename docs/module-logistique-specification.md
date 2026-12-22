@@ -1,6 +1,6 @@
 # Logistique d'une course · spécification fonctionnelle
 
-Version 0.16 · 22 décembre 2026 · [Retour au sommaire](README.md) · Dans la fiche, « Notes complémentaires » a son titre et son filet, comme sur la page.
+Version 0.17 · 22 décembre 2026 · [Retour au sommaire](README.md) · En un coup d'œil : « Ta course approche » jusqu'à la veille, « C'est aujourd'hui » le jour de la course.
 
 ## 1. Rôle
 
@@ -105,7 +105,7 @@ Carte dépliée (crayon) :
 
 ### 3.3 En un coup d'œil : « Ta course approche »
 
-De J-5 au jour de la course, le bloc « Prochaine course » s'intitule **Ta course approche** et ajoute sous la carte de la course : le logement confirmé (nom, arrivée), le premier transport confirmé (mode, jour et heure, lieu de départ), la jauge du matos (« Matos : x / n pris ») et « Jour J ». Rien de saisi : rien n'est ajouté. Jamais sur un espace partagé.
+De J-5 à la veille, le bloc « Prochaine course » s'intitule **Ta course approche** (« C'est aujourd'hui » le jour même) et, jusqu'au jour de la course compris, ajoute sous la carte de la course : le logement confirmé (nom, arrivée), le premier transport confirmé (mode, jour et heure, lieu de départ), la jauge du matos (« Matos : x / n pris ») et « Jour J ». Rien de saisi : rien n'est ajouté. Jamais sur un espace partagé.
 
 ### 3.4 Mon matériel (dans Mon profil)
 

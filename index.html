@@ -102,8 +102,8 @@
     // La page d'une course s'ouvre en modale, par-dessus En un coup d'œil.
     mrtModaleCourse(page, { courses: () => courses, surMaj: liste => { courses = liste; renderAccueil(el, courses, page.preferences(), nutrition); } });
     // Jour J (spécification générale, § 5 ter) : de la veille à 12 h au jour de la course, la page de la course s'ouvre d'office,
-    // une fois par jour (retenu sur l'appareil) ; la ligne « Jour J » d'Aujourd'hui la rouvre. Jamais sur un site partagé.
-    // Pas d'ouverture d'office quand la course a un résumé de stratégie : le mode course est dans la carte « C'est aujourd'hui » (la ligne « Jour J » reste).
+    // une fois par jour (retenu sur l'appareil) ; la ligne « Demain » la veille, « Jour J » le jour même, la rouvre. Jamais sur un site partagé.
+    // Pas d'ouverture d'office quand la course a un résumé de stratégie : le mode course est dans la carte « C'est aujourd'hui » (les lignes restent).
     const j = !page.lectureSeule && mrtJourJ(courses), avecResume = j && window.mrtModeCourse && mrtModeCourse.avecResume(j);
     if (j && !avecResume) {
       const d = new Date(), cle = j.id + '|' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
