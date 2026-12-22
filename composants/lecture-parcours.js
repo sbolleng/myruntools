@@ -1,9 +1,10 @@
 // ===== Lecture du parcours d'une course (Objectif, § 3.4) =====
-// Dans Parcours, sous la carte et le profil : le tableau des ravitaillements (n° 78 à 85). Toucher une ligne met son tronçon en valeur sur la
-// carte et le profil (mrtTrace.dessiner, montrer). Tout est calculé sur l'appareil, d'après le tracé, les km saisis, la stratégie et l'objectif.
+// Dans Parcours, sous la carte et le profil : les points clés, puis le tableau des ravitaillements (n° 78 à 85). Toucher une ligne met son tronçon
+// en valeur sur la carte et le profil (mrtTrace.dessiner, montrer). Tout est calculé sur l'appareil, d'après le tracé, les km saisis, la stratégie et l'objectif.
 //   mrtLectureParcours.html(c)               le bloc, avant la lecture du tracé (distances seules), ou '' s'il n'a rien à montrer
 //   mrtLectureParcours.remplir(el, c, { trace, montrer, saisir })   le bloc complet, une fois le tracé lu ; saisir() ouvre la fiche sur les
 //                                            ravitaillements (absent en lecture seule)
+//   mrtLectureParcours.pointsCles(c, trace)  les points clés, sans mise en page
 //   mrtLectureParcours.lignes(c, trace)      les lignes du tableau, sans mise en page (banc d'essai)
 // Style : composants/lecture-parcours.css.
 (function () {
@@ -67,6 +68,45 @@
 
   const signe = (s, m) => (m ? s : '') + F.nombre(m) + ' m';
 
+  // Ce qui se touche : une ligne et son tronçon, du km a au km b.
+  const TITRE = ' title="Montrer ce tronçon sur la carte et le profil"';
+  const touchable = (a, b) => ' role="button" tabindex="0" aria-pressed="false" data-lp-de="' + a + '" data-lp-a="' + b + '"' + TITRE;
+
+  // Points clés (n° 83) : montée majeure (le plus de D+ d'un trait, 100 m au moins : les montées envoyées à l'IA, strategie.js), les 500 m les plus
+  // raides (10 % au moins), la plus longue portion sans ravitaillement (en km-effort), la dernière montée. Rien sur un parcours sans relief.
+  function pointsCles(c, t) {
+    const T = window.mrtTrace, S = window.mrtStrategie, tr = t && S && S.troncons(t.points);
+    if (!tr) return [];
+    const montees = tr.montees_descentes.filter(x => x.sens === 'montée'), l = [], dixieme = k => Math.round(k * 10) / 10;
+    // Une montée commence où le sol monte vraiment et finit en haut : les replats du bas et du haut (2 % du dénivelé, 3 m au moins) sont ôtés.
+    const montee = (cle, nom, x) => {
+      const n = Math.round((x.au_km - x.du_km) * 100), alts = Array.from({ length: n + 1 }, (_, i) => T.pente(t, x.du_km + i / 100).alt);
+      const bas = Math.min(...alts), haut = Math.max(...alts), marge = Math.max(3, (haut - bas) * 0.02);
+      const b = alts.findIndex(v => v >= haut - marge);
+      let a = b;
+      while (a > 0 && alts[a] > bas + marge) a--;
+      const de = dixieme(x.du_km + a / 100), fin = Math.min(dixieme(x.du_km + b / 100), t.km);
+      l.push({ cle, nom, de, a: fin, valeur: signe('+', x.denivele_m), detail: Math.round((alts[b] - alts[a]) / Math.max(1, (b - a) * 10) * 100) + ' % sur ' + km1(fin - de) + ' km' });
+    };
+    const majeure = montees.reduce((m, x) => (!m || x.denivele_m > m.denivele_m ? x : m), null), derniere = montees[montees.length - 1];
+    if (majeure) montee('majeure', majeure === derniere && montees.length > 1 ? 'Montée majeure, la dernière' : 'Montée majeure', majeure);
+    const r = T.raide(t);
+    if (r && r.pente >= 10) l.push({ cle: 'raide', nom: 'Passage le plus raide', de: dixieme(r.de), a: dixieme(r.de) + 0.5, valeur: Math.round(r.pente) + ' %', detail: 'sur 500 m' });
+    if (!l.length) return [];
+    const x = lignes(c, t), poids = p => p.km - p.de + (p.dplus || 0) / 100;
+    if (x.length > 1 && x.every(p => p.trace)) {
+      const i = x.reduce((m, p, k) => (poids(p) > poids(x[m]) ? k : m), 0), p = x[i], avant = i ? x[i - 1].passage : { s: 0 };
+      l.push({ cle: 'ravitaillement', nom: 'Plus longue portion sans ravitaillement', de: p.de, a: p.fin, valeur: km1(p.km - p.de) + ' km', detail: p.passage && avant ? '≈ ' + F.duree(p.passage.s - avant.s) : '' });
+    }
+    if (derniere && derniere !== majeure) montee('derniere', 'Dernière montée', derniere);
+    return l;
+  }
+  function pointsHtml(c, t) {
+    const l = pointsCles(c, t);
+    return l.length ? '<div class="lp-bloc lp-points" style="--lp-c:1"><p class="pc-sous-titre">Points clés</p><ul class="lp-liste">' + l.map(x =>
+      '<li class="lp-ligne"' + touchable(x.de, x.a) + '><span class="lp-lieu">' + deux(x.nom, 'km ' + km1(x.de) + ' à ' + km1(x.a)) + '</span><span class="lp-n">' + deux(x.valeur, x.detail) + '</span></li>').join('') + '</ul></div>' : '';
+  }
+
   function tableau(c, t, actif) {
     const l = lignes(c, t);
     if (!l.length) return '';
@@ -74,7 +114,7 @@
     const colonnes = ' style="--lp-c:' + (1 + relief + temps) + '"';
     const corps = l.map(x => {
       const touche = actif && x.trace, p = x.passage, est = p && p.estime ? '≈ ' : '', h = p && heure(c, p.s);
-      return '<li class="lp-ligne"' + (touche ? ' role="button" tabindex="0" aria-pressed="false" data-lp-de="' + x.de + '" data-lp-a="' + x.fin + '" title="Montrer ce tronçon sur la carte et le profil"' : '') + '>' +
+      return '<li class="lp-ligne"' + (touche ? touchable(x.de, x.fin) : '') + '>' +
         '<span class="lp-lieu">' + deux(esc(x.nom)) + '</span>' +
         '<span class="lp-n">' + deux(km1(x.km), '+' + km1(x.km - x.de) + ' km') + '</span>' +
         (relief ? '<span class="lp-n">' + (x.dplus == null ? deux('—') : deux(signe('+', x.dplus), signe('−', x.dmoins))) + '</span>' : '') +
@@ -85,7 +125,6 @@
     const notes = [];
     if (strat) notes.push('Passages de ta stratégie' + (estime ? ' ; ≈ : estimés entre deux selon ' + pa.mesure + '.' : '.'));
     else if (estime) notes.push('≈ : estimé d\'après ton objectif, réparti selon ' + pa.mesure + '.');
-    if (actif && l.some(x => x.trace)) notes.push('Touche une ligne pour voir son tronçon.');
     return '<div class="lp-bloc lp-ravitos"' + colonnes + '><p class="pc-sous-titre">Ravitaillements</p>' +
       '<p class="lp-tete" aria-hidden="true"><span>Lieu</span><span>Km</span>' + (relief ? '<span>D+ / D−</span>' : '') + (temps ? '<span>Passage</span>' : '') + '</p>' +
       '<ul class="lp-liste">' + corps + '</ul>' + (notes.length ? '<p class="lp-note">' + notes.join(' ') + '</p>' : '') + '</div>';
@@ -98,7 +137,8 @@
 
   function remplir(el, c, p) {
     if (!el) return;
-    el.innerHTML = tableau(c, p.trace, true) || vide(c, p.saisir);
+    const lignesHtml = pointsHtml(c, p.trace) + (tableau(c, p.trace, true) || vide(c, p.saisir));
+    el.innerHTML = lignesHtml + (/data-lp-de=/.test(lignesHtml) ? '<p class="lp-note lp-geste">Touche une ligne pour la voir sur la carte et le profil.</p>' : '');
     if (el.__lpBranche) return;
     el.__lpBranche = true;
     const choisir = l => {
@@ -110,5 +150,5 @@
     el.addEventListener('keydown', e => { const l = e.target.closest('[data-lp-de]'); if (l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choisir(l); } });
   }
 
-  window.mrtLectureParcours = { html, remplir, lignes };
+  window.mrtLectureParcours = { html, remplir, lignes, pointsCles };
 })();

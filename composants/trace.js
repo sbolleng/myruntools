@@ -14,6 +14,7 @@
 //                                     dès que le tracé est lu : montrer(a, b) met en valeur le tronçon du km a au km b (carte et profil), montrer() montre tout
 //   mrtTrace.chiffres(trace)          → { distance, dplus, dmoins } : km (une décimale), D+ et D− en m (variations de plus de 3 m)
 //   mrtTrace.entre(trace, a, b)       → { dplus, dmoins } en m du km a au km b (mêmes règles ; la somme des tronçons fait le total), null sans altitudes
+//   mrtTrace.raide(trace)             → { de, a, pente } : les 500 m qui montent le plus (altitude lissée, pente moyenne en %), null sans altitudes
 //   mrtTrace.pente(trace, km)         → { alt, pente } : altitude lissée (m) et pente (%) sur 100 m centrés au kilomètre km
 //   mrtTrace.miniature(course)        → Promise<svg|null> : le tracé seul, en un trait (couleur du texte), filigrane de la carte d'une étape ; null sans tracé
 //   mrtTrace.lire(texte, km)          → { nom, points: [[lat, lon, alt|null, km, saut]], segments, km } : le tracé (le plus proche de km
@@ -238,6 +239,14 @@
     const a = Math.max(0, i - 5), b = Math.min(n - 1, i + 5);
     return { alt: alt[i], pente: b > a ? (alt[b] - alt[a]) / ((b - a) * PAS * 1000) * 100 : 0 };
   }
+  // Les 500 m qui montent le plus.
+  function raide(t) {
+    if (cumuls(t).length < 2) return null;
+    const alt = lisse(t), n = Math.round(0.5 / PAS);
+    let m = null;
+    for (let i = 0; i + n < alt.length; i++) { const d = alt[i + n] - alt[i]; if (!m || d > m.d + 1e-6) m = { i, d }; }
+    return m ? { de: m.i * PAS, a: (m.i + n) * PAS, pente: m.d / 5 } : null;
+  }
   // Position (lat, lon) au kilomètre km.
   function position(t, km) {
     const P = t.points;
@@ -280,7 +289,7 @@
       '<div class="tr-alt"><span>' + Math.round(max) + ' m</span>' + etiq + '<span>' + Math.round(min) + ' m</span></div>' +
       '<div class="tr-trace" data-pas="' + li.pas + '"><svg viewBox="0 0 ' + L + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Profil altimétrique : de ' + Math.round(min) + ' à ' + Math.round(max) + ' m">' + traits +
         '<path class="tr-aire" d="' + ligne + ' L' + L + ' ' + H + ' L0 ' + H + ' Z"/><path class="tr-courbe" d="' + ligne + '" vector-effect="non-scaling-stroke"/></svg>' +
-        (Array.isArray(kms) ? kms.filter(k => k > 0 && k < t.km).map(k => '<span class="tr-ravito" style="left:' + (k / t.km * 100).toFixed(2) + '%" title="Ravitaillement · km ' + nombre(k) + '"><i>' + nombre(k) + '</i></span>').join('') : '') +
+        (Array.isArray(kms) ? kms.filter(k => k > 0 && k < t.km).map(k => '<span class="tr-ravito' + (k / t.km > 0.9 ? ' is-fin' : '') + '" style="left:' + (k / t.km * 100).toFixed(2) + '%" title="Ravitaillement · km ' + nombre(k) + '"><i>' + nombre(k) + '</i></span>').join('') : '') +
         '<span class="tr-voile" hidden></span><span class="tr-voile" hidden></span>' +
         '<div class="tr-reperes" hidden><span class="tr-trait"></span><span class="tr-bulle"></span></div></div>' +
       '<div class="tr-km"><span>0 km</span><i class="tr-pas">1 trait = ' + li.pas + ' m</i><span>' + nombre(t.km) + ' km</span></div>' +
@@ -425,5 +434,5 @@
     return '<svg class="tr-mini" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path class="tr-mini-trace" d="' + d + '"/></svg>';
   }
 
-  window.mrtTrace = { texteDe, verifier, choisir, ranger, retirer, telecharger, dessiner, miniature, lire, pente, chiffres, entre, MAX };
+  window.mrtTrace = { texteDe, verifier, choisir, ranger, retirer, telecharger, dessiner, miniature, lire, pente, chiffres, entre, raide, MAX };
 })();

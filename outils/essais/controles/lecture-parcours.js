@@ -25,7 +25,6 @@ const lu = p => p.waitForSelector('.tr-carte .leaflet-overlay-pane path', { time
 module.exports = {
   async ravitaillements(nav, db0) {
     const pb = [];
-    const FIN = ' Touche une ligne pour voir son tronçon.';
     // 1. Sans stratégie : l'objectif (2 h 32 min 24 s pour 25,4 km-effort, 6 min chacun) réparti selon le km-effort.
     for (const w of [1200, 390]) {
       const { db, page } = jeu(db0);
@@ -33,16 +32,16 @@ module.exports = {
       await lu(p);
       pb.push(egal(['N° 1 | 5 / +5 km | +300 m / 0 m | ≈ 8 h 18 / 00:48:00', 'N° 2 | 12 / +7 km | 0 m / −100 m | ≈ 9 h / 01:30:00', 'Arrivée | 20 / +8 km | +240 m / −440 m | 10 h 02 / 02:32:24'], await tableau(p),
         'ravitaillements (' + w + ' px) : distance, D+ et D− depuis le précédent, passage estimé ; l\'arrivée à l\'objectif, sans « ≈ »'));
-      pb.push(egal('≈ : estimé d\'après ton objectif, réparti selon le km-effort.' + FIN, await note(p), 'note : d\'où viennent les heures'));
+      pb.push(egal('≈ : estimé d\'après ton objectif, réparti selon le km-effort.', await note(p), 'note : d\'où viennent les heures'));
       // Toucher une ligne : le tronçon en valeur ; la retoucher montre tout.
-      const etat = () => p.evaluate(() => ({ choisies: [...document.querySelectorAll('.lp-ligne')].map(l => l.getAttribute('aria-pressed')),
+      const etat = () => p.evaluate(() => ({ choisies: [...document.querySelectorAll('.lp-ravitos .lp-ligne')].map(l => l.getAttribute('aria-pressed')),
         voiles: [...document.querySelectorAll('.tr-voile')].map(v => (v.hidden ? null : v.style.width)), traits: document.querySelectorAll('.tr-carte .leaflet-overlay-pane path').length }));
       pb.push(egal({ choisies: ['false', 'false', 'false'], voiles: [null, null], traits: 5 }, await etat(), 'au départ : aucun tronçon choisi ; carte : tracé, départ, arrivée, deux ravitaillements'));
-      await p.locator('.lp-ligne').nth(1).click();
+      await p.locator('.lp-ravitos .lp-ligne').nth(1).click();
       pb.push(egal({ choisies: ['false', 'true', 'false'], voiles: ['25%', '40%'], traits: 6 }, await etat(), 'ligne touchée : km 5 à 12 sur le profil et la carte, le reste voilé'));
-      await p.locator('.lp-ligne').nth(0).focus(); await p.keyboard.press('Enter');
+      await p.locator('.lp-ravitos .lp-ligne').nth(0).focus(); await p.keyboard.press('Enter');
       pb.push(egal({ choisies: ['true', 'false', 'false'], voiles: ['0%', '75%'], traits: 6 }, await etat(), 'clavier : une autre ligne la remplace'));
-      await p.locator('.lp-ligne').nth(0).click();
+      await p.locator('.lp-ravitos .lp-ligne').nth(0).click();
       pb.push(egal({ choisies: ['false', 'false', 'false'], voiles: [null, null], traits: 5 }, await etat(), 'ligne retouchée : tout le parcours'));
       pb.push(egal([false, true], await p.evaluate(() => [document.documentElement.scrollWidth > innerWidth, [...document.querySelectorAll('.lp-ligne > span')].every(s => s.scrollWidth <= s.clientWidth + 1)]), 'rien ne dépasse (' + w + ' px)'));
       pb.push(egal([], erreurs, 'ravitaillements (' + w + ' px), erreurs JavaScript'));
@@ -52,10 +51,10 @@ module.exports = {
     //    sans heure de départ : le temps de course seul ; départ à 23 h : le jour quand il change ; course courue : pas de passage.
     const STRAT = 'Stratégie\n## Départ · km 0 à 5\n- Passage visé : 0:50:00\n\n## Suite · km 5 à 20\n- Passage visé : 2:40:00';
     const cas = [
-      ['stratégie', { strategie: STRAT }, ['8 h 20 / 00:50:00', '≈ 9 h 04 / 01:34:00', '10 h 10 / 02:40:00'], 'Passages de ta stratégie ; ≈ : estimés entre deux selon le km-effort.' + FIN],
-      ['Finisher', { objectif: 'Finisher' }, null, FIN.trim()],
-      ['Sub, sans heure de départ', { objectif: 'Sub 02:32:24', heure: null }, ['≈ 00:48:00', '≈ 01:30:00', '02:32:24'], '≈ : estimé d\'après ton objectif, réparti selon le km-effort.' + FIN],
-      ['départ à 23 h', { heure: '23:00:00' }, ['≈ 23 h 48 / 00:48:00', '≈ lun. 0 h 30 / 01:30:00', 'lun. 1 h 32 / 02:32:24'], '≈ : estimé d\'après ton objectif, réparti selon le km-effort.' + FIN],
+      ['stratégie', { strategie: STRAT }, ['8 h 20 / 00:50:00', '≈ 9 h 04 / 01:34:00', '10 h 10 / 02:40:00'], 'Passages de ta stratégie ; ≈ : estimés entre deux selon le km-effort.'],
+      ['Finisher', { objectif: 'Finisher' }, null, ''],
+      ['Sub, sans heure de départ', { objectif: 'Sub 02:32:24', heure: null }, ['≈ 00:48:00', '≈ 01:30:00', '02:32:24'], '≈ : estimé d\'après ton objectif, réparti selon le km-effort.'],
+      ['départ à 23 h', { heure: '23:00:00' }, ['≈ 23 h 48 / 00:48:00', '≈ lun. 0 h 30 / 01:30:00', 'lun. 1 h 32 / 02:32:24'], '≈ : estimé d\'après ton objectif, réparti selon le km-effort.'],
       ['sans tracé', { gpx: null }, null, '']
     ];
     for (const [quoi, champs, attendu, texte] of cas) {
@@ -76,6 +75,36 @@ module.exports = {
       await p.click('[data-lp="saisir"]'); await p.waitForSelector('.fc-fiche');
       pb.push(egal(true, await p.evaluate(() => { const c = document.getElementById('fc-ravitaillements_km'); return !!c && c.getBoundingClientRect().height > 0; }), '« Ajouter les ravitaillements » : la fiche s\'ouvre, le champ visible'));
       pb.push(egal([], erreurs, 'sans ravitaillement, erreurs JavaScript'));
+      await ctx.close();
+    }
+    return pb;
+  },
+  // Points clés (n° 83).
+  async pointsCles(nav, db0) {
+    const pb = [];
+    const points = async p => (await p.evaluate(() => [...document.querySelectorAll('.lp-points .lp-ligne')].map(l => [...l.children].map(s => [...s.children].map(x => x.textContent).join(' / ')).join(' | ')))).map(simple);
+    const MAJ = 'Montée majeure / km 2,1 à 4,9 | +300 m / 10 % sur 2,8 km', RAIDE = 'Passage le plus raide / km 12 à 12,5 | 16 % / sur 500 m', DER = 'Dernière montée / km 12 à 13,5 | +240 m / 16 % sur 1,5 km';
+    const cas = [
+      ['tout', 1200, {}, [MAJ, RAIDE, 'Plus longue portion sans ravitaillement / km 12 à 20 | 8 km / ≈ 01:02:24', DER]],
+      ['téléphone, Finisher', 390, { objectif: 'Finisher' }, [MAJ, RAIDE, 'Plus longue portion sans ravitaillement / km 12 à 20 | 8 km', DER]],
+      ['sans ravitaillement', 390, { ravitaillements_km: null }, [MAJ, RAIDE, DER]]
+    ];
+    for (const [quoi, w, champs, attendu] of cas) {
+      const { db, page } = jeu(db0, champs);
+      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, w, db, {}, PARIS);
+      await lu(p);
+      pb.push(egal(attendu, await points(p), 'points clés, ' + quoi), egal('Touche une ligne pour la voir sur la carte et le profil.', simple(await p.textContent('.lp-geste')), quoi + ' : le geste, écrit une fois, en dernier'));
+      await p.locator('.lp-points .lp-ligne').nth(1).click();
+      pb.push(egal([['60%', '37.5%'], 1], await p.evaluate(() => [[...document.querySelectorAll('.tr-voile')].map(v => v.style.width), document.querySelectorAll('.lp-ligne[aria-pressed="true"]').length]), quoi + ' : toucher un point clé montre son tronçon'));
+      pb.push(egal(false, await p.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.lp-ligne > span')].some(s => s.scrollWidth > s.clientWidth + 1)), quoi + ' : rien ne dépasse'), egal([], erreurs, quoi + ', erreurs JavaScript'));
+      if (w === 1200) {
+        // Une seule montée : elle est majeure, sans « la dernière » ; la majeure en dernier : une seule ligne ; parcours plat : pas de points clés.
+        pb.push(egal([['Montée majeure', 'Passage le plus raide'], ['Montée majeure, la dernière', 'Passage le plus raide'], []], await p.evaluate(() => {
+          const trace = s => { const pts = []; for (let i = 0; i <= 400; i++) { const k = i / 40; let a = s[0][1]; for (let j = 1; j < s.length; j++) if (k >= s[j - 1][0] && k <= s[j][0]) a = s[j - 1][1] + (s[j][1] - s[j - 1][1]) * (k - s[j - 1][0]) / (s[j][0] - s[j - 1][0]); pts.push([45, 4, a, k, false]); } return { points: pts, segments: [], km: 10 }; };
+          const noms = s => window.mrtLectureParcours.pointsCles({ etat: 'a_venir', distance: 10 }, trace(s)).map(x => x.nom);
+          return [noms([[0, 100], [2, 400], [10, 100]]), noms([[0, 100], [1, 220], [2, 100], [4, 500], [10, 100]]), noms([[0, 100], [5, 130], [10, 100]])];
+        }), 'points clés : une seule montée, la majeure en dernier, parcours plat'));
+      }
       await ctx.close();
     }
     return pb;
