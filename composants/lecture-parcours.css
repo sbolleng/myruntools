@@ -1,10 +1,11 @@
-/* ===== Lecture du parcours d'une course (lecture-parcours.js) · Objectif, § 3.4, n° 78 à 87 =====
+/* ===== Lecture du parcours d'une course (lecture-parcours.js) · Objectif, § 3.4, n° 78 à 99 =====
    Sous le profil : les points clés, puis le tableau des ravitaillements. Une ligne = deux étages (la valeur, puis son détail en Texte discret). */
 .lp { margin: 0.4rem 0 1rem; }
 .lp:empty { display: none; }
 .lp-bloc + .lp-bloc { margin-top: 1rem; }
 .lp-titre { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.3rem; }
 .lp-titre .pc-sous-titre { margin-bottom: 0; }
+.lp-titre .mrt-patience { margin-right: auto; }
 .lp-tete, .lp-ligne { display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--lp-c, 3), 4.4rem); align-items: start; column-gap: 0.5rem; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border); }
 .lp-points .lp-ligne { grid-template-columns: minmax(0, 1fr) 8rem; }
 .lp-tete { margin: 0; padding-block: 0.2rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
@@ -23,5 +24,17 @@
 @media (min-width: 700px) { .lp-tete, .lp-ravitos .lp-ligne { grid-template-columns: minmax(0, 1fr) repeat(var(--lp-c, 3), 7rem); } }
 /* Téléphone, un lieu ou un service saisi : le nom et ses services sur leur ligne, les chiffres dessous. */
 @media (max-width: 699px) { .is-nommes .lp-lieu { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; } .is-nommes .lp-n:nth-child(2) { grid-column: 2; } }
+.lp-meteo { display: flex; align-items: center; gap: 0.6rem; min-height: 1.2em; }
+.lp-meteo:empty { visibility: hidden; }
+.is-retard { color: var(--red); }
+/* Barrière et À prévoir (n° 96, 97, 99) : deux colonnes de plus à partir de 900 px ; en dessous, une ligne chacune sous les chiffres, l'arrêt (95) aussi. */
+@media (min-width: 900px) { .is-plus .lp-tete, .is-plus.lp-ravitos .lp-ligne { grid-template-columns: minmax(0, 1fr) repeat(calc(var(--lp-c, 3) + var(--lp-x, 0)), 7rem); } .lp-nom, .lp-seul { display: none; } }
+@media (max-width: 899px) {
+  .lp-tete .lp-plus, .lp-ligne .lp-plus.is-vide, .lp-arret { display: none; }
+  .lp-ligne .lp-plus:not(.is-vide) { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 0.6rem; margin-top: 0.2rem; font-size: var(--t-petit); }
+  .lp-plus .lp-nom { flex: 1; text-align: left; font-family: 'Space Grotesk', sans-serif; color: var(--muted); }
+  .lp-ligne .lp-plus .lp-h { font-family: 'Space Mono', monospace; font-size: var(--t-second); }
+}
+@media (max-width: 699px) { .is-nommes .lp-lieu { flex-wrap: wrap; row-gap: 0; } .is-nommes .lp-meteo { width: 100%; } }
 @media (hover: hover) { .lp-ligne[role="button"]:hover:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--accent) 6%, transparent); } }
 .lp-note, .lp-vide { margin: 0.4rem 0 0; font-size: var(--t-second); color: var(--muted); }

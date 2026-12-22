@@ -1,6 +1,6 @@
 # Modèle de données
 
-Version 0.30 · 22 décembre 2026 · Lieu et services des ravitaillements (`ravitaillements_details`, évolution 070) · [Retour au sommaire](README.md)
+Version 0.31 · 22 décembre 2026 · Barrière de l'arrivée, glucides et eau par heure d'une course (évolution 071) · [Retour au sommaire](README.md)
 
 Ce document décrit les données que l'application range dans Supabase : les tables, leurs champs, leurs liens, et les règles qui protègent les données de chacun. Il couvre les modules déjà spécifiés (socle, Objectif, Palmarès) et l'équipement ; les autres modules (nutrition, séances Strava…) ajouteront leurs tables quand ils seront spécifiés.
 
@@ -97,7 +97,7 @@ Si la course du cap devient courue ou abandonnée, l'en-tête revient au cap par
 | Inscription | `inscrit`, `dossard`, `prix`, `ouverture_inscriptions`, `ouverture_heure` (heure locale, facultative), `ouverture_approx` (vrai si seul le mois est connu : date rangée au 1er du mois ; évolution 017) | Cellule Inscription |
 | Durée de prépa | `prepa_semaines` : durée de la préparation en semaines, de 1 à 52 ; vide : celle du format (§ 4.4) | Calendrier |
 | Temps visé | `temps_vise_s` : temps visé d'un Objectif sur route, en secondes (écran « Ton but » de Mon plan) ; vide : Finir (évolution 064) | Mon plan |
-| Préparation | `objectif` (normé : temps `hh:mm:ss`, « Finisher », « Sub 03:00:00 »), `objectif_precisions` (texte libre, 100 caractères au plus), `pourquoi` (rôle dans la préparation), `strategie`, `ravitaillements_km` (kilomètres des ravitaillements, dans l'ordre ; évolution 044), `ravitaillements_details` (liste `{ km, nom, eau, solide }`, seulement les ravitaillements renseignés ; évolution 070), `logistique` | Cellules de l'étape, indicateur Objectif de l'en-tête |
+| Préparation | `objectif` (normé : temps `hh:mm:ss`, « Finisher », « Sub 03:00:00 »), `objectif_precisions` (texte libre, 100 caractères au plus), `pourquoi` (rôle dans la préparation), `strategie`, `ravitaillements_km` (kilomètres des ravitaillements, dans l'ordre ; évolution 044), `ravitaillements_details` (liste `{ km, nom, eau, solide, arret_min, barriere }`, seulement les ravitaillements renseignés ; évolution 070), `barriere_arrivee` (« 16:30 », « dim 16:30 »), `glucides_h` et `eau_h` (g et ml par heure ; évolution 071), `logistique` | Cellules de l'étape, indicateur Objectif de l'en-tête |
 | Suivi en course | `passages` : liste de points (distance depuis le départ, temps visé) ; `chronos_reference` : liste de chronos (libellé, temps) | Suivi en course (§ 4.2) |
 | Résultat officiel | `categorie` (catégorie d'âge FFA : CA, JU, ES, SE, M0 à M10 ; évolution 012), `temps`, `dnf`, `allure`, `vitesse`, `place`, `effectif`, `place_categorie`, `effectif_categorie`, `place_sexe`, `effectif_sexe` | Palmarès |
 | Données montre | `montre_distance`, `montre_dplus`, `montre_dmoins` (évolution 013), `montre_temps`, `montre_allure`, `montre_vitesse`, `fc_moyenne` | Palmarès |

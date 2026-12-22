@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : l'attente (design, § 1), une seule animation sur tout le site, les trois traits de mrtPatience.
-const { zip, fs, path, RACINE, TUILE, CAPTURES, DOSSIER, GPX, ouvrir, ouvrirBloc, jeuObjectif, PARIS, egal } = require('../commun');
+const { zip, fs, path, RACINE, TUILE, CAPTURES, DOSSIER, GPX, ouvrir, ouvrirBloc, jeuParcours, jeuObjectif, PARIS, egal } = require('../commun');
 
 module.exports = {
   async attente(nav, db0) {
@@ -21,7 +21,7 @@ module.exports = {
     const avecTrace = d => { const c = d.courses.find(x => x.id === id(3)); c.gpx = c.utilisateur + '/' + c.id + '.gpx'; d.fichiers = { ['traces/' + c.gpx]: GPX }; };
     const COMPLET = { sexe: 'homme', naissance: '1986-03-15', poids: 70, taille: 175, activite: 'peu' };
     // zone : où l'attente se montre ; forme : « seuls » (à droite d'un titre ou d'un bouton), « ligne » (la phrase, puis les traits), « bloc » (à la place d'un contenu).
-    const PLUS_BAS = ['nutrition à l\'accueil', 'météo à l\'accueil']; // plus bas dans la page, sans qu'on y ait touché
+    const PLUS_BAS = ['nutrition à l\'accueil', 'météo à l\'accueil', 'météo des passages']; // plus bas dans la page, sans qu'on y ait touché
     async function voir(quoi, page, largeur, d, zone, forme, texte, avant, action, stockage) {
       if (!avant && !action) d.latence = 700;
       const o = await ouvrir(nav, page, largeur, d, stockage || {}, PARIS), p = o.p;
@@ -83,6 +83,8 @@ module.exports = {
       ['météo d\'une course', 'calendrier.html#annee', l, jeu(situee), '.pc-fiche .mt-meteo', 'seuls', 'Chargement de la météo…', async (p, ctx) => { await annee(p); await lent(ctx, /open-meteo\.com/); }, course],
       ['météo à l\'accueil', 'index.html', l, proche, '.ac-course .mt-tuile', 'ligne', 'Chargement de la météo…',
         async (p, ctx) => { await p.waitForSelector('.ac-course .mt-l'); await lent(ctx, /open-meteo\.com/); }, p => { proche.latence = 0; return aller(p, 'index.html'); }], // la base répond : seule la météo tarde
+      ['météo des passages', 'calendrier.html#annee', l, Object.assign(jeuParcours(db0, { date: '2026-10-31' }).db, { persister: true }), '.lp-ravitos .lp-titre', 'seuls', 'Chargement de la météo…',
+        async (p, ctx) => { await annee(p); await lent(ctx, /open-meteo\.com/); await course(p); }, p => deplier(p, '#parcours')],
       ['recherche d\'adresse', 'course.html?id=' + id(3), l, jeu(situee), '#logistique .lg-carte.is-ouverte .lg-auto', 'seuls', 'Recherche en cours…', async (p, ctx) => {
         await ctx.route(/tile\.openstreetmap\.org/, r => r.fulfill({ body: TUILE, contentType: 'image/png' }));
         await lent(ctx, /photon\.komoot\.io/, { contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"features":[]}' });

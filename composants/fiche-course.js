@@ -40,6 +40,7 @@
     }
     return NaN;
   }
+  const REPERES = ['barriere_arrivee', 'glucides_h', 'eau_h']; // colonnes de l'évolution 071
   // Temps : toujours hh:mm:ss. Allure (par km) : m:ss.
   const fmtDuree = s => (s == null ? '' : pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60));
   const fmtAllure = s => (s == null ? '' : Math.floor(s / 60) + ':' + pad(s % 60));
@@ -604,9 +605,9 @@
       val('dnf').addEventListener('change', dnf);
       dnf();
     }
-    // Ravitaillements (F57) ; lieu et services cachés tant que la base n'a pas la colonne (évolution 070).
-    if (val('ravitaillements_km')) ravitos = window.mrtSaisieParcours.ravitaillements(val('ravitaillements_km'), { kms: c.ravitaillements_km, details: c.ravitaillements_details,
-      lieux: !existe || 'ravitaillements_details' in c, change: () => { if (surTrace) surTrace.ravitos(ravitosSaisis()); } });
+    // Ravitaillements (F57) ; lieu, services, arrêt et barrière cachés tant que la base n'a pas la colonne (évolution 070), repères par heure de même (071).
+    if (val('ravitaillements_km')) ravitos = window.mrtSaisieParcours.ravitaillements(val('ravitaillements_km'), { course: c,
+      lieux: !existe || 'ravitaillements_details' in c, reperes: !existe || 'glucides_h' in c, change: () => { if (surTrace) surTrace.ravitos(ravitosSaisis()); } });
     // Compteurs des textes limités (description, précisions).
     Object.keys(LONGUEURS).forEach(k => {
       const el = val(k);
@@ -691,6 +692,7 @@
           v = lu.champs ? lu.champs.ravitaillements_km : null;
           // Nouvelle course sans lieu ni service : la colonne n'est pas envoyée (évolution 070).
           if (lu.champs && lu.champs.ravitaillements_details !== undefined && (existe || lu.champs.ravitaillements_details)) out.ravitaillements_details = lu.champs.ravitaillements_details;
+          REPERES.forEach(x => { if (lu.champs && lu.champs[x] !== undefined && (existe || lu.champs[x] != null)) out[x] = lu.champs[x]; });
         } else if (genre === 'duree' || genre === 'allure') {
           v = genre === 'duree' ? parseDuree(el.value) : parseAllure(el.value);
           if (Number.isNaN(v)) msg = 'Durée illisible (' + AIDE[k] + ').';
@@ -775,11 +777,16 @@
         }
       }
       const ranger = () => { const db = window.mrtSupabase.from('courses'); return existe ? db.update(champs).eq('id', c.id) : db.insert(Object.assign(venir ? { etat: 'a_venir' } : { statut: 'confirmee', etat: 'courue' }, champs)); };
-      let { error } = await ranger(), sansLieux = false;
-      // Évolution 070 pas encore passée : la course est rangée sans les lieux des ravitaillements.
-      if (error && error.code === 'PGRST204' && 'ravitaillements_details' in champs) { delete champs.ravitaillements_details; ({ error } = await ranger()); sansLieux = !error; }
+      let { error } = await ranger(), sans = '';
+      // Évolution pas encore passée : la course est rangée sans les repères par heure (071), puis sans les lieux des ravitaillements (070).
+      for (const [cles, nom] of [[REPERES, 'la barrière de l\'arrivée ni les repères par heure'], [['ravitaillements_details'], 'les lieux des ravitaillements']]) {
+        if (!error || error.code !== 'PGRST204' || !cles.some(k => k in champs)) continue;
+        cles.forEach(k => { delete champs[k]; });
+        ({ error } = await ranger());
+        sans = nom;
+      }
       if (error) { $('.fc-msg').textContent = 'Enregistrement impossible pour l\'instant.'; btn.disabled = false; console.warn(error); return; }
-      if (sansLieux) await window.mrtConfirmer({ texte: 'Course enregistrée, mais pas les lieux des ravitaillements : la base n\'est pas à jour (une évolution SQL reste à passer).', action: 'Fermer', seul: true });
+      if (sans) await window.mrtConfirmer({ texte: 'Course enregistrée, mais pas ' + sans + ' : la base n\'est pas à jour (une évolution SQL reste à passer).', action: 'Fermer', seul: true });
       if (lignes && id) {
         const sb = window.mrtSupabase;
         let r = existe ? await sb.from('plan_semaines').delete().eq('course', id) : {};

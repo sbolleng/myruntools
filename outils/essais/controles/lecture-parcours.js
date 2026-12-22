@@ -1,22 +1,8 @@
 // Lecture du parcours d'une course (module-objectif-specification.md, § 3.4, n° 78 à 85 ; § 10) : tableau des ravitaillements,
 // tronçon mis en valeur sur la carte et le profil.
-const { ouvrirDeplie, jeuObjectif, PARIS, egal } = require('../commun');
+const { ouvrirDeplie, PARIS, egal, TRACE, jeuParcours: jeu } = require('../commun');
 const simple = t => String(t).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
 
-// Tracé fictif de 20 km vers le nord, un point tous les 50 m : plat 2 km, +300 m en 3 km, −100 m en 3 km, plat 4 km, +240 m en 1,5 km (16 %), plat 2,5 km,
-// −440 m en 4 km. D+ 540 m, D− 540 m.
-const SOMMETS = [[0, 500], [2, 500], [5, 800], [8, 700], [12, 700], [13.5, 940], [16, 940], [20, 500]];
-const altitude = k => { for (let i = 1; i < SOMMETS.length; i++) if (k <= SOMMETS[i][0] + 1e-9) { const [a, x] = SOMMETS[i - 1], [b, y] = SOMMETS[i]; return x + (y - x) * (k - a) / (b - a); } return 500; };
-const TRACE = '<?xml version="1.0"?><gpx version="1.1"><trk><trkseg>' + Array.from({ length: 401 }, (_, i) => i / 20)
-  .map(k => '<trkpt lat="' + (45 + k / 111.1949).toFixed(7) + '" lon="4"><ele>' + altitude(k).toFixed(1) + '</ele></trkpt>').join('') + '</trkseg></trk></gpx>';
-
-const jeu = (db0, champs) => {
-  const { db, id } = jeuObjectif(db0), moi = db.profils[0].id, c = db.courses.find(x => x.id === id(3));
-  Object.assign(c, { distance: 20, dplus: 540, dmoins: 540, heure: '07:30:00', objectif: '02:32:24', strategie: null, strategie_course: null, ravitaillements_km: [5, 12], gpx: moi + '/' + c.id + '.gpx' }, champs);
-  if (c.gpx) db.fichiers = { ['traces/' + c.gpx]: TRACE };
-  db.persister = true; db.ecritures = [];
-  return { db, page: 'course.html?id=' + c.id, c };
-};
 // Une ligne du tableau : ses cellules, chaque cellule avec ses étages.
 const tableau = async p => (await p.evaluate(() => [...document.querySelectorAll('.lp-ravitos .lp-ligne')].map(l => [...l.children].map(s => [...s.children].map(x => x.textContent).join(' / ')).join(' | ')))).map(simple);
 const note = async p => simple(await p.evaluate(() => (document.querySelector('.lp-ravitos .lp-note') || { textContent: '' }).textContent));

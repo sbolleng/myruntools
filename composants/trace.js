@@ -14,6 +14,7 @@
 //                                     dès que le tracé est lu : montrer(a, b) met en valeur le tronçon du km a au km b (carte et profil), montrer() montre tout ;
 //                                     ravitos({ ravitaillements_km, ravitaillements_details }) les replace ; poser(fn) : le profil sert à placer (n° 93),
 //                                     fn(km) rend le mot à montrer, poser(null) arrête ; rend false sans profil ; options : { texte } un tracé pas encore rangé, { telecharger: false } sans « GPX »
+//   mrtTrace.lieu(trace, km)          → { lat, lon, alt } au km (alt null sans altitudes)
 //   mrtTrace.chiffres(trace)          → { distance, dplus, dmoins } : km (une décimale), D+ et D− en m (variations de plus de 3 m)
 //   mrtTrace.entre(trace, a, b)       → { dplus, dmoins } en m du km a au km b (mêmes règles ; la somme des tronçons fait le total), null sans altitudes
 //   mrtTrace.raide(trace)             → { de, a, pente } : les 500 m qui montent le plus (altitude lissée, pente moyenne en %), null sans altitudes
@@ -162,9 +163,8 @@
     if (!kms.length) return texte;
     const deja = enfants(a.doc, 'wpt').map(w => ({ nom: ((enfants(w, 'name')[0] || {}).textContent || '').trim(), lat: Number(w.getAttribute('lat')), lon: Number(w.getAttribute('lon')) }));
     const points = kms.map((k, i) => {
-      const [lat, lon] = position(t, k), nom = nomRavito(c, k, i), d = window.mrtLectureParcours && window.mrtLectureParcours.detail(c, k);
+      const { lat, lon, alt } = lieu(t, k), nom = nomRavito(c, k, i), d = window.mrtLectureParcours && window.mrtLectureParcours.detail(c, k);
       if (deja.some(w => esc(w.nom) === nom && Math.hypot(w.lat - lat, (w.lon - lon) * Math.cos(lat * Math.PI / 180)) * 111195 < 100)) return '';
-      const alt = t.points.reduce((m, p) => (Math.abs(p[3] - k) < Math.abs(m[3] - k) ? p : m))[2];
       return '<wpt lat="' + lat.toFixed(6) + '" lon="' + lon.toFixed(6) + '">' + (alt == null ? '' : '<ele>' + Math.round(alt) + '</ele>') +
         '<name>' + nom + '</name><desc>' + ['km ' + nombre(k)].concat(d ? d.services : []).join(' · ') + '</desc></wpt>\n';
     }).join('');
@@ -275,6 +275,8 @@
     const d = P[hi][3] - P[lo][3], f = d > 0 ? Math.min(1, Math.max(0, (km - P[lo][3]) / d)) : 0;
     return [P[lo][0] + (P[hi][0] - P[lo][0]) * f, P[lo][1] + (P[hi][1] - P[lo][1]) * f];
   }
+  // Le même point, avec son altitude (la plus proche du tracé ; null sans altitudes) : { lat, lon, alt }.
+  const lieu = (t, km) => { const [lat, lon] = position(t, km); return { lat, lon, alt: t.points.reduce((m, p) => (Math.abs(p[3] - km) < Math.abs(m[3] - km) ? p : m))[2] }; };
   // Le tracé du km a au km b, en segments [[lat, lon], …] (un saut entre deux segments du fichier n'est pas relié).
   function portion(t, a, b) {
     const segs = [[position(t, a)]];
@@ -517,5 +519,5 @@
     return '<svg class="tr-mini" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path class="tr-mini-trace" d="' + d + '"/></svg>';
   }
 
-  window.mrtTrace = { texteDe, verifier, choisir, ranger, retirer, telecharger, dessiner, miniature, lire, pente, chiffres, entre, raide, pentes, MAX };
+  window.mrtTrace = { texteDe, verifier, choisir, ranger, retirer, telecharger, dessiner, miniature, lire, lieu, pente, chiffres, entre, raide, pentes, MAX };
 })();

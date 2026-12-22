@@ -1,13 +1,23 @@
-/* ===== Saisie du parcours d'une course (saisie-parcours.js) · Objectif, § 3.4, n° 87 à 93 =====
-   Une ligne par ravitaillement : km, lieu, services, croix. Sur téléphone, les services passent sous le lieu. */
+/* ===== Saisie du parcours d'une course (saisie-parcours.js) · Objectif, § 3.4, n° 87 à 101 =====
+   Une ligne par ravitaillement : km, lieu, services, arrêt et barrière, croix. Sous 900 px, l'arrêt et la barrière passent sous le lieu ; sur téléphone,
+   les services aussi. Dessous, ce qui vaut pour toute la course : barrière de l'arrivée, glucides et eau par heure. */
 .sp { margin: 0; }
 .sp-lignes { list-style: none; margin: 0; padding: 0; }
-.sp-ligne { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr) auto auto; align-items: center; gap: 0.4rem 0.75rem; padding: 0.35rem 0; }
+.sp-ligne { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr) auto auto auto; align-items: center; gap: 0.4rem 0.75rem; padding: 0.35rem 0; }
 .sp-lignes.is-km .sp-ligne { grid-template-columns: 7.2rem auto; justify-content: start; }
 .sp-km { display: flex; align-items: center; gap: 0.4rem; font-family: 'Space Mono', monospace; font-size: var(--t-second); color: var(--muted); }
 .sp-km .mrt-champ { width: 5.4rem; min-width: 0; font-variant-numeric: tabular-nums; }
 .sp-lieu, .sp-texte { width: 100%; }
 .sp-services { display: flex; gap: 0.4rem; }
+.sp-temps { display: flex; flex-wrap: wrap; gap: 0.4rem 0.75rem; }
+.sp-mini { display: inline-flex; align-items: center; gap: 0.4rem; font-size: var(--t-second); color: var(--muted); }
+.sp-mini .mrt-champ { min-width: 0; font-variant-numeric: tabular-nums; }
+.sp-nb { width: 3.4rem; }
+.sp-heure { width: 6rem; }
+.sp-course { margin-top: 0.75rem; padding-top: 0.4rem; border-top: 1px solid var(--border); }
+.sp-l { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; margin: 0; padding: 0.35rem 0; }
+.sp-lib { min-width: 5.5rem; font-size: var(--t-second); }
+.sp-aide { margin: 0.2rem 0 0; font-size: var(--t-second); color: var(--muted); }
 .sp-ajout { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; margin: 0.4rem 0 0; }
 .sp-ajout[hidden] { display: none; }
 .sp-ou { font-size: var(--t-second); color: var(--muted); }
@@ -19,7 +29,13 @@
 .sp-texte { display: block; min-height: 9rem; resize: vertical; line-height: 1.5; }
 .sp-msg { min-height: 1.1em; margin: 0.4rem 0 0; font-size: var(--t-second); color: var(--red); }
 .sp-pied { display: flex; justify-content: flex-end; gap: 0.5rem; margin: 0.4rem 0 0; }
+@media (max-width: 899px) {
+  .sp-ligne { grid-template-columns: 7.2rem minmax(0, 1fr) auto auto; }
+  .sp-temps { grid-column: 2 / -1; grid-row: 2; }
+}
 @media (max-width: 600px) {
   .sp-ligne { grid-template-columns: 7.2rem minmax(0, 1fr) auto; }
   .sp-services { grid-column: 2 / -1; grid-row: 2; }
+  .sp-temps { grid-column: 1 / -1; grid-row: 3; }
+  .sp-lib { flex-basis: 100%; }
 }
