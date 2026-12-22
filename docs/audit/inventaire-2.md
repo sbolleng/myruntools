@@ -27,6 +27,7 @@ Le dessin est devenu homogène. Ce qui reste tient surtout au **sens** : des tex
 - **Dates** : 18 cas (avant, pendant et après une préparation de trail long, un 10 km en plan court, un marathon).
 - **Thèmes** : Bleu et orange partout, Blanc et orange sur huit pages. Défilement vérifié sur quatre pages.
 - **Banc d'essai** : 48 groupes sur 48 réussis au départ. Aucun de ces constats n'est donc vu par le banc.
+- **Version** : inventaire fait avant deux mises à jour du même jour (Ma saison, barre claire ; En un coup d'œil, « À régler »). C04 et C13 à C21 ont été revérifiés après ; leur état figure au § 7.
 - **Limite** : la police et le navigateur sont ceux du banc. Tes captures de téléphone restent la référence.
 - **Écarté** : ce qui vient de la simulation (message rouge « Proposition impossible… » visible sur des captures, dates au format anglais, séances intenses placées en récupération dans le jeu d'essai).
 
@@ -64,7 +65,7 @@ Les numéros **C01 à C46** sont stables. Ils ne se confondent pas avec les pré
 
 | N° | Gravité | Constat | Preuve | Recommandation |
 | --- | --- | --- | --- | --- |
-| C17 | Gênant | Vue Toutes : près de 12 800 px de haut pour 48 courses, au téléphone **comme** à l'ordinateur, où le classement par mois laisse deux tiers de la largeur vides. À venir et courues sont mêlées. | [38](captures/38-toutes-ordi.png) | À venir en cartes, courues repliées (« 38 courses courues ») ; classement par année pour les courues. |
+| C17 | Gênant | Vue Toutes : près de 12 800 px de haut pour 48 courses, au téléphone **comme** à l'ordinateur, où le classement par mois laisse deux tiers de la largeur vides. Les courues suivent les courses à venir sans séparation. | [38](captures/38-toutes-ordi.png) | À venir en cartes, courues repliées (« 38 courses courues ») ; classement par année pour les courues. |
 | C18 | Gênant | Tableau au téléphone : une seule colonne visible (nom et lieu), ni date ni distance. | [34](captures/34-ma-saison-vues.png) | La date en première colonne, le nom sur deux lignes avec la distance dessous. |
 | C19 | Gênant | Deux modèles de carte : Saison montre l'épreuve et le compte à rebours ; Toutes coupe le nom et place « Site officiel » sous le titre. | [34](captures/34-ma-saison-vues.png) | Une seule carte, celle de Saison ; le site officiel reste sur la page de la course. |
 | C20 | Détail | Le rôle (Préparatoire, Plaisir) disparaît au téléphone ; « · » et « • » se mélangent dans une même ligne. | Ma saison, 390 px | Garder le rôle à côté du statut ; un seul séparateur, « · ». |
@@ -138,9 +139,15 @@ Prises point par point. Elles l'emportent sur la colonne « Recommandation ».
 | N° | Date | Décision |
 | --- | --- | --- |
 | C01 | 22 déc. 2026 | Le bouton du menu porte le nom de la page (« ☰ Mon plan ▾ ») ; « Cap sur … » reste à côté, coupé si besoin. |
+| C02 | 22 déc. 2026 | La course en gras, l'épreuve dessous, plus discrète ; où la place manque (barre), la course seule. |
+| C03 | 22 déc. 2026 | On ne change rien. |
+| C04 | 22 déc. 2026 | **Réglé** par la barre claire de Ma saison (Objectif 1.14). |
 | C05 | 22 déc. 2026 | Format chrono `hh:mm:ss` **partout** (la règle du design ne change pas) : Mon plan et les choix de Ma semaine s'y alignent. |
-| C13 | 22 déc. 2026 | La séance d'abord ; une inscription en entier le jour de son ouverture, puis une ligne « 3 inscriptions ouvertes › » sous les séances, hors compteur. |
+| C06 | 22 déc. 2026 | « 6:28 /km » et « 1 350 m » partout (`mrtFormat`). |
+| C13 | 22 déc. 2026 | La séance d'abord : **réglé** par « À régler » (spécification générale 0.67), compteur retiré. Reste à confirmer : regrouper les inscriptions sur une ligne quand il y en a plusieurs. |
 | C23 | 22 déc. 2026 | Récupération après une Préparatoire **moitié moins longue** que la règle actuelle, affichée dans les deux pages, sans sortie longue ; sources à chercher avant de l'écrire dans la spécification. |
 | C28 | 22 déc. 2026 | Trois phrases : avant la plus longue sortie, entre elle et l'affûtage, pendant l'affûtage. |
 | C30 | 22 déc. 2026 | État « Course courue » : résultat à saisir, récupération avec sa date de fin, puis « Choisir mon prochain objectif ». |
 | C43 | 22 déc. 2026 | Séance déjà notée : lecture, puis crayon. Pas encore notée : saisie directe. |
+
+**En partie réglés** par la même mise à jour : C15 (« Saisir ton résultat » en tête d'« À régler » ; le Cap saute encore sur une option) et C16 (« 7 jours » retiré ; « Dernière course › » encore seule en bas).
