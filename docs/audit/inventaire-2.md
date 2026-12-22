@@ -175,4 +175,8 @@ Prises point par point. Elles l'emportent sur la colonne « Recommandation ».
 | C37 | 22 déc. 2026 | Bouton « Voir 12 courses » collé en bas du panneau ; le nombre suit les choix et un toucher ferme. |
 | C38 | 22 déc. 2026 | **À reprendre en toute fin** : la page Mes stats se travaille dans une autre discussion. |
 | C39 | 22 déc. 2026 | « Connecter Strava » en principal, « Importer un fichier » en second, plus d'« Importer » en tête une fois Strava connecté ; zone « Tempo » renommée. À faire avec C38, même page. |
+| C40 | 22 déc. 2026 | Le compte (« 7 sur 7 ») reste toujours affiché. La hauteur des lignes, inégale, se verra dans le plan du lot. |
+| C41 | 22 déc. 2026 | Les trois : point orphelin retiré, `mrtSuite` au bout de la frise, boutons tous à gauche. |
+| C42 | 22 déc. 2026 | Un résumé sous chaque titre replié : tracé et ravitaillements, semaine et phase, budget et matériel. |
 | C43 | 22 déc. 2026 | Séance déjà notée : lecture, puis crayon. Pas encore notée : saisie directe. |
+| C44 | 22 déc. 2026 | La charge n'est plus affichée dans la fenêtre d'une séance ; le calcul continue. |
