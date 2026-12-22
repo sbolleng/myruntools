@@ -1,6 +1,6 @@
 # Design
 
-Version 0.84 · 22 décembre 2026 · [Retour au sommaire](README.md) · Une seule animation d'attente : les trois traits.
+Version 0.85 · 22 décembre 2026 · [Retour au sommaire](README.md) · Niveaux de l'objectif proposé au glossaire (§ 12).
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -260,7 +260,7 @@ Mêmes couleurs dans tous les thèmes (tons moyens, contraste ≥ 3:1 sur blanc 
 | Bouton | Classe | Apparence | Sens, et lui seul | Exemples |
 | --- | --- | --- | --- | --- |
 | Principal | `mrt-btn is-principal` | Pilule Accent pleine, texte Fond, 0,8 rem, 600 | L'action qui conclut l'écran ; **un seul par écran** | Enregistrer, + Course, + Repas, Se connecter, Partager, Compléter |
-| Secondaire | `mrt-btn` | Pilule à contour fin (Bordure), texte en Texte ; icône facultative à gauche | Toute autre action | Personnaliser, Changer d'Objectif, Proposer une stratégie, Importer un tracé, Aujourd'hui, + Préparatoire, + Séance, les étapes des Premiers pas (sauf la prochaine à faire, en principal), Connecter Strava (Premiers pas) |
+| Secondaire | `mrt-btn` | Pilule à contour fin (Bordure), texte en Texte ; icône facultative à gauche | Toute autre action | Personnaliser, Changer d'Objectif, Proposer une stratégie, Proposer un objectif, Importer un tracé, Aujourd'hui, + Préparatoire, + Séance, les étapes des Premiers pas (sauf la prochaine à faire, en principal), Connecter Strava (Premiers pas) |
 | Menu | `mrt-btn` + chevron (`mrtIcone.chevronBas`) à droite ; la liste : `mrt-menu`, une ligne par choix `mrt-menu-l` | Le secondaire, chevron vers le bas (il tourne à l'ouverture) | Ouvre une liste de choix ou d'actions rarement utiles, pour ne pas charger l'écran | Vue (Calendrier), Réglages du plan (Mon plan), Plus (Strava, Mon profil : Importer un export, Déconnecter) |
 | Danger | `mrt-btn is-danger` | Pilule à contour Alerte, poubelle **et texte** « Supprimer … » ; plein Alerte au survol | Supprimer ; **toujours seul, en fin de contenu** de la fenêtre, loin d'« Enregistrer » (seul le bouton principal collé en bas vient après) | Supprimer la course, Supprimer la séance |
 | Rond | `mrt-rond` (`is-fermer` pour la croix ; `aria-pressed` pour une bascule) | Cercle de 2 rem, icône dessinée (`mrtIcone`) en Texte discret ; Accent quand il est actif ou enfoncé | Une action connue par son icône ; nom dans `aria-label` et `title` | Fermer, Modifier la course (crayon, Palmarès compris), Filtres, Colonnes, Grouper, Réduire, Exporter, Plein écran, Ajouter à l'agenda, ‹ ›, Phases (œil, bascule) |
@@ -295,6 +295,7 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Module qui construit le plan | Page **Mon plan** (menu, titre, lien d'En un coup d'œil ; clé « Préparation ») ; rubrique **Préparation** d'une course ; les phases se règlent **dans Mon plan seulement** (bouton **Personnaliser** de la carte de l'Objectif, qui ouvre la fenêtre **Régler les phases**) ; « plan » dans « Paramétrer le plan », « Place dans le plan », « Courses du plan » ; la frise montre tout le plan | plan de saison, prépa, Saison (pour la frise), Plans des courses, page Préparation, Paramétrer le plan, rond « Régler les phases » |
 | Parcours de Mon plan | **Construire mon plan** (bouton final) ; **Changer d'Objectif** (le relancer, carte de l'Objectif) ; **Niveau** (Débutant, Intermédiaire, Confirmé, Expert) | Je cours depuis, Générer mon plan, programme |
 | Jugement d'une course dans le plan | **avis** : **Conseillée**, **Possible**, **Déconseillée** ; **Préparatoire conseillée** (type de course et fenêtre) | recommandée, à éviter |
+| Temps à viser proposé pour une course | **Proposer un objectif** ; niveaux **Assuré**, **Réaliste**, **Ambitieux** ; **Ajouter à l'objectif** | Prudent, Sûr, Optimiste |
 | Phases affichées au Calendrier | bouton **Phases** | Plan (bouton), Phases de prépa |
 | Période qui mène à un Objectif (de la première semaine de phase au jour de la course) | **préparation** (« Courses de la préparation », « préparation de 16 semaines », « hors préparation ») ; **Ma saison** reste seulement le nom de la page des courses à venir | saison (pour cette période), inter-saison |
 | Phase d'allègement (semaine plus légère dans le développement) | **Allègement** (valeur stockée `deload`) | Deload |
