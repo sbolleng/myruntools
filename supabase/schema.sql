@@ -127,7 +127,10 @@ create table courses (
   pourquoi   text, -- rôle dans la préparation
   strategie  text,
   ravitaillements_km numeric[] check (ravitaillements_km is null or cardinality(ravitaillements_km) <= 50), -- évolution 046
-  ravitaillements_details jsonb check (ravitaillements_details is null or (jsonb_typeof(ravitaillements_details) = 'array' and octet_length(ravitaillements_details::text) <= 10000)), -- évolution 070 : [{ km, nom, eau, solide }]
+  ravitaillements_details jsonb check (ravitaillements_details is null or (jsonb_typeof(ravitaillements_details) = 'array' and octet_length(ravitaillements_details::text) <= 10000)), -- évolution 070 : [{ km, nom, eau, solide, arret_min, barriere }]
+  barriere_arrivee text check (barriere_arrivee ~ '^((lun|mar|mer|jeu|ven|sam|dim) )?([01][0-9]|2[0-3]):[0-5][0-9]$'), -- évolution 071 : « 16:30 », « dim 16:30 »
+  glucides_h smallint check (glucides_h between 1 and 200), -- évolution 071 : g par heure de course
+  eau_h      smallint check (eau_h between 1 and 3000),     -- évolution 071 : ml par heure de course
   logistique text,
 
   -- Préparation du Calendrier : durée en semaines, vide = celle du format

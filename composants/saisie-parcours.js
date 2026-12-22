@@ -1,8 +1,8 @@
-// ===== Saisie du parcours d'une course (Objectif, § 3.4, n° 87 à 93 ; § 3.10, F57) =====
-// Les ravitaillements, une ligne chacun (km, lieu, Eau, Solide), dans la fiche comme sur la page ; sur la page, un crayon ouvre la saisie sur place
+// ===== Saisie du parcours d'une course (Objectif, § 3.4, n° 87 à 101 ; § 3.10, F57 à F60) =====
+// Les ravitaillements, une ligne chacun (km, lieu, Eau, Solide, arrêt, barrière), puis la barrière de l'arrivée et les repères par heure, dans la fiche comme sur la page ; sur la page, un crayon ouvre la saisie sur place
 // (ravitaillements, stratégie), avec « Annuler · Enregistrer », rangée aussitôt.
-//   mrtSaisieParcours.ravitaillements(zone, { kms, details, lieux, premiere, change })   les lignes dans zone ; lieux : false sans la colonne
-//        (évolution 070) ; premiere : une ligne vide d'emblée ; change() à chaque frappe. Rend { lire(distance), saisis(), etat(), poser(km), profil(oui) } :
+//   mrtSaisieParcours.ravitaillements(zone, { course, lieux, reperes, premiere, change })   les lignes dans zone ; lieux : false sans la
+//        colonne (évolution 070) ; reperes : false sans la barrière d'arrivée ni les repères par heure (évolution 071) ; premiere : une ligne vide d'emblée ; change() à chaque frappe. Rend { lire(distance), saisis(), etat(), poser(km), profil(oui) } :
 //        lire → { message } ou { champs } à ranger ; saisis → ce qui est déjà lisible (repères de la carte) ; etat → pour savoir si on a modifié ;
 //        poser → un ravitaillement au km touché sur le profil (n° 93), rend le mot à montrer ; profil → dire que le profil sert aussi
 //   mrtSaisieParcours.texte(zone, valeur)      la stratégie, en texte libre ; rend { lire(), etat() }
@@ -17,27 +17,62 @@
   // « 12 », « 12,5 », « 12.5 km » : au dixième ; null si ce n'est pas un nombre.
   const lireKm = t => { const m = /^(\d{1,4}(?:[.,]\d+)?)(?:\s*km)?$/i.exec(String(t).trim()); return m ? Math.round(Number(m[1].replace(',', '.')) * 10) / 10 : null; };
 
+  // Arrêt prévu : « 5 », « 5 min » ; 600 min au plus. null : vide ou zéro ; NaN : illisible.
+  const lireArret = t => { const v = String(t).trim(), m = /^(\d{1,3})(?:\s*min)?$/i.exec(v); return !v ? null : m && Number(m[1]) <= 600 ? Number(m[1]) || null : NaN; };
+  // Barrière horaire : « 14:30 », « 14 h 30 », « 9h », « dim. 14:30 » (le jour, quand ce n'est pas la première fois que cette heure passe).
+  // Rangée « 14:30 » ou « dim 14:30 » ; null : vide ; undefined : illisible.
+  const lireBarriere = t => {
+    const v = String(t).trim(), m = /^(?:(lun|mar|mer|jeu|ven|sam|dim)[a-z]*\.?\s+)?(\d{1,2})\s*(?::\s*(\d{2})|h\s*(\d{2})?)$/i.exec(v);
+    if (!v) return null;
+    const h = m ? Number(m[2]) : 24, min = m ? Number(m[3] || m[4] || 0) : 0;
+    return h > 23 || min > 59 ? undefined : (m[1] ? m[1].toLowerCase() + ' ' : '') + String(h).padStart(2, '0') + ':' + String(min).padStart(2, '0');
+  };
+  const fmtBarriere = b => String(b || '').replace(/^([a-z]{3}) /, '$1. ').replace(/(^| )0(\d:)/, '$1$2');
+  // Repères de glucides et d'eau par heure (Objectif, § 3.10, sources citées) : ceux de cette course quand son format ou son temps visé les désigne.
+  function repere(c) {
+    const m = /(\d{1,2}):(\d{2}):\d{2}$/.exec(String(c.objectif || '')), min = m ? Number(m[1]) * 60 + Number(m[2]) : null;
+    if (c.format === 'trail_ultra') return 'Repères en ultra-trail : 30 à 50 g et 450 à 750 ml par heure, plus d\'eau par forte chaleur.';
+    if (min == null) return 'Repères par heure : 30 à 60 g pour une course de 1 h à 2 h 30, 60 à 70 g au-delà ; en ultra-trail, 30 à 50 g et 450 à 750 ml.';
+    return min < 60 ? 'Repère : pas besoin de glucides sur une course de moins d\'une heure.' : min <= 150 ? 'Repère de 1 h à 2 h 30 : 30 à 60 g de glucides par heure.'
+      : 'Repère au-delà de 2 h 30 : 60 à 70 g de glucides par heure, jusqu\'à 90 g si ton estomac y est entraîné.';
+  }
+
   function ravitaillements(zone, o) {
-    const avecLieux = o.lieux !== false, services = avecLieux ? window.mrtLectureParcours.SERVICES : [];
-    const details = Array.isArray(o.details) ? o.details : [];
+    const c = o.course || {}, avecLieux = o.lieux !== false, avecReperes = o.reperes !== false, services = avecLieux ? window.mrtLectureParcours.SERVICES : [];
+    const details = Array.isArray(c.ravitaillements_details) ? c.ravitaillements_details : [];
+    const barriere = (attr, v) => '<label class="sp-mini"><span>Barrière</span><input type="text" class="mrt-champ sp-heure" ' + attr + ' maxlength="16" value="' + esc(fmtBarriere(v)) + '" placeholder="ex. 14:30" autocomplete="off"></label>';
+    const mesure = (attr, nom, v, unite, ex) => '<label class="sp-mini"><span>' + nom + '</span><input type="text" class="mrt-champ sp-nb" ' + attr + ' inputmode="numeric" maxlength="7" value="' + (v == null ? '' : esc(v)) + '" placeholder="' + ex + '" autocomplete="off"><span>' + unite + '</span></label>';
     const ligne = d => '<li class="sp-ligne" role="group"><span class="sp-km"><input type="text" class="mrt-champ" data-rv="km" inputmode="decimal" maxlength="8" value="' + (d ? fmt(d.km) : '') + '" placeholder="ex. 12" aria-label="Kilomètre" autocomplete="off"><span>km</span></span>' +
       (avecLieux ? '<input type="text" class="mrt-champ sp-lieu" data-rv="nom" maxlength="60" value="' + esc(d && d.nom) + '" placeholder="Lieu" aria-label="Lieu" autocomplete="off">' +
-        '<span class="sp-services">' + services.map(([cle, lib]) => '<label class="mrt-pastille"><input type="checkbox" data-rv="' + cle + '"' + (d && d[cle] === true ? ' checked' : '') + '>' + lib + '</label>').join('') + '</span>' : '') +
+        '<span class="sp-services">' + services.map(([cle, lib]) => '<label class="mrt-pastille"><input type="checkbox" data-rv="' + cle + '"' + (d && d[cle] === true ? ' checked' : '') + '>' + lib + '</label>').join('') + '</span>' +
+        '<span class="sp-temps">' + mesure('data-rv="arret"', 'Arrêt', d && d.arret_min, 'min', '—') + barriere('data-rv="barriere"', d && d.barriere) + '</span>' : '') +
       '<button type="button" class="mrt-rond is-petit is-fermer" data-rv-act="retirer" aria-label="Retirer ce ravitaillement" title="Retirer ce ravitaillement">' + window.mrtIcone.fermer + '</button></li>';
-    const depart = (Array.isArray(o.kms) ? o.kms : []).map(Number).filter(k => k > 0).map(k => Object.assign({ km: k }, details.find(x => x && Math.abs(Number(x.km) - k) < 0.05), { km: k }));
+    const depart = (Array.isArray(c.ravitaillements_km) ? c.ravitaillements_km : []).map(Number).filter(k => k > 0).map(k => Object.assign({ km: k }, details.find(x => x && Math.abs(Number(x.km) - k) < 0.05), { km: k }));
     zone.innerHTML = '<ul class="sp-lignes' + (avecLieux ? '' : ' is-km') + '">' + depart.map(ligne).join('') + (!depart.length && o.premiere ? ligne() : '') + '</ul>' +
-      '<p class="sp-ajout"><button type="button" class="mrt-btn" data-rv-act="ajouter">Ajouter un ravitaillement</button><span class="sp-ou" hidden>ou directement sur le profil</span></p>';
+      '<p class="sp-ajout"><button type="button" class="mrt-btn" data-rv-act="ajouter">Ajouter un ravitaillement</button><span class="sp-ou" hidden>ou directement sur le profil</span></p>' +
+      (avecReperes ? '<div class="sp-course"><p class="sp-l" role="group" aria-label="Arrivée"><span class="sp-lib">Arrivée</span>' + barriere('data-rc="barriere_arrivee"', c.barriere_arrivee) + '</p>' +
+        '<p class="sp-l" role="group" aria-label="Par heure"><span class="sp-lib">Par heure</span>' + mesure('data-rc="glucides_h"', 'Glucides', c.glucides_h, 'g', '—') + mesure('data-rc="eau_h"', 'Eau', c.eau_h, 'ml', '—') + '</p>' +
+        '<p class="sp-aide">' + esc(repere(c)) + ' Barrière le lendemain ou après : ajoute le jour (« dim. 16:30 »).</p></div>' : '');
     const liste = zone.firstChild, ajouter = zone.querySelector('[data-rv-act="ajouter"]');
     const champ = (l, k) => l.querySelector('[data-rv="' + k + '"]');
-    const lire1 = l => { const d = { brut: champ(l, 'km').value.trim(), nom: avecLieux ? champ(l, 'nom').value.trim() : '' }; services.forEach(([cle]) => { d[cle] = champ(l, cle).checked; });
-      return Object.assign(d, { km: lireKm(d.brut), rempli: !!d.nom || services.some(([cle]) => d[cle]) }); };
+    const commun = k => zone.querySelector('[data-rc="' + k + '"]');
+    const lire1 = l => {
+      const d = { brut: champ(l, 'km').value.trim(), nom: avecLieux ? champ(l, 'nom').value.trim() : '' };
+      services.forEach(([cle]) => { d[cle] = champ(l, cle).checked; });
+      if (avecLieux) Object.assign(d, { arret: champ(l, 'arret').value.trim(), barriere: champ(l, 'barriere').value.trim() });
+      return Object.assign(d, { km: lireKm(d.brut), rempli: !!(d.nom || d.arret || d.barriere) || services.some(([cle]) => d[cle]) });
+    };
+    // Repère par heure : un nombre entier de 1 à max ; null vide, NaN illisible.
+    const lireRepere = (k, max) => { const v = commun(k).value.replace(/[\s\u00a0\u202f]/g, ''); return !v ? null : /^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= max ? Number(v) : NaN; };
     const lignes = () => [...liste.children];
     const champs = l => {
       const r = { ravitaillements_km: l.length ? l.map(d => d.km) : null };
       if (avecLieux) {
-        const dits = l.filter(d => d.rempli).map(d => Object.assign({ km: d.km, nom: d.nom || null }, Object.fromEntries(services.map(([cle]) => [cle, d[cle]]))));
+        const dits = l.filter(d => d.rempli).map(d => Object.assign({ km: d.km, nom: d.nom || null }, Object.fromEntries(services.map(([cle]) => [cle, d[cle]])),
+          lireArret(d.arret) ? { arret_min: lireArret(d.arret) } : null, lireBarriere(d.barriere) ? { barriere: lireBarriere(d.barriere) } : null));
         r.ravitaillements_details = dits.length ? dits : null;
       }
+      if (avecReperes) Object.assign(r, { barriere_arrivee: lireBarriere(commun('barriere_arrivee').value) || null, glucides_h: lireRepere('glucides_h', 200) || null, eau_h: lireRepere('eau_h', 3000) || null });
       return r;
     };
     const parKm = (a, b) => a.km - b.km;
@@ -69,7 +104,8 @@
     SUIVIS.forEach(t => document.addEventListener(t, suivre, true));
 
     zone.addEventListener('input', e => {
-      if (e.target.dataset.rv === 'km') { aRanger = e.target.closest('.sp-ligne'); e.target.removeAttribute('aria-invalid'); }
+      if (e.target.dataset.rv === 'km') aRanger = e.target.closest('.sp-ligne');
+      e.target.removeAttribute('aria-invalid');
       maj();
     });
     zone.addEventListener('click', e => {
@@ -94,6 +130,7 @@
       lire(distance) {
         const vus = new Set(), bons = [];
         let message = '';
+        const HEURE = 'Barrière illisible (ex. 14:30, ou dim. 14:30).', faux = (el, ko, m) => { el.setAttribute('aria-invalid', String(ko)); if (ko) message = message || m; };
         lignes().forEach(l => {
           const d = lire1(l);
           let m = '';
@@ -104,7 +141,13 @@
           else { vus.add(d.km); bons.push(d); }
           champ(l, 'km').setAttribute('aria-invalid', String(!!m));
           message = message || m;
+          if (avecLieux) { faux(champ(l, 'arret'), Number.isNaN(lireArret(d.arret)), 'Arrêt illisible : des minutes (ex. 5).'); faux(champ(l, 'barriere'), lireBarriere(d.barriere) === undefined, HEURE); }
         });
+        if (avecReperes) {
+          faux(commun('barriere_arrivee'), lireBarriere(commun('barriere_arrivee').value) === undefined, HEURE);
+          faux(commun('glucides_h'), Number.isNaN(lireRepere('glucides_h', 200)), 'Glucides par heure : un nombre de 1 à 200.');
+          faux(commun('eau_h'), Number.isNaN(lireRepere('eau_h', 3000)), 'Eau par heure : un nombre de 1 à 3 000.');
+        }
         return message ? { message } : { champs: champs(bons.sort(parKm)) };
       },
       // La ligne vide, s'il y en a une, sert d'abord. Le curseur ne bouge pas : on peut en poser plusieurs de suite.
@@ -128,7 +171,8 @@
         const vus = new Set();
         return champs(lignes().map(lire1).filter(d => d.km > 0 && !vus.has(d.km) && vus.add(d.km)).sort(parKm));
       },
-      etat: () => JSON.stringify(lignes().map(lire1).filter(d => d.brut || d.rempli).sort((a, b) => (a.km || 0) - (b.km || 0)))
+      etat: () => JSON.stringify(lignes().map(lire1).filter(d => d.brut || d.rempli).sort((a, b) => (a.km || 0) - (b.km || 0))
+        .concat(avecReperes ? ['barriere_arrivee', 'glucides_h', 'eau_h'].map(k => commun(k).value.trim()) : []))
     };
   }
 
