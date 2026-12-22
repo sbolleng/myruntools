@@ -19,7 +19,7 @@
   const pad = n => String(n).padStart(2, '0');
   const jourIso = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
   // Course confirmée dont la date est passée et dont le résultat n'est pas saisi (état À venir).
-  const enRetard = c => c.etat === 'a_venir' && c.statut === 'confirmee' && !!c.date && c.date < jourIso();
+  const enRetard = c => c.etat === 'a_venir' && c.statut === 'confirmee' && !!c.date && window.mrtDernierJour(c) < jourIso(); // mois seul : en retard une fois le mois fini
 
   // Jours entre aujourd'hui et une date ISO (0 : aujourd'hui).
   const joursAvant = iso => { const [a, m, j] = String(iso).split('-').map(Number), d = new Date(); return Math.round((Date.UTC(a, m - 1, j) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); };
@@ -46,7 +46,7 @@
   const inscriptions = courses => {
     const jour = jourIso();
     return courses.filter(c => c.etat === 'a_venir' && ['option', 'confirmee'].includes(c.statut) && c.ouverture_inscriptions && !c.ouverture_approx &&
-      (!c.date || c.date >= jour) && plusJours(c.ouverture_inscriptions, -1) <= jour && (!c.inscrit || inscritsDuJour.has(c.id)))
+      (!c.date || window.mrtDernierJour(c) >= jour) && plusJours(c.ouverture_inscriptions, -1) <= jour && (!c.inscrit || inscritsDuJour.has(c.id)))
       .sort((a, b) => (a.ouverture_inscriptions < b.ouverture_inscriptions ? -1 : 1));
   };
   // Ce qui suit le nom de la course : l'heure d'ouverture tant que les inscriptions ne sont pas ouvertes, sinon rien.
@@ -79,7 +79,7 @@
   const BLOCS = {
     // La prochaine course confirmée de la feuille de route.
     prochaine: (courses, prefs, nutrition) => {
-      const c = window.mrtCoursesRoute(courses).find(x => x.statut === 'confirmee' && x.date >= jourIso());
+      const c = window.mrtCoursesRoute(courses).find(x => x.statut === 'confirmee' && window.mrtDernierJour(x) >= jourIso());
       if (!c) return bloc('prochaine', 'Prochaine course', ['objectif.html', 'Ma saison'], vide('Aucune course confirmée à venir.'));
       // Cinq jours avant (Logistique) : « Ta course approche », avec logement, transport et matos sous la carte.
       const proche = !c.date_approx && joursAvant(c.date) <= 5;
@@ -117,7 +117,7 @@
     // Site partagé : rien à régler pour le visiteur.
     if (!lecture) {
       courses.filter(enRetard).sort((a, b) => (a.date < b.date ? -1 : 1)).forEach(c => regler.push(ligne(case_('data-course-faite="' + esc(c.id) + '"', false, 'Marquer comme courue') +
-        corps('<a href="' + pageCourse(c) + '" data-resultat="' + esc(c.id) + '">Saisir ton résultat</a>', lienCourse(c) + ' · <span class="ac-retard">' + esc(dateCourte(c.date)) + '</span>'))));
+        corps('<a href="' + pageCourse(c) + '" data-resultat="' + esc(c.id) + '">Saisir ton résultat</a>', lienCourse(c) + ' · <span class="ac-retard">' + esc(c.date_approx ? window.mrtFormat.date(c.date.slice(0, 7)) : dateCourte(c.date)) + '</span>'))));
       inscriptions(courses).forEach(c => {
         const fait = inscritsDuJour.has(c.id), attente = ouverture(c), C = window.mrtCartes;
         const site = !fait && !attente && C && C.lienSur(c.inscription) ? c.inscription : '';

@@ -1,6 +1,6 @@
 # Palmarès · spécification fonctionnelle
 
-Version 1.39 · 19 décembre 2026 · [Retour au sommaire](README.md) · Progression : l'étiquette sous chaque point suit la mesure choisie (allure, temps ou allure-effort).
+Version 1.40 · 22 décembre 2026 · [Retour au sommaire](README.md) · Téléphone : la date, le nom entier et le temps en vue sans glisser ; panneau des filtres fermé par « Voir 12 courses ».
 
 ## 1. Objet
 
@@ -107,7 +107,8 @@ Toutes les colonnes affichées se filtrent, selon leur type de donnée :
 | Nombre et durée | Minimum, maximum, ou les deux ; un temps s'écrit `hh:mm:ss` (chiffres seuls, `000000` en fond), une allure `m:ss` | Temps sous 02:00:00 |
 
 - **Panneau de filtres** : un bouton rond « Filtres » (trois traits), au-dessus du tableau, ouvre un panneau qui se déplie au-dessus du tableau : d'abord « Trier par » (une pastille par colonne affichée ; toucher celle du tri en cours inverse le sens, ↓ ou ↑), puis un réglage par colonne affichée. Les choix se font par pastilles (choisie : pleine) et s'appliquent aussitôt. Le bouton porte le nombre de filtres actifs en pastille. Le même bouton, ou le rond « Réduire » (chevron vers le haut) en haut à droite du panneau, le replie ; les filtres restent actifs.
-- À côté des boutons, seulement quand un filtre est actif : le nombre de courses affichées, par exemple « 4 courses sur 7 », et une action unique qui les efface tous. Sans filtre, rien n'est affiché.
+- **Pied du panneau** (`mrt-pied-panneau`, le même que dans Ma saison) : « Réinitialiser » à gauche, seulement avec un filtre actif ; à droite, « Voir 12 courses » (« Voir 1 course » ; « Aucune course », inactif, si rien ne correspond) : le nombre suit les choix, un toucher ferme le panneau et ramène au début de la liste. Il reste collé en bas de l'écran tant que le panneau est plus haut que lui.
+- À côté des boutons, seulement quand un filtre est actif : le nombre de courses affichées, par exemple « 4 courses sur 7 », et, panneau fermé, une action unique qui les efface tous (sur téléphone, tous deux sur une seconde ligne). Sans filtre, rien n'est affiché.
 - Les filtres de plusieurs colonnes se cumulent : une course doit les passer tous.
 - Plusieurs valeurs cochées dans une même colonne : une seule suffit.
 - Une course sans valeur dans une colonne filtrée est écartée.
@@ -187,7 +188,7 @@ Chacun ajoute, modifie et supprime ses courses courues dans la page, sans autre 
 
 - La page n'a pas d'en-tête : elle commence par la barre fine et le menu, puis la barre (Filtres, regroupement, « + Course »), le tableau, qui garde son cadre (un bloc de données garde le sien, design § 1), puis le graphique de progression (§ 12).
 - **Titre du tableau** : « Résultats », en haut de son cadre, au style du titre « Progression » (Space Grotesk 0,85 rem, 600, Texte) ; le cadre a les mêmes marges que celui du graphique (0,9 rem en haut ; sur téléphone, 0,8 rem : « Résultats » est aligné sur « Progression »). Les en-têtes de colonne sont calés en haut : un titre sur deux lignes (« ALLURE MOYENNE ») ne fait pas descendre les autres.
-- Tableau plus large que l'écran : il défile sur le côté ; au bord droit, un dégradé et une flèche en Accent montrent qu'il continue (retirés une fois au bout). Téléphone tenu en hauteur : une ligne discrète **sous le tableau** : « Fais glisser le tableau ou tourne ton téléphone pour voir les autres colonnes. » (un site ne peut pas tourner l'écran lui-même sur iPhone).
+- Tableau plus large que l'écran : il défile sur le côté ; au bord droit, un dégradé et une flèche en Accent montrent qu'il continue (retirés une fois au bout). Jusqu'à 600 px de large, trois colonnes tiennent sans glisser, dans l'ordre : (43) **Date**, le jour puis l'année dessous ; (44) **Course**, le nom entier sur plusieurs lignes au besoin, et dessous la distance et le D+ ; (45) **Temps**, 🥇 compris, et l'allure moyenne dessous. Les autres (Format, et les facultatives) sont à droite ; le nom reste au bord gauche quand elles glissent. Une colonne masquée (§ 9) l'est aussi sous le nom ou le temps. Trier par distance, D+ ou allure passe par « Trier par » (§ 7). Téléphone tenu en hauteur : une ligne discrète **sous le tableau** : « Fais glisser le tableau ou tourne ton téléphone pour voir les autres colonnes. » (un site ne peut pas tourner l'écran lui-même sur iPhone).
 - **Palmarès vide** (aucune course courue) : la carte Résultats et sa phrase seules, « Aucune course courue pour l'instant : « + Course » range ici tes résultats. » ; ni en-têtes, ni outils (filtres, groupes, colonnes), ni invitation, ni graphique.
 - Téléphone tenu en largeur : une ligne par course, sans retour à la ligne dans les cellules ; le tableau défile sur le côté s'il le faut. Ni invitation, ni sur ordinateur.
 
@@ -292,7 +293,9 @@ Résultats attendus (sauf mention contraire, regroupement désactivé) :
 - Crayon d'une ligne, puis le retour du navigateur : la fiche se ferme, on reste sur le Palmarès.
 - Panneaux des filtres et des colonnes : pastilles et champs communs du site (design, § 1) ; leur rond « Réduire » porte un chevron vers le haut (plus de « × »).
 - Sans filtre : aucun compteur. Ouvrir les filtres : « Trier par » montre « Date↓ » ; la pastille Trail donne « 3 courses sur 7 » et un « 1 » sur le bouton Filtres ; la pastille 2025 filtre l'année, « Toutes » rétablit les 7 et le compteur disparaît ; le rond « Réduire » (chevron) en haut à droite replie le panneau ; le bouton rond « Colonnes » ouvre la liste, son rond « Réduire » la replie, et l'en-tête du tableau n'a plus de bouton ; la pastille Temps trie du plus court au plus long (« Temps↑ »).
-- Téléphone, un filtre actif : « X courses sur Y » passe sous les boutons Filtres, regroupement, colonnes et « + Course ».
+- Téléphone, un filtre actif, panneau fermé : « X courses sur Y » et « Réinitialiser les filtres » passent sous les boutons Filtres, regroupement, colonnes et « + Course ».
+- Téléphone, 360 et 390 px : Date, Course, Temps et le début du reste ; pour chaque course, le nom entier (même « Trail de la Vallée des Merveilles et des Lacs d'Altitude · Le Petit Tour (boucle nord, départ différé) »), sa distance, son temps et son allure en vue sans glisser ; en glissant, le nom reste au bord gauche.
+- Panneau des filtres, pastille Trail : « Voir 3 courses » ; « zzz » dans Course : « Aucune course », inactif ; « Réinitialiser » rétablit les 7. Téléphone : le pied du panneau est toujours en vue ; « Voir 7 courses » le ferme, la liste en vue.
 - Téléphone tenu en hauteur : « Fais glisser le tableau ou tourne ton téléphone pour voir les autres colonnes. » sous le tableau, dégradé et flèche au bord droit. Palmarès vide : la phrase et « + Course » seuls. Tenu en largeur (844 × 390) : pas d'invitation, une ligne par course. Ordinateur : pas d'invitation.
 - Ajouter une course « Biscatrail » sans parcours : elle s'affiche « Biscatrail » ; avec le parcours « Le 18 km » : « Biscatrail · Le 18 km ».
 - Téléphone : la fiche tient dans la largeur de l'écran ; la croix reste visible quand on fait défiler ; « Enregistrer » en bas de la fiche, pleine largeur.

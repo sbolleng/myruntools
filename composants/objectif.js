@@ -30,7 +30,7 @@
   let capId = null;
   const majCap = courses => { const c = window.mrtCap ? window.mrtCap(courses || [], window.mrtPrefs ? window.mrtPrefs() : {}) : null; capId = c ? c.id : null; };
   const classeRole = c => (c.id === capId ? 'is-obj' : '');
-  const libelle = c => esc(STATUTS_LIB[c.statut] || '') + (ROLES[c.role] ? '<span class="ob-role-plan"> · ' + ROLES[c.role] + '</span>' : '');
+  const libelle = (c, statut) => esc(statut || STATUTS_LIB[c.statut] || '') + (ROLES[c.role] ? '<span class="ob-role-plan">\u00a0· ' + ROLES[c.role] + '</span>' : '');
 
   // Départ : jour et heure locale de la course, lus dans le fuseau du navigateur (§ 5.1) ;
   // mois seul : le 1er du mois, à minuit.
@@ -59,7 +59,7 @@
   }
   let coupe = null;
   window.addEventListener('resize', () => { clearTimeout(coupe); coupe = setTimeout(couperNoms, 100); });
-  const lieuFormat = c => [c.lieu, c.formatLibelle].filter(Boolean).join(' · ');
+  const lieuFormat = c => [c.lieu, c.formatLibelle].filter(Boolean).join('\u00a0· '); // le point ne commence jamais une ligne
   const distance = c => [c.distance != null ? nombre(c.distance) + ' km' : '', c.dplus != null ? nombre(c.dplus) + ' m D+' : ''].filter(Boolean).join(' · ');
 
   // Étapes : les courses de la feuille de route (Option ou Confirmée à venir, datées, et confirmées passées pas encore
@@ -111,10 +111,10 @@
   // sur une carte (court), les jours seuls (« 137 j »), puis les heures et les minutes le dernier jour. Jamais de zéro en tête
   // (« 2 h 59 min 57 s », pas « 0 j 02 h … »). Le jour de la course, départ passé : « Départ donné à 8 h 30 » (on court encore),
   // « Aujourd'hui » sans heure connue ; « Course courue » dès le lendemain.
-  // Mois seul : compteur pour une course confirmée (jusqu'au 1er du mois), aucun pour une option.
+  // Mois seul : compteur pour une course confirmée (jusqu'au 1er du mois), puis « Ce mois-ci » jusqu'à la fin du mois ; aucun pour une option.
   const sansCompteur = c => !c.date || (c.date_approx && c.statut !== 'confirmee');
   const compteurHtml = (c, court) => (sansCompteur(c) ? '' : '<div class="ob-cpt' + (court ? ' is-court' : '') + '" data-depart="' + depart(c).getTime() + '"' +
-    (c.date_approx ? '' : ' data-jour="' + c.date + '"' + (c.heure ? ' data-heure="' + F.heure(String(c.heure).slice(0, 5)) + '"' : '')) + '></div>');
+    (c.date_approx ? ' data-mois="' + c.date.slice(0, 7) + '"' : ' data-jour="' + c.date + '"' + (c.heure ? ' data-heure="' + F.heure(String(c.heure).slice(0, 5)) + '"' : '')) + '></div>');
   let minuteur = null;
   function tic() {
     const maintenant = Date.now();
@@ -124,7 +124,7 @@
         // Sur la page d'une course, le libellé « Départ dans » devient « Départ » : « Départ · Donné à 8 h 30 ».
         const lib = el.classList.contains('is-court') ? null : el.closest('.ob-ligne') && el.closest('.ob-ligne').querySelector('.ob-lib');
         const jour = el.dataset.jour === aujourdhui(), h = el.dataset.heure;
-        const mot = !jour ? 'Course courue' : !h ? 'Aujourd\'hui' : (lib ? 'Donné à ' : 'Départ donné à ') + h;
+        const mot = el.dataset.mois === aujourdhui().slice(0, 7) ? 'Ce mois-ci' : !jour ? 'Course courue' : !h ? 'Aujourd\'hui' : (lib ? 'Donné à ' : 'Départ donné à ') + h;
         if (el.textContent !== mot) { el.classList.add('is-fini'); el.textContent = mot; if (lib) lib.textContent = 'Départ'; }
         return;
       }
@@ -157,17 +157,21 @@
   const titre = (c, balise) => '<' + balise + ' class="ob-nom"><a href="' + pageCourse(c) + '">' + nomHtml(c) + '</a></' + balise + '>';
   const info = c => (lieuFormat(c) ? '<p class="ob-info">' + esc(lieuFormat(c)) + '</p>' : '');
 
-  function carteCourse(c, avecMini) {
-    return '<article class="ob-carte' + (sansCompteur(c) ? ' sans-cpt' : '') + '"' + (avecMini && c.gpx ? ' data-mini="' + esc(c.id) + '"' : '') + '>' +
-      '<span class="ob-role ' + classeRole(c) + '">' + libelle(c) + '</span>' + compteurHtml(c, true) +
+  // La carte d'une course, la même dans Saison et dans Toutes (audit n° 2, lot 5). o.mini : tracé en filigrane (feuille de route) ;
+  // o.classe, o.statut : dans Toutes, sa classe et « Option · Été 2027 ». Une course repérée, pas encore décidée, n'a pas de compteur.
+  function carteCourse(c, o) {
+    o = o || {};
+    const sans = sansCompteur(c) || c.statut === 'a_surveiller';
+    return '<article class="ob-carte' + (o.classe ? ' ' + o.classe : '') + (sans ? ' sans-cpt' : '') + '" data-id="' + esc(c.id) + '"' + (o.mini && c.gpx ? ' data-mini="' + esc(c.id) + '"' : '') + '>' +
+      '<span class="ob-role ' + classeRole(c) + '">' + libelle(c, o.statut) + '</span>' + (sans ? '' : compteurHtml(c, true)) +
       titre(c, 'h3') + '<span class="ob-date">' + dateCourte(c) + '</span>' + info(c) + lignes(c, true) + '</article>';
   }
   function carteGroupe(e) {
     const n = e.candidats.length;
-    // Rôle du groupe : celui de ses candidats.
-    const roles = [...new Set(e.candidats.map(c => ROLES[c.role]).filter(Boolean))].join(' · ');
+    // Rôle du groupe : celui de ses candidats (« 2 options · Objectif ou Préparatoire »).
+    const roles = [...new Set(e.candidats.map(c => ROLES[c.role]).filter(Boolean))].join(' ou ');
     return '<article class="ob-carte ob-groupe"><h3 class="ob-nom">' + esc(e.groupe) + '</h3>' +
-      '<span class="ob-role">' + (roles ? roles + ' • ' : '') + n + (n > 1 ? ' options' : ' option') + '</span><div class="ob-cands">' +
+      '<span class="ob-role">' + n + (n > 1 ? ' options' : ' option') + (roles ? '\u00a0· ' + roles : '') + '</span><div class="ob-cands">' +
       e.candidats.map(c => '<div class="ob-cand">' + titre(c, 'h4') + '<span class="ob-date">' + dateCourte(c) + '</span>' + info(c) + lignes(c, false) + '</div>').join('') +
       '</div></article>';
   }
@@ -205,7 +209,7 @@
   };
 
   // Briques de la carte, partagées avec la vue Toutes de Ma saison (courses.js).
-  window.mrtCartes = { compteurHtml, lancerCompteurs, dossardEtat: c => dossard(c).etat, esc, nomHtml, couperNoms, dateCourte, ligne, distance, lieuFormat, dossardHtml, lienSur, pageCourse, FLECHE, PLUS, STATUTS_LIB };
+  window.mrtCartes = { carteCourse, classeRole, majCap, compteurHtml, lancerCompteurs, dossardEtat: c => dossard(c).etat, esc, nomHtml, couperNoms, dateCourte, ligne, distance, lieuFormat, dossardHtml, lienSur, pageCourse, FLECHE, PLUS, STATUTS_LIB };
 
   // opts.sansAjout (Ma saison, audit, lot 4b) : « + Course » est dans la barre de la vue, au-dessus.
   window.renderFeuilleDeRoute = function (el, courses, edition, opts) {
@@ -217,7 +221,7 @@
       ? '<div class="ob-route">' + etapes.map((e, i) => {
         const k = ['ob-et', option(e) ? 'is-opt' : '', option(etapes[i + 1]) ? 'suite-opt' : '', i === etapes.length - 1 ? 'is-fin' : '',
           e.course ? classeRole(e.course) : ''].filter(Boolean).join(' ');
-        return '<div class="' + k + '"><div class="ob-rail"><span class="ob-pt"></span></div>' + (e.groupe ? carteGroupe(e) : carteCourse(e.course, true)) + '</div>';
+        return '<div class="' + k + '"><div class="ob-rail"><span class="ob-pt"></span></div>' + (e.groupe ? carteGroupe(e) : carteCourse(e.course, { mini: true })) + '</div>';
       }).join('') + '</div>'
       : '<p class="ob-vide">Aucune course à venir. ' + (edition ? '« + Course » place ici ta prochaine course, avec son compte à rebours.' : '') + '</p>');
     if (edition) brancher(el, { ajouter: edition.ajouter });
@@ -517,7 +521,7 @@
     const retenable = c.statut === 'option' && !!c.groupe_options;
     const marquable = c.statut === 'confirmee' && !!c.date && c.date <= aujourdhui();
     // Passée sans résultat : le bandeau « À faire » (n° 40) tient lieu de « Départ dans · Course courue ».
-    const aFaire = !!edition && marquable && c.date < aujourdhui();
+    const aFaire = !!edition && marquable && window.mrtDernierJour(c) < aujourdhui();
     // Site officiel (n° 30) en bas à droite de la fiche, sur la ligne d'« À propos de la course » ; « S'inscrire » (n° 29) en tête ; résultats en direct (n° 31) dans la fiche, le jour de la course seulement.
     const officiel = lienSur(c.lien) ? lienExterne(c.lien, 'Site officiel', 'pc-officiel') : '';
     const liensHaut = [lienSur(c.inscription) && !c.inscrit ? lienExterne(c.inscription, 'S\'inscrire', dossard(c).etat === 'ouvert' ? 'is-ouvert' : '') : ''].filter(Boolean);
