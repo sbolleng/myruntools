@@ -971,14 +971,15 @@ module.exports = {
     const avis = await p.evaluate(() => { const a = document.querySelector('.mrt-pied [data-avis]'), avant = a.getAttribute('href'); addEventListener('click', e => e.preventDefault()); a.click(); return [avant, decodeURIComponent(a.href)]; });
     pb.push(egal(['#', true, true, true], [avis[0], avis[1].startsWith('mailto:contact@myruntools.fr?subject=Mon avis sur MyRunTools'), avis[1].includes('Page : mentions-legales.html'), avis[1].includes('Version du site : ')], 'Donner mon avis : e-mail préparé, page et version notées'));
     await ctx.close();
-    // Languette BÊTA : au bord droit, un menu de trois lignes ; Échap et un toucher ailleurs le ferment ; bug : questions, page, appareil ; cachée sous une fenêtre ; un seul glissement par visite.
+    // Languette BÊTA : au bord droit, un menu de trois lignes ; Échap et un toucher ailleurs le ferment ; bug : questions, page, appareil ; cachée sous une fenêtre ; un seul fondu par visite.
     for (const l of [390, 1200]) {
       ({ p, ctx, erreurs } = await contexte(true, l));
       await p.goto(RACINE + 'objectif.html'); await p.waitForSelector('.ob-et');
       const nomL = 'languette, ' + l + ' px : ';
-      pb.push(egal(true, await p.evaluate(() => !!document.querySelector('.mrt-beta.is-arrivee')), nomL + 'glisse à l\'arrivée'));
+      pb.push(egal(true, await p.evaluate(() => !!document.querySelector('.mrt-beta.is-arrivee')), nomL + 'fondu à l\'arrivée'));
       await p.waitForSelector('.mrt-beta:not(.is-arrivee)');
-      pb.push(egal([0, true, false], await p.evaluate(() => { const r = document.querySelector('.mrt-beta-b').getBoundingClientRect(); return [Math.round(document.documentElement.clientWidth - r.right), r.width <= 21, document.documentElement.scrollWidth > document.documentElement.clientWidth]; }), nomL + 'collée au bord, dans la marge'));
+      pb.push(egal([0, true, false], await p.evaluate(() => { const r = document.querySelector('.mrt-beta-b').getBoundingClientRect(); return [Math.round(document.documentElement.clientWidth - r.right), r.width <= 21 && r.width >= 17 && r.height >= 50, document.documentElement.scrollWidth > document.documentElement.clientWidth]; }), nomL + 'collée au bord, dans la marge'));
+      pb.push(egal([true, 'horizontal-tb'], await p.evaluate(() => { const b = document.querySelector('.mrt-beta-b'), r = b.getBoundingClientRect(), t = b.querySelector('span').getBoundingClientRect(); return [t.left >= r.left && t.right <= r.right && t.top >= r.top && t.bottom <= r.bottom, getComputedStyle(b).writingMode]; }), nomL + 'le mot tient en entier dans la languette (sans écriture verticale : Safari)'));
       await p.click('.mrt-beta-b');
       pb.push(egal([['Donner mon avis', 'Signaler un bug', 'En savoir plus'], true, 'true'], await p.evaluate(() => { const m = document.querySelector('#mrt-beta-m'), r = m.getBoundingClientRect(); return [[...m.querySelectorAll('a')].map(a => a.textContent.trim()), r.left >= 0 && r.top >= 0, document.querySelector('.mrt-beta-b').getAttribute('aria-expanded')]; }), nomL + 'menu'));
       await p.keyboard.press('Escape');
@@ -990,7 +991,7 @@ module.exports = {
       await p.click('[data-cs="ajouter"]'); await p.waitForSelector('.fc-fiche');
       pb.push(egal(true, await p.locator('.mrt-beta-b').isHidden(), nomL + 'cachée quand une fenêtre est ouverte'));
       await p.goto(RACINE + 'palmares.html'); await p.waitForSelector('.mrt-beta', { state: 'attached' });
-      pb.push(egal(0, await p.locator('.mrt-beta.is-arrivee').count(), nomL + 'pas de second glissement'));
+      pb.push(egal(0, await p.locator('.mrt-beta.is-arrivee').count(), nomL + 'pas de second fondu'));
       pb.push(egal([], erreurs, nomL + 'erreurs JavaScript'));
       await ctx.close();
     }
