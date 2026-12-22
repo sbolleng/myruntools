@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : version bêta (spécification générale 0.68) : ligne sur la connexion, pied de page avec « Donner mon avis », rubrique des mentions légales. Avant : Parcours d'une course (Objectif 1.18, évolution 070) : points clés, ravitaillements en lignes ou posés sur le profil, profil selon la pente, saisie sur la page au crayon (stratégie aussi).
+- Dernier lot : version bêta (spécification générale 0.68) : ligne sur la connexion, pied de page avec « Donner mon avis », rubrique des mentions légales. Avant : Parcours d'une course (Objectif 1.19, évolution 070) : points clés, ravitaillements en lignes ou posés sur le profil, profil selon la pente, saisie sur la page au crayon (stratégie aussi), ravitaillements dans le GPX téléchargé.
 - En suspens : codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).
