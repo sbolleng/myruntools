@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : audit n° 2, lot 2, la récupération, une seule consigne (Préparation 3.52, § 3.3 ; Calendrier 0.52) : un jour par 3 km après une Préparatoire ou une Plaisir, même phrase dans Mon plan et Mon calendrier, contrôle « planRecuperation ». Avant : attente commune en trois traits (`mrtPatience`, design 0.88) partout ; ravitaillements d'une course (Objectif 1.23, évolution 071).
+- Dernier lot : message d'une fenêtre au-dessus de son bouton, dans le pied (design 0.90, contrôle « messages »). Avant : audit n° 2, lot 2, la récupération, une seule consigne (Préparation 3.52, § 3.3 ; Calendrier 0.52), contrôle « planRecuperation » ; attente commune en trois traits (`mrtPatience`, design 0.88) partout ; ravitaillements d'une course (Objectif 1.23, évolution 071).
 - En suspens : codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
 - Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : lots 1 et 2 en ligne, plan de page du lot 3 (haut de page et accueil) à écrire ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).

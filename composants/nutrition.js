@@ -366,8 +366,8 @@
         (u && !E ? '<p class="nu-equiv"><span>1 ' + esc(u.nom) + ' = ' + virgule(u.g) + ' g</span><button type="button" class="mrt-rond" data-act="unite-modifier" aria-label="Modifier l\'unité" title="Modifier l\'unité">' + mrtIcone.crayon + '</button></p>' : '') +
         '</div>' + (E ? htmlEdition(a) : '<div class="nu-unites">' + unites + '</div>') +
         '<div class="nu-repas-choix' + estompe + '">' + REPAS.map(r => '<button type="button" class="mrt-pastille" data-act="repas" data-repas="' + r[0] + '" aria-pressed="' + (S.repas === r[0]) + '"' + off + '>' + r[1] + '</button>').join('') + '</div>' +
-        '</div><p class="nu-msg" role="alert">' + esc(S.msg) + '</p>' +
-        '<div class="mc-pied"><button type="button" class="mrt-btn is-principal nu-ajouter" data-act="ajouter"' + off + '>' + texteAjouter(apercu(a, S.choix.quantite, S.choix.unite)) + '</button></div>';
+        '</div>' +
+        '<div class="mc-pied"><p class="nu-msg" role="alert">' + esc(S.msg) + '</p><button type="button" class="mrt-btn is-principal nu-ajouter" data-act="ajouter"' + off + '>' + texteAjouter(apercu(a, S.choix.quantite, S.choix.unite)) + '</button></div>';
     }
     // Créer ou modifier une unité, en ligne (57) : nom, poids en grammes, ✓, ✕ ; « Supprimer l'unité » pour une unité rangée.
     function htmlEdition(a) {
@@ -402,10 +402,11 @@
         corps = liste.length ? '<div class="nu-liste">' + liste.map(boutonAliment).join('') + '</div>'
           : '<p class="nu-vide">' + (S.source === 'favoris' ? 'Aucun favori.' : 'Aucun aliment récent.') + '</p>';
       }
+      const msg = '<p class="nu-msg" role="alert">' + esc(S.msg) + '</p>';
       return htmlRecherche() +
         '<div class="nu-sources">' + sources.map(s => '<button type="button" class="mrt-pastille" data-act="source" data-source="' + s[0] + '" aria-pressed="' + (S.source === s[0]) + '">' + s[1] + '</button>').join('') + '</div>' +
-        '<div class="nu-source">' + corps + '</div><p class="nu-msg" role="alert">' + esc(S.msg) + '</p>' +
-        (S.source === 'libre' ? '<div class="mc-pied"><button type="submit" form="nu-libre" class="mrt-btn is-principal">Ajouter l\'aliment</button></div>' : '');
+        '<div class="nu-source">' + corps + '</div>' +
+        (S.source === 'libre' ? '<div class="mc-pied">' + msg + '<button type="submit" form="nu-libre" class="mrt-btn is-principal">Ajouter l\'aliment</button></div>' : msg);
     }
     // ----- Carte 3 : journal du jour -----
     // Journal : les quatre repas, puis l'activité ; chaque ligne se touche pour la modifier ou la supprimer ; un « + » par section.
@@ -713,9 +714,9 @@
       ouvrirFeuille('modifier');
       feuille.voile.querySelector('#nu-feuille-titre').textContent = titre;
       const z = feuille.corps;
-      z.innerHTML = '<form class="cal-ecran nu-modifier" novalidate><p class="cal-msg" role="alert"></p>' + corps +
+      z.innerHTML = '<form class="cal-ecran nu-modifier" novalidate>' + corps +
         '<div class="cal-bas"><button type="button" class="mrt-btn is-danger" data-act="supprimer">' + POUBELLE + 'Supprimer</button></div>' +
-        '<div class="mc-pied"><button type="submit" class="mrt-btn is-principal">Enregistrer</button></div></form>';
+        '<div class="mc-pied"><p class="cal-msg" role="alert"></p><button type="submit" class="mrt-btn is-principal">Enregistrer</button></div></form>';
       const form = z.querySelector('form'), msg = z.querySelector('.cal-msg');
       z.querySelector('[data-act="supprimer"]').addEventListener('click', async () => {
         if (!(await window.mrtConfirmer({ texte: question, action: 'Supprimer', danger: true }))) return;
