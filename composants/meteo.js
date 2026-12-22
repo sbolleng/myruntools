@@ -6,6 +6,9 @@
 //   mrtMeteo.html(c)          la place de la météo (vide si elle n'est pas possible)
 //   mrtMeteo.remplir(el, c, { fiche })   lit et dessine : « Prévue » à partir de J-15, sinon « D'habitude » (10 années passées) ; « Au sommet » ;
 //                                         rond vers les prévisions détaillées (meteoblue)
+//   mrtMeteo.prevue(c)        vrai pour une course à venir, datée au jour, à partir de J-15 (sans ses coordonnées : le tracé donne les lieux)
+//   mrtMeteo.passages(points) tableau des ravitaillements (n° 98) : points [{ lat, lon, alt, quand: 'AAAA-MM-JJTHH' } ou null], un seul appel ;
+//                             rend pour chacun son HTML (ciel, température, pluie), '' au-delà de l'horizon de la prévision
 // Style : composants/meteo.css.
 (function () {
   const PREVISION = 'https://api.open-meteo.com/v1/forecast', ARCHIVES = 'https://archive-api.open-meteo.com/v1/archive';
@@ -139,6 +142,23 @@
     return promesse;
   }
 
+  // ----- À chaque passage d'une course : plusieurs points en un appel, chacun à son heure ; gardé 15 minutes -----
+  function passages(points) {
+    const l = points.filter(Boolean), limite = decaler(aujourdhui(), HORIZON), jours = l.map(p => p.quand.slice(0, 10)).filter(j => j <= limite).sort();
+    if (!jours.length) return Promise.resolve(points.map(() => ''));
+    const rond4 = v => Math.round(v * 1e4) / 1e4, avecAlt = l.every(p => p.alt != null);
+    const url = PREVISION + '?latitude=' + l.map(p => rond4(p.lat)).join(',') + '&longitude=' + l.map(p => rond4(p.lon)).join(',') + (avecAlt ? '&elevation=' + l.map(p => Math.round(p.alt)).join(',') : '') +
+      '&start_date=' + jours[0] + '&end_date=' + jours[jours.length - 1] + '&hourly=temperature_2m,precipitation_probability,weather_code&timezone=auto';
+    const g = prevues.get(url), promesse = g && Date.now() - g.quand < QUART ? g.promesse : lireJson(url).then(r => [].concat(r)); // un seul point : l'objet seul
+    if (!g || g.promesse !== promesse) { prevues.set(url, { quand: Date.now(), promesse }); promesse.catch(() => prevues.delete(url)); }
+    return promesse.then(r => points.map(p => {
+      const H = p && (r[l.indexOf(p)] || {}).hourly, i = H ? (H.time || []).indexOf(p.quand + ':00') : -1;
+      if (i < 0 || H.temperature_2m[i] == null) return '';
+      const pluie = H.precipitation_probability[i];
+      return '<span class="mt-v">' + icoCiel(ciel(H.weather_code[i])) + esc(degres(H.temperature_2m[i])) + '</span>' + (pluie == null ? '' : '<span class="mt-v">' + icoPluie + Math.round(pluie) + '\u00a0%</span>');
+    }));
+  }
+
   // ----- Le point le plus haut du tracé (s'il dépasse le départ de 300 m ou plus), lu une fois et gardé sur l'appareil -----
   async function sommet(c) {
     if (!c.gpx || !window.mrtTrace) return null;
@@ -218,6 +238,8 @@
 
   window.mrtMeteo = {
     possible,
+    prevue: c => !!c && c.etat === 'a_venir' && !!c.date && !c.date_approx && c.date >= aujourdhui() && joursAvant(c.date) <= HORIZON,
+    passages,
     html: c => (possible(c) ? '<div class="mt-meteo" data-course="' + esc(c.id) + '"></div>' : ''),
     remplir
   };

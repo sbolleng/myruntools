@@ -165,11 +165,19 @@ function simulerBase(ctx, db) {
 // Open-Meteo simulé. Archives : 1° à 9° à toute heure selon le jour (un jour sur dix de chaque valeur), pluie (2 mm/h) trois jours
 // sur dix, vent 15 km/h. Prévision : couvert, 4° (ressenti 0°), pluie 40 % à 10 h, 90 % à 12 h, 10 % sinon, vent 20 km/h, rafales 45.
 // Avec une altitude (sommet) : 6° de moins, vent 45 km/h. db.meteo.erreur : réponse 503. db.meteo.appels : adresses demandées.
+// Plusieurs lieux en un appel (passages d'une course) : une liste, un élément par lieu ; température : l'heure + 20 − altitude ÷ 100.
 function meteoSimulee(url, db) {
   const u = new URL(url), m = (db && db.meteo) || {};
   if (db) { db.meteo = m; (m.appels = m.appels || []).push(url); }
   if (m.erreur) return { status: 503, body: '' };
   const haut = u.searchParams.has('elevation'), debut = u.searchParams.get('start_date'), fin = u.searchParams.get('end_date');
+  const lats = String(u.searchParams.get('latitude')).split(',');
+  if (lats.length > 1) {
+    const alts = String(u.searchParams.get('elevation') || lats.map(() => 0)).split(',').map(Number), jours = [];
+    for (let d = new Date(debut + 'T00:00:00Z'); d <= new Date(fin + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1)) jours.push(d.toISOString().slice(0, 10));
+    const h = jours.flatMap(j => Array.from({ length: 24 }, (_, x) => [j + 'T' + String(x).padStart(2, '0') + ':00', x]));
+    return { status: 200, contentType: 'application/json', body: JSON.stringify(alts.map(a => ({ hourly: { time: h.map(x => x[0]), temperature_2m: h.map(x => x[1] + 20 - a / 100), precipitation_probability: h.map(x => x[1] * 5), weather_code: h.map(() => 3) } }))) };
+  }
   const time = [], H = {};
   const ajout = (k, v) => (H[k] = H[k] || []).push(v);
   for (let d = new Date(debut + 'T00:00:00Z'); d <= new Date(fin + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1)) {
@@ -376,4 +384,21 @@ async function ouvrirDeplie(...a) {
   await deplier(r.p);
   return r;
 }
-module.exports = { modifier, ouvrirDeplie, deplier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };
+// ----- Lecture du parcours d'une course (lecture-parcours.js, parcours-passages.js) -----
+// Tracé fictif de 20 km vers le nord, un point tous les 50 m : plat 2 km, +300 m en 3 km, −100 m en 3 km, plat 4 km, +240 m en 1,5 km (16 %), plat 2,5 km,
+// −440 m en 4 km. D+ 540 m, D− 540 m.
+const SOMMETS = [[0, 500], [2, 500], [5, 800], [8, 700], [12, 700], [13.5, 940], [16, 940], [20, 500]];
+const altitude = k => { for (let i = 1; i < SOMMETS.length; i++) if (k <= SOMMETS[i][0] + 1e-9) { const [a, x] = SOMMETS[i - 1], [b, y] = SOMMETS[i]; return x + (y - x) * (k - a) / (b - a); } return 500; };
+const TRACE = '<?xml version="1.0"?><gpx version="1.1"><trk><trkseg>' + Array.from({ length: 401 }, (_, i) => i / 20)
+  .map(k => '<trkpt lat="' + (45 + k / 111.1949).toFixed(7) + '" lon="4"><ele>' + altitude(k).toFixed(1) + '</ele></trkpt>').join('') + '</trkseg></trk></gpx>';
+
+// Une course à venir sur ce tracé (départ 7 h 30, objectif 02:32:24 : 6 min par km-effort), ravitaillements 5 et 12.
+const jeuParcours = (db0, champs) => {
+  const { db, id } = jeuObjectif(db0), moi = db.profils[0].id, c = db.courses.find(x => x.id === id(3));
+  Object.assign(c, { distance: 20, dplus: 540, dmoins: 540, heure: '07:30:00', objectif: '02:32:24', strategie: null, strategie_course: null, ravitaillements_km: [5, 12], gpx: moi + '/' + c.id + '.gpx' }, champs);
+  if (c.gpx) db.fichiers = { ['traces/' + c.gpx]: TRACE };
+  db.persister = true; db.ecritures = [];
+  return { db, page: 'course.html?id=' + c.id, c };
+};
+
+module.exports = { TRACE, jeuParcours, modifier, ouvrirDeplie, deplier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };
