@@ -84,7 +84,7 @@ Chaque module suit le même cycle : spécification, validation, modèle de donn�
 En bref, dans l'ordre (« En ce moment » de la [todo](todo.md), même numéro ; le reste y est rangé par module, avec qui doit agir) :
 
 41. **Mon plan : semaine bâtie à partir des séances, but, engagement, temps disponible, test** : construit (Préparation 3.48) ; évolution 069 et fonction `proposer-seances` collées ; à toi : essayer en réel.
-2. **Parcours d'une course** : points clés, tableau des ravitaillements, profil selon la pente, saisie sur la page, arrêts, barrières, météo du passage, glucides et eau à prévoir, construits (Objectif 1.23) ; évolution 071 à coller ; « Proposer un objectif » construit (Objectif 1.21) ; à toi : essayer sur une vraie course.
+2. **Parcours d'une course** : points clés, tableau des ravitaillements, profil selon la pente, saisie sur la page, arrêts, barrières, météo du passage, glucides et eau à prévoir, construits (Objectif 1.23), évolution 071 collée ; « Proposer un objectif » construit (Objectif 1.21) ; à toi : essayer sur une vraie course.
 39. **Mon plan : construction des séances et Me maintenir en forme** : construit ; évolution 064 et fonction collées ; à toi : essayer en réel.
 37. **Strava, tous les sports** : construit (Strava 0.11), MET des nouveaux types en place (Nutrition 1.67) ; évolutions collées ; à toi : essayer en réel, confirmer quelques codes Strava.
 34. **Connexion Strava** : essai réel de « Déconnecter » (à toi).
