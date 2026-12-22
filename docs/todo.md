@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.0 · 22 décembre 2026 · [Retour au sommaire](README.md) · Parcours d'une course (n° 2) construit : à toi de coller l'évolution 070 ; 069 et `proposer-seances` (n° 41) restent à coller.
+Version 3.0 · 22 décembre 2026 · [Retour au sommaire](README.md) · Parcours d'une course (n° 2) construit : à toi de coller l'évolution 070, puis d'essayer.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 41). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -10,7 +10,7 @@ Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans l
 
 Dans l'ordre :
 
-1. n° 41 · Mon plan : semaine bâtie à partir des séances, but, engagement, temps disponible, test : construit ; coller l'évolution 069, recoller `proposer-seances`, essayer en réel · **À toi**
+1. n° 41 · Mon plan : semaine bâtie à partir des séances, but, engagement, temps disponible, test : construit, collé (22 déc.) ; essais réels · **À toi**
 2. n° 2 · Parcours d'une course (points clés, ravitaillements, pente) : construit ; coller l'évolution 070, saisir les lieux, vérifier sur une vraie course · **À toi**
 3. n° 39 · Mon plan : construction des séances et Me maintenir en forme : construit, collé ; essais réels en cours · **À toi**
 4. n° 37 · Strava, tous les sports : construit, MET en place ; évolutions 066 à 068 collées ; « Synchroniser » (rattrapage) et essayer en réel · **À toi**
@@ -35,11 +35,11 @@ Dans l'ordre :
   - Idées : **Construire mon plan pas à pas** (d'après Kiprun : l'Objectif, le chrono visé, le coureur, la semaine, puis une synthèse « Plan de 16 semaines · J-112 », « C'est parti ») ; **visite guidée** à la première ouverture (bulles « Précédent », « Suivant », « C'est parti ! ») ; recommandation dans une voix de coach qui accompagne son équipe.
 - [ ] **n° 41 · Une semaine bâtie à partir des séances** · **À toi** (construit le 21 déc.) · [Préparation](module-preparation-specification.md), § 4.3, § 4.4, § 5.0 bis
   - Proposition du 21 déc., après la comparaison avec deux applications de course : durées des séances par niveau, moins de séances plutôt que trop courtes ; but pour tous les formats (Finir, Finir bien, Performer et temps visé) ; temps disponible ; plus gros volume sur 12 mois ; test de 6 min sans repère d'allure ; sortie longue en durée en trail.
-  - Validé (Préparation 3.47) : but Finir · Viser un temps, engagement En douceur · Équilibré · Engagé dans Mon profil, temps disponible « Selon le plan » par défaut. Construit (Préparation 3.48, Mon profil 0.20) : évolution 069 à coller, fonction `proposer-seances` à recoller ; essais réels : parcours (engagement, plus gros volume, durées max, but en trail), test de 6 min, semaine 1 au récapitulatif.
+  - Validé (Préparation 3.47) : but Finir · Viser un temps, engagement En douceur · Équilibré · Engagé dans Mon profil, temps disponible « Selon le plan » par défaut. Construit (Préparation 3.48, Mon profil 0.20) : évolution 069 et fonction `proposer-seances` collées (22 déc.) ; reste, essais réels : parcours (engagement, plus gros volume, durées max, but en trail), test de 6 min, semaine 1 au récapitulatif.
   - Sources : Koop et Daniels d'abord (pages à me donner, jamais versionnées).
 - [ ] **n° 39 · Construction des séances et Me maintenir en forme** · **À toi** · [Préparation](module-preparation-specification.md), § 2.1, § 4.2
   - Proposition sourcée du 20 déc. : répartition des intensités (80 % facile, pyramidal puis polarisé), familles et doses (Daniels), progression, par phase et format ; mode maintien (distance Courte, Moyenne, Longue ; Entretien par cycles de 4) ; parcours : Ta distance, Ton but (route), repère 5 km.
-  - Construit le 20 déc. (Préparation 3.42). À toi : coller `supabase/evolutions/064-me-maintenir-en-forme.sql` dans l'éditeur SQL, puis `supabase/functions/proposer-seances/index.ts` dans le tableau de bord ; essayer un maintien et un plan de course sur route (Ton but).
+  - Construit le 20 déc. (Préparation 3.42). Évolution 064 et fonction collées. À toi : essayer un maintien et un plan de course sur route (Ton but).
   - Sources lues par les résultats de recherche : pages entières à relire (Daniels, Mujika, essai de 2022 en priorité ; tu peux me les donner).
   - Plus tard : le Calendrier ne colore pas les semaines d'Allègement du maintien (il ne lit pas Mon profil).
 - [ ] **n° 22 · Mon plan et la fréquence cardiaque** · **À moi** · priorité
@@ -72,7 +72,7 @@ Dans l'ordre :
   - **Dupliquer une course pour l'année suivante** · **À toi** (à rediscuter) : copie À surveiller un an plus tard, sans résultat, dossard ni ouverture ; recopier le tracé GPX ?
   - Plus tard : index UTMB.
 - [ ] **n° 9 · Catalogue des courses**
-  - « Remplir depuis la page de la course » (Objectif § 3.9) : essai réel avec une page Finishers · **À toi**.
+  - « Remplir depuis la page de la course » (Objectif § 3.9) : essai réel avec une page Finishers **fait** (22 déc.).
   - Ensuite : un catalogue partagé (une course saisie sert aux suivants, recherche, doublons) · **À moi** ; puis demander un partenariat d'accès aux données à Le Sportif, puis à Finishers · **À toi**. Pas de récupération automatique de leurs pages (conditions d'utilisation, droit des bases de données).
 - [ ] **n° 27 · Agent qui surveille les ouvertures de dossards** · **À toi** (cadrer) : source de l'information, fréquence, forme de l'alerte ; lien avec la date d'ouverture déjà saisie et le catalogue (n° 9).
 
