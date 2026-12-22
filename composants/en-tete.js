@@ -608,16 +608,38 @@
     f.innerHTML = '<span class="mrt-pied-l">' + lienOu(/mentions-legales\.html$/, piedLien + '#beta', 'Version bêta') + ' · <a href="#" data-avis>Donner mon avis</a></span><span class="mrt-pied-sep"> · </span>' +
       '<span class="mrt-pied-l">' + lienOu(/mentions-legales\.html$/, piedLien, 'Mentions légales') + ' · ' + lienOu(/confidentialite\.html$/, piedConf, 'Confidentialité') + '</span>';
     document.body.appendChild(f);
+    poserBeta();
+  }
+  // Languette BÊTA (spécification générale, § 11 quater) : au bord droit de toutes les pages ; son menu : avis, bug, en savoir plus.
+  // Elle glisse depuis le bord une fois par visite. À retirer avec la bêta.
+  function poserBeta() {
+    const d = document.createElement('div'), CLE = 'mrt-beta-vue';
+    d.className = 'mrt-beta';
+    d.innerHTML = '<button type="button" class="mrt-beta-b" aria-expanded="false" aria-controls="mrt-beta-m" aria-label="Version bêta : donner ton avis ou signaler un bug" title="Version bêta">Bêta</button>' +
+      '<nav class="mrt-menu" id="mrt-beta-m" aria-label="Version bêta" hidden><span class="mrt-beta-t">Version bêta</span><a class="mrt-menu-l" href="#" data-avis>Donner mon avis</a>' +
+      '<a class="mrt-menu-l" href="#" data-avis="bug">Signaler un bug</a><a class="mrt-menu-l" href="' + piedLien + '#beta">En savoir plus' + window.mrtIcone.droite + '</a></nav>';
+    document.body.appendChild(d);
+    const b = d.querySelector('button'), m = d.querySelector('nav');
+    const regler = ouvert => { m.hidden = !ouvert; b.setAttribute('aria-expanded', String(ouvert)); };
+    b.addEventListener('click', e => { regler(m.hidden); if (!m.hidden && e.detail === 0) m.querySelector('a').focus(); });
+    m.addEventListener('click', e => { if (e.target.closest('a')) regler(false); });
+    document.addEventListener('click', e => { if (!m.hidden && !d.contains(e.target)) regler(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) { regler(false); b.focus(); } });
+    try {
+      if (!sessionStorage.getItem(CLE)) { d.classList.add('is-arrivee'); b.addEventListener('animationend', () => { sessionStorage.setItem(CLE, '1'); d.classList.remove('is-arrivee'); }); }
+    } catch (err) { /* stockage indisponible : pas de glissement */ }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poserPied); else poserPied();
 
-  // Donner mon avis : un e-mail au contact, la page (sans ses paramètres) et la version du site déjà notées ; l'adresse n'est assemblée qu'au toucher.
+  // Donner mon avis, Signaler un bug (data-avis="bug") : un e-mail au contact, la page (sans ses paramètres) et la version du site déjà notées,
+  // l'appareil et l'écran en plus pour un bug ; tout se lit avant l'envoi ; l'adresse n'est assemblée qu'au toucher.
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-avis]');
     if (!a) return;
-    const v = document.querySelector('meta[name="site-version"]'), page = location.pathname.split('/').pop() || 'index.html';
-    a.href = 'mailto:' + ['contact', 'myruntools.fr'].join('@') + '?subject=' + encodeURIComponent('Mon avis sur MyRunTools') +
-      '&body=' + encodeURIComponent('\r\n\r\nPage : ' + page + (v ? '\r\nVersion du site : ' + v.content.slice(0, 7) : ''));
+    const v = document.querySelector('meta[name="site-version"]'), bug = a.dataset.avis === 'bug';
+    const lignes = (bug ? ['Ce que je faisais :', '', 'Ce qui s\'est passé :', '', 'Ce que j\'attendais :', ''] : ['', '']).concat('Page : ' + (location.pathname.split('/').pop() || 'index.html'),
+      v ? 'Version du site : ' + v.content.slice(0, 7) : [], bug ? ['Écran : ' + innerWidth + ' × ' + innerHeight, 'Appareil : ' + navigator.userAgent] : []);
+    a.href = 'mailto:' + ['contact', 'myruntools.fr'].join('@') + '?subject=' + encodeURIComponent(bug ? 'Bug sur MyRunTools' : 'Mon avis sur MyRunTools') + '&body=' + encodeURIComponent(lignes.join('\r\n'));
   });
 
   document.addEventListener('click', e => {

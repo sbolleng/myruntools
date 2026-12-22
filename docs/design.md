@@ -1,6 +1,6 @@
 # Design
 
-Version 0.92 · 22 décembre 2026 · [Retour au sommaire](README.md) · La page dit son nom : sur téléphone, le bouton du menu le porte (§ 1, § 8 et § 11) ; un compte à rebours n'a jamais de zéro en tête.
+Version 0.93 · 22 décembre 2026 · [Retour au sommaire](README.md) · Languette BÊTA, exception au panneau des boutons.
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -284,7 +284,7 @@ Mêmes couleurs dans tous les thèmes (tons moyens, contraste ≥ 3:1 sur blanc 
 | Case à cocher | `mrt-coche` | « Faite » d'une séance, « Au menu » |
 | Confirmation | `mrtConfirmer` | Encadré sur le voile : question, « Annuler » (ou « Continuer la saisie »), l'action (en Alerte pour Supprimer, Fermer sans enregistrer) |
 
-**Exceptions** : « Inscription ouverte » reste un lien souligné en Alerte, parce qu'elle signale un état (on peut s'inscrire) ; le bouton officiel « Connect with Strava » (`mrt-strava`, image fournie par Strava, imposée par sa charte), dans Mon profil seulement ([Connexion Strava](module-strava-specification.md), § 7).
+**Exceptions** : la **languette BÊTA** (`mrt-beta`, le temps de la bêta) : texte vertical Space Mono 700, micro, Accent, fond Surface, contour Accent, jamais pleine ; collée au bord droit, dans la marge de la page ; zone de toucher de 24 px de large seulement, pour ne pas capter les boutons du bord des cartes ; son menu est la liste commune (`mrt-menu`) ; « Inscription ouverte » reste un lien souligné en Alerte, parce qu'elle signale un état (on peut s'inscrire) ; le bouton officiel « Connect with Strava » (`mrt-strava`, image fournie par Strava, imposée par sa charte), dans Mon profil seulement ([Connexion Strava](module-strava-specification.md), § 7).
 
 **Avant tout nouveau bouton** : chercher dans les sept celui qui a le même sens et le reprendre tel quel. Si aucun ne convient, on en discute avant d'en créer un huitième. Le banc d'essai (groupe « boutons ») vérifie qu'aucun bouton n'est hors de ces classes, qu'il n'y a jamais deux boutons principaux sur un écran, et que « Supprimer » est seul en fin de contenu (seul le bouton collé en bas vient après).
 
