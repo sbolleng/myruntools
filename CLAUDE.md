@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : audit n° 2, lots 8 et 9 (Design 1.1, § 1 et 2) : page vide commune (`mrtVide`), Guide replié, connexion, première visite de Mon plan ; 44 px à toucher (`mrt-zone`), vert de « Dans la cible », Objectif au mois seul (contrôles « pagesVides », « guideReplie », « zonesTactiles », « retouches »). Avant : page d'une course sans rubrique Préparation ; vite d'une page à l'autre.
-- En suspens : la carte du PPS en image (n° 42, lot 2, à décider) ; codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
+- Dernier lot : audit n° 2, lots 8 et 9 (Design 1.2, § 1 et 2) : page vide commune (`mrtVide`), Guide replié, connexion, première visite de Mon plan ; 44 px à toucher (`mrt-zone`), vert de « Dans la cible », Objectif au mois seul (contrôles « pagesVides », « guideReplie », « zonesTactiles », « retouches »). Avant : polices hébergées sur le site (contrôle « polices ») ; page d'une course sans rubrique Préparation.
+- En suspens : la carte du PPS en image (n° 42, lot 2, à décider) ; codes Strava à confirmer ; droits RGPD (`docs/todo.md`, n° 6).
 - Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : lots 1 à 9 en ligne, lot 10 (Mes stats) dans une autre discussion ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).

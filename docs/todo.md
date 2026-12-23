@@ -138,7 +138,6 @@ Dans l'ordre :
 - [ ] **n° 36 · Audit d'ergonomie** · **À moi** : décisions D1 à D10 validées ([propositions](audit/propositions.md), [backlog](audit/backlog.md)) ; lot 1 retouches sûres **fait le 18 déc.** (suivi en fin de [backlog](audit/backlog.md)), lot 2 composants communs **fait le 19 déc.** (2a, 2b, 2c, avec la passe d'[écarts](audit/ecarts.md)), lot 3 fiche d'une course et états vides **fait le 19 déc.**, lot 4 regroupements et menu **fait le 19 déc.** (4a semaine de Mon plan, 4b Ma saison absorbe Les courses, 4c Mon profil et Réglages, menu).
 - [ ] **n° 6 · Ouverture à tous, suites**
   - **Supprimer mon compte** (fonction côté serveur) ; d'ici là, par e-mail au contact · **À moi**. (« Exporter mes données » est fait.)
-  - **Polices hébergées sur le site** (plus de Google Fonts), puis la politique de confidentialité (P7) à jour · **À moi**.
   - **Tester avec un compte non pilote** le message « Réservé aux comptes pilotes pour l'instant. » (Mon plan) · **À toi**.
   - **Surveiller** les premiers comptes (Authentication → Users) et les limites d'envoi d'e-mails (Resend, Rate Limits) · **À toi**.
   - Plus tard : alerte par e-mail à l'administrateur quand l'IA est en panne ; abonnement.

@@ -683,7 +683,6 @@ module.exports = {
     const visiteur = async (page, d, largeur = 1200) => {
       const ctx = await nav.newContext({ viewport: { width: largeur, height: 900 }, timezoneId: PARIS.fuseau });
       await ctx.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ body: LIB, contentType: 'application/javascript' }));
-      await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ body: '', contentType: 'text/css' }));
       await simulerBase(ctx, d);
       const p = await ctx.newPage();
       const erreurs = [];
@@ -781,7 +780,6 @@ module.exports = {
     const inscrit = async (page, d, r) => {
       const ctx = await nav.newContext({ viewport: { width: 390, height: 900 }, timezoneId: PARIS.fuseau });
       await ctx.route('https://cdn.jsdelivr.net/**', x => x.fulfill({ body: LIB, contentType: 'application/javascript' }));
-      await ctx.route(/fonts\.(googleapis|gstatic)\.com/, x => x.fulfill({ body: '', contentType: 'text/css' }));
       await ctx.addInitScript(reglages(r));
       await simulerBase(ctx, d);
       const p = await ctx.newPage();
@@ -963,7 +961,6 @@ module.exports = {
     const contexte = async (connecte, largeur = 1200) => {
       const ctx = await nav.newContext({ viewport: { width: largeur, height: 900 } });
       await ctx.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ body: LIB, contentType: 'application/javascript' }));
-      await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ body: '', contentType: 'text/css' }));
       await simulerBase(ctx, JSON.parse(JSON.stringify(db0)));
       const p = await ctx.newPage();
       const erreurs = [];
@@ -1153,7 +1150,6 @@ module.exports = {
     // Sans session : renvoi vers la connexion.
     const ctx = await nav.newContext();
     await ctx.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ body: LIB, contentType: 'application/javascript' }));
-    await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ body: '', contentType: 'text/css' }));
     await simulerBase(ctx, db0);
     const p = await ctx.newPage();
     await p.goto(RACINE + 'guide.html');

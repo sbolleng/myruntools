@@ -4,7 +4,7 @@ const { fs, path, PROJET, AUJOURDHUI, LIB, simulerBase, jeuObjectif, egal } = re
 
 // Le site servi sur une adresse https locale, sans serveur (chaque demande est interceptée) : le navigateur dit alors d'où l'on vient (pas avec des fichiers).
 const SITE = 'https://localhost/', DOSSIER_SITE = path.resolve(__dirname, '../../..');
-const TYPES = { html: 'text/html', js: 'application/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', txt: 'text/plain', json: 'application/json' };
+const TYPES = { html: 'text/html', js: 'application/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', txt: 'text/plain', woff2: 'font/woff2', json: 'application/json' };
 async function visiter(nav, db, largeur, opts = {}) {
   const ctx = await nav.newContext({ viewport: { width: largeur, height: 900 }, isMobile: largeur < 500, hasTouch: largeur < 500, reducedMotion: opts.calme ? 'reduce' : 'no-preference' });
   await ctx.route('**/*', r => r.fulfill({ status: 200, body: '' }));
@@ -45,6 +45,30 @@ const jeu = db0 => { const { db, id } = jeuObjectif(db0); db.persister = true; d
 const pause = ms => new Promise(f => setTimeout(f, ms));
 
 module.exports = {
+  // Polices hébergées sur le site (design, § 3) : rien n'est demandé à un autre serveur, chaque page précharge les fichiers courants avant ses feuilles.
+  async polices(nav, db0) {
+    const pb = [], P = 'composants/polices/', COURANTS = ['space-grotesk', 'space-mono-400', 'space-mono-700'];
+    const lire = f => fs.readFileSync(path.join(DOSSIER_SITE, f), 'utf8'), ici = d => fs.readdirSync(path.join(DOSSIER_SITE, d), { recursive: true }).map(f => (d ? d + '/' : '') + f);
+    const pages = fs.readdirSync(DOSSIER_SITE).filter(f => f.endsWith('.html')), textes = pages.concat(ici('composants'), ici('docs/maquettes')).filter(f => /\.(html|css|js)$/.test(f));
+    pb.push(egal([], textes.filter(f => /fonts\.(googleapis|gstatic)|@import/.test(lire(f))), 'aucun fichier ne cite un serveur de polices'));
+    const avecFeuille = pages.filter(f => /composants\/en-tete\.css/.test(lire(f)));
+    pb.push(egal([], avecFeuille.filter(f => { const t = lire(f), avant = t.slice(0, t.indexOf('rel="stylesheet"'));
+      return !COURANTS.every(n => avant.includes('<link rel="preload" href="' + P + n + '.woff2" as="font" type="font/woff2" crossorigin>')); }), 'chaque page précharge les trois polices avant ses feuilles de style'));
+    const declares = [...lire('composants/en-tete.css').matchAll(/url\((polices\/[^)]+)\)/g)].map(m => 'composants/' + m[1]);
+    pb.push(egal([6, []], [declares.length, declares.filter(f => !fs.existsSync(path.join(DOSSIER_SITE, f)) || fs.readFileSync(path.join(DOSSIER_SITE, f)).subarray(0, 4).toString() !== 'wOF2')], 'six fichiers déclarés, tous présents'));
+    pb.push(egal([true, true], ['grotesk', 'mono'].map(n => /SIL OPEN FONT LICENSE/i.test(lire(P + 'LICENCE-space-' + n + '.txt'))), 'les deux licences sont jointes'));
+    // À l'ouverture : chaque fichier courant demandé une seule fois (préchargé et déclaré à la même adresse), les fichiers étendus jamais, puis au besoin.
+    const db = jeuObjectif(db0).db, v = await visiter(nav, db, 390);
+    await v.p.goto(SITE + 'index.html'); await v.affichee();
+    const lues = () => v.fichiers.filter(f => f.endsWith('.woff2')).map(f => path.basename(f, '.woff2')).sort();
+    const chargees = () => v.p.evaluate(() => document.fonts.ready.then(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/"/g, '') + ' ' + f.weight).sort()));
+    pb.push(egal([COURANTS, ['Space Grotesk 300 700', 'Space Mono 400', 'Space Mono 700']], [lues(), await chargees()], 'à l\'ouverture : les trois polices, une demande chacune, au site'));
+    await v.p.evaluate(() => { const e = document.createElement('p'); e.style.fontFamily = "'Space Grotesk', sans-serif"; e.textContent = 'Łódź'; document.querySelector('main').append(e); return document.fonts.ready; });
+    await v.p.waitForFunction(() => [...document.fonts].filter(f => f.status === 'loaded').length === 4).catch(() => {});
+    pb.push(egal(COURANTS.concat('space-grotesk-etendu').sort(), lues(), 'une lettre d\'Europe centrale : le fichier étendu, lui seul'));
+    pb.push(egal([], v.erreurs, 'aucune erreur')); await v.ctx.close();
+    return pb;
+  },
   async ouverture(nav, db0) {
     const pb = [];
     const essai = async (quoi, largeur, f, opts) => {
