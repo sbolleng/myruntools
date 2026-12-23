@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.6 · 23 décembre 2026 · [Retour au sommaire](README.md) · Licence ou PPS (n° 42) : carte en image construite, évolution 073 à coller.
+Version 3.6 · 23 décembre 2026 · [Retour au sommaire](README.md) · Licence ou PPS (n° 42) : carte en image construite, évolution 073 collée ; à essayer avec la vraie carte.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 43). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -14,7 +14,7 @@ Dans l'ordre :
 2. n° 2 · Parcours d'une course (points clés, ravitaillements, pente, arrêts et barrières, météo, à prévoir) : construit, évolution 071 collée ; essayer sur une vraie course · **À toi**
 3. n° 39 · Mon plan : construction des séances et Me maintenir en forme : construit, collé ; essais réels en cours · **À toi**
 4. n° 37 · Strava, tous les sports : construit, MET en place ; évolutions 066 à 068 collées ; « Synchroniser » (rattrapage) et essayer en réel · **À toi**
-5. n° 42 · Licence ou PPS : validité, alerte, « Mon PPS » et carte en image construits ; coller l'évolution 073, essayer avec la vraie carte · **À toi**
+5. n° 42 · Licence ou PPS : validité, alerte, « Mon PPS » et carte en image construits, évolution 073 collée ; essayer avec la vraie carte · **À toi**
 6. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
 7. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
 8. n° 33 · vidéo de présentation · **À toi** (décider)
@@ -126,7 +126,7 @@ Dans l'ordre :
   - **Revoir le tuto et le pas à pas de la première arrivée** : tu as l'idée, à me la donner · **À toi** (lien avec le n° 23).
 - [ ] **n° 42 · Licence ou PPS** · **À toi** · [Mon profil](module-profil-specification.md), § 1, 2.1 et 3
   - Lot 1 construit (23 déc.) : date de validité, « Renouveler ton PPS » dans À régler, « Mon PPS › » en bas de page, validité dans l'Inscription d'une course. Évolution 072 collée (23 déc.) ; reste à essayer.
-  - Lot 2 construit (23 déc.) : la carte en image, sous le numéro, en plein écran d'un toucher. À coller : évolution 073 ; puis ajouter la vraie carte et faire lire son QR code en plein écran par un autre téléphone.
+  - Lot 2 construit (23 déc.) : la carte en image, sous le numéro, en plein écran d'un toucher. Évolution 073 collée (23 déc.) ; reste à ajouter la vraie carte et faire lire son QR code en plein écran par un autre téléphone.
 - [ ] **n° 23 · Pas à pas ludique** à la place de « Premiers pas » et « Découvrir » : les courses, la saison, le plan, le calendrier, puis « plus loin » (Ma nutrition, Mon palmarès, Mes stats), une étape à la fois, cochée par le geste réel ; plan de page d'abord · **À moi**.
 
 ### Guide
