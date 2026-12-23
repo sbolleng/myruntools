@@ -50,7 +50,7 @@
     const depart = (Array.isArray(c.ravitaillements_km) ? c.ravitaillements_km : []).map(Number).filter(k => k > 0).map(k => Object.assign({ km: k }, details.find(x => x && Math.abs(Number(x.km) - k) < 0.05), { km: k }));
     // Les noms des colonnes : au-dessus sur ordinateur, sur chaque champ en dessous de 900 px.
     zone.innerHTML = (avecLieux ? '<p class="sp-tete" aria-hidden="true"><span>Km</span><span>Lieu</span><span>Services</span><span>Arrêt (min)</span><span>Barrière</span></p>' : '') + '<ul class="sp-lignes' + (avecLieux ? '' : ' is-km') + '">' + depart.map(ligne).join('') + (!depart.length && o.premiere ? ligne() : '') + '</ul>' +
-      '<p class="sp-ajout"><button type="button" class="mrt-btn" data-rv-act="ajouter">Ajouter un ravitaillement</button><span class="sp-ou" hidden>ou directement sur le profil</span></p>' +
+      '<p class="sp-ajout"><button type="button" class="mrt-btn" data-rv-act="ajouter" title="Ajouter un ravitaillement" aria-label="Ajouter un ravitaillement">' + window.mrtIcone.plus + 'Ravitaillement</button><span class="sp-ou" hidden>ou directement sur le profil</span></p>' +
       (avecReperes ? '<div class="mrt-rubrique is-suite" role="group" aria-label="Arrivée"><h4 class="mrt-rub-titre">Arrivée</h4><div class="sp-grille">' + barriere('data-rc="barriere_arrivee"', c.barriere_arrivee) + '</div>' +
         '<p class="sp-aide">Barrière le lendemain ou après : ajoute le jour (« dim. 16:30 »).</p></div>' +
         '<div class="mrt-rubrique" role="group" aria-label="À prévoir par heure"><h4 class="mrt-rub-titre">À prévoir par heure</h4><div class="sp-grille">' + mesure('data-rc="glucides_h"', 'Glucides (g)', c.glucides_h) + mesure('data-rc="eau_h"', 'Eau (ml)', c.eau_h) + '</div>' +

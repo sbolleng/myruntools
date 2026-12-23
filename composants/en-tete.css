@@ -107,7 +107,7 @@ td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); vertical-a
 .mrt-gear.mrt-moi::after { content: ''; position: absolute; inset: -0.45rem; border-radius: 50%; } /* zone de toucher, le dessin ne change pas */
 /* Barre fine (pages sans en-tête) : « Cap sur … » à gauche, discret (pas en Accent), l'engrenage à droite. */
 .mrt-barre { padding: 0.55rem 2rem; border-bottom: 1px solid var(--border); }
-.mrt-barre-in { max-width: 960px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.mrt-barre-in { max-width: 896px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .mrt-barre-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-second); color: var(--muted); text-decoration: none; }
 .mrt-barre-cap b { font-weight: 600; color: var(--accent); } /* le nom du cap garde la couleur du grand titre */
 /* Passage entre la page à grand en-tête et les autres (0,45 s) : la barre arrive à la hauteur de l'en-tête
@@ -125,7 +125,7 @@ html.mrt-fondu main { animation: mrt-fondu 0.2s ease-out; }
 /* Deux colonnes : à gauche le titre et les indicateurs ; à droite le nom de l'application
    en haut, aligné sur « Cap sur », et la barre d'ajout d'En un coup d'œil en bas, alignée sur le bas des indicateurs. */
 .mrt-grid {
-  max-width: 960px;
+  max-width: 896px; /* le contenu des pages : 960 px moins ses marges */
   margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr auto;
