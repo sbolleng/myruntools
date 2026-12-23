@@ -78,7 +78,7 @@
 
   // Dossard (§ 3.5) : inscrit, inscription ouverte, ouvre bientôt, ou ouverture à venir (date inconnue).
   function dossard(c) {
-    if (c.inscrit) return { etat: 'inscrit', texte: 'Inscrit' + (c.dossard ? ' · n° ' + c.dossard : '') };
+    if (c.inscrit) return { etat: 'inscrit', texte: 'Inscrit' + (c.dossard ? ' · n°\u00a0' + c.dossard : '') };
     const o = c.ouverture_inscriptions;
     // Option ou Confirmée : la date est à saisir (lien vers la fiche) ; sinon l'ouverture reste « à venir ».
     if (!o) return c.statut === 'option' || c.statut === 'confirmee' ? { etat: 'inconnu', texte: 'Ouverture à renseigner', saisie: true } : { etat: 'inconnu', texte: 'Ouverture à venir' };
