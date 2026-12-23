@@ -30,6 +30,7 @@
   .ml ul { padding-left: 1.2rem; }
   .ml li + li { margin-top: 0.25rem; }
   .ml table { margin-top: 0.4rem; }
+  .ml table + p { margin-top: 0.8rem; }
   .ml-maj { margin-top: 0.4rem; font-size: var(--t-petit); color: var(--muted); }
   .ml-retour { display: inline-block; margin-top: 1.2rem; }
   @media (max-width: 600px) { main.ml { --marge-page: 1rem; padding: 1.2rem var(--marge-page); } .ml td, .ml th { padding: 0.45rem 0.4rem; } }
@@ -53,12 +54,13 @@
     </section>
     <section class="mrt-section" id="p4">
       <h2 class="mrt-section-titre">Données recueillies</h2>
-      <p>Seulement ce que tu saisis :</p>
+      <p>Ce que tu saisis et, si tu connectes Strava ou importes ton export, tes activités :</p>
       <ul>
         <li><strong>Compte</strong> : adresse e-mail, prénom, nom ; le mot de passe est chiffré et personne ne peut le lire.</li>
         <li><strong>Profil</strong> : sexe, date de naissance, poids, taille, pointure, niveau, semaine type ; fréquences cardiaques maximale et de repos, VMA, points fragiles, blessure en cours ; numéro et date de validité de ta licence ou de ton PPS et, si tu l'ajoutes, l'image de sa carte (elle porte ton nom, ta date de naissance et un QR code) : elle n'est jamais visible sur un espace partagé.</li>
-        <li><strong>Courses</strong> : les courses suivies, leurs résultats, leurs tracés GPX.</li>
+        <li><strong>Courses</strong> : les courses suivies, leurs résultats, leurs tracés GPX, les logements et transports que tu y notes.</li>
         <li><strong>Séances</strong> : les séances prévues et faites, et pour chacune l'effort perçu, les sensations, la douleur et un commentaire.</li>
+        <li><strong>Strava</strong>, si tu le connectes : tes activités, privées comprises (nom, date, sport, durée, distance, dénivelé, fréquence cardiaque, cadence, meilleurs temps), jamais montrées sur un espace partagé. « Déconnecter », dans Mon profil, retire l'accès et efface ce qui en vient ; ce que tu as saisi reste.</li>
         <li><strong>Nutrition</strong> : les repas et les aliments saisis.</li>
         <li><strong>Réglages</strong> : thème, menu, page d'accueil.</li>
       </ul>
@@ -86,12 +88,26 @@
           <tr><td>GitHub Pages</td><td>Hébergement des pages du site</td><td>États-Unis</td></tr>
           <tr><td>Cloudflare Turnstile</td><td>Contrôle anti-robot à la connexion et à l'inscription</td><td>États-Unis</td></tr>
           <tr><td>Resend</td><td>Envoi des e-mails (confirmation, mot de passe)</td><td>États-Unis</td></tr>
-          <tr><td>Anthropic</td><td>Séances proposées par l'IA : niveau, semaine type, points fragiles, blessure et séances récentes, sans nom, prénom, adresse ni nom de course</td><td>États-Unis</td></tr>
-          <tr><td>jsDelivr, cdnjs</td><td>Bibliothèques du site : ils reçoivent l'adresse IP du navigateur</td><td>Réseaux mondiaux</td></tr>
-          <tr><td>OpenTopoMap</td><td>Fond de carte des tracés</td><td>Allemagne</td></tr>
+          <tr><td>Anthropic</td><td>L'IA du site (détail sous le tableau)</td><td>États-Unis</td></tr>
+          <tr><td>Strava</td><td>Seulement si tu connectes ton compte : tes activités arrivent dans le site. Il ne fait que les lire et n'envoie à Strava aucune de tes données</td><td>Irlande et États-Unis</td></tr>
+          <tr><td>Photon (komoot)</td><td>Recherche d'adresses : le texte que tu tapes pour l'adresse d'un logement, le lieu et le point de départ de la course</td><td>Allemagne</td></tr>
+          <tr><td>Open-Meteo</td><td>Météo d'une course : sa date et la position du départ, du point haut ou des passages</td><td>Suisse</td></tr>
+          <tr><td>OpenTopoMap</td><td>Fond de carte des tracés : la zone affichée</td><td>Allemagne</td></tr>
+          <tr><td>OpenStreetMap</td><td>Fond de carte des logements : la zone affichée</td><td>Royaume-Uni et autres pays</td></tr>
+          <tr><td>Open Food Facts</td><td>Recherche d'aliments : les mots cherchés, envoyés par le serveur du site ou, s'il ne répond pas, par ton navigateur</td><td>France</td></tr>
+          <tr><td>jsDelivr, cdnjs</td><td>Bibliothèques du site</td><td>Réseaux mondiaux</td></tr>
         </tbody>
       </table>
-      <p>La recherche d'aliments interroge Open Food Facts depuis le serveur : seuls les mots cherchés lui parviennent.</p>
+      <p><strong>Ce que reçoit l'IA</strong>, selon ce que tu lui demandes (séances proposées ou analysées, stratégie d'une course, analyse de Mes stats, lecture d'une page de course) :</p>
+      <ul>
+        <li>ton profil : sexe, âge, poids, fréquences cardiaques, niveau, semaine type, points fragiles, blessure ;</li>
+        <li>tes séances et leurs retours (effort, sensations, douleur, commentaire), y compris la course, la marche et la randonnée reçues de Strava ;</li>
+        <li>tes courses, tes temps et tes aliments favoris ;</li>
+        <li>le texte que tu colles.</li>
+      </ul>
+      <p>Le site n'y joint ni ton nom, ni ton prénom, ni ton adresse e-mail.</p>
+      <p>Les services que ton navigateur appelle lui-même (anti-robot, adresses, météo, cartes, bibliothèques) reçoivent aussi ton adresse IP, comme tout site que tu ouvres.</p>
+      <p>Un lien vers un autre site (itinéraire, prévisions détaillées, activité sur Strava…) ne lui transmet rien avant que tu le touches.</p>
     </section>
     <section class="mrt-section" id="p8">
       <h2 class="mrt-section-titre">Durée de conservation</h2>

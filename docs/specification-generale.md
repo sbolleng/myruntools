@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.76 · 23 décembre 2026 · [Retour au sommaire](README.md) · « Mon PPS » montre aussi la carte en image (§ 5 bis, n° 50) ; Confidentialité (§ 11 ter, P4).
+Version 0.77 · 23 décembre 2026 · [Retour au sommaire](README.md) · Confidentialité : tous les services appelés, ce que chacun reçoit, données venues de Strava (§ 11 ter, P4 et P7).
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -433,7 +433,7 @@ Page publique `mentions-legales.html` : visible sans être connecté, non index�
 | M5 | Hébergement du site | GitHub Inc. (GitHub Pages), adresse recopiée de sa page légale |
 | M6 | Hébergement des données | Supabase, Inc., adresse recopiée de sa page légale ; données en Suède (région North EU, Stockholm) |
 | M7 | Propriété intellectuelle | Textes et code de l'éditeur ; les données saisies appartiennent à chaque utilisateur |
-| M8 | Crédits | Polices Space Grotesk et Space Mono (hébergées sur le site, licence SIL OFL, un lien vers chaque licence) ; bibliothèque Supabase (licence MIT) ; Leaflet (licence BSD), fond OpenTopoMap (CC-BY-SA), données OpenStreetMap (ODbL), pour la carte des tracés ; anti-robot Cloudflare Turnstile une fois activé ; icônes dessinées pour le site |
+| M8 | Crédits | Polices Space Grotesk et Space Mono (hébergées sur le site, licence SIL OFL, un lien vers chaque licence) ; bibliothèque Supabase (licence MIT) ; Leaflet (licence BSD), fond OpenTopoMap (CC-BY-SA), données OpenStreetMap (ODbL), pour les cartes ; recherche d'adresses Photon, par komoot ; météo Open-Meteo.com (licence CC BY 4.0, lien exigé) ; anti-robot Cloudflare Turnstile une fois activé ; icônes dessinées pour le site |
 | M9 | Données personnelles | Une phrase et le lien vers la politique de confidentialité (§ 11 ter) |
 | M10 | Mise à jour | Date de la dernière modification |
 | M11 | Retour | Vers En un coup d'œil si connecté, sinon vers la page de connexion |
@@ -449,10 +449,10 @@ Page publique `confidentialite.html` (lot RGPD, 20 nov. 2026), au gabarit des me
 | P1 | Titre | « Confidentialité » |
 | P2 | En bref | Les données ne servent qu'à faire fonctionner les outils ; ni vendues, ni louées, ni publicité ; consultables, corrigibles, supprimables à tout moment |
 | P3 | Responsable | « MyRunTools », adresse de contact assemblée par le script (comme M4) |
-| P4 | Données recueillies | Compte, profil, courses, séances (effort, sensations, douleur, commentaire), nutrition, préférences ; les données de santé nommées, enregistrées avec l'accord explicite donné à l'inscription ; l'image de la carte de licence ou de PPS (nom, date de naissance, QR code), facultative et jamais partagée |
+| P4 | Données recueillies | Ce que l'utilisateur saisit : compte, profil, courses (logements et transports compris), séances (effort, sensations, douleur, commentaire), nutrition, préférences ; les données de santé nommées, enregistrées avec l'accord explicite donné à l'inscription ; l'image de la carte de licence ou de PPS (nom, date de naissance, QR code), facultative et jamais partagée ; les activités reçues de Strava, si le compte est relié ou un export importé : lesquelles, jamais partagées, effacées à la déconnexion |
 | P5 | Pourquoi | Faire fonctionner le site ; base : l'inscription, et l'accord explicite (retirable) pour la santé |
 | P6 | Qui y accède | L'utilisateur seul (règles par ligne) ; en lecture seule, ceux à qui il ouvre son espace : courses et calendrier (séances et retours compris), jamais le profil ni les repas ; les prestataires, pour leur service |
-| P7 | Prestataires | Tableau prestataire, rôle, lieu : Supabase (UE, Suède), GitHub Pages, Cloudflare Turnstile, Resend, Anthropic (ce qui lui est envoyé, sans nom ni adresse), jsDelivr et cdnjs (adresse IP), OpenTopoMap ; Open Food Facts interrogé depuis le serveur (seuls les mots cherchés) |
+| P7 | Prestataires | Tableau prestataire, rôle et **ce qu'il reçoit**, lieu ; douze lignes : Supabase (UE, Suède), GitHub Pages, Cloudflare Turnstile, Resend, Anthropic (l'IA), Strava (lecture seule, si le compte est relié), Photon (texte de l'adresse, lieu et départ de la course), Open-Meteo (date et positions), OpenTopoMap et OpenStreetMap (zone affichée), Open Food Facts (mots cherchés), jsDelivr et cdnjs. Dessous : ce que reçoit l'IA, en liste (profil sportif et données de santé utiles, séances et retours, Strava compris, courses, texte collé ; jamais nom, prénom ni e-mail) ; les services appelés par le navigateur reçoivent aussi l'adresse IP ; un lien vers un autre site ne transmet rien avant d'être touché. Tout service appelé par le code y figure (contrôle « outilsServices ») |
 | P8 | Durée | Tant que le compte existe ; tout est effacé à sa suppression |
 | P9 | Droits | Consulter, corriger, exporter, supprimer, retirer l'accord santé : dans Mon profil et la fenêtre d'une séance, ou par e-mail au contact (réponse sous un mois) ; réclamation à la CNIL |
 | P10 | Sur l'appareil | Ni cookie publicitaire ni mesure d'audience ; session, réglages d'affichage et, le temps de l'onglet, une copie des données déjà vues (§ 5 bis) |
@@ -541,7 +541,7 @@ Résultats attendus :
 - Inscription ouverte : le lien mène à la page ; cinq champs obligatoires, prénom et nom côte à côte à 390 px, deux yeux, pas de case de confidentialité sans politique.
 - Créer un compte : un champ vide, 13 caractères, deux saisies différentes, un mot de passe égal à l'adresse sont refusés, sans rien envoyer ; accepté, le prénom et le nom partent avec la demande, le lien de retour mène à la connexion, le message est neutre et le formulaire disparaît.
 - Politique renseignée : deux cases ; politique non cochée : « Accepte la politique de confidentialité. » ; santé non cochée : « Accepte l'enregistrement de tes données de santé… » ; les deux cochées : envoyé, avec la date des deux accords.
-- Confidentialité : page publique, rubriques P2 à P10, contact assemblé par le script (jamais en clair), sept prestataires, retour vers la connexion sans session ; pied « Version bêta · Donner mon avis · Mentions légales · Confidentialité » sur chaque page ; M9 mène à la politique.
+- Confidentialité : page publique, rubriques P2 à P10, contact assemblé par le script (jamais en clair), douze prestataires, retour vers la connexion sans session ; pied « Version bêta · Donner mon avis · Mentions légales · Confidentialité » sur chaque page ; M9 mène à la politique.
 - Création de comptes désactivée dans Supabase : « Les inscriptions ne sont pas encore ouvertes. ».
 - Lien de confirmation : la session ouverte est refermée, l'adresse préremplie, « Adresse confirmée, tu peux te connecter. » ; lien périmé : « Lien expiré : crée de nouveau ton compte… ».
 - A partage son site avec B : B voit A dans « Espaces partagés avec moi » ; « Voir son espace » affiche l'en-tête, le menu, le thème et le Palmarès de A, avec le bandeau « Lecture seule · espace de A ».

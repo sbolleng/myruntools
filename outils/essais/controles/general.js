@@ -1151,11 +1151,11 @@ module.exports = {
     ({ p, ctx } = await contexte(false));
     await p.goto(RACINE + 'confidentialite.html'); await p.waitForSelector('.mrt-pied');
     pb.push(egal({ titre: 'Confidentialité', rubriques: ['En bref', 'Responsable', 'Données recueillies', 'Pourquoi', 'Qui y accède', 'Prestataires', 'Durée de conservation', 'Tes droits', 'Sur ton appareil'],
-      contact: 'contact@myruntools.fr', enClair: false, prestataires: 7, pied: 'Version bêta · Donner mon avis · Mentions légales · Confidentialité', retour: 'connexion.html', entete: 0 },
+      contact: 'contact@myruntools.fr', enClair: false, prestataires: 12, pied: 'Version bêta · Donner mon avis · Mentions légales · Confidentialité', retour: 'connexion.html', entete: 0 },
       await p.evaluate(() => ({ titre: document.querySelector('h1').textContent, rubriques: [...document.querySelectorAll('.mrt-section-titre')].map(h => h.textContent),
         contact: document.querySelector('.contact').textContent, enClair: document.documentElement.outerHTML.split('<script')[0].includes('contact@myruntools.fr'),
         prestataires: document.querySelectorAll('#p7 tbody tr').length, pied: document.querySelector('.mrt-pied').textContent, retour: document.getElementById('p12').getAttribute('href'),
-        entete: document.querySelectorAll('.mrt-header').length })), 'confidentialité, visiteur : rubriques P2 à P10, contact assemblé, sept prestataires, pied, retour vers la connexion'));
+        entete: document.querySelectorAll('.mrt-header').length })), 'confidentialité, visiteur : rubriques P2 à P10, contact assemblé, douze prestataires, pied, retour vers la connexion'));
     await p.goto(RACINE + 'mentions-legales.html'); await p.waitForSelector('#m9');
     pb.push(egal('confidentialite.html', await p.getAttribute('#m9 a', 'href'), 'mentions : M9 mène à la politique de confidentialité'));
     await ctx.close();
