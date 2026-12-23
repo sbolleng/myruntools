@@ -247,3 +247,4 @@ details.pc-section:not([open]) > summary { margin-bottom: 0; padding-bottom: 0; 
 .ob-ins-deroule > summary .mrt-chev { margin-left: 0.3rem; vertical-align: middle; }
 .ob-ins-corps { margin: 0.3rem 0 0.2rem; display: grid; gap: 0.2rem; }
 .ob-ins-corps .pc-res-ligne { grid-template-columns: 6.6rem minmax(0, 1fr); }
+.pc-licence-tard { color: var(--red); } /* licence ou PPS qui expire avant la course (n° 76) */

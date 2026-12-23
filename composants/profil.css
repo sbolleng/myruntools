@@ -54,6 +54,13 @@
 .ps-valeur { margin-top: 1rem; }
 .ps-valeur .mrt-btn { margin-top: 0.2rem; }
 .ps-pied { display: flex; justify-content: flex-end; }
+/* Licence ou PPS : le numéro et la validité sur deux lignes s'il le faut (téléphone), jamais coupés ; « Mon PPS » : le numéro en grand, la validité, « Copier ». */
+.ps-ligne-q[data-q="licence"] .ps-rep { white-space: normal; }
+.ps-licence { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; }
+.ps-licence-n { font-size: var(--t-titre); font-weight: 600; line-height: 1.2; color: var(--text); overflow-wrap: anywhere; user-select: all; }
+.ps-licence-v { font-size: var(--t-texte); color: var(--muted); }
+.ps-licence-v.is-alerte { color: var(--red); }
+.ps-licence .mrt-btn { margin-top: 0.6rem; }
 .ps-profil textarea { resize: vertical; }
 @media (hover: hover) { .ps-ligne-q:hover, .ps-choix:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
   .ps-choix:not(:disabled):not(.is-on):hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 8px; } }

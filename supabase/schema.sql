@@ -337,7 +337,11 @@ create table profil_entrainement (
   nb_renfo     smallint check (nb_renfo between 0 and 7),
   -- Évolution 038 : niveau (remplace anciennete), repère sur marathon (les antécédents et la durée maximale d'une séance : supprimés, évolution 046).
   niveau           text check (niveau in ('debutant', 'intermediaire', 'confirme', 'expert')),
-  temps_marathon_s integer check (temps_marathon_s between 6600 and 28800)
+  temps_marathon_s integer check (temps_marathon_s between 6600 and 28800),
+  -- Évolutions 065 et 072 : licence FFA ou PPS (type, numéro, dernier jour de validité recopié de la carte).
+  licence_type   text check (licence_type in ('ffa', 'pps', 'aucun')),
+  licence_numero text check (char_length(licence_numero) <= 30),
+  licence_fin    date
 );
 
 -- ----- Nutrition : aliments de l'utilisateur et lignes de repas
