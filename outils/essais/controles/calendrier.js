@@ -291,60 +291,58 @@ module.exports = {
       const o = await ouvrir(nav, 'calendrier.html#semaines', 1200, dL, {}, PARIS);
       await o.p.click('[data-edit="se-l"]'); await o.p.waitForSelector('.cal-seance .cal-lire');
       const txt = q => o.p.evaluate(q => [...document.querySelectorAll(q)].map(e => e.textContent.replace(/\s+/g, ' ').trim()), q);
-      pb.push(egal({ nom: ['Footing · en endurance'], sous: ['Course à pied · lun. 19 oct. 2026'], statut: ['✓Faite'], chiffres: ['Durée', 'Distance', 'Allure', 'Intensité'],
-        blocs: ['Ressenti', 'Commentaire'], aide: ['Allure confortable, conversation complète sans essoufflement. Charge : 180 UA.'] },
-        { nom: await txt('.cal-lire-nom'), sous: await txt('.cal-lire-sous'), statut: await txt('.cal-lire-statut'), chiffres: await txt('.cal-lire-chiffres dt'), blocs: await txt('.cal-lire-titre'), aide: await txt('.cal-lire-aide') },
+      pb.push(egal({ nom: ['Footing · en endurance'], sous: ['Course à pied · lun. 19 oct. · ✓ Faite'], chiffres: ['Durée', 'Distance', 'Allure', 'Intensité'],
+        blocs: ['Ressenti', 'Commentaire'], aide: ['Allure confortable, conversation complète sans essoufflement.'] },
+        { nom: await txt('.cal-lire-nom'), sous: await txt('.cal-lire-sous'), chiffres: await txt('.cal-lire-chiffres dt'), blocs: await txt('.cal-lire-titre'), aide: await txt('.cal-lire-aide') },
         'séance faite : en lecture, nom, type et jour, Faite, chiffres, ressenti avec l\'effort expliqué, commentaire'));
       await o.p.click('[data-act="modifier"]');
       pb.push(egal([false, true, '4'], await o.p.evaluate(() => [document.querySelector('.cal-lire').getClientRects().length > 0, document.querySelector('.cal-pied').getClientRects().length > 0, document.querySelector('[name="ressenti"]').value]),
         '✎ : la saisie et « Enregistrer » à la place de la lecture'));
       await o.ctx.close();
     }
-    // Fenêtre d'une séance de l'IA (Préparation, § 5.5, 20 à 31) : prévu en lecture, ✎ Déplacer, bouton du bas « Marquer comme faite » ;
-    // séance faite rouverte : « Faite » dans l'en-tête, prévu replié, zones Ressenti, Réalisé (durée, distance, D+, FC, allure), Commentaire.
+    // Fenêtre d'une séance de l'IA (Préparation, § 5.5) : en lecture, « Déplacer » à côté du jour, « Marquer comme faite » en bas ;
+    // séance faite et notée : en lecture, prévu replié ; ✎ : la date, le prévu replié, les zones Ressenti, Réalisé (durée, distance, D+, FC, allure), Commentaire.
     {
       const dI = copie();
       dI.seances.push({ id: 'se-ia', utilisateur: moi, date: '2026-10-21', type: 'run', libelle: 'Seuil : 3 x 8 min', description: '20 min en endurance facile\n3 x 8 min à allure seuil, 3 min de récupération\n5 min de retour au calme', duree_s: 3300, distance_km: 10, denivele_m: 120, intensite: 'moderee', origine: 'ia', etat: 'acceptee', faite: false, course: null });
       dI.seances.push({ id: 'se-iaf', utilisateur: moi, date: '2026-10-18', type: 'run', libelle: 'Footing', duree_s: 2700, distance_km: 8, intensite: 'facile', origine: 'ia', etat: 'acceptee', faite: true, ressenti: 4, effort: 4, course: null });
       const o = await ouvrir(nav, 'calendrier.html#mois', 1200, dI, {}, PARIS);
-      await o.p.click('[data-edit="se-ia"]'); await o.p.waitForSelector('.cal-seance .cal-tete');
-      pb.push(egal([1, ['Seuil', '3 x 8 min'], ['Durée00:55:00', 'Distance10km', 'D+120m', 'IntensitéModérée'], true, 0, 2],
-        [await o.p.locator('.cal-prevu-lecture').count(), await o.p.evaluate(() => [document.querySelector('.cal-ia-nom .cal-prevu-nom').textContent, document.querySelector('.cal-ia-nom .cal-prevu-detail').textContent]),
-          await o.p.evaluate(() => [...document.querySelectorAll('.cal-prevu-stats > div')].map(e => e.textContent.replace(/\s+/g, ''))),
-          await o.p.evaluate(() => document.querySelector('.cal-prevu-champs').hidden), await o.p.locator('.cal-prevu-lecture input, .cal-prevu-lecture select').count(), await o.p.locator('.cal-prevu-stats .cal-int.i-moderee .on').count()],
-        'séance de l\'IA : nom et détail, puis la carte « Prévu » (durée, distance, D+, intensité en traits), aucun champ ; les champs restent cachés'));
-      pb.push(egal(['Course à pied · mer. 21 oct.', true, true, false, 'Prévu', 0, ['Fermer'], 'Marquer comme faite', 0],
-        [(await o.p.textContent('.cal-tete-lib')).replace(/[\u00a0\u202f]/g, ' '), await o.p.isVisible('.cal-tete [data-act="deplacer"]'), await o.p.evaluate(() => document.querySelector('.cal-deplacer').hidden),
-          await o.p.locator('.cal-prevu-etapes li').count() === 3 && await o.p.textContent('.cal-prevu-etapes li:first-child') !== '20 min en endurance facile',
-          await o.p.textContent('.cal-prevu-lecture > .fc-libelle'), await o.p.locator('[data-act="modifier"], .cal-seance .cal-panneau-titre:visible').count(),
-          await o.p.evaluate(() => [...document.querySelectorAll('.cal-barre button')].map(b => b.getAttribute('aria-label'))), await o.p.textContent('.cal-pied .mrt-btn.is-principal'), await o.p.locator('.cal-seance button[type="submit"]').count()],
-        'séance de l\'IA à faire : type et jour en lecture, ✎ « Déplacer la séance » ; carte « Prévu » ; la croix seule en haut, « Marquer comme faite » en bas, pas d\'« Enregistrer »'));
-      pb.push(egal(['20 min en endurance facile', 0], [await o.p.textContent('.cal-prevu-etapes li:first-child'), await o.p.locator('.as-encart').count()], 'description en étapes numérotées ; sans séance Strava proche, pas d\'encart'));
-      // ✎ : la date à la place de la ligne, le reste estompé et le bouton du bas inactif ; ✕ rend la ligne ; ✓ déplace aussitôt.
+      const net = async q => (await o.p.evaluate(q => [...document.querySelectorAll(q)].filter(e => e.getClientRects().length).map(e => e.textContent), q)).map(x => x.replace(/\s+/g, ' ').trim());
+      const barre = () => o.p.evaluate(() => [...document.querySelectorAll('.cal-barre button')].filter(b => b.getClientRects().length).map(b => b.getAttribute('aria-label')));
+      await o.p.click('[data-edit="se-ia"]'); await o.p.waitForSelector('.cal-seance .cal-lire');
+      pb.push(egal([['Seuil · 3 x 8 min'], ['Course à pied · mer. 21 oct.'], ['Déplacer'], ['Durée00:55:00', 'Distance10 km', 'D+120 m', 'IntensitéModérée'], 2, ['Description'],
+        ['20 min en endurance facile', '3 x 8 min à allure seuil, 3 min de récupération', '5 min de retour au calme'], ['Fermer'], ['Marquer comme faite'], 0, 0],
+        [await net('.cal-lire-nom'), await net('.cal-lire-sous'), await net('.cal-lire-jour .mrt-lien'), await net('.cal-lire-chiffres > div'), await o.p.locator('.cal-lire-chiffres .cal-int.i-moderee .on').count(), await net('.cal-lire-titre'),
+          await net('.cal-prevu-etapes li'), await barre(), await net('.cal-pied .mrt-btn'), await o.p.locator('.cal-seance input:visible, .cal-seance select:visible, .cal-seance textarea:visible').count(), await o.p.locator('.as-encart').count()],
+        'séance de l\'IA à faire : le nom, le type et le jour, « Déplacer », les chiffres, les étapes numérotées ; aucun champ ni crayon, « Marquer comme faite » en bas ; sans séance Strava proche, pas d\'encart'));
+      // « Déplacer » : la date à la place de la ligne, le reste estompé et le bouton du bas inactif ; ✕ rend la ligne ; ✓ déplace aussitôt.
       await o.p.click('[data-act="deplacer"]');
-      pb.push(egal([false, true, true, true], [await o.p.isVisible('.cal-tete'), await o.p.isVisible('.cal-deplacer [name="date"]'), await o.p.isDisabled('.cal-pied .mrt-btn'),
-        await o.p.evaluate(() => getComputedStyle(document.querySelector('.cal-ia-corps')).opacity < 1)], '✎ : la date en ligne (✓ ✕), le reste estompé, le bouton du bas inactif'));
-      await o.p.fill('.cal-deplacer [name="date"]', '2026-10-25'); await o.p.click('[data-act="deplacer-annuler"]');
-      pb.push(egal([true, false, '2026-10-21', 0], [await o.p.isVisible('.cal-tete'), await o.p.isDisabled('.cal-pied .mrt-btn'), await o.p.inputValue('.cal-deplacer [name="date"]'), dI.ecritures.length], '✕ : la ligne revient, la date d\'avant, rien d\'enregistré'));
-      await o.p.click('[data-act="deplacer"]'); await o.p.fill('.cal-deplacer [name="date"]', '2026-10-23'); await o.p.click('[data-act="deplacer-ok"]');
+      pb.push(egal([false, true, true, true], [await o.p.isVisible('.cal-lire-jour'), await o.p.isVisible('.cal-deplacer [name="jour"]'), await o.p.isDisabled('.cal-pied .mrt-btn'),
+        await o.p.evaluate(() => getComputedStyle(document.querySelector('.cal-lire-corps')).opacity < 1)], '« Déplacer » : la date en ligne (✓ ✕), le reste estompé, le bouton du bas inactif'));
+      await o.p.fill('.cal-deplacer [name="jour"]', '2026-10-25'); await o.p.click('[data-act="deplacer-annuler"]');
+      pb.push(egal([true, false, '2026-10-21', 0], [await o.p.isVisible('.cal-lire-jour'), await o.p.isDisabled('.cal-pied .mrt-btn'), await o.p.inputValue('.cal-deplacer [name="jour"]'), dI.ecritures.length], '✕ : la ligne revient, la date d\'avant, rien d\'enregistré'));
+      await o.p.click('[data-act="deplacer"]'); await o.p.fill('.cal-deplacer [name="jour"]', '2026-10-23'); await o.p.click('[data-act="deplacer-ok"]');
       await o.p.waitForSelector('.cal-seance', { state: 'detached' }); await pause();
       if (await o.p.locator('.mrt-dialogue').count()) await o.p.click('.mrt-dialogue [data-r="oui"]');
       pb.push(egal([{ date: '2026-10-23', date_prevue: '2026-10-21' }], dI.ecritures.filter(e => e.table === 'seances' && e.methode === 'PATCH').map(e => e.corps), '✓ : la séance se déplace aussitôt, son jour prévu gardé'));
       // « Marquer comme faite » : la séance faite, puis la feuille « Effort et sensations ».
       dI.ecritures = []; await pause();
       await o.p.click('[data-edit="se-ia"]'); await o.p.waitForSelector('.cal-seance [data-act="marquer"]');
-      pb.push(egal('ven. 23 oct.', (await o.p.textContent('.cal-tete-jour')).replace(/[\u00a0\u202f]/g, ' '), 'rouverte : le nouveau jour'));
+      pb.push(egal(['Course à pied · ven. 23 oct.'], await net('.cal-lire-sous'), 'rouverte : le nouveau jour'));
       await o.p.click('[data-act="marquer"]'); await o.p.waitForSelector('.cal-feuille-retour');
       pb.push(egal([[{ faite: true }], 0], [dI.ecritures.filter(e => e.table === 'seances' && e.methode === 'PATCH').map(e => e.corps), await o.p.locator('.cal-seance').count()], '« Marquer comme faite » : la séance faite, la fenêtre fermée, la feuille « Effort et sensations » ouverte'));
       await o.p.click('.cal-feuille-retour [data-fermer]'); await o.p.waitForSelector('.cal-feuille-retour', { state: 'detached' }); await pause();
-      // Séance faite rouverte.
+      // Séance faite et notée, rouverte : en lecture ; ✎ passe à la saisie.
       dI.ecritures = [];
-      await o.p.click('[data-edit="se-iaf"]'); await o.p.waitForSelector('.cal-seance .cal-zone');
-      pb.push(egal([true, true, false, '00:45:00 · 8 km · Facile', ['Ressenti', 'Réalisé', 'Commentaire'], 'Enregistrer', 0, true],
-        [await o.p.evaluate(() => document.querySelector('.cal-seance [data-quand="passee"]').getAttribute('aria-pressed') === 'true' && document.querySelector('.cal-seance [name="faite"]').checked), await o.p.isVisible('.cal-tete [data-act="deplacer"]'), await o.p.evaluate(() => document.querySelector('.cal-prevu-replie').open),
-          (await o.p.textContent('.cal-prevu-resume')).replace(/[\u00a0\u202f]/g, ' '), await o.p.evaluate(() => [...document.querySelectorAll('.cal-zone-t')].map(e => e.textContent)), await o.p.textContent('.cal-pied .mrt-btn.is-principal'),
-          await o.p.locator('.cal-seance .cal-retour > label').count(), await o.p.isVisible('.cal-bas [data-act="supprimer"]')],
-        'séance faite : la bascule sur « Faite » en tête, aucune case en bas, prévu replié (résumé), zones Ressenti, Réalisé, Commentaire, « Enregistrer » en bas, « Supprimer la séance » au-dessus'));
+      await o.p.click('[data-edit="se-iaf"]'); await o.p.waitForSelector('.cal-seance .cal-lire');
+      pb.push(egal([['Course à pied · dim. 18 oct. · ✓ Faite'], ['Modifier la séance', 'Fermer'], ['00:45:00 · 8 km · Facile'], false, ['Ressenti'], ['Effort perçu4/10 · Facile'], [], 0],
+        [await net('.cal-lire-sous'), await barre(), await net('.cal-prevu-resume'), await o.p.evaluate(() => document.querySelector('.cal-prevu-replie').open), await net('.cal-lire-titre'), await net('.cal-lire-ligne'), await net('.cal-pied .mrt-btn'),
+          await o.p.locator('.cal-seance input:visible').count()], 'séance de l\'IA faite et notée : en lecture, le crayon juste à gauche de la croix, le prévu replié, pas d\'« Enregistrer »'));
+      await o.p.click('[data-act="modifier"]');
+      pb.push(egal([['Footing'], true, ['Date'], ['00:45:00 · 8 km · Facile'], ['Ressenti', 'Réalisé', 'Commentaire'], ['Enregistrer'], ['Fermer'], true],
+        [await net('.cal-lire-nom'), await o.p.evaluate(() => document.querySelector('.cal-seance [data-quand="passee"]').getAttribute('aria-pressed') === 'true' && document.querySelector('.cal-seance [name="faite"]').checked), (await net('.cal-saisie > .cal-champ > span')),
+          await net('.cal-prevu-resume'), await net('.cal-zone-t'), await net('.cal-pied .mrt-btn'), await barre(), await o.p.isVisible('.cal-bas [data-act="supprimer"]')],
+        '✎ : la bascule sur « Faite », la date, le prévu replié, les zones Ressenti, Réalisé, Commentaire ; « Enregistrer » en bas, « Supprimer la séance » au-dessus'));
       pb.push(egal(['00:45:00', '8'], [await o.p.getAttribute('.cal-seance [name="duree_reelle"]', 'placeholder'), await o.p.getAttribute('.cal-seance [name="distance_reelle"]', 'placeholder')], 'zone Réalisé : le prévu en repère'));
       await o.p.fill('.cal-seance [name="duree_reelle"]', '005000'); await o.p.fill('.cal-seance [name="distance_reelle"]', '8,2'); await o.p.fill('.cal-seance [name="denivele_reel"]', '95');
       await o.p.fill('.cal-seance [name="fc_moyenne"]', '152'); await o.p.fill('.cal-seance [name="fc_max"]', '171');
@@ -353,9 +351,8 @@ module.exports = {
       await o.p.click('.cal-seance button[type="submit"]');
       pb.push(egal('La FC moyenne ne peut pas dépasser la FC max.', await o.p.textContent('.cal-msg'), 'FC moyenne au-dessus de la FC max : refusée'));
       await o.p.fill('.cal-seance [name="fc_moyenne"]', '152');
-      // ✎ sur une séance faite : la date change à l'écran, elle part avec « Enregistrer ».
-      await o.p.click('[data-act="deplacer"]'); await o.p.fill('.cal-deplacer [name="date"]', '2026-10-17'); await o.p.click('[data-act="deplacer-ok"]');
-      pb.push(egal(['sam. 17 oct.', 0, false], [(await o.p.textContent('.cal-tete-jour')).replace(/[\u00a0\u202f]/g, ' '), dI.ecritures.length, await o.p.isDisabled('.cal-pied .mrt-btn')], '✎ sur une séance faite : le jour change à l\'écran, rien d\'enregistré avant « Enregistrer »'));
+      // La date d'une séance faite est un champ : elle part avec « Enregistrer ».
+      await o.p.fill('.cal-seance [name="date"]', '2026-10-17');
       await o.p.click('.cal-seance button[type="submit"]');
       await o.p.waitForSelector('.cal-seance', { state: 'detached' }); await pause();
       if (await o.p.locator('.mrt-dialogue').count()) await o.p.click('.mrt-dialogue [data-r="oui"]');

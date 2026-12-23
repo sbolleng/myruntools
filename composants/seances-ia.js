@@ -35,7 +35,7 @@
   // les séances des 4 semaines passées.
   // Retour sur une séance (lot 6a) : seulement ce qui est renseigné.
   const DOUL = { aucune: 'aucune', legere: 'légère', forte: 'forte' };
-  const retour = s => Object.fromEntries(Object.entries({ ressenti_sur_10: s.ressenti, ressenti: s.ressenti ? (P.niveauRessenti(s.ressenti) || [])[1] : null,
+  const retour = s => Object.fromEntries(Object.entries({ ressenti_sur_10: s.ressenti, ressenti: s.ressenti ? (P.niveauRessenti(s.ressenti) || [])[3] : null, // le type de séance qui va avec l'effort
     charge_ua: P.charge(s.ressenti, P.reel(s).duree_s), douleur: s.douleur ? DOUL[s.douleur] + (s.douleur_ou ? ' (' + s.douleur_ou + ')' : '') : null,
     sensations: s.sensations ? ['très bonnes', 'bonnes', 'moyennes', 'pas bonnes', 'très mauvaises'][s.sensations - 1] : null,
     fatigue_sur_5: s.fatigue, commentaire: s.commentaire, deplacee_du: s.date_prevue }).filter(([, v]) => v != null && v !== ''));

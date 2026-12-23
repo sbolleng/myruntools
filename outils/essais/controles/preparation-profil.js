@@ -249,10 +249,10 @@ module.exports = {
     pb.push(egal([true, 'Ressenti'], [await p.evaluate(() => document.querySelector('.cal-si-faite').hidden), await p.textContent('.cal-retour .cal-zone-t')], 'fenêtre : zone « Ressenti » (puis Réalisé, Commentaire), cachée tant qu\'elle n\'est pas faite'));
     await p.click('.cal-seance [data-quand="passee"]');
     await p.fill('.cal-seance .cal-curseur', '7'); await p.click('.cal-seance [data-groupe="sensations"] [data-val="2"]'); await p.click('.cal-seance [data-groupe="douleur"] [data-val="legere"]');
-    pb.push(egal('7 · Seuil, allure semi-marathon ou 10 km : effort soutenu et inconfortable ; quelques mots isolés. Charge : 420 UA.', (await p.textContent('.cal-ressenti-lib')).replace(/\u00a0/g, ' '), 'ressenti 7 : libellé du niveau et charge (7 × 60 min)'));
+    pb.push(egal('7 · Difficile : effort inconfortable ; quelques mots isolés.', (await p.textContent('.cal-ressenti-lib')).replace(/\u00a0/g, ' '), 'ressenti 7 : le mot de l\'effort et son repère, sans charge'));
     await p.fill('.cal-seance [name="douleur_ou"]', 'genou droit');
     await p.fill('.cal-seance [name="commentaire"]', 'Dur sur la fin');
-    pb.push(egal([false, false, '14/300'], [await p.evaluate(() => document.querySelector('.cal-si-faite').hidden), await p.evaluate(() => document.querySelector('.cal-douleur-ou').hidden), await p.textContent('.cal-compteur')], 'faite : ressenti affiché ; douleur légère : « Où » ; compteur du commentaire'));
+    pb.push(egal([false, false, '14/300'], [await p.evaluate(() => document.querySelector('.cal-si-faite').hidden), await p.evaluate(() => document.querySelector('.cal-douleur-ou').hidden), await p.textContent('.cal-zone-commentaire .cal-compteur')], 'faite : ressenti affiché ; douleur légère : « Où » ; compteur du commentaire'));
     // L'effort noté ouvre l'analyse de l'IA ; puis le conseil d'un déplacement, refusé.
     let question = null, reponse = true;
     await surDialogue(p, q => { question = q; return reponse; });
@@ -291,7 +291,7 @@ module.exports = {
     await p.evaluate(() => { const c = document.querySelector('[data-fait="se-r"]'); if (c.checked) { c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); } }); await pause();
     d.ecritures = [];
     await p.check('[data-fait="se-r"]'); await p.waitForSelector('.cal-feuille-retour');
-    pb.push(egal(['Course à pied · ven. 23 oct.', '7 · Seuil, allure semi-marathon ou 10 km : effort soutenu et inconfortable ; quelques mots isolés. Charge : 420 UA.', 5, 1], [(await p.textContent('.cal-feuille-retour .fc-libelle')).replace(/\u00a0/g, ' '), await p.textContent('.cal-feuille-retour .cal-ressenti-lib'),
+    pb.push(egal(['Course à pied · ven. 23 oct.', '7 · Difficile : effort inconfortable ; quelques mots isolés.', 5, 1], [(await p.textContent('.cal-feuille-retour .fc-libelle')).replace(/\u00a0/g, ' '), await p.textContent('.cal-feuille-retour .cal-ressenti-lib'),
       await p.locator('.cal-feuille-retour .cal-visage-b').count(), await p.locator('.cal-feuille-retour .mc-pied .is-principal').count()], 'cocher « faite » : la feuille, l\'effort déjà noté repris, cinq visages, « Enregistrer » collé en bas'));
     pb.push(egal([0, 0, 5, 1], [await p.locator('.cal-feuille-retour .cal-plus-tard, .cal-feuille-retour .cal-sans-note').count(), await p.locator('.cal-feuille-retour [data-groupe="fatigue"]').count(),
       await p.locator('.cal-feuille-retour [name="duree_reelle"], .cal-feuille-retour [name="distance_reelle"], .cal-feuille-retour [name="denivele_reel"], .cal-feuille-retour [name="fc_moyenne"], .cal-feuille-retour [name="fc_max"]').count(), await p.evaluate(() => [...document.querySelectorAll('.cal-feuille-retour [data-groupe="douleur"] [aria-pressed="true"]')].map(b => b.textContent).join() === 'Légère' && !document.querySelector('.cal-feuille-retour .cal-douleur-ou').hidden ? 1 : 0)], 'feuille : ni « Plus tard », ni « Ne pas noter », ni fatigue ; le bloc « Réalisé » (durée, distance, D+, FC moyenne et max) comme dans la fenêtre de la séance ; douleur déjà notée reprise, avec « Où »'));
@@ -301,7 +301,7 @@ module.exports = {
     d.ecritures = [];
     await p.check('[data-fait="se-r"]'); await p.waitForSelector('.cal-feuille-retour');
     await p.fill('.cal-feuille-retour .cal-curseur', '4'); await p.click('.cal-feuille-retour [data-groupe="sensations"] [data-val="1"]');
-    pb.push(egal('4 · Endurance fondamentale : allure confortable, conversation complète sans essoufflement. Charge : 240 UA.', (await p.textContent('.cal-feuille-retour .cal-ressenti-lib')).replace(/ /g, ' '), 'feuille : libellé et charge au glissement'));
+    pb.push(egal('4 · Facile : allure confortable, conversation complète sans essoufflement.', (await p.textContent('.cal-feuille-retour .cal-ressenti-lib')).replace(/ /g, ' '), 'feuille : le mot de l\'effort au glissement'));
     question = null; reponse = true;
     await p.click('.cal-feuille-retour [data-info="sensations"]');
     for (let k = 0; k < 10 && !question; k++) await pause();

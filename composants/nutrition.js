@@ -464,11 +464,12 @@
       z.innerHTML = htmlAjout();
       barreFeuille('Ajouter un aliment', etape === 2);
     };
-    // Feuille Activité : directement l'écran d'une séance (celui du Calendrier, dans la feuille) : « Ajouter une séance », ou « Modifier la séance »
-    // d'une séance du journal. Pas de liste : le journal du jour montre déjà les séances ; enregistrer ou supprimer ferme la feuille.
+    // Feuille Activité : directement l'écran d'une séance (celui du Calendrier, dans la feuille) : « Ajouter une séance », ou la séance
+    // du journal, en lecture. Pas de liste : le journal du jour montre déjà les séances ; enregistrer ou supprimer ferme la feuille.
     function ecranSeance(opts) {
       ouvrirFeuille('activite');
-      barreFeuille(opts.seance ? 'Modifier la séance' : 'Ajouter une séance', false);
+      if (opts.seance) feuille.voile.querySelector('.mc-panneau').setAttribute('aria-labelledby', 'cal-titre'); // elle s'ouvre en lecture : son nom fait le titre
+      barreFeuille(opts.seance ? '' : 'Ajouter une séance', false);
       P.ouvrirSeance(calendrier, Object.assign({ dans: zoneActivite(), apres: () => fermerFeuille() }, opts));
     }
     const dessinerJournal = () => { carte('journal').innerHTML = htmlJournal(); };
