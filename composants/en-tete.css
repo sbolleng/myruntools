@@ -63,12 +63,9 @@ a { color: var(--text); text-underline-offset: 0.2em; text-decoration-color: var
 .mrt-patience-bloc .mrt-trait { width: 6px; }
 @keyframes mrt-allume { 0%, 70%, 100% { background: var(--trait, var(--border)); } 25%, 50% { background: var(--accent); } }
 @media (prefers-reduced-motion: reduce) { .mrt-trait { animation: none; background: var(--accent); } }
-/* Ouverture d'une page : l'attente se voit alors que le reste est masqué, sans prendre de place (rien ne bouge à l'affichage), et seulement après
-   0,4 s. Sous l'en-tête et le menu ; à l'arrivée sur le site (rien de dessiné), au milieu de l'écran. */
-.mrt-ouverture { visibility: visible; position: relative; height: 0; pointer-events: none; animation: mrt-fondu 0.2s ease-out 0.4s both; }
-.mrt-ouverture .mrt-patience-bloc { padding-top: 3rem; }
-html.mrt-attente .mrt-ouverture { position: fixed; inset: 0; height: auto; display: grid; place-items: center; }
-html.mrt-attente .mrt-ouverture .mrt-patience-bloc { padding: 0; }
+/* Arrivée sur le site : l'attente se voit au milieu de l'écran alors que tout le reste est masqué, seulement après 0,4 s. Jamais d'une page à l'autre. */
+.mrt-ouverture { position: fixed; inset: 0; display: grid; place-items: center; visibility: visible; pointer-events: none; animation: mrt-fondu 0.2s ease-out 0.4s both; }
+.mrt-ouverture .mrt-patience-bloc { padding: 0; }
 main { max-width: 960px; margin: 0 auto; padding: 2rem; font-size: var(--t-texte); } /* tailles des pages : docs/design.md § 3 */
 .muted { color: var(--muted); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: var(--pad-cadre); margin-bottom: 1rem; }
@@ -110,18 +107,12 @@ td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); vertical-a
 .mrt-barre-in { max-width: 896px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .mrt-barre-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-second); color: var(--muted); text-decoration: none; }
 .mrt-barre-cap b { font-weight: 600; color: var(--accent); } /* le nom du cap garde la couleur du grand titre */
-/* Passage entre la page à grand en-tête et les autres (0,45 s) : la barre arrive à la hauteur de l'en-tête
-   et se réduit ; l'en-tête part de la hauteur de la barre et se déplie. Le menu suit. */
-.mrt-barre.is-retrecit { animation: mrt-retrecit 0.45s ease-out; }
-.mrt-barre.is-retrecit .mrt-barre-cap { animation: mrt-retrecit-cap 0.45s ease-out; transform-origin: left center; }
-@keyframes mrt-retrecit { from { padding-top: 5rem; padding-bottom: 5rem; } }
-@keyframes mrt-retrecit-cap { from { transform: scale(1.8); color: var(--accent); } }
-.mrt-header.is-deploie { overflow: hidden; animation: mrt-deploie 0.45s ease-out; }
+/* Passage entre la page à grand en-tête et les autres (en-tete.js, passer) : l'en-tête quitté, posé juste au-dessus du menu, s'efface pendant que la page glisse. */
+.is-quitte { position: absolute; left: 0; right: 0; z-index: 90; background: var(--bg); pointer-events: none; }
 /* Le contenu arrive en fondu (0,2 s) quand l'en-tête était déjà là. */
 html.mrt-fondu main { animation: mrt-fondu 0.2s ease-out; }
 @keyframes mrt-fondu { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { html.mrt-fondu main { animation: none; } }
-@keyframes mrt-deploie { from { max-height: 2.6rem; padding-top: 0.55rem; padding-bottom: 0.55rem; opacity: 0.5; } to { max-height: 30rem; } }
 /* Deux colonnes : à gauche le titre et les indicateurs ; à droite le nom de l'application
    en haut, aligné sur « Cap sur », et la barre d'ajout d'En un coup d'œil en bas, alignée sur le bas des indicateurs. */
 .mrt-grid {

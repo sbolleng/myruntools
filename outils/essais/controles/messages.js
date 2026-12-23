@@ -1,4 +1,4 @@
-// Contrôles du banc d'essai (voir ../essais.js) : le message d'une fenêtre à bouton collé en bas (design, § 1) se lit au-dessus de ce bouton, où qu'on en soit dans la fenêtre.
+// Contrôles du banc d'essai (voir ../essais.js) : le message d'une fenêtre à bouton collé en bas (design, § 1) se lit en Alerte au-dessus de ce bouton, où qu'on en soit dans la fenêtre.
 const { ouvrir, reglage, modifier, jeuObjectif, PARIS, egal, pause } = require('../commun');
 
 module.exports = {
@@ -40,9 +40,10 @@ module.exports = {
           const h = document.querySelector(f || b), z = h && (f ? h : h.closest('.mc-panneau, .cal-panneau')), m = z && [...z.querySelectorAll('.cal-msg, .fc-msg, .nu-msg')].find(x => x.textContent.trim() && !x.querySelector('.mrt-patience') && !/…$/.test(x.textContent));
           if (!m) return null;
           const t = m.getBoundingClientRect(), e = document.elementFromPoint((t.left + t.right) / 2, (t.top + t.bottom) / 2), bt = f ? null : h.getBoundingClientRect();
-          return { texte: m.textContent.replace(/[\u00a0\u202f]/g, ' '), vu: !!e && (e === m || m.contains(e)), audessus: !bt || (t.bottom <= bt.top && bt.top - t.bottom < 20), aligne: !bt || Math.abs(t.left - bt.left) < 1 };
+          const temoin = document.createElement('i'); temoin.style.color = 'var(--red)'; m.after(temoin); const alerte = getComputedStyle(temoin).color; temoin.remove();
+          return { alerte: getComputedStyle(m).color === alerte, texte: m.textContent.replace(/[\u00a0\u202f]/g, ' '), vu: !!e && (e === m || m.contains(e)), audessus: !bt || (t.bottom <= bt.top && bt.top - t.bottom < 20), aligne: !bt || Math.abs(t.left - bt.left) < 1 };
         }, [bouton, fenetre || ''], { timeout: 8000 }).then(x => x.jsonValue());
-        pb.push(egal({ texte, vu: true, audessus: true, aligne: true }, r, qui + ' : le message, sous les yeux, juste au-dessus du bouton'));
+        pb.push(egal({ alerte: true, texte, vu: true, audessus: true, aligne: true }, r, qui + ' : le message, en Alerte, sous les yeux, juste au-dessus du bouton'));
         // « Associer » a les marges du contenu, comme les autres boutons du bas.
         if (quoi.startsWith('Associer')) pb.push(egal([0, 0], await p.evaluate(() => { const b = document.querySelector('[data-associer-ok]').getBoundingClientRect(), l = document.querySelector('.as-feuille .ps-groupe-l').getBoundingClientRect(); return [Math.round(b.left - l.left), Math.round(l.right - b.right)]; }), qui + ' : le bouton, aligné sur la liste'));
       } catch (e) { pb.push(qui + ' : ' + String(e.message).split('\n')[0]); }

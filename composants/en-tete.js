@@ -162,10 +162,10 @@
       : forme === 'ligne' ? '<span class="mrt-patience-ligne" role="status">' + t + '\u00a0' + traits + '</span>'
       : '<span class="mrt-patience" role="status">' + trois + '<span class="mrt-sr">' + t + '</span></span>';
   };
-  // Ouverture d'une page encore masquée (session.js) : l'attente à la place du contenu, ou au milieu de l'écran à l'arrivée sur le site (pas encore
-  // d'en-tête). Elle ne se montre qu'après 0,4 s (feuille de style) : une page rapide s'ouvre sans elle. mrtAfficher la retire.
+  // Arrivée sur le site (tout est masqué, session.js) : l'attente au milieu de l'écran. Elle ne se montre qu'après 0,4 s (feuille de style) : un site
+  // qui s'ouvre vite s'en passe ; mrtAfficher la retire. Jamais d'une page à l'autre : l'en-tête et le menu y sont dessinés aussitôt.
   const contenu = document.querySelector('main');
-  if (contenu && /(^| )mrt-attente/.test(document.documentElement.className)) {
+  if (contenu && document.documentElement.classList.contains('mrt-attente')) {
     const o = document.createElement('div');
     o.className = 'mrt-ouverture';
     o.innerHTML = window.mrtPatience('Chargement…', 'bloc');
@@ -312,10 +312,40 @@
     });
   }
 
+  // Passage entre la page à grand en-tête et les autres (design, § 9) : la page part de là où était le menu et glisse jusqu'à sa place (0,4 s),
+  // l'en-tête quitté s'efface juste au-dessus du menu, et le nouveau apparaît dessous. Rien ne saute : la première image est celle de la page quittée.
+  // Le genre de l'en-tête et la place du menu sont retenus en quittant la page (« barre 51 »), le temps de la visite.
+  const HAUT = 'mrt-haut', DUREE_PASSAGE = 400;
+  let genreHaut = null, passage = [];
+  const retenirHaut = place => { try { sessionStorage.setItem(HAUT, genreHaut + (place == null ? '' : ' ' + Math.round(place))); } catch (e) { /* stockage indisponible */ } };
+  window.addEventListener('pagehide', () => { const nav = document.querySelector('.mrt-nav'); if (genreHaut && nav) retenirHaut(nav.getBoundingClientRect().top); });
+  function passer(genre, nav, quitte) {
+    let avant = null;
+    try { avant = sessionStorage.getItem(HAUT); } catch (e) { /* stockage indisponible */ }
+    const premiere = !genreHaut;
+    genreHaut = genre; retenirHaut();
+    const [ancien, place] = String(avant || '').split(' ');
+    const calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!premiere || !ancien || ancien === genre || !place || calme || !nav.animate) return;
+    const ici = nav.getBoundingClientRect().top, ecart = Number(place) - ici;
+    // Menu déjà en haut (page quittée plus bas) : le grand en-tête ne se voyait plus, rien à replier.
+    if (!ecart || (genre === 'barre' && ecart < 0)) return;
+    quitte.classList.add('is-quitte'); quitte.inert = true; quitte.setAttribute('aria-hidden', 'true');
+    document.body.prepend(quitte);
+    quitte.style.top = (ici + window.scrollY - quitte.offsetHeight) + 'px';
+    const regle = { duration: DUREE_PASSAGE, easing: 'cubic-bezier(0.25, 0.7, 0.25, 1)' };
+    const glisser = [...document.body.children].filter(e => /^(HEADER|NAV|MAIN|DIV|FOOTER)$/.test(e.nodeName) && getComputedStyle(e).position !== 'fixed');
+    passage = glisser.map(e => e.animate([{ transform: 'translateY(' + ecart + 'px)' }, { transform: 'none' }], regle));
+    const fondu = quitte.animate([{ opacity: 1 }, { opacity: 1, offset: 0.25 }, { opacity: 0 }], regle);
+    const fin = () => quitte.remove();
+    passage.push(fondu); fondu.onfinish = fin; fondu.oncancel = fin;
+  }
+
   window.renderEnTete = function (cfg) {
     const o = cfg.objectif || {};
     const now = () => (cfg.maintenant ? parseDate(cfg.maintenant) : new Date());
     // Redessiné (Préférences) : l'ancien en-tête et son compte à rebours disparaissent.
+    passage.forEach(a => a.cancel()); passage = [];
     document.querySelectorAll('.mrt-header, .mrt-barre, .mrt-nav, .mrt-voile').forEach(e => e.remove());
     window.appliquerTheme(cfg.theme);
     const lien = href => (cfg.racine || '') + href;
@@ -410,26 +440,13 @@
     requestAnimationFrame(ramener); setTimeout(ramener, 150);
 
     // Grand en-tête sur la page de démarrage seulement ; ailleurs une barre fine : le rappel du cap et l'engrenage.
-    let haut = header;
-    if (cfg.sansEnTete) {
-      const barre = document.createElement('header');
-      barre.className = 'mrt-barre';
-      // Rappel du cap, discret (pas en Accent : il ne doit pas concurrencer le titre de la page).
-      barre.innerHTML = '<div class="mrt-barre-in"><a class="mrt-barre-cap" href="' + lien(cfg.accueil || 'index.html') + '">' +
-        (bienvenue ? salut + (cfg.bienvenue ? ' <b>' + esc(cfg.bienvenue) + '</b>' : '') : 'Cap sur <b>' + esc(o.nom || dash) + '</b>') + '</a>' + engrenage + '</div>';
-      document.body.prepend(barre, nav);
-      haut = barre;
-    } else document.body.prepend(header, nav);
-    // Passage entre la page à grand en-tête et les autres : le grand en-tête se réduit en barre fine,
-    // ou la barre s'agrandit en en-tête (design.md, § 3). Retenu le temps de la visite.
-    const genre = cfg.sansEnTete ? 'barre' : 'entete';
-    let avant = null;
-    try { avant = sessionStorage.getItem('mrt-haut'); sessionStorage.setItem('mrt-haut', genre); } catch (e) { /* stockage indisponible */ }
-    const calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (avant && avant !== genre && !calme) {
-      haut.classList.add(genre === 'barre' ? 'is-retrecit' : 'is-deploie');
-      haut.addEventListener('animationend', () => haut.classList.remove('is-retrecit', 'is-deploie'), { once: true });
-    }
+    const barre = document.createElement('header');
+    barre.className = 'mrt-barre';
+    // Rappel du cap, discret (pas en Accent : il ne doit pas concurrencer le titre de la page).
+    barre.innerHTML = '<div class="mrt-barre-in"><a class="mrt-barre-cap" href="' + lien(cfg.accueil || 'index.html') + '">' +
+      (bienvenue ? salut + (cfg.bienvenue ? ' <b>' + esc(cfg.bienvenue) + '</b>' : '') : 'Cap sur <b>' + esc(o.nom || dash) + '</b>') + '</a>' + engrenage + '</div>';
+    document.body.prepend(cfg.sansEnTete ? barre : header, nav);
+    passer(cfg.sansEnTete ? 'barre' : 'entete', nav, cfg.sansEnTete ? header : barre);
     // Hauteur du menu collant, pour les barres qui se collent juste dessous (Calendrier).
     const hauteurMenu = () => document.documentElement.style.setProperty('--mrt-nav-h', nav.offsetHeight + 'px');
     hauteurMenu();
@@ -442,6 +459,7 @@
 
     // Profil de la saison : les noms qui se chevauchent se masquent (ceux de la prochaine course et du cap restent), à chaque largeur.
     const profil = header.querySelector('.mrt-profil');
+    if (profil && cfg.sansEnTete && header.isConnected) demeler(profil); // l'en-tête quitté, le temps du passage
     if (profil && !cfg.sansEnTete) { requestAnimationFrame(() => demeler(profil)); window.addEventListener('resize', () => demeler(profil)); }
   };
 

@@ -716,31 +716,33 @@
         if (!(await window.mrtConfirmer({ texte: 'Supprimer cette course ? Cette action est définitive.', action: 'Supprimer', danger: true }))) return;
         act.disabled = true;
         const { error } = await window.mrtSupabase.from('courses').delete().eq('id', c.id);
-        if (error) { $('.fc-msg').textContent = 'Suppression impossible pour l\'instant.'; act.disabled = false; return; }
+        if (error) { dire('Suppression impossible pour l\'instant.'); act.disabled = false; return; }
         terminer('supprime', c.id);
         if (apres) apres({ supprimee: c.id });
       }
     });
 
+    // Message au-dessus d'« Enregistrer » : une erreur (Alerte), ou une attente (Texte discret).
+    function dire(texte, attente) { const m = $('.fc-msg'); m.textContent = texte; m.classList.toggle('is-attente', !!attente); }
     $('form').addEventListener('submit', async e => {
       e.preventDefault();
       const champs = lire();
       if (!champs) {
-        $('.fc-msg').textContent = 'Corrige les champs signalés.';
+        dire('Corrige les champs signalés.');
         const faux = $('[aria-invalid="true"]');
         if (faux) faux.scrollIntoView({ block: 'center' });
         return;
       }
       if (lg) {
         const manque = lg.valider();
-        if (manque) { $('.fc-msg').textContent = manque; return; }
+        if (manque) { dire(manque); return; }
       }
       if (marquer) champs.etat = 'courue';
       // Lieu changé : ses coordonnées (carte, distances, météo) seront recherchées d'après le nouveau lieu.
       if (existe && 'lieu' in champs && (champs.lieu || '') !== (c.lieu || '')) { champs.latitude = null; champs.longitude = null; }
       const btn = $('.fc-plein');
       btn.disabled = true;
-      $('.fc-msg').textContent = 'Enregistrement…';
+      dire('Enregistrement…', true);
       // Phases réglées à la main dans Mon plan : décalées avec la date, ou remises aux règles quand la date approximative devient précise.
       let lignes = null, id = c.id;
       // Nouvelle course : son identifiant est choisi ici, pour l'ouvrir aussitôt enregistrée.
@@ -758,7 +760,7 @@
         ({ error } = await ranger());
         sans = nom;
       }
-      if (error) { $('.fc-msg').textContent = 'Enregistrement impossible pour l\'instant.'; btn.disabled = false; console.warn(error); return; }
+      if (error) { dire('Enregistrement impossible pour l\'instant.'); btn.disabled = false; console.warn(error); return; }
       if (sans) await window.mrtConfirmer({ texte: 'Course enregistrée, mais pas ' + sans + ' : la base n\'est pas à jour (une évolution SQL reste à passer).', action: 'Fermer', seul: true });
       if (lignes && id) {
         const sb = window.mrtSupabase;
