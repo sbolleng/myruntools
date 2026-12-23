@@ -145,8 +145,8 @@ module.exports = {
       await lu(p); await p.evaluate(() => { document.querySelector('#logistique').open = true; }); await p.waitForSelector('#logistique .lg-ajouter');
       const parcours = await lire(p, '#parcours'), logis = await lire(p, '#logistique'), lecture = await place(p, '#parcours .lp-vide .mrt-btn');
       pb.push(egal([['Points clés', 'Ravitaillements', 'Stratégie de course'], [true, true, true], logis.styles], [parcours.titres, parcours.filets, parcours.styles], 'page (' + w + ' px) : les rubriques de Parcours, un filet avant chacune, le style de Logistique'));
-      pb.push(egal([1, 'Stratégie complète'], [logis.styles.length, simple(await p.textContent('.pc-st-complet > summary'))], 'un seul style ; « Stratégie complète », sans nombre de parties'));
-      pb.push(egal(['Ajouter un ravitaillement', 'mrt-btn'], lecture.slice(0, 2), 'page sans ravitaillement : le bouton de la saisie'));
+      pb.push(egal([1, true], [logis.styles.length, await p.locator('.pc-st-texte').isVisible()], 'un seul style ; le texte de la stratégie affiché directement'));
+      pb.push(egal(['Ravitaillement', 'mrt-btn'], lecture.slice(0, 2), 'page sans ravitaillement : le bouton de la saisie'));
       await p.click('#parcours .lp-vide .mrt-btn'); await p.waitForSelector('.lp-saisie .sp-ligne');
       pb.push(egal([['Points clés', 'Ravitaillements', 'Arrivée', 'À prévoir par heure', 'Stratégie de course'], logis.styles], await lire(p, '#parcours').then(r => [r.titres, r.styles]), 'saisie sur la page : les mêmes titres'));
       await p.click('[data-sp="annuler"]'); await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche'); await deplierFiche(p);

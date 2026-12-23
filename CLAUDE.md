@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Guide 0.10, « Quel temps viser ? » (le calcul de « Proposer un objectif »). Avant : fiche d'une course sans rôle ni plan (Objectif 1.28, Préparation 3.55, Palmarès 1.41, Calendrier 0.54) : blocs « Place dans le plan » et « Préparation » retirés, statut dans les champs visibles, « Pourquoi cette course » dans Course (contrôles « saisie » et « fiche »). Avant : audit n° 2, lot 6, une seule fenêtre pour toute séance (contrôle « fenetreSeance ») ; lot 5, Ma saison et Mon palmarès.
+- Dernier lot : audit n° 2, lot 7, page d'une course (Objectif 1.29, Logistique 0.18, design 0.97) : filets sans cadre, résumé sous chaque titre replié, stratégie affichée directement (contrôle « pageCourse »). Avant : Guide 0.10, « Quel temps viser ? » ; fiche d'une course sans rôle ni plan ; lot 6, une seule fenêtre pour toute séance.
 - En suspens : codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : lots 1 à 6 en ligne, lot 7 (page d'une course) : constats à revérifier, puis plan de page ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).
+- Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : lots 1 à 7 en ligne, lot 8 (premiers pas) : constats à revérifier, puis plan de page ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).
