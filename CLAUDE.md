@@ -61,4 +61,4 @@ Spécification → validation → modèle de données si besoin → construction
 
 - Dernier lot : Mes stats refaite en quatre cadres (Mes stats 0.21, Connexion Strava 0.13, design 1.5 ; audit n° 2, lot 10) : phrase calculée sans IA, analyse dépliable et « Mettre à jour », « Mois par mois », « Repères d'entraînement » (contrôle « stats »). Avant : page d'une course sans « Pourquoi cette course » (Objectif 1.32) ; Licence ou PPS, lot 2, la carte en image (Mon profil 0.24, § 2.1 ; contrôle « carteLicence ») ; audit n° 2, lots 8 et 9 : page vide commune (`mrtVide`), 44 px à toucher (`mrt-zone`) (contrôles « pagesVides », « guideReplie », « zonesTactiles », « retouches »).
 - En suspens : la vraie carte du PPS à essayer (n° 42) ; codes Strava à confirmer ; droits RGPD (`docs/todo.md`, n° 6).
-- Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : les dix lots sont en ligne ; essais réels des n° 43, 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).
+- Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : les dix lots sont en ligne ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).
