@@ -1,6 +1,6 @@
 # Guide · spécification fonctionnelle
 
-Version 0.9 · 22 décembre 2026 · [Retour au sommaire](README.md) · « La récupération » : un jour par 3 km après une Préparatoire ou une Plaisir, sources Daniels et U-Trail ajoutées.
+Version 0.10 · 23 décembre 2026 · [Retour au sommaire](README.md) · « Quel temps viser ? » : le calcul de « Proposer un objectif », ses niveaux, un exemple et ses limites.
 
 ## 1. Rôle
 
@@ -8,7 +8,7 @@ Un article de lecture qui explique comment MyRunTools construit un plan de prép
 
 - Page `guide.html` (module « Guide » du catalogue, `composants/donnees.js`) : **module facultatif, en toute fin du menu**, comme Mon plan, Ma nutrition et Mes stats : à cocher dans les Préférences, ou « Ajouter au menu » dans « Pour aller plus loin » d'En un coup d'œil ; les comptes existants le reçoivent au bout de leur menu (évolution 048). On y arrive aussi par le rond « i » de la carte de Mon plan (« Comment MyRunTools construit ton plan », vers `#saison`) et par le lien d'action en bas de Nutrition (« Comment MyRunTools calcule ton besoin », vers `#nutrition`) ; connexion requise ; `noindex`.
 - Ton impersonnel (ni « tu », ni « vous »), style article ; vocabulaire du glossaire ([design](design.md), § 12).
-- **Rien d'inventé** : chaque règle, valeur ou source vient des spécifications [Préparation](module-preparation-specification.md) (§ 2 à 4, 3.5, 6), [Nutrition](module-nutrition-specification.md) (§ 2 et 3), [Mon profil](module-profil-specification.md) et [Calendrier](module-calendrier-specification.md) (§ 5.1, 5.4), ou du code (`preparation.js`, `besoin.js`). Une règle qui change là change ici.
+- **Rien d'inventé** : chaque règle, valeur ou source vient des spécifications [Préparation](module-preparation-specification.md) (§ 2 à 4, 3.5, 6), [Nutrition](module-nutrition-specification.md) (§ 2 et 3), [Objectif](module-objectif-specification.md) (§ 3.12), [Mes stats](module-stats-specification.md) (§ 3.2), [Mon profil](module-profil-specification.md) et [Calendrier](module-calendrier-specification.md) (§ 5.1, 5.4), ou du code (`preparation.js`, `besoin.js`, `proposer-objectif.js`). Une règle qui change là change ici.
 - Design commun seulement : cadres, `mrt-section`, `details.mrt-deroule`, liens, tableaux, échelle, couleurs des phases (`preparation.css`) ; `composants/guide.css` ne fait que la mise en page.
 
 ## 2. Plan de page
@@ -28,7 +28,9 @@ Un article de lecture qui explique comment MyRunTools construit un plan de prép
     │ L'affûtage ((9) jauges 100 % / 40 à 59 %)              │
     │ La récupération ((10) exemples, un carré par jour)     │
     │ Quelle course avant l'Objectif ? (avis ; ▸ Préparatoire conseillée) │
-    │ Les alertes · Les séances de qualité (tableau : séance, ce qu'elle travaille, dose) │
+    │ Les alertes                                            │
+    │ Quel temps viser ? (quatre temps du calcul ; tableau des niveaux ; (10) exemple ; limites) │
+    │ Les séances de qualité (tableau : séance, ce qu'elle travaille, dose) │
     │ Me maintenir en forme (repère OMS en note) · Ce que fait l'IA │
     └───────────────────────────────────────────────────────┘
 (11) ┌ PARTIE 2 · Bien manger pour courir ──────────────────┐
@@ -61,7 +63,7 @@ Téléphone : même ordre ; frises et jauges en largeur de l'écran, tableaux qu
 
 ## 3. Questions ouvertes
 
-- [ ] Liens des sources de nutrition (Black et al., équation de course de l'ACSM) : **à fournir par l'utilisateur** (rappel dans la todo du sommaire) ; cités par leur nom en attendant.
+- [ ] Liens des sources de nutrition (Black et al., équation de course de l'ACSM) et du temps à viser (Riegel, ITRA) : **à fournir par l'utilisateur** (rappel dans la todo du sommaire) ; cités par leur nom en attendant.
 - [x] Place du Guide dans les Préférences : plus annoncé « bientôt » (13 nov. 2026).
 
 ## 4. Contrôles
@@ -69,6 +71,7 @@ Téléphone : même ordre ; frises et jauges en largeur de l'écran, tableaux qu
 Banc d'essai, groupe `guide` (et `uniformite`, `vocabulaire`, `affichage`) :
 
 - À 1 200 et 375 px : page affichée, sans erreur ; titre « Guide · MyRunTools » ; `noindex` ; un seul h1, « Guide », invisible ; titre visible « Du plan à l'assiette » ; trois parties dans l'ordre ; frises de 27 et 16 semaines ; 9 et 41 jours de récupération ; trois déroulés fermés ; ni « tu » ni « vous » ; liens des sources dans un nouvel onglet ; aucun débordement, déroulé ouvert compris (375 px).
+- « Quel temps viser ? » : entre « Les alertes » et « Les séances de qualité » ; les écarts du tableau et les trois temps de l'exemple (06:45:00, 06:10:00, 05:50:00) sont ceux du calcul (`proposer-objectif.js`).
 - Guide coché : le dernier onglet du menu, actif sur sa page. Menu par défaut : pas d'onglet Guide (facultatif) ; « Pour aller plus loin » propose Mon plan, Ma nutrition, Mes stats et Guide.
 - Sans session : renvoi vers la connexion.
 - Mon plan et Nutrition : un lien d'action vers la partie du Guide qui les explique, en bas de page.
