@@ -74,16 +74,26 @@ function simulerBase(ctx, db) {
     if (u.pathname.startsWith('/storage/v1/object/')) {
       if (!db.fichiers) db.fichiers = {};
       const cle = decodeURIComponent(u.pathname.slice('/storage/v1/object/'.length));
+      // Espace pas encore créé (évolution SQL pas passée) : db.espacesAbsents = ['licences'].
+      if ((db.espacesAbsents || []).some(x => cle.replace(/^list\//, '').startsWith(x))) return route.fulfill({ status: 400, contentType: 'application/json', body: '{"statusCode":"404","error":"Bucket not found","message":"Bucket not found"}' });
+      if (db.panneStockage && req.method() !== 'GET') return route.fulfill({ status: 500, contentType: 'application/json', body: '{"statusCode":"500","error":"panne","message":"panne"}' });
+      if (cle.startsWith('list/')) {
+        const dossier = cle.slice(5) + '/' + JSON.parse(req.postData() || '{}').prefix + '/';
+        return route.fulfill({ contentType: 'application/json', body: JSON.stringify(Object.keys(db.fichiers).filter(k => k.startsWith(dossier)).map(k => ({ name: k.slice(dossier.length) }))) });
+      }
       if (db.ecritures && req.method() !== 'GET') db.ecritures.push({ methode: req.method(), table: 'stockage', filtres: cle, corps: null });
       if (req.method() === 'GET') {
         const t = db.fichiers[cle];
         return t == null ? route.fulfill({ status: 400, contentType: 'application/json', body: '{"statusCode":"404","error":"not_found","message":"Object not found"}' })
-          : route.fulfill({ contentType: 'application/gpx+xml', body: t });
+          : route.fulfill({ contentType: Buffer.isBuffer(t) ? 'image/jpeg' : 'application/gpx+xml', body: t });
       }
       if (req.method() === 'DELETE') {
         (JSON.parse(req.postData() || '{}').prefixes || []).forEach(x => { delete db.fichiers[cle + '/' + x]; });
         return route.fulfill({ contentType: 'application/json', body: '[]' });
       }
+      // Image (carte de licence) : ses octets, du début (FF D8) à la fin (FF D9) du JPEG, dans le formulaire envoyé.
+      const octets = req.postDataBuffer(), debut = octets ? octets.indexOf(Buffer.from([0xff, 0xd8, 0xff])) : -1;
+      if (debut >= 0) { db.fichiers[cle] = octets.subarray(debut, octets.lastIndexOf(Buffer.from([0xff, 0xd9])) + 2); return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ Key: cle, Id: 'essai' }) }); }
       const brut = req.postDataBuffer() ? req.postDataBuffer().toString('utf8') : '';
       const m = brut.match(/<\?xml[\s\S]*<\/gpx>|<gpx[\s\S]*<\/gpx>/);
       db.fichiers[cle] = m ? m[0] : brut;
