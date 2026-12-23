@@ -65,13 +65,6 @@
 .cal-v-se.faite .cal-v-se-txt span { color: var(--muted); } /* faite : la case cochée le dit (plus de texte barré) */
 /* Durée et distance sous le libellé ; point de l'intensité devant le type ; picto du commentaire ; case visée pendant un glisser. */
 .cal-v-det { margin-left: 0.3rem; font-size: var(--t-micro); color: var(--muted); }
-/* Intensité : trois traits montants (comme un signal), un, deux ou trois allumés ; gris (facile), orange (modérée), rouge (intense). */
-.cal-int { display: inline-flex; align-items: flex-end; gap: 2px; flex: none; height: 0.8rem; margin-right: 0.4rem; vertical-align: -0.05em; --c: var(--muted); }
-.cal-int b { width: 3px; border-radius: 1px; background: var(--border); }
-.cal-int b:nth-child(1) { height: 35%; } .cal-int b:nth-child(2) { height: 65%; } .cal-int b:nth-child(3) { height: 100%; }
-.cal-int b.on { background: var(--c); }
-.cal-int.i-moderee { --c: var(--int-moy, #f0883e); }
-.cal-int.i-intense { --c: var(--red); }
 .cal-v-com { display: inline-block; width: 0.75rem; height: 0.75rem; margin-left: 0.25rem; vertical-align: -0.1em; color: var(--muted); }
 .cal-v-se[draggable="true"] { cursor: grab; }
 .is-cible { outline: 2px dashed var(--accent); outline-offset: -2px; }

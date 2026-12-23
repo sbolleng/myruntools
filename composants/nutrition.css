@@ -122,7 +122,9 @@
 .nu-seance-l.is-non-comptee .nu-ligne { color: var(--muted); }
 
 /* Feuille d'ajout, étape 2 : « ‹ » à gauche de la barre, la croix à droite. */
-.nu-feuille .pc-barre .is-fermer { margin-left: auto; }
+.nu-feuille .pc-barre .is-fermer, .nu-feuille .pc-barre [data-act="modifier"] { margin-left: auto; }
+.nu-feuille .pc-barre [data-act="modifier"]:not([hidden]) + .is-fermer { margin-left: 0; } /* le crayon d'une séance, juste à gauche de la croix */
+#nu-feuille-titre:empty { display: none; }
 .nu-retour[hidden] { display: none; }
 .nu-feuille .nu-choix { padding-top: 0; border-top: 0; }
 .nu-modifier .nu-quantite { margin-bottom: 0; }

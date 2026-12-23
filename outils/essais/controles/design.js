@@ -143,7 +143,7 @@ module.exports = {
       d.className = 'mc-voile'; d.style.display = 'none'; document.body.append(d); const voile = getComputedStyle(d).backgroundColor; d.remove();
       const nom = x => (x.textContent.trim() || x.getAttribute('aria-label')) + (x.classList.contains('is-principal') ? ' *' : '');
       return { barre: [...v.querySelectorAll('.cal-barre .mrt-btn, .cal-barre .mrt-rond')].filter(x => !x.hidden).map(nom), pied: [...v.querySelectorAll('.cal-pied .mrt-btn')].map(nom),
-        titre: getComputedStyle(t).textTransform + ' ' + getComputedStyle(t).fontFamily.split(',')[0].replace(/"/g, ''), voile: getComputedStyle(document.querySelector('.cal-voile')).backgroundColor === voile,
+        titre: t ? getComputedStyle(t).textTransform + ' ' + getComputedStyle(t).fontFamily.split(',')[0].replace(/"/g, '') : 'aucun', voile: getComputedStyle(document.querySelector('.cal-voile')).backgroundColor === voile,
         libelles: [...new Set([...v.querySelectorAll('.cal-champ span')].map(s => getComputedStyle(s).fontSize))] }; });
     ({ p, ctx } = await ouvrir(nav, 'course.html?id=' + id(1), 1200, copie(), {}, PARIS));
     pb.push(egal({ textes: ['12.8px'], sources: '12px', picto: 15, lien: true, croix: '18px' }, await p.evaluate(() => ({
@@ -175,13 +175,13 @@ module.exports = {
     seances.seances = [{ id: 'se-1', utilisateur: seances.profils[0].id, date: '2026-10-21', type: 'run', libelle: 'Footing 45 min', faite: false, course: null }];
     ({ p, ctx } = await ouvrir(nav, 'calendrier.html#semaines', 1200, seances, {}, PARIS));
     await p.click('[data-edit="se-1"]'); await p.waitForSelector('.cal-seance');
-    // Audit, lot 5c : une séance existante s'ouvre en lecture (✎ et la croix en haut, sans « Enregistrer ») ; ✎ passe à la saisie.
-    pb.push(egal({ lecture: true, saisie: false, pied: false, barre: ['Modifier la séance', 'Fermer'] }, await p.evaluate(() => { const vu = q => !!document.querySelector(q) && document.querySelector(q).getClientRects().length > 0;
-      return { lecture: vu('.cal-lire'), saisie: vu('.cal-saisie'), pied: vu('.cal-pied'), barre: [...document.querySelectorAll('.cal-barre button')].map(b => b.getAttribute('aria-label')) }; }),
-      'séance existante : ouverte en lecture, ✎ et la croix en haut, pas d\'« Enregistrer »'));
+    // Audit, lot 5c ; audit n° 2, lot 6 : une séance existante s'ouvre en lecture (✎ et la croix en haut, « Marquer comme faite » en bas) ; ✎ passe à la saisie.
+    pb.push(egal({ lecture: true, saisie: false, pied: 'Marquer comme faite', barre: ['Modifier la séance', 'Fermer'] }, await p.evaluate(() => { const vu = q => !!document.querySelector(q) && document.querySelector(q).getClientRects().length > 0;
+      return { lecture: vu('.cal-lire'), saisie: vu('.cal-saisie'), pied: document.querySelector('.cal-pied').innerText.trim(), barre: [...document.querySelectorAll('.cal-barre button')].map(b => b.getAttribute('aria-label')) }; }),
+      'séance à faire : ouverte en lecture, ✎ et la croix en haut, « Marquer comme faite » en bas'));
     await p.click('[data-act="modifier"]');
     pb.push(egal(COMMUN, await champs(p), 'fenêtre d\'une séance : champs communs'));
-    pb.push(egal({ barre: ['Fermer'], pied: ['Enregistrer *'], titre: 'uppercase Space Mono', voile: true, libelles: ['11.2px'] }, await fenetre(p), 'fenêtre d\'une séance : la croix seule en haut, « Enregistrer » collé en bas (Préparation, § 5.5, 20 et 27)'));
+    pb.push(egal({ barre: ['Fermer'], pied: ['Enregistrer *'], titre: 'aucun', voile: true, libelles: ['11.2px'] }, await fenetre(p), 'fenêtre d\'une séance : la croix seule en haut, « Enregistrer » collé en bas ; pas de titre au-dessus des champs (Préparation, § 5.5, 20, 27 et 58)'));
     pb.push(egal(['Supprimer la séance', true, true], await p.evaluate(() => { const b = document.querySelector('.cal-bas .mrt-btn.is-danger'); return b ? [b.textContent.trim(), !!b.querySelector('svg'), b.getBoundingClientRect().top > document.querySelector('.cal-champ:last-of-type').getBoundingClientRect().bottom] : null; }),
       'séance : « Supprimer la séance » à contour Alerte, seul en bas'));
     await ctx.close();

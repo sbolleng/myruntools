@@ -834,18 +834,19 @@
   // Ressenti : effort perçu de 1 (très facile) à 10 (maximal), une fois la séance faite ; douleur : aucune, légère, forte (et où) ;
   // fatigue du jour : 1 à 5 ; commentaire : 300 caractères au plus, avant comme après la séance.
   const DOULEURS = { aucune: 'Aucune', legere: 'Légère', forte: 'Forte' };
-  // Échelle de l'effort perçu (Borg modifiée, de 1 à 10 ; spécification Préparation, § 5.5) : un libellé par niveau.
+  // Échelle de l'effort perçu (Borg modifiée, de 1 à 10 ; spécification Préparation, § 5.5) : jusqu'à quelle note, le mot affiché, son repère ;
+  // en dernier, le type de séance qui va avec, envoyé à l'IA seulement (audit n° 2, lot 6).
   const NIVEAUX_RESSENTI = [
-    [2, 'Très facile', 'marche active ou footing de récupération très lent ; respiration par le nez, sans effort'],
-    [4, 'Endurance fondamentale', 'allure confortable, conversation complète sans essoufflement'],
-    [6, 'Endurance active, tempo', 'respiration plus rapide ; des phrases courtes, la discussion devient hachée'],
-    [8, 'Seuil, allure semi-marathon ou 10 km', 'effort soutenu et inconfortable ; quelques mots isolés'],
-    [9, 'VMA, fractionné court', 'effort très difficile, proche du maximum ; impossible de parler'],
-    [10, 'Sprint maximal', 'effort absolu, intenable plus de quelques secondes']];
+    [2, 'Très facile', 'marche active ou footing de récupération très lent ; respiration par le nez, sans effort', 'Très facile'],
+    [4, 'Facile', 'allure confortable, conversation complète sans essoufflement', 'Endurance fondamentale'],
+    [6, 'Soutenu', 'respiration plus rapide ; des phrases courtes, la discussion devient hachée', 'Endurance active, tempo'],
+    [8, 'Difficile', 'effort inconfortable ; quelques mots isolés', 'Seuil, allure semi-marathon ou 10 km'],
+    [9, 'Très difficile', 'proche du maximum ; impossible de parler', 'VMA, fractionné court'],
+    [10, 'Maximal', 'effort absolu, intenable plus de quelques secondes', 'Sprint maximal']];
   const niveauRessenti = n => (n ? NIVEAUX_RESSENTI.find(x => n <= x[0]) : null);
-  // Charge d'une séance (méthode de Foster) : ressenti × durée en minutes (la durée est en secondes), en unités arbitraires (UA).
+  // Charge d'une séance (méthode de Foster) : ressenti × durée en minutes (la durée est en secondes), en unités arbitraires (UA) ; envoyée à l'IA, jamais affichée (unité inconnue du coureur).
   const charge = (ressenti, sec) => (ressenti && sec ? Math.round(ressenti * sec / 60) : null);
-  const ligneRessenti = (r, duree) => { const nv = niveauRessenti(r); return nv ? '<b>' + r + ' · ' + nv[1] + '</b> : ' + nv[2] + '.' + (charge(r, duree) ? ' Charge : ' + charge(r, duree) + ' UA.' : '') : ''; };
+  const ligneRessenti = r => { const nv = niveauRessenti(r); return nv ? '<b>' + r + ' · ' + nv[1] + '</b> : ' + nv[2] + '.' : ''; };
   const pastilles = (nom, valeurs, choisie) => '<div class="ps-coches cal-pastilles" data-groupe="' + nom + '">' + valeurs.map(([v, lib]) =>
     '<button type="button" class="mrt-pastille" data-val="' + v + '" aria-pressed="' + (String(choisie) === String(v)) + '">' + lib + '</button>').join('') + '</div>';
   // Sensations : indépendantes de l'effort ; 1 (très bien) à 5 (très mal), un visage chacune.
@@ -865,7 +866,7 @@
     const dou = ['legere', 'forte'].includes(x.douleur) ? x.douleur : 'aucune', r = x.ressenti || null;
     return '<div class="cal-champ cal-effort"><span class="cal-titre-info">Effort perçu' + info('effort') + '</span>' +
         '<input type="range" class="cal-curseur' + (r ? '' : ' is-vide') + '" name="ressenti" min="1" max="10" step="1" value="' + (r || 1) + '"' + (r ? '' : ' data-vide="1"') + ' aria-label="Effort perçu, de 1 à 10">' +
-        '<p class="cal-ressenti-lib">' + ligneRessenti(r, reel(x).duree_s) + '</p></div>' +
+        '<p class="cal-ressenti-lib">' + ligneRessenti(r) + '</p></div>' +
       '<div class="cal-champ"><span class="cal-titre-info">Sensations' + info('sensations') + '</span><div class="cal-visages" data-groupe="sensations">' + SENSATIONS.map(([v, lib, d]) =>
         '<button type="button" class="mrt-rond cal-visage-b v-' + v + '" data-val="' + v + '" aria-pressed="' + (String(x.sensations) === String(v)) + '" aria-label="' + lib + '" title="' + lib + '">' + visage(d) + '</button>').join('') + '</div></div>' +
       '<div class="cal-champ"><span>Douleur</span>' + pastilles('douleur', Object.entries(DOULEURS), dou).replace('data-groupe="douleur"', 'data-groupe="douleur" data-requis') + '</div>' +
@@ -909,23 +910,21 @@
   // Zones d'une séance faite (spécification Préparation, § 5.5 : 28, 56, 9, 31) : une carte titrée chacune ; le gris reste à la lecture.
   const zone = (titre, corps, classe) => '<section class="cal-zone' + (classe ? ' ' + classe : '') + '"><h3 class="cal-zone-t">' + titre + '</h3>' + corps + '</section>';
   const zonesRetour = (x, replier) => zone('Ressenti', champsRetour(x)) + zone('Réalisé', realiseHtml(x, replier), 'cal-zone-realise') + zone('Commentaire', champCommentaire(x), 'cal-zone-commentaire');
-  // La case « Faite » et les zones de la fenêtre d'une séance. o.enTete : la case est dans l'en-tête (séance de l'IA faite) ;
-  // o.cachee, ou un ajout (s vide) : la case reste cachée (la bascule Faite / À faire, ou « Marquer comme faite », en tient lieu).
-  function retourHtml(s, o) {
-    const x = s || {}, faite = !!x.faite, op = o || {};
-    // Audit, lot 2b : plus de case en bas ; la bascule « Faite / À faire » en tête de la fenêtre règle cette case cachée.
-    const kase = op.enTete ? '' : '<input type="checkbox" name="faite" hidden' + (faite ? ' checked' : '') + '>';
+  // Les zones de la fenêtre d'une séance ; la case « Faite » reste cachée : la bascule « Faite / À faire » en tête la règle (audit, lot 2b).
+  function retourHtml(s) {
+    const x = s || {}, faite = !!x.faite;
+    const kase = '<input type="checkbox" name="faite" hidden' + (faite ? ' checked' : '') + '>';
     return '<div class="cal-retour">' + kase + '<div class="cal-si-faite"' + (faite ? '' : ' hidden') + '>' + zonesRetour(x) + '</div>' +
       (x.analyse_ia ? zone('Analyse de MyRunTools', '<p class="cal-analyse-texte">' + esc(x.analyse_ia) + '</p>', 'cal-analyse-lue') : '') + '</div>';
   }
   // Branche le retour : curseur de l'effort (sans note tant qu'il n'a pas bougé), visages et pastilles (une seule choisie par groupe,
   // un second toucher la retire), « i », « + Signaler une douleur », case « faite » (absente de la feuille : la séance y est faite),
-  // compteur. duree() rend la durée en minutes (pour la charge). Rend la lecture des champs (la fatigue n'y est plus : inchangée en base).
-  function brancherRetour(f, duree) {
+  // compteur. Rend la lecture des champs (la fatigue n'y est plus : inchangée en base).
+  function brancherRetour(f) {
     const choix = {}, cur = f.querySelector('.cal-curseur');
     f.querySelectorAll('[data-groupe]').forEach(g => { const on = g.querySelector('[aria-pressed="true"]'); choix[g.dataset.groupe] = on ? on.dataset.val : null; });
     const note = () => (cur.dataset.vide ? null : Number(cur.value));
-    const majRessenti = () => { f.querySelector('.cal-ressenti-lib').innerHTML = ligneRessenti(note(), duree()) || AIDE_EFFORT; cur.classList.toggle('is-vide', !note()); cur.style.setProperty('--pos', note() ? ((note() - 1) / 9 * 100) + '%' : '0%'); };
+    const majRessenti = () => { f.querySelector('.cal-ressenti-lib').innerHTML = ligneRessenti(note()) || AIDE_EFFORT; cur.classList.toggle('is-vide', !note()); cur.style.setProperty('--pos', note() ? ((note() - 1) / 9 * 100) + '%' : '0%'); };
     majRessenti();
     cur.addEventListener('input', () => { delete cur.dataset.vide; majRessenti(); });
     f.addEventListener('click', e => {
@@ -938,10 +937,8 @@
       grp.querySelectorAll('[data-val]').forEach(x => x.setAttribute('aria-pressed', String(!deja && x === b)));
       if (g === 'douleur') f.querySelector('.cal-douleur-ou').hidden = !['legere', 'forte'].includes(choix.douleur);
     });
-    if (f.duree) f.duree.addEventListener('input', majRessenti);
-    if (f.duree_reelle) f.duree_reelle.addEventListener('input', majRessenti);
     if (f.faite) f.faite.addEventListener('change', () => { f.querySelector('.cal-si-faite').hidden = !f.faite.checked; });
-    f.commentaire.addEventListener('input', () => { f.querySelector('.cal-compteur').textContent = f.commentaire.value.length + '/300'; });
+    f.commentaire.addEventListener('input', () => { f.commentaire.parentElement.querySelector('.cal-compteur').textContent = f.commentaire.value.length + '/300'; });
     return () => {
       const faite = f.faite ? f.faite.checked : true, n = k => (choix[k] == null ? null : Number(choix[k]));
       const dou = faite ? (choix.douleur || 'aucune') : null;
@@ -986,7 +983,7 @@
     voile.addEventListener('click', e => { if (e.target.closest('[data-fermer]')) fermer(); });
     const f = voile.querySelector('form'), sansDist = sansDistance(s.type);
     const dureeCh = () => { const d = hms(f.duree_reelle.value); return d != null && !Number.isNaN(d) ? d : (s.duree_s || null); };
-    const lire = brancherRetour(f, () => dureeCh() || (reel(s).duree_s || null));
+    const lire = brancherRetour(f);
     f.querySelectorAll('.cal-seul-course').forEach(x => { x.hidden = sansDist || (x.classList.contains('cal-seul-dplus') && sansDenivele(s.type)); });
     f.querySelector('[data-fc]').addEventListener('click', e => { e.currentTarget.hidden = true; f.querySelector('.cal-fc').hidden = false; f.fc_moyenne.focus(); });
     // Allure moyenne du réalisé (ou du prévu à défaut), mise à jour à la frappe.
@@ -1189,76 +1186,77 @@
     // Séance de l'IA : un texte structuré (le nom, ses précisions, durée, distance, D+, intensité), pas des champs ; les champs existent mais restent cachés.
     // Description : une étape par ligne, numérotée en Accent (une numérotation déjà écrite est reprise telle quelle).
     const etapes = t => { const l = String(t || '').split(/\n+/).map(x => x.trim().replace(/^\d+[.)]\s*/, '')).filter(Boolean); return l.length ? '<ol class="cal-prevu-etapes">' + l.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' : ''; };
-    // Séance de l'IA (spécification Préparation, § 5.5, 21 à 27 et 29) : le type et le jour en lecture, ✎ pour la déplacer ; le nom et ses précisions ;
-    // le prévu dans son bloc gris titré « Prévu » (replié sur une ligne une fois la séance faite).
-    const lecture = () => {
-      const duree = sec => window.mrtFormat.duree(sec), course = !sansDistance(s.type);
-      const stat = (lib, val) => '<div><dt>' + lib + '</dt><dd>' + val + '</dd></div>';
-      const carte = '<p class="fc-libelle">Prévu</p><dl class="cal-prevu-stats">' + (s.duree_s ? stat('Durée', duree(s.duree_s)) : '') + (course && Number(s.distance_km) > 0 ? stat('Distance', esc(String(s.distance_km).replace('.', ',')) + ' km') : '') +
-        (course && Number(s.denivele_m) > 0 ? stat('D+', window.mrtFormat.nombre(s.denivele_m) + ' m') : '') + (s.intensite ? stat('Intensité', traits(s.intensite) + esc(INTENSITES[s.intensite] || '')) : '') + '</dl>' + etapes(s.description);
-      const nom = '<div class="cal-ia-nom"><h3 class="cal-prevu-nom">' + esc(lu.nom) + '</h3>' + (lu.detail ? '<p class="cal-prevu-detail">' + esc(lu.detail) + '</p>' : '') + '</div>';
-      if (!s.faite) return nom + '<div class="cal-prevu-lecture">' + carte + '</div>';
-      const resume = [s.duree_s ? duree(s.duree_s) : '', course && Number(s.distance_km) > 0 ? String(s.distance_km).replace('.', ',') + ' km' : '', course && Number(s.denivele_m) > 0 ? window.mrtFormat.nombre(s.denivele_m) + ' m' : '', INTENSITES[s.intensite] || ''].filter(Boolean).join(' · ');
-      return nom + '<details class="cal-prevu-replie"><summary><span class="fc-libelle">Prévu</span><span class="cal-prevu-resume">' + esc(resume) + '</span>' + window.mrtIcone.chevronBas + '</summary>' +
-        '<div class="cal-prevu-lecture">' + carte + '</div></details>';
+    const jourDe = d => F.date(d, { semaine: true, annee: d.slice(0, 4) !== iso(new Date()).slice(0, 4) });
+    const chiffre = (lib, val) => '<div><dt>' + lib + '</dt><dd>' + val + '</dd></div>';
+    const chiffreIntensite = () => (s.intensite ? chiffre('Intensité', traits(s.intensite) + esc(INTENSITES[s.intensite] || '')) : '');
+    // Prévu replié (29) d'une séance faite : son résumé sur une ligne ; déplié, ses chiffres et ses étapes. Toujours pour une séance de l'IA ;
+    // pour une séance saisie à la main, s'il apporte quelque chose (une description, ou un réalisé différent) ; jamais pour une séance importée.
+    const prevuUtile = () => s.faite && s.origine !== 'import' && (verrou || !!s.description ||
+      [['duree_reelle_s', 'duree_s'], ['distance_reelle_km', 'distance_km'], ['denivele_reel_m', 'denivele_m']].some(([a, b]) => s[a] != null && s[b] != null && Number(s[a]) !== Number(s[b])));
+    const prevuReplie = () => {
+      const duree = sec => window.mrtFormat.duree(sec), course = !sansDistance(s.type), km = course && Number(s.distance_km) > 0, den = course && Number(s.denivele_m) > 0;
+      const stats = (s.duree_s ? chiffre('Durée', duree(s.duree_s)) : '') + (km ? chiffre('Distance', esc(String(s.distance_km).replace('.', ',')) + ' km') : '') +
+        (den ? chiffre('D+', window.mrtFormat.nombre(s.denivele_m) + ' m') : '') + chiffreIntensite();
+      const resume = [s.duree_s ? duree(s.duree_s) : '', km ? String(s.distance_km).replace('.', ',') + ' km' : '', den ? window.mrtFormat.nombre(s.denivele_m) + ' m' : '', INTENSITES[s.intensite] || ''].filter(Boolean).join(' · ');
+      return '<details class="cal-prevu-replie"><summary><span class="fc-libelle">Prévu</span><span class="cal-prevu-resume">' + esc(resume) + '</span>' + window.mrtIcone.chevronBas + '</summary>' +
+        '<div class="cal-prevu-lecture">' + (stats ? '<dl class="cal-prevu-stats">' + stats + '</dl>' : '') + etapes(s.description) + '</div></details>';
     };
-    const jourDe = d => F.date(d, { semaine: true, annee: false });
-    // Audit, lot 5c : une séance existante (hors IA) s'ouvre en lecture ; ✎ passe à la saisie. Le nom et ses précisions, le type et le jour,
-    // « Faite » ou « À faire », les chiffres entre deux filets, puis la description, le ressenti (l'effort expliqué), le commentaire et l'analyse.
-    const lire = !!(s && !verrou);
+    // Une séance existante s'ouvre en lecture (audit, lot 5c ; audit n° 2, lot 6 : séances de l'IA comprises) ; seule exception, une séance de l'IA
+    // faite dont l'effort n'est pas noté : en saisie tout de suite. À faire : « Déplacer » à côté du jour, « Marquer comme faite » en bas.
+    const aFaire = !!(s && !s.faite), lire = !!(s && (aFaire || !verrou || s.ressenti));
+    const nomLecture = titre => '<h2 class="cal-lire-nom"' + (titre ? ' id="cal-titre"' : '') + '>' + esc(lu.nom) + (lu.detail ? ' · ' + esc(lu.detail) : '') + '</h2>';
+    // Le nom, le type et le jour (« Déplacer » ou « Faite »), les chiffres entre deux filets, puis la description, le ressenti (l'effort expliqué), le commentaire et l'analyse.
     const vueLecture = () => {
-      const r = reel(s), course = !sansDistance(s.type), nv = s.faite ? niveauRessenti(s.ressenti) : null;
-      const chiffre = (lib, val) => '<div><dt>' + lib + '</dt><dd>' + val + '</dd></div>';
-      const al = course && s.type === 'run' ? allureTxt(r.duree_s, Number(r.distance_km)) : '';
+      const r = reel(s), course = !sansDistance(s.type), nv = s.faite ? niveauRessenti(s.ressenti) : null, prevu = prevuUtile();
+      const al = s.faite && s.type === 'run' ? allureTxt(r.duree_s, Number(r.distance_km)) : ''; // l'allure se lit une fois la séance courue
       const chiffres = (r.duree_s ? chiffre('Durée', window.mrtFormat.duree(r.duree_s)) : '') + (course && Number(r.distance_km) > 0 ? chiffre('Distance', esc(String(r.distance_km).replace('.', ',')) + ' km') : '') +
-        (course && Number(r.denivele_m) > 0 ? chiffre('D+', window.mrtFormat.nombre(r.denivele_m) + ' m') : '') + (al ? chiffre('Allure', al) : '') + (s.intensite ? chiffre('Intensité', traits(s.intensite) + esc(INTENSITES[s.intensite] || '')) : '') +
+        (course && Number(r.denivele_m) > 0 ? chiffre('D+', window.mrtFormat.nombre(r.denivele_m) + ' m') : '') + (al ? chiffre('Allure', al) : '') + (prevu ? '' : chiffreIntensite()) +
         (s.faite && s.fc_moyenne ? chiffre('FC moyenne', esc(s.fc_moyenne) + ' bpm') : '');
       const bloc = (titre, corps) => '<section class="cal-lire-bloc"><h3 class="cal-lire-titre">' + titre + '</h3>' + corps + '</section>';
       const ligne = (lib, val) => '<div class="cal-lire-ligne"><span class="cal-lire-lib">' + lib + '</span><span class="cal-lire-val">' + val + '</span></div>';
       const sens = s.faite && s.sensations ? SENSATIONS.find(x => x[0] === Number(s.sensations)) : null;
       const ressenti = (nv ? ligne('Effort perçu', '<span class="cal-jauge"><b style="width:' + (s.ressenti * 10) + '%"></b></span>' + esc(s.ressenti + '/10 · ' + nv[1])) +
-          '<p class="cal-lire-aide">' + esc(nv[2].charAt(0).toUpperCase() + nv[2].slice(1)) + '.' + (charge(s.ressenti, r.duree_s) ? ' Charge : ' + charge(s.ressenti, r.duree_s) + ' UA.' : '') + '</p>' : '') +
+          '<p class="cal-lire-aide">' + esc(nv[2].charAt(0).toUpperCase() + nv[2].slice(1)) + '.</p>' : s.faite ? '<p class="cal-lire-noter"><button type="button" class="mrt-lien" data-act="noter">Noter l\'effort</button></p>' : '') +
         (sens ? ligne('Sensations', '<span class="cal-lire-visage">' + visage(sens[2]) + '</span>' + esc(sens[1])) : '') +
         (s.faite && s.douleur ? ligne('Douleur', esc((DOULEURS[s.douleur] || '') + (s.douleur_ou ? ' · ' + s.douleur_ou : ''))) : '');
-      return '<div class="cal-lire-tete"><h2 class="cal-lire-nom">' + esc(lu.nom) + (lu.detail ? ' · ' + esc(lu.detail) : '') + '</h2>' +
-        '<p class="cal-lire-sous">' + esc((TYPES[s.type] || '') + ' · ' + F.date(s.date, { semaine: true })) + '</p>' +
-        '<p class="cal-lire-statut' + (s.faite ? ' is-faite' : '') + '">' + (s.faite ? '<i aria-hidden="true">✓</i>Faite' : 'À faire') + '</p></div>' +
-        (chiffres ? '<dl class="cal-lire-chiffres">' + chiffres + '</dl>' : '') +
-        (s.description ? bloc('Description', /\n/.test(s.description.trim()) ? etapes(s.description) : '<p class="cal-lire-txt">' + esc(s.description.trim()) + '</p>') : '') + (ressenti ? bloc('Ressenti', ressenti) : '') +
+      return '<div class="cal-lire-tete">' + nomLecture(true) +
+        '<div class="cal-lire-jour"><p class="cal-lire-sous">' + esc(TYPES[s.type] || '') + ' · <span class="cal-lire-date">' + esc(jourDe(s.date)) + '</span>' + (s.faite ? ' · <b class="cal-lire-faite">✓ Faite</b>' : '') + '</p>' +
+          (aFaire ? '<button type="button" class="mrt-lien" data-act="deplacer">Déplacer</button>' : '') + '</div>' +
+        (aFaire ? '<div class="cal-deplacer" hidden><input class="mrt-champ" type="date" name="jour" aria-label="Date" value="' + esc(s.date) + '">' +
+          '<button type="button" class="mrt-rond cal-deplacer-ok" data-act="deplacer-ok" aria-label="Déplacer la séance" title="Déplacer la séance">' + window.mrtIcone.valide + '</button>' +
+          '<button type="button" class="mrt-rond" data-act="deplacer-annuler" aria-label="Annuler" title="Annuler">' + window.mrtIcone.fermer + '</button></div>' : '') + '</div>' +
+        '<div class="cal-lire-corps">' + (chiffres ? '<dl class="cal-lire-chiffres">' + chiffres + '</dl>' : '') + (prevu ? prevuReplie() : '') +
+        (s.description && !prevu ? bloc('Description', /\n/.test(s.description.trim()) ? etapes(s.description) : '<p class="cal-lire-txt">' + esc(s.description.trim()) + '</p>') : '') + (ressenti ? bloc('Ressenti', ressenti) : '') +
         (s.commentaire ? bloc('Commentaire', '<p class="cal-lire-txt">' + esc(s.commentaire) + '</p>') : '') +
-        (s.analyse_ia ? bloc('Analyse de MyRunTools', '<p class="cal-lire-txt">' + esc(s.analyse_ia) + '</p>') : '');
+        (s.analyse_ia ? bloc('Analyse de MyRunTools', '<p class="cal-lire-txt">' + esc(s.analyse_ia) + '</p>') : '') + '</div>';
     };
-    const crayon = '<button type="button" class="mrt-rond" data-act="modifier" aria-label="Modifier la séance" title="Modifier la séance">' + window.mrtIcone.crayon + '</button>';
+    // Le crayon, juste à gauche de la croix (design, § 1) ; pas pour une séance de l'IA à faire : son prévu ne se modifie pas, sa date se déplace.
+    const crayon = !lire || (verrou && aFaire) ? '' : '<button type="button" class="mrt-rond" data-act="modifier" aria-label="Modifier la séance" title="Modifier la séance">' + window.mrtIcone.crayon + '</button>';
     // Une seule bascule « Faite / À faire », en tête de la fenêtre, à l'ajout comme à la modification (design, § 1 ; audit, lot 2b).
     const bascule = faite => '<div class="cal-quand cal-pastilles" role="group" aria-label="Faite ou à faire"><button type="button" class="mrt-pastille" data-quand="passee"' +
       (faite === null ? '' : ' aria-pressed="' + faite + '"') + '>Faite</button><button type="button" class="mrt-pastille" data-quand="avenir"' + (faite === null ? '' : ' aria-pressed="' + !faite + '"') + '>À faire</button></div>';
-    const enTete = () => '<div class="cal-tete"><p class="fc-libelle cal-tete-lib">' + esc(TYPES[s.type] || '') + ' · <span class="cal-tete-jour">' + esc(jourDe(s.date)) + '</span></p><span class="cal-tete-act">' +
-      '<button type="button" class="mrt-rond" data-act="deplacer" aria-label="Déplacer la séance" title="Déplacer la séance">' + window.mrtIcone.crayon + '</button>' +
-      '</span></div>' + (s.faite ? bascule(true) + '<input type="checkbox" name="faite" hidden checked>' : '') +
-      '<div class="cal-deplacer" hidden><input class="mrt-champ" type="date" name="date" aria-label="Date" value="' + esc(s.date) + '">' +
-      '<button type="button" class="mrt-rond cal-deplacer-ok" data-act="deplacer-ok" aria-label="Déplacer la séance" title="Déplacer la séance">' + window.mrtIcone.valide + '</button>' +
-      '<button type="button" class="mrt-rond" data-act="deplacer-annuler" aria-label="Annuler" title="Annuler">' + window.mrtIcone.fermer + '</button></div>';
-    // Séance de l'IA à faire : pas d'« Enregistrer » (la date se range d'un ✓) ; le bouton du bas la marque faite (« Associer et noter » quand Strava a une séance à lui associer).
-    const aFaire = verrou && !s.faite;
-    const principal = aFaire ? '<button type="button" class="mrt-btn is-principal" data-act="marquer">Marquer comme faite</button>' : '<button type="submit" class="mrt-btn is-principal">Enregistrer</button>';
+    // Le bouton du bas : « Marquer comme faite » pour une séance à faire (« Associer et noter » quand Strava a une séance à lui associer) ; en saisie, « Enregistrer ».
+    const ENREGISTRER = '<button type="submit" class="mrt-btn is-principal">Enregistrer</button>';
+    const principal = aFaire ? '<button type="button" class="mrt-btn is-principal" data-act="marquer">Marquer comme faite</button>' : ENREGISTRER;
     const bas = s ? '<div class="cal-bas"><button type="button" class="mrt-btn is-danger" data-act="supprimer">' + POUBELLE + 'Supprimer la séance</button></div>' : '';
-    const champs = verrou ? enTete() + '<div class="cal-ia-corps">' + lecture() + '<div class="cal-prevu-champs" hidden>' + champNom + champPrecisions + champsPrevu + champIntensite + '</div>' +
-        retourHtml(s, s.faite ? { enTete: true } : { cachee: true }) + bas + '</div>'
-      // Ajout : « Faite » (séance passée : le réalisé seulement, saisi une fois) ou « À faire » (séance à venir : le prévu) ; présélectionné d'après la date. Modification : tout, comme avant.
-      : (lire ? '<div class="cal-lire">' + (dans ? '<div class="cal-lire-act">' + crayon + '</div>' : '') + vueLecture() + '</div>' : '') +
-        '<div class="cal-saisie"' + (lire ? ' hidden' : '') + '>' + bascule(s ? !!s.faite : null) +
-        '<div class="cal-champs2">' + champDate + champNom + '</div>' + champPrecisions + (s ? champsPrevu : '<div class="cal-prevu-bloc">' + champsPrevu + '</div>') + champIntensite + retourHtml(s) + '</div>' + bas;
+    // Saisie. Ajout : « Faite » (séance passée : le réalisé seulement, saisi une fois) ou « À faire » (séance à venir : le prévu) ; présélectionné d'après la date.
+    // Modification : tout ; pour une séance de l'IA, le nom et le prévu se lisent, ses champs restent cachés.
+    const saisie = verrou ? nomLecture(!lire) + bascule(!!s.faite) + champDate + (s.faite ? prevuReplie() : '') + '<div class="cal-prevu-champs" hidden>' + champNom + champPrecisions + champsPrevu + champIntensite + '</div>' + retourHtml(s)
+      : bascule(s ? !!s.faite : null) + '<div class="cal-champs2">' + champDate + champNom + '</div>' + champPrecisions + (s ? champsPrevu : '<div class="cal-prevu-bloc">' + champsPrevu + '</div>') + champIntensite + retourHtml(s);
+    const champs = (lire ? '<div class="cal-lire">' + vueLecture() + '</div>' : '') + '<div class="cal-saisie"' + (lire ? ' hidden' : '') + '>' + saisie + '</div>' + bas;
+    const piedCache = lire && !aFaire ? ' hidden' : '';
     // Partout la croix en haut et l'action principale collée en bas (§ 5.5, 20 et 27) ; dans une feuille (Nutrition, En un coup d'œil), la croix est celle de la feuille.
     let v;
     if (dans) {
-      dans.innerHTML = '<form class="cal-seance cal-ecran' + (verrou ? ' cal-seance-ia' : '') + '" novalidate>' + champs +
-        '<div class="mc-pied"' + (lire ? ' hidden' : '') + '>' + MESSAGE + principal + '</div></form>';
-      v = { querySelector: q => dans.querySelector(q), fermer: () => opts.apres && opts.apres() };
+      dans.innerHTML = '<form class="cal-seance cal-ecran" novalidate>' + champs + '<div class="mc-pied"' + piedCache + '>' + MESSAGE + principal + '</div></form>';
+      const croixFeuille = dans.closest('.mc-panneau').querySelector('.pc-barre .is-fermer');
+      if (crayon) croixFeuille.insertAdjacentHTML('beforebegin', crayon);
+      v = { querySelector: q => dans.querySelector(q) || dans.closest('.mc-panneau').querySelector(q), fermer: () => opts.apres && opts.apres() };
     } else {
-      v = fenetre('<form novalidate' + (verrou ? ' class="cal-seance-ia"' : '') + '><div class="cal-barre"><span>' + (lire ? crayon : '') + '</span><button type="button" class="mrt-rond is-fermer" data-act="annuler" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>' +
-        titreFenetre(s ? '' : 'Ajouter une séance') + champs + '<div class="cal-pied"' + (lire ? ' hidden' : '') + '>' + MESSAGE + principal + '</div></form>', 'cal-seance');
+      v = fenetre('<form novalidate><div class="cal-barre"><span></span><span class="cal-barre-act">' + crayon + '<button type="button" class="mrt-rond is-fermer" data-act="annuler" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></span></div>' +
+        (s ? '' : titreFenetre('Ajouter une séance')) + champs + '<div class="cal-pied"' + piedCache + '>' + MESSAGE + principal + '</div></form>', 'cal-seance');
     }
-    const f = v.querySelector('form'), msg = v.querySelector('.cal-msg'), retour = brancherRetour(f, () => { const d = hms(f.duree_reelle.value) != null ? hms(f.duree_reelle.value) : hms(f.duree.value); return Number.isInteger(d) ? d : null; });
+    const f = v.querySelector('form'), msg = v.querySelector('.cal-msg'), retour = brancherRetour(f);
     // Le choix de séance : la liste des courses, puis Renforcement ; un nom libre d'avant la liste reste proposé tel quel (avec son type).
     // Le type s'en déduit ; Renforcement n'a ni distance ni dénivelé.
     const typeOuvert = s ? s.type : (opts.type && TYPES[opts.type] ? opts.type : 'run'); // type proposé par la page qui ouvre la fenêtre (Nutrition)
@@ -1305,8 +1303,8 @@
       f.querySelector('.cal-quand').addEventListener('click', e => { const b = e.target.closest('[data-quand]'); if (b) { touchee = true; regler(b.dataset.quand); } });
       f.date.addEventListener('change', () => { if (!touchee) regler(defaut()); });
     }
-    // Modification (et séance de l'IA faite) : la bascule coche ou décoche la case cachée ; les zones du réalisé suivent.
-    else if (f.querySelector('.cal-quand')) f.querySelector('.cal-quand').addEventListener('click', e => {
+    // Modification : la bascule coche ou décoche la case cachée ; les zones du réalisé suivent.
+    else f.querySelector('.cal-quand').addEventListener('click', e => {
       const b = e.target.closest('[data-quand]'); if (!b) return;
       f.querySelectorAll('[data-quand]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       f.faite.checked = b.dataset.quand === 'passee'; f.faite.dispatchEvent(new Event('change'));
@@ -1326,37 +1324,48 @@
     const saisieDepart = etatSaisie();
     if (!dans) { v.garde = () => etatSaisie() !== saisieDepart; v.querySelector('[data-act="annuler"]').addEventListener('click', () => v.demander()); }
     else dans.garde = () => f.isConnected && etatSaisie() !== saisieDepart; // la feuille de Ma nutrition le demande avant de fermer
-    // ✎ (lecture) : la saisie et « Enregistrer » prennent sa place ; le crayon disparaît.
-    if (lire) v.querySelector('[data-act="modifier"]').addEventListener('click', () => {
-      const lec = f.querySelector('.cal-lire'); if (lec) lec.hidden = true;
+    // ✎ et « Noter l'effort » : la saisie remplace la lecture, « Enregistrer » le bouton du bas ; le crayon disparaît.
+    let enLecture = lire;
+    const pied = v.querySelector('.cal-pied, .mc-pied'), boutonModifier = v.querySelector('[data-act="modifier"]');
+    const saisir = () => {
+      if (aFaire) editer(false);
+      enLecture = false;
+      f.classList.add('is-saisie');
+      f.querySelector('.cal-lire').hidden = true;
       f.querySelector('.cal-saisie').hidden = false;
-      v.querySelector('[data-act="modifier"]').hidden = true;
-      const pied = v.querySelector('.cal-pied, .mc-pied'); if (pied) pied.hidden = false;
-    });
+      if (boutonModifier) boutonModifier.hidden = true;
+      if (aFaire) pied.querySelector('.is-principal').outerHTML = ENREGISTRER;
+      pied.hidden = false;
+      msg.textContent = '';
+    };
+    if (lire && boutonModifier) boutonModifier.addEventListener('click', saisir);
+    const noter = f.querySelector('[data-act="noter"]');
+    if (noter) noter.addEventListener('click', () => { saisir(); f.querySelector('.cal-si-faite').scrollIntoView({ block: 'start' }); });
     // Associer, Dissocier, Voir sur Strava (Mes stats, § 6.1) ; l'encart « Ta séance sur Strava » (§ 5.5, 25).
     if (s && window.mrtAssociation) window.mrtAssociation.fenetre(f, ctx, s, () => v.fermer());
-    // ✎ Déplacer la séance de l'IA (22) : la date à la place de la ligne du jour, le reste estompé et inactif. ✓ : une séance à faire se déplace
-    // aussitôt (avec le conseil d'un déplacement) ; une séance faite garde la nouvelle date jusqu'à « Enregistrer ».
-    let deplacerOk = null;
-    if (verrou) {
-      const ligne = f.querySelector('.cal-tete'), zoneDate = f.querySelector('.cal-deplacer'), bouton = v.querySelector('.cal-pied .mrt-btn, .mc-pied .mrt-btn');
-      let dateAvant = f.date.value;
-      const editer = on => { ligne.hidden = on; zoneDate.hidden = !on; f.classList.toggle('is-deplace', on); bouton.disabled = on; if (on) f.date.focus({ preventScroll: true }); };
-      f.querySelector('[data-act="deplacer"]').addEventListener('click', () => { dateAvant = f.date.value; msg.textContent = ''; editer(true); });
-      f.querySelector('[data-act="deplacer-annuler"]').addEventListener('click', () => { f.date.value = dateAvant; msg.textContent = ''; editer(false); });
-      deplacerOk = async () => {
-        const date = f.date.value;
-        if (!date) return void (msg.textContent = 'Choisis une date.');
-        msg.textContent = '';
-        if (!aFaire || date === s.date) { f.querySelector('.cal-tete-jour').textContent = jourDe(date); return editer(false); }
-        const champs = { date, date_prevue: datePrevue(s, date) };
-        const { error } = await sb.from('seances').update(champs).eq('id', s.id);
-        if (error) return echec(error);
-        v.fermer();
-        await conseiller(ctx, Object.assign({}, s, champs), s);
-        await ctx.actualiser();
-      };
+    // « Déplacer » (22), séance à faire : la date à la place de la ligne du jour, le reste estompé et inactif ; ✓ (ou Entrée) la déplace aussitôt
+    // (avec le conseil d'un déplacement), ✕ rend la ligne et la date d'avant.
+    function editer(on) {
+      f.querySelector('.cal-lire-jour').hidden = on; f.querySelector('.cal-deplacer').hidden = !on;
+      f.classList.toggle('is-deplace', on); pied.querySelector('.is-principal').disabled = on; msg.textContent = '';
+      if (on) f.jour.focus({ preventScroll: true }); else f.jour.value = s.date;
+    }
+    const deplacerOk = async () => {
+      const date = f.jour.value;
+      if (!date) return void (msg.textContent = 'Choisis une date.');
+      if (date === s.date) return editer(false);
+      const champs = { date, date_prevue: datePrevue(s, date) };
+      const { error } = await sb.from('seances').update(champs).eq('id', s.id);
+      if (error) return echec(error);
+      v.fermer();
+      await conseiller(ctx, Object.assign({}, s, champs), s);
+      await ctx.actualiser();
+    };
+    if (aFaire) {
+      f.querySelector('[data-act="deplacer"]').addEventListener('click', () => editer(true));
+      f.querySelector('[data-act="deplacer-annuler"]').addEventListener('click', () => editer(false));
       f.querySelector('[data-act="deplacer-ok"]').addEventListener('click', () => deplacerOk());
+      f.jour.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); deplacerOk(); } });
     }
     // « Marquer comme faite » (27) : comme la case d'une vue, la feuille « Effort et sensations » (fermée sans effort, la séance redevient à faire).
     if (aFaire) v.querySelector('[data-act="marquer"]').addEventListener('click', async () => {
@@ -1375,7 +1384,7 @@
     });
     f.addEventListener('submit', async e => {
       e.preventDefault(); e.stopPropagation();
-      if (aFaire) return void deplacerOk(); // Entrée dans la date : ✓
+      if (enLecture) return;
       const detail = f.detail.value.trim().replace(/\s+/g, ' '), libelle = f.nom.value + (detail ? ' : ' + detail : ''), date = f.date.value;
       if (!date) return void (msg.textContent = 'Choisis une date.');
       const passee = !s && quand === 'passee';

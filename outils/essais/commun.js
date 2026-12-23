@@ -251,7 +251,7 @@ async function ouvrir(navigateur, page, largeur, db, stockage = {}, opts = {}) {
 }
 
 // Réglages du plan (Mon plan, design § 11) : rangés dans le menu « Réglages du plan ▾ » ; l'ouvrir s'il est fermé, puis toucher le réglage.
-// Audit, lot 5c : une séance existante s'ouvre en lecture ; ✎ passe à la saisie (rien quand elle s'ouvre déjà en saisie).
+// Audit, lot 5c ; audit n° 2, lot 6 : une séance existante s'ouvre en lecture ; ✎ passe à la saisie (rien quand elle s'ouvre déjà en saisie).
 async function modifier(p) {
   await p.waitForSelector('.cal-seance');
   const b = p.locator('.cal-seance [data-act="modifier"]');

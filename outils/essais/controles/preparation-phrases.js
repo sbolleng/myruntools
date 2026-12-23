@@ -127,7 +127,7 @@ module.exports = {
       await ctx.close();
     }
     // Le D+ au millier près d'une espace, au Calendrier et dans la fenêtre d'une séance ; l'allure en « 6:40 /km ».
-    const d = JSON.parse(JSON.stringify(db)); d.seances = [Object.assign(seance('2026-11-18', 120), { denivele_m: 1350, distance_km: 18 })];
+    const d = JSON.parse(JSON.stringify(db)); d.seances = [Object.assign(seance('2026-11-18', 120), { denivele_m: 1350, distance_km: 18, faite: true, ressenti: 4 })];
     const { p, ctx } = await ouvrir(nav, 'calendrier.html', 1200, d, {}, PARIS('2026-11-18'));
     await p.waitForSelector('.cal-s-ligne');
     const semaine = await texte(p, '.cal-s-ligne[data-jour-ligne="2026-11-18"]');
