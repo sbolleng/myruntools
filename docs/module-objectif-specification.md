@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.32 · 23 décembre 2026 · [Retour au sommaire](README.md) · « Pourquoi cette course » supprimé, en lecture comme en édition : la description suffit (§ 3.4, § 3.8).
+Version 1.33 · 23 décembre 2026 · [Retour au sommaire](README.md) · « Courses courues », à déplier en tête du chemin de la saison (§ 3.1, n° 103 à 106).
 
 ## 1. Rôle
 
@@ -28,7 +28,7 @@ Aujourd'hui, côté trail, les courses du graphique de difficulté sont saisies 
 
 Le module a deux pages :
 
-- **Ma saison** (`objectif.html`) : la vue d'ensemble. En tête, une ligne qui ne change jamais : les pastilles Saison et Toutes à gauche, « + Course » à droite. **Deux vues** : **Saison**, d'office à chaque visite : le **graphique de difficulté** (§ 5.2), affiché pour tous, repliable, puis la **saison** : une étape par course, dans l'ordre chronologique, la course objectif en dernier ; **Toutes** : toutes les courses, en cartes par mois ou en tableau, avec sur une deuxième ligne Filtres, Colonnes et la bascule Cartes / Tableau (l'ancienne page Les courses, [spécification](module-courses-a-surveiller-specification.md)). Toutes reprend Cartes ou Tableau comme la dernière fois sur l'appareil. L'adresse `objectif.html?vue=toutes` (ou `surveiller`, `venir`, `courue`, `ouvertes`, `tableau`) ouvre Toutes, préfiltrée ; l'ancienne adresse `courses-a-surveiller.html` y renvoie. Ni texte d'introduction, ni titre au-dessus, ni légende dessous.
+- **Ma saison** (`objectif.html`) : la vue d'ensemble. En tête, une ligne qui ne change jamais : les pastilles Saison et Toutes à gauche, « + Course » à droite. **Deux vues** : **Saison**, d'office à chaque visite : le **graphique de difficulté** (§ 5.2), affiché pour tous, repliable, puis les **courses courues**, à déplier (§ 3.1), puis la **saison** : une étape par course, dans l'ordre chronologique, la course objectif en dernier ; **Toutes** : toutes les courses, en cartes par mois ou en tableau, avec sur une deuxième ligne Filtres, Colonnes et la bascule Cartes / Tableau (l'ancienne page Les courses, [spécification](module-courses-a-surveiller-specification.md)). Toutes reprend Cartes ou Tableau comme la dernière fois sur l'appareil. L'adresse `objectif.html?vue=toutes` (ou `surveiller`, `venir`, `courue`, `ouvertes`, `tableau`) ouvre Toutes, préfiltrée ; l'ancienne adresse `courses-a-surveiller.html` y renvoie. Ni texte d'introduction, ni titre au-dessus, ni légende dessous.
 - **Page d'une course** : tout ce qu'il faut savoir sur une course (§ 3.4). C'est une **modale** : elle s'ouvre au-dessus de la page d'origine (saison, Calendrier ou En un coup d'œil) quand on touche une course, sans changer de page. Elle garde son adresse (`course.html?id=…`) : on peut la mettre en favori pour le jour J ; ouverte ainsi, elle s'affiche au-dessus de la saison. Le bouton retour du téléphone la ferme.
 
 **Construction en lots.** Premier lot : la saison et la page d'une course (cellules, comptes à rebours). Ensuite, chacun dans son lot : graphique de difficulté, badges UTMB, météo du jour J, suivi en course. Chacun est un module qu'on décide d'ajouter ou non, le moment venu.
@@ -81,6 +81,33 @@ Plan de page d'une carte (ordinateur) :
 - **Téléphone**, de haut en bas : statut et rôle à gauche (« CONFIRMÉE · PRÉPARATOIRE », comme sur ordinateur), leur haut aligné sur celui du compteur à droite (un rôle trop long passe sur deux lignes, à côté du compteur et de la date) ; date juste sous le compteur, à droite ; un interligne ; nom ; puis les autres lignes sur toute la largeur. Pour une option, sans rôle ni compteur : date, un interligne, nom.
 - Toucher la carte (hors lien d'inscription) ouvre la page de la course. Pas de lien vers le site officiel sur la carte : deux cibles voisines prêteraient à confusion ; il est sur la page de la course.
 - Une option isolée ne porte pas le mot « Option » : son cadre et son trait en pointillé suffisent.
+
+#### Le chemin déjà parcouru
+
+En tête du chemin, au-dessus de la première étape, les courses courues tiennent sur une ligne à déplier : elles sont là où elles se placent dans le temps, sans repousser la prochaine course.
+
+```
+Fermé, à l'arrivée                        Ouvert
+(103) ›  Courses courues · 7              (103) ⌄  Courses courues · 7
+      │                                         │  (106) Voir les 7 courses
+      ●  ┌───────────────────────┐        (104) •  (105) 8 mars  Trail A    03:00:23
+      │  │ prochaine course      │              │        2026    24 km      7:18 /km
+                                                •  4 oct.  Semi B     01:56:05
+                                                │  2026    21,1 km    5:30 /km
+                                                ●  ┌───────────────────────┐
+                                                │  │ prochaine course      │
+```
+
+| N° | Élément | Exemple | Place | Style et comportement |
+| --- | --- | --- | --- | --- |
+| 103 | Titre à déplier | › Courses courues · 7 | En tête du chemin | Titre repliable commun et déroulé commun ; le chevron tient la place de la pastille, sur le trait ; le nombre en Texte discret. Fermé à chaque visite ; reste ouvert tant qu'on ne quitte pas la page (passage par Toutes, enregistrement) |
+| 104 | Petit point | • | Sur le trait, face à chaque ligne | Texte discret, 0,5 rem : plus petit que la pastille d'une étape |
+| 105 | Course courue | 4 oct. 2026 · Semi de San Sebastián, 21,1 km · 01:56:05, 5:30 /km | Une ligne | La ligne des « Courses passées » de Toutes ([Courses à surveiller](module-courses-a-surveiller-specification.md), n° 41), l'année sous le jour ; sans carte ni cadre, un filet entre deux lignes ; toute la ligne ouvre la page de la course, avec son résultat |
+| 106 | Voir toutes | Voir les 7 courses | Sous le titre, avant les lignes | Lien d'action ; ouvre Toutes, filtrée sur Courue ; absent s'il y a trois courses courues au plus |
+
+- **Les trois dernières** seulement, de la plus ancienne à la plus récente : la dernière courue touche la prochaine, le chemin se lit d'une traite.
+- **Courues seulement** : une repérée dont la date est passée n'a pas été courue ; elle reste dans les « Courses passées » de Toutes, d'où deux noms différents. Le nombre (103) est celui du filtre Courue.
+- **Rien à venir** : les courses courues restent, au-dessus de la phrase « Aucune course à venir… » ; le trait s'arrête au dernier point. **Rien de couru** : ni titre, ni trait au-dessus de la première étape.
 
 ### 3.2 Lien avec l'en-tête
 
@@ -935,6 +962,8 @@ Résultats attendus, saison :
 - Le 15 novembre 2026, Trail du Lac (départ à 9 h), sur sa carte puis sur sa page : à 6 h 00 min 03 s, `2 h 59 min` et « Départ dans » `2 h 59 min 57 s` ; à 8 h 29 min 55 s, `30 min` et `30 min 05 s` ; à 8 h 59 min 20 s, `40 s` ; à 9 h et à 14 h, « Départ donné à 9 h » et « Départ · Donné à 9 h » ; sans heure de départ, « Aujourd'hui ».
 - Toucher la carte du Trail du Lac ouvre sa page ; aucune carte ne porte de lien vers le site officiel ; toucher « Inscription ouverte ↗ » ouvre le site d'inscription de l'Ultra du Plateau.
 - Toucher Trail des Cimes, dans la carte du groupe, ouvre la page de Trail des Cimes.
+- « Courses courues · 7 », fermé, au-dessus du Trail du Lac ; un toucher l'ouvre : « Voir les 7 courses », puis 8 mars, 29 mars (🥇) et 4 oct. 2026, dans cet ordre ; toucher le Semi de San Sebastián ouvre sa page ; aller dans Toutes et revenir : toujours ouvert ; page rechargée : fermé ; « Voir les 7 courses » : Toutes, 7 courses, « Courses passées » ouvert.
+- Trois courses courues : pas de lien ; aucune : pas de titre ; une repérée datée du 11 octobre 2026 n'y est pas. Des courues seulement : les trois lignes, puis « Aucune course à venir… ». À 360 et 390 px : noms entiers, rien ne dépasse, titre et lien touchables sur 44 px sans se recouvrir (contrôle « cheminCouru »).
 - Trail du Lac au 1er octobre 2026, « seul le mois est connu » (on est le 20) : « Ce mois-ci » sur sa carte et sur sa page ; ni « Course courue », ni « Saisir ton résultat ».
 - Téléphone : sur chaque carte, le statut et le rôle à gauche alignés sur le compteur à droite (sur deux lignes au besoin), la date dessous à droite, un interligne, puis le nom ; rien ne dépasse de l'écran.
 - Trail de la Forêt (sans compteur) : la date JUILLET 2027 en haut à droite, face au rôle.

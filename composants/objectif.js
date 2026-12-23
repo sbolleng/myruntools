@@ -4,7 +4,7 @@
 // composants/objectif.css. Tout vient de la liste de courses de l'utilisateur
 // (mrtPage, composants/donnees.js) : rien n'est écrit en dur.
 //   mrtEtapes(courses)                  étapes de la feuille de route
-//   renderFeuilleDeRoute(el, courses, edition)   la feuille de route
+//   renderFeuilleDeRoute(el, courses, edition)   la feuille de route, les courses courues à déplier en tête
 //   renderPageCourse(el, courses, id, edition)   la page d'une course ; rend la course, ou null
 //   renderCarteCourse(el, course)       une carte seule (Accueil)
 //   mrtEdition(page, courses, apres)    saisie (§ 3.7) : ajouter (feuille de la fiche, fiche-course.js), retenir ;
@@ -199,6 +199,32 @@
   }
   const brancher = (el, actions) => el.querySelectorAll('[data-ob]').forEach(b => b.addEventListener('click', () => { if (actions[b.dataset.ob]) actions[b.dataset.ob](); }));
 
+  // Une course passée, sur une ligne (vue Toutes, n° 41 ; Saison, n° 105) : le jour, le nom et sa distance, le temps et l'allure ; une course
+  // repérée dont la date est passée dit « Repérée » à la place du temps. opts.annee : l'année sous le jour (Saison, sans titre d'année).
+  const nomLigne = c => window.mrtNomCourse(c).replace(' · ', '\u00a0· '); // le point ne commence jamais une ligne
+  const jourSeul = c => (!c.date ? 'À définir' : c.date_approx ? F.date(c.date.slice(0, 7)).replace(/[ \u00a0]\d{4}$/, '') : F.date(c.date, { annee: false }));
+  function lignePassee(c, records, opts) {
+    const d = distance(c), sous = t => (t ? '<span class="mrt-sous">' + t + '</span>' : '');
+    const temps = c.etat !== 'courue' ? '<span class="cs-reperee">' + STATUTS_LIB.a_surveiller + '</span>'
+      : c.dnf ? 'DNF' : c.temps != null ? F.duree(c.temps) + (records.has(c.id) ? ' <span role="img" aria-label="record" title="Record · ' + esc(c.formatLibelle) + '">🥇</span>' : '') : '<span class="cs-reperee">—</span>';
+    return '<a class="cs-passee" href="' + pageCourse(c) + '" data-id="' + esc(c.id) + '"><span>' + jourSeul(c) + (opts && opts.annee && c.date ? sous(c.date.slice(0, 4)) : '') + '</span>' +
+      '<span class="cs-passee-nom"><span class="cs-passee-lib">' + esc(nomLigne(c)) + '</span>' + sous(esc(d)) + '</span>' +
+      '<span class="cs-passee-temps">' + temps + (c.etat === 'courue' && !c.dnf && c.allure != null ? sous(F.allure(c.allure)) : '') + '</span></a>';
+  }
+
+  // Le chemin déjà parcouru (§ 3.1, n° 103 à 106), en tête de la saison : fermé à chaque visite ; ouvert, les trois dernières courses courues,
+  // la plus récente en bas, contre la prochaine, et le lien vers toutes (vue Toutes, filtrée sur Courue). seul : rien à venir, le trait s'arrête.
+  const COURUES_VUES = 3;
+  function cheminCouru(courses, ouvert, seul) {
+    const l = courses.filter(c => c.etat === 'courue').sort((a, b) => ((a.date || '') < (b.date || '') ? -1 : (a.date || '') > (b.date || '') ? 1 : 0));
+    if (!l.length) return '';
+    const records = window.mrtRecords(courses);
+    return '<details class="ob-courues mrt-deroule' + (seul ? ' is-seul' : '') + '"' + (ouvert ? ' open' : '') + '><summary class="ob-jalon"><span class="ob-rail">' + window.mrtIcone.chevron + '</span>' +
+      '<span class="mg-titre"><span>Courses courues <span class="mrt-groupe-n">· ' + l.length + '</span></span></span></summary><div>' +
+      (l.length > COURUES_VUES ? '<div class="ob-jalon is-lien"><span class="ob-rail"></span><p><a class="mrt-lien" href="objectif.html?vue=courue">Voir les ' + l.length + ' courses</a></p></div>' : '') +
+      l.slice(-COURUES_VUES).map(c => '<div class="ob-jalon"><span class="ob-rail"><span class="ob-pt"></span></span>' + lignePassee(c, records, { annee: true }) + '</div>').join('') + '</div></details>';
+  }
+
   // Une carte seule, comme sur la feuille de route (bloc Prochaine course de l'Accueil).
   window.renderCarteCourse = function (el, c) {
     el.innerHTML = carteCourse(c);
@@ -207,7 +233,7 @@
   };
 
   // Briques de la carte, partagées avec la vue Toutes de Ma saison (courses.js).
-  window.mrtCartes = { carteCourse, classeRole, majCap, compteurHtml, lancerCompteurs, dossardEtat: c => dossard(c).etat, esc, nomHtml, couperNoms, dateCourte, ligne, distance, lieuFormat, dossardHtml, lienSur, pageCourse, FLECHE, PLUS, STATUTS_LIB };
+  window.mrtCartes = { carteCourse, lignePassee, nomLigne, classeRole, majCap, compteurHtml, lancerCompteurs, dossardEtat: c => dossard(c).etat, esc, nomHtml, couperNoms, dateCourte, ligne, distance, lieuFormat, dossardHtml, lienSur, pageCourse, FLECHE, PLUS, STATUTS_LIB };
 
   // opts.sansAjout (Ma saison, audit, lot 4b) : « + Course » est dans la barre de la vue, au-dessus.
   window.renderFeuilleDeRoute = function (el, courses, edition, opts) {
@@ -215,7 +241,8 @@
     const etapes = window.mrtEtapes(courses);
     const option = e => !!e && (!!e.groupe || e.course.statut === 'option');
     document.querySelectorAll('.ob-haut').forEach(h => { if (!el.contains(h)) h.remove(); }); // bouton déplacé par le dessin précédent
-    el.innerHTML = (edition && !(opts && opts.sansAjout) ? '<div class="ob-haut">' + '<button type="button" class="ob-ajout mrt-btn is-principal" data-ob="ajouter" title="Ajouter une course" aria-label="Ajouter une course">' + PLUS + 'Course</button></div>' : '') + (etapes.length
+    const couru = el.querySelector('.ob-courues'); // redessinée après un enregistrement : les courses courues restent ouvertes
+    el.innerHTML = (edition && !(opts && opts.sansAjout) ? '<div class="ob-haut">' + '<button type="button" class="ob-ajout mrt-btn is-principal" data-ob="ajouter" title="Ajouter une course" aria-label="Ajouter une course">' + PLUS + 'Course</button></div>' : '') + cheminCouru(courses, !!couru && couru.open, !etapes.length) + (etapes.length
       ? '<div class="ob-route">' + etapes.map((e, i) => {
         const k = ['ob-et', option(e) ? 'is-opt' : '', option(etapes[i + 1]) ? 'suite-opt' : '', i === etapes.length - 1 ? 'is-fin' : '',
           e.course ? classeRole(e.course) : ''].filter(Boolean).join(' ');

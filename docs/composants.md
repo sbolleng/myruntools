@@ -12,7 +12,7 @@ Dossier `composants/` : chaque composant a son fichier `.js` et sa feuille de st
 | `session`, `donnees` | Session et site partagé ; `session.js` accélère les lectures à l'ouverture d'une page (copies de l'onglet `mrt-copie`, lectures habituelles `mrt-lectures` ; spécification générale, § 5 bis) et vérifie aussi le nom joint par chaque fonction Supabase à sa réponse (bandeau « recolle son code » si c'est le code d'une autre) ; `donnees.js` lit les données de l'utilisateur connecté (courses, en-tête, menu) et charge d'avance les fichiers des autres pages ; `mrtDernierJour` (une course au mois seul est à venir jusqu'à la fin du mois), `mrtFormatsRecord` et `mrtRecords` (🥇) |
 | `palmares` | Palmarès |
 | `fiche-course` | Fiche d'une course |
-| `objectif`, `modale-course` | Page Saison et page d'une course en modale |
+| `objectif`, `modale-course` | Page Saison (courses courues à déplier en tête du chemin) et page d'une course en modale ; `mrtCartes` : la carte d'une course (`carteCourse`) et la ligne d'une course passée (`lignePassee`), communes avec `courses` |
 | `calendrier` | Vues Semaine (par défaut), Mois (une ligne par semaine), 3 mois, 6 mois et Année au menu « Vue » ; menu « ⋯ » (`#cal-actions` : phases, légende, exporter) |
 | `export-plan` | Export du plan en page à imprimer ou PDF (Calendrier et Mon plan) |
 | `trace` | Tracé GPX d'une course : import, carte Leaflet, profil coloré selon la pente, téléchargement, aussi dans la fiche (`dessiner(el, c, pret, { texte, telecharger })`) ; `entre(t, a, b)` (D+ et D− entre deux km), `raide(t)`, `pentes(t)` |
