@@ -540,7 +540,7 @@ module.exports = {
     d.ecritures.length = 0;
     await p.click('.nu-activites .nu-ligne:has-text("Gainage")');
     await p.waitForSelector('.nu-feuille .cal-seance');
-    pb.push(egal(['Modifier la séance', 'Gainage'], [norm(await p.locator('#nu-feuille-titre').textContent()), await p.inputValue('.nu-feuille [name="nom"]')], 'toucher une séance : « Modifier la séance », dans la feuille'));
+    pb.push(egal(['', 'Gainage', false], [norm(await p.locator('#nu-feuille-titre').textContent()), norm(await p.locator('.nu-feuille #cal-titre').textContent()), await p.locator('.nu-feuille [name="nom"]').isVisible()], 'toucher une séance : en lecture dans la feuille, son nom pour titre'));
     await p.click('.nu-feuille [data-act="supprimer"]');
     await p.click('.mrt-dialogue [data-r="oui"]');
     await p.waitForSelector('.nu-feuille .cal-seance', { state: 'detached' });
