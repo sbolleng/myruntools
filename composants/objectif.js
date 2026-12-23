@@ -565,8 +565,8 @@
       '</div>' +
       (bas ? '<div class="pc-textes is-bas">' + bas + '</div>' : '') +
       '<nav class="pc-nav" aria-label="Courses voisines">' +
-        (prec ? '<a class="is-precedente" href="' + pageCourse(prec) + '"><span>' + window.mrtIcone.gauche + 'Course précédente</span><b>' + esc(nom(prec)) + '</b></a>' : '') +
-        (suiv ? '<a class="is-suivante" href="' + pageCourse(suiv) + '"><span>Course suivante' + window.mrtIcone.droite + '</span><b>' + esc(nom(suiv)) + '</b></a>' : '') +
+        (prec ? '<a class="is-precedente mrt-zone" href="' + pageCourse(prec) + '"><span>' + window.mrtIcone.gauche + 'Course précédente</span><b>' + esc(nom(prec)) + '</b></a>' : '') +
+        (suiv ? '<a class="is-suivante mrt-zone" href="' + pageCourse(suiv) + '"><span>Course suivante' + window.mrtIcone.droite + '</span><b>' + esc(nom(suiv)) + '</b></a>' : '') +
       '</nav>';
     brancher(el, Object.assign({ fermer: ctx.modale.fermer, agenda: () => ajouterAgenda(c) }, edition && { modifier: () => { window.mrtBlocVise = zoneVue(el); edition.modifier(c.id); }, retenir: () => edition.retenir(c.id), marquer: () => edition.marquer(c.id),
       importer: () => el.querySelector('.tr-fichier').click() }));
@@ -672,8 +672,8 @@
       '</div>' +
       (bas ? '<div class="pc-textes is-bas">' + bas + '</div>' : '') +
       '<nav class="pc-nav" aria-label="Courses voisines">' +
-        (prec ? '<a class="is-precedente" href="' + pageCourse(prec) + '"><span>' + window.mrtIcone.gauche + 'Course précédente</span><b>' + esc(nom(prec)) + '</b></a>' : '') +
-        (suiv ? '<a class="is-suivante" href="' + pageCourse(suiv) + '"><span>Course suivante' + window.mrtIcone.droite + '</span><b>' + esc(nom(suiv)) + '</b></a>' : '') +
+        (prec ? '<a class="is-precedente mrt-zone" href="' + pageCourse(prec) + '"><span>' + window.mrtIcone.gauche + 'Course précédente</span><b>' + esc(nom(prec)) + '</b></a>' : '') +
+        (suiv ? '<a class="is-suivante mrt-zone" href="' + pageCourse(suiv) + '"><span>Course suivante' + window.mrtIcone.droite + '</span><b>' + esc(nom(suiv)) + '</b></a>' : '') +
       '</nav>';
     brancher(el, Object.assign({ fermer: ctx.modale.fermer }, edition && { modifier: () => { window.mrtBlocVise = zoneVue(el); edition.modifier(c.id); }, importer: () => el.querySelector('.tr-fichier').click() }));
     replierCellules(el);

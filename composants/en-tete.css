@@ -466,7 +466,7 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
   :where(summary, .mrt-tri, .mrt-zone) { position: relative; }
   :is(summary:not(:has(a, button, input)), .mrt-tri, .mrt-groupe, .mrt-zone)::after { content: ''; position: absolute; inset: min(0px, (100% - 44px) / 2) 0; }
   .mrt-zone.is-etroit::after { inset: min(0px, (100% - 44px) / 2); }
-  a.mrt-zone.is-texte::after { inset: -0.9rem -0.15rem; } /* un lien dans une phrase */
+  a.mrt-zone.is-texte::after { inset: -0.95rem -0.15rem; } /* un lien dans une phrase */
 }
 /* Tableau plus large que son cadre : dégradé vers le fond du cadre et flèche en Accent au bord droit (window.mrtSuite). */
 .mrt-sous { display: block; font-size: var(--t-petit); color: var(--muted); } /* seconde ligne d'une cellule : année, distance, allure */

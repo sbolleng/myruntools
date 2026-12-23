@@ -36,7 +36,7 @@ module.exports = {
     const recap = await p.evaluate(() => [document.querySelector('.pp .ps-titre').textContent, document.querySelector('.pp .ps-sous').textContent, [...document.querySelectorAll('.pp .ps-ligne-q > span:first-child')].map(e => e.textContent)]);
     pb.push(egal([['Une course ou un trailPréparer une course de ta saison.', 'Me maintenir en formeGarder ton niveau, sans course visée.'],
       ['Courte · 5 à 10 km RecommandéePour reprendre, ou courir 10 km à l\'aise.', 'Moyenne · 11 à 21 kmPour tenir un semi.', 'Longue · 22 à 42 kmPour garder tes longues distances.'],
-      ['Me maintenir en forme', 'Courte · 5 à 10 km · à partir du lun. 26 oct. 2026', ['Distance', 'Niveau', 'Blessures', 'Volume', 'Repère d\'allure', 'Ma semaine']]],
+      ['Me maintenir en forme', 'Courte · 5 à 10 km · à partir du lun. 26 oct. 2026', ['Distance', 'Niveau', 'Blessures', 'Volume', 'Repère d\'allure', 'Ta semaine']]],
       [plan, dist, recap], 'parcours : deux plans à l\'écran 1 ; Ta distance (Courte recommandée) ; récapitulatif du maintien, sans Ta course, Ton but ni Début (Préparation, § 5.0)'));
     await p.click('.pp [data-pp="construire"]');
     await p.waitForSelector('.ps-maintien', { timeout: 15000 });

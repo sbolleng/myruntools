@@ -355,7 +355,7 @@
 .cal-s-ligne.we.ph-recuperation { background: color-mix(in srgb, var(--ph-recuperation) 52%, var(--surface)); }
 
 /* Téléphone : rendez-vous d'une journée à 2 rem touchables (audit du 1er déc. 2026). */
-@media (max-width: 600px) { .cal-v-rdv { padding-block: 0.4rem; margin-block: -0.4rem; } }
+@media (max-width: 600px) { .cal-v-rdv { padding-block: 0.85rem; margin-block: -0.85rem; } } /* 44 px à toucher (le texte coupé interdit la marge mrt-zone) */
 
 /* (35) La récupération, une fois par semaine, sous le titre de la semaine (audit n° 2, lot 2) */
 .cal-s-recup { margin: 0 0 0.5rem; font-size: var(--t-petit); color: var(--muted); }

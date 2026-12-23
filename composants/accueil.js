@@ -84,7 +84,7 @@
     const meteo = window.mrtMeteo && !c.date_approx && joursAvant(c.date) <= 15 ? window.mrtMeteo.html(c) : '';
     const info = C.lieuFormat(c), dist = C.distance(c);
     return '<div class="ac-course"><h2 class="ac-titre"><span>' + esc(titre) + '</span>' + window.mrtIcone.droite + '</h2>' +
-      '<a class="ac-course-l1" href="' + pageCourse(c) + '"><b class="ac-course-nom">' + esc(window.mrtNomCourse(c)) + '</b></a>' +
+      '<a class="ac-course-l1 mrt-zone" href="' + pageCourse(c) + '"><b class="ac-course-nom">' + esc(window.mrtNomCourse(c)) + '</b></a>' +
       (info ? '<span class="ac-course-l2">' + esc(info) + '</span>' : '') +
       '<div class="ob-lignes ac-lignes ac-course-lignes">' + ligne('Date', esc(quand)) + (dist ? ligne('Distance', esc(dist)) : '') +
       (c.objectif ? ligne('Objectif', '<span class="ob-cible">' + esc(c.objectif) + '</span>') : '') + (ins ? ligne('Inscription', ins) : '') + '</div>' +
@@ -140,7 +140,7 @@
         const site = !fait && !attente && C && C.lienSur(c.inscription) ? c.inscription : '';
         const etat = fait ? 'inscrit' : attente;
         (fait ? regles : regler).push(ligne(case_('data-inscrit="' + esc(c.id) + '"' + (fait ? ' disabled' : ''), fait, 'Inscrit') +
-          corps(site ? '<a href="' + esc(site) + '" target="_blank" rel="noopener">S\'inscrire ' + C.FLECHE + '</a>' : 'S\'inscrire', lienCourse(c) + (etat ? ' · ' + esc(etat) : '')), fait));
+          corps(site ? '<a class="mrt-zone is-texte" href="' + esc(site) + '" target="_blank" rel="noopener">S\'inscrire ' + C.FLECHE + '</a>' : 'S\'inscrire', lienCourse(c) + (etat ? ' · ' + esc(etat) : '')), fait));
       });
     }
     (lecture ? [] : (nu.seances || []).filter(x => x.date === jour && x.etat !== 'proposee')).forEach(x => {

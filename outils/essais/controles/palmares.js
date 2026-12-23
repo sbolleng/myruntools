@@ -75,8 +75,8 @@ module.exports = {
       const vide = JSON.parse(JSON.stringify(db)); vide.courses = vide.courses.filter(c => c.etat !== 'courue');
       const o = await ouvrir(nav, 'palmares.html', 390, vide);
       const r = await o.p.evaluate(() => { const vu = s => [...document.querySelectorAll(s)].some(e => e.offsetParent); return {
-        phrase: document.querySelector('.pv2-none').textContent, tete: vu('.pv2-table thead th'), outils: vu('.pv2-bar .mrt-rond'), invitation: vu('.pv2-paysage'), graphe: vu('.pv2-graphe *'), ajout: vu('.pv2-add') }; });
-      pb.push(egal({ phrase: 'Aucune course courue pour l\'instant : « + Course » range ici tes résultats.', tete: false, outils: false, invitation: false, graphe: false, ajout: true }, r, 'palmarès vide : la phrase et « + Course » seuls'));
+        phrase: document.querySelector('.pv2-vide .mrt-vide p').textContent.replace(/\s+/g, ' '), tete: vu('.pv2-table thead th'), outils: vu('.pv2-bar .mrt-rond'), invitation: vu('.pv2-paysage'), graphe: vu('.pv2-graphe *'), ajout: vu('.mrt-vide .pv2-add, .mrt-vide button') }; });
+      pb.push(egal({ phrase: 'Aucune course courue pour l\'instant. Ajoute ton premier résultat.', tete: false, outils: false, invitation: false, graphe: false, ajout: true }, r, 'palmarès vide : la phrase et « + Course » seuls'));
       await o.ctx.close();
     }
     { const r = await paysage(844, 390); pb.push(egal({ invitation: false, uneLigne: true }, { invitation: r.invitation, uneLigne: r.uneLigne }, 'téléphone en largeur : une ligne par course')); }
