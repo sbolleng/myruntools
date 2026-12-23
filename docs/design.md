@@ -1,6 +1,6 @@
 # Design
 
-Version 1.0 · 23 décembre 2026 · [Retour au sommaire](README.md) · Page d'une course sans rubrique Préparation : phases, séances et avis sont ceux de Mon plan et du Calendrier (§ 10).
+Version 1.1 · 23 décembre 2026 · [Retour au sommaire](README.md) · Polices hébergées sur le site (§ 3).
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -86,6 +86,8 @@ Pas de second accent : l'Accent 2, presque identique à l'Accent, a été retir�
 | --- | --- |
 | Textes, titres, onglets, boutons, valeurs | Space Grotesk |
 | Libellés, comptes à rebours, indicateurs de l'en-tête | Space Mono |
+
+Les deux polices sont **hébergées sur le site** (`composants/polices/`, licence SIL OFL jointe), jamais demandées à un autre serveur. Elles sont déclarées en tête de `en-tete.css` ; chaque page précharge les trois fichiers courants (Space Grotesk, Space Mono normal et gras) avant ses feuilles de style. Les fichiers `…-etendu` (Ł, ő, ș…) ne sont lus que si un texte en a besoin.
 
 Taille de base du texte : 19 px sur ordinateur, 17 px sur téléphone.
 
