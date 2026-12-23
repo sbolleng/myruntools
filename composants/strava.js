@@ -33,7 +33,7 @@
     efface: 'Les données reçues de Strava sont effacées.',
     connexion: 'Connexion impossible pour l\'instant.'
   };
-  let etat = null, message = '', enCours = false;
+  let etat = null, message = '', enCours = false, lecture = null; // lecture : l'état déjà demandé par cette page (promesse), repris par auto()
 
   // import-strava.js (règles de l'import) chargé à la demande sur les pages qui ne l'ont pas.
   const chargerImport = () => (window.mrtImport ? Promise.resolve() : new Promise((ok, ko) => {
@@ -53,7 +53,8 @@
     } catch (e) { return { erreur: true }; }
   }
 
-  async function lire() {
+  function lire() { lecture = lireEtat(); return lecture; }
+  async function lireEtat() {
     try {
       let r = await sb().from('connexions_strava').select('utilisateur, etat, derniere_synchro, permissions, cree, rattrapage').maybeSingle();
       // Base sans la colonne du rattrapage (évolution 067 pas encore collée) : l'état seul, sans rattrapage.
@@ -145,7 +146,9 @@
     if (course || /[?&]state=/.test(location.search)) return;
     try { const vu = Number(localStorage.getItem(VU)); if (vu && Date.now() - vu < HEURE && Date.now() >= vu) return; } catch (e) { /* stockage indisponible */ }
     try { localStorage.setItem(VU, String(Date.now())); } catch (e) { /* stockage indisponible */ }
-    const e = await lire();
+    // Mon profil, Mes stats et l'accueil viennent de lire l'état : il sert tel quel, sans une deuxième lecture.
+    await (lecture || lire());
+    const e = etat;
     if (!e || e.etat !== 'connecte' || (e.derniere_synchro && Date.now() - Date.parse(e.derniere_synchro) < HEURE)) return;
     const s = await synchroniser();
     window.dispatchEvent(new CustomEvent('mrt-strava', { detail: s }));
