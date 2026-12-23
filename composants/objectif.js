@@ -389,13 +389,10 @@
     return html ? '<div class="pc-chiffres">' + html + '</div>' : '';
   }
 
-  // « À propos de la course » (n° 18) : la description, puis « Pourquoi cette course » (n° 15).
-  const aPropos = c => texte(c.description) + (c.pourquoi ? '<div class="mrt-rubrique' + (c.description ? ' is-suite' : '') + '"><h4 class="mrt-rub-titre">Pourquoi cette course</h4>' + texte(c.pourquoi) + '</div>' : '');
-
   // Logistique (spécification Logistique) : logements, trajets, matos, total ; jamais en lecture seule (partage). Sans le composant : le texte seul.
   const logistiqueHtml = (c, edition) => (!edition ? '' : window.mrtLogistique ? window.mrtLogistique.html(c) : cellule('Logistique', texte(c.logistique)));
 
-  // Zone de la page regardée (texte déplié le plus visible) → bloc de la fiche à ouvrir au crayon (la description et « Pourquoi cette course » sont dans Course).
+  // Zone de la page regardée (texte déplié le plus visible) → bloc de la fiche à ouvrir au crayon (la description est dans Course).
   const BLOC_DE = { inscription: 'dossard', 'a-propos': 'course', parcours: 'parcours', logistique: 'logistique' };
   function zoneVue(el) {
     let meilleur = null, vu = 0;
@@ -562,7 +559,7 @@
         // Météo (§ 5.4) : sous le compteur, lue ensuite (meteo.js) ; sur téléphone, elle prend toute la largeur, sous son libellé.
         (window.mrtMeteo && window.mrtMeteo.possible(c) ? '<div class="ob-ligne is-meteo"><span class="ob-lib">Météo</span>' + window.mrtMeteo.html(c) + '</div>' : '') +
         ligneInscription(c, edition) +
-        (aPropos(c) || officiel || montrerVides ? '<div class="pc-fiche-bas">' + cellule('À propos de la course', aPropos(c), 'a-propos') + officiel + '</div>' : '') +
+        (c.description || officiel || montrerVides ? '<div class="pc-fiche-bas">' + cellule('À propos de la course', texte(c.description), 'a-propos') + officiel + '</div>' : '') +
       '</div>' +
       (bas ? '<div class="pc-textes is-bas">' + bas + '</div>' : '') +
       '<nav class="pc-nav" aria-label="Courses voisines">' +
@@ -650,7 +647,7 @@
     const infos = [[dateLongue(c, true), heureTxt(c), c.lieu], [c.formatLibelle, c.dossard ? 'Dossard ' + c.dossard : ''], [km(c.distance), c.dplus != null ? nombre(c.dplus) + ' m D+' : '']].map(l => l.filter(Boolean).join(' · ')).filter(Boolean);
     // Sous le Résultat et la Montre, tout ce qui a été saisi, replié, comme pour une course à venir :
     // À propos, Parcours (carte, stratégie), Logistique.
-    const bas = cellule('À propos de la course', aPropos(c), 'a-propos') + parcoursHtml(c, edition) + logistiqueHtml(c, edition);
+    const bas = cellule('À propos de la course', texte(c.description), 'a-propos') + parcoursHtml(c, edition) + logistiqueHtml(c, edition);
     el.innerHTML = barre +
       '<div class="pc-haut"><h2 class="pc-titre">' + nomHtml(c) + '</h2></div>' +
       infos.map(t => '<p class="pc-info">' + esc(t) + '</p>').join('') +

@@ -125,7 +125,7 @@ module.exports = {
           vide: t(q('.ob-vide')), titreDoc: document.title,
           fleches: [document.querySelectorAll('.pc-liens-haut a .ob-fleche, .pc-officiel .ob-fleche').length, /↗/.test((q('.pc') || document.body).textContent)],
           lieu: q('.pc-info .pc-lieu') ? [t(q('.pc-lieu')), q('.pc-lieu').getAttribute('href'), q('.pc-lieu').target] : null, titreLien: document.querySelectorAll('.pc-titre a').length,
-          descFiche: !!q('.pc-fiche .pc-fiche-bas > .pc-cellule'), pourquoi: q('.pc-fiche-bas .mrt-rubrique') ? [t(q('.pc-fiche-bas .mrt-rub-titre')) + ' | ' + t(q('.pc-fiche-bas .mrt-rubrique > p')), !!q('.pc-fiche-bas .pc-corps > p + .mrt-rubrique.is-suite'), document.querySelectorAll('#preparation').length] : null,
+          descFiche: !!q('.pc-fiche .pc-fiche-bas > .pc-cellule'), apropos: t(q('.pc-fiche-bas .pc-corps')), prepa: document.querySelectorAll('#preparation').length,
           insLien: document.querySelectorAll('.pc-fiche a.ob-ins').length, licTard: document.querySelectorAll('.ob-ins-corps .pc-licence-tard').length, licLien: q('.ob-ins-corps .pc-a-renseigner') ? q('.ob-ins-corps .pc-a-renseigner').getAttribute('href') : null
         };
       });
@@ -141,7 +141,7 @@ module.exports = {
     pb.push(egal(['À propos de la course', 'Parcours', 'Logistique'], r.cellules, 'page Trail des Gorges, textes : À propos de la course, Parcours, Logistique en dernier (plus de bloc Inscription)'));
     pb.push(egal(['Prix | 58 €', 'Site | Site d\'inscription'], r.inscription, 'page Trail des Gorges : la ligne Inscription se déplie sur le prix et le site d\'inscription'));
     pb.push(egal(true, r.descFiche, 'page Trail des Gorges, « À propos de la course » dans le cadre de la fiche'));
-    pb.push(egal(['Pourquoi cette course | Répétition générale du matériel et de la nutrition.', true, 0], r.pourquoi, 'page Trail des Gorges, À propos : la description, puis « Pourquoi cette course » ; plus de rubrique Préparation'));
+    pb.push(egal(['Boucle par les crêtes et les gorges.', 0], [r.apropos, r.prepa], 'page Trail des Gorges, À propos : la description seule ; plus de « Pourquoi cette course » ni de rubrique Préparation'));
     pb.push(egal([['Site officiel'], true], [r.liens, r.officiel], 'page Trail des Gorges : site officiel en bas à droite de la fiche, sur la ligne d\'« À propos de la course », pas de « S\'inscrire » (inscrit)'));
     pb.push(egal([1, false, 0], [...r.fleches, r.titreLien], 'liens : flèche dessinée, plus de caractère ↗ (emoji sur iPhone), plus de flèche dans le titre'));
     pb.push(egal(['Mont-Clair', 'https://www.openstreetmap.org/search?query=Mont-Clair', '_blank'], r.lieu, 'lieu : lien vers OpenStreetMap, nouvel onglet'));

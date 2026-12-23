@@ -1,6 +1,6 @@
 # Design
 
-Version 1.4 · 23 décembre 2026 · [Retour au sommaire](README.md) · Mes stats en quatre cadres : la réponse en tête, une courbe qui monte dit un progrès, petite courbe sur une ligne repliée (§ 1).
+Version 1.5 · 23 décembre 2026 · [Retour au sommaire](README.md) · Mes stats en quatre cadres : la réponse en tête, une courbe qui monte dit un progrès, petite courbe sur une ligne repliée (§ 1).
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -320,7 +320,7 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Phases affichées au Calendrier | **Afficher les phases** (menu « ⋯ ») | Plan (bouton), Phases de prépa |
 | Période qui mène à un Objectif (de la première semaine de phase au jour de la course) | **préparation** (« Courses de la préparation », « préparation de 16 semaines », « hors préparation ») ; **Ma saison** reste seulement le nom de la page des courses à venir | saison (pour cette période), inter-saison |
 | Phase d'allègement (semaine plus légère dans le développement) | **Allègement** (valeur stockée `deload`) | Deload |
-| Texte libre d'une course : pourquoi on la court | **Pourquoi cette course** | Rôle dans la préparation |
+| Texte libre d'une course | **Description** | Pourquoi cette course, Rôle dans la préparation |
 | Légende des points du graphique de Ma saison | **Course** (point plein), **Option** (point vide), **Objectif** (losange) | Course de préparation, Course en option |
 | Parcours de Mon plan, ce que vise le coureur | **But** : **Finir**, **Viser un temps** ; le temps choisi : **Temps visé** | Objectif chrono, Performer |
 | Quantité d'entraînement choisie | **Engagement** : **En douceur**, **Équilibré**, **Engagé** | Niveau d'engagement, Normal |
