@@ -1,6 +1,6 @@
 # Mon profil · spécification fonctionnelle
 
-Version 0.23 · 23 décembre 2026 · [Retour au sommaire](README.md) · Une section repliée a la hauteur d'une ligne des Réglages (45 px, filet compris).
+Version 0.24 · 23 décembre 2026 · [Retour au sommaire](README.md) · La carte de la licence ou du PPS en image : fenêtre « Mon PPS », plein écran, question (§ 2.1).
 
 ## 1. Rôle
 
@@ -9,7 +9,7 @@ Une seule page rassemble tout ce qui décrit le coureur : ses mesures, son nivea
 - La page **Mon profil** (`profil.html`) n'a plus d'onglet (audit, lot 4c) : la pastille aux initiales de l'en-tête y mène (lot 5b), et sur téléphone la ligne « Mon profil et réglages » de la liste du menu. Elle a deux parties, titrées en libellé : **Le coureur** (ce qui suit) puis **Réglages** (`#reglages`, l'ancienne page Préférences : [spécification des Préférences](module-preferences-specification.md)) ; la pastille ouvre la page en haut, où deux liens, « Le coureur » et « Réglages », mènent à chaque partie ; les Réglages sont en rubriques repliables, comme les sections de Le coureur. L'ancienne adresse `preferences.html` y renvoie ; ses questions se posent d'abord là où elles servent (inscription, Premiers pas, Ma nutrition, parcours de Mon plan), la page les réunit ensuite.
 - La **feuille Mon profil** reprend la même liste, au-dessus d'une autre page : le bouton « Mon profil » de Mon plan et le lien « Calculé pour … » de Nutrition l'ouvrent, pour compléter sans changer de page.
 - Le **profil express** (bloc Premiers pas d'En un coup d'œil, [spécification générale](specification-generale.md), § 5 bis) : la même feuille, réduite à quatre questions (sexe, date de naissance, poids, taille), posées l'une après l'autre en commençant par la première qui manque, avec « n sur 4 » dans le titre, sans retour à la liste, dans une petite feuille de la hauteur de chaque question ; la dernière enregistrée, la feuille se ferme. La croix la ferme à tout moment (« plus tard ») ; ce qui est enregistré reste. Le profil express est rempli quand ces quatre questions ont une réponse.
-- La **petite fenêtre « Mon PPS »** (« Ma licence » pour un licencié), ouverte d'En un coup d'œil ([spécification générale](specification-generale.md), § 5 bis, n° 50) : en lecture d'abord, le numéro en grand, la validité (« Valable jusqu'au 30 sept. 2027 » ; en Alerte dès 30 jours avant, « Expire le … », puis « Expiré depuis le … ») et « Copier le numéro » (« Numéro copié » ; refusé par l'appareil : « Copie impossible : sélectionne le numéro. »). Le crayon, à gauche de la croix, ouvre la question « Licence ou PPS » ; « ‹ » et « Enregistrer » y ramènent, « Aucun » la ferme. Rien de saisi : « Numéro non renseigné », « Date de validité non renseignée ».
+- La **petite fenêtre « Mon PPS »** (« Ma licence » pour un licencié), ouverte d'En un coup d'œil ([spécification générale](specification-generale.md), § 5 bis, n° 50) : en lecture d'abord, le numéro en grand, la validité (« Valable jusqu'au 30 sept. 2027 » ; en Alerte dès 30 jours avant, « Expire le … », puis « Expiré depuis le … ») et « Copier le numéro » (« Numéro copié » ; refusé par l'appareil : « Copie impossible : sélectionne le numéro. »). Le crayon, à gauche de la croix, ouvre la question « Licence ou PPS » ; « ‹ » et « Enregistrer » y ramènent, « Aucun » la ferme. Rien de saisi : « Numéro non renseigné », « Date de validité non renseignée ». Dessous, la **carte en image**, facultative (§ 2.1).
 - Au premier usage de Nutrition, la carte « Pour calculer ton besoin » ouvre cette feuille sur les seules questions qui manquent au calcul (audit, lot 3).
 - Ressenti, douleur et fatigue se notent sur chaque séance ([Préparation](module-preparation-specification.md), § 5.5).
 - La page seule ajoute deux sections : **Strava**, en tête (la connexion et l'import de l'export : [Connexion Strava](module-strava-specification.md), § 2), et **Mon matériel**, en dernier ([Logistique](module-logistique-specification.md), § 3.4).
@@ -62,6 +62,41 @@ Une ligne touchée ouvre sa question dans la feuille commune : sur la page, la q
 
 Site partagé en lecture seule : « Le profil n'est pas partagé. »
 
+### 2.1 Fenêtre « Mon PPS » et carte en image
+
+Même disposition sur téléphone (la carte sur toute la largeur) et sur ordinateur (19 rem de large, pour tenir dans la fenêtre sans défiler).
+
+```
+En lecture, avec une carte              Sans carte
+┌──────────────────────────────────┐    ┌──────────────────────────────────┐
+│                        (19) (20) │    │                        (19) (20) │
+│ (21) MON PPS                     │    │ (21) MON PPS                     │
+│ (22) P1234567                    │    │ (22) P1234567                    │
+│ (23) Valable jusqu'au 30 sept. … │    │ (23) Valable jusqu'au 30 sept. … │
+│ (24) [Copier le numéro]     (30) │    │ (24) [Copier le numéro]          │
+│ ┌──────────────────────────────┐ │    │ (26) [Ajouter ma carte]          │
+│ │ (25) image de la carte       │ │    └──────────────────────────────────┘
+│ └──────────────────────────────┘ │
+└──────────────────────────────────┘
+
+Après le crayon : la question « Licence ou PPS », sous la date
+│ (27) ▭ vignette   [Remplacer]    │
+│ (28)              Télécharger    │
+│ [Enregistrer]                    │
+│ (29) [Supprimer la carte]        │
+```
+
+| N° | Élément | Contenu |
+|---|---|---|
+| 19, 20 | Modifier, Fermer | Le crayon juste à gauche de la croix |
+| 21 à 24 | Titre, numéro, validité, copie | « Mon PPS » ou « Ma licence » ; § 1 |
+| 25 | Carte | L'image entière ; un toucher l'ouvre en plein écran : fond blanc quel que soit le thème, écran gardé allumé, fermé par la croix, Échap ou le retour du navigateur, qui ne ferment que lui. Illisible : « Carte illisible pour l'instant. » |
+| 26 | Ajouter ma carte | Ouvre les photos de l'appareil ; l'image est rangée et montrée aussitôt. Dans la question, sans carte, le même bouton à la place de 27 |
+| 27 | Remplacer | La vignette de la nouvelle image s'affiche ; elle n'est rangée qu'à « Enregistrer », et l'ancienne est alors effacée |
+| 28 | Télécharger | Récupère l'image (`mon-pps.jpg` ou `ma-licence.jpg`) ; absent d'une image pas encore enregistrée |
+| 29 | Supprimer la carte | En dernier, confirmé : « Supprimer la carte ? Le numéro et la date restent. » |
+| 30 | Plein écran | Rond à droite de 24, hors de l'image pour ne rien en cacher |
+
 ## 3. Questions
 
 | Section | Question | Réponse | Obligatoire pour | Rangée dans |
@@ -87,6 +122,7 @@ Site partagé en lecture seule : « Le profil n'est pas partagé. »
 | Santé | Blessure en cours | Texte (300 caractères) et date de début (pas dans le futur) ; « Plus de blessure » l'efface | — | `profil_entrainement.blessure`, `blessure_debut` (évolution 034) |
 | Licence ou PPS | Type et numéro | Un choix : Licencié FFA, Passe PPS, Aucun ; avec les deux premiers, le numéro (texte, 30 caractères au plus : « Le numéro tient en 30 caractères au plus. » ; espaces de début et de fin retirées ; vide accepté ; le numéro d'un autre type n'est pas repris). « Aucun » efface le numéro et la date. Le site ne vérifie rien auprès de la fédération | — | `profil_entrainement.licence_type` (ffa, pps, aucun), `licence_numero` (évolution 065) |
 | Licence ou PPS | Valable jusqu'au | Sous le numéro, dans la même question, facultatif : le dernier jour, recopié de la carte, en trois champs (Jour, Mois, Année). Le site ne le calcule pas : seule la date imprimée sur la carte fait foi. Pour un licencié, la fin de saison (31 août à venir) est proposée ; la date d'un autre type n'est pas reprise. Refus : « Cette date de validité n'est pas possible. », « Cette date est dans plus de deux ans : vérifie l'année. » ; une date passée est acceptée (« expiré ») | — | `profil_entrainement.licence_fin` (évolution 072) ; base pas à jour : le numéro est rangé, et la fenêtre dit que la date ne l'est pas |
+| Licence ou PPS | Carte | Une image, facultative (une photo, une capture d'écran ; un PDF, par une capture d'écran), réduite par le navigateur (1 600 px au plus, JPEG, jamais agrandie). Une autre sorte de fichier : « Ce fichier ne s'ouvre pas comme une image : fais une capture d'écran de ta carte, puis choisis-la. » Numéro, date ou type changés sans nouvelle image : « Ta carte date d'avant ce changement. Retirer l'ancienne carte ? », Garder ou Retirer. « Aucun » avec une carte : « Supprimer aussi la carte ? Le numéro et la date sont effacés avec elle. » L'envoi raté ne perd ni le numéro ni la date. Jamais partagée ; l'export (15) n'a que son chemin : l'image se récupère par 28. Le site s'ouvrant avec le réseau, la carte aussi | — | Espace de stockage privé `licences`, dossier du coureur ; chemin dans `profil_entrainement.licence_carte` (évolution 073) ; base pas à jour : « Carte non enregistrée : la base n'est pas à jour… » |
 
 Évolution `046-profil-simplifie.sql` : supprime `antecedents` et `seance_max_min`.
 
@@ -94,7 +130,7 @@ Site partagé en lecture seule : « Le profil n'est pas partagé. »
 
 ## 4. Données
 
-Aucune table nouvelle. Évolution `072-licence-validite.sql` (à coller dans l'éditeur SQL) : `licence_fin` dans `profil_entrainement`. Évolution `065-licence-pps.sql` (à coller dans l'éditeur SQL) : `licence_type` et `licence_numero` dans `profil_entrainement` ; comme Santé, jamais lisibles par le site partagé. Évolution `033-mon-profil.sql` (à coller dans l'éditeur SQL) : VMA et FC max de `profils` reprises dans `profil_entrainement` puis supprimées ; « Profil » ajouté au menu enregistré de chacun.
+Aucune table nouvelle. Évolution `073-carte-licence.sql` (à coller dans l'éditeur SQL) : `licence_carte` dans `profil_entrainement` et espace de stockage privé `licences` (images JPEG, 2 Mo). Évolution `072-licence-validite.sql` (à coller dans l'éditeur SQL) : `licence_fin` dans `profil_entrainement`. Évolution `065-licence-pps.sql` (à coller dans l'éditeur SQL) : `licence_type` et `licence_numero` dans `profil_entrainement` ; comme Santé, jamais lisibles par le site partagé. Évolution `033-mon-profil.sql` (à coller dans l'éditeur SQL) : VMA et FC max de `profils` reprises dans `profil_entrainement` puis supprimées ; « Profil » ajouté au menu enregistré de chacun.
 
 ## 5. Contrôles
 
@@ -109,6 +145,7 @@ Jeu d'essai : données fictives du banc d'essai au mardi 20 octobre 2026 ; profi
 - Nutrition : « Calculé pour … » ouvre la feuille Mon profil, les mesures en tête ; poids 72,5 et activité Actif : deux écritures, besoin recalculé (2 401 kcal) ; panne : « Enregistrement impossible pour l'instant. », la question reste ouverte.
 - Licence ou PPS : Passe PPS et « P1234567 », sans date : « Type et numéro | PPS n° P1234567 », rangés `pps` et `P1234567` ; 30 septembre 2027 : « PPS n° P1234567 · jusqu'au 30 sept. 2027 » ; 31 février et 2072 refusés ; Licencié FFA : numéro vide, 31 août 2027 proposé ; « 1234567 » : « Licence n° 1234567 · jusqu'au 31 août 2027 » ; Aucun : « — », numéro et date effacés ; 31 caractères refusés ; Santé garde « Aucune blessure en cours ».
 - Mon PPS : numéro et « Valable jusqu'au 19 oct. 2027 » en lecture, copié dans le presse-papiers ; crayon puis « ‹ » : retour à la lecture ; 25 octobre 2026 : « Expire le 25 oct. 2026 » en Alerte ; Aucun : fermée ; base sans l'évolution 072 : le numéro seul, « Numéro enregistré, mais pas la date de validité… ».
+- Carte en image (contrôle « carteLicence ») : capture de 1179 × 2556 ajoutée : rangée en 738 × 1600 dans `licences/<utilisateur>/`, montrée sur toute la largeur ; `notes.txt` refusé ; plein écran sur fond blanc, Échap ou retour ne ferment que lui ; Remplacer et « Enregistrer » : une seule image rangée ; numéro changé : « Garder » la laisse, « Retirer » l'efface ; rien de changé : pas de question ; suppression refusée par le stockage : dite, la carte reste ; « Aucun » : tout effacé après confirmation ; base sans l'évolution 073 : le numéro rangé, pas la carte. À refaire à la main sur une vraie carte : le QR code se lit en plein écran.
 - Profil express : voir le jeu d'essai de la [spécification générale](specification-generale.md), § 13 (Premiers pas).
 - Mes données : le fichier `myruntools-mes-donnees-2026-10-20.json` contient les séances du coureur, pas celles d'un autre coureur, et sa connexion Strava.
 - Menu par défaut : six onglets, Mon profil en dernier ; téléphone sans débordement ; site partagé : « Le profil n'est pas partagé. ».

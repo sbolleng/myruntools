@@ -485,6 +485,87 @@ module.exports = {
   },
   // Licence ou PPS sur En un coup d'œil (spécification générale, § 5 bis, n° 49 et 50) : à renouveler dès 30 jours avant la fin, dans
   // « À régler » ; « Mon PPS › » en bas de page, le numéro en lecture, à copier ; jamais sur un espace partagé.
+  // Carte de la licence ou du PPS, en image (Mon profil, n° 25 à 29) : ajouter, voir, remplacer, retirer, supprimer.
+  async carteLicence(nav, db0) {
+    const { db } = jeuObjectif(db0), moi = db.profils[0].id;
+    const pb = [], t = s => String(s).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
+    const avec = f => { const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.fichiers = {}; d.profil_entrainement = [{ utilisateur: moi, licence_type: 'pps', licence_numero: 'P1234567', licence_fin: '2027-09-30' }]; if (f) f(d); return d; };
+    // Images d'essai dessinées par le navigateur : une capture de téléphone (PNG, 1179 × 2556) et une petite image (300 × 420), jamais agrandie.
+    const atelier = await nav.newContext(), g = await atelier.newPage();
+    const image = (nom, w, h, couleur) => g.evaluate(([a, b, c]) => { const x = document.createElement('canvas'); x.width = a; x.height = b; const y = x.getContext('2d'); y.fillStyle = c; y.fillRect(0, 0, a, b); return x.toDataURL('image/png').split(',')[1]; }, [w, h, couleur])
+      .then(b => ({ name: nom, mimeType: 'image/png', buffer: Buffer.from(b, 'base64') }));
+    const [capture, petite] = [await image('capture.png', 1179, 2556, '#1b3f8f'), await image('petite.png', 300, 420, '#8f1b3f')];
+    await atelier.close();
+    const champ = '.ps-profil input[type="file"]', fichiers = d => Object.keys(d.fichiers), profil = d => { const c = d.ecritures.filter(e => e.table === 'profil_entrainement').pop().corps; return [c.licence_type, c.licence_numero, c.licence_fin, c.licence_carte || null]; };
+    const ouvrirPps = async (d, w = 390) => { const o = await ouvrir(nav, 'index.html', w, d, {}, PARIS); await o.p.waitForSelector('.ac-licence'); await o.p.click('.ac-licence'); await o.p.waitForSelector('.ps-licence'); return o; };
+    const crayon = async p => { await p.click('.ps-profil [data-q="licence"]'); await p.waitForSelector('.ps-carte-l [data-carte-choisir]'); };
+    const repondre = async (p, r) => { await p.waitForSelector('.mrt-dialogue-cadre'); const q = t(await p.textContent('#mrt-dialogue-q')); await p.click('.mrt-dialogue [data-r="' + r + '"]'); return q; };
+    const enregistrer = p => p.click('.ps-profil [type="submit"]');
+
+    // Ajouter : réduite à 1 600 px, en JPEG, dans son dossier ; montrée aussitôt, sur toute la largeur ; la date et le numéro ne bougent pas.
+    let d = avec(), o = await ouvrirPps(d), p = o.p;
+    pb.push(egal(['Copier le numéro', 'Ajouter ma carte'], await p.$$eval('.ps-licence .mrt-btn', l => l.map(b => b.textContent)), 'sans carte : « Ajouter ma carte » sous « Copier le numéro »'));
+    await p.setInputFiles(champ, { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('bonjour') }); await p.waitForFunction(() => document.querySelector('.ps-licence .ps-msg').textContent);
+    pb.push(egal(['Ce fichier ne s\'ouvre pas comme une image : fais une capture d\'écran de ta carte, puis choisis-la.', 0, false], [t(await p.textContent('.ps-licence .ps-msg')), fichiers(d).length, await p.isDisabled('[data-carte-choisir]')], 'un fichier texte : refusé, rien d\'envoyé'));
+    await p.setInputFiles(champ, capture); await p.waitForSelector('.ps-carte img');
+    const premiere = fichiers(d)[0];
+    pb.push(egal([1, true, [738, 1600], ['pps', 'P1234567', '2027-09-30', premiere.replace(/^licences\//, '')], 0], [fichiers(d).length, new RegExp('^licences/' + moi + '/\\d+\\.jpg$').test(premiere),
+      await p.$eval('.ps-carte img', async i => { await i.decode(); return [i.naturalWidth, i.naturalHeight]; }), profil(d), await p.locator('[data-carte-choisir]').count()], 'carte ajoutée : rangée dans son dossier, réduite, notée dans le profil'));
+    pb.push(egal([true, false], await p.evaluate(() => { const c = document.querySelector('.ps-carte').getBoundingClientRect(), l = document.querySelector('.ps-licence').getBoundingClientRect(); return [Math.abs(c.width - l.width) < 1, document.documentElement.scrollWidth > innerWidth]; }), 'téléphone : la carte sur toute la largeur, sans débordement'));
+    // Plein écran : par le rond ou par la carte, fond blanc ; Échap ou le retour du navigateur ne ferment que lui.
+    await p.click('.ps-licence-act [data-carte-plein]'); await p.waitForSelector('.ps-plein img');
+    pb.push(egal(['rgb(255, 255, 255)', 'Fermer', 'Fermer'], await p.evaluate(() => [getComputedStyle(document.querySelector('.ps-plein')).backgroundColor, document.querySelector('.ps-plein button').title, document.activeElement.title]), 'plein écran : fond blanc, une croix'));
+    await p.keyboard.press('Escape'); const apresEchap = [await p.locator('.ps-plein').count(), await p.locator('.ps-licence').count()];
+    await p.waitForTimeout(150); await p.click('.ps-carte'); await p.waitForSelector('.ps-plein'); await p.evaluate(() => history.back()); await p.waitForSelector('.ps-plein', { state: 'detached' });
+    await p.waitForTimeout(150); pb.push(egal([[0, 1], 1], [apresEchap, await p.locator('.ps-licence').count()], 'Échap, puis retour du navigateur : le plein écran seul se ferme'));
+    // Le crayon : vignette, Remplacer, Télécharger, Supprimer en dernier.
+    await crayon(p); await p.waitForSelector('.ps-carte.is-vignette');
+    pb.push(egal(['Remplacer', 'Télécharger', 'Enregistrer', 'Supprimer la carte'], (await p.$$eval('.ps-profil .mrt-btn, .ps-profil .mrt-lien', l => l.map(b => b.textContent))).map(t), 'crayon : la carte se remplace, se télécharge, se supprime'));
+    const [tele] = await Promise.all([p.waitForEvent('download'), p.click('.ps-carte-l a')]);
+    pb.push(egal('mon-pps.jpg', tele.suggestedFilename(), 'Télécharger : mon-pps.jpg'));
+    // Remplacer avec un nouveau numéro : pas de question ; l'ancienne image est effacée. Rien ne part avant « Enregistrer ».
+    await p.setInputFiles(champ, petite); await p.waitForFunction(() => !document.querySelector('.ps-carte-l a'));
+    const avantEnr = fichiers(d).join();
+    await p.fill('.ps-profil [name="valeur"]', 'P7654321'); await p.waitForTimeout(5); await enregistrer(p); await p.waitForSelector('.ps-licence .ps-carte img');
+    pb.push(egal([premiere, 1, false, 'P7654321', [300, 420]], [avantEnr, fichiers(d).length, fichiers(d)[0] === premiere, await p.textContent('.ps-licence-n'), await p.$eval('.ps-carte img', async i => { await i.decode(); return [i.naturalWidth, i.naturalHeight]; })],
+      'Remplacer : rangée à « Enregistrer », l\'ancienne effacée, une petite image jamais agrandie'));
+    // Numéro ou date changés sans nouvelle image : « Garder » la laisse, « Retirer » l'efface.
+    const seconde = fichiers(d)[0];
+    await crayon(p); await p.fill('.ps-profil [name="valeur"]', 'P1111111'); await enregistrer(p);
+    const question = await repondre(p, 'non'); await p.waitForSelector('.ps-licence .ps-carte img');
+    pb.push(egal(['Ta carte date d\'avant ce changement. Retirer l\'ancienne carte ?', [seconde], ['pps', 'P1111111', '2027-09-30', seconde.replace(/^licences\//, '')]], [question, fichiers(d), profil(d)], 'nouveau numéro, « Garder » : la carte reste'));
+    await crayon(p); await enregistrer(p); await p.waitForSelector('.ps-licence .ps-carte img');
+    await crayon(p); await dateTrois(p, '.ps-profil', 'fin', '2028-09-30'); await enregistrer(p); await repondre(p, 'oui'); await p.waitForSelector('.ps-licence [data-carte-choisir]');
+    pb.push(egal([[], ['pps', 'P1111111', '2028-09-30', null]], [fichiers(d), profil(d)], 'rien de changé : pas de question ; nouvelle date, « Retirer » : l\'image est effacée'), egal([], o.erreurs, 'carte : erreurs JavaScript'));
+    // Supprimer : confirmé ; un refus du stockage est dit et la carte reste.
+    await p.setInputFiles(champ, petite); await p.waitForSelector('.ps-licence .ps-carte img');
+    await crayon(p); d.panneStockage = true; await p.click('[data-carte-supprimer]'); await repondre(p, 'oui'); await p.waitForFunction(() => document.querySelector('[data-carte-msg]').textContent);
+    pb.push(egal(['Suppression de la carte impossible pour l\'instant.', 1, true], [t(await p.textContent('[data-carte-msg]')), fichiers(d).length, !!profil(d)[3]], 'suppression refusée : c\'est dit, la carte reste'));
+    d.panneStockage = false; await p.click('[data-carte-supprimer]'); const qs = await repondre(p, 'oui'); await p.waitForSelector('.ps-licence [data-carte-choisir]');
+    pb.push(egal(['Supprimer la carte ? Le numéro et la date restent.', 0, ['pps', 'P1111111', '2028-09-30', null]], [qs, fichiers(d).length, profil(d)], 'Supprimer la carte : l\'image seule'));
+    // « Aucun » avec une carte : demandé d'abord ; « Annuler » ne touche à rien.
+    await p.setInputFiles(champ, petite); await p.waitForSelector('.ps-licence .ps-carte img'); await crayon(p);
+    await p.click('.ps-profil [data-licence="aucun"]'); const qa = await repondre(p, 'non'); const restees = [fichiers(d).length, profil(d)[0]];
+    await p.click('.ps-profil [data-licence="aucun"]'); await repondre(p, 'oui'); await p.waitForSelector('.ps-profil', { state: 'detached' });
+    pb.push(egal(['Supprimer aussi la carte ? Le numéro et la date sont effacés avec elle.', [1, 'pps'], 0, ['aucun', null, null, null]], [qa, restees, fichiers(d).length, profil(d)], '« Aucun » : tout est effacé, carte comprise, après confirmation'));
+    await o.ctx.close();
+
+    // Évolution 073 pas encore passée : le numéro est rangé, la carte non, et c'est dit ; la saisie reste ouverte.
+    d = avec(x => { x.espacesAbsents = ['licences']; }); o = await ouvrirPps(d, 1200); p = o.p;
+    await p.setInputFiles(champ, petite); await p.waitForFunction(() => document.querySelector('.ps-licence .ps-msg').textContent);
+    const pasAJour = 'Carte non enregistrée : la base n\'est pas à jour (une évolution SQL reste à passer).', dit = t(await p.textContent('.ps-licence .ps-msg'));
+    await crayon(p); await p.setInputFiles(champ, petite); await p.waitForSelector('.ps-carte.is-vignette'); await p.fill('.ps-profil [name="valeur"]', 'P2222222'); await enregistrer(p); await p.waitForFunction(() => document.querySelector('[data-carte-msg]').textContent);
+    pb.push(egal([pasAJour, pasAJour, ['pps', 'P2222222', '2027-09-30', null], false], [dit, t(await p.textContent('[data-carte-msg]')), profil(d), await p.isDisabled('.ps-profil [type="submit"]')], 'base sans l\'évolution 073 : le numéro est rangé, pas la carte, c\'est dit'));
+    await o.ctx.close();
+    // Mon profil : la carte s'ajoute aussi depuis la question ; image rangée introuvable : dit, et remplaçable. Ordinateur : la carte tient dans la fenêtre.
+    d = avec(x => { x.profil_entrainement[0].licence_carte = moi + '/1.jpg'; }); o = await ouvrir(nav, 'profil.html#licence', 1200, d, {}, PARIS); p = o.p;
+    await p.waitForSelector('#licence .ps-ligne-q'); await p.click('#licence .ps-ligne-q'); await p.waitForFunction(() => { const m = document.querySelector('[data-carte-msg]'); return m && m.textContent; });
+    const illisible = [t(await p.textContent('[data-carte-msg]')), await p.textContent('[data-carte-choisir]')];
+    await p.setInputFiles(champ, capture); await p.waitForSelector('.ps-carte.is-vignette'); await enregistrer(p); await p.waitForSelector('.ps-profil', { state: 'detached' });
+    pb.push(egal([['Carte illisible pour l\'instant.', 'Remplacer'], 1, true], [illisible, fichiers(d).length, profil(d)[3] === fichiers(d)[0].replace(/^licences\//, '')], 'Mon profil : carte introuvable, remplacée'), egal([], o.erreurs, 'Mon profil, carte : erreurs JavaScript'));
+    await o.ctx.close();
+    return pb;
+  },
   async licence(nav, db0) {
     const { db, id } = jeuObjectif(db0);
     const pb = [], t = s => String(s).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -523,7 +604,7 @@ module.exports = {
     pb.push(egal([[null, 'Mon PPS'], ['pps', 'P7654321', '2027-10-19']], [await releve(p), (c => [c.licence_type, c.licence_numero, c.licence_fin])(d.ecritures.filter(e => e.table === 'profil_entrainement').pop().corps)], 'nouvelle date rangée : plus d\'alerte'));
     // « Mon PPS › » : en lecture d'abord (numéro, validité, « Copier le numéro »), sans quitter la page ; le crayon ouvre la question, « ‹ » revient.
     const carte = () => p.evaluate(() => { const q = s => { const e = document.querySelector('.ps-profil ' + s); return e ? e.textContent : null; };
-      return [q('.fc-libelle'), q('.ps-licence-n'), q('.ps-licence-v'), q('[data-copier]'), document.querySelectorAll('.ps-profil input').length, [...document.querySelectorAll('.ps-profil .pc-barre .mrt-rond')].map(b => b.title).join(' ')]; }).then(r => r.map(x => (typeof x === 'string' ? t(x) : x)));
+      return [q('.fc-libelle'), q('.ps-licence-n'), q('.ps-licence-v'), q('[data-copier]'), document.querySelectorAll('.ps-profil input:not([type="file"])').length, [...document.querySelectorAll('.ps-profil .pc-barre .mrt-rond')].map(b => b.title).join(' ')]; }).then(r => r.map(x => (typeof x === 'string' ? t(x) : x)));
     await p.click('.ac-licence'); await p.waitForSelector('.ps-licence');
     pb.push(egal([['Mon PPS', 'P7654321', 'Valable jusqu\'au 19 oct. 2027', 'Copier le numéro', 0, 'Modifier Fermer'], true], [await carte(), /index\.html/.test(p.url())], '« Mon PPS › » : le numéro en lecture, le crayon à gauche de la croix'));
     await p.evaluate(() => { window.copie = null; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async x => { window.copie = x; } } }); });

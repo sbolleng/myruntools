@@ -341,7 +341,8 @@ create table profil_entrainement (
   -- Évolutions 065 et 072 : licence FFA ou PPS (type, numéro, dernier jour de validité recopié de la carte).
   licence_type   text check (licence_type in ('ffa', 'pps', 'aucun')),
   licence_numero text check (char_length(licence_numero) <= 30),
-  licence_fin    date
+  licence_fin    date,
+  licence_carte  text
 );
 
 -- ----- Nutrition : aliments de l'utilisateur et lignes de repas
@@ -699,6 +700,14 @@ create policy "traces : les miennes" on storage.objects for all to authenticated
 create policy "traces : partagées avec moi" on storage.objects for select to authenticated
   using (bucket_id = 'traces' and exists (select 1 from public.partages p
     where p.proprietaire::text = (storage.foldername(name))[1] and p.invite = (select auth.uid())));
+
+-- Carte de la licence ou du PPS en image : licences/<utilisateur>/<horodatage>.jpg, privée, jamais partagée.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('licences', 'licences', false, 2097152, array['image/jpeg'])
+on conflict (id) do nothing;
+create policy "licences : les miennes" on storage.objects for all to authenticated
+  using (bucket_id = 'licences' and (storage.foldername(name))[1] = (select auth.uid())::text)
+  with check (bucket_id = 'licences' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
 -- ===== Nouveau compte : profil et préférences créés par la base (évolution 015) =====
 create function public.creer_profil_nouveau_compte() returns trigger
