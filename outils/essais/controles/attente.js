@@ -32,7 +32,7 @@ module.exports = {
         if (avant) await avant(p, o.ctx);
         if (action) { d.latence = 1500; await action(p, o.ctx); }
         await p.waitForSelector(sel, { timeout: 8000 });
-        // L'ouverture d'une page ne montre son attente qu'après 0,4 s.
+        // L'arrivée sur le site ne montre son attente qu'après 0,4 s ; d'une page à l'autre, il n'y en a pas (groupe « ouverture »).
         if (zone === '.mrt-ouverture') await p.waitForFunction(() => { const o = document.querySelector('.mrt-ouverture'); return o && getComputedStyle(o).opacity === '1'; }, null, { timeout: 8000 });
         // Sous les yeux : ni hors de l'écran, ni sous un pied ou une barre collée (une seconde au plus, le temps qu'une section finisse de s'ouvrir).
         const enVue = PLUS_BAS.includes(quoi) || await p.waitForFunction(s => {
@@ -78,7 +78,6 @@ module.exports = {
     const ZIP = zip([['activities.csv', 'Activity ID,Activity Date,Activity Name,Activity Type,Elapsed Time,Distance,Max Heart Rate,Filename,Moving Time,Distance,Elevation Gain,Average Cadence,Average Heart Rate\n' +
       '106,"Oct 15, 2026, 5:00:00 PM",Endurance du soir,Run,3600,12.00,168,,3600,12000.0,60,85,152\n', true]]);
     const CAS = l => { const proche = jeu(d => Object.assign(d.courses.find(x => x.id === id(1)), { date: '2026-10-30', latitude: 45.0, longitude: 6.0 })); return [
-      ['ouverture d\'une page', 'objectif.html', l, jeu(), '.mrt-ouverture', 'bloc', 'Chargement…', p => p.waitForSelector('.ob-et'), p => aller(p, 'palmares.html')],
       ['arrivée sur le site', 'objectif.html', l, jeu(), '.mrt-ouverture', 'bloc', 'Chargement…', p => p.waitForSelector('.ob-et'), async p => { await p.evaluate(() => sessionStorage.clear()); await aller(p, 'palmares.html'); }],
       ['météo d\'une course', 'calendrier.html#annee', l, jeu(situee), '.pc-fiche .mt-meteo', 'seuls', 'Chargement de la météo…', async (p, ctx) => { await annee(p); await lent(ctx, /open-meteo\.com/); }, course],
       ['météo à l\'accueil', 'index.html', l, proche, '.ac-course .mt-tuile', 'ligne', 'Chargement de la météo…',
@@ -108,7 +107,8 @@ module.exports = {
       ['logistique', 'calendrier.html#annee', l, jeu(), '#logistique', 'bloc', 'Chargement…', annee, async p => { await course(p); await deplier(p, '#logistique'); }],
       ['remplir la fiche', 'objectif.html', l, jeu(d => { d.relais = () => ({ status: 200, body: { parcours: [] } }); }), '.fc-rp-msg', 'ligne', 'Lecture du texte…',
         async p => { await p.click('[data-cs="ajouter"]'); await p.waitForSelector('.fc-fiche'); await p.click('[data-fc="rp-ouvrir"]'); await p.fill('.fc-rp-texte', 'Trail des Hauts'); }, p => p.click('[data-fc="rp-remplir"]')],
-      ['nutrition à l\'accueil', 'index.html', l, jeu(d => Object.assign(d.profils[0], COMPLET)), 'main', 'bloc', 'Chargement…'],
+      // Une inscription cochée redessine la page : le bloc Nutrition relit la base (à l'ouverture, ses lectures sont déjà là : pas d'attente).
+      ['nutrition à l\'accueil', 'index.html', l, jeu(d => Object.assign(d.profils[0], COMPLET)), 'main', 'bloc', 'Chargement…', p => p.waitForSelector('main [data-inscrit]'), async p => { await p.locator('main [data-inscrit]').first().click(); await p.click('.mrt-dialogue [data-r="oui"]'); }],
       ['recherche d\'aliment', 'nutrition.html', l, jeu(d => Object.assign(d.profils[0], COMPLET)), '.nu-produits', 'bloc', 'Recherche…', async (p, ctx) => {
         await ctx.route(/openfoodfacts\.org/, async r => { await new Promise(f => setTimeout(f, 1500)); r.fulfill({ status: 200, contentType: 'application/json', body: '{"products":[]}' }); });
         await p.click('.nu-tuile[data-act="ajout-repas"]'); await p.fill('.nu-recherche [name="q"]', 'quinoa'); }, p => p.press('.nu-recherche [name="q"]', 'Enter')],

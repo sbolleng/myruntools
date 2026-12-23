@@ -231,6 +231,23 @@
   const lireCache = () => { try { return JSON.parse(sessionStorage.getItem(CACHE)); } catch (e) { return null; } };
   const ecrireCache = c => { try { sessionStorage.setItem(CACHE, JSON.stringify(c)); } catch (e) { /* stockage indisponible */ } };
 
+  // Les autres pages du menu (page, scripts, feuilles de style) sont chargées d'avance, une fois par visite et par version, quand la page est au repos :
+  // la première ouverture de chacune n'attend plus ses fichiers. Rien si le navigateur demande d'économiser les données.
+  async function prevoir() {
+    const CLE = 'mrt-prevu', v = version();
+    if (!/^http/.test(location.protocol) || (navigator.connection && navigator.connection.saveData)) return;
+    try { if (sessionStorage.getItem(CLE) === v) return; sessionStorage.setItem(CLE, v); } catch (e) { return; }
+    const vus = new Set(performance.getEntriesByType('resource').map(r => r.name).concat(location.href.replace(/[?#].*$/, '')));
+    const charger = async u => { if (vus.has(u)) return ''; vus.add(u); const r = await fetch(u, { priority: 'low' }); return r.ok ? r.text() : ''; };
+    const pages = [...document.querySelectorAll('.mrt-nav-liste a[href]')].map(a => a.href.replace(/[?#].*$/, '')).filter(u => u.startsWith(location.origin));
+    try {
+      for (const p of new Set(pages)) {
+        const fichiers = [...(await charger(p)).matchAll(/<(?:script|link)[^>]+(?:src|href)="((?:composants|donnees)\/[^"]+)"/g)].map(m => new URL(m[1], p).href);
+        await Promise.all(fichiers.map(charger));
+      }
+    } catch (e) { /* réseau absent : les pages chargeront leurs fichiers à l'ouverture */ }
+  }
+
   window.mrtPage = async function (opts) {
     const cache = lireCache();
     let dessine = null; // configuration dessinée, pour ne pas redessiner à l'identique
@@ -306,6 +323,7 @@
     if (proprietaire) bandeau(proprietaire.prenom);
     // Connexion Strava : synchronisation discrète, au plus une fois par heure (strava.js), sur son propre site seulement.
     else if (window.mrtStrava) setTimeout(() => window.mrtStrava.auto(), 1500);
+    setTimeout(prevoir, 2000);
     // La page s'affiche une fois que la suite de la page (then) a dessiné son contenu ; une page dont le contenu se lit ensuite
     // (Nutrition) le déclare par mrtAttendre(promesse) : elle s'affiche alors avec son fondu, comme les autres (filet : 6 s).
     window.mrtAttendre = promesse => { window.__mrtAttente = promesse; };

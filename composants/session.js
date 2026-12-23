@@ -7,7 +7,89 @@
 // traité tout seul à l'ouverture de la page.
 (function () {
   const cfg = window.MRT_SUPABASE;
-  const client = window.supabase && cfg ? window.supabase.createClient(cfg.url, cfg.cle) : null;
+  // ----- Lectures de la base à l'ouverture d'une page (spécification générale, § 5 bis, « Vite d'une page à l'autre ») -----
+  // Tant que la page s'ouvre (une seconde après son affichage au plus, avant tout geste et toute écriture) :
+  //  1. d'une page du site à l'autre, ce que l'onglet a déjà lu sert tout de suite (copie, sessionStorage, 30 min au plus) et la base est relue
+  //     derrière ; si elle a changé (autre appareil), la page se recharge une fois, sauf si on s'en sert déjà ;
+  //  2. les lectures de la dernière ouverture de cette page partent toutes ensemble, sans attendre qu'elle les demande une à une ;
+  //  3. la même lecture demandée plusieurs fois ne part qu'une fois.
+  // Ensuite, tout passe par la base. Une écriture efface les copies de sa table ; une suppression, une course ou une fonction, toutes les copies.
+  const COPIE = 'mrt-copie ', RELUE = 'mrt-relue', HABITUDE = 'mrt-lectures ' + (location.pathname.split('/').pop() || 'index.html'), DUREE = 30 * 60e3;
+  const prendre = (magasin, cle) => { try { return window[magasin].getItem(cle); } catch (e) { return null; } };
+  // Rend false si rien n'est gardé (stockage plein ou indisponible) : l'ancienne valeur ne reste pas, la base répondra.
+  const ranger = (magasin, cle, v) => { try { window[magasin].setItem(cle, v); return true; } catch (e) { try { window[magasin].removeItem(cle); } catch (x) { /* indisponible */ } return false; } };
+  const oublier = table => { try {
+    Object.keys(sessionStorage).filter(k => k.startsWith(COPIE) && (!table || k.includes(' /rest/v1/' + table + '?'))).forEach(k => sessionStorage.removeItem(k));
+  } catch (e) { /* stockage indisponible */ } };
+  const relue = prendre('sessionStorage', RELUE); // rechargée après une base changée : les copies viennent d'être relues
+  try { sessionStorage.removeItem(RELUE); } catch (e) { /* stockage indisponible */ }
+  const dossier = u => u.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
+  const navigation = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+  const suite = !!relue || (!!document.referrer && dossier(document.referrer) === dossier(location.href) && !(navigation && navigation.type === 'reload') &&
+    !/(connexion|creer-compte|nouveau-mot-de-passe)\.html/.test(document.referrer));
+  const etat = { ouverte: true, affichee: false, geste: false, change: false, ecritures: 0, enCours: 0, relectures: 0, lues: new Map(), demandees: new Set() };
+  const jour = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
+  // Même contenu, lignes dans un autre ordre : pas un changement.
+  const trier = t => { try { const j = JSON.parse(t); return Array.isArray(j) ? j.map(x => JSON.stringify(x)).sort().join('\n') : t; } catch (e) { return t; } };
+  // Page affichée, relectures finies : si la base a changé, la page se recharge avec les nouvelles copies.
+  const conclure = () => { if (etat.change && !etat.relectures && etat.affichee && !etat.geste && !etat.ecritures) { etat.change = false; if (ranger('sessionStorage', RELUE, '1')) location.reload(); } };
+  const reseau = (cle, url, init) => {
+    const n = etat.ecritures, calme = !etat.enCours;
+    return fetch(url, init).then(async r => {
+      const texte = await r.text();
+      if (r.status === 200 && calme && n === etat.ecritures && texte.length < 5e5) ranger('sessionStorage', COPIE + cle, Date.now() + ' ' + texte);
+      return { statut: r.status, entetes: r.headers, texte };
+    });
+  };
+  const demander = (cle, url, init) => {
+    const copie = suite ? prendre('sessionStorage', COPIE + cle) : null, i = copie ? copie.indexOf(' ') : 0;
+    if (!copie || !(Math.abs(Date.now() - Number(copie.slice(0, i))) < DUREE)) return reseau(cle, url, init);
+    const texte = copie.slice(i + 1);
+    if (!relue) {
+      etat.relectures++;
+      reseau(cle, url, init).then(r => { if (r.statut === 200 && r.texte !== texte && trier(r.texte) !== trier(texte)) etat.change = true; }, () => { /* hors ligne : la copie suffit */ })
+        .then(() => { etat.relectures--; conclure(); });
+    }
+    return Promise.resolve({ statut: 200, entetes: { 'content-type': 'application/json' }, texte });
+  };
+  const reponse = r => new Response([204, 205, 304].includes(r.statut) ? null : r.texte, { status: r.statut, headers: r.entetes });
+  // Les lectures de la dernière ouverture : l'identifiant et le jour y sont écrits {moi} et {jour}, « adresse accept » sur une ligne.
+  const anticiper = (id, init) => {
+    let liste = []; try { liste = JSON.parse(prendre('localStorage', HABITUDE)) || []; } catch (e) { /* liste illisible */ }
+    liste.slice(0, 20).forEach(x => {
+      const l = String(x).replace(/\{moi\}/g, id).replace(/\{jour\}/g, jour()), cle = id + ' ' + l;
+      if (etat.lues.has(cle)) return;
+      const entetes = new Headers(init && init.headers); entetes.set('Accept', l.slice(l.indexOf(' ') + 1));
+      const p = demander(cle, cfg.url + l.slice(0, l.indexOf(' ')), Object.assign({}, init, { headers: entetes }));
+      p.catch(() => { /* rendue à la page si elle la demande */ });
+      etat.lues.set(cle, p);
+    });
+  };
+  const fermer = garder => {
+    if (!etat.ouverte) return;
+    etat.ouverte = false; etat.lues.clear();
+    if ((garder || (etat.affichee && !prendre('localStorage', HABITUDE))) && etat.demandees.size) ranger('localStorage', HABITUDE, JSON.stringify([...etat.demandees].filter(x => !/[0-9a-f]{8}-[0-9a-f]{4}-/.test(x))));
+  };
+  ['pointerdown', 'keydown', 'wheel'].forEach(t => window.addEventListener(t, () => { etat.geste = true; fermer(false); }, { capture: true, passive: true }));
+  async function acceder(url, init) {
+    const chemin = String(url).slice(cfg.url.length), methode = ((init && init.method) || 'GET').toUpperCase();
+    const lecture = methode === 'GET' || methode === 'HEAD' || /^\/rest\/v1\/rpc\/(mes_partages|partages_avec_moi)\b|^\/functions\/v1\/recherche-aliments\b/.test(chemin);
+    if (!/^\/(rest|functions)\/v1\//.test(chemin) || (lecture && methode !== 'GET')) return fetch(url, init);
+    if (!lecture) {
+      const table = (chemin.match(/^\/rest\/v1\/(\w+)/) || [])[1], toutes = methode === 'DELETE' || !table || table === 'rpc' || table === 'courses';
+      etat.ecritures++; etat.enCours++; fermer(false); oublier(toutes ? null : table);
+      try { return await fetch(url, init); } finally { etat.ecritures++; etat.enCours--; oublier(toutes ? null : table); }
+    }
+    const id = await window.mrtIdentifiant();
+    if (!id) return fetch(url, init);
+    const l = chemin + ' ' + (new Headers(init && init.headers).get('Accept') || '*/*'), cle = id + ' ' + l;
+    if (!etat.ouverte) return reponse(await reseau(cle, url, init));
+    etat.demandees.add(l.split(id).join('{moi}').split(jour()).join('{jour}'));
+    if (!etat.lues.has(cle)) { const premiere = !etat.lues.size; etat.lues.set(cle, demander(cle, url, init)); if (premiere) anticiper(id, init); }
+    return reponse(await etat.lues.get(cle));
+  }
+
+  const client = window.supabase && cfg ? window.supabase.createClient(cfg.url, cfg.cle, { global: { fetch: acceder } }) : null;
   window.mrtSupabase = client;
 
   // Fonction Supabase collée sous le mauvais nom (le code d'une autre à la place) : chaque fonction joint son nom
@@ -176,6 +258,7 @@
 
   window.mrtDeconnecter = async function () {
     if (client) await client.auth.signOut();
+    oublier(); // les copies des lectures partent avec la session
   };
 
   // Site privé : hors page de connexion, une page reste masquée (classe
@@ -188,6 +271,7 @@
     if (h.classList.contains('mrt-attente-contenu')) h.classList.add('mrt-fondu');
     h.classList.remove('mrt-attente', 'mrt-attente-contenu');
     document.querySelectorAll('.mrt-ouverture').forEach(o => o.remove()); // l'attente de l'ouverture (en-tete.js)
+    if (!etat.affichee) { etat.affichee = true; setTimeout(() => fermer(true), 1000); conclure(); }
   };
   // Pages publiques : connexion, création d'un compte, nouveau mot de passe, mentions légales.
   const surConnexion = /(connexion|creer-compte|nouveau-mot-de-passe|mentions-legales|confidentialite)\.html$/.test(location.pathname);
