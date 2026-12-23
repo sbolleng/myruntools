@@ -45,8 +45,8 @@ module.exports = {
     pb.push(egal([['Résultats en direct'], ['plus', 'lien']], [await p.evaluate(() => [document.getElementById('fc-lien_resultats').closest('.fc-champ').querySelector('label').textContent.trim()]),
       await p.evaluate(() => ['description', 'lien'].map(k => document.getElementById('fc-' + k)).map(e => e.closest('.fc-grille').previousElementSibling.dataset.bloc).slice(0, 1).concat('lien'))], 'à venir : « Résultats en direct » sous « Plus de détails », plus de bloc Résultat ni Liens'));
     pb.push(egal(true, await p.evaluate(() => document.getElementById('fc-lien').getBoundingClientRect().top >= document.getElementById('fc-description').getBoundingClientRect().bottom && document.getElementById('fc-lien').closest('.fc-grille').previousElementSibling.dataset.bloc === 'plus'), '« Site officiel » sous « Plus de détails », sous la description'));
-    pb.push(egal([true, 'plus', 0, 0], await p.evaluate(() => [document.querySelector('#fc-statut').getClientRects().length > 0, document.querySelector('#fc-pourquoi').closest('.fc-grille').previousElementSibling.dataset.bloc,
-      document.querySelectorAll('#fc-role').length, document.querySelectorAll('.fc-fiche a[href="preparation.html"], .fc-fiche .cal-plan-dates').length]), 'nouvelle course : Statut visible d\'emblée, « Pourquoi cette course » sous « Plus de détails » ; ni rôle, ni plan'));
+    pb.push(egal([true, 0, 0], await p.evaluate(() => [document.querySelector('#fc-statut').getClientRects().length > 0,
+      document.querySelectorAll('#fc-role, #fc-pourquoi').length, document.querySelectorAll('.fc-fiche a[href="preparation.html"], .fc-fiche .cal-plan-dates').length]), 'nouvelle course : Statut visible d\'emblée ; ni rôle, ni plan, ni « Pourquoi cette course »'));
     pb.push(egal(['Ajouter une course', 'confirmee', true], [await p.textContent('#fc-titre'), await lire(p, '#fc-statut'), await p.locator('[data-champ="groupe_options"]').isHidden()], 'ajout : titre, statut proposé, groupe caché'));
     pb.push(egal('ex. 07:30', await p.getAttribute('#fc-heure', 'placeholder'), 'exemple dans l\'heure'));
     // Enregistrer sans rien : champs obligatoires
@@ -104,7 +104,7 @@ module.exports = {
     const w = o.copie.ecritures[0];
     pb.push(egal(['POST', 'courses'], [w.methode, w.table], 'enregistrement : une insertion'));
     pb.push(egal({ etat: 'a_venir', course: 'Trail des Lacs', parcours: 'La Grande Boucle', date: '2027-06-12', date_approx: false, heure: '07:30', lieu: 'Mont-Clair', format: 'trail_court',
-      distance: 28.5, dplus: 1200, dmoins: null, statut: 'confirmee', groupe_options: null, objectif: 'Sub 06:00:00', objectif_precisions: 'Partir prudemment.', description: 'Boucle autour du lac.', pourquoi: null, lien: 'https://example.org/lacs',
+      distance: 28.5, dplus: 1200, dmoins: null, statut: 'confirmee', groupe_options: null, objectif: 'Sub 06:00:00', objectif_precisions: 'Partir prudemment.', description: 'Boucle autour du lac.', lien: 'https://example.org/lacs',
       ouverture_inscriptions: null, ouverture_heure: null, ouverture_approx: false, inscrit: true, inscription: null, dossard: '77', prix: 45.5, ravitaillements_km: null, strategie: null, logistique: null, lien_resultats: null, id: w.corps.id }, w.corps, 'enregistrement : champs écrits ; le rôle ne l\'est pas (il se donne dans Mon plan)'));
     await ctx.close();
 
@@ -135,11 +135,11 @@ module.exports = {
     pb.push(egal([['PATCH', 'courses'], ['DELETE', 'plan_semaines', '?course=eq.' + id(6)]], o.copie.ecritures.slice(0, 2).map((e, i) => i ? [e.methode, e.table, e.filtres] : [e.methode, e.table]), 'enregistrement : date précise, phases du plan remises aux règles'));
     await ctx.close();
 
-    // Crayon avec « À propos de la course » déplié : la fiche s'ouvre sur Course, où se trouvent la description et « Pourquoi cette course »
+    // Crayon avec « À propos de la course » déplié : la fiche s'ouvre sur Course, où se trouve la description
     o = await neuve(1200, COURSE(3)); ({ p, ctx } = o);
     await p.evaluate(() => { document.querySelectorAll('details.pc-cellule').forEach(x => { x.open = x.id === 'a-propos'; }); document.getElementById('a-propos').scrollIntoView(); });
     await p.evaluate(() => document.querySelector('[data-ob="modifier"]').click()); await p.waitForSelector('.fc-fiche');
-    pb.push(egal([['course'], 'Répétition générale du matériel et de la nutrition.'], [await p.evaluate(() => [...document.querySelectorAll('.fc-bloc-titre[aria-expanded="true"]')].map(b => b.dataset.bloc)), await lire(p, '#fc-pourquoi')], 'crayon depuis À propos : Course ouvert, « Pourquoi cette course » dedans'));
+    pb.push(egal([['course'], 'Boucle par les crêtes et les gorges.'], [await p.evaluate(() => [...document.querySelectorAll('.fc-bloc-titre[aria-expanded="true"]')].map(b => b.dataset.bloc)), await lire(p, '#fc-description')], 'crayon depuis À propos : Course ouvert, la description dedans'));
     await ctx.close();
 
     // Téléphone : un bloc du bas, une fois ouvert, montre son contenu au-dessus d'« Enregistrer », son titre sous la barre du haut
@@ -297,7 +297,7 @@ module.exports = {
     await p.click('[data-act="add"]');
     const labels = sel => p.evaluate(s => [...document.querySelector(s).nextElementSibling.querySelectorAll('.fc-champ > label')].map(l => l.textContent.replace(/\s*\*$/, '').trim()), sel);
     pb.push(egal(['Plus de détails', 'Résultat', 'Montre', 'Inscription', 'Parcours', 'Logistique'], (await p.locator('.fc-bloc-titre').allTextContents()).map(x => x.trim()), 'Palmarès : champs essentiels sans titre, puis les blocs de la fiche unique'),
-      egal(['Course', 'Parcours', 'Date', 'Type', 'Format', 'Distance (km)', 'D+ (m)', 'Heure de départ', 'Lieu', 'D− (m)', 'Objectif', 'Précisions sur l\'objectif', 'Description', 'Pourquoi cette course', 'Site officiel'],
+      egal(['Course', 'Parcours', 'Date', 'Type', 'Format', 'Distance (km)', 'D+ (m)', 'Heure de départ', 'Lieu', 'D− (m)', 'Objectif', 'Précisions sur l\'objectif', 'Description', 'Site officiel'],
         await p.evaluate(() => [...[...document.querySelector('.fc-bloc .fc-grille').querySelectorAll('.fc-champ > label')].filter(l => !l.closest('.fc-plus')), ...document.querySelector('.fc-plus .fc-grille').querySelectorAll('.fc-champ > label')].map(l => l.textContent.replace(/\s*\*$/, '').trim())), 'Palmarès : champs essentiels puis « Plus de détails », dans l\'ordre'),
       egal([['Place au général', 2], ['Effectif du général', 2], ['Catégorie', 3], ['Place en catégorie', 3], ['Effectif de la catégorie', 3], ['Place par sexe', 2], ['Effectif par sexe', 2]],
         await p.evaluate(() => { const g = document.querySelector('[data-bloc="resultat"]').nextElementSibling; g.hidden = false; const l = g.getBoundingClientRect().width;
@@ -339,7 +339,7 @@ module.exports = {
         distanceSeule: r('fc-dplus').top > r('fc-distance').bottom, dmoinsDetails: !!document.getElementById('fc-dmoins').closest('.fc-plus'),
         descriptionDessous: r('fc-description').top > r('fc-dmoins').bottom, exemple: document.getElementById('fc-description').placeholder };
     });
-    pb.push(egal(['Course', 'Parcours', 'Date', 'Seul le mois est connu', 'Type', 'Format', 'Distance (km)', 'D+ (m)', 'Statut', 'Groupe d\'options', 'Heure de départ', 'Lieu', 'D− (m)', 'Objectif', 'Précisions sur l\'objectif', 'Description', 'Pourquoi cette course', 'Site officiel', 'Résultats en direct'], ordre.labels, 'Objectif : champs essentiels puis « Plus de détails »'),
+    pb.push(egal(['Course', 'Parcours', 'Date', 'Seul le mois est connu', 'Type', 'Format', 'Distance (km)', 'D+ (m)', 'Statut', 'Groupe d\'options', 'Heure de départ', 'Lieu', 'D− (m)', 'Objectif', 'Précisions sur l\'objectif', 'Description', 'Site officiel', 'Résultats en direct'], ordre.labels, 'Objectif : champs essentiels puis « Plus de détails »'),
       egal([true, true, true, true], [ordre.distanceSeule, ordre.dmoinsDetails, ordre.descriptionDessous, /^Texte libre/.test(ordre.exemple)], 'Objectif : distance seule, D+ dessous ; D− sous « Plus de détails », description dessous avec un exemple de texte libre'));
     await ouvrirBloc(p, 'dossard');
     const dos = await p.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect();

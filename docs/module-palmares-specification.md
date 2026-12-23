@@ -1,6 +1,6 @@
 # Palmarès · spécification fonctionnelle
 
-Version 1.42 · 23 décembre 2026 · [Retour au sommaire](README.md) · Palmarès vide : une phrase et « + Course » ; tablette tenue en hauteur : le nom passe à la ligne, le temps et l'allure restent en vue (§ 11).
+Version 1.43 · 23 décembre 2026 · [Retour au sommaire](README.md) · Fiche d'une course : plus de rôle, ni de bloc Préparation, ni de « Pourquoi cette course » (§ 10).
 
 ## 1. Objet
 

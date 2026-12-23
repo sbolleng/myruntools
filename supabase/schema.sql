@@ -124,7 +124,7 @@ create table courses (
   -- Préparation
   objectif   text, -- normé : temps visé (« 02:45:00 »), « Finisher » ou « Sub 03:00:00 »
   objectif_precisions text check (char_length(objectif_precisions) <= 100), -- texte libre qui accompagne l'objectif
-  pourquoi   text, -- rôle dans la préparation
+  pourquoi   text, -- plus lu ni saisi depuis le 23 déc. 2026 (faisait doublon avec description)
   strategie  text,
   ravitaillements_km numeric[] check (ravitaillements_km is null or cardinality(ravitaillements_km) <= 50), -- évolution 046
   ravitaillements_details jsonb check (ravitaillements_details is null or (jsonb_typeof(ravitaillements_details) = 'array' and octet_length(ravitaillements_details::text) <= 10000)), -- évolution 070 : [{ km, nom, eau, solide, arret_min, barriere }]

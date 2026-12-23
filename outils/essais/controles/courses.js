@@ -138,7 +138,7 @@ module.exports = {
     pb.push(egal([1, 1], [await p.locator('[data-cs="colonnes"]').count(), await p.locator('#cs-colonnes[hidden]').count()], 'tableau : rond « Colonnes », panneau replié'));
     await p.click('[data-cs="colonnes"]');
     pb.push(egal([true, true, true, true], [await p.locator('[data-colonne="statut"]').count() === 1, await p.locator('[data-colonne="lieu"]').count() === 1, await p.locator('[data-colonne="strategie"]').count() === 1, await p.locator('[data-colonne="fc_moyenne"]').count() === 1], 'colonnes proposées : statut, lieu, stratégie, FC moyenne…'));
-    pb.push(egal(0, await p.locator('[data-colonne="evenement"], [data-colonne="date"]').count(), 'Date et Événement : toujours là, sans case'));
+    pb.push(egal([0, 0], [await p.locator('[data-colonne="evenement"], [data-colonne="date"]').count(), await p.locator('[data-colonne="pourquoi"]').count()], 'Date et Événement : toujours là, sans case ; plus de « Pourquoi cette course »'));
     await p.click('[data-colonne="lieu"]'); await p.click('[data-colonne="statut"]');
     tb = await lignes();
     pb.push(egal(['Date', 'Événement', 'Course', 'Statut', 'Distance · D+', 'Lieu', 'Inscription'], tb.en, 'colonnes ajoutées : à leur place dans l\'ordre de la page de course'));

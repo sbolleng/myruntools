@@ -85,7 +85,6 @@
     ['objectif', 'Objectif', 'objectif', 'course'],
     ['objectif_precisions', 'Précisions sur l\'objectif', 'long', 'course'],
     ['description', 'Description', 'long', 'course'],
-    ['pourquoi', 'Pourquoi cette course', 'long', 'course'],
     ['lien', 'Site officiel', 'url', 'course'],
     ['ouverture_inscriptions', 'Ouverture des inscriptions', 'dateLibre', 'dossard'],
     ['ouverture_heure', 'Heure d\'ouverture', 'heure', 'dossard'],
