@@ -177,16 +177,30 @@
       bouton('activite', 'Séance', 'une séance', !avecNutrition, N.PICTO_SEANCE) + '</div>';
   }
 
-  // Liens du bas de page : « Mon PPS » ou « Ma licence » (50, partout, dès que le type est saisi dans Mon profil ; il ouvre la petite fenêtre du
-  // numéro, sans quitter la page) ; Ajouter des modules (43, ordinateur ; sur téléphone,
-  // la dernière ligne du menu), tant qu'un module à cocher manque au menu : il ouvre la section Menu des Préférences. Pas sur le site d'un autre,
-  // ni tant que Découvrir MyRunTools est là (il en tient lieu).
-  function liens(prefs, plusModules, entrainement) {
-    const affiches = window.mrtModulesAffiches(prefs).map(m => m.nom), type = (entrainement || {}).licence_type;
-    const licence = type === 'pps' || type === 'ffa' ? '<a class="mrt-lien ac-licence" href="profil.html#licence" data-licence-voir>' + (type === 'ffa' ? 'Ma licence' : 'Mon PPS') + window.mrtIcone.droite + '</a>' : '';
-    const modules = plusModules && window.mrtModules.some(m => m.page && m.defaut === false && !affiches.includes(m.nom))
-      ? '<a class="mrt-lien ac-plus-modules" href="profil.html#bloc-modules">Ajouter des modules' + window.mrtIcone.droite + '</a>' : '';
-    return licence || modules ? '<p class="ac-liens">' + licence + modules + '</p>' : '';
+  // Licence ou PPS (50) : la dernière carte de la rangée, dès que le type est saisi dans Mon profil ; jamais sur le site d'un autre. L'anneau montre
+  // le temps qui reste (plein : un an), en mois, puis en jours dans le dernier mois ; en Alerte dès 30 jours avant la fin, comme « Renouveler ton PPS ».
+  // Toute la carte ouvre la petite fenêtre du numéro, sans quitter la page ; le QR code (51), s'il y a une image, ouvre la carte en plein écran.
+  const moisAvant = fin => { const [a, m, j] = jourIso().split('-').map(Number), [b, n, k] = fin.split('-').map(Number); return (b - a) * 12 + n - m - (k < j ? 1 : 0); };
+  function carteLicence(pr) {
+    if (!pr || !['ffa', 'pps'].includes(pr.licence_type) || !window.mrtProfil) return '';
+    const v = window.mrtProfil.validite(pr), jours = v ? Math.max(0, joursAvant(v.fin)) : null, enMois = v && !v.alerte;
+    const n = !v ? '—' : enMois ? Math.max(1, moisAvant(v.fin)) : jours, unite = !v ? '' : enMois ? 'mois' : jours > 1 ? 'jours' : 'jour';
+    const R = 42, C = 2 * Math.PI * R, part = v ? Math.min(1, jours / 365) : 0; // l'anneau de Ma nutrition (nu-anneau)
+    return '<section class="ac-bloc ac-licence' + (v && v.alerte ? ' is-alerte' : '') + '" data-bloc="licence"><div class="ac-licence-c">' +
+      '<div class="nu-anneau"' + (v ? ' role="img" aria-label="' + (v.expiree ? 'Plus valable' : 'Encore ' + n + ' ' + unite) + '"' : ' aria-hidden="true"') + '><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="nu-anneau-fond" cx="50" cy="50" r="' + R + '"/>' +
+        (part ? '<circle class="nu-anneau-rempli" cx="50" cy="50" r="' + R + '" stroke-dasharray="' + (part * C).toFixed(2) + ' ' + C.toFixed(2) + '"/>' : '') + '</svg>' +
+        '<span class="nu-anneau-v">' + n + (unite ? '<small>' + unite + '</small>' : '') + '</span></div>' +
+      '<a class="ac-licence-l1" href="profil.html#licence" data-licence-voir><h2 class="ac-titre">' + (pr.licence_type === 'ffa' ? 'Ma licence' : 'Mon PPS') + '</h2>' +
+        '<span class="ac-licence-n">' + (pr.licence_numero ? esc(pr.licence_numero) : 'Numéro non renseigné') + '</span><span class="ac-licence-v">' + window.mrtProfil.quandLicence(pr) + '</span></a>' +
+      (pr.licence_carte ? '<button type="button" class="mrt-rond" data-licence-carte aria-label="Carte en plein écran" title="Carte en plein écran">' + window.mrtIcone.qr + '</button>' : '') + '</div></section>';
+  }
+
+  // Lien du bas de page : Ajouter des modules (43, ordinateur ; sur téléphone, la dernière ligne du menu), tant qu'un module à cocher manque au
+  // menu : il ouvre la section Menu des Préférences. Pas sur le site d'un autre, ni tant que Découvrir MyRunTools est là (il en tient lieu).
+  function liens(prefs, plusModules) {
+    const affiches = window.mrtModulesAffiches(prefs).map(m => m.nom);
+    return plusModules && window.mrtModules.some(m => m.page && m.defaut === false && !affiches.includes(m.nom))
+      ? '<p class="ac-liens"><a class="mrt-lien ac-plus-modules" href="profil.html#bloc-modules">Ajouter des modules' + window.mrtIcone.droite + '</a></p>' : '';
   }
 
   // ----- Premiers pas : un compte neuf, en tête de page ; deux étapes, cochées une fois faites ; le bloc disparaît quand les deux le sont -----
@@ -253,10 +267,10 @@
     // Sur ordinateur, la barre est en tête du contenu, juste avant Aujourd'hui (après les Premiers pas), alignée à droite ;
     // sur téléphone, collée en bas de l'écran (accueil.css).
     // Aujourd'hui sur toute la largeur, puis les blocs choisis en une rangée de cartes de même hauteur (une colonne sur téléphone).
-    const cartes = complet ? blocs.map(b => BLOCS[b.id](courses, prefs, nutrition)).filter(Boolean) : [];
+    const cartes = complet ? blocs.map(b => BLOCS[b.id](courses, prefs, nutrition)).concat(lecture ? '' : carteLicence(nutrition.entrainement)).filter(Boolean) : [];
     const rangee = cartes.length ? '<div class="ac-rangee" style="--n:' + Math.min(cartes.length, 3) + '">' + cartes.join('') + '</div>' : '';
     el.innerHTML = '<div class="ac-grille">' + pas + dec + (complet ? barre + aujourdhui(courses, nutrition) + rangee +
-      liens(prefs, !lecture && !dec, lecture ? null : nutrition.entrainement) : '') + '</div>';
+      liens(prefs, !lecture && !dec) : '') + '</div>';
     document.body.classList.toggle('ac-avec-barre', !!barre);
     el.querySelectorAll('[data-menu]').forEach(c => c.addEventListener('change', () => { c.disabled = true; nutrition.basculerModule(c.dataset.menu, c.checked); }));
     const compris = el.querySelector('[data-compris]');
@@ -285,9 +299,18 @@
       inscritsDuJour.add(course.id);
       if (nutrition.relireCourses) nutrition.relireCourses();
     }));
-    // Licence ou PPS : « Mon PPS › » ouvre le numéro en lecture ; à renouveler, cocher ouvre la saisie (la case reste vide d'ici là).
-    const voirLicence = el.querySelector('[data-licence-voir]'), refaire = el.querySelector('[data-licence-refaite]');
-    if (voirLicence && nutrition.ouvrirLicence) voirLicence.addEventListener('click', e => { e.preventDefault(); nutrition.ouvrirLicence({ lecture: true }); });
+    // Licence ou PPS : sa carte ouvre le numéro en lecture, le QR code l'image en plein écran ; à renouveler, cocher ouvre la saisie (la case reste vide d'ici là).
+    const licence = el.querySelector('.ac-licence'), qr = el.querySelector('[data-licence-carte]'), refaire = el.querySelector('[data-licence-refaite]');
+    if (licence && nutrition.ouvrirLicence) licence.addEventListener('click', e => { e.preventDefault(); nutrition.ouvrirLicence({ lecture: true }); });
+    if (qr) qr.addEventListener('click', async e => {
+      e.stopPropagation(); // la carte, dessous, ouvrirait la fenêtre
+      const C = window.mrtCarteLicence;
+      qr.disabled = true; qr.innerHTML = window.mrtPatience('Ouverture de la carte');
+      const url = await C.lire(nutrition.entrainement.licence_carte);
+      qr.disabled = false; qr.innerHTML = window.mrtIcone.qr;
+      if (url) { if (qr.isConnected) qr.focus({ preventScroll: true }); C.pleinEcran(url); }
+      else window.mrtConfirmer({ texte: 'Carte illisible pour l\'instant.', action: 'Fermer', seul: true });
+    });
     if (refaire) refaire.addEventListener('change', () => { refaire.checked = false; nutrition.ouvrirLicence({ question: 'licence' }); });
     // Course passée : cocher ouvre la fiche du résultat ; la case reste vide tant que rien n'est enregistré.
     el.querySelectorAll('[data-course-faite]').forEach(c => c.addEventListener('change', () => {

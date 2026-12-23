@@ -55,9 +55,32 @@
 .ac-regler { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
 .ac-regler h3 { margin: 0 0 0.55rem; font-weight: 400; }
 
-/* Liens du bas de page : Mon PPS ou Ma licence (partout) ; Ajouter des modules (ordinateur ; sur téléphone, dans le menu). */
+/* Licence ou PPS : l'anneau du temps qui reste (celui de Ma nutrition), le numéro et la validité, le QR code ; toute la carte ouvre la petite fenêtre.
+   En ligne sur toute la largeur ; en colonne, centrée, dans une colonne étroite (ordinateur, tablette). */
+.ac-licence { display: grid; align-items: center; container-type: inline-size; cursor: pointer; }
+.ac-licence-c { display: flex; align-items: center; gap: 1.1rem; }
+.ac-licence .nu-anneau { flex: none; width: 4.6rem; height: 4.6rem; }
+.ac-licence .nu-anneau-v { flex-direction: column; line-height: 1.1; }
+.ac-licence .nu-anneau-v small { font-family: 'Space Grotesk', sans-serif; font-size: var(--t-libelle); font-weight: 400; color: var(--muted); }
+.ac-licence.is-alerte .nu-anneau-rempli { stroke: var(--red); }
+.ac-licence.is-alerte :is(.nu-anneau-v, .ac-licence-v) { color: var(--red); }
+.ac-licence-l1 { display: flex; flex: 1; flex-direction: column; gap: 0.15rem; min-width: 0; color: inherit; text-decoration: none; }
+.ac-licence-l1 .ac-titre { display: block; margin: 0; }
+.ac-licence-n { font-size: var(--t-nom); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.ac-licence-v { font-size: var(--t-second); color: var(--muted); text-wrap: pretty; }
+.ac-licence:hover .ac-licence-n, .ac-licence-l1:focus-visible .ac-licence-n { color: var(--accent); }
+.ac-licence .mrt-rond { flex: none; }
+.ac-licence .mrt-rond .mrt-ico { width: 1.1rem; height: 1.1rem; }
+@media (min-width: 601px) {
+  @container (max-width: 24rem) {
+    .ac-licence-c { flex-direction: column; gap: 0.9rem; text-align: center; }
+    .ac-licence .nu-anneau { width: 5.75rem; height: 5.75rem; }
+  }
+}
+
+/* Lien du bas de page : Ajouter des modules (ordinateur ; sur téléphone, dans le menu). */
 .ac-liens { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; color: var(--muted); font-size: var(--t-second); }
-@media (max-width: 600px) { .ac-plus-modules, .ac-liens:not(:has(.ac-licence)) { display: none; } }
+@media (max-width: 600px) { .ac-liens { display: none; } }
 
 /* Barre d'ajout : en bas à droite du grand en-tête sur ordinateur (en haut de la page sans grand en-tête) ; collée en bas, sous le pouce, sur téléphone. */
 .ac-barre { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem; } /* ordinateur : en tête du contenu, avant Aujourd'hui, alignée à droite */

@@ -550,6 +550,18 @@ module.exports = {
     pb.push(egal(['Supprimer aussi la carte ? Le numéro et la date sont effacés avec elle.', [1, 'pps'], 0, ['aucun', null, null, null]], [qa, restees, fichiers(d).length, profil(d)], '« Aucun » : tout est effacé, carte comprise, après confirmation'));
     await o.ctx.close();
 
+    // En un coup d'œil (n° 51) : le QR code n'est là qu'avec une image ; il l'ouvre en plein écran sans passer par la fenêtre. Image introuvable : c'est dit.
+    d = avec(); o = await ouvrirPps(d); p = o.p; const nbQr = () => p.locator('[data-licence-carte]').count(), qr = [await nbQr()];
+    await p.setInputFiles(champ, petite); await p.waitForSelector('.ps-licence .ps-carte img'); qr.push(await nbQr());
+    await p.click('.ps-profil [data-fermer]'); await p.waitForSelector('.ps-profil', { state: 'detached' });
+    await p.click('[data-licence-carte]'); await p.waitForSelector('.ps-plein img'); const seul = await p.locator('.ps-profil').count();
+    await p.keyboard.press('Escape'); await p.waitForSelector('.ps-plein', { state: 'detached' });
+    pb.push(egal([[0, 1], 0, 0, 'Carte en plein écran'], [qr, seul, await p.locator('.ps-profil').count(), await p.evaluate(() => document.activeElement.title)], 'En un coup d\'œil : le QR code paraît avec l\'image et l\'ouvre en plein écran, sans la fenêtre'), egal([], o.erreurs, 'QR code : erreurs JavaScript'));
+    await o.ctx.close();
+    d = avec(x => { x.profil_entrainement[0].licence_carte = moi + '/1.jpg'; }); o = await ouvrir(nav, 'index.html', 390, d, {}, PARIS); p = o.p; await p.waitForSelector('[data-licence-carte]'); await p.click('[data-licence-carte]');
+    pb.push(egal(['Carte illisible pour l\'instant.', 0, false], [await repondre(p, 'oui'), await p.locator('.ps-plein').count(), await p.isDisabled('[data-licence-carte]')], 'QR code, image introuvable : c\'est dit'));
+    await o.ctx.close();
+
     // Évolution 073 pas encore passée : le numéro est rangé, la carte non, et c'est dit ; la saisie reste ouverte.
     d = avec(x => { x.espacesAbsents = ['licences']; }); o = await ouvrirPps(d, 1200); p = o.p;
     await p.setInputFiles(champ, petite); await p.waitForFunction(() => document.querySelector('.ps-licence .ps-msg').textContent);
@@ -572,13 +584,13 @@ module.exports = {
     const avec = (l, f) => { const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.profil_entrainement = l ? [Object.assign({ utilisateur: d.profils[0].id }, l)] : []; if (f) f(d); return d; };
     const pps = (fin, num = 'P1234567') => ({ licence_type: 'pps', licence_numero: num, licence_fin: fin });
     const releve = p => p.evaluate(() => { const l = document.querySelector('.ac-jour-ligne:has([data-licence-refaite])'), a = document.querySelector('.ac-licence');
-      return [l ? l.innerText : null, a && a.getClientRects().length ? a.textContent : null]; }).then(r => r.map(x => (x == null ? x : t(x))));
+      return [l ? l.innerText : null, a && a.getClientRects().length ? a.querySelector('.ac-titre').textContent : null]; }).then(r => r.map(x => (x == null ? x : t(x))));
     const page = async (d, w = 1200, quand = PARIS) => { const o = await ouvrir(nav, 'index.html', w, d, {}, quand); await o.p.waitForSelector('.ac-aujourdhui'); await o.p.waitForTimeout(250); return o; };
     // L'alerte, le 20 oct. 2026 : à 31 jours rien, à 30 jours elle paraît ; la première course confirmée après la fin est nommée (Trail du Lac, 15 nov.).
     for (const [l, attendu, quoi] of [
-      [null, [null, null], 'rien de saisi : ni alerte ni lien'],
-      [{ licence_type: 'aucun' }, [null, null], '« Aucun » : ni alerte ni lien'],
-      [pps(null), [null, 'Mon PPS'], 'PPS sans date : le lien, pas d\'alerte'],
+      [null, [null, null], 'rien de saisi : ni alerte ni carte'],
+      [{ licence_type: 'aucun' }, [null, null], '« Aucun » : ni alerte ni carte'],
+      [pps(null), [null, 'Mon PPS'], 'PPS sans date : la carte, pas d\'alerte'],
       [pps('2026-11-20'), [null, 'Mon PPS'], 'fin dans 31 jours : pas d\'alerte'],
       [pps('2026-11-19'), ['Renouveler ton PPS expire le 19 nov. 2026 · avant Corrida de Noël', 'Mon PPS'], 'fin dans 30 jours : l\'alerte, avec la première course après la fin'],
       [pps('2026-10-30'), ['Renouveler ton PPS expire le 30 oct. 2026 · avant Trail du Lac', 'Mon PPS'], 'fin dans 10 jours : avant Trail du Lac'],
@@ -589,11 +601,35 @@ module.exports = {
       pb.push(egal(attendu, await releve(o.p), quoi), egal([], o.erreurs, quoi + ' : erreurs JavaScript'));
       await o.ctx.close();
     }
-    // Téléphone : le lien reste, sans « Ajouter des modules » ; la page ne déborde pas ; le lien n'est pas sous la barre d'ajout.
+    // L'anneau : le temps qui reste, en mois (un an : plein), puis en jours dans le dernier mois, en Alerte ; numéro et validité dessous.
+    const anneau = p => p.evaluate(() => { const q = s => document.querySelector('.ac-licence ' + s), arc = q('.nu-anneau-rempli'), tour = 2 * Math.PI * 42;
+      return [q('.nu-anneau-v').textContent, q('.nu-anneau').getAttribute('aria-label'), arc ? Math.round(parseFloat(arc.getAttribute('stroke-dasharray')) / tour * 100) : 0, q('.ac-licence-n').textContent, q('.ac-licence-v').textContent,
+        document.querySelector('.ac-licence').matches('.is-alerte'), document.querySelectorAll('[data-licence-carte]').length]; }).then(r => r.map(x => (typeof x === 'string' ? t(x) : x)));
+    const ROUGE = 'rgb(239, 107, 107)';
+    for (const [l, attendu, quoi] of [
+      [pps('2027-09-30'), ['11mois', 'Encore 11 mois', 95, 'P1234567', 'Valable jusqu\'au 30 sept. 2027', false, 0], 'onze mois'],
+      [pps('2028-01-10'), ['14mois', 'Encore 14 mois', 100, 'P1234567', 'Valable jusqu\'au 10 janv. 2028', false, 0], 'plus d\'un an : anneau plein'],
+      [pps('2026-11-20'), ['1mois', 'Encore 1 mois', 8, 'P1234567', 'Valable jusqu\'au 20 nov. 2026', false, 0], '31 jours : un mois'],
+      [pps('2026-10-30'), ['10jours', 'Encore 10 jours', 3, 'P1234567', 'Expire le 30 oct. 2026', true, 0], '10 jours : en jours, en Alerte'],
+      [pps('2026-10-21'), ['1jour', 'Encore 1 jour', 0, 'P1234567', 'Expire le 21 oct. 2026', true, 0], 'la veille'],
+      [pps('2026-09-30'), ['0jour', 'Plus valable', 0, 'P1234567', 'Expiré depuis le 30 sept. 2026', true, 0], 'expiré : anneau vide'],
+      [pps(null, null), ['—', null, 0, 'Numéro non renseigné', 'Date de validité non renseignée', false, 0], 'ni numéro ni date']]) {
+      const o = await page(avec(l));
+      pb.push(egal(attendu, await anneau(o.p), 'carte Mon PPS, ' + quoi), egal(attendu[5], await o.p.evaluate(r => getComputedStyle(document.querySelector('.ac-licence-v')).color === r, ROUGE), 'carte Mon PPS, ' + quoi + ' : validité en Alerte'), egal([], o.erreurs, 'carte Mon PPS, ' + quoi + ' : erreurs JavaScript'));
+      await o.ctx.close();
+    }
+    // La dernière carte de la rangée : à côté des autres, de même hauteur, l'anneau au-dessus dans une colonne étroite ; en ligne sur téléphone et sur toute la largeur d'une tablette.
+    for (const [w, enLigne, rang] of [[1200, false, true], [800, true, false], [390, true, false]]) {
+      const o = await page(avec(pps('2027-09-30'), x => { x.preferences[0].modules = ['En un coup d\'œil', 'Objectif', 'Calendrier', 'Nutrition', 'Palmarès', 'Profil']; Object.assign(x.profils[0], { sexe: 'homme', naissance: '1986-03-15', poids: 70, taille: 175, activite: 'peu' }); }), w);
+      pb.push(egal([true, enLigne, rang, false], await o.p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), l = r('.ac-licence'), a = r('.ac-licence .nu-anneau'), x = r('.ac-licence-l1'), c = document.querySelector('.ac-rangee').firstElementChild.getBoundingClientRect();
+        return [document.querySelector('.ac-rangee').lastElementChild.matches('.ac-licence'), a.right <= x.left, Math.abs(l.top - c.top) < 1 && Math.abs(l.height - c.height) < 1, document.documentElement.scrollWidth > innerWidth]; }), 'carte Mon PPS à ' + w + ' px : dernière de la rangée, ' + (enLigne ? 'en ligne' : 'en colonne') + ', sans débordement'));
+      await o.ctx.close();
+    }
+    // Téléphone : la carte reste, sans « Ajouter des modules » ; la page ne déborde pas ; la carte n'est pas sous la barre d'ajout.
     let d = avec(pps('2026-09-30')), o = await page(d, 390), p = o.p;
     pb.push(egal([true, false, false, true], [await p.isVisible('.ac-licence'), await p.isVisible('.ac-plus-modules'), await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
       await p.evaluate(() => { scrollTo(0, document.body.scrollHeight); return document.querySelector('.ac-licence').getBoundingClientRect().bottom <= document.querySelector('.ac-barre').getBoundingClientRect().top; })],
-      'téléphone : « Mon PPS › » visible au-dessus de la barre d\'ajout, sans débordement'));
+      'téléphone : la carte Mon PPS visible au-dessus de la barre d\'ajout, sans débordement'));
     // L'action mène au site du PPS, la course à sa page ; cocher ouvre la saisie, la case reste vide ; une nouvelle date : l'alerte disparaît.
     pb.push(egal(['https://pps.athle.fr/', '_blank', true, 1], [await p.getAttribute('.ac-regler .ac-jour-nom a[href*="pps"]', 'href'), await p.getAttribute('.ac-regler .ac-jour-nom a[href*="pps"]', 'target'),
       (await p.getAttribute('.ac-jour-ligne:has([data-licence-refaite]) .ac-jour-meta a', 'href')).includes(id(1)), await p.locator('.ac-jour-ligne:has([data-licence-refaite]) .ac-retard').count()], 'à renouveler : le site du PPS, la page de la course, « expiré » en Alerte'));
@@ -602,11 +638,11 @@ module.exports = {
     await p.fill('.ps-profil [name="valeur"]', 'P7654321'); await dateTrois(p, '.ps-profil', 'fin', '2027-10-19'); await p.click('.ps-profil [type="submit"]');
     await p.waitForSelector('.ps-profil', { state: 'detached' });
     pb.push(egal([[null, 'Mon PPS'], ['pps', 'P7654321', '2027-10-19']], [await releve(p), (c => [c.licence_type, c.licence_numero, c.licence_fin])(d.ecritures.filter(e => e.table === 'profil_entrainement').pop().corps)], 'nouvelle date rangée : plus d\'alerte'));
-    // « Mon PPS › » : en lecture d'abord (numéro, validité, « Copier le numéro »), sans quitter la page ; le crayon ouvre la question, « ‹ » revient.
+    // La carte Mon PPS : en lecture d'abord (numéro, validité, « Copier le numéro »), sans quitter la page ; le crayon ouvre la question, « ‹ » revient.
     const carte = () => p.evaluate(() => { const q = s => { const e = document.querySelector('.ps-profil ' + s); return e ? e.textContent : null; };
       return [q('.fc-libelle'), q('.ps-licence-n'), q('.ps-licence-v'), q('[data-copier]'), document.querySelectorAll('.ps-profil input:not([type="file"])').length, [...document.querySelectorAll('.ps-profil .pc-barre .mrt-rond')].map(b => b.title).join(' ')]; }).then(r => r.map(x => (typeof x === 'string' ? t(x) : x)));
     await p.click('.ac-licence'); await p.waitForSelector('.ps-licence');
-    pb.push(egal([['Mon PPS', 'P7654321', 'Valable jusqu\'au 19 oct. 2027', 'Copier le numéro', 0, 'Modifier Fermer'], true], [await carte(), /index\.html/.test(p.url())], '« Mon PPS › » : le numéro en lecture, le crayon à gauche de la croix'));
+    pb.push(egal([['Mon PPS', 'P7654321', 'Valable jusqu\'au 19 oct. 2027', 'Copier le numéro', 0, 'Modifier Fermer'], true], [await carte(), /index\.html/.test(p.url())], 'carte Mon PPS touchée : le numéro en lecture, le crayon à gauche de la croix'));
     await p.evaluate(() => { window.copie = null; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async x => { window.copie = x; } } }); });
     await p.click('[data-copier]'); await p.waitForFunction(() => document.querySelector('[data-copier]').textContent === 'Numéro copié');
     pb.push(egal('P7654321', await p.evaluate(() => window.copie), '« Copier le numéro » : dans le presse-papiers'));
@@ -617,7 +653,7 @@ module.exports = {
     await p.click('.ps-profil [data-q="licence"]'); await p.waitForSelector('.ps-profil [name="fin_j"]'); await dateTrois(p, '.ps-profil', 'fin', '2026-10-25'); await p.click('.ps-profil [type="submit"]'); await p.waitForSelector('.ps-licence');
     pb.push(egal(['Expire le 25 oct. 2026', 1], [(await carte())[2], await p.locator('.ps-licence-v.is-alerte').count()], 'crayon, « ‹ », puis une date proche : retour à la lecture, « Expire le… » en Alerte'));
     await p.click('.ps-profil [data-q="licence"]'); await p.click('.ps-profil [data-licence="aucun"]'); await p.waitForSelector('.ps-profil', { state: 'detached' });
-    pb.push(egal([null, null], await releve(p), '« Aucun » : la fenêtre se ferme, plus de lien ni d\'alerte'), egal([], o.erreurs, 'Mon PPS : erreurs JavaScript'));
+    pb.push(egal([null, null], await releve(p), '« Aucun » : la fenêtre se ferme, plus de carte ni d\'alerte'), egal([], o.erreurs, 'Mon PPS : erreurs JavaScript'));
     await o.ctx.close();
     // Évolution 072 pas encore passée : le numéro est rangé sans la date, et c'est dit.
     d = avec({ licence_type: 'pps', licence_numero: null }, x => { x.colonnesAbsentes = ['licence_fin']; }); o = await page(d); p = o.p;
@@ -628,7 +664,7 @@ module.exports = {
     await p.click('.mrt-dialogue [data-r="oui"]'); await p.waitForFunction(() => document.querySelector('.ps-licence-n') && document.querySelector('.ps-licence-n').textContent === 'P1234567');
     pb.push(egal('Date de validité non renseignée', (await carte())[2], 'base sans l\'évolution 072 : le numéro seul'));
     await o.ctx.close();
-    // Espace d'un autre : ni alerte ni lien, même si sa licence (ou la sienne) est à renouveler.
+    // Espace d'un autre : ni alerte ni carte, même si sa licence (ou la sienne) est à renouveler.
     const autre = '00000000-0000-0000-0000-00000000000b';
     d = avec(pps('2026-09-30'), x => { x.courses.forEach(c => { c.utilisateur = autre; }); x.rpc = { partages_avec_moi: [{ id: autre, prenom: 'Autre', nom: 'Essai' }] };
       x.preferences.push({ utilisateur: autre, theme: 'bleu-orange', course_cap: null, modules: null, palmares_groupe: false }); });
