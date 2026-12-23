@@ -1,6 +1,6 @@
 # Design
 
-Version 1.3 · 23 décembre 2026 · [Retour au sommaire](README.md) · Glossaire : « Pourquoi cette course » retiré, la description suffit (§ 12).
+Version 1.4 · 23 décembre 2026 · [Retour au sommaire](README.md) · Glossaire : « Pourquoi cette course » retiré, la description suffit (§ 12).
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -291,7 +291,7 @@ Mêmes couleurs dans tous les thèmes (tons moyens, contraste ≥ 3:1 sur blanc 
 | Réglage discret | `mrt-choix` | Un choix en texte (durée de l'Année : 3, 6, 12 mois) |
 | En-tête triable | `mrt-tri` | Trier une colonne (Palmarès, tableau des Courses) |
 | Tuile de choix | `ps-choix`, `ps-ligne-q` | Une question, une ligne par réponse (Mon profil, parcours de Mon plan) |
-| Carte, case, point | `ob-carte`, `cal-carte`, `ps-sem`, `mg-pt`, `ac-course` (carte Prochaine course d'En un coup d'œil), `mrt-profil` (profil de la saison de l'en-tête, vers Ma saison), `mt-tuile` (tuile météo de cette carte, lien vers meteoblue), `lp-ligne` (point clé ou ravitaillement d'un parcours : montre son tronçon sur la carte et le profil, au survol comme au toucher), `lg-art-ouvrir` et `lg-eq-l` (ligne d'un article du matos, d'un équipement : ouvre sa petite feuille) | Tout le bloc s'ouvre d'un toucher |
+| Carte, case, point | `ob-carte`, `cal-carte`, `ps-sem`, `mg-pt`, `ac-course` (carte Prochaine course d'En un coup d'œil), `mrt-profil` (profil de la saison de l'en-tête, vers Ma saison), `mt-tuile` (tuile météo de cette carte, lien vers meteoblue), `lp-ligne` (point clé ou ravitaillement d'un parcours : montre son tronçon sur la carte et le profil, au survol comme au toucher), `lg-art-ouvrir` et `lg-eq-l` (ligne d'un article du matos, d'un équipement : ouvre sa petite feuille), `ps-carte` (carte de licence ou de PPS en image, et sa vignette : l'ouvre en plein écran, sur fond blanc) | Tout le bloc s'ouvre d'un toucher |
 | Case à cocher | `mrt-coche` | « Faite » d'une séance, « Au menu » |
 | Confirmation | `mrtConfirmer` | Encadré sur le voile : question, « Annuler » (ou « Continuer la saisie »), l'action (en Alerte pour Supprimer, Fermer sans enregistrer) |
 
@@ -348,7 +348,7 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Type d'une séance d'un autre sport | **Le nom du sport dans Strava**, tel quel, et ses groupes (Sports sur roues, Sports de raquette…) : « Sortie VTT », « Entraînement », « HIIT » ([Connexion Strava](module-strava-specification.md), § 4 bis) ; seule exception, « Entraînement aux poids » s'appelle Renforcement. « Sortie » et « Entraînement » ne valent ici que dans ces noms | Musculation, noms traduits ou inventés |
 | Inscription à une course | **Inscription** (bloc, ligne des cartes) ; **Ouverture des inscriptions** (Calendrier, toutes vues) ; **Dossard** pour le numéro seul | Dossard comme libellé d'un bloc |
 | Ce qui décrit le coureur (mesures, niveau, semaine, santé) | **Mon profil** (page, onglet, feuille commune ; sections **Moi**, **Mon niveau**, **Ma semaine**, **Santé** ; la page ajoute **Strava** en tête et **Mon matériel** en dernier) | Mes mesures, Mon profil de coureur, profil d'entraînement |
-| Ce qui permet de prendre un dossard | **Licence ou PPS** (section, question) ; **Mon PPS**, **Ma licence** (lien et fenêtre d'En un coup d'œil) ; **Valable jusqu'au** ; **Renouveler** | Pass, certificat, date d'expiration |
+| Ce qui permet de prendre un dossard | **Licence ou PPS** (section, question) ; **Mon PPS**, **Ma licence** (lien et fenêtre d'En un coup d'œil) ; **Valable jusqu'au** ; **Renouveler** ; **Carte** (l'image : **Ajouter ma carte**, **Remplacer**, **Supprimer la carte**) | Pass, certificat, date d'expiration |
 | Menu des actions rares de la section Strava (Importer un export, Déconnecter) | bouton Menu **Plus** | Options, Autres actions, Connexions (ancien nom de la section) |
 | Ma nutrition (menu et titre ; clé « Nutrition ») | **Ma nutrition** | Nutrition seul dans le menu |
 | Page des statistiques | **Mes stats** (menu, titre ; clé « Stats ») ; **activité** seulement pour ce qu'on importe (feuille « Importer mes activités ») : une fois importée, c'est une séance | Mes statistiques, Stats seul |
