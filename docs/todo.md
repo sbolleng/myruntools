@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.8 · 23 décembre 2026 · [Retour au sommaire](README.md) · Mes stats refaite (n° 43) : essai réel réussi, clos ; carte en image (n° 42) à essayer avec la vraie carte.
+Version 3.10 · 23 décembre 2026 · [Retour au sommaire](README.md) · points de vigilance : l'adresse de l'API de Strava changera début 2027.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 44). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -14,13 +14,12 @@ Dans l'ordre :
 2. n° 2 · Parcours d'une course (points clés, ravitaillements, pente, arrêts et barrières, météo, à prévoir) : construit, évolution 071 collée ; essayer sur une vraie course · **À toi**
 3. n° 39 · Mon plan : construction des séances et Me maintenir en forme : construit, collé ; essais réels en cours · **À toi**
 4. n° 37 · Strava, tous les sports : construit, MET en place ; évolutions 066 à 068 collées ; « Synchroniser » (rattrapage) et essayer en réel · **À toi**
-5. n° 42 · Licence ou PPS : validité, alerte, « Mon PPS » et carte en image construits, évolution 073 collée ; essayer avec la vraie carte · **À toi**
-6. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
-7. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
-8. n° 33 · vidéo de présentation · **À toi** (décider)
-9. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; relancé le 22 déc. : [inventaire n° 2](audit/inventaire-2.md), 46 constats tranchés, dix lots validés ; lots 1 (Mon plan dit vrai), 2 (récupération, une seule consigne), 3 (haut de page et accueil), 4 (Mon calendrier), 5 (Ma saison et Mon palmarès), 6 (fenêtre d'une séance), 7 (page d'une course), 8 (premiers pas), 9 (finitions) et 10 (Mes stats) en ligne : audit terminé, l'inventaire à garder · **À moi** (retirer la ligne après les essais)
-10. n° 12 · Logistique : à travailler et à tester · **À toi**
-11. n° 1 · Mon plan : ajouter le renforcement · **À moi**
+5. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
+6. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
+7. n° 33 · vidéo de présentation · **À toi** (décider)
+8. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; relancé le 22 déc. : [inventaire n° 2](audit/inventaire-2.md), 46 constats tranchés, dix lots validés ; lots 1 (Mon plan dit vrai), 2 (récupération, une seule consigne), 3 (haut de page et accueil), 4 (Mon calendrier), 5 (Ma saison et Mon palmarès), 6 (fenêtre d'une séance), 7 (page d'une course), 8 (premiers pas), 9 (finitions) et 10 (Mes stats) en ligne : audit terminé, l'inventaire à garder · **À moi** (retirer la ligne après les essais)
+9. n° 12 · Logistique : à travailler et à tester · **À toi**
+10. n° 1 · Mon plan : ajouter le renforcement · **À moi**
 
 ## Chantiers, par module
 
@@ -124,9 +123,6 @@ Dans l'ordre :
 
 - [ ] **n° 32 · Menu et En un coup d'œil**
   - **Revoir le tuto et le pas à pas de la première arrivée** : tu as l'idée, à me la donner · **À toi** (lien avec le n° 23).
-- [ ] **n° 42 · Licence ou PPS** · **À toi** · [Mon profil](module-profil-specification.md), § 1, 2.1 et 3
-  - Lot 1 construit (23 déc.) : date de validité, « Renouveler ton PPS » dans À régler, carte « Mon PPS » dans En un coup d'œil (anneau du temps qui reste), validité dans l'Inscription d'une course. Évolution 072 collée (23 déc.) ; reste à essayer.
-  - Lot 2 construit (23 déc.) : la carte en image, sous le numéro, en plein écran d'un toucher. Évolution 073 collée (23 déc.) ; reste à ajouter la vraie carte et faire lire son QR code en plein écran par un autre téléphone.
 - [ ] **n° 23 · Pas à pas ludique** à la place de « Premiers pas » et « Découvrir » : les courses, la saison, le plan, le calendrier, puis « plus loin » (Ma nutrition, Mon palmarès, Mes stats), une étape à la fois, cochée par le geste réel ; plan de page d'abord · **À moi**.
 
 ### Guide
@@ -169,6 +165,7 @@ Les risques connus et acceptés, en clair : ce qui pourrait mal tourner, et ce q
 - **Garder les séances reçues de Strava** (12 déc. 2026) : les règles de Strava limitent leur conservation à 7 jours ; on les garde, comme d'autres applications d'entraînement. Même conséquence possible : accès coupé, données reçues effacées (Connexion Strava, § 7).
 - **Données de santé envoyées à l'IA** (18 déc. 2026) : douleurs, blessure, fréquence cardiaque et effort perçu partent chez Anthropic (aux États-Unis) pour rédiger les analyses et les séances. Pour la loi européenne sur les données personnelles (RGPD), ce sont des données sensibles. Avec les deux comptes pilotes, c'est gérable ; avant d'ouvrir le site à d'autres : leur accord explicite, une politique de confidentialité à jour, et les droits RGPD (n° 6).
 - **Strava limité à 10 coureurs** (18 déc. 2026) : l'application créée chez Strava n'accepte que 10 coureurs connectés. Au-delà, Strava doit l'examiner, et il regardera justement l'usage de l'IA et la conservation des séances (les deux points ci-dessus) : à préparer avant d'ouvrir à plus de monde.
+- **Adresse de l'API de Strava** (23 déc. 2026) : Strava la changera début 2027, à une date qu'il doit encore confirmer par e-mail : `https://v3.api.strava.com` au lieu de `https://www.strava.com/api/v3`. L'adresse annoncée en juin (`https://api-v3.strava.com`, au 4 janvier 2027) est abandonnée : ne pas l'utiliser. D'ici là, garder l'adresse actuelle. Le jour où l'ancienne sera coupée, sans ce changement, les séances n'arriveraient plus de Strava. À l'annonce : me transmettre l'e-mail ; changer la ligne `API` de `strava-synchro`, vérifier si les adresses de connexion (`https://www.strava.com/oauth/…`, dans `strava-synchro`, `strava-connexion` et `composants/strava.js`) changent aussi, puis recoller les fonctions.
 - **Dépôt public** (18 déc. 2026) : tout le code est visible de tous. Le risque est humain : publier par mégarde une donnée personnelle ou un secret (dans une capture, un fichier d'import, un journal). Les règles sont dans CLAUDE.md : aucune donnée personnelle, aucun secret, scripts d'import jamais versionnés.
 - **Mise en pause de la base** (18 déc. 2026) : avec l'offre gratuite de Supabase, une base peu utilisée pendant 7 jours est mise en pause (Supabase prévient par e-mail une semaine avant) ; le site ne marche plus jusqu'à ce qu'on la relance à la main dans le tableau de bord, et au-delà de 90 jours elle ne se relance plus. Aucune sauvegarde automatique non plus. Tant que les pilotes ouvrent le site chaque semaine, le risque est faible. Parade gratuite possible mais non officielle : une petite tâche planifiée qui interroge la base tous les 3 jours. Vraie solution : l'abonnement payant (Pro), jamais mis en pause et sauvegardé chaque jour. En attendant, « Exporter mes données » (Mon profil) sert de sauvegarde personnelle.
 - **Modèles d'IA retirés** (18 déc. 2026) : le site demande à l'IA un modèle précis (Sonnet pour les séances, la stratégie et les analyses ; Haiku, plus rapide, pour lire une page de course). Anthropic retire régulièrement ses anciens modèles et prévient au moins 60 jours avant, par e-mail et sur sa page des retraits (platform.claude.com, « Model deprecations »). Le jour du retrait, toutes les fonctions IA tomberaient en panne d'un coup. À l'annonce : me demander de mettre le modèle à jour dans le code, puis recoller les fonctions (ou, en urgence, changer les secrets `MODELE` et `MODELE_LECTURE` dans Supabase, sans toucher au code).
