@@ -199,7 +199,6 @@ module.exports = {
     await ctx.close();
     const anonyme = await nav.newContext({ viewport: { width: 1200, height: 900 } });
     await anonyme.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ body: LIB, contentType: 'application/javascript' }));
-    await anonyme.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ body: '', contentType: 'text/css' }));
     p = await anonyme.newPage();
     await p.goto(RACINE + 'connexion.html'); await p.waitForSelector('#email');
     pb.push(egal(COMMUN, await champs(p), 'connexion : le champ commun'));
