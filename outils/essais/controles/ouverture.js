@@ -135,6 +135,9 @@ module.exports = {
         db.depart = []; await ouvrir('profil.html');
         for (let k = 0; k < 60 && !['activites', 'connexions_strava'].every(t => db.depart.some(x => x[0] === t)); k++) await pause(100); // toutes ses lectures sont parties
         await pause(100); await p.clock.runFor(1500);
+        // La synchronisation discrète de Strava (1,5 s après l'ouverture, une fois par heure) reprend l'état que la page a lu.
+        await p.waitForFunction(() => localStorage.getItem('mrt-strava-vu')); await pause(200);
+        dire(1, db.depart.filter(x => x[0] === 'connexions_strava').length, 'première ouverture : l\'état de Strava n\'est lu qu\'une fois');
         await p.evaluate(() => sessionStorage.clear());
         db.latence = 500; db.depart = []; await p.goto(SITE + 'profil.html'); await affichee();
         // À partir de la première lecture des courses : la page d'avant a pu finir les siennes après le départ. Deux vagues seraient à 0,5 s l'une de l'autre.

@@ -1,6 +1,6 @@
 # Connexion Strava · spécification fonctionnelle
 
-Version 0.13 · 23 décembre 2026 · [Retour au sommaire](README.md) · Mes stats : dernière synchronisation en bas de page, plus d'« Importer » une fois Strava connecté (§ 2).
+Version 0.14 · 23 décembre 2026 · [Retour au sommaire](README.md) · À l'ouverture, l'état de la connexion n'est lu qu'une fois (§ 4).
 
 ## 1. Rôle
 
@@ -53,7 +53,7 @@ Refus ou annulation sur Strava : « Connexion à Strava annulée. » ; permissio
 
 ## 4. Synchronisation
 
-**Quand** : à l'ouverture d'une page du site, au plus une fois par heure, sans rien afficher (une panne reste silencieuse) ; et par « Synchroniser », qui affiche le bilan (6).
+**Quand** : à l'ouverture d'une page du site, au plus une fois par heure, sans rien afficher (une panne reste silencieuse), en reprenant l'état de la connexion si la page l'a déjà lu (Mon profil, Mes stats, En un coup d'œil) ; et par « Synchroniser », qui affiche le bilan (6).
 
 **Fenêtre** : les activités commencées depuis la dernière synchronisation, moins deux jours (une activité envoyée en retard par la montre) ; la première fois, depuis le dernier import de l'export, sinon les 30 derniers jours. Au plus 200 activités par synchronisation ; au-delà, la suite vient à la synchronisation suivante.
 
@@ -186,6 +186,7 @@ Réponse fictive de `strava-synchro` : six activités, une course de 10,2 km le 
 | « Synchroniser » une deuxième fois, même réponse | « Rien de nouveau. » ; aucune ligne ajoutée |
 | Activité déjà importée par l'export (même identifiant) | Ignorée comme doublon |
 | Ouverture d'une page, synchronisée il y a moins d'une heure | Aucun appel |
+| Ouverture de Mon profil, première de l'heure | L'état de la connexion lu une seule fois |
 | Ouverture d'une page, synchronisée il y a trois heures | Une synchronisation, sans rien afficher |
 | Réponse « accès retiré » | « Connexion expirée : reconnecte Strava. » |
 | Réponse en panne | « Synchronisation impossible pour l'instant. » ; rien n'est enregistré |
