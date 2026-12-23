@@ -1030,14 +1030,15 @@ module.exports = {
       await ctx.close();
     }
     pb.push(egal(pages.map(f => [f, [1, RACINE + 'mentions-legales.html#beta avis ' + RACINE + 'mentions-legales.html ' + RACINE + 'confidentialite.html']]), vus, 'pied de page « Version bêta · Donner mon avis · Mentions légales · Confidentialité » sur chaque page'));
-    // Version bêta (§ 11 quater) : la ligne des deux pages publiques mène à la rubrique ; « Donner mon avis » prépare l'e-mail, l'adresse absente avant le toucher ; pied sur deux lignes au téléphone.
+    // Version bêta (§ 11 quater) : le lien du pied mène à la rubrique ; « Donner mon avis » prépare l'e-mail, l'adresse absente avant le toucher ; pied sur deux lignes au téléphone.
     ({ p, ctx } = await contexte(false, 390));
     for (const page of ['connexion.html', 'creer-compte.html']) {
       await p.goto(RACINE + page); await p.waitForSelector('.mrt-pied');
-      pb.push(egal(['Version bêta · En savoir plus', 'mentions-legales.html#beta', true], await p.evaluate(() => { const l = document.querySelectorAll('.mrt-pied-l');
-        return [document.querySelector('.beta').textContent, document.querySelector('.beta a').getAttribute('href'), l[1].getBoundingClientRect().top >= l[0].getBoundingClientRect().bottom]; }), page + ' : ligne « Version bêta », pied sur deux lignes'));
+      // Audit n° 2, lot 8 : ce que le site fait, en une phrase ; un second bouton vers l'autre page ; « Version bêta » dans le pied seulement.
+      pb.push(egal(['Ajoute ta course : MyRunTools construit ton plan semaine par semaine et calcule tes besoins en nutrition.', 1, page === 'connexion.html' ? 'mrt-btn inscription Créer un compte' : null, true], await p.evaluate(() => { const l = document.querySelectorAll('.mrt-pied-l'), i = document.querySelector('a.mrt-btn[href^="creer-compte"]');
+        return [document.querySelector('.accroche').textContent, document.body.innerText.split('Version bêta').length - 1, i && [...i.classList].sort().reverse().filter(c => c !== 'is-principal').join(' ') + ' ' + i.textContent.trim(), l[1].getBoundingClientRect().top >= l[0].getBoundingClientRect().bottom]; }), page + ' : accroche, « Créer un compte » en bouton, « Version bêta » dans le pied seulement, sur deux lignes'));
     }
-    await p.click('.beta a'); await p.waitForSelector('#beta');
+    await p.click('.mrt-pied a[href$="#beta"]'); await p.waitForSelector('#beta');
     const avis = await p.evaluate(() => { const a = document.querySelector('.mrt-pied [data-avis]'), avant = a.getAttribute('href'); addEventListener('click', e => e.preventDefault()); a.click(); return [avant, decodeURIComponent(a.href)]; });
     pb.push(egal(['#', true, true, true], [avis[0], avis[1].startsWith('mailto:contact@myruntools.fr?subject=Mon avis sur MyRunTools'), avis[1].includes('Page : mentions-legales.html'), avis[1].includes('Version du site : ')], 'Donner mon avis : e-mail préparé, page et version notées'));
     await ctx.close();
@@ -1131,7 +1132,9 @@ module.exports = {
       }
       if (w === 375) {
         // Un déroulé ouvert (tableau de la Préparatoire conseillée) : rien ne dépasse non plus.
-        await p.locator('.gd-partie details.mrt-deroule > summary').nth(1).click();
+        const d2 = p.locator('.gd-partie details.mrt-deroule').nth(1);
+        await p.evaluate(() => { document.querySelectorAll('.gd-partie details.mrt-deroule')[1].closest('.gd-pli').open = true; });
+        await d2.locator('> summary').click();
         await p.clock.runFor(600);
         pb.push(egal([true, false], await p.evaluate(() => [document.querySelectorAll('.gd-partie details.mrt-deroule')[1].open, document.documentElement.scrollWidth > innerWidth]),
           'guide (375 px) : déroulé ouvert, sans débordement'));

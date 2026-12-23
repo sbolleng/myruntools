@@ -56,7 +56,7 @@ module.exports = {
     // sur la première question qui manque, puis les suivantes (audit, lot 3 : plus de formulaire propre à Nutrition).
     let d = copie({});
     let { p, ctx, erreurs } = await ouvrir(nav, 'nutrition.html', 390, d);
-    pb.push(egal('Il manque ta date de naissance, ton poids, ta taille et ton activité hors sport.', await txt(p, '.nu-profil-manque p'), 'profil incomplet : ce qui manque, en une phrase'),
+    pb.push(egal('Pour calculer ton besoin, il manque ta date de naissance, ton poids, ta taille et ton activité hors sport.', await txt(p, '.mrt-vide p'), 'profil incomplet : ce qui manque, en une phrase'),
       egal(0, await p.locator('.nu-besoin').count(), 'profil incomplet : pas de besoin calculé'));
     await p.click('[data-act="completer"]'); await p.waitForSelector('.ps-profil .ps-valeur');
     pb.push(egal('Date de naissance · 1 sur 4', await txt(p, '#ps-titre'), 'Compléter mon profil : la feuille de Mon profil, sur la première question qui manque'));
@@ -71,10 +71,10 @@ module.exports = {
     await p.click('.ps-profil [data-val="peu"]');
     await p.waitForSelector('.nu-besoin');
     pb.push(egal([['PATCH', 'profils', { naissance: '1986-03-15' }], ['PATCH', 'profils', { poids: 70 }], ['PATCH', 'profils', { taille: 175 }], ['PATCH', 'profils', { activite: 'peu' }]], d.ecritures.map(e => [e.methode, e.table, e.corps]), 'enregistrement : une question après l\'autre, refus non écrits'),
-      egal([0, 0], [await p.locator('.nu-profil-manque').count(), await p.locator('.ps-profil').count()], 'profil complet : la feuille se ferme, la phrase disparaît'),
+      egal([0, 0], [await p.locator('.mrt-vide').count(), await p.locator('.ps-profil').count()], 'profil complet : la feuille se ferme, la phrase disparaît'),
       egal('2 117 kcal', await txt(p, '.nu-kcal'), 'profil A : besoin du jour'),
       egal('Jour d\'entraînement', await txt(p, '.nu-phase'), 'hors saison : Entraînement (la phase du plan n\'est pas affichée)'),
-      egal(['Besoin 2 117 kcal', 'Besoin 98–140 g', 'Besoin 265–318 g', 'Besoin 59–82 g'], await p.locator('.nu-jauge-besoin').allTextContents().then(l => l.map(x => x.replace(/\s+/g, ' ').trim())), 'besoin du jour sous chaque jauge'),
+      egal(['Besoin 98–140 g', 'Besoin 265–318 g', 'Besoin 59–82 g'], await p.locator('.nu-jauge-besoin').allTextContents().then(l => l.map(x => x.replace(/\s+/g, ' ').trim())), 'besoin du jour sous chaque jauge, sauf les calories : il est au-dessus, en grand'),
       egal(false, await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), 'téléphone : pas de débordement horizontal'),
       egal([], erreurs, 'erreurs JavaScript'));
     await ctx.close();
@@ -82,7 +82,7 @@ module.exports = {
     // Sexe non précisé : la phrase demande le sexe ; la feuille, une seule question.
     d = copie({ ...COMPLET, sexe: 'non_precise' });
     ({ p, ctx } = await ouvrir(nav, 'nutrition.html', 1200, d));
-    pb.push(egal('Il manque ton sexe.', await txt(p, '.nu-profil-manque p'), 'sexe non précisé : la phrase demande le sexe'));
+    pb.push(egal('Pour calculer ton besoin, il manque ton sexe.', await txt(p, '.mrt-vide p'), 'sexe non précisé : la phrase demande le sexe'));
     await p.click('[data-act="completer"]'); await p.click('.ps-profil [data-val="femme"]');
     await p.waitForSelector('.nu-besoin');
     pb.push(egal([['PATCH', 'profils', { sexe: 'femme' }]], d.ecritures.map(e => [e.methode, e.table, e.corps]), 'sexe enregistré'));
@@ -91,7 +91,7 @@ module.exports = {
     // Profil complet : pas d'encart ; « Calculé pour … » ouvre la feuille Mon profil (composants/profil.js), mesures en tête.
     d = copie(COMPLET);
     ({ p, ctx } = await ouvrir(nav, 'nutrition.html', 1200, d));
-    pb.push(egal(0, await p.locator('.nu-profil-manque').count(), 'profil complet : pas de phrase « Il manque »'), egal('2 117 kcal', await txt(p, '.nu-kcal'), 'profil complet : besoin du jour'));
+    pb.push(egal(0, await p.locator('.mrt-vide').count(), 'profil complet : pas de page vide'), egal('2 117 kcal', await txt(p, '.nu-kcal'), 'profil complet : besoin du jour'));
     const lignesMoi = () => p.evaluate(() => [...document.querySelectorAll('.ps-profil #moi .ps-ligne-q')].map(b => b.children[0].textContent + ' | ' + b.children[1].textContent));
     await p.click('.nu-profil-l'); await p.waitForSelector('.ps-profil .ps-ligne-q');
     pb.push(egal(['Mon profil', ['Prénom | Essai', 'Nom | Fictif', 'Sexe | Homme', 'Date de naissance | 15 mars 1986', 'Poids | 70 kg', 'Taille | 175 cm', 'Activité hors sport | Peu actif', 'Pointure | —']], [await txt(p, '.ps-profil .fc-libelle'), await lignesMoi()], 'feuille Mon profil : les mesures du calcul, en tête'));
@@ -138,7 +138,7 @@ module.exports = {
     const autre = '00000000-0000-0000-0000-00000000000b';
     d = copie(COMPLET); d.rpc = { partages_avec_moi: [{ id: autre, prenom: 'Autre', nom: 'Essai' }] };
     ({ p, ctx } = await ouvrir(nav, 'nutrition.html', 1200, d, { 'mrt-vue': autre }));
-    pb.push(egal([0, 0, 'Les données de nutrition ne sont pas partagées.'], [await p.locator('.nu-besoin').count(), await p.locator('.nu-profil-manque').count(), await txt(p, '#nutrition')], 'site partagé : rien de nutrition'));
+    pb.push(egal([0, 0, 'Les données de nutrition ne sont pas partagées.'], [await p.locator('.nu-besoin').count(), await p.locator('.mrt-vide').count(), await txt(p, '#nutrition')], 'site partagé : rien de nutrition'));
     await ctx.close();
     return pb;
   },
@@ -185,7 +185,7 @@ module.exports = {
       { id: ID(4), utilisateur: U, date: '2026-10-20', repas: 'midi', aliment: ID(2), nom: 'Riz cuit', quantite: 2, kcal: 260, proteines: 5.4, glucides: 56, lipides: 0.6 },
       { id: ID(5), utilisateur: U, date: '2026-10-20', repas: 'petit_dej', aliment: ID(1), nom: 'Banane', quantite: 1, kcal: 90, proteines: 1, glucides: 20, lipides: 0.3 }];
     const base = (extra = {}) => { const d = JSON.parse(JSON.stringify(db)); Object.assign(d.profils[0], COMPLET); Object.assign(d.courses.find(c => c.course === 'Trail du Lac'), { prepa_semaines: 12, role: 'objectif' }); d.aliments = ALIMENTS(); d.repas_lignes = LIGNES(); d.ecritures = []; return Object.assign(d, extra); };
-    const jauges = p => p.evaluate(() => [...document.querySelectorAll('.nu-jauge')].map(j => [j.dataset.jauge, j.dataset.etat, j.querySelector('.nu-anneau-v').textContent, j.querySelector('.nu-jauge-reste').textContent, j.querySelector('.nu-jauge-besoin').textContent].join(' | ').replace(/\s+/g, ' ')));
+    const jauges = p => p.evaluate(() => [...document.querySelectorAll('.nu-jauge')].map(j => [j.dataset.jauge, j.dataset.etat, j.querySelector('.nu-anneau-v').textContent, j.querySelector('.nu-jauge-reste').textContent, (j.querySelector('.nu-jauge-besoin') || {}).textContent].filter(x => x != null).join(' | ').replace(/\s+/g, ' ')));
     const groupes = p => p.evaluate(() => [...document.querySelectorAll('.nu-repas')].filter(r => r.querySelector('li')).map(r => r.querySelector('.nu-repas-t').textContent.replace(/\s+/g, ' ').trim().replace(/^(Petit-déj|Midi|Encas|Soir)/, '$1 ')).map(x => x.replace(/\s+/g, ' ')));
     // Feuilles « Repas » et « Activité » : ouvertes par les cases (ou le « + » d'un repas), fermées par la croix.
     const ouvrirRepas = async (p, repas) => { await p.click(repas ? '.nu-journal [data-act="ajout-repas"][data-repas="' + repas + '"]' : '.nu-tuile[data-act="ajout-repas"]'); await p.waitForSelector('.nu-feuille .nu-sources'); };
@@ -204,7 +204,7 @@ module.exports = {
     let { p, ctx, erreurs } = await ouvrirN(d);
     pb.push(egal(['Calculé pour H · 70 kg · 175 cm · peu actif', 'Jour d\'entraînement', '2 117 kcal'], [norm(await p.locator('.nu-profil-l').textContent()), norm(await p.locator('.nu-phase').textContent()), await kcal(p)], 'carte du besoin : profil en lecture, phase de Nutrition, besoin'),
       egal(['mar. 20 oct.', true, 0], [norm(await p.locator('.nu-jour-t').textContent()), await p.locator('[data-act="lendemain"]').isDisabled(), await p.locator('[data-act="aujourdhui"]').count()], 'sélecteur : le jour, pas de jour suivant, pas de rond « » »'),
-      egal(['kcal | sous | 350 | Reste 1 767 kcal | Besoin 2 117 kcal', 'p | sous | 6 g | Reste 92 g | Besoin 98–140 g', 'g | sous | 76 g | Reste 189 g | Besoin 265–318 g', 'l | sous | 1 g | Reste 58 g | Besoin 59–82 g'], await jauges(p), 'anneaux : nom, valeur, reste, besoin'),
+      egal(['kcal | sous | 350 | Reste 1 767 kcal', 'p | sous | 6 g | Reste 92 g | Besoin 98–140 g', 'g | sous | 76 g | Reste 189 g | Besoin 265–318 g', 'l | sous | 1 g | Reste 58 g | Besoin 59–82 g'], await jauges(p), 'anneaux : nom, valeur, reste, besoin'),
       egal(['Petit-déj 90 kcal', 'Midi 260 kcal'], await groupes(p), 'journal : un bloc par repas'),
       egal(['Banane', 'Riz cuit · 200 g'], await lignes(p), 'journal : grammes pour un aliment donné pour 100 g'),
       egal(['Séance', 'Repas', 0], [norm(await p.locator('.nu-tuile[data-act="activite"]').textContent()), norm(await p.locator('.nu-tuile[data-act="ajout-repas"]').textContent()), await p.locator('.nu-sources, .cal-seance').count()], 'boutons Activité et Repas ; ajout et séance dans leurs feuilles'),
@@ -250,7 +250,7 @@ module.exports = {
     await p.waitForSelector('.nu-choix', { state: 'detached' });
     pb.push(egal([['POST', 'repas_lignes', { date: '2026-10-20', repas: 'midi', aliment: ID(1), nom: 'Banane', quantite: 2, kcal: 180, proteines: 2, glucides: 40, lipides: 0.6 }], ['PATCH', 'aliments', ['dernier_usage'], '?id=eq.' + ID(1)]],
       d.ecritures.map(e => e.methode === 'POST' ? [e.methode, e.table, sansId(e)] : [e.methode, e.table, Object.keys(e.corps), e.filtres]), 'Ajouter : la ligne figée et le dernier usage de l\'aliment'),
-      egal('kcal | sous | 530 | Reste 1 587 kcal | Besoin 2 117 kcal', (await jauges(p))[0], 'anneau des calories après l\'ajout'),
+      egal('kcal | sous | 530 | Reste 1 587 kcal', (await jauges(p))[0], 'anneau des calories après l\'ajout'),
       egal(['Petit-déj 90 kcal', 'Midi 440 kcal'], await groupes(p), 'journal après l\'ajout'),
       egal([0, 1], [await p.locator('.nu-ok').count(), await p.locator('.nu-feuille').count()], 'feuille : plus de message « ajouté », la feuille reste ouverte'));
     d.ecritures.length = 0;
@@ -474,7 +474,7 @@ module.exports = {
     ({ p, ctx } = await ouvrirN(d));
     await p.click('[data-act="veille"]');
     await p.waitForFunction(() => /lun\. 19 oct\./.test(document.querySelector('.nu-jour-t').textContent));
-    pb.push(egal([false, 1, 0, 'kcal | sous | 0 | Reste 2 117 kcal | Besoin 2 117 kcal'], [await p.locator('[data-act="lendemain"]').isDisabled(), await p.locator('[data-act="aujourdhui"]').count(), await p.locator('.nu-journal li').count(), (await jauges(p))[0]], 'veille : son journal (vide), jour suivant et « Aujourd\'hui » proposés'));
+    pb.push(egal([false, 1, 0, 'kcal | sous | 0 | Reste 2 117 kcal'], [await p.locator('[data-act="lendemain"]').isDisabled(), await p.locator('[data-act="aujourdhui"]').count(), await p.locator('.nu-journal li').count(), (await jauges(p))[0]], 'veille : son journal (vide), jour suivant et « Aujourd\'hui » proposés'));
     pb.push(egal([true, true, 0], await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), j = r('.nu-jour'), t = r('.nu-jour-t'), d = r('[data-act="lendemain"]'), a = r('[data-act="aujourdhui"]');
       return [a.left >= d.right && Math.abs(a.top - d.top) < 2, Math.abs((t.left + t.right) / 2 - (j.left + j.right) / 2) < 2, document.querySelectorAll('.nu-auj, .mrt-lien[data-act="aujourdhui"]').length]; }), '« » » rond à droite de « › », jour centré, plus de lien « Aujourd\'hui »'));
     await ouvrirRepas(p);

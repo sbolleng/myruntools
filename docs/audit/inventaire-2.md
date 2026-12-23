@@ -198,8 +198,8 @@ D'abord ce qui induit en erreur, ensuite ce qui oriente, puis page par page. Cha
 | 5 (en ligne, 22 déc.) | Ma saison et Mon palmarès | C17, C18, C19, C20, C21, C36, C37 | Mêmes tableaux, mêmes cartes |
 | 6 (en ligne, 23 déc.) | Fenêtres et séance | C10, C43, C44 | Un seul modèle de fenêtre |
 | 7 (en ligne, 23 déc.) | Page d'une course | C08, C12, C41, C42 | Après la fin des travaux en cours sur cette page |
-| 8 | Premiers pas | C09, C34, C45, C46 | Avant la bêta |
-| 9 | Finitions | C07, C11, C35 | Règles à étendre au contrôle « harmonisation » (et la hauteur des lignes de Mon profil, C40). Vus au lot 5 : tablette tenue en hauteur (601 à 900 px), le tableau du Palmarès ne montre que la date et le nom ; Mon plan dit « Course courue » dès le 2 du mois pour un Objectif dont on ne connaît que le mois |
-| 10 | Mes stats | C38, C39 | En toute fin : page travaillée dans une autre discussion |
+| 8 (en ligne, 23 déc.) | Premiers pas | C09, C34, C45, C46 | Avant la bêta |
+| 9 (en ligne, 23 déc.) | Finitions | C07, C11, C35 | Règles à étendre au contrôle « harmonisation » (et la hauteur des lignes de Mon profil, C40). Vus au lot 5 : tablette tenue en hauteur (601 à 900 px), le tableau du Palmarès ne montre que la date et le nom ; Mon plan dit « Course courue » dès le 2 du mois pour un Objectif dont on ne connaît que le mois |
+| 10 | Mes stats | C38, C39 | Fait dans une autre discussion, qui travaille cette page ; la page vide commune (`mrtVide`, lot 8) y est réutilisable |
 
 **Rien à construire** : C02, C03, C15, C31, C40 (gardés tels quels), C04 et C13 (déjà réglés).

@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.56 · 23 décembre 2026 · [Retour au sommaire](README.md) · La page d'une course ne parle plus du plan : place, phases et avis sont dans Mon plan seulement (§ 5.4).
+Version 3.57 · 23 décembre 2026 · [Retour au sommaire](README.md) · Première visite : une accroche, et ce qui reste à choisir à côté de « Continuer » (§ 5.0) ; glisser le doigt sur le graphique ; Objectif au mois seul : « Préciser la date » (§ 5.1 bis).
 
 ## 1. Rôle
 
@@ -350,18 +350,18 @@ Un choix unique enregistre la réponse (dans Mon profil pour les questions du co
 
 | Écran | Question | Contenu |
 |---|---|---|
-| 1 | Ton plan | Sous le titre, en Texte discret : « Quel est ton objectif ? » (seule phrase d'aide du parcours) ; deux lignes : « **Une course ou un trail** » (dessous : « Préparer une course de ta saison. ») et « **Me maintenir en forme** » (dessous : « Garder ton niveau, sans course visée. ») ; Me maintenir en forme mène à l'écran 1 bis, puis aux écrans 3 à 7 et au récapitulatif (ni 2, ni 6 bis, ni 8) |
+| 1 | Ton plan | Sous le titre, en Texte discret, ce qu'on obtient : « Tes semaines jusqu'à ta course, séance par séance. » ; puis « Quel est ton objectif ? » (seules phrases d'aide du parcours) ; deux lignes : « **Une course ou un trail** » (dessous : « Préparer une course de ta saison. ») et « **Me maintenir en forme** » (dessous : « Garder ton niveau, sans course visée. ») ; Me maintenir en forme mène à l'écran 1 bis, puis aux écrans 3 à 7 et au récapitulatif (ni 2, ni 6 bis, ni 8) |
 | 1 bis | Ta distance | Maintien seulement (§ 2.1). Trois lignes : « **Courte · 5 à 10 km** » (« Recommandée » en Accent ; dessous : « Pour reprendre, ou courir 10 km à l'aise. »), « **Moyenne · 11 à 21 km** » (« Pour tenir un semi. »), « **Longue · 22 à 42 km** » (« Pour garder tes longues distances. ») |
-| 2 | Ta course | « + Course » en tête (la fiche du site, Confirmée ; enregistrée, elle est choisie et le parcours continue) ; pastilles **Confirmées** (par défaut : confirmées à venir) et **Toutes** (plus les options et les Repérées) ; une ligne par course à venir : nom (600), dessous « dim. 7 mars 2027 · 45 km · 2 100 m D+ » ; une course dont seul le mois est connu : « date à préciser » ; la toucher ouvre sa fiche pour préciser la date, puis le parcours continue avec elle ; le rôle actuel « Objectif » à droite s'il l'est. Choisir une Repérée ou une option la passera Confirmée |
+| 2 | Ta course | « + Course » en tête (la fiche du site, Confirmée ; enregistrée, elle est choisie et le parcours continue) ; pastilles **Confirmées** (par défaut : confirmées à venir) et **Toutes** (plus les options et les Repérées), choisi d'office s'il n'y a aucune confirmée ; aucune course à venir : « Aucune course à venir. Ajoute celle que tu veux préparer. » et « + Course », sans pastilles ; une ligne par course à venir : nom (600), dessous « dim. 7 mars 2027 · 45 km · 2 100 m D+ » ; une course dont seul le mois est connu : « date à préciser » ; la toucher ouvre sa fiche pour préciser la date, puis le parcours continue avec elle ; le rôle actuel « Objectif » à droite s'il l'est. Choisir une Repérée ou une option la passera Confirmée |
 | 2 bis | Deux Objectifs se chevauchent | Seulement en cas de chevauchement (§ 2). Sans libellé : « ⚠ Attention : deux Objectifs se chevauchent » (Alerte, 600). Deux colonnes (une seule sur téléphone) : à gauche la carte de l'Objectif en cours (cadre Accent, « Objectif en cours »), à droite celle de la course choisie (« Nouvel Objectif ») ; chaque carte reprend celle de la page Courses : rôle et date complète, nom complet (et parcours), lieu et format, Distance avec le D+ ; sans lien ni inscription. Sous chacune, un bouton à contour Accent (`mrt-btn is-actif` : un seul bouton plein par écran, design § 1) : « Garder l'Objectif en cours », « Remplacer l'Objectif en cours » ; dessous, en Texte discret, ce que devient l'autre (« Trail des Crêtes devient Plaisir »). « Garder » range aussitôt le rôle de la course choisie et ramène au plan |
 | 3 | Ton niveau | Débutant (« Tu cours depuis peu, jusqu'à 10 km. ») · Intermédiaire (« Tu cours chaque semaine, jusqu'au semi ou à un trail court. ») · Confirmé (« Marathon ou trails de plus de 40 km, entraînement suivi. ») · Expert (« Entraînement structuré depuis des années, tu vises la performance. ») |
 | 4 | Tes blessures | **Points fragiles et blessures passées** (texte libre, 300 caractères au plus, facultatif : « tendinite d'Achille en 2024, genou droit sensible » ; l'IA prend des précautions) et **« Blessé en ce moment ? »** (pastilles Non, choisi d'office, et Oui) ; Oui ouvre « Quoi et où ? » (la blessure en cours : séances faciles seulement), obligatoire alors (« Décris la blessure, ou réponds « Non ». ») ; pas de date à saisir : celle du jour (gardée si la blessure ne change pas, modifiable dans Mon profil) ; « Continuer » |
-| 5 | Mon volume actuel | Distance moyenne par semaine et Plus longue séance récente, aujourd'hui, en pastilles (tranches du § 5.2) ; deux questions sur l'écran : pas de passage automatique, « Continuer » en bas à droite, grisé tant que les deux ne sont pas choisies (depuis le récapitulatif, il range et y ramène) |
+| 5 | Ton volume actuel | Distance moyenne par semaine, Plus longue séance récente et Plus gros volume sur 12 mois, en pastilles (tranches du § 5.2) ; trois questions sur l'écran : pas de passage automatique, « Continuer » en bas à droite, grisé tant qu'il manque une réponse ; à sa gauche, ce qui manque : « À choisir : distance moyenne, plus gros volume », jusqu'à la dernière réponse (depuis le récapitulatif, il range et y ramène) |
 | 6 | Repère d'allure | VMA · 5 km · 10 km · Semi · Marathon · Je ne sais pas ; le champ (« h:mm:ss ») ; un résultat du Palmarès de moins de 12 mois sur ces distances, prérempli ; dessous : « Ton niveau d'aujourd'hui, pas un ancien record. » ; « Continuer » |
 | 6 bis | Ton but | Proposé pour tous les formats, route et trail (§ 5.0 bis). « **Finir** » (dessous : « Arriver au bout, à ton rythme. ») et « **Viser un temps** » (dessous : « Tes allures suivent le temps que tu vises. ») : le champ (« h:mm:ss »), prérempli par le temps estimé (Riegel, d'après le repère d'allure ; en trail, sur le km-effort), dessous en Texte discret « Estimé d'après 10 km en 00:45:30 : 01:40:12. » ; plus de 5 % plus rapide que l'estimé : « Temps ambitieux : les allures suivront ce temps. » (Texte discret, rien de bloqué) ; « Continuer ». Le temps visé sert à l'allure de course des séances (§ 4.2) |
-| 7 | Ma semaine | L'écran de Mon profil, section Course seulement (« Séances maximum par semaine » : l'IA en propose au plus autant) (le renforcement viendra à l'étape « ajouter le renforcement ») ; « Continuer » à la place d'Annuler et Enregistrer ; moins de jours possibles que de séances : « Choisis au moins N jours. » ; au moins une séance |
+| 7 | Ta semaine | L'écran de Mon profil, section Course seulement (« Séances maximum par semaine » : l'IA en propose au plus autant) (le renforcement viendra à l'étape « ajouter le renforcement ») ; « Continuer » à la place d'Annuler et Enregistrer ; moins de jours possibles que de séances : « Choisis au moins N jours. » ; au moins une séance |
 | 8 | Début | Une tuile par départ : « **Plan de 16 semaines** » (« Recommandée » en Accent pour la durée conseillée), dessous la date seule, « à partir du lun. 16 nov. 2026 », rien de plus ; un départ dès le lundi qui vient quand il allonge le plan (« Plan de 19 semaines », à partir du lun. 26 oct. 2026) ; course trop proche : ce seul départ, plus court ; un Objectif juste avant : le départ au lundi qui suit sa récupération ; « **Personnaliser** » (« Régler les phases semaine par semaine » : la fenêtre « Régler les phases », une fois le plan construit). Sous la durée minimum du format, à la suite de la date : « plan court, 12 semaines au minimum ». Toujours un lundi, jamais en cours de semaine |
-| 9 | Récapitulatif | Le nom de la course en titre, dessous « dim. 7 mars 2027 · 16 semaines · 45 km » ; une ligne par réponse (Niveau, Blessures, Volume, Repère d'allure, Ma semaine, Début), chacune ramène à son écran ; **« Construire mon plan »** ; Me maintenir en forme : « Me maintenir en forme » en titre, dessous « Courte · 5 à 10 km · à partir du lun. 21 déc. 2026 » (le lundi qui vient, ou celui de la semaine en cours si c'est aujourd'hui), la ligne Distance en tête ; Viser un temps : une ligne But (« 01:40:00 ») |
+| 9 | Récapitulatif | Le nom de la course en titre, dessous « dim. 7 mars 2027 · 16 semaines · 45 km » ; une ligne par réponse (Niveau, Blessures, Volume, Repère d'allure, Ta semaine, Début), chacune ramène à son écran ; **« Construire mon plan »** ; Me maintenir en forme : « Me maintenir en forme » en titre, dessous « Courte · 5 à 10 km · à partir du lun. 21 déc. 2026 » (le lundi qui vient, ou celui de la semaine en cours si c'est aujourd'hui), la ligne Distance en tête ; Viser un temps : une ligne But (« 01:40:00 ») |
 
 **Durée minimum d'un plan** (19 novembre 2026, à vérifier sur les pages entières : seuls les extraits des recherches ont été lus) : le bas des fourchettes publiées pour un coureur qui court déjà régulièrement. Sous le minimum, le plan se construit quand même (la course a lieu), signalé à l'écran Début et dans la carte de l'Objectif (§ 5.1, n° 1).
 
@@ -406,7 +406,7 @@ Un écran s'ajoute, 3 bis (l'engagement), et trois changent : 5 (une question de
       Plus de temps de course, une hausse plus rapide.
 ```
 
-**Écran 5, Mon volume actuel** :
+**Écran 5, Ton volume actuel** :
 
 ```
 (P2) MON VOLUME ACTUEL
@@ -431,7 +431,7 @@ Un écran s'ajoute, 3 bis (l'engagement), et trois changent : 5 (une question de
 (P4)                                       [Continuer]
 ```
 
-**Écran 7, Ma semaine** (section Course, après « Séances maximum par semaine ») :
+**Écran 7, Ta semaine** (section Course, après « Séances maximum par semaine ») :
 
 ```
 (Q4) Durée max d'une séance en semaine
@@ -445,7 +445,7 @@ Un écran s'ajoute, 3 bis (l'engagement), et trois changent : 5 (une question de
 ```
      Niveau                 Intermédiaire · Engagé           ›
 (Q6) But                    Viser un temps · 03:45:00        ›
-     Ma semaine             3 séances · 01:00:00 · sortie longue 03:00:00   ›
+     Ta semaine             3 séances · 01:00:00 · sortie longue 03:00:00   ›
 (Q9) Sortie longue limitée à 03:00:00 par ton temps disponible (03:35:00 conseillées).
 (Q11) Semaine 1 : 04:10:00 de course, environ 03:00:00 aujourd'hui.
 ```
@@ -546,7 +546,7 @@ Téléphone : même ordre ; toutes les semaines de la préparation tiennent dans
 | 9, 32 | Bandeau de MyRunTools | **La seule voix de la page.** En tête, la récupération en cours (41), puis le fil du plan en une phrase (32, tableau ci-dessous). Après une revue (§ 6), la phrase dit ce qui a changé et pourquoi. Dessous, les alertes et la préparatoire conseillée |
 | 41 | Récupération en cours | Du lendemain d'une course à la fin de sa récupération, quel que soit son rôle : « Trail de la Vallée : récupération jusqu'au mar. 22 déc., séances faciles seulement. » (le nom mène à la course) ; après un Objectif sans résultat : « … · Saisir ton résultat » |
 | 3, 33 | Graphique de la sortie longue | Remplace la frise : du début de la préparation à l'Objectif, une barre par semaine. Hauteur : la sortie longue de la trajectoire (prévue, en contour) et celle faite (en plein : la plus longue séance ou course faite de la semaine). Couleur : la phase ; une semaine de récupération n'a pas de barre prévue. Repères : « aujourd'hui » (filet pointillé) et le jour J (▲, avec les courses de la saison) ; échelle en km à gauche, discrète |
-| 34 | Détail d'une semaine | Au toucher d'une barre (la semaine en cours d'office) : la phase et sa raison en une ligne (ci-dessous), la sortie longue prévue et faite, son D+ ; la semaine de l'Objectif : « Pas de sortie longue : c'est la semaine de ta course » ; une semaine touchée par une récupération : « Récupération jusqu'au mar. 22 déc. : séances faciles seulement. », et « Pas de sortie longue » si elle la prend toute (§ 3.3) ; lien « Voir la semaine › » vers Mon calendrier. **« Faite »** (ici et dans la barre) : semaine en cours, seulement quand une séance atteint 85 % de la sortie longue prévue ou qu'une course est courue ; semaine finie, la plus longue séance, ou « pas faite » |
+| 34 | Détail d'une semaine | Au toucher d'une barre, ou en glissant le doigt sur le graphique (la semaine en cours d'office) : la phase et sa raison en une ligne (ci-dessous), la sortie longue prévue et faite, son D+ ; la semaine de l'Objectif : « Pas de sortie longue : c'est la semaine de ta course » ; une semaine touchée par une récupération : « Récupération jusqu'au mar. 22 déc. : séances faciles seulement. », et « Pas de sortie longue » si elle la prend toute (§ 3.3) ; lien « Voir la semaine › » vers Mon calendrier. **« Faite »** (ici et dans la barre) : semaine en cours, seulement quand une séance atteint 85 % de la sortie longue prévue ou qu'une course est courue ; semaine finie, la plus longue séance, ou « pas faite » |
 | 37 | Légende | Petit « i » à côté du titre du graphique : il ouvre et referme une ligne avec la couleur de chaque phase, ▲ Course et « max. : la plus longue du graphique » ; à droite, « max. 04:00:00 » |
 | 35 | Régler les phases | Rond ✎ : la fenêtre « Régler les phases » (§ 5.3), ex-« Personnaliser » du menu 25 |
 | 36 | Autres actions | Rond ⋯ : un petit menu, « Changer d'Objectif » et « Exporter » (29) ; sur le site partagé, Exporter seul |
@@ -580,6 +580,18 @@ Téléphone : même ordre ; toutes les semaines de la préparation tiennent dans
 - (40) Le parcours (§ 5.0) ; fermé sans choisir, il ramène à la course. Récupération finie : la page est le parcours.
 - **La suite est déjà choisie** (autre Objectif confirmé, ou Me maintenir en forme) : la page est celle de la suite, et la ligne 41 du bandeau rappelle « Trail des Gorges : récupération jusqu'au sam. 17 avr. · Saisir ton résultat ».
 - Site partagé : ni bouton ni lien.
+
+**Le mois de la course, sans date précise** (23 décembre 2026) : un Objectif dont seul le mois est connu n'est pas couru tant que ce mois n'est pas fini (sauf s'il est noté couru). Le plan visait le 1er ; pendant ce mois, la page demande la date :
+
+```
+     Trail des Gorges
+     Ce mois-ci · novembre 2026
+     Donne sa date précise : ton plan se cale dessus.
+(42) (Préciser la date)
+```
+
+- (42) Bouton principal : la fiche de la course s'ouvre, le curseur sur la date. Le mois fini, c'est « Course courue », comme ci-dessus.
+- Site partagé : « La date précise n'est pas encore connue. », sans bouton.
 
 **Raison de chaque phase** :
 
@@ -1050,6 +1062,10 @@ Résultats attendus, IA (le banc d'essai remplace l'appel par une réponse fixe,
 - Site partagé en lecture seule : trame et séances visibles ; ni profil, ni proposition.
 - Téléphone : rien ne déborde, la frise défile.
 
+Première visite (groupe `pagesVides`) : écran 1, « Tes semaines jusqu'à ta course, séance par séance. » au-dessus de la question ; Ta course sans course à venir, la phrase et « + Course » ; que des options, « Toutes » d'office ; Ton volume actuel, « À choisir : distance moyenne, plus longue séance, plus gros volume », puis une de moins à chaque réponse, puis rien.
+
+Graphique et mois seul (groupe `retouches`) : le doigt glissé de gauche à droite passe par chaque semaine, le détail suit, le doigt levé ne choisit plus. Trail des Gorges au mois seul (novembre 2026) : du 3 au 30 novembre, « Ce mois-ci · novembre 2026 » et « Préciser la date » ; le 1er décembre, « Course courue » et « Saisir ton résultat ».
+
 Résultats attendus, construire mon plan (§ 5.0 ; jeu d'essai sans Objectif, profil vide, le semi du Palmarès du 4 oct. 2026 en 1:56:05) :
 
 - Écran 1 : « Une course ou un trail », seul choix ; ni retour ni croix.
@@ -1084,7 +1100,7 @@ Résultats attendus, fenêtre d'une séance (§ 5.5 ; groupes `calendrierMois` e
 
 Résultats attendus, construction des séances et maintien (§ 2.1, § 4.2 ; groupe `preparationMaintien`) :
 
-- Parcours : écran 1, deux lignes, « Une course ou un trail » et « Me maintenir en forme » ; Me maintenir en forme : écran Ta distance (Courte « Recommandée »), puis Niveau, Blessures, Volume, Repère d'allure (5 km proposé), Ma semaine, récapitulatif « Me maintenir en forme », « Courte · 5 à 10 km · à partir du lun. 26 oct. 2026 » ; ni écran Ta course, ni Ton but, ni Début. « Construire mon plan » : `plan_mode` forme, `forme_distance` courte, `forme_debut` 2026-10-26, l'IA propose ; la carte « Me maintenir en forme », « Courte · 5 à 10 km », « Début le lun. 26 oct. 2026 », ✎, 7 semaines au graphique (jusqu'au 7 décembre). ✎ : l'écran Ta distance seul, avec la croix ; Moyenne s'enregistre, la carte suit. Une course sur route (Corrida de Noël, 10 km), repère 10 km en 00:45:30 : écran Ton but avant Début ; « Viser un temps » prérempli à 00:45:30, « Estimé d'après 10 km en 00:45:30 : 00:45:30. » ; 00:42:00 : « Temps ambitieux : les allures suivront ce temps. » ; un trail : pas d'écran Ton but.
+- Parcours : écran 1, deux lignes, « Une course ou un trail » et « Me maintenir en forme » ; Me maintenir en forme : écran Ta distance (Courte « Recommandée »), puis Niveau, Blessures, Volume, Repère d'allure (5 km proposé), Ta semaine, récapitulatif « Me maintenir en forme », « Courte · 5 à 10 km · à partir du lun. 26 oct. 2026 » ; ni écran Ta course, ni Ton but, ni Début. « Construire mon plan » : `plan_mode` forme, `forme_distance` courte, `forme_debut` 2026-10-26, l'IA propose ; la carte « Me maintenir en forme », « Courte · 5 à 10 km », « Début le lun. 26 oct. 2026 », ✎, 7 semaines au graphique (jusqu'au 7 décembre). ✎ : l'écran Ta distance seul, avec la croix ; Moyenne s'enregistre, la carte suit. Une course sur route (Corrida de Noël, 10 km), repère 10 km en 00:45:30 : écran Ton but avant Début ; « Viser un temps » prérempli à 00:45:30, « Estimé d'après 10 km en 00:45:30 : 00:45:30. » ; 00:42:00 : « Temps ambitieux : les allures suivront ce temps. » ; un trail : pas d'écran Ton but.
 - Trajectoire du maintien, Courte, 3 sorties, repère 10 km en 00:45:30 (endurance 9,5 km/h), déclaration basse (0 à 20 km, moins de 1 h), SL₀ 8 km, V₀ 20 km mesurés : sorties longues 8,5 · 9 · 9,5 · 6,5 (Allègement) · 10 · 8 (alternance) ; volumes 18,5 · 19 · 19,5 · 16,5 · 20 · 18 km (30 min au moins pour les 2 autres sorties). Déclaration 20 à 40 km et 1 h 30 à 2 h : SL₀ 16,5 km et V₀ 30 km (la déclaration l'emporte). Même compte, V₀ 40 km : volumes des semaines de charge à 28 km (70 % de V₀). Contexte de l'IA : « alterner d'une semaine à l'autre : Fractionné, Seuil, Côtes », une séance dure au plus, « Courte (5 à 10 km) ».
 - Phases : sans Objectif, en maintien, des semaines Entretien et une semaine d'Allègement sur quatre ; après la récupération du dernier Objectif, l'Entretien reprend au lieu de « plus de phase ».
 - Garde-fous, semaine du 19 octobre (21 km visés, 3 sorties) : Seuil de 3 km de travail, une endurance, la sortie longue : acceptée ; un Fractionné en plus : « 2 séances modérées ou intenses, 1 au plus » ; Seuil de 3,5 km : « 3 km au plus (10 % de 21 km) » ; à 4 sorties, Seuil le mardi et Fractionné le mercredi : « deux séances modérées ou intenses de suite ». Plafonds : seuil 4 km pour 40 km, 3 km pour 20 km (plancher) ; fractionné 2,4 km pour 30 km, 10 km au plus.

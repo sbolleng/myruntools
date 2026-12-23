@@ -26,11 +26,11 @@
 :root { --t-micro: 0.65rem; --t-libelle: 0.7rem; --t-petit: 0.75rem; --t-second: 0.8rem; --t-texte: 0.85rem; --t-nom: 1rem; --t-titre: clamp(1.4rem, 4vw, 2rem);
   --pad-cadre: 1rem 1.1rem; --pad-cadre-v: 1rem; --pad-cadre-h: 1.1rem; --pad-carte: 0.85rem 1rem; }
 @media (max-width: 600px) { :root { --pad-cadre: 0.8rem; --pad-cadre-v: 0.8rem; --pad-cadre-h: 0.8rem; } }
-:root, .t-bleu-orange { color-scheme: dark; --bg:#060b14; --surface:#122a4a; --surface2:#163a66; --border:#1f4c80; --accent:#ffb700; --text:#eef3fa; --muted:#8fa8c9; --red:#ef6b6b; }
-.t-vert-rose { color-scheme: dark; --bg:#0E1D19; --surface:#18332E; --surface2:#21453D; --border:#2F5A4E; --accent:#D4848F; --text:#EDF2E9; --muted:#A2B4A4; --red:#f2766b; }
-.t-violet-turquoise { color-scheme: dark; --bg:#14101F; --surface:#221A35; --surface2:#2D2347; --border:#40335F; --accent:#2EC4B6; --text:#F1EEF7; --muted:#A49BB8; --red:#E0607E; }
-.t-blanc-orange { color-scheme: light; --bg:#ffffff; --surface:#f3f5f8; --surface2:#e7ecf2; --border:#d2dae4; --accent:#b93d0b; --text:#132030; --muted:#4f5d6e; --red:#c62828; }
-.t-noir-orange { color-scheme: dark; --bg:#000000; --surface:#121212; --surface2:#1c1c1c; --border:#333333; --accent:#ffb700; --text:#f2f2f2; --muted:#9b9b9b; --red:#f0605d; }
+:root, .t-bleu-orange { color-scheme: dark; --bg:#060b14; --surface:#122a4a; --surface2:#163a66; --border:#1f4c80; --accent:#ffb700; --text:#eef3fa; --muted:#8fa8c9; --red:#ef6b6b; --green:#5fd39a; }
+.t-vert-rose { color-scheme: dark; --bg:#0E1D19; --surface:#18332E; --surface2:#21453D; --border:#2F5A4E; --accent:#D4848F; --text:#EDF2E9; --muted:#A2B4A4; --red:#f2766b; --green:#8fdc7e; }
+.t-violet-turquoise { color-scheme: dark; --bg:#14101F; --surface:#221A35; --surface2:#2D2347; --border:#40335F; --accent:#2EC4B6; --text:#F1EEF7; --muted:#A49BB8; --red:#E0607E; --green:#9bd86a; }
+.t-blanc-orange { color-scheme: light; --bg:#ffffff; --surface:#f3f5f8; --surface2:#e7ecf2; --border:#d2dae4; --accent:#b93d0b; --text:#132030; --muted:#4f5d6e; --red:#c62828; --green:#1d7440; }
+.t-noir-orange { color-scheme: dark; --bg:#000000; --surface:#121212; --surface2:#1c1c1c; --border:#333333; --accent:#ffb700; --text:#f2f2f2; --muted:#9b9b9b; --red:#f0605d; --green:#5fd07f; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 /* Page privée masquée tant que la session n'est pas vérifiée (session.js). */
@@ -57,6 +57,11 @@ a { color: var(--text); text-underline-offset: 0.2em; text-decoration-color: var
    is-suite : le filet aussi après autre chose qu'une rubrique (des champs, une carte). */
 .mrt-rub-titre { margin: 0 0 0.4rem; font-size: var(--t-texte); font-weight: 600; color: var(--text); }
 .mrt-rubrique + .mrt-rubrique, .mrt-rubrique.is-suite { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+/* Cadre de bloc commun (design, § 1) : tableau, panneau de filtres, courses passées, parcours de Mon plan, page vide. */
+.mrt-cadre { padding: var(--pad-cadre); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+/* Page vide (design, § 1 ; mrtVide, en-tete.js) : une phrase, puis le bouton qui la remplit ; rien d'autre sur la page. */
+.mrt-vide p { max-width: 42rem; margin: 0; font-size: var(--t-texte); color: var(--text); text-wrap: pretty; }
+.mrt-vide .mrt-btn { margin-top: 0.9rem; }
 /* Attente (design, § 1) : trois traits qui s'allument l'un après l'autre (mrtPatience, en-tete.js), la seule animation de chargement du site.
    À droite d'un titre ou d'un bouton : les traits seuls ; dans une ligne de message (mrt-patience-ligne) : la phrase, puis les traits ;
    à la place d'un contenu (mrt-patience-bloc) : plus grands, centrés, la phrase dessous. */
@@ -220,9 +225,9 @@ html.mrt-fondu main { animation: mrt-fondu 0.2s ease-out; }
   main { padding: 1.25rem; }
   /* Cadres de bloc bord à bord sur téléphone (design.md, § 1) : ni bord latéral ni arrondi, un filet en haut et en bas ;
      le contenu reste aligné sur la marge de la page. Les cartes d'une liste (courses de Ma saison, séances) gardent leur cadre. */
-  main :is(.card, .ac-bloc, .cal-cadre, .ps-cadre, .mp-cadre):not(:is(.card, .ac-bloc, .cal-cadre, .ps-cadre, .mp-cadre) *) {
+  main :is(.card, .ac-bloc, .cal-cadre, .ps-cadre, .mp-cadre, .mrt-cadre):not(:is(.card, .ac-bloc, .cal-cadre, .ps-cadre, .mp-cadre, .mrt-cadre) *) {
     margin-left: calc(var(--marge-page, 1.25rem) * -1); margin-right: calc(var(--marge-page, 1.25rem) * -1); border-left: 0; border-right: 0; border-radius: 0; }
-  main :is(.card, .ac-bloc, .ps-cadre, .mp-cadre):not(:is(.card, .ac-bloc, .cal-cadre, .ps-cadre, .mp-cadre) *) { padding-left: var(--marge-page, 1.25rem); padding-right: var(--marge-page, 1.25rem); }
+  main :is(.card, .ac-bloc, .ps-cadre, .mp-cadre, .mrt-cadre):not(:is(.card, .ac-bloc, .cal-cadre, .ps-cadre, .mp-cadre, .mrt-cadre) *) { padding-left: var(--marge-page, 1.25rem); padding-right: var(--marge-page, 1.25rem); }
   /* Téléphone : en-tête resserré, pour que la page commence dans le premier écran : « Cap sur » et le nom sur une ligne,
      sans le nom de l'application ni l'engrenage (il est dans la barre du menu) ; les quatre indicateurs sur une rangée, en petit ; puis le profil. */
   .mrt-header { padding: 1rem 0.8rem 0; }
@@ -362,9 +367,7 @@ th[aria-sort="ascending"] .mrt-tri-bas, th[aria-sort="descending"] .mrt-tri-haut
 body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr auto; padding: 1.5rem 1.5rem 0; }
 .connexion { width: 100%; max-width: 22rem; text-align: center; }
 .connexion h1 { font-size: 2rem; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 0.4rem; }
-.connexion .accroche { font-size: var(--t-texte); color: var(--muted); margin-bottom: 2.2rem; }
-.connexion .accroche:has(+ .beta) { margin-bottom: 0.9rem; }
-.connexion .beta { margin-bottom: 1.8rem; font-size: var(--t-second); color: var(--muted); }
+.connexion .accroche { font-size: var(--t-texte); color: var(--muted); margin-bottom: 1.8rem; text-wrap: balance; }
 .connexion form { text-align: left; }
 .connexion label { display: block; margin-bottom: 0.4rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .connexion input { width: 100%; }
@@ -380,7 +383,8 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
 .connexion .cc-accord { display: flex; gap: 0.5rem; align-items: flex-start; margin-top: 1rem; font-family: inherit; font-size: var(--t-petit); letter-spacing: 0; text-transform: none; color: var(--text); }
 .connexion .cc-accord input { width: auto; margin-top: 0.15rem; accent-color: var(--accent); }
 .connexion .cc-legende { margin-top: 0.5rem; font-size: var(--t-libelle); color: var(--muted); text-align: right; }
-.connexion .inscription { display: block; margin: 1rem auto 0; }
+/* « Créer un compte » : bouton secondaire, sous « Se connecter », de la même largeur. */
+.connexion .inscription { display: flex; justify-content: center; margin-top: 0.8rem; padding: 0.6rem; }
 .connexion .inscription[hidden], .connexion .cc-accord[hidden] { display: none; }
 
 /* Survols : seulement avec une souris. Sur écran tactile, un toucher laisserait
@@ -443,7 +447,7 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
 /* Téléphone : audit ergonomie du 1er déc. 2026. Zones de toucher d'au moins 2 rem (design, § 1), sans changer le dessin ; menu à 0,75 rem (plus de 12 px). */
 @media (max-width: 600px) {
   .mrt-gear:not(.mrt-moi) { padding: 0.6rem; margin: -0.6rem; }
-  .mrt-barre-cap { padding-block: 0.55rem; margin-block: -0.55rem; }
+  .mrt-barre-cap { padding-block: 0.75rem; margin-block: -0.75rem; }
   .mrt-lien::after { inset: -0.6rem -0.15rem; } /* liens d'action : 2 rem et plus touchables, même sur une ligne de 15 px */
   .mrt-rond.is-petit::after { inset: -0.5rem; } /* « + » d'un jour : 2,5 rem touchables pour 1,5 rem dessinés */
   /* Cases à cocher et leurs lignes : la ligne entière se touche. */
@@ -464,6 +468,12 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
   .mrt-lien::after { inset: -0.9rem -0.15rem; }
   .mrt-pied a { position: relative; }
   .mrt-pied a::after { content: ''; position: absolute; inset: -1rem -0.2rem; }
+  /* Audit n° 2, lot 9 : titres repliables, en-têtes de tri, groupes d'un tableau et éléments marqués mrt-zone : la marge invisible complète
+     la hauteur jusqu'à 44 px (rien si l'élément les fait déjà). Un titre qui contient un bouton ou un lien garde sa zone. */
+  :where(summary, .mrt-tri, .mrt-zone) { position: relative; }
+  :is(summary:not(:has(a, button, input)), .mrt-tri, .mrt-groupe, .mrt-zone)::after { content: ''; position: absolute; inset: min(0px, (100% - 44px) / 2) 0; }
+  .mrt-zone.is-etroit::after { inset: min(0px, (100% - 44px) / 2); }
+  a.mrt-zone.is-texte::after { inset: -0.95rem -0.15rem; } /* un lien dans une phrase */
 }
 /* Tableau plus large que son cadre : dégradé vers le fond du cadre et flèche en Accent au bord droit (window.mrtSuite). */
 .mrt-sous { display: block; font-size: var(--t-petit); color: var(--muted); } /* seconde ligne d'une cellule : année, distance, allure */
