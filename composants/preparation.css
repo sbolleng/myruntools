@@ -103,6 +103,7 @@
 /* Rubrique d'une page de course : un jour par ligne, à toute largeur. */
 .cal-prep-haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; margin-bottom: 0.8rem; }
 .cal-prep-haut .cal-plan-dates { margin: 0; }
+.pc-corps .cal-prep-haut:last-child { margin-bottom: 0; }
 .cal-prep-lib { margin: 1rem 0 0.4rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .cal-toutes { margin-top: 1rem; }
 /* « Toutes les semaines » : le titre repliable commun (0,85 rem, 600, Texte), chevron à gauche. */

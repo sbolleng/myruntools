@@ -116,11 +116,11 @@ module.exports = {
       const r = await o.p.evaluate(() => {
         const t = x => (x ? x.textContent.replace(/[  ]/g, ' ').trim() : null), q = s => document.querySelector(s);
         return {
-          barre: [...document.querySelectorAll('.pc-barre [data-ob]')].map(b => b.dataset.ob), sur: t(q('.pc-sur')), titre: q('.pc-titre') ? t(q('.pc-titre').firstChild) : null, info: t(q('.pc-info')), groupe: t(q('.pc-groupe')),
+          barre: [...document.querySelectorAll('.pc-barre [data-ob]')].map(b => b.dataset.ob), sur: t(q('.pc-sur')), titre: q('.pc-titre') ? t(q('.pc-titre').firstChild) : null, info: q('.pc-info') && t(q('.pc-info')).replace(/ +/g, ' '), groupe: t(q('.pc-groupe')),
           fiche: [...document.querySelectorAll('.pc-fiche .ob-ligne')].filter(l => !l.querySelector('.ob-cpt')).map(l => t(l.children[0]) + ' | ' + t(l.children[1])),
           chiffres: [...document.querySelectorAll('.pc-fiche > .pc-chiffres:first-child > .pc-ch')].map(ch => [ch.querySelector('.pc-ch-v'), ch.querySelector('.ob-lib'), ch.querySelector('.pc-precisions')].filter(Boolean).map(t).join(' | ')),
           compteur: [...document.querySelectorAll('.pc-fiche .ob-cpt-case')].map(t).join(' '), dossards: document.querySelectorAll('.mc-panneau .ob-ins').length,
-          cellules: [...document.querySelectorAll('.pc-cellule > summary')].map(t), inscription: [...document.querySelectorAll('.ob-ins-corps .pc-res-ligne')].map(e => [...e.children].map(t).join(' | ')), modale: !!q('.mc-panneau .pc'),
+          cellules: [...document.querySelectorAll('.pc-cellule > summary > .pc-cel-t')].map(t), resumes: [...document.querySelectorAll('.pc-cellule > summary > .pc-resume')].map(t), inscription: [...document.querySelectorAll('.ob-ins-corps .pc-res-ligne')].map(e => [...e.children].map(t).join(' | ')), modale: !!q('.mc-panneau .pc'),
           liens: [...document.querySelectorAll('.pc-liens-haut a, .pc-officiel')].map(t), officiel: !!q('.pc-fiche-bas > .pc-cellule + .pc-officiel'), nav: [...document.querySelectorAll('.pc-nav a')].map(a => a.className + ' | ' + t(a.querySelector('b'))),
           vide: t(q('.ob-vide')), titreDoc: document.title,
           fleches: [document.querySelectorAll('.pc-liens-haut a .ob-fleche, .pc-officiel .ob-fleche').length, /↗/.test((q('.pc') || document.body).textContent)],
@@ -188,13 +188,12 @@ module.exports = {
     pb.push(egal(['is-precedente | Trail de la Forêt'], r.nav, 'page Trail des Crêtes, pas de course suivante'));
     // Ordinateur : la modale (marges de 2 rem et cadre de 1 px : 896 px de texte, comme les pages), la fiche encadrée, tous les textes ouverts, sans pouvoir les replier.
     ({ p, ctx } = await ouvrir(nav, 'course.html?id=' + id(3), 1200, db, {}, PARIS));
-    pb.push(egal({ largeur: 896, cadre: '1px', textes: 4, ouverts: [], repliable: 'auto', cadres: 2 },
+    pb.push(egal({ largeur: 896, cadres: [], textes: 4, ouverts: [], repliable: 'auto' },
       await p.evaluate(() => {
         return { largeur: Math.round(document.querySelector('.pc').getBoundingClientRect().width),
-          cadre: getComputedStyle(document.querySelector('.pc-fiche')).borderTopWidth, textes: document.querySelectorAll('.pc-cellule').length,
-          ouverts: [...document.querySelectorAll('.pc-cellule[open] > summary')].map(x => x.textContent.trim()), repliable: getComputedStyle(document.querySelector('.pc-cellule > summary')).pointerEvents,
-          cadres: document.querySelectorAll('.pc > .pc-fiche, .pc > .pc-textes').length
-        }; }), 'ordinateur : une colonne, deux cadres (fiche et Description, puis Inscription, Parcours, Préparation, Logistique), tout replié à l\'arrivée, même les zones renseignées'));
+          cadres: [...document.querySelectorAll('.pc > *:not(.pc-barre), .pc-cellule')].filter(e => { const s = getComputedStyle(e); return parseFloat(s.borderLeftWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)'; }).map(e => e.className), textes: document.querySelectorAll('.pc-cellule').length,
+          ouverts: [...document.querySelectorAll('.pc-cellule[open] > summary')].map(x => x.textContent.trim()), repliable: getComputedStyle(document.querySelector('.pc-cellule > summary')).pointerEvents
+        }; }), 'ordinateur : une colonne, aucun cadre (des filets), tout replié à l\'arrivée, même les zones renseignées'));
     await p.locator('#preparation > summary').click();
     await p.waitForTimeout(400);
     pb.push(egal(true, await p.evaluate(() => document.querySelector('#preparation').open), 'ordinateur : toucher Préparation l\'ouvre'));

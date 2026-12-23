@@ -104,8 +104,6 @@
   }
   // Flèche dessinée, pour tous les liens externes : le caractère ↗ s'affiche en emoji sur iPhone.
   const FLECHE = '<svg class="ob-fleche" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const lienOfficiel = c => (lienSur(c.lien)
-    ? '<a class="ob-ext" href="' + esc(c.lien) + '" target="_blank" rel="noopener" title="Site officiel" aria-label="Site officiel">' + FLECHE + '</a>' : '');
 
   // Compteur (§ 5.1), mis à jour par un seul minuteur pour toute la page : sur la page d'une course, quatre cases (j, h, min, s) ;
   // sur une carte (court), les jours seuls (« 137 j »), puis les heures et les minutes le dernier jour. Jamais de zéro en tête
@@ -306,7 +304,13 @@
   // (vide : Inscription, toujours là) : le bloc reste alors, fermé, avec « Non renseigné ».
   let montrerVides = false;
   const VIDE = '<p class="pc-vide">Non renseigné</p>';
-  const cellule = (titreCellule, html, ancre, vide) => (html || montrerVides || vide ? '<details class="pc-cellule mrt-deroule' + (html ? '' : ' is-vide') + '"' + (ancre ? ' id="' + ancre + '"' : '') + '><summary>' + CHEVRON + titreCellule + '</summary><div class="pc-corps">' + (html || VIDE) + '</div></details>' : '');
+  // Résumé (n° 102) : sous le titre replié, ce que la zone contient ; il disparaît à l'ouverture.
+  const resumeHtml = r => '<span class="pc-resume">' + esc(r) + '</span>';
+  const cellule = (titreCellule, html, ancre, vide, resume) => (html || montrerVides || vide ? '<details class="pc-cellule mrt-deroule' + (html ? '' : ' is-vide') + '"' + (ancre ? ' id="' + ancre + '"' : '') + '><summary>' + CHEVRON +
+    '<span class="pc-cel-t">' + titreCellule + '</span>' + (!html ? resumeHtml('Non renseigné') : resume ? resumeHtml(resume) : '') + '</summary><div class="pc-corps">' + (html || VIDE) + '</div></details>' : '');
+  const titreDe = d => d.querySelector('.pc-cel-t').textContent;
+  const resumeParcours = c => { const n = (Array.isArray(c.ravitaillements_km) ? c.ravitaillements_km : []).filter(k => Number(k) > 0).length;
+    return [c.gpx ? 'Tracé GPX' : '', n ? n + (n > 1 ? ' ravitaillements' : ' ravitaillement') : '', String(c.strategie || '').trim() ? 'Stratégie' : ''].filter(Boolean).join(' · ') || 'Non renseigné'; };
   const texte = t => (t ? '<p>' + esc(t).replace(/\n/g, '<br>') + '</p>' : '');
   // Stratégie : blocs séparés par une ligne vide ; un bloc = « Stratégie » ou « Boire et manger » (titre de partie), ou « ## Titre » (titre de tronçon, en gras), puis des lignes « - » (liste) ou du texte.
   // Un ancien texte sans titre ni liste s'affiche comme avant.
@@ -348,7 +352,7 @@
     if (t === 'aucun') return null;
     if (t !== 'ffa' && t !== 'pps') return ['PPS', '<a class="mrt-lien pc-a-renseigner" href="profil.html#licence">À renseigner ›</a>'];
     const fin = licence.licence_fin, tard = !!fin && !!c.date && fin < c.date;
-    return [t === 'ffa' ? 'Licence' : 'PPS', '<span class="ob-val">' + esc(licence.licence_numero || '—') + (!fin ? '' : ' · ' +
+    return [t === 'ffa' ? 'Licence' : 'PPS', '<span class="ob-val">' + esc(licence.licence_numero || '—') + (!fin ? '' : ' ·\u00a0' + // le point avec la date, jamais seul en bout de ligne
       (tard ? '<span class="pc-licence-tard">expire le ' + F.date(fin) + ', avant la course</span>' : 'jusqu\'au ' + F.date(fin))) + '</span>'];
   }
   function ligneInscription(c, edition) {
@@ -368,7 +372,8 @@
     const url = c.latitude != null && c.longitude != null
       ? 'https://www.openstreetmap.org/?mlat=' + c.latitude + '&mlon=' + c.longitude + '#map=13/' + c.latitude + '/' + c.longitude
       : 'https://www.openstreetmap.org/search?query=' + encodeURIComponent(c.lieu);
-    return '<a class="pc-lieu" href="' + esc(url) + '" target="_blank" rel="noopener" title="Voir sur la carte">' + REPERE + esc(c.lieu) + '</a>';
+    const mots = c.lieu.trim().split(/\s+/), suite = mots.slice(1).join(' '); // point, repère et premier mot ne se quittent pas (pc-insec) ; la suite passe à la ligne
+    return '<a class="pc-lieu" href="' + esc(url) + '" target="_blank" rel="noopener" title="Voir sur la carte">' + REPERE + '<span>' + esc(mots[0]) + (suite ? '<span class="pc-lieu-suite"> ' + esc(suite) + '</span>' : '') + '</span></a>';
   }
   // Heure de départ, « 7 h 30 » ; vide (ou date au mois seul) : rien, la date reste seule.
   const heureTxt = c => (c.date_approx || !c.heure ? '' : F.heure(c.heure));
@@ -407,45 +412,42 @@
         '<div class="tr-choix-zone" hidden></div><p class="tr-erreur" aria-live="polite"></p>' : '';
     // Lecture du parcours (78 à 85) : tableau des ravitaillements ; complété une fois le tracé lu.
     const lecture = window.mrtLectureParcours ? window.mrtLectureParcours.html(c, edition) : '';
-    return cellule('Parcours', (trace ? '<div class="mrt-rubrique">' + trace + '</div>' : '') + lecture + strategieHtml(c, edition), 'parcours');
+    return cellule('Parcours', (trace ? '<div class="mrt-rubrique">' + trace + '</div>' : '') + lecture + strategieHtml(c, edition), 'parcours', false, resumeParcours(c));
   }
-    // Stratégie à venir (§ 3.11) : le titre, ses actions à droite (Proposer une stratégie ; ou Refaire avec l'IA et Mode course), hors lecture seule ;
-    // le texte complet dans une zone encadrée repliée ; sous le tout, le message et la proposition (53 à 55). Course courue : le texte, comme avant.
+  // Stratégie à venir (§ 3.11) : le titre, ses actions à droite (Refaire avec l'IA, crayon, Mode course), hors lecture seule ; sans stratégie, dessous et à
+  // gauche (Proposer une stratégie, Écrire moi-même) ; puis le message et la proposition (53 à 55), et le texte. Course courue : le titre et le texte.
   function strategieHtml(c, edition) {
     const S = window.mrtStrategie, avenir = c.etat === 'a_venir' && S, actions = edition && avenir;
     const texteStrat = c.strategie ? texteStrategie(String(c.strategie).replace(/^Stratégie\n/, '')) : '';
     const titre = '<h4 class="mrt-rub-titre">Stratégie de course</h4>';
     return !avenir ? (c.strategie ? '<div class="pc-strategie mrt-rubrique"><div class="pc-st-tete">' + titre + (edition && S ? S.actions(c) : '') + '</div>' + texteStrat + '</div>' : '')
       : !c.strategie && !actions ? ''
-      : '<div class="pc-strategie mrt-rubrique"><div class="pc-st-tete">' + titre + (actions ? S.actions(c) : '') + '</div>' +
-        (c.strategie ? '<details class="pc-st-complet mrt-deroule"><summary>' + CHEVRON + 'Stratégie complète</summary><div class="pc-st-texte">' + texteStrat + '</div></details>' : '') +
-        (actions ? S.html(c) : '') + '</div>';
+      : '<div class="pc-strategie mrt-rubrique"><div class="pc-st-tete' + (c.strategie ? '' : ' is-vide') + '">' + titre + (actions ? S.actions(c) : '') + '</div>' +
+        (actions ? S.html(c) : '') + (c.strategie ? '<div class="pc-st-texte">' + texteStrat + '</div>' : '') + '</div>';
   }
   // La stratégie : IA et mode course (strategie.js), et son crayon (n° 92) qui l'ouvre à l'écriture, à sa place. Rangée, elle est redessinée seule :
   // ni la carte, ni une autre saisie ouverte ne bougent ; les heures de passage du tableau la suivent.
   function brancherStrategie(el, c, ctx, edition) {
     const S = window.mrtStrategie, E = window.mrtSaisieParcours, zone = el.querySelector('.pc-strategie');
     if (!S || !zone) return;
-    const redessiner = ouverte => {
+    const redessiner = () => {
       const lp = el.querySelector('.lp');
       zone.outerHTML = strategieHtml(c, edition);
       brancherStrategie(el, c, ctx, edition);
-      const d = el.querySelector('.pc-st-complet'), b = el.querySelector('[data-st="modifier"]');
-      if (d) d.open = ouverte;
+      const b = el.querySelector('[data-st="modifier"]');
       if (b) b.focus({ preventScroll: true });
       if (lp && lp.__lp) window.mrtLectureParcours.remplir(lp, c, lp.__lp);
     };
-    S.brancher(el, c, ctx, async () => redessiner(true));
+    S.brancher(el, c, ctx, async () => redessiner());
     const crayon = zone.querySelector('[data-st="modifier"]');
-    if (crayon) crayon.addEventListener('click', () => {
-      const d = zone.querySelector('.pc-st-complet'), avant = !!(d && d.open);
-      E.ouvrir(zone, { titre: 'Stratégie de course', course: c, corps: z => E.texte(z, c.strategie), fin: range => redessiner(range || avant) });
-    });
+    if (crayon) crayon.addEventListener('click', () => E.ouvrir(zone, { titre: 'Stratégie de course', course: c, corps: z => E.texte(z, c.strategie), fin: () => redessiner() }));
   }
   // Tracé : dessiné à la première ouverture de Parcours (la carte a besoin de sa taille) ; import depuis la consultation.
   function brancherParcours(el, c, ctx, edition) {
     const T = window.mrtTrace, parcours = el.querySelector('#parcours');
     if (!T || !parcours) return;
+    // Une saisie sur place (ravitaillements, stratégie) change le résumé : relu à chaque fermeture.
+    parcours.addEventListener('toggle', () => { if (!parcours.open) parcours.querySelector('.pc-resume').textContent = resumeParcours(c); });
     const zone = parcours.querySelector('.tr-zone');
     const lecture = lu => { if (window.mrtLectureParcours) window.mrtLectureParcours.remplir(parcours.querySelector('.lp'), c, Object.assign({ editer: !!edition, zone }, lu)); };
     lecture();
@@ -502,7 +504,7 @@
     majCap(courses);
     el.classList.add('pc');
     // Même course redessinée (séance ajoutée, plan paramétré, tracé importé) : les textes ouverts le restent.
-    const ouverts = el.dataset.pcId === id ? [...el.querySelectorAll('.pc-cellule[open] > summary')].map(s => s.textContent.trim()) : [];
+    const ouverts = el.dataset.pcId === id ? [...el.querySelectorAll('.pc-cellule[open]')].map(titreDe) : [];
     // Barre du haut de la modale (modale-course.js) : « Modifier » et la croix, à droite.
     const barre = avecModifier => '<div class="pc-barre">' + (avecModifier && edition ? rond('modifier', 'Modifier la course', CRAYON) : '') +
       '<button type="button" class="pc-fermer mrt-rond is-fermer" data-ob="fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>';
@@ -533,13 +535,13 @@
     const enDirect = !c.date_approx && c.date === aujourdhui() && lienSur(c.lien_resultats);
     const preparation = (c.pourquoi ? '<div class="pc-role">' + '<h4 class="mrt-rub-titre">Pourquoi cette course</h4>' + texte(c.pourquoi) + '</div>' : '') +
       (ctx && window.mrtPreparation.aPlan(c) ? '<div class="cal-lignes">' + window.mrtPreparation.rubrique(ctx, c) + '</div>' : '');
-    // Textes, dans un seul cadre : Inscription (toujours là), Parcours, Préparation, Logistique.
-    const bas = parcoursHtml(c, edition) + cellule('Préparation', preparation, 'preparation') + logistiqueHtml(c, edition);
+    // Textes : Parcours, Préparation, Logistique, un filet entre deux ; replié, chacun dit ce qu'il contient (n° 102).
+    const bas = parcoursHtml(c, edition) + cellule('Préparation', preparation, 'preparation', false, (ctx && window.mrtPreparation.resumePlace(ctx, c)) || 'Pourquoi cette course') + logistiqueHtml(c, edition);
     el.innerHTML = barre(true) +
       '<p class="pc-sur"><span class="ob-role ' + classeRole(c) + '">' + libelle(c) + '</span>' + (rang ? ' <span class="ob-lib">· Étape ' + rang + ' sur ' + etapes.length + '</span>' : '') + '</p>' +
       '<div class="pc-haut"><h2 class="pc-titre">' + nomHtml(c) + '</h2></div>' +
-      // Sous le titre : le format, puis le lieu (n° 33), lien vers la carte.
-      (c.formatLibelle || c.lieu ? '<p class="pc-info">' + [c.formatLibelle ? esc(c.formatLibelle) : '', lieuHtml(c)].filter(Boolean).join(' · ') + '</p>' : '') +
+      // Sous le titre : le format, puis le lieu (n° 33), lien vers la carte ; une phrase qui passe à la ligne, le point jamais seul en bout de ligne.
+      (c.formatLibelle || c.lieu ? '<p class="pc-info">' + (c.formatLibelle ? esc(c.formatLibelle) + ' ' : '') + (c.lieu ? '<span class="pc-insec">' + (c.formatLibelle ? '· ' : '') + lieuHtml(c) + '</span>' : '') + '</p>' : '') +
       (autres.length ? '<p class="pc-groupe">' + esc(c.groupe_options) + ' · ' + (autres.length > 1 ? 'autres options' : 'autre option') + ' : ' +
         autres.map(x => '<a href="' + pageCourse(x) + '">' + esc(nom(x)) + '</a>').join(', ') + '</p>' : '') +
       (liensHaut.length ? '<p class="pc-liens-haut">' + liensHaut.join('') + '</p>' : '') +
@@ -548,7 +550,7 @@
         (retenable ? '<button type="button" class="mrt-btn" data-ob="retenir">Retenir cette course</button>' : '') +
         (marquable ? '<button type="button" class="mrt-btn" data-ob="marquer">Marquer comme courue</button>' : '') + '</div>' : '') +
       // La fiche (n° 22) : les chiffres de la course en tête, puis le jour J (date et heure, compteur, résultats en direct, météo) et l'inscription ;
-      // « À propos de la course » (n° 18) repliée dans le même cadre, sous un filet, le site officiel à sa droite. Les ronds (agenda, prévisions) à droite.
+      // « À propos de la course » (n° 18) repliée dans la fiche, sous un filet, le site officiel à sa droite. Les ronds (agenda, prévisions) à droite.
       '<div class="ob-lignes pc-fiche">' +
         chiffresHtml(c) +
         ligne('Date', '<span class="pc-datelig"><span class="ob-val">' + esc([dateLongue(c, true), heureTxt(c)].filter(Boolean).join(' · ')) + '</span>' +
@@ -568,10 +570,11 @@
     brancher(el, Object.assign({ fermer: ctx.modale.fermer, agenda: () => ajouterAgenda(c) }, edition && { modifier: () => { window.mrtBlocVise = zoneVue(el); edition.modifier(c.id); }, retenir: () => edition.retenir(c.id), marquer: () => edition.marquer(c.id),
       importer: () => el.querySelector('.tr-fichier').click() }));
     replierCellules(el);
-    el.querySelectorAll('.pc-cellule').forEach(d => { if (ouverts.includes(d.querySelector('summary').textContent.trim())) d.open = true; });
+    el.querySelectorAll('.pc-cellule').forEach(d => { if (ouverts.includes(titreDe(d))) d.open = true; });
     el.dataset.pcId = id;
     brancherParcours(el, c, ctx, edition);
     if (edition && window.mrtLogistique) window.mrtLogistique.brancher(el, c);
+    el.querySelectorAll('.cal-frise-defile').forEach(x => window.mrtSuite(x)); // frise plus large que l'écran : l'indice commun
     if (licenceVoulue(c, edition) && licence === undefined) lireLicence().then(() => {
       const d = el.querySelector('#inscription');
       if (!d || el.dataset.pcId !== id) return;
@@ -611,7 +614,7 @@
   // ctx.ordre() : identifiants des courses du Palmarès, dans l'ordre du tableau (précédente et suivante).
   window.renderPageCourseCourue = function (el, courses, id, edition, ctx) {
     el.classList.add('pc');
-    const ouverts = el.dataset.pcId === id ? [...el.querySelectorAll('.pc-cellule[open] > summary')].map(s => s.textContent.trim()) : [];
+    const ouverts = el.dataset.pcId === id ? [...el.querySelectorAll('.pc-cellule[open]')].map(titreDe) : [];
     const barre = '<div class="pc-barre">' + (edition ? rond('modifier', 'Modifier la course', CRAYON) : '') +
       '<button type="button" class="pc-fermer mrt-rond is-fermer" data-ob="fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>';
     const c = courses.find(x => x.id === id && x.etat === 'courue');
@@ -651,14 +654,15 @@
     const section = (titreSection, droite, html, classe) => '<section class="pc-section' + (classe ? ' ' + classe : '') + '"><h3 class="pc-intertitre"><span>' + titreSection + '</span>' + droite + '</h3>' + html + '</section>';
     // Sous le titre : la date, l'heure (si connue et date exacte) et le lieu ; le format et le dossard ; la distance et le D+.
     const infos = [[dateLongue(c, true), heureTxt(c), c.lieu], [c.formatLibelle, c.dossard ? 'Dossard ' + c.dossard : ''], [km(c.distance), c.dplus != null ? nombre(c.dplus) + ' m D+' : '']].map(l => l.filter(Boolean).join(' · ')).filter(Boolean);
-    // Sous le Résultat et la Montre, tout ce qui a été saisi, replié, dans un seul cadre comme pour une course à venir :
+    // Sous le Résultat et la Montre, tout ce qui a été saisi, replié, comme pour une course à venir :
     // À propos, Parcours (carte, stratégie), Préparation (son rôle ; pas de plan : il n'est pas rangé), Logistique.
     const bas = cellule('À propos de la course', texte(c.description)) + parcoursHtml(c, edition) +
-      cellule('Préparation', c.pourquoi ? '<div class="pc-role"><h4 class="mrt-rub-titre">Pourquoi cette course</h4>' + texte(c.pourquoi) + '</div>' : '', 'preparation') +
+      cellule('Préparation', c.pourquoi ? '<div class="pc-role"><h4 class="mrt-rub-titre">Pourquoi cette course</h4>' + texte(c.pourquoi) + '</div>' : '', 'preparation', false, 'Pourquoi cette course') +
       logistiqueHtml(c, edition);
     el.innerHTML = barre +
-      '<div class="pc-haut"><h2 class="pc-titre">' + nomHtml(c) + lienOfficiel(c) + '</h2></div>' +
+      '<div class="pc-haut"><h2 class="pc-titre">' + nomHtml(c) + '</h2></div>' +
       infos.map(t => '<p class="pc-info">' + esc(t) + '</p>').join('') +
+      (lienSur(c.lien) ? '<p class="pc-liens-haut">' + lienExterne(c.lien, 'Site officiel', 'pc-officiel') + '</p>' : '') +
       // Résultat, puis la Montre dessous, dans une section repliée (un toucher sur son titre l'ouvre).
       '<div class="pc-colonnes pc-resultats">' +
       (resultat.length ? section('Résultat', resultats ? '<a class="pc-lien-res mrt-lien" href="' + esc(resultats) + '" target="_blank" rel="noopener">Classement complet' + FLECHE + '</a>' : '',
@@ -672,7 +676,7 @@
       '</nav>';
     brancher(el, Object.assign({ fermer: ctx.modale.fermer }, edition && { modifier: () => { window.mrtBlocVise = zoneVue(el); edition.modifier(c.id); }, importer: () => el.querySelector('.tr-fichier').click() }));
     replierCellules(el);
-    el.querySelectorAll('.pc-cellule').forEach(d => { if (ouverts.includes(d.querySelector('summary').textContent.trim())) d.open = true; });
+    el.querySelectorAll('.pc-cellule').forEach(d => { if (ouverts.includes(titreDe(d))) d.open = true; });
     el.dataset.pcId = id;
     brancherParcours(el, c, ctx, edition);
     if (edition && window.mrtLogistique) window.mrtLogistique.brancher(el, c);

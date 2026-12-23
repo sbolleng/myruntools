@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Licence ou PPS, lot 1 (Mon profil 0.22, spécification générale 0.71, Objectif 1.29) : validité, « Renouveler ton PPS » dans À régler, « Mon PPS › » en bas d'En un coup d'œil (contrôle « licence ») ; évolution 072 à coller. Avant : Guide 0.10, « Quel temps viser ? ». Avant : fiche d'une course sans rôle ni plan (contrôles « saisie » et « fiche »).
+- Dernier lot : Licence ou PPS, lot 1 (Mon profil 0.22, spécification générale 0.71, Objectif 1.30) : validité, « Renouveler ton PPS » dans À régler, « Mon PPS › » en bas d'En un coup d'œil (contrôle « licence ») ; évolution 072 à coller. Avant : audit n° 2, lot 7, page d'une course (Objectif 1.29, Logistique 0.18, design 0.97 ; contrôle « pageCourse ») ; Guide 0.10, « Quel temps viser ? ».
 - En suspens : la carte du PPS en image (n° 42, lot 2, à décider) ; codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : lots 1 à 6 en ligne, lot 7 (page d'une course) : constats à revérifier, puis plan de page ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).
+- Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : lots 1 à 7 en ligne, lot 8 (premiers pas) : constats à revérifier, puis plan de page ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).

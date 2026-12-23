@@ -77,8 +77,8 @@
     const auj = new Date(), fin = pr.licence_fin;
     return { fin, expiree: fin < iso(auj), alerte: fin <= iso(new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + ALERTE_J)) };
   };
-  // La ligne de Mon profil : le numéro, puis la validité ; elle ne se coupe qu'entre les deux (téléphone).
-  const resumeLicenceDate = pr => { const r = resumeLicence(pr); return r && pr.licence_fin ? (r + ' · jusqu\'au ' + window.mrtFormat.date(pr.licence_fin)).replace(/ /g, '\u00a0').replace('·\u00a0', '· ') : r; };
+  // La ligne de Mon profil : le numéro, puis la validité ; elle ne se coupe qu'entre les deux (téléphone), le point avec la date.
+  const resumeLicenceDate = pr => { const r = resumeLicence(pr); return r && pr.licence_fin ? (r + ' · jusqu\'au ' + window.mrtFormat.date(pr.licence_fin)).replace(/ /g, '\u00a0').replace('\u00a0·', ' ·') : r; };
   // Une licence FFA court jusqu'au 31 août : la date proposée à la saisie (celle d'un PPS, un an de date à date, se lit sur la carte).
   const finSaison = () => { const d = new Date(); return (d.getFullYear() + (d.getMonth() > 7 ? 1 : 0)) + '-08-31'; };
   // Les lignes : [clé, question, résumé(mesures, entraînement), obligatoire, écran].

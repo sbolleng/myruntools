@@ -1,8 +1,6 @@
 /* Logistique d'une course et Mon matériel (docs/module-logistique-specification.md) : éléments et variables communs, aucune taille hors de l'échelle. */
 
 /* ----- Page de la course (lecture) ----- */
-.lg-cellule > summary::after { content: attr(data-total); margin-left: auto; font-family: 'Space Mono', monospace; font-size: var(--t-second); font-weight: 400; color: var(--accent); }
-.lg-cellule[data-total=""] > summary::after { content: none; }
 /* Rubriques (Logement, Transport, Matériel, Notes) : mrt-rubrique et mrt-rub-titre, communs. */
 .lg-rub-titre .lg-compte { font-family: 'Space Mono', monospace; font-size: var(--t-second); font-weight: 400; color: var(--muted); }
 .lg-corps .lg-plan { margin: 0.6rem 0 0; }
@@ -18,6 +16,7 @@
 .lg-haut { display: flex; align-items: center; gap: 0.6rem; }
 .lg-nom { flex: 0 1 auto; margin-right: auto; min-width: 0; font-weight: 600; color: var(--text); }
 .lg-lien-nom { display: inline-flex; vertical-align: middle; margin: -0.3rem 0 -0.3rem 0.35rem; padding: 0.3rem; }
+.lg-insec { white-space: nowrap; }
 .lg-prix { font-family: 'Space Mono', monospace; color: var(--text); white-space: nowrap; }
 .lg-bas .mrt-ico, .lg-carte-l .mrt-ico { width: 0.8em; height: 0.8em; vertical-align: -0.1em; }
 .lg-bas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.8rem; font-size: var(--t-second); color: var(--muted); }
@@ -66,7 +65,7 @@ html.lg-plein-ouvert { overflow: hidden; }
 .lg-eq-ajout { margin-top: 0.7rem; }
 /* Petite feuille d'un article ou d'un équipement : titre et croix en haut, champs, « Enregistrer », puis l'action Danger seule en bas. */
 .lg-feuille .pc-barre { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
-.lg-feuille-t { font-size: var(--t-nom); font-weight: 600; }
+.lg-feuille-t { font-family: 'Space Mono', monospace; font-size: var(--t-petit); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); } /* le titre de toutes les fenêtres, en libellé */
 .lg-feuille-c { padding-top: 0.4rem; }
 .lg-feuille .lg-form { display: flex; flex-direction: column; gap: 0.8rem; margin: 0; padding: 0; background: none; }
 .lg-feuille-act { display: inline-flex; align-items: center; gap: 0.5rem; }
@@ -170,7 +169,6 @@ html.lg-plein-ouvert { overflow: hidden; }
 .lg-rond::after { content: ''; position: absolute; inset: -0.2rem; }
 .lg-rond .mrt-ico { width: 0.8rem; height: 0.8rem; }
 /* Matos : une ligne par article, réglages sous la ligne au crayon. */
-.lg-art-b + .lg-art-b { border-top: 1px solid var(--border); }
 .lg-art-b .lg-art { padding: 0.25rem 0; }
 .lg-art-outils { display: inline-flex; gap: 0.3rem; margin-left: auto; }
 .lg-art-reglages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.3rem 0 0.7rem 1.9rem; font-size: var(--t-second); }
@@ -192,4 +190,5 @@ html.lg-plein-ouvert { overflow: hidden; }
 
 /* « Ranger dans » et « Imposé » au-dessus du champ d'ajout du matos : le choix vaut pour les articles ajoutés ensuite. */
 .lg-ranger { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.2rem; margin-bottom: 0.5rem; }
+.lg-ranger[hidden] { display: none; }
 .lg-ranger .lg-reglage { flex-wrap: wrap; }

@@ -796,6 +796,21 @@
     const reperes = role === 'preparatoire' ? '3 jours allégés avant' + recup : role === 'plaisir' ? 'repos la veille' + recup : '';
     return '<p class="cal-plan-dates">' + [tete, place, reperes].filter(Boolean).join(' · ') + '</p>' + avisHtml(avisCourse(ctx, c), nomSimple);
   }
+  // La même place en quelques mots, sous le titre replié de la rubrique (Objectif, § 3.4, n° 102) ; '' sans plan pour cette course.
+  function resumePlace(ctx, c) {
+    if (!aPlan(c)) return '';
+    const role = roleDe(c), ps = planSaison(avecCourse(ctx, c)), option = c.statut === 'option' ? ' (option)' : '';
+    if (role === 'objectif') {
+      const sx = ps.saisons.find(x => x.course.id === c.id), auj = iso(new Date());
+      if (!sx) return 'Objectif' + option + ' · pas encore de plan';
+      const total = sx.semaines.length, w = phaseDe(ps, lundiDe(auj));
+      if (option) return 'Objectif' + option + ' · ' + total + (total > 1 ? ' semaines' : ' semaine') + ' de préparation';
+      if (auj < sx.premier) return 'Commence le ' + F.date(sx.premier, { semaine: true, annee: sx.premier.slice(0, 4) !== auj.slice(0, 4) }) + ' · ' + total + (total > 1 ? ' semaines' : ' semaine');
+      return w && w.saison === sx ? 'Semaine ' + w.n + ' sur ' + total + ' · ' + NOM_PHASE[w.phase] : 'Préparation de ' + total + (total > 1 ? ' semaines' : ' semaine');
+    }
+    const av = avisCourse(ctx, c);
+    return role === 'preparatoire' ? 'Préparatoire' + option + (av && av.niveau ? ' · ' + NIVEAUX[av.niveau] : '') : role === 'plaisir' ? 'Plaisir' + option + ' · repos la veille' : 'Hors plan';
+  }
   function rubrique(ctx, c) {
     const voir = ecriture(ctx) ? '<a class="mrt-lien cal-regler" href="preparation.html">Voir dans Mon plan' + window.mrtIcone.droite + '</a>' : '';
     return '<div class="cal-prep-haut">' + placeHtml(ctx, c) + voir + '</div>' +
@@ -1544,6 +1559,6 @@
   }
 
   window.mrtPreparation = { traits, lisere, reel, allure, deplacable, NOMS, NOM_RENFO, AUTRES, sansDistance, sansDenivele, avecIntensite, nomsDuType, lireLibelle, MOIS, JOURS, PHASES, NOM_PHASE, TYPES, INTENSITES, nombre, fenetre, croix, pied, titreFenetre, iso, parse, addDays, lundiDe, jourCourt, dateCourte, longue, courte, esc, famille, lienCourse,
-    ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, sortieMin, DUREES, dureesDe, ENGAGEMENTS, engagementDe, regleEngagement, qualitesDe, borne, limiteDispo, estTrail, dureeEffort, V0_TRANCHE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, rubrique, brancher, ouvrirPreparer, REGLAGES,
+    resumePlace, ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, sortieMin, DUREES, dureesDe, ENGAGEMENTS, engagementDe, regleEngagement, qualitesDe, borne, limiteDispo, estTrail, dureeEffort, V0_TRANCHE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, rubrique, brancher, ouvrirPreparer, REGLAGES,
     fenetreConseillee, minimumDe, derniereCourue, recupEnCours, recupsDeSemaine, phraseRecup, phaseDuJour, texteAlerte, avisCourse, avisHtml, commentaireAvis, raisonAvis, sourcesHtml, suggestion, NIVEAUX };
 })();

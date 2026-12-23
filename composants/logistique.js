@@ -239,6 +239,7 @@
       '<span class="lg-art-nom">' + esc(m.fiche.nom) + '</span></label>' + (m.impose ? '<span class="lg-impose">Imposé</span>' : '') +
       (choisi ? '<span class="lg-equip">' + esc(nomEquip(choisi)) + '</span>' : '') + '</div>';
   }
+  const comptePris = articles => articles.filter(a => a.pris).length + ' sur ' + articles.length + ' pris';
   const parGroupe = (articles, f) => GROUPES.map(([g, lib]) => { const l = articles.filter(a => groupeDe(a.fiche) === g); return l.length ? '<p class="pc-sous-titre lg-cat">' + lib + '</p>' + l.map(f).join('') : ''; }).join('');
 
   // Mode jour J : la liste du matos seule, plein écran, grandes cases ; cocher s'enregistre aussitôt.
@@ -248,9 +249,9 @@
     voile.setAttribute('role', 'dialog');
     voile.setAttribute('aria-label', 'Matériel du jour J');
     const dessiner = () => {
-      const articles = articlesDe(S), pris = articles.filter(a => a.pris).length;
+      const articles = articlesDe(S);
       const ancienne = voile.querySelector('.lg-jourj-liste'), defile = ancienne ? ancienne.scrollTop : 0, focus = document.activeElement && voile.contains(document.activeElement) ? document.activeElement.dataset.article : null;
-      voile.innerHTML = '<div class="lg-jourj-haut"><span class="lg-jourj-titre">Jour J · <span class="lg-compte">' + pris + ' / ' + articles.length + ' pris</span></span>' +
+      voile.innerHTML = '<div class="lg-jourj-haut"><span class="lg-jourj-titre">Jour J · <span class="lg-compte">' + comptePris(articles) + '</span></span>' +
         '<button type="button" class="mrt-rond is-fermer" data-jj="fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div><div class="lg-jourj-liste">' +
         parGroupe(articles, a => ligneCoche(a, S, true)) + '</div>';
       // Le redessin recrée la liste : on remet le défilement (et le focus) là où il était.
@@ -336,7 +337,7 @@
   function bloc(zone, c, mode) {
     const page = mode === 'page';
     const E = { logements: [], trajets: [], catalogue: [], matos: [], equipements: [], suppr: { logement: new Set(), trajet: new Set() }, retires: new Set(), ouverts: new Set(), nonRetenus: { logement: false, trajet: false },
-      matosOuvert: null, ranger: 'autres', imposeAjout: false, detail: false, avant: null, aRetirer: [], charge: false, matosAvant: new Set() };
+      matosOuvert: null, ajout: false, ranger: 'autres', imposeAjout: false, detail: false, avant: null, aRetirer: [], charge: false, matosAvant: new Set() };
     zone.innerHTML = window.mrtPatience('Chargement…', 'bloc');
     zone.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') e.preventDefault(); });
     let carte = null;
@@ -348,7 +349,8 @@
     function resume(x, r) {
       const cls = 'lg-carte' + (option(x) ? ' is-option' : '') + (x.statut === 'non_retenu' ? ' is-non' : '');
       const lien = lienSur(x.url) ? '<a class="lg-lien-nom mrt-lien" href="' + esc(x.url) + '" target="_blank" rel="noopener" aria-label="Ouvrir le lien" title="Ouvrir le lien">' + FLECHE + '</a>' : '';
-      const tete = '<div class="lg-carte-h"><span class="lg-carte-nom" data-ed="allumer">' + esc(r === 'logement' ? (x.nom || 'Logement') : titreTrajet(x)) + lien + '</span>' + etiquette(x.statut) +
+      const nomX = r === 'logement' ? (x.nom || 'Logement') : titreTrajet(x), coupe = nomX.lastIndexOf(' ') + 1; // la flèche ne quitte pas le dernier mot
+      const tete = '<div class="lg-carte-h"><span class="lg-carte-nom" data-ed="allumer">' + (lien ? esc(nomX.slice(0, coupe)) + '<span class="lg-insec">' + esc(nomX.slice(coupe)) + lien + '</span>' : esc(nomX)) + '</span>' + etiquette(x.statut) +
         (x.prix != null ? '<span class="lg-prix">' + euros(x.prix) + (r === 'trajet' && allerRetour(x) ? '' : '') + '</span>' : '') + rond('deplier', window.mrtIcone.crayon, r === 'logement' ? 'Modifier ce logement' : 'Modifier ce transport') + '</div>';
       let corps = '';
       if (r === 'logement') {
@@ -393,7 +395,7 @@
       const f = x => (ouvert(x) ? (r === 'logement' ? saisieLogement(x) : saisieTrajet(x)) : resume(x, r));
       box.innerHTML = actifs.map(f).join('') +
         (!page && nr.length ? '<button type="button" class="mrt-lien lg-replie" data-ed="non-retenus" aria-expanded="' + E.nonRetenus[r] + '">Non retenus (' + nr.length + ')</button>' + (E.nonRetenus[r] ? nr.map(f).join('') : '') : '') +
-        '<button type="button" class="mrt-btn lg-ajouter" data-ed="ajouter">' + (r === 'logement' ? 'Ajouter un logement' : 'Ajouter un transport') + '</button>';
+        '<button type="button" class="mrt-btn lg-ajouter" data-ed="ajouter" title="Ajouter un ' + (r === 'logement' ? 'logement' : 'transport') + '" aria-label="Ajouter un ' + (r === 'logement' ? 'logement' : 'transport') + '">' + window.mrtIcone.plus + (r === 'logement' ? 'Logement' : 'Transport') + '</button>';
       if (r === 'logement') {
         box.querySelectorAll('.lg-carte.is-ouverte').forEach(el => {
           const x = E.logements.find(y => y._k === el.dataset.k);
@@ -417,15 +419,24 @@
       const parties = [['Dossard', Number(c.prix) || 0], ['Logement', somme(E.logements, confirme)], ['Transport', somme(E.trajets, confirme)]].filter(p => p[1] > 0);
       z.innerHTML = t > 0 ? '<button type="button" class="mrt-lien" data-ed="detail" aria-expanded="' + E.detail + '">Total ' + euros(t) + '</button>' +
         (E.detail ? '<div class="lg-detail">' + parties.map(p => '<span>' + p[0] + ' ' + euros(p[1]) + '</span>').join('') + (opt ? '<span class="lg-opt">En option : ' + euros(opt) + '</span>' : '') + '</div>' : '') : '';
-      if (page) { const cel = zone.closest('.lg-cellule'); if (cel) cel.dataset.total = t ? euros(t) : ''; }
+      resumer();
+    }
+    // Résumé sous le titre replié de la page (Objectif, § 3.4, n° 102) : le total et, course à venir, le matériel pris ; sans prix, ce qui est saisi.
+    function resumer() {
+      const z = page && zone.closest('.lg-cellule') && zone.closest('.lg-cellule').querySelector('.pc-resume');
+      if (!z) return;
+      const t = totalDe(c, E), articles = c.etat === 'a_venir' ? articlesDe(E) : [];
+      z.textContent = (t > 0 ? [euros(t)] : [vus(E.logements).length ? 'Logement' : '', vus(E.trajets).length ? 'Transport' : ''])
+        .concat(articles.length ? 'matériel : ' + comptePris(articles) : '').filter(Boolean).join(' · ') || (c.logistique ? 'Notes' : 'Non renseigné');
     }
 
     // --- Matos : une ligne par article (case Pris, nom, Imposé, équipement, crayon, poubelle) ; le crayon ouvre ses réglages ---
     function matos() {
       const box = zone.querySelector('.lg-matos');
-      const articles = articlesDe(E), pris = articles.filter(a => a.pris).length;
+      const articles = articlesDe(E);
       const cpt = zone.querySelector('.lg-matos-t .lg-compte');
-      if (cpt) cpt.textContent = articles.length ? pris + ' / ' + articles.length + ' pris' : '';
+      if (cpt) cpt.textContent = articles.length ? comptePris(articles) : '';
+      resumer();
       const jj = zone.querySelector('.lg-matos-t [data-ed="jour-j"]');
       if (jj) jj.hidden = !articles.length;
       // Une ligne : la case Pris, puis le nom, Imposé et l'équipement ; toucher le nom (chevron ›) ouvre la petite feuille de l'article.
@@ -435,9 +446,16 @@
           '<span class="lg-art-ouvrir" role="button" tabindex="0" data-ed="regler" aria-label="Modifier ' + esc(m.fiche.nom) + '"><span class="lg-art-nom">' + esc(m.fiche.nom) + '</span>' +
           (m.impose ? '<span class="lg-impose">Imposé</span>' : '') + (choisi ? '<span class="lg-equip">' + esc(nomEquip(choisi)) + '</span>' : '') + '<span class="lg-art-chev">' + window.mrtIcone.droite + '</span></span></div></div>';
       };
-      box.innerHTML = '<div class="lg-ranger"><span class="lg-reglage"><span>Ranger dans</span>' + pastilles('ranger', Object.entries(GROUPES_COURTS), E.ranger) + '</span>' +
+      box.innerHTML = '<div class="lg-ranger"' + (E.ajout ? '' : ' hidden') + '><span class="lg-reglage"><span>Ranger dans</span>' + pastilles('ranger', Object.entries(GROUPES_COURTS), E.ranger) + '</span>' +
         '<label class="lg-reglage lg-bascule"><span class="mrt-coche"><input type="checkbox" data-ed-coche="impose-ajout"' + (E.imposeAjout ? ' checked' : '') + '></span>Imposé</label></div>' +
         '<div class="lg-auto lg-auto-matos"><input class="mrt-champ" type="text" maxlength="80" placeholder="Ajouter un article : frontale, veste…" aria-label="Ajouter un article"></div>' + parGroupe(articles, ligne);
+      // « Ranger dans » et « Imposé » (61) : au premier toucher du champ d'ajout, au-dessus de lui ; la page défile d'autant, il reste sous le doigt.
+      if (!E.ajout) box.querySelector('.lg-auto-matos input').addEventListener('focus', e => {
+        const y = e.target.getBoundingClientRect().top;
+        E.ajout = true; box.querySelector('.lg-ranger').hidden = false;
+        let d = box.parentElement; while (d && !(d.scrollHeight > d.clientHeight && /auto|scroll/.test(getComputedStyle(d).overflowY))) d = d.parentElement;
+        (d || document.scrollingElement).scrollTop += e.target.getBoundingClientRect().top - y;
+      }, { once: true });
       const dans = new Set(E.matos.map(m => m.article));
       autocompletion(box.querySelector('.lg-auto'), async q => {
         if (!q) return [];
@@ -701,7 +719,7 @@
   // ===================== Page de la course =====================
   // Le bloc Logistique est replié à l'arrivée sur la page, comme les autres zones ; « vide » (ni logement, transport, matos ni notes) s'il ne contient rien.
   function html(c) {
-    return '<details class="pc-cellule mrt-deroule lg-cellule" id="logistique" data-lg="' + esc(c.id) + '"><summary>' + window.mrtIcone.chevron + 'Logistique</summary>' +
+    return '<details class="pc-cellule mrt-deroule lg-cellule" id="logistique" data-lg="' + esc(c.id) + '"><summary>' + window.mrtIcone.chevron + '<span class="pc-cel-t">Logistique</span><span class="pc-resume">\u00a0</span></summary>' +
       '<div class="pc-corps lg-corps"></div></details>';
   }
   function brancher(el, c) {
@@ -724,7 +742,7 @@
       if (!lignes.length && !articles.length) { zone.hidden = true; return; }
       zone.innerHTML = lignes.map(x => '<p class="lg-approche-l">' + x + '</p>').join('') +
         (articles.length ? '<div class="lg-jauge" role="img" aria-label="' + pris + ' sur ' + articles.length + ' pris"><i style="width:' + Math.round(100 * pris / articles.length) + '%"></i></div>' +
-          '<p class="lg-approche-b"><span>Matériel : ' + pris + ' / ' + articles.length + ' pris</span><button type="button" class="mrt-btn" data-lg-act="jour-j">Jour J</button></p>' : '');
+          '<p class="lg-approche-b"><span>Matériel : ' + comptePris(articles) + '</span><button type="button" class="mrt-btn" data-lg-act="jour-j">Jour J</button></p>' : '');
       const b = zone.querySelector('[data-lg-act="jour-j"]');
       if (b) b.addEventListener('click', () => jourJ(c, S, () => approche(zone, c)));
     });

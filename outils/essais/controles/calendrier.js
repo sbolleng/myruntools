@@ -539,7 +539,7 @@ module.exports = {
     await surDialogue(p, () => true);
     pb.push(
       egal(true, await p.evaluate(() => { const e = document.querySelector('#preparation'); const r = e.getBoundingClientRect(); return e.open && r.top >= 0 && r.top < innerHeight; }), 'page de la course : rubrique ouverte et à l\'écran'),
-      egal('Préparation', await p.evaluate(() => document.querySelector('#preparation summary').textContent.trim()), 'rubrique : titre'),
+      egal(['Préparation', 'Commence le lun. 16 nov. · 16 semaines'], await p.evaluate(() => ['.pc-cel-t', '.pc-resume'].map(s => document.querySelector('#preparation summary ' + s).textContent.replace(/\s+/g, ' ').trim())), 'rubrique : titre et résumé'),
       egal({ ligne: 'Objectif · préparation de 16 semaines, du lun. 16 nov. 2026 au dim. 7 mars 2027', avis: null, raison: null, sources: null, lien: ['Voir dans Mon plan preparation.html'], reglage: 0, semaines: 0 }, await place(p),
         'Objectif : sa saison, le lien « Voir dans Mon plan », ni réglage ni semaines'),
       egal(['Base 3 sem.', 'Allègement 1 sem.', 'Base 2 sem.', 'Développement 1 sem.', 'Allègement 1 sem.', 'Développement 3 sem.', 'Allègement 1 sem.', 'Développement 2 sem.', 'Affûtage 2 sem.'],

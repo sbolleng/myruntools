@@ -69,7 +69,7 @@
     const lien = c ? '<a href="' + pageCourse(c) + '">' + esc(c.course) + '</a>' : '';
     return { action: ffa ? 'Renouveler ta licence' : '<a href="' + SITE_PPS + '" target="_blank" rel="noopener">Renouveler ton PPS ' + C.FLECHE + '</a>',
       etat: (v.expiree ? '<span class="ac-retard">' + (ffa ? 'expirée' : 'expiré') + ' depuis le ' + dateCourte(v.fin) + '</span>' : 'expire le ' + dateCourte(v.fin)) +
-        (c ? ' · ' + (v.expiree ? 'à refaire avant ' : 'avant ') + lien : '') };
+        (c ? ' ·\u00a0' + (v.expiree ? 'à refaire avant ' : 'avant ') + lien : '') };
   };
 
   // Carte de la prochaine course (18 déc. 2026, comme les cartes de Ma saison) : titre (13) et chevron, nom (14), lieu · format (29),
