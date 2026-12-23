@@ -471,7 +471,8 @@ module.exports = {
       d.activites = [{ id: 'ac-1', utilisateur: moi, seance: 'se-f2', pratique: 'course', cadence: 170, meilleurs: { 1000: 300, 5000: 1500, 10000: 3000 }, date: '2026-10-15' }];
       d.analyses_stats = [{ id: 'an-1', utilisateur: moi, cree: '2026-10-19T08:00:00Z', motif: 'import', texte: 'Analyse enregistrée.' }];
       d.preferences[0].modules = d.preferences[0].modules.concat(['Stats']); return d; };
-    const ECRANS = [['index.html'], ['objectif.html'], ['objectif.html', p => p.click('[data-cs="ajouter"]'), 'fiche, ajout'], ['course.html?id=' + id(3)],
+    const avecPps = d => { d.profil_entrainement = [{ utilisateur: d.profils[0].id, licence_type: 'pps', licence_numero: 'P1234567', licence_fin: '2026-10-30' }]; return d; };
+    const ECRANS = [['index.html'], ['index.html', p => p.click('.ac-licence'), 'Mon PPS', avecPps], ['objectif.html'], ['objectif.html', p => p.click('[data-cs="ajouter"]'), 'fiche, ajout'], ['course.html?id=' + id(3)],
       ['course.html?id=' + id(3), p => p.click('[data-ob="modifier"]'), 'fiche, modification'], ['calendrier.html'], ['calendrier.html#mois'], ['calendrier.html#annee'],
       ['calendrier.html', p => p.click('[data-edit="se-b"]'), 'séance'], ['objectif.html?vue=toutes'], ['palmares.html'], ['profil.html#reglages'], ['preparation.html'],
       ['preparation.html', p => reglage(p, '[data-preparer]'), 'phases'], ['profil.html'], ['nutrition.html'], ['guide.html'],

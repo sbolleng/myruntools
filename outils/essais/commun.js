@@ -120,6 +120,8 @@ function simulerBase(ctx, db) {
       }
       // Profil d'entraînement (Préparation) : une ligne par utilisateur, remplacée à chaque enregistrement (upsert).
       if (tab === 'profil_entrainement' && req.method() === 'POST') {
+        // Évolution SQL pas encore passée (db.colonnesAbsentes) : Supabase refuse la ligne entière.
+        if ((db.colonnesAbsentes || []).some(k => k in req.postDataJSON())) return route.fulfill({ status: 400, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"code":"PGRST204","message":"Could not find the column in the schema cache"}' });
         db.profil_entrainement = (db.profil_entrainement || []).filter(x => x.utilisateur !== db.profils[0].id).concat([Object.assign({ utilisateur: db.profils[0].id }, req.postDataJSON())]);
         return route.fulfill({ contentType: 'application/json', body: '[]' });
       }

@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.71 · 23 décembre 2026 · [Retour au sommaire](README.md) · Vite d'une page à l'autre : les données déjà lues servent tout de suite, la base est relue derrière (§ 5 bis).
+Version 0.72 · 23 décembre 2026 · [Retour au sommaire](README.md) · Vite d'une page à l'autre : les données déjà lues servent tout de suite, la base est relue derrière (§ 5 bis).
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -200,9 +200,11 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
   - Les copies restent dans l'onglet : effacées à sa fermeture et à la déconnexion (dit dans la politique de confidentialité, P10).
 - **Aujourd'hui** : toujours affiché, en tête, même sans Nutrition au menu ; sur un site partagé en lecture seule, sans case, ni saisie, ni « À régler ». Titre : « Aujourd'hui · sam. 28 nov. » et, à droite, « Mon calendrier › » (26), seul lien vers le calendrier. Deux parties, séparées par un filet :
   - **Ce qui est prévu** : la ligne « Jour J » (§ 5 ter), la course du jour, les séances du jour. Chaque séance : la case, le nom sur une ligne (coupé au besoin) et, dessous, en petit et en Texte discret, « type · durée ». Puis **Demain** (9) : les courses confirmées et les séances du lendemain, sur une ligne. Rien aujourd'hui : « Rien de prévu » (47) ; rien aujourd'hui ni demain : une seule ligne, « Rien de prévu aujourd'hui ni demain ».
-  - **À régler** (48) : ce qui attend sans être daté d'aujourd'hui ; absent s'il n'y a rien. L'action d'abord, la course dessous (son nom ouvre sa page). **Saisir ton résultat** (5) : les courses confirmées passées sans résultat, la plus ancienne en premier, date en Alerte ; toucher l'action ou cocher ouvre la fiche « Marquer comme courue », et la ligne reste, case vide, tant que le résultat n'est pas enregistré. **S'inscrire** (6) : les inscriptions à faire, ci-dessous.
+  - **À régler** (48) : ce qui attend sans être daté d'aujourd'hui ; absent s'il n'y a rien. L'action d'abord, la course dessous (son nom ouvre sa page). **Saisir ton résultat** (5) : les courses confirmées passées sans résultat, la plus ancienne en premier, date en Alerte ; toucher l'action ou cocher ouvre la fiche « Marquer comme courue », et la ligne reste, case vide, tant que le résultat n'est pas enregistré. **Renouveler ton PPS** (49), ou « ta licence » : ci-dessous. **S'inscrire** (6) : les inscriptions à faire, ci-dessous.
   - Une ligne faite descend en bas de sa partie, estompée.
 - **Inscriptions à faire** : une course à venir, pas inscrite (`inscrit` faux), **Option ou Confirmée** (une course Repérée reste en veille, dans Ma saison), dont l'ouverture des inscriptions est connue au jour près. La ligne « S'inscrire » apparaît **la veille** de l'ouverture (« Ultra Y · ouvre demain à 12 h » dessous) ; le jour même avant l'heure : « ouvre aujourd'hui à 12 h » ; ouverte : le nom de la course seul, et « S'inscrire ↗ » mène au site d'inscription s'il est connu. Elle reste jusqu'à l'inscription ou la date de la course. **Cocher** suffit, sans fiche : `inscrit` devient vrai ; une course Option passe en Confirmée, comme « Retenir cette course » ([Objectif](module-objectif-specification.md), § 3.6 pour un groupe d'options).
+- **Licence ou PPS à renouveler** (49, 23 déc. 2026) : dès 30 jours avant le dernier jour de validité saisi dans [Mon profil](module-profil-specification.md) (n° 18), et tant qu'une nouvelle date n'est pas saisie. « Renouveler ton PPS ↗ » mène à `pps.athle.fr` (une licence se renouvelle au club : « Renouveler ta licence », sans lien) ; dessous, « expire le 30 oct. 2026 · avant Trail du Lac », la première course confirmée après l'échéance (son nom ouvre sa page) ; date passée : « expiré depuis le 30 sept. 2026 » en Alerte, « · à refaire avant Trail du Lac ». Cocher ouvre la saisie ; la case reste vide tant que la date n'est pas changée. Sans date saisie : rien.
+- **Mon PPS** (50, 23 déc. 2026) : lien discret en bas de page, sous les cartes, sur téléphone aussi ; « Ma licence › » pour un licencié ; absent si rien n'est saisi (ou « Aucun ») et sur un espace partagé. Il ouvre, sans quitter la page, une petite fenêtre avec le numéro à copier et la validité ([Mon profil](module-profil-specification.md), § 1).
 - **Barre d'ajout** (28 nov. 2026) : collée en bas de l'écran sur téléphone, sous le pouce ; sur ordinateur (18 déc. 2026), dans le contenu et non dans l'en-tête : en tête, sous le menu, juste avant Aujourd'hui (après les Premiers pas s'ils sont là), alignée à droite, qu'En un coup d'œil soit la page de démarrage ou non. « Ajouter un repas » (principal) et « Ajouter une séance » (secondaire) ; sans Nutrition au menu, « Ajouter une séance » seul, en principal. La séance ouvre le formulaire d'ajout du Calendrier, bascule présélectionnée sur **Faite** (les séances à faire arrivent par la liste du jour) ; le repas ouvre la feuille d'ajout de Nutrition. Absente d'un site partagé et d'un compte sans course ; tant que les Premiers pas sont là, ses deux boutons passent en secondaire (le principal est celui des Premiers pas).
 - **En un coup d'œil** : des blocs, Aujourd'hui sur toute la largeur puis une rangée de cartes sur ordinateur, une colonne sur téléphone, dans l'ordre proposé (audit, lot 5b : plus de choix des blocs ; Nutrition avec Ma nutrition activée). Sans aucune course (compte neuf), les Premiers pas et Découvrir MyRunTools sont seuls sur la page ; tous les autres blocs viennent avec la première course :
 
@@ -239,6 +241,8 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 │ (48) À RÉGLER                            │
 │ (5) ☐ Saisir ton résultat                │
 │       Trail X · 10 oct. 2026             │
+│ (49) ☐ Renouveler ton PPS ↗              │
+│       expire le 30 oct. 2026 · avant Trail du Lac │
 │ (6) ☐ S'inscrire ↗                       │
 │       Ultra du Plateau · Le 55           │
 ├──────────────────────────────────────────┤
@@ -255,6 +259,7 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 │ (11) 350 / 2 117 kcal ▬ Ma nutrition ›   │  Nutrition au menu seulement
 │ (27) ◯ Protéines  ◯ Glucides  ◯ Lipides  │
 └──────────────────────────────────────────┘
+ (50) Mon PPS ›
 ╔══════════════════════════════════════════╗
 ║ (19) [+ Repas]  (18) [+ Séance]                   ║  collée en bas
 ╚══════════════════════════════════════════╝
@@ -276,12 +281,12 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
       │ (7), (8) lignes à cocher                                              │
       │ (9) Demain  Footing 45 min                                            │
       │ ───────────────────────────────────────────────────────────────────── │
-      │ (48) À régler : (5), (6) lignes à cocher                              │
+      │ (48) À régler : (5), (49), (6) lignes à cocher                        │
       └───────────────────────────────────────────────────────────────────────┘
       ┌ (13) Prochaine course ›            ┐ ┌ (11) Calories du jour ›           ┐
       │ (14) (29) (44) (45) (46)           │ │ (27) ◯ ◯ ◯                        │
       └────────────────────────────────────┘ └───────────────────────────────────┘
-      (43) Ajouter des modules ›
+      (50) Mon PPS ›   (43) Ajouter des modules ›
 ```
 
 | N° | Élément | Exemple | Place | Style |
@@ -296,6 +301,8 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 | 9 | Demain | « Demain · Footing 45 min » | Sous les lignes du jour, sans filet | « Demain » en libellé, la séance en Texte |
 | 48 | À régler | « À régler » | Seconde partie, sous un filet | Libellé |
 | 5, 6 | Résultat, inscription | « Saisir ton résultat », « Trail X · 10 oct. 2026 » ; « S'inscrire ↗ », « Ultra du Plateau · Le 55 » | Sous À régler | Case `mrt-coche` ; action en Texte, soulignée ; course en petit, Texte discret ; date du résultat en Alerte |
+| 49 | Licence ou PPS à renouveler | « Renouveler ton PPS ↗ », « expire le 30 oct. 2026 · avant Trail du Lac » | Sous À régler, entre les résultats et les inscriptions | Comme 5 et 6 ; « expiré depuis le … » en Alerte |
+| 50 | Mon PPS | « Mon PPS › », « Ma licence › » | Bas de page, sous les cartes, avant 43 | `mrt-lien` |
 | 26 | Mon calendrier | « Mon calendrier › » | Titre d'Aujourd'hui, à droite | `mrt-lien` |
 | 13–16, 29, 44–46 | Carte Prochaine course | « Trail du Lac · Le Tour du Lac », « Mont-Clair · Trail court », Date « dim. 15 nov. · 9 h », Distance « 24 km · 650 m D+ », Objectif « 02:45:00 » | Bloc | Comme les cartes de Ma saison : titre de cadre (13) et chevron à droite ; nom (14) 1 rem 600 ; lieu · format (29) en Texte discret 0,8 rem ; lignes à libellé (44 à 46, et 15) : libellé en Space Mono, capitales, Texte discret, valeur en Texte, l'objectif en Accent ; inscription (15), météo (36) et logistique (16) seulement s'il y a lieu |
 | 36, 21–25 | Tuile météo | Ciel, température, pluie, vent ; « Au sommet » | Dans la carte, sous les chiffres, à partir de J-15 | Libellés en colonne (design, § 9) ; toute la tuile ouvre meteoblue |
@@ -543,6 +550,7 @@ Résultats attendus :
 - En un coup d'œil, ordre proposé (12 déc. 2026), téléphone 375 px, le 20 oct. 2026 : Aujourd'hui (« Rien de prévu aujourd'hui ni demain », puis « À régler » ; ni compteur ni « 7 jours » ; avec une séance le 20 et une le 21 : la séance à cocher, « Demain · Footing 45 min », puis « À régler »), Prochaine course ; plus de bloc Demain ni de D'ici là ; carte « Prochaine course » avec un chevron, « Trail du Lac », « dim. 15 nov. · 9 h · Mont-Clair », « 24 km · 650 m D+ · 02:45:00 » ; ni chrono, ni « Puis », ni « Le Tour du Lac · Trail court » ; pas d'inscription (inscrit) ; pas de tuile météo (26 j : avant J-15) ; « Mon calendrier › » dans le titre d'Aujourd'hui, seul lien vers le calendrier ; barre d'ajout collée en bas, « Ajouter une séance » seul en principal (Nutrition absent du menu) ; Nutrition au menu : bloc Nutrition après Prochaine course, « Ajouter un repas » principal et « Ajouter une séance » secondaire ; jamais deux principaux ; la barre ne masque pas la dernière ligne de la page.
 - Météo dans la carte Prochaine course : le 30 oct. (16 j), pas de tuile ; le 31 oct. (15 j), la tuile sous les chiffres, libellés en colonne, toute la tuile ouvre meteoblue.
 - À régler, inscriptions : le 20 oct., « S'inscrire ↗ », « Ultra du Plateau · Le 55 » dessous (Option, ouverte le 1er sept.) ; le 31 oct., « S'inscrire », « Corrida de Noël · ouvre demain » ; le 1er nov., « S'inscrire », « Corrida de Noël » ; Trail des Cimes absent avant le 9 janv. 2027 ; Trail de la Forêt (ouverture inconnue) jamais. Cocher la Corrida : `inscrit` vrai, la ligne passe en faite, aucune fiche ; cocher l'Ultra du Plateau : `inscrit` vrai et la course passe en Confirmée.
+- À régler, licence ou PPS, le 20 oct. 2026 : fin le 20 nov. (31 j) : rien ; le 19 nov. (30 j) : « Renouveler ton PPS ↗ », « expire le 19 nov. 2026 · avant Corrida de Noël » ; le 30 oct. : « avant Trail du Lac » ; le 20 oct. : encore « expire » ; le 30 sept. : « expiré depuis le 30 sept. 2026 · à refaire avant Trail du Lac » ; licence au 31 août : « Renouveler ta licence », « expirée depuis le 31 août 2026 ». Cocher ouvre la saisie, case vide ; 19 oct. 2027 enregistré : la ligne disparaît. « Mon PPS › » : téléphone et ordinateur ; absent sans licence, avec « Aucun » et sur un espace partagé.
 - Séance du jour cochée : la feuille « Effort et sensations » s'ouvre ; fermée sans effort, la case se décoche. « + Séance » : formulaire du Calendrier, bascule sur Faite.
 - Jour J (Trail du Lac, 15 nov. 9 h) : le 14 nov. à 11 h 59, « Demain · Trail du Lac › » seulement ; à 12 h, la page de la course s'ouvre d'office sur En un coup d'œil, Départ dans, Météo, Objectif visibles et toutes les zones (Parcours, Préparation, Logistique…) repliées ; la croix ramène à la page, la ligne « Demain » la rouvre ; toujours pas de ligne « Jour J » ; un second passage le même jour ne la rouvre pas d'office ; le 15 nov. au premier passage, de nouveau ; la course une seule fois dans Aujourd'hui (« Jour J · Trail du Lac › », libellé sur une ligne même avec un nom long à 360 px), carte « C'est aujourd'hui » même sans stratégie ; le 16, plus de ligne Jour J. Site partagé : jamais.
 - Nom de la page, téléphone (390 et 360 px), avec un cap au nom long : le bouton du menu dit « En un coup d'œil », « Ma saison » (page d'une course comprise), « Mon calendrier », « Mon plan », « Ma nutrition », « Mon palmarès », « Mes stats », « Mon profil », « Guide », en entier, sur une ligne ; « Cap sur … » coupé, jamais sous le bouton ni sous la pastille. Compte neuf, Ma saison : « Ma saison », puis « Bienvenue ».
