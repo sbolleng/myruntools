@@ -1,6 +1,6 @@
 # Outils et services
 
-Version 0.2 · 23 décembre 2026 · [Retour au sommaire](README.md) · Google Fonts retiré : les polices sont hébergées sur le site.
+Version 0.3 · 23 décembre 2026 · [Retour au sommaire](README.md) · Strava rangé dans les outils utilisés ; chaque service appelé figure aussi dans la politique de confidentialité (§ 5).
 
 La liste de tous les outils et services de MyRunTools : à quoi chacun sert, où le trouver, et ce qu'il faut y régler. Aucun secret ici : les clés se saisissent dans les tableaux de bord, jamais dans le dépôt (public). Seule la clé publique de Supabase et la clé du site Turnstile figurent dans le code (`donnees/supabase.js`).
 
@@ -16,6 +16,7 @@ La liste de tous les outils et services de MyRunTools : à quoi chacun sert, où
 | Gmail | `mail.google.com` | Réception et réponse aux messages de contact, l'envoi passant par Resend | Utilisé |
 | Cloudflare Turnstile | `dash.cloudflare.com` → Turnstile ; le site charge `challenges.cloudflare.com` | Contrôle anti-robot (connexion, « Créer un compte », changement de mot de passe) ; seul usage de Cloudflare. Clé du site publiée, reste à l'activer dans Supabase avec la clé secrète | À activer |
 | API Anthropic | `platform.claude.com` | Séances proposées par l'IA, par la fonction `proposer-seances`, et stratégie de course, par `proposer-strategie` ([Objectif](module-objectif-specification.md), § 3.10) ; secrets `ANTHROPIC_API_KEY`, `PILOTES`, `IA_OUVERTE`, `MODELE`, `PLAFOND` ([Préparation](module-preparation-specification.md), § 6) | Utilisé (pilotes) |
+| Strava | `strava.com/developers` | Connexion Strava : application « MyRunTools » (identifiant public 306518, niveau standard, 10 athlètes) ; secret dans les secrets des fonctions Supabase (`STRAVA_CLIENT_SECRET`) ; au-delà de 10 coureurs, demande à Strava | Utilisé |
 | Claude Code | `claude.ai/code` | Construction du site à partir des spécifications ; bilan hebdomadaire prévu en routine Claude | Utilisé |
 
 ## 2. Services appelés par le site (aucun compte)
@@ -42,7 +43,6 @@ Les crédits et licences sont dans les mentions légales ([spécification géné
 
 | Nom | Adresse | Rôle |
 | --- | --- | --- |
-| Strava | `strava.com/developers` | Connexion Strava : application « MyRunTools » (identifiant public 306518, niveau standard, 10 athlètes) ; secret dans les secrets des fonctions Supabase (`STRAVA_CLIENT_SECRET`) ; au-delà de 10 coureurs, demande à Strava |
 | Ciqual (ANSES) | `ciqual.anses.fr` | Aliments génériques pour Nutrition |
 | RunMotion | `run-motion.com` | Référence : échelle de ressenti, calculette de nutrition ; outil de calcul de stratégie à récupérer (todo, Objectif) |
 | Le Sportif, Finishers | `finishers.com` (lien de recherche d'une course) | Catalogue des courses : partenariat envisagé, pas de récupération automatique de leurs pages |
@@ -57,5 +57,6 @@ Les crédits et licences sont dans les mentions légales ([spécification géné
 ## 5. Jeu d'essai
 
 - Chaque adresse externe appelée ou chargée par le code (pages, `donnees/supabase.js`, `composants/`, `supabase/functions/`) figure dans ce document : résultat attendu, aucune adresse absente. Sont exclus les liens vers les articles cités comme sources (page Guide, avis des courses de `preparation.js`), qui ne sont pas des services.
+- Chaque service appelé (pas un simple lien) figure dans le tableau des prestataires de la politique de confidentialité : résultat attendu, aucun absent, et aucune adresse ni « appelée » ni « lien ».
 - Aucune clé secrète dans le dépôt : résultat attendu, aucune clé de l'API d'Anthropic (`sk-ant-…`), aucune clé secrète de Supabase (`sb_secret_…`) et aucune clé de service de l'ancien format (jeton commençant par `eyJ`). La clé secrète de Turnstile ne se distingue pas de la clé du site : elle reste seulement à ne jamais coller dans le code.
 - Banc d'essai : contrôle `outilsServices`.
