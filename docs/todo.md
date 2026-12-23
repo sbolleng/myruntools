@@ -127,7 +127,7 @@ Dans l'ordre :
 
 ### Guide
 
-- [ ] **n° 20 · Guide** · [Guide](module-guide-specification.md) : me trouver les liens des deux sources de nutrition, de la formule de Black et al. (métabolisme de base) et de l'équation de course de l'ACSM ; citées sans lien d'ici là · **À moi**.
+- [ ] **n° 20 · Guide** · [Guide](module-guide-specification.md) : me trouver les liens des deux sources de nutrition, de la formule de Black et al. (métabolisme de base) et de l'équation de course de l'ACSM, et ceux du temps à viser (Riegel, 1981 ; règle du km-effort de l'ITRA) ; citées sans lien d'ici là · **À moi**.
 
 ## Chantiers transverses
 

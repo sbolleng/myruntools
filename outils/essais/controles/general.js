@@ -1042,6 +1042,23 @@ module.exports = {
         frises: [27, 16], jours: [9, 41], deroules: 3, ouverts: 0, tuVous: false, sources: true, debordement: false }, r, 'guide (' + w + ' px)'));
       pb.push(egal([], erreurs, 'guide (' + w + ' px) : erreurs JavaScript'));
       if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'guide-' + w + '.png'), fullPage: true });
+      // Quel temps viser ? : à sa place ; les écarts et l'exemple sont ceux du calcul (proposer-objectif.js, chargé ici pour comparer).
+      if (w === 1200) {
+        for (const f of ['temps-estimes', 'proposer-objectif']) await p.addScriptTag({ url: RACINE + 'composants/' + f + '.js' });
+        const t = await p.evaluate(() => {
+          const h = [...document.querySelectorAll('#saison .gd-inter')].map(x => x.textContent.trim().replace(/\s/g, ' ')), i = h.indexOf('Quel temps viser ?');
+          const cel = [...document.querySelectorAll('#temps-niveaux tbody tr')].map(l => [...l.children].slice(1).map(c => c.textContent.replace(/\s/g, '')));
+          window.mrtStrategie = { comparables: () => [] };
+          const c = (type, distance, dplus) => window.mrtProposerObjectif.calculer({ course: { type, distance, dplus }, courses: [], seances: [], activites: [], entrainement: { allure_type: '10km', temps_10km_s: 3000 }, aujourdhui: new Date() });
+          // Sur une distance assez longue, l'arrondi du temps ne change pas l'écart en %.
+          const r = c('route', 1000), g = c('trail', 1000), pct = (x, k) => { const e = Math.round((x.temps[k] / x.brut - 1) * 100); return (e < 0 ? '−' : '+') + Math.abs(e) + '%'; };
+          const ex = c('trail', 45, 2100);
+          return { voisins: [h[i - 1], h[i + 1]], cel: [cel[0], cel[2]], calc: ['assure', 'ambitieux'].map(k => [pct(r, k), pct(g, k)]),
+            exemple: [...document.querySelectorAll('#temps-niveaux + .gd-exemple b')].map(b => b.textContent), temps: ['assure', 'realiste', 'ambitieux'].map(k => window.mrtFormat.duree(ex.temps[k])) };
+        });
+        pb.push(egal(['Les alertes', 'Les séances de qualité'], t.voisins, 'guide : « Quel temps viser ? » entre les alertes et les séances de qualité'),
+          egal(t.calc, t.cel, 'guide : écarts des niveaux, ceux du calcul'), egal(t.temps, t.exemple, 'guide : exemple, temps du calcul'));
+      }
       if (w === 375) {
         // Un déroulé ouvert (tableau de la Préparatoire conseillée) : rien ne dépasse non plus.
         await p.locator('.gd-partie details.mrt-deroule > summary').nth(1).click();
