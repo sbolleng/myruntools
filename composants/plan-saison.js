@@ -411,7 +411,7 @@
         return;
       }
     });
-    P.brancher(root, ctx, null);
+    P.brancher(root, ctx);
     dessiner();
     // Le profil d'entraînement (sa ligne : règle par ligne) et les propositions de l'IA, lus après le premier dessin ; jamais sur le site partagé.
     if (!ctx.lectureSeule) Promise.all([window.mrtSupabase.from('profil_entrainement').select('*'), IA() ? IA().lirePropositions(ctx) : null]).then(([{ data, error }]) => {

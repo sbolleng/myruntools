@@ -98,8 +98,8 @@ module.exports = {
     pb.push(egal('#semaines=2026-10-19', await p.evaluate(() => location.hash), 'toucher le 22 octobre : la vue Semaine, depuis le lundi 19'));
     await p.goBack(); await p.waitForSelector('.cal-a-blocs');
     await p.click('.cal-a-j[data-course="' + GORGES + '"]');
-    await p.waitForSelector('.mc-panneau #preparation');
-    pb.push(egal([GORGES, true], [await p.evaluate(() => history.state && history.state.mrtCourse), await p.evaluate(() => document.querySelector('#preparation').open)], 'toucher une course : sa page en modale, à la rubrique Préparation'));
+    await p.waitForSelector('.mc-panneau .pc-titre');
+    pb.push(egal([GORGES, 'Trail des Gorges'], await p.evaluate(() => [history.state && history.state.mrtCourse, document.querySelector('.mc-panneau .pc-titre').firstChild.textContent.trim()]), 'toucher une course : sa page en modale'));
     await p.click('.pc-fermer'); await p.waitForSelector('.mc-voile', { state: 'detached' });
     pb.push(egal(1, await p.locator('.cal-a-blocs').count(), 'fermer la modale : le Calendrier reste là'));
     await ctx.close();
@@ -278,7 +278,7 @@ module.exports = {
     await p.click('.cal-m2-case[data-jour="2026-10-23"] .cal-m2-num');
     pb.push(egal('#semaines=2026-10-19', await p.evaluate(() => location.hash), 'jour touché : la vue Semaine, depuis le lundi 19'));
     await p.goto(RACINE + 'calendrier.html#mois=2026-11'); await p.waitForSelector('.cal-m2');
-    pb.push(egal('course.html?id=' + id(2) + '#preparation', await p.getAttribute('.cal-v-rdv', 'href'), 'rendez-vous clé : lien vers la page de la course'));
+    pb.push(egal('course.html?id=' + id(2), await p.getAttribute('.cal-v-rdv', 'href'), 'rendez-vous clé : lien vers la page de la course'));
     await p.click('.cal-m2-course');
     await p.waitForSelector('.mc-panneau .pc-titre');
     pb.push(egal(id(1), await p.evaluate(() => history.state && history.state.mrtCourse), 'course touchée : sa page en modale'));
@@ -509,7 +509,7 @@ module.exports = {
     return pb;
   },
 
-  // Spécification Préparation, § 5.4 et § 10 : rubrique Préparation de la page d'une course (sa place dans la saison) ; les phases se règlent dans Mon plan.
+  // Spécification Préparation, § 3.5, 5.4 et 10 : la page d'une course ne parle pas du plan ; l'avis et les phases sont dans Mon plan.
   async calendrierPlan(nav, db0) {
     const pb = [];
     const { db: base, id } = jeuObjectif(db0);
@@ -524,48 +524,27 @@ module.exports = {
     const GORGES = id(3);
     let p, ctx, erreurs, d;
 
-    // --- Rubrique Préparation de la page d'une course : sa place dans la saison (spécification Préparation, § 5.4)
-    const ouvertePrep = async (d, idCourse, largeur = 1200, opts = PARIS, st = {}) => {
-      const o = await ouvrir(nav, 'course.html?id=' + idCourse + '#preparation', largeur, d, st, opts);
-      await o.p.waitForSelector('#preparation');
-      return o;
-    };
-    const place = q => q.evaluate(() => { const t = s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; };
-      return { ligne: t('#preparation .cal-plan-dates'), avis: t('#preparation .pr-avis-n'), raison: t('#preparation .pr-avis-r'), sources: t('#preparation .pr-sources'),
-        lien: [...document.querySelectorAll('#preparation .cal-regler')].map(a => a.textContent.trim() + ' ' + a.getAttribute('href')), reglage: document.querySelectorAll('#preparation [data-preparer]').length,
-        semaines: document.querySelectorAll('#preparation .cal-sem').length }; });
+    // --- Page d'une course : plus de rubrique Préparation ; un ancien lien en #preparation ouvre la page, sans défilement.
     d = copie();
-    ({ p, ctx, erreurs } = await ouvertePrep(d, GORGES));
-    await surDialogue(p, () => true);
+    ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + GORGES + '#preparation', 1200, d, {}, PARIS));
+    await p.waitForSelector('.mc-panneau .pc-titre');
+    pb.push(egal([['À propos de la course', 'Parcours', 'Logistique'], 0, 0, 0], await p.evaluate(() => [[...document.querySelectorAll('.pc-cellule > summary')].map(e => e.textContent.trim()),
+      document.querySelectorAll('#preparation, .mc-panneau .cal-frise, .mc-panneau .pr-avis, .mc-panneau .cal-plan-dates, .mc-panneau a[href^="preparation.html"]').length, document.querySelectorAll('.pc-cellule[open]').length, window.scrollY]),
+      'page d\'une course : ni rubrique Préparation, ni phases, ni avis, ni lien vers Mon plan, même par un ancien lien'), egal([], erreurs, 'page d\'une course : erreurs JavaScript'));
+    await ctx.close();
+    // L'avis (§ 3.5), dans Mon plan : une Préparatoire avant la saison, une Plaisir dans la saison, des options (jugées comme si elles étaient confirmées).
+    const avis = async (d, idCourse) => { const o = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS); await o.p.waitForSelector('[data-reglages]');
+      const r = await o.p.evaluate(i => { const c = document.getElementById('saison').__ctx, P = window.mrtPreparation, z = document.createElement('div');
+        z.innerHTML = P.avisHtml(P.avisCourse(c, c.courses.find(x => x.id === i)), x => x.course);
+        return ['.pr-avis-n', '.pr-avis-r', '.pr-sources'].map(q => { const e = z.querySelector(q); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }); }, idCourse);
+      await o.ctx.close(); return r; };
     pb.push(
-      egal(true, await p.evaluate(() => { const e = document.querySelector('#preparation'); const r = e.getBoundingClientRect(); return e.open && r.top >= 0 && r.top < innerHeight; }), 'page de la course : rubrique ouverte et à l\'écran'),
-      egal('Préparation', await p.evaluate(() => document.querySelector('#preparation summary').textContent.trim()), 'rubrique : titre'),
-      egal({ ligne: 'Objectif · préparation de 16 semaines, du lun. 16 nov. 2026 au dim. 7 mars 2027', avis: null, raison: null, sources: null, lien: ['Voir dans Mon plan preparation.html'], reglage: 0, semaines: 0 }, await place(p),
-        'Objectif : sa saison, le lien « Voir dans Mon plan », ni réglage ni semaines'),
-      egal(['Base 3 sem.', 'Allègement 1 sem.', 'Base 2 sem.', 'Développement 1 sem.', 'Allègement 1 sem.', 'Développement 3 sem.', 'Allègement 1 sem.', 'Développement 2 sem.', 'Affûtage 2 sem.'],
-        await p.evaluate(() => [...document.querySelectorAll('#preparation .cal-frise .cal-seg')].map(e => e.textContent.replace(/\s+/g, ' ').replace(/(\D)(\d)/, '$1 $2').trim())), 'Objectif : frise de sa saison'));
-    await ctx.close();
-    // Une Préparatoire avant la saison, une Plaisir dans la saison, une option (jugée comme si elle était confirmée).
-    ({ p, ctx } = await ouvertePrep(copie(), id(1)));
-    pb.push(egal({ ligne: 'Préparatoire · en Entretien, avant la préparation de Trail des Gorges · 3 jours allégés avant, 8 jours de récupération', avis: 'Possible', raison: '16 semaines avant Trail des Gorges (conseillé : 4 à 6 semaines)',
-      sources: 'Sources : Marathon Handbook, Laura Norris', lien: ['Voir dans Mon plan preparation.html'], reglage: 0, semaines: 0 }, await place(p), 'Trail du Lac : Préparatoire hors fenêtre, Possible, avec ses sources'));
-    await ctx.close();
-    ({ p, ctx } = await ouvertePrep(copie(), id(2)));
-    pb.push(egal(['Plaisir · semaine 4 sur 16 de la préparation de Trail des Gorges · repos la veille, 3 jours de récupération', 'Possible', 'Sans affûtage ; récupération finie avant l\'affûtage de Trail des Gorges'],
-      Object.values(await place(p)).slice(0, 3), 'Corrida de Noël : Plaisir dans la saison, Possible'));
-    await ctx.close();
-    ({ p, ctx } = await ouvertePrep(copie(), id(4)));
-    pb.push(egal(['Préparatoire (option) · semaine 3 sur 16 de la préparation de Trail des Crêtes · 3 jours allégés avant, 14 jours de récupération', 'Possible', '12 semaines avant Trail des Crêtes (conseillé : 4 à 8 semaines)'],
-      Object.values(await place(p)).slice(0, 3), 'Trail des Cimes (option) : jugée comme si elle était confirmée'));
-    await ctx.close();
+      egal(['Possible', '16 semaines avant Trail des Gorges (conseillé : 4 à 6 semaines)', 'Sources : Marathon Handbook, Laura Norris'], await avis(copie(), id(1)), 'Trail du Lac : Préparatoire hors fenêtre, Possible, avec ses sources'),
+      egal(['Possible', 'Sans affûtage ; récupération finie avant l\'affûtage de Trail des Gorges'], (await avis(copie(), id(2))).slice(0, 2), 'Corrida de Noël : Plaisir dans la saison, Possible'),
+      egal(['Possible', '12 semaines avant Trail des Crêtes (conseillé : 4 à 8 semaines)'], (await avis(copie(), id(4))).slice(0, 2), 'Trail des Cimes (option) : jugée comme si elle était confirmée'));
     d = copie(); d.courses.find(c => c.id === id(5)).date = '2027-07-31';
-    ({ p, ctx } = await ouvertePrep(d, id(5)));
-    pb.push(egal(['Déconseillée', 'Ultra du Plateau : récupération jusqu\'au mer. 18 août 2027, sur l\'affûtage de Trail des Crêtes', 'Sources : Daniels, Bosquet, 2007'],
-      Object.values(await place(p)).slice(1, 4), 'Ultra du Plateau (option), au 31 juillet : Déconseillée, l\'alerte et ses sources'));
-    await ctx.close();
-    ({ p, ctx } = await ouvrir(nav, 'course.html?id=' + GORGES, 1200, copie(), {}, PARIS));
-    pb.push(egal(0, await p.evaluate(() => window.scrollY), 'sans #preparation : pas de défilement'));
-    await ctx.close();
+    pb.push(egal(['Déconseillée', 'Ultra du Plateau : récupération jusqu\'au mer. 18 août 2027, sur l\'affûtage de Trail des Crêtes', 'Sources : Daniels, Bosquet, 2007'], await avis(d, id(5)),
+      'Ultra du Plateau (option), au 31 juillet : Déconseillée, l\'alerte et ses sources'));
 
     // Régler les phases, depuis Mon plan (rond de la frise, ou de l'Objectif dans « Courses du plan ») : durée de 20 semaines, une semaine en Base, puis recalcul
     const plans = async (largeur = 1200) => { const o = await ouvrir(nav, 'preparation.html', largeur, d, {}, PARIS); await o.p.waitForSelector('[data-reglages]'); await surDialogue(o.p, () => true); return o; };
@@ -576,16 +555,16 @@ module.exports = {
     pb.push(egal([[GORGES], 'Régler les phases'], await q.p.evaluate(() => [[...document.querySelectorAll('[data-preparer]')].map(b => b.dataset.preparer), document.querySelector('.ps-ronds > [data-preparer]').getAttribute('aria-label')]),
       'Mon plan : ✎ « Régler les phases » dans la carte de l\'Objectif visé (audit, lot 6b), seul réglage des phases de la page'));
     await reglage(q.p, '[data-preparer]'); await q.p.waitForSelector('.cal-preparer');
+    const phases = z => z.evaluate(() => [...document.querySelectorAll('.cal-preparer .cal-frise .cal-seg')].map(e => e.textContent.replace(/\s+/g, ' ').replace(/(\D)(\d)/, '$1 $2').trim()));
+    pb.push(egal(['Base 3 sem.', 'Allègement 1 sem.', 'Base 2 sem.', 'Développement 1 sem.', 'Allègement 1 sem.', 'Développement 3 sem.', 'Allègement 1 sem.', 'Développement 2 sem.', 'Affûtage 2 sem.'], await phases(q.p), 'Régler les phases : frise de la saison du Trail des Gorges, 16 semaines'));
     await q.p.fill('.cal-prep [name="duree"]', '20'); await q.p.dispatchEvent('.cal-prep [name="duree"]', 'change');
     pb.push(egal('Début : lun. 19 oct. 2026 ; jour J : dim. 7 mars 2027 · durée du format : 16 sem.', await q.p.textContent('.cal-prep .cal-plan-dates'), 'Régler les phases : 20 semaines, début le 19 octobre'));
     await q.p.selectOption('.cal-prep [data-sem="2026-12-07"]', 'base');
     await q.p.click('[data-act="enregistrer"]');
     await fini(q);
     await q.ctx.close();
-    ({ p, ctx, erreurs } = await ouvertePrep(d, GORGES));
     pb.push(egal(20, d.courses.find(c => c.id === GORGES).prepa_semaines, 'Régler les phases : durée de la saison écrite sur l\'Objectif'),
-      egal([{ course: GORGES, lundi: '2026-12-07', phase: 'base' }], d.plan_semaines.map(x => ({ course: x.course, lundi: x.lundi, phase: x.phase })), 'Régler les phases : seule la semaine modifiée est rangée'),
-      egal('Objectif · préparation de 20 semaines, du lun. 19 oct. 2026 au dim. 7 mars 2027', (await place(p)).ligne, 'rubrique : saison de 20 semaines'));
+      egal([{ course: GORGES, lundi: '2026-12-07', phase: 'base' }], d.plan_semaines.map(x => ({ course: x.course, lundi: x.lundi, phase: x.phase })), 'Régler les phases : seule la semaine modifiée est rangée'));
     q = await plans();
     await regler(q, GORGES);
     await q.p.click('[data-act="recalculer"]');
@@ -595,8 +574,10 @@ module.exports = {
     pb.push(egal([], d.plan_semaines, 'Recalculer : plus aucune semaine modifiée'));
     // Téléphone : la frise de la saison (2 rem par semaine) dépasse la largeur et défile de gauche à droite
     {
-      const t = await ouvertePrep(copie(), GORGES, 390);
-      const f = await t.p.evaluate(() => { const z = document.querySelector('#preparation .cal-frise-defile'); z.scrollLeft = 120;
+      d = copie();
+      const t = await plans(390);
+      await regler(t, GORGES);
+      const f = await t.p.evaluate(() => { const z = document.querySelector('.cal-preparer .cal-frise-defile'); z.scrollLeft = 120;
         return { defile: z.scrollWidth > z.clientWidth, decale: z.scrollLeft > 0, page: document.documentElement.scrollWidth <= innerWidth }; });
       pb.push(egal({ defile: true, decale: true, page: true }, f, 'téléphone : frise de la saison plus large que l\'écran, qui défile de gauche à droite, sans élargir la page'));
       await t.ctx.close();
@@ -614,37 +595,20 @@ module.exports = {
       await qp.mouse.up();
       pb.push(egal('base', await qp.inputValue('.cal-prep [data-sem="2026-11-09"]'), 'frise : la semaine 4 passe en Base en glissant la limite'));
       await qp.click('[data-act="annuler"]');
-      pb.push(egal([], d.plan_semaines, 'Annuler : rien n\'est rangé'), egal([], erreurs, 'rubrique : erreurs JavaScript'), egal([], q.erreurs, 'page Mon plan : erreurs JavaScript'));
+      pb.push(egal([], d.plan_semaines, 'Annuler : rien n\'est rangé'), egal([], q.erreurs, 'page Mon plan : erreurs JavaScript'));
     }
     await q.ctx.close();
-    await ctx.close();
 
     // Un Objectif dont le format n'a pas de durée : pas de plan ; une durée choisie dans Mon plan lui donne sa saison.
     d = copie();
     d.courses.find(c => c.id === GORGES).format = 'tri_s';
-    ({ p, ctx } = await ouvertePrep(d, GORGES));
-    pb.push(egal('Objectif · pas encore de plan : ce format n\'a pas de durée de préparation par défaut.', (await place(p)).ligne, 'Objectif sans durée de format : pas de plan'));
-    await ctx.close();
     // Mon plan : sans durée, pas de saison ; l'écran Début du parcours en donne une (§ 5.0).
     q = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS);
     await q.p.waitForSelector('.ps-objectif');
     pb.push(egal('Trail des Crêtes', (await q.p.textContent('.ps-objectif .ps-titre')).trim(), 'Mon plan, Objectif sans durée de format : pas de saison, la carte montre l\'Objectif suivant (la durée se choisit à l\'écran Début du parcours)'));
     await q.ctx.close();
 
-    // Lecture seule : la rubrique s'affiche, sans lien ni réglage.
-    const autre = '00000000-0000-0000-0000-00000000000b';
-    const partage = copie();
-    partage.courses = partage.courses.filter(c => c.utilisateur !== autre).map(c => Object.assign({}, c, { utilisateur: autre }));
-    partage.seances = partage.seances.map(x => Object.assign({}, x, { utilisateur: autre }));
-    partage.rpc = { partages_avec_moi: [{ id: autre, prenom: 'Autre', nom: 'Essai' }] };
-    partage.preferences.push({ utilisateur: autre, theme: 'bleu-orange', course_cap: null, modules: null, palmares_groupe: false });
-    ({ p, ctx } = await ouvertePrep(partage, id(1), 1200, PARIS, { 'mrt-vue': autre }));
-    pb.push(egal([1, 0, 0], [await p.locator('#preparation').count(), await p.locator('[data-preparer], .cal-regler').count(), await p.locator('#preparation [data-ajout], #preparation [data-edit]').count()], 'lecture seule : la rubrique s\'affiche, sans lien ni réglage'));
-    await ctx.close();
     if (CAPTURES) {
-      ({ p, ctx } = await ouvertePrep(copie(), id(1)));
-      await p.screenshot({ path: path.join(DOSSIER, 'captures', 'course-preparation.png'), fullPage: true });
-      await ctx.close();
       const o = await ouvrir(nav, 'preparation.html', 1200, copie(), {}, PARIS);
       await o.p.waitForSelector('[data-reglages]'); await reglage(o.p, '[data-preparer]');
       await o.p.screenshot({ path: path.join(DOSSIER, 'captures', 'calendrier-preparer.png') });

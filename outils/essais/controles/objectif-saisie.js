@@ -128,7 +128,6 @@ module.exports = {
 
     // Date approximative décochée : le plan se recalcule sur la date précise, phases remises aux règles
     o = await neuve(1200, COURSE(6)); ({ p, ctx } = o);
-    pb.push(egal(true, (await p.textContent('#preparation')).replace(/\u00a0/g, ' ').includes('Date approximative : préparation prévue pour le début du mois'), 'page d\'une course à date approximative : mention dans la rubrique Préparation'));
     await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche');
     await p.uncheck('#fc-date_approx'); await p.fill('#fc-date', '2027-07-04'); await p.dispatchEvent('#fc-date', 'change');
     await p.click('.fc-plein');
@@ -136,11 +135,11 @@ module.exports = {
     pb.push(egal([['PATCH', 'courses'], ['DELETE', 'plan_semaines', '?course=eq.' + id(6)]], o.copie.ecritures.slice(0, 2).map((e, i) => i ? [e.methode, e.table, e.filtres] : [e.methode, e.table]), 'enregistrement : date précise, phases du plan remises aux règles'));
     await ctx.close();
 
-    // Crayon avec la rubrique Préparation dépliée : la fiche s'ouvre sur Course, où se trouve « Pourquoi cette course »
+    // Crayon avec « À propos de la course » déplié : la fiche s'ouvre sur Course, où se trouvent la description et « Pourquoi cette course »
     o = await neuve(1200, COURSE(3)); ({ p, ctx } = o);
-    await p.evaluate(() => { document.querySelectorAll('details.pc-cellule').forEach(x => { x.open = x.id === 'preparation'; }); document.getElementById('preparation').scrollIntoView(); });
+    await p.evaluate(() => { document.querySelectorAll('details.pc-cellule').forEach(x => { x.open = x.id === 'a-propos'; }); document.getElementById('a-propos').scrollIntoView(); });
     await p.evaluate(() => document.querySelector('[data-ob="modifier"]').click()); await p.waitForSelector('.fc-fiche');
-    pb.push(egal([['course'], 'Répétition générale du matériel et de la nutrition.'], [await p.evaluate(() => [...document.querySelectorAll('.fc-bloc-titre[aria-expanded="true"]')].map(b => b.dataset.bloc)), await lire(p, '#fc-pourquoi')], 'crayon depuis Préparation : Course ouvert, « Pourquoi cette course » dedans'));
+    pb.push(egal([['course'], 'Répétition générale du matériel et de la nutrition.'], [await p.evaluate(() => [...document.querySelectorAll('.fc-bloc-titre[aria-expanded="true"]')].map(b => b.dataset.bloc)), await lire(p, '#fc-pourquoi')], 'crayon depuis À propos : Course ouvert, « Pourquoi cette course » dedans'));
     await ctx.close();
 
     // Téléphone : un bloc du bas, une fois ouvert, montre son contenu au-dessus d'« Enregistrer », son titre sous la barre du haut

@@ -378,11 +378,14 @@
     return html ? '<div class="pc-chiffres">' + html + '</div>' : '';
   }
 
+  // « À propos de la course » (n° 18) : la description, puis « Pourquoi cette course » (n° 15).
+  const aPropos = c => texte(c.description) + (c.pourquoi ? '<div class="mrt-rubrique' + (c.description ? ' is-suite' : '') + '"><h4 class="mrt-rub-titre">Pourquoi cette course</h4>' + texte(c.pourquoi) + '</div>' : '');
+
   // Logistique (spécification Logistique) : logements, trajets, matos, total ; jamais en lecture seule (partage). Sans le composant : le texte seul.
   const logistiqueHtml = (c, edition) => (!edition ? '' : window.mrtLogistique ? window.mrtLogistique.html(c) : cellule('Logistique', texte(c.logistique)));
 
-  // Zone de la page regardée (texte déplié le plus visible) → bloc de la fiche à ouvrir au crayon (« Pourquoi cette course » est dans Course).
-  const BLOC_DE = { inscription: 'dossard', parcours: 'parcours', preparation: 'course', logistique: 'logistique' };
+  // Zone de la page regardée (texte déplié le plus visible) → bloc de la fiche à ouvrir au crayon (la description et « Pourquoi cette course » sont dans Course).
+  const BLOC_DE = { inscription: 'dossard', 'a-propos': 'course', parcours: 'parcours', logistique: 'logistique' };
   function zoneVue(el) {
     let meilleur = null, vu = 0;
     el.querySelectorAll('details.pc-cellule[open][id], details.ob-ins-deroule[open]').forEach(d => {
@@ -526,10 +529,8 @@
     const officiel = lienSur(c.lien) ? lienExterne(c.lien, 'Site officiel', 'pc-officiel') : '';
     const liensHaut = [lienSur(c.inscription) && !c.inscrit ? lienExterne(c.inscription, 'S\'inscrire', dossard(c).etat === 'ouvert' ? 'is-ouvert' : '') : ''].filter(Boolean);
     const enDirect = !c.date_approx && c.date === aujourdhui() && lienSur(c.lien_resultats);
-    const preparation = (c.pourquoi ? '<div class="pc-role">' + '<h4 class="mrt-rub-titre">Pourquoi cette course</h4>' + texte(c.pourquoi) + '</div>' : '') +
-      (ctx && window.mrtPreparation.aPlan(c) ? '<div class="cal-lignes">' + window.mrtPreparation.rubrique(ctx, c) + '</div>' : '');
-    // Textes, dans un seul cadre : Inscription (toujours là), Parcours, Préparation, Logistique.
-    const bas = parcoursHtml(c, edition) + cellule('Préparation', preparation, 'preparation') + logistiqueHtml(c, edition);
+    // Textes, dans un seul cadre : Parcours, Logistique (la place dans le plan se lit dans Mon plan seulement).
+    const bas = parcoursHtml(c, edition) + logistiqueHtml(c, edition);
     el.innerHTML = barre(true) +
       '<p class="pc-sur"><span class="ob-role ' + classeRole(c) + '">' + libelle(c) + '</span>' + (rang ? ' <span class="ob-lib">· Étape ' + rang + ' sur ' + etapes.length + '</span>' : '') + '</p>' +
       '<div class="pc-haut"><h2 class="pc-titre">' + nomHtml(c) + '</h2></div>' +
@@ -553,7 +554,7 @@
         // Météo (§ 5.4) : sous le compteur, lue ensuite (meteo.js) ; sur téléphone, elle prend toute la largeur, sous son libellé.
         (window.mrtMeteo && window.mrtMeteo.possible(c) ? '<div class="ob-ligne is-meteo"><span class="ob-lib">Météo</span>' + window.mrtMeteo.html(c) + '</div>' : '') +
         ligneInscription(c, edition) +
-        (c.description || officiel || montrerVides ? '<div class="pc-fiche-bas">' + cellule('À propos de la course', texte(c.description)) + officiel + '</div>' : '') +
+        (aPropos(c) || officiel || montrerVides ? '<div class="pc-fiche-bas">' + cellule('À propos de la course', aPropos(c), 'a-propos') + officiel + '</div>' : '') +
       '</div>' +
       (bas ? '<div class="pc-textes is-bas">' + bas + '</div>' : '') +
       '<nav class="pc-nav" aria-label="Courses voisines">' +
@@ -574,13 +575,6 @@
       d.outerHTML = ligneInscription(c, edition);
       const n = el.querySelector('#inscription'); if (n && ouvert) n.open = true;
     });
-    if (ctx && !el.__prepBranche) { el.__prepBranche = true; window.mrtPreparation.brancher(el, ctx, c.id); }
-    // Adresse en #preparation : la rubrique s'ouvre et se place en haut de l'écran, une seule fois.
-    if (ctx.ancre === '#preparation' && !ctx.ancreFaite) {
-      const d = el.querySelector('#preparation');
-      if (d) { d.open = true; d.scrollIntoView(); }
-      ctx.ancreFaite = true;
-    }
     // Adresse en #ouverture : la fiche d'édition s'ouvre sur la date d'ouverture des inscriptions, une seule fois.
     if (ctx.ancre === '#ouverture' && !ctx.ancreFaite) {
       ctx.ancreFaite = true;
@@ -647,10 +641,8 @@
     // Sous le titre : la date, l'heure (si connue et date exacte) et le lieu ; le format et le dossard ; la distance et le D+.
     const infos = [[dateLongue(c, true), heureTxt(c), c.lieu], [c.formatLibelle, c.dossard ? 'Dossard ' + c.dossard : ''], [km(c.distance), c.dplus != null ? nombre(c.dplus) + ' m D+' : '']].map(l => l.filter(Boolean).join(' · ')).filter(Boolean);
     // Sous le Résultat et la Montre, tout ce qui a été saisi, replié, dans un seul cadre comme pour une course à venir :
-    // À propos, Parcours (carte, stratégie), Préparation (son rôle ; pas de plan : il n'est pas rangé), Logistique.
-    const bas = cellule('À propos de la course', texte(c.description)) + parcoursHtml(c, edition) +
-      cellule('Préparation', c.pourquoi ? '<div class="pc-role"><h4 class="mrt-rub-titre">Pourquoi cette course</h4>' + texte(c.pourquoi) + '</div>' : '', 'preparation') +
-      logistiqueHtml(c, edition);
+    // À propos, Parcours (carte, stratégie), Logistique.
+    const bas = cellule('À propos de la course', aPropos(c), 'a-propos') + parcoursHtml(c, edition) + logistiqueHtml(c, edition);
     el.innerHTML = barre +
       '<div class="pc-haut"><h2 class="pc-titre">' + nomHtml(c) + lienOfficiel(c) + '</h2></div>' +
       infos.map(t => '<p class="pc-info">' + esc(t) + '</p>').join('') +

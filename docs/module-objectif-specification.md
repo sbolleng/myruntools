@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.28 · 23 décembre 2026 · [Retour au sommaire](README.md) · Fiche d'une course : ni rôle ni plan ; le statut dans les champs visibles, « Pourquoi cette course » dans Course (§ 3.8).
+Version 1.29 · 23 décembre 2026 · [Retour au sommaire](README.md) · Page d'une course : plus de rubrique Préparation ; « Pourquoi cette course » dans « À propos de la course » (§ 3.4).
 
 ## 1. Rôle
 
@@ -137,10 +137,10 @@ Plan de page (option A, retenue le 31 oct. 2026 après essai de l'option B ; num
 │ │                    (76) PPS P1234567 (déplié, si pas inscrit)│ │
 │ │ ───────────────────────────────────────────────────────────── │ │
 │ │ (18) › À propos de la course            (30) Site officiel ↗ │ │
+│ │      (dépliée : description, puis POURQUOI CETTE COURSE 15)   │ │
 │ └───────────────────────────────────────────────────────────────┘ │
 │ ┌──────────────────────────────────────────────────────────────┐ │
 │ │ (25) › Parcours  (26 carte, 47 plein écran, 32 profil, 48 lignes, 49 pente, 27 GPX, STRATÉGIE DE COURSE 16) │
-│ │ (24) › Préparation (RÔLE DANS LE PLAN 15, place dans le plan, Voir dans Mon plan) │
 │ │ (17) › Logistique                                             │ │
 │ └──────────────────────────────────────────────────────────────┘ │
 │ (20) ← Course précédente                  Course suivante → (21) │
@@ -168,7 +168,7 @@ Plan de page (option A, retenue le 31 oct. 2026 après essai de l'option B ; num
 | 75 | Météo | Ligne principale, « Au sommet », la tendance, « Heure par heure » | Sous le compte à rebours (13) ; à la taille de la fiche ; voir § 5.4. Téléphone : sous son libellé, sur toute la largeur de la fiche |
 | 12 | Inscription | Point et état (§ 3.5) ; s'il y a un prix ou un site d'inscription, ou si la course est à venir et pas inscrite, un chevron : la ligne se déplie d'un toucher sur « Prix », « Site d'inscription ↗ » et la licence ou le passe PPS (76) (repliée à l'arrivée) | Le seul endroit de la page où l'inscription est écrite (plus de zone Inscription en double, 19 déc. 2026) ; sur la page, l'état sans lien (l'inscription passe par 29) |
 | 76 | Licence ou PPS | « PPS P1234567 », « LICENCE 1234567 » | Dans l'Inscription dépliée (12), après le prix et le site, même style que le prix ; tiré de Mon profil ([Mon profil](module-profil-specification.md), § 3), en lecture seule. Libellés courts (le long « Licence ou PPS » chevauche la valeur à 390 px) : « PPS » pour un passe PPS ou rien de saisi, « LICENCE » pour un licencié FFA ; type choisi sans numéro : valeur « — » ; rien de choisi : « PPS À renseigner › » (Texte discret, souligné), lien vers `profil.html#licence` ; « Aucun » choisi : pas de ligne. **Course à venir et pas inscrite seulement** (toutes, sans tri par pays ni par type) : la ligne sert au moment de s'inscrire ; une fois inscrit, le numéro reste dans Mon profil. Absent d'une course courue et du site partagé en lecture seule |
-| 18 | À propos de la course | La description : quelques infos sur la course | En bas de la fiche, sous l'Inscription, après un filet ; titre comme les autres repliables (0,85 rem, 600, Texte), sur la même ligne de base que 30 ; dépliée, elle prend toute la largeur de la fiche ; repliée à l'ouverture ; absente si vide |
+| 18 | À propos de la course | La description (quelques infos sur la course), puis 15 | En bas de la fiche, sous l'Inscription, après un filet ; titre comme les autres repliables (0,85 rem, 600, Texte), sur la même ligne de base que 30 ; dépliée, elle prend toute la largeur de la fiche ; repliée à l'ouverture ; absente si 15 et la description sont vides |
 | 25 | Parcours | Carte (26), profil (32), téléchargement (27), puis la stratégie (16) | Zone du cadre des textes, **repliée à l'arrivée** comme toutes les autres (renseignée ou non, depuis n'importe quelle page, le jour J comme les autres jours : décidé le 12 déc. 2026) ; elle se déplie d'un toucher et garde son état tant qu'on reste sur la course (import d'un tracé, stratégie rangée) ; le titre « Parcours » remplace « Stratégie ou enchaînement » ; sans GPX : « Importer un GPX » (28) au-dessus de la stratégie, sauf en lecture seule ; sans GPX ni stratégie en lecture seule : absent |
 | 26 | Carte du tracé | Tracé du GPX sur fond topographique, départ et arrivée marqués | Leaflet (chargé à la première carte), fond OpenTopoMap, crédits en bas à droite ; tracé en Accent ; dessinée à la première ouverture de Parcours ; zoom par les boutons ou aux doigts (pas à la molette, qui fait défiler la page, sauf en plein écran) ; un repère (50) suit la position survolée sur le profil |
 | 32 | Profil altimétrique | Altitude selon la distance, tirée du GPX | Courbe et aire en Accent ; altitudes mini et maxi à gauche, « 0 km » et la longueur du tracé dessous, en Space Mono discret ; un tracé coupé en segments ne compte pas le saut entre deux segments ; absent si le GPX n'a pas d'altitudes |
@@ -205,12 +205,13 @@ Plan de page (option A, retenue le 31 oct. 2026 après essai de l'option B ; num
 | 100 | À prévoir par heure | « Glucides (g) 50 », « Eau (ml) 600 » (F67) | Saisie (87, F57), dernière rubrique : deux champs, leur nom au-dessus ; dessous, en Texte discret, le repère du § 3.10 qui convient au format et au temps visé |
 | 101 | Barrière de l'arrivée | Rubrique « Arrivée », champ « Barrière » 16:30 (F66) | Juste avant 100 ; dessous, comment donner le jour ; dans le tableau, comme 96 sur la ligne Arrivée |
 | 16 | Stratégie de course | Plan de course, allures, liaison avec la course suivante | Dans 25, sous le tableau des ravitaillements (80) ; rubrique « Stratégie de course » ; absente si vide |
-| 24 | Préparation | Dans l'ordre : 15, puis la place de la course dans le plan et son avis ([Préparation](module-preparation-specification.md), § 5.4), puis le lien « Voir dans Mon plan → » (`preparation.html#courses`) ; plus de plan propre à la course (12 nov. 2026) | Repliée comme les autres ; course à venir avec une date seulement ; date approximative : place calculée au 1er du mois, mentionnée sous la ligne ; ancre `#preparation` (ouverte quand on arrive par elle) ; lien absent en lecture seule |
-| 15 | Pourquoi cette course | Pourquoi cette course figure dans le plan | En tête de 24, rubrique « Pourquoi cette course » (le nom du champ de la fiche) ; absent si vide |
+| 15 | Pourquoi cette course | Pourquoi cette course figure dans la saison | Dans 18, sous la description, après un filet : rubrique « Pourquoi cette course » (le nom du champ de la fiche) ; absent si vide |
 | 17 | Logistique | Transport, horaires, retrait du dossard | Dernier texte du cadre, juste avant la navigation |
 | 20, 21 | Navigation | « Course précédente » et « Course suivante » (flèches dessinées) dans la saison | Libellé, puis le nom en Texte |
 
-**Rubriques** ([design](design.md), § 3) : dans Parcours, Préparation et Logistique, sur la page comme dans la fiche, chaque partie a un titre en gras et un filet avant elle ; les noms de champs et de colonnes restent en libellé.
+**Pas de plan sur la page d'une course** (décidé le 23 déc. 2026) : la place de la course dans le plan, les phases et l'avis se lisent dans Mon plan seulement ([Préparation](module-preparation-specification.md), § 5.4) ; seul le rôle est écrit, en haut de la page. L'ancienne rubrique Préparation (24) est retirée, à venir comme courue ; un ancien lien en `#preparation` ouvre la page, sans plus.
+
+**Rubriques** ([design](design.md), § 3) : dans À propos, Parcours et Logistique, sur la page comme dans la fiche, chaque partie a un titre en gras et un filet avant elle ; les noms de champs et de colonnes restent en libellé.
 
 Ne sont plus affichés sur la page (ils restent dans le formulaire) : Prix (14), Précisions de l'objectif (23), le bloc Liens (19), réparti entre 30, 29 et 31.
 
@@ -318,7 +319,7 @@ Téléphone · consultation (plein écran)  Téléphone · édition (même écra
 │ (C6) lieu · format · date       │     │   Course *  [                ]  │
 │ ┌ (C22) fiche ───────────────┐  │     │   …                             │
 │ └────────────────────────────┘  │     │ › (F19) Inscription             │
-│ (C24) ⌄ Préparation …           │     │ › …                             │
+│ (C25) › Parcours …              │     │ › …                             │
 │ (C20) ← précédente suivante (C21)│     │ (F22) message                   │
 └─────────────────────────────────┘     └─────────────────────────────────┘
 ```
@@ -327,7 +328,7 @@ Ordinateur : mêmes deux modes, même barre du haut ; la fiche garde ses deux co
 
 #### Consultation d'une course courue
 
-Ouverte en touchant une ligne du Palmarès, et partout ailleurs où une course courue se touche (case du Calendrier, dernière course de l'accueil) ou par son adresse (la saison dessous). « Course précédente » et « suivante » : l'ordre du tableau depuis le Palmarès, ailleurs de la plus récente à la plus ancienne. Même feuille et même barre du haut que la consultation d'une course à venir ; le crayon (C5) bascule en édition, et Annuler ramène à cette consultation. Sous le titre, deux sections titrées, **Résultat** et **Montre**, en liste « libellé, valeur », sans cadre (décidé le 30 oct. 2026) ; la Montre est une section repliée sous le Résultat, fermée à l'ouverture (décidé le 31 oct. 2026). Dessous, **rien de ce qui a été saisi n'est caché** (décidé le 6 nov. 2026) : un seul cadre de textes repliés, comme pour une course à venir : À propos de la course (description), Parcours (carte et profil du GPX, téléchargement, stratégie ; « Importer un GPX » sans tracé, sauf en lecture seule ; replié à l'arrivée), Préparation (rôle dans la préparation ; pas de plan : il n'est pas rangé, il serait recalculé), Logistique ; un texte vide n'est pas affiché. L'objectif visé s'affiche dans le Résultat, juste sous le temps.
+Ouverte en touchant une ligne du Palmarès, et partout ailleurs où une course courue se touche (case du Calendrier, dernière course de l'accueil) ou par son adresse (la saison dessous). « Course précédente » et « suivante » : l'ordre du tableau depuis le Palmarès, ailleurs de la plus récente à la plus ancienne. Même feuille et même barre du haut que la consultation d'une course à venir ; le crayon (C5) bascule en édition, et Annuler ramène à cette consultation. Sous le titre, deux sections titrées, **Résultat** et **Montre**, en liste « libellé, valeur », sans cadre (décidé le 30 oct. 2026) ; la Montre est une section repliée sous le Résultat, fermée à l'ouverture (décidé le 31 oct. 2026). Dessous, **rien de ce qui a été saisi n'est caché** (décidé le 6 nov. 2026) : un seul cadre de textes repliés, comme pour une course à venir : À propos de la course (description, puis Pourquoi cette course), Parcours (carte et profil du GPX, téléchargement, stratégie ; « Importer un GPX » sans tracé, sauf en lecture seule ; replié à l'arrivée), Logistique ; un texte vide n'est pas affiché. L'objectif visé s'affiche dans le Résultat, juste sous le temps.
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
@@ -351,7 +352,7 @@ Ouverte en touchant une ligne du Palmarès, et partout ailleurs où une course c
 │                                                                  │
 │ (C37) ┌ › À propos de la course ─────────────────────────────┐   │
 │       │ ⌄ Parcours (carte, profil, stratégie)                │   │
-│       │ › Préparation (rôle) · › Logistique                  │   │
+│       │ › Logistique                                         │   │
 │       └──────────────────────────────────────────────────────┘   │
 │ (C20) ← Course précédente                 Course suivante → (C21)│
 └──────────────────────────────────────────────────────────────────┘
@@ -371,7 +372,7 @@ Ouverte en touchant une ligne du Palmarès, et partout ailleurs où une course c
 | C35 | Vitesse | En km/h, celle de la base, sinon tirée de l'allure ; absente si DNF |
 | C26 | Allure moyenne | En Texte ; absente si DNF ou vide |
 | C36 | Objectif | Ligne sous le Temps, en Texte (comme Catégorie) : l'objectif visé, tel que saisi (« 01:50:00 », « Finisher », « Sub 3h »), et dessous ses précisions, en Petit, Texte discret ; absente sans objectif |
-| C37 | Textes | Le cadre de textes repliés de la page d'une course à venir (C24, C25), même style, même ordre de lecture ; sous la Montre |
+| C37 | Textes | Le cadre de textes repliés de la page d'une course à venir (C18, C25, C17), même style, même ordre de lecture ; sous la Montre |
 | C31 | Montre | Temps, Distance, Dénivelé (« 200 m D+ · 200 m D− », la valeur connue seule s'il en manque une), Allure, FC moyenne ; valeurs en Texte discret (Résultat reste en avant) ; la section disparaît sans aucune valeur de montre |
 | C20, C21 | Navigation | Parcourt le Palmarès dans l'ordre du tableau (tri et filtres du moment) |
 
@@ -396,7 +397,7 @@ Les mêmes blocs, **dans le même ordre**, pour une course à venir et une cours
 
 **À l'ajout** (F1 « Ajouter une course », audit, lot 3, 19 déc. 2026) : le bloc Course, sans titre, ne montre que huit champs : Course, Parcours, Date (et « Seul le mois est connu »), Type, Format, Distance, D+ et Statut (les cinq obligatoires, le parcours et le D+, utiles à tous les trails, et le statut, Confirmée d'office) ; pour une Option, le groupe d'options sous le statut ; le reste du bloc est replié sous **« Plus de détails » (F57)** : heure, lieu, D−, objectif et précisions, description, pourquoi cette course, site officiel, résultats en direct. Un champ en erreur sous « Plus de détails » le déplie. En modification, tout reste visible.
 
-**Ni rôle ni plan dans la fiche** (décidé le 23 déc. 2026) : le rôle se donne dans Mon plan seulement ([Préparation](module-preparation-specification.md), § 5.1) et la place de la course dans le plan, avec son avis, se lit sur la page de la course (§ 3.4). Une nouvelle course est rangée sans rôle ; « Enregistrer » ne touche jamais au rôle d'une course existante. Date changée : les phases réglées à la main dans Mon plan suivent la course, au même numéro de semaine ; date approximative devenue précise : elles sont remises aux règles. Crayon touché depuis la rubrique Préparation de la page : la fiche s'ouvre sur Course.
+**Ni rôle ni plan dans la fiche** (décidé le 23 déc. 2026) : le rôle se donne dans Mon plan seulement ([Préparation](module-preparation-specification.md), § 5.1) et la place de la course dans le plan, avec son avis, se lit dans Mon plan. Une nouvelle course est rangée sans rôle ; « Enregistrer » ne touche jamais au rôle d'une course existante. Date changée : les phases réglées à la main dans Mon plan suivent la course, au même numéro de semaine ; date approximative devenue précise : elles sont remises aux règles. Crayon touché quand « À propos de la course » est déplié : la fiche s'ouvre sur Course.
 
 **Ouvrir un bloc** proche du bas : la fiche défile juste assez pour montrer son contenu au-dessus d'« Enregistrer », le titre du bloc restant sous la barre du haut.
 
@@ -948,7 +949,7 @@ Résultats attendus, page d'une course :
 
 - Trail des Gorges : « Objectif · Étape 3 sur 6 » ; « Trail des Gorges », sans flèche ; « Trail long · Mont-Clair » (le lieu, lien vers OpenStreetMap, nouvel onglet) ; pas de « S'inscrire » (inscrit) ; « Site officiel ↗ » en bas à droite de la fiche, sur la ligne d'« À PROPOS DE LA COURSE ».
 - Trail des Gorges, fiche encadrée : en bandeau « 45 km » DISTANCE, « 2 100 m » D+, « 2 100 m » D−, « 06:30:00 » OBJECTIF et « Sous 6 h 45 dans tous les cas. » ; puis DATE dim. 7 mars 2027 · 7 h 30 ; DÉPART DANS `137 j` `22 h` `30 min` `00 s` ; INSCRIPTION ● Inscrit · n° 1287 ; ni Prix, ni Résultats en direct (pas le jour J). L'état du dossard n'est écrit qu'une fois sur la page.
-- Trail des Gorges : « À propos de la course » repliée dans le cadre de la fiche, sous un filet ; puis un seul cadre : Parcours (la stratégie ; au lot GPX, « Importer un GPX »), Préparation, qui s'ouvre sur Pourquoi cette course, « Régler les phases », puis le plan de 16 semaines (durée par défaut du format Trail long ; Calendrier, § 5) ; Logistique en dernier ; pas de bloc Liens.
+- Trail des Gorges : « À propos de la course » repliée dans le cadre de la fiche, sous un filet ; puis un seul cadre : Parcours (la stratégie, « Importer un GPX ») et Logistique ; pas de bloc Liens, ni rubrique Préparation, ni phases, ni avis, même ouverte par un ancien lien en `#preparation`. « À propos de la course » dépliée : la description, un filet, puis Pourquoi cette course.
 - Trail des Gorges avec un GPX (boucle fictive de 5,4 km, de 500 à 620 m) : Parcours replié à l'arrivée ; une fois déplié : la carte (tracé, départ, arrivée), le profil (620 m et 500 m à gauche, 0 km et 5,4 km dessous), « ↓ GPX » sous les distances du profil, puis la stratégie ; le bouton télécharge « Trail des Gorges.gpx ».
 - Lecture et saisie du parcours (78 à 101), course fictive de 20 km, tracé de 540 m D+ (300 m du km 2 au km 5, 240 m du km 12 au km 13,5), ravitaillements 5 et 12, départ 7 h 30, objectif 02:32:24 :
   - tableau : « N° 1 · 5 · +300 m · ≈ 8 h 18 (00:48:00) », « N° 2 · 12 · −100 m · ≈ 9 h (01:30:00) », « Arrivée · 20 · +240 m / −440 m · 10 h 02 (02:32:24) » ; note « ≈ : estimé d'après ton objectif, réparti selon le km-effort. » ;
@@ -984,7 +985,7 @@ Résultats attendus, page d'une course :
 - Adresse d'une course inconnue, d'un autre utilisateur, ou absente de la saison : « Course introuvable. » et la croix seule dans la modale ; la croix la ferme, la saison dessous (téléphone compris).
 - Modale : toucher une étape l'ouvre au-dessus de la saison, qui reste en place et ne défile plus ; « course suivante » puis « course précédente » changent la course sans fermer ni ajouter d'entrée à l'historique ; la croix, Échap, un clic à côté et le retour du navigateur la ferment, la saison dessous. Adresse `course.html?id=…` ouverte directement : la saison dessous, la modale dessus ; fermer laisse la saison.
 - Modale, téléphone (390 px) : plein écran (aucune marge), la croix ferme ; rien ne dépasse.
-- Modale depuis le Calendrier (à la rubrique Préparation) et depuis En un coup d'œil. Barre du haut : le crayon puis la croix, à droite, sans lien de retour.
+- Modale depuis le Calendrier et depuis En un coup d'œil. Barre du haut : le crayon puis la croix, à droite, sans lien de retour.
 - Site partagé en lecture seule : la saison et les pages de course du propriétaire s'affichent à l'identique.
 - Chargement de la saison et d'une page de course (ordinateur, téléphone) : à l'instant où la page devient visible, le menu (et l'en-tête, sur la saison) est en place et le contenu n'a plus à bouger.
 - Saison, thème Bleu et orange : nom de la course en Texte, date en Texte discret, chiffres du compteur et objectif en Accent (un seul accent, plus d'Accent 2) ; points du dossard « Inscrit » et « Ouvre bientôt » en Accent ; libellés à 0,7 rem ; indicateurs de l'en-tête en Texte.
@@ -999,7 +1000,7 @@ Résultats attendus, saisie et édition (mêmes données, même date) :
 - Statut Option : le champ Groupe d'options apparaît et propose « Printemps 2027 » ; le choisir : la carte du groupe affiche « • 3 options ». Statut Confirmée : le champ disparaît.
 - « + » : Trail des Lacs, 12 juin 2027, Trail court, « Enregistrer » : une seule écriture, la course, sans rôle ni phases (le plan se règle ensuite dans Mon plan).
 - Page Trail des Gorges, « Modifier » : formulaire rempli ; objectif changé en `6:15:00` : la page affiche « 06:15:00 ».
-- Page Trail de la Forêt (juillet 2027, date approximative) : la rubrique Préparation porte la mention. « Modifier », case décochée, date du 4 juillet, « Enregistrer » : la course, puis ses phases remises aux règles.
+- Page Trail de la Forêt (juillet 2027, date approximative) : « Modifier », case décochée, date du 4 juillet, « Enregistrer » : la course, puis ses phases remises aux règles.
 - Trail des Gorges avec sa semaine 5 (14 décembre) réglée en Allègement, date passée au 14 mars 2027, « Enregistrer » : la semaine réglée devient celle du 21 décembre, toujours la semaine 5.
 - Page Trail des Gorges, « Modifier », date changée, sans phase réglée à la main, « Enregistrer » : une seule écriture ; le rôle, la durée et les phases du plan ne sont pas touchés.
 - Supprimer Corrida de Noël, confirmation acceptée : elle disparaît ; l'en-tête affiche « 4 courses ».
@@ -1030,13 +1031,13 @@ Résultats attendus, formulaire en détail (écritures relues par le banc d'essa
 
 Résultats attendus, fiche d'une course (§ 3.8) :
 
-- Trail des Gorges, consultation puis crayon : la même feuille passe en édition, barre : la croix seule, « Modifier la course » dessous, « Enregistrer » en bas de la fiche, aucune autre fenêtre ouverte. Blocs dans l'ordre : Course (statut, « Pourquoi cette course » et « Résultats en direct » dedans), Inscription (n° 1287 dedans), Parcours, Logistique ; plus de bloc Résultat. Rubrique Préparation dépliée, puis crayon : seul Course est ouvert.
+- Trail des Gorges, consultation puis crayon : la même feuille passe en édition, barre : la croix seule, « Modifier la course » dessous, « Enregistrer » en bas de la fiche, aucune autre fenêtre ouverte. Blocs dans l'ordre : Course (statut, « Pourquoi cette course » et « Résultats en direct » dedans), Inscription (n° 1287 dedans), Parcours, Logistique ; plus de bloc Résultat. « À propos de la course » dépliée, puis crayon : seul Course est ouvert.
 - La croix sans saisie : retour à la consultation, sans question ; après une saisie : « Tes modifications ne sont pas enregistrées. », « Continuer la saisie » garde la fiche, « Fermer sans enregistrer » revient sans rien ranger. « Enregistrer » : retour à la consultation, mise à jour.
 - « + Course » (Objectif) : la feuille s'ouvre en édition, « Ajouter une course » ; Trail des Lacs enregistré (12 juin 2027, Confirmée) : la feuille montre sa consultation.
 - Palmarès, Semi de San Sebastián, crayon : la même feuille en édition, blocs Course (avec « Pourquoi cette course », sans statut), Résultat (temps et allure moyenne sur une ligne, classements, « Résultats en direct »), Montre, Inscription (numéro, prix), Parcours (tracé GPX, stratégie, comme une course à venir), Logistique ; Course et Résultat ouverts ; « Seul le mois est connu » absente, sa place gardée vide : l'heure reste sous la date, le lieu à sa droite.
 - Trail du Lac au jour de la course, « Marquer comme courue » : bascule en édition, état Courue, pré-remplie, sans « Supprimer » ; enregistrée, la feuille se ferme et la course quitte la saison.
 - Palmarès, toucher la ligne du Semi de San Sebastián (valeurs du jeu fictif) : la feuille s'ouvre en consultation, sans libellé « Courue » ; sous le titre « dim. 4 oct. 2026 », « Semi-marathon », « 21,1 km » ; Résultat : Temps 01:56:05, Place 1 951e, Vitesse 10,9 km/h, Allure 5:30 /km ; pas de section Montre ; un seul texte replié, Parcours, avec « Importer un GPX » ; ni fiche encadrée, ni lien Résultats, ni compte à rebours, ni plan, ni boutons « Retenir » et « Marquer comme courue ».
-- Même course renseignée (classements 112e / 640, 18e / 96 en M2, 95e / 510 ; dossard 1287 ; D+ 40 ; montre 1:55:50, 21,3 km, D+ 40, FC 151 ; objectif, prix, liens) : « Semi-marathon · Dossard 1287 » puis « 21,1 km · 40 m D+ » ; Résultat : Temps, Objectif 01:50:00 et dessous « Sous 1 h 55 dans tous les cas. », Place 112e / 640, Catégorie 18e / 96 Master 2 Homme, Sexe 95e / 510, Vitesse, Allure ; Montre : Temps 01:55:50, Distance 21,3 km, D+ · D− 40 · — m, FC moy. 151 bpm ; lien « Résultats » dans l'intertitre ; ni prix, ni bloc Liens ; sous la Montre, À propos (« Semi. »), Parcours (ouvert : stratégie « Partir prudemment. »), Préparation (rôle « Répétition. », sans plan), Logistique (« Train. ») ; Résultat et Montre tiennent sans défilement sur un écran de 1200 × 700 ; site officiel par une flèche dessinée. Sur ordinateur, Montre à droite de Résultat, valeurs en Texte discret ; sur téléphone, Montre dessous, rien ne dépasse.
+- Même course renseignée (classements 112e / 640, 18e / 96 en M2, 95e / 510 ; dossard 1287 ; D+ 40 ; montre 1:55:50, 21,3 km, D+ 40, FC 151 ; objectif, prix, liens) : « Semi-marathon · Dossard 1287 » puis « 21,1 km · 40 m D+ » ; Résultat : Temps, Objectif 01:50:00 et dessous « Sous 1 h 55 dans tous les cas. », Place 112e / 640, Catégorie 18e / 96 Master 2 Homme, Sexe 95e / 510, Vitesse, Allure ; Montre : Temps 01:55:50, Distance 21,3 km, D+ · D− 40 · — m, FC moy. 151 bpm ; lien « Résultats » dans l'intertitre ; ni prix, ni bloc Liens ; sous la Montre, À propos (« Semi. », puis Pourquoi cette course : « Répétition. »), Parcours (replié : stratégie « Partir prudemment. »), Logistique (« Train. ») ; Résultat et Montre tiennent sans défilement sur un écran de 1200 × 700 ; site officiel par une flèche dessinée. Sur ordinateur, Montre à droite de Résultat, valeurs en Texte discret ; sur téléphone, Montre dessous, rien ne dépasse.
 - Première place : « 1er » pour un coureur, « 1re » pour une coureuse ; chaque valeur sur une ligne.
 - Course non terminée (DNF) : « DNF » à la place du temps, ni vitesse ni allure. Case « DNF » cochée : temps et allure vidés et grisés, étoile du temps retirée ; temps, DNF et allure moyenne sur la même ligne, dans cet ordre.
 - Crayon de la feuille : bascule en édition ; la croix sans saisie revient à la consultation. Crayon de la ligne du tableau : ouvre directement l'édition ; le retour du navigateur la ferme, le Palmarès reste. « Course suivante » et « précédente » suivent l'ordre du tableau, tri et filtres compris.
