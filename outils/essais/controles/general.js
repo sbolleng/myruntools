@@ -408,7 +408,7 @@ module.exports = {
     await ctx.close();
     // Réglages : trois groupes, une ligne par rubrique (nom, valeur), une seule dépliée à la fois ; Modules active Mon plan, Ma nutrition, Mes stats.
     ({ p, ctx } = await ouvrir(nav, 'profil.html#reglages', 1200, db, {}, PARIS));
-    await p.waitForFunction(() => document.querySelector('#partage .pref-valeur').textContent);
+    await p.waitForFunction(() => (document.querySelector('#partage .pref-valeur') || {}).textContent);
     const lignes = () => p.evaluate(() => [...document.querySelectorAll('.pref-groupe, .pref-tete')].map(e => e.classList.contains('pref-groupe') ? e.textContent.toUpperCase()
       : e.querySelector('.pref-nom').textContent + ' · ' + e.querySelector('.pref-valeur').textContent + (e.getAttribute('aria-expanded') === 'true' ? ' ▾' : '')));
     pb.push(egal(['APPARENCE', 'Thème · Bleu et orange', 'Ton des textes · Coach neutre, factuel', 'MON ESPACE', 'Objectif principal · Trail des Crêtes', 'Modules · Aucun',
