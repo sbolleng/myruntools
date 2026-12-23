@@ -34,7 +34,7 @@ Une discussion par lot ; en ouvrir une nouvelle plutôt que de compacter une lon
 
 | Document | Contenu | État |
 | --- | --- | --- |
-| [Spécification générale](specification-generale.md) | Structure commune, en-tête, menu, page de connexion, thèmes, modules, préférences utilisateur, partage en lecture seule, données, e-mail de connexion, mesures communes (km-effort, allure-effort) | Version 0.77 |
+| [Spécification générale](specification-generale.md) | Structure commune, en-tête, menu, page de connexion, thèmes, modules, préférences utilisateur, partage en lecture seule, données, e-mail de connexion, mesures communes (km-effort, allure-effort) | Version 0.78 |
 | [Design](design.md) | Règles communes (un seul accent, capitales, cadres, boutons, pastilles, champ, fenêtres, titres repliables, confirmations, zones de toucher, attente, formats), échelle de sept tailles, couleurs des thèmes, typographies, tailles et disposition de l'en-tête, de la page de connexion et du menu, formulaires, bandeau, barre du Palmarès, panneau des boutons | Version 1.5 |
 | [Modèle de données](modele-donnees.md) | Tables Supabase, champs, liens, règles d'accès, partage, ce qui est calculé | Version 0.34 |
 | [Module Objectif](module-objectif-specification.md) | Premier module : la saison (feuille de route des courses), page d'une course, comptes à rebours, difficulté, lecture du parcours, suivi en course, météo | Version 1.32 |
@@ -42,7 +42,7 @@ Une discussion par lot ; en ouvrir une nouvelle plutôt que de compacter une lon
 | [Module Palmarès](module-palmares-specification.md) | Courses courues : colonnes, types et formats, records, tri, filtres, regroupement par type, édition, téléphone, graphique de progression | Version 1.43 |
 | [Réglages Supabase de la connexion](reglages-supabase-connexion.md) | Liste des réglages à faire dans le tableau de bord pour la connexion par mot de passe | Version 1.1 |
 | [Vocabulaire](vocabulaire.md) | Lexique de référence pour les prompts : parties du site, pages, zones d'une page, feuilles, boutons, mots du métier | Version 0.1 |
-| [Outils et services](outils-et-services.md) | Tous les outils et services (GitHub, OVH, Supabase, Resend, Cloudflare Turnstile, API Anthropic, Open Food Facts, cartes…) : adresse, rôle, état | Version 0.2 |
+| [Outils et services](outils-et-services.md) | Tous les outils et services (GitHub, OVH, Supabase, Resend, Cloudflare Turnstile, API Anthropic, Open Food Facts, cartes…) : adresse, rôle, état | Version 0.3 |
 | [Module Courses à surveiller](module-courses-a-surveiller-specification.md) | Ma saison, vue Toutes : ce qui est à venir en cartes, les courses passées à déplier, une ligne chacune ; tableau à colonnes au choix ; filtres Statut (Confirmée, Option, Repérée, Courue), Ouvertes et Année ; ouverture des inscriptions avec heure et mois seul | Version 0.18, construit |
 | [Module Nutrition](module-nutrition-specification.md) | Besoin du jour (calculatrice), jauges calories et macros, saisie rapide sur téléphone : favoris, récents, quantité | Version 1.70, construit (reste Ciqual ; MET des sports de Strava) ; unités d'un aliment (unité d'office, poids de référence, choix et ajout sur l'étape 2) construites |
 | [Module Calendrier](module-calendrier-specification.md) | Trois vues : semaine (par défaut ; un jour par ligne, liste continue), mois (grille du mois) et année (grille de 3, 6 ou 12 mois), au menu « Vue » ; menu « ⋯ » (phases, légende, exporter) | Version 0.55, construit |

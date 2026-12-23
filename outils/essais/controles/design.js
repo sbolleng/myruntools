@@ -328,6 +328,15 @@ module.exports = {
     pb.push(egal([], [...absents].sort(), 'adresses externes du code : toutes listées dans outils-et-services.md'));
     pb.push(egal(true, ['supabase.co', 'cloudflare.com', 'openfoodfacts.org', 'opentopomap.org', 'github.com', 'ovh.com', 'resend.com', 'platform.claude.com'].every(d => documentes.has(domaine(d))),
       'le document nomme GitHub, OVH, Supabase, Resend, Cloudflare, Anthropic, Open Food Facts et OpenTopoMap'));
+    // Politique de confidentialité (P7) : chaque service appelé y figure ; les autres adresses ne sont que des liens, à toucher.
+    const APPELES = { 'supabase.co': 'Supabase', 'cloudflare.com': 'Cloudflare Turnstile', 'jsdelivr.net': 'jsDelivr', 'openfoodfacts.org': 'Open Food Facts', 'komoot.io': 'Photon', 'open-meteo.com': 'Open-Meteo',
+      'opentopomap.org': 'OpenTopoMap', 'openstreetmap.org': 'OpenStreetMap', 'strava.com': 'Strava' };
+    const LIENS = ['athle.fr', 'finishers.com', 'apple.com', 'waze.com', 'google.com', 'meteoblue.com'];
+    const politique = fs.readFileSync(path.join(racine, 'confidentialite.html'), 'utf8'), nommes = [...politique.slice(politique.indexOf('id="p7"')).matchAll(/<tr><td>([^<]+)<\/td>/g)].map(m => m[1]).join(' | ');
+    const trouves = new Set(fichiers.filter(code).flatMap(f => [...fs.readFileSync(path.join(racine, f), 'utf8').matchAll(/https?:\/\/(\{s\}\.)?([a-z0-9][a-z0-9.-]*\.[a-z]{2,})/gi)].map(m => domaine(m[2].toLowerCase())))
+      .filter(d => !['example.org', 'w3.org', 'myruntools.fr'].includes(d)));
+    pb.push(egal([[], []], [[...trouves].filter(d => !APPELES[d] && !LIENS.includes(d)).sort(), [...trouves].filter(d => APPELES[d]).map(d => APPELES[d]).concat('Anthropic', 'Resend', 'GitHub Pages', 'cdnjs').filter(n => !nommes.includes(n))],
+      'politique de confidentialité : chaque adresse du code est un service appelé ou un simple lien, et chaque service appelé y figure'));
     // Aucune clé secrète dans les fichiers versionnés.
     const SECRETS = [/sk-ant-[A-Za-z0-9_-]{20,}/, /sb_secret_[A-Za-z0-9_-]{10,}/, /eyJ[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{20,}\./];
     const fuites = [];
