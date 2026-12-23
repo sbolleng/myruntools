@@ -78,8 +78,6 @@
 .nu-journal .nu-vide { margin: 0; }
 
 /* Encart du premier usage : une carte comme les autres. */
-#nutrition > .nu-profil-manque { padding: var(--pad-cadre); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
-#nutrition > .nu-profil-manque p { margin: 0.5rem 0 0.9rem; }
 
 /* Carte du besoin : le jour et le besoin au centre, la phase et le profil du calcul en discret, les jauges, puis deux cases */
 .nu-jour { display: flex; align-items: center; justify-content: center; gap: 0.8rem; margin-bottom: 1rem; } /* barre de la page, hors cadre */

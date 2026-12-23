@@ -5,12 +5,20 @@
 .gd-tete { margin-bottom: 1rem; }
 .gd-titre { font-size: var(--t-titre); font-weight: 700; line-height: 1.15; color: var(--accent); }
 .gd-chapeau { max-width: 42rem; margin-top: 0.7rem; font-size: var(--t-texte); line-height: 1.6; color: var(--muted); }
-.gd-sommaire { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin-top: 0.9rem; }
 
 /* Une partie : un cadre ; ses sections séparées par un filet (mrt-section). */
 .gd-partie { scroll-margin-top: 1rem; }
+@media (max-width: 600px) { .gd-partie, .gd-pli { scroll-margin-top: 4.2rem; } } /* sous la barre du menu, collante */
 .gd-num, .gd-lib { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .gd-partie-titre { margin-top: 0.2rem; font-size: var(--t-nom); font-weight: 600; line-height: 1.4; color: var(--text); }
+/* Ses sections, repliées : le titre seul, 44 px à toucher, le chevron commun à gauche ; la liste des titres tient lieu de sommaire. */
+.gd-partie .mrt-section:not(.is-pli) { padding-bottom: 0.8rem; }
+.gd-partie .mrt-section.is-pli { padding: 0; }
+.gd-pli > summary { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.4rem 0; list-style: none; cursor: pointer; }
+.gd-pli > summary::-webkit-details-marker { display: none; }
+.gd-pli > summary .gd-inter { margin: 0; }
+.gd-pli-corps { padding: 0.1rem 0 1.2rem; }
+@media (hover: hover) { .gd-pli > summary:hover .gd-inter { color: var(--accent); } }
 .gd-inter { margin-bottom: 0.5rem; font-size: var(--t-texte); font-weight: 600; line-height: 1.4; color: var(--text); }
 .gd-partie p, .gd-partie li { max-width: 42rem; line-height: 1.6; }
 .gd-partie p + p, .gd-partie p + ul, .gd-partie ul + p, .gd-partie .gd-schema + p, .gd-partie .gd-tableau + p { margin-top: 0.6rem; }
@@ -77,7 +85,7 @@
 
 /* Déroulés : le titre repliable commun, chevron à gauche. */
 .gd-partie details.mrt-deroule { margin-top: 0.8rem; }
-.gd-partie details.mrt-deroule > summary { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0; font-size: var(--t-texte); font-weight: 600; color: var(--text); list-style: none; cursor: pointer; }
+.gd-partie details.mrt-deroule > summary { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.4rem 0; font-size: var(--t-texte); font-weight: 600; color: var(--text); list-style: none; cursor: pointer; }
 .gd-partie details.mrt-deroule > summary::-webkit-details-marker { display: none; }
 @media (hover: hover) { .gd-partie details.mrt-deroule > summary:hover { color: var(--accent); } }
 

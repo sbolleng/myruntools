@@ -17,10 +17,6 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem 1.5rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 1rem 1.1rem;
   margin-bottom: 1rem;
 }
 .pv2-panel[hidden] { display: none; }
@@ -82,6 +78,7 @@
 .pv2-table td.pv2-none { padding: 1.4rem; text-align: center; color: var(--muted); }
 @media (max-width: 600px) {
   .pv2-panel { grid-template-columns: minmax(0, 1fr); }
+  .pv2-panel .mrt-pied-panneau { margin: 0 calc(var(--marge-page, 1.25rem) * -1) calc(var(--pad-cadre-v) * -1); padding-inline: var(--marge-page, 1.25rem); border-radius: 0; }
   .pv2-paire > span { min-width: 1.4rem; }
   /* La date au bord gauche du cadre, le temps au bord droit : la flèche « continue à droite » tient dans sa marge. */
   .pv2-table.mrt-tab-tel .pv2-sort { padding: 0.6rem 0.6rem 0.6rem 0; }
@@ -132,8 +129,5 @@
 }
 
 .pv2-graphe { margin-top: 1rem; }
-/* Palmarès vide : la phrase seule, à gauche, sans en-têtes, outils ni graphique. */
-.pv2-vide thead, .pv2-vide .pv2-graphe, .pv2-vide .pv2-paysage, .pv2-vide .pv2-bar .mrt-rond { display: none; }
-.pv2-vide .pv2-bar { justify-content: flex-end; }
-.pv2-vide .pv2-table td.pv2-none { padding: 0.4rem 0 0; text-align: left; }
-.pv2-vide .pv2-table td { border: 0; }
+/* Palmarès vide : la page vide commune seule (mrt-vide). */
+.pv2-vide > :not(.mrt-vide), .pv2:not(.pv2-vide) > .mrt-vide { display: none; }

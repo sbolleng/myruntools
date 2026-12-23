@@ -221,7 +221,8 @@
           e.course ? classeRole(e.course) : ''].filter(Boolean).join(' ');
         return '<div class="' + k + '"><div class="ob-rail"><span class="ob-pt"></span></div>' + (e.groupe ? carteGroupe(e) : carteCourse(e.course, { mini: true })) + '</div>';
       }).join('') + '</div>'
-      : '<p class="ob-vide">Aucune course à venir. ' + (edition ? '« + Course » place ici ta prochaine course, avec son compte à rebours.' : '') + '</p>');
+      // Sans aucune course, la page vide est dessinée par courses.js ; ici, des courses passées seulement (« + Course » est dans la barre).
+      : !courses.length && opts && opts.sansAjout ? '' : window.mrtVide('Aucune course à venir.' + (edition ? ' Ajoute la prochaine : son compte à rebours s\'affichera ici.' : '')));
     if (edition) brancher(el, { ajouter: edition.ajouter });
     // Le bouton « + Course » passe au-dessus du cadre « Évolution de l’effort » (quand la page en a un).
     const haut = el.querySelector('.ob-haut'), effort = document.getElementById('difficulte');

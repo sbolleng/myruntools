@@ -249,8 +249,7 @@
     if (manque.length) {
       const NOMS = { sexe: 'ton sexe', naissance: 'ta date de naissance', poids: 'ton poids', taille: 'ta taille', activite: 'ton activité hors sport' };
       const noms = manque.map(k => NOMS[k]), liste = noms.length > 1 ? noms.slice(0, -1).join(', ') + ' et ' + noms[noms.length - 1] : noms[0];
-      el.innerHTML = '<section class="nu-profil-manque mrt-section"><h2 class="nu-titre">Pour calculer ton besoin</h2>' +
-        '<p>Il manque ' + esc(liste) + '.</p><button type="button" class="mrt-btn is-principal" data-act="completer">Compléter mon profil</button></section>';
+      el.innerHTML = window.mrtVide('Pour calculer ton besoin, il manque ' + esc(liste) + '.', '<button type="button" class="mrt-btn is-principal" data-act="completer">Compléter mon profil</button>');
       let mesures = ctx.profil;
       el.querySelector('[data-act="completer"]').addEventListener('click', () => window.mrtProfil.feuille({
         etat: { id: ctx.id, mesures, courses: ctx.courses }, suite: manque, surMaj: e => { mesures = e.mesures; }, surFermer: e => redessiner(e.mesures || mesures) }));
