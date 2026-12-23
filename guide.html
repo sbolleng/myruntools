@@ -27,7 +27,7 @@
 
   <header class="card gd-tete">
     <h2 class="gd-titre">Du plan à l'assiette</h2>
-    <p class="gd-chapeau">Comment MyRunTools bâtit un plan d'entraînement, place chaque course dans le plan, propose des séances, puis traduit tout cela en calories et en macros. Des règles simples, publiées, et des exemples chiffrés pour les voir à l'œuvre.</p>
+    <p class="gd-chapeau">Comment MyRunTools bâtit un plan d'entraînement, place chaque course dans le plan, calcule un temps à viser, propose des séances, puis traduit tout cela en calories et en macros. Des règles simples, publiées, et des exemples chiffrés pour les voir à l'œuvre.</p>
     <nav class="gd-sommaire" aria-label="Sommaire">
       <a class="mrt-lien" href="#saison">1. Construire le plan</a>
       <a class="mrt-lien" href="#nutrition">2. Bien manger pour courir</a>
@@ -223,6 +223,32 @@
     </section>
 
     <section class="mrt-section">
+      <h3 class="gd-inter" id="temps">Quel temps viser ?</h3>
+      <p>Dans la fiche d'une course à venir, « Proposer un objectif » donne un temps à viser, en trois niveaux. C'est <strong>un calcul, pas une IA</strong> : avec les mêmes données, la réponse est toujours la même. Il se fait en quatre temps :</p>
+      <ul>
+        <li><strong>Le point de départ</strong> : le meilleur effort sur route des 6 derniers mois, en course (Mon palmarès) ou à l'entraînement (le meilleur tronçon d'une séance importée). C'est aussi celui des temps estimés de Mes stats. Une séance tranquille ne le fait pas baisser. Sans effort récent, le repère d'allure de Mon profil prend sa place ;</li>
+        <li><strong>La distance</strong> : plus la course est longue, plus l'allure baisse. La formule de Riegel le chiffre : quand la distance double, le temps est multiplié par 2,08. Avec deux courses sur route de distances bien différentes en 24 mois, ce nombre devient celui du coureur ;</li>
+        <li><strong>Le dénivelé</strong>, en trail : 100 m de D+ comptent comme 1 km de plus (le km-effort). Un tracé GPX donne la distance et le D+ mesurés du parcours, plutôt que ceux annoncés ;</li>
+        <li><strong>Les trails déjà courus</strong> : ceux de Mon palmarès qui ressemblent à la course (même format, ou distance à 30 % près) depuis 24 mois. Courus 10 % plus lentement que le calcul ne le prévoyait à l'époque, ils allongent le temps proposé de 10 %.</li>
+      </ul>
+      <div class="gd-tableau" id="temps-niveaux">
+        <table>
+          <thead><tr><th>Niveau</th><th>Route</th><th>Trail</th></tr></thead>
+          <tbody>
+            <tr><td>Assuré</td><td>+ 5 %</td><td>+ 10 %</td></tr>
+            <tr><td>Réaliste</td><td>Le temps calculé</td><td>Le temps calculé</td></tr>
+            <tr><td>Ambitieux</td><td>− 3 %</td><td>− 5 %</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="gd-exemple">
+        <span class="gd-lib">Exemple : 10 km en 00:50:00, puis un trail de 45 km et 2 100 m D+</span>
+        <p class="gd-calcul">45 + 2 100 ÷ 100 = 66 km-effort<br>00:50:00 × (66 ÷ 10)<sup>1,06</sup> = 06:09:34<br>Assuré <b>06:45:00</b> · Réaliste <b>06:10:00</b> · Ambitieux <b>05:50:00</b></p>
+      </div>
+      <p>Le temps est arrondi à la minute sur route, à 5 min en trail. Il vaut pour la <strong>forme du jour</strong> : aucun progrès n'est supposé d'ici la course. Ni la météo, ni le terrain, ni la descente n'y entrent, et il est moins sûr quand la course est bien plus longue que l'effort de départ : un ultra d'après un 10 km, par exemple.</p>
+    </section>
+
+    <section class="mrt-section">
       <h3 class="gd-inter">Les séances de qualité</h3>
       <p>Environ <strong>80 % du temps de course se passe en endurance facile</strong> ; le reste, ce sont les séances de qualité. On commence avec plus de seuil que de VMA, puis on va vers plus de VMA et d'allure de course à l'approche de la course : c'est ce que montrent les études sur la répartition des intensités.</p>
       <div class="gd-tableau">
@@ -355,6 +381,7 @@
         <li>Les <strong>durées de préparation</strong> visent un coureur qui court déjà régulièrement ; quand une source donne une fourchette, la valeur la plus prudente est retenue.</li>
         <li>La <strong>progression du volume</strong> d'une semaine à l'autre n'a pas de garde-fou chiffré : la règle courante des 10 % n'est pas établie.</li>
         <li>Les <strong>trois quarts</strong>, les <strong>30 min par sortie</strong> (20 min pour un débutant) et le <strong>milieu des tranches</strong> du profil sont des choix de MyRunTools, pour un plan toujours faisable.</li>
+        <li>Le <strong>temps à viser</strong> : la formule de Riegel décrit des courses sur route ; l'appliquer aux km-effort d'un trail est une estimation grossière. Les écarts entre Assuré, Réaliste et Ambitieux et la correction par les trails déjà courus sont des choix de MyRunTools.</li>
         <li>En nutrition, la formule de Black et al., les niveaux d'activité et les MET sont des références générales ; les parts de glucides et de lipides et les grammes de protéines par kilo sont des repères courants de la nutrition du sportif. Une relecture par un professionnel n'a pas encore eu lieu.</li>
       </ul>
     </section>
@@ -371,6 +398,8 @@
         <li><a href="https://pubmed.ncbi.nlm.nih.gov/23752040/" target="_blank" rel="noopener">Muñoz et al., 2014</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/34792817/" target="_blank" rel="noopener">essai de 16 semaines, 2022</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11329428/" target="_blank" rel="noopener">Oliveira et al., 2024</a><span class="gd-note">Études · environ 80 % en facile ; plus de seuil d'abord, plus de VMA à l'approche de la course</span></li>
         <li><a href="https://pubmed.ncbi.nlm.nih.gov/2692122/" target="_blank" rel="noopener">Mujika et Padilla</a> · <a href="https://www.frontiersin.org/articles/10.3389/fphys.2023.1334766/full" target="_blank" rel="noopener">revue de 2023</a><span class="gd-note">Études · garder l'intensité garde le niveau, même avec moins de volume</span></li>
         <li>Daniels, <em>Daniels' Running Formula</em> · <a href="https://www.irunfar.com/sprint-based-hill-and-predictor-workouts-for-ultramarathon-training" target="_blank" rel="noopener">iRunFar</a> · <a href="https://runnersconnect.net/how-to-do-strides/" target="_blank" rel="noopener">RunnersConnect</a><span class="gd-note">Entraîneurs · doses de seuil (10 %) et de VMA (8 %) ; côtes ; lignes droites</span></li>
+        <li><span>Riegel, <em>Athletic Records and Human Endurance</em>, American Scientist, 1981</span><span class="gd-note">Étude · estimer un temps sur une distance d'après un temps sur une autre</span></li>
+        <li><span>ITRA, association internationale du trail</span><span class="gd-note">Règle · 100 m de D+ comptent comme 1 km (km-effort)</span></li>
         <li><a href="https://www.who.int/europe/news-room/fact-sheets/item/physical-activity" target="_blank" rel="noopener">OMS, 2020</a><span class="gd-note">Repère santé · 150 min d'activité modérée par semaine, renforcement deux jours</span></li>
         <li><a href="https://blog.coachparry.com/how-many-marathons-should-you-run-in-a-year-the-truth/" target="_blank" rel="noopener">Coach Parry</a> · <a href="https://trainright.com/how-many-ultramarathons-should-your-race/" target="_blank" rel="noopener">CTS Trainright</a><span class="gd-note">Entraîneurs · 12 semaines entre deux Objectifs ; une à deux grandes courses par an (un à trois ultras)</span></li>
       </ul>
