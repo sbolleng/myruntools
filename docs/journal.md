@@ -6,6 +6,7 @@ La plus récente en haut. Les décisions d'octobre 2026 sont dans l'[archive du 
 
 | Date | Sujet | Décision |
 | --- | --- | --- |
+| 23 déc. 2026 | Strava : changement d'adresse de l'API | E-mail de Strava : nouvelle adresse `https://v3.api.strava.com` début 2027, date à confirmer ; celle annoncée en juin est abandonnée (absente de notre code). Rien à changer pour l'instant ; noté dans les points de vigilance de la todo. |
 | 23 déc. 2026 | Licence ou PPS : essai réel | Carte « Mon PPS » et QR code essayés en réel : tout fonctionne. N° 42 clos. |
 | 23 déc. 2026 | En un coup d'œil : « Mon PPS » en carte | Demande : plus graphique que le lien de bas de page. Trois maquettes ; retenu : l'anneau du temps qui reste, celui de Ma nutrition (écartés : un dossard dessiné par le site ; le haut de la vraie carte, qui montrait le nom sur la page d'accueil et demandait une image). Dernière carte de la rangée ; en mois, puis en jours dans les 30 derniers, en Alerte. Nouveau : un QR code, si une image a été ajoutée, l'ouvre en plein écran sans passer par la fenêtre. L'image n'est lue qu'au toucher. Spécification générale 0.79, design 1.6. |
 | 23 déc. 2026 | Pied de page : les deux lignes rapprochées | Au téléphone, 27 px séparaient « Version bêta » de « Mentions légales », pour laisser 44 px à toucher à chaque lien ; 6 px désormais, sur toutes les pages. La marge à toucher de la première ligne s'étend vers le haut, celle de la seconde vers le bas : toujours 44 px, sans se recouvrir. Spécification générale 0.78. |
