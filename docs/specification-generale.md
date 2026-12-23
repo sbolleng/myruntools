@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.73 · 23 décembre 2026 · [Retour au sommaire](README.md) · Jour J : la page de la course n'a plus de rubrique Préparation.
+Version 0.74 · 23 décembre 2026 · [Retour au sommaire](README.md) · Polices hébergées sur le site, plus rien demandé à Google (§ 11, M8, P7).
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -394,7 +394,7 @@ Le propriétaire du projet Supabase garde, lui, l'accès à toute la base depuis
 
 - **Trois couches** : les modules (affichage), le contenu et les préférences de chaque utilisateur, et entre les deux une couche d'accès aux données. Les modules ne savent pas d'où viennent les données : passer des fichiers à Supabase ne réécrit aucun module.
 - **Protection du site** : par la connexion Supabase. Sans connexion, toute page renvoie vers la page de connexion, sans rien montrer de son contenu ; des règles par ligne garantissent que chacun n'accède qu'à ses propres données. Tant qu'un contenu est écrit dans le code plutôt que rangé dans Supabase, il reste lisible par qui consulte le dépôt public.
-- **Rapidité d'un changement de page** : les données d'une page sont demandées toutes ensemble (profil, préférences, courses, et le plan pour le Calendrier), dès que l'identifiant de l'utilisateur est connu, en un seul aller-retour ; les listes de référence (types et formats), qui ne changent presque jamais, sont lues une fois par visite et gardées dans l'onglet jusqu'à la version suivante du site ; les polices sont chargées en même temps que la feuille de style.
+- **Rapidité d'un changement de page** : les données d'une page sont demandées toutes ensemble (profil, préférences, courses, et le plan pour le Calendrier), dès que l'identifiant de l'utilisateur est connu, en un seul aller-retour ; les listes de référence (types et formats), qui ne changent presque jamais, sont lues une fois par visite et gardées dans l'onglet jusqu'à la version suivante du site ; les polices sont hébergées sur le site et arrivent en même temps que les feuilles de style.
 - **Clés** : seule la clé publique de Supabase figure dans le code ; la clé de service et le secret Strava restent côté serveur (fonctions Supabase), jamais dans le dépôt.
 - **Tiers** : aucun nom complet de tiers, aucune référence de réservation.
 - **Ouverture à d'autres coureurs** : poids, repas et séances sont des données de santé au sens du RGPD ; l'ouverture suppose une politique de confidentialité, l'export et la suppression des données sur demande, et la validation de l'application par Strava.
@@ -430,7 +430,7 @@ Page publique `mentions-legales.html` : visible sans être connecté, non index�
 | M5 | Hébergement du site | GitHub Inc. (GitHub Pages), adresse recopiée de sa page légale |
 | M6 | Hébergement des données | Supabase, Inc., adresse recopiée de sa page légale ; données en Suède (région North EU, Stockholm) |
 | M7 | Propriété intellectuelle | Textes et code de l'éditeur ; les données saisies appartiennent à chaque utilisateur |
-| M8 | Crédits | Polices Space Grotesk et Space Mono (Google Fonts, licence SIL OFL) ; bibliothèque Supabase (licence MIT) ; Leaflet (licence BSD), fond OpenTopoMap (CC-BY-SA), données OpenStreetMap (ODbL), pour la carte des tracés ; anti-robot Cloudflare Turnstile une fois activé ; icônes dessinées pour le site |
+| M8 | Crédits | Polices Space Grotesk et Space Mono (hébergées sur le site, licence SIL OFL, un lien vers chaque licence) ; bibliothèque Supabase (licence MIT) ; Leaflet (licence BSD), fond OpenTopoMap (CC-BY-SA), données OpenStreetMap (ODbL), pour la carte des tracés ; anti-robot Cloudflare Turnstile une fois activé ; icônes dessinées pour le site |
 | M9 | Données personnelles | Une phrase et le lien vers la politique de confidentialité (§ 11 ter) |
 | M10 | Mise à jour | Date de la dernière modification |
 | M11 | Retour | Vers En un coup d'œil si connecté, sinon vers la page de connexion |
@@ -449,7 +449,7 @@ Page publique `confidentialite.html` (lot RGPD, 20 nov. 2026), au gabarit des me
 | P4 | Données recueillies | Compte, profil, courses, séances (effort, sensations, douleur, commentaire), nutrition, préférences ; les données de santé nommées, enregistrées avec l'accord explicite donné à l'inscription |
 | P5 | Pourquoi | Faire fonctionner le site ; base : l'inscription, et l'accord explicite (retirable) pour la santé |
 | P6 | Qui y accède | L'utilisateur seul (règles par ligne) ; en lecture seule, ceux à qui il ouvre son espace : courses et calendrier (séances et retours compris), jamais le profil ni les repas ; les prestataires, pour leur service |
-| P7 | Prestataires | Tableau prestataire, rôle, lieu : Supabase (UE, Suède), GitHub Pages, Cloudflare Turnstile, Resend, Anthropic (ce qui lui est envoyé, sans nom ni adresse), Google Fonts, jsDelivr et cdnjs (adresse IP), OpenTopoMap ; Open Food Facts interrogé depuis le serveur (seuls les mots cherchés) |
+| P7 | Prestataires | Tableau prestataire, rôle, lieu : Supabase (UE, Suède), GitHub Pages, Cloudflare Turnstile, Resend, Anthropic (ce qui lui est envoyé, sans nom ni adresse), jsDelivr et cdnjs (adresse IP), OpenTopoMap ; Open Food Facts interrogé depuis le serveur (seuls les mots cherchés) |
 | P8 | Durée | Tant que le compte existe ; tout est effacé à sa suppression |
 | P9 | Droits | Consulter, corriger, exporter, supprimer, retirer l'accord santé : dans Mon profil et la fenêtre d'une séance, ou par e-mail au contact (réponse sous un mois) ; réclamation à la CNIL |
 | P10 | Sur l'appareil | Ni cookie publicitaire ni mesure d'audience ; session, réglages d'affichage et, le temps de l'onglet, une copie des données déjà vues (§ 5 bis) |
@@ -560,6 +560,7 @@ Résultats attendus :
 - Objectif en tête du menu : ouvrir le site mène à Ma saison, avec le grand en-tête ; toucher Palmarès : barre fine, l'en-tête se réduit ; toucher En un coup d'œil : cette page, en barre fine ; revenir à Objectif : l'en-tête se déplie.
 - En un coup d'œil masqué dans le menu : ouvrir le site mène au premier module du menu (ici Ma saison), avec le grand en-tête ; le nom de l'application y mène aussi.
 - D'une page à l'autre, base lente (390 et 1200 px) : une page déjà lue s'affiche avant la réponse de la base, sans « Chargement… » ; une page jamais ouverte montre l'en-tête et le menu seuls. Course renommée sur un autre appareil : la page se recharge une fois, avec le nouveau nom ; clavier touché entre-temps : pas de rechargement, le nom à la page suivante. Séance ajoutée : la copie des séances est effacée ; déconnexion : toutes. Deuxième ouverture de Mon profil : toutes ses lectures partent ensemble.
+- Polices (390 px) : aucune page ni feuille de style ne cite un serveur de polices ; à l'ouverture, chacun des trois fichiers courants est demandé une seule fois, au site ; un nom en « Łódź » fait lire les fichiers étendus.
 - Passage de l'en-tête (390 et 1200 px) : la barre, le menu et le contenu partent de la place du menu de la page quittée et se posent en 0,4 s ; au retour, l'inverse ; rien ne glisse entre deux pages à barre fine, ni si la page est quittée plus bas, ni avec « moins d'animations ».
 - Mentions légales : la page s'ouvre sans être connecté ; aucun nom de personne ; contact, hébergeurs, crédits ; « Retour » mène à la connexion sans session, à l'accueil avec.
 - Languette BÊTA (390 et 1200 px) : collée au bord droit, sans défilement en largeur ; menu de trois lignes, fermé par Échap ou un toucher ailleurs ; e-mail de bug avec la page, la version, l'écran et le navigateur ; cachée sous une fiche ; un seul fondu par visite.
