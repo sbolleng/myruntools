@@ -82,7 +82,7 @@ Dans l'ordre :
 ### Calendrier
 
 - [ ] **n° 4 · Calendrier** · [Calendrier](module-calendrier-specification.md)
-  - **À essayer en réel** · **À toi** : ajout d'une séance, case « faite », « Paramétrer le plan », la rubrique Préparation d'une course.
+  - **À essayer en réel** · **À toi** : ajout d'une séance, case « faite », « Régler les phases ».
   - **Semaine de récupération après la course** (décidée, § 5.1) : case facultative par course dans « Paramétrer le plan » ; évolution de la base, frise, jeu d'essai · **À moi**.
   - **Durées de prépa par format** à me fournir pour Trail découverte, Course en heure, Marche, Fast hiking, Triathlon · **À toi**.
   - **Fonds de phase** (Mois, Semaine) : lisibilité à vérifier à l'usage, surtout sur fond blanc · **En attente**.

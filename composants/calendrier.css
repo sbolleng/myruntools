@@ -1,6 +1,6 @@
 /* ===== Calendrier : vues Année, Mois et Semaine (calendrier.js) =====
    docs/module-calendrier-specification.md, § 2 à 4 ; couleurs : docs/design.md, § 10.
-   Couleurs des phases, fenêtres d'une séance et rubrique Préparation d'une course : preparation.css. */
+   Couleurs des phases, fenêtres d'une séance : preparation.css. */
 
 .cal-cadre { --ligne: 1.5rem; /* --case : fond des jours, commun (en-tete.css) */
   padding: var(--pad-cadre); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }

@@ -17,7 +17,7 @@ Dossier `composants/` : chaque composant a son fichier `.js` et sa feuille de st
 | `export-plan` | Export du plan en page à imprimer ou PDF (Calendrier et Mon plan) |
 | `trace` | Tracé GPX d'une course : import, carte Leaflet, profil coloré selon la pente, téléchargement, aussi dans la fiche (`dessiner(el, c, pret, { texte, telecharger })`) ; `entre(t, a, b)` (D+ et D− entre deux km), `raide(t)`, `pentes(t)` |
 | `besoin`, `nutrition` | Besoin du jour de Nutrition |
-| `preparation` | Préparation d'une course : plan, phases, séances, plan de préparation `planSaison` (partagé par le Calendrier, la page d'une course et Nutrition) ; avis des courses et préparatoire conseillée |
+| `preparation` | Préparation d'une course : plan, phases, séances, plan de préparation `planSaison` (partagé par le Calendrier, Mon plan et Nutrition) ; avis des courses et préparatoire conseillée |
 | `plan-saison` | Page Mon plan (`preparation.html`) |
 | `plan-parcours` | Parcours « Construire mon plan » |
 | `seances-ia` | Séances proposées par l'IA |

@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : polices hébergées sur le site (Design 1.0, § 3 ; Spécification générale 0.73 ; contrôle « polices »), plus rien demandé à Google. Avant : vite d'une page à l'autre (Spécification générale, § 5 bis ; Design, § 9 ; contrôles « ouverture » et « messages ») ; Licence ou PPS, lot 1 (contrôle « licence ») ; évolution 072 collée ; audit n° 2, lot 7, page d'une course (contrôle « pageCourse »).
+- Dernier lot : polices hébergées sur le site (Design 1.1, § 3 ; Spécification générale 0.74 ; contrôle « polices »), plus rien demandé à Google. Avant : page d'une course sans rubrique Préparation (Objectif 1.31 ; contrôles « objectif » et « calendrierPlan ») ; vite d'une page à l'autre (Spécification générale, § 5 bis ; Design, § 9 ; contrôles « ouverture » et « messages ») ; Licence ou PPS, lot 1 (contrôle « licence »).
 - En suspens : la carte du PPS en image (n° 42, lot 2, à décider) ; codes Strava à confirmer ; droits RGPD (`docs/todo.md`, n° 6).
 - Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : lots 1 à 7 en ligne, lot 8 (premiers pas) : constats à revérifier, puis plan de page ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).

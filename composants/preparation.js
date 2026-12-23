@@ -1,7 +1,6 @@
 // ===== Préparation d'une course : plan, phases, séances =====
 //
-// Composant partagé par le Calendrier (vue 4 semaines) et la page d'une course
-// (rubrique Préparation) : docs/module-calendrier-specification.md, § 4 et 5.
+// Composant partagé par le Calendrier et Mon plan : docs/module-calendrier-specification.md, § 4 et 5.
 //   ctx.courses       courses de l'utilisateur (donnees.js)
 //   ctx.seances       séances saisies à la main
 //   ctx.semaines      semaines dont la phase a été modifiée à la main
@@ -95,8 +94,8 @@
   const famille = c => (c.type === 'trail' ? 'trail' : 'route');
   // Curseurs : le bouton qui règle le plan.
   const REGLAGES = '<svg class="cal-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 11.5h12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="4.5" r="2" fill="currentColor"/><circle cx="6" cy="11.5" r="2" fill="currentColor"/></svg>';
-  // Page d'une course (modale), à la rubrique Préparation.
-  const lienCourse = id => 'course.html?id=' + encodeURIComponent(id) + '#preparation';
+  // Page d'une course (modale).
+  const lienCourse = id => 'course.html?id=' + encodeURIComponent(id);
   // Chevron des titres repliables (le même que sur la page d'une course) ; poubelle de « Supprimer ».
   const CHEVRON = window.mrtIcone.chevron; // chevron commun des titres repliables (mrt-chev)
   const POUBELLE = '<svg class="cal-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -644,7 +643,7 @@
       const courseJour = courses.filter(c => c.date === jour).map(c => {
         const cls = 'cal-jr-course ' + (c.courue ? 'courue' : 'c-' + c.famille + (c.validee ? '-v' : '-n'));
         return opts.liens === false ? '<span class="' + cls + '">' + esc(c.nom) + '</span>'
-          : '<a class="' + cls + '" href="' + (c.courue ? lienCourse(c.id).replace(/#.*/, '') : lienCourse(c.id)) + '">' + esc(c.nom) + '</a>';
+          : '<a class="' + cls + '" href="' + lienCourse(c.id) + '">' + esc(c.nom) + '</a>';
       }).join('');
       const rdv = ctx.courses.filter(c => aPlan(c) && c.ouverture_inscriptions === jour).map(c =>
         opts.liens === false ? '<span class="cal-rdv">◆ Ouverture des inscriptions · ' + esc(c.course) + '</span>'
@@ -773,48 +772,6 @@
     if (ctx.courses.some(c => aJuger(c) && roleDe(c) === 'preparatoire' && (avisCourse(ctx, c) || {}).niveau === 'conseillee' && (avisCourse(ctx, c).objectif || {}).id === o.id)) return null;
     const d = debut < auj ? auj : debut;
     return { fenetre: f, debut: d, fin, reperees: ctx.courses.filter(c => c.statut === 'a_surveiller' && c.etat === 'a_venir' && c.date && c.date >= d && c.date <= fin).sort((a, b) => (a.date < b.date ? -1 : 1)) };
-  }
-
-  // ----- Rubrique « Préparation » de la page d'une course : sa place dans la saison (spécification Préparation, § 5.4) -----
-  // Le plan se règle dans Mon plan ; ici, une ligne (rôle, place, jours allégés ou repos, récupération), l'avis, le lien.
-  const nomSimple = c => '<b>' + esc(c.course) + '</b>';
-  function placeHtml(ctx, c) {
-    const role = roleDe(c), conf = avecCourse(ctx, c), ps = planSaison(conf);
-    const ROLES = { objectif: 'Objectif', preparatoire: 'Préparatoire', plaisir: 'Plaisir' };
-    const tete = (ROLES[role] || 'Hors plan') + (c.statut === 'option' ? ' (option)' : '');
-    if (role === 'objectif') {
-      const sx = ps.saisons.find(x => x.course.id === c.id);
-      if (!sx) return '<p class="cal-plan-dates">' + tete + ' · pas encore de plan : ce format n\'a pas de durée de préparation par défaut.</p>';
-      return '<p class="cal-plan-dates">' + tete + ' · préparation de ' + sx.semaines.length + ' semaines' + (sx.raccourcie ? ' (raccourcie)' : '') + ', du ' + longue(sx.premier) + ' au ' + longue(sx.jourJ) + '</p>' +
-        frise({ semaines: sx.semaines }, false);
-    }
-    const w = phaseDe(ps, lundiDe(c.date));
-    const place = !w ? 'hors préparation' : w.saison ? 'semaine ' + w.n + ' sur ' + w.saison.semaines.length + ' de la préparation de ' + nomSimple(w.saison.course)
-      : w.phase === 'recuperation' ? 'en Récupération après ' + nomSimple(w.apres) : 'en Entretien' + (w.vers ? ', avant la préparation de ' + nomSimple(w.vers.course) : '');
-    const j = joursRecup(c);
-    const recup = j ? ', ' + j + (j > 1 ? ' jours' : ' jour') + ' de récupération' : '';
-    const reperes = role === 'preparatoire' ? '3 jours allégés avant' + recup : role === 'plaisir' ? 'repos la veille' + recup : '';
-    return '<p class="cal-plan-dates">' + [tete, place, reperes].filter(Boolean).join(' · ') + '</p>' + avisHtml(avisCourse(ctx, c), nomSimple);
-  }
-  // La même place en quelques mots, sous le titre replié de la rubrique (Objectif, § 3.4, n° 102) ; '' sans plan pour cette course.
-  function resumePlace(ctx, c) {
-    if (!aPlan(c)) return '';
-    const role = roleDe(c), ps = planSaison(avecCourse(ctx, c)), option = c.statut === 'option' ? ' (option)' : '';
-    if (role === 'objectif') {
-      const sx = ps.saisons.find(x => x.course.id === c.id), auj = iso(new Date());
-      if (!sx) return 'Objectif' + option + ' · pas encore de plan';
-      const total = sx.semaines.length, w = phaseDe(ps, lundiDe(auj));
-      if (option) return 'Objectif' + option + ' · ' + total + (total > 1 ? ' semaines' : ' semaine') + ' de préparation';
-      if (auj < sx.premier) return 'Commence le ' + F.date(sx.premier, { semaine: true, annee: sx.premier.slice(0, 4) !== auj.slice(0, 4) }) + ' · ' + total + (total > 1 ? ' semaines' : ' semaine');
-      return w && w.saison === sx ? 'Semaine ' + w.n + ' sur ' + total + ' · ' + NOM_PHASE[w.phase] : 'Préparation de ' + total + (total > 1 ? ' semaines' : ' semaine');
-    }
-    const av = avisCourse(ctx, c);
-    return role === 'preparatoire' ? 'Préparatoire' + option + (av && av.niveau ? ' · ' + NIVEAUX[av.niveau] : '') : role === 'plaisir' ? 'Plaisir' + option + ' · repos la veille' : 'Hors plan';
-  }
-  function rubrique(ctx, c) {
-    const voir = ecriture(ctx) ? '<a class="mrt-lien cal-regler" href="preparation.html">Voir dans Mon plan' + window.mrtIcone.droite + '</a>' : '';
-    return '<div class="cal-prep-haut">' + placeHtml(ctx, c) + voir + '</div>' +
-      (c.date_approx ? '<p class="cal-vide">Date approximative : préparation prévue pour le début du mois ; elle sera recalculée une fois la date précise saisie.</p>' : '');
   }
 
   // ----- Fenêtres : séance, « Paramétrer le plan » -----
@@ -1523,8 +1480,7 @@
   }
 
   // Événements d'une zone qui contient des semaines : « + », séance à modifier, « Préparer », case « faite ».
-  // courseId : course liée aux séances ajoutées (page d'une course), sinon aucune.
-  function brancher(root, ctx, courseId) {
+  function brancher(root, ctx) {
     // Glisser une séance d'une case à l'autre (ordinateur ; sur téléphone, la date de la fenêtre).
     if (!ctx.lectureSeule) {
       let glisse = null;
@@ -1542,7 +1498,7 @@
       // Toute la carte d'une séance ouvre sa fenêtre, sauf la case « faite » et les liens.
       const carte = !edit && !ajout && !prep && e.target.closest('[data-carte]');
       if (carte && !e.target.closest('input, button, a, label')) ouvrirSeance(ctx, { seance: ctx.seances.find(s => s.id === carte.dataset.carte) });
-      else if (ajout) ouvrirSeance(ctx, { date: ajout.dataset.ajout, course: courseId || null });
+      else if (ajout) ouvrirSeance(ctx, { date: ajout.dataset.ajout, course: null });
       else if (edit) ouvrirSeance(ctx, { seance: ctx.seances.find(s => s.id === edit.dataset.edit) });
       else if (prep) ouvrirPreparer(ctx, prep.dataset.preparer);
     });
@@ -1559,6 +1515,6 @@
   }
 
   window.mrtPreparation = { traits, lisere, reel, allure, deplacable, NOMS, NOM_RENFO, AUTRES, sansDistance, sansDenivele, avecIntensite, nomsDuType, lireLibelle, MOIS, JOURS, PHASES, NOM_PHASE, TYPES, INTENSITES, nombre, fenetre, croix, pied, titreFenetre, iso, parse, addDays, lundiDe, jourCourt, dateCourte, longue, courte, esc, famille, lienCourse,
-    resumePlace, ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, sortieMin, DUREES, dureesDe, ENGAGEMENTS, engagementDe, regleEngagement, qualitesDe, borne, limiteDispo, estTrail, dureeEffort, V0_TRANCHE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, rubrique, brancher, ouvrirPreparer, REGLAGES,
+    ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, sortieMin, DUREES, dureesDe, ENGAGEMENTS, engagementDe, regleEngagement, qualitesDe, borne, limiteDispo, estTrail, dureeEffort, V0_TRANCHE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, brancher, ouvrirPreparer, REGLAGES,
     fenetreConseillee, minimumDe, derniereCourue, recupEnCours, recupsDeSemaine, phraseRecup, phaseDuJour, texteAlerte, avisCourse, avisHtml, commentaireAvis, raisonAvis, sourcesHtml, suggestion, NIVEAUX };
 })();
