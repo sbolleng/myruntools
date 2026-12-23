@@ -1,8 +1,8 @@
 # À faire
 
-Version 3.4 · 22 décembre 2026 · [Retour au sommaire](README.md) · Parcours d'une course (n° 2) : arrêts, barrières, météo, glucides et eau construits, évolution 071 collée ; à essayer sur une vraie course.
+Version 3.5 · 23 décembre 2026 · [Retour au sommaire](README.md) · Licence ou PPS (n° 42) : validité, alerte et accès construits, évolution 072 à coller ; la carte en image à décider.
 
-Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 41). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
+Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 43). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
 **Qui agit** : **À toi** (un essai, un choix, une information à me donner) · **À moi** (à construire ou à écrire) · **En attente** (d'un fichier, d'un tiers, de l'usage).
 
@@ -14,12 +14,13 @@ Dans l'ordre :
 2. n° 2 · Parcours d'une course (points clés, ravitaillements, pente, arrêts et barrières, météo, à prévoir) : construit, évolution 071 collée ; essayer sur une vraie course · **À toi**
 3. n° 39 · Mon plan : construction des séances et Me maintenir en forme : construit, collé ; essais réels en cours · **À toi**
 4. n° 37 · Strava, tous les sports : construit, MET en place ; évolutions 066 à 068 collées ; « Synchroniser » (rattrapage) et essayer en réel · **À toi**
-5. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
-6. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
-7. n° 33 · vidéo de présentation · **À toi** (décider)
-8. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; relancé le 22 déc. : [inventaire n° 2](audit/inventaire-2.md), 46 constats tranchés, dix lots validés ; lots 1 (Mon plan dit vrai), 2 (récupération, une seule consigne), 3 (haut de page et accueil), 4 (Mon calendrier), 5 (Ma saison et Mon palmarès) et 6 (fenêtre d'une séance) en ligne ; lot 7 (page d'une course), constats à revérifier puis plan de page à écrire · **À moi**
-9. n° 12 · Logistique : à travailler et à tester · **À toi**
-10. n° 1 · Mon plan : ajouter le renforcement · **À moi**
+5. n° 42 · Licence ou PPS : validité, alerte et « Mon PPS » construits ; coller l'évolution 072, essayer ; lot 2 (la carte) à décider · **À toi**
+6. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
+7. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
+8. n° 33 · vidéo de présentation · **À toi** (décider)
+9. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; relancé le 22 déc. : [inventaire n° 2](audit/inventaire-2.md), 46 constats tranchés, dix lots validés ; lots 1 (Mon plan dit vrai), 2 (récupération, une seule consigne), 3 (haut de page et accueil), 4 (Mon calendrier), 5 (Ma saison et Mon palmarès) et 6 (fenêtre d'une séance) en ligne ; lot 7 (page d'une course), constats à revérifier puis plan de page à écrire · **À moi**
+10. n° 12 · Logistique : à travailler et à tester · **À toi**
+11. n° 1 · Mon plan : ajouter le renforcement · **À moi**
 
 ## Chantiers, par module
 
@@ -123,6 +124,9 @@ Dans l'ordre :
 
 - [ ] **n° 32 · Menu et En un coup d'œil**
   - **Revoir le tuto et le pas à pas de la première arrivée** : tu as l'idée, à me la donner · **À toi** (lien avec le n° 23).
+- [ ] **n° 42 · Licence ou PPS** · **À toi** · [Mon profil](module-profil-specification.md), § 1 et 3
+  - Lot 1 construit (23 déc.) : date de validité, « Renouveler ton PPS » dans À régler, « Mon PPS › » en bas de page, validité dans l'Inscription d'une course. À coller : évolution 072 ; puis essayer.
+  - Lot 2, **la carte en image**, à décider : proposé, l'image choisie sur le téléphone, réduite par le navigateur, rangée dans un espace privé de Supabase (comme les tracés GPX, sans partage), montrée dans « Mon PPS » avec Plein écran, Remplacer, Supprimer ; confidentialité et export à compléter. Limite : rien ne s'affiche sans réseau. À vérifier d'abord : la carte est-elle dans le Wallet du téléphone, qui suffirait ?
 - [ ] **n° 23 · Pas à pas ludique** à la place de « Premiers pas » et « Découvrir » : les courses, la saison, le plan, le calendrier, puis « plus loin » (Ma nutrition, Mon palmarès, Mes stats), une étape à la fois, cochée par le geste réel ; plan de page d'abord · **À moi**.
 
 ### Guide

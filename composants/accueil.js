@@ -57,6 +57,21 @@
     return '';
   };
 
+  // ----- Licence ou PPS (Mon profil, n° 18) : à renouveler, dès 30 jours avant la fin et tant qu'une nouvelle date n'est pas saisie (49) -----
+  // Le lien ouvre le site du PPS ; cocher ouvre la saisie, la case reste vide tant que la date n'est pas changée. La première course confirmée
+  // après l'échéance est nommée.
+  const SITE_PPS = 'https://pps.athle.fr/';
+  const aRenouveler = (courses, nu) => {
+    const v = window.mrtProfil && window.mrtProfil.validite(nu.entrainement);
+    if (!v || !v.alerte) return null;
+    const ffa = nu.entrainement.licence_type === 'ffa', C = window.mrtCartes;
+    const c = window.mrtCoursesRoute(courses).find(x => x.statut === 'confirmee' && window.mrtDernierJour(x) > v.fin && window.mrtDernierJour(x) >= jourIso());
+    const lien = c ? '<a href="' + pageCourse(c) + '">' + esc(c.course) + '</a>' : '';
+    return { action: ffa ? 'Renouveler ta licence' : '<a href="' + SITE_PPS + '" target="_blank" rel="noopener">Renouveler ton PPS ' + C.FLECHE + '</a>',
+      etat: (v.expiree ? '<span class="ac-retard">' + (ffa ? 'expirée' : 'expiré') + ' depuis le ' + dateCourte(v.fin) + '</span>' : 'expire le ' + dateCourte(v.fin)) +
+        (c ? ' · ' + (v.expiree ? 'à refaire avant ' : 'avant ') + lien : '') };
+  };
+
   // Carte de la prochaine course (18 déc. 2026, comme les cartes de Ma saison) : titre (13) et chevron, nom (14), lieu · format (29),
   // puis des lignes à libellé : Date (44), Distance (45), Objectif (46), Inscription (15) s'il reste quelque chose à faire ;
   // puis la tuile météo (36, à partir de J-15). Ni chrono (les jours sont sur le profil de la saison), ni rôle, ni miniature. Toute la carte ouvre la course.
@@ -97,7 +112,7 @@
 
   // ----- Aujourd'hui : en tête de page (spécification générale, § 5 bis) -----
   // En haut, ce qui est prévu : Jour J, course du jour, séances du jour, puis Demain. Sous un filet, « À régler » (48) : ce qui attend
-  // sans être daté d'aujourd'hui (résultat à saisir, inscription à faire), l'action d'abord, la course dessous. Une ligne faite descend, estompée.
+  // sans être daté d'aujourd'hui (résultat à saisir, licence ou PPS à renouveler, inscription à faire), l'action d'abord, la course dessous. Une ligne faite descend, estompée.
   function aujourdhui(courses, nutrition) {
     // Toujours affiché (décidé le 27 nov. 2026) ; en lecture seule, sans case ni saisie.
     const nu = nutrition || {}, lecture = !nutrition || !!nutrition.lectureSeule;
@@ -118,6 +133,8 @@
     if (!lecture) {
       courses.filter(enRetard).sort((a, b) => (a.date < b.date ? -1 : 1)).forEach(c => regler.push(ligne(case_('data-course-faite="' + esc(c.id) + '"', false, 'Marquer comme courue') +
         corps('<a href="' + pageCourse(c) + '" data-resultat="' + esc(c.id) + '">Saisir ton résultat</a>', lienCourse(c) + ' · <span class="ac-retard">' + esc(c.date_approx ? window.mrtFormat.date(c.date.slice(0, 7)) : dateCourte(c.date)) + '</span>'))));
+      const lic = aRenouveler(courses, nu);
+      if (lic) regler.push(ligne(case_('data-licence-refaite', false, 'Saisir la nouvelle validité') + corps(lic.action, lic.etat)));
       inscriptions(courses).forEach(c => {
         const fait = inscritsDuJour.has(c.id), attente = ouverture(c), C = window.mrtCartes;
         const site = !fait && !attente && C && C.lienSur(c.inscription) ? c.inscription : '';
@@ -160,14 +177,16 @@
       bouton('activite', 'Séance', 'une séance', !avecNutrition, N.PICTO_SEANCE) + '</div>';
   }
 
-  // Lien du bas de page : Ajouter des modules (43, ordinateur ; sur téléphone,
+  // Liens du bas de page : « Mon PPS » ou « Ma licence » (50, partout, dès que le type est saisi dans Mon profil ; il ouvre la petite fenêtre du
+  // numéro, sans quitter la page) ; Ajouter des modules (43, ordinateur ; sur téléphone,
   // la dernière ligne du menu), tant qu'un module à cocher manque au menu : il ouvre la section Menu des Préférences. Pas sur le site d'un autre,
   // ni tant que Découvrir MyRunTools est là (il en tient lieu).
-  function liens(prefs, plusModules) {
-    const affiches = window.mrtModulesAffiches(prefs).map(m => m.nom);
-    if (plusModules && window.mrtModules.some(m => m.page && m.defaut === false && !affiches.includes(m.nom)))
-      return '<p class="ac-liens"><a class="mrt-lien ac-plus-modules" href="profil.html#bloc-modules">Ajouter des modules' + window.mrtIcone.droite + '</a></p>';
-    return '';
+  function liens(prefs, plusModules, entrainement) {
+    const affiches = window.mrtModulesAffiches(prefs).map(m => m.nom), type = (entrainement || {}).licence_type;
+    const licence = type === 'pps' || type === 'ffa' ? '<a class="mrt-lien ac-licence" href="profil.html#licence" data-licence-voir>' + (type === 'ffa' ? 'Ma licence' : 'Mon PPS') + window.mrtIcone.droite + '</a>' : '';
+    const modules = plusModules && window.mrtModules.some(m => m.page && m.defaut === false && !affiches.includes(m.nom))
+      ? '<a class="mrt-lien ac-plus-modules" href="profil.html#bloc-modules">Ajouter des modules' + window.mrtIcone.droite + '</a>' : '';
+    return licence || modules ? '<p class="ac-liens">' + licence + modules + '</p>' : '';
   }
 
   // ----- Premiers pas : un compte neuf, en tête de page ; deux étapes, cochées une fois faites ; le bloc disparaît quand les deux le sont -----
@@ -237,7 +256,7 @@
     const cartes = complet ? blocs.map(b => BLOCS[b.id](courses, prefs, nutrition)).filter(Boolean) : [];
     const rangee = cartes.length ? '<div class="ac-rangee" style="--n:' + Math.min(cartes.length, 3) + '">' + cartes.join('') + '</div>' : '';
     el.innerHTML = '<div class="ac-grille">' + pas + dec + (complet ? barre + aujourdhui(courses, nutrition) + rangee +
-      liens(prefs, !lecture && !dec) : '') + '</div>';
+      liens(prefs, !lecture && !dec, lecture ? null : nutrition.entrainement) : '') + '</div>';
     document.body.classList.toggle('ac-avec-barre', !!barre);
     el.querySelectorAll('[data-menu]').forEach(c => c.addEventListener('change', () => { c.disabled = true; nutrition.basculerModule(c.dataset.menu, c.checked); }));
     const compris = el.querySelector('[data-compris]');
@@ -266,6 +285,10 @@
       inscritsDuJour.add(course.id);
       if (nutrition.relireCourses) nutrition.relireCourses();
     }));
+    // Licence ou PPS : « Mon PPS › » ouvre le numéro en lecture ; à renouveler, cocher ouvre la saisie (la case reste vide d'ici là).
+    const voirLicence = el.querySelector('[data-licence-voir]'), refaire = el.querySelector('[data-licence-refaite]');
+    if (voirLicence && nutrition.ouvrirLicence) voirLicence.addEventListener('click', e => { e.preventDefault(); nutrition.ouvrirLicence({ lecture: true }); });
+    if (refaire) refaire.addEventListener('change', () => { refaire.checked = false; nutrition.ouvrirLicence({ question: 'licence' }); });
     // Course passée : cocher ouvre la fiche du résultat ; la case reste vide tant que rien n'est enregistré.
     el.querySelectorAll('[data-course-faite]').forEach(c => c.addEventListener('change', () => {
       c.checked = false;

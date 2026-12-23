@@ -483,6 +483,79 @@ module.exports = {
     }
     return pb;
   },
+  // Licence ou PPS sur En un coup d'œil (spécification générale, § 5 bis, n° 49 et 50) : à renouveler dès 30 jours avant la fin, dans
+  // « À régler » ; « Mon PPS › » en bas de page, le numéro en lecture, à copier ; jamais sur un espace partagé.
+  async licence(nav, db0) {
+    const { db, id } = jeuObjectif(db0);
+    const pb = [], t = s => String(s).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
+    const avec = (l, f) => { const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.profil_entrainement = l ? [Object.assign({ utilisateur: d.profils[0].id }, l)] : []; if (f) f(d); return d; };
+    const pps = (fin, num = 'P1234567') => ({ licence_type: 'pps', licence_numero: num, licence_fin: fin });
+    const releve = p => p.evaluate(() => { const l = document.querySelector('.ac-jour-ligne:has([data-licence-refaite])'), a = document.querySelector('.ac-licence');
+      return [l ? l.innerText : null, a && a.getClientRects().length ? a.textContent : null]; }).then(r => r.map(x => (x == null ? x : t(x))));
+    const page = async (d, w = 1200, quand = PARIS) => { const o = await ouvrir(nav, 'index.html', w, d, {}, quand); await o.p.waitForSelector('.ac-aujourdhui'); await o.p.waitForTimeout(250); return o; };
+    // L'alerte, le 20 oct. 2026 : à 31 jours rien, à 30 jours elle paraît ; la première course confirmée après la fin est nommée (Trail du Lac, 15 nov.).
+    for (const [l, attendu, quoi] of [
+      [null, [null, null], 'rien de saisi : ni alerte ni lien'],
+      [{ licence_type: 'aucun' }, [null, null], '« Aucun » : ni alerte ni lien'],
+      [pps(null), [null, 'Mon PPS'], 'PPS sans date : le lien, pas d\'alerte'],
+      [pps('2026-11-20'), [null, 'Mon PPS'], 'fin dans 31 jours : pas d\'alerte'],
+      [pps('2026-11-19'), ['Renouveler ton PPS expire le 19 nov. 2026 · avant Corrida de Noël', 'Mon PPS'], 'fin dans 30 jours : l\'alerte, avec la première course après la fin'],
+      [pps('2026-10-30'), ['Renouveler ton PPS expire le 30 oct. 2026 · avant Trail du Lac', 'Mon PPS'], 'fin dans 10 jours : avant Trail du Lac'],
+      [pps('2026-10-20'), ['Renouveler ton PPS expire le 20 oct. 2026 · avant Trail du Lac', 'Mon PPS'], 'dernier jour : encore valable'],
+      [pps('2026-09-30'), ['Renouveler ton PPS expiré depuis le 30 sept. 2026 · à refaire avant Trail du Lac', 'Mon PPS'], 'date passée : expiré'],
+      [{ licence_type: 'ffa', licence_numero: '1234567', licence_fin: '2026-08-31' }, ['Renouveler ta licence expirée depuis le 31 août 2026 · à refaire avant Trail du Lac', 'Ma licence'], 'licence : « Ma licence », accordée']]) {
+      const o = await page(avec(l));
+      pb.push(egal(attendu, await releve(o.p), quoi), egal([], o.erreurs, quoi + ' : erreurs JavaScript'));
+      await o.ctx.close();
+    }
+    // Téléphone : le lien reste, sans « Ajouter des modules » ; la page ne déborde pas ; le lien n'est pas sous la barre d'ajout.
+    let d = avec(pps('2026-09-30')), o = await page(d, 390), p = o.p;
+    pb.push(egal([true, false, false, true], [await p.isVisible('.ac-licence'), await p.isVisible('.ac-plus-modules'), await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+      await p.evaluate(() => { scrollTo(0, document.body.scrollHeight); return document.querySelector('.ac-licence').getBoundingClientRect().bottom <= document.querySelector('.ac-barre').getBoundingClientRect().top; })],
+      'téléphone : « Mon PPS › » visible au-dessus de la barre d\'ajout, sans débordement'));
+    // L'action mène au site du PPS, la course à sa page ; cocher ouvre la saisie, la case reste vide ; une nouvelle date : l'alerte disparaît.
+    pb.push(egal(['https://pps.athle.fr/', '_blank', true, 1], [await p.getAttribute('.ac-regler .ac-jour-nom a[href*="pps"]', 'href'), await p.getAttribute('.ac-regler .ac-jour-nom a[href*="pps"]', 'target'),
+      (await p.getAttribute('.ac-jour-ligne:has([data-licence-refaite]) .ac-jour-meta a', 'href')).includes(id(1)), await p.locator('.ac-jour-ligne:has([data-licence-refaite]) .ac-retard').count()], 'à renouveler : le site du PPS, la page de la course, « expiré » en Alerte'));
+    await p.click('[data-licence-refaite]'); await p.waitForSelector('.ps-profil [name="fin_j"]');
+    pb.push(egal([false, 'P1234567'], [await p.isChecked('[data-licence-refaite]'), await p.inputValue('.ps-profil [name="valeur"]')], 'cocher : la saisie s\'ouvre, la case reste vide'));
+    await p.fill('.ps-profil [name="valeur"]', 'P7654321'); await dateTrois(p, '.ps-profil', 'fin', '2027-10-19'); await p.click('.ps-profil [type="submit"]');
+    await p.waitForSelector('.ps-profil', { state: 'detached' });
+    pb.push(egal([[null, 'Mon PPS'], ['pps', 'P7654321', '2027-10-19']], [await releve(p), (c => [c.licence_type, c.licence_numero, c.licence_fin])(d.ecritures.filter(e => e.table === 'profil_entrainement').pop().corps)], 'nouvelle date rangée : plus d\'alerte'));
+    // « Mon PPS › » : en lecture d'abord (numéro, validité, « Copier le numéro »), sans quitter la page ; le crayon ouvre la question, « ‹ » revient.
+    const carte = () => p.evaluate(() => { const q = s => { const e = document.querySelector('.ps-profil ' + s); return e ? e.textContent : null; };
+      return [q('.fc-libelle'), q('.ps-licence-n'), q('.ps-licence-v'), q('[data-copier]'), document.querySelectorAll('.ps-profil input').length, [...document.querySelectorAll('.ps-profil .pc-barre .mrt-rond')].map(b => b.title).join(' ')]; }).then(r => r.map(x => (typeof x === 'string' ? t(x) : x)));
+    await p.click('.ac-licence'); await p.waitForSelector('.ps-licence');
+    pb.push(egal([['Mon PPS', 'P7654321', 'Valable jusqu\'au 19 oct. 2027', 'Copier le numéro', 0, 'Modifier Fermer'], true], [await carte(), /index\.html/.test(p.url())], '« Mon PPS › » : le numéro en lecture, le crayon à gauche de la croix'));
+    await p.evaluate(() => { window.copie = null; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async x => { window.copie = x; } } }); });
+    await p.click('[data-copier]'); await p.waitForFunction(() => document.querySelector('[data-copier]').textContent === 'Numéro copié');
+    pb.push(egal('P7654321', await p.evaluate(() => window.copie), '« Copier le numéro » : dans le presse-papiers'));
+    await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('refus'); } } }));
+    await p.click('[data-copier]'); await p.waitForFunction(() => document.querySelector('.ps-licence .ps-msg').textContent);
+    pb.push(egal('Copie impossible : sélectionne le numéro.', t(await p.textContent('.ps-licence .ps-msg')), 'copie refusée par l\'appareil : c\'est dit'));
+    await p.click('.ps-profil [data-q="licence"]'); await p.waitForSelector('.ps-profil [name="fin_j"]'); await p.click('.ps-profil [data-q="liste"]'); await p.waitForSelector('.ps-licence');
+    await p.click('.ps-profil [data-q="licence"]'); await p.waitForSelector('.ps-profil [name="fin_j"]'); await dateTrois(p, '.ps-profil', 'fin', '2026-10-25'); await p.click('.ps-profil [type="submit"]'); await p.waitForSelector('.ps-licence');
+    pb.push(egal(['Expire le 25 oct. 2026', 1], [(await carte())[2], await p.locator('.ps-licence-v.is-alerte').count()], 'crayon, « ‹ », puis une date proche : retour à la lecture, « Expire le… » en Alerte'));
+    await p.click('.ps-profil [data-q="licence"]'); await p.click('.ps-profil [data-licence="aucun"]'); await p.waitForSelector('.ps-profil', { state: 'detached' });
+    pb.push(egal([null, null], await releve(p), '« Aucun » : la fenêtre se ferme, plus de lien ni d\'alerte'), egal([], o.erreurs, 'Mon PPS : erreurs JavaScript'));
+    await o.ctx.close();
+    // Évolution 072 pas encore passée : le numéro est rangé sans la date, et c'est dit.
+    d = avec({ licence_type: 'pps', licence_numero: null }, x => { x.colonnesAbsentes = ['licence_fin']; }); o = await page(d); p = o.p;
+    await p.click('.ac-licence'); await p.waitForSelector('.ps-licence');
+    pb.push(egal(['Mon PPS', 'Numéro non renseigné', 'Date de validité non renseignée', null, 0, 'Modifier Fermer'], await carte(), 'PPS sans numéro ni date : c\'est dit, rien à copier'));
+    await p.click('.ps-profil [data-q="licence"]'); await p.fill('.ps-profil [name="valeur"]', 'P1234567'); await dateTrois(p, '.ps-profil', 'fin', '2027-10-19'); await p.click('.ps-profil [type="submit"]'); await p.waitForSelector('.mrt-dialogue-cadre');
+    pb.push(egal('Numéro enregistré, mais pas la date de validité : la base n\'est pas à jour (une évolution SQL reste à passer).', t(await p.textContent('#mrt-dialogue-q')), 'base sans l\'évolution 072 : la date n\'est pas rangée, c\'est dit'));
+    await p.click('.mrt-dialogue [data-r="oui"]'); await p.waitForFunction(() => document.querySelector('.ps-licence-n') && document.querySelector('.ps-licence-n').textContent === 'P1234567');
+    pb.push(egal('Date de validité non renseignée', (await carte())[2], 'base sans l\'évolution 072 : le numéro seul'));
+    await o.ctx.close();
+    // Espace d'un autre : ni alerte ni lien, même si sa licence (ou la sienne) est à renouveler.
+    const autre = '00000000-0000-0000-0000-00000000000b';
+    d = avec(pps('2026-09-30'), x => { x.courses.forEach(c => { c.utilisateur = autre; }); x.rpc = { partages_avec_moi: [{ id: autre, prenom: 'Autre', nom: 'Essai' }] };
+      x.preferences.push({ utilisateur: autre, theme: 'bleu-orange', course_cap: null, modules: null, palmares_groupe: false }); });
+    o = await ouvrir(nav, 'index.html', 1200, d, { 'mrt-vue': autre }, PARIS); await o.p.waitForSelector('.ac-aujourdhui'); await o.p.waitForTimeout(250);
+    pb.push(egal([1, null, null], [await o.p.locator('.ac-course').count(), ...(await releve(o.p))], 'espace partagé : ni alerte ni « Mon PPS »'));
+    await o.ctx.close();
+    return pb;
+  },
   async preferences(nav, db0) {
     // Jeu d'essai : Trail du Lac, Course A (option), Trail des Crêtes à venir ; Course B à surveiller ; les courues.
     const db = JSON.parse(JSON.stringify(db0));

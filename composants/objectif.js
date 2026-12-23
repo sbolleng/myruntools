@@ -339,15 +339,20 @@
       .then(({ data }) => (licence = (data && data[0]) || {}), () => (licence = {}));
     return lireLicence.p;
   }
-  function ligneLicence() {
+  // Licence modifiée (profil.js) : relue à la prochaine page d'une course.
+  window.mrtOublierLicence = () => { licence = undefined; lireLicence.p = null; };
+  // Le numéro, puis la validité ; en Alerte quand elle finit avant la course (son premier jour possible, si le mois seul est connu).
+  function ligneLicence(c) {
     if (licence === undefined) return ['', ''];
     const t = licence.licence_type;
     if (t === 'aucun') return null;
     if (t !== 'ffa' && t !== 'pps') return ['PPS', '<a class="mrt-lien pc-a-renseigner" href="profil.html#licence">À renseigner ›</a>'];
-    return [t === 'ffa' ? 'Licence' : 'PPS', '<span class="ob-val">' + esc(licence.licence_numero || '—') + '</span>'];
+    const fin = licence.licence_fin, tard = !!fin && !!c.date && fin < c.date;
+    return [t === 'ffa' ? 'Licence' : 'PPS', '<span class="ob-val">' + esc(licence.licence_numero || '—') + (!fin ? '' : ' · ' +
+      (tard ? '<span class="pc-licence-tard">expire le ' + F.date(fin) + ', avant la course</span>' : 'jusqu\'au ' + F.date(fin))) + '</span>'];
   }
   function ligneInscription(c, edition) {
-    const lic = licenceVoulue(c, edition) ? ligneLicence() : null;
+    const lic = licenceVoulue(c, edition) ? ligneLicence(c) : null;
     const lignes = [['Prix', c.prix != null ? '<span class="ob-val">' + esc(nombre(c.prix)) + ' €</span>' : ''],
       ['Site', lienSur(c.inscription) ? lienExterne(c.inscription, 'Site d\'inscription') : '']].filter(r => r[1]).concat(lic && lic[1] ? [lic] : []);
     // Licence pas encore lue : l'Inscription garde son chevron ; « Aucun » sans prix ni site : la ligne simple, une fois lue.
