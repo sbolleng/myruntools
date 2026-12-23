@@ -146,11 +146,7 @@ module.exports = {
         titre: t ? getComputedStyle(t).textTransform + ' ' + getComputedStyle(t).fontFamily.split(',')[0].replace(/"/g, '') : 'aucun', voile: getComputedStyle(document.querySelector('.cal-voile')).backgroundColor === voile,
         libelles: [...new Set([...v.querySelectorAll('.cal-champ span')].map(s => getComputedStyle(s).fontSize))] }; });
     ({ p, ctx } = await ouvrir(nav, 'course.html?id=' + id(1), 1200, copie(), {}, PARIS));
-    pb.push(egal({ textes: ['12.8px'], sources: '12px', picto: 15, lien: true, croix: '18px' }, await p.evaluate(() => ({
-      textes: [...new Set([...document.querySelectorAll('#preparation .cal-plan-dates, #preparation .pr-avis-n, #preparation .pr-avis-r')].map(e => getComputedStyle(e).fontSize))],
-      sources: getComputedStyle(document.querySelector('#preparation .pr-sources')).fontSize, picto: Math.round(parseFloat(getComputedStyle(document.querySelector('#preparation .pr-avis-n .mrt-ico')).width)),
-      lien: document.querySelector('#preparation .cal-regler').classList.contains('mrt-lien'),
-      croix: getComputedStyle(document.querySelector('.pc-fermer .mrt-ico')).width })), 'rubrique Préparation : textes en 0,8 rem, sources en 0,75 rem, picto commun, lien d\'action ; croix de la feuille'));
+    pb.push(egal('18px', await p.evaluate(() => getComputedStyle(document.querySelector('.pc-fermer .mrt-ico')).width), 'page d\'une course : croix de la feuille'));
     await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche');
     pb.push(egal(COMMUN, await champs(p), 'fiche d\'une course : champs communs'));
     pb.push(egal({ principaux: 1, parametrer: false, oblig: await role(p, '--accent') }, await p.evaluate(() => ({ principaux: document.querySelectorAll('.fc-fiche .mrt-btn.is-principal').length,
@@ -261,8 +257,12 @@ module.exports = {
     pb.push(egal(['Tes modifications ne sont pas enregistrées.', []], [await repondre(o.p, false), natif], 'croix après une saisie : confirmation du site, aucune fenêtre du navigateur'));
     await o.ctx.close();
     // Espace insécable devant « ? » et « : » (posée à l'affichage), jamais dans un champ.
-    o = await ouvrir(nav, 'course.html?id=' + id(1), 390, db, {}, PARIS);
-    await o.p.waitForSelector('.mc-panneau .pc-titre');
+    o = await ouvrir(nav, 'preparation.html', 390, db, {}, PARIS);
+    await o.p.waitForSelector('.ps-sc'); await o.p.click('[data-sc="' + id(1) + '"]'); await o.p.waitForSelector('.ps-feuille-c .pr-avis');
+    pb.push(egal({ textes: ['12.8px'], sources: '12px', picto: 15 }, await o.p.evaluate(() => ({
+      textes: [...new Set([...document.querySelectorAll('.ps-feuille-c .pr-avis-n, .ps-feuille-c .pr-avis-r')].map(e => getComputedStyle(e).fontSize))],
+      sources: getComputedStyle(document.querySelector('.ps-feuille-c .pr-sources')).fontSize, picto: Math.round(parseFloat(getComputedStyle(document.querySelector('.ps-feuille-c .pr-avis-n .mrt-ico')).width)) })),
+      'avis sur une course (feuille de Mon plan) : textes en 0,8 rem, sources en 0,75 rem, picto commun'));
     pb.push(egal([true, true], await o.p.evaluate(() => [document.querySelector('.pr-avis-r').textContent.includes('conseillé\u00a0: '), !/\u00a0/.test(document.querySelector('.pr-avis-r').textContent.replace(/conseillé\u00a0: /g, ''))]),
       'préparation : « conseillé : » insécable devant les deux-points, rien d\'autre de changé'));
     await o.ctx.close();

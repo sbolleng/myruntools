@@ -1,6 +1,6 @@
 /* ===== Préparation : phases, semaines, séances, fenêtres (preparation.js) =====
    docs/module-calendrier-specification.md, § 4 et 5 ; couleurs : docs/design.md, § 9 et 10.
-   Partagé par le Calendrier (calendrier.html) et la page d'une course (course.html). */
+   Partagé par le Calendrier (calendrier.html) et Mon plan (preparation.html). */
 /* Couleurs fixes, les mêmes dans tous les thèmes ; l'encre : le texte écrit sur la couleur d'une course. */
 :root { --route: #2c8fd6; --trail: #d9582a; --encre: #0b1220; --ph-base: #5fb49c; --ph-developpement: #e6b84d; --ph-affutage: #b48ef0; --ph-deload: #8fa8c9; --ph-recuperation: #d98bb0; --ph-entretien: #8c8c8c; --int-moy: #f0883e; }
 /* Liseré d'une séance selon son type (Calendrier, export) : couleurs moyennes, les mêmes dans tous les thèmes (contraste d'au moins 3:1 sur blanc comme sur noir) ; les autres : Bordure. */
@@ -100,21 +100,6 @@
 /* Icônes des boutons (« Paramétrer le plan », à contour ; poubelle de « Supprimer la séance »). */
 .cal-ico { flex: none; width: 0.9rem; height: 0.9rem; }
 
-/* Rubrique d'une page de course : un jour par ligne, à toute largeur. */
-.cal-prep-haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; margin-bottom: 0.8rem; }
-.cal-prep-haut .cal-plan-dates { margin: 0; }
-.pc-corps .cal-prep-haut:last-child { margin-bottom: 0; }
-.cal-prep-lib { margin: 1rem 0 0.4rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.cal-toutes { margin-top: 1rem; }
-/* « Toutes les semaines » : le titre repliable commun (0,85 rem, 600, Texte), chevron à gauche. */
-.cal-toutes > summary { display: flex; align-items: center; gap: 0.5rem; list-style: none; cursor: pointer; font-size: var(--t-texte); font-weight: 600; color: var(--text); }
-.cal-toutes > summary::-webkit-details-marker { display: none; }
-.cal-toutes .cal-sem-liste { margin-top: 0.8rem; }
-.cal-lignes .cal-sem-jours { grid-template-columns: 1fr; }
-.cal-lignes .cal-jr { flex-direction: row; flex-wrap: wrap; align-items: baseline; min-height: 0; padding: 0.35rem 2.2rem 0.35rem 0.5rem; gap: 0.3rem 0.6rem; }
-.cal-lignes .cal-jr-nom { flex: 0 0 4.2rem; }
-.cal-lignes .cal-plus { top: 50%; bottom: auto; transform: translateY(-50%); }
-
 @media (max-width: 600px) {
   .cal-frise-defile { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
   .cal-frise { min-width: calc(var(--n, 1) * 2rem); }
@@ -135,7 +120,7 @@
 @keyframes cal-monte { from { transform: translateY(2.5rem); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cal-panneau { animation: none !important; } }
 
-/* ----- Avis sur une course (Mon plan, page d'une course, fiche) : picto et niveau, raison, sources ----- */
+/* ----- Avis sur une course (Mon plan) : picto et niveau, raison, sources ----- */
 .pr-avis { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; margin: 0.4rem 0 0; font-size: var(--t-second); color: var(--text); }
 .pr-avis-c { margin: 0.2rem 0 0; font-size: var(--t-petit); color: var(--muted); }
 .pr-avis-n { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 600; white-space: nowrap; }

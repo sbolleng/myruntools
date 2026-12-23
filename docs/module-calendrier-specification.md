@@ -1,6 +1,6 @@
 # Calendrier · spécification fonctionnelle
 
-Version 0.54 · 23 décembre 2026 · [Retour au sommaire](README.md) · Le formulaire d'une course ne montre plus le plan ; les phases réglées suivent toujours la date.
+Version 0.55 · 23 décembre 2026 · [Retour au sommaire](README.md) · Une course touchée ouvre sa page, sans plan ni rubrique Préparation : le plan est dans Mon plan (§ 5.2).
 
 ## 1. Rôle
 
@@ -20,7 +20,7 @@ Le Calendrier montre la saison à trois échelles : l'année, le mois et la sema
 | **3 mois**, **6 mois** | La grille de 3 ou 6 mois (6 par défaut) : jours en lignes, mois en colonnes (§ 3.1) | Menu « Vue » |
 | **Année** | Les 12 mois en mini-grilles, vue d'ensemble (§ 3.3) | Menu « Vue » |
 
-Le zoom « une course » n'est pas une vue du Calendrier : c'est la rubrique **Préparation** de la page de la course (§ 5). Toucher une course (case de l'Année, course ou rendez-vous clé du Mois et de la Semaine) ouvre la page de cette course, en modale par-dessus le Calendrier, à la rubrique Préparation ; une course courue s'ouvre avec son résultat (Objectif, § 3.8). La croix de la page ramène au Calendrier, à la même vue.
+Le zoom « une course » n'est pas une vue du Calendrier. Toucher une course (case de l'Année, course ou rendez-vous clé du Mois et de la Semaine) ouvre la page de cette course, en modale par-dessus le Calendrier ; une course courue s'ouvre avec son résultat (Objectif, § 3.8). La croix de la page ramène au Calendrier, à la même vue.
 
 **Barre du haut**, la même sur les trois vues, sur une ligne (téléphone compris) :
 
@@ -92,7 +92,7 @@ Retirés en 0.18 : les pastilles des vues (1), la case « Phases » (23) et la d
 - **Séances** (3 et 6 mois) : dans la case du jour, un liseré de 3 px à la couleur du type de séance devant chaque nom ; le type de chaque séance en toutes lettres (« Course à pied · Renforcement », un type une seule fois), atténué et barré quand toutes sont faites ; la case d'une course garde son nom ; infobulle : le type et le libellé de chaque séance. Ni case à cocher ni « + » ici : un toucher ouvre la vue Semaine du jour.
 - **Phase d'un jour** (Plan) : celle de sa semaine dans le plan de préparation (§ 2), phases modifiées à la main comprises ; fond de la couleur de la phase et liseré (7) ; une semaine en Entretien ou sans plan garde le fond ordinaire ; une case de course garde sa couleur, le liseré en plus. Pas de barres : les prépas qui se chevauchent ne sont pas montrées séparément (retiré le 6 novembre 2026, sur demande). Format sans durée de prépa : pas de plan.
 - **Jours** (3 et 6 mois) : une seule colonne de numéros (1 à 31), à gauche du bloc, commune à ses mois ; dans chaque case, l'initiale du jour (« L », « M »…) à droite, en discret, le nom de la course ou de la séance s'arrêtant avant elle ; samedi et dimanche ont un fond plus marqué ; aujourd'hui : son numéro en pastille Accent et sa case encadrée. Les cases d'un mois sont jointives et d'un même fond, jour passé compris ; 1 px entre deux jours, un filet de 2 px sous chaque dimanche (la fin de semaine) ; un petit espace entre deux mois.
-- **Toucher** une course ouvre sa page (rubrique Préparation ; une course courue, son résultat) ; un jour, la vue Semaine à partir du lundi de ce jour. Sur ordinateur, une infobulle donne la date, la course et la phase du jour (« Développement »).
+- **Toucher** une course ouvre sa page (une course courue, son résultat) ; un jour, la vue Semaine à partir du lundi de ce jour. Sur ordinateur, une infobulle donne la date, la course et la phase du jour (« Développement »).
 - **Date au mois seulement** : la course est au 1er du mois (le plan vise ce jour, § 5.1).
 
 ### 3.3 Année (12 mois) : plan de page
@@ -183,7 +183,7 @@ Fenêtre d'une séance : son plan (en lecture d'abord, « Déplacer » et « Mar
 - **Jours** : une ligne par jour, un même fond pour tous (passé compris ; seul le numéro d'un jour passé est atténué) ; le total de la semaine (28) ; le nom de la phase seulement dans la place de la semaine (29).
 - **Repères du plan** (audit, lot 4a) : « Allégé » (avant une Préparatoire), « Repos » (veille d'une Plaisir), en Texte discret sous les séances du jour. La récupération après une course se dit une fois par semaine, sous son titre (35), jamais sous chaque jour.
 - **Rendez-vous clés** : l'ouverture des inscriptions (`ouverture_inscriptions`) d'une course Confirmée ou Option.
-- **Toucher une course** (jour de course, rendez-vous clé) ouvre sa page, à la rubrique Préparation ; une course courue, son résultat.
+- **Toucher une course** (jour de course, rendez-vous clé) ouvre sa page ; une course courue, son résultat.
 - **Séance** : un type, écrit en toutes lettres partout : Course à pied, ou un des sports de Strava, sous son nom Strava (Renforcement pour « Entraînement aux poids ») ; la liste, les groupes et les mesures de chaque type (durée, distance, D+) sont ceux de [Connexion Strava](module-strava-specification.md), § 4 bis. Vélo et Marche : durée, distance et D+ ; Danse, Natation, Crossfit : durée seulement, comme le Renforcement ; l'intensité se demande aussi pour une séance Faite de Natation ou de Vélo : elle compte pour la dépense ([Nutrition](module-nutrition-specification.md), § 3). Puis un libellé libre, une case « faite ». Elle se saisit à la main (§ 7) ou arrive de Strava, en séance hors plan (Connexion Strava ; [Mes stats](module-stats-specification.md), § 6).
 - **Choix de séance par groupes** (27 nov. 2026, revu le 20 déc. 2026) : « Course à pied » (Endurance, Décrassage, Sortie longue, Seuil, Fractionné, Côtes) puis les groupes de Strava dans son ordre : Sports à pied, Sports sur roues, Renforcement, Sports de raquette, Sports nautiques, Sports d'hiver, Sports d'équipe, Autres sports ; intitulés non sélectionnables. Une séance d'un nouveau type a la couleur neutre (Bordure) et le mot « Autre » de la légende, comme le Vélo aujourd'hui.
 - **Ajout d'une séance : Faite ou À faire** (27 nov. 2026). Le formulaire d'ajout s'ouvre sur une bascule à deux pastilles, **Faite** (séance passée) ou **À faire** (séance à venir), présélectionnée d'après la date du jour touché (aujourd'hui et avant : Faite ; après : À faire), d'où qu'on vienne (Calendrier, Mon plan, Ma nutrition, En un coup d'œil) ; elle suit la date tant qu'on n'y a pas touché. **À faire** : date, séance, précisions, description, durée, distance, D+, intensité, sans « Ressenti ». **Faite** : date, séance, précisions, puis le réalisé (durée, distance, D+, FC moyenne et max), l'effort perçu, les sensations, la douleur, le commentaire : rien de prévu, rien saisi deux fois ; le réalisé est aussi le chiffre de la séance (comme une séance importée), sans intensité. Une séance Faite ne peut pas être datée dans le futur. La même bascule ouvre aussi la modification d'une séance (sur son état) : plus de case « Faite » dans la fenêtre. Sur la carte d'une séance faite, la case cochée suffit, sans libellé « Faite ». Le bouton « + » reste dans la case du jour.
@@ -270,13 +270,13 @@ Exemple, plan de 10 semaines : Base ×3, Allègement, Développement ×3, Allèg
 
 **Récupération après la course** (facultative, réglée course par course, décochée par défaut) : une semaine Allègement de plus, la semaine qui suit celle du jour J. Elle n'entre pas dans la durée du plan (« 16 semaines » reste 16), apparaît à la suite de la frise et de la liste des semaines, et se modifie comme les autres semaines.
 
-### 5.2 Rubrique Préparation d'une course
+### 5.2 Une course et son plan
 
-Depuis le 12 novembre 2026, une course n'a plus de plan à elle : la rubrique Préparation de sa page montre sa **place dans le plan** ([Préparation](module-preparation-specification.md), § 5.4), avec le lien « Voir dans Mon plan → ». L'ancien plan de page (durée, frise, semaine mise en avant, « Toutes les semaines ») est retiré ; les séances s'ajoutent dans Mon plan ou le Calendrier.
+Une course n'a pas de plan à elle (12 novembre 2026), et sa page n'en montre rien (23 décembre 2026) : sa place dans le plan se lit dans Mon plan ([Préparation](module-preparation-specification.md), § 5.4) ; les séances s'ajoutent dans Mon plan ou le Calendrier.
 
 ### 5.3 Fenêtre « Régler les phases »
 
-Le bouton « Personnaliser » de la page Mon plan (fenêtre « Régler les phases ») (sur la frise, pour l'Objectif visé, et sur chaque Objectif de « Courses du plan ») ouvre le réglage complet de la saison de cet Objectif ([Préparation](module-preparation-specification.md), § 5.1, n° 17). C'est le seul lieu de réglage : la rubrique d'une course et le formulaire d'une course n'en ont pas, ils renvoient vers Mon plan. Seul un Objectif se règle (décidé le 12 novembre 2026).
+Le bouton « Personnaliser » de la page Mon plan (fenêtre « Régler les phases ») (sur la frise, pour l'Objectif visé, et sur chaque Objectif de « Courses du plan ») ouvre le réglage complet de la saison de cet Objectif ([Préparation](module-preparation-specification.md), § 5.1, n° 17). C'est le seul lieu de réglage : la page et le formulaire d'une course n'en ont pas. Seul un Objectif se règle (décidé le 12 novembre 2026).
 
 | N° | Élément | Rôle |
 | --- | --- | --- |
@@ -287,7 +287,7 @@ Le bouton « Personnaliser » de la page Mon plan (fenêtre « Régler les phase
 | P5 | « Enregistrer » | Range la durée, la récupération et les phases modifiées. |
 | P6 | Case « Semaine de récupération après la course » | Ajoute ou retire la semaine Allègement qui suit le jour J (§ 5.1) ; décochée par défaut. |
 
-Le bouton « Régler les phases » ouvre une fenêtre, présentée comme la fiche d'une course : la croix seule en haut, le titre en libellé, « Revenir aux règles générales » en fin de contenu, « Enregistrer » collé en bas ; « Revenir aux règles générales » (après confirmation) et les changements ne comptent qu'une fois « Enregistrer » pressé, la croix ne range rien (après « Tes modifications ne sont pas enregistrées. » s'il y a eu un changement). Pour une course sans durée de prépa, la rubrique propose le même bouton, pour en choisir une. Seules les semaines modifiées à la main sont rangées ; les autres se recalculent à l'affichage. Le site partagé en lecture seule n'offre ni « Régler les phases », ni saisie.
+Le bouton « Régler les phases » ouvre une fenêtre, présentée comme la fiche d'une course : la croix seule en haut, le titre en libellé, « Revenir aux règles générales » en fin de contenu, « Enregistrer » collé en bas ; « Revenir aux règles générales » (après confirmation) et les changements ne comptent qu'une fois « Enregistrer » pressé, la croix ne range rien (après « Tes modifications ne sont pas enregistrées. » s'il y a eu un changement). Seules les semaines modifiées à la main sont rangées ; les autres se recalculent à l'affichage. Le site partagé en lecture seule n'offre ni « Régler les phases », ni saisie.
 
 Le formulaire d'une course ne montre pas le plan ; les phases réglées d'un Objectif suivent la date quand elle change (Objectif, § 3.8).
 
@@ -313,7 +313,7 @@ Les sources donnent des fourchettes, souvent pour un public précis (débutant o
 
 ## 6. Téléphone
 
-Barre du haut sur une ligne : le menu « Vue », le menu « ⋯ » et « Aujourd'hui », boutons resserrés ; les périodes voisines réduites à leurs flèches. Année : trois mois par bloc, le numéro du jour sans son initiale, barres de 10 px. Mois : le libellé de la semaine au-dessus de ses jours, le numéro et le nom court dans chaque case (§ 4.5). Semaine et rubrique Préparation : un jour par ligne. Rien ne déborde de l'écran.
+Barre du haut sur une ligne : le menu « Vue », le menu « ⋯ » et « Aujourd'hui », boutons resserrés ; les périodes voisines réduites à leurs flèches. Année : trois mois par bloc, le numéro du jour sans son initiale, barres de 10 px. Mois : le libellé de la semaine au-dessus de ses jours, le numéro et le nom court dans chaque case (§ 4.5). Semaine : un jour par ligne. Rien ne déborde de l'écran.
 
 ## 7. Données
 
@@ -332,7 +332,7 @@ Le [modèle de données](modele-donnees.md) (§ 4.4) décrit ces champs et table
 1. **Vue Année** : lecture seule, sans nouvelle donnée, avec la durée de prépa par défaut du format (§ 5.4). **Construit** (27 octobre 2026) : page `calendrier.html`, composant `composants/calendrier.js`.
 2. **Modèle de données** : durées, phases, séances. **Construit** (27 octobre 2026) : évolution `supabase/evolutions/009-calendrier-preparation.sql`, `schema.sql` à jour ; la vue Année lit désormais la durée de la course, sinon celle de son format, dans la base ; plus rien n'est écrit en dur dans le composant.
 3. **Vue 4 semaines et plan d'une course**, saisie des séances, rubrique « Régler les phases ». **Construit** (27 octobre 2026) : vue 4 semaines dans `calendrier.js` ; la vue active se lit dans l'adresse (`#annee`, `#semaines=AAAA-MM-JJ`), le bouton retour du navigateur ramène à la vue précédente.
-4. **Préparation sur la page de la course** (27 octobre 2026) : le plan d'une course quitte le Calendrier pour devenir une rubrique de la page de la course (`composants/preparation.js`, partagé) ; toucher une course dans le Calendrier mène à `course.html?id=…#preparation`.
+4. **Préparation sur la page de la course** (27 octobre 2026) : le plan d'une course quitte le Calendrier pour devenir une rubrique de la page de la course (`composants/preparation.js`, partagé) ; rubrique retirée le 23 décembre 2026 (§ 5.2).
 5. **Refonte en essai** (1er novembre 2026) : Année en frise, vue Semaine ouverte par défaut (la semaine en détail, trois à suivre, repère, bilan, consigne de phase), écarts entre courses, « Confirmée / Option » ; ancienne grille, ancienne vue 4 semaines et jours en colonnes gardés derrière des boutons violets, le temps de choisir (§ 2).
 6. **Nouvelle grille en essai** (2 novembre 2026) : deuxième bouton violet ; période de 3, 6 ou 12 mois (6 par défaut) et flèches, aussi pour la frise ; prépas des courses d'après la période, commencées dedans, affichées (frise et grilles).
 7. **Trois vues** (2 novembre 2026) : Année (la grille, 3, 6 ou 12 mois), Mois (la grille du mois) et Semaine (un jour par ligne, liste continue), d'après la maquette validée (`docs/maquettes/calendrier-vues.html`) ; case « Phases » commune aux trois ; la frise, les anciennes grilles, la vue 4 semaines, la semaine détaillée (repère, bilan, consigne, À suivre) et les boutons violets sont retirés.
@@ -382,7 +382,7 @@ Résultats attendus, vue Année (`calendrier.html#annee`) :
 - Séances d'essai (Renforcement le 19, cochée ; Course à pied et Renforcement le 20) : « Renforcement » barré le 19, « Course à pied · Renforcement » le 20, rien le 21 ; infobulle du 20 : les deux séances avec leur libellé.
 - Plan enfoncé (retenu sur l'appareil) : légende des phases (Récupération et Entretien, en gris, comprises), fond de phase de chaque jour, sans barres : 1er, 12 et 20 octobre en Entretien, sans fond (le Trail du Lac est une Préparatoire) ; 16 novembre, récupération du Trail du Lac (jusqu'au 23), puis base (saison du Trail des Gorges) ; 8 février, développement. Liseré de 3 px à gauche de la case : allègement (8 décembre), développement (12 janvier), affûtage (7 mars) ; le Trail des Gorges (7 mars) garde sa couleur ; infobulle du 20 octobre : la date, « aujourd'hui » et les séances, sans phase.
 - Période suivante : `#annee=2027-04`, « Avril – septembre 2027 » : Trail des Cimes, Ultra du Plateau, Trail de la Forêt (options), Trail des Crêtes ; pas d'aujourd'hui. « Aujourd'hui » : de nouveau octobre. Menu, « Année » : deux blocs de six, « Octobre 2026 – septembre 2027 », retenu ; « 3 mois » : « Octobre – décembre 2026 ».
-- Toucher le 22 octobre : `#semaines=2026-10-19` ; toucher le Trail des Gorges : sa page en modale, rubrique Préparation ; toucher le Semi de San Sebastián : son résultat.
+- Toucher le 22 octobre : `#semaines=2026-10-19` ; toucher le Trail des Gorges : sa page en modale ; toucher le Semi de San Sebastián : son résultat.
 - Trail des Gorges à 20 semaines : son plan part le 19 octobre, la semaine 12 (4 janvier) est en allègement ; Corrida de Noël en Triathlon S (format sans durée) : plus de plan, le 1er décembre n'est plus en affûtage (base du Trail des Gorges).
 - Téléphone : rien ne déborde.
 
@@ -426,18 +426,12 @@ Résultats attendus, fenêtres :
 
 - Fenêtre « Régler les phases » et fenêtre d'une séance (ajout ou modification) : la croix seule en haut, « Enregistrer » collé en bas ; la croix, Échap, un toucher à côté ou le retour du navigateur ferment sans rien ranger, après « Tes modifications ne sont pas enregistrées. » s'il y a eu une saisie (« Continuer la saisie » garde la fenêtre) ; le retour du navigateur ne quitte pas le Calendrier. Les deux : titre en libellé (Space Mono, capitales) ; libellés de champ à 0,7 rem ; le voile de la feuille d'une course. « Supprimer la séance » à contour rouge, avec sa poubelle, seul en fin de contenu, au-dessus du bouton du bas.
 
-Résultats attendus, rubrique Préparation de la page d'une course :
+Résultats attendus, « Régler les phases » (Mon plan) et page d'une course :
 
-- Page du Trail des Gorges, ouverte sur `#preparation` : la rubrique est ouverte et à l'écran ; « Plan de 16 semaines », « Début : lun. 16 nov. 2026 → jour J : dim. 7 mars 2027 » ; phases Base ×3, Allègement, Base ×2, Développement, Allègement, Développement ×3, Allègement, Développement ×2, Affûtage ×2 ; la frise affiche neuf groupes ; la semaine mise en avant est la première (« Première semaine », semaine du 16 novembre, Base), le plan n'ayant pas commencé.
-- Page du Trail du Lac (plan de 12 semaines commencé le 24 août) : « Semaine en cours », semaine 9 (19 octobre), Développement, avec ses séances ; « Toutes les semaines (12) » repliée ; dépliée, douze blocs.
-- « Régler les phases » : durée portée à 20 semaines, « Début : lun. 19 oct. 2026 » ; semaine du 7 décembre en Base puis « Enregistrer » : la durée de la course (20) et une seule semaine modifiée sont rangées, la semaine s'affiche « Base · modifiée » ; « Revenir aux règles générales » puis « Enregistrer » : plus de semaine modifiée, la semaine du 7 décembre est de nouveau en Allègement ; « Annuler » ne range rien.
-- Frise : une poignée entre deux phases ; glisser la première d'une semaine vers la droite met la semaine 4 en Base dans le tableau.
-- Ajouter une séance depuis la rubrique : elle est liée à la course (`course` renseignée) ; la rubrique reste ouverte (les textes ouverts de la page le restent quand elle se redessine).
-- Course de format sans durée (Corrida de Noël en Triathlon S) : « Pas encore de plan… » et le lien vers Préparation ; durée 10 réglée dans Préparation : « Plan de 10 semaines ».
-- Course courue, abandonnée ou repérée : pas de rubrique Préparation.
-- Page ouverte sans `#preparation` : pas de défilement ; avec `#preparation` : la rubrique s'ouvre, même repliée.
-- Site partagé en lecture seule : la rubrique s'affiche, sans lien de réglage, ni « + », ni modification de séance.
-- Téléphone : la rubrique ne déborde pas.
+- « Régler les phases » du Trail des Gorges : frise de neuf groupes, Base ×3, Allègement, Base ×2, Développement, Allègement, Développement ×3, Allègement, Développement ×2, Affûtage ×2.
+- Durée portée à 20 semaines, « Début : lun. 19 oct. 2026 » ; semaine du 7 décembre en Base puis « Enregistrer » : la durée de la course (20) et une seule semaine modifiée sont rangées ; « Revenir aux règles générales » puis « Enregistrer » : plus de semaine modifiée ; fermer sans enregistrer ne range rien.
+- Frise : une poignée entre deux phases ; glisser la première d'une semaine vers la droite met la semaine 4 en Base dans le tableau. Sur téléphone, la frise défile de gauche à droite, sans élargir la page.
+- Page d'une course : ni rubrique Préparation, ni phases, ni avis ; ouverte par un ancien lien en `#preparation`, elle reste en haut, sans erreur.
 
 Résultats attendus, vue Mois (rendu) et export (§ 4.5, 4.6), séances d'essai du Mois avec durée et distance (Fractionné 1 h, Endurance 7 km, Sortie longue 12,5 km Modérée) :
 

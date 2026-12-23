@@ -1,6 +1,6 @@
 # Logistique d'une course · spécification fonctionnelle
 
-Version 0.18 · 23 décembre 2026 · [Retour au sommaire](README.md) · Page d'une course : le total et le matériel pris sous le titre replié ; « + Logement », « + Transport » ; « Ranger dans » au toucher du champ d'ajout.
+Version 0.19 · 23 décembre 2026 · [Retour au sommaire](README.md) · Crayon de la page : À propos de la course remplace Préparation, retirée de la page d'une course (§ 3).
 
 ## 1. Rôle
 
@@ -101,7 +101,7 @@ Carte dépliée (crayon) :
 
 **Confirmer** (État → Confirmé) quand d'autres cartes de la rubrique sont en Option : « Passer les autres logements en option en Non retenu ? ». « Passer en Non retenu » : elles disparaissent de la page (visibles dans la fiche, récupérables) ; « Les garder » (choisi d'office, Échap) : elles restent, en tirets. Plusieurs cartes confirmées sont possibles.
 
-**Crayon de la page (C5)** : la fiche s'ouvre sur la zone qu'on regardait (le texte déplié le plus visible : Inscription, Parcours, Préparation, Logistique), bloc ouvert et placé à l'écran.
+**Crayon de la page (C5)** : la fiche s'ouvre sur la zone qu'on regardait (le texte déplié le plus visible : Inscription, À propos, Parcours, Logistique), bloc ouvert et placé à l'écran.
 
 ### 3.3 En un coup d'œil : « Ta course approche »
 

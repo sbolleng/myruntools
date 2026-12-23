@@ -437,7 +437,7 @@
     root.addEventListener('pointerdown', e => { glisse = e.pointerType === 'mouse' ? null : e.target.closest('.ps-g-cols'); });
     root.addEventListener('pointermove', e => { if (glisse) sousLeDoigt(e.clientX); });
     ['pointerup', 'pointercancel'].forEach(t => root.addEventListener(t, () => { glisse = null; }));
-    P.brancher(root, ctx, null);
+    P.brancher(root, ctx);
     dessiner();
     // Le profil d'entraînement (sa ligne : règle par ligne) et les propositions de l'IA, lus après le premier dessin ; jamais sur le site partagé.
     if (!ctx.lectureSeule) Promise.all([window.mrtSupabase.from('profil_entrainement').select('*'), IA() ? IA().lirePropositions(ctx) : null]).then(([{ data, error }]) => {

@@ -5,7 +5,7 @@
 // et #annee=AAAA-MM (sans date : le mois en cours) ; le bouton retour du navigateur ramène à la vue d'avant.
 // Le bouton « Plan », commun aux trois vues et retenu sur l'appareil (éteint par défaut), ajoute la préparation : barres
 // aux couleurs des phases (Année), fond des jours à la couleur de la phase de la semaine (Mois, Semaine).
-// Une course touchée ouvre sa page (rubrique Préparation ; une course courue : son résultat).
+// Une course touchée ouvre sa page (une course courue : son résultat).
 // Séances (case « faite », « + », fenêtre) : preparation.js.
 //   ctx.courses, ctx.seances, ctx.semaines, ctx.lectureSeule, ctx.relire() : voir preparation.js.
 (function () {
@@ -42,7 +42,7 @@
   function contenus(ctx) {
     const rdvDuJour = jour => ctx.courses.filter(c => aPlan(c) && c.ouverture_inscriptions === jour);
     // Course, rendez-vous clé (ouverture des inscriptions), séance (case « faite », libellé qui ouvre sa fenêtre), « + ».
-    const courseHtml = c => '<a class="cal-v-course ' + couleur(c) + '" href="' + (c.courue ? lienCourse(c.id).replace(/#.*/, '') : lienCourse(c.id)) + '">' + esc(c.nom) + '</a>';
+    const courseHtml = c => '<a class="cal-v-course ' + couleur(c) + '" href="' + lienCourse(c.id) + '">' + esc(c.nom) + '</a>';
     const rdvHtml = (c, court) => '<a class="cal-v-rdv" href="' + lienCourse(c.id) + '"><svg class="cal-v-losange" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.8L9.2 5 5 9.2 0.8 5z" fill="currentColor"/></svg>Ouverture des inscriptions · ' + esc(c.course) + '</a>';
     // La séance : glissable (ordinateur), son type, son libellé, puis durée et distance ; un point à la couleur de son intensité ;
     // un picto quand elle a un commentaire (jamais sur le site partagé : le retour sur une séance n'est pas partagé).
@@ -133,7 +133,7 @@
     const o = ctx.courses.find(x => x.id === c.id) || {}, dist = o.distance != null ? String(o.distance).replace('.', ',') + ' km' : '';
     const dedans = (dist ? '<b class="cal-m2-mes">' + dist + '</b>' : '') + '<span class="cal-m2-nom">' + esc(c.nom) + '</span>';
     return imp ? '<div class="cal-m2-course ' + couleur(c) + '">' + dedans + '</div>'
-      : '<a class="cal-m2-course ' + couleur(c) + '" href="' + (c.courue ? lienCourse(c.id).replace(/#.*/, '') : lienCourse(c.id)) + '">' + dedans + '</a>';
+      : '<a class="cal-m2-course ' + couleur(c) + '" href="' + lienCourse(c.id) + '">' + dedans + '</a>';
   }
   function grilleSemaines(ctx, debut, fin, opts) {
     const o = opts || {}, auj = iso(new Date()), cc = contenus(ctx), imp = !!o.impression, courses = visibles(ctx.courses, debut, fin, auj), ps = planSaison(ctx);
@@ -441,15 +441,14 @@
       // Année : une course touchée ouvre sa page (une course courue : son résultat) ; un jour touché (Année, Mois), la vue Semaine de ce jour.
       const course = t.closest('[data-course]');
       if (course) {
-        const ancre = course.classList.contains('courue') ? '' : '#preparation';
-        if (window.mrtOuvrirCourse) window.mrtOuvrirCourse(course.dataset.course, ancre); else location.href = lienCourse(course.dataset.course).replace(/#.*/, ancre);
+        if (window.mrtOuvrirCourse) window.mrtOuvrirCourse(course.dataset.course); else location.href = lienCourse(course.dataset.course);
         return;
       }
       const jour = t.closest('[data-jour]');
       if (jour) location.hash = '#semaines=' + lundiDe(jour.dataset.jour);
     });
     root.setAttribute('data-plein-cible', ''); // plein écran (ordinateur) : tout le Calendrier
-    P.brancher(root, ctx, null);
+    P.brancher(root, ctx);
     window.addEventListener('hashchange', () => { if (dessiner()) window.scrollTo(0, 0); });
     if (mobile.addEventListener) mobile.addEventListener('change', () => { if (lireHash().v !== 'semaines') dessiner(); });
     dessiner();
