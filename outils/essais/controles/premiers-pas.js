@@ -131,6 +131,11 @@ module.exports = {
         return [...zone.querySelectorAll('a[href], button, [role="button"], select, input, summary')].filter(e => e.getClientRects().length && e.getBoundingClientRect().width > 0 && !e.matches(SAUF))
           .map(e => [e, taille(e)]).filter(([, [l, h]]) => l < 44 || h < 44).map(([e, z]) => e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0] + ' ' + z.join('×') + ' « ' + (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 24) + ' »').slice(0, 6);
       }, SAUF), u + ', écran tactile : tout fait 44 px à toucher'));
+      // Pied de page : deux lignes rapprochées, un seul bloc ; leurs marges à toucher ne se recouvrent pas.
+      pb.push(egal([true, true], await o.p.evaluate(() => { const l = [...document.querySelectorAll('.mrt-pied-l')], px = v => parseFloat(v) || 0;
+        const bord = (i, cote) => [...l[i].querySelectorAll('a')].map(a => { const r = a.getBoundingClientRect(), z = getComputedStyle(a, '::after'); return cote === 'bas' ? r.bottom - px(z.bottom) : r.top + px(z.top); });
+        const ecart = l[1].getBoundingClientRect().top - l[0].getBoundingClientRect().bottom;
+        return [ecart > 0 && ecart <= 8, Math.max(...bord(0, 'bas')) <= Math.min(...bord(1, 'haut')) + 0.5]; }), u + ' : pied de page, deux lignes rapprochées sans que leurs zones à toucher se recouvrent'));
       // La marge invisible répond vraiment : toucher 16 px au-dessus du milieu de la ligne Inscription (22 px dessinés) l'ouvre.
       if (/course/.test(u)) {
         const s = o.p.locator('#inscription > summary'); await s.scrollIntoViewIfNeeded(); const b = await s.boundingBox();

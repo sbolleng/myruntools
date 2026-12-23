@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.76 · 23 décembre 2026 · [Retour au sommaire](README.md) · « Mon PPS » montre aussi la carte en image (§ 5 bis, n° 50) ; Confidentialité (§ 11 ter, P4).
+Version 0.77 · 23 décembre 2026 · [Retour au sommaire](README.md) · Pied de page sur téléphone : ses deux lignes rapprochées (§ 11 bis, M12).
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -437,7 +437,7 @@ Page publique `mentions-legales.html` : visible sans être connecté, non index�
 | M9 | Données personnelles | Une phrase et le lien vers la politique de confidentialité (§ 11 ter) |
 | M10 | Mise à jour | Date de la dernière modification |
 | M11 | Retour | Vers En un coup d'œil si connecté, sinon vers la page de connexion |
-| M12 | Pied de page | « Version bêta · Donner mon avis · Mentions légales · Confidentialité » (deux lignes sur téléphone), petit, en Texte discret, en bas de **toutes** les pages, page de connexion comprise ; sur l'une de ces deux pages, son nom en texte simple (« Version bêta » aussi, sur les mentions) |
+| M12 | Pied de page | « Version bêta · Donner mon avis · Mentions légales · Confidentialité » (sur téléphone, deux lignes rapprochées, 6 px entre elles : un seul bloc ; leurs marges à toucher s'étendent vers le haut et vers le bas), petit, en Texte discret, en bas de **toutes** les pages, page de connexion comprise ; sur l'une de ces deux pages, son nom en texte simple (« Version bêta » aussi, sur les mentions) |
 | M13 | Version bêta | Première rubrique (`#beta`) : le site est en cours de mise au point, les données restent dans le compte et s'exportent depuis Mon profil, « Donne ton avis » (§ 11 quater) |
 
 ## 11 ter. Confidentialité

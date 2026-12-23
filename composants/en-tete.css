@@ -418,8 +418,7 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
 /* Pied de page (en-tete.js, spécification générale § 11 bis, M12) : petit, en Texte discret, en bas de toutes les pages. */
 .mrt-pied { max-width: 960px; margin: 0 auto; padding: 0.5rem 2rem 1.5rem; text-align: center; font-size: var(--t-libelle); color: var(--muted); }
 .mrt-pied a { color: var(--muted); }
-@media (max-width: 600px) { .mrt-pied-l { display: block; } .mrt-pied-l + .mrt-pied-sep { display: none; } .mrt-pied-sep + .mrt-pied-l { margin-top: 0.8rem; } }
-@media (max-width: 600px) and (pointer: coarse) { .mrt-pied-sep + .mrt-pied-l { margin-top: 1.7rem; } } /* deux lignes, 44 px touchables chacune */
+@media (max-width: 600px) { .mrt-pied-l { display: block; } .mrt-pied-l + .mrt-pied-sep { display: none; } .mrt-pied-sep + .mrt-pied-l { margin-top: 0.35rem; } } /* deux lignes rapprochées, un seul bloc */
 @media (hover: hover) { .mrt-pied a:hover { color: var(--text); } }
 
 /* Plein écran (mrtPleinEcran) : ordinateur seulement ; la zone prend l'écran sur le fond du site. */
@@ -468,6 +467,11 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
   .mrt-lien::after { inset: -0.9rem -0.15rem; }
   .mrt-pied a { position: relative; }
   .mrt-pied a::after { content: ''; position: absolute; inset: -1rem -0.2rem; }
+  @media (max-width: 600px) { /* deux lignes proches : la zone s'étend vers le dehors, 44 px chacune sans se recouvrir */
+    .mrt-pied { padding-top: 1.3rem; }
+    .mrt-pied-l:first-child a::after { inset: -1.65rem -0.2rem -0.28rem; }
+    .mrt-pied-sep + .mrt-pied-l a::after { inset: -0.28rem -0.2rem -1.65rem; }
+  }
   /* Audit n° 2, lot 9 : titres repliables, en-têtes de tri, groupes d'un tableau et éléments marqués mrt-zone : la marge invisible complète
      la hauteur jusqu'à 44 px (rien si l'élément les fait déjà). Un titre qui contient un bouton ou un lien garde sa zone. */
   :where(summary, .mrt-tri, .mrt-zone) { position: relative; }
