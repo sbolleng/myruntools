@@ -6,6 +6,9 @@
 //   mrtProfil.feuille({ etat, surMaj }) la feuille « Mon profil » (Mon plan, Nutrition) : la liste et ses questions
 //   mrtProfil.feuille({ etat, suite: mrtProfil.EXPRESS, surMaj }) le profil express (Premiers pas d'En un coup d'œil) :
 //                                       les questions de la suite qui manquent, l'une après l'autre, puis la feuille se ferme
+//   mrtProfil.feuille({ etat, lecture: true, surMaj }) « Mon PPS » ou « Ma licence » (En un coup d'œil) : la licence en lecture, à copier ;
+//                                       le crayon ouvre sa question
+//   mrtProfil.validite(entrainement)    l'échéance de la licence ou du PPS (null sans date) : { fin, expiree, alerte }
 //   mrtProfil.expressFait(mesures, entrainement)  vrai quand le profil express est rempli
 //   mrtProfil.manquants(entrainement)   questions indispensables à l'IA qui manquent (Mon plan)
 // etat : { id, mesures (ligne de `profils`), entrainement (ligne de `profil_entrainement`, lue si absente), courses }.
@@ -67,6 +70,17 @@
   // Licence ou PPS : « PPS n° P1234567 », « Licence n° 1234567 », le type seul sans numéro ; « Aucun » ou rien : « — ».
   const resumeLicence = pr => (!pr || !['ffa', 'pps'].includes(pr.licence_type) ? null
     : (pr.licence_type === 'pps' ? 'PPS' : 'Licence') + (pr.licence_numero ? ' n° ' + pr.licence_numero : ''));
+  // Validité (n° 18) : le dernier jour, recopié de la carte. Alerte dès 30 jours avant, et tant qu'une nouvelle date n'est pas saisie.
+  const ALERTE_J = 30;
+  const validite = pr => {
+    if (!resumeLicence(pr) || !pr.licence_fin) return null;
+    const auj = new Date(), fin = pr.licence_fin;
+    return { fin, expiree: fin < iso(auj), alerte: fin <= iso(new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + ALERTE_J)) };
+  };
+  // La ligne de Mon profil : le numéro, puis la validité ; elle ne se coupe qu'entre les deux (téléphone), le point avec la date.
+  const resumeLicenceDate = pr => { const r = resumeLicence(pr); return r && pr.licence_fin ? (r + ' · jusqu\'au ' + window.mrtFormat.date(pr.licence_fin)).replace(/ /g, '\u00a0').replace('\u00a0·', ' ·') : r; };
+  // Une licence FFA court jusqu'au 31 août : la date proposée à la saisie (celle d'un PPS, un an de date à date, se lit sur la carte).
+  const finSaison = () => { const d = new Date(); return (d.getFullYear() + (d.getMonth() > 7 ? 1 : 0)) + '-08-31'; };
   // Les lignes : [clé, question, résumé(mesures, entraînement), obligatoire, écran].
   // Écrans : choix (une liste), nombre, date, texte, ligne (prénom, nom), semaine, allure, blessure, licence.
   const NOMBRES = {
@@ -106,7 +120,7 @@
       ['blessure', 'Blessure en cours', (m, e) => (e.blessure ? e.blessure + (e.blessure_debut ? ', depuis le ' + window.mrtFormat.date(e.blessure_debut, { annee: false }) : '') : null), false, 'blessure']]],
     // Licence ou PPS : une section à part (n° 17), le résumé à droite ; la ligne « Type et numéro » (n° 16).
     ['licence', 'Licence ou PPS', [
-      ['licence', 'Type et numéro', (m, e) => resumeLicence(e), false, 'licence']]]
+      ['licence', 'Type et numéro', (m, e) => resumeLicenceDate(e), false, 'licence']]]
   ];
   const LIGNES = SECTIONS.flatMap(s => s[2]);
   const ligneDe = cle => LIGNES.find(l => l[0] === cle);
@@ -177,9 +191,17 @@
     } else {
       const ligne = Object.assign({}, etat.entrainement, champs, { maj: new Date().toISOString() });
       delete ligne.utilisateur;
-      const { error } = await sb.from('profil_entrainement').upsert(ligne);
+      let { error } = await sb.from('profil_entrainement').upsert(ligne);
+      // Évolution 072 pas encore passée : la licence est rangée sans sa date, et on le dit.
+      if (error && error.code === 'PGRST204' && 'licence_fin' in champs) {
+        const date = champs.licence_fin;
+        champs = Object.assign({}, champs); delete champs.licence_fin; delete ligne.licence_fin;
+        ({ error } = await sb.from('profil_entrainement').upsert(ligne));
+        if (!error && date) await window.mrtConfirmer({ texte: 'Numéro enregistré, mais pas la date de validité : la base n\'est pas à jour (une évolution SQL reste à passer).', action: 'Fermer', seul: true });
+      }
       if (error) { console.warn(error); return false; }
       etat.entrainement = Object.assign({}, etat.entrainement, champs, { maj: ligne.maj });
+      if ('licence_type' in champs && window.mrtOublierLicence) window.mrtOublierLicence(); // l'Inscription d'une course la relira
     }
     return true;
   }
@@ -199,19 +221,20 @@
   function feuille(opts) {
     const etat = opts.etat, suite = opts.suite || null;
     // Suite : on commence par la première question qui manque ; chacune, enregistrée, passe à la suivante qui manque.
+    const lecture = !!opts.lecture; // « Mon PPS » : la licence en lecture tient lieu de liste
     const seule = opts.question || (suite ? (suite.find(k => !faiteDe(k, etat.mesures, etat.entrainement)) || suite[0]) : null);
     let courante = seule;
     const voile = document.createElement('div');
     voile.className = 'mc-voile';
     // Petite feuille, comme les saisies rapides de Nutrition : 30 rem de large. Une seule question (page Mon profil) : hauteur
     // selon le contenu (sur téléphone, elle monte du bas), suite de questions (profil express) comprise ; la liste : hauteur fixe, le contenu glisse.
-    voile.innerHTML = '<div class="mc-panneau mc-etroit ' + (opts.question || suite ? 'mc-court' : 'mc-ecrans') + ' ps-profil" role="dialog" aria-modal="true" aria-labelledby="ps-titre" tabindex="-1"><div class="mc-corps"></div></div>';
+    voile.innerHTML = '<div class="mc-panneau mc-etroit ' + (opts.question || suite || lecture ? 'mc-court' : 'mc-ecrans') + ' ps-profil" role="dialog" aria-modal="true" aria-labelledby="ps-titre" tabindex="-1"><div class="mc-corps"></div></div>';
     const corps = voile.querySelector('.mc-corps');
     document.body.appendChild(voile);
     document.documentElement.classList.add('mc-ouvert');
     const fermer = () => { fermeeA = Date.now(); voile.remove(); retour.retirer(); document.documentElement.classList.remove('mc-ouvert'); document.removeEventListener('keydown', clavier); if (opts.surFermer) opts.surFermer(etat); };
     // Retour du navigateur (B30) : d'une question, retour à la liste (comme « ‹ ») ; sinon, la feuille se ferme (comme la croix).
-    const retour = window.mrtRetour(() => quitter(ecran === 'question' && !seule ? liste : fermer));
+    const retour = window.mrtRetour(() => quitter(ecran === 'question' && !seule ? racine : fermer));
     const clavier = e => { if (e.key === 'Escape' && !document.querySelector('.mrt-dialogue, .cal-voile')) quitter(fermer); };
     document.addEventListener('keydown', clavier);
     voile.addEventListener('mousedown', e => { if (e.target === voile) quitter(fermer); });
@@ -221,13 +244,13 @@
     const apres = () => {
       if (opts.surMaj) opts.surMaj(etat);
       if (suite) { const i = suite.indexOf(courante), k = suite.slice(i + 1).concat(suite.slice(0, i)).find(x => !faiteDe(x, m(), e())); return k ? question(k) : fermer(); }
-      if (seule) fermer(); else liste();
+      if (seule || (lecture && !resumeLicence(e()))) fermer(); else racine();
     };
     const garder = async (table, champs) => { if (await ranger(etat, table, champs)) apres(); else msg().textContent = 'Enregistrement impossible pour l\'instant.'; };
     // Barre du haut : « ‹ » (retour à la liste, feuille seulement) à gauche dans une question, la croix à droite ; dessous, le titre en libellé.
     // Ma semaine aussi (audit, lot 2c) : « Enregistrer » en bas, la croix ferme sans enregistrer.
     const barre = (titre, retour) => '<div class="pc-barre ps-profil-barre">' +
-        (retour && !seule ? '<button type="button" class="mrt-rond" data-q="liste" aria-label="Retour à la liste" title="Retour">' + window.mrtIcone.gauche + '</button>' : '<span></span>') +
+        (retour && !seule ? '<button type="button" class="mrt-rond" data-q="liste" aria-label="' + (lecture ? 'Retour' : 'Retour à la liste') + '" title="Retour">' + window.mrtIcone.gauche + '</button>' : '<span></span>') +
         '<button type="button" class="mrt-rond is-fermer" data-fermer aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>' +
       '<p class="fc-libelle" id="ps-titre">' + titre + (suite && suite.includes(courante) ? '<span class="ps-etape"> · ' + (suite.indexOf(courante) + 1) + ' sur ' + suite.length + '</span>' : '') + '</p><p class="ps-msg" role="alert"></p>';
 
@@ -241,6 +264,25 @@
       ecran = 'liste';
       corps.innerHTML = barre('Mon profil', false) + listeHtml(etat);
     }
+    // « Mon PPS », « Ma licence » (En un coup d'œil, n° 50) : le numéro à copier et la validité ; le crayon, à gauche de la croix, ouvre la question.
+    function carte() {
+      if (ecran === 'question') glisse('retour');
+      ecran = 'liste';
+      const pr = e(), ffa = pr.licence_type === 'ffa', num = pr.licence_numero, v = validite(pr);
+      const quand = !v ? 'Date de validité non renseignée' : (v.expiree ? (ffa ? 'Expirée' : 'Expiré') + ' depuis le ' : v.alerte ? 'Expire le ' : 'Valable jusqu\'au ') + window.mrtFormat.date(v.fin);
+      corps.innerHTML = '<div class="pc-barre"><button type="button" class="mrt-rond" data-q="licence" aria-label="Modifier" title="Modifier">' + window.mrtIcone.crayon + '</button>' +
+          '<button type="button" class="mrt-rond is-fermer" data-fermer aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>' +
+        '<p class="fc-libelle" id="ps-titre">' + (ffa ? 'Ma licence' : 'Mon PPS') + '</p>' +
+        '<div class="ps-licence"><p class="ps-licence-n">' + (num ? esc(num) : 'Numéro non renseigné') + '</p>' +
+        '<p class="ps-licence-v' + (v && v.alerte ? ' is-alerte' : '') + '">' + quand + '</p>' +
+        (num ? '<button type="button" class="mrt-btn" data-copier>Copier le numéro</button>' : '') + '<p class="ps-msg" role="alert"></p></div>';
+      const cp = corps.querySelector('[data-copier]');
+      if (cp) cp.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(num); cp.textContent = 'Numéro copié'; setTimeout(() => { cp.textContent = 'Copier le numéro'; }, 2000); }
+        catch (err) { console.warn(err); msg().textContent = 'Copie impossible : sélectionne le numéro.'; }
+      });
+    }
+    const racine = lecture ? carte : liste;
     // Une question à choix : un toucher enregistre.
     function choix(cle, titre) {
       versQuestion();
@@ -370,16 +412,18 @@
       const g = corps.querySelector('[data-guerie]');
       if (g) g.addEventListener('click', () => garder('entrainement', { blessure: null, blessure_debut: null }));
     }
-    // Licence ou PPS : le type, puis le numéro (« Aucun » : enregistré aussitôt, numéro effacé).
+    // Licence ou PPS : le type, puis le numéro et la validité (« Aucun » : enregistré aussitôt, numéro et date effacés).
     function licence(type) {
       versQuestion();
       const t = type || e().licence_type, nom = t === 'ffa' ? 'Numéro de licence' : t === 'pps' ? 'Numéro du PPS' : null;
       corps.innerHTML = barre('Licence ou PPS', true) + '<div class="ps-groupe-l">' + ECHELLES.licence_type.map(([k, lib]) =>
         '<button type="button" class="ps-choix' + (t === k ? ' is-on' : '') + '" data-licence="' + k + '">' + lib + '<i aria-hidden="true">✓</i></button>').join('') + '</div>' +
         (nom ? '<form class="ps-valeur" novalidate><label class="cal-champ"><span>' + nom + '</span><input class="mrt-champ" name="valeur" autocomplete="off" value="' +
-          esc(t === e().licence_type ? e().licence_numero || '' : '') + '"></label><button type="submit" class="mrt-btn is-principal">Enregistrer</button></form>' : '');
+          esc(t === e().licence_type ? e().licence_numero || '' : '') + '"></label><div class="cal-champ"><span>Valable jusqu\'au</span>' +
+          window.mrtDateTrois.html('fin', (t === e().licence_type && e().licence_fin) || (t === 'ffa' ? finSaison() : ''), { annee: new Date().getFullYear() + 1 }) +
+          '</div><button type="submit" class="mrt-btn is-principal">Enregistrer</button></form>' : '');
       corps.querySelectorAll('[data-licence]').forEach(b => b.addEventListener('click', () => {
-        if (b.dataset.licence === 'aucun') garder('entrainement', { licence_type: 'aucun', licence_numero: null }); else licence(b.dataset.licence);
+        if (b.dataset.licence === 'aucun') garder('entrainement', { licence_type: 'aucun', licence_numero: null, licence_fin: null }); else licence(b.dataset.licence);
       }));
       const f = corps.querySelector('.ps-valeur');
       if (f) {
@@ -388,7 +432,11 @@
           ev.preventDefault();
           const v = f.valeur.value.trim();
           if (v.length > 30) return void (msg().textContent = 'Le numéro tient en 30 caractères au plus.');
-          garder('entrainement', { licence_type: t, licence_numero: v || null });
+          const fin = window.mrtDateTrois.lire(f, 'fin'), auj = new Date();
+          if (fin === null) return void (msg().textContent = 'Cette date de validité n\'est pas possible.');
+          // Garde-fou d'une année mal tapée : ni un PPS ni une licence ne dure plus de deux ans.
+          if (fin > iso(new Date(auj.getFullYear() + 2, auj.getMonth(), auj.getDate()))) return void (msg().textContent = 'Cette date est dans plus de deux ans : vérifie l\'année.');
+          garder('entrainement', { licence_type: t, licence_numero: v || null, licence_fin: fin || null });
         });
       }
     }
@@ -414,10 +462,10 @@
       const q = ev.target.closest('[data-q]');
       if (!q) return;
       const k = q.dataset.q;
-      if (k === 'fermer') quitter(fermer); else if (k === 'liste') quitter(liste); else question(k);
+      if (k === 'fermer') quitter(fermer); else if (k === 'liste') quitter(racine); else question(k);
     });
     lireEntrainement(etat).then(() => {
-      if (seule) question(seule); else liste();
+      if (seule) question(seule); else racine();
       voile.querySelector('.mc-panneau').focus({ preventScroll: true });
     });
   }
@@ -517,6 +565,6 @@
   }
 
   // Pour le parcours de Mon plan (plan-parcours.js) : les mêmes échelles, résumés, contrôles et enregistrements.
-  window.mrtProfil = { page, feuille, EXPRESS, expressFait, manquants, tousManquants, duPalmares, ECHELLES, libelleDe, choixTexte, ranger, lireEntrainement, faiteDe,
+  window.mrtProfil = { page, feuille, validite, EXPRESS, expressFait, manquants, tousManquants, duPalmares, ECHELLES, libelleDe, choixTexte, ranger, lireEntrainement, faiteDe,
     resumeAllure, resumeCourse, allureFaite, DUREES_SEMAINE, DUREES_LONGUE, libDuree, secondes, enTemps, nombre, virgule, CHAMP_TEMPS, NOM_TEMPS, BORNES_TEMPS, repereDe, JOURS_COURTS, JOURS_LONGS, joursDe };
 })();

@@ -126,7 +126,7 @@ module.exports = {
           fleches: [document.querySelectorAll('.pc-liens-haut a .ob-fleche, .pc-officiel .ob-fleche').length, /↗/.test((q('.pc') || document.body).textContent)],
           lieu: q('.pc-info .pc-lieu') ? [t(q('.pc-lieu')), q('.pc-lieu').getAttribute('href'), q('.pc-lieu').target] : null, titreLien: document.querySelectorAll('.pc-titre a').length,
           descFiche: !!q('.pc-fiche .pc-fiche-bas > .pc-cellule'), prepa: q('#preparation') ? [t(q('#preparation .pc-role .mrt-rub-titre')) + ' | ' + t(q('#preparation .pc-role > p')), !!q('#preparation .cal-regler')] : null,
-          insLien: document.querySelectorAll('.pc-fiche a.ob-ins').length, licLien: q('.ob-ins-corps .pc-a-renseigner') ? q('.ob-ins-corps .pc-a-renseigner').getAttribute('href') : null
+          insLien: document.querySelectorAll('.pc-fiche a.ob-ins').length, licTard: document.querySelectorAll('.ob-ins-corps .pc-licence-tard').length, licLien: q('.ob-ins-corps .pc-a-renseigner') ? q('.ob-ins-corps .pc-a-renseigner').getAttribute('href') : null
         };
       });
       await o.ctx.close();
@@ -164,6 +164,13 @@ module.exports = {
       base.profil_entrainement = [{ utilisateur: base.profils[0].id, licence_type: type, licence_numero: numero }];
       [r] = await pageCourse(id(5), PARIS, base);
       pb.push(egal(attendu, r.inscription, 'page Ultra du Plateau, ' + quoi + ' : ' + (attendu.slice(1).join(', ') || 'pas de ligne 76')));
+    }
+    // La validité à côté du numéro ; en Alerte quand elle finit avant la course (26 juin 2027), pas le jour même.
+    for (const [fin, attendu, tard] of [['2027-06-26', 'PPS | P1234567 · jusqu\'au 26 juin 2027', 0], ['2027-06-25', 'PPS | P1234567 · expire le 25 juin 2027, avant la course', 1]]) {
+      const base = JSON.parse(JSON.stringify(db));
+      base.profil_entrainement = [{ utilisateur: base.profils[0].id, licence_type: 'pps', licence_numero: 'P1234567', licence_fin: fin }];
+      [r] = await pageCourse(id(5), PARIS, base);
+      pb.push(egal([attendu, tard], [r.inscription[1], r.licTard], 'page Ultra du Plateau, PPS valable jusqu\'au ' + fin));
     }
     // Jour J : la ligne Résultats en direct ; la veille, rien.
     const jourJ = JSON.parse(JSON.stringify(db));

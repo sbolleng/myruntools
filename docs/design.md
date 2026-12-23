@@ -1,6 +1,6 @@
 # Design
 
-Version 0.97 · 23 décembre 2026 · [Retour au sommaire](README.md) · Une zone repliée dit ce qu'elle contient ; la page d'une course sans cadre ; un signe ne reste jamais seul en bout de ligne (§ 1).
+Version 0.98 · 23 décembre 2026 · [Retour au sommaire](README.md) · Glossaire : Licence ou PPS, Mon PPS, Ma licence (§ 12).
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -346,6 +346,7 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Type d'une séance d'un autre sport | **Le nom du sport dans Strava**, tel quel, et ses groupes (Sports sur roues, Sports de raquette…) : « Sortie VTT », « Entraînement », « HIIT » ([Connexion Strava](module-strava-specification.md), § 4 bis) ; seule exception, « Entraînement aux poids » s'appelle Renforcement. « Sortie » et « Entraînement » ne valent ici que dans ces noms | Musculation, noms traduits ou inventés |
 | Inscription à une course | **Inscription** (bloc, ligne des cartes) ; **Ouverture des inscriptions** (Calendrier, toutes vues) ; **Dossard** pour le numéro seul | Dossard comme libellé d'un bloc |
 | Ce qui décrit le coureur (mesures, niveau, semaine, santé) | **Mon profil** (page, onglet, feuille commune ; sections **Moi**, **Mon niveau**, **Ma semaine**, **Santé** ; la page ajoute **Strava** en tête et **Mon matériel** en dernier) | Mes mesures, Mon profil de coureur, profil d'entraînement |
+| Ce qui permet de prendre un dossard | **Licence ou PPS** (section, question) ; **Mon PPS**, **Ma licence** (lien et fenêtre d'En un coup d'œil) ; **Valable jusqu'au** ; **Renouveler** | Pass, certificat, date d'expiration |
 | Menu des actions rares de la section Strava (Importer un export, Déconnecter) | bouton Menu **Plus** | Options, Autres actions, Connexions (ancien nom de la section) |
 | Ma nutrition (menu et titre ; clé « Nutrition ») | **Ma nutrition** | Nutrition seul dans le menu |
 | Page des statistiques | **Mes stats** (menu, titre ; clé « Stats ») ; **activité** seulement pour ce qu'on importe (feuille « Importer mes activités ») : une fois importée, c'est une séance | Mes statistiques, Stats seul |
