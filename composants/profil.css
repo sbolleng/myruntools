@@ -61,7 +61,23 @@
 .ps-licence-n { font-size: var(--t-titre); font-weight: 600; line-height: 1.2; color: var(--text); overflow-wrap: anywhere; user-select: all; }
 .ps-licence-v { font-size: var(--t-texte); color: var(--muted); }
 .ps-licence-v.is-alerte { color: var(--red); }
-.ps-licence .mrt-btn { margin-top: 0.6rem; }
+.ps-licence-act { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; width: 100%; margin-top: 0.6rem; }
+/* La carte en image : toute la largeur sur téléphone, 19 rem sur ordinateur (elle tient dans la fenêtre) ; en vignette dans la question ; en plein écran sur fond blanc. */
+.ps-carte-place { width: 100%; margin-top: 0.7rem; }
+.ps-carte-ajout { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.25rem; }
+.ps-carte { display: block; width: 100%; padding: 0; background: none; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; cursor: zoom-in; }
+.ps-carte img { display: block; width: 100%; height: auto; }
+.ps-carte.is-vignette { flex: none; width: 4.2rem; }
+.ps-carte-l { display: flex; align-items: center; gap: 1rem; min-height: 2.2rem; }
+.ps-carte-l > div { display: flex; flex-direction: column; align-items: flex-start; gap: 0.7rem; }
+.ps-valeur .ps-carte-l .mrt-btn { margin: 0; }
+.ps-valeur [data-carte-msg] { margin: 0.4rem 0 0; }
+.ps-valeur > .mrt-patience { margin-left: 0.7rem; }
+.ps-carte-suppr { margin-top: 1.2rem; }
+.ps-plein { position: fixed; inset: 0; z-index: 330; display: grid; place-items: center; padding: 1rem; background: var(--bg); }
+.ps-plein img { display: block; max-width: 100%; max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); border-radius: 8px; }
+.ps-plein .mrt-rond { position: absolute; top: calc(0.75rem + env(safe-area-inset-top)); right: 1rem; background: var(--bg); }
+@media (min-width: 601px) { .ps-licence-act, .ps-carte-place { width: 19rem; max-width: 100%; } }
 .ps-profil textarea { resize: vertical; }
 @media (hover: hover) { .ps-ligne-q:hover, .ps-choix:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
   .ps-choix:not(:disabled):not(.is-on):hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 8px; } }

@@ -13,7 +13,7 @@
 //   mrtProfil.manquants(entrainement)   questions indispensables à l'IA qui manquent (Mon plan)
 // etat : { id, mesures (ligne de `profils`), entrainement (ligne de `profil_entrainement`, lue si absente), courses }.
 // Les mesures sont rangées dans `profils`, le reste dans `profil_entrainement` (règles par ligne : chacun sa ligne).
-// À charger après composants/besoin.js (niveaux d'activité) et en-tete.js (mrtFormat, mrtIcone).
+// À charger après composants/besoin.js (niveaux d'activité), en-tete.js (mrtFormat, mrtIcone) et carte-licence.js (la carte en image).
 (function () {
   const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const nombre = v => { const t = String(v == null ? '' : v).trim().replace(',', '.'); return t === '' ? null : /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; };
@@ -24,6 +24,7 @@
   const secondes = v => window.mrtFormat.parseDuree(v);
   const iso = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
 
+  const POUBELLE = '<svg class="cal-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const ECHELLES = {
     sexe: [['femme', 'Femme'], ['homme', 'Homme']],
     anciennete: [['debut', 'Je débute'], ['1-3', '1 à 3 ans'], ['3-6', '3 à 6 ans'], ['6-10', '6 à 10 ans'], ['10+', 'Plus de 10 ans']],
@@ -239,6 +240,9 @@
     document.addEventListener('keydown', clavier);
     voile.addEventListener('mousedown', e => { if (e.target === voile) quitter(fermer); });
     const msg = () => corps.querySelector('.ps-msg');
+    // La carte de la licence ou du PPS, en image (carte-licence.js) : son chemin dans le profil ; celle qui vient d'être choisie attend « Enregistrer ».
+    const C = window.mrtCarteLicence, noterCarte = chemin => ranger(etat, 'entrainement', { licence_carte: chemin });
+    let choisie = null;
     const m = () => etat.mesures || {}, e = () => etat.entrainement || {};
     // Après un enregistrement : la liste (feuille), ou la feuille fermée (page).
     const apres = () => {
@@ -275,12 +279,40 @@
         '<p class="fc-libelle" id="ps-titre">' + (ffa ? 'Ma licence' : 'Mon PPS') + '</p>' +
         '<div class="ps-licence"><p class="ps-licence-n">' + (num ? esc(num) : 'Numéro non renseigné') + '</p>' +
         '<p class="ps-licence-v' + (v && v.alerte ? ' is-alerte' : '') + '">' + quand + '</p>' +
-        (num ? '<button type="button" class="mrt-btn" data-copier>Copier le numéro</button>' : '') + '<p class="ps-msg" role="alert"></p></div>';
+        '<div class="ps-licence-act">' + (num ? '<button type="button" class="mrt-btn" data-copier>Copier le numéro</button>' : '<span></span>') +
+          (pr.licence_carte ? '<button type="button" class="mrt-rond" data-carte-plein aria-label="Carte en plein écran" title="Carte en plein écran" disabled>' + window.mrtIcone.agrandir + '</button>' : '') + '</div>' +
+        (pr.licence_carte ? '<div class="ps-carte-place">' + window.mrtPatience('Ouverture de la carte…', 'ligne') + '</div>'
+          : '<div class="ps-carte-ajout"><button type="button" class="mrt-btn" data-carte-choisir>Ajouter ma carte</button><input type="file" accept="image/*" hidden></div>') +
+        '<p class="ps-msg" role="alert"></p></div>';
+      if (pr.licence_carte) montrerCarte(pr.licence_carte);
+      else brancherChoix(async f => {
+        const b = corps.querySelector('[data-carte-choisir]');
+        b.disabled = true; msg().textContent = ''; b.insertAdjacentHTML('afterend', window.mrtPatience('Envoi de la carte'));
+        let refus;
+        try { refus = await C.envoyer((await C.preparer(f)).blob, noterCarte); } catch (err) { refus = err.message; }
+        if (!refus && opts.surMaj) opts.surMaj(etat);
+        if (!voile.isConnected || !b.isConnected) return; // fermée, ou passée à la question entre-temps
+        if (!refus) return carte();
+        b.disabled = false; corps.querySelector('.ps-carte-ajout .mrt-patience').remove(); msg().textContent = refus;
+      });
       const cp = corps.querySelector('[data-copier]');
       if (cp) cp.addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(num); cp.textContent = 'Numéro copié'; setTimeout(() => { cp.textContent = 'Copier le numéro'; }, 2000); }
         catch (err) { console.warn(err); msg().textContent = 'Copie impossible : sélectionne le numéro.'; }
       });
+    }
+    // Le bouton « Ajouter ma carte » ou « Remplacer » ouvre les photos de l'appareil ; faire(fichier) quand une image est choisie.
+    function brancherChoix(faire) {
+      const champ = corps.querySelector('input[type="file"]');
+      corps.querySelector('[data-carte-choisir]').addEventListener('click', () => champ.click());
+      champ.addEventListener('change', () => { const f = champ.files[0]; champ.value = ''; if (f) faire(f); });
+    }
+    // L'image à sa place ; un toucher sur elle, ou sur le rond, l'ouvre en plein écran.
+    async function montrerCarte(chemin) {
+      const place = corps.querySelector('.ps-carte-place'), url = await C.lire(chemin);
+      if (!place.isConnected) return;
+      place.innerHTML = url ? '<button type="button" class="ps-carte" data-carte-plein aria-label="Carte en plein écran"><img src="' + url + '" alt=""></button>' : '<p class="ps-licence-v">Carte illisible pour l\'instant.</p>';
+      if (url) corps.querySelectorAll('[data-carte-plein]').forEach(b => { b.disabled = false; b.addEventListener('click', () => C.pleinEcran(url)); });
     }
     const racine = lecture ? carte : liste;
     // Une question à choix : un toucher enregistre.
@@ -412,31 +444,76 @@
       const g = corps.querySelector('[data-guerie]');
       if (g) g.addEventListener('click', () => garder('entrainement', { blessure: null, blessure_debut: null }));
     }
-    // Licence ou PPS : le type, puis le numéro et la validité (« Aucun » : enregistré aussitôt, numéro et date effacés).
+    // Licence ou PPS : le type, puis le numéro, la validité et la carte (« Aucun » : enregistré aussitôt, tout est effacé).
     function licence(type) {
       versQuestion();
+      if (!type) choisie = null;
+      const chemin = e().licence_carte;
       const t = type || e().licence_type, nom = t === 'ffa' ? 'Numéro de licence' : t === 'pps' ? 'Numéro du PPS' : null;
       corps.innerHTML = barre('Licence ou PPS', true) + '<div class="ps-groupe-l">' + ECHELLES.licence_type.map(([k, lib]) =>
         '<button type="button" class="ps-choix' + (t === k ? ' is-on' : '') + '" data-licence="' + k + '">' + lib + '<i aria-hidden="true">✓</i></button>').join('') + '</div>' +
         (nom ? '<form class="ps-valeur" novalidate><label class="cal-champ"><span>' + nom + '</span><input class="mrt-champ" name="valeur" autocomplete="off" value="' +
           esc(t === e().licence_type ? e().licence_numero || '' : '') + '"></label><div class="cal-champ"><span>Valable jusqu\'au</span>' +
           window.mrtDateTrois.html('fin', (t === e().licence_type && e().licence_fin) || (t === 'ffa' ? finSaison() : ''), { annee: new Date().getFullYear() + 1 }) +
-          '</div><button type="submit" class="mrt-btn is-principal">Enregistrer</button></form>' : '');
-      corps.querySelectorAll('[data-licence]').forEach(b => b.addEventListener('click', () => {
-        if (b.dataset.licence === 'aucun') garder('entrainement', { licence_type: 'aucun', licence_numero: null, licence_fin: null }); else licence(b.dataset.licence);
+          '</div><div class="cal-champ"><span>Carte</span><div class="ps-carte-l"></div><input type="file" accept="image/*" hidden><p class="ps-msg" data-carte-msg role="alert"></p></div>' +
+          '<button type="submit" class="mrt-btn is-principal">Enregistrer</button></form>' +
+          (chemin ? '<button type="button" class="mrt-btn is-danger ps-carte-suppr" data-carte-supprimer>' + POUBELLE + 'Supprimer la carte</button>' : '') : '');
+      const surCarte = t => { const p = corps.querySelector('[data-carte-msg]') || msg(); p.textContent = t; };
+      // Effacer l'image rangée ; un refus est dit, et rien d'autre ne change.
+      const effacer = async () => { const refus = await C.supprimer(chemin, noterCarte); if (refus) surCarte(refus); return !refus; };
+      corps.querySelectorAll('[data-licence]').forEach(b => b.addEventListener('click', async () => {
+        if (b.dataset.licence !== 'aucun') return licence(b.dataset.licence);
+        if (chemin && !((await window.mrtConfirmer({ texte: 'Supprimer aussi la carte ? Le numéro et la date sont effacés avec elle.', action: 'Tout supprimer', danger: true })) && (await effacer()))) return;
+        garder('entrainement', { licence_type: 'aucun', licence_numero: null, licence_fin: null });
       }));
+      const bs = corps.querySelector('[data-carte-supprimer]');
+      if (bs) bs.addEventListener('click', async () => {
+        if ((await window.mrtConfirmer({ texte: 'Supprimer la carte ? Le numéro et la date restent.', action: 'Supprimer', danger: true })) && (await effacer())) apres();
+      });
+      // La vignette (celle qui vient d'être choisie, sinon celle rangée), « Remplacer » et « Télécharger » ; sans carte, « Ajouter ma carte ».
+      const dessinerCarte = async () => {
+        const place = corps.querySelector('.ps-carte-l'), url = choisie ? choisie.url : chemin ? await C.lire(chemin) : null;
+        if (!place || !place.isConnected) return;
+        place.innerHTML = (url ? '<button type="button" class="ps-carte is-vignette" data-carte-plein aria-label="Carte en plein écran"><img src="' + url + '" alt=""></button>' : '') +
+          '<div><button type="button" class="mrt-btn" data-carte-choisir>' + (choisie || chemin ? 'Remplacer' : 'Ajouter ma carte') + '</button>' +
+          (url && !choisie ? '<a class="mrt-lien" href="' + url + '" download="' + (t === 'ffa' ? 'ma-licence' : 'mon-pps') + '.jpg">Télécharger</a>' : '') + '</div>';
+        if (chemin && !url) surCarte('Carte illisible pour l\'instant.');
+        if (url) place.querySelector('[data-carte-plein]').addEventListener('click', () => C.pleinEcran(url));
+        place.querySelector('[data-carte-choisir]').addEventListener('click', () => corps.querySelector('input[type="file"]').click());
+      };
       const f = corps.querySelector('.ps-valeur');
       if (f) {
         f.valeur.focus();
-        f.addEventListener('submit', ev => {
+        dessinerCarte();
+        const fichier = f.querySelector('input[type="file"]');
+        fichier.addEventListener('change', async () => {
+          const x = fichier.files[0]; fichier.value = '';
+          if (!x) return;
+          surCarte('');
+          try { choisie = await C.preparer(x); } catch (err) { return surCarte(err.message); }
+          dessinerCarte();
+        });
+        f.addEventListener('submit', async ev => {
           ev.preventDefault();
-          const v = f.valeur.value.trim();
+          const v = f.valeur.value.trim(), envoi = f.querySelector('[type="submit"]');
           if (v.length > 30) return void (msg().textContent = 'Le numéro tient en 30 caractères au plus.');
           const fin = window.mrtDateTrois.lire(f, 'fin'), auj = new Date();
           if (fin === null) return void (msg().textContent = 'Cette date de validité n\'est pas possible.');
           // Garde-fou d'une année mal tapée : ni un PPS ni une licence ne dure plus de deux ans.
           if (fin > iso(new Date(auj.getFullYear() + 2, auj.getMonth(), auj.getDate()))) return void (msg().textContent = 'Cette date est dans plus de deux ans : vérifie l\'année.');
-          garder('entrainement', { licence_type: t, licence_numero: v || null, licence_fin: fin || null });
+          // Numéro, date ou type changés sans nouvelle image : la carte rangée est sans doute l'ancienne.
+          const avant = e(), autre = (a, b) => a && a !== b, perimee = chemin && !choisie && (autre(avant.licence_type, t) || autre(avant.licence_numero, v) || autre(avant.licence_fin, fin));
+          const retirer = perimee && await window.mrtConfirmer({ texte: 'Ta carte date d\'avant ce changement. Retirer l\'ancienne carte ?', action: 'Retirer', annuler: 'Garder', danger: true });
+          if (envoi.disabled) return;
+          envoi.disabled = true; msg().textContent = ''; surCarte('');
+          // Le numéro et la date d'abord : un envoi d'image raté ne les perd pas.
+          if (!(await ranger(etat, 'entrainement', { licence_type: t, licence_numero: v || null, licence_fin: fin || null }))) { envoi.disabled = false; msg().textContent = 'Enregistrement impossible pour l\'instant.'; return; }
+          if (choisie) envoi.insertAdjacentHTML('afterend', window.mrtPatience('Envoi de la carte'));
+          const refus = choisie ? await C.envoyer(choisie.blob, noterCarte) : retirer ? await C.supprimer(chemin, noterCarte) : null;
+          if (!refus) { choisie = null; return voile.isConnected ? apres() : opts.surMaj && opts.surMaj(etat); }
+          if (opts.surMaj) opts.surMaj(etat);
+          const traits = f.querySelector('.mrt-patience'); if (traits) traits.remove();
+          envoi.disabled = false; surCarte(refus);
         });
       }
     }
