@@ -106,15 +106,23 @@ module.exports = {
   // Écran tactile : tout ce qui se touche fait 44 px au moins (dessin et marge invisible).
   async zonesTactiles(nav, db0) {
     const pb = [], { db: jeu, id } = jeuObjectif(db0), db = copie(jeu);
-    db.preferences[0].modules = ['En un coup d\'œil', 'Objectif', 'Préparation', 'Calendrier', 'Nutrition', 'Palmarès', 'Profil', 'Guide'];
+    db.preferences[0].modules = ['En un coup d\'œil', 'Objectif', 'Préparation', 'Calendrier', 'Nutrition', 'Palmarès', 'Stats', 'Profil', 'Guide'];
     Object.assign(db.profils[0], { sexe: 'homme', naissance: '1986-03-15', poids: 70, taille: 175, activite: 'peu' });
     // Exceptions (design.md, § 1) : la languette BÊTA ; les points et les barres des graphiques (le doigt qui glisse choisit) ; les séances de la vue Mois
     // (une case de 50 px) ; un lien dans une carte ou une ligne qui se touche tout entière ; les liens au milieu d'un texte du Guide ; la case d'une ligne (mrt-coche).
     const SAUF = '.mrt-beta *, .mg-pt, .ps-g-col, .cal-m2-txt, .cal-m2-course, .ob-carte a, .cs-ligne a, .gd-pli-corps a, .mrt-coche input, label input, .mrt-entete *, header *';
-    const PAGES = ['index.html', 'objectif.html', 'objectif.html?vue=toutes', 'objectif.html?vue=tableau', 'calendrier.html', 'calendrier.html#mois', 'calendrier.html#annee', 'preparation.html', 'nutrition.html', 'palmares.html', 'profil.html', 'guide.html', 'course.html?id=' + id(3)];
+    const PAGES = ['index.html', 'objectif.html', 'objectif.html?vue=toutes', 'objectif.html?vue=tableau', 'calendrier.html', 'calendrier.html#mois', 'calendrier.html#annee', 'preparation.html', 'nutrition.html', 'palmares.html', 'profil.html', 'guide.html', 'stats.html', 'course.html?id=' + id(3)];
+    // Mes stats : trois mois de séances et une analyse dépassée, pour que tout ce qui se touche soit là.
+    const stats = copie(db);
+    stats.seances = ['2026-08-10', '2026-09-10', '2026-10-10'].map((date, i) => ({ id: 's-st' + i, utilisateur: db.profils[0].id, date, type: 'run', libelle: 'Endurance', faite: true, distance_km: 10, duree_s: 3300 - 60 * i, distance_reelle_km: 10, duree_reelle_s: 3300 - 60 * i, origine: 'saisie' }));
+    stats.analyses_stats = [{ id: 'a1', utilisateur: db.profils[0].id, cree: '2026-10-01T07:00:00Z', motif: 'premiere', texte: 'L\'essentiel.\n\nLa suite.' }];
     for (const u of PAGES) {
-      const o = await ouvrir(nav, u, 390, copie(db), {}, TEL); await pause();
+      const o = await ouvrir(nav, u, 390, copie(/stats/.test(u) ? stats : db), {}, TEL); await pause();
       if (/course/.test(u)) await o.p.waitForSelector('.pc-titre');
+      if (/stats/.test(u)) {
+        await o.p.waitForSelector('[data-maj]'); await o.p.evaluate(() => document.querySelectorAll('.st-ligne').forEach(d => { d.open = true; })); await pause();
+        pb.push(egal([7, 1, 2], await o.p.evaluate(() => ['.st-ligne[open]', '[data-suite]', '.st-rappel .mrt-lien'].map(s => document.querySelectorAll(s).length)), 'Mes stats : tout est là pour la mesure'));
+      }
       pb.push(egal([], await o.p.evaluate(SAUF => {
         const px = v => (v === 'auto' ? 0 : -parseFloat(v) || 0);
         const taille = e => { const r = e.getBoundingClientRect(); let l = r.width, h = r.height;

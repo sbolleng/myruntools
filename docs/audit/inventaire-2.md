@@ -175,8 +175,8 @@ Prises point par point. Elles l'emportent sur la colonne « Recommandation ».
 | C35 | 22 déc. 2026 | Le besoin une seule fois, en grand ; « Dans la cible » en vert. |
 | C36 | 22 déc. 2026 | Le temps à droite, toujours visible ; le nom sur deux lignes si besoin ; le reste glisse. |
 | C37 | 22 déc. 2026 | Bouton « Voir 12 courses » collé en bas du panneau ; le nombre suit les choix et un toucher ferme. |
-| C38 | 22 déc. 2026 | **À reprendre en toute fin** : la page Mes stats se travaille dans une autre discussion. |
-| C39 | 22 déc. 2026 | « Connecter Strava » en principal, « Importer un fichier » en second, plus d'« Importer » en tête une fois Strava connecté ; zone « Tempo » renommée. À faire avec C38, même page. |
+| C38 | 23 déc. 2026 | La réponse en une phrase, puis quatre cadres au lieu de onze : temps estimés, « Mois par mois » (une ligne repliable par indicateur), « Repères d'entraînement » repliés. **Construit** (Mes stats 0.21). |
+| C39 | 22 déc. 2026 | « Connecter Strava » en principal, « Importer un fichier » en second, plus d'« Importer » en tête une fois Strava connecté ; zone « Tempo » renommée « Endurance active ». **Construit** avec C38. |
 | C40 | 22 déc. 2026 | Le compte (« 7 sur 7 ») reste toujours affiché. La hauteur des lignes, inégale, se verra dans le plan du lot. |
 | C41 | 22 déc. 2026 | Les trois : point orphelin retiré, `mrtSuite` au bout de la frise, boutons tous à gauche. |
 | C42 | 22 déc. 2026 | Un résumé sous chaque titre replié : tracé et ravitaillements, semaine et phase, budget et matériel. |
@@ -200,6 +200,6 @@ D'abord ce qui induit en erreur, ensuite ce qui oriente, puis page par page. Cha
 | 7 (en ligne, 23 déc.) | Page d'une course | C08, C12, C41, C42 | Après la fin des travaux en cours sur cette page |
 | 8 (en ligne, 23 déc.) | Premiers pas | C09, C34, C45, C46 | Avant la bêta |
 | 9 (en ligne, 23 déc.) | Finitions | C07, C11, C35 | Règles à étendre au contrôle « harmonisation » (et la hauteur des lignes de Mon profil, C40). Vus au lot 5 : tablette tenue en hauteur (601 à 900 px), le tableau du Palmarès ne montre que la date et le nom ; Mon plan dit « Course courue » dès le 2 du mois pour un Objectif dont on ne connaît que le mois |
-| 10 | Mes stats | C38, C39 | Fait dans une autre discussion, qui travaille cette page ; la page vide commune (`mrtVide`, lot 8) y est réutilisable |
+| 10 (en ligne, 23 déc.) | Mes stats | C38, C39 | Page travaillée dans une autre discussion |
 
 **Rien à construire** : C02, C03, C15, C31, C40 (gardés tels quels), C04 et C13 (déjà réglés).

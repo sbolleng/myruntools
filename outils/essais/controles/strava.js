@@ -188,7 +188,7 @@ module.exports = {
     for (let i = 0; i < 20 && !db.envoiStats; i++) await o.p.waitForTimeout(100);
     const oct = db.envoiStats && (db.envoiStats.contexte.mois || []).find(m => m.mois === '2026-10');
     pb.push(egal([true, 30.2], [!!db.envoiStats, oct ? oct.volume_km != null ? oct.volume_km : oct.volume : null], 'analyser-stats : octobre avec les 10,2 km et les 12 km reçus de Strava'));
-    pb.push(egal(true, /Synchronisé avec Strava le /.test(await o.p.textContent('main')), 'Mes stats : ligne « Synchronisé avec Strava »'));
+    pb.push(egal([true, 0], [/Synchronisé avec Strava le /.test(await o.p.textContent('main')), await o.p.locator('main [data-importer]').count()], 'Mes stats, Strava connecté : « Synchronisé avec Strava » en bas, plus d\'« Importer »'));
     await o.ctx.close();
 
     // « Déconnecter » : séance du 15 octobre faite sans réalisé, randonnée supprimée, activités effacées.
