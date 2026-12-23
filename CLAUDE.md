@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : audit n° 2, lot 5, Ma saison et Mon palmarès (Courses à surveiller 0.17, Objectif 1.27, Palmarès 1.40, design 0.95) : carte de Saison dans Toutes, courses passées à déplier, tableaux lisibles au téléphone, « Voir 12 courses » au pied des filtres (contrôle « saisonPalmares »). Avant : lot 4, Mon calendrier (0.53) ; languette BÊTA (spécification générale 0.70).
+- Dernier lot : audit n° 2, lot 6, une seule fenêtre pour toute séance (Préparation 3.54, Mes stats 0.20, Nutrition 1.69, design 0.96) : lecture d'abord, crayon à gauche de la croix, « Déplacer » en mot, l'effort en six mots, plus de charge affichée (contrôle « fenetreSeance »). Avant : lot 5, Ma saison et Mon palmarès (contrôle « saisonPalmares »).
 - En suspens : codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : lots 1 à 5 en ligne, plan de page du lot 6 (fenêtres et séance) à écrire ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).
+- Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : lots 1 à 6 en ligne, lot 7 (page d'une course) : constats à revérifier, puis plan de page ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).

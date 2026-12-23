@@ -175,10 +175,10 @@ module.exports = {
     seances.seances = [{ id: 'se-1', utilisateur: seances.profils[0].id, date: '2026-10-21', type: 'run', libelle: 'Footing 45 min', faite: false, course: null }];
     ({ p, ctx } = await ouvrir(nav, 'calendrier.html#semaines', 1200, seances, {}, PARIS));
     await p.click('[data-edit="se-1"]'); await p.waitForSelector('.cal-seance');
-    // Audit, lot 5c : une séance existante s'ouvre en lecture (✎ et la croix en haut, sans « Enregistrer ») ; ✎ passe à la saisie.
-    pb.push(egal({ lecture: true, saisie: false, pied: false, barre: ['Modifier la séance', 'Fermer'] }, await p.evaluate(() => { const vu = q => !!document.querySelector(q) && document.querySelector(q).getClientRects().length > 0;
-      return { lecture: vu('.cal-lire'), saisie: vu('.cal-saisie'), pied: vu('.cal-pied'), barre: [...document.querySelectorAll('.cal-barre button')].map(b => b.getAttribute('aria-label')) }; }),
-      'séance existante : ouverte en lecture, ✎ et la croix en haut, pas d\'« Enregistrer »'));
+    // Audit, lot 5c ; audit n° 2, lot 6 : une séance existante s'ouvre en lecture (✎ et la croix en haut, « Marquer comme faite » en bas) ; ✎ passe à la saisie.
+    pb.push(egal({ lecture: true, saisie: false, pied: 'Marquer comme faite', barre: ['Modifier la séance', 'Fermer'] }, await p.evaluate(() => { const vu = q => !!document.querySelector(q) && document.querySelector(q).getClientRects().length > 0;
+      return { lecture: vu('.cal-lire'), saisie: vu('.cal-saisie'), pied: document.querySelector('.cal-pied').innerText.trim(), barre: [...document.querySelectorAll('.cal-barre button')].map(b => b.getAttribute('aria-label')) }; }),
+      'séance à faire : ouverte en lecture, ✎ et la croix en haut, « Marquer comme faite » en bas'));
     await p.click('[data-act="modifier"]');
     pb.push(egal(COMMUN, await champs(p), 'fenêtre d\'une séance : champs communs'));
     pb.push(egal({ barre: ['Fermer'], pied: ['Enregistrer *'], titre: 'uppercase Space Mono', voile: true, libelles: ['11.2px'] }, await fenetre(p), 'fenêtre d\'une séance : la croix seule en haut, « Enregistrer » collé en bas (Préparation, § 5.5, 20 et 27)'));
