@@ -56,7 +56,7 @@ module.exports = {
     pb.push(egal(['Fermer', 'Enregistrer', 'Ajouter une course'], await barre(p), 'ajouter : feuille en édition'));
     // Ajout (audit, lot 3) : sept champs et le statut visibles, le reste sous « Plus de détails » replié, plus de bloc Résultat ni de titre Course.
     pb.push(egal({ visibles: ['Course *', 'Parcours', 'Date *', 'Seul le mois est connu', 'Type *', 'Format *', 'Distance (km) *', 'D+ (m)', 'Statut'], blocs: ['Plus de détails', 'Inscription', 'Parcours', 'Logistique'], plus: true,
-      replies: ['Heure de départ', 'Lieu', 'D− (m)', 'Objectif', 'Précisions sur l\'objectif', 'Description', 'Pourquoi cette course', 'Site officiel', 'Résultats en direct'] },
+      replies: ['Heure de départ', 'Lieu', 'D− (m)', 'Objectif', 'Précisions sur l\'objectif', 'Description', 'Site officiel', 'Résultats en direct'] },
       await p.evaluate(() => { const vis = [...document.querySelectorAll('.fc-fiche .fc-champ > label')].filter(l => l.offsetParent && !l.closest('.fc-plus') && l.closest('.fc-grille') === document.querySelector('.fc-grille')).map(l => l.textContent.replace(/\s+/g, ' ').trim());
         return { visibles: vis, blocs: [...document.querySelectorAll('.fc-fiche .fc-bloc-titre')].map(b => b.textContent.trim()), plus: document.querySelector('.fc-plus .fc-grille').hidden,
           replies: [...document.querySelectorAll('.fc-plus .fc-champ > label')].map(l => l.textContent.trim()) }; }), 'ajouter : champs essentiels, Plus de détails'));
@@ -81,9 +81,9 @@ module.exports = {
     // Mêmes blocs qu'une course à venir ; seuls les champs sans objet pour une course passée sont retirés.
     const champsDe = b => p.evaluate(b => [...document.querySelector('.fc-bloc-titre[data-bloc="' + b + '"]').nextElementSibling.querySelectorAll('[data-k], .fc-gpx')]
       .map(e => e.dataset.k || e.className), b);
-    pb.push(egal({ dossard: ['dossard', 'prix'], parcours: ['fc-gpx', 'ravitaillements_km', 'strategie'], pourquoi: true },
+    pb.push(egal({ dossard: ['dossard', 'prix'], parcours: ['fc-gpx', 'ravitaillements_km', 'strategie'], pourquoi: false },
       { dossard: await champsDe('dossard'), parcours: await champsDe('parcours'), pourquoi: (await champsDe('course')).includes('pourquoi') },
-      'Palmarès : Parcours comme une course à venir (tracé GPX, stratégie) ; « Pourquoi cette course » dans Course ; ni rôle, ni statut ni inscription'));
+      'Palmarès : Parcours comme une course à venir (tracé GPX, stratégie) ; ni rôle, ni statut, ni inscription, ni « Pourquoi cette course »'));
     // Un champ toujours à la même place : sans « Date approximative », sa place reste vide ; l'heure reste sous la date, le lieu à sa droite.
     pb.push(egal([true, true], await p.evaluate(() => { const r = k => document.querySelector('#fc-' + k).getBoundingClientRect();
       return [Math.abs(r('heure').left - r('date').left) < 1 && r('heure').top > r('date').bottom, Math.abs(r('lieu').top - r('heure').top) < 1 && r('lieu').left > r('heure').right]; }),
@@ -155,13 +155,13 @@ module.exports = {
     pb.push(egal([['Résultat', 'Montre'], 'https://example.org/resultats', 'Classement complet', 0], [await p.locator('.pc-intertitre > span').allTextContents(), await p.locator('.pc-lien-res').getAttribute('href'),
       (await p.locator('.pc-lien-res').textContent()).trim(), await p.locator('.pc-liens').count()], 'consultation : deux sections, lien Résultats dans l\'intertitre, plus de bloc Liens'));
     // Rien de saisi n'est caché : sous la Montre, les textes repliés, comme pour une course à venir ; course courue sans tracé : Parcours replié, même avec une stratégie.
-    pb.push(egal({ cellules: ['À propos de la course', 'Parcours', 'Logistique'], ouvertes: [], textes: ['Semi. Pourquoi cette course Répétition.', 'Stratégie de course Partir prudemment.', 'Total 58 € Logement Logement Transport Transport Matériel Notes complémentaires Train.'], sous: true },
+    pb.push(egal({ cellules: ['À propos de la course', 'Parcours', 'Logistique'], ouvertes: [], textes: ['Semi.', 'Stratégie de course Partir prudemment.', 'Total 58 € Logement Logement Transport Transport Matériel Notes complémentaires Train.'], sous: true },
       await p.evaluate(() => { const cel = [...document.querySelectorAll('.pc-cellule')], t = e => e.innerText.trim().replace(/\s+/g, ' ');
         const ouv = cel.filter(d => d.open).map(d => d.querySelector('.pc-cel-t').textContent.trim());
         cel.forEach(d => { d.open = true; });
         return { cellules: cel.map(d => d.querySelector('.pc-cel-t').textContent.trim()), ouvertes: ouv, textes: cel.map(d => t(d.querySelector('.pc-corps')).replace(/^Importer un GPX ?/, '')),
           sous: document.querySelector('.pc-textes').getBoundingClientRect().top >= document.querySelector('.pc-resultats').getBoundingClientRect().bottom }; }),
-      'consultation : À propos (description, puis Pourquoi cette course), Parcours, Logistique, repliés sous la Montre ; course courue sans tracé : Parcours replié même avec une stratégie'));
+      'consultation : À propos (la description seule), Parcours, Logistique, repliés sous la Montre ; course courue sans tracé : Parcours replié même avec une stratégie'));
     // Course courue avec tracé GPX : toutes les zones repliées à l'arrivée, comme les autres
     {
       const g = JSON.parse(JSON.stringify(d)), c = g.courses.find(x => x.id === SEB);

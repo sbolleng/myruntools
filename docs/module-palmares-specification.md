@@ -1,6 +1,6 @@
 # Palmarès · spécification fonctionnelle
 
-Version 1.41 · 23 décembre 2026 · [Retour au sommaire](README.md) · Fiche d'une course : plus de rôle ni de bloc Préparation ; « Pourquoi cette course » est dans Course (§ 10).
+Version 1.42 · 23 décembre 2026 · [Retour au sommaire](README.md) · Fiche d'une course : plus de rôle, ni de bloc Préparation, ni de « Pourquoi cette course » (§ 10).
 
 ## 1. Objet
 
