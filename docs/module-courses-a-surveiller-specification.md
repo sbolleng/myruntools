@@ -1,6 +1,6 @@
 # Courses à surveiller · spécification fonctionnelle
 
-Version 0.17 · 22 décembre 2026 · [Retour au sommaire](README.md) · La carte de Saison partout ; les courses passées dans un pli, une ligne chacune ; tableau : la date et le nom d'abord, deux groupes à plier.
+Version 0.18 · 23 décembre 2026 · [Retour au sommaire](README.md) · Aucune course : une phrase et « + Course » dans un cadre, dans les trois vues (§ 3.1) ; cadres bord à bord au téléphone.
 
 ## 1. Rôle
 
@@ -107,7 +107,19 @@ Toucher une ligne ouvre la page de la course ; sur ordinateur, le lien du nom ou
 
 **Colonnes triables, comme le Palmarès**, dans chaque groupe : chaque titre de colonne est un bouton avec le double triangle du Palmarès. Premier toucher : croissant ; deuxième : décroissant ; troisième : retour à l'ordre d'origine (date croissante, ou décroissante pour la seule Courue). La colonne triée est en Accent. Tri par Événement et Course : alphabétique ; Distance : numérique ; Date : chronologique ; Inscription : les inscriptions déjà ouvertes d'abord, puis les plus proches, les inscrits puis les courues à la fin. Une valeur vide passe toujours en dernier. 
 
-**Aucune course** (compte neuf, audit lot 3) : « + Course » et la phrase « Aucune course pour l'instant : « + Course » range ici celles qui t'intéressent, à venir ou déjà courues. » seuls ; ni pastilles de vue, ni deuxième ligne.
+**Aucune course** (compte neuf), dans les trois vues, la page vide commune ([design](design.md), § 1) ; ni barre, ni vues, ni outils :
+
+```
+┌──────────────────────────────────────────────┐
+│ (1) Aucune course pour l'instant. Ajoute la  │
+│     prochaine, ou une course déjà courue.    │
+│ (2) [ + Course ]                             │
+└──────────────────────────────────────────────┘
+```
+
+**Des courses passées seulement**, vue Saison : la barre reste, et la phrase « Aucune course à venir. Ajoute la prochaine : son compte à rebours s'affichera ici. », sans second bouton.
+
+Au téléphone, le cadre du tableau et le panneau des filtres vont d'un bord à l'autre de l'écran ; les cartes d'une liste gardent leur marge.
 
 ## 4. La carte
 
@@ -172,4 +184,5 @@ Données fictives du banc d'essai (groupe `courses`), 20 octobre 2026, 10 h. Cou
 | Menu | Onglet « Courses » après Calendrier ; les cinq onglets tiennent à 375 et 390 px |
 | `?vue=courue` | Préfiltre Courue (7 courses, « Filtres · 1 actif ») |
 | Site partagé | Lecture seule, pas de bouton d'ajout ; toucher une carte ouvre la page de la course, pas la fiche |
-| Aucune course | « + Course » et la phrase seuls, sans pastilles de vue ni outils |
+| Aucune course, vues Saison, Toutes et Tableau | La phrase et « + Course » dans un cadre, rien d'autre ; bord à bord à 390 px |
+| Courses passées seulement, vue Saison | « Aucune course à venir. Ajoute la prochaine… », « + Course » une seule fois, dans la barre |

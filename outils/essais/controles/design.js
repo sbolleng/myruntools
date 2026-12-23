@@ -560,7 +560,7 @@ module.exports = {
     for (const page of ['index.html', 'objectif.html', 'objectif.html?vue=tableau', 'palmares.html', 'calendrier.html', 'preparation.html', 'nutrition.html', 'stats.html', 'profil.html']) {
       for (const l of [390, 1200]) {
         o = await ouvrir(nav, page, l, base(), {}, l === 390 ? TEL : PARIS);
-        await o.p.waitForSelector('main :is(' + CADRES + ')'); await o.p.waitForTimeout(400);
+        await o.p.waitForSelector('main :is(' + CADRES + '):visible'); await o.p.waitForTimeout(400);
         pb.push(egal({ imbriques: [], barres: [], largeur: [], arrondi: [] }, await o.p.evaluate(([C, l]) => {
           const vus = [...document.querySelectorAll('main :is(' + C + ')')].filter(e => e.getBoundingClientRect().width > 0);
           const haut = vus.filter(e => !e.parentElement.closest(C)), nom = e => e.className.split(' ')[0];
