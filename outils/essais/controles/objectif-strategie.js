@@ -92,7 +92,7 @@ module.exports = {
     const etat = p => p.evaluate(() => {
       const t = x => (x ? x.textContent.replace(/\s+/g, ' ').trim() : null), q = s => document.querySelector(s);
       const b = q('[data-st="proposer"]');
-      return { ravitos: q('.lp-ravitos') ? [...document.querySelectorAll('.lp-ravitos .lp-ligne')].map(l => t(l.querySelector('.lp-n .lp-h'))).join(' · ') : null, strategie: [t(q('.pc-st-tete')), t(q('.pc-st-complet'))], bouton: b ? [b.getAttribute('aria-label') || t(b), b.disabled, b.hidden] : null, msg: t(q('.st-msg')),
+      return { ravitos: q('.lp-ravitos') ? [...document.querySelectorAll('.lp-ravitos .lp-ligne')].map(l => t(l.querySelector('.lp-n .lp-h'))).join(' · ') : null, strategie: [t(q('.pc-st-tete')), t(q('.pc-st-texte'))], bouton: b ? [b.getAttribute('aria-label') || t(b), b.disabled, b.hidden] : null, msg: t(q('.st-msg')),
         proposition: q('.st-proposition') ? !q('.st-proposition').hidden : null, titres: [...document.querySelectorAll('.st-texte .pc-sous-titre')].map(t),
         parcours: !!(q('#parcours') && q('#parcours').open) };
     });
@@ -102,12 +102,12 @@ module.exports = {
     let { p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(3), 1200, d, {}, PARIS);
     await p.waitForSelector('.pc-titre');
     let e = await etat(p);
-    pb.push(egal({ ravitos: '12 · 25 · 38 · 45', strategie: ['Stratégie de courseMode course', 'Stratégie complètePartir prudemment jusqu\'au premier ravitaillement.'], bouton: ['Refaire la stratégie avec l\'IA', false, false], msg: '', proposition: false, parcours: true },
+    pb.push(egal({ ravitos: '12 · 25 · 38 · 45', strategie: ['Stratégie de courseMode course', 'Partir prudemment jusqu\'au premier ravitaillement.'], bouton: ['Refaire la stratégie avec l\'IA', false, false], msg: '', proposition: false, parcours: true },
       { ravitos: e.ravitos, strategie: e.strategie, bouton: e.bouton, msg: e.msg, proposition: e.proposition, parcours: e.parcours }, 'Trail des Gorges : ravitaillements, titre et ses actions, texte complet, Parcours ouvert'));
     const ordre = await p.evaluate(() => { const cl = el => [...el.children].map(x => x.className).filter(c => !/^tr-/.test(c));
       return [cl(document.querySelector('#parcours .pc-corps')), cl(document.querySelector('.pc-strategie')), cl(document.querySelector('.st-act'))]; });
-    pb.push(egal([['mrt-rubrique', 'lp mrt-rubrique', 'pc-strategie mrt-rubrique'], ['pc-st-tete', 'pc-st-complet mrt-deroule', 'st-zone'], ['mrt-rond', 'mrt-rond', 'mrt-btn']], ordre,
-      'Parcours : ravitaillements puis stratégie (titre, texte complet, zone de proposition) ; à droite du titre, les ronds « Refaire » et crayon, puis la pastille, plus de carte Mode course'));
+    pb.push(egal([['mrt-rubrique', 'lp mrt-rubrique', 'pc-strategie mrt-rubrique'], ['pc-st-tete', 'st-zone', 'pc-st-texte'], ['mrt-rond', 'mrt-rond', 'mrt-btn']], ordre,
+      'Parcours : ravitaillements puis stratégie (titre, zone de proposition, texte) ; à droite du titre, les ronds « Refaire » et crayon, puis la pastille, plus de carte Mode course'));
     // Ordinateur : les actions sur la ligne du titre, calées à droite.
     pb.push(egal([true, true], await p.evaluate(() => { const t = document.querySelector('.pc-st-tete'), a = document.querySelector('.st-act'), h = t.querySelector('.mrt-rub-titre');
       const rt = t.getBoundingClientRect(), ra = a.getBoundingClientRect(), rh = h.getBoundingClientRect();
@@ -122,7 +122,7 @@ module.exports = {
       (({ format, distance_km, dplus_m, objectif, ravitaillements_km, heure_depart }) => ({ format, distance_km, dplus_m, objectif, ravitaillements_km, heure_depart }))(cx.course), 'contexte : la course'));
     pb.push(egal([[{ nom: 'Gel coco', portion: '1 pièce', kcal: 90, glucides_g: 22 }], 182, 'genou'], [cx.aliments_favoris, cx.profil.fc_max, cx.profil.points_fragiles], 'contexte : favoris seulement, profil'));
     await p.click('[data-st="ok"]');
-    await p.waitForFunction(() => /Partir à l'économie/.test((document.querySelector('.pc-st-complet') || {}).textContent || ''));
+    await p.waitForFunction(() => /Partir à l'économie/.test((document.querySelector('.pc-st-texte') || {}).textContent || ''));
     const texte = 'Stratégie\n' + REPONSE.strategie + '\n\nBoire et manger\n' + REPONSE.boire_manger;
     e = await etat(p);
     pb.push(egal([texte, false, false, true], [d.courses.find(c => c.id === id(3)).strategie, e.proposition, e.bouton[2], e.parcours], '« OK » : la stratégie remplacée et rangée ; la proposition fermée, le bouton revenu, Parcours ouvert'));
@@ -133,7 +133,7 @@ module.exports = {
     pb.push(egal([], erreurs, 'proposer une stratégie, erreurs JavaScript'));
     await ctx.close();
 
-    // 1 bis. Attente : trois traits à droite de « Stratégie complète » (sans stratégie, à droite du titre), plus de phrase affichée ; retirés à la réponse.
+    // 1 bis. Attente : trois traits à droite du titre, plus de phrase affichée ; retirés à la réponse.
     for (const [quoi, strategie, largeur] of [['avec une stratégie', 'Partir prudemment.', 1200], ['sans stratégie', null, 1200], ['avec une stratégie, téléphone', 'Partir prudemment.', 390], ['sans stratégie, téléphone', null, 390]]) {
       d = copie({ status: 200, body: REPONSE, attente: 1200 });
       d.courses.find(c => c.id === id(3)).strategie = strategie;
@@ -142,13 +142,13 @@ module.exports = {
       await p.click('[data-st="proposer"]');
       await p.waitForSelector('.mrt-patience');
       if (CAPTURES) await p.locator('.pc-strategie').screenshot({ path: path.join(DOSSIER, 'captures', 'strategie-attente-' + (strategie ? 'refaire' : 'premiere') + '-' + largeur + '.png') });
-      pb.push(egal({ nombre: 1, traits: 3, lu: 'Proposition en cours…', msg: '', droite: true, ligne: true, deborde: false }, await p.evaluate(avec => {
-        const t = document.querySelector('.mrt-patience'), r = t.getBoundingClientRect(), l = document.querySelector(avec ? '.pc-st-complet > summary' : '.pc-st-tete .mrt-rub-titre'), m = document.createRange();
-        m.selectNodeContents(l); if (avec) m.setEndBefore(t);
+      pb.push(egal({ nombre: 1, traits: 3, lu: 'Proposition en cours…', msg: '', droite: true, ligne: true, deborde: false }, await p.evaluate(() => {
+        const t = document.querySelector('.mrt-patience'), r = t.getBoundingClientRect(), l = document.querySelector('.pc-st-tete .mrt-rub-titre'), m = document.createRange();
+        m.selectNodeContents(l);
         const n = m.getBoundingClientRect();
         return { nombre: document.querySelectorAll('.mrt-patience').length, traits: t.querySelectorAll('.mrt-trait').length, lu: t.textContent, msg: document.querySelector('.st-msg').textContent,
           droite: r.left > n.right && r.left - n.right < 16, ligne: Math.abs((r.top + r.bottom) / 2 - (n.top + n.bottom) / 2) <= 3, deborde: document.documentElement.scrollWidth > window.innerWidth };
-      }, !!strategie), 'attente ' + quoi + ' : les trois traits à droite, sur la même ligne, sans phrase'));
+      }), 'attente ' + quoi + ' : les trois traits à droite, sur la même ligne, sans phrase'));
       await p.waitForSelector('.st-proposition:not([hidden])');
       pb.push(egal([0, []], [await p.locator('.mrt-patience').count(), erreurs], 'attente ' + quoi + ' : les traits retirés à la réponse'));
       await ctx.close();
@@ -176,8 +176,8 @@ module.exports = {
     ({ p, ctx } = await ouvrirDeplie(nav, 'course.html?id=' + id(2), 1200, copie(), {}, PARIS));
     await p.waitForSelector('.pc-titre');
     e = await etat(p);
-    pb.push(egal([['Proposer une stratégie', true, false], 'Indique d\'abord la distance et le format de la course.', null, ['Stratégie de courseProposer une stratégie', null]], [e.bouton, e.msg, e.ravitos, e.strategie],
-      'Corrida de Noël sans format, sans stratégie : le titre et la pastille grisée à sa droite, message ; pas de ravitaillements'));
+    pb.push(egal([['Proposer une stratégie', true, false], 'Indique d\'abord la distance et le format de la course.', null, ['Stratégie de courseProposer une stratégieÉcrire moi-même', null]], [e.bouton, e.msg, e.ravitos, e.strategie],
+      'Corrida de Noël sans format, sans stratégie : le titre, dessous la pastille grisée et « Écrire moi-même », message ; pas de ravitaillements'));
     await ctx.close();
 
     // 4. Fiche d'édition : un ravitaillement corrigé (détail de la saisie : lecture-parcours.js, « lieuxRavitaillements »).
@@ -236,15 +236,15 @@ module.exports = {
     d.relais = corps => { d.appels.push(corps); return { status: 200, body: RESUME, attente: 400 }; };
     const quand = iso => ({ fuseau: 'Europe/Paris', maintenant: new Date(iso), hauteur: 750 });
 
-    // 1. Page de la course (téléphone) : la pastille « Mode course » à droite du titre de la stratégie, sans carte ni aperçu, le texte complet replié ;
+    // 1. Page de la course (téléphone) : la pastille « Mode course » sous le titre de la stratégie, à gauche, sans carte ni aperçu, le texte affiché directement ;
     //    au premier toucher, l'écran s'ouvre aussitôt sur « Préparation du mode course… », le résumé est préparé (envoyé à la fonction, rangé avec son empreinte,
     //    sans aperçu ni OK), puis l'écran se dessine.
     let { p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(1), 390, d, {}, quand('2026-11-14T18:00:00+01:00'));
     await p.waitForSelector('[data-st="mode-course"]');
-    pb.push(egal([0, 0, 'Mode course', false, true], await p.evaluate(() => { const b = document.querySelector('.pc-st-tete .st-act [data-st="mode-course"]'), t = document.querySelector('.pc-st-tete');
-      return [document.querySelectorAll('.pc-mode-course').length, document.querySelectorAll('.st-digest').length, b && b.textContent.trim(), document.querySelector('.pc-st-complet').open,
-        Math.abs(b.getBoundingClientRect().right - t.getBoundingClientRect().right) <= 1]; }),
-      'stratégie sans résumé : « Mode course » à droite du titre (calé à droite sur téléphone), ni carte ni aperçu, texte complet replié'));
+    pb.push(egal([0, 0, 'Mode course', true, true], await p.evaluate(() => { const b = document.querySelector('.pc-st-tete .st-act [data-st="mode-course"]'), t = document.querySelector('.pc-st-tete'), a = document.querySelector('.st-act');
+      return [document.querySelectorAll('.pc-mode-course').length, document.querySelectorAll('.st-digest').length, b && b.textContent.trim(), document.querySelector('.pc-st-texte').getClientRects().length > 0,
+        a.getBoundingClientRect().top >= t.querySelector('.mrt-rub-titre').getBoundingClientRect().bottom ? Math.abs(a.getBoundingClientRect().left - t.getBoundingClientRect().left) <= 1 : Math.abs(a.getBoundingClientRect().right - t.getBoundingClientRect().right) <= 1]; }),
+      'stratégie sans résumé, téléphone : « Mode course » et les autres actions à droite du titre, ou dessous à gauche si la place manque ; ni carte ni aperçu ; le texte affiché directement'));
     await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco .mrt-patience-bloc');
     if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'attente-mode-course-390.png') });
     pb.push(egal(['Préparation du mode course…', 0, 1], [(await p.textContent('.mco .mrt-patience-bloc')).trim(), await p.locator('.mco-troncon').count(), await p.locator('.mco [data-mco="fermer"]').count()],

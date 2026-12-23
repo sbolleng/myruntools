@@ -144,10 +144,8 @@
     bouton.addEventListener('click', async () => {
       bouton.disabled = crayon.disabled = true;
       msg.textContent = '';
-      // Attente : les trois traits à droite de « Stratégie complète » ; sans stratégie, à droite du titre.
-      const complet = el.querySelector('.pc-st-complet > summary');
-      if (complet) complet.insertAdjacentHTML('beforeend', window.mrtPatience('Proposition en cours…'));
-      else el.querySelector('.pc-st-tete .mrt-rub-titre').insertAdjacentHTML('afterend', window.mrtPatience('Proposition en cours…'));
+      // Attente : les trois traits à droite du titre.
+      el.querySelector('.pc-st-tete .mrt-rub-titre').insertAdjacentHTML('afterend', window.mrtPatience('Proposition en cours…'));
       const traits = el.querySelector('.pc-strategie .mrt-patience');
       const r = await proposer(c, ctx);
       traits.remove();
@@ -182,15 +180,17 @@
   // À jour : fait d'après ce texte, et en tronçons (un résumé d'avant le 20 déc. 2026, en ravitaillements seuls, est refait).
   const resumeAJour = c => !!(c.strategie_course && c.strategie_course.source === empreinte(c.strategie) && Array.isArray(c.strategie_course.troncons));
 
-  // Pour une course à venir hors lecture seule. actions() : à droite du titre « Stratégie de course » (§ 3.11) ; sans stratégie, la pastille
-  // « Proposer une stratégie » (53) ; avec une stratégie, le rond « Refaire la stratégie avec l'IA » (74) et la pastille « Mode course » (59).
+  // Pour une course à venir hors lecture seule. actions() : à droite du titre « Stratégie de course » (§ 3.11) ; sans stratégie, dessous et à gauche,
+  // « Proposer une stratégie » (53) et « Écrire moi-même » (92) ; avec une stratégie, le rond « Refaire la stratégie avec l'IA » (74) et la pastille « Mode course » (59).
   // Proposer et refaire sont grisés sans distance ou sans format. html() : sous le titre, le message et la proposition (54, 55).
   const manque = c => !(num(c.distance) > 0) || !c.format;
   const avecTexte = c => !!String(c.strategie || '').trim();
   const off = c => (manque(c) ? ' disabled' : '');
   // Crayon (n° 92), sur la page à venir comme courue : la stratégie s'écrit sur place (saisie-parcours.js, branché par objectif.js).
-  const crayon = c => { const mot = avecTexte(c) ? 'Modifier la stratégie' : 'Écrire la stratégie'; return '<button type="button" class="mrt-rond" data-st="modifier" aria-label="' + mot + '" title="' + mot + '">' + window.mrtIcone.crayon + '</button>'; };
-  const actions = c => (c.etat !== 'a_venir' ? '<div class="st-act">' + crayon(c) + '</div>' : '<div class="st-act">' + (!avecTexte(c) ? crayon(c) + '<button type="button" class="mrt-btn" data-st="proposer"' + off(c) + '>Proposer une stratégie</button>'
+  // Sans stratégie, rien à modifier : le lien « Écrire moi-même », à côté de « Proposer une stratégie » (design, § 1 : un crayon veut dire « modifier »).
+  const crayon = c => (avecTexte(c) ? '<button type="button" class="mrt-rond" data-st="modifier" aria-label="Modifier la stratégie" title="Modifier la stratégie">' + window.mrtIcone.crayon + '</button>'
+    : '<button type="button" class="mrt-lien" data-st="modifier">Écrire moi-même</button>');
+  const actions = c => (c.etat !== 'a_venir' ? '<div class="st-act">' + crayon(c) + '</div>' : '<div class="st-act">' + (!avecTexte(c) ? '<button type="button" class="mrt-btn" data-st="proposer"' + off(c) + '>Proposer une stratégie</button>' + crayon(c)
     : '<button type="button" class="mrt-rond" data-st="proposer" aria-label="Refaire la stratégie avec l\'IA" title="Refaire la stratégie avec l\'IA"' + off(c) + '>' + window.mrtIcone.refaire + '</button>' + crayon(c) +
       '<button type="button" class="mrt-btn" data-st="mode-course">' + window.mrtIcone.chrono + 'Mode course</button>') + '</div>');
   function html(c) {

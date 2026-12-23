@@ -12,7 +12,7 @@
 // Contrôles : un fichier par module dans controles/ (outils communs : commun.js).
 // Ajouter un module : écrire controles/<module>.js et l'ajouter à FICHIERS.
 const { chromium, fs, path, CAPTURES, SEULS, SANS_CAPTCHA, navigateur } = require('./commun');
-const FICHIERS = ["general", "palmares", "objectif", "objectif-strategie", "objectif-saisie", "proposer-objectif", "lecture-parcours", "parcours-passages", "fiche", "calendrier", "preparation", "preparation-phrases", "preparation-recuperation", "preparation-profil", "preparation-ia", "preparation-maintien", "preparation-semaine", "preparation-seance", "design", "attente", "ouverture", "messages", "graphiques", "courses", "nutrition", "nutrition-unites", "stats", "strava", "logistique", "meteo"];
+const FICHIERS = ["general", "palmares", "objectif", "objectif-strategie", "objectif-saisie", "objectif-page", "proposer-objectif", "lecture-parcours", "parcours-passages", "fiche", "calendrier", "preparation", "preparation-phrases", "preparation-recuperation", "preparation-profil", "preparation-ia", "preparation-maintien", "preparation-semaine", "preparation-seance", "design", "attente", "ouverture", "messages", "graphiques", "courses", "nutrition", "nutrition-unites", "stats", "strava", "logistique", "meteo"];
 const CONTROLES = Object.assign({}, ...FICHIERS.map(f => require('./controles/' + f)));
 (async () => {
   if (CAPTURES) fs.mkdirSync(path.join(__dirname, 'captures'), { recursive: true });
