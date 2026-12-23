@@ -1,6 +1,6 @@
 # Design
 
-Version 1.0 · 23 décembre 2026 · [Retour au sommaire](README.md) · Page d'une course sans rubrique Préparation : phases, séances et avis sont ceux de Mon plan et du Calendrier (§ 10).
+Version 1.1 · 23 décembre 2026 · [Retour au sommaire](README.md) · Mes stats en quatre cadres : la réponse en tête, une courbe qui monte dit un progrès, petite courbe sur une ligne repliée (§ 1).
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -21,6 +21,9 @@ Ce document décrit l'apparence commune à toute l'application : couleurs, typog
 | Capitales pour les libellés seulement | Libellés de données (à gauche ou au-dessus d'une valeur, d'un champ, en-tête de colonne), toujours en Space Mono 0,7 rem, en-tête compris ; seuls le nom du jour (Semaine) et les numéros de l'Année du Calendrier sont plus fins (§ 10). Onglets, boutons, titres de section en casse normale. |
 | Tout dans un cadre | Chaque bloc de la page a son cadre (fond Surface, bordure fine, coins de 8 px) : tableau du Palmarès, carte d'une étape, Préférences (un cadre pour toute la page), panneaux. Dans un cadre, les sections sont séparées par un filet (Bordure). Jamais de cadre dans un cadre. **Une fenêtre est déjà un cadre** : dedans, des filets seulement (page d'une course) ; seules les cartes d'une liste (logement, transport) gardent le leur. |
 | Une zone repliée dit ce qu'elle contient | Sous le titre replié, ce qu'il y a dedans en quelques mots, 0,8 rem, Texte discret : « Parcours », dessous « Tracé GPX · 3 ravitaillements · Stratégie » ; rien de saisi : « Non renseigné ». Le résumé disparaît à l'ouverture et suit ce qu'on vient de saisir. Contrôle « pageCourse » du banc. |
+| Une courbe qui monte dit un progrès | Tous les graphiques d'une page se lisent dans le même sens : quand « moins » vaut mieux (allure, battements), c'est l'axe qu'on retourne, et la phrase sous le graphique le dit. Une barre part toujours de zéro ; le mois en cours, incomplet, est plus pâle et le résumé dit « mois en cours ». Contrôle « stats » du banc. |
+| Petite courbe | À droite d'une ligne repliée qui contient un graphique : sa forme en 5 × 1,6 rem, trait en Texte discret, dernier point en Accent, cible en pointillé, sans axe ni valeur (le résumé dit le chiffre) ; elle s'efface quand la ligne s'ouvre. Mes stats seulement. |
+| La réponse d'abord | Une page de chiffres commence par une phrase qui répond à la question qu'on se pose (Mes stats : « Tu progresses : 10 km estimé en… »), calculée par le site, juste à toutes les dates ; le détail suit, replié. Un texte de l'IA ne montre que son premier paragraphe (« Lire la suite »), avec sa date. |
 | Jamais un signe seul sur sa ligne | Un point médian, un repère ⌖ ou une flèche ↗ restent avec le mot qu'ils accompagnent (`pc-insec`, `lg-insec`) : « Trail long » puis « · ⌖ Saint-Étienne… », jamais « Trail long · » puis le lieu. Contrôle « pageCourse », à toutes les largeurs. |
 | Un seul libellé d'ajout | « + » dessiné et le nom, le même sur téléphone et sur ordinateur : « + Course », « + Repas », « + Séance », « + Préparatoire », « + Logement », « + Transport », « + Ravitaillement » ; le nom complet (« Ajouter une course ») en infobulle et pour les lecteurs d'écran ; deux ajouts côte à côte : le secondaire à gauche, le principal à droite, sauf la barre « + Repas / + Séance », la même à l'accueil et dans Ma nutrition : Repas (principal) à gauche, Séance à droite, chacun avec son picto (assiette, chronomètre). Les titres de fenêtre gardent le nom complet. |
 | Sept boutons, un sens chacun | Principal (un par écran), Secondaire, Menu (chevron ▾), Danger (« Supprimer … », seul en fin de contenu), Rond (icône), Petit rond + (ajouter une séance), Lien (› vers le site, ↗ vers l'extérieur) ; la pastille sert seulement à choisir. Détail, exemples et règle pour en ajouter un : § 11. |
@@ -348,6 +351,10 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Ce qui permet de prendre un dossard | **Licence ou PPS** (section, question) ; **Mon PPS**, **Ma licence** (lien et fenêtre d'En un coup d'œil) ; **Valable jusqu'au** ; **Renouveler** | Pass, certificat, date d'expiration |
 | Menu des actions rares de la section Strava (Importer un export, Déconnecter) | bouton Menu **Plus** | Options, Autres actions, Connexions (ancien nom de la section) |
 | Ma nutrition (menu et titre ; clé « Nutrition ») | **Ma nutrition** | Nutrition seul dans le menu |
+| Zone cardiaque 3 (70 à 80 %) | **Endurance active** | Tempo |
+| D+ par km couru, comparé à celui des Objectifs | **Vers ton Objectif** (Mes stats) | Écart de spécificité |
+| Indicateurs de Mes stats, un par ligne | **Mois par mois** ; **Progression** reste le graphique de Mon palmarès | Bilan de la période, Progression (pour Mes stats) |
+| Allures et zones cardiaques, dans Mes stats | **Repères d'entraînement** | |
 | Page des statistiques | **Mes stats** (menu, titre ; clé « Stats ») ; **activité** seulement pour ce qu'on importe (feuille « Importer mes activités ») : une fois importée, c'est une séance | Mes statistiques, Stats seul |
 | Compte d'un autre utilisateur | **espace** (« Voir son espace », « Revenir à mon espace », « Espaces partagés avec moi ») | site de, mon site, son site, Sites partagés |
 | Enregistrer une saisie en base | **Enregistrer** ; **Valider** seulement pour un brouillon pas encore rangé (aujourd'hui aucun écran : le formulaire d'une course neuve n'ouvre plus la fenêtre du plan) | Sauvegarder, Valider pour une saisie rangée |

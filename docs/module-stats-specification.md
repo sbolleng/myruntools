@@ -1,10 +1,10 @@
 # Mes stats · spécification fonctionnelle
 
-Version 0.20 · 23 décembre 2026 · [Retour au sommaire](README.md) · Associer une séance Strava proche : le même encart et le même bouton, « Associer et noter », pour toute séance du plan (§ 6.1, 41).
+Version 0.21 · 23 décembre 2026 · [Retour au sommaire](README.md) · Page refaite en quatre cadres : une phrase dit d'abord si tu progresses, l'analyse se déplie et se met à jour au toucher, une ligne repliable par indicateur (§ 2, 3.8 et 5).
 
 ## 1. Rôle
 
-Une page montre la progression du coureur, mois par mois, et une analyse écrite qui la commente. Elle se calcule à partir de trois sources :
+Une page répond d'abord à « est-ce que je progresse ? », en une phrase, puis donne le détail : une analyse écrite, les temps estimés, chaque indicateur mois par mois, les repères d'entraînement. Elle se calcule à partir de trois sources :
 
 - les **séances faites** (Calendrier, Mon plan), avec leur réalisé, ou leur prévu à défaut ;
 - les **activités importées** de l'export Strava (§ 6), qui deviennent des séances ;
@@ -17,43 +17,47 @@ Le renforcement n'entre pas dans les stats (pour l'instant). Aucun texte de la p
 
 ## 2. Plan de page
 
-**Ordinateur** (deux colonnes ; téléphone : une colonne, même ordre, (1) et (2) sur une ligne)
+Quatre cadres, une seule colonne, le même ordre sur téléphone et sur ordinateur ; au téléphone, deux écrans environ à l'arrivée.
 
 ```
 ┌───────────────────────────────────────────────────────────┐
-│ (1) [12 mois ▾]                             (2) [Importer] │
+│ (59) Tu progresses : 10 km estimé en 00:50:00, 5 min de    │
+│      mieux qu'au 30 sept.                                  │
+│ ───────────────────────────────────────────────────────── │
+│ (3) Analyse  au 16 oct. 2026                               │
+│     Premier paragraphe : l'essentiel en deux phrases.      │
+│ (60) Lire la suite      (61) 2 séances depuis Mettre à jour│
 ├───────────────────────────────────────────────────────────┤
-│ (3) ANALYSE · au 21 nov. 2026                              │
-│     Texte de l'IA, 1 500 caractères au plus                │
-├───────────────────────────────────────────────────────────┤
-│ (19) TEMPS ESTIMÉS · au 20 oct. 2026                       │
-│ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐         │
-│ │ VMA          │ │ SEUIL        │ │ 5 KM         │         │
-│ │ 13,5 km/h    │ │ 11,9 km/h    │ │ 00:23:59     │ (20)    │
-│ │ 4:26 /km      │ │ 5:03 /km      │ │ 4:48 /km      │         │
-│ │ +1,2 km/h    │ │ +1,0 km/h    │ │ −2:24        │ (21)    │
-│ └──────────────┘ └──────────────┘ └──────────────┘         │
-│ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐         │
-│ │ 10 KM        │ │ SEMI         │ │ MARATHON     │         │
-│ └──────────────┘ └──────────────┘ └──────────────┘         │
+│ (19) Temps estimés                                         │
+│  VMA              SEUIL            5 KM                    │
+│  13,5 km/h        11,9 km/h        00:23:59        (20)    │
+│  4:26 /km         5:03 /km         4:48 /km                │
+│  +1,2 km/h        +1,0 km/h        −2:24           (21)    │
+│  10 KM            SEMI             MARATHON                │
 │ (22) D'après ton 10 km du 15 oct. 2026 (00:50:00), le      │
 │      meilleur de tes 6 derniers mois. Évolution depuis le  │
 │      30 sept.                                              │
 │ (23) Voir le calcul ›                                      │
-├────────────────────────────┬──────────────────────────────┤
-│ (6) ALLURES D'ENTRAÎNEMENT │ (14) ZONES CARDIAQUES        │
-├────────────────────────────┴──────────────────────────────┤
-│ (7) BILAN DE LA PÉRIODE                                    │
-├────────────────────────────┬──────────────────────────────┤
-│ (8) VOLUME MENSUEL         │ (9) D+ MENSUEL               │
-├────────────────────────────┼──────────────────────────────┤
-│ (10) ALLURE-EFFORT         │ (11) CADENCE                 │
-├────────────────────────────┼──────────────────────────────┤
-│ (12) EFFICIENCE CARDIAQUE  │ (13) ÉCART DE SPÉCIFICITÉ    │
-└────────────────────────────┴──────────────────────────────┘
-Sous chaque graphique (8 à 13) : (18) une ligne d'aide fixe
-Téléphone : tuiles (20) sur deux colonnes (VMA, Seuil / 5 km, 10 km / Semi, Marathon)
+├───────────────────────────────────────────────────────────┤
+│ (62) Mois par mois                          (1) [12 mois ▾]│
+│ ▾ (8)  Volume                                              │
+│        [graphique]                                         │
+│        (18) 70 km sur 12 mois, toutes pratiques. …         │
+│ ▸ (9)  D+                                      (64) ▁▃▅▇▃  │
+│        900 m en octobre, mois en cours                     │
+│ ▸ (10) Allure-effort                           (64) ╱╲╱•   │
+│        5:00 /km-effort · −4,5 s par mois                   │
+│ ▸ (12) Efficience cardiaque                                │
+│ ▸ (11) Cadence                                             │
+│ ▸ (13) Vers ton Objectif                                   │
+├───────────────────────────────────────────────────────────┤
+│ ▸ (63) Repères d'entraînement                              │
+│        VMA 15,0 km/h, de Mon profil · Z2 132 à 146 bpm     │
+└───────────────────────────────────────────────────────────┘
+ (65) Synchronisé avec Strava le 20 oct. à 8 h 42
 ```
+
+Strava pas connecté : (66) une ligne au-dessus du premier cadre, et pas de (65).
 
 **Feuille « Calcul des temps estimés »** (ouverte par (23) ; feuille commune, plein écran sur téléphone)
 
@@ -80,33 +84,40 @@ Téléphone : tuiles (20) sur deux colonnes (VMA, Seuil / 5 km, 10 km / Semi, Ma
 
 | N° | Élément | Contenu | Style |
 |---|---|---|---|
-| 1 | Période | 12 mois (le mois en cours et les 11 précédents, par défaut), Année (civile en cours), Depuis le début ; retenue sur l'appareil. Elle règle les graphiques (7 à 13), pas les temps estimés (19), qui portent toujours sur les 6 derniers mois | Bouton Menu (design, § 11) : le nom de la période et ▾ ; il ouvre le menu commun « Période », la période en cours marquée ; infobulle « Période : 12 mois » |
-| 2 | Importer | Ouvre la feuille d'import (§ 6) | Bouton commun |
-| 3 | Analyse | Libellé « Analyse · au » + date ; texte de l'IA (§ 5) ; pas de bouton | Carte ; libellé `--t-libelle` ; texte `--t-texte` |
+| 1 | Période | 12 mois (le mois en cours et les 11 précédents, par défaut), Année (civile en cours), Depuis le début ; retenue sur l'appareil. À droite du titre (62), à côté de ce qu'elle règle : les lignes 8 à 13 seulement, ni la phrase, ni l'analyse, ni les temps estimés | Bouton Menu (design, § 11) : le nom de la période et ▾ ; il ouvre le menu commun « Période », la période en cours marquée ; nom lu « Période : 12 mois » |
+| 2 | Importer un fichier | Ouvre la feuille d'import (§ 6) ; seulement quand Strava n'est pas connecté (66 et page vide). Une fois connecté, l'import reste dans Mon profil, menu « Plus » de Strava | Lien, ou bouton secondaire (page vide) |
+| 3 | Analyse | Dans le premier cadre, sous un filet : titre « Analyse » et sa date ; le premier paragraphe du texte de l'IA (§ 5) ; pour les comptes sans l'IA, ni filet ni analyse | Titre de cadre commun, date en Texte discret ; texte `--t-texte` |
 | 4 | Efforts retenus | Dans la feuille du calcul (il n'est plus sur la page) : les courses du Palmarès et les meilleurs tronçons des 6 derniers mois (§ 3.2.1) : par distance, le meilleur tronçon de course de chaque mois et le meilleur tronçon de trail ; rangés par distance, les efforts comptés avant le trail, du plus récent au plus ancien ; distance, temps, allure, date, origine (nom de la course, ou libellé de la séance avec km et D+) ; l'effort de référence en Accent ; un effort écarté reste dans la liste, en Texte discret, avec « écarté » ; un tronçon de trail, en Texte discret, avec « trail, non compté » | Tableau ; une ligne par cellule : plus large que l'écran, il défile, avec un dégradé et une flèche au bord droit (indice commun, design § 1) |
-| 6 | Allures d'entraînement | Cinq plages : n°, type, allure (§ 3.3) | Tableau |
-| 7 | Bilan de la période | Trois tuiles : volume total, D+ cumulé, cadence (écart) (§ 3.4) ; pleine largeur | Grand chiffre (1,5 rem), libellé `--t-libelle` |
-| 8 | Volume mensuel | Barres, km par mois | Graphique |
-| 9 | D+ mensuel | Barres, m par mois | Graphique |
-| 10 | Allure-effort | Barres, min:s par km-effort ; barre plus haute = plus rapide ; droite de tendance | Graphique |
-| 11 | Cadence | Courbe, pas/min ; repère horizontal à 170 | Graphique |
-| 12 | Efficience cardiaque | Courbe, battements par km-effort | Graphique |
-| 13 | Écart de spécificité | Courbe D+ par km, réel (Accent) et cible (trait discret, pointillé), une étiquette par Objectif (« Nom · 50 m/km ») ; masqué si aucun Objectif ne dépasse 10 m/km | Graphique |
-| 14 | Zones cardiaques | Z1 à Z5, nom et plage en bpm (§ 3.5) ; à côté des allures | Tableau |
-| 18 | Aide | Une phrase fixe par graphique (§ 3.6) | Texte secondaire |
-| 19 | Temps estimés | Libellé « Temps estimés · au » + date du jour ; six tuiles (20) ; aide (22) ; lien (23) ; pleine largeur, sous l'analyse (§ 3.2) | Carte ; libellé `--t-libelle` |
-| 20 | Tuile | Libellé (VMA, Seuil, 5 km, 10 km, Semi, Marathon) ; grand chiffre : vitesse en km/h, une décimale (VMA, Seuil) ou temps h:mm:ss (distances) ; dessous l'allure en min:s par km ; trois colonnes sur ordinateur, deux sur téléphone | Comme les tuiles du bilan (7) : grand chiffre 1,5 rem, libellé `--t-libelle` ; allure en Texte discret |
+| 6 | Allures d'entraînement | Dans (63) : cinq types et leur plage (§ 3.3) ; dessous, « D'après Mon profil : VMA 15,0 km/h. » et, si la VMA estimée est différente, « Tes efforts récents donnent 13,5 km/h. » | Tableau, la valeur à droite |
+| 8 | Volume | Barres, km par mois ; résumé « 32 km en octobre, mois en cours » ; seule ligne dépliée à l'arrivée | Ligne repliable ; barre du mois en cours plus pâle |
+| 9 | D+ | Barres, m par mois ; résumé « 900 m en octobre, mois en cours » | Comme (8) |
+| 10 | Allure-effort | Courbe, min:s par km-effort, axe retourné (plus haut = plus rapide) ; droite de tendance ; résumé : le dernier mois et la tendance, « 4:41 /km-effort · −4,5 s par mois » | Ligne repliable |
+| 11 | Cadence | Courbe, pas/min ; repère horizontal à 170 ; résumé « 170 pas/min · +2 depuis août » | Ligne repliable |
+| 12 | Efficience cardiaque | Courbe, battements par km-effort, axe retourné (plus haut = moins de battements) ; résumé « 734 battements · −16 depuis août » | Ligne repliable |
+| 13 | Vers ton Objectif | Courbe D+ par km, réel (Accent) et cible (trait discret, pointillé), une étiquette par Objectif (« Nom · 50 m/km ») ; résumé « 28 m de D+ par km · il en faut 50 » (le premier Objectif à 10 m/km au moins) ; masqué si aucun Objectif n'atteint 10 m/km | Ligne repliable |
+| 14 | Zones cardiaques | Dans (63) : Z1 à Z5, nom et plage en bpm (§ 3.5) ; à côté des allures sur ordinateur, dessous sur téléphone | Tableau, la valeur à droite |
+| 18 | Aide | Une phrase par graphique (§ 3.6) | Texte secondaire |
+| 19 | Temps estimés | Titre ; six tuiles (20) ; aide (22) ; lien (23) (§ 3.2) | Cadre, titre commun |
+| 20 | Tuile | Libellé (VMA, Seuil, 5 km, 10 km, Semi, Marathon) ; grand chiffre : vitesse en km/h, une décimale (VMA, Seuil) ou temps h:mm:ss (distances) ; dessous l'allure en min:s par km ; trois colonnes, téléphone compris | Grand chiffre 1,5 rem (1 rem sur téléphone), libellé `--t-libelle` ; allure en Texte discret |
 | 21 | Évolution | Dans la tuile : l'écart avec le calcul fait à la fin du mois précédent (§ 3.2.4) : « −2:24 », « +0:02 », « +1,2 km/h » ou « Stable » ; absent sans calcul au mois précédent | Texte discret, 0,8 rem ; pas de pastille (la pastille sert à choisir), pas de couleur |
 | 22 | Aide des temps estimés | L'effort de référence et la date de comparaison (§ 3.2.4) | Texte secondaire |
 | 23 | Voir le calcul | Ouvre la feuille « Calcul des temps estimés » ; absent quand les temps viennent de Mon profil (§ 3.2.2) | Lien (›) |
 | 24 | Vitesse selon la durée | Graphique : durée en abscisse (h:mm, de 0 au marathon estimé, repères toutes les 15 min, 30 min ou 1 h), vitesse en km/h en ordonnée ; la courbe des temps estimés (Accent) ; les courses du Palmarès (rond plein, Texte), les meilleurs tronçons (rond creux, Texte discret), les efforts écartés (croix, Texte discret) ; les six repères estimés sur la courbe (petit carré Accent, nom à côté ; celui du Seuil dessous, près du 10 km) ; le trail n'y est pas ; un point touché montre « 10 km · 00:50:00 · 15 oct. 2026 » | Même dessin que les graphiques de la page |
 | 25 | Texte du calcul | Trois phrases (§ 3.2.3) | Texte `--t-texte` |
+| 59 | Phrase | « Est-ce que je progresse ? » en une phrase, calculée par le site, donc juste à chaque visite et pour tous les comptes (§ 3.8) | 1 rem, 600, Texte |
+| 60 | Lire la suite | Déplie le reste de l'analyse, « Réduire » la referme ; absent quand elle tient en un paragraphe | Lien ; déroulé commun |
+| 61 | Mettre à jour | « 2 séances depuis » et « Mettre à jour » : les séances de course faites après l'analyse, ou reçues de Strava après elle ; absent s'il n'y en a pas. Trois fois par jour au plus (§ 5) | Texte secondaire et lien, à droite |
+| 62 | Mois par mois | Un cadre, une ligne repliable par indicateur (8 à 13) : titre, résumé dessous, petite courbe (64) à droite ; au toucher, le graphique remplace le résumé et la petite courbe. L'ordre va de ce qu'on fait (volume, D+) à ce qu'on y gagne (allure-effort, efficience, cadence), puis à l'Objectif. L'état des lignes tient quand la période change, pas d'une visite à l'autre | Titre de cadre ; lignes séparées par un filet, comme la page d'une course |
+| 63 | Repères d'entraînement | Allures (6) et zones (14), repliées : on les consulte, on ne les suit pas ; résumé : la VMA, d'où elle vient, et la Z2 ; rien de renseigné : « À renseigner dans Mon profil » | Cadre, une ligne repliable |
+| 64 | Petite courbe | La forme des 12 derniers mois au plus de la période ; mêmes barres ou courbe, même sens de lecture que le graphique ; à partir de trois mois pour une courbe | 5 × 1,6 rem ; trait en Texte discret, dernier mois en Accent, cible en pointillé ; invisible aux lecteurs d'écran (le résumé dit la valeur) |
+| 65 | Synchronisation | « Synchronisé avec Strava le … », puis « Powered by Strava » | Texte secondaire, en bas de page |
+| 66 | Rappel | « Reçois tes séances d'elles-mêmes : Connecter Strava › ou Importer un fichier » ; « Reconnecter » si la connexion a expiré | Texte secondaire et deux liens, en haut de page |
 
-Graphiques : même dessin que le graphique de progression du Palmarès ([Palmarès](module-palmares-specification.md), § 12), SVG natif, axes à `--t-libelle` (comme les autres graphiques du site), un seul accent ; un point touché montre sa valeur. Un mois sans donnée n'a ni barre ni point.
+Graphiques : même dessin que le graphique de progression du Palmarès ([Palmarès](module-palmares-specification.md), § 12), SVG natif, axes à `--t-libelle` (comme les autres graphiques du site), un seul accent ; un point touché montre sa valeur. Un mois sans donnée n'a ni barre ni point. **Un seul sens de lecture** : quand un indicateur dit un progrès, sa courbe monte ; une barre part toujours de zéro.
 
-Le n° 5 (tableau des temps estimés) est remplacé par le bloc 19 ; le n° 4 passe de la page à la feuille du calcul.
+Les n° 5 (tableau des temps estimés) et 7 (bilan de la période) n'existent plus : les totaux de la période sont dans l'aide du Volume et du D+.
 
-Page vide (aucune séance faite) : « Aucune séance faite pour l'instant. Importe ton historique Strava ou note tes séances dans le Calendrier. », bouton principal « Importer » dans la carte, seul : le bouton (2) n'est pas affiché. Le bloc 19 reste, d'après Mon profil (§ 3.2.2).
+Page vide (aucune séance faite) : « Aucune séance faite pour l'instant. Connecte Strava pour recevoir tes séances, ou note-les dans Mon calendrier. », « Connecter Strava » en bouton principal (vers la section Strava de Mon profil), « Importer un fichier » en second. Strava déjà connecté : « Les prochaines arriveront d'elles-mêmes ; importe un fichier pour ton historique. » et « Importer un fichier » seul. Le bloc 19 reste, d'après Mon profil (§ 3.2.2).
 
 ## 3. Calculs
 
@@ -123,7 +134,7 @@ Page vide (aucune séance faite) : « Aucune séance faite pour l'instant. Impor
 | Allure-effort | Somme des durées ÷ somme des km-effort, min:s par km-effort |
 | Cadence | Moyenne des cadences pondérée par la durée, pas/min, arrondie à l'unité ; séances sans cadence ignorées |
 | Efficience cardiaque | Somme des battements (FC moyenne × durée en min) ÷ somme des km-effort des mêmes séances, arrondie à l'unité ; séances sans FC ignorées ; plus bas = meilleur |
-| Écart de spécificité | D+ du mois ÷ volume du mois, m/km, une décimale |
+| Vers ton Objectif | D+ du mois ÷ volume du mois, m/km, une décimale |
 
 Tendance de l'allure-effort : droite des moindres carrés sur les mois de la période qui ont une valeur (trois au moins), en secondes par km-effort et par mois.
 
@@ -180,28 +191,44 @@ D'après la VMA de Mon profil (ou, à défaut, celle qu'on tire du repère d'all
 
 Allures en min:s par km, à la seconde ; « plus lente que » pour la 1, « plus rapide que » pour la 5. Sans VMA ni repère : le même message qu'en § 3.2.2.
 
-### 3.4 Bilan de la période
+### 3.4 Résumés des lignes
 
-Trois tuiles sur la période : **Volume total** (km, arrondi à l'unité), **D+ cumulé** (m), **Cadence** : la cadence du dernier mois qui en a une, moins celle du premier (« +2 pas/min »). Une tuile sans donnée affiche « — ».
+- **Volume, D+** : le mois en cours, « 32 km en octobre, mois en cours » ; les totaux de la période sont dans l'aide (§ 3.6).
+- **Allure-effort** : le dernier mois qui a une valeur, puis la tendance (« −4,5 s par mois », « stable » quand elle s'arrondit à zéro, rien sous trois mois).
+- **Efficience, cadence** : le dernier mois qui a une valeur, moins le premier de la période : « −16 depuis août » (avec l'année si ce premier mois a plus d'un an), « stable depuis août » s'il n'a pas bougé.
+- **Vers ton Objectif** : le D+ par km du dernier mois, et celui de l'Objectif.
+- Aucune valeur sur la période : « Pas encore de donnée sur la période ».
 
 ### 3.5 Zones cardiaques
 
-Méthode de Karvonen, sur la réserve cardiaque (FC max − FC de repos de Mon profil) : Z1 Récupération 50 à 60 %, Z2 Endurance fondamentale 60 à 70 %, Z3 Tempo 70 à 80 %, Z4 Seuil 80 à 90 %, Z5 VMA 90 à 100 % ; borne = FC de repos + pourcentage × réserve, arrondie à l'unité. Sans FC max ou sans FC de repos : « Renseigne ta FC max et ta FC de repos dans Mon profil. », lien vers la feuille. La FC max et la FC de repos ne sont pas affichées sur la page.
+Méthode de Karvonen, sur la réserve cardiaque (FC max − FC de repos de Mon profil) : Z1 Récupération 50 à 60 %, Z2 Endurance fondamentale 60 à 70 %, Z3 Endurance active 70 à 80 %, Z4 Seuil 80 à 90 %, Z5 VMA 90 à 100 % ; borne = FC de repos + pourcentage × réserve, arrondie à l'unité. Sans FC max ou sans FC de repos : « Renseigne ta FC max et ta FC de repos dans Mon profil. », lien vers la feuille. La FC max et la FC de repos ne sont pas affichées sur la page.
 
 ### 3.6 Lignes d'aide (18)
 
 | Graphique | Aide |
 |---|---|
-| Volume | « Distance courue chaque mois, toutes pratiques. » |
-| D+ | « Dénivelé positif cumulé chaque mois. » |
-| Allure-effort | « Barre plus haute = plus rapide. 100 m de D+ comptent comme 1 km à plat. » + tendance (« Tendance : −1,6 s par km-effort et par mois. ») |
+| Volume | « 70 km sur 12 mois, toutes pratiques. » (« en 2026 », « depuis le début » selon la période), puis « Octobre, plus pâle, est en cours. » |
+| D+ | « 1 600 m sur 12 mois, toutes pratiques. », puis la même fin |
+| Allure-effort | « La courbe monte = tu progresses. 100 m de D+ comptent comme 1 km à plat. » + tendance (« Tendance : −1,6 s par km-effort et par mois. ») |
+| Efficience cardiaque | « La courbe monte = tu progresses : moins de battements de cœur pour 1 km-effort. » |
 | Cadence | « Pas par minute, moyenne du mois. La zone efficiente se situe autour de 170 à 180. » |
-| Efficience cardiaque | « Battements de cœur pour 1 km-effort. La courbe descend = tu progresses. » |
-| Écart de spécificité | « Mètres de D+ par km courus, comparés à ceux de tes Objectifs. » |
+| Vers ton Objectif | « Mètres de D+ par km courus, comparés à ceux de tes Objectifs. » |
 
-### 3.7 Cible de l'écart de spécificité
+### 3.7 Cible de « Vers ton Objectif »
 
 Pour chaque course au rôle Objectif à venir, la cible au mois de la course est son D+ par km (D+ ÷ distance). La cible monte en ligne droite, mois par mois, depuis la valeur réelle du premier mois de la période jusqu'au premier Objectif, puis d'un Objectif au suivant. Pas de cible après le dernier Objectif. Graphique masqué si aucun Objectif n'atteint 10 m/km (profil route).
+
+### 3.8 Phrase du haut de page (59)
+
+Elle ne dépend pas de la période choisie. Le premier cas qui convient :
+
+| Cas | Phrase |
+|---|---|
+| 10 km estimé (§ 3.2), meilleur qu'à la fin du mois précédent | « Tu progresses : 10 km estimé en 00:50:00, 1 min 30 s de mieux qu'au 30 sept. » |
+| … le même, à 0,5 % près | « Tu tiens ton niveau : 10 km estimé en 00:50:00, comme au 30 sept. » |
+| … moins bon | « Ton 10 km estimé recule : 00:51:30, 1 min 30 s de plus qu'au 30 sept. » |
+| Sans comparaison possible : tendance de l'allure-effort sur 12 mois (trois mois au moins) | « Tu progresses : ton allure-effort gagne 4,5 s par mois. », « Tu tiens ton niveau : ton allure-effort est stable. » (moins de 0,5 s), « Ton allure-effort recule de 2,0 s par mois. » |
+| Ni l'un ni l'autre | « Encore trop peu de séances pour dire si tu progresses. » |
 
 ## 4. Ce qui ne s'affiche pas
 
@@ -209,9 +236,9 @@ Ni FC de repos ni FC max (elles servent aux zones et restent dans Mon profil) ; 
 
 ## 5. Analyse de l'IA
 
-- Un seul bloc (3), en haut de la page, **1 500 caractères au plus** : un court paragraphe par graphique qui a quelque chose à dire (progression, recul, point faible), puis deux ou trois pistes d'amélioration. Tutoiement, phrases factuelles, chiffres tirés des données seulement ; ni appareil, ni provenance, ni renforcement ; vocabulaire du glossaire.
+- Un seul bloc (3), dans le premier cadre, **1 500 caractères au plus**. Le **premier paragraphe** dit l'essentiel en deux phrases (220 caractères au plus : le progrès le plus net, puis le point à travailler) ; il est seul affiché tant que le coureur ne touche pas « Lire la suite ». Puis un court paragraphe par indicateur qui a quelque chose à dire, et deux ou trois pistes d'amélioration. Tutoiement, phrases factuelles, chiffres tirés des données seulement ; ni appareil, ni provenance, ni renforcement ; vocabulaire du glossaire.
 - Données envoyées : les valeurs mensuelles de la période, les meilleurs tronçons, les temps estimés (VMA, seuil, distances, évolution), les allures, les zones, les Objectifs à venir (nom, date, distance, D+) et le niveau de Mon profil ; jamais le nom ni l'adresse.
-- Refaite après chaque import, et seulement alors (pas de bouton pour la relancer) ; l'analyse est enregistrée et s'affiche telle quelle à la visite suivante, avec sa date.
+- Refaite après chaque import, et au toucher de **« Mettre à jour »** (61), affiché seulement s'il y a des séances depuis ; jamais toute seule après une synchronisation Strava : le coureur voit qu'elle est dépassée et décide. Trois mises à jour par jour au plus, comptées par la fonction ; au-delà : « Trois mises à jour par jour au plus : reviens demain. » L'analyse est enregistrée et s'affiche telle quelle à la visite suivante, avec sa date.
 - Réservée aux pilotes au début, comme les séances de l'IA (secret `PILOTES`) ; pour les autres, le bloc n'apparaît pas.
 - Première visite avec des séances faites et sans analyse : une première analyse est demandée ; rien ne s'affiche avant la réponse, et une panne reste alors silencieuse.
 - Par sécurité, une phrase qui citerait un appareil, une provenance ou le renforcement est retirée du texte affiché.
@@ -220,7 +247,7 @@ Ni FC de repos ni FC max (elles servent aux zones et restent dans Mon profil) ; 
 
 ## 6. Import de l'export Strava
 
-**Où** : bouton « Importer » de Mes stats, et « Importer un export » au menu « Plus » de la section **Strava** de Mon profil, la date du dernier import dessous ([Connexion Strava](module-strava-specification.md), § 2) ; le bilan s'affiche sous ses boutons. Les deux ouvrent la même feuille. Strava non connecté : sous la barre du haut de Mes stats, « Reçois tes séances d'elles-mêmes : Connecter Strava › », vers cette section.
+**Où** : « Importer un fichier » de Mes stats tant que Strava n'est pas connecté (2), et « Importer un export » au menu « Plus » de la section **Strava** de Mon profil, la date du dernier import dessous ([Connexion Strava](module-strava-specification.md), § 2) ; le bilan s'affiche sous ses boutons. Les deux ouvrent la même feuille. Strava non connecté : en haut de Mes stats, le rappel (66), vers cette section.
 
 ```
 ┌ (15) IMPORTER MES ACTIVITÉS ─────────────────────┐
@@ -348,17 +375,18 @@ Résultats attendus :
 - **Volume** : août 10,0 ; sept. 28,0 ; oct. 32,0 km. **D+** : 100 ; 600 ; 900 m (le vélo n'y est pas).
 - **Allure-effort** : août 5:00 ; sept. 5:00 ; oct. 5:00 /km-effort (la randonnée n'y entre pas).
 - **Cadence** : août 168 ; sept. 166 ; oct. 170. **Efficience cardiaque** : août 750 ; sept. 729 ; oct. 734.
-- **Écart de spécificité** : réel août 10,0 ; sept. 21,4 ; oct. 28,1 m/km ; cible sept. 15,0 ; oct. 20,0 ; nov. 25,0 … avril 2027 50,0 ; étiquette « · 50 m/km » ; sans cet Objectif, graphique masqué.
-- **Bilan de la période** : 70 km ; 1 600 m ; +2 pas/min.
+- **Vers ton Objectif** : réel août 10,0 ; sept. 21,4 ; oct. 28,1 m/km ; cible sept. 15,0 ; oct. 20,0 ; nov. 25,0 … avril 2027 50,0 ; étiquette « · 50 m/km » ; sans cet Objectif, graphique masqué.
+- **Page** : quatre cadres dans l'ordre (59, 19, 62, 63) ; Volume seul déplié ; résumés « 900 m en octobre, mois en cours », « 5:00 /km-effort · stable », « 734 battements · −16 depuis août », « 170 pas/min · +2 depuis août », « 28 m de D+ par km · il en faut 50 », « VMA 15,0 km/h, de Mon profil · Z2 132 à 146 bpm » ; totaux dans l'aide : 70 km et 1 600 m sur 12 mois ; barre d'octobre plus pâle ; axes de l'allure-effort et de l'efficience retournés ; une ligne dépliée montre son graphique et cache son résumé ; un seul mois de données : pas de petite courbe.
+- **Phrase du haut** : « Tu progresses : 10 km estimé en 00:50:00, 5 min de mieux qu'au 30 sept. » ; chaque cas du § 3.8 ; une seule séance : « Encore trop peu de séances… ».
 - **Efforts retenus** (feuille du calcul, 4) : 1 km 00:05:00 (15 oct.), 00:05:30 (15 août), 00:06:30 (12 sept., « trail, non compté ») ; 5 km 00:25:00, 00:27:30, 00:32:30 (trail) ; 10 km 00:50:00 (en Accent), 00:55:00, 01:05:00 (trail) ; 15 km 01:37:30 et 20 km 02:10:00 (trail) ; Semi-marathon 01:56:05, Semi de San Sebastián ; le tapis n'y est pas. Graphique : 7 efforts (sans le trail), 6 repères, la courbe ; « Meilleurs tronçons » n'est plus sur la page.
 - **Temps estimés** (19), exposant 1,06 (une seule course au Palmarès) ; référence : le 10 km du 15 oct. (00:50:00), le Semi valant 00:52:37 et le 10 km du 15 août 00:55:00 : VMA 13,5 km/h (4:26 /km), Seuil 11,9 km/h (5:03 /km), 5 km 00:23:59 (4:48 /km), 10 km 00:50:00 (5:00 /km), semi 01:50:19 (5:14 /km), marathon 03:50:01 (5:27 /km). Aide : « D'après ton 10 km du 15 oct. 2026 (00:50:00), le meilleur de tes 6 derniers mois. Évolution depuis le 30 sept. »
 - **Évolution** (calcul au 30 sept., référence : le 10 km du 15 août) : VMA +1,2 km/h, Seuil +1,0 km/h, 5 km −2:24, 10 km −5:00, semi −11:02, marathon −23:00.
 - **Texte du calcul** : « Quand la distance double, tu perds 4,2 % de vitesse (valeur moyenne : … ». Avec en plus un 10 km fictif au Palmarès en 00:50:00 le 20 sept. 2026 : exposant tiré des courses 1,13, ramené à 1,12 ; « tu perds 8,7 % de vitesse (d'après tes courses). » ; 5 km 00:23:00, semi 01:55:22, marathon 04:10:46, VMA 15,1 km/h, Seuil 11,8 km/h.
 - **Effort écarté** : un tronçon fictif de 1 km en 2:30 ajouté à la séance du 15 oct. (équivalent 00:28:42, bien plus rapide que le Semi) : écarté, croix sur le graphique, « écarté » dans la liste ; les temps estimés ne changent pas.
 - **Repli sur Mon profil** : sans A1, A6 ni le Semi, d'après la VMA de 15 km/h : VMA 15,0 km/h, Seuil 13,2 km/h, 5 km 00:21:30, 10 km 00:44:49, semi 01:38:54, marathon 03:26:12 ; aide « D'après ta VMA de Mon profil (15,0 km/h). » ; ni évolution ni « Voir le calcul ». Sans VMA non plus : « Renseigne ta VMA dans Mon profil. ».
-- **Période** : passer de 12 mois à « Depuis le début » ne change pas le bloc 19.
-- **Allures** : 1 plus lente que 5:20 ; 2 de 5:20 à 4:42 ; 3 de 4:42 à 4:21 ; 4 de 4:13 à 3:49 ; 5 plus rapide que 3:49.
+- **Période** : passer de 12 mois à « Depuis le début » ne change ni la phrase ni le bloc 19, et garde les lignes dépliées.
+- **Allures** : Endurance plus lente que 5:20 ; Marathon de 5:20 à 4:42 ; Seuil de 4:42 à 4:21 ; VMA de 4:13 à 3:49 ; Sprint plus rapide que 3:49 ; dessous, « D'après Mon profil : VMA 15,0 km/h. Tes efforts récents donnent 13,5 km/h. »
 - **Zones** : Z1 119–132, Z2 132–146, Z3 146–159, Z4 159–173, Z5 173–186 bpm ; sans FC de repos : le message et le lien vers Mon profil.
-- **Analyse** (réponse simulée) : au plus 1 500 caractères ; un texte de 1 600 est coupé à la dernière phrase entière ; aucun des mots « Huawei », « Garmin », « Strava », « montre », « renforcement » dans le texte affiché ; bloc sans bouton ; panne après un import : « Analyse impossible pour l'instant. », l'analyse précédente reste ; utilisateur non pilote : pas de bloc.
+- **Analyse** (réponse simulée) : au plus 1 500 caractères ; un texte de 1 600 est coupé à la dernière phrase entière ; aucun des mots « Huawei », « Garmin », « Strava », « montre », « renforcement » dans le texte affiché ; analyse du 16 octobre en trois paragraphes : le premier seul, « Lire la suite », « 2 séances depuis Mettre à jour » (une courue après, une reçue de Strava après) ; plafond du jour dit, l'analyse reste ; nouvelle analyse : repliée, plus de « Mettre à jour » ; panne après un import : « Analyse impossible pour l'instant. », l'analyse précédente reste ; utilisateur non pilote : pas de bloc.
 - **Période** : « Année » donne les mêmes mois (tous en 2026) ; « Depuis le début » commence en août.
-- **Divers** : page absente du menu par défaut, présente une fois cochée ; site partagé : « Les stats ne sont pas partagées. » ; page vide : le message et le bouton « Importer » ; téléphone sans débordement, tuiles (20) sur deux colonnes ; contrôle « vocabulaire » sans écart.
+- **Divers** : page absente du menu par défaut, présente une fois cochée ; site partagé : « Les stats ne sont pas partagées. » ; page vide : le message, « Connecter Strava » en principal, « Importer un fichier » en second ; Strava connecté : plus d'« Importer » ; téléphone sans débordement à 320, 360 et 390 px, tout déplié, tuiles (20) sur trois colonnes ; contrôle « vocabulaire » sans écart.

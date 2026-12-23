@@ -43,11 +43,11 @@ module.exports = {
       return db;
     };
     const importer = async (p, buffer, nom) => {
-      await p.click('.st-haut [data-importer]');
+      await p.click('.st-rappel [data-importer]');
       await p.waitForSelector('.st-import');
       await p.setInputFiles('.st-import input[type=file]', { name: nom || 'export.zip', mimeType: 'application/zip', buffer });
       await p.waitForFunction(() => { const b = document.querySelector('.st-bilan'), m = document.querySelector('.st-import .st-msg'); return (b && /activit/.test(b.textContent)) || (m && m.textContent); });
-      return p.evaluate(() => [document.querySelector('.st-bilan').textContent, document.querySelector('.st-import .st-msg').textContent, document.querySelector('[data-importer]:not(.st-haut *)').disabled]);
+      return p.evaluate(() => [document.querySelector('.st-bilan').textContent, document.querySelector('.st-import .st-msg').textContent, document.querySelector('.st-import [data-importer]').disabled]);
     };
     const resultat = p => p.evaluate(() => { const r = document.getElementById('stats').__resultat; return JSON.parse(JSON.stringify(Object.assign({}, r, { tendance: null }))); });
     const parMois = (r, k) => r.mois.filter(m => m[k] != null).map(m => [m.mois, m[k]]);
@@ -82,12 +82,24 @@ module.exports = {
     const texte = s => o.p.$$eval(s + ' tbody tr', l => l.map(x => [...x.children].map(c => c.textContent.trim()).join(' | ')));
     const tuiles = () => o.p.$$eval('.st-estimes .st-tuile', l => l.map(x => [...x.children].map(c => c.textContent.trim()).join(' | ')));
     // Temps estimés (§ 3.2) : référence = le 10 km du 15 oct. ; évolution depuis le 30 sept. (référence : le 10 km du 15 août).
-    pb.push(egal('Temps estimés · au 20 oct. 2026', (await o.p.textContent('.st-estimes .st-titre')).trim(), 'temps estimés : titre et date'));
+    pb.push(egal('Temps estimés', (await o.p.textContent('.st-estimes .st-titre')).trim(), 'temps estimés : titre'));
     pb.push(egal(['VMA | 13,5 km/h | 4:26 /km | +1,2 km/h', 'Seuil | 11,9 km/h | 5:03 /km | +1,0 km/h', '5 km | 00:23:59 | 4:48 /km | −2:24', '10 km | 00:50:00 | 5:00 /km | −5:00',
       'Semi | 01:50:19 | 5:14 /km | −11:02', 'Marathon | 03:50:01 | 5:27 /km | −23:00'], await tuiles(), 'temps estimés : six tuiles et évolution'));
     pb.push(egal('D\'après ton 10 km du 15 oct. 2026 (00:50:00), le meilleur de tes 6 derniers mois. Évolution depuis le 30 sept.', await o.p.textContent('.st-estimes .st-aide'), 'temps estimés : aide'));
     pb.push(egal([1, 0, 0], [await o.p.locator('.st-estimes [data-calcul]').count(), await o.p.locator('.st-meilleurs').count(), await o.p.locator('.st-estimes table').count()], 'temps estimés : « Voir le calcul », plus de tableau des meilleurs tronçons sur la page'));
-    pb.push(egal(['st-estimes', 'st-allures', 'st-zones', 'st-progression'], await o.p.$$eval('#stats .st-carte', l => l.map(x => [...x.classList].find(c => c.startsWith('st-') && c !== 'st-carte'))), 'ordre : temps estimés, allures, zones, bilan'));
+    // Page en quatre cadres (§ 2) : la phrase (59), temps estimés, mois par mois (62), repères (63) ; Volume seul déplié à l'arrivée.
+    pb.push(egal(['st-etat', 'st-estimes', 'st-mois', 'st-rep'], await o.p.$$eval('#stats .card', l => l.map(x => [...x.classList].find(c => c.startsWith('st-') && c !== 'st-carte'))), 'quatre cadres, dans l\'ordre'));
+    pb.push(egal('Tu progresses : 10 km estimé en 00:50:00, 5 min de mieux qu\'au 30 sept.', await o.p.textContent('.st-phrase'), 'phrase du haut de page'));
+    const lignes = p => p.$$eval('.st-ligne', l => l.map(d => [d.querySelector('.st-ligne-t').firstChild.textContent, d.querySelector('.st-resume').textContent, d.open, !!d.querySelector('summary .st-mini')]));
+    pb.push(egal([['Volume', '32 km en octobre, mois en cours', true, true], ['D+', '900 m en octobre, mois en cours', false, true], ['Allure-effort', '5:00 /km-effort · stable', false, true],
+      ['Efficience cardiaque', '734 battements · −16 depuis août', false, true], ['Cadence', '170 pas/min · +2 depuis août', false, true], ['Vers ton Objectif', '28 m de D+ par km · il en faut 50', false, true],
+      ['Repères d\'entraînement', 'VMA 15,0 km/h, de Mon profil · Z2 132 à 146 bpm', false, false]], await lignes(o.p), 'mois par mois et repères : titre, résumé, une seule ligne dépliée, petite courbe'));
+    pb.push(egal(['70 km sur 12 mois, toutes pratiques. Octobre, plus pâle, est en cours.', 1], [await o.p.textContent('[data-g="volume"] .st-aide'), await o.p.locator('[data-g="volume"] .mg-barre.is-partiel').count()], 'volume : total de la période sous le graphique, mois en cours plus pâle'));
+    pb.push(egal('1 600 m sur 12 mois, toutes pratiques. Octobre, plus pâle, est en cours.', await o.p.textContent('[data-g="dplus"] .st-aide'), 'D+ : total de la période'));
+    // Déplier : le résumé et la petite courbe s'effacent, le graphique se montre ; l'état tient quand la période change.
+    await o.p.click('[data-ligne="reperes"] > summary'); await o.p.click('[data-ligne="volume"] > summary'); await o.p.click('[data-ligne="efficience"] > summary');
+    await o.p.clock.runFor(600); await o.p.waitForFunction(() => !document.querySelector('[data-ligne="volume"]').open);
+    pb.push(egal([true, false, true, true], [await o.p.isVisible('[data-g="efficience"] .mg-plot'), await o.p.isVisible('[data-ligne="efficience"] .st-resume'), await o.p.isVisible('[data-ligne="volume"] .st-resume'), await o.p.isVisible('.st-zones table')], 'lignes : dépliée, le graphique ; repliée, le résumé'));
     // Feuille du calcul : graphique, texte, efforts retenus.
     await o.p.click('[data-calcul]');
     await o.p.waitForSelector('.st-calcul');
@@ -105,10 +117,12 @@ module.exports = {
       await o.p.locator('.st-calcul .mg-pt.is-croix').count(), await o.p.locator('.st-calcul polyline.mg-ligne').count()], 'graphique vitesse-durée : 7 efforts (sans le trail), 6 repères, la courbe'));
     await o.p.click('.st-calcul [data-fermer]');
     pb.push(egal(0, await o.p.locator('.st-calcul').count(), 'feuille du calcul fermée'));
-    pb.push(egal(['1 | Endurance | plus lente que 5:20 /km', '2 | Marathon | 5:20 à 4:42 /km', '3 | Seuil | 4:42 à 4:21 /km', '4 | VMA | 4:13 à 3:49 /km', '5 | Sprint | plus rapide que 3:49 /km'], await texte('.st-allures'), 'allures d\'entraînement'));
-    pb.push(egal(['Z1 | Récupération | 119 – 132 bpm', 'Z2 | Endurance fondamentale | 132 – 146 bpm', 'Z3 | Tempo | 146 – 159 bpm', 'Z4 | Seuil | 159 – 173 bpm', 'Z5 | VMA | 173 – 186 bpm'], await texte('.st-zones'), 'zones cardiaques'));
-    pb.push(egal(['70 km', '1 600 m', '+2 pas/min'], await o.p.$$eval('.st-progression .st-grand', l => l.map(x => x.textContent)), 'tuiles de progression'));
-    pb.push(egal(6, await o.p.locator('.st-g .mg-titre').count(), 'six graphiques, écart de spécificité compris'));
+    pb.push(egal(['Endurance | plus lente que 5:20 /km', 'Marathon | 5:20 à 4:42 /km', 'Seuil | 4:42 à 4:21 /km', 'VMA | 4:13 à 3:49 /km', 'Sprint | plus rapide que 3:49 /km'], await texte('.st-allures'), 'allures d\'entraînement'));
+    pb.push(egal('D\'après Mon profil : VMA 15,0 km/h. Tes efforts récents donnent 13,5 km/h.', await o.p.textContent('.st-allures .st-aide'), 'allures : d\'où vient la VMA, et celle des efforts récents'));
+    pb.push(egal(['Z1 · Récupération | 119 – 132 bpm', 'Z2 · Endurance fondamentale | 132 – 146 bpm', 'Z3 · Endurance active | 146 – 159 bpm', 'Z4 · Seuil | 159 – 173 bpm', 'Z5 · VMA | 173 – 186 bpm'], await texte('.st-zones'), 'zones cardiaques'));
+    pb.push(egal([6, 0], [await o.p.locator('.st-g .mg-plot').count(), await o.p.locator('.st-g .mg-titre').count()], 'six graphiques, « Vers ton Objectif » compris, sans second titre'));
+    // Même sens de lecture : l'axe de l'allure-effort et de l'efficience est retourné, en haut le meilleur.
+    pb.push(egal([true, true], await o.p.evaluate(() => ['allure', 'efficience'].map(k => { const g = [...document.querySelectorAll('[data-g="' + k + '"] .mg-gy')].map(x => [parseFloat(x.style.top), Number(x.textContent.replace(/\D/g, ''))]).sort((a, b) => a[0] - b[0]); return g[0][1] < g[g.length - 1][1]; })), 'allure-effort et efficience : la courbe monte quand on progresse'));
     pb.push(egal(true, (await o.p.textContent('[data-g="specificite"]')).includes('Trail d\'essai · 50 m/km'), 'écart de spécificité : étiquette de l\'Objectif'));
     pb.push(egal(0, await o.p.locator('.st-analyse').count(), 'compte non pilote : pas de bloc d\'analyse, même après un import'));
     // Second import du même fichier : rien de nouveau, rien d'écrit ; un fichier texte refusé.
@@ -123,6 +137,8 @@ module.exports = {
     await o.p.click('[data-periode-menu]'); await o.p.click('[data-periode=\"tout\"]');
     r = await resultat(o.p);
     pb.push(egal(['2026-08', 3], [r.debut, r.mois.length], 'période « Depuis le début » : d\'août à octobre'));
+    pb.push(egal([['efficience', 'reperes'], '70 km depuis le début, toutes pratiques. Octobre, plus pâle, est en cours.', 'Tu progresses : 10 km estimé en 00:50:00, 5 min de mieux qu\'au 30 sept.'],
+      [await o.p.$$eval('.st-ligne[open]', l => l.map(d => d.dataset.ligne)), await o.p.textContent('[data-g="volume"] .st-aide'), await o.p.textContent('.st-phrase')], 'changer de période : lignes dépliées gardées, total de la période, phrase inchangée'));
     await o.p.click('[data-periode-menu]'); await o.p.click('[data-periode=\"annee\"]');
     r = await resultat(o.p);
     pb.push(egal(['2026-01', [['2026-08', 10], ['2026-09', 28], ['2026-10', 32]]], [r.debut, parMois(r, 'volume')], 'période « Année »'));
@@ -225,8 +241,23 @@ module.exports = {
       await o.ctx.close();
       db = jeu(base);
       o = await ouvrir(nav, 'stats.html', 390, db, {}, PARIS);
-      pb.push(egal(2, await o.p.$eval('.st-tuiles-est', x => getComputedStyle(x).gridTemplateColumns.split(' ').length), 'téléphone : tuiles des temps estimés sur deux colonnes'));
-      pb.push(egal(true, await o.p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'téléphone : pas de débordement'));
+      pb.push(egal(3, await o.p.$eval('.st-tuiles', x => getComputedStyle(x).gridTemplateColumns.split(' ').length), 'téléphone : tuiles des temps estimés sur trois colonnes'));
+      await o.ctx.close();
+      // Téléphones étroits compris, tout déplié : ni débordement, ni chiffre d'une tuile sur la voisine.
+      for (const w of [320, 360, 390]) {
+        o = await ouvrir(nav, 'stats.html', w, db, {}, PARIS);
+        await o.p.evaluate(() => document.querySelectorAll('.st-ligne').forEach(d => { d.open = true; }));
+        await o.p.waitForTimeout(100);
+        pb.push(egal([true, []], await o.p.evaluate(() => [document.documentElement.scrollWidth <= window.innerWidth, [...document.querySelectorAll('.st-grand')].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.textContent)]), w + ' px : pas de débordement, tuiles entières'));
+        await o.ctx.close();
+      }
+      // Phrase du haut (§ 3.8) : chaque cas, et une date de comparaison qui finit ou non par un point.
+      o = await ouvrir(nav, 'stats.html', 1200, db, {}, PARIS);
+      const ph = await o.p.evaluate(() => { const dix = (valeur, avant, ecart, depuis) => ({ estimes: { source: 'efforts', depuis, tuiles: [{ cle: '10km', valeur, avant, ecart }] } }), t = pente => ({ estimes: null, tendance: pente == null ? null : { pente } });
+        return [dix(3000, 3041, '−0:41', '2026-09-30'), dix(3000, 3090, '−1:30', '2026-08-31'), dix(3000, 3005, 'Stable', '2026-08-31'), dix(3090, 3000, '+1:30', '2026-09-30'), t(-4.5), t(0.2), t(2), t(null)].map(window.mrtStats.phrase); });
+      pb.push(egal(['Tu progresses : 10 km estimé en 00:50:00, 41 s de mieux qu\'au 30 sept.', 'Tu progresses : 10 km estimé en 00:50:00, 1 min 30 s de mieux qu\'au 31 août.', 'Tu tiens ton niveau : 10 km estimé en 00:50:00, comme au 31 août.',
+        'Ton 10 km estimé recule : 00:51:30, 1 min 30 s de plus qu\'au 30 sept.', 'Tu progresses : ton allure-effort gagne 4,5 s par mois.', 'Tu tiens ton niveau : ton allure-effort est stable.', 'Ton allure-effort recule de 2,0 s par mois.',
+        'Encore trop peu de séances pour dire si tu progresses.'], ph, 'phrase du haut : chaque cas'));
       await o.ctx.close();
     }
 
@@ -237,11 +268,14 @@ module.exports = {
       await o.p.$$eval('.st-estimes .st-tuile', l => l.map(x => [...x.children].map(c => c.textContent.trim()).join(' | '))), 'temps estimés d\'après la VMA de Mon profil, sans évolution'));
     pb.push(egal(['D\'après ta VMA de Mon profil (15,0 km/h).', 0, 'Renseigne ta FC max et ta FC de repos dans Mon profil', 0],
       [await o.p.textContent('.st-estimes .st-aide'), await o.p.locator('[data-calcul]').count(), (await o.p.textContent('.st-zones .st-vide')).trim(), await o.p.locator('[data-g="specificite"]').count()], 'sans FC de repos ni Objectif ; pas de « Voir le calcul »'));
+    pb.push(egal(['Encore trop peu de séances pour dire si tu progresses.', 'VMA 15,0 km/h, de Mon profil'], [await o.p.textContent('.st-phrase'), await o.p.textContent('[data-ligne="reperes"] .st-resume')], 'une seule séance : la phrase ne conclut pas ; repères sans les zones'));
+    pb.push(egal(['volume', 'dplus'], await o.p.$$eval('.st-ligne', l => l.filter(d => d.querySelector('.st-mini')).map(d => d.dataset.ligne)), 'un seul mois : pas de petite courbe, les barres seulement'));
+    await o.p.click('[data-ligne="reperes"] > summary'); await o.p.clock.runFor(400);
     await o.p.click('.st-zones [data-profil]');
     pb.push(egal(1, await o.p.locator('.ps-profil').count(), 'lien vers la feuille Mon profil'));
     await o.ctx.close();
 
-    // Analyse de l'IA (réponses simulées) : bornée, nettoyée ; pas de bouton « Actualiser » ; panne après un import ; compte non pilote.
+    // Analyse de l'IA (réponses simulées) : bornée, nettoyée ; premier paragraphe puis « Lire la suite » ; « Mettre à jour » ; panne après un import ; compte non pilote.
     const long = 'Ton volume monte bien depuis août. '.repeat(40) + 'Ta montre Garmin le confirme. Fin.';
     db = jeu(d => { d.relais = c => ({ status: 200, body: { texte: long, cree: '2026-10-20T08:00:00Z' } }); });
     o = await ouvrir(nav, 'stats.html', 1200, db, {}, PARIS);
@@ -251,7 +285,7 @@ module.exports = {
     await o.ctx.close();
     db = jeu(d => { d.analyses_stats = [{ id: 'a1', utilisateur: U, cree: '2026-10-19T07:00:00Z', motif: 'import', texte: 'Analyse précédente.' }]; d.relais = () => ({ status: 502, body: { code: 'ia' }, attente: 800 }); });
     o = await ouvrir(nav, 'stats.html', 1200, db, {}, PARIS);
-    pb.push(egal([0, 'Analyse précédente.'], [await o.p.locator('.st-analyse button').count(), (await o.p.textContent('.st-texte')).trim()], 'bloc d\'analyse : le texte et sa date, sans bouton'));
+    pb.push(egal([0, 'Analyse précédente.', 'Analyseau 19 oct. 2026'], [await o.p.locator('.st-analyse button').count(), (await o.p.textContent('.st-texte')).trim(), await o.p.textContent('.st-analyse .st-titre')], 'analyse à jour, d\'un seul paragraphe : le texte et sa date, sans bouton'));
     await importer(o.p, ZIP);
     await o.p.click('.st-import [data-importer]');
     await o.p.waitForSelector('.st-analyse .mrt-patience-bloc');
@@ -260,11 +294,31 @@ module.exports = {
     pb.push(egal(['Analyse impossible pour l\'instant.', 'Analyse précédente.'], [(await o.p.textContent('.st-analyse .st-msg')).trim(), (await o.p.textContent('.st-texte')).trim()], 'panne de l\'IA : l\'analyse précédente reste'));
     await o.ctx.close();
 
+    // « Lire la suite » et « Mettre à jour » (60, 61) : 2 séances depuis (une courue après, une reçue de Strava après) ; plafond du jour ; puis la nouvelle analyse.
+    db = jeu(d => { d.analyses_stats = [{ id: 'a1', utilisateur: U, cree: '2026-10-16T07:00:00Z', motif: 'premiere', texte: 'L\'essentiel.\n\nLe volume.\n\nLes pistes.' }];
+      ['2026-10-08', '2026-10-09'].forEach((date, i) => { d.seances.push({ id: 's-r' + i, utilisateur: U, date, type: 'run', libelle: 'Endurance', faite: true, distance_km: 8, duree_s: 2700, distance_reelle_km: 8, duree_reelle_s: 2700, origine: 'import' });
+        d.activites.push({ id: 'a-r' + i, utilisateur: U, strava_id: 'r' + i, seance: 's-r' + i, date, pratique: 'course', provenance: 'connexion', importe_le: i ? '2026-10-17T07:00:00Z' : '2026-10-09T07:00:00Z' }); });
+      d.appels = []; d.relais = c => { d.appels.push(c); return d.appels.length === 1 ? { status: 429, body: { code: 'plafond' } } : { status: 200, body: { texte: 'Du neuf.\n\nLa suite.', cree: '2026-10-20T08:00:00Z' } }; }; });
+    o = await ouvrir(nav, 'stats.html', 390, db, {}, PARIS);
+    const etatAnalyse = () => o.p.evaluate(() => { const q = s => document.querySelector(s), vu = s => !!q(s) && q(s).getBoundingClientRect().height > 0;
+      return [q('.st-texte > p').textContent, vu('.st-suite'), q('[data-suite]').textContent, q('[data-suite]').getAttribute('aria-expanded'), q('.st-depuis') ? q('.st-depuis').textContent : null]; });
+    pb.push(egal(['L\'essentiel.', false, 'Lire la suite', 'false', '2 séances depuis Mettre à jour'], await etatAnalyse(), 'analyse : le premier paragraphe seul, les séances courues ou reçues depuis'));
+    await o.p.click('[data-suite]');
+    await o.p.waitForFunction(() => { const s = document.querySelector('.st-suite'); return !s.hidden && !s.getAnimations().length; }); // déroulé fini : il suit l'heure réelle, pas l'horloge figée
+    pb.push(egal(['L\'essentiel.', true, 'Réduire', 'true', '2 séances depuis Mettre à jour'], await etatAnalyse(), '« Lire la suite » : tout le texte'));
+    await o.p.click('[data-maj]'); await o.p.waitForSelector('.st-analyse .st-msg');
+    pb.push(egal(['Trois mises à jour par jour au plus : reviens demain.', true], [(await o.p.textContent('.st-analyse .st-msg')).trim(), (await o.p.textContent('.st-texte')).startsWith('L\'essentiel.')], '« Mettre à jour », plafond du jour : dit, l\'analyse reste'));
+    await o.p.click('[data-maj]'); await o.p.waitForFunction(() => /Du neuf/.test((document.querySelector('.st-texte') || {}).textContent || ''));
+    pb.push(egal(['Du neuf.', false, 'Lire la suite', 'false', null, 'Analyseau 20 oct. 2026'], (await etatAnalyse()).concat(await o.p.textContent('.st-analyse .st-titre')), '« Mettre à jour » : nouvelle analyse, repliée, plus rien à mettre à jour'));
+    pb.push(egal(['actualiser', 'actualiser'], db.appels.map(c => c.motif), '« Mettre à jour » : le motif envoyé à la fonction'));
+    pb.push(egal([], o.erreurs, 'analyse : erreurs JavaScript'));
+    await o.ctx.close();
+
     // Page vide ; menu par défaut sans Mes stats ; site partagé ; Mon profil, section Connexions.
     db = jeu(d => { d.seances = []; });
     o = await ouvrir(nav, 'stats.html', 390, db, {}, PARIS);
-    pb.push(egal(['Aucune séance faite pour l\'instant. Importe ton historique Strava ou note tes séances dans Mon calendrier.', 1],
-      [(await o.p.textContent('main .st-vide')).trim(), await o.p.locator('[data-importer]').count()], 'page vide : le message et un seul « Importer »'));
+    pb.push(egal(['Aucune séance faite pour l\'instant. Connecte Strava pour recevoir tes séances, ou note-les dans Mon calendrier.', [['Connecter Strava', true], ['Importer un fichier', false]], 0],
+      [(await o.p.textContent('main .st-vide')).trim(), await o.p.$$eval('main .st-boutons-vide .mrt-btn', l => l.map(b => [b.textContent, b.classList.contains('is-principal')])), await o.p.locator('.st-rappel').count()], 'page vide : « Connecter Strava » d\'abord, « Importer un fichier » en second (C39)'));
     pb.push(egal(false, await o.p.evaluate(() => document.documentElement.scrollWidth > innerWidth), 'téléphone : pas de débordement'));
     await o.ctx.close();
     db = jeu(d => { d.preferences[0].modules = null; });
@@ -280,8 +334,8 @@ module.exports = {
     // Mes stats, Strava non connecté : le rappel « Connecter Strava › » vers la section Strava de Mon profil.
     db = jeu();
     o = await ouvrir(nav, 'stats.html', 390, db, {}, PARIS);
-    await o.p.waitForSelector('.st-haut');
-    pb.push(egal(['Reçois tes séances d\'elles-mêmes : Connecter Strava', 'profil.html#connexions'], [(await o.p.textContent('.st-rappel')).replace(/\s+/g, ' ').trim(), await o.p.getAttribute('.st-rappel a', 'href')],
+    await o.p.waitForSelector('.st-rappel');
+    pb.push(egal(['Reçois tes séances d\'elles-mêmes : Connecter Strava ou Importer un fichier', 'profil.html#connexions'], [(await o.p.textContent('.st-rappel')).replace(/\s+/g, ' ').trim(), await o.p.getAttribute('.st-rappel a', 'href')],
       'Mes stats, Strava non connecté : le rappel vers Mon profil'));
     await o.ctx.close();
     db = jeu();

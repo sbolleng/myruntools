@@ -2,7 +2,7 @@
 //
 // docs/module-stats-specification.md, § 5. Le site envoie les chiffres de la page (valeurs mensuelles, meilleurs temps, temps
 // estimés, allures, zones, Objectifs sans leur nom, niveau) ; la fonction vérifie l'utilisateur connecté, la liste des pilotes
-// et, pour le motif « actualiser » (plus envoyé par le site depuis la version 0.4), trois fois par jour au plus ; demande l'analyse à Claude, la range dans « analyses_stats » et la rend.
+// et, pour le motif « actualiser » (« Mettre à jour »), trois fois par jour au plus ; demande l'analyse à Claude, la range dans « analyses_stats » et la rend.
 //   POST { motif: 'import' | 'actualiser' | 'premiere', periode: '12mois' | 'annee' | 'tout', contexte: {…} }
 //     → 200 { texte: '1 500 caractères au plus', cree }
 //     → 401 (pas connecté), 403 { code: 'reserve' } (pas pilote, IA fermée), 429 { code: 'plafond' }, 502 { code: 'ia' | 'refus' }
@@ -48,12 +48,12 @@ const borner = t => {
 };
 const SCHEMA = {
   type: 'object', additionalProperties: false, required: ['analyse'],
-  properties: { analyse: { type: 'string', description: 'L\'analyse en français, 1 500 caractères au plus, paragraphes séparés par une ligne vide, sans titre ni liste à puces' } }
+  properties: { analyse: { type: 'string', description: 'L\'analyse en français, 1 500 caractères au plus, le premier paragraphe résume l\'essentiel en deux phrases ; paragraphes séparés par une ligne vide, sans titre ni liste à puces' } }
 };
 const CONSIGNES = `Tu es un entraîneur de course à pied et de trail. Tu commentes la progression d'un coureur à partir des chiffres de sa page de statistiques, en français, en le tutoyant.
 Le contexte (JSON) donne, mois par mois : le volume (km), le D+ (m), l'allure-effort (secondes par km-effort ; 100 m de D+ comptent comme 1 km à plat ; plus bas = plus rapide), la cadence (pas par minute), l'efficience cardiaque (battements par km-effort ; plus bas = mieux), le D+ par km ; puis la tendance de l'allure-effort, les meilleurs temps, les temps estimés, les allures d'entraînement, les zones cardiaques, la progression sur la période, les Objectifs à venir (date, D+ par km) avec la cible de D+ par km, et le niveau du coureur.
 Consignes :
-- Un seul texte de ${MAX} caractères au plus (espaces compris) : un court paragraphe par graphique qui a quelque chose à dire (volume, D+, allure-effort, cadence, efficience cardiaque, écart de spécificité, temps), dans cet ordre, en sautant ceux qui n'apprennent rien ; puis deux ou trois pistes d'amélioration concrètes. Paragraphes séparés par une ligne vide, sans titre ni liste à puces.
+- Un seul texte de ${MAX} caractères au plus (espaces compris). Premier paragraphe : l'essentiel en deux phrases et 220 caractères au plus, le progrès le plus net puis le point à travailler ; la page n'affiche que lui tant que le coureur ne demande pas la suite, il doit donc se suffire. Ensuite, un court paragraphe par indicateur qui a quelque chose à dire (volume, D+, allure-effort, efficience cardiaque, cadence, D+ par km face à la cible, temps), dans cet ordre, en sautant ceux qui n'apprennent rien et sans répéter le premier paragraphe ; puis deux ou trois pistes d'amélioration concrètes. Paragraphes séparés par une ligne vide, sans titre ni liste à puces.
 - Appuie-toi seulement sur les chiffres du contexte ; n'invente aucun chiffre ni aucun fait. Un mois en cours est incomplet : dis-le s'il en tire une conclusion.
 - Ne cite jamais d'appareil, de montre, d'application ni de site, ni d'où viennent les chiffres. Ne parle pas de renforcement musculaire.
 - Mots à employer : « séance » (jamais « sortie », sauf « sortie longue »), « allure-effort », « km-effort », « Objectif ».

@@ -476,7 +476,7 @@ module.exports = {
       ['course.html?id=' + id(3), p => p.click('[data-ob="modifier"]'), 'fiche, modification'], ['calendrier.html'], ['calendrier.html#mois'], ['calendrier.html#annee'],
       ['calendrier.html', p => p.click('[data-edit="se-b"]'), 'séance'], ['objectif.html?vue=toutes'], ['palmares.html'], ['profil.html#reglages'], ['preparation.html'],
       ['preparation.html', p => reglage(p, '[data-preparer]'), 'phases'], ['profil.html'], ['nutrition.html'], ['guide.html'],
-      ['stats.html', null, 'vide'], ['stats.html', null, 'avec séances', statsPleine], ['stats.html', p => p.click('.st-haut [data-importer]'), 'import', statsPleine]];
+      ['stats.html', null, 'vide'], ['stats.html', null, 'avec séances', statsPleine], ['stats.html', p => p.click('.st-rappel [data-importer]'), 'import', statsPleine]];
     for (const [page, action, quoi, prep] of ECRANS) for (const w of [1200, 390]) {
       const o = await ouvrir(nav, page, w, prep ? prep(avec(db)) : avec(db), {}, Object.assign({}, PARIS, { mobile: w < 500 }));
       if (/^course\.html/.test(page)) await o.p.waitForSelector('.mc-panneau .pc-titre');

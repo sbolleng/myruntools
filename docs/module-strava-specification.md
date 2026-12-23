@@ -1,6 +1,6 @@
 # Connexion Strava · spécification fonctionnelle
 
-Version 0.12 · 22 décembre 2026 · [Retour au sommaire](README.md) · Attente commune (trois traits) à droite de « Synchroniser ».
+Version 0.13 · 23 décembre 2026 · [Retour au sommaire](README.md) · Mes stats : dernière synchronisation en bas de page, plus d'« Importer » une fois Strava connecté (§ 2).
 
 ## 1. Rôle
 
@@ -39,7 +39,7 @@ Section **Strava**, la première de Mon profil (le plus visible : c'est le régl
 | 7 | Mention | « Powered by Strava » (image officielle, 20 px de haut), une fois connecté, dans la section |
 
 **Rappels ailleurs**, tant que Strava n'est pas connecté (ou que la connexion a expiré), vers cette section ; le bouton officiel reste ici seulement :
-- Mes stats : sous la barre du haut, « Reçois tes séances d'elles-mêmes : Connecter Strava › » (« Reconnecter » si la connexion a expiré) ; une fois connecté, à la place, une ligne discrète : « Synchronisé avec Strava le 9 déc. à 18 h 42 ». Mes stats garde son bouton « Importer ».
+- Mes stats : en haut de page, « Reçois tes séances d'elles-mêmes : Connecter Strava › ou Importer un fichier » (« Reconnecter » si la connexion a expiré) ; page vide : « Connecter Strava » en bouton principal. Une fois connecté, plus rien en haut ; en bas de page, une ligne discrète : « Synchronisé avec Strava le 9 déc. à 18 h 42 ».
 - En un coup d'œil, Premiers pas d'un compte neuf : troisième étape, facultative, « Strava » (« Facultatif : tes séances arrivent d'elles-mêmes. », lien « Connecter Strava › ») ; cochée « Fait » une fois connecté ; elle ne retient pas le bloc ([spécification générale](specification-generale.md), § 5 bis).
 
 ## 3. Connexion

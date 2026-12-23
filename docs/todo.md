@@ -1,8 +1,8 @@
 # À faire
 
-Version 3.5 · 23 décembre 2026 · [Retour au sommaire](README.md) · Licence ou PPS (n° 42) : validité, alerte et accès construits, évolution 072 collée ; la carte en image à décider.
+Version 3.6 · 23 décembre 2026 · [Retour au sommaire](README.md) · Mes stats refaite (n° 43) : fonction `analyser-stats` à recoller.
 
-Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 43). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
+Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 44). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
 **Qui agit** : **À toi** (un essai, un choix, une information à me donner) · **À moi** (à construire ou à écrire) · **En attente** (d'un fichier, d'un tiers, de l'usage).
 
@@ -16,11 +16,12 @@ Dans l'ordre :
 4. n° 37 · Strava, tous les sports : construit, MET en place ; évolutions 066 à 068 collées ; « Synchroniser » (rattrapage) et essayer en réel · **À toi**
 5. n° 42 · Licence ou PPS : validité, alerte et « Mon PPS » construits, évolution 072 collée ; essayer ; lot 2 (la carte) à décider · **À toi**
 6. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
-7. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
-8. n° 33 · vidéo de présentation · **À toi** (décider)
-9. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; relancé le 22 déc. : [inventaire n° 2](audit/inventaire-2.md), 46 constats tranchés, dix lots validés ; lots 1 (Mon plan dit vrai), 2 (récupération, une seule consigne), 3 (haut de page et accueil), 4 (Mon calendrier), 5 (Ma saison et Mon palmarès), 6 (fenêtre d'une séance) et 7 (page d'une course) en ligne ; lot 8 (premiers pas), constats à revérifier puis plan de page à écrire · **À moi**
-10. n° 12 · Logistique : à travailler et à tester · **À toi**
-11. n° 1 · Mon plan : ajouter le renforcement · **À moi**
+7. n° 43 · Mes stats refaite : recoller la fonction `analyser-stats` (le premier paragraphe de l'analyse devient un résumé), puis essayer « Mettre à jour » · **À toi**
+8. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
+9. n° 33 · vidéo de présentation · **À toi** (décider)
+10. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; relancé le 22 déc. : [inventaire n° 2](audit/inventaire-2.md), 46 constats tranchés, dix lots validés ; lots 1 (Mon plan dit vrai), 2 (récupération, une seule consigne), 3 (haut de page et accueil), 4 (Mon calendrier), 5 (Ma saison et Mon palmarès), 6 (fenêtre d'une séance) et 7 (page d'une course) en ligne ; lot 8 (premiers pas), constats à revérifier puis plan de page à écrire · **À moi**
+11. n° 12 · Logistique : à travailler et à tester · **À toi**
+12. n° 1 · Mon plan : ajouter le renforcement · **À moi**
 
 ## Chantiers, par module
 
@@ -114,6 +115,12 @@ Dans l'ordre :
   - [x] MET des nouveaux types (Nutrition § 3.2, Compendium 2024) : validés et construits le 21 déc. ; Vélomobile et Kitesurf hors dépense.
   - Codes Strava à confirmer sur une activité réelle : Hybrid Racing, Padel, Basket-ball, Volley-ball, Cricket, Danse ; sports éventuels sous « Golf » dans l'appli Strava, à relever · **À toi**.
   - Intitulés exacts des types dans une archive réelle de l'export (anglais ou français), sans la verser au dépôt · **À toi**.
+
+### Mes stats
+
+- [ ] **n° 43 · Page refaite en quatre cadres** · **À toi** · [spécification](module-stats-specification.md), § 2, 3.8 et 5
+  - Recoller la fonction `analyser-stats` dans Supabase : le premier paragraphe de l'analyse devient un résumé en deux phrases, seul affiché à l'arrivée. Avant cela, la page montre le premier paragraphe d'aujourd'hui.
+  - Essayer « Mettre à jour » après une séance reçue de Strava.
 
 ### Mon profil et Préférences
 

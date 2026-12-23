@@ -1,39 +1,62 @@
 /* ===== Mes stats (stats.js) et feuille d'import (import-strava.js) =====
    docs/module-stats-specification.md. Éléments et variables communs seulement (en-tete.css) ; graphiques : graphique.css. */
-.st-haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; margin-bottom: 1rem; }
-.st-periode { position: relative; } /* le menu de la période s'ouvre sous son bouton */
-.st-periode .mrt-menu { left: 0; }
-.st-menu-lib { padding: 0.35rem 1.1rem 0.45rem; }
+/* Haut de page : la réponse (59), puis l'analyse de l'IA (3), séparées par un filet */
+.st-phrase { margin: 0; font-size: var(--t-nom); font-weight: 600; line-height: 1.4; color: var(--text); text-wrap: pretty; }
+.st-analyse { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--border); }
+.st-titre small { font-size: var(--t-second); font-weight: 400; color: var(--muted); }
+.st-titre.mg-titre.is-fixe { align-items: baseline; margin-bottom: 0.6rem; }
+.st-texte p { margin: 0 0 0.6rem; line-height: 1.55; }
+.st-texte > p:last-child, .st-suite p:last-child { margin-bottom: 0; }
+.st-analyse-bas { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.6rem 1rem; margin-top: 0.7rem; }
+.st-depuis { font-size: var(--t-second); color: var(--muted); }
+.st-depuis .mrt-lien { margin-left: 0.4rem; }
 .st-libelle { margin: 0; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .st-info { margin: 0 0 1rem; font-size: var(--t-petit); color: var(--muted); }
-.st-analyse-haut { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.6rem; }
-.st-texte p { margin: 0 0 0.6rem; line-height: 1.55; }
-.st-texte p:last-child { margin-bottom: 0; }
 .st-msg { margin: 0 0 0.4rem; font-size: var(--t-petit); color: var(--red); }
 .st-msg:empty { display: none; }
 .st-msg .mrt-patience-ligne { color: var(--text); } /* une attente n'est pas une erreur */
-.st-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; align-items: stretch; } /* deux cartes d'une rangée de même hauteur : plus de vide sous la plus courte */
-.st-grille > * { min-width: 0; }
-@media (max-width: 860px) { .st-grille { grid-template-columns: 1fr; } }
-.st-titre { margin-bottom: 0.6rem; }
+/* Temps estimés (19) : six tuiles sur trois colonnes, téléphone compris ; allure et évolution en Texte discret */
+.st-tuiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 0.8rem; }
+.st-tuile { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.st-tuile-l { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.st-grand { font-size: 1.5rem; font-weight: 600; line-height: 1.2; color: var(--text); white-space: nowrap; } /* grands chiffres d'un résultat (design, § 3) */
+.st-tuile-s { font-size: var(--t-second); color: var(--muted); }
+@media (max-width: 600px) { .st-grand { font-size: var(--t-nom); } .st-tuiles { gap: 1rem 0.5rem; } }
+.st-lien-calcul { margin: 0.4rem 0 0; }
+/* Mois par mois (62) et Repères d'entraînement (63) : une ligne repliable par indicateur, un filet entre deux */
+.st-mois-haut { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.6rem; }
+.st-periode { position: relative; } /* le menu de la période s'ouvre sous son bouton */
+.st-periode .mrt-menu { right: 0; left: auto; }
+.st-menu-lib { padding: 0.35rem 1.1rem 0.45rem; }
+.st-ligne { border-top: 1px solid var(--border); }
+.st-ligne:last-child { margin-bottom: -0.5rem; }
+.st-rep .st-ligne { margin-top: -0.5rem; border-top: 0; }
+.st-ligne > summary { display: flex; align-items: center; gap: 0.5rem; padding: 0.7rem 0; font-size: var(--t-texte); font-weight: 600; color: var(--text); list-style: none; cursor: pointer; }
+.st-ligne > summary::-webkit-details-marker { display: none; }
+.st-ligne-t { flex: 1; min-width: 0; }
+.st-resume { display: block; margin-top: 0.1rem; font-size: var(--t-second); font-weight: 400; line-height: 1.35; color: var(--muted); }
+.st-ligne[open] > summary .st-resume, .st-ligne[open] > summary .st-mini { display: none; }
+@media (hover: hover) { .st-ligne > summary:hover { color: var(--accent); } }
+.st-g { padding-bottom: 1rem; }
+.st-g > .mg-corps { padding-top: 0; }
+/* Petite courbe (64) : trait en Texte discret, dernier mois en Accent, cible en pointillé */
+.st-mini { flex: none; width: 5rem; height: 1.6rem; overflow: visible; }
+.st-mini polyline { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.st-mini polyline.is-cible { stroke-width: 1.2; stroke-dasharray: 2.5 3; }
+.st-mini rect { fill: var(--muted); }
+.st-mini circle, .st-mini rect.is-der { fill: var(--accent); }
+.st-reperes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem 2rem; padding: 0.4rem 0 1rem; }
+.st-reperes > * { min-width: 0; }
+@media (max-width: 860px) { .st-reperes { grid-template-columns: 1fr; } }
+.st-reperes .st-table { width: 100%; }
+.st-reperes .st-table :is(td, th):last-child { padding-right: 0; text-align: right; }
 .st-table td, .st-table th { padding: 0.45rem 0.5rem; }
 .st-table td:first-child, .st-table th:first-child { padding-left: 0; }
 .st-sous { display: block; font-size: var(--t-second); color: var(--muted); }
 .st-table td { white-space: nowrap; } /* une ligne par séance ; plus large que l’écran, le tableau défile, avec l’indice au bord (audit, lot 3) */
 .st-aide { margin: 0.6rem 0 0; font-size: var(--t-second); color: var(--muted); }
 .st-vide { margin: 0; font-size: var(--t-texte); color: var(--muted); }
-.st-vide + .mrt-btn { margin-top: 0.8rem; }
-.st-tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.8rem; } /* trois tuiles quand la place y est, sinon deux puis une : « +12 pas/min » ne déborde plus */
-.st-tuile { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
-.st-tuile-l { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.st-grand { font-size: 1.5rem; font-weight: 600; line-height: 1.2; color: var(--text); white-space: nowrap; } /* grands chiffres d'un résultat (design, § 3) */
-@media (max-width: 600px) { .st-grand { font-size: var(--t-nom); } }
-/* Temps estimés (19) : six tuiles, trois colonnes sur ordinateur, deux sur téléphone ; allure et évolution en Texte discret */
-.st-tuiles-est { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 0.8rem; }
-@media (max-width: 600px) { .st-tuiles-est { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.st-tuile-s { font-size: var(--t-second); color: var(--muted); }
-.st-lien-calcul { margin: 0.4rem 0 0; }
-.st-grille > .st-progression { grid-column: 1 / -1; } /* bilan de la période en pleine largeur */
+.st-boutons-vide { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }
 /* Feuille « Calcul des temps estimés » */
 .st-calcul .st-calcul-texte { margin: 0.8rem 0 1.2rem; }
 .st-calcul .st-g-calcul.card { margin-bottom: 0; }
@@ -47,7 +70,10 @@
 .st-avance { width: 100%; height: 6px; margin-bottom: 0.4rem; accent-color: var(--accent); }
 .st-avance[hidden] { display: none; }
 .st-boutons { display: flex; justify-content: space-between; gap: 0.6rem; margin-top: 0.8rem; }
-.st-synchro { margin: -0.4rem 0 0.8rem; font-size: var(--t-second); color: var(--muted); }
+/* Strava : le rappel en tête tant qu'il n'est pas connecté ; une fois connecté, la dernière synchronisation en bas de page */
+.st-rappel { margin: 0 0 0.8rem; font-size: var(--t-second); color: var(--muted); }
+.st-synchro { margin: 0; font-size: var(--t-second); color: var(--muted); }
+.st-synchro + .mrt-strava-mention { margin-left: 0; }
 /* Mon profil : lignes à deux niveaux (un équipement de Mon matériel) */
 .st-connexion { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.8rem; padding: 0.4rem 0.6rem; }
 .st-connexion span { color: var(--text); }

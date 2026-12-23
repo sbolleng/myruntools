@@ -1,10 +1,11 @@
-// ===== Mes stats : progression mois par mois et analyse de l'IA =====
+// ===== Mes stats : où en est le coureur (phrase, analyse de l'IA), temps estimés, mois par mois, repères d'entraînement =====
 //
 // docs/module-stats-specification.md. Les séances de course faites (réalisé, sinon prévu), avec la pratique, la cadence et les
 // meilleurs temps de leur activité importée (import-strava.js) ; Mon profil (VMA ou repère d'allure, FC max, FC de repos) ;
 // la Saison (courses au rôle Objectif). Ni renforcement, ni FC de repos ou FC max affichées, ni appareil, ni provenance.
 //   mrtStats.calculer(entree)   tous les chiffres de la page (banc d'essai) ; entree : { seances, activites, courses, mesures,
 //                               entrainement, periode ('12mois' | 'annee' | 'tout'), aujourdhui (Date) }
+//   mrtStats.phrase(r)          la phrase du haut de page, sans IA (§ 3.8) ; r : calculer(…) sur 12 mois
 //   mrtStats.page(el, ctx)      la page ; ctx : { id, courses, mesures, lectureSeule }
 // Temps estimés : temps-estimes.js ; graphiques : graphique.js (barres et courbes) ; feuille d'import : import-strava.js.
 (function () {
@@ -28,13 +29,11 @@
   // Temps estimés (§ 3.2) : le calcul est partagé avec la fiche d'une course (temps-estimes.js).
   const { MEILLEURS, REPERES, TUILES, valeurs, estimer, vitesseSur } = window.mrtTempsEstimes;
   const ALLURES = [['1', 'Endurance', null, 0.75], ['2', 'Marathon', 0.75, 0.85], ['3', 'Seuil', 0.85, 0.92], ['4', 'VMA', 0.95, 1.05], ['5', 'Sprint', 1.05, null]];
-  const ZONES = [['Z1', 'Récupération', 0.5, 0.6], ['Z2', 'Endurance fondamentale', 0.6, 0.7], ['Z3', 'Tempo', 0.7, 0.8], ['Z4', 'Seuil', 0.8, 0.9], ['Z5', 'VMA', 0.9, 1]];
+  const ZONES = [['Z1', 'Récupération', 0.5, 0.6], ['Z2', 'Endurance fondamentale', 0.6, 0.7], ['Z3', 'Endurance active', 0.7, 0.8], ['Z4', 'Seuil', 0.8, 0.9], ['Z5', 'VMA', 0.9, 1]];
   const AIDES = {
-    volume: 'Distance courue chaque mois, toutes pratiques.',
-    dplus: 'Dénivelé positif cumulé chaque mois.',
-    allure: 'Barre plus haute = plus rapide. 100 m de D+ comptent comme 1 km à plat.',
+    allure: 'La courbe monte = tu progresses. 100 m de D+ comptent comme 1 km à plat.',
     cadence: 'Pas par minute, moyenne du mois. La zone efficiente se situe autour de 170 à 180.',
-    efficience: 'Battements de cœur pour 1 km-effort. La courbe descend = tu progresses.',
+    efficience: 'La courbe monte = tu progresses : moins de battements de cœur pour 1 km-effort.',
     specificite: 'Mètres de D+ par km courus, comparés à ceux de tes Objectifs.'
   };
 
@@ -105,7 +104,7 @@
     if (!vma && REPERES[en.allure_type] && Number(en[REPERES[en.allure_type][2]]) > 0) { const r = REPERES[en.allure_type]; vma = r[1] / (Number(en[r[2]]) / 3600) / r[3]; }
     const allures = vma ? ALLURES.map(([n, type, a, z]) => ({ n, type, lente: a == null ? null : 3600 / (vma * a), rapide: z == null ? null : 3600 / (vma * z) })) : null;
 
-    // Bilan de la période (§ 3.4).
+    // Totaux et évolution de la période (résumés, § 3.4 ; aides, § 3.6).
     const avecCad = mois.filter(m => m.cadence != null);
     const progression = {
       volume: dans.length ? Math.round(dans.reduce((s, v) => s + (v.dist || 0), 0)) : null,
@@ -134,7 +133,7 @@
     }
     const specificite = { masque: !objectifs.some(o => o.dkm >= 10), objectifs, cible };
 
-    return { aujourdhui: aujIso, debut: b.debut, fin: b.fin, mois, tendance: tend ? { pente: tend.pente, a: tend.a } : null, meilleurs, estimes, allures, progression, zones, specificite, vide: !faites.length };
+    return { aujourdhui: aujIso, debut: b.debut, fin: b.fin, mois, tendance: tend ? { pente: tend.pente, a: tend.a } : null, meilleurs, estimes, vma, allures, progression, zones, specificite, vide: !faites.length };
   }
 
   // ----- Échelle d'un axe : un pas de 1, 2 ou 5 × 10^n, quatre graduations environ.
@@ -160,37 +159,94 @@
     lignes.map(l => '<tr>' + l.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
   const lienProfil = t => '<p class="st-vide">' + t + ' <button type="button" class="mrt-lien" data-profil>Mon profil</button></p>';
 
-  function htmlTableaux(r) {
-    // Temps estimés (19) : six tuiles, l'aide (22) et « Voir le calcul » (23), absent quand les temps viennent de Mon profil.
+  // Temps estimés (19) : six tuiles, l'aide (22) et « Voir le calcul » (23), absent quand les temps viennent de Mon profil.
+  function htmlEstimes(r) {
     const es = r.estimes;
-    const estimes = carte('st-estimes', 'Temps estimés · au ' + F().date(r.aujourdhui), es ? '<div class="st-tuiles st-tuiles-est">' + es.tuiles.map(x =>
+    return carte('st-estimes', 'Temps estimés', es ? '<div class="st-tuiles">' + es.tuiles.map(x =>
       '<div class="st-tuile" data-tuile="' + x.cle + '"><span class="st-tuile-l">' + x.nom + '</span><span class="st-grand">' + (x.vitesse ? virgule(x.valeur, 1) + ' km/h' : temps(x.valeur)) + '</span>' +
       '<span class="st-tuile-s">' + allure(x.allure) + ' /km</span>' + (x.ecart ? '<span class="st-tuile-s st-evol">' + esc(x.ecart) + '</span>' : '') + '</div>').join('') + '</div>' +
       '<p class="st-aide">' + esc(es.texte) + '</p>' + (es.source === 'efforts' ? '<p class="st-lien-calcul"><button type="button" class="mrt-lien" data-calcul>Voir le calcul' + window.mrtIcone.droite + '</button></p>' : '')
       : lienProfil('Renseigne ta VMA dans'));
-    const allures = carte('st-allures', 'Allures d\'entraînement', r.allures ? tableau(['N°', 'Type', 'Allure'], r.allures.map(a => [a.n, a.type,
-      a.lente == null ? 'plus lente que ' + allure(a.rapide) + ' /km' : a.rapide == null ? 'plus rapide que ' + allure(a.lente) + ' /km' : allure(a.lente) + ' à ' + allure(a.rapide) + ' /km']))
-      : lienProfil('Renseigne ta VMA dans'));
-    const p = r.progression, tuile = (lib, val) => '<div class="st-tuile"><span class="st-tuile-l">' + lib + '</span><span class="st-grand">' + val + '</span></div>';
-    const progression = carte('st-progression', 'Bilan de la période', '<div class="st-tuiles">' +
-      tuile('Volume total', p.volume == null ? '—' : nombre(p.volume) + ' km') + tuile('D+ cumulé', p.dplus == null ? '—' : nombre(p.dplus) + ' m') +
-      tuile('Cadence', p.cadence == null ? '—' : (p.cadence > 0 ? '+' : p.cadence < 0 ? '−' : '') + Math.abs(p.cadence) + ' pas/min') + '</div>');
-    const zones = carte('st-zones', 'Zones cardiaques', r.zones ? tableau(['Zone', 'Nom', 'Plage'], r.zones.map(z => [z.z, z.nom, z.de + ' – ' + z.a + ' bpm']))
-      : lienProfil('Renseigne ta FC max et ta FC de repos dans'));
-    return { estimes, allures, progression, zones };
   }
 
-  // Un graphique mensuel : barres ou courbe, une valeur par mois.
+  // Phrase du haut (59, § 3.8) : « est-ce que je progresse ? », calculée ici, donc juste à chaque visite et pour tous les comptes.
+  // D'abord le 10 km estimé, comparé à la fin du mois précédent ; sans comparaison, la tendance de l'allure-effort sur 12 mois.
+  function phrase(r) {
+    const es = r.estimes, dix = es && es.source === 'efforts' ? es.tuiles.find(x => x.cle === '10km') : null;
+    if (dix && dix.avant) {
+      const s = Math.round(Math.abs(dix.valeur - dix.avant)), m = Math.floor(s / 60), sec = s % 60;
+      const ecart = [m ? m + '\u00a0min' : '', sec || !m ? (m ? pad(sec) : sec) + '\u00a0s' : ''].filter(Boolean).join('\u00a0');
+      const jour = F().date(es.depuis, { annee: false }), t = temps(dix.valeur), fin = jour + (jour.endsWith('.') ? '' : '.');
+      if (dix.ecart === 'Stable') return 'Tu tiens ton niveau : 10 km estimé en ' + t + ', comme au ' + fin;
+      return dix.valeur < dix.avant ? 'Tu progresses : 10 km estimé en ' + t + ', ' + ecart + ' de mieux qu\'au ' + fin
+        : 'Ton 10 km estimé recule : ' + t + ', ' + ecart + ' de plus qu\'au ' + fin;
+    }
+    if (!r.tendance) return 'Encore trop peu de séances pour dire si tu progresses.';
+    const p = r.tendance.pente, v = virgule(Math.abs(p), 1) + '\u00a0s par mois.';
+    return Math.abs(p) < 0.5 ? 'Tu tiens ton niveau : ton allure-effort est stable.' : p < 0 ? 'Tu progresses : ton allure-effort gagne ' + v : 'Ton allure-effort recule de ' + v;
+  }
+
+  // Petite courbe (64) d'une ligne de « Mois par mois » : la forme des 12 derniers mois au plus, le dernier en Accent ; la cible en pointillé. Rien sous trois mois.
+  function mini(r, champ, o) {
+    const d0 = Math.max(indexMois(r.debut), indexMois(r.fin) - 11), l = r.mois.filter(m => m[champ] != null && indexMois(m.mois) >= d0).map(m => [indexMois(m.mois), m[champ]]);
+    if (o.barres ? !l.some(x => x[1] > 0) : l.length < 3) return ''; // deux points ne font pas une forme
+    const c = (o.cible || []).map(x => [indexMois(x.mois), x.dkm]).filter(x => x[0] >= d0), vals = l.concat(c).map(x => x[1]);
+    const d1 = Math.max(indexMois(r.fin), ...c.map(x => x[0]), d0 + 1), bas = o.barres ? 0 : Math.min(...vals), haut = Math.max(...vals) > bas ? Math.max(...vals) : bas + 1;
+    const X = i => 3 + 90 * (i - d0) / (d1 - d0), Y = v => { const q = (v - bas) / (haut - bas); return Math.round((3 + 22 * (o.inverse ? q : 1 - q)) * 10) / 10; }, der = l[l.length - 1];
+    const trait = (pts, cls) => (pts.length > 1 ? '<polyline' + (cls ? ' class="' + cls + '"' : '') + ' points="' + pts.map(x => X(x[0]).toFixed(1) + ',' + Y(x[1])).join(' ') + '"/>' : '');
+    const largeur = Math.min(5.5, 62 / (d1 - d0 + 1));
+    return '<svg class="st-mini" viewBox="0 0 96 28" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">' + (o.barres
+      ? l.map(x => '<rect x="' + (X(x[0]) - largeur / 2).toFixed(1) + '" y="' + Y(x[1]) + '" width="' + largeur + '" height="' + (25 - Y(x[1])).toFixed(1) + '" rx="1"' + (x === der ? ' class="is-der"' : '') + '/>').join('')
+      : trait(c, 'is-cible') + trait(l) + '<circle cx="' + X(der[0]).toFixed(1) + '" cy="' + Y(der[1]) + '" r="2.6"/>') + '</svg>';
+  }
+
+  // Une ligne repliable (62, 63) : titre, résumé dessous et petite courbe tant qu'elle est repliée ; le graphique ou les tableaux au toucher.
+  const ligne = (cle, titre, resume, dessin, corps, ouverte) => '<details class="st-ligne mrt-deroule" data-ligne="' + cle + '"' + (ouverte ? ' open' : '') + '><summary>' + window.mrtIcone.chevron +
+    '<span class="st-ligne-t">' + titre + '<small class="st-resume">' + resume + '</small></span>' + dessin + '</summary>' + corps + '</details>';
+
+  // Résumés des lignes : le dernier mois, puis ce qui a changé ; un mois sans donnée ne compte pas.
+  function resumes(r) {
+    const moisNom = MOIS_LONG[Number(r.fin.slice(5)) - 1], enCours = r.mois[r.mois.length - 1], RIEN = 'Pas encore de donnée sur la période';
+    const avec = k => r.mois.filter(m => m[k] != null), signe = n => (n > 0 ? '+' : '−') + nombre(Math.abs(n));
+    // « depuis nov. » ; l'année en plus quand le premier mois a plus d'un an.
+    const depuis = k => { const c = avec(k)[0].mois, n = nomMois(c); return ' depuis ' + (indexMois(r.fin) - indexMois(c) < 12 ? n.replace(/ \d{4}$/, '') : n); };
+    const evolution = k => { const l = avec(k); if (l.length < 2) return ''; const d = l[l.length - 1][k] - l[0][k]; return ' · ' + (d ? signe(d) : 'stable') + depuis(k); };
+    const der = k => { const l = avec(k); return l.length ? l[l.length - 1][k] : null; };
+    const vide = !avec('volume').length, pente = r.tendance ? Math.round(r.tendance.pente * 10) / 10 : null, obj = r.specificite.objectifs.find(o => o.dkm >= 10);
+    return {
+      volume: vide ? RIEN : virgule(enCours.volume || 0, 0) + ' km en ' + moisNom + ', mois en cours',
+      dplus: vide ? RIEN : nombre(enCours.dplus || 0) + ' m en ' + moisNom + ', mois en cours',
+      allure: der('allure') == null ? RIEN : allure(der('allure')) + ' /km-effort' + (pente == null ? '' : pente === 0 ? ' · stable' : ' · ' + (pente > 0 ? '+' : '−') + virgule(Math.abs(pente), 1) + ' s par mois'),
+      efficience: der('efficience') == null ? RIEN : nombre(der('efficience')) + ' battements' + evolution('efficience'),
+      cadence: der('cadence') == null ? RIEN : der('cadence') + ' pas/min' + evolution('cadence'),
+      dkm: !obj ? '' : (der('dkm') == null ? 'Il faut ' + virgule(obj.dkm, 0) + ' m de D+ par km' : virgule(der('dkm'), 0) + ' m de D+ par km · il en faut ' + virgule(obj.dkm, 0))
+    };
+  }
+
+  // Repères d'entraînement (63) : allures (6) et zones (14), repliés ; d'où vient la VMA, et celle que donnent les efforts récents si elle diffère.
+  function htmlReperes(r, ouverte) {
+    const bloc = (cls, titre, corps) => '<div class="st-bloc ' + cls + '"><h3 class="mg-titre is-fixe st-titre">' + titre + '</h3>' + corps + '</div>';
+    const est = r.estimes && r.estimes.source === 'efforts' ? virgule(r.estimes.tuiles[0].valeur, 1) : null, vma = r.vma ? virgule(r.vma, 1) : null;
+    const allures = bloc('st-allures', 'Allures d\'entraînement', r.allures ? tableau(['Type', 'Allure'], r.allures.map(a => [a.type,
+      a.lente == null ? 'plus lente que ' + allure(a.rapide) + ' /km' : a.rapide == null ? 'plus rapide que ' + allure(a.lente) + ' /km' : allure(a.lente) + ' à ' + allure(a.rapide) + ' /km'])) +
+      '<p class="st-aide">D\'après <button type="button" class="mrt-lien" data-profil>Mon profil</button> : VMA ' + vma + ' km/h.' + (est && est !== vma ? ' Tes efforts récents donnent ' + est + ' km/h.' : '') + '</p>'
+      : lienProfil('Renseigne ta VMA dans'));
+    const zones = bloc('st-zones', 'Zones cardiaques', r.zones ? tableau(['Zone', 'Plage'], r.zones.map(z => [z.z + ' · ' + z.nom, z.de + ' – ' + z.a + ' bpm']))
+      : lienProfil('Renseigne ta FC max et ta FC de repos dans'));
+    const resume = [vma ? 'VMA ' + vma + ' km/h, de Mon profil' : '', r.zones ? 'Z2 ' + r.zones[1].de + ' à ' + r.zones[1].a + ' bpm' : ''].filter(Boolean).join(' · ') || 'À renseigner dans Mon profil';
+    return '<section class="card st-rep">' + ligne('reperes', 'Repères d\'entraînement', resume, '', '<div class="st-reperes">' + allures + zones + '</div>', ouverte) + '</section>';
+  }
+
+  // Un graphique mensuel : barres ou courbe, une valeur par mois ; le mois en cours en barre plus pâle.
   function graphique(el, r, o) {
     const ms = r.mois.filter(m => m[o.champ] != null);
     const debut = new Date(...r.debut.split('-').map((x, i) => Number(x) - i)).getTime();
     const finMois = o.finMois || r.fin, [fa, fm] = finMois.split('-').map(Number), fin = new Date(fa, fm, 0).getTime();
     const vals = ms.map(m => m[o.champ]).concat((o.cible || []).map(c => c.dkm));
-    const cfg = { cle: 'mrt-stats-' + o.champ, titre: o.titre, fixe: true, debut, fin, bas: '<p class="st-aide">' + esc(o.aide) + '</p>' };
+    const cfg = { nu: true, debut, fin, bas: '<p class="st-aide">' + esc(o.aide) + '</p>' };
     if (!ms.length) return window.mrtGraphique(el, Object.assign(cfg, { vide: 'Pas encore de donnée sur la période.' }));
-    const ech = echelle(vals, { zero: o.barres && !o.inverse, repere: o.repere, pasMin: o.pasMin });
-    if (o.inverse) { ech.max += ech.pas; }
-    const points = ms.map(m => ({ id: m.mois, t: milieu(m.mois), y: m[o.champ], forme: o.barres ? 'barre' : 'plein', aria: nomMois(m.mois) + ' : ' + o.fmt(m[o.champ]),
+    const ech = echelle(vals, { zero: o.barres, repere: o.repere, pasMin: o.pasMin });
+        const points = ms.map(m => ({ id: m.mois, t: milieu(m.mois), y: m[o.champ], partiel: m.mois === r.fin, forme: o.barres ? 'barre' : 'plein', aria: nomMois(m.mois) + ' : ' + o.fmt(m[o.champ]),
       bulle: { valeur: o.fmt(m[o.champ]), nom: MOIS_LONG[Number(m.mois.slice(5)) - 1] + ' ' + m.mois.slice(0, 4) } }));
     (o.cible || []).forEach(c => points.push({ id: 'c' + c.mois, t: milieu(c.mois), y: c.dkm, forme: 'cible', aria: 'Cible ' + nomMois(c.mois) + ' : ' + o.fmt(c.dkm),
       bulle: { valeur: o.fmt(c.dkm), nom: 'Cible · ' + MOIS_LONG[Number(c.mois.slice(5)) - 1] + ' ' + c.mois.slice(0, 4) } }));
@@ -198,7 +254,7 @@
       bulle: { valeur: virgule(x.dkm, 1) + ' m/km', nom: x.nom } }));
     const nMois = indexMois(finMois) - indexMois(r.debut) + 1;
     Object.assign(cfg, {
-      axeY: { libelle: o.libelle, min: o.inverse ? ech.min : ech.min, max: ech.max, pas: ech.pas, fmt: o.fmtAxe || o.fmt, inverse: !!o.inverse }, points,
+      axeY: { libelle: o.libelle, min: ech.min, max: ech.max, pas: ech.pas, fmt: o.fmtAxe || o.fmt, inverse: !!o.inverse }, points,
       barres: o.barres ? Math.min(6, 96 / nMois * 0.55) : 0, ligne: o.barres ? null : ms.map(m => m.mois), ligne2: (o.cible || []).map(c => 'c' + c.mois),
       tendance: o.tendance || null, aujourdhui: o.cible && o.cible.length ? Date.now() : null, etiquettesHautGauche: true
     });
@@ -223,7 +279,7 @@
     const db = window.mrtSupabase;
     const [s, a, e, an] = await Promise.all([
       db.from('seances').select('*').eq('utilisateur', ctx.id).order('date'),
-      db.from('activites').select('id, seance, pratique, cadence, meilleurs, date, provenance'),
+      db.from('activites').select('id, seance, pratique, cadence, meilleurs, date, provenance, importe_le'),
       db.from('profil_entrainement').select('*'),
       db.from('analyses_stats').select('*').order('cree', { ascending: false }).limit(1)
     ]);
@@ -309,65 +365,85 @@
     if (ctx.lectureSeule) { el.innerHTML = '<div class="card"><p class="st-vide">Les stats ne sont pas partagées.</p></div>'; return; }
     let [donnees, strava] = await Promise.all([lireTout(ctx), window.mrtStrava ? window.mrtStrava.lire() : null]);
     let periode = PERIODES.some(p => p[0] === lire(CLE_PERIODE)) ? lire(CLE_PERIODE) : '12mois';
-    let analyse = donnees.analyses[0] ? Object.assign({}, donnees.analyses[0], { texte: nettoyer(donnees.analyses[0].texte) }) : null, enCours = false, panne = false, reserve = false;
+    let analyse = donnees.analyses[0] ? Object.assign({}, donnees.analyses[0], { texte: nettoyer(donnees.analyses[0].texte) }) : null, enCours = false, panne = false, reserve = false, suite = false;
+    const ouvertes = new Set(['volume']); // lignes dépliées : Volume à l'arrivée ; gardées d'un dessin à l'autre
     const aujourdhui = () => new Date();
-    const calc = () => calculer({ seances: donnees.seances, activites: donnees.activites, courses: ctx.courses, mesures: ctx.mesures, entrainement: donnees.entrainement, periode, aujourdhui: aujourdhui() });
+    const calc = p => calculer({ seances: donnees.seances, activites: donnees.activites, courses: ctx.courses, mesures: ctx.mesures, entrainement: donnees.entrainement, periode: p || periode, aujourdhui: aujourdhui() });
     // Ce qui part à l'IA : calculé sans ce qui vient de la connexion Strava (docs/module-strava-specification.md, § 7) ; la page, elle, montre tout.
     const calcIA = () => calculer({ seances: window.mrtPourIA.seances(donnees.seances), activites: window.mrtPourIA.activites(donnees.activites), courses: ctx.courses, mesures: ctx.mesures,
       entrainement: donnees.entrainement, periode, aujourdhui: aujourdhui() });
 
+    // Séances faites depuis l'analyse (61) : courues un jour suivant, ou reçues de Strava après elle.
+    const nouvelles = () => {
+      const jour = iso(new Date(analyse.cree)), recue = {};
+      donnees.activites.forEach(a => { if (a.seance && a.importe_le) recue[a.seance] = new Date(a.importe_le) > new Date(analyse.cree); });
+      return donnees.seances.filter(s => s.type === 'run' && s.faite && s.date <= iso(aujourdhui()) && (s.date > jour || recue[s.id])).length;
+    };
     const htmlAnalyse = () => {
       if (reserve || (!analyse && !enCours && !panne)) return '';
-      const date = analyse ? F().date(String(analyse.cree).slice(0, 10)) : F().date(iso(aujourdhui()));
-      return '<section class="card st-analyse" aria-live="polite"><div class="st-analyse-haut"><h2 class="st-libelle">Analyse · au ' + date + '</h2>' +
-        '</div>' +
-        (panne ? '<p class="st-msg">Analyse impossible pour l\'instant.</p>' : '') +
-        (enCours ? window.mrtPatience('Analyse en cours…', 'bloc') : analyse ? '<div class="st-texte">' + esc(analyse.texte).split(/\n+/).map(x => '<p>' + x + '</p>').join('') + '</div>' : '') + '</section>';
+      const paras = analyse ? analyse.texte.split(/\n+/).filter(Boolean) : [], n = analyse ? nouvelles() : 0, p = l => l.map(x => '<p>' + esc(x) + '</p>').join('');
+      return '<section class="st-analyse"><h2 class="mg-titre is-fixe st-titre">Analyse' + (analyse ? '<small>au ' + F().date(iso(new Date(analyse.cree))) + '</small>' : '') + '</h2>' +
+        (panne ? '<p class="st-msg">' + (panne === 'plafond' ? 'Trois mises à jour par jour au plus : reviens demain.' : 'Analyse impossible pour l\'instant.') + '</p>' : '') +
+        (enCours ? window.mrtPatience('Analyse en cours…', 'bloc') : analyse ? '<div class="st-texte">' + p(paras.slice(0, 1)) +
+          (paras.length > 1 ? '<div class="st-suite" id="st-suite"' + (suite ? '' : ' hidden') + '>' + p(paras.slice(1)) + '</div>' : '') + '</div>' +
+          (paras.length > 1 || n ? '<div class="st-analyse-bas">' + (paras.length > 1 ? '<button type="button" class="mrt-lien" data-suite aria-expanded="' + suite + '" aria-controls="st-suite">' + (suite ? 'Réduire' : 'Lire la suite') + '</button>' : '') +
+            (n ? '<span class="st-depuis">' + n + ' séance' + (n > 1 ? 's' : '') + ' depuis <button type="button" class="mrt-lien" data-maj>Mettre à jour</button></span>' : '') + '</div>' : '') : '') + '</section>';
     };
 
     const dessiner = message => {
-      const r = calc(), t = htmlTableaux(r);
+      const r = calc();
       el.__resultat = r; // banc d'essai
-      // Période : un bouton Menu, comme la Vue du Calendrier et des courses (barre d'outils commune, audit, lot 2c).
-      const nomPeriode = PERIODES.find(x => x[0] === periode)[1];
-      el.innerHTML = '<div class="st-haut"><div class="st-periode"><button type="button" class="mrt-btn st-periode-btn" data-periode-menu aria-expanded="false" aria-controls="st-periodes" aria-label="Période : ' + nomPeriode + '">' +
-        nomPeriode + window.mrtIcone.chevronBas + '</button><div class="mrt-menu" id="st-periodes" role="menu" hidden><span class="st-libelle st-menu-lib">Période</span>' +
-        PERIODES.map(([v, l]) => '<button type="button" class="mrt-menu-l' + (v === periode ? ' is-on' : '') + '" role="menuitemradio" aria-checked="' + (v === periode) + '" data-periode="' + v + '">' + l + '</button>').join('') + '</div></div>' +
-        (r.vide ? '' : '<button type="button" class="mrt-btn" data-importer>Importer</button>') + '</div>' + // vide : le seul « Importer » est celui de la carte
-        (strava && strava.etat === 'connecte' && strava.derniere_synchro ? '<p class="st-synchro">Synchronisé avec Strava le ' + esc(window.mrtStrava.quand(strava.derniere_synchro)) + '</p>' : '') +
-        // Strava non connecté (ou connexion expirée) : le rappel, vers la section Strava de Mon profil (Connexion Strava, § 2).
-        (window.mrtStrava && (!strava || strava.etat === 'expire') ? '<p class="st-synchro st-rappel">Reçois tes séances d\'elles-mêmes : <a class="mrt-lien" href="profil.html#connexions">' + (strava ? 'Reconnecter' : 'Connecter') + ' Strava' + window.mrtIcone.droite + '</a></p>' : '') +
-        (message ? '<p class="st-info" role="status">' + esc(message) + '</p>' : '') +
-        '<div class="st-zone-analyse">' + htmlAnalyse() + '</div>' +
-        (r.vide ? '<div class="card"><p class="st-vide">Aucune séance faite pour l\'instant. Importe ton historique Strava ou note tes séances dans Mon calendrier.</p>' +
-          '<button type="button" class="mrt-btn is-principal" data-importer>Importer</button></div>' + t.estimes :
-        // Page réorganisée (version 0.16) : temps estimés sous l'analyse, allures et zones côte à côte, bilan en pleine largeur, puis les graphiques.
-        t.estimes + '<div class="st-grille">' + t.allures + t.zones + t.progression +
-          '<div class="st-g" data-g="volume"></div><div class="st-g" data-g="dplus"></div><div class="st-g" data-g="allure"></div><div class="st-g" data-g="cadence"></div>' +
-          '<div class="st-g" data-g="efficience"></div>' + (r.specificite.masque ? '' : '<div class="st-g" data-g="specificite"></div>') + '</div>') + (window.mrtStrava ? window.mrtStrava.mentionHtml() : '');
+      const connecte = !!strava && strava.etat === 'connecte', verbe = strava && !connecte ? 'Reconnecter' : 'Connecter';
+      const importer = cls => '<button type="button" class="' + cls + '" data-importer>Importer un fichier</button>';
+      const info = message ? '<p class="st-info" role="status">' + esc(message) + '</p>' : '';
+      const bas = (connecte && strava.derniere_synchro ? '<p class="st-synchro">Synchronisé avec Strava le ' + esc(window.mrtStrava.quand(strava.derniere_synchro)) + '</p>' : '') + (window.mrtStrava ? window.mrtStrava.mentionHtml() : '');
+      if (r.vide) {
+        // Page vide : connecter Strava d'abord, importer un fichier en second ; une fois Strava connecté, l'import seul (l'historique).
+        el.innerHTML = info + '<div class="card"><p class="st-vide">Aucune séance faite pour l\'instant. ' + (connecte ? 'Les prochaines arriveront d\'elles-mêmes ; importe un fichier pour ton historique.'
+          : 'Connecte Strava pour recevoir tes séances, ou note-les dans Mon calendrier.') + '</p><div class="st-boutons-vide">' +
+          (connecte ? importer('mrt-btn is-principal') : '<a class="mrt-btn is-principal" href="profil.html#connexions">' + verbe + ' Strava</a>' + importer('mrt-btn')) + '</div></div>' + htmlEstimes(r) + bas;
+        if (window.mrtStrava) window.mrtStrava.secours(el);
+        return;
+      }
+      const nomPeriode = PERIODES.find(x => x[0] === periode)[1], txt = resumes(r), sp = r.specificite;
+      const rang = (cle, champ, titre, o) => ligne(cle, titre, txt[champ], mini(r, champ, o || {}), '<div class="st-g" data-g="' + cle + '"></div>', ouvertes.has(cle));
+      el.innerHTML =
+        // Strava non connecté (ou connexion expirée) : le rappel, vers la section Strava de Mon profil (Connexion Strava, § 2) ; l'import en second.
+        (connecte ? '' : '<p class="st-rappel">' + (window.mrtStrava ? 'Reçois tes séances d\'elles-mêmes : <a class="mrt-lien" href="profil.html#connexions">' + verbe + ' Strava' + window.mrtIcone.droite + '</a> ou ' : '') + importer('mrt-lien') + '</p>') + info +
+        '<section class="card st-etat"><p class="st-phrase">' + esc(phrase(periode === '12mois' ? r : calc('12mois'))) + '</p><div class="st-zone-analyse" aria-live="polite">' + htmlAnalyse() + '</div></section>' +
+        htmlEstimes(r) +
+        // Mois par mois (62) : la période est à côté de ce qu'elle règle ; une ligne par indicateur.
+        '<section class="card st-mois"><div class="st-mois-haut"><h2 class="mg-titre is-fixe">Mois par mois</h2><div class="st-periode"><button type="button" class="mrt-btn st-periode-btn" data-periode-menu aria-expanded="false" aria-controls="st-periodes" aria-label="Période : ' + nomPeriode + '">' +
+          nomPeriode + window.mrtIcone.chevronBas + '</button><div class="mrt-menu" id="st-periodes" role="menu" hidden><span class="st-libelle st-menu-lib">Période</span>' +
+          PERIODES.map(([v, l]) => '<button type="button" class="mrt-menu-l' + (v === periode ? ' is-on' : '') + '" role="menuitemradio" aria-checked="' + (v === periode) + '" data-periode="' + v + '">' + l + '</button>').join('') + '</div></div></div>' +
+          rang('volume', 'volume', 'Volume', { barres: true }) + rang('dplus', 'dplus', 'D+', { barres: true }) + rang('allure', 'allure', 'Allure-effort', { inverse: true }) +
+          rang('efficience', 'efficience', 'Efficience cardiaque', { inverse: true }) + rang('cadence', 'cadence', 'Cadence') + (sp.masque ? '' : rang('specificite', 'dkm', 'Vers ton Objectif', { cible: sp.cible })) + '</section>' +
+        htmlReperes(r, ouvertes.has('reperes')) + bas;
       if (window.mrtStrava) window.mrtStrava.secours(el);
-      if (r.vide) return;
       el.querySelectorAll('.table-scroll').forEach(s => window.mrtSuite(s)); // tableau plus large que l'écran : l'indice commun
       const g = k => el.querySelector('[data-g="' + k + '"]');
-      graphique(g('volume'), r, { champ: 'volume', titre: 'Volume mensuel', libelle: 'km', barres: true, fmt: v => virgule(v, 1) + ' km', fmtAxe: v => String(v), aide: AIDES.volume });
-      graphique(g('dplus'), r, { champ: 'dplus', titre: 'D+ mensuel', libelle: 'm', barres: true, fmt: v => nombre(v) + ' m', fmtAxe: v => nombre(v), aide: AIDES.dplus });
+      // Totaux de la période, sous le graphique ; le mois en cours, plus pâle, n'est pas une baisse.
+      const surPeriode = periode === '12mois' ? 'sur 12 mois' : periode === 'annee' ? 'en ' + r.fin.slice(0, 4) : 'depuis le début', nm = MOIS_LONG[Number(r.fin.slice(5)) - 1];
+      const pale = r.mois[r.mois.length - 1].volume != null ? ' ' + nm[0].toUpperCase() + nm.slice(1) + ', plus pâle, est en cours.' : '';
+      graphique(g('volume'), r, { champ: 'volume', libelle: 'km', barres: true, fmt: v => virgule(v, 1) + ' km', fmtAxe: v => String(v), aide: nombre(r.progression.volume || 0) + ' km ' + surPeriode + ', toutes pratiques.' + pale });
+      graphique(g('dplus'), r, { champ: 'dplus', libelle: 'm', barres: true, fmt: v => nombre(v) + ' m', fmtAxe: v => nombre(v), aide: nombre(r.progression.dplus || 0) + ' m ' + surPeriode + ', toutes pratiques.' + pale });
       let tend = null, aideAllure = AIDES.allure;
       if (r.tendance) {
         const d0 = indexMois(r.debut), d1 = indexMois(r.fin) + 1;
         tend = { y0: r.tendance.a(d0 - 0.5), y1: r.tendance.a(d1 - 0.5) };
         aideAllure += ' Tendance : ' + (r.tendance.pente > 0 ? '+' : r.tendance.pente < 0 ? '−' : '') + virgule(Math.abs(r.tendance.pente), 1) + ' s par km-effort et par mois.';
       }
-      graphique(g('allure'), r, { champ: 'allure', titre: 'Allure-effort', libelle: 'min:s par km-effort', barres: true, inverse: true, pasMin: 5, fmt: v => allure(v) + ' /km-effort', fmtAxe: v => allure(v), aide: aideAllure, tendance: tend });
-      graphique(g('cadence'), r, { champ: 'cadence', titre: 'Cadence', libelle: 'pas/min', fmt: v => v + ' pas/min', fmtAxe: v => String(v), aide: AIDES.cadence, repere: 170 });
-      graphique(g('efficience'), r, { champ: 'efficience', titre: 'Efficience cardiaque', libelle: 'battements par km-effort', fmt: v => nombre(v) + ' battements', fmtAxe: v => nombre(v), aide: AIDES.efficience });
-      if (!r.specificite.masque) {
-        const objs = r.specificite.objectifs.filter(o => o.dkm >= 10);
-        graphique(g('specificite'), r, { champ: 'dkm', titre: 'Écart de spécificité', libelle: 'm de D+ par km', fmt: v => virgule(v, 1) + ' m/km', fmtAxe: v => String(v), pasMin: 1, aide: AIDES.specificite,
-          cible: r.specificite.cible, etiquettes: objs, finMois: objs.length ? objs[objs.length - 1].mois > r.fin ? objs[objs.length - 1].mois : r.fin : r.fin });
+      graphique(g('allure'), r, { champ: 'allure', libelle: 'min:s par km-effort', inverse: true, pasMin: 5, fmt: v => allure(v) + ' /km-effort', fmtAxe: v => allure(v), aide: aideAllure, tendance: tend });
+      graphique(g('efficience'), r, { champ: 'efficience', libelle: 'battements par km-effort', inverse: true, fmt: v => nombre(v) + ' battements', fmtAxe: v => nombre(v), aide: AIDES.efficience });
+      graphique(g('cadence'), r, { champ: 'cadence', libelle: 'pas/min', fmt: v => v + ' pas/min', fmtAxe: v => String(v), aide: AIDES.cadence, repere: 170 });
+      if (!sp.masque) {
+        const objs = sp.objectifs.filter(o => o.dkm >= 10);
+        graphique(g('specificite'), r, { champ: 'dkm', libelle: 'm de D+ par km', fmt: v => virgule(v, 1) + ' m/km', fmtAxe: v => String(v), pasMin: 1, aide: AIDES.specificite,
+          cible: sp.cible, etiquettes: objs, finMois: objs.length ? objs[objs.length - 1].mois > r.fin ? objs[objs.length - 1].mois : r.fin : r.fin });
       }
     };
 
-    // Analyse de l'IA (§ 5) : réservée aux pilotes ; refaite après chaque import.
+    // Analyse de l'IA (§ 5) : réservée aux pilotes ; refaite après un import, ou au toucher de « Mettre à jour » (trois fois par jour au plus).
     // Première analyse (à l'arrivée) : rien ne s'affiche avant la réponse, et une panne reste silencieuse (la page ne bouge pas pour rien).
     const analyser = async motif => {
       if (reserve || enCours) return;
@@ -381,10 +457,10 @@
         if (error && error.context && typeof error.context.json === 'function') { try { code = (await error.context.json()).code; } catch (x) { /* corps illisible */ } }
         if (code === 'reserve') reserve = true;
         else if (!error && data && data.texte) res = data;
-        else panne = !discret;
+        else panne = !discret && (code === 'plafond' ? 'plafond' : true);
       } catch (e) { panne = !discret; }
       enCours = false;
-      if (res) { analyse = { texte: nettoyer(res.texte), cree: res.cree || new Date().toISOString(), motif }; donnees.analyses.unshift(analyse); }
+      if (res) { suite = false; analyse = { texte: nettoyer(res.texte), cree: res.cree || new Date().toISOString(), motif }; donnees.analyses.unshift(analyse); }
       majAnalyse();
     };
     const majAnalyse = () => { const z = el.querySelector('.st-zone-analyse'); if (z) z.innerHTML = htmlAnalyse(); };
@@ -395,7 +471,10 @@
     el.addEventListener('click', ev => {
       if (ev.target.closest('[data-periode-menu]')) { menuPeriode(el.querySelector('#st-periodes').hidden); return; }
       const choix = ev.target.closest('[data-periode]');
-      if (choix) { periode = choix.dataset.periode; ecrire(CLE_PERIODE, periode); dessiner(); return; }
+      if (choix) { periode = choix.dataset.periode; ecrire(CLE_PERIODE, periode); dessiner(); el.querySelector('[data-periode-menu]').focus(); return; }
+      const plus = ev.target.closest('[data-suite]');
+      if (plus) { suite = !suite; plus.textContent = suite ? 'Réduire' : 'Lire la suite'; plus.setAttribute('aria-expanded', String(suite)); window.mrtDeroule(el.querySelector('#st-suite'), suite); return; }
+      if (ev.target.closest('[data-maj]')) { analyser('actualiser'); return; }
       if (ev.target.closest('[data-calcul]')) { feuilleCalcul(el.__resultat); return; }
       if (ev.target.closest('[data-importer]')) window.mrtImport.feuille({ id: ctx.id, surFin: async res => {
         donnees = await lireTout(ctx);
@@ -404,6 +483,7 @@
       } });
       else if (ev.target.closest('[data-profil]') && window.mrtProfil) window.mrtProfil.feuille({ etat: { id: ctx.id, mesures: ctx.mesures, courses: ctx.courses }, surFermer: async () => { donnees = await lireTout(ctx); dessiner(); } });
     });
+    el.addEventListener('toggle', ev => { const l = ev.target.dataset && ev.target.dataset.ligne; if (l) ouvertes[ev.target.open ? 'add' : 'delete'](l); }, true);
     // Synchronisation discrète de Strava (strava.js) qui a ajouté des séances : la page est relue.
     window.addEventListener('mrt-strava', async e => { if (e.detail && e.detail.bilan) donnees = await lireTout(ctx); strava = window.mrtStrava.etat(); dessiner(); });
     dessiner();
@@ -411,5 +491,5 @@
     if (!analyse && donnees.seances.some(s => s.type === 'run' && s.faite)) analyser('premiere');
   }
 
-  window.mrtStats = { calculer, page, contexteIA, nettoyer, temps, allure, texteCalcul };
+  window.mrtStats = { calculer, phrase, resumes, page, contexteIA, nettoyer, temps, allure, texteCalcul };
 })();

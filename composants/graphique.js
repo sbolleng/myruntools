@@ -10,6 +10,7 @@
 //
 // cfg = {
 //   cle        : clé de stockage de l'état replié (sur l'appareil)
+//   nu         : ni cadre ni titre, dans une zone qui a déjà les siens (lignes « Mois par mois » de Mes stats)
 //   titre      : titre du cadre ; fixe : bloc non repliable, avec haut (html sous le titre : sélecteur) ; fermeParDefaut : replié tant que l'utilisateur ne l'a pas ouvert ; toujoursFerme : replié à chaque chargement de la page, rien n'est retenu ; droite : html au bout du titre (tendance) ; classe : classe du cadre (is-intertitre :
 //                titre au style des intertitres du Palmarès)
 //   axeY       : { libelle, min, max, pas, fmt(v), inverse } ; inverse : la plus petite valeur en haut
@@ -23,7 +24,7 @@
 //   axeX       : { reperes: [{ t, txt }] } : repères de l'abscisse donnés (durées de Mes stats), à la place des mois ; ni coches ni écart minimal d'un jour
 //   courbe     : [[t, y], …] courbe continue (Accent), sans points (Mes stats : vitesse selon la durée)
 //                dessous (point) : son étiquette sous lui (deux repères voisins) ; formes en plus : 'texte' (plein, Texte), 'creux' (creux, Texte discret), 'croix' (Texte discret), 'carre' (petit carré Accent)
-//   barres     : largeur (en % du tracé) : chaque point de forme 'barre' porte une barre qui monte du bas du tracé (Mes stats)
+//   barres     : largeur (en % du tracé) : chaque point de forme 'barre' porte une barre qui monte du bas du tracé (Mes stats) ; partiel (point) : barre plus pâle (mois en cours)
 //   ligne2     : identifiants d'une seconde série reliée en pointillé discret (cible de Mes stats)
 //   vide       : texte à la place du tracé (pas assez de points)
 //   bas        : html sous le graphique (bilan, tableau des chiffres)
@@ -69,7 +70,8 @@
   function dessiner(el, cfg) {
     el.__cfg = cfg;
     const corps = el.querySelector('.mg-corps');
-    el.querySelector('.mg-droite').innerHTML = cfg.droite || '';
+    const droite = el.querySelector('.mg-droite');
+    if (droite) droite.innerHTML = cfg.droite || '';
     const haut = el.querySelector('.mg-haut');
     if (haut) haut.innerHTML = cfg.haut || '';
     if (cfg.vide) {
@@ -91,7 +93,7 @@
       svg += '<line class="mg-jour" x1="' + xAt(cfg.aujourdhui) + '" x2="' + xAt(cfg.aujourdhui) + '" y1="0" y2="100"/>';
     if (cfg.tendance) svg += '<line class="mg-tendance" x1="' + xAt(d0) + '" x2="' + xAt(d1) + '" y1="' + yAt(cfg.tendance.y0) + '" y2="' + yAt(cfg.tendance.y1) + '"/>';
     const chemin = (cfg.ligne || []).map(i => parId[i]).filter(Boolean);
-    if (cfg.barres) pts.filter(p => p.forme === 'barre').forEach(p => { svg += '<rect class="mg-barre" x="' + (p.x - cfg.barres / 2) + '" y="' + p.yy + '" width="' + cfg.barres + '" height="' + Math.max(0, 96 - p.yy) + '"/>'; });
+    if (cfg.barres) pts.filter(p => p.forme === 'barre').forEach(p => { svg += '<rect class="mg-barre' + (p.partiel ? ' is-partiel' : '') + '" x="' + (p.x - cfg.barres / 2) + '" y="' + p.yy + '" width="' + cfg.barres + '" height="' + Math.max(0, 96 - p.yy) + '"/>'; });
     const chemin2 = (cfg.ligne2 || []).map(i => parId[i]).filter(Boolean);
     if (chemin2.length > 1) svg += '<polyline class="mg-ligne is-cible" points="' + chemin2.map(p => p.x + ',' + p.yy).join(' ') + '"/>';
     if (cfg.courbe && cfg.courbe.length > 1) svg += '<polyline class="mg-ligne" points="' + cfg.courbe.map(c => xAt(c[0]) + ',' + yAt(c[1])).join(' ') + '"/>';
@@ -148,10 +150,12 @@
 
   window.mrtGraphique = function (el, cfg) {
     const memo = cfg.toujoursFerme ? null : lire(cfg.cle), ouvert = cfg.toujoursFerme ? false : cfg.fermeParDefaut ? memo === '1' : memo !== '0';
-    el.classList.add('mg', 'card');
+    el.classList.add('mg');
+    if (!cfg.nu) el.classList.add('card');
     if (cfg.classe) el.classList.add(cfg.classe);
     // Bloc fixe (Progression du Palmarès) : un titre simple, rien à replier ; sinon un cadre repliable (Évolution de l’effort).
-    if (cfg.fixe) el.innerHTML = '<div class="mg-cadre"><h2 class="mg-titre is-fixe"><span>' + esc(cfg.titre) + '</span><span class="mg-droite"></span></h2>' +
+    if (cfg.nu) el.innerHTML = '<div class="mg-corps"></div>';
+    else if (cfg.fixe) el.innerHTML = '<div class="mg-cadre"><h2 class="mg-titre is-fixe"><span>' + esc(cfg.titre) + '</span><span class="mg-droite"></span></h2>' +
       '<div class="mg-haut"></div><div class="mg-corps"></div></div>';
     else {
       el.innerHTML = '<details class="mg-cadre mrt-deroule"' + (ouvert ? ' open' : '') + '>' +

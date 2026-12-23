@@ -20,8 +20,9 @@
 .mg-tendance { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .mg-ligne { stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .mg-ligne.is-cible { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.mg-barre { fill: var(--accent); opacity: 0.8; }
-.mg-pt.is-barre::after { width: 6px; height: 6px; background: var(--accent); box-shadow: none; }
+.mg-barre { fill: var(--accent); }
+.mg-barre.is-partiel { opacity: 0.45; } /* mois en cours : pas une baisse */
+.mg-pt.is-barre::after { width: 6px; height: 6px; background: none; box-shadow: none; } /* la barre suffit ; le point ne se montre qu'au toucher ou au clavier */
 .mg-pt.is-cible::after { width: 6px; height: 6px; background: var(--muted); box-shadow: none; }
 .mg-ligne.is-discrete { stroke: var(--muted); stroke-width: 1; opacity: 0.6; }
 .mg-periode { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 3; }

@@ -133,7 +133,7 @@
         const d = val - evol[cle];
         ecart = Math.abs(d) < STABLE * evol[cle] ? 'Stable' : vitesse ? (d > 0 ? '+' : '−') + virgule(Math.abs(d), 1) + ' km/h' : (d > 0 ? '+' : '−') + duree(Math.abs(d));
       }
-      return { cle, nom, vitesse, valeur: val, allure: vitesse ? 3600 / val : val / x, ecart };
+      return { cle, nom, vitesse, valeur: val, avant: evol ? evol[cle] : null, allure: vitesse ? 3600 / val : val / x, ecart };
     });
     return { source, texte, origine, km, expo: cur.expo, efforts: source === 'efforts' ? cur.liste : [], ref, tuiles, depuis: depuis ? iso(depuis) : null };
   }
