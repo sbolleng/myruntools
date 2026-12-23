@@ -84,7 +84,7 @@
     // Premiers pas : le profil express (sexe, naissance, poids, taille, repère d'allure) et la fiche d'ajout d'une course.
     const etatProfil = { id: page.session.id, mesures: nutrition.profil };
     nutrition.ouvrirProfil = () => mrtProfil.feuille({ etat: etatProfil, suite: mrtProfil.EXPRESS, surMaj: e => { nutrition.profil = e.mesures; nutrition.entrainement = e.entrainement || null; dessiner(); } });
-    // Licence ou PPS : « Mon PPS › » (lecture) ou sa saisie, quand elle est à renouveler.
+    // Licence ou PPS : sa carte (lecture) ou sa saisie, quand elle est à renouveler.
     nutrition.ouvrirLicence = o => mrtProfil.feuille(Object.assign({ etat: etatProfil, surMaj: e => { nutrition.entrainement = e.entrainement || null; dessiner(); } }, o));
     const edition = mrtEdition(page, () => courses, async () => { courses = await page.relire(); dessiner(); });
     nutrition.ajouterCourse = () => edition && edition.ajouter();

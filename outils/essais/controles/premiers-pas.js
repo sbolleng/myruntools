@@ -108,6 +108,7 @@ module.exports = {
     const pb = [], { db: jeu, id } = jeuObjectif(db0), db = copie(jeu);
     db.preferences[0].modules = ['En un coup d\'œil', 'Objectif', 'Préparation', 'Calendrier', 'Nutrition', 'Palmarès', 'Stats', 'Profil', 'Guide'];
     Object.assign(db.profils[0], { sexe: 'homme', naissance: '1986-03-15', poids: 70, taille: 175, activite: 'peu' });
+    db.profil_entrainement = [Object.assign({ utilisateur: db.profils[0].id }, (db.profil_entrainement || [])[0], { licence_type: 'pps', licence_numero: 'P1234567', licence_fin: '2027-09-30', licence_carte: db.profils[0].id + '/1.jpg' })]; // la carte Mon PPS et son QR code
     // Exceptions (design.md, § 1) : la languette BÊTA ; les points et les barres des graphiques (le doigt qui glisse choisit) ; les séances de la vue Mois
     // (une case de 50 px) ; un lien dans une carte ou une ligne qui se touche tout entière ; les liens au milieu d'un texte du Guide ; la case d'une ligne (mrt-coche).
     const SAUF = '.mrt-beta *, .mg-pt, .ps-g-col, .cal-m2-txt, .cal-m2-course, .ob-carte a, .cs-ligne a, .gd-pli-corps a, .mrt-coche input, label input, .mrt-entete *, header *';

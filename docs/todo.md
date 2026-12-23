@@ -125,7 +125,7 @@ Dans l'ordre :
 - [ ] **n° 32 · Menu et En un coup d'œil**
   - **Revoir le tuto et le pas à pas de la première arrivée** : tu as l'idée, à me la donner · **À toi** (lien avec le n° 23).
 - [ ] **n° 42 · Licence ou PPS** · **À toi** · [Mon profil](module-profil-specification.md), § 1, 2.1 et 3
-  - Lot 1 construit (23 déc.) : date de validité, « Renouveler ton PPS » dans À régler, « Mon PPS › » en bas de page, validité dans l'Inscription d'une course. Évolution 072 collée (23 déc.) ; reste à essayer.
+  - Lot 1 construit (23 déc.) : date de validité, « Renouveler ton PPS » dans À régler, carte « Mon PPS » dans En un coup d'œil (anneau du temps qui reste), validité dans l'Inscription d'une course. Évolution 072 collée (23 déc.) ; reste à essayer.
   - Lot 2 construit (23 déc.) : la carte en image, sous le numéro, en plein écran d'un toucher. Évolution 073 collée (23 déc.) ; reste à ajouter la vraie carte et faire lire son QR code en plein écran par un autre téléphone.
 - [ ] **n° 23 · Pas à pas ludique** à la place de « Premiers pas » et « Découvrir » : les courses, la saison, le plan, le calendrier, puis « plus loin » (Ma nutrition, Mon palmarès, Mes stats), une étape à la fois, cochée par le geste réel ; plan de page d'abord · **À moi**.
 

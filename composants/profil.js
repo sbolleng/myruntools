@@ -9,6 +9,7 @@
 //   mrtProfil.feuille({ etat, lecture: true, surMaj }) « Mon PPS » ou « Ma licence » (En un coup d'œil) : la licence en lecture, à copier ;
 //                                       le crayon ouvre sa question
 //   mrtProfil.validite(entrainement)    l'échéance de la licence ou du PPS (null sans date) : { fin, expiree, alerte }
+//   mrtProfil.quandLicence(entrainement) l'échéance en mots : « Valable jusqu'au 30 sept. 2027 », « Expire le… », « Expiré depuis le… »
 //   mrtProfil.expressFait(mesures, entrainement)  vrai quand le profil express est rempli
 //   mrtProfil.manquants(entrainement)   questions indispensables à l'IA qui manquent (Mon plan)
 // etat : { id, mesures (ligne de `profils`), entrainement (ligne de `profil_entrainement`, lue si absente), courses }.
@@ -77,6 +78,10 @@
     if (!resumeLicence(pr) || !pr.licence_fin) return null;
     const auj = new Date(), fin = pr.licence_fin;
     return { fin, expiree: fin < iso(auj), alerte: fin <= iso(new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + ALERTE_J)) };
+  };
+  const quandLicence = pr => {
+    const v = validite(pr), ffa = (pr || {}).licence_type === 'ffa';
+    return !v ? 'Date de validité non renseignée' : (v.expiree ? (ffa ? 'Expirée' : 'Expiré') + ' depuis le ' : v.alerte ? 'Expire le ' : 'Valable jusqu\'au ') + window.mrtFormat.date(v.fin);
   };
   // La ligne de Mon profil : le numéro, puis la validité ; elle ne se coupe qu'entre les deux (téléphone), le point avec la date.
   const resumeLicenceDate = pr => { const r = resumeLicence(pr); return r && pr.licence_fin ? (r + ' · jusqu\'au ' + window.mrtFormat.date(pr.licence_fin)).replace(/ /g, '\u00a0').replace('\u00a0·', ' ·') : r; };
@@ -273,12 +278,11 @@
       if (ecran === 'question') glisse('retour');
       ecran = 'liste';
       const pr = e(), ffa = pr.licence_type === 'ffa', num = pr.licence_numero, v = validite(pr);
-      const quand = !v ? 'Date de validité non renseignée' : (v.expiree ? (ffa ? 'Expirée' : 'Expiré') + ' depuis le ' : v.alerte ? 'Expire le ' : 'Valable jusqu\'au ') + window.mrtFormat.date(v.fin);
       corps.innerHTML = '<div class="pc-barre"><button type="button" class="mrt-rond" data-q="licence" aria-label="Modifier" title="Modifier">' + window.mrtIcone.crayon + '</button>' +
           '<button type="button" class="mrt-rond is-fermer" data-fermer aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>' +
         '<p class="fc-libelle" id="ps-titre">' + (ffa ? 'Ma licence' : 'Mon PPS') + '</p>' +
         '<div class="ps-licence"><p class="ps-licence-n">' + (num ? esc(num) : 'Numéro non renseigné') + '</p>' +
-        '<p class="ps-licence-v' + (v && v.alerte ? ' is-alerte' : '') + '">' + quand + '</p>' +
+        '<p class="ps-licence-v' + (v && v.alerte ? ' is-alerte' : '') + '">' + quandLicence(pr) + '</p>' +
         '<div class="ps-licence-act">' + (num ? '<button type="button" class="mrt-btn" data-copier>Copier le numéro</button>' : '<span></span>') +
           (pr.licence_carte ? '<button type="button" class="mrt-rond" data-carte-plein aria-label="Carte en plein écran" title="Carte en plein écran" disabled>' + window.mrtIcone.agrandir + '</button>' : '') + '</div>' +
         (pr.licence_carte ? '<div class="ps-carte-place">' + window.mrtPatience('Ouverture de la carte…', 'ligne') + '</div>'
@@ -642,6 +646,6 @@
   }
 
   // Pour le parcours de Mon plan (plan-parcours.js) : les mêmes échelles, résumés, contrôles et enregistrements.
-  window.mrtProfil = { page, feuille, validite, EXPRESS, expressFait, manquants, tousManquants, duPalmares, ECHELLES, libelleDe, choixTexte, ranger, lireEntrainement, faiteDe,
+  window.mrtProfil = { page, feuille, validite, quandLicence, EXPRESS, expressFait, manquants, tousManquants, duPalmares, ECHELLES, libelleDe, choixTexte, ranger, lireEntrainement, faiteDe,
     resumeAllure, resumeCourse, allureFaite, DUREES_SEMAINE, DUREES_LONGUE, libDuree, secondes, enTemps, nombre, virgule, CHAMP_TEMPS, NOM_TEMPS, BORNES_TEMPS, repereDe, JOURS_COURTS, JOURS_LONGS, joursDe };
 })();

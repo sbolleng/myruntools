@@ -123,6 +123,8 @@
     droite: icone('M6 3.5L10.5 8 6 12.5'),
     agrandir: icone('M3 6V3h3M13 6V3h-3M3 10v3h3M13 10v3h-3'),
     reduire: icone('M6 3v3H3M10 3v3h3M6 13v-3H3M10 13v-3h3'),
+    // QR code : la carte de licence ou de PPS en plein écran (En un coup d'œil).
+    qr: icone('M2.5 2.5h4v4h-4zM9.5 2.5h4v4h-4zM2.5 9.5h4v4h-4zM9.5 9.5v1.2M13.5 9.5h-1.6v1.8M13.5 13.5v-1M9.5 13.5h1.8'),
     // Œil ouvert (affiché) et œil barré (masqué) : bouton « Phases » du Calendrier.
     oeil: icone('M1.5 8C3 5 5.3 3.5 8 3.5S13 5 14.5 8C13 11 10.7 12.5 8 12.5S3 11 1.5 8zM8 6.3a1.7 1.7 0 1 1 0 3.4a1.7 1.7 0 1 1 0-3.4z'),
     oeilBarre: icone('M1.5 8C3 5 5.3 3.5 8 3.5S13 5 14.5 8C13 11 10.7 12.5 8 12.5S3 11 1.5 8zM3 13.5L13 2.5'),
