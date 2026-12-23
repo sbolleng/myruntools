@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.48 · 21 décembre 2026 · [Retour au sommaire](README.md) · Construit : semaine bâtie à partir des séances, but pour tous les formats, engagement, temps disponible, test de 6 min, sortie longue en durée en trail ; résultats du § 10 fixés.
+Version 3.49 · 23 décembre 2026 · [Retour au sommaire](README.md) · Remise à zéro légère d'un compte pilote (§ 7.1), à côté de la complète.
 
 ## 1. Rôle
 
@@ -846,7 +846,31 @@ Ce qui se calcule n'est jamais rangé : préparations, phases non modifiées, jo
 
 ### 7.1 Remise à zéro d'un compte pilote
 
-Pour retester Mon plan de bout en bout : à coller dans l'éditeur SQL de Supabase, en remplaçant `ADRESSE` par l'adresse du compte (jamais écrite dans le dépôt). Le prénom, le nom, les courses, le Palmarès, Nutrition et les préférences d'affichage ne sont pas touchés.
+Deux versions, à coller dans l'éditeur SQL de Supabase, en remplaçant `ADRESSE` par l'adresse du compte (jamais écrite dans le dépôt). À la demande « reset », Claude donne les deux, la légère d'abord.
+
+**Remise à zéro légère** : pour retester le parcours de Mon plan comme un premier plan. Elle efface les réponses du parcours, le plan (propositions de l'IA, phases réglées à la main, séances de l'IA pas encore faites), le rôle, la durée de préparation et le temps visé des courses. Elle garde les mesures, la santé (FC max, points fragiles, blessure en cours), la licence ou le PPS, le renforcement, le terrain, la VMA et les temps de référence (le repère d'allure est redemandé, prérempli), Strava et les séances saisies ou faites. Les séances faites des 4 dernières semaines comptent dans le point de départ (§ 4.1), comme pour un nouvel inscrit relié à Strava. Une blessure en cours fait passer le plan En douceur (§ 4.3) : l'effacer avant dans Mon profil si elle est guérie.
+
+```sql
+do $$
+declare u uuid := (select id from auth.users where email = 'ADRESSE');
+begin
+  if u is null then raise exception 'compte introuvable'; end if;
+  -- Réponses du parcours (le reste de Mon profil est gardé)
+  update profil_entrainement set niveau = null, engagement = null, volume_tranche = null, sortie_tranche = null,
+    volume_max_tranche = null, allure_type = null, jours_course = null, nb_sorties = null, jour_long = null,
+    duree_max_semaine_min = null, duree_max_longue_min = null, plan_mode = 'course', forme_distance = null, forme_debut = null
+  where utilisateur = u;
+  -- Le plan : propositions de l'IA, phases réglées à la main, séances de l'IA pas encore faites
+  delete from propositions where utilisateur = u;
+  delete from plan_semaines where utilisateur = u;
+  delete from seances where utilisateur = u and origine = 'ia' and not faite;
+  -- Courses sans rôle, ni durée de préparation, ni temps visé
+  update courses set role = null, prepa_semaines = null, temps_vise_s = null where utilisateur = u;
+  update preferences set plan_maj = null, course_cap = null where utilisateur = u;
+end $$;
+```
+
+**Remise à zéro complète** : un compte comme neuf pour Mon plan. Le prénom, le nom, les courses, le Palmarès, Nutrition et les préférences d'affichage ne sont pas touchés.
 
 ```sql
 do $$
@@ -872,7 +896,7 @@ begin
 end $$;
 ```
 
-Irréversible : l'effort, les sensations, le réalisé et les analyses de l'IA partent avec les séances ; les activités importées de Strava aussi (un nouvel import les recrée). À la demande « reset », Claude donne cette requête (règle de `CLAUDE.md`).
+Irréversible : l'effort, les sensations, le réalisé et les analyses de l'IA partent avec les séances ; les activités importées de Strava aussi (un nouvel import les recrée).
 
 ## 8. Lots de construction
 
