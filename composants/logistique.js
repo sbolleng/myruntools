@@ -348,7 +348,7 @@
     // --- Lignes d'un logement et d'un transport (résumé), les mêmes en page et en fiche ---
     function resume(x, r) {
       const cls = 'lg-carte' + (option(x) ? ' is-option' : '') + (x.statut === 'non_retenu' ? ' is-non' : '');
-      const lien = lienSur(x.url) ? '<a class="lg-lien-nom mrt-lien" href="' + esc(x.url) + '" target="_blank" rel="noopener" aria-label="Ouvrir le lien" title="Ouvrir le lien">' + FLECHE + '</a>' : '';
+      const lien = lienSur(x.url) ? '<a class="lg-lien-nom mrt-lien mrt-zone is-etroit" href="' + esc(x.url) + '" target="_blank" rel="noopener" aria-label="Ouvrir le lien" title="Ouvrir le lien">' + FLECHE + '</a>' : '';
       const nomX = r === 'logement' ? (x.nom || 'Logement') : titreTrajet(x), coupe = nomX.lastIndexOf(' ') + 1; // la flèche ne quitte pas le dernier mot
       const tete = '<div class="lg-carte-h"><span class="lg-carte-nom" data-ed="allumer">' + (lien ? esc(nomX.slice(0, coupe)) + '<span class="lg-insec">' + esc(nomX.slice(coupe)) + lien + '</span>' : esc(nomX)) + '</span>' + etiquette(x.statut) +
         (x.prix != null ? '<span class="lg-prix">' + euros(x.prix) + (r === 'trajet' && allerRetour(x) ? '' : '') + '</span>' : '') + rond('deplier', window.mrtIcone.crayon, r === 'logement' ? 'Modifier ce logement' : 'Modifier ce transport') + '</div>';
@@ -443,7 +443,7 @@
       const ligne = m => {
         const choisi = E.equipements.find(e => e.id === m.equipement);
         return '<div class="lg-art-b" data-article="' + esc(m.article) + '"><div class="lg-art"><label class="lg-art-case"><span class="mrt-coche"><input type="checkbox" data-ed-coche="pris"' + (m.pris ? ' checked' : '') + ' aria-label="Pris : ' + esc(m.fiche.nom) + '"></span></label>' +
-          '<span class="lg-art-ouvrir" role="button" tabindex="0" data-ed="regler" aria-label="Modifier ' + esc(m.fiche.nom) + '"><span class="lg-art-nom">' + esc(m.fiche.nom) + '</span>' +
+          '<span class="lg-art-ouvrir mrt-zone" role="button" tabindex="0" data-ed="regler" aria-label="Modifier ' + esc(m.fiche.nom) + '"><span class="lg-art-nom">' + esc(m.fiche.nom) + '</span>' +
           (m.impose ? '<span class="lg-impose">Imposé</span>' : '') + (choisi ? '<span class="lg-equip">' + esc(nomEquip(choisi)) + '</span>' : '') + '<span class="lg-art-chev">' + window.mrtIcone.droite + '</span></span></div></div>';
       };
       box.innerHTML = '<div class="lg-ranger"' + (E.ajout ? '' : ' hidden') + '><span class="lg-reglage"><span>Ranger dans</span>' + pastilles('ranger', Object.entries(GROUPES_COURTS), E.ranger) + '</span>' +

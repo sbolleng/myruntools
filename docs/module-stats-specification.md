@@ -117,7 +117,7 @@ Graphiques : même dessin que le graphique de progression du Palmarès ([Palmar�
 
 Les n° 5 (tableau des temps estimés) et 7 (bilan de la période) n'existent plus : les totaux de la période sont dans l'aide du Volume et du D+.
 
-Page vide (aucune séance faite) : « Aucune séance faite pour l'instant. Connecte Strava pour recevoir tes séances, ou note-les dans Mon calendrier. », « Connecter Strava » en bouton principal (vers la section Strava de Mon profil), « Importer un fichier » en second. Strava déjà connecté : « Les prochaines arriveront d'elles-mêmes ; importe un fichier pour ton historique. » et « Importer un fichier » seul. Le bloc 19 reste, d'après Mon profil (§ 3.2.2).
+Page vide (aucune séance faite), forme commune (design, § 1) : « Aucune séance faite pour l'instant. Connecte Strava pour recevoir tes séances, ou note-les dans Mon calendrier. », « Connecter Strava » en bouton principal (vers la section Strava de Mon profil), « Importer un fichier » en second. Strava déjà connecté : « Les prochaines arriveront d'elles-mêmes ; importe un fichier pour ton historique. » et « Importer un fichier » seul. Le bloc 19 reste, d'après Mon profil (§ 3.2.2).
 
 ## 3. Calculs
 

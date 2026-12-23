@@ -151,6 +151,8 @@
     // Chevron des titres repliables : tourné vers la droite quand c'est replié (mrt-chev, en-tete.css).
     chevron: '<svg class="mrt-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
+  // Page vide (design, § 1) : une phrase et le bouton qui la remplit, dans un cadre ; ni titre ni barre d'outils au-dessus.
+  window.mrtVide = (phrase, bouton) => '<div class="mrt-cadre mrt-vide"><p>' + phrase + '</p>' + (bouton || '') + '</div>';
   // Attente (design, § 1) : trois traits qui s'allument l'un après l'autre, la seule animation de chargement du site (figés si l'appareil demande
   // moins d'animations). Trois formes :
   //   mrtPatience(texte)            les traits seuls, à droite d'un titre ou d'un bouton ; le texte pour les lecteurs d'écran

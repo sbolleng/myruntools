@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Mes stats refaite en quatre cadres (Mes stats 0.21, Connexion Strava 0.13, design 1.1 ; audit n° 2, lot 10) : phrase calculée sans IA, analyse dépliable et « Mettre à jour », « Mois par mois », « Repères d'entraînement » (contrôle « stats »). Avant : page d'une course sans rubrique Préparation ; vite d'une page à l'autre (contrôles « ouverture » et « messages ») ; Licence ou PPS, lot 1.
-- En suspens : fonction `analyser-stats` à recoller (n° 43) ; la carte du PPS en image (n° 42, lot 2, à décider) ; codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : lots 1 à 7 et 10 en ligne, lot 8 (premiers pas) : constats à revérifier, puis plan de page ; essais réels des n° 43, 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).
+- Dernier lot : Mes stats refaite en quatre cadres (Mes stats 0.21, Connexion Strava 0.13, design 1.3 ; audit n° 2, lot 10) : phrase calculée sans IA, analyse dépliable et « Mettre à jour », « Mois par mois », « Repères d'entraînement » (contrôle « stats »). Avant : audit n° 2, lots 8 et 9 : page vide commune (`mrtVide`), Guide replié, 44 px à toucher (`mrt-zone`) (contrôles « pagesVides », « guideReplie », « zonesTactiles », « retouches ») ; polices hébergées sur le site (contrôle « polices »).
+- En suspens : fonction `analyser-stats` à recoller (n° 43) ; la carte du PPS en image (n° 42, lot 2, à décider) ; codes Strava à confirmer ; droits RGPD (`docs/todo.md`, n° 6).
+- Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : les dix lots sont en ligne ; essais réels des n° 43, 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).

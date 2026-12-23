@@ -56,7 +56,9 @@
 .st-table td { white-space: nowrap; } /* une ligne par séance ; plus large que l’écran, le tableau défile, avec l’indice au bord (audit, lot 3) */
 .st-aide { margin: 0.6rem 0 0; font-size: var(--t-second); color: var(--muted); }
 .st-vide { margin: 0; font-size: var(--t-texte); color: var(--muted); }
-.st-boutons-vide { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }
+/* Page vide : la forme commune (mrtVide), un second bouton, et le cadre des temps estimés dessous */
+.mrt-vide + .card { margin-top: 1rem; }
+.mrt-vide .mrt-btn + [data-importer] { margin-left: 0.6rem; }
 /* Feuille « Calcul des temps estimés » */
 .st-calcul .st-calcul-texte { margin: 0.8rem 0 1.2rem; }
 .st-calcul .st-g-calcul.card { margin-bottom: 0; }

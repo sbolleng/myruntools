@@ -318,7 +318,8 @@ module.exports = {
     db = jeu(d => { d.seances = []; });
     o = await ouvrir(nav, 'stats.html', 390, db, {}, PARIS);
     pb.push(egal(['Aucune séance faite pour l\'instant. Connecte Strava pour recevoir tes séances, ou note-les dans Mon calendrier.', [['Connecter Strava', true], ['Importer un fichier', false]], 0],
-      [(await o.p.textContent('main .st-vide')).trim(), await o.p.$$eval('main .st-boutons-vide .mrt-btn', l => l.map(b => [b.textContent, b.classList.contains('is-principal')])), await o.p.locator('.st-rappel').count()], 'page vide : « Connecter Strava » d\'abord, « Importer un fichier » en second (C39)'));
+      [(await o.p.textContent('main .mrt-vide p')).trim(), await o.p.$$eval('main .mrt-vide .mrt-btn', l => l.map(b => [b.textContent, b.classList.contains('is-principal')])), await o.p.locator('.st-rappel').count()], 'page vide : « Connecter Strava » d\'abord, « Importer un fichier » en second (C39)'));
+    pb.push(egal(16, await o.p.evaluate(() => Math.round(document.querySelector('.st-estimes').getBoundingClientRect().top - document.querySelector('main .mrt-vide').getBoundingClientRect().bottom)), 'page vide : 1 rem entre les deux cadres'));
     pb.push(egal(false, await o.p.evaluate(() => document.documentElement.scrollWidth > innerWidth), 'téléphone : pas de débordement'));
     await o.ctx.close();
     db = jeu(d => { d.preferences[0].modules = null; });

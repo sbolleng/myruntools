@@ -61,8 +61,8 @@
 
   // ----- Le parcours : la suite des écrans -----
   const PROFIL = ['niveau', 'engagement', 'blessures', 'volume', 'allure', 'semaine'];
-  const TITRES = { plan: 'Ton plan', course: 'Ta course', distance: 'Ta distance', but: 'Ton but', conflit: 'Deux Objectifs se chevauchent', niveau: 'Ton niveau', engagement: 'Ton engagement', blessures: 'Tes blessures', volume: 'Mon volume actuel',
-    allure: 'Repère d\'allure', semaine: 'Ma semaine', debut: 'Début', recap: 'Récapitulatif', prepa: 'Ta course préparatoire', avis: 'Ta course préparatoire' };
+  const TITRES = { plan: 'Ton plan', course: 'Ta course', distance: 'Ta distance', but: 'Ton but', conflit: 'Deux Objectifs se chevauchent', niveau: 'Ton niveau', engagement: 'Ton engagement', blessures: 'Tes blessures', volume: 'Ton volume actuel',
+    allure: 'Repère d\'allure', semaine: 'Ta semaine', debut: 'Début', recap: 'Récapitulatif', prepa: 'Ta course préparatoire', avis: 'Ta course préparatoire' };
   const e = st => st.etat.entrainement || {};
   const semaineFaite = pr => !!PR().resumeCourse(pr) && PR().joursDe(pr, 'jours_course').length >= (pr.nb_sorties || 0);
   // Blessures : facultatif, posé une fois, au premier parcours (donc fait dès que le niveau l'est).
@@ -97,6 +97,7 @@
   // Temps visé (§ 5.0 bis, 6 bis) : le temps estimé d'après le repère d'allure (Riegel), en h:mm:ss ; en trail, sur le km-effort.
   const estimeDe = (st, x) => (x && Number(x.distance) > 0 ? P.tempsEstime(e(st), P.estTrail(x) ? P.kmEffort(x) : Number(x.distance)) : null);
   // Plus gros volume sur 12 mois (n° Q7) : « Comme aujourd'hui » et les tranches au-dessus de la distance moyenne (toutes pour « Aucune idée »).
+  const MANQUE_V = [['volume_tranche', 'distance moyenne'], ['sortie_tranche', 'plus longue séance'], ['volume_max_tranche', 'plus gros volume']];
   const ORDRE_V = ['0-20', '20-40', '40-60', '60-80', '80+'];
   const auDessus = (v, moy) => v === 'idem' || ORDRE_V.indexOf(v) > ORDRE_V.indexOf(moy);
   const chrono = m => window.mrtFormat.duree(Math.round(m) * 60);
@@ -181,7 +182,7 @@
         carte(x, 'Déconseillée en Préparatoire', false) +
         '<div class="pp-pied pp-deux"><button type="button" class="mrt-btn" data-avis="preparatoire">Ajouter quand même en Préparatoire</button><button type="button" class="mrt-btn is-principal" data-avis="plaisir">Ajouter en Plaisir</button></div>';
     }
-    if (k === 'plan') return '<p class="pp-note pp-invite">Quel est ton objectif ?</p><div class="ps-groupe-l">' + choix('data-plan', 'course', st.mode !== 'forme' && st.pile.length > 1, texte('Une course ou un trail', 'Préparer une course de ta saison.')) +
+    if (k === 'plan') return '<p class="pp-accroche">Tes semaines jusqu\'à ta course, séance par séance.</p><p class="pp-note pp-invite">Quel est ton objectif ?</p><div class="ps-groupe-l">' + choix('data-plan', 'course', st.mode !== 'forme' && st.pile.length > 1, texte('Une course ou un trail', 'Préparer une course de ta saison.')) +
       choix('data-plan', 'forme', st.mode === 'forme', texte('Me maintenir en forme', 'Garder ton niveau, sans course visée.')) + '</div>';
     if (k === 'distance') {
       const d = distanceDe(ctx, st);
@@ -198,9 +199,14 @@
           (ambitieux ? '<p class="pp-note">Temps ambitieux : les allures suivront ce temps.</p>' : '') + '</form>' + continuer : '');
     }
     if (k === 'course') {
+      const ajout = ctx.edition ? '<button type="button" class="ob-ajout mrt-btn is-principal" data-pp="ajouter" title="Ajouter une course" aria-label="Ajouter une course"><svg class="ob-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Course</button>' : '';
+      // Aucune course à venir : la page vide commune (design, § 1), sans filtres ; aucune confirmée mais d'autres : « Toutes » d'office.
+      const venir = ctx.courses.filter(c => aVenir(c) && ['confirmee', 'option', 'a_surveiller'].includes(c.statut));
+      if (!venir.length) return window.mrtVide('Aucune course à venir.' + (ctx.edition ? ' Ajoute celle que tu veux préparer.' : ''), ajout);
+      if (!st.filtreVu) { st.filtreVu = true; if (!venir.some(c => c.statut === 'confirmee')) st.filtre = 'toutes'; }
       const cs = ctx.courses.filter(c => aVenir(c) && (st.filtre === 'toutes' ? ['confirmee', 'option', 'a_surveiller'].includes(c.statut) : c.statut === 'confirmee')).sort((a, b) => (a.date < b.date ? -1 : 1));
       return '<div class="pp-tete"><div class="ps-coches">' + pastille('data-filtre', 'confirmees', st.filtre !== 'toutes', 'Confirmées') + pastille('data-filtre', 'toutes', st.filtre === 'toutes', 'Toutes') + '</div>' +
-        (ctx.edition ? '<button type="button" class="ob-ajout mrt-btn is-principal" data-pp="ajouter" title="Ajouter une course" aria-label="Ajouter une course"><svg class="ob-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Course</button>' : '') + '</div>' +
+        ajout + '</div>' +
         (cs.length ? '<div class="ps-groupe-l">' + cs.map(c => choix('data-course', c.id, c.id === st.courseId,
           texte('<b>' + esc(c.course) + '</b>' + (roleDe(c) === 'objectif' && c.statut === 'confirmee' ? ' <span class="pp-role">Objectif</span>' : ''), sousTitre(c)))).join('') + '</div>'
           : '<p class="pp-vide">' + (st.filtre === 'toutes' ? 'Aucune course à venir.' : 'Aucune course confirmée à venir.') + '</p>');
@@ -229,7 +235,9 @@
       return '<div class="ps-groupe-l">' + grp('volume_tranche', 'Distance moyenne par semaine') + grp('sortie_tranche', 'Plus longue séance récente') +
         '<div class="ps-sem-q"><p class="cal-champ"><span>Plus gros volume par semaine, sur 12 mois</span></p><div class="ps-coches">' +
         PRf.ECHELLES.volume_max_tranche.filter(([v]) => auDessus(v, pr.volume_tranche)).map(([v, l]) => pastille('data-vol', 'volume_max_tranche|' + v, pr.volume_max_tranche === v, l)).join('') + '</div></div></div>' +
-        '<div class="pp-pied"><button type="button" class="mrt-btn is-principal" data-pp="continuer"' + (FAIT.volume(pr) ? '' : ' disabled') + '>Continuer</button></div>';
+        // Ce qui manque, à côté du bouton grisé (audit n° 2, lot 8) : la phrase disparaît quand les trois réponses y sont.
+        '<div class="pp-pied">' + (FAIT.volume(pr) ? '' : '<p class="pp-manque">À choisir : ' + MANQUE_V.filter(([c]) => !pr[c]).map(([, l]) => l).join(', ') + '</p>') +
+        '<button type="button" class="mrt-btn is-principal" data-pp="continuer"' + (FAIT.volume(pr) ? '' : ' disabled') + '>Continuer</button></div>';
     }
     if (k === 'allure') {
       const t = st.allure || pr.allure_type || null, champ = PRf.CHAMP_TEMPS[t];
@@ -260,7 +268,7 @@
     const niveauLib = pr.niveau ? PRf.libelleDe('niveau', pr.niveau) + ' · ' + PRf.libelleDe('engagement', pr.engagement || 'equilibre') : null;
     const lignesProfil = [['niveau', 'Niveau', niveauLib], ['blessures', 'Blessures', pr.blessure ? 'En ce moment : ' + pr.blessure : pr.fragiles || 'Rien à signaler'],
       ['volume', 'Volume', pr.volume_tranche && pr.sortie_tranche ? PRf.libelleDe('volume_tranche', pr.volume_tranche) + ' · ' + PRf.libelleDe('sortie_tranche', pr.sortie_tranche) : null],
-      ['allure', 'Repère d\'allure', PRf.resumeAllure(pr)], ['semaine', 'Ma semaine', PRf.resumeCourse(pr)]];
+      ['allure', 'Repère d\'allure', PRf.resumeAllure(pr)], ['semaine', 'Ta semaine', PRf.resumeCourse(pr)]];
     const recapHtml = lignes => '<div class="ps-groupe-l pp-recap">' + lignes.map(([q, lib, r]) => '<button type="button" class="ps-ligne-q" data-recap="' + q + '"><span>' + lib + '</span><span class="ps-rep' + (r ? '' : ' is-a-faire') + '">' + esc(r || 'À renseigner') + '</span><i aria-hidden="true">›</i></button>').join('') + '</div>';
     // Pendant la construction, à gauche du bouton grisé : les traits de l'attente seuls le temps d'enregistrer, puis la phrase quand l'IA propose les séances.
     const pied = '<div class="pp-pied">' + (st.attente ? '<p class="pp-attente">' + window.mrtPatience('MyRunTools prépare tes séances…' + (ctx.ia && ctx.ia.blocs > 1 ? ' (bloc ' + ctx.ia.bloc + ' sur ' + ctx.ia.blocs + ')' : ''), 'ligne') + '</p>' : st.encours ? window.mrtPatience('Construction en cours…') : '') +
@@ -272,7 +280,7 @@
     }
     const lignes = [['niveau', 'Niveau', niveauLib], ['blessures', 'Blessures', pr.blessure ? 'En ce moment : ' + pr.blessure : pr.fragiles || 'Rien à signaler'],
       ['volume', 'Volume', pr.volume_tranche && pr.sortie_tranche ? PRf.libelleDe('volume_tranche', pr.volume_tranche) + ' · ' + PRf.libelleDe('sortie_tranche', pr.sortie_tranche) : null],
-      ['allure', 'Repère d\'allure', PRf.resumeAllure(pr)], ['semaine', 'Ma semaine', PRf.resumeCourse(pr)],
+      ['allure', 'Repère d\'allure', PRf.resumeAllure(pr)], ['semaine', 'Ta semaine', PRf.resumeCourse(pr)],
       ['debut', 'Début', d.mode === 'perso' ? 'Personnalisé' : d.debut ? longue(d.debut) + ' · ' + d.n + (d.n > 1 ? ' semaines' : ' semaine') : null]]
       .concat(st.but && st.but.mode ? [['but', 'But', st.but.mode === 'temps' ? 'Viser un temps · ' + st.but.val : 'Finir']] : []);
     const cs = changements(ctx, st, x);
@@ -287,7 +295,7 @@
     const st = ctx.parcours;
     // Les questions déjà répondues sont sautées : décidé une fois, au premier dessin où le profil est connu.
     if (!st.sauter) {
-      if (ctx.profil === undefined) { root.innerHTML = '<div class="pp"></div>'; return; }
+      if (ctx.profil === undefined) { root.innerHTML = '<div class="pp mrt-cadre"></div>'; return; }
       st.etat.entrainement = ctx.profil;
       st.sauter = PROFIL.filter(k => FAIT[k](ctx.profil || {}));
     }
@@ -310,7 +318,7 @@
       if (st.palmares && !PR().allureFaite(e(st))) { st.allure = st.palmares.type; st.allureVal = PR().enTemps(st.palmares.s); }
     }
     const fermable = st.mode === 'prepa' || P.enMaintien(ctx.profil) || !!P.derniereCourue(P.planSaison(ctx)) || ctx.courses.some(c => c.statut === 'confirmee' && aVenir(c) && roleDe(c) === 'objectif');
-    root.innerHTML = '<div class="pp" data-ecran="' + k + '"><div class="pp-barre">' +
+    root.innerHTML = '<div class="pp mrt-cadre" data-ecran="' + k + '"><div class="pp-barre">' +
       (st.pile.length > 1 ? '<button type="button" class="mrt-rond" data-pp="retour" aria-label="Écran précédent" title="Retour">' + window.mrtIcone.gauche + '</button>' : '<span class="pp-place"></span>') +
       '<span class="pp-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>' +
       (fermable ? '<button type="button" class="mrt-rond is-fermer" data-pp="fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button>' : '<span class="pp-place"></span>') + '</div>' +

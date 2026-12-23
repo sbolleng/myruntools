@@ -399,9 +399,9 @@
       const bas = (connecte && strava.derniere_synchro ? '<p class="st-synchro">Synchronisé avec Strava le ' + esc(window.mrtStrava.quand(strava.derniere_synchro)) + '</p>' : '') + (window.mrtStrava ? window.mrtStrava.mentionHtml() : '');
       if (r.vide) {
         // Page vide : connecter Strava d'abord, importer un fichier en second ; une fois Strava connecté, l'import seul (l'historique).
-        el.innerHTML = info + '<div class="card"><p class="st-vide">Aucune séance faite pour l\'instant. ' + (connecte ? 'Les prochaines arriveront d\'elles-mêmes ; importe un fichier pour ton historique.'
-          : 'Connecte Strava pour recevoir tes séances, ou note-les dans Mon calendrier.') + '</p><div class="st-boutons-vide">' +
-          (connecte ? importer('mrt-btn is-principal') : '<a class="mrt-btn is-principal" href="profil.html#connexions">' + verbe + ' Strava</a>' + importer('mrt-btn')) + '</div></div>' + htmlEstimes(r) + bas;
+        el.innerHTML = info + window.mrtVide('Aucune séance faite pour l\'instant. ' + (connecte ? 'Les prochaines arriveront d\'elles-mêmes ; importe un fichier pour ton historique.'
+          : 'Connecte Strava pour recevoir tes séances, ou note-les dans Mon calendrier.'),
+          connecte ? importer('mrt-btn is-principal') : '<a class="mrt-btn is-principal" href="profil.html#connexions">' + verbe + ' Strava</a>' + importer('mrt-btn')) + htmlEstimes(r) + bas;
         if (window.mrtStrava) window.mrtStrava.secours(el);
         return;
       }

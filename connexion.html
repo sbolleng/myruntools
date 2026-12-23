@@ -7,17 +7,16 @@
 <meta name="color-scheme" content="dark">
 <meta name="site-version" content="__VERSION__">
 <title>Se connecter · MyRunTools</title>
-<!-- Polices : liées ici (et non importées par la feuille de style), pour être chargées en même temps qu'elle. -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<!-- Polices du site (composants/polices/) : préchargées ici, pour arriver en même temps que la feuille de style. -->
+<link rel="preload" href="composants/polices/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="composants/polices/space-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="composants/polices/space-mono-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="composants/en-tete.css?v=__VERSION__">
 </head>
 <body class="mrt-public">
 <main class="connexion">
   <h1>MyRunTools</h1>
-  <p class="accroche">La boîte à outils du coureur</p>
-  <p class="beta">Version bêta · <a class="mrt-lien" href="mentions-legales.html#beta">En savoir plus</a></p>
+  <p class="accroche">Ajoute ta course : MyRunTools construit ton plan semaine par semaine et calcule tes besoins en nutrition.</p>
   <form id="form-connexion">
     <label for="email">Adresse e-mail</label>
     <input class="mrt-champ" type="email" id="email" required autocomplete="username" inputmode="email" placeholder="toi@exemple.fr">
@@ -27,8 +26,8 @@
     <div id="captcha"></div>
     <button type="submit" class="mrt-btn is-principal">Se connecter</button>
   </form>
+  <a class="mrt-btn inscription" href="creer-compte.html" id="inscription" hidden>Créer un compte</a>
   <p class="message" id="message" aria-live="polite"></p>
-  <a class="mrt-lien inscription" href="creer-compte.html" id="inscription" hidden>Créer un compte</a>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="donnees/supabase.js?v=__VERSION__"></script>

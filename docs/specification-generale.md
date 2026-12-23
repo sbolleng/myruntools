@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.73 · 23 décembre 2026 · [Retour au sommaire](README.md) · Jour J : la page de la course n'a plus de rubrique Préparation.
+Version 0.75 · 23 décembre 2026 · [Retour au sommaire](README.md) · Connexion : ce que le site fait en une phrase, « Créer un compte » en bouton ; plus de ligne « Version bêta » hors du pied de page (§ 3, § 11 quater).
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -31,16 +31,18 @@ Chaque page suit le même gabarit, de haut en bas :
 
 L'en-tête et le menu forment un bloc commun, écrit une seule fois et repris par chaque page. Chaque module a sa propre page : changer d'onglet, c'est ouvrir la page du module. Ailleurs que sur la page de démarrage (Palmarès, Préférences, page d'une course…), une barre fine remplace l'en-tête : « Cap sur » et le nom du cap (vers En un coup d'œil), et la pastille ; l'en-tête complet n'y ferait que repousser le contenu, ou concurrencer le titre de la page.
 
-**Exception : la page de connexion.** Seule page visible sans être connecté, elle n'a ni en-tête ni menu. Connexion par **adresse e-mail et mot de passe** (décidé le 30 oct. 2026 ; plus de lien magique, pas de second facteur). Lien « Créer un compte » (L7) sous le message, une fois l'inscription ouverte.
+**Exception : la page de connexion.** Seule page visible sans être connecté, elle n'a ni en-tête ni menu. Connexion par **adresse e-mail et mot de passe** (décidé le 30 oct. 2026 ; plus de lien magique, pas de second facteur). Bouton « Créer un compte » (L7) sous « Se connecter », une fois l'inscription ouverte. Sous le nom du site, ce qu'il fait, en une phrase (L8, audit n° 2, lot 8) : le visiteur ne connaît pas MyRunTools.
 
 ```
 ┌────────────────────────────┐
 │ MyRunTools                 │
-│ La boîte à outils du coureur│
+│ (L8) Ajoute ta course :    │
+│ MyRunTools construit ton…  │
 │ (L1) Adresse e-mail        │
 │ (L2) Mot de passe     (L3) 👁│
 │ (L4) Mot de passe oublié ? │
 │ (L5) [Se connecter]        │
+│ (L7) [Créer un compte]     │
 │ (L6) message               │
 └────────────────────────────┘
 ```
@@ -52,7 +54,8 @@ L'en-tête et le menu forment un bloc commun, écrit une seule fois et repris pa
 | L4 | « Mot de passe oublié ? » | Envoie le lien de réinitialisation à l'adresse saisie en L1 (message « Saisis ton adresse e-mail » si le champ est vide) ; la réponse est toujours « Si un compte existe pour cette adresse, un e-mail vient d'être envoyé. », que l'adresse existe ou non |
 | L5 | « Se connecter » | Désactivé pendant l'envoi ; connecté, direction En un coup d'œil |
 | L6 | Message | Une seule erreur pour tout échec : « Adresse ou mot de passe incorrect. » (on ne dit jamais lequel) ; « Trop de tentatives, réessaie dans quelques minutes. » en cas de limitation ; « Contrôle anti-robot non validé : réessaie. » quand le contrôle est refusé (connexion comme « Mot de passe oublié ? ») |
-| L7 | « Créer un compte » | Lien vers la page de création d'un compte ; absent tant que l'inscription n'est pas ouverte |
+| L7 | « Créer un compte » | Bouton secondaire, sous « Se connecter », vers la page de création d'un compte ; absent tant que l'inscription n'est pas ouverte |
+| L8 | Accroche | « Ajoute ta course : MyRunTools construit ton plan semaine par semaine et calcule tes besoins en nutrition. » La même sur « Créer un compte » (C2) |
 
 **Règles du mot de passe** : 14 caractères au moins, aucune règle de composition (une phrase de passe longue protège mieux) ; refusé s'il est identique à l'adresse e-mail. Il est haché par Supabase ; il ne figure jamais dans le dépôt et n'est jamais affiché en dehors de l'œil (L3).
 
@@ -65,7 +68,7 @@ L'en-tête et le menu forment un bloc commun, écrit une seule fois et repris pa
 ```
 ┌──────────────────────────────────────┐
 │            MyRunTools (C1)           │
-│     La boîte à outils du coureur (C2)│
+│     Accroche, comme L8 (C2)          │
 │        Créer un compte (C3)          │
 │  Prénom * (C4)       Nom * (C5)      │
 │  Adresse e-mail * (C6)               │
@@ -394,7 +397,7 @@ Le propriétaire du projet Supabase garde, lui, l'accès à toute la base depuis
 
 - **Trois couches** : les modules (affichage), le contenu et les préférences de chaque utilisateur, et entre les deux une couche d'accès aux données. Les modules ne savent pas d'où viennent les données : passer des fichiers à Supabase ne réécrit aucun module.
 - **Protection du site** : par la connexion Supabase. Sans connexion, toute page renvoie vers la page de connexion, sans rien montrer de son contenu ; des règles par ligne garantissent que chacun n'accède qu'à ses propres données. Tant qu'un contenu est écrit dans le code plutôt que rangé dans Supabase, il reste lisible par qui consulte le dépôt public.
-- **Rapidité d'un changement de page** : les données d'une page sont demandées toutes ensemble (profil, préférences, courses, et le plan pour le Calendrier), dès que l'identifiant de l'utilisateur est connu, en un seul aller-retour ; les listes de référence (types et formats), qui ne changent presque jamais, sont lues une fois par visite et gardées dans l'onglet jusqu'à la version suivante du site ; les polices sont chargées en même temps que la feuille de style.
+- **Rapidité d'un changement de page** : les données d'une page sont demandées toutes ensemble (profil, préférences, courses, et le plan pour le Calendrier), dès que l'identifiant de l'utilisateur est connu, en un seul aller-retour ; les listes de référence (types et formats), qui ne changent presque jamais, sont lues une fois par visite et gardées dans l'onglet jusqu'à la version suivante du site ; les polices sont hébergées sur le site et arrivent en même temps que les feuilles de style.
 - **Clés** : seule la clé publique de Supabase figure dans le code ; la clé de service et le secret Strava restent côté serveur (fonctions Supabase), jamais dans le dépôt.
 - **Tiers** : aucun nom complet de tiers, aucune référence de réservation.
 - **Ouverture à d'autres coureurs** : poids, repas et séances sont des données de santé au sens du RGPD ; l'ouverture suppose une politique de confidentialité, l'export et la suppression des données sur demande, et la validation de l'application par Strava.
@@ -430,7 +433,7 @@ Page publique `mentions-legales.html` : visible sans être connecté, non index�
 | M5 | Hébergement du site | GitHub Inc. (GitHub Pages), adresse recopiée de sa page légale |
 | M6 | Hébergement des données | Supabase, Inc., adresse recopiée de sa page légale ; données en Suède (région North EU, Stockholm) |
 | M7 | Propriété intellectuelle | Textes et code de l'éditeur ; les données saisies appartiennent à chaque utilisateur |
-| M8 | Crédits | Polices Space Grotesk et Space Mono (Google Fonts, licence SIL OFL) ; bibliothèque Supabase (licence MIT) ; Leaflet (licence BSD), fond OpenTopoMap (CC-BY-SA), données OpenStreetMap (ODbL), pour la carte des tracés ; anti-robot Cloudflare Turnstile une fois activé ; icônes dessinées pour le site |
+| M8 | Crédits | Polices Space Grotesk et Space Mono (hébergées sur le site, licence SIL OFL, un lien vers chaque licence) ; bibliothèque Supabase (licence MIT) ; Leaflet (licence BSD), fond OpenTopoMap (CC-BY-SA), données OpenStreetMap (ODbL), pour la carte des tracés ; anti-robot Cloudflare Turnstile une fois activé ; icônes dessinées pour le site |
 | M9 | Données personnelles | Une phrase et le lien vers la politique de confidentialité (§ 11 ter) |
 | M10 | Mise à jour | Date de la dernière modification |
 | M11 | Retour | Vers En un coup d'œil si connecté, sinon vers la page de connexion |
@@ -449,7 +452,7 @@ Page publique `confidentialite.html` (lot RGPD, 20 nov. 2026), au gabarit des me
 | P4 | Données recueillies | Compte, profil, courses, séances (effort, sensations, douleur, commentaire), nutrition, préférences ; les données de santé nommées, enregistrées avec l'accord explicite donné à l'inscription |
 | P5 | Pourquoi | Faire fonctionner le site ; base : l'inscription, et l'accord explicite (retirable) pour la santé |
 | P6 | Qui y accède | L'utilisateur seul (règles par ligne) ; en lecture seule, ceux à qui il ouvre son espace : courses et calendrier (séances et retours compris), jamais le profil ni les repas ; les prestataires, pour leur service |
-| P7 | Prestataires | Tableau prestataire, rôle, lieu : Supabase (UE, Suède), GitHub Pages, Cloudflare Turnstile, Resend, Anthropic (ce qui lui est envoyé, sans nom ni adresse), Google Fonts, jsDelivr et cdnjs (adresse IP), OpenTopoMap ; Open Food Facts interrogé depuis le serveur (seuls les mots cherchés) |
+| P7 | Prestataires | Tableau prestataire, rôle, lieu : Supabase (UE, Suède), GitHub Pages, Cloudflare Turnstile, Resend, Anthropic (ce qui lui est envoyé, sans nom ni adresse), jsDelivr et cdnjs (adresse IP), OpenTopoMap ; Open Food Facts interrogé depuis le serveur (seuls les mots cherchés) |
 | P8 | Durée | Tant que le compte existe ; tout est effacé à sa suppression |
 | P9 | Droits | Consulter, corriger, exporter, supprimer, retirer l'accord santé : dans Mon profil et la fenêtre d'une séance, ou par e-mail au contact (réponse sous un mois) ; réclamation à la CNIL |
 | P10 | Sur l'appareil | Ni cookie publicitaire ni mesure d'audience ; session, réglages d'affichage et, le temps de l'onglet, une copie des données déjà vues (§ 5 bis) |
@@ -462,7 +465,7 @@ Tout changement de prestataire ou de donnée recueillie met la page à jour (P7,
 
 Le site se dit en version bêta, sans bandeau ni fenêtre à fermer :
 
-- **Connexion** et **Créer un compte** : sous l'accroche, « Version bêta · En savoir plus », vers la rubrique M13.
+- **Connexion** et **Créer un compte** : « Version bêta » dans le pied de page seulement, vers la rubrique M13.
 - **Pied de page** (M12) : « Version bêta » mène à M13 ; « Donner mon avis » ouvre un e-mail à l'adresse de contact, objet « Mon avis sur MyRunTools », avec la page (sans ses paramètres) et la version du site déjà notées. L'adresse n'est assemblée qu'au toucher.
 - **Languette BÊTA** : au bord droit de l'écran, à mi-hauteur, sur toutes les pages, toujours visible au défilement. Un toucher ouvre un menu : « Donner mon avis » (l'e-mail du pied de page) ; « Signaler un bug » (objet « Bug sur MyRunTools », trois questions : ce que je faisais, ce qui s'est passé, ce que j'attendais ; page, version, taille de l'écran et navigateur déjà notés, lisibles avant l'envoi) ; « En savoir plus › » (M13). Il se ferme au choix, en touchant ailleurs ou par Échap. Elle apparaît en fondu une seule fois par visite (jamais si l'appareil demande moins d'animations). Absente quand une fenêtre ou une fiche est ouverte, en mode course et à l'impression.
 - **Rien** dans l'en-tête. Quand la bêta prend fin : retirer la languette, la ligne de connexion, le lien du pied de page et la rubrique.
@@ -560,9 +563,11 @@ Résultats attendus :
 - Objectif en tête du menu : ouvrir le site mène à Ma saison, avec le grand en-tête ; toucher Palmarès : barre fine, l'en-tête se réduit ; toucher En un coup d'œil : cette page, en barre fine ; revenir à Objectif : l'en-tête se déplie.
 - En un coup d'œil masqué dans le menu : ouvrir le site mène au premier module du menu (ici Ma saison), avec le grand en-tête ; le nom de l'application y mène aussi.
 - D'une page à l'autre, base lente (390 et 1200 px) : une page déjà lue s'affiche avant la réponse de la base, sans « Chargement… » ; une page jamais ouverte montre l'en-tête et le menu seuls. Course renommée sur un autre appareil : la page se recharge une fois, avec le nouveau nom ; clavier touché entre-temps : pas de rechargement, le nom à la page suivante. Séance ajoutée : la copie des séances est effacée ; déconnexion : toutes. Deuxième ouverture de Mon profil : toutes ses lectures partent ensemble.
+- Polices (390 px) : aucune page ni feuille de style ne cite un serveur de polices ; à l'ouverture, chacun des trois fichiers courants est demandé une seule fois, au site ; un nom en « Łódź » fait lire les fichiers étendus.
 - Passage de l'en-tête (390 et 1200 px) : la barre, le menu et le contenu partent de la place du menu de la page quittée et se posent en 0,4 s ; au retour, l'inverse ; rien ne glisse entre deux pages à barre fine, ni si la page est quittée plus bas, ni avec « moins d'animations ».
 - Mentions légales : la page s'ouvre sans être connecté ; aucun nom de personne ; contact, hébergeurs, crédits ; « Retour » mène à la connexion sans session, à l'accueil avec.
 - Languette BÊTA (390 et 1200 px) : collée au bord droit, sans défilement en largeur ; menu de trois lignes, fermé par Échap ou un toucher ailleurs ; e-mail de bug avec la page, la version, l'écran et le navigateur ; cachée sous une fiche ; un seul fondu par visite.
-- Version bêta : la ligne de la connexion et de « Créer un compte » mène à la rubrique ; « Donner mon avis » prépare un e-mail avec la page et la version ; pied sur deux lignes sur téléphone.
+- Connexion et « Créer un compte » : l'accroche, « Créer un compte » en bouton secondaire sur la connexion.
+- Version bêta : une seule mention sur ces deux pages, dans le pied, qui mène à la rubrique ; « Donner mon avis » prépare un e-mail avec la page et la version ; pied sur deux lignes sur téléphone.
 - Pied de page « Mentions légales » en bas de chaque page, connexion comprise ; il ouvre la page des mentions.
 - Mentions légales : l'adresse de contact n'apparaît pas en clair dans le code de la page ; pas de défilement en largeur sur téléphone ; chaque page porte `noindex`.
