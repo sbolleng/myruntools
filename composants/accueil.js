@@ -128,7 +128,7 @@
     if (j) tete.push('<li class="ac-jour-ligne ac-jourj"><span class="ac-jour-type">Jour J</span><a href="' + pageCourse(j) + '">' + esc(window.mrtNomCourse(j)) + window.mrtIcone.droite + '</a></li>');
     courses.filter(c => c !== j && c.etat === 'a_venir' && c.date === jour && !c.date_approx && c.statut !== 'a_surveiller')
       .forEach(c => tete.push(ligne(corps('<a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>', 'Course · aujourd\'hui'))));
-    const lienCourse = c => '<a href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>';
+    const lienCourse = c => '<a class="mrt-zone is-texte" href="' + pageCourse(c) + '">' + esc(window.mrtNomCourse(c)) + '</a>';
     // Site partagé : rien à régler pour le visiteur.
     if (!lecture) {
       courses.filter(enRetard).sort((a, b) => (a.date < b.date ? -1 : 1)).forEach(c => regler.push(ligne(case_('data-course-faite="' + esc(c.id) + '"', false, 'Marquer comme courue') +

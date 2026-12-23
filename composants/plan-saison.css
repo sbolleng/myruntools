@@ -271,7 +271,7 @@
 .ps-g-aide span { display: inline-flex; align-items: center; gap: 0.35rem; }
 .ps-g-aide .mrt-ico { width: 0.8rem; height: 0.8rem; }
 .ps-g-k { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; background: var(--ph, var(--muted)); }
-.ps-g-cols { display: flex; align-items: stretch; gap: 3px; margin-top: 0.5rem; }
+.ps-g-cols { display: flex; align-items: stretch; gap: 3px; margin-top: 0.5rem; touch-action: pan-y; } /* glisser le doigt choisit la semaine */
 .ps-g-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 0.25rem; padding: 0.2rem 0 0; background: none; border: 0; border-radius: 4px; cursor: pointer; color: var(--text); }
 .ps-g-zone { position: relative; display: block; height: 7rem; border-bottom: 1px solid var(--border); }
 .ps-g-prevue, .ps-g-faite { position: absolute; left: 12%; right: 12%; bottom: 0; border-radius: 3px 3px 0 0; }

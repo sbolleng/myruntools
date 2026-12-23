@@ -281,8 +281,8 @@ async function reglage(p, sel) {
 // sur l'Accueil et la feuille de route) est déjà en place et le contenu de la page n'a plus à bouger.
 async function sansSaut(nav, db, page, w, nom, opts) {
   const { p, ctx, erreurs } = await ouvrir(nav, page, w, db, {}, opts);
-  // Machine chargée : la base simulée peut répondre après l'ouverture ; ce qui compte est l'état à l'instant où la page se montre.
-  await p.waitForFunction(() => window.__revelee, null, { timeout: 5000 }).catch(() => {});
+  // Machine chargée : la page peut mettre plusieurs secondes à se montrer ; ce qui compte est son état à cet instant, pas la vitesse du banc.
+  await p.waitForFunction(() => window.__revelee, null, { timeout: 20000 }).catch(() => {});
   const r = await p.evaluate(() => ({ revelee: window.__revelee, hautFinal: Math.round(document.querySelector('main').getBoundingClientRect().top),
     contenuFinal: document.querySelector('main').textContent.trim().length, masquee: document.documentElement.classList.contains('mrt-attente') }));
   await ctx.close();

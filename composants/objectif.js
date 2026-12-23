@@ -374,7 +374,7 @@
       ? 'https://www.openstreetmap.org/?mlat=' + c.latitude + '&mlon=' + c.longitude + '#map=13/' + c.latitude + '/' + c.longitude
       : 'https://www.openstreetmap.org/search?query=' + encodeURIComponent(c.lieu);
     const mots = c.lieu.trim().split(/\s+/), suite = mots.slice(1).join(' '); // point, repère et premier mot ne se quittent pas (pc-insec) ; la suite passe à la ligne
-    return '<a class="pc-lieu" href="' + esc(url) + '" target="_blank" rel="noopener" title="Voir sur la carte">' + REPERE + '<span>' + esc(mots[0]) + (suite ? '<span class="pc-lieu-suite"> ' + esc(suite) + '</span>' : '') + '</span></a>';
+    return '<a class="pc-lieu mrt-zone" href="' + esc(url) + '" target="_blank" rel="noopener" title="Voir sur la carte">' + REPERE + '<span>' + esc(mots[0]) + (suite ? '<span class="pc-lieu-suite"> ' + esc(suite) + '</span>' : '') + '</span></a>';
   }
   // Heure de départ, « 7 h 30 » ; vide (ou date au mois seul) : rien, la date reste seule.
   const heureTxt = c => (c.date_approx || !c.heure ? '' : F.heure(c.heure));
@@ -699,7 +699,7 @@
     return {
       ajouter: extra => ouvrir(null, Object.assign({ mode: 'a_venir' }, extra)),
       // Modifier : la fiche d'édition directement (cartes de la vue Toutes) ; une course courue s'ouvre dans sa fiche de résultat.
-      modifier: id => { const c = trouver(id); if (c) ouvrir(c, { mode: c.etat === 'courue' ? 'courue' : 'a_venir' }); },
+      modifier: (id, extra) => { const c = trouver(id); if (c) ouvrir(c, Object.assign({ mode: c.etat === 'courue' ? 'courue' : 'a_venir' }, extra)); },
       // Le candidat devient Confirmée et quitte le groupe ; les autres passent Repérée, sans être supprimés.
       retenir: async id => {
         const c = trouver(id);

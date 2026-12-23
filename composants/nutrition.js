@@ -224,6 +224,7 @@
   // Sous le minimum : « Reste … » ; entre le minimum et le maximum : « Dans la cible » ; au-delà : « Dépassé de … ».
   const R = 42, C = 2 * Math.PI * R;
   const arc = (a, b) => 'stroke-dasharray="' + (Math.max(0, b - a) * C).toFixed(2) + ' ' + C.toFixed(2) + '" transform="rotate(' + (a * 360).toFixed(2) + ' 50 50)"';
+  // besoin : la fourchette écrite sous l'anneau ; null : rien (calories).
   function jauge(cle, nom, mange, min, max, unite, besoin) {
     const echelle = max * 1.15, f = x => Math.max(0, Math.min(1, x / echelle));
     const etat = mange < min ? 'sous' : mange <= max ? 'cible' : 'alerte';
@@ -235,7 +236,7 @@
       '<circle class="nu-anneau-zone" cx="50" cy="50" r="' + R + '" ' + arc(f(min), f(max)) + '/>' +
       (mange > 0 ? '<circle class="nu-anneau-rempli" cx="50" cy="50" r="' + R + '" ' + arc(0, f(mange)) + '/>' : '') + '</svg>' +
       '<span class="nu-anneau-v">' + n0(mange) + (unite === 'kcal' ? '' : ' g') + '</span></div>' +
-      '<p class="nu-jauge-reste">' + reste + '</p><p class="nu-jauge-besoin">Besoin ' + besoin + u + '</p></div>';
+      '<p class="nu-jauge-reste">' + reste + '</p>' + (besoin == null ? '' : '<p class="nu-jauge-besoin">Besoin ' + besoin + u + '</p>') + '</div>';
   }
 
   // ===================== La page =====================
@@ -302,7 +303,7 @@
         '<button type="button" class="nu-tuile mrt-btn" data-act="activite" title="Ajouter une séance">' + mrtIcone.plus + '<span class="nu-tuile-l">Séance</span>' + PICTO_SEANCE + '</button></div>';
     }
     function htmlJauges(r) {
-      return jauge('kcal', 'Calories', total(S.lignes, 'kcal'), r.kcal, r.kcal * TOLERANCE_KCAL, 'kcal', n0(r.kcal)) +
+      return jauge('kcal', 'Calories', total(S.lignes, 'kcal'), r.kcal, r.kcal * TOLERANCE_KCAL, 'kcal', null) + // le besoin est au-dessus, en grand
         jauge('p', 'Protéines', total(S.lignes, 'proteines'), r.proteines[0], r.proteines[1], 'g', plage(r.proteines)) +
         jauge('g', 'Glucides', total(S.lignes, 'glucides'), r.glucides[0], r.glucides[1], 'g', plage(r.glucides)) +
         jauge('l', 'Lipides', total(S.lignes, 'lipides'), r.lipides[0], r.lipides[1], 'g', plage(r.lipides));

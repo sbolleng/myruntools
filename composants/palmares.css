@@ -73,6 +73,12 @@
 .pv2-table td.pv2-t { min-width: 8.5rem; }
 .pv2-table.pv2-wide { width: max-content; }
 .pv2-table.pv2-wide td { white-space: nowrap; }
+.pv2-table.pv2-wide td.pv2-t { min-width: 12rem; max-width: 18rem; white-space: normal; } /* un nom long passe à la ligne : les autres colonnes restent en vue */
+/* Tablette tenue en hauteur : colonnes resserrées, pour que le temps et l'allure tiennent. */
+@media (min-width: 601px) and (max-width: 900px) {
+  .pv2-table td, .pv2-table .pv2-sort { padding-left: 0.25rem; padding-right: 0.25rem; }
+  .pv2-table:not(.pv2-wide) td.pv2-t { min-width: 7rem; }
+}
 .pv2-table td.pv2-pad { padding: 0; }
 .pv2-rec { margin-left: 0.3rem; }
 .pv2-table td.pv2-none { padding: 1.4rem; text-align: center; color: var(--muted); }
