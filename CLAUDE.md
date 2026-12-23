@@ -59,6 +59,6 @@ Spécification → validation → modèle de données si besoin → construction
 
 À tenir à jour à la fin de chaque lot : trois lignes au plus, remplacées à chaque fois (l'historique est dans le journal).
 
-- Dernier lot : Licence ou PPS, lot 2, la carte en image (Mon profil 0.23, § 2.1 ; `composants/carte-licence.js` ; contrôle « carteLicence ») ; évolution 073 à coller. Avant : page d'une course sans rubrique Préparation ; vite d'une page à l'autre (contrôles « ouverture » et « messages »).
-- En suspens : la vraie carte du PPS à essayer (n° 42) ; codes Strava à confirmer ; droits RGPD, polices (`docs/todo.md`, n° 6).
-- Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : lots 1 à 7 en ligne, lot 8 (premiers pas) : constats à revérifier, puis plan de page ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).
+- Dernier lot : Licence ou PPS, lot 2, la carte en image (Mon profil 0.24, § 2.1 ; `composants/carte-licence.js` ; contrôle « carteLicence ») ; évolution 073 à coller. Avant : audit n° 2, lots 8 et 9 (Design 1.2 ; contrôles « pagesVides », « guideReplie », « zonesTactiles », « retouches ») ; polices hébergées sur le site (contrôle « polices »).
+- En suspens : la vraie carte du PPS à essayer (n° 42) ; codes Strava à confirmer ; droits RGPD (`docs/todo.md`, n° 6).
+- Prochaine étape : audit n° 2 (`docs/audit/inventaire-2.md`) : lots 1 à 9 en ligne, lot 10 (Mes stats) dans une autre discussion ; essais réels des n° 41, 2 (parcours d'une course), 39 et 37 ; FC et plan (n° 22).

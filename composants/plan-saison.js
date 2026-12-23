@@ -13,7 +13,7 @@
   const { MOIS, NOM_PHASE, iso, parse, addDays, lundiDe, esc, roleDe } = P;
   const BLOC = 4; // semaines d'une proposition de l'IA
   const lien = c => 'course.html?id=' + encodeURIComponent(c.id);
-  const nom = c => '<a class="ps-course" href="' + lien(c) + '">' + esc(c.course) + '</a>';
+  const nom = c => '<a class="ps-course mrt-zone is-texte" href="' + lien(c) + '">' + esc(c.course) + '</a>';
   const texteAlerte = a => P.texteAlerte(a, nom);
   const manquants = pr => window.mrtProfil.manquants(pr);
   const ouvrirProfil = ctx => { ctx.profilOuvert = true; window.mrtProfil.feuille({ etat: { id: ctx.id, mesures: ctx.mesures || {}, entrainement: ctx.profil || null, courses: ctx.courses },
@@ -216,6 +216,17 @@
       automatique(lundi);
     }
 
+    // L'Objectif dont seul le mois est connu, ce mois-ci (audit n° 2, lot 9) : pas encore couru ; sa date précise recale le plan.
+    function dessinerDuMois(c) {
+      const M = window.mrtCartes;
+      ctx.planVu = null; ctx.objectifVise = null; ctx.maintienVu = null;
+      root.innerHTML = '<div class="ps-vue"><div class="ps-cadre ps-volet ps-volet-objectif"><section class="ob-carte sans-cpt ps-objectif ps-courue">' +
+        '<h2 class="ps-titre"><a href="' + lien(c) + '">' + M.nomHtml(c) + '</a></h2><p class="ps-sous">Ce mois-ci · ' + esc(F.date(c.date.slice(0, 7))) + '</p>' +
+        '<p class="ps-sous">' + (ctx.lectureSeule ? 'La date précise n\'est pas encore connue.' : 'Donne sa date précise : ton plan se cale dessus.') + '</p>' +
+        (ctx.edition ? '<div class="ps-saison"><button type="button" class="mrt-btn is-principal" data-preciser="' + esc(c.id) + '">Préciser la date</button></div>' : '') + '</section></div></div>';
+      if (M.couperNoms) M.couperNoms();
+    }
+
     // L'état « Course courue » (§ 5.1 bis, n° 38 à 40) : le résultat (ou le bouton pour le saisir), la récupération, le prochain Objectif.
     function dessinerCourue(r) {
       const c = r.course, M = window.mrtCartes, t = resultatDe(c);
@@ -238,6 +249,8 @@
         if (ps.maintien) return dessinerMaintien(ps, lundi);
       }
       // L'Objectif est couru et rien n'est encore choisi : la course, son résultat et la récupération, jusqu'à la fin de celle-ci (audit n° 2, C30).
+      const mois = !prochaine && !ctx.parcours && P.objectifDuMois(ps);
+      if (mois) return dessinerDuMois(mois.course);
       const finie = !prochaine && !ctx.parcours && P.derniereCourue(ps);
       if (finie) return dessinerCourue(finie);
       // Le parcours « Construire mon plan » (§ 5.0) : la page elle-même, sans Objectif à venir ou après « Changer d'Objectif ».
@@ -387,6 +400,8 @@
       // « Saisir ton résultat » : la fiche du résultat, comme à l'accueil ; le « i » du graphique : la légende, dessous.
       const res = e.target.closest('[data-resultat]');
       if (res) { if (window.mrtOuvrirCourse) window.mrtOuvrirCourse(res.dataset.resultat, '', { marquer: true }); return; }
+      const pd = e.target.closest('[data-preciser]');
+      if (pd) return ctx.edition.modifier(pd.dataset.preciser, { champ: 'date_approx' });
       const info = e.target.closest('[data-legende]');
       if (info) { ctx.legende = !ctx.legende; info.setAttribute('aria-expanded', String(ctx.legende)); root.querySelector('#ps-g-legende').hidden = !ctx.legende; return; }
       if (e.target.closest('[data-distance]') && window.mrtParcours) { ctx.parcours = window.mrtParcours.nouveau(ctx, { distance: true }); dessiner(); return window.scrollTo(0, 0); }
@@ -404,13 +419,24 @@
       const sc = e.target.closest('[data-sc]');
       if (sc) { const c = ctx.courses.find(x => x.id === sc.dataset.sc); if (c) feuilleCourse(c); return; }
       const col = e.target.closest('[data-semaine]');
-      if (col && ctx.planVu) {
-        ctx.semaineVue = col.dataset.semaine;
-        root.querySelectorAll('.ps-g-col').forEach(x => x.classList.toggle('is-choisie', x === col));
-        const d = root.querySelector('.ps-detail'); if (d) d.outerHTML = detailHtml(ctx.planVu, ctx.semaineVue, P.lundiDe(iso(new Date())));
-        return;
-      }
+      if (col && ctx.planVu) return choisirSemaine(col);
     });
+    function choisirSemaine(col) {
+      ctx.semaineVue = col.dataset.semaine;
+      root.querySelectorAll('.ps-g-col').forEach(x => x.classList.toggle('is-choisie', x === col));
+      const d = root.querySelector('.ps-detail'); if (d) d.outerHTML = detailHtml(ctx.planVu, ctx.semaineVue, P.lundiDe(iso(new Date())));
+    }
+    // Graphique de la sortie longue (audit n° 2, lot 9) : glisser le doigt choisit la semaine, sans viser une barre de 19 px ;
+    // le défilement de la page reste libre dans l'autre sens (touch-action, plan-saison.css).
+    let glisse = null;
+    const sousLeDoigt = x => {
+      const cols = [...glisse.querySelectorAll('.ps-g-col')], i = cols.findIndex(c => x < c.getBoundingClientRect().right);
+      const col = cols[i < 0 ? cols.length - 1 : i];
+      if (col && ctx.planVu && col.dataset.semaine !== ctx.semaineVue) choisirSemaine(col);
+    };
+    root.addEventListener('pointerdown', e => { glisse = e.pointerType === 'mouse' ? null : e.target.closest('.ps-g-cols'); });
+    root.addEventListener('pointermove', e => { if (glisse) sousLeDoigt(e.clientX); });
+    ['pointerup', 'pointercancel'].forEach(t => root.addEventListener(t, () => { glisse = null; }));
     P.brancher(root, ctx);
     dessiner();
     // Le profil d'entraînement (sa ligne : règle par ligne) et les propositions de l'IA, lus après le premier dessin ; jamais sur le site partagé.

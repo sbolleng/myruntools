@@ -16,10 +16,10 @@
     if (t) document.documentElement.classList.add('t-' + t); })();
 </script>
 <title>Confidentialité · MyRunTools</title>
-<!-- Polices : liées ici (et non importées par la feuille de style), pour être chargées en même temps qu'elle. -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<!-- Polices du site (composants/polices/) : préchargées ici, pour arriver en même temps que la feuille de style. -->
+<link rel="preload" href="composants/polices/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="composants/polices/space-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="composants/polices/space-mono-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="composants/en-tete.css?v=__VERSION__">
 <style>
   /* Confidentialité : spécification générale § 11 ter. Page publique, sans en-tête ni menu, au gabarit des mentions légales. */
@@ -87,7 +87,7 @@
           <tr><td>Cloudflare Turnstile</td><td>Contrôle anti-robot à la connexion et à l'inscription</td><td>États-Unis</td></tr>
           <tr><td>Resend</td><td>Envoi des e-mails (confirmation, mot de passe)</td><td>États-Unis</td></tr>
           <tr><td>Anthropic</td><td>Séances proposées par l'IA : niveau, semaine type, points fragiles, blessure et séances récentes, sans nom, prénom, adresse ni nom de course</td><td>États-Unis</td></tr>
-          <tr><td>Google Fonts, jsDelivr, cdnjs</td><td>Polices et bibliothèques du site : ils reçoivent l'adresse IP du navigateur</td><td>Réseaux mondiaux</td></tr>
+          <tr><td>jsDelivr, cdnjs</td><td>Bibliothèques du site : ils reçoivent l'adresse IP du navigateur</td><td>Réseaux mondiaux</td></tr>
           <tr><td>OpenTopoMap</td><td>Fond de carte des tracés</td><td>Allemagne</td></tr>
         </tbody>
       </table>

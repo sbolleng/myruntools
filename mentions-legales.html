@@ -16,10 +16,10 @@
     if (t) document.documentElement.classList.add('t-' + t); })();
 </script>
 <title>Mentions légales · MyRunTools</title>
-<!-- Polices : liées ici (et non importées par la feuille de style), pour être chargées en même temps qu'elle. -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<!-- Polices du site (composants/polices/) : préchargées ici, pour arriver en même temps que la feuille de style. -->
+<link rel="preload" href="composants/polices/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="composants/polices/space-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="composants/polices/space-mono-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="composants/en-tete.css?v=__VERSION__">
 <style>
   /* Mentions légales : spécification générale § 11 bis. Page publique, sans en-tête ni menu. */
@@ -70,7 +70,7 @@
     </section>
     <section class="mrt-section" id="m8">
       <h2 class="mrt-section-titre">Crédits</h2>
-      <p>Polices Space Grotesk et Space Mono, par Google Fonts (licence SIL Open Font License).</p>
+      <p>Polices <a class="mrt-lien" href="composants/polices/LICENCE-space-grotesk.txt">Space Grotesk</a> et <a class="mrt-lien" href="composants/polices/LICENCE-space-mono.txt">Space Mono</a>, hébergées sur le site (licence SIL Open Font License).</p>
       <p>Bibliothèque Supabase (licence MIT) ; carte des tracés avec Leaflet (licence BSD), fond de carte OpenTopoMap (CC-BY-SA), données © contributeurs OpenStreetMap (ODbL).</p>
       <p>Recherche d'aliments de la page Nutrition : données © contributeurs Open Food Facts (ODbL).</p>
       <p>Contrôle anti-robot Cloudflare Turnstile.</p>
@@ -81,7 +81,7 @@
       <p>Ce que le site recueille, pourquoi, qui y accède et comment exercer tes droits : <a class="mrt-lien" href="confidentialite.html">politique de confidentialité</a>.</p>
     </section>
   </div>
-  <p class="ml-maj" id="m10">Mise à jour : 22 décembre 2026</p>
+  <p class="ml-maj" id="m10">Mise à jour : 23 décembre 2026</p>
   <a class="mrt-lien ml-retour" id="m11" href="connexion.html" onclick="if (document.referrer && history.length > 1) { history.back(); return false; }">Retour</a>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>

@@ -18,7 +18,7 @@ Dans l'ordre :
 6. n° 34 · Strava : essai réel de « Déconnecter » · **À toi**
 7. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
 8. n° 33 · vidéo de présentation · **À toi** (décider)
-9. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; relancé le 22 déc. : [inventaire n° 2](audit/inventaire-2.md), 46 constats tranchés, dix lots validés ; lots 1 (Mon plan dit vrai), 2 (récupération, une seule consigne), 3 (haut de page et accueil), 4 (Mon calendrier), 5 (Ma saison et Mon palmarès), 6 (fenêtre d'une séance) et 7 (page d'une course) en ligne ; lot 8 (premiers pas), constats à revérifier puis plan de page à écrire · **À moi**
+9. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; relancé le 22 déc. : [inventaire n° 2](audit/inventaire-2.md), 46 constats tranchés, dix lots validés ; lots 1 (Mon plan dit vrai), 2 (récupération, une seule consigne), 3 (haut de page et accueil), 4 (Mon calendrier), 5 (Ma saison et Mon palmarès), 6 (fenêtre d'une séance), 7 (page d'une course), 8 (premiers pas) et 9 (finitions) en ligne ; reste le lot 10 (Mes stats), fait dans une autre discussion · **À moi**
 10. n° 12 · Logistique : à travailler et à tester · **À toi**
 11. n° 1 · Mon plan : ajouter le renforcement · **À moi**
 
@@ -138,7 +138,6 @@ Dans l'ordre :
 - [ ] **n° 36 · Audit d'ergonomie** · **À moi** : décisions D1 à D10 validées ([propositions](audit/propositions.md), [backlog](audit/backlog.md)) ; lot 1 retouches sûres **fait le 18 déc.** (suivi en fin de [backlog](audit/backlog.md)), lot 2 composants communs **fait le 19 déc.** (2a, 2b, 2c, avec la passe d'[écarts](audit/ecarts.md)), lot 3 fiche d'une course et états vides **fait le 19 déc.**, lot 4 regroupements et menu **fait le 19 déc.** (4a semaine de Mon plan, 4b Ma saison absorbe Les courses, 4c Mon profil et Réglages, menu).
 - [ ] **n° 6 · Ouverture à tous, suites**
   - **Supprimer mon compte** (fonction côté serveur) ; d'ici là, par e-mail au contact · **À moi**. Effacer aussi les fichiers du compte (stockage `traces` et `licences`) : ils ne partent pas avec lui. (« Exporter mes données » est fait.)
-  - **Polices hébergées sur le site** (plus de Google Fonts), puis la politique de confidentialité (P7) à jour · **À moi**.
   - **Tester avec un compte non pilote** le message « Réservé aux comptes pilotes pour l'instant. » (Mon plan) · **À toi**.
   - **Surveiller** les premiers comptes (Authentication → Users) et les limites d'envoi d'e-mails (Resend, Rate Limits) · **À toi**.
   - Plus tard : alerte par e-mail à l'administrateur quand l'IA est en panne ; abonnement.

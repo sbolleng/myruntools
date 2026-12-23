@@ -214,8 +214,6 @@ async function ouvrir(navigateur, page, largeur, db, stockage = {}, opts = {}) {
   const ctx = await navigateur.newContext({ viewport: { width: largeur, height: opts.hauteur || 900 }, deviceScaleFactor: 2, acceptDownloads: true, timezoneId: opts.fuseau,
     isMobile: !!opts.mobile, hasTouch: !!opts.mobile });
   await ctx.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ body: LIB, contentType: 'application/javascript' }));
-  // Sans réseau, polices comprises : sinon leur arrivée, plus ou moins tardive, décale la page d'une fraction de pixel.
-  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ body: '', contentType: 'text/css' }));
   // Carte du tracé : Leaflet du banc d'essai (même version), tuiles vides (pas de réseau).
   await ctx.route('https://cdnjs.cloudflare.com/ajax/libs/leaflet/**', r => {
     const f = /\.css$/.test(r.request().url()) ? 'leaflet.css' : 'leaflet.js';
@@ -258,6 +256,8 @@ async function ouvrir(navigateur, page, largeur, db, stockage = {}, opts = {}) {
   await p.waitForSelector('html[data-mrt-donnees]');
   // Adresse d'une course : la feuille de route, et la course ouverte par-dessus (modale).
   if (/^course\.html/.test(page)) await p.waitForSelector('.mc-panneau .pc-barre');
+  // Polices du site chargées avant toute mesure : leur arrivée décale la page d'une fraction de pixel.
+  await p.evaluate(() => document.fonts.ready.then(() => true));
   await p.clock.runFor(1500);
   return { p, ctx, erreurs };
 }
@@ -291,8 +291,8 @@ async function reglage(p, sel) {
 // sur l'Accueil et la feuille de route) est déjà en place et le contenu de la page n'a plus à bouger.
 async function sansSaut(nav, db, page, w, nom, opts) {
   const { p, ctx, erreurs } = await ouvrir(nav, page, w, db, {}, opts);
-  // Machine chargée : la base simulée peut répondre après l'ouverture ; ce qui compte est l'état à l'instant où la page se montre.
-  await p.waitForFunction(() => window.__revelee, null, { timeout: 5000 }).catch(() => {});
+  // Machine chargée : la page peut mettre plusieurs secondes à se montrer ; ce qui compte est son état à cet instant, pas la vitesse du banc.
+  await p.waitForFunction(() => window.__revelee, null, { timeout: 20000 }).catch(() => {});
   const r = await p.evaluate(() => ({ revelee: window.__revelee, hautFinal: Math.round(document.querySelector('main').getBoundingClientRect().top),
     contenuFinal: document.querySelector('main').textContent.trim().length, masquee: document.documentElement.classList.contains('mrt-attente') }));
   await ctx.close();

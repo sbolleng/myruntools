@@ -1,6 +1,6 @@
 # Guide · spécification fonctionnelle
 
-Version 0.10 · 23 décembre 2026 · [Retour au sommaire](README.md) · « Quel temps viser ? » : le calcul de « Proposer un objectif », ses niveaux, un exemple et ses limites.
+Version 0.11 · 23 décembre 2026 · [Retour au sommaire](README.md) · Dix-huit sections repliées, sans sommaire ; un lien venu d'une page ouvre la bonne section (§ 2).
 
 ## 1. Rôle
 
@@ -17,10 +17,10 @@ Un article de lecture qui explique comment MyRunTools construit un plan de prép
 (1) Guide                                           (h1 invisible)
 (2) ┌ Du plan à l'assiette ─────────────────────────────────┐
     │ (3) chapeau                                           │
-    │ (4) 1. Construire le plan · 2. Bien manger… · 3. Nos sources… │
     └───────────────────────────────────────────────────────┘
 (5) ┌ PARTIE 1 · Construire le plan ─────────────────────────┐
-    │ (6) Un plan pour toutes les courses (trois couches ;   │
+    │ (15) › Un plan pour toutes les courses                 │
+    │ (6)   texte, une fois ouvert (trois couches ;          │
     │     (7) frise d'une préparation : Entretien, 16 sem., Récupération ; │
     │     (8) ▸ Durée de la préparation, format par format)  │
     │ Trois rôles · Les phases (frise de 16 semaines numérotées) │
@@ -50,7 +50,6 @@ Un article de lecture qui explique comment MyRunTools construit un plan de prép
 | 1 | Titre de page « Guide » | `h1.mrt-sr` |
 | 2 | Titre de l'article | Titre de page (`--t-titre`, 700, Accent) |
 | 3 | Chapeau | `--t-texte`, Texte discret |
-| 4 | Sommaire | Liens d'action (`mrt-lien`) vers les ancres `#saison`, `#nutrition`, `#sources` |
 | 5, 11, 14 | Parties | Un cadre (`card`) chacune ; « PARTIE n » en libellé, titre en 1 rem, 600 ; sections `mrt-section` (filet), intertitres 0,85 rem, 600 |
 | 6 | Texte | 0,85 rem, interligne 1,6, 42 rem de large au plus ; tableaux du site |
 | 7 | Frise | Une case par semaine, couleur de sa phase, Entretien en couleur des jours ; case de l'Objectif cerclée ; légende du Calendrier |
@@ -58,6 +57,9 @@ Un article de lecture qui explique comment MyRunTools construit un plan de prép
 | 9, 13 | Jauges | Barre arrondie : le minimum en Accent, la marge jusqu'au maximum en Accent léger |
 | 10 | Exemple chiffré | Filet Accent à gauche, libellé, calcul en Space Mono 0,8 rem, résultat en Accent |
 | 12 | Besoin empilé | Trois parts côte à côte, valeurs écrites dedans, légende |
+| 15 | Section repliée | Titre repliable commun (0,85 rem, 600, chevron à gauche) ; dix-huit, toutes fermées au départ : la page tient en deux écrans de téléphone, et ses titres servent de sommaire (le 4, retiré) |
+
+**Arrivée par un lien** : l'ancre ouvre sa section et l'amène en haut, sous la barre du menu ; celle d'une partie ouvre sa première section (`#saison` : « Un plan pour toutes les courses » ; `#nutrition` : « Le besoin du jour »). Les autres restent repliées.
 
 Téléphone : même ordre ; frises et jauges en largeur de l'écran, tableaux qui défilent dans leur zone si besoin.
 
@@ -70,9 +72,10 @@ Téléphone : même ordre ; frises et jauges en largeur de l'écran, tableaux qu
 
 Banc d'essai, groupe `guide` (et `uniformite`, `vocabulaire`, `affichage`) :
 
-- À 1 200 et 375 px : page affichée, sans erreur ; titre « Guide · MyRunTools » ; `noindex` ; un seul h1, « Guide », invisible ; titre visible « Du plan à l'assiette » ; trois parties dans l'ordre ; frises de 27 et 16 semaines ; 9 et 41 jours de récupération ; trois déroulés fermés ; ni « tu » ni « vous » ; liens des sources dans un nouvel onglet ; aucun débordement, déroulé ouvert compris (375 px).
+- À 1 200 et 375 px : page affichée, sans erreur ; titre « Guide · MyRunTools » ; `noindex` ; un seul h1, « Guide », invisible ; titre visible « Du plan à l'assiette » ; trois parties dans l'ordre ; frises de 27 et 16 semaines ; 9 et 41 jours de récupération ; dix-huit sections et trois déroulés fermés ; ni « tu » ni « vous » ; liens des sources dans un nouvel onglet ; aucun débordement, déroulé ouvert compris (375 px).
 - « Quel temps viser ? » : entre « Les alertes » et « Les séances de qualité » ; les écarts du tableau et les trois temps de l'exemple (06:45:00, 06:10:00, 05:50:00) sont ceux du calcul (`proposer-objectif.js`).
 - Guide coché : le dernier onglet du menu, actif sur sa page. Menu par défaut : pas d'onglet Guide (facultatif) ; « Pour aller plus loin » propose Mon plan, Ma nutrition, Mes stats et Guide.
+- Groupe `guideReplie`, à 390 px : sans ancre, tout replié, moins de 2 000 px de haut, sans sommaire ; `#saison`, `#nutrition` et `#temps` ouvrent chacune leur section seule, son titre en vue sous la barre.
 - Sans session : renvoi vers la connexion.
 - Mon plan et Nutrition : un lien d'action vers la partie du Guide qui les explique, en bas de page.
 - Tailles de l'échelle seulement (titre de l'article hors échelle permis) ; aucun ancien mot du glossaire ; page affichée sans saut.

@@ -78,7 +78,7 @@
 
   // Dossard (§ 3.5) : inscrit, inscription ouverte, ouvre bientôt, ou ouverture à venir (date inconnue).
   function dossard(c) {
-    if (c.inscrit) return { etat: 'inscrit', texte: 'Inscrit' + (c.dossard ? ' · n° ' + c.dossard : '') };
+    if (c.inscrit) return { etat: 'inscrit', texte: 'Inscrit' + (c.dossard ? ' · n°\u00a0' + c.dossard : '') };
     const o = c.ouverture_inscriptions;
     // Option ou Confirmée : la date est à saisir (lien vers la fiche) ; sinon l'ouverture reste « à venir ».
     if (!o) return c.statut === 'option' || c.statut === 'confirmee' ? { etat: 'inconnu', texte: 'Ouverture à renseigner', saisie: true } : { etat: 'inconnu', texte: 'Ouverture à venir' };
@@ -221,7 +221,8 @@
           e.course ? classeRole(e.course) : ''].filter(Boolean).join(' ');
         return '<div class="' + k + '"><div class="ob-rail"><span class="ob-pt"></span></div>' + (e.groupe ? carteGroupe(e) : carteCourse(e.course, { mini: true })) + '</div>';
       }).join('') + '</div>'
-      : '<p class="ob-vide">Aucune course à venir. ' + (edition ? '« + Course » place ici ta prochaine course, avec son compte à rebours.' : '') + '</p>');
+      // Sans aucune course, la page vide est dessinée par courses.js ; ici, des courses passées seulement (« + Course » est dans la barre).
+      : !courses.length && opts && opts.sansAjout ? '' : window.mrtVide('Aucune course à venir.' + (edition ? ' Ajoute la prochaine : son compte à rebours s\'affichera ici.' : '')));
     if (edition) brancher(el, { ajouter: edition.ajouter });
     // Le bouton « + Course » passe au-dessus du cadre « Évolution de l’effort » (quand la page en a un).
     const haut = el.querySelector('.ob-haut'), effort = document.getElementById('difficulte');
@@ -373,7 +374,7 @@
       ? 'https://www.openstreetmap.org/?mlat=' + c.latitude + '&mlon=' + c.longitude + '#map=13/' + c.latitude + '/' + c.longitude
       : 'https://www.openstreetmap.org/search?query=' + encodeURIComponent(c.lieu);
     const mots = c.lieu.trim().split(/\s+/), suite = mots.slice(1).join(' '); // point, repère et premier mot ne se quittent pas (pc-insec) ; la suite passe à la ligne
-    return '<a class="pc-lieu" href="' + esc(url) + '" target="_blank" rel="noopener" title="Voir sur la carte">' + REPERE + '<span>' + esc(mots[0]) + (suite ? '<span class="pc-lieu-suite"> ' + esc(suite) + '</span>' : '') + '</span></a>';
+    return '<a class="pc-lieu mrt-zone" href="' + esc(url) + '" target="_blank" rel="noopener" title="Voir sur la carte">' + REPERE + '<span>' + esc(mots[0]) + (suite ? '<span class="pc-lieu-suite"> ' + esc(suite) + '</span>' : '') + '</span></a>';
   }
   // Heure de départ, « 7 h 30 » ; vide (ou date au mois seul) : rien, la date reste seule.
   const heureTxt = c => (c.date_approx || !c.heure ? '' : F.heure(c.heure));
@@ -565,8 +566,8 @@
       '</div>' +
       (bas ? '<div class="pc-textes is-bas">' + bas + '</div>' : '') +
       '<nav class="pc-nav" aria-label="Courses voisines">' +
-        (prec ? '<a class="is-precedente" href="' + pageCourse(prec) + '"><span>' + window.mrtIcone.gauche + 'Course précédente</span><b>' + esc(nom(prec)) + '</b></a>' : '') +
-        (suiv ? '<a class="is-suivante" href="' + pageCourse(suiv) + '"><span>Course suivante' + window.mrtIcone.droite + '</span><b>' + esc(nom(suiv)) + '</b></a>' : '') +
+        (prec ? '<a class="is-precedente mrt-zone" href="' + pageCourse(prec) + '"><span>' + window.mrtIcone.gauche + 'Course précédente</span><b>' + esc(nom(prec)) + '</b></a>' : '') +
+        (suiv ? '<a class="is-suivante mrt-zone" href="' + pageCourse(suiv) + '"><span>Course suivante' + window.mrtIcone.droite + '</span><b>' + esc(nom(suiv)) + '</b></a>' : '') +
       '</nav>';
     brancher(el, Object.assign({ fermer: ctx.modale.fermer, agenda: () => ajouterAgenda(c) }, edition && { modifier: () => { window.mrtBlocVise = zoneVue(el); edition.modifier(c.id); }, retenir: () => edition.retenir(c.id), marquer: () => edition.marquer(c.id),
       importer: () => el.querySelector('.tr-fichier').click() }));
@@ -662,8 +663,8 @@
       '</div>' +
       (bas ? '<div class="pc-textes is-bas">' + bas + '</div>' : '') +
       '<nav class="pc-nav" aria-label="Courses voisines">' +
-        (prec ? '<a class="is-precedente" href="' + pageCourse(prec) + '"><span>' + window.mrtIcone.gauche + 'Course précédente</span><b>' + esc(nom(prec)) + '</b></a>' : '') +
-        (suiv ? '<a class="is-suivante" href="' + pageCourse(suiv) + '"><span>Course suivante' + window.mrtIcone.droite + '</span><b>' + esc(nom(suiv)) + '</b></a>' : '') +
+        (prec ? '<a class="is-precedente mrt-zone" href="' + pageCourse(prec) + '"><span>' + window.mrtIcone.gauche + 'Course précédente</span><b>' + esc(nom(prec)) + '</b></a>' : '') +
+        (suiv ? '<a class="is-suivante mrt-zone" href="' + pageCourse(suiv) + '"><span>Course suivante' + window.mrtIcone.droite + '</span><b>' + esc(nom(suiv)) + '</b></a>' : '') +
       '</nav>';
     brancher(el, Object.assign({ fermer: ctx.modale.fermer }, edition && { modifier: () => { window.mrtBlocVise = zoneVue(el); edition.modifier(c.id); }, importer: () => el.querySelector('.tr-fichier').click() }));
     replierCellules(el);
@@ -689,7 +690,7 @@
     return {
       ajouter: extra => ouvrir(null, Object.assign({ mode: 'a_venir' }, extra)),
       // Modifier : la fiche d'édition directement (cartes de la vue Toutes) ; une course courue s'ouvre dans sa fiche de résultat.
-      modifier: id => { const c = trouver(id); if (c) ouvrir(c, { mode: c.etat === 'courue' ? 'courue' : 'a_venir' }); },
+      modifier: (id, extra) => { const c = trouver(id); if (c) ouvrir(c, Object.assign({ mode: c.etat === 'courue' ? 'courue' : 'a_venir' }, extra)); },
       // Le candidat devient Confirmée et quitte le groupe ; les autres passent Repérée, sans être supprimés.
       retenir: async id => {
         const c = trouver(id);

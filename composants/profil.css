@@ -6,10 +6,11 @@
 .mp-bloc-strava .st-strava { padding: 0; }
 .mp-vide { font-size: var(--t-texte); color: var(--muted); }
 /* Page : sections repliables (titre de section, chevron commun à gauche, compte ou résumé à droite) ; repliées, elles sont plus basses. */
-.mp-sec { padding: 1rem 0; }
-.mp-sec > details > summary { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-height: 2rem; margin: 0; list-style: none; cursor: pointer; }
+.mrt-section.mp-sec { padding: 0; } /* repliées : la hauteur d'une ligne des Réglages (44 px, un filet) */
+.mp-sec > details > summary { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-height: 2.75rem; margin: 0; list-style: none; cursor: pointer; }
 .mp-sec > details > summary::-webkit-details-marker { display: none; }
-.mp-sec > details[open] > summary { margin-bottom: 0.7rem; }
+.mp-sec > details[open] { padding-bottom: 1rem; }
+.mp-sec > details[open] > summary { margin-bottom: 0.3rem; }
 .mp-sec-t { display: inline-flex; align-items: center; gap: 0.5rem; }
 .mp-sec > details:not([open]) > summary .mrt-chev { transform: rotate(-90deg); } /* le chevron est dans le titre, pas enfant direct du résumé */
 .mp-donnees { display: flex; flex-direction: column; align-items: flex-start; gap: 0.7rem; }

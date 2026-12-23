@@ -195,7 +195,6 @@ module.exports = {
     await ctx.close();
     const anonyme = await nav.newContext({ viewport: { width: 1200, height: 900 } });
     await anonyme.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ body: LIB, contentType: 'application/javascript' }));
-    await anonyme.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ body: '', contentType: 'text/css' }));
     p = await anonyme.newPage();
     await p.goto(RACINE + 'connexion.html'); await p.waitForSelector('#email');
     pb.push(egal(COMMUN, await champs(p), 'connexion : le champ commun'));
@@ -277,13 +276,13 @@ module.exports = {
       for (const t of ['bleu-orange', 'vert-rose', 'violet-turquoise', 'blanc-orange', 'noir-orange']) {
         window.appliquerTheme(t);
         const v = n => c('var(--' + n + ')');
-        out[t] = [cr(v('red'), v('surface')) >= 4.5, cr(v('muted'), v('surface')) >= 4.5, cr(v('muted'), v('case')) >= 4.5, cr(v('bord-champ'), v('surface')) >= 2.3, cr(v('muted'), v('case-we')) >= 4.5];
+        out[t] = [cr(v('red'), v('surface')) >= 4.5, cr(v('muted'), v('surface')) >= 4.5, cr(v('muted'), v('case')) >= 4.5, cr(v('bord-champ'), v('surface')) >= 2.3, cr(v('muted'), v('case-we')) >= 4.5, cr(v('green'), v('surface')) >= 4.5];
       }
       return out;
     });
-    const tous = [true, true, true, true, true];
+    const tous = [true, true, true, true, true, true];
     pb.push(egal({ 'bleu-orange': tous, 'vert-rose': tous, 'violet-turquoise': tous, 'blanc-orange': tous, 'noir-orange': tous }, contrastes,
-      'contrastes : Alerte, Texte discret (cadre, case du Calendrier et case du week-end), contour des champs, dans les cinq thèmes'));
+      'contrastes : Alerte, Texte discret (cadre, case du Calendrier et case du week-end), contour des champs, vert de « Dans la cible », dans les cinq thèmes'));
     // Audit, lot 2a : le petit rond « + » d'un jour en Texte discret, comme dans Ma nutrition (plus en Accent).
     pb.push(egal(true, await o.p.evaluate(() => { const b = document.querySelector('.cal-v-plus'), i = document.createElement('i'); i.style.color = 'var(--muted)'; document.body.appendChild(i);
       return !!b && getComputedStyle(b).color === getComputedStyle(i).color; }), 'petit rond « + » du Calendrier en Texte discret'));
@@ -443,7 +442,7 @@ module.exports = {
     const pb = [];
     // mrt-strava : le bouton officiel « Connect with Strava » (design, § 11, exceptions), le seul admis hors du panneau.
     const COMMUNS = /\bmrt-(btn|rond|lien|pastille|choix|tri|gear|barre-cap|tab|menu-l|strava)\b/;
-    const AUTRES = /\b(pref-tete|mg-titre|mg-pt|fc-bloc-titre|cal-carte-txt|cal-se-txt|cal-m2-txt|cal-m2-course|cal-v-course|cal-v-rdv|cal-voisin|ob-carte|ps-carte|ps-g-col|ps-choix|ps-ligne-q|is-precedente|is-suivante|ob-ins|pc-lieu|nu-ligne|nu-aliment|cal-info|cal-a-j|cal-y-j|ac-course|cs-passee|mrt-groupe|mt-tuile|lp-ligne|mrt-beta-b)\b/;
+    const AUTRES = /\b(pref-tete|mg-titre|mg-pt|fc-bloc-titre|cal-carte-txt|cal-se-txt|cal-m2-txt|cal-m2-course|cal-v-course|cal-v-rdv|cal-voisin|ob-carte|ps-carte|ps-g-col|ps-choix|ps-ligne-q|is-precedente|is-suivante|ob-ins|pc-lieu|nu-ligne|nu-aliment|cal-info|cal-a-j|cal-y-j|ac-course|cs-passee|mrt-groupe|mt-tuile|lp-ligne|mrt-beta-b|mrt-zone is-texte)\b/;
     const releve = p => p.evaluate(([c, a]) => {
       const COM = new RegExp(c), AUT = new RegExp(a);
       const vis = e => { const r = e.getBoundingClientRect(), st = getComputedStyle(e); return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.opacity !== '0'; };
@@ -558,11 +557,11 @@ module.exports = {
     }
     // 5. Cadres (design.md, § 1) : jamais un cadre dans un cadre ; la barre de la page (Calendrier, choix du jour de Ma nutrition)
     //    hors cadre ; sur téléphone, les cadres de bloc bord à bord (toute la largeur, sans arrondi) ; sur ordinateur, ils gardent leur arrondi.
-    const CADRES = '.card, .ac-bloc, .cal-cadre, .ps-cadre, .mp-cadre';
-    for (const page of ['index.html', 'objectif.html', 'palmares.html', 'calendrier.html', 'preparation.html', 'nutrition.html', 'stats.html', 'profil.html']) {
+    const CADRES = '.card, .ac-bloc, .cal-cadre, .ps-cadre, .mp-cadre, .mrt-cadre';
+    for (const page of ['index.html', 'objectif.html', 'objectif.html?vue=tableau', 'palmares.html', 'calendrier.html', 'preparation.html', 'nutrition.html', 'stats.html', 'profil.html']) {
       for (const l of [390, 1200]) {
         o = await ouvrir(nav, page, l, base(), {}, l === 390 ? TEL : PARIS);
-        await o.p.waitForSelector('main :is(' + CADRES + ')'); await o.p.waitForTimeout(400);
+        await o.p.waitForSelector('main :is(' + CADRES + '):visible'); await o.p.waitForTimeout(400);
         pb.push(egal({ imbriques: [], barres: [], largeur: [], arrondi: [] }, await o.p.evaluate(([C, l]) => {
           const vus = [...document.querySelectorAll('main :is(' + C + ')')].filter(e => e.getBoundingClientRect().width > 0);
           const haut = vus.filter(e => !e.parentElement.closest(C)), nom = e => e.className.split(' ')[0];

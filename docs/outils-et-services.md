@@ -1,6 +1,6 @@
 # Outils et services
 
-Version 0.1 · 20 novembre 2026 · [Retour au sommaire](README.md)
+Version 0.2 · 23 décembre 2026 · [Retour au sommaire](README.md) · Google Fonts retiré : les polices sont hébergées sur le site.
 
 La liste de tous les outils et services de MyRunTools : à quoi chacun sert, où le trouver, et ce qu'il faut y régler. Aucun secret ici : les clés se saisissent dans les tableaux de bord, jamais dans le dépôt (public). Seule la clé publique de Supabase et la clé du site Turnstile figurent dans le code (`donnees/supabase.js`).
 
@@ -28,12 +28,13 @@ La liste de tous les outils et services de MyRunTools : à quoi chacun sert, où
 | Photon (OpenStreetMap) | `photon.komoot.io` | Autocomplétion de l'adresse d'un logement (Logistique), pendant la frappe, les plus proches du départ d'abord ; coordonnées d'une adresse saisie à la main, à l'enregistrement ; le texte saisi et les coordonnées du départ sont envoyés | Utilisé |
 | Plan OpenStreetMap | `tile.openstreetmap.org` | Fond de la carte des logements (Logistique) | Utilisé |
 | Google Maps, Waze, Plans | `google.com/maps`, `waze.com`, `maps.apple.com` | Menu d'itinéraires de l'adresse d'un logement (Logistique) ; Plans seulement sur iPhone et iPad ; rien n'est envoyé avant le toucher | Utilisé |
-| Google Fonts | `fonts.googleapis.com`, `fonts.gstatic.com` | Polices Space Grotesk et Space Mono | Utilisé |
 | jsDelivr | `cdn.jsdelivr.net` | Bibliothèque `supabase-js` (version 2.45.4) | Utilisé |
 | cdnjs | `cdnjs.cloudflare.com` | Leaflet 1.9.4 (carte) | Utilisé |
 | Open-Meteo | `open-meteo.com` | Météo d'une course : prévision à J-15 (`api.open-meteo.com`), archives sur 10 ans (`archive-api.open-meteo.com`) ; gratuit, sans clé | En service (En un coup d'œil) |
 | meteoblue | `meteoblue.com` | Lien « Prévisions détaillées » (rond de la météo) : la semaine au point du départ, dans un nouvel onglet ; aucun appel du site | En service (lien seulement) |
 | PPS (Fédération française d'athlétisme) | `pps.athle.fr` | Lien « Renouveler ton PPS » (En un coup d'œil, À régler), dans un nouvel onglet ; aucun appel du site | En service (lien seulement) |
+
+Les polices (Space Grotesk, Space Mono) sont dans le dépôt, `composants/polices/`, avec leurs licences : aucun service extérieur.
 
 Les crédits et licences sont dans les mentions légales ([spécification générale](specification-generale.md), § 11 bis, M8).
 
