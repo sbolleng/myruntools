@@ -1,6 +1,6 @@
 # Courses à surveiller · spécification fonctionnelle
 
-Version 0.18 · 23 décembre 2026 · [Retour au sommaire](README.md) · Aucune course : une phrase et « + Course » dans un cadre, dans les trois vues (§ 3.1) ; cadres bord à bord au téléphone.
+Version 0.19 · 23 décembre 2026 · [Retour au sommaire](README.md) · Vue Saison : les courses courues restent là quand rien n'est à venir (§ 3.1) ; la ligne d'une course passée (41) sert aussi dans Saison.
 
 ## 1. Rôle
 
@@ -117,7 +117,7 @@ Toucher une ligne ouvre la page de la course ; sur ordinateur, le lien du nom ou
 └──────────────────────────────────────────────┘
 ```
 
-**Des courses passées seulement**, vue Saison : la barre reste, et la phrase « Aucune course à venir. Ajoute la prochaine : son compte à rebours s'affichera ici. », sans second bouton.
+**Des courses passées seulement**, vue Saison : la barre reste, « Courses courues » à déplier ([Objectif](module-objectif-specification.md), § 3.1), et la phrase « Aucune course à venir. Ajoute la prochaine : son compte à rebours s'affichera ici. », sans second bouton.
 
 Au téléphone, le cadre du tableau et le panneau des filtres vont d'un bord à l'autre de l'écran ; les cartes d'une liste gardent leur marge.
 
@@ -185,4 +185,4 @@ Données fictives du banc d'essai (groupe `courses`), 20 octobre 2026, 10 h. Cou
 | `?vue=courue` | Préfiltre Courue (7 courses, « Filtres · 1 actif ») |
 | Site partagé | Lecture seule, pas de bouton d'ajout ; toucher une carte ouvre la page de la course, pas la fiche |
 | Aucune course, vues Saison, Toutes et Tableau | La phrase et « + Course » dans un cadre, rien d'autre ; bord à bord à 390 px |
-| Courses passées seulement, vue Saison | « Aucune course à venir. Ajoute la prochaine… », « + Course » une seule fois, dans la barre |
+| Courses passées seulement, vue Saison | « Courses courues · 7 », fermé, puis « Aucune course à venir. Ajoute la prochaine… », « + Course » une seule fois, dans la barre |

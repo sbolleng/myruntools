@@ -1,6 +1,6 @@
 # Design
 
-Version 1.6 · 23 décembre 2026 · [Retour au sommaire](README.md) · Carte Mon PPS d'En un coup d'œil : l'anneau du temps qui reste et le QR code (§ 9, § 11).
+Version 1.7 · 23 décembre 2026 · [Retour au sommaire](README.md) · « Courses courues » de Ma saison : le mot (§ 12) et la page sans course à venir (§ 1).
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -52,7 +52,7 @@ Ce document décrit l'apparence commune à toute l'application : couleurs, typog
 | Ce qui est passé se plie | Dans une longue liste de courses, ce qui est à venir d'abord ; le passé dans un titre repliable qui dit combien (« Courses passées · 40 »), une ligne par course ; un filtre l'ouvre tout seul. |
 | Panneau de filtres | Il se termine par un pied qui reste en vue (`mrt-pied-panneau`) : « Réinitialiser » et « Voir 12 courses » ; le nombre suit les choix, un toucher ferme. Le même au Palmarès et dans Ma saison. |
 | Cadres | **Un bouton se place à côté de ce qu'il modifie** : la barre de la page (Vue, période, filtres, ajout à la liste, choix du jour de Ma nutrition) hors cadre, sur le fond de la page, même collante (Calendrier) ; les actions d'un objet dans son cadre, près de son titre (✎, ⋯ et « + Préparatoire » de l'Objectif, dans Mon plan). **Un cadre par bloc, jamais un cadre dans un cadre** (Mon plan : l'Objectif et son fil, puis le graphique ; Mon profil : Strava, puis les rubriques). **Sur téléphone**, les cadres de bloc vont bord à bord : ni bord latéral ni arrondi, un filet en haut et en bas, le contenu aligné sur la marge de la page ; les cartes d'une liste (courses de Ma saison, séances) gardent leur cadre. Contrôle « harmonisation » du banc. |
-| Page vide | **Une phrase et le bouton qui la remplit**, dans un cadre (`mrtVide`, `en-tete.js` ; bord à bord au téléphone), et rien d'autre : ni titre, ni barre d'outils, ni en-têtes de colonnes, ni graphique. La phrase dit ce qui manque, puis quoi faire. Exemple : « Aucune course courue pour l'instant. Ajoute ton premier résultat. », « + Course ». Si la barre de la page porte déjà le bouton (Ma saison, courses passées seulement), la phrase seule. Mon calendrier montre sa grille, qui sert déjà. Mes stats a deux boutons (« Connecter Strava » en principal, « Importer un fichier ») et garde dessous les temps estimés, tirés de Mon profil. Contrôle « pagesVides ». |
+| Page vide | **Une phrase et le bouton qui la remplit**, dans un cadre (`mrtVide`, `en-tete.js` ; bord à bord au téléphone), et rien d'autre : ni titre, ni barre d'outils, ni en-têtes de colonnes, ni graphique. La phrase dit ce qui manque, puis quoi faire. Exemple : « Aucune course courue pour l'instant. Ajoute ton premier résultat. », « + Course ». Si la barre de la page porte déjà le bouton (Ma saison, courses passées seulement), la phrase seule, sous « Courses courues » à déplier. Mon calendrier montre sa grille, qui sert déjà. Mes stats a deux boutons (« Connecter Strava » en principal, « Importer un fichier ») et garde dessous les temps estimés, tirés de Mon profil. Contrôle « pagesVides ». |
 
 Les boutons, liens d'action, pastilles, champs et sections sont des éléments communs de la feuille de style partagée (`mrt-btn`, avec `is-principal` et `is-danger` ; `mrt-rond`, avec `is-fermer` ; `mrt-lien`, `mrt-pastille`, `mrt-champ`, `mrt-section`) : un module les reprend, il ne les redessine pas. Une date connue par cœur (date de naissance) se saisit en **trois champs** (`mrtDateTrois`, `mrt-date3`) : Jour (tapé, 4,5 rem), Mois (liste, le reste de la largeur), Année (tapée, 6 rem), chacun son libellé au-dessus, comme ceux d'une fenêtre ; jamais le calendrier du navigateur, qui oblige à remonter mois par mois.
 
@@ -343,7 +343,7 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | État du site avant sa version stable | **Version bêta** | Test, essai, préversion |
 | Statut d'une course pas encore décidée | **Repérée** (valeur stockée `a_surveiller`) | À surveiller, candidate |
 | Courses courues, et repérées dont la date est passée | **Courses passées** (Ma saison, vue Toutes) | Anciennes courses, historique |
-| Courses déjà courues | vue et pastille **Courues** ; module **Mon palmarès** (menu et titre ; clé « Palmarès ») | Déjà couru |
+| Courses déjà courues | **Courses courues** (Ma saison, vue Saison, à déplier) ; vue et pastille **Courues** ; module **Mon palmarès** (menu et titre ; clé « Palmarès ») | Déjà couru |
 | Page d'accueil du site | **En un coup d'œil** | Accueil |
 | Ce qui attend sans être daté d'aujourd'hui (inscription, résultat) | **À régler** (groupe du bloc Aujourd'hui) ; « À faire » reste l'état d'une séance | Todo, À faire (pour ce groupe) |
 | Une course d'un groupe d'options | **option** | candidat, candidate |

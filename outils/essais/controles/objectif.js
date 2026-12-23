@@ -42,7 +42,7 @@ module.exports = {
     await figer(p);
     let k = await cartes(p);
     pb.push(egal(['Trail du Lac · Le Tour du Lac', 'Corrida de Noël', 'Trail des Gorges', 'Printemps 2027', 'Trail de la Forêt', 'Trail des Crêtes'], k.map(x => x.nom), 'étapes, dans l\'ordre'));
-    pb.push(egal(false, await p.evaluate(() => /Collines|Sommets|San Sebasti/.test(document.querySelector('#feuille-de-route').textContent)), 'ni abandonnée, ni à surveiller, ni courue'));
+    pb.push(egal([false, false], await p.evaluate(() => [/Collines|Sommets/.test(document.querySelector('#feuille-de-route').textContent), /San Sebasti/.test(document.querySelector('.ob-route').textContent)]), 'ni abandonnée, ni repérée ; une courue n\'est pas une étape (elle est dans « Courses courues »)'));
     pb.push(egal(['Trail des Crêtes', 0, 0], await p.evaluate(() => [document.querySelector('.mrt-barre-cap b').textContent,
       document.querySelectorAll('.mrt-header').length, document.querySelectorAll('.mrt-next, .mrt-days').length]),
       'Ma saison : la barre fine « Cap sur … » (le grand en-tête est réservé à En un coup d\'œil, audit, lot 5b)'));
@@ -433,6 +433,58 @@ module.exports = {
     pb.push(egal(['Trail des Gorges', 'Confirmée · Objectif · Étape 3 sur 6'], [r.titre, r.sur], 'lecture seule, page d\'une course'));
     [r] = await pageCourse(id(5), PARIS, partage, { 'mrt-vue': autre });
     pb.push(egal(['Site | Site d\'inscription'], r.inscription, 'lecture seule, Ultra du Plateau (pas inscrit) : pas de ligne Licence ou PPS (76)'));
+    return pb;
+  },
+
+  // Le chemin déjà parcouru (§ 3.1, n° 103 à 106) : les courses courues à déplier, en tête de la saison.
+  async cheminCouru(nav, db0) {
+    const { db, id } = jeuObjectif(db0), pb = [], copie = x => JSON.parse(JSON.stringify(x)), TEL = { fuseau: 'Europe/Paris', mobile: true, hauteur: 844 };
+    const lire = p => p.evaluate(() => { const t = x => (x ? x.textContent.replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim() : null), d = document.querySelector('.ob-courues');
+      if (!d) return null;
+      const vues = [...d.querySelectorAll('.cs-passee')].filter(x => x.getClientRects().length && x.checkVisibility());
+      return { titre: t(d.querySelector('.mg-titre')), ouvert: d.open, lien: d.open ? t(d.querySelector('.mrt-lien')) : null, points: d.open ? d.querySelectorAll('.ob-pt').length : 0,
+        courses: vues.map(x => [t(x.children[0].firstChild), t(x.children[0].querySelector('.mrt-sous')), t(x.querySelector('.cs-passee-lib')), !!x.querySelector('[role="img"]')]),
+        avant: !!(d.compareDocumentPosition(document.querySelector('.ob-route, .mrt-vide')) & Node.DOCUMENT_POSITION_FOLLOWING), etapes: document.querySelectorAll('.ob-et').length, deborde: document.documentElement.scrollWidth > innerWidth }; });
+    const ferme = { titre: 'Courses courues · 7', ouvert: false, lien: null, points: 0, courses: [], avant: true, etapes: 6, deborde: false };
+    const TROIS = [['8 mars', '2026', 'Forez Trail · L\'Olmetoise', false], ['29 mars', '2026', '10 km de Montauban', true], ['4 oct.', '2026', 'Semi de San Sebastián', false]];
+    const ouverte = Object.assign({}, ferme, { ouvert: true, lien: 'Voir les 7 courses', points: 3, courses: TROIS });
+    const deplier = async p => { await p.click('.ob-courues > summary'); await p.waitForTimeout(400); };
+    for (const l of [360, 390, 1200]) {
+      const { p, ctx, erreurs } = await ouvrir(nav, 'objectif.html', l, db, {}, l < 600 ? TEL : PARIS); await p.waitForSelector('.ob-carte');
+      pb.push(egal(ferme, await lire(p), l + ' px : « Courses courues · 7 », fermé, au-dessus de la première étape'));
+      const haut = await p.evaluate(() => document.querySelector('.ob-carte').getBoundingClientRect().top - document.querySelector('.ob-courues').getBoundingClientRect().top);
+      pb.push(egal(true, haut > 20 && haut < 48, l + ' px : fermé, une seule ligne de plus (' + Math.round(haut) + ' px)'));
+      await deplier(p);
+      pb.push(egal(ouverte, await lire(p), l + ' px : ouvert, les trois dernières, la plus récente en bas, et le lien vers toutes'));
+      pb.push(egal([true, true, true], await p.evaluate(() => { const r = e => e.getBoundingClientRect(), L = [...document.querySelectorAll('.ob-courues .cs-passee')], x = e => { const b = r(e); return Math.round(b.left + b.width / 2); };
+        return [L.every(k => k.scrollWidth <= k.clientWidth + 1 && r(k.querySelector('.cs-passee-lib')).right <= r(k.querySelector('.cs-passee-temps')).left), // noms entiers
+          new Set([...document.querySelectorAll('.ob-courues .ob-pt, .ob-route .ob-pt')].map(x)).size === 1, // points et pastilles sur le même trait
+          getComputedStyle(document.querySelector('.ob-route .ob-et .ob-rail'), '::before').display !== 'none']; }), l + ' px : noms entiers, tous les points sur le même trait, qui va jusqu\'à la prochaine course'));
+      if (l < 600) pb.push(egal([true, true, true], await p.evaluate(() => { const zone = e => { const r = e.getBoundingClientRect(), z = getComputedStyle(e, '::after'); return [r.top + parseFloat(z.top), r.bottom - parseFloat(z.bottom)]; };
+        const s = zone(document.querySelector('.ob-courues > summary')), a = zone(document.querySelector('.ob-courues .mrt-lien')); return [s[1] - s[0] >= 43.5, a[1] - a[0] >= 43.5, s[1] <= a[0] + 0.5]; }), l + ' px : le titre et le lien, 44 px chacun sans se recouvrir'));
+      if (l === 390) {
+        // Passer par Toutes et revenir garde le pli ouvert ; recharger la page le referme.
+        await p.click('[data-vue="toutes"]'); await p.click('[data-vue="saison"]');
+        pb.push(egal(ouverte, await lire(p), 'retour de Toutes : toujours ouvert'));
+        await p.locator('.ob-courues .cs-passee').nth(2).click(); await p.waitForSelector('.mc-panneau .pc-titre');
+        pb.push(egal(['Semi de San Sebastián', true], await p.evaluate(() => [document.querySelector('.pc-titre').textContent.trim(), /01:56:05|1:56:05/.test(document.querySelector('.mc-panneau').textContent)]), 'toucher une ligne : la page de la course, avec son résultat'));
+        await p.goto(p.url().replace(/course\.html.*$/, 'objectif.html')); await p.waitForSelector('.ob-carte');
+        pb.push(egal(ferme, await lire(p), 'page rechargée : refermé'));
+        await deplier(p); await p.click('.ob-courues .mrt-lien'); await p.waitForURL(/objectif\.html\?vue=courue/); await p.waitForSelector('.cs-passees');
+        pb.push(egal(['Toutes', true, 7], await p.evaluate(() => [document.querySelector('[data-vue][aria-pressed="true"]').textContent.trim(), document.querySelector('.cs-passees').open, document.querySelectorAll('.cs-passee').length]), '« Voir les 7 courses » : Toutes, filtrée sur Courue, ouverte'));
+      }
+      pb.push(egal([], erreurs, l + ' px : erreurs JavaScript')); await ctx.close();
+    }
+    // Trois courues au plus : pas de lien ; aucune : rien. Une repérée dont la date est passée n'y est pas (elle est dans Toutes).
+    const cas = async (garder, plus) => { const d = copie(db); let n = 0; d.courses = d.courses.filter(c => c.etat !== 'courue' || n++ < garder);
+      if (plus) d.courses.push(Object.assign({}, d.courses.find(c => c.id === id(9)), { id: id(12), course: 'Trail Manqué', statut: 'a_surveiller', etat: 'a_venir', date: '2026-10-11', date_approx: false }));
+      const { p, ctx } = await ouvrir(nav, 'objectif.html', 390, d, {}, TEL); await p.waitForSelector('.ob-carte'); if (garder) await deplier(p); const r = await lire(p); await ctx.close(); return r && [r.titre, r.lien, r.courses.length]; };
+    pb.push(egal([['Courses courues · 3', null, 3], ['Courses courues · 1', null, 1], null], [await cas(3, true), await cas(1), await cas(0, true)], 'trois courues au plus : pas de lien ; aucune : pas de titre ; une repérée passée n\'y est pas'));
+    // Rien à venir : les courses courues, puis la phrase ; le trait s'arrête au dernier point.
+    const seules = copie(db); seules.courses = seules.courses.filter(c => c.etat === 'courue');
+    const o = await ouvrir(nav, 'objectif.html', 390, seules, {}, TEL); await o.p.waitForSelector('#feuille-de-route .mrt-vide'); await deplier(o.p);
+    pb.push(egal([Object.assign({}, ouverte, { etapes: 0 }), 'none'], [await lire(o.p), await o.p.evaluate(() => getComputedStyle(document.querySelector('.ob-courues .ob-jalon:last-child .ob-rail'), '::after').display)], 'rien à venir : les courses courues restent là, au-dessus de la phrase'));
+    await o.ctx.close();
     return pb;
   },
 };

@@ -5,7 +5,7 @@
 // « Courses passées », à déplier : une ligne par course, par année.
 //   renderCourses(el, courses, edition, etat)   la barre (filtres, affichage) et la liste ; etat : { cats, ouvertes, annee, panneau, mode, col, dir, plis }, modifié sur place
 (function () {
-  const { esc, nomHtml, couperNoms, dateCourte, distance, dossardHtml, lienSur, pageCourse, FLECHE, PLUS, STATUTS_LIB } = window.mrtCartes;
+  const { esc, nomHtml, nomLigne, lignePassee, couperNoms, dateCourte, distance, dossardHtml, lienSur, pageCourse, FLECHE, PLUS, STATUTS_LIB } = window.mrtCartes;
   // Les statuts de la page (une course courue n'a plus que « Courue »), dans l'ordre du filtre.
   const CATS = [['confirmee', 'Confirmée'], ['option', 'Option'], ['a_surveiller', STATUTS_LIB.a_surveiller], ['courue', 'Courue']];
 
@@ -30,19 +30,8 @@
   // Une carte de Toutes : celle de la Saison, son cadre en pointillé pour une option ou une course repérée. Toucher la carte ouvre la course.
   const carte = c => window.mrtCartes.carteCourse(c, { classe: ('cs-carte ' + (c.statut === 'confirmee' ? '' : 'is-opt ') + window.mrtCartes.classeRole(c)).trim(), statut: statut(c) });
 
-  // Courses passées (n° 39 à 41) : une ligne par course, le jour, le nom et sa distance, le temps et l'allure ; une course repérée
-  // dont la date est passée dit « Repérée » à la place du temps.
-  const nomLigne = c => window.mrtNomCourse(c).replace(' · ', '\u00a0· '); // le point ne commence jamais une ligne
+  // Courses passées (n° 39 à 41) : une ligne par course (mrtCartes.lignePassee, commune avec Saison).
   const nbCourses = n => n + (n > 1 ? ' courses' : ' course');
-  const jourSeul = c => (!c.date ? 'À définir' : c.date_approx ? window.mrtFormat.date(c.date.slice(0, 7)).replace(/[ \u00a0]\d{4}$/, '') : window.mrtFormat.date(c.date, { annee: false }));
-  function lignePassee(c, records) {
-    const d = distance(c), M = window.mrtFormat;
-    const temps = c.etat !== 'courue' ? '<span class="cs-reperee">' + STATUTS_LIB.a_surveiller + '</span>'
-      : c.dnf ? 'DNF' : c.temps != null ? M.duree(c.temps) + (records.has(c.id) ? ' <span role="img" aria-label="record" title="Record · ' + esc(c.formatLibelle) + '">🥇</span>' : '') : '<span class="cs-reperee">—</span>';
-    return '<a class="cs-passee" href="' + pageCourse(c) + '" data-id="' + esc(c.id) + '"><span>' + jourSeul(c) + '</span>' +
-      '<span class="cs-passee-nom"><span class="cs-passee-lib">' + esc(nomLigne(c)) + '</span>' + (d ? '<span class="mrt-sous">' + esc(d) + '</span>' : '') + '</span>' +
-      '<span class="cs-passee-temps">' + temps + (c.etat === 'courue' && !c.dnf && c.allure != null ? '<span class="mrt-sous">' + M.allure(c.allure) + '</span>' : '') + '</span></a>';
-  }
   // Par année, la plus récente d'abord ; une course sans date en dernier.
   function anneesHtml(liste, records) {
     const annees = [...new Set(liste.map(c => (c.date ? c.date.slice(0, 4) : '')))].sort().reverse();

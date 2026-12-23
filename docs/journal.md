@@ -6,6 +6,7 @@ La plus récente en haut. Les décisions d'octobre 2026 sont dans l'[archive du 
 
 | Date | Sujet | Décision |
 | --- | --- | --- |
+| 23 déc. 2026 | Ma saison : « Courses courues » en tête du chemin | Demande : accéder aux anciennes courses depuis Ma saison ; elles n'étaient que dans Toutes, tout en bas, repliées. Retenu sur maquette : une ligne à déplier en haut du chemin, les trois dernières courues, la plus récente contre la prochaine, et un lien vers toutes (écartés : une troisième pastille « Courues », barre trop pleine au téléphone et double du filtre ; le pli en bas du chemin, après toute la saison). Courues seulement : une repérée passée reste dans Toutes. Rien à venir : elles restent au-dessus de la phrase. Contrôle « cheminCouru ». Objectif 1.33, Courses à surveiller 0.19, design 1.7. |
 | 23 déc. 2026 | Strava : changement d'adresse de l'API | E-mail de Strava : nouvelle adresse `https://v3.api.strava.com` début 2027, date à confirmer ; celle annoncée en juin est abandonnée (absente de notre code). Rien à changer pour l'instant ; noté dans les points de vigilance de la todo. |
 | 23 déc. 2026 | Mon plan : remise à zéro légère | Préparation 3.58, § 7.1 : une remise à zéro légère pour retester le parcours (réponses du parcours, plan, rôles et temps visé des courses), qui garde les mesures, la santé, la licence, Strava et les séances saisies ou faites ; « reset » donne les deux requêtes, la légère d'abord. |
 | 23 déc. 2026 | Licence ou PPS : essai réel | Carte « Mon PPS » et QR code essayés en réel : tout fonctionne. N° 42 clos. |
