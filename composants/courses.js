@@ -174,23 +174,22 @@
     const nbCat = k => tous.filter(c => categorie(c) === k).length;
     const libFiltres = actifs ? 'Filtres · ' + actifs + ' actif' + (actifs > 1 ? 's' : '') : 'Filtres';
     const champ = (legende, html) => '<fieldset class="cs-champ"><legend class="cs-lib">' + legende + '</legend><div class="cs-choix">' + html + '</div></fieldset>';
-    const panneau = '<div class="cs-panneau" id="cs-filtres"' + (etat.panneau ? '' : ' hidden') + '>' +
+    const panneau = '<div class="cs-panneau mrt-cadre" id="cs-filtres"' + (etat.panneau ? '' : ' hidden') + '>' +
       '<button type="button" class="mrt-rond cs-fermer" data-cs="fermer" aria-label="Réduire les filtres" title="Réduire">' + REDUIRE + '</button>' +
       champ('Statut', CATS.map(([k, lib]) => pastille('cat', k, lib + ' <span class="cs-n">' + nbCat(k) + '</span>', etat.cats.includes(k))).join('')) +
       champ('Inscriptions', pastille('ouvertes', '1', 'Ouvertes <span class="cs-n">' + tous.filter(c => passe(c, { cats: [], ouvertes: true })).length + '</span>', !!etat.ouvertes)) +
       (annees.length > 1 ? champ('Année', pastille('annee', '', 'Toutes', !etat.annee) + annees.map(a => pastille('annee', a, a, a === etat.annee)).join('')) : '') +
       '<div class="mrt-pied-panneau">' + (actifs ? '<button type="button" class="mrt-lien cs-raz" data-cs="raz" title="Réinitialiser les filtres">Réinitialiser</button>' : '') +
         '<button type="button" class="mrt-btn" data-cs="voir"' + (liste.length ? '' : ' disabled') + '>' + (liste.length ? 'Voir ' + nbCourses(liste.length) : 'Aucune course') + '</button></div></div>';
-    const panneauCols = tab ? '<div class="cs-panneau" id="cs-colonnes"' + (etat.panneauCols ? '' : ' hidden') + '>' +
+    const panneauCols = tab ? '<div class="cs-panneau mrt-cadre" id="cs-colonnes"' + (etat.panneauCols ? '' : ' hidden') + '>' +
       '<button type="button" class="mrt-rond cs-fermer" data-cs="fermer-cols" aria-label="Réduire les colonnes" title="Réduire">' + REDUIRE + '</button>' +
       champ('Colonnes', COLS.filter(c => !c.fixe).map(c => pastille('colonne', c.k, esc(c.lib), etat.cols.includes(c.k))).join('')) + '</div>' : '';
     // Ligne 1, la même partout : Saison ou Toutes à gauche, « + Course » à droite. Ligne 2, dans Toutes seulement : les outils de la liste.
-    // Aucune course (audit, lot 3) : « + Course » et la phrase seuls.
     const vue = (cle, lib, on) => '<button type="button" class="mrt-pastille is-vue" data-vue="' + cle + '" aria-pressed="' + on + '">' + lib + '</button>';
     const autre = tab ? 'Afficher en cartes' : 'Afficher en tableau';
-    const haut = '<div class="cs-barre">' + (tous.length ? '<div class="cs-vues" role="group" aria-label="Courses affichées">' + vue('saison', 'Saison', vueSaison) + vue('toutes', 'Toutes', !vueSaison) + '</div>' : '') +
-      (edition ? '<button type="button" class="ob-ajout mrt-btn is-principal" data-cs="ajouter" title="Ajouter une course" aria-label="Ajouter une course">' + PLUS + 'Course</button>' : '') + '</div>' +
-      (vueSaison || !tous.length ? '' : '<div class="cs-outils"><button type="button" class="mrt-rond cs-filtre' + (actifs ? ' is-on' : '') + '" data-cs="filtres" aria-expanded="' + !!etat.panneau + '" aria-controls="cs-filtres" aria-label="' + libFiltres + '" title="Filtres">' +
+    const boutonAjout = edition ? '<button type="button" class="ob-ajout mrt-btn is-principal" data-cs="ajouter" title="Ajouter une course" aria-label="Ajouter une course">' + PLUS + 'Course</button>' : '';
+    const haut = '<div class="cs-barre"><div class="cs-vues" role="group" aria-label="Courses affichées">' + vue('saison', 'Saison', vueSaison) + vue('toutes', 'Toutes', !vueSaison) + '</div>' + boutonAjout + '</div>' +
+      (vueSaison ? '' : '<div class="cs-outils"><button type="button" class="mrt-rond cs-filtre' + (actifs ? ' is-on' : '') + '" data-cs="filtres" aria-expanded="' + !!etat.panneau + '" aria-controls="cs-filtres" aria-label="' + libFiltres + '" title="Filtres">' +
         FILTRE + (actifs ? '<span class="cs-badge">' + actifs + '</span>' : '') + '</button>' +
       (actifs ? '<span class="cs-compte" aria-live="polite">' + liste.length + ' sur ' + tous.length + ' course' + (tous.length > 1 ? 's' : '') + '</span>' : '') +
       '<span class="cs-droite">' + (tab ? '<button type="button" class="mrt-rond cs-cols-btn" data-cs="colonnes" aria-expanded="' + !!etat.panneauCols + '" aria-controls="cs-colonnes" aria-label="Ajouter ou retirer des colonnes" title="Ajouter ou retirer des colonnes">' + COLONNES_ICO + '</button>' : '') +
@@ -200,17 +199,18 @@
 
     // Cartes : à venir côte à côte, puis « Courses passées · 40 » (39), à déplier : par année (40), une ligne par course (41).
     const html = (venir.length ? '<div class="cs-grille">' + venir.map(carte).join('') + '</div>' : '') +
-      (passees.length ? '<details class="mrt-deroule cs-passees"' + (ouvert.passees ? ' open' : '') + '><summary class="mg-titre" data-pli-cartes>' + CHEVRON + '<span>Courses passées <span class="mrt-groupe-n">· ' + passees.length + '</span></span></summary><div class="cs-annees">' +
+      (passees.length ? '<details class="mrt-deroule cs-passees mrt-cadre"' + (ouvert.passees ? ' open' : '') + '><summary class="mg-titre" data-pli-cartes>' + CHEVRON + '<span>Courses passées <span class="mrt-groupe-n">· ' + passees.length + '</span></span></summary><div class="cs-annees">' +
         anneesHtml(passees, window.mrtRecords(courses)) + '</div></details>' : '');
     // Tableau : dans un cadre, les deux mêmes groupes, à plier comme au Palmarès (sans course passée, pas de titre de groupe) ; il défile sur le côté s'il est plus large que l'écran.
     const groupe = (cle, lib, l) => (!l.length ? '' : '<tr class="mrt-groupe-ligne"><th colspan="' + cols.length + '"><button type="button" class="mrt-groupe" data-pli="' + cle + '" aria-expanded="' + ouvert[cle] + '">' + CHEVRON + lib +
       '<span class="mrt-groupe-n">· ' + nbCourses(l.length) + '</span></button></th></tr>' + (ouvert[cle] ? l.map(c => ligneTableau(c, cols, tel)).join('') : ''));
-    const tableau = '<div class="cs-tableau"><div class="table-scroll"><table' + (tel ? ' class="mrt-tab-tel"' : '') + '><thead><tr>' + cols.map(({ k, lib, cls }) => {
+    const tableau = '<div class="cs-tableau mrt-cadre"><div class="table-scroll"><table' + (tel ? ' class="mrt-tab-tel"' : '') + '><thead><tr>' + cols.map(({ k, lib, cls }) => {
         const actif = col ? col === k : k === 'date', sens = col ? etat.dir : seulesCourues ? 'desc' : 'asc';
         return '<th' + (cls === 'is-nom' ? ' class="is-nom"' : '') + ' aria-sort="' + (actif ? (sens === 'desc' ? 'descending' : 'ascending') : 'none') + '"><button type="button" class="mrt-tri" data-col="' + k + '">' + lib + TRI + '</button></th>';
       }).join('') + '</tr></thead><tbody>' +
       (passees.length ? groupe('venir', 'À venir', venir) + groupe('passees', 'Courses passées', passees) : venir.map(c => ligneTableau(c, cols, tel)).join('')) + '</tbody></table></div></div>';
-    el.innerHTML = haut + (vueSaison ? '' : liste.length ? (etat.mode === 'tableau' ? tableau : '<div class="cs-liste">' + html + '</div>') : '<p class="ob-vide cs-vide">' + (actifs ? 'Aucune course ne correspond aux filtres.' : 'Aucune course pour l\'instant : « + Course » range ici celles qui t\'intéressent, à venir ou déjà courues.') + '</p>');
+    // Aucune course : la page vide commune (design, § 1), la même dans les trois vues.
+    el.innerHTML = !tous.length ? window.mrtVide('Aucune course pour l\'instant.' + (edition ? ' Ajoute la prochaine, ou une course déjà courue.' : ''), boutonAjout) : haut + (vueSaison ? '' : liste.length ? (etat.mode === 'tableau' ? tableau : '<div class="cs-liste">' + html + '</div>') : '<p class="ob-vide cs-vide">' + 'Aucune course ne correspond aux filtres.</p>');
     if (!vueSaison) window.mrtCartes.lancerCompteurs();
     couperNoms();
     // Passer du téléphone à l'ordinateur (écran tourné, fenêtre élargie) : le tableau change de colonnes.

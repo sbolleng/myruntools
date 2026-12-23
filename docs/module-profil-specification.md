@@ -1,6 +1,6 @@
 # Mon profil · spécification fonctionnelle
 
-Version 0.22 · 23 décembre 2026 · [Retour au sommaire](README.md) · Licence ou PPS : date de validité, alerte et fenêtre « Mon PPS » sur En un coup d'œil.
+Version 0.23 · 23 décembre 2026 · [Retour au sommaire](README.md) · Une section repliée a la hauteur d'une ligne des Réglages (45 px, filet compris).
 
 ## 1. Rôle
 
@@ -56,7 +56,7 @@ Jeu d'essai, au 20 octobre 2026 (§ 5). La même disposition sur téléphone et 
 | 18 | Validité | Après le numéro : « · jusqu'au 30 sept. 2027 », rien sans date ; sur téléphone, à la ligne dessous, jamais coupée. Dès 30 jours avant la fin, « À régler » d'En un coup d'œil propose de renouveler ([spécification générale](specification-generale.md), § 5 bis, n° 49) |
 | 10 à 14 | Strava | Première section : état, « Synchroniser » ou le bouton officiel, menu « Plus », « Powered by Strava » ; [Connexion Strava](module-strava-specification.md), § 2 |
 
-**Sections repliables** (page seulement) : le titre de section, le chevron commun à gauche (design, § 1), le compte ou le résumé à droite ; un toucher ouvre ou ferme la liste (déroulé commun). Au premier affichage, une section est **ouverte s'il y manque une réponse obligatoire**, repliée sinon ; Santé et Mon matériel, sans obligatoire, sont repliées ; l'adresse `profil.html#materiel` (ou `#sante`…) ouvre la sienne. Ensuite chaque section garde l'état choisi, même après un enregistrement. Strava ne se replie pas. La feuille Mon profil (Mon plan, Nutrition) garde toutes ses sections dépliées : on l'ouvre pour compléter.
+**Sections repliables** (page seulement) : le titre de section, le chevron commun à gauche (design, § 1), le compte ou le résumé à droite, sur une ligne de la même hauteur que celles des Réglages (45 px, filet compris) ; un toucher ouvre ou ferme la liste (déroulé commun). Au premier affichage, une section est **ouverte s'il y manque une réponse obligatoire**, repliée sinon ; Santé et Mon matériel, sans obligatoire, sont repliées ; l'adresse `profil.html#materiel` (ou `#sante`…) ouvre la sienne. Ensuite chaque section garde l'état choisi, même après un enregistrement. Strava ne se replie pas. La feuille Mon profil (Mon plan, Nutrition) garde toutes ses sections dépliées : on l'ouvre pour compléter.
 
 Une ligne touchée ouvre sa question dans la feuille commune : sur la page, la question seule (croix, sans « ‹ »), fermée à l'enregistrement ; dans la feuille Mon profil, la liste puis la question (« ‹ » revient à la liste). Un choix s'enregistre au toucher ; un champ, par « Enregistrer » ; Ma semaine, par « Enregistrer » en bas ; la croix, « ‹ », Échap ou le retour du navigateur après un changement : « Tes modifications ne sont pas enregistrées. » (« Continuer la saisie » / « Fermer sans enregistrer »).
 

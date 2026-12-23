@@ -250,17 +250,21 @@
     return ps;
   }
 
+  // Une course dont seul le mois est connu n'est pas passée tant que le mois n'est pas fini, sauf si elle est notée courue.
+  const passee = c => { const auj = iso(new Date()), fin = window.mrtDernierJour ? window.mrtDernierJour(c) : c.date; return c.etat === 'courue' ? c.date <= auj : fin < auj; };
+  // L'Objectif au mois seul, pendant ce mois : ni à venir (son plan visait le 1er), ni couru ; sinon null (Mon plan, « Préciser la date »).
+  const objectifDuMois = ps => ps.reperes.find(r => r.role === 'objectif' && r.course.date_approx && r.course.date < iso(new Date()) && !passee(r.course)) || null;
   // Le dernier Objectif passé (ou couru aujourd'hui) dont la récupération n'est pas finie : son repère, sinon null (Mon plan, « Course courue »).
   function derniereCourue(ps) {
     const auj = iso(new Date());
-    return ps.reperes.filter(r => r.role === 'objectif' && r.recupFin >= auj && (r.course.date < auj || (r.course.date === auj && r.course.etat === 'courue')))
+    return ps.reperes.filter(r => r.role === 'objectif' && r.recupFin >= auj && passee(r.course))
       .sort((a, b) => (a.course.date < b.course.date ? 1 : -1))[0] || null;
   }
 
   // La récupération du jour (la plus longue s'il y en a deux), quel que soit le rôle de la course ; null sinon.
   function recupEnCours(ps) {
     const auj = iso(new Date());
-    return ps.reperes.filter(r => auj >= r.recupDebut && auj <= r.recupFin).sort((a, b) => (a.recupFin < b.recupFin ? 1 : -1))[0] || null;
+    return ps.reperes.filter(r => auj >= r.recupDebut && auj <= r.recupFin && passee(r.course)).sort((a, b) => (a.recupFin < b.recupFin ? 1 : -1))[0] || null;
   }
   // Les récupérations qui touchent une semaine (une seule ligne quand l'une contient l'autre), et leur phrase, la même dans Mon plan et Mon calendrier.
   function recupsDeSemaine(ps, lundi) {
@@ -1516,5 +1520,5 @@
 
   window.mrtPreparation = { traits, lisere, reel, allure, deplacable, NOMS, NOM_RENFO, AUTRES, sansDistance, sansDenivele, avecIntensite, nomsDuType, lireLibelle, MOIS, JOURS, PHASES, NOM_PHASE, TYPES, INTENSITES, nombre, fenetre, croix, pied, titreFenetre, iso, parse, addDays, lundiDe, jourCourt, dateCourte, longue, courte, esc, famille, lienCourse,
     ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, sortieMin, DUREES, dureesDe, ENGAGEMENTS, engagementDe, regleEngagement, qualitesDe, borne, limiteDispo, estTrail, dureeEffort, V0_TRANCHE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, brancher, ouvrirPreparer, REGLAGES,
-    fenetreConseillee, minimumDe, derniereCourue, recupEnCours, recupsDeSemaine, phraseRecup, phaseDuJour, texteAlerte, avisCourse, avisHtml, commentaireAvis, raisonAvis, sourcesHtml, suggestion, NIVEAUX };
+    fenetreConseillee, minimumDe, derniereCourue, objectifDuMois, recupEnCours, recupsDeSemaine, phraseRecup, phaseDuJour, texteAlerte, avisCourse, avisHtml, commentaireAvis, raisonAvis, sourcesHtml, suggestion, NIVEAUX };
 })();

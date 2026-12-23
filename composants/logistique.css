@@ -167,6 +167,7 @@ html.lg-plein-ouvert { overflow: hidden; }
 /* Petits ronds (crayon, poubelle) : 1,6 rem, zone de toucher de 2 rem par une marge invisible. */
 .lg-rond { position: relative; width: 1.6rem; height: 1.6rem; }
 .lg-rond::after { content: ''; position: absolute; inset: -0.2rem; }
+@media (pointer: coarse) { .mrt-rond.lg-rond::after { inset: -0.6rem; } } /* 44 px touchables pour 1,6 rem dessinés */
 .lg-rond .mrt-ico { width: 0.8rem; height: 0.8rem; }
 /* Matos : une ligne par article, réglages sous la ligne au crayon. */
 .lg-art-b .lg-art { padding: 0.25rem 0; }

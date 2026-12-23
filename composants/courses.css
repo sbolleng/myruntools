@@ -13,13 +13,18 @@
 .cs-compte { font-size: var(--t-second); color: var(--muted); }
 .cs-panneau .mrt-pied-panneau { flex: 1 0 calc(100% + 4.1rem); margin: 0 -3rem -1rem -1.1rem; } /* jusqu'aux bords du panneau */
 /* Panneau repliable au-dessus de la liste : un groupe de pastilles par critère ; la flèche le replie. */
-.cs-panneau { display: flex; flex-wrap: wrap; gap: 1rem 2rem; position: relative; margin-bottom: 1.2rem; padding: 1rem 3rem 1rem 1.1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.cs-panneau { display: flex; flex-wrap: wrap; gap: 1rem 2rem; position: relative; margin-bottom: 1.2rem; }
+.cs-panneau.mrt-cadre { padding: 1rem 3rem 1rem 1.1rem; }
 .cs-panneau[hidden] { display: none; }
 .cs-champ { border: 0; margin: 0; padding: 0; min-width: 0; }
 .cs-champ .cs-lib { display: block; padding: 0; margin-bottom: 0.45rem; }
 .cs-choix { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .cs-fermer { position: absolute; top: 0.5rem; right: 0.5rem; }
-@media (max-width: 600px) { .cs-pastille { white-space: nowrap; } }
+@media (max-width: 600px) {
+  .cs-pastille { white-space: nowrap; }
+  main .cs-panneau.mrt-cadre { padding-right: 3rem; } /* bord à bord, la place de la flèche gardée */
+  .cs-panneau .mrt-pied-panneau { flex-basis: calc(100% + 3rem + var(--marge-page, 1.25rem)); margin-left: calc(var(--marge-page, 1.25rem) * -1); padding-inline: var(--marge-page, 1.25rem); border-radius: 0; }
+}
 
 /* À venir : la carte de la Saison (objectif.css), 18 rem au moins, autant de colonnes que la largeur en permet ; dans une colonne étroite,
    sa disposition du téléphone à toutes les largeurs. Pointillé, sans fond : option et course repérée. */
@@ -32,7 +37,7 @@
 .cs-carte.is-obj { border-color: var(--accent); }
 
 /* Courses passées (39) : un cadre à déplier ; par année (40), une ligne par course (41) : le jour, le nom et sa distance, le temps et l'allure. */
-.cs-passees { padding: var(--pad-cadre); font-size: var(--t-texte); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.cs-passees { font-size: var(--t-texte); }
 .cs-grille + .cs-passees { margin-top: 1.2rem; }
 .cs-annee { margin: 1.2rem 0 0; padding-bottom: 0.3rem; font-weight: 400; border-bottom: 1px solid var(--border); }
 .cs-passee { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) 5.5rem; gap: 0.6rem; padding: 0.55rem 0; line-height: 1.4; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--border); }
@@ -49,8 +54,7 @@
 
 .cs-lib { padding: 0.35rem 1.1rem 0.45rem; } /* l'en-tête « Vue » du menu du Calendrier */
 .cs-lib { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-/* Tableau : colonnes de la veille dans un cadre ; une ligne par course, toucher une ligne ouvre la fiche. */
-.cs-tableau { padding: var(--pad-cadre); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+/* Tableau : colonnes de la veille dans le cadre commun (mrt-cadre) ; une ligne par course, toucher une ligne ouvre la fiche. */
 .cs-tableau table { min-width: 44rem; }
 .cs-tableau .mrt-tab-tel { min-width: 100%; }
 .cs-tableau tbody tr:last-child td, .cs-tableau tbody tr:last-child th { border-bottom: 0; }

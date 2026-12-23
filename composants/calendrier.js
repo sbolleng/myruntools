@@ -70,7 +70,7 @@
       const hors = s.origine === 'import';
       const ligne1 = [hors || dit ? '' : type, detail(s)].filter(Boolean).join(SEP), ligne2 = hors ? 'Strava' + SEP + 'hors plan' : prevuCarte(s), com = s.commentaire && !ctx.lectureSeule ? COMMENTAIRE : '';
       return '<div class="cal-carte ' + P.lisere(s) + (s.faite ? ' faite' : '') + (hors ? ' is-hors-plan' : '') + '"' + (!ctx.lectureSeule ? (P.deplacable(s) ? ' draggable="true" data-drag="' + esc(s.id) + '"' : '') + ' data-carte="' + esc(s.id) + '"' : '') + '>' +
-        (!ctx.lectureSeule ? '<button type="button" class="cal-carte-txt" data-edit="' + esc(s.id) + '" title="' + esc(lib) + (s.intensite ? ' · ' + (P.INTENSITES[s.intensite] || '') : '') + '">' : '<span class="cal-carte-txt" title="' + esc(lib) + '">') +
+        (!ctx.lectureSeule ? '<button type="button" class="cal-carte-txt mrt-zone" data-edit="' + esc(s.id) + '" title="' + esc(lib) + (s.intensite ? ' · ' + (P.INTENSITES[s.intensite] || '') : '') + '">' : '<span class="cal-carte-txt" title="' + esc(lib) + '">') +
         '<span class="cal-carte-nom">' + (hors ? '' : traitsHtml(s.intensite)) + '<span>' + esc(hors ? lib : l.nom) + '</span></span>' +
         (ligne1 || com ? '<span class="cal-carte-det">' + esc(ligne1) + com + '</span>' : '') + (ligne2 ? '<span class="cal-carte-det cal-carte-prevu">' + esc(ligne2) + '</span>' : '') +
         (!ctx.lectureSeule ? '</button>' : '</span>') + // « Faite » : la case seule le dit (aria-label), sans libellé à côté
@@ -202,9 +202,9 @@
     };
     // Période (Année, Mois) : titre au centre, la période voisine et sa flèche de chaque côté.
     const bande = (titre, sous, avant, apres) => '<div class="cal-periode">' +
-      '<a class="cal-voisin" href="' + avant[1] + '" aria-label="' + avant[2] + '"><span class="mrt-rond">' + window.mrtIcone.gauche + '</span><span class="cal-voisin-txt">' + avant[0] + '</span></a>' +
+      '<a class="cal-voisin mrt-zone is-etroit" href="' + avant[1] + '" aria-label="' + avant[2] + '"><span class="mrt-rond">' + window.mrtIcone.gauche + '</span><span class="cal-voisin-txt">' + avant[0] + '</span></a>' +
       '<div class="cal-titre-bloc"><h2 class="cal-titre">' + titre + '</h2>' + (sous || '') + '</div>' +
-      '<a class="cal-voisin is-suiv" href="' + apres[1] + '" aria-label="' + apres[2] + '"><span class="cal-voisin-txt">' + apres[0] + '</span><span class="mrt-rond">' + window.mrtIcone.droite + '</span></a></div>';
+      '<a class="cal-voisin is-suiv mrt-zone is-etroit" href="' + apres[1] + '" aria-label="' + apres[2] + '"><span class="cal-voisin-txt">' + apres[0] + '</span><span class="mrt-rond">' + window.mrtIcone.droite + '</span></a></div>';
     const legendePhases = () => '<span class="cal-groupe"><b class="cal-libelle">Phases</b>' + PHASES.concat([['recuperation', NOM_PHASE.recuperation], ['entretien', NOM_PHASE.entretien]]).map(([k, nom]) => '<span><i class="cal-k ph-' + k + '"></i>' + nom + '</span>').join('') + '</span>';
     // Légende : types de séances, courses (route, trail ; confirmée ou option), puis les phases quand elles sont affichées. Bouton « Légende » éteint : aucune légende nulle part.
     // Téléphone, là où les noms sont abrégés (Mois, 3 et 6 mois) : le nom court devant le nom entier, Endurance et Décrassage compris.

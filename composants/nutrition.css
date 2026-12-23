@@ -26,9 +26,11 @@
 .nu-anneau-zone { stroke: color-mix(in srgb, var(--accent) 30%, transparent); }
 .nu-anneau-rempli { stroke: var(--accent); stroke-linecap: round; }
 .nu-jauge[data-etat="alerte"] .nu-anneau-rempli { stroke: var(--red); }
+.nu-jauge[data-etat="cible"] .nu-anneau-rempli { stroke: var(--green); }
 .nu-anneau-v { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Space Mono', monospace; font-size: var(--t-nom); font-weight: 700; color: var(--text); }
 .nu-jauge-reste { margin: 0.5rem 0 0; font-size: var(--t-petit); color: var(--text); }
 .nu-jauge[data-etat="alerte"] .nu-jauge-reste { color: var(--red); }
+.nu-jauge[data-etat="cible"] .nu-jauge-reste { color: var(--green); } /* « Dans la cible » : le seul emploi du vert */
 .nu-jauge-besoin { margin: 0.15rem 0 0; font-size: var(--t-libelle); color: var(--muted); }
 
 /* Carte 3 : ajouter un aliment */
@@ -78,8 +80,6 @@
 .nu-journal .nu-vide { margin: 0; }
 
 /* Encart du premier usage : une carte comme les autres. */
-#nutrition > .nu-profil-manque { padding: var(--pad-cadre); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
-#nutrition > .nu-profil-manque p { margin: 0.5rem 0 0.9rem; }
 
 /* Carte du besoin : le jour et le besoin au centre, la phase et le profil du calcul en discret, les jauges, puis deux cases */
 .nu-jour { display: flex; align-items: center; justify-content: center; gap: 0.8rem; margin-bottom: 1rem; } /* barre de la page, hors cadre */

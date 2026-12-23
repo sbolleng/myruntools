@@ -269,8 +269,8 @@
         '<button type="button" class="pv2-clear mrt-lien" data-act="clear" hidden>Réinitialiser les filtres</button>' + // panneau ouvert : au pied du panneau
         (cfg.editable ? '<button type="button" class="pv2-add mrt-btn is-principal" data-act="add" title="Ajouter une course" aria-label="Ajouter une course">' + PLUS + 'Course</button>' : '') +
       '</div>' +
-      '<div class="pv2-panel" id="' + uid + '-filters" hidden></div>' +
-      '<div class="pv2-panel pv2-cols" id="' + uid + '-cols" hidden>' +
+      '<div class="pv2-panel mrt-cadre" id="' + uid + '-filters" hidden></div>' +
+      '<div class="pv2-panel pv2-cols mrt-cadre" id="' + uid + '-cols" hidden>' +
         '<button type="button" class="pv2-close mrt-rond" data-act="cols-close" aria-label="Réduire les colonnes" title="Réduire">' + REDUIRE + '</button>' +
         '<div class="pv2-field"><div class="pv2-legend">Colonnes</div><div class="pv2-row">' +
           COLUMNS.filter(c => !FIXED.has(c.key)).map(c =>
@@ -280,7 +280,10 @@
       '<div class="card pv2-card"><h2 class="mg-titre is-fixe pv2-titre">Résultats</h2><div class="table-scroll"><table class="pv2-table' + (cfg.editable ? ' pv2-editable' : '') + '"><thead></thead><tbody></tbody></table></div></div>' +
       // Téléphone tenu en hauteur, tableau plus large que l'écran (audit, lot 3) : une ligne discrète sous le tableau ; au bord droit, un dégradé et une flèche.
       '<p class="pv2-paysage"><svg class="pv2-paysage-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 16.5a8 8 0 0 0 4.5 4M20 12.5a8 8 0 0 0-4.5-4M8.5 20.5l-.2-2.6M8.5 20.5l2.5-.4M15.5 8.5l.2 2.6M15.5 8.5l-2.5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Fais glisser le tableau ou tourne ton téléphone pour voir les autres colonnes.</p>' +
-      '<div class="pv2-graphe"></div>';
+      '<div class="pv2-graphe"></div>' +
+      // Aucune course courue : la page vide commune (design, § 1) remplace tout le reste (pv2-vide, plus bas).
+      window.mrtVide('Aucune course courue pour l\'instant.' + (cfg.editable ? ' Ajoute ton premier résultat.' : ''),
+        cfg.editable ? '<button type="button" class="mrt-btn is-principal" data-act="add" title="Ajouter une course" aria-label="Ajouter une course">' + PLUS + 'Course</button>' : '');
 
     const $ = sel => root.querySelector(sel);
     const panel = $('#' + uid + '-filters'), colsPanel = $('#' + uid + '-cols');
@@ -347,7 +350,7 @@
         return (tel && celluleTel(c, r, rec)) || '<td' + cls + '>' + fmtCell(c, r.v[c.key], r) + rec + '</td>';
       }).join('') + '<td class="pv2-pad">' + (cfg.editable && r.id ? '<button type="button" class="mrt-rond pv2-edit" data-edit="' + esc(r.id) + '" aria-label="Modifier la course" title="Modifier la course">' + window.mrtIcone.crayon + '</button>' : '') + '</td></tr>';
       let body;
-      if (!list.length) body = '<tr><td class="pv2-none" colspan="' + (cols.length + 1) + '">' + (rows.length ? 'Aucune course ne correspond aux filtres.' : 'Aucune course courue pour l\'instant : « + Course » range ici tes résultats.') + '</td></tr>';
+      if (!list.length) body = '<tr><td class="pv2-none" colspan="' + (cols.length + 1) + '">' + 'Aucune course ne correspond aux filtres.' + '</td></tr>';
       else if (!state.group) body = list.map(line).join('');
       else {
         // Un groupe par type présent, dans l'ordre de la liste de référence ;
@@ -363,7 +366,7 @@
         }).join('');
       }
       $('tbody').innerHTML = body;
-      // Aucune course courue : ni en-têtes, ni graphique, ni outils ; la phrase seule (audit, lot 3).
+      // Aucune course courue : la page vide seule.
       root.classList.toggle('pv2-vide', !rows.length);
       $('[data-act="group"]').setAttribute('aria-pressed', String(state.group));
 

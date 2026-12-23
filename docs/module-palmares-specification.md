@@ -1,6 +1,6 @@
 # Palmarès · spécification fonctionnelle
 
-Version 1.42 · 23 décembre 2026 · [Retour au sommaire](README.md) · Fiche d'une course : plus de rôle, ni de bloc Préparation, ni de « Pourquoi cette course » (§ 10).
+Version 1.43 · 23 décembre 2026 · [Retour au sommaire](README.md) · Fiche d'une course : plus de rôle, ni de bloc Préparation, ni de « Pourquoi cette course » (§ 10).
 
 ## 1. Objet
 
@@ -189,7 +189,8 @@ Chacun ajoute, modifie et supprime ses courses courues dans la page, sans autre 
 - La page n'a pas d'en-tête : elle commence par la barre fine et le menu, puis la barre (Filtres, regroupement, « + Course »), le tableau, qui garde son cadre (un bloc de données garde le sien, design § 1), puis le graphique de progression (§ 12).
 - **Titre du tableau** : « Résultats », en haut de son cadre, au style du titre « Progression » (Space Grotesk 0,85 rem, 600, Texte) ; le cadre a les mêmes marges que celui du graphique (0,9 rem en haut ; sur téléphone, 0,8 rem : « Résultats » est aligné sur « Progression »). Les en-têtes de colonne sont calés en haut : un titre sur deux lignes (« ALLURE MOYENNE ») ne fait pas descendre les autres.
 - Tableau plus large que l'écran : il défile sur le côté ; au bord droit, un dégradé et une flèche en Accent montrent qu'il continue (retirés une fois au bout). Jusqu'à 600 px de large, trois colonnes tiennent sans glisser, dans l'ordre : (43) **Date**, le jour puis l'année dessous ; (44) **Course**, le nom entier sur plusieurs lignes au besoin, et dessous la distance et le D+ ; (45) **Temps**, 🥇 compris, et l'allure moyenne dessous. Les autres (Format, et les facultatives) sont à droite ; le nom reste au bord gauche quand elles glissent. Une colonne masquée (§ 9) l'est aussi sous le nom ou le temps. Trier par distance, D+ ou allure passe par « Trier par » (§ 7). Téléphone tenu en hauteur : une ligne discrète **sous le tableau** : « Fais glisser le tableau ou tourne ton téléphone pour voir les autres colonnes. » (un site ne peut pas tourner l'écran lui-même sur iPhone).
-- **Palmarès vide** (aucune course courue) : la carte Résultats et sa phrase seules, « Aucune course courue pour l'instant : « + Course » range ici tes résultats. » ; ni en-têtes, ni outils (filtres, groupes, colonnes), ni invitation, ni graphique.
+- **Palmarès vide** (aucune course courue) : la page vide commune ([design](design.md), § 1), « Aucune course courue pour l'instant. Ajoute ton premier résultat. » et « + Course » ; ni en-têtes, ni outils (filtres, groupes, colonnes), ni invitation, ni graphique.
+- **Tablette tenue en hauteur** (601 à 900 px) : colonnes resserrées, et le nom d'une course passe à la ligne ; toutes les colonnes d'office tiennent, sans défiler, de 744 à 900 px, rangées par type.
 - Téléphone tenu en largeur : une ligne par course, sans retour à la ligne dans les cellules ; le tableau défile sur le côté s'il le faut. Ni invitation, ni sur ordinateur.
 
 ## 12. Graphique de progression
