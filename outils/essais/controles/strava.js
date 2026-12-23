@@ -310,13 +310,14 @@ module.exports = {
     await o.ctx.close();
 
     // Ouverture d'une page : synchronisée il y a moins d'une heure, aucun appel ; il y a trois heures, une synchronisation discrète.
-    for (const [il, n] of [[30, 0], [180, 1]]) {
+    // Mon profil a déjà lu l'état : la synchronisation part quand même, avec cet état.
+    for (const [il, n, page] of [[30, 0, 'calendrier.html'], [180, 1, 'calendrier.html'], [180, 1, 'profil.html']]) {
       db = jeu({ connecte: { derniere_synchro: new Date(PARIS.maintenant.getTime() - il * 60000).toISOString() } });
-      o = await ouvrir(nav, 'calendrier.html', 1200, db, {}, PARIS);
+      o = await ouvrir(nav, page, 1200, db, {}, PARIS);
       await o.p.clock.runFor(2000);
       for (let i = 0; i < 20 && appels(db, 'strava-synchro') < n; i++) await o.p.waitForTimeout(100);
       await o.p.waitForTimeout(200);
-      pb.push(egal(n, appels(db, 'strava-synchro'), 'ouverture d\'une page, synchronisée il y a ' + il + ' min'));
+      pb.push(egal(n, appels(db, 'strava-synchro'), 'ouverture d\'une page (' + page + '), synchronisée il y a ' + il + ' min'));
       await o.ctx.close();
     }
     // Mon profil, Mes données : un fichier JSON avec ses seules lignes (pas celles d'un autre coureur), la connexion Strava comprise.
