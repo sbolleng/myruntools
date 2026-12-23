@@ -335,7 +335,7 @@ function jeuObjectif(db0) {
   return { db, id };
 }
 
-// Bloc de la fiche replié (seuls Course et Place dans le plan, ou Résultat, s'ouvrent d'office) : l'ouvrir.
+// Bloc de la fiche replié (seuls Course et, une fois courue, Résultat s'ouvrent d'office) : l'ouvrir.
 async function ouvrirBloc(p, b) {
   const t = p.locator('.fc-bloc-titre[data-bloc="' + b + '"]');
   if (await t.getAttribute('aria-expanded') === 'false') await t.click();

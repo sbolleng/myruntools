@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.54 · 23 décembre 2026 · [Retour au sommaire](README.md) · Une seule fenêtre pour toute séance : en lecture, « Déplacer » à côté du jour, l'effort dit en mots, plus de charge affichée (§ 5.5).
+Version 3.55 · 23 décembre 2026 · [Retour au sommaire](README.md) · La fiche d'une course ne montre plus ni le rôle ni la place dans le plan : ils se lisent sur la page de la course (§ 5.4).
 
 ## 1. Rôle
 
@@ -602,7 +602,7 @@ Téléphone : même ordre ; toutes les semaines de la préparation tiennent dans
 
 **Feuille d'une course de la saison (28)** : la petite feuille du site ; le rôle en libellé, le nom, la date et la distance, l'avis (§ 3.5, pas pour un Objectif) ; « Passer en Plaisir » (une Préparatoire) ou « Passer en Préparatoire » (une Plaisir), « Voir la course », **« Retirer du plan »** (danger ; confirmé : le rôle se vide, la course reste dans Saison et n'agit plus sur le plan ; vaut aussi pour un Objectif) : trois boutons de même forme.
 
-**Le rôle se donne dans Mon plan seulement** (20 novembre 2026) : la fiche d'une course l'affiche sans choix (« Préparatoire · réglé dans Mon plan », « Hors plan » s'il est vide) ; une course ajoutée depuis Saison n'a pas de rôle ; la page Saison montre alors son statut (« Confirmée »). Une course sans rôle n'agit pas sur le plan (ni repères, ni récupération, ni avis).
+**Le rôle se donne dans Mon plan seulement** (20 novembre 2026) : la fiche d'une course ne le montre pas et ne le change jamais ; il se lit sur la page de la course (« Hors plan » s'il est vide) ; une course ajoutée depuis Saison n'a pas de rôle ; la page Saison montre alors son statut (« Confirmée »). Une course sans rôle n'agit pas sur le plan (ni repères, ni récupération, ni avis).
 
 Retirés le 19 novembre 2026 : 2 et 12 (bouton Mon profil et état du profil : dans 25), 13 (plein écran), 17 (rond « Régler les phases » : « Personnaliser » de 25), 18 (place de la semaine), 23 (+ Objectif : « Changer d'Objectif »), les pastilles « En cours » et « Tout » de la frise (tout le plan d'office), 6 (Proposer les séances : l'IA propose d'office, § 6), 8 (proposition en attente : plus rien à accepter), 10 (historique des propositions), 15 (courses du plan) et 16 (préparatoire conseillée : à l'étape « ajouter une course préparatoire »). Avant (1.6) : 4, 5, 7, 11 et 14 déjà retirés.
 
@@ -666,14 +666,14 @@ Toute fenêtre ou feuille du module (profil, et les suivantes) reprend la feuill
 - Échap ou un clic sur le voile ferme ;
 - sur ordinateur, la feuille à plusieurs écrans (le profil) garde la même taille d'un écran à l'autre (40 rem de haut au plus) ; le contenu glisse en 0,2 s, par la droite quand une question s'ouvre, par la gauche au retour ; pas de glissement sur téléphone ni si l'appareil demande moins de mouvement.
 
-### 5.4 Une course dans le plan (page d'une course, fiche)
+### 5.4 Une course dans le plan (page d'une course)
 
-La rubrique Préparation de la page d'une course ([Objectif](module-objectif-specification.md), § 3.4, C24) et le bloc Préparation de sa fiche (F39 à F42) montrent sa **place dans la saison**, en lecture, au lieu d'un plan propre à la course :
+La rubrique Préparation de la page d'une course ([Objectif](module-objectif-specification.md), § 3.4, C24) montre sa **place dans la saison**, en lecture, au lieu d'un plan propre à la course :
 
 - **Objectif** : « Objectif · préparation de 16 semaines, du lun. 16 nov. 2026 au dim. 7 mars 2027 » (« (raccourcie) » si elle l'est), puis la frise des phases de sa saison ; sans durée de format : « Objectif · pas encore de plan : ce format n'a pas de durée de préparation par défaut. » (une durée se choisit dans Mon plan, rond 17).
 - **Préparatoire, Plaisir** : une ligne, « Préparatoire · semaine 9 sur 16 de la préparation de Gorges · 3 jours allégés avant, 8 jours de récupération » (hors saison : « en Entretien, avant la saison de … » ou « en Récupération après … » ; Plaisir : « repos la veille ») ; puis l'avis (§ 3.5) ; une option : « (option) », jugée comme si elle était confirmée.
 - Puis le lien d'action **« Voir dans Mon plan → »** (`preparation.html#courses`), absent en lecture seule ; la mention de la date approximative reste. Plus de semaines ni de séances dans la rubrique : elles sont dans Mon plan et le Calendrier.
-- Dans la fiche, la place se recalcule à chaque changement de date, de format, de distance, de D+, de statut ou de rôle ; dessous : « Les phases se règlent dans Mon plan, une fois la course enregistrée. ».
+- La fiche (« Modifier la course ») ne montre pas cette place : elle se lit sur la page de la course, une fois la course enregistrée ([Objectif](module-objectif-specification.md), § 3.8).
 
 ### 5.5 Une séance : la déplacer, la commenter, son retour (lot 6a)
 
@@ -1070,7 +1070,7 @@ Résultats attendus, ajouter une course préparatoire (§ 5.1, n° 16, 26 à 28)
 - La Corrida de Noël hors plan au lun. 15 févr. 2027 : Déconseillée ; l'écran de l'avis « Corrida de Noël : à 20 jours de Trail des Gorges (3 semaines conseillées) », « Ajouter en Plaisir » principal ; choisi : Plaisir et Confirmée.
 - Feuille du Trail du Lac : « Préparatoire », son avis, « Passer en Plaisir », « Retirer du plan », « Voir la course → » ; « Retirer du plan » confirmé : rôle vide, la saison a changé, la puce disparaît.
 - Saison changée le 19 oct. à 12 h, après la proposition du 19 oct. à 10 h : « Ta saison a changé depuis la dernière proposition. ».
-- Fiche d'une course neuve : sans rôle (« Hors plan · réglé dans Mon plan »), écrite avec un rôle vide ; page Saison : une course sans rôle montre « Confirmée ».
+- Fiche d'une course neuve : ni rôle ni plan affichés ; la course est rangée sans rôle ; page Saison : une course sans rôle montre « Confirmée ».
 
 Résultats attendus, fenêtre d'une séance (§ 5.5 ; groupes `calendrierMois` et `fenetreSeance` ; séance de l'IA « Seuil : 3 x 8 min » du mer. 21 oct. 2026, 55 min, 10 km, 120 m, modérée) :
 

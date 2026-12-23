@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.27 · 22 décembre 2026 · [Retour au sommaire](README.md) · Le rôle écrit aussi au téléphone ; « 2 options · Préparatoire » ; une course au mois seul reste à venir jusqu'à la fin du mois, « Ce mois-ci » (§ 5.1).
+Version 1.28 · 23 décembre 2026 · [Retour au sommaire](README.md) · Fiche d'une course : ni rôle ni plan ; le statut dans les champs visibles, « Pourquoi cette course » dans Course (§ 3.8).
 
 ## 1. Rôle
 
@@ -258,20 +258,18 @@ Chacun ajoute, modifie et supprime ses courses à venir dans la page, sans autre
 
 | Bouton | Place | Effet |
 | --- | --- | --- |
-| « + Course » (nom complet en infobulle) | Bouton principal, le même que celui du Palmarès, en haut à droite de la saison, au-dessus de la première carte | Ouvre un formulaire vide ; statut Confirmée et rôle Préparatoire proposés |
+| « + Course » (nom complet en infobulle) | Bouton principal, le même que celui du Palmarès, en haut à droite de la saison, au-dessus de la première carte | Ouvre un formulaire vide ; statut Confirmée proposé |
 | « Modifier » | Page d'une course, crayon de la barre du haut | Bascule la feuille en édition, fiche remplie (§ 3.8) |
 | « Retenir cette course » | Page d'une option d'un groupe d'options | Après confirmation, l'option passe en Confirmée et quitte le groupe ; les autres options passent Repérée et quittent la saison, sans être supprimés |
 | « Marquer comme courue » | Page d'une course Confirmée, à partir du jour de la course | Bascule la feuille en édition, fiche d'une course courue, pré-remplie de ce que la course connaît ; à l'enregistrement, la course passe à l'état Courue, quitte la saison et rejoint le Palmarès |
 
 Site partagé en lecture seule : aucun de ces boutons.
 
-**Champs d'une course à venir**, par bloc, dans l'ordre de la fiche (§ 3.8) ; pour une nouvelle course, Course et Place dans le plan sont ouverts, les autres repliés (de même pour une course existante, depuis le 6 nov. 2026 : les titres des autres blocs restent visibles d'un coup d'œil ; une course courue : Course et Résultat). Numéros du formulaire : ceux du § 3.8 (F).
+**Champs d'une course à venir**, par bloc, dans l'ordre de la fiche (§ 3.8) ; pour une nouvelle course, Course est ouvert, les autres repliés (de même pour une course existante, depuis le 6 nov. 2026 : les titres des autres blocs restent visibles d'un coup d'œil ; une course courue : Course et Résultat). Numéros du formulaire : ceux du § 3.8 (F).
 
 | Bloc | Champs |
 | --- | --- |
-| Course | Course et parcours ; date, ou mois seul (case « Seul le mois est connu » : à cocher quand le jour n'est pas encore fixé ; on ne saisit alors qu'un mois) ; heure de départ (vidée et grisée tant qu'il n'y a pas de date exacte : sans date, ou en mois seul) ; lieu ; type et format ; distance, seule sur sa ligne ; D+ et D− côte à côte ; **objectif**, choisi dans une liste (« Aucun », « Finisher », « Moins de… (Sub) », « Temps précis »), la durée n'apparaissant que pour les deux derniers ; **précisions sur l'objectif** (100 caractères au plus) ; description (1 000 caractères au plus), puis **site officiel** (sous la description, comme dans la consultation où il rejoint « À propos de la course »), dont l'exemple dit que c'est un texte libre : « Texte libre pour donner des détails sur la course : ex. boucle par les crêtes, 3 ravitaillements, barrière horaire au km 30, descente technique » |
-| Place dans le plan | Statut (Confirmée, Option, Repérée) ; rôle ; groupe d'options, seulement pour une Option : un groupe existant, ou « Nouveau groupe… » et son nom |
-| Préparation | En tête, la place de la course dans le plan, comme sur la page de la course (§ 3.4 ; [Préparation](module-preparation-specification.md), § 5.4) : rôle, place, repères, avis (39, 40), en lecture ; note 41 : « Les phases se règlent dans Mon plan, une fois la course enregistrée. ». Seulement pour une course Confirmée ou Option ; calculée sur la date, le format, la distance, le D+, le statut et le rôle saisis, elle suit leurs changements. Tant que la date ou le format manque, une ligne d'attente (42) : « Choisis d'abord la date et le format. ». Date approximative : la place vise le 1er du mois, avec la mention « Date approximative : préparation prévue pour le début du mois ; elle sera recalculée une fois la date précise saisie. ». Date précise changée : les phases réglées d'un Objectif suivent la course, au même numéro de semaine. Puis objectif ; précisions (texte libre, 100 caractères au plus, compteur) ; rôle dans la préparation ; stratégie ou enchaînement |
+| Course | Course et parcours ; date, ou mois seul (case « Seul le mois est connu » : à cocher quand le jour n'est pas encore fixé ; on ne saisit alors qu'un mois) ; heure de départ (vidée et grisée tant qu'il n'y a pas de date exacte : sans date, ou en mois seul) ; lieu ; type et format ; distance, seule sur sa ligne ; D+ et D− côte à côte ; **statut** (Confirmée, Option, Repérée) ; groupe d'options, seulement pour une Option : un groupe existant, ou « Nouveau groupe… » et son nom ; **objectif**, choisi dans une liste (« Aucun », « Finisher », « Moins de… (Sub) », « Temps précis »), la durée n'apparaissant que pour les deux derniers ; **précisions sur l'objectif** (100 caractères au plus) ; description (1 000 caractères au plus), **pourquoi cette course** (texte libre), puis **site officiel** (sous ces textes, comme dans la consultation où il rejoint « À propos de la course »), dont l'exemple dit que c'est un texte libre : « Texte libre pour donner des détails sur la course : ex. boucle par les crêtes, 3 ravitaillements, barrière horaire au km 30, descente technique » |
 | Logistique | Logistique |
 | Inscription | Date d'ouverture des inscriptions, heure d'ouverture et case « Seul le mois est connu » **sur une seule ligne** (sur téléphone : la date seule, puis l'heure et la case ensemble) ; case « Inscrit » ; site d'inscription ; numéro de dossard et prix. Le numéro ne se saisit qu'une fois « Inscrit » coché (grisé sinon ; non rangé sans inscription) |
 | Résultat | Course courue seulement. Avant la course, « Résultats en direct » (lien à ouvrir le jour de la course) est dans le bloc Course. Voir § 3.8 |
@@ -319,7 +317,7 @@ Téléphone · consultation (plein écran)  Téléphone · édition (même écra
 │ (C3) Trail des 2 Baies ↗        │     │ ⌄ (F3) Course                   │
 │ (C6) lieu · format · date       │     │   Course *  [                ]  │
 │ ┌ (C22) fiche ───────────────┐  │     │   …                             │
-│ └────────────────────────────┘  │     │ › (F15) Place dans le plan      │
+│ └────────────────────────────┘  │     │ › (F19) Inscription             │
 │ (C24) ⌄ Préparation …           │     │ › …                             │
 │ (C20) ← précédente suivante (C21)│     │ (F22) message                   │
 └─────────────────────────────────┘     └─────────────────────────────────┘
@@ -385,24 +383,26 @@ Ouverte en touchant une ligne du Palmarès, et partout ailleurs où une course c
 
 #### Une seule fiche de champs
 
-Les mêmes blocs, **dans le même ordre**, pour une course à venir et une course courue, d'où que la fiche s'ouvre (Objectif, Courses, Palmarès, page d'une course) ; chaque champ a toujours la même place. **Un champ n'est retiré que s'il n'a plus de sens pour une course passée** (décidé le 6 nov. 2026) : statut, groupe d'options, inscription à venir, date approximative, plan de préparation. L'état de la course choisit seulement les blocs montrés et ceux qui sont ouverts : à venir, les blocs de la préparation ouverts ; courue, Course et Résultat ouverts, les blocs de la préparation repliés mais modifiables.
+Les mêmes blocs, **dans le même ordre**, pour une course à venir et une course courue, d'où que la fiche s'ouvre (Objectif, Courses, Palmarès, page d'une course) ; chaque champ a toujours la même place. **Un champ n'est retiré que s'il n'a plus de sens pour une course passée** (décidé le 6 nov. 2026) : statut, groupe d'options, inscription à venir, date approximative. L'état de la course choisit seulement les blocs montrés et ceux qui sont ouverts : à venir, Course ; courue, Course et Résultat ; les autres sont repliés mais modifiables.
 
 | Ordre | Bloc | À venir | Courue | Champs |
 | --- | --- | --- | --- | --- |
-| 1 | (F3) Course | ouvert | ouvert | Course, parcours ; date (+ « Seul le mois est connu » (F5), à venir seulement ; pour une course courue, sa place reste vide, pour que les champs suivants gardent la leur) ; heure, lieu ; type, format ; distance ; D+, D− ; **objectif et précisions** (comme dans la fiche de la consultation) ; description. **Le numéro de dossard n'y est plus** (il passe dans Inscription) |
-| 2 | (F15) Place dans le plan | ouvert | replié | À venir : statut, rôle, groupe d'options ; courue : rôle seulement |
-| 3 | (F19) Inscription | ouvert | replié si vide | Numéro, prix ; à venir seulement : ouverture des inscriptions, « Inscrit » (le numéro ne se saisit qu'inscrit), site d'inscription |
-| 4 | (F46) Parcours | replié (ouvert pour une course existante) | replié | Tracé GPX (importer, remplacer, supprimer ; F28), sa carte (86), ravitaillements (F57), puis stratégie de course, à venir comme courue |
-| 5 | (F20) Préparation | replié (ouvert pour une course existante) | replié | À venir : place dans le plan (F39 à F42), puis rôle dans la préparation ; courue : le rôle seulement (le plan n'est pas rangé : pour une course courue, il serait recalculé, donc inventé) |
-| 6 | (F38) Logistique | replié (ouvert pour une course existante) | replié | Logistique |
-| 7 | (F43) Résultat | — | ouvert | Dans l'ordre actuel : d'abord le résultat (**temps, case « DNF » et allure moyenne sur la même ligne**), puis les classements (général, catégorie, sexe : places et effectifs), puis « Résultats en direct », sur toute la largeur. Classements et Résultat ne font plus qu'un bloc (F44 n'est pas utilisé). **Avant la course, le bloc existe aussi, avec ce seul lien** (replié) ; la case ne porte que le libellé « DNF » (décidé le 10 nov. 2026) |
-| 8 | (F45) Montre | — | replié si vide | Temps, distance, D+, D−, allure, FC moyenne |
+| 1 | (F3) Course | ouvert | ouvert | Course, parcours ; date (+ « Seul le mois est connu » (F5), à venir seulement ; pour une course courue, sa place reste vide, pour que les champs suivants gardent la leur) ; heure, lieu ; type, format ; distance ; D+, D− ; à venir seulement : **statut** et groupe d'options ; **objectif et précisions** (comme dans la fiche de la consultation) ; description, **pourquoi cette course**, site officiel. **Le numéro de dossard n'y est plus** (il passe dans Inscription) |
+| 2 | (F19) Inscription | replié | replié si vide | Numéro, prix ; à venir seulement : ouverture des inscriptions, « Inscrit » (le numéro ne se saisit qu'inscrit), site d'inscription |
+| 3 | (F46) Parcours | replié | replié | Tracé GPX (importer, remplacer, supprimer ; F28), sa carte (86), ravitaillements (F57), puis stratégie de course, à venir comme courue |
+| 4 | (F38) Logistique | replié | replié | Logistique |
+| 5 | (F43) Résultat | — | ouvert | Dans l'ordre actuel : d'abord le résultat (**temps, case « DNF » et allure moyenne sur la même ligne**), puis les classements (général, catégorie, sexe : places et effectifs), puis « Résultats en direct », sur toute la largeur. Classements et Résultat ne font plus qu'un bloc (F44 n'est pas utilisé). **Avant la course, le bloc existe aussi, avec ce seul lien** (replié) ; la case ne porte que le libellé « DNF » (décidé le 10 nov. 2026) |
+| 6 | (F45) Montre | — | replié si vide | Temps, distance, D+, D−, allure, FC moyenne |
 
-**À l'ajout** (F1 « Ajouter une course », audit, lot 3, 19 déc. 2026) : le bloc Course, sans titre, ne montre que sept champs : Course, Parcours, Date (et « Seul le mois est connu »), Type, Format, Distance, D+ (les cinq obligatoires, plus le parcours et le D+, utiles à tous les trails) ; le reste du bloc est replié sous **« Plus de détails » (F57)** : heure, lieu, D−, objectif et précisions, description, site officiel, résultats en direct. Place dans le plan est replié (Confirmée d'office). Un champ en erreur sous « Plus de détails » le déplie. En modification, tout reste visible.
+**À l'ajout** (F1 « Ajouter une course », audit, lot 3, 19 déc. 2026) : le bloc Course, sans titre, ne montre que huit champs : Course, Parcours, Date (et « Seul le mois est connu »), Type, Format, Distance, D+ et Statut (les cinq obligatoires, le parcours et le D+, utiles à tous les trails, et le statut, Confirmée d'office) ; pour une Option, le groupe d'options sous le statut ; le reste du bloc est replié sous **« Plus de détails » (F57)** : heure, lieu, D−, objectif et précisions, description, pourquoi cette course, site officiel, résultats en direct. Un champ en erreur sous « Plus de détails » le déplie. En modification, tout reste visible.
+
+**Ni rôle ni plan dans la fiche** (décidé le 23 déc. 2026) : le rôle se donne dans Mon plan seulement ([Préparation](module-preparation-specification.md), § 5.1) et la place de la course dans le plan, avec son avis, se lit sur la page de la course (§ 3.4). Une nouvelle course est rangée sans rôle ; « Enregistrer » ne touche jamais au rôle d'une course existante. Date changée : les phases réglées à la main dans Mon plan suivent la course, au même numéro de semaine ; date approximative devenue précise : elles sont remises aux règles. Crayon touché depuis la rubrique Préparation de la page : la fiche s'ouvre sur Course.
+
+**Ouvrir un bloc** proche du bas : la fiche défile juste assez pour montrer son contenu au-dessus d'« Enregistrer », le titre du bloc restant sous la barre du haut.
 
 **Course à venir : plus de bloc Résultat** : « Résultats en direct », seul champ de Résultat avant la course, passe dans le bloc Course (sous « Plus de détails » à l'ajout).
 
-**Harmonisation avec la consultation** (décidée le 1er nov. 2026) : l'ordre des blocs suit l'ordre de lecture de la page d'une course : identité (Course), place dans le plan, dossard, parcours, préparation, logistique, résultat. Le GPX et la stratégie quittent Course et Préparation pour le bloc Parcours (F46), comme la rubrique Parcours (C25) de la consultation ; l'objectif et ses précisions passent dans Course, comme dans la fiche (C11). Construit le 1er nov. 2026 (0.56).
+**Harmonisation avec la consultation** (décidée le 1er nov. 2026) : l'ordre des blocs suit l'ordre de lecture de la page d'une course : identité (Course), dossard, parcours, logistique, résultat. Le GPX et la stratégie quittent Course et Préparation pour le bloc Parcours (F46), comme la rubrique Parcours (C25) de la consultation ; l'objectif et ses précisions passent dans Course, comme dans la fiche (C11). Construit le 1er nov. 2026 (0.56).
 
 **Le bloc Liens n'existe plus** (décidé le 10 nov. 2026) : « Site officiel » est dans Course, sous la description ; « Résultats en direct » est dans Résultat.
 
@@ -413,7 +413,7 @@ Contrôles de saisie, obligatoires et exemples : ceux du § 3.7 et du Palmarès 
 **Questions ouvertes**
 
 - [x] Consultation d'une course courue : oui, en touchant une ligne du Palmarès ; crayon de la ligne gardé, ouverture aussi en lecture seule (décidé le 29 oct. 2026) ; sections Résultat et Montre en liste (décidé le 30 oct. 2026 ; construit) ; objectif dans le Résultat et textes repliés sous la Montre (décidé le 6 nov. 2026 ; construit).
-- [x] Ordre des blocs : le même pour tous ; Résultat et Classements fusionnés (résultat d'abord) ; Place dans le plan, Préparation et Logistique avant Résultat, Inscription juste sous Logistique (décidé le 28 oct. 2026).
+- [x] Ordre des blocs : le même pour tous ; Résultat et Classements fusionnés (résultat d'abord).
 
 ### 3.9 Remplir depuis la page de la course
 
@@ -991,17 +991,17 @@ Résultats attendus, page d'une course :
 
 Résultats attendus, saisie et édition (mêmes données, même date) :
 
-- « + » ouvre un formulaire vide : statut Confirmée, rôle Préparatoire ; sept champs visibles (Course, Parcours, Date et « Seul le mois est connu », Type, Format, Distance, D+), puis « Plus de détails » replié (heure, lieu, D−, objectif, précisions, description, site officiel, résultats en direct) ; blocs Place dans le plan, Inscription, Parcours, Préparation, Logistique repliés ; pas de bloc Résultat.
+- « + » ouvre un formulaire vide : huit champs visibles (Course, Parcours, Date et « Seul le mois est connu », Type, Format, Distance, D+, Statut sur Confirmée), puis « Plus de détails » replié (heure, lieu, D−, objectif, précisions, description, pourquoi cette course, site officiel, résultats en direct) ; blocs Inscription, Parcours, Logistique repliés ; ni rôle, ni plan, ni bloc Résultat.
 - Ajouter « Trail des Brumes », 18 avril 2027, 8 h, objectif saisi `15000` (lu 1:50:00) : il s'affiche « 01:50:00 » ; la carte prend place entre Trail des Gorges et Printemps 2027 ; l'en-tête affiche « 6 courses ».
 - Objectif : « Moins de… » avec « vite » : « Durée illisible (ex. 03:00:00). » sous le champ (`000099`) ; « Enregistrer » reste sans effet. « Finisher » est rangé « Finisher » (sans durée), « Moins de… » avec `030000` est rangé « Sub 03:00:00 », « Temps précis » avec `024500` est rangé « 02:45:00 ». Une course existante s'ouvre sur le bon choix (« 06:30:00 » : Temps précis).
 - Date du 1er octobre 2026 : erreur sous la date. Site officiel « example.org » : erreur sous le champ.
 - Case « Seul le mois est connu », juillet 2027 : la carte affiche JUILLET 2027.
 - Statut Option : le champ Groupe d'options apparaît et propose « Printemps 2027 » ; le choisir : la carte du groupe affiche « • 3 options ». Statut Confirmée : le champ disparaît.
-- « + » : le bloc Préparation commence par « Choisis d'abord la date et le format. », sans bouton de réglage. Trail des Lacs, 12 juin 2027, Trail court : « Plan de 12 semaines · début : lun. 22 mars 2027 → jour J : sam. 12 juin 2027 » ; case « Seul le mois est connu » cochée : « Plan de 12 semaines · début : lun. 15 mars 2027 → jour J : mar. 1 juin 2027 » et la mention de la date approximative ; décochée, retour au 12 juin.  « Enregistrer » : une seule écriture, la course (durée du format ; le plan se règle ensuite dans Préparation).
+- « + » : Trail des Lacs, 12 juin 2027, Trail court, « Enregistrer » : une seule écriture, la course, sans rôle ni phases (le plan se règle ensuite dans Mon plan).
 - Page Trail des Gorges, « Modifier » : formulaire rempli ; objectif changé en `6:15:00` : la page affiche « 06:15:00 ».
-- Page Trail de la Forêt (juillet 2027, date approximative) : la rubrique Préparation porte la mention. « Modifier » : « … jour J : jeu. 1 juil. 2027 » ; case décochée, date du 4 juillet : « … jour J : dim. 4 juil. 2027 », sans mention ; « Enregistrer » : la course, puis ses phases remises aux règles.
-- Trail des Gorges avec sa semaine 5 (14 décembre) réglée en Allègement, date passée au 14 mars 2027 : « Plan de 16 semaines · début : lun. 23 nov. 2026 … » ; « Enregistrer » : la semaine réglée devient celle du 21 décembre, toujours la semaine 5.
-- Page Trail des Gorges, « Modifier » : le bloc Préparation commence par « Plan de 16 semaines · début : lun. 16 nov. 2026 → jour J : dim. 7 mars 2027 », et la frise, sans bouton de réglage. « Enregistrer » : une seule écriture, la durée et les phases du plan ne sont pas touchées.
+- Page Trail de la Forêt (juillet 2027, date approximative) : la rubrique Préparation porte la mention. « Modifier », case décochée, date du 4 juillet, « Enregistrer » : la course, puis ses phases remises aux règles.
+- Trail des Gorges avec sa semaine 5 (14 décembre) réglée en Allègement, date passée au 14 mars 2027, « Enregistrer » : la semaine réglée devient celle du 21 décembre, toujours la semaine 5.
+- Page Trail des Gorges, « Modifier », date changée, sans phase réglée à la main, « Enregistrer » : une seule écriture ; le rôle, la durée et les phases du plan ne sont pas touchés.
 - Supprimer Corrida de Noël, confirmation acceptée : elle disparaît ; l'en-tête affiche « 4 courses ».
 - Page Trail des Cimes, « Retenir cette course », confirmation acceptée : Trail des Cimes devient une étape Confirmée au 30 mai 2027 ; Ultra du Plateau quitte la saison (Repérée) ; la carte Printemps 2027 disparaît ; l'en-tête affiche « 5 courses ».
 - Page Trail du Lac le 20 octobre 2026 : pas de « Marquer comme courue ». Le 15 novembre 2026 à 14 h : le bouton est là ; il bascule la feuille en édition, fiche d'une course courue remplie (15 novembre 2026, Trail du Lac, Le Tour du Lac, Trail, Trail court, 24 km, 650 m, Préparatoire) ; temps `24110` : à l'enregistrement, Trail du Lac quitte la saison et rejoint le Palmarès, avec un temps de 2 h 41 min 10 s.
@@ -1010,12 +1010,12 @@ Résultats attendus, saisie et édition (mêmes données, même date) :
 
 Résultats attendus, formulaire en détail (écritures relues par le banc d'essai) :
 
-- Sur la saison, un bouton « + Course » en haut à droite, au-dessus de la première carte ; il ouvre « Ajouter une course » : sept blocs, Course et Place dans le plan ouverts, les cinq autres repliés ; statut Confirmée, rôle Préparatoire, groupe d'options caché.
+- Sur la saison, un bouton « + Course » en haut à droite, au-dessus de la première carte ; il ouvre « Ajouter une course » : les champs essentiels, puis quatre blocs repliés (Plus de détails, Inscription, Parcours, Logistique) ; statut Confirmée, groupe d'options caché.
 - Enregistrer sans rien saisir : « Champ obligatoire. » sous Date, Course, Format et Distance, « Choisis un type. » sous Type ; rien n'est écrit. Les cinq libellés portent une étoile en Accent, en exposant ; statut « Repérée » : l'étoile de la date et de la distance disparaît. Course courue : « Champ obligatoire. » sous Temps, sauf « DNF » cochée (étoile retirée).
 - Date au 1er janvier 2026 : « La date d'une course à venir ne peut pas être dans le passé. » ; heure `25h` : « Heure illisible (ex. 07:30). » ; objectif « Moins de… » avec `rapide` : « Durée illisible (ex. 3h, 1h30 ou 45 min). » ; lien `www.exemple.org` : « Lien attendu : il commence par http:// ou https://. » ; prix −3 : « Le nombre doit être positif. » ; le bloc d'un champ en erreur se déplie.
 - Objectif : `024500` et `02:45:00` sont rangés `02:45:00` ; `finisher` devient `Finisher` ; `Sub 030000` et `Sub 013000` deviennent `Sub 03:00:00` et `Sub 01:30:00` ; `2h45`, `2:45` (ni forme `hh:mm:ss`) et `Sub 3h` sont refusés. Heure : `07:30`, `7h30`, `730` et `0730` donnent `07:30` ; `7h` donne `07:00`.
 - Trail, distance 28,5 : format Trail court proposé. Description : compteur « 0 / 1 000 ».
-- Saisie complète valide : une course est créée à l'état À venir, statut Confirmée, rôle Préparatoire, avec les valeurs saisies.
+- Saisie complète valide : une course est créée à l'état À venir, statut Confirmée, sans rôle, avec les valeurs saisies.
 - Statut Option : le groupe d'options apparaît, avec « Printemps 2027 » et « Nouveau groupe… » ; un nouveau groupe sans nom : « Écris le nom du groupe. ».
 - Case « Seul le mois est connu » cochée : la date devient un mois ; `2027-10` est rangé au 1er octobre 2027, sans heure, date approximative.
 - Statut Repérée : une course s'enregistre sans date.
@@ -1030,10 +1030,10 @@ Résultats attendus, formulaire en détail (écritures relues par le banc d'essa
 
 Résultats attendus, fiche d'une course (§ 3.8) :
 
-- Trail des Gorges, consultation puis crayon : la même feuille passe en édition, barre : la croix seule, « Modifier la course » dessous, « Enregistrer » en bas de la fiche, aucune autre fenêtre ouverte. Blocs dans l'ordre : Course (« Résultats en direct » dedans), Place dans le plan, Inscription (n° 1287 dedans), Parcours, Préparation, Logistique ; plus de bloc Résultat.
+- Trail des Gorges, consultation puis crayon : la même feuille passe en édition, barre : la croix seule, « Modifier la course » dessous, « Enregistrer » en bas de la fiche, aucune autre fenêtre ouverte. Blocs dans l'ordre : Course (statut, « Pourquoi cette course » et « Résultats en direct » dedans), Inscription (n° 1287 dedans), Parcours, Logistique ; plus de bloc Résultat. Rubrique Préparation dépliée, puis crayon : seul Course est ouvert.
 - La croix sans saisie : retour à la consultation, sans question ; après une saisie : « Tes modifications ne sont pas enregistrées. », « Continuer la saisie » garde la fiche, « Fermer sans enregistrer » revient sans rien ranger. « Enregistrer » : retour à la consultation, mise à jour.
 - « + Course » (Objectif) : la feuille s'ouvre en édition, « Ajouter une course » ; Trail des Lacs enregistré (12 juin 2027, Confirmée) : la feuille montre sa consultation.
-- Palmarès, Semi de San Sebastián, crayon : la même feuille en édition, blocs Course, Place dans le plan (rôle seul), Inscription (numéro, prix), Parcours (tracé GPX, stratégie, comme une course à venir), Préparation (rôle, sans plan), Logistique, Résultat (temps et allure moyenne sur une ligne, classements, « Résultats en direct »), Montre ; Course et Résultat ouverts ; « Seul le mois est connu » absente, sa place gardée vide : l'heure reste sous la date, le lieu à sa droite.
+- Palmarès, Semi de San Sebastián, crayon : la même feuille en édition, blocs Course (avec « Pourquoi cette course », sans statut), Résultat (temps et allure moyenne sur une ligne, classements, « Résultats en direct »), Montre, Inscription (numéro, prix), Parcours (tracé GPX, stratégie, comme une course à venir), Logistique ; Course et Résultat ouverts ; « Seul le mois est connu » absente, sa place gardée vide : l'heure reste sous la date, le lieu à sa droite.
 - Trail du Lac au jour de la course, « Marquer comme courue » : bascule en édition, état Courue, pré-remplie, sans « Supprimer » ; enregistrée, la feuille se ferme et la course quitte la saison.
 - Palmarès, toucher la ligne du Semi de San Sebastián (valeurs du jeu fictif) : la feuille s'ouvre en consultation, sans libellé « Courue » ; sous le titre « dim. 4 oct. 2026 », « Semi-marathon », « 21,1 km » ; Résultat : Temps 01:56:05, Place 1 951e, Vitesse 10,9 km/h, Allure 5:30 /km ; pas de section Montre ; un seul texte replié, Parcours, avec « Importer un GPX » ; ni fiche encadrée, ni lien Résultats, ni compte à rebours, ni plan, ni boutons « Retenir » et « Marquer comme courue ».
 - Même course renseignée (classements 112e / 640, 18e / 96 en M2, 95e / 510 ; dossard 1287 ; D+ 40 ; montre 1:55:50, 21,3 km, D+ 40, FC 151 ; objectif, prix, liens) : « Semi-marathon · Dossard 1287 » puis « 21,1 km · 40 m D+ » ; Résultat : Temps, Objectif 01:50:00 et dessous « Sous 1 h 55 dans tous les cas. », Place 112e / 640, Catégorie 18e / 96 Master 2 Homme, Sexe 95e / 510, Vitesse, Allure ; Montre : Temps 01:55:50, Distance 21,3 km, D+ · D− 40 · — m, FC moy. 151 bpm ; lien « Résultats » dans l'intertitre ; ni prix, ni bloc Liens ; sous la Montre, À propos (« Semi. »), Parcours (ouvert : stratégie « Partir prudemment. »), Préparation (rôle « Répétition. », sans plan), Logistique (« Train. ») ; Résultat et Montre tiennent sans défilement sur un écran de 1200 × 700 ; site officiel par une flèche dessinée. Sur ordinateur, Montre à droite de Résultat, valeurs en Texte discret ; sur téléphone, Montre dessous, rien ne dépasse.

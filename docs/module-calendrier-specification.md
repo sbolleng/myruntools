@@ -1,6 +1,6 @@
 # Calendrier · spécification fonctionnelle
 
-Version 0.53 · 22 décembre 2026 · [Retour au sommaire](README.md) · Se lit sans aide : noms entiers, noms courts au téléphone, noms des mois collés sous la barre, menu « ⋯ » où chaque action porte son nom (n° 36 à 38).
+Version 0.54 · 23 décembre 2026 · [Retour au sommaire](README.md) · Le formulaire d'une course ne montre plus le plan ; les phases réglées suivent toujours la date.
 
 ## 1. Rôle
 
@@ -289,7 +289,7 @@ Le bouton « Personnaliser » de la page Mon plan (fenêtre « Régler les phase
 
 Le bouton « Régler les phases » ouvre une fenêtre, présentée comme la fiche d'une course : la croix seule en haut, le titre en libellé, « Revenir aux règles générales » en fin de contenu, « Enregistrer » collé en bas ; « Revenir aux règles générales » (après confirmation) et les changements ne comptent qu'une fois « Enregistrer » pressé, la croix ne range rien (après « Tes modifications ne sont pas enregistrées. » s'il y a eu un changement). Pour une course sans durée de prépa, la rubrique propose le même bouton, pour en choisir une. Seules les semaines modifiées à la main sont rangées ; les autres se recalculent à l'affichage. Le site partagé en lecture seule n'offre ni « Régler les phases », ni saisie.
 
-Dans le formulaire d'une course, le bloc Préparation montre sa place dans le plan, calculée sur ce qui est saisi, en lecture, avec la note « Les phases se règlent dans Mon plan, une fois la course enregistrée. » ; les phases réglées d'un Objectif suivent la date quand elle change (Objectif, § 3.7).
+Le formulaire d'une course ne montre pas le plan ; les phases réglées d'un Objectif suivent la date quand elle change (Objectif, § 3.8).
 
 ### 5.4 Durées de prépa par défaut (validées, ajustables)
 
