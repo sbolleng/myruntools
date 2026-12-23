@@ -1,6 +1,6 @@
 # Palmarès · spécification fonctionnelle
 
-Version 1.40 · 22 décembre 2026 · [Retour au sommaire](README.md) · Téléphone : la date, le nom entier et le temps en vue sans glisser ; panneau des filtres fermé par « Voir 12 courses ».
+Version 1.41 · 23 décembre 2026 · [Retour au sommaire](README.md) · Fiche d'une course : plus de rôle ni de bloc Préparation ; « Pourquoi cette course » est dans Course (§ 10).
 
 ## 1. Objet
 
@@ -144,7 +144,7 @@ Chacun ajoute, modifie et supprime ses courses courues dans la page, sans autre 
 - **Ajouter** : un bouton principal « + Course » (nom complet en infobulle), tout à droite au-dessus du tableau, ouvre la fiche vide.
 - **Consulter** : toucher une ligne (ou cliquer dessus) ouvre la consultation de la course courue, avec le résultat en tête ([spécification d'Objectif](module-objectif-specification.md), § 3.8) ; le crayon de la feuille passe en édition.
 - **Modifier** : un crayon, au bout de la ligne, apparaît au survol de la ligne et ouvre directement la fiche, remplie. Sur un écran tactile, sans survol, le crayon reste visible au bout de la ligne.
-- **Fiche** : la fiche d'une course, commune avec Objectif ([spécification d'Objectif](module-objectif-specification.md), § 3.8), dans la feuille d'une course (barre « Annuler · Enregistrer », le mode en libellé dessous ; plein écran sur téléphone). Mêmes blocs, dans le même ordre, pour une course courue et une course à venir : Course, Place dans le plan (rôle seul), Préparation (sans plan), Logistique, Inscription (numéro, prix), Résultat, Montre, Liens. Course et Résultat sont ouverts, les blocs de la préparation repliés ; Inscription, Montre et Liens ouverts quand ils ont une valeur. Le curseur est dans le champ Course.
+- **Fiche** : la fiche d'une course, commune avec Objectif ([spécification d'Objectif](module-objectif-specification.md), § 3.8), dans la feuille d'une course (barre « Annuler · Enregistrer », le mode en libellé dessous ; plein écran sur téléphone). Mêmes blocs, dans le même ordre, pour une course courue et une course à venir : Course, Résultat, Montre, Inscription (numéro, prix), Parcours, Logistique. Course et Résultat sont ouverts, les autres repliés. Le curseur est dans le champ Course.
 
 | Bloc (propre à une course courue) | Champs |
 | --- | --- |
@@ -165,7 +165,7 @@ Chacun ajoute, modifie et supprime ses courses courues dans la page, sans autre 
 - Un champ en erreur est signalé sous le champ ; « Enregistrer » reste sans effet tant qu'une erreur demeure.
 - **Enregistrer** range la course et met à jour le tableau (tri, filtres, records) ; **la croix** (barre du haut, toujours visible) ferme sans rien changer, après « Tes modifications ne sont pas enregistrées. » s'il y a eu une saisie ; « Enregistrer » est en bas de la fiche. Le retour du navigateur ou du téléphone fait comme la croix : la fiche se ferme, le Palmarès reste.
 - **Supprimer la course** : seulement dans la fiche d'une course existante, bouton à contour rouge avec une poubelle, en bas, après une confirmation (« Supprimer cette course ? Cette action est définitive. »).
-- **Course ajoutée ici** : statut Confirmée, état Courue, rôle Préparatoire par défaut (modifiable dans Place dans le plan).
+- **Course ajoutée ici** : statut Confirmée, état Courue, sans rôle.
 - **Site partagé en lecture seule** : ni bouton d'ajout, ni crayon ; toucher une ligne ouvre la consultation, sans crayon.
 - **Depuis la page Objectif** (avec ce module) : cocher une course comme faite ouvre la même fiche, pré-remplie de ce que la page Objectif connaît ; à l'enregistrement, la course passe à l'état Courue et rejoint le Palmarès.
 

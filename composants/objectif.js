@@ -381,8 +381,8 @@
   // Logistique (spécification Logistique) : logements, trajets, matos, total ; jamais en lecture seule (partage). Sans le composant : le texte seul.
   const logistiqueHtml = (c, edition) => (!edition ? '' : window.mrtLogistique ? window.mrtLogistique.html(c) : cellule('Logistique', texte(c.logistique)));
 
-  // Zone de la page regardée (texte déplié le plus visible) → bloc de la fiche à ouvrir au crayon.
-  const BLOC_DE = { inscription: 'dossard', parcours: 'parcours', preparation: 'preparation', logistique: 'logistique' };
+  // Zone de la page regardée (texte déplié le plus visible) → bloc de la fiche à ouvrir au crayon (« Pourquoi cette course » est dans Course).
+  const BLOC_DE = { inscription: 'dossard', parcours: 'parcours', preparation: 'course', logistique: 'logistique' };
   function zoneVue(el) {
     let meilleur = null, vu = 0;
     el.querySelectorAll('details.pc-cellule[open][id], details.ob-ins-deroule[open]').forEach(d => {
@@ -681,8 +681,8 @@
     const ouvrir = async (course, extra) => {
       const liste = courses();
       const groupes = [...new Set(liste.filter(x => x.statut === 'option' && x.groupe_options).map(x => x.groupe_options))];
-      // Course à venir : son plan de préparation, en tête du bloc Préparation.
-      const preparation = extra.mode === 'a_venir' && window.mrtPreparation ? { semaines: (await page.relirePlan()).semaines, courses: liste } : null;
+      // Course à venir : les phases réglées dans Mon plan, qui suivent sa date.
+      const preparation = extra.mode === 'a_venir' && window.mrtPreparation ? { semaines: (await page.relirePlan()).semaines } : null;
       window.mrtFicheCourse(Object.assign({ course, references: await window.mrtReferences(), groupes, apres, preparation }, extra));
     };
     const trouver = id => courses().find(x => x.id === id) || null;

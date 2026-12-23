@@ -112,12 +112,11 @@ const PAGES = {
   // Mon profil : Strava connecté en tête, sections repliables, deux équipements ; profil-menu : menu « Plus » ouvert, Mon matériel déplié.
   profil: { url: 'profil.html', hauteur: { tel: 1200 }, donnees: d => profilStrava(d) },
   'profil-menu': { url: 'profil.html#materiel', donnees: d => profilStrava(d), action: async p => { await p.waitForSelector('[data-strava-plus]'); await p.click('[data-strava-plus]'); await p.evaluate(() => window.scrollTo(0, 0)); } },
-  'fiche-a-venir': { url: 'objectif.html', hauteur: { tel: 1900, ordi: 1500 }, action: async p => { await p.locator('[data-ob="ajouter"]').click(); await p.waitForSelector('.fc-fiche'); } },
+  'fiche-a-venir': { url: 'objectif.html', hauteur: { tel: 1900, ordi: 1500 }, action: async p => { await p.locator('[data-cs="ajouter"]').click(); await p.waitForSelector('.fc-fiche'); } },
   'palmares-paysage': { url: 'palmares.html', largeurs: { paysage: [844, 390] } },
   'fiche-courue': { url: 'palmares.html', action: async p => { await p.locator('.pv2-add').click(); await p.waitForSelector('.fc-fiche'); } },
   'fiche-classements': { url: 'palmares.html', action: async p => { await p.locator('.pv2-add').click(); await p.waitForSelector('.fc-fiche'); await voir(p, 'resultat'); /* Résultat s'ouvre d'office sur une course courue */ } },
-  'fiche-prep': { url: 'course.html?id=' + id(3), action: async p => { await p.locator('[data-ob="modifier"]').first().click(); await p.waitForSelector('.fc-fiche'); await voir(p, 'preparation'); } },
-  'fiche-prep-nouvelle': { url: 'objectif.html', action: async p => { await p.locator('[data-ob="ajouter"]').click(); await p.waitForSelector('.fc-fiche'); await p.locator('[data-bloc="preparation"]').click(); await voir(p, 'preparation'); } },
+  'fiche-modifier': { url: 'course.html?id=' + id(3), action: async p => { await p.locator('[data-ob="modifier"]').first().click(); await p.waitForSelector('.fc-fiche'); } },
   'fiche-prep-parametrer': { url: 'preparation.html', action: async p => { await p.locator('[data-preparer]').first().click(); await p.waitForSelector('.cal-preparer'); } } // fenêtre « Régler les phases » (bouton Personnaliser de Mon plan)
 };
 const LARG = { tel: [390, 844], ordi: [1200, 900] };

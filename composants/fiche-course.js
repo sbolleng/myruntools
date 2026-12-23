@@ -13,8 +13,6 @@
   // Bouton « Supprimer la course » : à contour rouge, avec une poubelle.
   const POUBELLE = '<svg class="fc-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const CHEVRON = window.mrtIcone.chevron; // chevron commun des titres repliables (mrt-chev)
-  // Trois rôles (spécification Préparation, § 3) ; l'ancien « objectif intermédiaire » s'affiche et s'enregistre en Objectif.
-  const ROLES = [['objectif', 'Objectif'], ['preparatoire', 'Préparatoire'], ['plaisir', 'Plaisir']];
   const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const pad = n => String(n).padStart(2, '0');
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -82,13 +80,13 @@
     ['distance', 'Distance (km)', 'nombre', 'course', true],
     ['dplus', 'D+ (m)', 'entier', 'course'],
     ['dmoins', 'D− (m)', 'entier', 'course'],
+    ['statut', 'Statut', 'choix', 'course'],
+    ['groupe_options', 'Groupe d\'options', 'groupe', 'course'],
     ['objectif', 'Objectif', 'objectif', 'course'],
     ['objectif_precisions', 'Précisions sur l\'objectif', 'long', 'course'],
     ['description', 'Description', 'long', 'course'],
+    ['pourquoi', 'Pourquoi cette course', 'long', 'course'],
     ['lien', 'Site officiel', 'url', 'course'],
-    ['statut', 'Statut', 'choix', 'plan'],
-    ['role', 'Rôle', 'choix', 'plan'],
-    ['groupe_options', 'Groupe d\'options', 'groupe', 'plan'],
     ['ouverture_inscriptions', 'Ouverture des inscriptions', 'dateLibre', 'dossard'],
     ['ouverture_heure', 'Heure d\'ouverture', 'heure', 'dossard'],
     ['ouverture_approx', 'Seul le mois est connu', 'case', 'dossard'],
@@ -99,7 +97,6 @@
     ['gpx', 'Tracé GPX', 'fichier', 'parcours'],
     ['ravitaillements_km', 'Ravitaillements', 'ravitaillements', 'parcours'],
     ['strategie', 'Stratégie de course', 'long', 'parcours'],
-    ['pourquoi', 'Pourquoi cette course', 'long', 'preparation'],
     ['logistique', 'Notes complémentaires', 'long', 'logistique'],
     // Résultat, puis classements : un seul bloc. Général et sexe : deux champs sur toute la largeur ; catégorie : trois.
     ['temps', 'Temps', 'duree', 'resultat', true],
@@ -121,11 +118,11 @@
     ['fc_moyenne', 'FC moyenne (bpm)', 'entier', 'montre']
   ];
   // Mêmes blocs partout ; un champ n'est retiré que s'il n'a plus de sens pour l'état de la course : une course courue n'a
-  // ni statut, ni groupe d'options, ni inscription à venir, ni date approximative (ni plan : il n'est pas rangé, il se
-  // recalculerait) ; une course à venir, ni résultat ni montre. Le tracé GPX et la stratégie (Parcours) sont partout.
+  // ni statut, ni groupe d'options, ni inscription à venir, ni date approximative ; une course à venir, ni résultat ni
+  // montre. Le tracé GPX et la stratégie (Parcours) sont partout. Le rôle n'est pas dans la fiche : il se donne dans Mon plan.
   const VENIR_SEUL = new Set(['date_approx', 'statut', 'groupe_options', 'ouverture_inscriptions', 'ouverture_approx', 'ouverture_heure', 'inscrit', 'inscription']);
-  const BLOCS_TOUS = [['course', 'Course'], ['plan', 'Place dans le plan'], ['dossard', 'Inscription'], ['parcours', 'Parcours'],
-    ['preparation', 'Préparation'], ['logistique', 'Logistique'], ['resultat', 'Résultat'], ['montre', 'Montre']];
+  const BLOCS_TOUS = [['course', 'Course'], ['dossard', 'Inscription'], ['parcours', 'Parcours'], ['logistique', 'Logistique'],
+    ['resultat', 'Résultat'], ['montre', 'Montre']];
   // Le lien des résultats en direct sert avant la course : il est le seul champ de Résultat d'une course à venir.
   const COURUE_SEUL = new Set(TOUS.filter(f => (f[3] === 'resultat' && f[0] !== 'lien_resultats') || f[3] === 'montre').map(f => f[0]));
   // Vitesse : plus saisie, tirée de l'allure moyenne (3 600 ÷ allure, en km/h) à l'enregistrement.
@@ -136,8 +133,7 @@
     // Regroupements utilisés par certaines courses (classements « S-M0 », « M1-M2 »…).
     .concat([['S-M0', 'Senior à Master 0 (S-M0)'], ['M1-M2', 'Master 1-2 (M1-M2)'], ['M3-M4', 'Master 3-4 (M3-M4)'], ['M5-M6', 'Master 5-6 (M5-M6)'], ['M7-M8', 'Master 7-8 (M7-M8)'], ['M9-M10', 'Master 9-10 (M9-M10)']]);
   const STATUTS = [['confirmee', 'Confirmée'], ['option', 'Option'], ['a_surveiller', 'Repérée']];
-  const APPROX = 'Date approximative : préparation prévue pour le début du mois ; elle sera recalculée une fois la date précise saisie.';
-  const DEFAUT = { statut: 'confirmee' }; // le rôle se donne dans Mon plan (vide : hors plan)
+  const DEFAUT = { statut: 'confirmee' };
   const NOUVEAU = '__nouveau__';
   // Objectif : une liste à choix unique, puis une durée quand le choix en demande une. Rangé : « Finisher », « Sub 03:00:00 », « 02:45:00 ».
   const OBJECTIFS = [['', '— Aucun'], ['finisher', 'Finisher (terminer)'], ['sub', 'Moins de… (Sub)'], ['temps', 'Temps précis']];
@@ -186,8 +182,7 @@
   //   groupes  noms des groupes d'options existants (mode à venir)
   //   marquer  vrai : la course existante passe à l'état Courue à l'enregistrement
   //   defauts  valeurs préremplies d'une nouvelle course (ex. { statut: 'a_surveiller' })
-  //   preparation  { semaines, courses } (mode à venir) : phases modifiées à la main et autres courses ; la place de la course
-  //                dans la saison s'affiche en tête du bloc Préparation (lecture) ; les phases se règlent dans Mon plan
+  //   preparation  { semaines } (mode à venir) : phases réglées à la main dans Mon plan ; elles suivent la date de la course
   window.mrtFicheCourse = function ({ course, references, apres, mode, groupes, marquer, preparation, dans, fin, defauts, champ: champVise }) {
     const existe = !!(course && course.id);
     const c = Object.assign({}, defauts, course || {}); // defauts : valeurs d'une nouvelle course (ex. statut Repérée)
@@ -199,7 +194,7 @@
     const ajout = !existe && !marquer;
     // Une course qui n'a qu'une vitesse : son allure moyenne en est tirée, pour ne rien perdre en l'enregistrant.
     if (!venir) VITESSES.forEach(([a, v]) => { if (c[a] == null && Number(c[v]) > 0) c[a] = Math.round(3600 / Number(c[v])); });
-    // Course courue : Résultat (ouvert) et Montre (fermée) juste après Course, avant Place dans le plan.
+    // Course courue : Résultat (ouvert) et Montre (fermée) juste après Course.
     const ORDRE_COURUE = ['course', 'resultat', 'montre'];
     const BLOCS = BLOCS_TOUS.filter(([b]) => CHAMPS.some(f => f[3] === b)).sort((x, y) => {
       if (venir) return 0;
@@ -228,15 +223,12 @@
       if (genre === 'ravitaillements') return '<div class="fc-large mrt-rubrique is-suite"><h4 class="mrt-rub-titre" id="' + id + '-lib">' + esc(lib) + '</h4><div class="fc-ravitos" id="' + id + '" data-k="' + k + '" role="group" aria-labelledby="' + id + '-lib"></div><p class="fc-erreur" id="' + id + '-err" aria-live="polite"></p></div>';
       if (genre === 'choix') {
         const opts = k === 'type' ? references.types.map(t => [t.id, t.libelle])
-          : k === 'role' ? ROLES
           : k === 'statut' ? STATUTS
           : k === 'categorie' ? CATEGORIES
           : sousDe(typeDe(c.format)).map(s => [s.id, s.libelle]);
         const vide = DEFAUT[k] ? '' : '<option value="">—</option>';
-        const courant = (k === 'role' && valeur === 'objectif_intermediaire' ? 'objectif' : valeur) || DEFAUT[k] || '';
-        // Le rôle se donne dans Mon plan seulement (Préparation, § 5.1) : affiché sans choix ; vide, « Hors plan ».
-        if (k === 'role') input = '<input type="hidden" id="' + id + '" data-k="' + k + '" value="' + esc(courant) + '"><p class="fc-fixe">' + ((ROLES.find(o => o[0] === courant) || [])[1] || 'Hors plan') + ' · <a class="mrt-lien" href="preparation.html">réglé dans Mon plan</a></p>';
-        else input = '<select class="mrt-champ" id="' + id + '" data-k="' + k + '">' + vide + opts.map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === courant ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>';
+        const courant = valeur || DEFAUT[k] || '';
+        input = '<select class="mrt-champ" id="' + id + '" data-k="' + k + '">' + vide + opts.map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === courant ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>';
       } else if (genre === 'objectif') {
         const o = decouperObjectif(valeur), avec = o.type === 'sub' || o.type === 'temps';
         input = '<div class="fc-objectif"><select class="mrt-champ" id="fc-objectif_type" data-k="objectif_type" aria-label="Type d\'objectif">' +
@@ -280,12 +272,12 @@
       return jourInconnu ? '<div class="fc-ligne-date">' + html + jourInconnu + '</div>' : ouverture ? '<div class="fc-ligne-ouv">' + html + ouverture + '</div>' : ligneRes ? '<div class="fc-ligne-res">' + html + ligneRes + '</div>' : html;
     };
     // Blocs ouverts : les mêmes pour une course nouvelle ou existante, les titres des autres restent visibles d'un coup d'œil :
-    // à venir, Course et Place dans le plan ; courue, Course et Résultat. Un champ en erreur ouvre son bloc.
+    // à venir, Course ; courue, Course et Résultat. Un champ en erreur ouvre son bloc.
     // Bloc visé (crayon de la page d'une course : la zone qu'on regardait) : ouvert, et la fiche s'y place.
     const vise = window.mrtBlocVise || (marquer ? 'resultat' : null); window.mrtBlocVise = null; // « Marquer comme courue » : la fiche s'ouvre sur le Résultat
-    const ouvert = b => b === 'course' || b === (venir ? (ajout ? '' : 'plan') : 'resultat') || b === vise;
+    const ouvert = b => b === 'course' || (!venir && b === 'resultat') || b === vise;
     // Champs d'un bloc ; à l'ajout, le bloc Course garde les essentiels et range le reste sous « Plus de détails » (replié).
-    const ESSENTIELS = ['course', 'parcours', 'date', 'type', 'format', 'distance', 'dplus'];
+    const ESSENTIELS = ['course', 'parcours', 'date', 'type', 'format', 'distance', 'dplus', 'statut', 'groupe_options'];
     const champsBloc = b => {
       const liste = CHAMPS.filter(f => f[3] === b && !['date_approx', 'ouverture_heure', 'ouverture_approx', 'dnf', 'allure'].includes(f[0]));
       if (!(ajout && b === 'course')) return liste.map(champ).join('');
@@ -317,7 +309,7 @@
           '<section class="fc-bloc">' +
             (ajout && b === 'course' ? '' : '<button type="button" class="fc-bloc-titre" data-bloc="' + b + '" aria-expanded="' + ouvert(b) + '">' + CHEVRON + titre + '</button>') +
             '<div class="fc-grille' + (b === 'resultat' ? ' fc-grille-3' : '') + '"' + (ouvert(b) ? '' : ' hidden') + '>' +
-              (b === 'preparation' && preparation ? '<div class="fc-prep fc-large"></div>' : '') + (b === 'logistique' && window.mrtLogistique ? '<div class="fc-logistique fc-large"></div>' : '') + champsBloc(b) + '</div>' +
+              (b === 'logistique' && window.mrtLogistique ? '<div class="fc-logistique fc-large"></div>' : '') + champsBloc(b) + '</div>' +
           '</section>').join('') +
         // « Supprimer la course » : seul en bas, loin d'« Enregistrer », comme « Supprimer la séance » (design, § 11).
         (existe && !marquer ? '<div class="fc-bas-actions"><button type="button" class="mrt-btn is-danger" data-fc="supprimer">' + POUBELLE + 'Supprimer la course</button></div>' : '') +
@@ -488,47 +480,19 @@
       maj();
     }
 
-    // ----- Plan de préparation (mode à venir) -----
-    // Tiré de la date, du format, du rôle et du statut saisis ; les phases se règlent ensuite dans Mon plan (design § 12).
+    // ----- Phases du plan (mode à venir) -----
+    // Phases réglées à la main dans Mon plan : rangées par semaine du calendrier, avec la date de course sur laquelle elles
+    // ont été réglées (base). La date change : elles suivent la course (même numéro de semaine du plan). Date approximative
+    // décochée : le plan se recalcule selon les règles, sur la date précise (phases réglées à la main oubliées).
     const P = window.mrtPreparation;
-    const avecPlan = () => !!preparation && !!P && ['confirmee', 'option'].includes(val('statut').value);
-    function virtuelle() {
-      const fmt = val('format').value, s = references.sous.find(x => x.id === fmt);
-      const prepaFormat = s && s.prepa_semaines != null ? s.prepa_semaines : null;
-      // Date approximative : le plan vise le début du mois.
-      const d = val('date').value, date = val('date_approx').checked ? (/^\d{4}-\d{2}$/.test(d) ? d + '-01' : '') : d;
-      const n = k => { const x = P.nombre(val(k).value); return Number.isNaN(x) ? null : x; };
-      return { id: c.id, course: val('course').value.trim() || 'nouvelle course', date, format: fmt, statut: val('statut').value, etat: 'a_venir',
-        role: val('role').value || null, type: val('type').value, distance: n('distance'), dplus: n('dplus'),
-        prepaFormat, prepaSemaines: c.prepa_semaines != null ? c.prepa_semaines : prepaFormat };
-    }
-    // Phases réglées à la main : rangées par semaine du calendrier, avec la date de course sur laquelle elles ont été réglées (base).
-    // La date change : elles suivent la course (même numéro de semaine du plan). Date approximative décochée : le plan se
-    // recalcule selon les règles, sur la date précise (phases réglées à la main oubliées).
-    let base = existe && preparation && P ? { modifs: P.modifsDe(preparation.semaines, c.id), date: c.date, approx: !!c.date_approx } : { modifs: new Map(), date: '', approx: false };
+    const base = existe && preparation && P ? { modifs: P.modifsDe(preparation.semaines, c.id), date: c.date, approx: !!c.date_approx } : null;
+    // Date approximative : le plan vise le début du mois.
+    const datePlan = () => { const d = val('date').value; return !val('date_approx').checked ? d : /^\d{4}-\d{2}$/.test(d) ? d + '-01' : ''; };
     const remise = () => base.approx && !val('date_approx').checked;
-    function modifs() {
-      const a = virtuelle().date;
-      if (remise()) return new Map();
-      if (!base.date || !a || base.date === a) return new Map(base.modifs);
-      const j = Math.round((Date.parse(P.lundiDe(a)) - Date.parse(P.lundiDe(base.date))) / 864e5);
-      return new Map([...base.modifs].map(([l, ph]) => [P.addDays(l, j), ph]));
-    }
-    function majPrep() {
-      const z = $('.fc-prep');
-      if (!z) return;
-      if (!avecPlan()) { z.innerHTML = ''; return; }
-      const v = virtuelle(), note = t => '<p class="fc-prep-note">' + t + '</p>';
-      const attente = !v.date || !v.format ? 'Choisis d\'abord la date et le format.' : '';
-      // Sa place dans la saison, avec les autres courses (celles de la page) et les phases réglées, comme la page de la course.
-      const ctxPlan = { courses: (preparation.courses || []).filter(x => x.id !== v.id).concat([v]), semaines: [...modifs()].map(([lundi, phase]) => ({ course: v.id, lundi, phase }))
-        .concat((preparation.semaines || []).filter(x => x.course !== v.id)) };
-      z.innerHTML = attente ? note(attente)
-        : P.placeHtml(ctxPlan, v) + (val('date_approx').checked ? note(APPROX) : '') + note('Les phases se règlent dans Mon plan, une fois la course enregistrée.');
-    }
-    if (preparation) {
-      racine.addEventListener('change', e => { if (['date', 'date_approx', 'type', 'format', 'distance', 'dplus', 'statut', 'role'].includes(e.target.dataset.k)) majPrep(); });
-      majPrep();
+    function phasesDecalees(date) {
+      if (remise()) return [];
+      const j = Math.round((Date.parse(P.lundiDe(date)) - Date.parse(P.lundiDe(base.date))) / 864e5);
+      return [...base.modifs].map(([l, phase]) => ({ course: c.id, lundi: P.addDays(l, j), phase }));
     }
 
     // Objectif : la durée n'apparaît que pour « Moins de… » et « Temps précis ».
@@ -716,12 +680,24 @@
       return ok ? out : null;
     }
 
+    // Un bloc ouvert près du bas se déplierait sous « Enregistrer » : la feuille défile juste assez pour le montrer, son titre
+    // restant sous la barre du haut.
+    function montrerBloc(titre, grille) {
+      const pan = racine.closest('.mc-panneau');
+      if (!pan) return;
+      const cache = grille.getBoundingClientRect().bottom - $('.mc-pied').getBoundingClientRect().top;
+      const place = titre.getBoundingClientRect().top - $('.fc-barre').getBoundingClientRect().bottom;
+      const y = Math.min(cache, place);
+      if (y > 0) pan.scrollBy({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+
     racine.addEventListener('click', async e => {
       const bloc = e.target.closest('[data-bloc]');
       if (bloc) {
         const grille = bloc.nextElementSibling;
         grille.hidden = !grille.hidden;
         bloc.setAttribute('aria-expanded', String(!grille.hidden));
+        if (!grille.hidden) montrerBloc(bloc, grille);
         return;
       }
       const act = e.target.closest('[data-fc]');
@@ -765,16 +741,13 @@
       const btn = $('.fc-plein');
       btn.disabled = true;
       $('.fc-msg').textContent = 'Enregistrement…';
-      // Plan réglé dans la fenêtre : durée avec la course (vide si c'est celle du format), phases modifiées à part.
-      // Sans réglage : phases décalées avec la date, ou remises aux règles quand la date approximative devient précise.
+      // Phases réglées à la main dans Mon plan : décalées avec la date, ou remises aux règles quand la date approximative devient précise.
       let lignes = null, id = c.id;
       // Nouvelle course : son identifiant est choisi ici, pour l'ouvrir aussitôt enregistrée.
       if (!existe) champs.id = id = crypto.randomUUID();
-      if (preparation && P) {
-        const v = virtuelle(), m = modifs();
-        if (existe && (remise() || (base.modifs.size && v.date && v.date !== base.date))) {
-          lignes = [...m].map(([lundi, phase]) => ({ course: id, lundi, phase }));
-        }
+      if (base) {
+        const date = datePlan();
+        if (remise() || (base.modifs.size && base.date && date && date !== base.date)) lignes = phasesDecalees(date);
       }
       const ranger = () => { const db = window.mrtSupabase.from('courses'); return existe ? db.update(champs).eq('id', c.id) : db.insert(Object.assign(venir ? { etat: 'a_venir' } : { statut: 'confirmee', etat: 'courue' }, champs)); };
       let { error } = await ranger(), sans = '';
