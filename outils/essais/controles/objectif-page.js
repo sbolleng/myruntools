@@ -25,7 +25,7 @@ module.exports = {
         await p.waitForFunction(() => /€/.test(document.querySelector('#logistique .pc-resume').textContent));
         const r = await resumes(p);
         pb.push(egal({ Parcours: 'Tracé GPX · 3 ravitaillements · Stratégie', Logistique: '222 € · matériel : 1 sur 2 pris' }, { Parcours: r.Parcours, Logistique: r.Logistique }, 'résumés : Parcours et Logistique remplis'));
-        pb.push(egal(true, /^Commence le lun\. \d+ nov\. · 16 semaines$/.test(r['Préparation']), 'résumé de Préparation : début et durée du plan (' + r['Préparation'] + ')'));
+        pb.push(egal(['Logistique', 'Parcours'], Object.keys(r).sort(), 'résumés : Parcours et Logistique seulement, plus de rubrique Préparation'));
         pb.push(egal([[], true], await p.evaluate(() => { const cel = [...document.querySelectorAll('.pc-textes > .pc-cellule')];
           return [[...document.querySelectorAll('.pc-fiche, .pc-textes, .pc-cellule, .pc-strategie')].filter(e => { const s = getComputedStyle(e); return parseFloat(s.borderLeftWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)'; }).map(e => e.className),
             cel.slice(1).every(e => parseFloat(getComputedStyle(e).borderTopWidth) > 0)]; }), 'aucun cadre : un filet entre deux zones'));
@@ -39,8 +39,6 @@ module.exports = {
           i.style.width = ''; return rates; }), 'format et lieu : le point et le repère sur la ligne du premier mot du lieu'));
         await p.click('#parcours > summary');
         pb.push(egal([false, true, 0], [await p.locator('#parcours .pc-resume').isVisible(), await p.locator('.pc-st-texte').isVisible(), await p.locator('.pc-strategie details').count()], 'Parcours ouvert : plus de résumé ; le texte de la stratégie affiché directement'));
-        await p.click('#preparation > summary'); await p.waitForTimeout(350);
-        pb.push(egal([true, true], await p.evaluate(() => { const f = document.querySelector('#preparation .cal-frise-defile'), s = f.mrtSuiteEl; return [f.scrollWidth > f.clientWidth + 1, !!s && !s.hidden && s.getClientRects().length > 0]; }), 'frise plus large que l\'écran : l\'indice « continue à droite »'));
         // Logement au nom long : la flèche reste avec le dernier mot.
         await p.click('#logistique > summary'); await p.waitForSelector('.lg-carte-nom .lg-lien-nom');
         pb.push(egal([], await p.evaluate(() => { const h = document.querySelector('.lg-carte-nom'), l = h.querySelector('.lg-lien-nom'), x = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), m = document.createRange(), rates = []; let t, d;
@@ -65,16 +63,7 @@ module.exports = {
         pb.push(egal('1 ravitaillement', (await resumes(p)).Parcours, 'ravitaillement ajouté : le résumé suit à la fermeture'));
         await fermer(o, 'sans tracé');
       },
-      // 3. Résumé de Préparation selon le rôle et la date.
-      async () => {
-        const { db, id } = jeuObjectif(db0), vus = {}; db.courses.find(c => c.id === id(4)).role = 'objectif';
-        for (const [n, i, quand] of [['pendant', 3, '2026-12-22T10:00:00+01:00'], ['plaisir', 2, null], ['preparatoire', 1, null], ['option', 4, null]]) {
-          const o = await charger('course.html?id=' + id(i), 390, db, quand ? { fuseau: 'Europe/Paris', maintenant: new Date(quand), mobile: true } : TEL);
-          vus[n] = [(await resumes(o.p))['Préparation'], db.courses.find(c => c.id === id(i)).role]; await fermer(o, 'Préparation ' + n);
-        }
-        pb.push(egal([true, true, true, true], [/^Semaine \d+ sur 16 · \S+$/.test(vus.pendant[0]), /^Plaisir · repos la veille$/.test(vus.plaisir[0]), /^Préparatoire · (Possible|Conseillée|Déconseillée)$/i.test(vus.preparatoire[0]), /^Objectif \(option\) · \d+ semaines de préparation$/.test(vus.option[0])], 'résumé de Préparation : ' + JSON.stringify(vus)));
-      },
-      // 3 bis. Depuis la page Courses, les zones vides sont là : « Non renseigné » sous leur titre ; ouvrir et refermer ne casse rien.
+      // 3. Depuis la page Courses, les zones vides sont là : « Non renseigné » sous leur titre ; ouvrir et refermer ne casse rien.
       async () => {
         const { db, id } = jeuObjectif(db0), o = await ouvrir(nav, 'objectif.html', 390, db, {}, TEL), { p } = o;
         await p.waitForSelector('.ob-et, .cs-barre'); await p.evaluate(i => window.mrtOuvrirCourse(i, '', { toutOuvert: true }), id(9)); await p.waitForSelector('.pc-titre');

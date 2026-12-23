@@ -1,6 +1,6 @@
 # Design
 
-Version 0.99 · 23 décembre 2026 · [Retour au sommaire](README.md) · Passage de l'en-tête sans saut, plus d'attente d'une page à l'autre (§ 9) ; le message d'erreur de la fiche d'une course en Alerte.
+Version 1.0 · 23 décembre 2026 · [Retour au sommaire](README.md) · Page d'une course sans rubrique Préparation : phases, séances et avis sont ceux de Mon plan et du Calendrier (§ 10).
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -245,14 +245,13 @@ Mêmes couleurs dans tous les thèmes (tons moyens, contraste ≥ 3:1 sur blanc 
 - Titre de la semaine en Space Mono 0,7 rem capitales, Texte discret (la semaine en cours en Texte) ; lien d'action « ↑ Afficher les semaines passées » en tête.
 - Lignes de 3,2 rem de haut au moins, 3 px entre deux ; colonne du jour de 3,2 rem (téléphone 2,6) : numéro en 1 rem, 600, nom du jour en Space Mono 0,6 rem, capitales, Texte discret, centrés l'un sur l'autre ; aujourd'hui : ligne cerclée de 2 px de Texte. Courses et rendez-vous en 0,8 rem, séances en 0,85 rem (case de 1 rem) ; « + » de 1,5 rem au bout de la ligne.
 
-**Rubrique Préparation (page d'une course)**
+**Phases, séances et avis (Mon plan, Calendrier)**
 
 - **Semaine** : trait vertical de 4 px à gauche dans la couleur de sa phase (pointillé en Bordure pour « Sans objectif clair »), nom de la phase en 0,85 rem, 600, dans cette couleur ; titre en Space Mono 0,7 rem capitales, Texte discret ; une ligne par jour, à toute largeur ; aujourd'hui cerclé de 1 px de Texte.
 - **Séance** : case à cocher en Accent, type en Space Mono 0,65 rem capitales Texte discret, sur sa ligne, jamais coupé au milieu d'un mot (« … » s'il ne tient pas), libellé en 0,72 rem ; en Texte discret quand elle est faite (case cochée, pas de texte barré). Bouton « + » rond au bout de la ligne. Course du jour : pastille aux quatre couleurs ; rendez-vous clé : « ◆ » et texte en 0,68 rem.
 - **Frise** des phases : cases de la couleur de la phase, côte à côte, largeur proportionnelle à leur nombre de semaines ; poignées de 8 px en Texte, curseur de redimensionnement.
-- **Rubrique** (depuis le 12 nov. 2026) : un des textes de la page d'une course (même titre repliable, sans cadre ; replié, son résumé : « Commence le lun. 9 nov. · 16 semaines ») ; la place de la course dans le plan en 0,8 rem, Texte discret ; pour un Objectif, la frise de sa saison ; l'avis (ci-dessous) ; le lien d'action « Voir dans Mon plan → ». Plus de semaines ni de « Toutes les semaines ».
-- **Avis sur une course** (`pr-avis`, Mon plan, page d'une course, fiche) : picto commun (`mrtIcone.valide`, `attention`, `interdit`) et niveau en 0,8 rem, 600 : Conseillée en Accent, Possible en Texte discret, Déconseillée en Alerte ; la raison en 0,8 rem, Texte ; « Sources : … » en 0,75 rem, Texte discret, liens `mrt-lien`.
-- **Bouton « Personnaliser »** : bouton à contour (`mrt-btn`), icône de curseurs, sur la carte de l'Objectif de Mon plan, seul lieu de réglage ; il ouvre « Régler les phases ». La page d'une course n'a que le lien d'action « Voir dans Mon plan → ».
+- **Avis sur une course** (`pr-avis`, Mon plan seulement) : picto commun (`mrtIcone.valide`, `attention`, `interdit`) et niveau en 0,8 rem, 600 : Conseillée en Accent, Possible en Texte discret, Déconseillée en Alerte ; la raison en 0,8 rem, Texte ; « Sources : … » en 0,75 rem, Texte discret, liens `mrt-lien`.
+- **Bouton « Personnaliser »** : bouton à contour (`mrt-btn`), icône de curseurs, sur la carte de l'Objectif de Mon plan, seul lieu de réglage ; il ouvre « Régler les phases ».
 - **Fenêtres** (séance, Régler les phases) : comme la fiche (§ 1 et 6) : voile de la feuille d'une course (Fond à 75 %), panneau Surface avec cadre, 30 rem (44 rem pour Régler les phases) ; barre du haut fixe : la croix, précédée du crayon en lecture ; le bouton principal collé en bas (`cal-pied`) ; séance : zones titrées séparées d'un filet (Ressenti, Réalisé, Commentaire, Analyse), le gris (Surface 2) réservé au prévu d'une séance faite, « Ta séance sur Strava » à contour Accent ([Préparation](module-preparation-specification.md), § 5.5) ; titre en libellé (Space Mono 0,75 rem, capitales, Texte discret) ; libellés de champ à 0,7 rem, champs communs (à 16 px sur écran tactile) ; « Supprimer la séance » (à contour Alerte, poubelle) ou « Revenir aux règles générales » (lien) seul en fin de contenu.
 
 
@@ -308,7 +307,7 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Page des courses à venir (menu, titre, lien d'En un coup d'œil) | **Ma saison** (fichier `objectif.html`, clé « Objectif ») : les courses choisies, rangées en saison | Saison seul, Objectif & plan, Plan & objectifs, Feuille de route |
 | Course choisie pour l'en-tête et mise en avant dans Ma saison | **Objectif principal** (Préférences : toute course à venir ; par défaut le dernier Objectif de Mon plan, sinon la plus lointaine) ; l'en-tête garde la formule « Cap sur … » ; à ne pas confondre avec le **rôle** Objectif (Mon plan) | « Cap » seul, comme étiquette ; course principale |
 | Rôle d'une course | **Objectif**, Préparatoire, Plaisir | |
-| Module qui construit le plan | Page **Mon plan** (menu, titre, lien d'En un coup d'œil ; clé « Préparation ») ; rubrique **Préparation** d'une course ; les phases se règlent **dans Mon plan seulement** (bouton **Personnaliser** de la carte de l'Objectif, qui ouvre la fenêtre **Régler les phases**) ; « plan » dans « Paramétrer le plan », « Courses du plan » ; la frise montre tout le plan | plan de saison, prépa, Saison (pour la frise), Plans des courses, page Préparation, Paramétrer le plan, rond « Régler les phases » |
+| Module qui construit le plan | Page **Mon plan** (menu, titre, lien d'En un coup d'œil ; clé « Préparation ») ; les phases se règlent **dans Mon plan seulement** (bouton **Personnaliser** de la carte de l'Objectif, qui ouvre la fenêtre **Régler les phases**) ; « plan » dans « Paramétrer le plan », « Courses du plan » ; la frise montre tout le plan | plan de saison, prépa, Saison (pour la frise), Plans des courses, page Préparation, Paramétrer le plan, rond « Régler les phases » |
 | Parcours de Mon plan | **Construire mon plan** (bouton final) ; **Changer d'Objectif** (le relancer, carte de l'Objectif) ; **Niveau** (Débutant, Intermédiaire, Confirmé, Expert) | Je cours depuis, Générer mon plan, programme |
 | Jugement d'une course dans le plan | **avis** : **Conseillée**, **Possible**, **Déconseillée** ; **Préparatoire conseillée** (type de course et fenêtre) | recommandée, à éviter |
 | Temps à viser proposé pour une course | **Proposer un objectif** ; niveaux **Assuré**, **Réaliste**, **Ambitieux** ; **Ajouter à l'objectif** | Prudent, Sûr, Optimiste |

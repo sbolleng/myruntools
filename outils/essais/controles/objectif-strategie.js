@@ -65,7 +65,7 @@ module.exports = {
     // Calendrier et Accueil : même modale, retour qui nomme la page d'origine.
     ({ p, ctx } = await ouvrir(nav, 'calendrier.html#annee', 1200, db, {}, PARIS));
     await p.click('.cal-a-j[data-course="' + id(3) + '"]');
-    await p.waitForSelector('.mc-panneau #preparation');
+    await p.waitForSelector('.mc-panneau .pc-titre');
     pb.push(egal(true, await p.evaluate(() => !!document.querySelector('.cal-a-blocs') && !!document.querySelector('.mc-panneau')), 'Calendrier : modale au-dessus du calendrier'));
     await ctx.close();
     ({ p, ctx } = await ouvrir(nav, 'index.html', 1200, db, {}, PARIS));
