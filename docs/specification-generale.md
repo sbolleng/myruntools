@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.72 · 23 décembre 2026 · [Retour au sommaire](README.md) · Jour J : la page de la course n'a plus de rubrique Préparation.
+Version 0.73 · 23 décembre 2026 · [Retour au sommaire](README.md) · Jour J : la page de la course n'a plus de rubrique Préparation.
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -191,7 +191,13 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 
 - **Page de démarrage** : En un coup d'œil, toujours (audit, lot 5b ; rien à choisir). En arrivant sur le site (adresse tapée, nouvel onglet, retour du lien de connexion), on y arrive directement, avec le grand en-tête ; l'onglet En un coup d'œil, touché depuis le site, ouvre bien cette page.
 - **Grand en-tête**, avec le profil de la saison, sur la page de démarrage seulement ; partout ailleurs, la barre fine (« Cap sur … » et la pastille). La page d'une course a toujours la barre fine.
-- **Passage** : en quittant la page de démarrage, le grand en-tête se réduit en barre fine (0,45 s) ; en y revenant, il se déplie. Rien au premier affichage, ni quand l'utilisateur a demandé à réduire les animations.
+- **Passage** : en quittant la page de démarrage, le grand en-tête se réduit en barre fine (0,4 s, sans saut : [design](design.md), § 9) ; en y revenant, il se déplie. Rien au premier affichage, ni quand l'utilisateur a demandé à réduire les animations.
+- **Vite d'une page à l'autre** (23 déc. 2026) : le temps d'ouverture d'une page est surtout celui de la base. Quatre règles, dans `session.js` et `donnees.js` :
+  - **Déjà lu, déjà là** : ce que l'onglet a lu depuis moins de 30 minutes sert tout de suite, et la base est relue derrière. Si elle a changé (depuis un autre appareil), la page se recharge une fois avec les nouvelles données ; pas si on a déjà touché l'écran ou le clavier : elles sont alors à la page suivante. Recharger la page soi-même relit toujours la base.
+  - **Rien de périmé après une saisie** : une écriture efface la copie de ce qu'elle change ; une suppression, une course ou une fonction de l'IA ou de Strava, toutes les copies.
+  - **Ensemble** : les lectures qu'une page fait d'habitude partent toutes en même temps, au lieu de s'attendre les unes les autres ; la même lecture ne part qu'une fois.
+  - **D'avance** : deux secondes après l'ouverture, les fichiers des autres pages du menu sont chargés, une fois par visite ; pas si le navigateur demande d'économiser les données.
+  - Les copies restent dans l'onglet : effacées à sa fermeture et à la déconnexion (dit dans la politique de confidentialité, P10).
 - **Aujourd'hui** : toujours affiché, en tête, même sans Nutrition au menu ; sur un site partagé en lecture seule, sans case, ni saisie, ni « À régler ». Titre : « Aujourd'hui · sam. 28 nov. » et, à droite, « Mon calendrier › » (26), seul lien vers le calendrier. Deux parties, séparées par un filet :
   - **Ce qui est prévu** : la ligne « Jour J » (§ 5 ter), la course du jour, les séances du jour. Chaque séance : la case, le nom sur une ligne (coupé au besoin) et, dessous, en petit et en Texte discret, « type · durée ». Puis **Demain** (9) : les courses confirmées et les séances du lendemain, sur une ligne. Rien aujourd'hui : « Rien de prévu » (47) ; rien aujourd'hui ni demain : une seule ligne, « Rien de prévu aujourd'hui ni demain ».
   - **À régler** (48) : ce qui attend sans être daté d'aujourd'hui ; absent s'il n'y a rien. L'action d'abord, la course dessous (son nom ouvre sa page). **Saisir ton résultat** (5) : les courses confirmées passées sans résultat, la plus ancienne en premier, date en Alerte ; toucher l'action ou cocher ouvre la fiche « Marquer comme courue », et la ligne reste, case vide, tant que le résultat n'est pas enregistré. **Renouveler ton PPS** (49), ou « ta licence » : ci-dessous. **S'inscrire** (6) : les inscriptions à faire, ci-dessous.
@@ -446,7 +452,7 @@ Page publique `confidentialite.html` (lot RGPD, 20 nov. 2026), au gabarit des me
 | P7 | Prestataires | Tableau prestataire, rôle, lieu : Supabase (UE, Suède), GitHub Pages, Cloudflare Turnstile, Resend, Anthropic (ce qui lui est envoyé, sans nom ni adresse), Google Fonts, jsDelivr et cdnjs (adresse IP), OpenTopoMap ; Open Food Facts interrogé depuis le serveur (seuls les mots cherchés) |
 | P8 | Durée | Tant que le compte existe ; tout est effacé à sa suppression |
 | P9 | Droits | Consulter, corriger, exporter, supprimer, retirer l'accord santé : dans Mon profil et la fenêtre d'une séance, ou par e-mail au contact (réponse sous un mois) ; réclamation à la CNIL |
-| P10 | Sur l'appareil | Ni cookie publicitaire ni mesure d'audience ; session et réglages d'affichage seulement |
+| P10 | Sur l'appareil | Ni cookie publicitaire ni mesure d'audience ; session, réglages d'affichage et, le temps de l'onglet, une copie des données déjà vues (§ 5 bis) |
 | P11 | Mise à jour | Date de la dernière modification |
 | P12 | Retour | Vers En un coup d'œil si connecté, sinon vers la connexion |
 
@@ -553,6 +559,8 @@ Résultats attendus :
 - Retour du navigateur sur une fiche ouverte seule (« Ajouter une course ») : la fiche se ferme, la page reste ; après une saisie, « Tes modifications ne sont pas enregistrées. » d'abord ; même chose pour la fenêtre d'une séance (Calendrier, Mon plan, Ma nutrition), « Régler les phases », Ma semaine et la petite feuille d'un article.
 - Objectif en tête du menu : ouvrir le site mène à Ma saison, avec le grand en-tête ; toucher Palmarès : barre fine, l'en-tête se réduit ; toucher En un coup d'œil : cette page, en barre fine ; revenir à Objectif : l'en-tête se déplie.
 - En un coup d'œil masqué dans le menu : ouvrir le site mène au premier module du menu (ici Ma saison), avec le grand en-tête ; le nom de l'application y mène aussi.
+- D'une page à l'autre, base lente (390 et 1200 px) : une page déjà lue s'affiche avant la réponse de la base, sans « Chargement… » ; une page jamais ouverte montre l'en-tête et le menu seuls. Course renommée sur un autre appareil : la page se recharge une fois, avec le nouveau nom ; clavier touché entre-temps : pas de rechargement, le nom à la page suivante. Séance ajoutée : la copie des séances est effacée ; déconnexion : toutes. Deuxième ouverture de Mon profil : toutes ses lectures partent ensemble.
+- Passage de l'en-tête (390 et 1200 px) : la barre, le menu et le contenu partent de la place du menu de la page quittée et se posent en 0,4 s ; au retour, l'inverse ; rien ne glisse entre deux pages à barre fine, ni si la page est quittée plus bas, ni avec « moins d'animations ».
 - Mentions légales : la page s'ouvre sans être connecté ; aucun nom de personne ; contact, hébergeurs, crédits ; « Retour » mène à la connexion sans session, à l'accueil avec.
 - Languette BÊTA (390 et 1200 px) : collée au bord droit, sans défilement en largeur ; menu de trois lignes, fermé par Échap ou un toucher ailleurs ; e-mail de bug avec la page, la version, l'écran et le navigateur ; cachée sous une fiche ; un seul fondu par visite.
 - Version bêta : la ligne de la connexion et de « Créer un compte » mène à la rubrique ; « Donner mon avis » prépare un e-mail avec la page et la version ; pied sur deux lignes sur téléphone.
