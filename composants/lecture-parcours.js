@@ -217,7 +217,7 @@
   }
   // Course à venir sans ravitaillement : le titre et le bouton de la saisie, à la même place (n° 82).
   const vide = (c, editer) => (editer && c.etat === 'a_venir' && !kmsDe(c).length
-    ? '<div class="lp-bloc lp-vide mrt-rubrique"><h4 class="mrt-rub-titre">Ravitaillements</h4><button type="button" class="mrt-btn" data-lp="modifier">Ajouter un ravitaillement</button></div>' : '');
+    ? '<div class="lp-bloc lp-vide mrt-rubrique"><h4 class="mrt-rub-titre">Ravitaillements</h4><button type="button" class="mrt-btn" data-lp="modifier" title="Ajouter un ravitaillement" aria-label="Ajouter un ravitaillement">' + window.mrtIcone.plus + 'Ravitaillement</button></div>' : '');
 
   const html = (c, edition) => { const h = tableau(c, null, false); return h || c.gpx || edition ? '<div class="lp mrt-rubrique">' + h + '</div>' : ''; };
 

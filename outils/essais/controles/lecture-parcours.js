@@ -72,7 +72,7 @@ module.exports = {
       const { db, page } = jeu(db0, { ravitaillements_km: null });
       const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, 1200, db, {}, PARIS);
       await lu(p);
-      pb.push(egal('Ravitaillements | Ajouter un ravitaillement', (await p.evaluate(() => [...document.querySelector('.lp-vide').children].map(x => x.textContent).join(' | '))), 'sans ravitaillement : le titre et le bouton'));
+      pb.push(egal('Ravitaillements | Ravitaillement / Ajouter un ravitaillement', (await p.evaluate(() => [...document.querySelector('.lp-vide').children].map(x => x.textContent + (x.title ? ' / ' + x.title : '')).join(' | '))), 'sans ravitaillement : le titre et le bouton'));
       pb.push(egal([[null, null], [true, true]], await p.evaluate(() => ['courue', 'a_venir'].map(etat => window.mrtLectureParcours.lignes({ etat, type: 'route', distance: 10, objectif: '01:00:00', ravitaillements_km: [5] }, null).map(x => x.passage && x.passage.s > 0))), 'course courue : pas de passage ; route sans tracé : réparti selon la distance'));
       pb.push(egal([], erreurs, 'sans ravitaillement, erreurs JavaScript'));
       await ctx.close();
@@ -183,8 +183,8 @@ module.exports = {
       await p.click('[data-st="modifier"]');
       pb.push(egal(['Partir doucement.', 0], [await p.inputValue('.sp-texte'), await p.locator('.st-act').count()], 'stratégie : son texte, sans les autres actions'));
       await p.fill('.sp-texte', 'Stratégie\n## Départ · km 0 à 6\n- Passage visé : 0:50:00\n\n## Suite · km 6 à 20\n- Passage visé : 2:40:00');
-      await p.click('.pc-strategie [type="submit"]'); await p.waitForSelector('.pc-st-complet');
-      pb.push(egal([true, 'Départ · km 0 à 6', '6', true], [/Passage visé : 0:50:00/.test(base().strategie), simple(await p.textContent('.pc-st-titre')), await km(p, 0).inputValue(), await p.evaluate(() => document.querySelector('.pc-st-complet').open)], 'stratégie rangée, dépliée ; l\'autre saisie est intacte'));
+      await p.click('.pc-strategie [type="submit"]'); await p.waitForSelector('.pc-st-texte .pc-st-titre');
+      pb.push(egal([true, 'Départ · km 0 à 6', '6', true], [/Passage visé : 0:50:00/.test(base().strategie), simple(await p.textContent('.pc-st-titre')), await km(p, 0).inputValue(), await p.locator('.pc-st-texte').isVisible()], 'stratégie rangée, visible ; l\'autre saisie est intacte'));
       await p.click('.lp-saisie [type="submit"]'); await p.waitForSelector('.lp-saisie', { state: 'detached' });
       pb.push(egal('8 h 20 / 00:50:00', (await tableau(p))[0].split(' | ')[3], 'heures de passage : celles de la nouvelle stratégie'));
       // Quitter avec une saisie modifiée : question ; sans changement, la page se ferme.
@@ -195,8 +195,8 @@ module.exports = {
       pb.push(egal('Autre chose', await p.inputValue('.sp-texte'), 'Échap : on demande ; « Continuer la saisie » garde le texte'));
       await p.click('[data-ob="modifier"]'); await question(); await p.click('.mrt-dialogue >> text=Continuer la saisie'); await p.waitForSelector('.mrt-dialogue', { state: 'detached' });
       pb.push(egal([0, 1], [await p.locator('.fc-fiche').count(), await p.locator('.sp-texte').count()], 'crayon de la page : la même question'));
-      await p.fill('.sp-texte', ''); await p.click('.pc-strategie [type="submit"]'); await p.waitForSelector('[data-st="modifier"][aria-label="Écrire la stratégie"]');
-      pb.push(egal([null, 1], [base().strategie, await p.locator('.st-act .mrt-btn').count()], 'stratégie vidée : rangée vide ; « Proposer une stratégie » et « Écrire la stratégie »'));
+      await p.fill('.sp-texte', ''); await p.click('.pc-strategie [type="submit"]'); await p.waitForSelector('.st-act .mrt-lien[data-st="modifier"]');
+      pb.push(egal([null, 1], [base().strategie, await p.locator('.st-act .mrt-btn').count()], 'stratégie vidée : rangée vide ; « Proposer une stratégie » et « Écrire moi-même »'));
       await p.click('[data-st="modifier"]'); await p.click('.pc-fermer'); await p.waitForSelector('.mc-voile', { state: 'detached' });
       pb.push(egal([], erreurs, 'saisie sur la page (' + w + ' px), erreurs JavaScript'));
       await ctx.close();

@@ -17,7 +17,6 @@
 .ob-val { color: var(--text); }
 .ob-cible { color: var(--accent); }
 /* Lien officiel : icône ↗ à côté du nom, sur la page d'une course seulement. */
-.ob-ext { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 1.2rem; height: 1.2rem; margin-left: 0.15rem; font-size: var(--t-petit); line-height: 1; color: var(--muted); text-decoration: none; border-radius: 50%; vertical-align: 0.05em; }
 .ob-fleche { width: 0.75em; height: 0.75em; flex: none; vertical-align: -0.05em; }
 
 /* Compteur : quatre cases fines ; chiffres en Accent, unités en Texte discret. */
@@ -87,11 +86,10 @@
 /* Même largeur que les autres pages (main) : pas de limite propre. */
 .pc-sur { display: flex; flex-wrap: wrap; gap: 0 0.5rem; }
 .pc-titre { margin: 0.2rem 0 0.25rem; font-size: var(--t-titre); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; color: var(--accent); }
-.pc-titre .ob-ext { width: 1.8rem; height: 1.8rem; font-size: var(--t-nom); }
 .pc-info, .pc-groupe { color: var(--muted); }
 .pc-groupe { margin-top: 0.3rem; font-size: var(--t-second); }
-/* Fiche : les lignes de la carte, dans un cadre comme elle (un bloc de données garde son cadre). */
-.pc-fiche { gap: 0.75rem; margin: 1.4rem 0 1.6rem; padding: var(--pad-cadre); font-size: var(--t-texte); color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+/* Page d'une course : aucun cadre, des filets d'un bord à l'autre du texte (design, § 1, Cadres) ; seules les cartes (logement, transport) gardent le leur. */
+.pc-fiche { gap: 0.75rem; margin: 1rem 0 0; padding: 1rem 0 0.85rem; font-size: var(--t-texte); color: var(--muted); border-top: 1px solid var(--border); }
 .pc-fiche .ob-ligne { grid-template-columns: 6.6rem minmax(0, 1fr); }
 .pc-fiche .ob-cpt { font-size: var(--t-libelle); }
 /* Chiffres de la course (n° 9, 11) : en tête de la fiche, en grand (Space Mono 700, taille Titre), le libellé dessous, séparés d'un filet vertical ;
@@ -113,8 +111,8 @@
 }
 /* Ronds de la fiche (agenda, prévisions) : à droite, sans grandir leur ligne. */
 .pc-fiche .ob-ligne .mrt-rond { margin: -0.3rem 0; }
-/* Course courue : Résultat et Montre (repliée) dans un cadre, comme la fiche d'une course à venir (B5). */
-.pc-resultats { margin: 1.4rem 0 1.6rem; padding: var(--pad-cadre); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+/* Course courue : Résultat et Montre (repliée), sans cadre comme la fiche d'une course à venir. */
+.pc-resultats { margin: 1.4rem 0 0.9rem; }
 .pc-resultats > .pc-section:first-child { margin-top: 0; }
 .pc-section { margin-top: 1.1rem; font-size: var(--t-texte); color: var(--muted); }
 .pc-intertitre { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.45rem; padding-bottom: 0.3rem;
@@ -130,12 +128,15 @@
 .pc-precisions { display: block; margin-top: 0.1rem; font-size: var(--t-petit); color: var(--muted); }
 /* Montre : sous Résultat, repliée ; un toucher sur son titre (chevron) l'ouvre ; valeurs en Texte discret. */
 .pc-section.is-montre .ob-val { color: var(--muted); }
-details.pc-section > summary { justify-content: flex-start; gap: 0.5rem; list-style: none; cursor: pointer; }
+details.pc-section > summary { align-items: center; justify-content: flex-start; gap: 0.5rem; list-style: none; cursor: pointer; }
 details.pc-section > summary::-webkit-details-marker { display: none; }
-details.pc-section:not([open]) > summary { margin-bottom: 0; }
+details.pc-section:not([open]) > summary { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; } /* repliée, le filet des textes suffit */
 /* Lieu (vers OpenStreetMap) et liens écrits en toutes lettres (Site officiel, S'inscrire, En direct). */
-.pc-lieu { display: inline-flex; align-items: baseline; gap: 0.2rem; white-space: nowrap; color: inherit; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 0.2em; }
-.pc-repere { width: 0.8em; height: 0.8em; flex: none; align-self: center; }
+.pc-lieu { color: inherit; text-decoration: none; }
+.pc-lieu > span { text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 0.2em; }
+.pc-insec { white-space: nowrap; }
+.pc-lieu-suite { white-space: normal; }
+.pc-repere { width: 0.8em; height: 0.8em; margin-right: 0.25em; vertical-align: -0.08em; }
 .pc-liens-haut { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin-top: 0.5rem; }
 .pc-ext { display: inline-flex; align-items: center; gap: 0.25rem; } /* lien d'action commun (mrt-lien), flèche à droite */
 .pc-ext.is-ouvert { color: var(--red); } /* inscription ouverte : en Alerte, comme sur la carte */
@@ -155,26 +156,25 @@ details.pc-section:not([open]) > summary { margin-bottom: 0; }
 /* Sous-titres dans une rubrique (Boire et manger, En course) : en libellé, comme DOSSARD ou OBJECTIF ; la rubrique elle-même : mrt-rub-titre. */
 .pc-sous-titre { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .pc-sous-titre { margin-bottom: 0.3rem; }
-/* Stratégie à venir : le titre, ses actions à droite (rond « Refaire avec l'IA », pastille « Mode course » ; sans stratégie, « Proposer une stratégie ») ;
-   trop étroit, les actions passent sous le titre, toujours à droite. Le texte complet dans une zone encadrée repliée. */
+/* Stratégie à venir : le titre, ses actions à droite (rond « Refaire avec l'IA », crayon, « Mode course ») ; trop étroit, elles passent sous le titre,
+   à gauche. Sans stratégie : « Proposer une stratégie » et « Écrire moi-même », toujours sous le titre, à gauche. Puis le texte, sans cadre ni pli. */
 .pc-st-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.6rem; margin-bottom: 0.4rem; }
 .pc-st-tete .mrt-rub-titre { margin-bottom: 0; }
-.pc-st-tete .mrt-patience { margin-right: auto; } /* attente d'une première proposition : juste à droite du titre, même quand les actions passent dessous */
-.st-act { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; }
-.pc-st-complet { border: 1px solid var(--border); border-radius: 8px; padding: 0 0.8rem; }
-.pc-st-complet > summary { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: var(--t-texte); color: var(--text); list-style: none; cursor: pointer; }
-.pc-st-complet > summary::-webkit-details-marker { display: none; }
-.pc-st-texte { padding: 0.2rem 0 0.7rem; }
+.pc-st-tete .mrt-patience { margin-right: auto; } /* attente : juste à droite du titre, même quand les actions passent dessous */
+.st-act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.pc-st-tete.is-vide .st-act { flex-basis: 100%; gap: 0.5rem 1rem; }
+.pc-st-texte { padding-top: 0.3rem; }
 /* Stratégie structurée : titre de partie (sous-titre commun), titre de tronçon en gras, listes à puces serrées. */
 .pc-st-partie:not(:first-child), .pc-strategie .pc-st-partie { margin-top: 1rem; }
 .pc-st-titre { margin: 0.8rem 0 0.2rem; font-weight: 600; color: var(--text); }
 .pc-st-liste { margin: 0 0 0.3rem; padding-left: 1.1rem; list-style: disc; }
 .pc-st-liste li { margin: 0.15rem 0; }
-/* Préparation : le rôle dans la préparation en tête, puis le plan. */
-/* Textes : une liste séparée par des filets ; un toucher sur le titre les ouvre ou les ferme. */
-.pc-textes { padding: 0 1.1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+/* Textes : une liste séparée par des filets ; un toucher sur le titre les ouvre ou les ferme. Résumé (n° 102) sous le titre replié, aligné sur lui. */
+.pc-textes { border: solid var(--border); border-width: 1px 0; }
+.pc-resume { flex-basis: 100%; margin-top: -0.35rem; padding-left: 1.3rem; font-size: var(--t-second); font-weight: 400; color: var(--muted); }
+.pc-cellule[open] > summary .pc-resume { display: none; }
 .pc-cellule + .pc-cellule { border-top: 1px solid var(--border); }
-.pc-cellule > summary { display: flex; align-items: center; gap: 0.5rem; padding: 0.85rem 0; font-size: var(--t-texte); font-weight: 600; color: var(--text); list-style: none; cursor: pointer; }
+.pc-cellule > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.85rem 0; font-size: var(--t-texte); font-weight: 600; color: var(--text); list-style: none; cursor: pointer; }
 .pc-cellule > summary::-webkit-details-marker { display: none; }
 .pc-corps { padding-bottom: 1rem; }
 .pc-corps p + p { margin-top: 0.4rem; }
@@ -208,7 +208,6 @@ details.pc-section:not([open]) > summary { margin-bottom: 0; }
   .ob-carte:not(.ob-groupe):hover { background: var(--surface2); }
   .ob-et.is-opt .ob-carte:not(.ob-groupe):hover { background: var(--surface); }
   .ob-cand:hover .ob-nom a { text-decoration: underline; }
-  .ob-ext:hover { color: var(--accent); background: var(--bg); }
   .pc-nav a:hover b { text-decoration: underline; }
   .pc-lien-res:hover, .pc-ext:hover, .pc-lieu:hover { color: var(--accent); }
 }

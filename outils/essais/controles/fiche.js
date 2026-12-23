@@ -116,7 +116,7 @@ module.exports = {
         actions: await p.locator('.pc-actions').count(), compteur: await p.locator('.ob-cpt').count(), plan: await p.locator('#preparation').count(), edition: await p.locator('.fc-fiche').count() }, 'Palmarès : toucher une ligne ouvre la consultation d\'une course courue'));
     pb.push(egal({ infos: ['dim. 4 oct. 2026', 'Semi-marathon', '21,1 km'], Résultat: ['Temps | 01:56:05', 'Place | 1 951e', 'Vitesse | 10,9 km/h', 'Allure | 5:30 /km'] }, await fiche(p),
       'consultation : date sans heure, format, distance ; Résultat (temps, place, vitesse tirée de l\'allure, allure) ; pas de section Montre sans montre'));
-    pb.push(egal([['Parcours', 'Logistique'], 1, 0, 0], [await p.locator('.pc-cellule > summary').allTextContents(), await p.locator('[data-ob="importer"]').count(), await p.locator('.pc-fiche').count(), await p.locator('.pc-lien-res').count()],
+    pb.push(egal([['Parcours', 'Logistique'], 1, 0, 0], [await p.locator('.pc-cellule > summary > .pc-cel-t').allTextContents(), await p.locator('[data-ob="importer"]').count(), await p.locator('.pc-fiche').count(), await p.locator('.pc-lien-res').count()],
       'consultation : sans texte saisi, seul Parcours (« Importer un GPX ») ; ni fiche encadrée, ni lien Résultats sans adresse'));
     // Crayon : édition dans la même feuille ; Annuler sans saisie revient à la consultation, sans question.
     await p.click('[data-ob="modifier"]');
@@ -155,11 +155,11 @@ module.exports = {
     pb.push(egal([['Résultat', 'Montre'], 'https://example.org/resultats', 'Classement complet', 0], [await p.locator('.pc-intertitre > span').allTextContents(), await p.locator('.pc-lien-res').getAttribute('href'),
       (await p.locator('.pc-lien-res').textContent()).trim(), await p.locator('.pc-liens').count()], 'consultation : deux sections, lien Résultats dans l\'intertitre, plus de bloc Liens'));
     // Rien de saisi n'est caché : sous la Montre, les textes repliés, comme pour une course à venir ; course courue sans tracé : Parcours replié, même avec une stratégie.
-    pb.push(egal({ cellules: ['À propos de la course', 'Parcours', 'Logistique'], ouvertes: [], textes: ['Semi. Pourquoi cette course Répétition.', 'Stratégie de course Partir prudemment.', 'Total 58 € Logement Ajouter un logement Transport Ajouter un transport Matériel Ranger dans En course Avant-après Autres Imposé Notes complémentaires Train.'], sous: true },
+    pb.push(egal({ cellules: ['À propos de la course', 'Parcours', 'Logistique'], ouvertes: [], textes: ['Semi. Pourquoi cette course Répétition.', 'Stratégie de course Partir prudemment.', 'Total 58 € Logement Logement Transport Transport Matériel Notes complémentaires Train.'], sous: true },
       await p.evaluate(() => { const cel = [...document.querySelectorAll('.pc-cellule')], t = e => e.innerText.trim().replace(/\s+/g, ' ');
-        const ouv = cel.filter(d => d.open).map(d => d.querySelector('summary').textContent.trim());
+        const ouv = cel.filter(d => d.open).map(d => d.querySelector('.pc-cel-t').textContent.trim());
         cel.forEach(d => { d.open = true; });
-        return { cellules: cel.map(d => d.querySelector('summary').textContent.trim()), ouvertes: ouv, textes: cel.map(d => t(d.querySelector('.pc-corps')).replace(/^Importer un GPX ?/, '')),
+        return { cellules: cel.map(d => d.querySelector('.pc-cel-t').textContent.trim()), ouvertes: ouv, textes: cel.map(d => t(d.querySelector('.pc-corps')).replace(/^Importer un GPX ?/, '')),
           sous: document.querySelector('.pc-textes').getBoundingClientRect().top >= document.querySelector('.pc-resultats').getBoundingClientRect().bottom }; }),
       'consultation : À propos (description, puis Pourquoi cette course), Parcours, Logistique, repliés sous la Montre ; course courue sans tracé : Parcours replié même avec une stratégie'));
     // Course courue avec tracé GPX : toutes les zones repliées à l'arrivée, comme les autres
@@ -168,7 +168,7 @@ module.exports = {
       c.gpx = c.utilisateur + '/' + c.id + '.gpx'; g.fichiers = { ['traces/' + c.gpx]: GPX };
       const o = await ouvrir(nav, 'palmares.html', 1200, g, {}, PARIS);
       await ligneSeb(o.p); await consultation(o.p);
-      await pause(); pb.push(egal([], await o.p.evaluate(() => [...document.querySelectorAll('.pc-cellule')].filter(x => x.open).map(x => x.querySelector('summary').textContent.trim())), 'course courue avec tracé GPX : toutes les zones repliées à l\'arrivée'));
+      await pause(); pb.push(egal([], await o.p.evaluate(() => [...document.querySelectorAll('.pc-cellule')].filter(x => x.open).map(x => x.querySelector('.pc-cel-t').textContent.trim())), 'course courue avec tracé GPX : toutes les zones repliées à l\'arrivée'));
       await o.ctx.close();
     }
     pb.push(egal([true, 'rgb', true], await p.evaluate(() => { const [r, m] = [...document.querySelectorAll('.pc-section')], coul = e => getComputedStyle(e).color;
@@ -183,7 +183,7 @@ module.exports = {
       return [!!m && !m.open, document.querySelector('.pc-resultats').getBoundingClientRect().bottom <= pan.getBoundingClientRect().bottom]; });
     await p.click('details.is-montre > summary');
     pb.push(egal([[true, true], true], [replie, await p.evaluate(() => document.querySelector('details.is-montre').open)], 'Montre repliée à l\'ouverture, Résultat et Montre tiennent sans défilement ; un clic sur « Montre » l\'ouvre'));
-    pb.push(egal([1, ''], [await p.locator('.pc-titre .ob-ext svg').count(), (await p.locator('.pc-titre .ob-ext').textContent()).trim()], 'site officiel : flèche dessinée, pas de caractère ↗ (emoji sur iPhone)'));
+    pb.push(egal([0, 'Site officiel', 1], [await p.locator('.pc-titre a').count(), (await p.locator('.pc-liens-haut .pc-officiel').textContent()).trim(), await p.locator('.pc-liens-haut .pc-officiel svg').count()], 'course courue : « Site officiel » en toutes lettres sous les informations, flèche dessinée (pas de caractère ↗, emoji sur iPhone), rien dans le titre'));
     await ctx.close();
     // Téléphone : rien ne dépasse.
     ({ p, ctx } = await ouvrir(nav, 'palmares.html', 390, d, {}, Object.assign({ mobile: true }, PARIS)));

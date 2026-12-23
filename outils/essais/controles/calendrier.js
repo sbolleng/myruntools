@@ -528,7 +528,7 @@ module.exports = {
     d = copie();
     ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + GORGES + '#preparation', 1200, d, {}, PARIS));
     await p.waitForSelector('.mc-panneau .pc-titre');
-    pb.push(egal([['À propos de la course', 'Parcours', 'Logistique'], 0, 0, 0], await p.evaluate(() => [[...document.querySelectorAll('.pc-cellule > summary')].map(e => e.textContent.trim()),
+    pb.push(egal([['À propos de la course', 'Parcours', 'Logistique'], 0, 0, 0], await p.evaluate(() => [[...document.querySelectorAll('.pc-cellule .pc-cel-t')].map(e => e.textContent.trim()),
       document.querySelectorAll('#preparation, .mc-panneau .cal-frise, .mc-panneau .pr-avis, .mc-panneau .cal-plan-dates, .mc-panneau a[href^="preparation.html"]').length, document.querySelectorAll('.pc-cellule[open]').length, window.scrollY]),
       'page d\'une course : ni rubrique Préparation, ni phases, ni avis, ni lien vers Mon plan, même par un ancien lien'), egal([], erreurs, 'page d\'une course : erreurs JavaScript'));
     await ctx.close();

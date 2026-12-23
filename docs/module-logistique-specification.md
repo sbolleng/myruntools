@@ -1,6 +1,6 @@
 # Logistique d'une course · spécification fonctionnelle
 
-Version 0.18 · 23 décembre 2026 · [Retour au sommaire](README.md) · Crayon de la page : À propos de la course remplace Préparation, retirée de la page d'une course (§ 3).
+Version 0.19 · 23 décembre 2026 · [Retour au sommaire](README.md) · Crayon de la page : À propos de la course remplace Préparation, retirée de la page d'une course (§ 3).
 
 ## 1. Rôle
 
@@ -32,7 +32,7 @@ Maquette : [`docs/maquettes/logistique.html`](maquettes/logistique.html) (A édi
 
 Le bloc a **exactement la même présentation** sur la page de la course et dans la fiche « Modifier la course » : mêmes cartes, mêmes titres, mêmes filets. Il est modifiable aux deux endroits :
 
-- **Page de la course** : chaque carte se déplie par son crayon, avec son « Annuler · Enregistrer » (une seule carte dépliée à la fois, donc un seul bouton principal) ; le matos s'enregistre aussitôt. Le bloc est replié à l'arrivée sur la page, comme les autres zones (« vide » s'il ne contient rien).
+- **Page de la course** : chaque carte se déplie par son crayon, avec son « Annuler · Enregistrer » (une seule carte dépliée à la fois, donc un seul bouton principal) ; le matos s'enregistre aussitôt. Le bloc est replié à l'arrivée sur la page, comme les autres zones ; sous son titre, ce qu'il contient : « 300 € · matériel : 4 sur 10 pris » (« Non renseigné » s'il ne contient rien ; [Objectif](module-objectif-specification.md), § 3.4, n° 102).
 - **Fiche** : tout part avec « Enregistrer » de la fiche ; une carte dépliée a « Replier » à la place de « Annuler · Enregistrer ». Les non retenus n'apparaissent que dans la fiche, regroupés (« Non retenus (n) »).
 
 ```
@@ -45,17 +45,17 @@ Logement                                         (57) titre
      │ Départ : dim. 6 déc. · 11 h                       │
      └───────────────────────────────────────────────────┘
 (27) ┆ Gîte du Lac                [OPTION]    95 €   (✎) ┆   option : tirets
-(35) [Ajouter un logement]
+(35) [+ Logement]
 ──────────────────────────────────────────── (58) filet
 Transport
 (27) ┌ Train · aller-retour ↗     [CONFIRMÉ]  92 €   (✎) ┐
      │ Aller : Paris 6 h 28 › Montauban 12 h 53, ven. 4 déc. │
      └───────────────────────────────────────────────────┘
-(41) [Ajouter un transport]
+(41) [+ Transport]
 ────────────────────────────────────────────
-Matériel  1 / 2 pris                            [Jour J] (19, page)
+Matériel  1 sur 2 pris                          [Jour J] (19, page)
 (42) [Ajouter un article : frontale, veste…   ]
-Ranger dans (En course)(Avant-après)(Autres)  [ ] Imposé    (61)
+Ranger dans (En course)(Avant-après)(Autres)  [ ] Imposé    (61)   au toucher du champ
 EN COURSE
  [x] Frontale  IMPOSÉ  Petzl Actik                     ›   (59) toucher le nom : la petite feuille (62)
 
@@ -86,9 +86,9 @@ Carte dépliée (crayon) :
 | 26 | Menu d'itinéraires | Un toucher sur l'adresse : Google Maps, Waze et l'application de l'appareil (Plans sur iPhone et iPad, au choix sur Android, OpenStreetMap sur ordinateur). |
 | 27 | Carte (logement, transport) | Résumé : nom ou mode, lien ↗, état, prix, crayon ; logement : adresse, distance au départ, arrivée, départ ; transport : aller (et retour). Option : contour en tirets. |
 | 29–34, 38–40 | Champs | Logement : nom, lien, adresse (autocomplétion Photon, les plus proches du départ d'abord, avec la distance ; les trois traits de l'attente au bout du champ quand la réponse tarde ; une adresse saisie à la main reçoit ses coordonnées à l'enregistrement), arrivée, départ, prix. Transport : aller, retour (aller-retour), prix, lien. Voiture : De, À et prix seulement. |
-| 35, 41 | Ajouter un logement, un transport | Bouton secondaire ; la nouvelle carte, dépliée, est en Option. |
+| 35, 41 | « + Logement », « + Transport » | Bouton secondaire, le nom complet (« Ajouter un logement ») en infobulle ; la nouvelle carte, dépliée, est en Option. |
 | 42 | Ajouter un article | Autocomplétion sur le catalogue ; « Ajouter « … » comme nouvel article » s'il n'existe pas. |
-| 61 | Ranger dans, Imposé | Au-dessus du champ d'ajout : pastilles En course, Avant-après, Autres (Autres par défaut) et case Imposé. Le choix vaut pour les articles ajoutés ensuite, tant qu'on ne le change pas ; un article du catalogue ajouté dans un autre groupe y est rangé (pour les autres courses aussi). |
+| 61 | Ranger dans, Imposé | N'apparaissent qu'au premier toucher du champ d'ajout, au-dessus de lui, sans qu'il bouge sous le doigt ; ils restent ensuite : pastilles En course, Avant-après, Autres (Autres par défaut) et case Imposé. Le choix vaut pour les articles ajoutés ensuite, tant qu'on ne le change pas ; un article du catalogue ajouté dans un autre groupe y est rangé (pour les autres courses aussi). |
 | 48 | Non retenus | Fiche seulement : « Non retenus (n) », un toucher les montre. |
 | 50 | Carte des logements | **Bandeau** de 110 px (pleine largeur), d'office en tête du bloc, plus pâle que la carte du tracé (tuiles estompées), inerte (ni glisser, ni zoom, ni boutons) et légendé « Départ et logements · Agrandir » : on ne le confond pas avec la carte du tracé. Centré sur le départ : drapeau à damier (Accent) pour le départ, maison pour un logement (pleine : confirmé ; en tirets : option) ; les non retenus n'y sont pas. **Un toucher** n'importe où l'agrandit en **plein écran** (navigateur, sinon la page entière sur iPhone) : carte déplaçable et zoomable, croix en haut à droite, liste des logements en bas (nom, distance au départ, prix) ; toucher un nom centre la carte sur son repère et l'allume. Croix ou Échap : retour au bandeau (Échap ne ferme pas la page de la course). Survol d'une carte de logement, ou toucher de son nom : son repère grossit et passe en Accent. | Départ sans coordonnées : cherchées d'après le lieu de la course (Photon), puis rangées avec la course ; un lieu modifié dans la fiche les fait rechercher. Le bandeau reste sous la barre fixe de la feuille (crayon, croix).
 | 53, 54, 55 | Mode, Aller-retour, État | Listes et case à cocher, sur une ligne. |
@@ -105,7 +105,7 @@ Carte dépliée (crayon) :
 
 ### 3.3 En un coup d'œil : « Ta course approche »
 
-De J-5 à la veille, le bloc « Prochaine course » s'intitule **Ta course approche** (« C'est aujourd'hui » le jour même) et, jusqu'au jour de la course compris, ajoute sous la carte de la course : le logement confirmé (nom, arrivée), le premier transport confirmé (mode, jour et heure, lieu de départ), la jauge du matos (« Matos : x / n pris ») et « Jour J ». Rien de saisi : rien n'est ajouté. Jamais sur un espace partagé.
+De J-5 à la veille, le bloc « Prochaine course » s'intitule **Ta course approche** (« C'est aujourd'hui » le jour même) et, jusqu'au jour de la course compris, ajoute sous la carte de la course : le logement confirmé (nom, arrivée), le premier transport confirmé (mode, jour et heure, lieu de départ), la jauge du matos (« Matériel : x sur n pris ») et « Jour J ». Rien de saisi : rien n'est ajouté. Jamais sur un espace partagé.
 
 ### 3.4 Mon matériel (dans Mon profil)
 
@@ -132,19 +132,19 @@ Règles d'accès : chaque ligne appartient à l'utilisateur. **Le partage en lec
 
 Banc d'essai, groupe `logistique` : course « Trail des Gorges » (dossard 58 €, départ connu, Notes remplies), catalogue de cinq articles, deux équipements ; Photon et le plan OpenStreetMap simulés.
 
-1. Page de la course : Logistique repliée ; dépliée d'un toucher : titres Logement, Transport, Matériel, Notes complémentaires ; « Ajouter » sous Logement et Transport.
-2. Page, « Ajouter un logement » : une carte dépliée, en Option, un seul bouton principal ; « rue des Crê » : deux propositions, la plus proche d'abord, « à 1 km du départ » ; Entrée choisit ; « Enregistrer » range le logement.
+1. Page de la course : Logistique repliée ; dépliée d'un toucher : titres Logement, Transport, Matériel, Notes complémentaires ; « + Logement » et « + Transport » sous leur rubrique.
+2. Page, « + Logement » : une carte dépliée, en Option, un seul bouton principal ; « rue des Crê » : deux propositions, la plus proche d'abord, « à 1 km du départ » ; Entrée choisit ; « Enregistrer » range le logement.
 3. Logement sans nom : « Indique le nom du logement. » ; second logement (adresse à la main) : coordonnées cherchées ; les deux options en cartes en tirets, plus de ligne « en option ».
 4. Carte : un drapeau, deux maisons ; survol d'un logement : son repère s'allume.
 5. Confirmer le premier : « Passer les autres logements en option en Non retenu ? » ; « Les garder » : confirmé + option ; total 238 €.
 6. « Annuler » une carte modifiée : rien n'est enregistré.
-7. Matériel : « Ranger dans » En course et « Imposé » cochés avant la saisie : Frontale ajoutée en En course, imposée ; autocomplétion ; « Frontale » et « Gants » ajoutés aussitôt ; plus de crayon ni de poubelle par ligne ; toucher le nom ouvre la petite feuille : groupe, Imposé, équipement, nom (« Gants chauds ») enregistrés par « Enregistrer » ; Échap ferme la feuille seule ; « Retirer de la course », après confirmation : sorti de la course, gardé au catalogue ; case Pris enregistrée ; « Jour J ».
+7. Matériel : « Ranger dans » et « Imposé » absents, puis affichés au toucher du champ, qui ne bouge pas ; En course et « Imposé » cochés avant la saisie : Frontale ajoutée en En course, imposée ; autocomplétion ; « Frontale » et « Gants » ajoutés aussitôt ; plus de crayon ni de poubelle par ligne ; toucher le nom ouvre la petite feuille : groupe, Imposé, équipement, nom (« Gants chauds ») enregistrés par « Enregistrer » ; Échap ferme la feuille seule ; « Retirer de la course », après confirmation : sorti de la course, gardé au catalogue ; case Pris enregistrée ; « Jour J ».
 8. Crayon de la page, Logistique à l'écran : la fiche s'ouvre sur Logistique ; mêmes titres ; « Notes complémentaires » ; un seul bouton principal.
 9. Fiche : avion aller-retour (retour présaisi, un seul prix) et voiture (sans heures) en option ; confirmer l'avion, « Passer en Non retenu » ; « Enregistrer » : avion confirmé, voiture non retenue.
 10. Page : total 338 €, détail avec « En option : 95 € » ; la voiture n'apparaît pas ; aller et retour avec flèches dessinées ; adresse, distance, arrivée et départ ; menu d'itinéraires, refermé au toucher ailleurs.
 11. Fiche : « Non retenus (1) ».
 11 bis. Course sans coordonnées (lieu Mont-Clair) : cherchées d'après le lieu, drapeau sur la carte.
-12. En un coup d'œil le 10 nov. (Trail du Lac le 15) : « Ta course approche », logement, « Matériel : 0 / 1 pris », « Jour J » ; le 20 oct. : rien de la logistique.
+12. En un coup d'œil le 10 nov. (Trail du Lac le 15) : « Ta course approche », logement, « Matériel : 0 sur 1 pris », « Jour J » ; le 20 oct. : rien de la logistique.
 13. Téléphone : page (carte dépliée) et fiche sans débordement.
 14. Mon profil, Mon matériel : en dernier, repliée d'office, « 2 équipements » au titre ; ouverte par `#materiel` : kilomètres sur les chaussures seulement ; ajout de bâtons, « 3 équipements ».
 15. Espace partagé : la page de la course s'affiche sans Logistique.
