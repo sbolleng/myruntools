@@ -239,6 +239,19 @@ module.exports = {
       pb.push(egal([1, true], [await o.p.locator('.st-calcul .mg-pt.is-croix').count(), (await o.p.textContent('.st-calcul tr.is-discret')).includes('écarté')], 'tronçon écarté : croix sur le graphique, « écarté » dans la liste'));
       pb.push(egal([], o.erreurs, 'temps estimés : erreurs JavaScript'));
       await o.ctx.close();
+      // Une séance rapide confirmée par ses autres distances compte, même si le seul autre mois n'a qu'un footing (24 déc. 2026).
+      db = jeu(d => {
+        base(d);
+        d.courses = d.courses.filter(c => c.id !== 'c-semi');
+        d.activites[0].meilleurs = { 1000: 390, 5000: 2150, 10000: 4500 };
+        d.seances.push(seance('s-oct', '2026-10-10', 'Endurance', 10, 3500));
+        d.activites.push(act('107', '2026-10-10', 'course', { 1000: 320, 5000: 1650, 10000: 3500 }, 's-oct'));
+      });
+      o = await ouvrir(nav, 'stats.html', 1200, db, {}, PARIS);
+      pb.push(egal(avant, await tuilesDe(o.p), 'séance rapide confirmée par ses autres distances : elle reste la référence'));
+      await o.p.click('[data-calcul]'); await o.p.waitForSelector('.st-calcul');
+      pb.push(egal(0, await o.p.locator('.st-calcul .mg-pt.is-croix').count(), 'séance rapide confirmée : aucun effort écarté'));
+      await o.ctx.close();
       db = jeu(base);
       o = await ouvrir(nav, 'stats.html', 390, db, {}, PARIS);
       pb.push(egal(3, await o.p.$eval('.st-tuiles', x => getComputedStyle(x).gridTemplateColumns.split(' ').length), 'téléphone : tuiles des temps estimés sur trois colonnes'));

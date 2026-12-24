@@ -113,6 +113,7 @@ Dans l'ordre :
   - [x] MET des nouveaux types (Nutrition § 3.2, Compendium 2024) : validés et construits le 21 déc. ; Vélomobile et Kitesurf hors dépense.
   - [x] Codes Strava vérifiés auprès de Strava (24 déc.), sauf Hybrid Racing : code inconnu, une telle activité est ignorée ; à relever le jour où une activité Hybrid Racing est enregistrée · **À toi**, sans urgence.
   - Au prochain import d'un export Strava (Mes stats) : vérifier que les autres sports arrivent bien ; sinon, me donner l'intitulé de la colonne « type » d'une ligne qui manque · **À toi**, sans urgence.
+- [ ] **n° 44 · Meilleurs temps d'avant la connexion Strava** · **À toi**, puis à moi : chez un pilote, les séances venues de l'export ne semblent pas compter dans les temps estimés ; me dire si « Voir le calcul » (Mes stats) montre des efforts d'avant la connexion, puis chercher la cause (trace de l'export illisible ?).
 
 ### Mon profil et Préférences
 
