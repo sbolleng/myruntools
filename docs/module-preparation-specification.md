@@ -998,7 +998,7 @@ Irréversible : l'effort, les sensations, le réalisé et les analyses de l'IA p
 - [x] **Plusieurs Objectifs** : une préparation par Objectif ; alerte sous 12 semaines d'écart (retenu le 8 novembre 2026).
 - [x] **Valeurs des règles** : sources publiées (§ 3.2) ; km-effort pour le trail (retenu le 8 novembre 2026).
 - [x] **Profil** : champs du § 5.2 (retenu le 8 novembre 2026).
-- [x] **Plafond** : 4 propositions par mois (retenu le 8 novembre 2026).
+- [x] **Plafond** : 4 propositions par mois (retenu le 8 novembre 2026 ; remplacé le 24 décembre 2026 : une limite par mois, commune à tout ce que fait l'IA, § 6).
 - [x] **Phases Récupération et Entretien** : Récupération en rose, Entretien sans fond (retenu le 8 novembre 2026, [design](design.md), § 10).
 - [x] **Place dans le menu** : à cocher dans les Préférences, comme Nutrition (retenu le 8 novembre 2026).
 - [x] **Progression** : plus de règle sur le volume d'une semaine à l'autre (la règle des 10 % n'est pas établie) ; la hausse se borne par séance, à 110 % de la plus longue des 30 jours d'avant (Frandsen, Nielsen et al., 2025), et suit la trajectoire (§ 4.1, retenu le 28 novembre 2026).
@@ -1124,7 +1124,7 @@ Résultats attendus, IA (le banc d'essai remplace l'appel par une réponse fixe,
 - Réponses toujours fautives : chaque bloc tenté (5 blocs, 2 essais chacun, 10 appels en échec, raisons rangées), « Proposition impossible à vérifier, réessaie plus tard. », rien d'écrit.
 - Premier bloc refusé deux fois, les suivants bons : les 4 blocs suivants écrits (6 appels), « Semaines du 19 oct. au 15 nov. : séances pas encore à jour, nouvel essai à ta prochaine visite. » ; visite suivante : le bloc du 19 octobre reproposé (7e appel) et écrit.
 - « Abandonner » (confirmé) : rien d'écrit.
-- 4 propositions déjà faites ce mois-ci : bouton grisé, « 0 restante ce mois-ci ». Refus de la fonction : « Plus de proposition ce mois-ci : la prochaine le dim. 1er nov. 2026. » ; compte non pilote : « Réservé aux comptes pilotes pour l'instant. ».
+- IA du mois épuisée (§ 6) : un plan à mettre à jour reste tel quel après un seul appel, « Ton IA du mois est épuisée : ton plan reste tel quel jusqu'au 1er nov. » ; sans séance déjà écrite, « Ton IA du mois est épuisée, elle revient le 1er nov. ». Compte non pilote, IA fermée : « Réservé aux comptes pilotes pour l'instant. ».
 - Profil incomplet : pas de bouton, « Compléter mon profil ».
 - Seconde acceptation : « 1 séance déjà proposée par MyRunTools sur ces semaines sera remplacée (pas celles que tu as saisies, ni les faites). » ; après confirmation, la séance de l'IA non faite est remplacée, la séance saisie et la séance faite restent, 12 nouvelles séances.
 - Garde-fous au 17 novembre : fractionné le 19 novembre (récupération du Trail du Lac) refusé, le 8 décembre accepté ; une séance le 12 décembre (veille de la Corrida de Noël) refusée.
