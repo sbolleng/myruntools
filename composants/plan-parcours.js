@@ -271,8 +271,8 @@
       ['allure', 'Repère d\'allure', PRf.resumeAllure(pr)], ['semaine', 'Ta semaine', PRf.resumeCourse(pr)]];
     const recapHtml = lignes => '<div class="ps-groupe-l pp-recap">' + lignes.map(([q, lib, r]) => '<button type="button" class="ps-ligne-q" data-recap="' + q + '"><span>' + lib + '</span><span class="ps-rep' + (r ? '' : ' is-a-faire') + '">' + esc(r || 'À renseigner') + '</span><i aria-hidden="true">›</i></button>').join('') + '</div>';
     // Pendant la construction, à gauche du bouton grisé : les traits de l'attente seuls le temps d'enregistrer, puis la phrase quand l'IA propose les séances.
-    const pied = '<div class="pp-pied">' + (st.attente ? '<p class="pp-attente">' + window.mrtPatience('MyRunTools prépare tes séances…' + (ctx.ia && ctx.ia.blocs > 1 ? ' (bloc ' + ctx.ia.bloc + ' sur ' + ctx.ia.blocs + ')' : ''), 'ligne') + '</p>' : st.encours ? window.mrtPatience('Construction en cours…') : '') +
-      '<button type="button" class="mrt-btn is-principal" data-pp="construire"' + (st.encours ? ' disabled' : '') + '>Construire mon plan</button></div>';
+    const pied = '<div class="pp-pied">' + (st.attente ? '<p class="pp-attente">' + window.mrtPatience('MyRunTools prépare tes séances avec l\'IA…' + (ctx.ia && ctx.ia.blocs > 1 ? ' (bloc ' + ctx.ia.bloc + ' sur ' + ctx.ia.blocs + ')' : ''), 'ligne') + '</p>' : st.encours ? window.mrtPatience('Construction en cours…') : '') +
+      window.mrtBoutonIA('Construire mon plan', 'data-pp="construire"' + (st.encours ? ' disabled' : ''), { principal: true }) + '</div>';
     if (st.mode === 'forme') {
       const dist = distanceDe(ctx, st), c = P.MAINTIEN[dist];
       return '<h2 class="ps-titre">Me maintenir en forme</h2><p class="ps-sous">' + (c ? esc(c.nom + ' · ' + c.km) + ' · ' : '') + 'à partir du ' + longue(lundiSuivant(auj())) + '</p>' +
@@ -503,7 +503,7 @@
     if (err) { console.warn(err.error); st.encours = false; st.msg = 'Enregistrement impossible pour l\'instant.'; return ctx.redessiner(); }
     // « Personnaliser » : la fenêtre « Régler les phases » de l'Objectif.
     if (d.mode === 'perso') { ctx.parcours = null; await ctx.actualiser(); return P.ouvrirPreparer(ctx, x.id); }
-    // Sinon l'IA propose le premier bloc : on attend sur le récapitulatif (« MyRunTools prépare tes séances… »), puis la page du plan s'ouvre.
+    // Sinon l'IA propose le premier bloc : on attend sur le récapitulatif (« MyRunTools prépare tes séances avec l'IA… »), puis la page du plan s'ouvre.
     st.attente = true;
     await ctx.actualiser();
     if (ctx.proposer) await ctx.proposer();

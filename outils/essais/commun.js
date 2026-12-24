@@ -114,6 +114,11 @@ function simulerBase(ctx, db) {
     if (req.method() !== 'GET') {
       if (db.ecritures) db.ecritures.push({ methode: req.method(), table: u.pathname.split('/').pop(), filtres: u.search, corps: req.postData() ? req.postDataJSON() : null });
       if (db.panne) return route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"panne"}' });
+      // Déclencheur de la base (évolution 075) imité si db.declencheurCourses (l'heure à poser) : toute écriture d'une course pose plan_maj.
+      if (db.declencheurCourses && u.pathname.endsWith('/courses')) {
+        const x = (db.preferences = db.preferences || []).find(y => y.utilisateur === db.profils[0].id);
+        if (x) x.plan_maj = db.declencheurCourses; else db.preferences.push({ utilisateur: db.profils[0].id, plan_maj: db.declencheurCourses });
+      }
       // Calendrier : séances et phases modifiées s'écrivent vraiment dans la base simulée ; la durée de prépa d'une course aussi.
       const tab = u.pathname.split('/').pop();
       const filtresEq = [...u.searchParams].filter(([k, v]) => /^eq\./.test(v) && k !== 'select');

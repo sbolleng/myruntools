@@ -48,7 +48,8 @@ function fauter(r, cx, faute) {
   if (faute === 'course' && jc) s.push({ date: jc.date, type: 'run', libelle: 'Endurance : course préparatoire (course recopiée)', duree_min: 150, distance_km: jc.course[0].distance_km || 20, denivele_m: 0, intensite: 'facile' });
   else if (faute === 'passe' && jour(cx.aujourd_hui, -1) >= cx.bloc.debut) s.push(Object.assign({}, endu, { date: jour(cx.aujourd_hui, -1) }));
   else if (faute === 'annee') s.forEach(x => { if (x.libelle === 'Sortie longue') x.date = '2012' + x.date.slice(4); });
-  else if (faute === 'volume') s.filter(x => x.libelle === 'Endurance').forEach(x => { x.distance_km = km(x.distance_km * 1.5); x.duree_min = Math.round(x.distance_km * 6.5); });
+  else if (faute === 'volume' || faute === 'volume-bas') s.filter(x => x.libelle === 'Endurance').forEach(x => { x.distance_km = km(x.distance_km * (faute === 'volume' ? 1.5 : 0.6)); x.duree_min = Math.round(x.distance_km * 6.5); });
+  else if (faute === 'longue' || faute === 'longue-bas') s.filter(x => x.libelle === 'Sortie longue').forEach(x => { x.distance_km = km(x.distance_km * (faute === 'longue' ? 1.4 : 0.6)); x.duree_min = Math.round(x.distance_km * 6.5); x.denivele_m = 0; });
   else s.push(Object.assign({}, endu)); // 'doublon', et le repli des autres : deux séances le même jour
   return r;
 }
@@ -114,15 +115,33 @@ module.exports = {
     pb.push(egal([], v.erreurs, 'IA sage : erreurs JavaScript'));
     await v.ctx.close();
 
-    // Chaque faute, à l'essai 1 du premier bloc seulement : corrigée par l'essai 2, ou rattrapée par le site (année).
+    // Sommes écrites dans les semaines comparées d'un bloc (cible de volume, ni course ni jours repères) : volume à 10 % près, sortie longue
+    // de - 15 % à + 5 % (en durée en trail).
+    const sommes = (d, k) => d.appels[k].contexte.semaines.filter(w => w.trajectoire && w.trajectoire.volume_km && !w.jours.some(j => j.course || j.reperes)).map(w => {
+      const runs = d.seances.filter(x => x.type === 'run' && x.date >= w.jours[0].date && x.date <= w.jours[6].date), t = w.trajectoire;
+      const mesure = x => (t.sortie_longue_min ? (Number(x.duree_s) || 0) / 60 : Number(x.distance_km) || 0), cible = t.sortie_longue_min || t.sortie_longue_km;
+      const vol = runs.reduce((a, x) => a + (Number(x.distance_km) || 0), 0), sl = Math.max(0, ...runs.map(mesure));
+      return Math.abs(vol - t.volume_km) <= 0.1 * t.volume_km && (!cible || (sl >= 0.85 * cible - 0.05 && sl <= 1.05 * cible + 0.05));
+    }).every(Boolean);
+    // Chaque faute, à l'essai 1 d'un bloc seulement : corrigée par l'essai 2, ou rattrapée par le site (année, sommes : lot 7).
     for (const [faute, appels, attendu, k] of [
-      ['course', 6, 'jour de course', 0], ['passe', 6, 'jour passé', 0], ['doublon', 6, 'sorties', 0], ['volume', 6, 'à 10 % près', 1], ['annee', 5, null, 0]]) {
+      ['course', 6, 'jour de course', 0], ['passe', 6, 'jour passé', 0], ['doublon', 6, 'sorties', 0], ['annee', 5, null, 0],
+      ['volume', 5, null, 1], ['volume-bas', 5, null, 1], ['longue', 5, null, 1], ['longue-bas', 5, null, 1]]) {
       d = base(k ? [null, faute, null, null, null, null, null] : [faute, null, null, null, null, null, null]);
       v = await visite(d);
       const p1 = d.propositions[k];
       pb.push(egal([appels, attendu ? 'invalide' : 'acceptee', true, []],
-        [d.appels.length, p1.statut, attendu ? (p1.corrections || []).some(x => x.includes(attendu)) : !d.seances.some(s => s.date.startsWith('2012')), invariants(d, '2026-10-20', v.avant, moi)],
-        'faute « ' + faute + ' » à l\'essai 1 (bloc ' + (k + 1) + ') : ' + (attendu ? 'refusée (« ' + attendu + ' »), essai 2 écrit' : 'l\'année ramenée dans le bloc, écrite du premier coup') + ' ; aucune anomalie'));
+        [d.appels.length, p1.statut, attendu ? (p1.corrections || []).some(x => x.includes(attendu)) : faute === 'annee' ? !d.seances.some(s => s.date.startsWith('2012')) : sommes(d, k), invariants(d, '2026-10-20', v.avant, moi)],
+        'faute « ' + faute + ' » à l\'essai 1 (bloc ' + (k + 1) + ') : ' + (attendu ? 'refusée (« ' + attendu + ' »), essai 2 écrit' : faute === 'annee' ? 'l\'année ramenée dans le bloc, écrite du premier coup' : 'sommes ajustées par le site (volume à 10 % près, sortie longue de - 15 % à + 5 %), écrite du premier coup') + ' ; aucune anomalie'));
+      await v.ctx.close();
+    }
+
+    // Même ajustement sur route (Trail des Gorges couru en marathon : sortie longue en km, plafond de durée).
+    for (const faute of ['longue', 'longue-bas']) {
+      d = base([null, faute, null, null, null, null, null], x => { x.courses.forEach(c => { if (c.course === 'Trail des Gorges') Object.assign(c, { format: 'route_marathon', dplus: 0 }); }); });
+      v = await visite(d);
+      pb.push(egal([5, 'acceptee', true, []], [d.appels.length, d.propositions[1].statut, sommes(d, 1), invariants(d, '2026-10-20', v.avant, moi)],
+        'route, faute « ' + faute + ' » à l\'essai 1 (bloc 2) : sommes ajustées par le site (sortie longue en km), écrite du premier coup ; aucune anomalie'));
       await v.ctx.close();
     }
 
@@ -154,6 +173,54 @@ module.exports = {
     pb.push(egal([1, 'echec', true, []], [brute, d.propositions[0].statut, d.seances.some(s => s.date < '2026-11-16'), invariants(d, '2026-10-20', new Set(), moi)],
       'page quittée en route : l\'essai 1 fautif reste « brute » ; à la visite suivante, refusé (« échec »), bloc reproposé et écrit ; aucune anomalie'));
     await v.ctx.close();
+    return pb;
+  },
+
+  // Toute course qui change refait le plan (audit du plan, lot 3 ; Préparation, § 6) : le déclencheur de la base pose plan_maj ; à
+  // l'ouverture, Mon plan retire les séances tombées sur un jour de course, puis refait le plan.
+  async preparationCourses(nav, db0) {
+    const pb = [];
+    const { db } = jeuObjectif(db0);
+    const moi = db.profils[0].id;
+    const PROFIL = { utilisateur: moi, niveau: 'intermediaire', volume_tranche: '20-40', sortie_tranche: '1h30-2h', jours_course: [2, 4, 6], jours_renfo: [4], nb_sorties: 3, nb_renfo: 1, jour_long: 6, allure_type: '10km', temps_10km_s: 2730, maj: '2026-10-01T08:00:00.000Z' };
+    const fin = async (p, d) => { await p.waitForFunction(() => document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b'), null, { timeout: 60000 }); for (let k = 0; k < 10; k++) { const n = d.appels.length; await pause(); if (n === d.appels.length) break; } };
+    const msg = p => p.evaluate(() => ((document.querySelector('.ps-ia-msg') || {}).textContent || '').replace(/[\u00a0\u202f]/g, ' '));
+    const LE21 = Object.assign({}, PARIS, { maintenant: new Date('2026-10-21T10:00:00+02:00') });
+    // Plan écrit le 20 octobre ; le 21, une course s'ajoute (page d'une course, calendrier…) : le déclencheur pose plan_maj.
+    const plan = async (statut, date, fautes) => {
+      const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.seances = []; d.propositions = []; d.profil_entrainement = [Object.assign({}, PROFIL)]; d.fautes = []; d.relais = relais(d, moi);
+      const o = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS); await fin(o.p, d); await o.ctx.close();
+      const modele = d.courses.find(c => c.utilisateur === moi && c.format === 'route_10km') || d.courses.find(c => c.utilisateur === moi);
+      d.courses.push(Object.assign({}, modele, { id: 'ajoutee', course: 'Cross du Parc', parcours: null, date, format: 'route_10km', distance: 10, dplus: 0, statut, etat: 'a_venir', role: 'preparatoire', groupe_options: null }));
+      const x = d.preferences.find(y => y.utilisateur === moi); if (x) x.plan_maj = '2026-10-21T06:00:00.000Z'; else d.preferences.push({ utilisateur: moi, plan_maj: '2026-10-21T06:00:00.000Z' });
+      d.horloge = '2026-10-21T07:00:00.000Z'; d.fautes = fautes || [];
+      return d;
+    };
+    // Une course confirmée le samedi 5 décembre, jour d'une sortie longue écrite ; l'IA échoue (deux essais fautifs) : la séance du jour
+    // de course est retirée quand même, le reste du plan ne bouge pas (tout ou rien).
+    let d = await plan('confirmee', '2026-12-05', ['deux']);
+    const avant = d.seances.filter(s => s.date !== '2026-12-05').map(s => s.id).sort().join(), avait = d.seances.some(s => s.date === '2026-12-05');
+    let o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE21); await fin(o.p, d);
+    pb.push(egal([true, false, true, true], [avait, d.seances.some(s => s.date === '2026-12-05'), d.seances.map(s => s.id).sort().join() === avant, /^Mise à jour pas encore possible/.test(await msg(o.p))],
+      'course confirmée après coup, IA en échec : la séance du jour de course retirée, les autres gardées, « Mise à jour pas encore possible »'));
+    pb.push(egal([], o.erreurs, 'course ajoutée : erreurs JavaScript'));
+    await o.ctx.close();
+    // Même chose, IA sage : la mise à jour refait le plan (5 blocs) ; la course est dans le contexte ; aucune anomalie.
+    d = await plan('confirmee', '2026-12-05');
+    let n0 = d.appels.length;
+    o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE21); await fin(o.p, d);
+    const vue = j => d.appels.slice(n0).some(c => c.contexte.semaines.some(w => w.jours.some(x => x.date === j && x.course)));
+    pb.push(egal([5, true, []], [d.appels.length - n0, vue('2026-12-05'), invariants(d, '2026-10-21', new Set(d.seances.map(s => s.id)), moi)],
+      'course confirmée après coup : mise à jour (5 blocs), course dans le contexte de l\'IA ; aucune anomalie'));
+    await o.ctx.close();
+    // Course en option passée « confirmée » (le déclencheur pose plan_maj) : comme une course ajoutée.
+    d = await plan('option', '2026-12-05');
+    d.courses.find(c => c.id === 'ajoutee').statut = 'confirmee';
+    n0 = d.appels.length;
+    o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE21); await fin(o.p, d);
+    pb.push(egal([5, true, []], [d.appels.length - n0, vue('2026-12-05'), invariants(d, '2026-10-21', new Set(d.seances.map(s => s.id)), moi)],
+      'option confirmée : mise à jour (5 blocs), course dans le contexte de l\'IA ; aucune anomalie'));
+    await o.ctx.close();
     return pb;
   },
 

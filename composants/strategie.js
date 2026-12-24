@@ -197,18 +197,18 @@
   const resumeAJour = c => !!(c.strategie_course && c.strategie_course.source === empreinte(c.strategie) && Array.isArray(c.strategie_course.troncons));
 
   // Pour une course à venir hors lecture seule. actions() : à droite du titre « Stratégie de course » (§ 3.11) ; sans stratégie, dessous et à gauche,
-  // « Proposer une stratégie » (53) et « Écrire moi-même » (92) ; avec une stratégie, « Refaire avec l'IA » (74, mrtBoutonIA), le crayon et « Mode course » (59).
+  // « Proposer une stratégie avec l'IA » (53) et « Écrire moi-même » (92) ; avec une stratégie, « Refaire avec l'IA » (74, mrtBoutonIA), le crayon et « Mode course » (59).
   // Proposer et refaire sont grisés sans distance ou sans format. html(c, texte) : sous le titre, le message ; les pastilles
   // « Nouvelle · Actuelle » (114), la proposition (54), le texte en place (73) et le pied (115, 55), visibles seulement tant qu'une proposition attend.
   const manque = c => !(num(c.distance) > 0) || !c.format;
   const avecTexte = c => !!String(c.strategie || '').trim();
   const off = c => (manque(c) ? ' disabled' : '');
   // Crayon (n° 92), sur la page à venir comme courue : la stratégie s'écrit sur place (saisie-parcours.js, branché par objectif.js).
-  // Sans stratégie, rien à modifier : le bouton secondaire « Écrire moi-même », à côté de « Proposer une stratégie » (design, § 1 : un crayon veut dire « modifier »).
+  // Sans stratégie, rien à modifier : le bouton secondaire « Écrire moi-même », à côté de « Proposer une stratégie avec l'IA » (design, § 1 : un crayon veut dire « modifier »).
   const crayon = c => (avecTexte(c) ? '<button type="button" class="mrt-rond" data-st="modifier" aria-label="Modifier la stratégie" title="Modifier la stratégie">' + window.mrtIcone.crayon + '</button>'
     : '<button type="button" class="mrt-btn" data-st="modifier">Écrire moi-même</button>');
-  const actions = c => (c.etat !== 'a_venir' ? '<div class="st-act">' + crayon(c) + '</div>' : '<div class="st-act">' + (!avecTexte(c) ? '<button type="button" class="mrt-btn" data-st="proposer"' + off(c) + '>Proposer une stratégie</button>' + crayon(c)
-    : window.mrtBoutonIA('Refaire', 'data-st="proposer" title="Refaire la stratégie avec l\'IA"' + off(c)) + crayon(c) +
+  const actions = c => (c.etat !== 'a_venir' ? '<div class="st-act">' + crayon(c) + '</div>' : '<div class="st-act">' + (!avecTexte(c) ? window.mrtBoutonIA('Proposer une stratégie', 'data-st="proposer"' + off(c)) + crayon(c)
+    : window.mrtBoutonIA('Refaire', 'data-st="proposer" title="Refaire la stratégie avec l\'IA"' + off(c), { refaire: true }) + crayon(c) +
       '<button type="button" class="mrt-btn" data-st="mode-course">' + window.mrtIcone.chrono + 'Mode course</button>') + '</div>');
   function html(c, texte) {
     const vue = (cle, lib, on) => '<button type="button" class="mrt-pastille is-vue" data-st-vue="' + cle + '" aria-pressed="' + on + '">' + lib + '</button>', b = avecTexte(c);
@@ -233,7 +233,7 @@
     if (!data || !Array.isArray(data.troncons) || !data.troncons.length) return { message: 'Pas de tronçon trouvé dans ta stratégie : refais-la ou complète-la.' };
     return { resume: { troncons: data.troncons, eau_ml_h: data.eau_ml_h == null ? null : data.eau_ml_h, glucides: data.glucides || '', consigne: data.consigne || '', source: empreinte(c.strategie) } };
   }
-  // « Mode course » (59) : l'écran s'ouvre aussitôt ; sans résumé à jour, il dit « Préparation du mode course… » le temps que l'IA le fasse (rangé avec
+  // « Mode course » (59) : l'écran s'ouvre aussitôt ; sans résumé à jour, il dit « Préparation du mode course avec l'IA… » le temps que l'IA le fasse (rangé avec
   // la course, sans aperçu ni « OK »), puis se dessine. Mise à jour impossible : un ancien résumé s'ouvre quand même (en course, pas toujours de réseau),
   // sinon le message reste dans l'écran. Résumé fait mais pas rangé (réseau) : il sert pour cette fois, il sera refait à la prochaine visite.
   function brancherResume(el, c) {
