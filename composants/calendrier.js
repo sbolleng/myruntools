@@ -458,5 +458,7 @@
     window.addEventListener('hashchange', () => { if (dessiner()) window.scrollTo(0, 0); });
     if (mobile.addEventListener) mobile.addEventListener('change', () => { if (lireHash().v !== 'semaines') dessiner(); });
     dessiner();
+    // Activités Strava rattachées d'office à la seule séance de course prévue du même jour (audit du plan, lot 8).
+    if (ecrit() && window.mrtAssociation) window.mrtAssociation.rattacherDOffice(ctx).then(n => { if (n) ctx.actualiser(); });
   };
 })();
