@@ -1,6 +1,6 @@
 # Modèle de données
 
-Version 0.35 · 24 décembre 2026 · `usage_ia`, journal unique de l'IA avec son coût ; **évolution 076 à coller** · [Retour au sommaire](README.md)
+Version 0.35 · 24 décembre 2026 · `usage_ia`, journal unique de l'IA avec son coût ; évolution 076 collée · [Retour au sommaire](README.md)
 
 Ce document décrit les données que l'application range dans Supabase : les tables, leurs champs, leurs liens, et les règles qui protègent les données de chacun. Il couvre les modules déjà spécifiés (socle, Objectif, Palmarès) et l'équipement ; les autres modules (nutrition, séances Strava…) ajouteront leurs tables quand ils seront spécifiés.
 
