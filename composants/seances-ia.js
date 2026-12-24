@@ -404,10 +404,22 @@
     const lignes = seancesDe(prop.reponse).filter(s => lundis.includes(lundiDe(s.date))).map(s => ({
       date: s.date, type: s.type, libelle: String(s.libelle).trim().slice(0, 100), duree_s: s.duree_min * 60,
       distance_km: Number(s.distance_km) > 0 ? Math.round(Number(s.distance_km) * 10) / 10 : null, denivele_m: Number(s.denivele_m) >= 1 && Number(s.denivele_m) < 10000 ? Math.round(Number(s.denivele_m)) : null, intensite: s.intensite, description: String(s.description || '').trim().slice(0, 800) || null, origine: 'ia', etat: 'acceptee', course: null }));
-    // Remplacer, pas ajouter : les séances de l'IA non faites de ces semaines partent avant l'écriture des nouvelles.
-    const anciennes = aRemplacer(ctx, lundis).map(s => s.id);
+    // Remplacer, pas ajouter : les séances de l'IA non faites de ces semaines partent avant l'écriture des nouvelles. Elles sont relues
+    // dans la base juste avant : une autre page ou un autre appareil a pu en écrire pendant le calcul (audit du plan, P11).
+    const { data: fraiches, error: e0 } = await sb().from('seances').select('id, date, faite, origine').eq('origine', 'ia').gte('date', lundis[0]);
+    if (e0) return e0;
+    const anciennes = aRemplacer(Object.assign({}, ctx, { seances: fraiches || [] }), lundis).map(s => s.id);
     if (lignes.length && anciennes.length) { const { error } = await sb().from('seances').delete().in('id', anciennes); if (error) return error; }
-    if (lignes.length) { const { error } = await sb().from('seances').insert(lignes); if (error) return error; }
+    let miens = [];
+    if (lignes.length) { const { data, error } = await sb().from('seances').insert(lignes).select('id'); if (error) return error; miens = (data || []).map(x => x.id); }
+    // Deux pages en même temps (P11) : chacune a pu écrire ces semaines. Relues après l'écriture, il n'en reste qu'une version : celle
+    // dont le plus petit identifiant est le plus petit ; les deux pages font le même choix.
+    if (miens.length) {
+      const { data: apres } = await sb().from('seances').select('id, date, faite, origine').eq('origine', 'ia').gte('date', lundis[0]);
+      const m = new Set(miens), autres = aRemplacer({ seances: apres || [] }, lundis).map(s => s.id).filter(x => !m.has(x));
+      const premier = l => l.slice().sort()[0];
+      if (autres.length) { const { error } = await sb().from('seances').delete().in('id', premier(autres) < premier(miens) ? miens : autres); if (error) console.warn(error); }
+    }
     const { error } = await statut(prop.id, 'acceptee');
     return error || null;
   }

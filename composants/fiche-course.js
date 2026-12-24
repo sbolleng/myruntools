@@ -466,7 +466,7 @@
     }
     const gpxZone = $('.fc-gpx');
     // Le tracé rangé n'est lu que quand sa place arrive à l'écran (le bloc Parcours est souvent replié).
-    if (gpxZone && c.gpx && window.mrtTrace) {
+    if ($('.fc-trace') && c.gpx && window.mrtTrace) { // la zone Objectif sait importer un tracé, mais n'a pas de carte
       const hote = $('.fc-trace'), vu = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { vu.disconnect(); if (!gpx.texte && !gpx.supprimer) tracer(); } });
       hote.innerHTML = window.mrtPatience('Chargement du tracé…', 'bloc');
       hote.hidden = false;
