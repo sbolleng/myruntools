@@ -1,6 +1,6 @@
 # Modèle de données
 
-Version 0.36 · 24 décembre 2026 · Questions sur l'analyse d'une séance (`seances`) : **évolution 077 à coller**, la 076 (`usage_ia`) est collée · [Retour au sommaire](README.md)
+Version 0.36 · 24 décembre 2026 · Questions sur l'analyse d'une séance (`seances`) : évolutions 076 (`usage_ia`) et 077 collées · [Retour au sommaire](README.md)
 
 Ce document décrit les données que l'application range dans Supabase : les tables, leurs champs, leurs liens, et les règles qui protègent les données de chacun. Il couvre les modules déjà spécifiés (socle, Objectif, Palmarès) et l'équipement ; les autres modules (nutrition, séances Strava…) ajouteront leurs tables quand ils seront spécifiés.
 
