@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.38 · 24 décembre 2026 · [Retour au sommaire](README.md) · Page d'une course : toucher la date ajoute la course à l'agenda (§ 3.4, n° 34).
+Version 1.39 · 24 décembre 2026 · [Retour au sommaire](README.md) · Page d'une course : l'Objectif se modifie aussi quand un tracé est déjà rangé (§ 10, Zones).
 
 ## 1. Rôle
 
@@ -1147,6 +1147,7 @@ Résultats attendus, fiche d'une course (§ 3.8) :
 - Inscription : la saisie prend toute la largeur, les autres cases pâlissent ; inscrit, le numéro de dossard ; « Inscrit » décoché, l'ouverture à sa place ; Option : le groupe et « Tu hésites encore : elle est dans ta saison, en pointillé. » ; ouverture au 1er octobre 2026, enregistrée : « Inscription ouverte », « S'inscrire ↗ » en Alerte, PPS.
 - À propos : « gorges.fr » en site officiel : « Lien attendu : il commence par http:// ou https://. », « Corrige les champs signalés. », rien de rangé.
 - « Ouverture à renseigner » : la page s'ouvre, zone Inscription en saisie, curseur sur l'ouverture. Course Repérée sans date, passée Confirmée : le message renvoie à « Épreuve et date », rien de rangé.
+- Zones d'une course dont le tracé est déjà rangé, à venir puis courue : chacune des quatre s'ouvre, « Annuler » la referme et la page répond de nouveau ; zone Objectif : « Proposer un objectif » ouvre sa fenêtre, « Ajouter à l'objectif » puis « Enregistrer » rangent le temps, affiché « Sub … » dans la case Objectif.
 - Menu « ⋯ » (108) : Ajouter à l'agenda, Tout modifier, Supprimer la course ; Échap ou un toucher ailleurs ferme le menu seul ; Supprimer : la question, puis la page se ferme. Lecture seule : l'agenda seul, aucun crayon.
 - Course courue : crayons Épreuve et date (avec le dossard), Résultat, Montre, À propos ; allure 5:00 enregistrée dans Résultat : la vitesse, 12 km/h, suit.
 - La croix sans saisie : retour à la consultation, sans question ; après une saisie : « Tes modifications ne sont pas enregistrées. », « Continuer la saisie » garde la fiche, « Fermer sans enregistrer » revient sans rien ranger. « Enregistrer » : retour à la consultation, mise à jour.
