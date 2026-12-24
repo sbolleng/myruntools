@@ -173,16 +173,17 @@
     const panneauCols = tab ? '<div class="cs-panneau mrt-cadre" id="cs-colonnes"' + (etat.panneauCols ? '' : ' hidden') + '>' +
       '<button type="button" class="mrt-rond cs-fermer" data-cs="fermer-cols" aria-label="Réduire les colonnes" title="Réduire">' + REDUIRE + '</button>' +
       champ('Colonnes', COLS.filter(c => !c.fixe).map(c => pastille('colonne', c.k, esc(c.lib), etat.cols.includes(c.k))).join('')) + '</div>' : '';
-    // Ligne 1, la même partout : Saison ou Toutes à gauche, « + Course » à droite. Ligne 2, dans Toutes seulement : les outils de la liste.
+    // La même partout : Saison ou Toutes à gauche, « + Course » à droite. Dans Toutes, les outils de la liste suivent les pastilles, groupés ;
+    // au téléphone, ils passent sur une deuxième ligne, le filtre à gauche et l'affichage à droite (courses.css).
     const vue = (cle, lib, on) => '<button type="button" class="mrt-pastille is-vue" data-vue="' + cle + '" aria-pressed="' + on + '">' + lib + '</button>';
     const autre = tab ? 'Afficher en cartes' : 'Afficher en tableau';
     const boutonAjout = edition ? '<button type="button" class="ob-ajout mrt-btn is-principal" data-cs="ajouter" title="Ajouter une course" aria-label="Ajouter une course">' + PLUS + 'Course</button>' : '';
-    const haut = '<div class="cs-barre"><div class="cs-vues" role="group" aria-label="Courses affichées">' + vue('saison', 'Saison', vueSaison) + vue('toutes', 'Toutes', !vueSaison) + '</div>' + boutonAjout + '</div>' +
-      (vueSaison ? '' : '<div class="cs-outils"><button type="button" class="mrt-rond cs-filtre' + (actifs ? ' is-on' : '') + '" data-cs="filtres" aria-expanded="' + !!etat.panneau + '" aria-controls="cs-filtres" aria-label="' + libFiltres + '" title="Filtres">' +
+    const outils = vueSaison ? '' : '<div class="cs-outils"><button type="button" class="mrt-rond cs-filtre' + (actifs ? ' is-on' : '') + '" data-cs="filtres" aria-expanded="' + !!etat.panneau + '" aria-controls="cs-filtres" aria-label="' + libFiltres + '" title="Filtres">' +
         FILTRE + (actifs ? '<span class="cs-badge">' + actifs + '</span>' : '') + '</button>' +
-      (actifs ? '<span class="cs-compte" aria-live="polite">' + liste.length + ' sur ' + tous.length + ' course' + (tous.length > 1 ? 's' : '') + '</span>' : '') +
-      '<span class="cs-droite">' + (tab ? '<button type="button" class="mrt-rond cs-cols-btn" data-cs="colonnes" aria-expanded="' + !!etat.panneauCols + '" aria-controls="cs-colonnes" aria-label="Ajouter ou retirer des colonnes" title="Ajouter ou retirer des colonnes">' + COLONNES_ICO + '</button>' : '') +
-      '<button type="button" class="mrt-rond" data-mode="' + (tab ? 'cartes' : 'tableau') + '" aria-label="' + autre + '" title="' + autre + '">' + (tab ? CARTES_ICO : TABLEAU_ICO) + '</button></span></div>' + panneau + panneauCols);
+      '<span class="cs-affichage"><button type="button" class="mrt-rond" data-mode="' + (tab ? 'cartes' : 'tableau') + '" aria-label="' + autre + '" title="' + autre + '">' + (tab ? CARTES_ICO : TABLEAU_ICO) + '</button>' +
+        (tab ? '<button type="button" class="mrt-rond cs-cols-btn" data-cs="colonnes" aria-expanded="' + !!etat.panneauCols + '" aria-controls="cs-colonnes" aria-label="Ajouter ou retirer des colonnes" title="Ajouter ou retirer des colonnes">' + COLONNES_ICO + '</button>' : '') + '</span>' +
+      (actifs ? '<span class="cs-compte" aria-live="polite">' + liste.length + ' sur ' + tous.length + ' course' + (tous.length > 1 ? 's' : '') + '</span>' : '') + '</div>';
+    const haut = '<div class="cs-barre"><div class="cs-vues" role="group" aria-label="Courses affichées">' + vue('saison', 'Saison', vueSaison) + vue('toutes', 'Toutes', !vueSaison) + '</div>' + outils + boutonAjout + '</div>' + (vueSaison ? '' : panneau + panneauCols);
 
     const redessiner = () => window.renderCourses(el, courses, edition, etat);
 
