@@ -307,7 +307,7 @@ module.exports = {
     pb.push(egal(['Analyse impossible pour l\'instant.', 'Analyse précédente.'], [(await o.p.textContent('.st-analyse .st-msg')).trim(), (await o.p.textContent('.st-texte')).trim()], 'panne de l\'IA : l\'analyse précédente reste'));
     await o.ctx.close();
 
-    // « Lire la suite » et « Mettre à jour » (60, 61) : 2 séances depuis (une courue après, une reçue de Strava après) ; plafond du jour ; puis la nouvelle analyse.
+    // « Lire la suite » et « Mettre à jour » (60, 61) : 2 séances depuis (une courue après, une reçue de Strava après) ; IA du mois épuisée ; puis la nouvelle analyse.
     db = jeu(d => { d.analyses_stats = [{ id: 'a1', utilisateur: U, cree: '2026-10-16T07:00:00Z', motif: 'premiere', texte: 'L\'essentiel.\n\nLe volume.\n\nLes pistes.' }];
       ['2026-10-08', '2026-10-09'].forEach((date, i) => { d.seances.push({ id: 's-r' + i, utilisateur: U, date, type: 'run', libelle: 'Endurance', faite: true, distance_km: 8, duree_s: 2700, distance_reelle_km: 8, duree_reelle_s: 2700, origine: 'import' });
         d.activites.push({ id: 'a-r' + i, utilisateur: U, strava_id: 'r' + i, seance: 's-r' + i, date, pratique: 'course', provenance: 'connexion', importe_le: i ? '2026-10-17T07:00:00Z' : '2026-10-09T07:00:00Z' }); });
@@ -322,7 +322,7 @@ module.exports = {
     pb.push(egal([true, true], await o.p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), t = r('.st-analyse .st-texte'), a = r('[data-suite]'), b = r('[data-maj]');
       return [Math.abs(a.left - t.left) <= 1, b.top >= a.bottom ? Math.abs(b.left - t.left) <= 1 : b.left - a.right <= 20]; }), '« Lire la suite » et « Mettre à jour » groupés à gauche'));
     await o.p.click('[data-maj]'); await o.p.waitForSelector('.st-analyse .st-msg');
-    pb.push(egal(['Trois mises à jour par jour au plus : reviens demain.', true], [(await o.p.textContent('.st-analyse .st-msg')).trim(), (await o.p.textContent('.st-texte')).startsWith('L\'essentiel.')], '« Mettre à jour », plafond du jour : dit, l\'analyse reste'));
+    pb.push(egal(['Ton IA du mois est épuisée, elle revient le 1er nov.', true], [(await o.p.textContent('.st-analyse .st-msg')).replace(/[\u00a0\u202f]/g, ' ').trim(), (await o.p.textContent('.st-texte')).startsWith('L\'essentiel.')], '« Mettre à jour », IA du mois épuisée : dit, l\'analyse reste'));
     await o.p.click('[data-maj]'); await o.p.waitForFunction(() => /Du neuf/.test((document.querySelector('.st-texte') || {}).textContent || ''));
     pb.push(egal(['Du neuf.', false, 'Lire la suite', 'false', null, 'Analyseau 20 oct. 2026'], (await etatAnalyse()).concat(await o.p.textContent('.st-analyse .st-titre')), '« Mettre à jour » : nouvelle analyse, repliée, plus rien à mettre à jour'));
     pb.push(egal(['actualiser', 'actualiser'], db.appels.map(c => c.motif), '« Mettre à jour » : le motif envoyé à la fonction'));

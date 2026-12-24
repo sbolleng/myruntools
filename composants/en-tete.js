@@ -159,7 +159,8 @@
   const REPERE_IA = 'l\'<span class="mrt-ia-mot">IA</span>';
   // Bouton qui la lance : « Proposer une stratégie avec l'IA » ; attr : ses attributs. Un secondaire ; opts.principal : l'action qui conclut l'écran ;
   // opts.refaire : les deux flèches, pour un contenu qui existe déjà.
-  window.mrtBoutonIA = (verbe, attr, opts) => '<button type="button" class="mrt-btn' + (opts && opts.principal ? ' is-principal' : '') + ' mrt-ia" ' + attr + '>' + (opts && opts.refaire ? window.mrtIcone.refaire : '') +
+  // Rappel de l'utilisation sous le bouton (utilisation-ia.js) : posé juste après, une fois le bouton dans la page.
+  window.mrtBoutonIA = (verbe, attr, opts) => (window.mrtUtilisationIA && window.mrtUtilisationIA.surBouton(), '') + '<button type="button" class="mrt-btn' + (opts && opts.principal ? ' is-principal' : '') + ' mrt-ia" ' + attr + '>' + (opts && opts.refaire ? window.mrtIcone.refaire : '') +
     '<span>' + verbe + ' avec ' + REPERE_IA + '</span></button>';
   // Page vide (design, § 1) : une phrase et le bouton qui la remplit, dans un cadre ; ni titre ni barre d'outils au-dessus.
   window.mrtVide = (phrase, bouton) => '<div class="mrt-cadre mrt-vide"><p>' + phrase + '</p>' + (bouton || '') + '</div>';

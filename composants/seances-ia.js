@@ -2,14 +2,12 @@
 //
 // docs/module-preparation-specification.md, § 6. Prépare le contexte d'un bloc de 4 semaines (sans nom de course ni nom de
 // personne), appelle la fonction Supabase « proposer-seances », vérifie la proposition par les garde-fous (des règles, jamais
-// l'IA) et la refait une fois si besoin ; deux échecs de suite ne comptent pas dans le plafond. L'affichage est dans plan-saison.js.
-//   mrtSeancesIA.contexte(ctx, lundi), .gardeFous(reponse, ctx, lundi), .proposer(ctx, lundi), .restantes(ctx), .enAttente(ctx, lundi)
+// l'IA) et la refait une fois si besoin (cette reprise ne compte pas dans la jauge de l'IA). L'affichage est dans plan-saison.js.
+//   mrtSeancesIA.contexte(ctx, lundi), .gardeFous(reponse, ctx, lundi), .proposer(ctx, lundi), .enAttente(ctx, lundi)
 (function () {
   const P = window.mrtPreparation;
   const { iso, parse, addDays, lundiDe, longue, TYPES, NOM_PHASE } = P;
   const BLOC = 4;
-  // Plafond mensuel des propositions : réglage du site (donnees/supabase.js, plafondIA) ; 0 : sans limite.
-  const PLAFOND = () => Number((window.MRT_SUPABASE || {}).plafondIA) || 0;
   const NOMS_JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const ROLES = { objectif: 'Objectif', preparatoire: 'Préparatoire', plaisir: 'Plaisir' };
   const numJour = j => ((parse(j).getDay() + 6) % 7) + 1; // 1 lundi … 7 dimanche
@@ -25,7 +23,6 @@
     terrain: { plat: 'pas de dénivelé', cotes: 'petites côtes (moins de 50 m de D+)', vallonne: 'vallonné (50 à 500 m de D+)', montagne: 'montagne (plus de 500 m de D+)' }
   };
   const sb = () => window.mrtSupabase;
-  const ceMois = () => iso(new Date()).slice(0, 7);
 
   // Courses confirmées à venir du bloc, et repères de chaque jour.
   // Courses d'un jour pour les règles de jour : les confirmées seulement (une option n'applique aucune règle, § 2).
@@ -127,11 +124,14 @@
   // Semaine du bloc qui porte le test (repère « Je ne sais pas ») : la première semaine de charge sans récupération, course, ni
   // jour repère, dès la semaine en cours ; aucun test déjà prévu ; proposé deux fois au plus (le premier, puis une fois encore).
   // Semaine entamée (§ 6) : la semaine en cours, un jour au moins déjà passé.
+  // Séance de l'IA que l'IA peut remplacer : pas faite, et pas déplacée par le coureur (une séance déplacée est son choix : elle reste
+  // telle quelle, l'IA bâtit autour ; audit du plan, lot 2). Une séance seulement commentée est refaite, le commentaire sert de consigne.
+  const remplacable = s => s.origine === 'ia' && !s.faite && !s.date_prevue;
   const entameeDe = l => { const a = iso(new Date()); return l < a && lundiDe(a) === l; };
   function semaineDuTest(ctx, lundi, ps) {
     const pr = ctx.profil || {}, auj = iso(new Date()), fin = addDays(lundi, 7 * BLOC - 1);
     if (pr.allure_type !== 'inconnu' || pr.blessure) return null;
-    const remplacee = s => s.origine === 'ia' && !s.faite && s.date >= lundi && s.date <= fin;
+    const remplacee = s => remplacable(s) && s.date >= lundi && s.date <= fin;
     const tests = (ctx.seances || []).filter(estTest);
     if (tests.some(s => s.faite) || tests.some(s => s.date >= auj && !remplacee(s)) || tests.filter(s => s.date < auj).length >= 2) return null;
     for (let i = 0; i < BLOC; i++) {
@@ -158,7 +158,10 @@
         const j = addDays(l, k), rep = P.reperesDuJour(ps, j).map(r => r.type === 'allege' ? 'allégé (avant une course Préparatoire)' : r.type === 'repos' ? 'repos (veille d\'une course Plaisir)' : 'récupération (séances faciles seulement)');
         const cs = coursesDuJour(ctx, j).map(c => ({ role: ROLES[P.roleDe(c)] || c.role, format: c.formatLibelle || c.format, distance_km: c.distance != null ? Number(c.distance) : null, dplus_m: c.dplus != null ? Number(c.dplus) : null }));
         // Un jour passé (§ 6) : aucune séance, rien à rattraper.
-        jours.push(Object.assign({ date: j, jour: NOMS_JOURS[parse(j).getDay()], possible: j < auj || l === garder ? [] : possibles(pr, j) }, j < auj ? { passe: 'jour passé : aucune séance' } : l === garder ? { garde: 'semaine en cours gardée : aucune séance' } : {}, rep.length ? { reperes: rep } : {}, cs.length ? { course: cs } : {}));
+        // Séances qui restent ce jour-là (saisies ou déplacées par le coureur ; lot 2) : l'IA les compte et bâtit autour.
+        const gardees = j >= auj && l !== garder ? ctx.seances.filter(s => s.date === j && !remplacable(s) && !s.faite).map(s => Object.assign({ type: s.type, libelle: s.libelle, duree_min: enMin(s.duree_s), distance_km: s.distance_km == null ? null : Number(s.distance_km), intensite: s.intensite || null },
+          { garde: (s.origine === 'ia' ? 'déplacée ici par le coureur' : 'saisie par le coureur') + ' : elle reste telle quelle ; compte-la dans la semaine (volume, nombre de séances), ne propose pas d\'autre séance du même type ce jour-là' })) : [];
+        jours.push(Object.assign({ date: j, jour: NOMS_JOURS[parse(j).getDay()], possible: j < auj || l === garder ? [] : possibles(pr, j) }, j < auj ? { passe: 'jour passé : aucune séance' } : l === garder ? { garde: 'semaine en cours gardée : aucune séance' } : {}, rep.length ? { reperes: rep } : {}, cs.length ? { course: cs } : {}, gardees.length ? { seances_gardees: gardees } : {}));
       }
       // Trajectoire de la semaine (§ 4.1) : les chiffres à suivre, vérifiés par les garde-fous.
       const sxw = x && (x.saison || x.maintien), t = sxw ? P.trajectoire(ctx, sxw) : null, w = t && t.semaines.get(l);
@@ -260,7 +263,7 @@
   function ajuster(reponse, ctx, lundi, opts) {
     const garder = (opts && opts.garder) || null, pr = ctx.profil || {}, ps = P.planSaison(ctx), fin = addDays(lundi, 7 * BLOC - 1), faits = [];
     const runs = seancesDe(reponse).filter(x => x.type === 'run' && /^\d{4}-\d\d-\d\d$/.test(String(x.date || '')) && x.date >= lundi && x.date <= fin);
-    const remplacees = new Set(ctx.seances.filter(x => x.origine === 'ia' && !x.faite && x.date >= lundi && x.date <= fin && lundiDe(x.date) !== garder).map(x => x.id));
+    const remplacees = new Set(ctx.seances.filter(x => remplacable(x) && x.date >= lundi && x.date <= fin && lundiDe(x.date) !== garder).map(x => x.id));
     const restent = ctx.seances.filter(x => !remplacees.has(x.id));
     const D = P.dureesDe(pr), dS = Number(pr.duree_max_semaine_min) || Infinity, dL = Number(pr.duree_max_longue_min) || Infinity;
     const un = v => Math.round(v * 10) / 10;
@@ -343,6 +346,8 @@
       if (!/^\d{4}-\d\d-\d\d$/.test(j) || j < lundi || j > fin) return err.push(quand + ' : date hors du bloc (' + lundi + ' au ' + fin + ')');
       if (j < iso(new Date())) return err.push(quand + ' : jour passé, aucune séance');
       if (garder && lundiDe(j) === garder) return err.push(quand + ' : semaine en cours gardée, aucune séance');
+      const prise = ctx.seances.find(x => x.date === j && x.type === s.type && !x.faite && !remplacable(x));
+      if (prise) err.push(quand + ' : jour déjà pris par une séance gardée (« ' + prise.libelle + ' »), aucune autre séance du même type');
       if (!TYPES[s.type]) err.push(quand + ' : type inconnu');
       if (!String(s.libelle || '').trim() || String(s.libelle).length > 100) err.push(quand + ' : libellé vide ou de plus de 100 caractères');
       const nomOk = P.lireLibelle(s.libelle), dispo = P.nomsDuType(s.type).map(x => x.nom);
@@ -381,7 +386,7 @@
     // Trajectoire (§ 4.1) : volume, sortie longue et son D+, hausse d'une séance, qualité, affûtage sur sa référence fixe.
     // Les semaines avec une course, des jours repères (récupération, allégés, repos) ou une blessure en cours ne sont pas comparées.
     // Séances qui vont être remplacées : celles de l'IA, non faites, dans les semaines du bloc seulement.
-    const remplacees = new Set(ctx.seances.filter(x => x.origine === 'ia' && !x.faite && x.date >= lundi && x.date <= fin && lundiDe(x.date) !== garder).map(x => x.id));
+    const remplacees = new Set(ctx.seances.filter(x => remplacable(x) && x.date >= lundi && x.date <= fin && lundiDe(x.date) !== garder).map(x => x.id));
     const restent = ctx.seances.filter(x => !remplacees.has(x.id));
     const km = x => (x.type === 'run' ? Number(P.reel(x).distance_km) || 0 : 0);
     const intense = x => x.type === 'run' && ['moderee', 'intense'].includes(P.reel(x).intensite || x.intensite);
@@ -451,8 +456,6 @@
     return err;
   }
 
-  // Propositions du mois (essai 1, sauf les échecs) ; il en reste PLAFOND moins celles-là.
-  const restantes = ctx => (!PLAFOND() ? Infinity : Math.max(0, PLAFOND() - (ctx.propositions || []).filter(x => x.essai === 1 && x.statut !== 'echec' && x.motif !== 'readaptation' && String(x.cree).slice(0, 7) === ceMois()).length));
   // Proposition en attente de validation pour ce bloc : la dernière « brute ».
   const enAttente = (ctx, lundi) => (ctx.propositions || []).filter(x => x.bloc === lundi && x.statut === 'brute').sort((a, b) => (a.cree < b.cree ? 1 : -1))[0] || null;
   const statut = (id, s) => sb().from('propositions').update({ statut: s }).eq('id', id);
@@ -461,28 +464,30 @@
 
   // Propositions rangées par cette page (autreCalcul ne les compte pas).
   const MIENNES = new Set();
-  // Appel de la fonction ; rend { data } ou { erreur : message pour l'utilisateur }.
+  // Appel de la fonction ; rend { data } ou { erreur : message pour l'utilisateur } (epuise : le jour où l'IA revient, quand celle du mois est épuisée).
   async function appel(corps) {
     const { data, error } = await sb().functions.invoke('proposer-seances', { body: corps });
     if (!error) { if (data && data.id) MIENNES.add(data.id); return { data }; }
-    let code = null, prochaine = null;
-    try { const j = await error.context.json(); code = j.code; prochaine = j.prochaine; } catch (e) { /* réponse sans corps lisible */ }
+    let code = null, prochaine = null, corpsErreur = null;
+    try { const j = corpsErreur = await error.context.json(); code = j.code; prochaine = j.prochaine; } catch (e) { /* réponse sans corps lisible */ }
     if (code === 'reserve') return { erreur: 'Réservé aux comptes pilotes pour l\'instant.' };
-    if (code === 'plafond') return { erreur: 'Plus de proposition ce mois-ci : la prochaine le ' + (prochaine ? longue(prochaine) : '1er du mois prochain') + '.' };
+    if (code === 'questions') return { erreur: code, questions: corpsErreur.questions || [] }; // les trois questions d'une séance sont posées
+    if (code === 'plafond') return { erreur: window.mrtUtilisationIA.epuisee(prochaine), epuise: window.mrtUtilisationIA.retour(prochaine) };
     console.warn(error);
     return { erreur: 'Proposition impossible pour l\'instant, réessaie plus tard.' };
   }
 
-  // Une proposition : essai 1, garde-fous, essai 2 avec les corrections si besoin ; deux échecs : rien n'est décompté.
+  // Une proposition : essai 1, garde-fous, essai 2 avec les corrections si besoin. opts.suite : bloc suivant d'un plan commencé, qui se termine même si
+  // l'IA du mois s'épuise en route.
   async function proposer(ctx, lundi, motif, opts) {
-    const cx = contexte(ctx, lundi, opts), m = motif || 'proposer';
-    const r1 = await appel({ bloc: lundi, essai: 1, motif: m, contexte: cx });
-    if (r1.erreur) return { message: r1.erreur };
+    const cx = contexte(ctx, lundi, opts), m = motif || 'proposer', suite = opts && opts.suite ? { suite: true } : {};
+    const r1 = await appel(Object.assign({ bloc: lundi, essai: 1, motif: m, contexte: cx }, suite));
+    if (r1.erreur) return { message: r1.erreur, epuise: r1.epuise };
     normaliser(r1.data.reponse, lundi); ajuster(r1.data.reponse, ctx, lundi, opts);
     const e1 = gardeFous(r1.data.reponse, ctx, lundi, opts);
     if (!e1.length) return { id: r1.data.id, reponse: r1.data.reponse };
-    const r2 = await appel({ bloc: lundi, essai: 2, motif: m, contexte: cx, corrections: e1 });
-    if (r2.erreur) { await statut(r1.data.id, 'echec'); await noter(r1.data.id, e1); return { message: r2.erreur }; }
+    const r2 = await appel(Object.assign({ bloc: lundi, essai: 2, motif: m, contexte: cx, corrections: e1 }, suite));
+    if (r2.erreur) { await statut(r1.data.id, 'echec'); await noter(r1.data.id, e1); return { message: r2.erreur, epuise: r2.epuise }; }
     normaliser(r2.data.reponse, lundi); ajuster(r2.data.reponse, ctx, lundi, opts);
     const e2 = gardeFous(r2.data.reponse, ctx, lundi, opts);
     await noter(r1.data.id, e1);
@@ -502,7 +507,7 @@
     return false;
   }
   // Séances de l'IA déjà acceptées, pas encore faites, dans ces semaines : une nouvelle acceptation les remplace (jamais celles saisies à la main, ni les faites).
-  const aRemplacer = (ctx, lundis) => ctx.seances.filter(s => s.origine === 'ia' && !s.faite && lundis.includes(lundiDe(s.date)));
+  const aRemplacer = (ctx, lundis) => ctx.seances.filter(s => remplacable(s) && lundis.includes(lundiDe(s.date)));
   // Séances retenues : écrites avec leur origine (IA) ; la proposition passe en « acceptée ».
   // Lignes à écrire pour une proposition, dans ces semaines ; la semaine en cours sans aucune séance proposée (gardée par une mise à
   // jour, § 6) en est retirée et garde ses séances. Rend { lignes, lundis }.
@@ -549,7 +554,7 @@
   // plan, lot 3) : jour de course, lendemain de course (sauf un Décrassage), jour de repos avant une course. Mon plan les retire.
   function horsJour(ctx) {
     const ps = P.planSaison(ctx), auj = iso(new Date());
-    return ctx.seances.filter(s => s.origine === 'ia' && !s.faite && s.date >= auj && (coursesDuJour(ctx, s.date).length
+    return ctx.seances.filter(s => remplacable(s) && s.date >= auj && (coursesDuJour(ctx, s.date).length
       || (coursesDuJour(ctx, addDays(s.date, -1)).length && !(s.type === 'run' && P.lireLibelle(s.libelle).nom === 'Décrassage'))
       || P.reperesDuJour(ps, s.date).some(r => r.type === 'repos')));
   }
@@ -570,7 +575,7 @@
   }
 
   // Réadaptation (lot 6b) : un commentaire enregistré sur une séance relance aussitôt une proposition pour le bloc qui commence
-  // cette semaine, sans compter dans le plafond, et ses séances s'écrivent ; la proposition en attente de ce bloc, s'il y en a une, est abandonnée.
+  // cette semaine, et ses séances s'écrivent ; la proposition en attente de ce bloc, s'il y en a une, est abandonnée.
   // ctx : { courses, seances, semaines, profil? } ; rend { message } (à montrer), { reserve } (compte non pilote : rien à dire) ou {}.
   async function readapter(ctx) {
     const c = Object.assign({}, ctx, { seances: ctx.seances || [], semaines: ctx.semaines || [], courses: ctx.courses || [] });
@@ -613,25 +618,45 @@
       historique
     };
   }
-  // Rend { analyse, adapter } (le texte est rangé sur la séance), { reserve } (compte non pilote : rien à dire) ou { message }.
+  // Le plan de la page, avec le profil d'entraînement lu s'il manque.
+  async function complet(ctx) {
+    const c = Object.assign({ courses: [], seances: [], semaines: [] }, ctx);
+    if (c.profil === undefined) { const { data } = await sb().from('profil_entrainement').select('*'); c.profil = (data && data[0]) || null; }
+    return c;
+  }
+  // Rend { analyse, adapter, questions } (le texte et les questions suggérées sont rangés sur la séance), { reserve } (compte non pilote : rien à dire) ou { message }.
   async function analyser(ctx, s) {
     // Autre sport reçu de Strava (vélo, renforcement…) : il ne part pas à l'IA (Connexion Strava, § 7) ; rien à dire, comme un compte non pilote.
     if (window.mrtPourIA && window.mrtPourIA.horsIA && window.mrtPourIA.horsIA(s)) return { reserve: true };
-    const c = Object.assign({ courses: [], seances: [], semaines: [] }, ctx);
-    if (c.profil === undefined) { const { data } = await sb().from('profil_entrainement').select('*'); c.profil = (data && data[0]) || null; }
+    const c = await complet(ctx);
     const r = await appel({ mode: 'analyse', contexte: contexteAnalyse(c, s, c.profil) });
     if (r.erreur === 'Réservé aux comptes pilotes pour l\'instant.') return { reserve: true };
+    if (r.epuise) return { message: r.erreur };
     if (r.erreur) { console.warn('analyse : ' + r.erreur); return { message: 'Analyse impossible pour l\'instant, réessaie plus tard.' }; }
     const texte = String((r.data && r.data.analyse) || '').trim();
     if (!texte) { console.warn('analyse : réponse sans texte', r.data); return { message: 'Analyse impossible pour l\'instant, réessaie plus tard.' }; }
     const { error } = await sb().from('seances').update({ analyse_ia: texte }).eq('id', s.id);
     if (error) console.warn('analyse non rangée (évolution 041 passée ?)', error);
-    return { analyse: texte, adapter: r.data.adapter === true };
+    // Les questions suggérées s'écrivent à part : sans leur colonne (évolution 077), l'analyse se range quand même.
+    const questions = (Array.isArray(r.data.questions) ? r.data.questions : []).map(String).slice(0, 3);
+    if (s.questions_ia !== undefined) { const x = await sb().from('seances').update({ questions_suggerees: questions }).eq('id', s.id); if (x.error) console.warn(x.error); }
+    return { analyse: texte, adapter: r.data.adapter === true, questions };
+  }
+  // ----- Question sur l'analyse d'une séance (mode « question » ; spécification Préparation, § 5.5, 63 à 69) -----
+  // La fonction lit l'analyse et les échanges dans la base et y range la réponse. Rend { questions, adapter } ou { message }.
+  async function demander(ctx, s, question) {
+    const c = await complet(ctx);
+    const r = await appel({ mode: 'question', seance: s.id, question, contexte: contexteAnalyse(c, s, c.profil) });
+    if (!r.erreur && Array.isArray((r.data || {}).questions)) return { questions: r.data.questions, adapter: r.data.adapter === true };
+    // Les trois sont déjà posées (depuis une autre page) : elles s'affichent, sans message.
+    if (r.questions) return { questions: r.questions, adapter: false };
+    if (r.epuise || /^Réservé/.test(r.erreur || '')) return { message: r.erreur };
+    return { message: 'Réponse impossible pour l\'instant, réessaie plus tard.' };
   }
   // Historique (élément 10) : une ligne par proposition (la reprise d'une proposition refusée par les garde-fous n'en fait qu'une).
   const MOTIFS = { proposer: 'Proposer', refaire: 'Refaire', readaptation: 'Réadaptation' };
   const STATUTS = { brute: 'En attente', acceptee: 'Acceptée', abandonnee: 'Abandonnée', echec: 'Impossible à vérifier' };
   const historique = ctx => (ctx.propositions || []).filter(x => x.statut !== 'invalide' && !(x.statut === 'echec' && x.essai === 2)).sort((a, b) => (a.cree < b.cree ? 1 : -1));
 
-  window.mrtSeancesIA = { verifier, ajuster, horsJour, apercu, autreCalcul, qualiteMax, semaineDuTest, estTest, TEST, semaineType, doses, plafondTravail, construction, normaliser, analyser, readapter, historique, MOTIFS, STATUTS, PLAFOND, seancesDe, recommandationDe, contexte, gardeFous, restantes, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
+  window.mrtSeancesIA = { verifier, ajuster, horsJour, apercu, autreCalcul, qualiteMax, semaineDuTest, estTest, TEST, semaineType, doses, plafondTravail, construction, normaliser, analyser, demander, readapter, historique, MOTIFS, STATUTS, seancesDe, recommandationDe, contexte, gardeFous, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
 })();

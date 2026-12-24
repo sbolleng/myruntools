@@ -269,7 +269,7 @@
     // Aujourd'hui sur toute la largeur, puis les blocs choisis en une rangée de cartes de même hauteur (une colonne sur téléphone).
     const cartes = complet ? blocs.map(b => BLOCS[b.id](courses, prefs, nutrition)).concat(lecture ? '' : carteLicence(nutrition.entrainement)).filter(Boolean) : [];
     const rangee = cartes.length ? '<div class="ac-rangee" style="--n:' + Math.min(cartes.length, 3) + '">' + cartes.join('') + '</div>' : '';
-    el.innerHTML = '<div class="ac-grille">' + pas + dec + (complet ? barre + aujourdhui(courses, nutrition) + rangee +
+    el.innerHTML = '<div class="ac-grille">' + pas + dec + (complet ? barre + aujourdhui(courses, nutrition) + rangee + (lecture ? '' : '<div class="ac-ia-place" hidden></div>') +
       liens(prefs, !lecture && !dec) : '') + '</div>';
     document.body.classList.toggle('ac-avec-barre', !!barre);
     el.querySelectorAll('[data-menu]').forEach(c => c.addEventListener('change', () => { c.disabled = true; nutrition.basculerModule(c.dataset.menu, c.checked); }));
@@ -344,6 +344,9 @@
       if (window.mrtLogistique && !(nutrition && nutrition.lectureSeule)) window.mrtLogistique.approche(approche, courses.find(c => c.id === approche.dataset.course));
       else approche.remove();
     }
+    // Utilisation de l'IA (52) : sous les cartes, une fois la jauge lue ; rien sans budget réglé.
+    const ia = el.querySelector('.ac-ia-place');
+    if (ia && window.mrtUtilisationIA) window.mrtUtilisationIA.carte(ia);
     const nu = el.querySelector('.nu-accueil');
     if (nu && nutrition && window.renderNutritionAccueil) window.renderNutritionAccueil(nu, Object.assign({ courses }, nutrition));
   };

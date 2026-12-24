@@ -255,6 +255,23 @@ module.exports = {
           egal([], o.erreurs, 'filigrane (' + l + ' px), erreurs JavaScript'));
         await o.ctx.close();
       }
+      // Dans un groupe d'options (§ 3.6) : le tracé d'une option dans son bloc à elle, sous sa date, sans toucher l'autre option ; le toucher ouvre toujours sa page.
+      const optTrace = JSON.parse(JSON.stringify(db));
+      optTrace.courses.find(c => c.id === id(4)).gpx = moi + '/' + id(4) + '.gpx';
+      optTrace.fichiers = { [chemin(id(4))]: GPX };
+      for (const l of [1200, 390]) {
+        o = await ouvrir(nav, 'objectif.html', l, optTrace, {}, PARIS);
+        await o.p.waitForSelector('.ob-cand .ob-mini svg', { timeout: 8000 });
+        await o.p.evaluate(() => document.querySelector('.ob-cand .ob-mini').scrollIntoView({ block: 'center', behavior: 'instant' }));
+        pb.push(egal({ traces: 1, nom: 'Trail des Cimes', visible: true, pale: true, lien: true, dansBloc: true, sousDate: true, sansDebord: true }, await o.p.evaluate(() => {
+          const m = document.querySelector('.ob-mini'), b = m.closest('.ob-cand'), r = m.getBoundingClientRect(), br = b.getBoundingClientRect(), st = getComputedStyle(m);
+          return { traces: document.querySelectorAll('.ob-mini').length, nom: b.querySelector('.ob-nom').textContent.trim(), visible: r.width > 0 && r.height > 40, pale: Number(st.opacity) <= 0.2,
+            lien: !!document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2).closest('.ob-nom a'), dansBloc: r.bottom <= br.bottom && r.right <= br.right && r.left >= br.left,
+            sousDate: r.top >= b.querySelector('.ob-date').getBoundingClientRect().bottom, sansDebord: document.documentElement.scrollWidth <= innerWidth };
+        }), 'filigrane d\'une option (' + l + ' px) : dans son bloc, sous sa date, derrière le texte'),
+          egal([], o.erreurs, 'filigrane d\'une option (' + l + ' px), erreurs JavaScript'));
+        await o.ctx.close();
+      }
       // Import depuis la page : Corrida de Noël, sans tracé.
       const imp = JSON.parse(JSON.stringify(db));
       imp.persister = true; imp.ecritures = [];

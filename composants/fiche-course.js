@@ -186,7 +186,7 @@
   const milliers = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
   // Remplir depuis la page de la course (Objectif, § 3.9) : encart F47 à F56, en ajout seulement.
   const RP_X = '<button type="button" class="mrt-rond is-petit is-fermer fc-rp-x" data-fc="rp-fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button>';
-  const REMPLIR = '<section class="fc-remplir">' +
+  const remplir = () => '<section class="fc-remplir">' +
     '<div class="fc-rp-ferme"><p class="fc-rp-phrase">Tu as la page de la course (Finishers, site officiel…) ?</p>' +
       '<p class="fc-rp-lien"><a class="mrt-lien fc-finishers" href="https://www.finishers.com/" target="_blank" rel="noopener"><img src="composants/images/finishers.png" alt="" width="18" height="18">Chercher sur Finishers ' + window.mrtCartes.FLECHE + '</a></p>' +
       '<button type="button" class="mrt-btn" data-fc="rp-ouvrir">Remplir depuis la page de la course</button></div>' +
@@ -199,7 +199,7 @@
   const RP_MAX = 30000;
   const RP_MSG = {
     attente: 'Lecture du texte avec l\'IA…', rien: 'Aucune information à ajouter n\'a été trouvée dans ce texte.',
-    reserve: 'Réservé aux comptes pilotes pour l\'instant.', plafond: 'Plus de lecture de page ce mois-ci : remplis la fiche à la main, ou réessaie le 1er du mois prochain.',
+    reserve: 'Réservé aux comptes pilotes pour l\'instant.',
     panne: 'La lecture n\'a pas abouti. Réessaie dans un moment, ou remplis la fiche à la main.',
     fait: n => n + (n > 1 ? ' champs remplis' : ' champ rempli') + ' : vérifie-les avant d\'enregistrer.'
   };
@@ -360,7 +360,7 @@
         '<div class="pc-barre fc-barre"><span></span><button type="button" class="mrt-rond is-fermer" data-fc="annuler" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>' +
         // Le mode, en libellé, comme le rôle et l'étape en consultation.
         '<p class="fc-libelle" id="fc-titre">' + titreForm + '</p>' +
-        (existe || marquer ? '' : REMPLIR) +
+        (existe || marquer ? '' : remplir()) +
         BLOCS.map(([b, titre]) =>
           '<section class="fc-bloc">' +
             (ajout && b === 'course' ? '' : '<button type="button" class="fc-bloc-titre" data-bloc="' + b + '" aria-expanded="' + ouvert(b) + '">' + CHEVRON + titre + '</button>') +
@@ -868,13 +868,13 @@
         msg.innerHTML = window.mrtPatience(RP_MSG.attente, 'ligne');
         const corps = { texte: texte.value.slice(0, RP_MAX), aujourdhui: today(), types: references.types.map(t => ({ id: t.id, libelle: t.libelle })),
           formats: references.sous.map(x => ({ id: x.id, libelle: x.libelle, type: x.type })) };
-        let data = null, code = null, panne = false;
+        let data = null, code = null, prochaine = null, panne = false;
         try {
           const r = await window.mrtSupabase.functions.invoke('lire-page-course', { body: corps });
           data = r.data;
-          if (r.error) { panne = true; try { code = (await r.error.context.json()).code; } catch (e) { /* réponse sans corps lisible */ } if (code !== 'reserve' && code !== 'plafond') console.warn(r.error); }
+          if (r.error) { panne = true; try { ({ code, prochaine } = await r.error.context.json()); } catch (e) { /* réponse sans corps lisible */ } if (code !== 'reserve' && code !== 'plafond') console.warn(r.error); }
         } catch (e) { panne = true; console.warn(e); }
-        if (panne) { msg.textContent = code === 'reserve' ? RP_MSG.reserve : code === 'plafond' ? RP_MSG.plafond : RP_MSG.panne; btn.disabled = !texte.value.trim(); return; }
+        if (panne) { msg.textContent = code === 'reserve' ? RP_MSG.reserve : code === 'plafond' ? window.mrtUtilisationIA.epuisee(prochaine) : RP_MSG.panne; btn.disabled = !texte.value.trim(); return; }
         const liste = (data && Array.isArray(data.parcours) ? data.parcours : []).filter(p => p && typeof p === 'object');
         if (liste.length <= 1) { appliquer(liste[0] || {}); return; }
         // Plusieurs parcours : un bouton par parcours (nom, distance, D+ s'ils sont connus).

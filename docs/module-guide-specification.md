@@ -1,6 +1,6 @@
 # Guide · spécification fonctionnelle
 
-Version 0.11 · 23 décembre 2026 · [Retour au sommaire](README.md) · Dix-huit sections repliées, sans sommaire ; un lien venu d'une page ouvre la bonne section (§ 2).
+Version 0.12 · 24 décembre 2026 · [Retour au sommaire](README.md) · « Ce que fait l'IA » : une seule limite par mois, commune à tout ce qu'elle fait ([Préférences](module-preferences-specification.md), § 6 bis).
 
 ## 1. Rôle
 

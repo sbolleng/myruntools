@@ -1060,20 +1060,84 @@
     const r = await window.mrtSeancesIA.analyser(ctx, s);
     if (r.reserve) return fermer();
     if (r.message) { zone.innerHTML = '<p class="cal-msg" role="alert">' + esc(r.message) + '</p>'; return; }
-    zone.innerHTML = '<h3 class="fc-libelle">Analyse de MyRunTools</h3><p class="cal-analyse-texte">' + esc(r.analyse) + '</p>' +
-      (r.adapter ? '<div class="mc-pied">' + window.mrtBoutonIA('Adapter mon plan', 'data-adapter', { principal: true }) + '</div>' : '');
+    // L'analyse, les questions, puis « Adapter mon plan » collé en bas.
+    zone.innerHTML = '<h3 class="fc-libelle">Analyse de MyRunTools</h3><p class="cal-analyse-texte">' + esc(r.analyse) + '</p>' + (r.adapter ? '<div class="mc-pied"></div>' : '');
+    const lue = Object.assign({}, s, { analyse_ia: r.analyse, questions_suggerees: r.questions });
+    if (aQuestions(lue)) {
+      const q = document.createElement('section');
+      zone.querySelector('.cal-analyse-texte').after(q);
+      questionsDans(q, ctx, lue);
+    }
+    if (r.adapter) boutonAdapter(zone.querySelector('.mc-pied'), ctx);
     if (ctx.actualiser) ctx.actualiser();
-    const b = zone.querySelector('[data-adapter]');
-    if (!b) return;
-    b.addEventListener('click', async () => {
+  }
+  // « Adapter mon plan avec l'IA » dans une zone : le bouton, l'attente, puis ce qui s'est passé, à la même place.
+  function boutonAdapter(zone, ctx) {
+    zone.innerHTML = window.mrtBoutonIA('Adapter mon plan', 'data-adapter', { principal: true });
+    zone.querySelector('[data-adapter]').addEventListener('click', async () => {
       zone.innerHTML = window.mrtPatience('Adaptation de ton plan avec l\'IA…', 'bloc');
       // Sur Mon plan, la page suit l'adaptation (ctx.surCommentaire) ; ailleurs, on appelle la réadaptation directement.
       let a;
       if (ctx.surCommentaire) { await ctx.surCommentaire(); a = ctx.ia && ctx.ia.message ? { message: ctx.ia.message } : { id: true }; } else a = await window.mrtSeancesIA.readapter(ctx);
-      zone.innerHTML = '<h3 class="fc-libelle">Analyse de MyRunTools</h3><p class="cal-analyse-texte">' + esc(r.analyse) + '</p>' +
-        '<p class="' + (a.id ? 'cal-analyse-ok' : 'cal-msg') + '" role="status">' + esc(a.id ? 'Plan adapté : les séances à venir sont à jour dans Mon plan.' : (a.message || 'Adaptation impossible pour l\'instant.')) + '</p>';
+      zone.innerHTML = '<p class="' + (a.id ? 'cal-analyse-ok' : 'cal-msg') + '" role="status">' + esc(a.id ? 'Plan adapté : les séances à venir sont à jour dans Mon plan.' : (a.message || 'Adaptation impossible pour l\'instant.')) + '</p>';
       if (a.id && ctx.actualiser) ctx.actualiser();
     });
+  }
+  // ----- Tes questions sur l'analyse (spécification Préparation, § 5.5, 63 à 69) -----
+  // Trois par séance, pour de bon : la fonction les compte et range la réponse (questions_ia). Le bloc n'existe pas tant que la base n'a pas
+  // sa colonne (évolution 077) ; une séance d'un autre sport venue de Strava ne part pas à l'IA : ses réponses se relisent, sans champ.
+  const QUESTIONS = 3, MAX_QUESTION = 200;
+  const echanges = s => (Array.isArray(s.questions_ia) ? s.questions_ia : []);
+  const peutDemander = s => !!(window.mrtSeancesIA && !(window.mrtPourIA && window.mrtPourIA.horsIA(s))) && echanges(s).length < QUESTIONS;
+  const aQuestions = s => !!(s.faite && s.analyse_ia && s.questions_ia !== undefined && (echanges(s).length || peutDemander(s)));
+  function questionsDans(zone, ctx, s) {
+    zone.className = 'cal-lire-bloc cal-questions';
+    let saisie = '', enCours = '';
+    const dessiner = message => {
+      const l = echanges(s), n = l.length + (enCours ? 1 : 0), sugg = (Array.isArray(s.questions_suggerees) ? s.questions_suggerees : []).filter(q => !l.some(x => x.question === q));
+      zone.innerHTML = '<div class="cal-questions-tete"><h3 class="cal-lire-titre">Tes questions</h3>' + (n < QUESTIONS && peutDemander(s) ? '<span class="cal-questions-reste">' + (n ? 'Encore ' + (QUESTIONS - n) : QUESTIONS + ' questions possibles') + '</span>' : '') + '</div>' +
+        // Une question, sa réponse repliée dessous ; la dernière seule est ouverte.
+        l.map((x, i) => '<details class="cal-question mrt-deroule"' + (i === l.length - 1 && !enCours ? ' open' : '') + '><summary><span>' + esc(x.question) + '</span>' + window.mrtIcone.chevronBas + '</summary><p class="cal-lire-txt">' + esc(x.reponse) + '</p></details>').join('') +
+        (enCours ? '<p class="cal-question-posee">' + esc(enCours) + '</p>' + window.mrtPatience('Réponse avec l\'IA…', 'bloc') : '') +
+        '<div class="cal-questions-adapter"></div>' +
+        (enCours || !peutDemander(s) ? '' : '<div class="cal-questions-saisie">' + (sugg.length ? '<div class="cal-questions-sugg" role="group" aria-label="Questions suggérées">' +
+            sugg.map(q => '<button type="button" class="mrt-pastille" data-suggestion="' + esc(q) + '">' + esc(q) + '</button>').join('') + '</div>' : '') +
+          '<label class="cal-champ"><textarea class="mrt-champ" aria-label="Ta question" maxlength="' + MAX_QUESTION + '" rows="2" placeholder="Pose ta question…"></textarea><small class="cal-compteur"></small></label>' +
+          '<p class="cal-msg" role="alert">' + esc(message || '') + '</p>' + window.mrtBoutonIA('Demander', 'data-demander') + '</div>');
+      suivre();
+    };
+    // Le champ, son compteur, la suggestion choisie et le bouton vont ensemble.
+    const suivre = () => {
+      const t = zone.querySelector('textarea'); if (!t) return;
+      if (t.value !== saisie) t.value = saisie;
+      zone.querySelector('.cal-compteur').textContent = saisie.length + '/' + MAX_QUESTION;
+      zone.querySelectorAll('[data-suggestion]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.suggestion === saisie.trim())));
+      zone.querySelector('[data-demander]').disabled = !saisie.trim();
+    };
+    const demander = async () => {
+      enCours = saisie.trim(); if (!enCours) return;
+      dessiner();
+      const r = await window.mrtSeancesIA.demander(ctx, s, enCours);
+      if (r.questions) {
+        // La séance de la page suit : rouverte, elle montre l'échange sans relire la base.
+        [s].concat((ctx.seances || []).filter(x => x.id === s.id)).forEach(x => { x.questions_ia = r.questions; });
+        saisie = '';
+      }
+      enCours = '';
+      dessiner(r.message);
+      if (!r.questions) return;
+      const der = [...zone.querySelectorAll('.cal-question > summary')].pop();
+      if (der) der.focus({ preventScroll: true }); // le lecteur d'écran reprend à la question, sa réponse dessous
+      const fenetreDe = zone.closest('.mc-panneau, .cal-panneau');
+      if (r.adapter && fenetreDe && !fenetreDe.querySelector('[data-adapter]')) boutonAdapter(zone.querySelector('.cal-questions-adapter'), ctx);
+    };
+    zone.addEventListener('input', e => { if (e.target.matches('textarea')) { saisie = e.target.value; suivre(); } });
+    zone.addEventListener('click', e => {
+      const b = e.target.closest('[data-suggestion]');
+      if (b) { saisie = b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.suggestion; suivre(); } // un second toucher la retire
+      else if (e.target.closest('[data-demander]')) demander();
+    });
+    dessiner();
   }
   // La même feuille, ouverte seule (après l'enregistrement d'une séance faite dans sa fenêtre).
   function feuilleAnalyse(ctx, s) {
@@ -1206,7 +1270,7 @@
         '<div class="cal-lire-corps">' + (chiffres ? '<dl class="cal-lire-chiffres">' + chiffres + '</dl>' : '') + (prevu ? prevuReplie() : '') +
         (s.description && !prevu ? bloc('Description', /\n/.test(s.description.trim()) ? etapes(s.description) : '<p class="cal-lire-txt">' + esc(s.description.trim()) + '</p>') : '') + (ressenti ? bloc('Ressenti', ressenti) : '') +
         (s.commentaire ? bloc('Commentaire', '<p class="cal-lire-txt">' + esc(s.commentaire) + '</p>') : '') +
-        (s.analyse_ia ? bloc('Analyse de MyRunTools', '<p class="cal-lire-txt">' + esc(s.analyse_ia) + '</p>') : '') + '</div>';
+        (s.analyse_ia ? bloc('Analyse de MyRunTools', '<p class="cal-lire-txt">' + esc(s.analyse_ia) + '</p>') : '') + (aQuestions(s) ? '<section class="cal-questions"></section>' : '') + '</div>';
     };
     // Le crayon, juste à gauche de la croix (design, § 1) ; pas pour une séance de l'IA à faire : son prévu ne se modifie pas, sa date se déplace.
     const crayon = !lire || (verrou && aFaire) ? '' : '<button type="button" class="mrt-rond" data-act="modifier" aria-label="Modifier la séance" title="Modifier la séance">' + window.mrtIcone.crayon + '</button>';
@@ -1298,7 +1362,8 @@
       console.warn(err);
     };
     // « Annuler » après une saisie : la question « Fermer sans enregistrer », comme la fiche d'une course (design, § 1, Confirmations).
-    const etatSaisie = () => [...f.querySelectorAll('input, select, textarea')].map(x => (x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value)).join('\u0001');
+    // Une question à l'IA (63 à 69) n'est pas une modification de la séance.
+    const etatSaisie = () => [...f.querySelectorAll('input, select, textarea')].filter(x => !x.closest('.cal-questions')).map(x => (x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value)).join('\u0001');
     const saisieDepart = etatSaisie();
     if (!dans) { v.garde = () => etatSaisie() !== saisieDepart; v.querySelector('[data-act="annuler"]').addEventListener('click', () => v.demander()); }
     else dans.garde = () => f.isConnected && etatSaisie() !== saisieDepart; // la feuille de Ma nutrition le demande avant de fermer
@@ -1317,6 +1382,8 @@
       msg.textContent = '';
     };
     if (lire && boutonModifier) boutonModifier.addEventListener('click', saisir);
+    const zoneQ = f.querySelector('.cal-questions');
+    if (zoneQ) questionsDans(zoneQ, ctx, s);
     const noter = f.querySelector('[data-act="noter"]');
     if (noter) noter.addEventListener('click', () => { saisir(); f.querySelector('.cal-si-faite').scrollIntoView({ block: 'start' }); });
     // Associer, Dissocier, Voir sur Strava (Mes stats, § 6.1) ; l'encart « Ta séance sur Strava » (§ 5.5, 25).

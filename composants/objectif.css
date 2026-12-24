@@ -241,10 +241,12 @@
 .ob-ajout .ob-ico { width: 0.85rem; height: 0.85rem; }
 .pc-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; }
 
-/* Tracé en filigrane (§ 3.1, n° 14) : le tracé du GPX dans le fond de la carte d'une étape, en bas à droite, derrière le texte ;
+/* Tracé en filigrane (§ 3.1, n° 14) : le tracé du GPX dans le fond de la carte d'une étape (ou du bloc d'une course, dans un groupe d'options), en bas à droite, derrière le texte ;
    téléphone et ordinateur. Très pâle (couleur Texte), en Accent un peu plus marqué sur la carte de l'Objectif. Le toucher passe à la carte. */
 .ob-carte.a-mini { overflow: hidden; isolation: isolate; } /* le filigrane passe sous le texte, au-dessus du fond de la carte ; le lien qui couvre la carte reste dessus */
 .ob-mini { position: absolute; z-index: -1; top: 2.6rem; right: 0.75rem; bottom: 0.75rem; width: min(62%, 22rem); pointer-events: none; color: var(--text); opacity: 0.09; }
+.ob-cand.a-mini { isolation: isolate; }
+.ob-cand > .ob-mini { top: 2.1rem; right: 0; bottom: 0; } /* le bloc n'a pas de marge à lui : le tracé s'aligne sur la date et s'arrête au filet suivant */
 .ob-et.is-obj .ob-mini { color: var(--accent); opacity: 0.16; }
 
 /* Proposer une stratégie (Objectif, § 3.10) : le message ; tant qu'une proposition attend, « Nouvelle · Actuelle » (114) collées sous la barre du
