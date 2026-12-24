@@ -141,6 +141,8 @@
     chrono: icone('M8 4a5 5 0 1 1 0 10a5 5 0 1 1 0-10zM8 9V6.6M6.5 1.7h3M8 1.7V4M12.4 4.6l.9-.9'),
     // Crayon : modifier une course (page d'une course, Palmarès).
     crayon: icone('M11.3 1.9l2.8 2.8-8.6 8.6-3.4.6.6-3.4z'),
+    // Le coureur du logo (design, § 4 et 8), de la couleur du texte : le nom de l'application dans l'en-tête, début de la barre fine ; ordinateur seulement.
+    coureur: '<svg class="mrt-coureur" viewBox="0 0 100 100" aria-hidden="true"><path d="M75.2 0.5C71.2 1.3 69.1 4.3 69.5 8.6C69.8 11.1 69.7 11.4 68.9 11.9C67.6 12.8 65.9 12.6 63.1 11.4C60.7 10.3 60.3 10.2 57.5 10.1C55.6 10 54.6 9.8 53 9.4C51.9 9.2 50.6 8.8 50.1 8.7C48.6 8.4 42.5 8.4 41.4 8.8C39.8 9.4 36.8 11.8 32.7 15.9C29.3 19.4 28.7 19.9 26.2 21.2C22.1 23.5 21.6 25 23.8 28.4C25.2 30.4 25.7 30.7 26.9 30C27.4 29.7 27.5 29.6 28.1 29.8C29.6 30.3 31.6 27.7 31.9 24.6C32 23.1 33.1 22.3 39.1 19C40.5 18.2 42.2 17.2 43 16.7C44.5 15.7 44.5 15.7 45 16C46.5 16.6 48.4 17.3 51.3 18C53.9 18.7 56.4 19.6 56.2 19.9C56.2 19.9 55.5 19.8 54.6 19.7C52.8 19.4 53 19.2 51.7 22.2C48.8 29 46.6 32.7 44.3 34.8C38.1 40.4 37.1 42.2 37 47.3C37 49.9 37.2 49.5 34.6 52.9C32.6 55.6 31.2 57.8 29 61.3C27.3 64.1 26.9 64.5 23.5 66.1C19.2 68.2 18.1 69.1 14.3 73.6C9.2 79.5 7.9 80.6 5.6 80.8C0.4 81.3 -0.7 82.8 1 87.3C1.4 88.5 1.7 89.5 1.8 90.5C1.9 91.3 2 92.6 2.1 93.3C2.5 96.5 5.2 98.9 8.6 98.9C11.5 98.9 12.1 97.1 10 94.7C9 93.5 9.1 92.7 10.7 89.2C10.8 89 11.1 88.2 11.3 87.5C11.9 85.8 12 85.7 14.5 83.5C19.5 79.1 24.2 75.9 30.6 72.8C32.2 71.9 32.8 71.6 34.1 70.3C35.7 68.9 38.1 66.9 40.9 64.8C43.5 62.8 48.9 57.1 48.5 56.8C48.4 56.8 47.9 56.6 47.3 56.4C44.5 55.4 42 53.6 40.8 51.6C40.4 50.9 40.6 50.9 41.5 51.8C44.3 54.4 48.7 56.1 56.1 57.4C58.5 57.8 59.8 58 62.4 58.5C63 58.6 63 58.6 61.9 59.2C59.5 60.5 58.1 62.2 56 66.3C54.8 68.7 54.4 69.3 52.9 71.3C51.1 73.6 50.1 74.5 48 75.5C45.8 76.5 44.6 77.5 43.9 79C43 80.7 43.2 81 46.3 84.1C47.7 85.5 49.5 87.3 50.3 88.2C53.3 91.3 57.6 92.5 59.6 90.7C60.4 89.9 60 88.7 58.3 86.9C56.7 85.2 56.3 84.2 55.6 79.4C55.4 78.1 55.4 78.1 56.3 77.1C58.4 74.7 63 70.6 69.8 65.2C74.7 61.3 76.3 57.9 74.6 55C72.9 52.2 68 48.3 62.7 45.5C58.4 43.2 58.6 43.4 59.4 42.4C59.7 42 60.4 41.2 61 40.4C62.6 38.3 63.8 37.2 66.7 35C69.7 32.8 71.6 31 72.2 29.8C72.8 28.9 72.8 28.9 72.9 29.1C72.9 29.1 72.8 29.5 72.7 29.9C72.1 31.5 73.2 33.3 76.9 37.1C82.3 42.6 83.1 42.3 92.8 31.3C93.7 30.3 95.6 28.4 97.3 26.9C100.1 24.3 100.3 23.5 98.7 21.1C96.6 17.9 96.1 17.7 94.3 19.4C93.7 20 93.7 20 93.4 19.7C92 18.5 90.6 21.1 90.8 24.3C90.9 26 90.3 26.6 84.8 30.2C82.2 31.9 82.3 31.9 82.3 31.5C82.3 30.8 81.2 28.7 79.8 26.8C79.1 25.8 78.9 25.5 78.6 24.1C78.2 22.2 77.7 21.4 76.4 20C74.9 18.4 75.5 17.8 77.8 18.5C79.9 19.2 80.7 18.9 81.5 17.3C82.4 15.3 82.7 14.9 83.2 14.7C84.2 14.5 84.3 14.1 83.8 12.2C83.6 11.1 83.6 11 83.8 10.2C84 9.6 84.1 8.8 84.1 7.9C84.1 6.6 84.1 6.5 84.6 6C86.5 3.9 79.3 -0.3 75.2 0.5" fill="currentColor"/></svg>',
     // Repère d'une course dans la frise de Mon plan : triangle plein.
     repere: '<svg class="mrt-ico mrt-repere" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5l5 9H3z" fill="currentColor"/></svg>',
     bas: icone('M8 3.5v9M4.5 9L8 12.5 11.5 9'),
@@ -379,7 +381,7 @@
       '<path d="M3.2 13.5c.6-2.6 2.5-3.9 4.8-3.9s4.2 1.3 4.8 3.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
     const engrenage = cfg.partage ? '' : '<a class="mrt-gear mrt-moi' + (cfg.courant === 'profil.html' ? ' is-on' : '') + '" href="' + lien('profil.html') + '" aria-label="Mon profil et réglages" title="Mon profil et réglages"' +
       (cfg.courant === 'profil.html' ? ' aria-current="page"' : '') + '>' + (cfg.initiales ? esc(cfg.initiales) : PERSONNE) + '</a>';
-    const marque = '<div class="mrt-brand"><a href="' + lien(cfg.accueil || 'index.html') + '">MyRunTools</a>' + engrenage + '</div>';
+    const marque = '<div class="mrt-brand"><a class="mrt-nom" href="' + lien(cfg.accueil || 'index.html') + '">' + window.mrtIcone.coureur + 'MyRunTools</a>' + engrenage + '</div>';
     const header = document.createElement('header');
     header.className = 'mrt-header';
     // Sans cap (compte neuf, aucune course à venir) : « Bienvenue, prénom » et une phrase, sans indicateurs ni compte à rebours.
@@ -455,7 +457,7 @@
     const barre = document.createElement('header');
     barre.className = 'mrt-barre';
     // Rappel du cap, discret (pas en Accent : il ne doit pas concurrencer le titre de la page).
-    barre.innerHTML = '<div class="mrt-barre-in"><a class="mrt-barre-cap" href="' + lien(cfg.accueil || 'index.html') + '">' +
+    barre.innerHTML = '<div class="mrt-barre-in"><a class="mrt-barre-cap" href="' + lien(cfg.accueil || 'index.html') + '">' + window.mrtIcone.coureur +
       (bienvenue ? salut + (cfg.bienvenue ? ' <b>' + esc(cfg.bienvenue) + '</b>' : '') : 'Cap sur <b>' + esc(o.nom || dash) + '</b>') + '</a>' + engrenage + '</div>';
     document.body.prepend(cfg.sansEnTete ? barre : header, nav);
     passer(cfg.sansEnTete ? 'barre' : 'entete', nav, cfg.sansEnTete ? header : barre);

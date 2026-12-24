@@ -103,6 +103,8 @@ td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); vertical-a
 }
 .mrt-brand a { color: inherit; text-decoration: none; }
 .mrt-brand a.mrt-moi { color: var(--text); }
+.mrt-brand .mrt-nom { display: inline-flex; align-items: center; gap: 0.45rem; }
+.mrt-coureur { flex: none; width: 1.5rem; height: 1.5rem; color: var(--text); } /* le coureur du logo : en Texte, donc blanc sur les thèmes sombres, foncé sur le blanc */
 /* Engrenage (Préférences) : dessiné en trait fin comme les autres icônes ; en Accent sur la page des Préférences,
    comme l'onglet de la page ouverte. Zone de toucher agrandie sans changer la mise en page. */
 .mrt-gear { display: inline-flex; padding: 0.4rem; margin: -0.4rem; line-height: 1; color: var(--muted); text-decoration: none; }
@@ -118,6 +120,7 @@ td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); vertical-a
 .mrt-barre { padding: 0.55rem 2rem; border-bottom: 1px solid var(--border); }
 .mrt-barre-in { max-width: 896px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .mrt-barre-cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-second); color: var(--muted); text-decoration: none; }
+.mrt-barre-cap .mrt-coureur { width: 1.25rem; height: 1.25rem; margin-right: 0.5rem; vertical-align: middle; }
 .mrt-barre-cap b { font-weight: 600; color: var(--accent); } /* le nom du cap garde la couleur du grand titre */
 /* Passage entre la page à grand en-tête et les autres (en-tete.js, passer) : l'en-tête quitté, posé juste au-dessus du menu, s'efface pendant que la page glisse. */
 .is-quitte { position: absolute; left: 0; right: 0; z-index: 90; background: var(--bg); pointer-events: none; }

@@ -1007,7 +1007,8 @@ module.exports = {
     await ctx.close();
     return pb;
   },
-  // Logo (design, § 5) : à la place du nom sur les trois pages publiques, sans déborder ni chasser « Se connecter » du premier écran ; icône du site sur chaque page.
+  // Logo (design, § 5) : à la place du nom sur les trois pages publiques, sans déborder ni chasser « Se connecter » du premier écran ; icône du site et aperçu d'un lien sur chaque page ;
+  // le coureur dans l'en-tête et la barre fine (§ 4 et 8) et en tête des e-mails (§ 13).
   async logo(nav, db0) {
     const pb = [], SITE = path.resolve(DOSSIER, '../..'), lire = f => fs.readFileSync(path.join(SITE, f));
     for (const [largeur, hauteur, attendu] of [[320, 568, 176], [390, 664, 176], [1200, 800, 208]]) {
@@ -1030,6 +1031,29 @@ module.exports = {
     pb.push(egal([192, 192, 180, 180], ['icone-192.png', 'icone-180.png'].flatMap(f => { const b = lire('composants/images/' + f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; }), 'icônes : tailles annoncées'));
     const ico = lire('favicon.ico');
     pb.push(egal([1, [16, 32, 48]], [ico.readUInt16LE(2), Array.from({ length: ico.readUInt16LE(4) }, (_, n) => ico[6 + 16 * n]).sort((x, y) => x - y)], 'favicon.ico : 16, 32 et 48 px'));
+    // Le coureur dans l'en-tête et la barre fine : ordinateur seulement, en Texte (lisible sur le thème blanc), sans agrandir la barre ; il mène à la page de démarrage.
+    for (const [theme, largeur] of [['bleu-orange', 1200], ['blanc-orange', 1200], ['bleu-orange', 390]]) {
+      const d = JSON.parse(JSON.stringify(db0)); d.preferences[0].theme = theme;
+      await Promise.all([['index.html', '.mrt-header .mrt-nom', 24], ['palmares.html', '.mrt-barre .mrt-barre-cap', 20]].map(async ([page, ou, cote]) => {
+        const o = await ouvrir(nav, page, largeur, d);
+        const vu = await o.p.evaluate(ou => { const a = document.querySelector(ou), s = a.querySelector('.mrt-coureur'), r = s.getBoundingClientRect(), b = document.querySelector('.mrt-barre-in');
+          return { cotes: [r.width, r.height].map(Math.round), texte: getComputedStyle(s).color === getComputedStyle(document.body).color, avant: a.firstElementChild === s, lien: a.getAttribute('href'), barre: b ? Math.round(b.getBoundingClientRect().height) : 32, muet: s.getAttribute('aria-hidden'),
+            autres: [...document.querySelectorAll('.mrt-coureur')].filter(x => x.getClientRects().length).length, deborde: document.documentElement.scrollWidth > innerWidth }; }, ou);
+        const tel = largeur <= 600;
+        pb.push(egal({ cotes: tel ? [0, 0] : [cote, cote], texte: true, avant: true, lien: 'index.html', barre: tel && page !== 'index.html' ? 0 : 32, muet: 'true', autres: tel ? 0 : 1, deborde: false }, vu, page + ' (' + largeur + ' px, ' + theme + ') : le coureur'));
+        pb.push(egal([], o.erreurs, page + ' (' + largeur + ' px, ' + theme + ') : erreurs JavaScript'));
+        await o.ctx.close();
+      }));
+    }
+    // E-mails (design, § 13) : le coureur vient du site, le nom reste écrit quand les images sont bloquées.
+    for (const f of fs.readdirSync(path.join(SITE, 'supabase/emails')).filter(f => f.endsWith('.html'))) {
+      const t = String(lire('supabase/emails/' + f)), images = [...t.matchAll(/<img src="https:\/\/myruntools\.fr\/([^"]+)"/g)].map(m => m[1]);
+      pb.push(egal([['composants/images/icone-180.png'], true, true, 1], [images, images.every(i => fs.existsSync(path.join(SITE, i))), t.includes('>MyRun<span style="color:#ffb700;">Tools</span></td>'), t.split('{{ .ConfirmationURL }}').length - 1], f + ' : le coureur, le nom écrit, un seul lien'));
+    }
+    // Aperçu d'un lien partagé : le même sur chaque page, une image de 1200 × 630 px, assez légère pour les messageries.
+    const APERCU = [...String(lire('connexion.html')).matchAll(/<meta (?:property="og:|name="twitter:)[^>]+>/g)].map(m => m[0]), image = lire('composants/images/apercu-lien.png');
+    pb.push(egal([8, true, []], [APERCU.length, APERCU.includes('<meta property="og:image" content="https://myruntools.fr/composants/images/apercu-lien.png">'), fs.readdirSync(SITE).filter(f => f.endsWith('.html') && !APERCU.every(l => lire(f).includes(l)))], 'aperçu d\'un lien : les mêmes balises sur chaque page'));
+    pb.push(egal([1200, 630, true], [image.readUInt32BE(16), image.readUInt32BE(20), image.length < 300 * 1024], 'aperçu d\'un lien : l\'image'));
     return pb;
   },
 

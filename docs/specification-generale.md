@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.83 · 24 décembre 2026 · [Retour au sommaire](README.md) · Confidentialité : les questions sur l'analyse d'une séance partent à l'IA (§ 11 ter, P7).
+Version 0.84 · 24 décembre 2026 · [Retour au sommaire](README.md) · Le coureur du logo dans l'en-tête et la barre fine (§ 4) et en tête des e-mails, l'aperçu d'un lien partagé (§ 3).
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -59,6 +59,8 @@ L'en-tête et le menu forment un bloc commun, écrit une seule fois et repris pa
 | L9 | Logo | Le logo complet (coureur, nom, « Running & Training Tools »), à la place du nom écrit ; le même sur « Créer un compte » (C1) et « Nouveau mot de passe ». Un lecteur d'écran, ou une image qui ne se charge pas, donne « MyRunTools ». Sur téléphone, « Se connecter » reste visible sans défiler, contrôle anti-robot compris |
 
 **Icône du site** : la silhouette seule, blanche sur fond bleu nuit, sur toutes les pages : onglet du navigateur et écran d'accueil du téléphone, où le nom proposé est « MyRunTools » (sur iPhone).
+
+**Aperçu d'un lien partagé** (messageries) : le logo complet, « MyRunTools » et l'accroche (L8), les mêmes quelle que soit la page partagée : l'aperçu ne dit rien du contenu, qui demande une connexion. Le site interdit les robots (`robots.txt`) : une messagerie qui s'y tient n'affiche que l'adresse.
 
 **Règles du mot de passe** : 14 caractères au moins, aucune règle de composition (une phrase de passe longue protège mieux) ; refusé s'il est identique à l'adresse e-mail. Il est haché par Supabase ; il ne figure jamais dans le dépôt et n'est jamais affiché en dehors de l'œil (L3).
 
@@ -131,11 +133,11 @@ L'en-tête présente le **cap** de l'utilisateur : une course choisie dans les P
 | Titre | « Cap sur » sur une ligne, puis le nom officiel de la course objectif, en couleur d'accent, sur la ligne suivante |
 | Indicateurs | Une valeur, avec son libellé dessous. Dans l'ordre : Distance, Date, Objectif ; sur téléphone, le D+ devient un indicateur à part, juste après Distance |
 | Profil de la saison (37) | Le bas de l'en-tête, d'un bord à l'autre de l'écran, à la place du filet : la saison à l'échelle du temps, un sommet par course confirmée, l'avatar à aujourd'hui, le drapeau au sommet du cap, les jours qui restent sur le sommet de la prochaine course et près du drapeau. C'est le seul compte à rebours de l'en-tête (règles : Profil de la saison, plus bas) |
-| Nom de l'application | « MyRunTools », en petites capitales, en haut à droite, à la hauteur du titre ; pas sur téléphone |
+| Nom de l'application | Le coureur du logo puis « MyRunTools », en petites capitales, en haut à droite, à la hauteur du titre ; il mène à la page de démarrage ; pas sur téléphone |
 | Pastille | Un rond aux initiales du coureur (prénom, nom ; sans nom, un pictogramme), à droite du nom de l'application ; ouvre Mon profil, en haut (§ 8) ; bordure en Accent sur Mon profil, comme l'onglet de la page ouverte ; infobulle « Mon profil et réglages » ; sur téléphone, à droite de la barre du menu (§ 5) (audit, lot 5b ; l'engrenage avant) |
 | Filet | Barre aux couleurs du thème, seulement quand il n'y a pas de profil (aucune course à venir) : elle ferme alors l'en-tête |
 
-**Barre fine**, sur les pages sans en-tête : « Cap sur » et le nom du cap à gauche, discrets, qui mènent à la page de démarrage ; la pastille à droite.
+**Barre fine**, sur les pages sans en-tête : le coureur du logo (pas sur téléphone), « Cap sur » et le nom du cap à gauche, discrets, qui mènent à la page de démarrage ; la pastille à droite.
 
 ### Indicateurs
 
@@ -582,7 +584,9 @@ Résultats attendus :
 - Passage de l'en-tête (390 et 1200 px) : la barre, le menu et le contenu partent de la place du menu de la page quittée et se posent en 0,4 s ; au retour, l'inverse ; rien ne glisse entre deux pages à barre fine, ni si la page est quittée plus bas, ni avec « moins d'animations ».
 - Mentions légales : la page s'ouvre sans être connecté ; aucun nom de personne ; contact, hébergeurs, crédits ; « Retour » mène à la connexion sans session, à l'accueil avec.
 - Languette BÊTA (390 et 1200 px) : collée au bord droit, sans défilement en largeur ; menu de trois lignes, fermé par Échap ou un toucher ailleurs ; e-mail de bug avec la page, la version, l'écran et le navigateur ; cachée sous une fiche ; un seul fondu par visite.
-- Logo : présent, centré, sans déborder, sur les trois pages publiques (320, 390 et 1200 px) ; « Se connecter » visible sans défiler sur un téléphone de 390 × 664 px, anti-robot compris ; icône du site déclarée sur chaque page.
+- Logo : présent, centré, sans déborder, sur les trois pages publiques (320, 390 et 1200 px) ; « Se connecter » visible sans défiler sur un téléphone de 390 × 664 px, anti-robot compris ; icône du site et aperçu d'un lien déclarés sur chaque page.
+- Coureur du logo, ordinateur : devant « MyRunTools » dans le grand en-tête, devant « Cap sur » dans la barre fine, qui garde sa hauteur ; lisible sur le thème blanc ; absent sur téléphone.
+- E-mails : le coureur et le nom en tête ; images bloquées, le nom reste écrit.
 - Connexion et « Créer un compte » : l'accroche, « Créer un compte » en bouton secondaire sur la connexion.
 - Version bêta : une seule mention sur ces deux pages, dans le pied, qui mène à la rubrique ; « Donner mon avis » prépare un e-mail avec la page et la version ; pied sur deux lignes sur téléphone.
 - Pied de page « Mentions légales » en bas de chaque page, connexion comprise ; il ouvre la page des mentions.

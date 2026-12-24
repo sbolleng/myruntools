@@ -1,8 +1,8 @@
 # À faire
 
-Version 3.15 · 24 décembre 2026 · [Retour au sommaire](README.md) · n° 47 : questions sur l'analyse d'une séance.
+Version 3.16 · 24 décembre 2026 · [Retour au sommaire](README.md) · n° 48 : e-mails au logo.
 
-Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 48). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
+Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 49). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
 **Qui agit** : **À toi** (un essai, un choix, une information à me donner) · **À moi** (à construire ou à écrire) · **En attente** (d'un fichier, d'un tiers, de l'usage).
 
@@ -154,6 +154,7 @@ Dans l'ordre :
 - [x] **n° 35 · Dire que MyRunTools est en version bêta** · **fait** (22 déc.) · [spécification générale](specification-generale.md), § 11 quater. Reste à décider quand retirer la mention · **À toi** ; proposé : essais réels des n° 41, 39, 37 et 34 faits, audit relancé (n° 36), suppression du compte depuis le site (n° 6).
 - [ ] **n° 33 · Vidéo de présentation, puis diffusion** (après le n° 32) · **À toi** (décider) : la publier sur LinkedIn, le site et Strava ; faire connaître le site (lien dans chaque publication, page d'accueil publique ?). Avant toute production : durée, écrans montrés, sous-titres, à confirmer ; compte d'essai et données fictives seulement.
 - [x] **n° 19 · Donner mon avis** · **fait** (22 déc.) : lien du pied de page, par e-mail.
+- [ ] **n° 48 · E-mails au logo** · **À toi** : une fois le lot en ligne, recoller dans Supabase (Authentication → Emails) les deux modèles de `supabase/emails/` (Confirm signup, Reset password), puis s'envoyer un « Mot de passe oublié ? » pour vérifier.
 
 ## Idées de modules
 

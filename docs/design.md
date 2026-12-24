@@ -1,6 +1,6 @@
 # Design
 
-Version 1.18 · 24 décembre 2026 · [Retour au sommaire](README.md) · Cinq couleurs pour la barre de l'IA, une par usage (§ 2).
+Version 1.19 · 24 décembre 2026 · [Retour au sommaire](README.md) · Le coureur du logo dans l'en-tête et la barre fine (§ 4 et 8) et en tête des e-mails (§ 13), l'aperçu d'un lien (§ 5).
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -142,7 +142,7 @@ Sur la page de démarrage seulement (spécification générale, § 5 bis) ; les 
 ### Disposition
 
 - **Marges** : 1,5 rem en haut, 2 rem sur les côtés, 1,25 rem en bas ; indicateurs à 1,2 rem sous le titre, profil à 3,2 rem sous les indicateurs (2,6 rem sur téléphone : la place des jours et des noms) ; 1 rem en haut et 0,8 rem sur les côtés sur téléphone. Contenu centré, 896 px de large au plus, aligné sur celui des pages (960 px, marges de 2 rem comprises) ; de même la barre fine (§ 8) ; le profil va d'un bord à l'autre de l'écran.
-- **Nom de l'application et pastille** : en haut à droite, leur haut aligné sur le haut de « Cap sur » (ordinateur ; sur téléphone, la pastille est à droite de la barre du menu, § 8). La pastille (audit, lot 5b ; l'engrenage avant) : un rond de 2 rem, fond Surface, bordure fine (Bordure ; Texte discret au survol ; Accent sur Mon profil), les initiales du coureur en Texte, 0,75 rem, 600 ; sans nom, un pictogramme dessiné ; sa zone de toucher déborde sans changer la mise en page.
+- **Nom de l'application et pastille** : devant le nom, le coureur du logo (`mrtIcone.coureur`, `mrt-coureur`), 1,5 rem, à 0,45 rem, en Texte : blanc sur les thèmes sombres, foncé sur le blanc. En haut à droite, leur haut aligné sur le haut de « Cap sur » (ordinateur ; sur téléphone, la pastille est à droite de la barre du menu, § 8). La pastille (audit, lot 5b ; l'engrenage avant) : un rond de 2 rem, fond Surface, bordure fine (Bordure ; Texte discret au survol ; Accent sur Mon profil), les initiales du coureur en Texte, 0,75 rem, 600 ; sans nom, un pictogramme dessiné ; sa zone de toucher déborde sans changer la mise en page.
 - **Ordinateur** : deux colonnes, 2 rem entre elles. À gauche le titre, puis les indicateurs, espacés de 2 rem, 1,5 rem sous le titre, qui passent à la ligne faute de place ; à droite, en haut le nom de l'application et la pastille. Aucun bouton dans l'en-tête : la barre d'ajout d'En un coup d'œil est dans le contenu (§ 9).
 - **Téléphone** (600 px et moins) : « Cap sur » (Texte discret, 500) et le nom de la course (Accent) sur une ligne, 1,25 rem ; ni nom de l'application ni engrenage (il est dans la barre du menu, § 8) ; les quatre indicateurs (Distance, D+, Date, Objectif) sur une seule rangée, répartis sur la largeur, valeurs en 0,75 rem, libellés en 0,65 rem ; puis le profil.
 - **« Cap sur »** ne se coupe jamais : il tient sur une ligne, le nom de la course dessous.
@@ -165,9 +165,11 @@ Sobre, sans en-tête ni menu, centrée dans la page, 22 rem de large au plus.
 | Lien « Mot de passe oublié ? » | Space Grotesk, lien (§ 1) | 0,78 rem | Texte discret, sous le champ mot de passe, aligné à gauche |
 | Ligne d'aide et messages | Space Grotesk | 0,75 rem | Texte discret ; Alerte pour une erreur |
 
-La silhouette et le nom étant blancs, ce logo ne va que sur un fond sombre : les pages publiques gardent toujours le thème par défaut. Un emplacement qui suit le thème choisi demanderait une version foncée.
+La silhouette et le nom étant blancs, ce logo ne va que sur un fond sombre : les pages publiques gardent toujours le thème par défaut. Là où le thème change, seul le coureur, dessiné, prend place (`mrtIcone.coureur`, § 4 et 8).
 
 **Icône du site** : la silhouette seule, blanche sur `#060b14` (le chrono, le tracé et le calendrier sont illisibles en petit). `favicon.ico` (16, 32 et 48 px, coins arrondis) pour l'onglet ; `icone-192.png` (Android) et `icone-180.png` (iPhone) dans `composants/images/`, carrées, le téléphone arrondit lui-même. Image d'origine : `logo-myruntools.png`, affichée nulle part.
+
+**Aperçu d'un lien partagé** : `apercu-lien.png`, 1200 × 630 px, le logo complet centré sur `#060b14` : il tient dans un carré, pour les messageries qui recadrent.
 
 ## 6. Formulaires et bandeau
 
@@ -204,7 +206,7 @@ Ils reprennent le style du site : rien de nouveau, des éléments déjà présen
 - Onglets (ordinateur) en Space Grotesk, casse normale, 0,8 rem, graisse 500 ; marges de 0,85 rem en haut et en bas, 1,1 rem sur les côtés.
 - Onglet En un coup d'œil : « En un coup d' » suivi d'un picto d'œil (contour et pupille, couleur de l'onglet, 1,15 em de large) ; le nom complet en infobulle et pour les lecteurs d'écran.
 - Onglet ordinaire en Texte discret, Texte au survol ; onglet de la page ouverte en Accent, souligné de 2 px en Accent.
-- **Barre fine**, au-dessus du menu, sur les pages sans en-tête : « Cap sur » en Texte discret et le nom du cap en Accent, 600, comme le grand titre dont il prend le relais (0,8 rem, coupé par « … » s'il est trop long ; il mène à En un coup d'œil) à gauche ; la pastille à droite (§ 4 : dessiné, en Accent sur les Préférences). Marges de 0,55 rem en haut et en bas, filet (Bordure) dessous.
+- **Barre fine**, au-dessus du menu, sur les pages sans en-tête : le coureur du logo (§ 4), 1,25 rem, à 0,5 rem, puis « Cap sur » en Texte discret et le nom du cap en Accent, 600, comme le grand titre dont il prend le relais (0,8 rem, coupé par « … » s'il est trop long ; il mène à En un coup d'œil) à gauche ; la pastille à droite (§ 4 : dessiné, en Accent sur les Préférences). Marges de 0,55 rem en haut et en bas, filet (Bordure) dessous.
 - Barre sur le Fond, ligne fine (Bordure) dessous ; elle reste collée en haut de l'écran au défilement.
 - **Téléphone** (600 px et moins) : à la place des onglets, une barre sur le Fond, marges de 0,45 rem en haut et en bas, 0,8 rem sur les côtés, ligne fine (Bordure) dessous, collée en haut au défilement : à gauche le bouton du menu, trois traits (`mrtIcone.menu`) puis le nom de la page ouverte (« ☰ Mon plan »), sans chevron (il ressemblerait à un choix de vue, comme « Semaine ▾ »), jamais coupé ; la pastille à droite ; sur les pages sans en-tête, « Cap sur … » entre les deux, comme la barre fine. La liste (`mrt-menu`) s'ouvre sous le bouton : une ligne par module (`mrt-menu-l`, le nom complet : « En un coup d'œil »), la page ouverte en Accent, 600 ; puis un filet (Bordure) et « Ajouter des modules » (icône + en Texte discret) ; un voile léger sur la page tant qu'elle est ouverte.
 
@@ -394,8 +396,9 @@ Un seul gabarit pour tous les e-mails envoyés par la base (confirmation de l'ad
 | --- | --- |
 | Fond | Gris très clair `#f3f5f9`, marge de 32 px autour du cadre (16 px sur les côtés) |
 | Cadre | Blanc, 480 px de large au plus (toute la largeur sur téléphone), bordure fine `#dde3ee`, coins de 8 px, marges intérieures de 32 px |
-| Titre | « MyRunTools », 22 px, gras, Fond `#060b14` |
-| Filet | Sous le titre : 40 × 3 px, Accent `#ffb700` |
+| Bandeau | En haut du cadre, d'un bord à l'autre, fond `#060b14` : le coureur (56 px) puis « MyRunTools » écrit, 22 px, gras, blanc, « Tools » en Accent `#ffb700` ; images bloquées par la messagerie, le nom reste |
+| Image du coureur | `https://myruntools.fr/composants/images/icone-180.png`, l'icône du site, au fond du bandeau : ne jamais la renommer ni la déplacer, les e-mails déjà reçus la lisent là |
+| Filet | Sous le bandeau, sur toute la largeur : 3 px, Accent `#ffb700` |
 | Texte | « Bonjour, » puis la phrase de l'e-mail : 15 px, interligne 22 px, `#1c2433` |
 | Bouton | Le seul lien de l'e-mail : fond `#060b14`, texte Accent `#ffb700` en gras 15 px, coins de 6 px, 12 × 24 px de marge ; un verbe à la première personne (« Confirmer mon adresse », « Choisir un mot de passe ») |
 | Mention | Sous le bouton : durée du lien et « Si vous n'avez rien demandé, ignorez cet e-mail… », 13 px, `#5b6678` |
