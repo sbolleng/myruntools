@@ -48,7 +48,8 @@ function fauter(r, cx, faute) {
   if (faute === 'course' && jc) s.push({ date: jc.date, type: 'run', libelle: 'Endurance : course préparatoire (course recopiée)', duree_min: 150, distance_km: jc.course[0].distance_km || 20, denivele_m: 0, intensite: 'facile' });
   else if (faute === 'passe' && jour(cx.aujourd_hui, -1) >= cx.bloc.debut) s.push(Object.assign({}, endu, { date: jour(cx.aujourd_hui, -1) }));
   else if (faute === 'annee') s.forEach(x => { if (x.libelle === 'Sortie longue') x.date = '2012' + x.date.slice(4); });
-  else if (faute === 'volume') s.filter(x => x.libelle === 'Endurance').forEach(x => { x.distance_km = km(x.distance_km * 1.5); x.duree_min = Math.round(x.distance_km * 6.5); });
+  else if (faute === 'volume' || faute === 'volume-bas') s.filter(x => x.libelle === 'Endurance').forEach(x => { x.distance_km = km(x.distance_km * (faute === 'volume' ? 1.5 : 0.6)); x.duree_min = Math.round(x.distance_km * 6.5); });
+  else if (faute === 'longue' || faute === 'longue-bas') s.filter(x => x.libelle === 'Sortie longue').forEach(x => { x.distance_km = km(x.distance_km * (faute === 'longue' ? 1.4 : 0.6)); x.duree_min = Math.round(x.distance_km * 6.5); x.denivele_m = 0; });
   else s.push(Object.assign({}, endu)); // 'doublon', et le repli des autres : deux séances le même jour
   return r;
 }
@@ -114,15 +115,33 @@ module.exports = {
     pb.push(egal([], v.erreurs, 'IA sage : erreurs JavaScript'));
     await v.ctx.close();
 
-    // Chaque faute, à l'essai 1 du premier bloc seulement : corrigée par l'essai 2, ou rattrapée par le site (année).
+    // Sommes écrites dans les semaines comparées d'un bloc (cible de volume, ni course ni jours repères) : volume à 10 % près, sortie longue
+    // de - 15 % à + 5 % (en durée en trail).
+    const sommes = (d, k) => d.appels[k].contexte.semaines.filter(w => w.trajectoire && w.trajectoire.volume_km && !w.jours.some(j => j.course || j.reperes)).map(w => {
+      const runs = d.seances.filter(x => x.type === 'run' && x.date >= w.jours[0].date && x.date <= w.jours[6].date), t = w.trajectoire;
+      const mesure = x => (t.sortie_longue_min ? (Number(x.duree_s) || 0) / 60 : Number(x.distance_km) || 0), cible = t.sortie_longue_min || t.sortie_longue_km;
+      const vol = runs.reduce((a, x) => a + (Number(x.distance_km) || 0), 0), sl = Math.max(0, ...runs.map(mesure));
+      return Math.abs(vol - t.volume_km) <= 0.1 * t.volume_km && (!cible || (sl >= 0.85 * cible - 0.05 && sl <= 1.05 * cible + 0.05));
+    }).every(Boolean);
+    // Chaque faute, à l'essai 1 d'un bloc seulement : corrigée par l'essai 2, ou rattrapée par le site (année, sommes : lot 7).
     for (const [faute, appels, attendu, k] of [
-      ['course', 6, 'jour de course', 0], ['passe', 6, 'jour passé', 0], ['doublon', 6, 'sorties', 0], ['volume', 6, 'à 10 % près', 1], ['annee', 5, null, 0]]) {
+      ['course', 6, 'jour de course', 0], ['passe', 6, 'jour passé', 0], ['doublon', 6, 'sorties', 0], ['annee', 5, null, 0],
+      ['volume', 5, null, 1], ['volume-bas', 5, null, 1], ['longue', 5, null, 1], ['longue-bas', 5, null, 1]]) {
       d = base(k ? [null, faute, null, null, null, null, null] : [faute, null, null, null, null, null, null]);
       v = await visite(d);
       const p1 = d.propositions[k];
       pb.push(egal([appels, attendu ? 'invalide' : 'acceptee', true, []],
-        [d.appels.length, p1.statut, attendu ? (p1.corrections || []).some(x => x.includes(attendu)) : !d.seances.some(s => s.date.startsWith('2012')), invariants(d, '2026-10-20', v.avant, moi)],
-        'faute « ' + faute + ' » à l\'essai 1 (bloc ' + (k + 1) + ') : ' + (attendu ? 'refusée (« ' + attendu + ' »), essai 2 écrit' : 'l\'année ramenée dans le bloc, écrite du premier coup') + ' ; aucune anomalie'));
+        [d.appels.length, p1.statut, attendu ? (p1.corrections || []).some(x => x.includes(attendu)) : faute === 'annee' ? !d.seances.some(s => s.date.startsWith('2012')) : sommes(d, k), invariants(d, '2026-10-20', v.avant, moi)],
+        'faute « ' + faute + ' » à l\'essai 1 (bloc ' + (k + 1) + ') : ' + (attendu ? 'refusée (« ' + attendu + ' »), essai 2 écrit' : faute === 'annee' ? 'l\'année ramenée dans le bloc, écrite du premier coup' : 'sommes ajustées par le site (volume à 10 % près, sortie longue de - 15 % à + 5 %), écrite du premier coup') + ' ; aucune anomalie'));
+      await v.ctx.close();
+    }
+
+    // Même ajustement sur route (Trail des Gorges couru en marathon : sortie longue en km, plafond de durée).
+    for (const faute of ['longue', 'longue-bas']) {
+      d = base([null, faute, null, null, null, null, null], x => { x.courses.forEach(c => { if (c.course === 'Trail des Gorges') Object.assign(c, { format: 'route_marathon', dplus: 0 }); }); });
+      v = await visite(d);
+      pb.push(egal([5, 'acceptee', true, []], [d.appels.length, d.propositions[1].statut, sommes(d, 1), invariants(d, '2026-10-20', v.avant, moi)],
+        'route, faute « ' + faute + ' » à l\'essai 1 (bloc 2) : sommes ajustées par le site (sortie longue en km), écrite du premier coup ; aucune anomalie'));
       await v.ctx.close();
     }
 
