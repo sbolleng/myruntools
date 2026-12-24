@@ -153,10 +153,11 @@
 
   // La carte d'une course, la même dans Saison et dans Toutes (audit n° 2, lot 5). o.mini : tracé en filigrane (feuille de route) ;
   // o.classe, o.statut : dans Toutes, sa classe et « Option · Été 2027 ». Une course repérée, pas encore décidée, n'a pas de compteur.
+  const dataMini = c => (c.gpx ? ' data-mini="' + esc(c.id) + '"' : '');
   function carteCourse(c, o) {
     o = o || {};
     const sans = sansCompteur(c) || c.statut === 'a_surveiller';
-    return '<article class="ob-carte' + (o.classe ? ' ' + o.classe : '') + (sans ? ' sans-cpt' : '') + '" data-id="' + esc(c.id) + '"' + (o.mini && c.gpx ? ' data-mini="' + esc(c.id) + '"' : '') + '>' +
+    return '<article class="ob-carte' + (o.classe ? ' ' + o.classe : '') + (sans ? ' sans-cpt' : '') + '" data-id="' + esc(c.id) + '"' + (o.mini ? dataMini(c) : '') + '>' +
       '<span class="ob-role ' + classeRole(c) + '">' + libelle(c, o.statut) + '</span>' + (sans ? '' : compteurHtml(c, true)) +
       titre(c, 'h3') + '<span class="ob-date">' + dateCourte(c) + '</span>' + info(c) + lignes(c, true) + '</article>';
   }
@@ -166,7 +167,7 @@
     const roles = [...new Set(e.candidats.map(c => ROLES[c.role]).filter(Boolean))].join(' ou ');
     return '<article class="ob-carte ob-groupe"><h3 class="ob-nom">' + esc(e.groupe) + '</h3>' +
       '<span class="ob-role">' + n + (n > 1 ? ' options' : ' option') + (roles ? '\u00a0· ' + roles : '') + '</span><div class="ob-cands">' +
-      e.candidats.map(c => '<div class="ob-cand">' + titre(c, 'h4') + '<span class="ob-date">' + dateCourte(c) + '</span>' + info(c) + lignes(c, false) + '</div>').join('') +
+      e.candidats.map(c => '<div class="ob-cand"' + dataMini(c) + '>' + titre(c, 'h4') + '<span class="ob-date">' + dateCourte(c) + '</span>' + info(c) + lignes(c, false) + '</div>').join('') +
       '</div></article>';
   }
 
@@ -254,15 +255,15 @@
     miniatures(el, etapes);
   };
 
-  // Tracé en filigrane (§ 3.1, n° 14) : sur la carte d'une étape seulement, quand la course a un tracé ; téléphone et ordinateur.
+  // Tracé en filigrane (§ 3.1, n° 14) : sur la carte d'une étape, ou le bloc d'une course dans un groupe d'options, quand la course a un tracé ; téléphone et ordinateur.
   // Dessinée une fois la feuille de route affichée : chaque tracé se télécharge, la liste n'attend pas.
   function miniatures(el, etapes) {
     if (!window.mrtTrace || !window.mrtTrace.miniature) return;
-    const cartes = el.querySelectorAll('.ob-carte[data-mini]');
-    etapes.filter(e => e.course && e.course.gpx).forEach(e => {
-      const carte = [...cartes].find(x => x.dataset.mini === e.course.id);
+    const cartes = el.querySelectorAll('[data-mini]');
+    etapes.flatMap(e => e.candidats || [e.course]).filter(c => c.gpx).forEach(c => {
+      const carte = [...cartes].find(x => x.dataset.mini === c.id);
       if (!carte) return;
-      window.mrtTrace.miniature(e.course).then(svg => {
+      window.mrtTrace.miniature(c).then(svg => {
         if (!svg || !carte.isConnected || carte.querySelector('.ob-mini')) return;
         const m = document.createElement('div');
         m.className = 'ob-mini';
