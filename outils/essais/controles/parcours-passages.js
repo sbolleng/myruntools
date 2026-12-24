@@ -1,6 +1,6 @@
 // Passages d'une course (module-objectif-specification.md, § 3.4, n° 95 à 101 ; F66, F67 ; § 10) : arrêts, barrières horaires, glucides et eau à prévoir,
 // météo de chaque passage. Même course fictive que lecture-parcours.js (commun.js, jeuParcours) : 20 km, ravitaillements 5 et 12, 7 h 30, 02:32:24.
-const { ouvrirDeplie, PARIS, egal, jeuParcours } = require('../commun');
+const { ouvrirDeplie, PARIS, egal, jeuParcours, toutModifier } = require('../commun');
 const simple = t => String(t).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
 // Samedi 31 octobre 2026 : 11 jours après la date du banc (prévision possible).
 const PLAN = { date: '2026-10-31', format: 'trail_court', barriere_arrivee: '10:00', glucides_h: 50, eau_h: 600,
@@ -100,7 +100,7 @@ module.exports = {
       pb.push(egal(50, range().glucides_h, 'Annuler : rien de rangé'));
       // Dans la fiche, les mêmes champs.
       if (w === 1200) {
-        await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche'); await deplierFiche(p);
+        await toutModifier(p); await p.waitForSelector('.fc-fiche'); await deplierFiche(p);
         await rc(p, 'eau_h').fill(''); await rv(p, 'arret', 1).fill('10');
         await p.click('.fc-plein'); await p.waitForSelector('.fc-fiche', { state: 'detached' });
         pb.push(egal([null, 50, 'dim 01:05', 10], [range().eau_h, range().glucides_h, range().barriere_arrivee, range().ravitaillements_details.find(x => x.km === 12).arret_min], 'fiche : les mêmes champs, un repère vidé est effacé'));
@@ -149,7 +149,7 @@ module.exports = {
       pb.push(egal(['Ravitaillement', 'mrt-btn'], lecture.slice(0, 2), 'page sans ravitaillement : le bouton de la saisie'));
       await p.click('#parcours .lp-vide .mrt-btn'); await p.waitForSelector('.lp-saisie .sp-ligne');
       pb.push(egal([['Points clés', 'Ravitaillements', 'Arrivée', 'À prévoir par heure', 'Stratégie de course'], logis.styles], await lire(p, '#parcours').then(r => [r.titres, r.styles]), 'saisie sur la page : les mêmes titres'));
-      await p.click('[data-sp="annuler"]'); await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche'); await deplierFiche(p);
+      await p.click('[data-sp="annuler"]'); await toutModifier(p); await p.waitForSelector('.fc-fiche'); await deplierFiche(p);
       await p.evaluate(() => { const b = document.querySelector('.fc-bloc-titre[data-bloc="logistique"]'); if (b.getAttribute('aria-expanded') === 'false') b.click(); }); await p.waitForSelector('.fc-logistique .lg-ajouter');
       const fiche = await lire(p, '.fc-fiche');
       pb.push(egal([['Ravitaillements', 'Arrivée', 'À prévoir par heure', 'Stratégie de course', 'Logement', 'Transport', 'Matériel', 'Notes complémentaires'], logis.styles], [fiche.titres, fiche.styles], 'fiche (' + w + ' px) : les mêmes rubriques, Notes complémentaires comprises'));

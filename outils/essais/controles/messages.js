@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : le message d'une fenêtre à bouton collé en bas (design, § 1) se lit en Alerte au-dessus de ce bouton, où qu'on en soit dans la fenêtre.
-const { ouvrir, reglage, modifier, jeuObjectif, PARIS, egal, pause } = require('../commun');
+const { ouvrir, reglage, modifier, toutModifier, jeuObjectif, PARIS, egal, pause } = require('../commun');
 
 module.exports = {
   async messages(nav, db0) {
@@ -25,7 +25,8 @@ module.exports = {
       ['Régler les phases, panne', 'preparation.html', null, PANNE, async p => { await p.waitForSelector('[data-reglages]'); await reglage(p, '[data-preparer]'); await p.waitForSelector('.cal-preparer'); }, '.cal-preparer [data-act="enregistrer"]', true],
       ['repas, panne', 'nutrition.html', repas, PANNE, async p => { await p.click('.nu-ligne:has-text("Riz cuit")'); await p.waitForSelector('.nu-modifier'); await p.fill('.nu-modifier .nu-qte', '3'); }, '.nu-modifier [type="submit"]', true],
       ['aliment libre, sans nom', 'nutrition.html', repas, 'Écris le nom de l\'aliment.', async p => { await p.locator('.nu-journal .mrt-rond').first().click(); await p.click('[data-source="libre"]'); await p.waitForSelector('#nu-libre'); }, '[form="nu-libre"]', false, null, true],
-      ['fiche d\'une course, panne', 'course.html?id=' + id(3), null, PANNE, async p => { await p.click('.pc-barre [data-act="modifier"], .pc-barre [aria-label^="Modifier"]'); await p.waitForSelector('.fc-fiche'); }, '.fc-plein', true]
+      ['fiche d\'une course, panne', 'course.html?id=' + id(3), null, PANNE, async p => { await toutModifier(p); await p.waitForSelector('.fc-fiche'); }, '.fc-plein', true],
+      ['zone d\'une course, panne', 'course.html?id=' + id(3), null, PANNE, async p => { await p.click('[data-z="objectif"]'); await p.waitForSelector('.fc-zone'); }, '.fc-zone [type="submit"]', true]
     ];
     async function voir([quoi, page, maj, texte, ouvre, bouton, panne, fenetre, enHaut], largeur) {
       const d = jeu(maj), { p, ctx } = await ouvrir(nav, page, largeur, d, {}, PARIS), qui = quoi + ' (' + largeur + ' px)';
@@ -41,7 +42,7 @@ module.exports = {
           if (!m) return null;
           const t = m.getBoundingClientRect(), e = document.elementFromPoint((t.left + t.right) / 2, (t.top + t.bottom) / 2), bt = f ? null : h.getBoundingClientRect();
           const temoin = document.createElement('i'); temoin.style.color = 'var(--red)'; m.after(temoin); const alerte = getComputedStyle(temoin).color; temoin.remove();
-          return { alerte: getComputedStyle(m).color === alerte, texte: m.textContent.replace(/[\u00a0\u202f]/g, ' '), vu: !!e && (e === m || m.contains(e)), audessus: !bt || (t.bottom <= bt.top && bt.top - t.bottom < 20), aligne: !bt || Math.abs(t.left - bt.left) < 1 };
+          return { alerte: getComputedStyle(m).color === alerte, texte: m.textContent.replace(/[\u00a0\u202f]/g, ' '), vu: !!e && (e === m || m.contains(e)), audessus: !bt || (t.bottom <= bt.top && bt.top - t.bottom < 20), aligne: !bt || Math.abs(t.left - bt.left) < 1 || (!!h.closest('.fc-zone') && Math.abs(t.right - bt.right) < 1) };
         }, [bouton, fenetre || ''], { timeout: 8000 }).then(x => x.jsonValue());
         pb.push(egal({ alerte: true, texte, vu: true, audessus: true, aligne: true }, r, qui + ' : le message, en Alerte, sous les yeux, juste au-dessus du bouton'));
         // « Associer » a les marges du contenu, comme les autres boutons du bas.

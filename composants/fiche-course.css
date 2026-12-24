@@ -17,10 +17,10 @@
   border: none;
   cursor: pointer;
 }
-.fc-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.2rem 1rem; padding-top: 0.3rem; }
+.fc-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 1rem; padding-top: 0.3rem; }
 .fc-grille[hidden] { display: none; }
 /* Classements : général et sexe en deux champs sur toute la largeur ; catégorie, place, effectif en trois. */
-.fc-grille-3 { grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; } /* un libellé sur deux lignes ne décale pas les cases */
+.fc-grille-3 { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 0.2rem; align-items: end; } /* un libellé sur deux lignes ne décale pas les cases */
 .fc-grille-3 .fc-moitie { grid-column: span 3; }
 .fc-grille-3 .fc-tiers { grid-column: span 2; }
 /* La date seule sur sa ligne, à la largeur d'une colonne. */
@@ -38,11 +38,31 @@
 }
 .fc-oblig { color: var(--accent); font-size: 1.15em; font-weight: 700; line-height: 0; vertical-align: 0.35em; margin-left: -0.3em; } /* champ obligatoire : l'étoile en Accent, en exposant (en haut à droite du mot) */
 .fc-oblig[hidden] { display: none; }
-/* Objectif : la liste, puis à sa droite la durée et « Proposer un objectif » (§ 3.12). */
-.fc-objectif { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 1rem; }
-.fc-objectif-suite { display: flex; align-items: center; gap: 0.6rem 1rem; min-width: 0; }
-.fc-champ .fc-objectif-suite .mrt-champ { flex: 1; width: auto; min-width: 0; }
+/* Objectif : la liste, puis à sa droite le temps, sous son nom, et « Proposer un objectif » (§ 3.12). */
+.fc-objectif { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 0 1rem; }
+.fc-objectif-suite { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1rem; min-width: 0; }
+.fc-champ .fc-objectif-suite label { flex: 0 0 100%; }
+.fc-objectif-suite label:has(+ [hidden]) { display: none; }
+.fc-champ .fc-objectif-suite .mrt-champ { flex: 1; width: auto; min-width: 7rem; }
 .fc-objectif-suite .mrt-btn { flex: none; }
+/* Ligne d'aide d'un champ (n° 109), et pastilles du statut (n° 110) : le texte d'une pastille, pas celui d'un libellé. */
+.fc-aide { margin: 0.3rem 0 0; font-size: var(--t-petit); line-height: 1.4; color: var(--muted); }
+.fc-sous { display: flex; justify-content: space-between; gap: 0.2rem 1rem; margin-top: 0.3rem; }
+.fc-sous .fc-aide, .fc-sous .fc-compte { margin: 0; }
+.fc-compte { flex: none; margin-left: auto; }
+.fc-pastilles { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.fc-champ .fc-pastilles .mrt-pastille { display: inline-flex; margin: 0; font: inherit; font-size: var(--t-second); line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--text); }
+.fc-champ .fc-pastilles .mrt-pastille:has(input:checked) { color: var(--bg); }
+/* Distance, D+ et D− : trois champs sur une ligne, une aide dessous. */
+.fc-trois { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1rem; align-items: end; }
+.fc-trois > .fc-aide, .fc-ligne-ouv > .fc-aide { grid-column: 1 / -1; margin: -0.9rem 0 0; } /* la place du message d'erreur, vide, sert à l'aide */
+.fc-ligne-ouv[hidden] { display: none; }
+.fc-trois label { white-space: nowrap; }
+.fc-trois:has(.fc-erreur:not(:empty)) > .fc-aide, .fc-ligne-ouv:has(.fc-erreur:not(:empty)) > .fc-aide { margin-top: 0; }
+.fc-sous > :only-child:empty { display: none; }
+/* Un message d'erreur vide ne prend pas de place, sauf sur une ligne à plusieurs champs, qui restent ainsi alignés. */
+.fc-grille:not(.fc-grille-3) > .fc-champ > .fc-erreur:empty { min-height: 0; margin: 0; }
+.fc-ligne-date { margin-bottom: -0.9rem; }
 .fc-objectif .mrt-champ[hidden] { display: none; }
 /* Fenêtre « Proposer un objectif » : niveaux, temps, allure, explication, tracé manquant. */
 .po-corps { padding-bottom: 1.3rem; }
@@ -86,9 +106,12 @@
   .fc-ligne-res { grid-template-columns: minmax(0, 1fr) auto; }
   .fc-ligne-res > :last-child { grid-column: 1 / -1; }
   .fc-objectif { grid-template-columns: minmax(0, 1fr); }
-  .fc-objectif-suite { flex-wrap: wrap; }
-  .fc-objectif-suite:has(> :not([hidden])) { margin-top: 0.6rem; }
+  .fc-objectif-suite { row-gap: 0.6rem; }
+  .fc-objectif-suite:has(> .mrt-btn, > .mrt-champ:not([hidden])) { margin-top: 0.6rem; }
+  .fc-champ .fc-objectif-suite label { margin-bottom: -0.3rem; }
   .fc-champ .fc-objectif-suite .mrt-champ { flex: 1 1 100%; }
+  .fc-trois { gap: 0 0.7rem; }
+  .fc-champ.fc-champ label:is(.fc-trois label) { letter-spacing: 0.04em; }
   .fc-champ.fc-seul input { max-width: none; }
 }
 
@@ -106,23 +129,23 @@
 .fc-bas .fc-case { margin: 0; }
 .fc-champ textarea.mrt-champ { min-height: 4.5rem; }
 .fc-champ .fc-nouveau { margin-top: 0.4rem; }
-.fc-compte { margin: 0.15rem 0 0; font-size: var(--t-libelle); color: var(--muted); text-align: right; }
+.fc-compte { margin: 0.15rem 0 0; font-size: var(--t-libelle); line-height: 1.4; color: var(--muted); text-align: right; }
 
 /* ----- Barre du haut de la fiche (Objectif, § 3.8) : « Annuler », titre, « Enregistrer » ----- */
 .pc-barre.fc-barre { justify-content: space-between; margin-bottom: 0; }
 /* Le mode (« Modifier la course »…) : un libellé, comme « Préparatoire · Étape 2 sur 14 » en consultation. */
 .fc-libelle { margin: 0.2rem 0 0.6rem; font-family: 'Space Mono', monospace; font-size: var(--t-petit); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.fc-fiche .fc-msg { margin: 0 0 0.6rem; min-height: 0; } /* dans le pied, au-dessus d'« Enregistrer » */
-.fc-fiche .fc-msg:empty { display: none; }
+:is(.fc-fiche, .fc-zone) .fc-msg { margin: 0 0 0.6rem; min-height: 0; } /* dans le pied, au-dessus d'« Enregistrer » */
+:is(.fc-fiche, .fc-zone) .fc-msg:empty { display: none; }
 .fc-fiche form > .fc-bloc:first-of-type { border-top: 0; }
 /* Résultat : temps et allure sur une demi-ligne chacun, puis les classements. */
-.fc-fiche .fc-grille-3 > .fc-champ:not(.fc-moitie):not(.fc-tiers):not(.fc-large) { grid-column: span 3; }
+:is(.fc-fiche, .fc-zone) .fc-grille-3 > .fc-champ:not(.fc-moitie):not(.fc-tiers):not(.fc-large) { grid-column: span 3; }
 .fc-fiche .fc-actions { justify-content: flex-start; margin-top: 1.4rem; }
 /* « Supprimer la course » : seul en bas de la fiche (design, § 11, Danger). */
 .fc-bas-actions { margin-top: 1.2rem; }
 .fc-ico { width: 0.9rem; height: 0.9rem; flex: none; }
 @media (max-width: 600px) {
-  .fc-fiche .fc-grille-3 > .fc-champ:not(.fc-moitie):not(.fc-tiers):not(.fc-large) { grid-column: auto; }
+  :is(.fc-fiche, .fc-zone) .fc-grille-3 > .fc-champ:not(.fc-moitie):not(.fc-tiers):not(.fc-large) { grid-column: auto; }
 }
 
 /* Tracé GPX : « Importer un tracé » (remplace celui qui existe) et « Supprimer le tracé ». */
@@ -146,3 +169,10 @@
 .fc-rp-msg:empty { display: none; }
 .fc-rempli .mrt-champ { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .fc-plus { margin-top: 0.4rem; padding-bottom: 0; }
+
+/* Une zone de la page d'une course, modifiée à sa place (Objectif, § 3.7, n° 107) : son titre, ses champs, « Annuler » et « Enregistrer ». */
+.fc-zone .mrt-rub-titre { margin-bottom: 0.5rem; }
+.fc-zone .fc-grille { padding-top: 0; }
+.fc-zone .fc-actions { margin: 0.6rem 0 0.2rem; }
+.fc-zone .fc-gpx:not(:has(.tr-choix-zone:not([hidden]), .fc-erreur:not(:empty))) { display: none; }
+.fc-zone .fc-msg { width: fit-content; margin-left: auto; } /* le message, au-dessus d'« Enregistrer », à droite comme lui */

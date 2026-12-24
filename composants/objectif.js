@@ -176,8 +176,6 @@
 
   // Boutons ronds du Palmarès (design.md, § 6) : « + » et crayon.
   const PLUS = '<svg class="ob-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-  const CRAYON = '<svg class="ob-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.3 1.9l2.8 2.8-8.6 8.6-3.4.6.6-3.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
-  const rond = (act, texte, icone) => '<button type="button" class="ob-rond mrt-rond" data-ob="' + act + '" aria-label="' + texte + '" title="' + texte + '">' + icone + '</button>';
   // Agenda : un fichier .ics (iCalendar) que le téléphone ou l'ordinateur ajoute à son agenda ; journée entière sans heure de départ, sinon une heure.
   const AGENDA = '<svg class="ob-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v10h-11z M2.5 6.5h11 M5.5 2v3 M10.5 2v3 M8 8.5v3.5 M6.25 10.25h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const sansTiret = d => String(d).replace(/-/g, '');
@@ -197,7 +195,7 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  const brancher = (el, actions) => el.querySelectorAll('[data-ob]').forEach(b => b.addEventListener('click', () => { if (actions[b.dataset.ob]) actions[b.dataset.ob](); }));
+  const brancher = (el, actions) => el.querySelectorAll('[data-ob]').forEach(b => b.addEventListener('click', e => { if (actions[b.dataset.ob]) actions[b.dataset.ob](b, e); }));
 
   // Une course passée, sur une ligne (vue Toutes, n° 41 ; Saison, n° 105) : le jour, le nom et sa distance, le temps et l'allure ; une course
   // repérée dont la date est passée dit « Repérée » à la place du temps. opts.annee : l'année sous le jour (Saison, sans titre d'année).
@@ -359,8 +357,6 @@
   window.mrtTexteStrategie = texteStrategie;
   // Lien externe écrit en toutes lettres, suivi de la flèche dessinée.
   const lienExterne = (url, txt, classe) => '<a class="mrt-lien pc-ext' + (classe ? ' ' + classe : '') + '" href="' + esc(url) + '" target="_blank" rel="noopener">' + txt + ' ' + FLECHE + '</a>';
-  // Ligne Inscription de la page d'une course (audit, lot 3 : plus de bloc Inscription en double) : l'état, puis d'un toucher
-  // le prix et le site d'inscription (l'ouverture est déjà dans l'état : « Ouvre le… ») ; une ligne simple s'il n'y a rien de plus.
   // Licence ou PPS (n° 76) : relus dans Mon profil, pour une course à venir pas encore inscrite, jamais en lecture seule (edition absent).
   // Lus une fois (profil_entrainement) ; tant qu'ils ne sont pas là, la ligne attend, puis l'Inscription est redessinée.
   let licence;
@@ -373,25 +369,22 @@
   }
   // Licence modifiée (profil.js) : relue à la prochaine page d'une course.
   window.mrtOublierLicence = () => { licence = undefined; lireLicence.p = null; };
-  // Le numéro, puis la validité ; en Alerte quand elle finit avant la course (son premier jour possible, si le mois seul est connu).
+  // Le numéro, puis la validité ; en Alerte quand elle finit avant la course (son premier jour possible, si le mois seul est connu) ; « Aucun » : rien.
   function ligneLicence(c) {
-    if (licence === undefined) return ['', ''];
-    const t = licence.licence_type;
-    if (t === 'aucun') return null;
-    if (t !== 'ffa' && t !== 'pps') return ['PPS', '<a class="mrt-lien pc-a-renseigner" href="profil.html#licence">À renseigner ›</a>'];
+    const t = licence ? licence.licence_type : 'aucun';
+    if (t === 'aucun') return '';
+    if (t !== 'ffa' && t !== 'pps') return '<a class="mrt-lien pc-a-renseigner" href="profil.html#licence">PPS à renseigner ›</a>';
     const fin = licence.licence_fin, tard = !!fin && !!c.date && fin < c.date;
-    return [t === 'ffa' ? 'Licence' : 'PPS', '<span class="ob-val">' + esc(licence.licence_numero || '—') + (!fin ? '' : ' ·\u00a0' + // le point avec la date, jamais seul en bout de ligne
-      (tard ? '<span class="pc-licence-tard">expire le ' + F.date(fin) + ', avant la course</span>' : 'jusqu\'au ' + F.date(fin))) + '</span>'];
+    return (t === 'ffa' ? 'Licence ' : 'PPS ') + esc(licence.licence_numero || '—') + (!fin ? '' : ' ·\u00a0' + // le point avec la date, jamais seul en bout de ligne
+      (tard ? '<span class="pc-licence-tard">expire le ' + F.date(fin) + ', avant la course</span>' : 'jusqu\'au ' + F.date(fin)));
   }
-  function ligneInscription(c, edition) {
-    const lic = licenceVoulue(c, edition) ? ligneLicence(c) : null;
-    const lignes = [['Prix', c.prix != null ? '<span class="ob-val">' + esc(nombre(c.prix)) + ' €</span>' : ''],
-      ['Site', lienSur(c.inscription) ? lienExterne(c.inscription, 'Site d\'inscription') : '']].filter(r => r[1]).concat(lic && lic[1] ? [lic] : []);
-    // Licence pas encore lue : l'Inscription garde son chevron ; « Aucun » sans prix ni site : la ligne simple, une fois lue.
-    if (lic && !lic[1] && !lignes.length) return '<details class="ob-ins-deroule" id="inscription"><summary class="ob-ligne"><span class="ob-lib">Inscription</span><span>' + dossardHtml(c, true) + ' ' + CHEVRON + '</span></summary><div class="ob-ins-corps"></div></details>';
-    if (!lignes.length) return ligne('Inscription', dossardHtml(c, true));
-    return '<details class="ob-ins-deroule" id="inscription"><summary class="ob-ligne"><span class="ob-lib">Inscription</span><span>' + dossardHtml(c, true) + ' ' + CHEVRON + '</span></summary>' +
-      '<div class="ob-ins-corps">' + lignes.map(r => '<div class="pc-res-ligne"><span class="ob-lib">' + r[0] + '</span><span>' + r[1] + '</span></div>').join('') + '</div></details>';
+  // Inscription (n° 12) : l'état, puis dessous, en Texte discret, ce qui sert à s'inscrire : le prix, le site (n° 29 : « S'inscrire ↗ » tant qu'on n'est
+  // pas inscrit, en Alerte quand c'est ouvert) et la licence ou le passe PPS ; chacun seulement s'il est connu.
+  function zoneInscription(c, edition) {
+    const sous = [c.prix != null ? 'Dossard ' + esc(nombre(c.prix)) + ' €' : '',
+      lienSur(c.inscription) ? lienExterne(c.inscription, c.inscrit ? 'Site d\'inscription' : 'S\'inscrire', !c.inscrit && dossard(c).etat === 'ouvert' ? 'is-ouvert' : '') : '',
+      licenceVoulue(c, edition) ? ligneLicence(c) : ''].filter(Boolean);
+    return ligneZone('inscription', 'Inscription', dossardHtml(c, true) + (sous.length ? '<div class="pc-sous">' + sous.map(x => '<span>' + x + '</span>').join('') + '</div>' : ''), edition);
   }
   // Lieu (n° 6) : OpenStreetMap, sur les coordonnées si elles sont connues, sinon une recherche du nom.
   const REPERE = '<svg class="pc-repere" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 11s3.6-3.4 3.6-6.1A3.6 3.6 0 0 0 2.4 4.9C2.4 7.6 6 11 6 11z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="6" cy="4.9" r="1.2" fill="currentColor"/></svg>';
@@ -405,25 +398,63 @@
   }
   // Heure de départ, « 7 h 30 » ; vide (ou date au mois seul) : rien, la date reste seule.
   const heureTxt = c => (c.date_approx || !c.heure ? '' : F.heure(c.heure));
-  // Chiffres de la course (n° 9) : distance, D+, D− et objectif (n° 11), en tête de la fiche, en grand, le libellé dessous ; chacun seulement s'il est connu.
+  // Chiffres de la course (n° 9) : distance, D+ et D−, en tête de la fiche, en grand, le libellé dessous ; chacun seulement s'il est connu.
   // Milliers séparés d'une espace fine : en chasse fixe, l'espace ordinaire les écarte trop.
-  const chiffre = (v, unite, lib, suite = '', cls = '') => '<div class="pc-ch' + cls + '"><b class="pc-ch-v">' + v + (unite ? '<span class="pc-ch-u"> ' + unite + '</span>' : '') + '</b>' +
-    '<span class="ob-lib">' + lib + '</span>' + suite + '</div>';
+  const chiffre = (v, unite, lib) => '<div class="pc-ch"><b class="pc-ch-v">' + v + '<span class="pc-ch-u"> ' + unite + '</span></b><span class="ob-lib">' + lib + '</span></div>';
   function chiffresHtml(c) {
     const n = x => esc(nombre(x)).replace(/\u00a0/g, '\u202f');
     const html = (c.distance != null ? chiffre(n(c.distance), 'km', 'Distance') : '') + (c.dplus != null ? chiffre(n(c.dplus), 'm', 'D+') : '') +
-      (c.dmoins != null ? chiffre(n(c.dmoins), 'm', 'D−') : '') + (c.objectif ? chiffre(esc(c.objectif), '', 'Objectif', precisions(c), ' is-obj') : '');
+      (c.dmoins != null ? chiffre(n(c.dmoins), 'm', 'D−') : '');
     return html ? '<div class="pc-chiffres">' + html + '</div>' : '';
   }
 
   // Logistique (spécification Logistique) : logements, trajets, matos, total ; jamais en lecture seule (partage). Sans le composant : le texte seul.
   const logistiqueHtml = (c, edition) => (!edition ? '' : window.mrtLogistique ? window.mrtLogistique.html(c) : cellule('Logistique', texte(c.logistique)));
 
-  // Zone de la page regardée (texte déplié le plus visible) → bloc de la fiche à ouvrir au crayon (la description est dans Course).
-  const BLOC_DE = { inscription: 'dossard', 'a-propos': 'course', parcours: 'parcours', logistique: 'logistique' };
+  // Zones de la page (n° 107) : ce qui se lit ensemble se modifie ensemble. Un crayon par zone, toujours à droite ; il ouvre la saisie de la zone
+  // à sa place (modale-course.js, fiche-course.js). Lecture seule : les mêmes zones, sans crayon.
+  const crayonZone = (z, edition) => (edition ? '<button type="button" class="mrt-rond pc-crayon" data-ob="zone" data-z="' + z + '" aria-label="' + NOM_ZONE[z] + '" title="' + NOM_ZONE[z] + '">' + window.mrtIcone.crayon + '</button>' : '');
+  const NOM_ZONE = { epreuve: 'Modifier l\'épreuve et la date', objectif: 'Modifier l\'objectif', inscription: 'Modifier l\'inscription', 'a-propos': 'Modifier la description et les liens', resultat: 'Modifier le résultat', montre: 'Modifier les valeurs de la montre' };
+  const zone = (z, html) => '<section class="pc-zone" data-zone="' + z + '">' + html + '</section>';
+  // Une ligne de la fiche et son crayon : libellé, valeur.
+  const ligneZone = (z, lib, html, edition) => zone(z, '<div class="pc-zl"><div class="ob-ligne"><span class="ob-lib">' + lib + '</span><div>' + html + '</div></div>' + crayonZone(z, edition) + '</div>');
+  // Objectif (n° 11) : la valeur en grand, en Accent, ses précisions dessous ; pas d'objectif : « Non renseigné », pour le crayon seulement.
+  const zoneObjectif = (c, edition) => (c.objectif || edition ? ligneZone('objectif', 'Objectif', c.objectif ? '<b class="pc-obj">' + esc(c.objectif) + '</b>' + precisions(c) : '<span class="pc-vide">Non renseigné</span>', edition) : '');
+  // À propos (n° 18) : la description repliée, le site officiel (n° 30) à droite du titre, puis le crayon.
+  const zoneApropos = (c, edition, officiel) => (c.description || officiel || edition || montrerVides
+    ? zone('a-propos', '<div class="pc-fiche-bas">' + cellule('À propos', texte(c.description), 'a-propos', !!edition) + (officiel || '') + crayonZone('a-propos', edition) + '</div>') : '');
+
+  // Barre du haut : « ⋯ » (n° 108 : agenda, tout modifier, supprimer) puis la croix ; pas de menu s'il est vide.
+  const POUBELLE = '<svg class="ob-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function barreHaut(c, edition) {
+    const items = [c && c.etat === 'a_venir' && c.date && !c.date_approx ? ['agenda', AGENDA, 'Ajouter à l\'agenda'] : null,
+      c && edition ? ['modifier', window.mrtIcone.crayon, 'Tout modifier'] : null, c && edition ? ['supprimer', POUBELLE, 'Supprimer la course'] : null].filter(Boolean);
+    return '<div class="pc-barre">' + (items.length ? '<div class="pc-plus"><button type="button" class="mrt-rond" data-ob="plus" aria-expanded="false" aria-controls="pc-menu" aria-label="Autres actions" title="Autres actions">' + window.mrtIcone.points + '</button>' +
+      '<div class="mrt-menu" id="pc-menu" hidden>' + items.map(([a, i, t]) => '<button type="button" class="mrt-menu-l" data-ob="' + a + '">' + i + t + '</button>').join('') + '</div></div>' : '') +
+      '<button type="button" class="pc-fermer mrt-rond is-fermer" data-ob="fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>';
+  }
+  // Le menu se ferme au choix, en touchant ailleurs et par Échap (modale-course.js) ; rend vrai s'il était ouvert.
+  function fermerMenu(focus) {
+    const m = document.getElementById('pc-menu'), b = document.querySelector('[data-ob="plus"]');
+    if (!m || m.hidden) return false;
+    m.hidden = true; b.setAttribute('aria-expanded', 'false');
+    if (focus) b.focus();
+    return true;
+  }
+  window.mrtFermerMenuCourse = () => fermerMenu(true);
+  document.addEventListener('click', e => { if (!e.target.closest('.pc-plus')) fermerMenu(); });
+  // Actions communes aux deux pages (à venir, courue) : le menu, les crayons, « Tout modifier » (la fiche entière, sur le bloc regardé).
+  const actionsPage = (el, c, ctx, edition) => Object.assign({ fermer: ctx.modale.fermer,
+    plus: (b, e) => { const m = document.getElementById('pc-menu'); if (fermerMenu()) return; m.hidden = false; b.setAttribute('aria-expanded', 'true'); if (e.detail === 0) m.firstElementChild.focus(); },
+    agenda: () => { fermerMenu(true); ajouterAgenda(c); } }, edition && { zone: b => edition.zone(b.dataset.z),
+    modifier: () => { fermerMenu(); window.mrtBlocVise = zoneVue(el); edition.modifier(c.id); }, supprimer: () => { fermerMenu(true); edition.supprimer(); },
+    importer: () => el.querySelector('.tr-fichier').click() });
+
+  // Zone de la page regardée (texte déplié le plus visible) → bloc de la fiche à ouvrir par « Tout modifier » (la description est dans Course).
+  const BLOC_DE = { 'a-propos': 'course', parcours: 'parcours', logistique: 'logistique' };
   function zoneVue(el) {
     let meilleur = null, vu = 0;
-    el.querySelectorAll('details.pc-cellule[open][id], details.ob-ins-deroule[open]').forEach(d => {
+    el.querySelectorAll('details.pc-cellule[open][id]').forEach(d => {
       const r = d.getBoundingClientRect(), h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
       if (h > vu && BLOC_DE[d.id]) { vu = h; meilleur = BLOC_DE[d.id]; }
     });
@@ -533,10 +564,6 @@
     el.classList.add('pc');
     // Même course redessinée (séance ajoutée, plan paramétré, tracé importé) : les textes ouverts le restent.
     const ouverts = el.dataset.pcId === id ? [...el.querySelectorAll('.pc-cellule[open]')].map(titreDe) : [];
-    // Barre du haut de la modale (modale-course.js) : « Modifier » et la croix, à droite.
-    const barre = avecModifier => '<div class="pc-barre">' + (avecModifier && edition ? rond('modifier', 'Modifier la course', CRAYON) : '') +
-      '<button type="button" class="pc-fermer mrt-rond is-fermer" data-ob="fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>';
-    const retour = barre(false);
     const etapes = window.mrtEtapes(courses);
     // Ordre de la feuille de route, candidats d'un groupe compris, un par un.
     const suite = etapes.flatMap(e => (e.course ? [e.course] : e.candidats));
@@ -545,7 +572,7 @@
     const horsRoute = i < 0 ? courses.find(x => x.id === id && x.etat === 'a_venir') : null;
     if (horsRoute) { suite.push(horsRoute); i = suite.length - 1; }
     if (i < 0) {
-      el.innerHTML = retour + '<p class="ob-vide">Course introuvable.</p>';
+      el.innerHTML = barreHaut(null) + '<p class="ob-vide">Course introuvable.</p>';
       brancher(el, { fermer: ctx.modale.fermer });
       return null;
     }
@@ -557,60 +584,54 @@
     const marquable = c.statut === 'confirmee' && !!c.date && c.date <= aujourdhui();
     // Passée sans résultat : le bandeau « À faire » (n° 40) tient lieu de « Départ dans · Course courue ».
     const aFaire = !!edition && marquable && window.mrtDernierJour(c) < aujourdhui();
-    // Site officiel (n° 30) en bas à droite de la fiche, sur la ligne d'« À propos de la course » ; « S'inscrire » (n° 29) en tête ; résultats en direct (n° 31) dans la fiche, le jour de la course seulement.
     const officiel = lienSur(c.lien) ? lienExterne(c.lien, 'Site officiel', 'pc-officiel') : '';
-    const liensHaut = [lienSur(c.inscription) && !c.inscrit ? lienExterne(c.inscription, 'S\'inscrire', dossard(c).etat === 'ouvert' ? 'is-ouvert' : '') : ''].filter(Boolean);
     const enDirect = !c.date_approx && c.date === aujourdhui() && lienSur(c.lien_resultats);
     // Textes : Parcours, Logistique, un filet entre deux ; replié, chacun dit ce qu'il contient (n° 102). La place dans le plan se lit dans Mon plan seulement.
     const bas = parcoursHtml(c, edition) + logistiqueHtml(c, edition);
-    el.innerHTML = barre(true) +
-      '<p class="pc-sur"><span class="ob-role ' + classeRole(c) + '">' + libelle(c) + '</span>' + (rang ? ' <span class="ob-lib">· Étape ' + rang + ' sur ' + etapes.length + '</span>' : '') + '</p>' +
-      '<div class="pc-haut"><h2 class="pc-titre">' + nomHtml(c) + '</h2></div>' +
-      // Sous le titre : le format, puis le lieu (n° 33), lien vers la carte ; une phrase qui passe à la ligne, le point jamais seul en bout de ligne.
-      (c.formatLibelle || c.lieu ? '<p class="pc-info">' + (c.formatLibelle ? esc(c.formatLibelle) + ' ' : '') + (c.lieu ? '<span class="pc-insec">' + (c.formatLibelle ? '· ' : '') + lieuHtml(c) + '</span>' : '') + '</p>' : '') +
-      (autres.length ? '<p class="pc-groupe">' + esc(c.groupe_options) + ' · ' + (autres.length > 1 ? 'autres options' : 'autre option') + ' : ' +
-        autres.map(x => '<a href="' + pageCourse(x) + '">' + esc(nom(x)) + '</a>').join(', ') + '</p>' : '') +
-      (liensHaut.length ? '<p class="pc-liens-haut">' + liensHaut.join('') + '</p>' : '') +
-      (aFaire ? '<p class="pc-afaire"><b>À faire</b> · Saisis ton résultat : la course a eu lieu le ' + esc(dateCourte(c)) + '.</p>' : '') +
-      (edition && (retenable || marquable) ? '<div class="pc-actions">' +
-        (retenable ? '<button type="button" class="mrt-btn" data-ob="retenir">Retenir cette course</button>' : '') +
-        (marquable ? '<button type="button" class="mrt-btn" data-ob="marquer">Marquer comme courue</button>' : '') + '</div>' : '') +
-      // La fiche (n° 22) : les chiffres de la course en tête, puis le jour J (date et heure, compteur, résultats en direct, météo) et l'inscription ;
-      // « À propos de la course » (n° 18) repliée dans la fiche, sous un filet, le site officiel à sa droite. Les ronds (agenda, prévisions) à droite.
-      '<div class="ob-lignes pc-fiche">' +
-        chiffresHtml(c) +
-        ligne('Date', '<span class="pc-datelig"><span class="ob-val">' + esc([dateLongue(c, true), heureTxt(c)].filter(Boolean).join(' · ')) + '</span>' +
-          (c.date && !c.date_approx ? '<button type="button" class="mrt-rond" data-ob="agenda" aria-label="Ajouter à l\'agenda" title="Ajouter à l\'agenda">' + AGENDA + '</button>' : '') + '</span>') +
-        (sansCompteur(c) || aFaire ? '' : ligne('Départ dans', compteurHtml(c))) +
-        (enDirect ? ligne('Résultats', lienExterne(c.lien_resultats, 'En direct', 'is-direct')) : '') +
-        // Météo (§ 5.4) : sous le compteur, lue ensuite (meteo.js) ; sur téléphone, elle prend toute la largeur, sous son libellé.
-        (window.mrtMeteo && window.mrtMeteo.possible(c) ? '<div class="ob-ligne is-meteo"><span class="ob-lib">Météo</span>' + window.mrtMeteo.html(c) + '</div>' : '') +
-        ligneInscription(c, edition) +
-        (c.description || officiel || montrerVides ? '<div class="pc-fiche-bas">' + cellule('À propos de la course', texte(c.description), 'a-propos') + officiel + '</div>' : '') +
-      '</div>' +
+    el.innerHTML = barreHaut(c, edition) +
+      zone('epreuve',
+        '<p class="pc-sur"><span class="ob-role ' + classeRole(c) + '">' + libelle(c) + '</span>' + (rang ? ' <span class="ob-lib">· Étape ' + rang + ' sur ' + etapes.length + '</span>' : '') + '</p>' +
+        '<div class="pc-haut"><h2 class="pc-titre">' + nomHtml(c) + '</h2>' + crayonZone('epreuve', edition) + '</div>' +
+        // Sous le titre : le format, puis le lieu (n° 33), lien vers la carte ; une phrase qui passe à la ligne, le point jamais seul en bout de ligne.
+        (c.formatLibelle || c.lieu ? '<p class="pc-info">' + (c.formatLibelle ? esc(c.formatLibelle) + ' ' : '') + (c.lieu ? '<span class="pc-insec">' + (c.formatLibelle ? '· ' : '') + lieuHtml(c) + '</span>' : '') + '</p>' : '') +
+        (autres.length ? '<p class="pc-groupe">' + esc(c.groupe_options) + ' · ' + (autres.length > 1 ? 'autres options' : 'autre option') + ' : ' +
+          autres.map(x => '<a href="' + pageCourse(x) + '">' + esc(nom(x)) + '</a>').join(', ') + '</p>' : '') +
+        (aFaire ? '<p class="pc-afaire"><b>À faire</b> · Saisis ton résultat : la course a eu lieu le ' + esc(dateCourte(c)) + '.</p>' : '') +
+        (edition && (retenable || marquable) ? '<div class="pc-actions">' +
+          (retenable ? '<button type="button" class="mrt-btn" data-ob="retenir">Retenir cette course</button>' : '') +
+          (marquable ? '<button type="button" class="mrt-btn" data-ob="marquer">Marquer comme courue</button>' : '') + '</div>' : '') +
+        // La fiche (n° 22) : les chiffres de la course en tête, puis le jour J (date et heure, compteur, résultats en direct, météo).
+        '<div class="ob-lignes pc-fiche">' +
+          chiffresHtml(c) +
+          ligne('Date', '<span class="ob-val">' + esc([dateLongue(c, true), heureTxt(c)].filter(Boolean).join(' · ')) + '</span>') +
+          (sansCompteur(c) || aFaire ? '' : ligne('Départ dans', compteurHtml(c))) +
+          (enDirect ? ligne('Résultats', lienExterne(c.lien_resultats, 'En direct', 'is-direct')) : '') +
+          // Météo (§ 5.4) : sous le compteur, lue ensuite (meteo.js) ; sur téléphone, elle prend toute la largeur, sous son libellé.
+          (window.mrtMeteo && window.mrtMeteo.possible(c) ? '<div class="ob-ligne is-meteo"><span class="ob-lib">Météo</span>' + window.mrtMeteo.html(c) + '</div>' : '') +
+        '</div>') +
+      zoneObjectif(c, edition) + zoneInscription(c, edition) + zoneApropos(c, edition, officiel) +
       (bas ? '<div class="pc-textes is-bas">' + bas + '</div>' : '') +
       '<nav class="pc-nav" aria-label="Courses voisines">' +
         (prec ? '<a class="is-precedente mrt-zone" href="' + pageCourse(prec) + '"><span>' + window.mrtIcone.gauche + 'Course précédente</span><b>' + esc(nom(prec)) + '</b></a>' : '') +
         (suiv ? '<a class="is-suivante mrt-zone" href="' + pageCourse(suiv) + '"><span>Course suivante' + window.mrtIcone.droite + '</span><b>' + esc(nom(suiv)) + '</b></a>' : '') +
       '</nav>';
-    brancher(el, Object.assign({ fermer: ctx.modale.fermer, agenda: () => ajouterAgenda(c) }, edition && { modifier: () => { window.mrtBlocVise = zoneVue(el); edition.modifier(c.id); }, retenir: () => edition.retenir(c.id), marquer: () => edition.marquer(c.id),
-      importer: () => el.querySelector('.tr-fichier').click() }));
+    brancher(el, Object.assign(actionsPage(el, c, ctx, edition), edition && { retenir: () => edition.retenir(c.id), marquer: () => edition.marquer(c.id) }));
     replierCellules(el);
     el.querySelectorAll('.pc-cellule').forEach(d => { if (ouverts.includes(titreDe(d))) d.open = true; });
     el.dataset.pcId = id;
     brancherParcours(el, c, ctx, edition);
     if (edition && window.mrtLogistique) window.mrtLogistique.brancher(el, c);
+    // Licence pas encore lue : l'Inscription est redessinée ensuite, dans sa page ou mise de côté pendant une saisie.
+    const ins = el.querySelector('[data-zone="inscription"] .ob-ligne');
     if (licenceVoulue(c, edition) && licence === undefined) lireLicence().then(() => {
-      const d = el.querySelector('#inscription');
-      if (!d || el.dataset.pcId !== id) return;
-      const ouvert = d.open;
-      d.outerHTML = ligneInscription(c, edition);
-      const n = el.querySelector('#inscription'); if (n && ouvert) n.open = true;
+      const neuve = document.createElement('div');
+      neuve.innerHTML = zoneInscription(c, edition);
+      ins.replaceChildren(...neuve.querySelector('.ob-ligne').childNodes);
     });
-    // Adresse en #ouverture : la fiche d'édition s'ouvre sur la date d'ouverture des inscriptions, une seule fois.
+    // Adresse en #ouverture : la zone Inscription s'ouvre à la saisie, sur la date d'ouverture des inscriptions, une seule fois.
     if (ctx.ancre === '#ouverture' && !ctx.ancreFaite) {
       ctx.ancreFaite = true;
-      if (edition && edition.modifier) edition.modifier(c.id, { champ: 'ouverture_inscriptions' });
+      if (edition) edition.zone('inscription', 'ouverture_inscriptions');
     }
     const meteo = el.querySelector('.pc-fiche .mt-meteo');
     if (meteo) window.mrtMeteo.remplir(meteo, c, { fiche: true });
@@ -633,12 +654,10 @@
   window.renderPageCourseCourue = function (el, courses, id, edition, ctx) {
     el.classList.add('pc');
     const ouverts = el.dataset.pcId === id ? [...el.querySelectorAll('.pc-cellule[open]')].map(titreDe) : [];
-    const barre = '<div class="pc-barre">' + (edition ? rond('modifier', 'Modifier la course', CRAYON) : '') +
-      '<button type="button" class="pc-fermer mrt-rond is-fermer" data-ob="fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>';
     const c = courses.find(x => x.id === id && x.etat === 'courue');
     montrerVides = !!(ctx && ctx.toutOuvert);
     if (!c) {
-      el.innerHTML = barre + '<p class="ob-vide">Course introuvable.</p>';
+      el.innerHTML = barreHaut(null) + '<p class="ob-vide">Course introuvable.</p>';
       brancher(el, { fermer: ctx.modale.fermer });
       return null;
     }
@@ -669,28 +688,26 @@
     const montre = [['Temps', hmsFiche(c.montre_temps)], ['Distance', km(c.montre_distance)], ['Dénivelé', deniv(c.montre_dplus, c.montre_dmoins)],
       ['Allure', allureTxt(c.montre_allure)], ['FC moyenne', c.fc_moyenne != null ? c.fc_moyenne + ' bpm' : '']].filter(r => r[1]).map(r => [r[0], '<span class="ob-val">' + esc(r[1]) + '</span>']);
     const liste = l => l.map(r => '<div class="pc-res-ligne"><span class="ob-lib">' + r[0] + '</span><span>' + r[1] + '</span></div>').join('');
-    const section = (titreSection, droite, html, classe) => '<section class="pc-section' + (classe ? ' ' + classe : '') + '"><h3 class="pc-intertitre"><span>' + titreSection + '</span>' + droite + '</h3>' + html + '</section>';
     // Sous le titre : la date, l'heure (si connue et date exacte) et le lieu ; le format et le dossard ; la distance et le D+.
     const infos = [[dateLongue(c, true), heureTxt(c), c.lieu], [c.formatLibelle, c.dossard ? 'Dossard ' + c.dossard : ''], [km(c.distance), c.dplus != null ? nombre(c.dplus) + ' m D+' : '']].map(l => l.filter(Boolean).join(' · ')).filter(Boolean);
     // Sous le Résultat et la Montre, tout ce qui a été saisi, replié, comme pour une course à venir :
-    // À propos, Parcours (carte, stratégie), Logistique.
-    const bas = cellule('À propos de la course', texte(c.description), 'a-propos') + parcoursHtml(c, edition) + logistiqueHtml(c, edition);
-    el.innerHTML = barre +
-      '<div class="pc-haut"><h2 class="pc-titre">' + nomHtml(c) + '</h2></div>' +
-      infos.map(t => '<p class="pc-info">' + esc(t) + '</p>').join('') +
-      (lienSur(c.lien) ? '<p class="pc-liens-haut">' + lienExterne(c.lien, 'Site officiel', 'pc-officiel') + '</p>' : '') +
-      // Résultat, puis la Montre dessous, dans une section repliée (un toucher sur son titre l'ouvre).
-      '<div class="pc-colonnes pc-resultats">' +
-      (resultat.length ? section('Résultat', resultats ? '<a class="pc-lien-res mrt-lien" href="' + esc(resultats) + '" target="_blank" rel="noopener">Classement complet' + FLECHE + '</a>' : '',
-        liste(resultat)) : '') +
-      (montre.length || montrerVides ? '<details class="pc-section is-montre mrt-deroule' + (montre.length ? '' : ' is-vide') + '"><summary class="pc-intertitre">' + CHEVRON + '<span>Montre</span></summary><div class="pc-repli-corps">' + (liste(montre) || VIDE) + '</div></details>' : '') +
-      '</div>' +
+    // À propos, puis Parcours (carte, stratégie) et Logistique.
+    const bas = parcoursHtml(c, edition) + logistiqueHtml(c, edition);
+    el.innerHTML = barreHaut(c, edition) +
+      zone('epreuve', '<div class="pc-haut"><h2 class="pc-titre">' + nomHtml(c) + '</h2>' + crayonZone('epreuve', edition) + '</div>' +
+        infos.map(t => '<p class="pc-info">' + esc(t) + '</p>').join('') +
+        (lienSur(c.lien) ? '<p class="pc-liens-haut">' + lienExterne(c.lien, 'Site officiel', 'pc-officiel') + '</p>' : '')) +
+      // Résultat, puis la Montre dessous, repliée (un toucher sur son titre l'ouvre) ; sans valeur, « Non renseigné », pour le crayon seulement.
+      (resultat.length || edition ? zone('resultat', '<div class="pc-section"><h3 class="pc-intertitre"><span>Résultat</span>' + (resultats ? '<a class="pc-lien-res mrt-lien" href="' + esc(resultats) + '" target="_blank" rel="noopener">Page des résultats' + FLECHE + '</a>' : '') +
+        crayonZone('resultat', edition) + '</h3>' + (liste(resultat) || VIDE) + '</div>') : '') +
+      (montre.length || edition || montrerVides ? zone('montre', '<div class="pc-fiche-bas">' + cellule('Montre', liste(montre), 'montre', !!edition) + crayonZone('montre', edition) + '</div>') : '') +
+      zoneApropos(c, edition, '') +
       (bas ? '<div class="pc-textes is-bas">' + bas + '</div>' : '') +
       '<nav class="pc-nav" aria-label="Courses voisines">' +
         (prec ? '<a class="is-precedente mrt-zone" href="' + pageCourse(prec) + '"><span>' + window.mrtIcone.gauche + 'Course précédente</span><b>' + esc(nom(prec)) + '</b></a>' : '') +
         (suiv ? '<a class="is-suivante mrt-zone" href="' + pageCourse(suiv) + '"><span>Course suivante' + window.mrtIcone.droite + '</span><b>' + esc(nom(suiv)) + '</b></a>' : '') +
       '</nav>';
-    brancher(el, Object.assign({ fermer: ctx.modale.fermer }, edition && { modifier: () => { window.mrtBlocVise = zoneVue(el); edition.modifier(c.id); }, importer: () => el.querySelector('.tr-fichier').click() }));
+    brancher(el, actionsPage(el, c, ctx, edition));
     replierCellules(el);
     el.querySelectorAll('.pc-cellule').forEach(d => { if (ouverts.includes(titreDe(d))) d.open = true; });
     el.dataset.pcId = id;

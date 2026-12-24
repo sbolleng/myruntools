@@ -69,8 +69,8 @@
   // Champs : clé de la base, libellé, genre (date, dateLibre, heure, texte, long, url, objectif, choix, groupe,
   // nombre, entier, duree, case), bloc, obligatoire. Une seule liste, dans l'ordre de la fiche (§ 3.8).
   const TOUS = [
-    ['course', 'Course', 'texte', 'course', true],
-    ['parcours', 'Parcours', 'texte', 'course'],
+    ['course', 'Événement', 'texte', 'course', true],
+    ['parcours', 'Épreuve', 'texte', 'course'],
     ['date', 'Date', 'date', 'course', true],
     ['date_approx', 'Seul le mois est connu', 'case', 'course'],
     ['heure', 'Heure de départ', 'heure', 'course'],
@@ -92,7 +92,7 @@
     ['inscrit', 'Inscrit', 'case', 'dossard'],
     ['inscription', 'Site d\'inscription', 'url', 'dossard'],
     ['dossard', 'Numéro de dossard', 'texte', 'dossard'],
-    ['prix', 'Prix (€)', 'nombre', 'dossard'],
+    ['prix', 'Prix du dossard (€)', 'nombre', 'dossard'],
     ['gpx', 'Tracé GPX', 'fichier', 'parcours'],
     ['ravitaillements_km', 'Ravitaillements', 'ravitaillements', 'parcours'],
     ['strategie', 'Stratégie de course', 'long', 'parcours'],
@@ -108,7 +108,7 @@
     ['effectif_categorie', 'Effectif de la catégorie', 'entier', 'resultat'],
     ['place_sexe', 'Place par sexe', 'entier', 'resultat'],
     ['effectif_sexe', 'Effectif par sexe', 'entier', 'resultat'],
-    ['lien_resultats', 'Résultats en direct', 'url', 'resultat'],
+    ['lien_resultats', 'Page des résultats', 'url', 'resultat'],
     ['montre_temps', 'Temps', 'duree', 'montre'],
     ['montre_distance', 'Distance (km)', 'nombre', 'montre'],
     ['montre_dplus', 'D+ (m)', 'entier', 'montre'],
@@ -134,6 +134,7 @@
   const STATUTS = [['confirmee', 'Confirmée'], ['option', 'Option'], ['a_surveiller', 'Repérée']];
   const DEFAUT = { statut: 'confirmee' };
   const NOUVEAU = '__nouveau__';
+  const SUPPRIMER = { texte: 'Supprimer cette course ? Cette action est définitive.', action: 'Supprimer', danger: true };
   // Objectif : une liste à choix unique, puis une durée quand le choix en demande une. Rangé : « Finisher », « Sub 03:00:00 », « 02:45:00 ».
   const OBJECTIFS = [['', '— Aucun'], ['finisher', 'Finisher (terminer)'], ['sub', 'Moins de… (Sub)'], ['temps', 'Temps précis']];
   const AIDE_OBJECTIF = { sub: 'ex. 03:00:00', temps: 'ex. 02:45:00' };
@@ -152,6 +153,33 @@
     place: 'ex. 99', effectif: 'ex. 873', place_categorie: 'ex. 12', effectif_categorie: 'ex. 140', place_sexe: 'ex. 15', effectif_sexe: 'ex. 310',
     montre_distance: 'ex. 24,1', montre_dplus: 'ex. 932', montre_dmoins: 'ex. 935', montre_temps: 'ex. 00:00:00', montre_allure: 'ex. 7:18 ou 718', fc_moyenne: 'ex. 163'
   };
+  // Ligne d'aide (n° 109) : ce que le champ veut dire ou à quoi il sert, toujours visible sous lui ; seulement là où le nom ne suffit pas.
+  const AIDE_STATUT = { confirmee: 'Tu y vas, inscrit ou pas encore.', option: 'Tu hésites encore : elle est dans ta saison, en pointillé.', a_surveiller: 'Elle t\'intéresse, sans plus : elle reste hors de ta saison.' };
+  const EXPLIQUE = {
+    course: 'Le nom de l\'organisation, celui de l\'affiche.',
+    parcours: 'La course choisie, quand l\'événement en propose plusieurs.',
+    lieu: venir => 'Celui du départ : il sert ' + (venir ? 'à la météo et à la carte.' : 'à la carte.'),
+    groupe_options: 'Les courses entre lesquelles tu hésites.',
+    objectif_precisions: 'Une phrase à garder en tête, affichée sous l\'objectif.',
+    description: 'Ce que tu veux savoir de la course : terrain, règlement, ambiance.',
+    lien_resultats: venir => (venir ? 'Le direct le jour J, le classement ensuite.' : 'Le classement officiel.'),
+    ouverture_inscriptions: 'Affichée aussi dans Mon calendrier.',
+    inscrit: 'À cocher quand l\'organisation a validé ton inscription.',
+    dossard: venir => (venir ? 'Souvent connu quelques jours avant la course.' : ''),
+    prix: 'Compté dans le total de Logistique.',
+    inscription: 'La page où l\'on s\'inscrit, si ce n\'est pas le site officiel.'
+  };
+  // Zones de la page d'une course (n° 107) : les champs que chaque crayon ouvre, à leur place, dans cet ordre ; « trois » : distance, D+ et D− sur une ligne.
+  // Les champs qui vont ensemble (date et mois seul, ouverture et son heure, temps, DNF et allure) suivent leur premier.
+  const ZONES = {
+    epreuve: { titre: 'Épreuve et date', venir: ['course', 'parcours', 'date', 'heure', 'lieu', 'type', 'format', 'trois'], courue: ['course', 'parcours', 'date', 'heure', 'lieu', 'type', 'format', 'trois', 'dossard'] },
+    objectif: { titre: 'Objectif', venir: ['objectif', 'objectif_precisions'] },
+    inscription: { titre: 'Inscription', venir: ['statut', 'groupe_options', 'inscrit', 'dossard', 'ouverture_inscriptions', 'prix', 'inscription'] },
+    'a-propos': { titre: 'À propos', venir: ['description', 'lien', 'lien_resultats'], courue: ['description', 'lien'] },
+    resultat: { titre: 'Résultat', courue: ['temps', 'objectif', 'objectif_precisions', 'place', 'effectif', 'categorie', 'place_categorie', 'effectif_categorie', 'place_sexe', 'effectif_sexe', 'lien_resultats'] },
+    montre: { titre: 'Montre', courue: ['montre_temps', 'montre_distance', 'montre_dplus', 'montre_dmoins', 'montre_allure', 'fc_moyenne'] }
+  };
+  const SUITE = { date: ['date_approx'], ouverture_inscriptions: ['ouverture_heure', 'ouverture_approx'], temps: ['dnf', 'allure'], trois: ['distance', 'dplus', 'dmoins'] };
   // Textes limités, avec un compteur sous le champ.
   const RUBRIQUES = ['strategie', 'logistique']; // des textes à la suite d'autres rubriques de leur bloc : leur titre et leur filet
   const LONGUEURS = { description: 1000, objectif_precisions: 100 };
@@ -166,7 +194,7 @@
     '<div class="fc-rp-ouvert" hidden>' + RP_X + '<p class="fc-rp-consigne">Copie tout le texte de la page (Ctrl+A puis Ctrl+C ; sur téléphone, « Tout sélectionner » puis « Copier ») et colle-le ici.</p>' +
       '<textarea class="mrt-champ fc-rp-texte" rows="5" placeholder="Colle ici le texte de la page" aria-label="Texte de la page de la course"></textarea>' +
       '<div class="fc-rp-actions"><button type="button" class="mrt-btn" data-fc="rp-remplir" disabled>Remplir</button></div></div>' +
-    '<div class="fc-rp-choix" hidden>' + RP_X + '<p class="fc-rp-question">Plusieurs parcours trouvés : lequel ?</p><div class="fc-rp-liste"></div></div>' +
+    '<div class="fc-rp-choix" hidden>' + RP_X + '<p class="fc-rp-question">Plusieurs épreuves trouvées : laquelle ?</p><div class="fc-rp-liste"></div></div>' +
     '<p class="fc-rp-msg" aria-live="polite"></p></section>';
   const RP_MAX = 30000;
   const RP_MSG = {
@@ -181,8 +209,10 @@
   //   groupes  noms des groupes d'options existants (mode à venir)
   //   marquer  vrai : la course existante passe à l'état Courue à l'enregistrement
   //   defauts  valeurs préremplies d'une nouvelle course (ex. { statut: 'a_surveiller' })
+  //   zone     une seule zone de la page (ZONES) : ses champs, un titre, « Annuler » et « Enregistrer », dans l'élément `dans` ; les autres
+  //            champs sont là, cachés, pour les calculs (format, objectif, phases), et ne sont pas enregistrés
   //   preparation  { semaines } (mode à venir) : phases réglées à la main dans Mon plan ; elles suivent la date de la course
-  window.mrtFicheCourse = function ({ course, references, apres, mode, groupes, marquer, preparation, dans, fin, defauts, champ: champVise }) {
+  window.mrtFicheCourse = function ({ course, references, apres, mode, groupes, marquer, preparation, dans, fin, defauts, champ: champVise, zone }) {
     const existe = !!(course && course.id);
     const c = Object.assign({}, defauts, course || {}); // defauts : valeurs d'une nouvelle course (ex. statut Repérée)
     mode = mode || 'courue';
@@ -191,6 +221,9 @@
     const CHAMPS = TOUS.filter(f => !(venir ? COURUE_SEUL : VENIR_SEUL).has(f[0])).map(f => (venir && f[0] === 'lien_resultats' ? [f[0], f[1], f[2], 'course'] : f));
     // Ajout (audit, lot 3) : les champs essentiels d'abord, le reste replié sous « Plus de détails ».
     const ajout = !existe && !marquer;
+    // Une zone : ses champs dans l'ordre, et tous ceux qu'elle range (leur suite comprise).
+    const Z = zone ? ZONES[zone][venir ? 'venir' : 'courue'] : null;
+    const RANGES = Z ? CHAMPS.filter(f => Z.some(k => k === f[0] || (SUITE[k] || []).includes(f[0]))) : CHAMPS;
     // Une course qui n'a qu'une vitesse : son allure moyenne en est tirée, pour ne rien perdre en l'enregistrant.
     if (!venir) VITESSES.forEach(([a, v]) => { if (c[a] == null && Number(c[v]) > 0) c[a] = Math.round(3600 / Number(c[v])); });
     // Course courue : Résultat (ouvert) et Montre (fermée) juste après Course.
@@ -203,13 +236,23 @@
     const sousDe = type => references.sous.filter(s => s.type === type);
     const typeDe = sc => { const s = references.sous.find(x => x.id === sc); return s ? s.type : ''; };
 
+    // Ligne d'aide sous le champ (n° 109), reliée à lui plus bas (aria-describedby).
+    const aideDe = k => (k === 'statut' ? AIDE_STATUT[c.statut || DEFAUT.statut] : typeof EXPLIQUE[k] === 'function' ? EXPLIQUE[k](venir) : EXPLIQUE[k]) || '';
+    const aide = k => (aideDe(k) ? '<p class="fc-aide" id="fc-' + k + '-aide">' + aideDe(k) + '</p>' : '');
     const champ = ([k, lib, genre, , oblig]) => {
       const id = 'fc-' + k;
       const valeur = k === 'type' ? typeDe(c.format) : c[k];
       let input;
+      // Statut en pastilles (n° 110) : un choix parmi trois, son explication dessous ; le champ caché porte la valeur.
+      if (k === 'statut') {
+        const v = valeur || DEFAUT.statut;
+        return '<div class="fc-champ fc-large"><span class="fc-lib-seul" id="fc-statut-lib">' + esc(lib) + '</span><div class="fc-pastilles" role="radiogroup" aria-labelledby="fc-statut-lib" aria-describedby="fc-statut-aide">' +
+          STATUTS.map(([x, l]) => '<label class="mrt-pastille"><input type="radio" name="fc-statut" value="' + x + '"' + (x === v ? ' checked' : '') + '>' + esc(l) + '</label>').join('') + '</div>' +
+          '<input type="hidden" id="' + id + '" data-k="statut" value="' + esc(v) + '">' + aide(k) + '</div>';
+      }
       if (genre === 'case') {
         const caseHtml = '<label class="fc-case"><input type="checkbox" id="' + id + '" data-k="' + k + '"' + (valeur ? ' checked' : '') + '> ' + esc(lib) + '</label>';
-        return k === 'dnf' || k === 'date_approx' ? caseHtml : '<div class="fc-champ fc-bas">' + caseHtml + '</div>';
+        return k === 'dnf' || k === 'date_approx' ? caseHtml : '<div class="fc-champ ' + (k === 'inscrit' ? 'fc-large' : 'fc-bas') + '">' + caseHtml + aide(k) + '</div>';
       }
       if (genre === 'fichier') {
         // Tracé GPX (Objectif, § 3.4, n° 28) : rangé à l'enregistrement de la course.
@@ -222,7 +265,6 @@
       if (genre === 'ravitaillements') return '<div class="fc-large mrt-rubrique is-suite"><h4 class="mrt-rub-titre" id="' + id + '-lib">' + esc(lib) + '</h4><div class="fc-ravitos" id="' + id + '" data-k="' + k + '" role="group" aria-labelledby="' + id + '-lib"></div><p class="fc-erreur" id="' + id + '-err" aria-live="polite"></p></div>';
       if (genre === 'choix') {
         const opts = k === 'type' ? references.types.map(t => [t.id, t.libelle])
-          : k === 'statut' ? STATUTS
           : k === 'categorie' ? CATEGORIES
           : sousDe(typeDe(c.format)).map(s => [s.id, s.libelle]);
         const vide = DEFAUT[k] ? '' : '<option value="">—</option>';
@@ -230,10 +272,11 @@
         input = '<select class="mrt-champ" id="' + id + '" data-k="' + k + '">' + vide + opts.map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === courant ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>';
       } else if (genre === 'objectif') {
         const o = decouperObjectif(valeur), avec = o.type === 'sub' || o.type === 'temps';
-        input = '<div class="fc-objectif"><select class="mrt-champ" id="fc-objectif_type" data-k="objectif_type" aria-label="Type d\'objectif">' +
-          OBJECTIFS.map(([v, l]) => '<option value="' + v + '"' + (v === o.type ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>' +
-          '<div class="fc-objectif-suite"><input class="mrt-champ" type="text" id="' + id + '" data-k="' + k + '" value="' + esc(o.val) + '" ' + window.mrtFormat.ATTR_DUREE + ' aria-label="Durée de l\'objectif"' +
-          (avec ? '' : ' hidden') + '>' + (venir && window.mrtProposerObjectif ? '<button type="button" class="mrt-btn" data-fc="objectif-proposer">Proposer un objectif</button>' : '') + '</div></div>';
+        // La liste, puis à sa droite le temps (« Moins de… » et « Temps précis ») et « Proposer un objectif » ; dessous sur téléphone.
+        return '<div class="fc-champ fc-large"><div class="fc-objectif"><div><label for="fc-objectif_type">' + (venir ? 'Ce que tu vises' : 'Ce que tu visais') + '</label><select class="mrt-champ" id="fc-objectif_type" data-k="objectif_type">' +
+          OBJECTIFS.map(([v, l]) => '<option value="' + v + '"' + (v === o.type ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select></div>' +
+          '<div class="fc-objectif-suite"><label for="' + id + '">Temps</label><input class="mrt-champ" type="text" id="' + id + '" data-k="' + k + '" value="' + esc(o.val) + '" ' + window.mrtFormat.ATTR_DUREE + (avec ? '' : ' hidden') + '>' +
+          (venir && window.mrtProposerObjectif ? '<button type="button" class="mrt-btn" data-fc="objectif-proposer">Proposer un objectif</button>' : '') + '</div></div><p class="fc-erreur" id="' + id + '-err" aria-live="polite"></p></div>';
       } else if (genre === 'groupe') {
         const noms = (groupes || []).slice();
         if (valeur && !noms.includes(valeur)) noms.push(valeur);
@@ -245,7 +288,7 @@
         const max = LONGUEURS[k] ? ' maxlength="' + LONGUEURS[k] + '"' : '';
         const lignes = LONGUEURS[k] && LONGUEURS[k] <= 100 ? 2 : 3;
         input = '<textarea class="mrt-champ" id="' + id + '" data-k="' + k + '" rows="' + lignes + '"' + max + (AIDE[k] ? ' placeholder="' + AIDE[k] + '"' : '') + '>' + esc(valeur == null ? '' : valeur) + '</textarea>' +
-          (LONGUEURS[k] ? '<p class="fc-compte" data-compte="' + k + '"></p>' : '');
+          (LONGUEURS[k] ? '<div class="fc-sous">' + aide(k) + '<p class="fc-compte" data-compte="' + k + '"></p></div>' : '');
       } else {
         const v = genre === 'duree' ? fmtDuree(valeur) : genre === 'allure' ? fmtAllure(valeur)
           : genre === 'heure' ? (valeur ? String(valeur).slice(0, 5) : '')
@@ -265,11 +308,15 @@
       // Résultat : le temps, la case DNF et l'allure moyenne sur une seule ligne.
       const ligneRes = k === 'temps' ? '<div class="fc-champ fc-bas">' + champ(CHAMPS.find(f => f[0] === 'dnf')) + '</div>' + champ(CHAMPS.find(f => f[0] === 'allure')) : '';
       const ouverture = k === 'ouverture_inscriptions' ? champ(CHAMPS.find(f => f[0] === 'ouverture_heure')) + champ(CHAMPS.find(f => f[0] === 'ouverture_approx')) : '';
-      const classes = 'fc-champ' + (k === 'distance' ? ' fc-seul' : '') + (['place', 'effectif', 'place_sexe', 'effectif_sexe'].includes(k) ? ' fc-moitie' : ['categorie', 'place_categorie', 'effectif_categorie'].includes(k) ? ' fc-tiers' : '') + (['long', 'url', 'objectif', 'groupe'].includes(genre) ? ' fc-large' : '') + (RUBRIQUES.includes(k) ? ' mrt-rubrique is-suite' : '');
+      const classes = 'fc-champ' + (k === 'distance' && ajout ? ' fc-seul' : '') + (['place', 'effectif', 'place_sexe', 'effectif_sexe'].includes(k) ? ' fc-moitie' : ['categorie', 'place_categorie', 'effectif_categorie'].includes(k) ? ' fc-tiers' : '') + (['long', 'url', 'groupe'].includes(genre) ? ' fc-large' : '') + (RUBRIQUES.includes(k) ? ' mrt-rubrique is-suite' : '');
       const attrs = genre === 'groupe' ? ' data-champ="groupe_options"' + (c.statut === 'option' ? '' : ' hidden') : '';
-      const html = '<div class="' + classes + '"' + attrs + '><label' + (RUBRIQUES.includes(k) ? ' class="mrt-rub-titre"' : '') + ' for="' + (k === 'objectif' ? 'fc-objectif_type' : id) + '">' + esc(lib) + (oblig ? ' <span class="fc-oblig" aria-hidden="true">*</span>' : '') + '</label>' + input + '<p class="fc-erreur" id="' + id + '-err" aria-live="polite"></p></div>';
-      return jourInconnu ? '<div class="fc-ligne-date">' + html + jourInconnu + '</div>' : ouverture ? '<div class="fc-ligne-ouv">' + html + ouverture + '</div>' : ligneRes ? '<div class="fc-ligne-res">' + html + ligneRes + '</div>' : html;
+      const html = '<div class="' + classes + '"' + attrs + '><label' + (RUBRIQUES.includes(k) ? ' class="mrt-rub-titre"' : '') + ' for="' + id + '">' + esc(lib) + (oblig ? ' <span class="fc-oblig" aria-hidden="true">*</span>' : '') + '</label>' + input +
+        (LONGUEURS[k] || ouverture ? '' : k === 'format' ? '<p class="fc-aide" id="fc-format-aide" hidden>Proposé d\'après la distance ; tu peux le changer.</p>' : aide(k)) + '<p class="fc-erreur" id="' + id + '-err" aria-live="polite"></p></div>';
+      return jourInconnu ? '<div class="fc-ligne-date">' + html + jourInconnu + '</div>' : ouverture ? '<div class="fc-ligne-ouv">' + html + ouverture + aide(k) + '</div>' : ligneRes ? '<div class="fc-ligne-res">' + html + ligneRes + '</div>' : html;
     };
+    // Distance, D+ et D− sur une ligne, une seule aide dessous (à l'ajout, D− est sous « Plus de détails » : la distance reste seule sur sa ligne).
+    const trois = () => '<div class="fc-trois">' + SUITE.trois.map(k => champ(CHAMPS.find(f => f[0] === k))).join('') +
+      '<p class="fc-aide" id="fc-distance-aide">' + (c.gpx ? 'Repris du tracé GPX ; tu peux les corriger.' : 'Un tracé GPX importé dans Parcours les remplit.') + '</p></div>';
     // Blocs ouverts : les mêmes pour une course nouvelle ou existante, les titres des autres restent visibles d'un coup d'œil :
     // à venir, Course ; courue, Course et Résultat. Un champ en erreur ouvre son bloc.
     // Bloc visé (crayon de la page d'une course : la zone qu'on regardait) : ouvert, et la fiche s'y place.
@@ -279,7 +326,8 @@
     const ESSENTIELS = ['course', 'parcours', 'date', 'type', 'format', 'distance', 'dplus', 'statut', 'groupe_options'];
     const champsBloc = b => {
       const liste = CHAMPS.filter(f => f[3] === b && !['date_approx', 'ouverture_heure', 'ouverture_approx', 'dnf', 'allure'].includes(f[0]));
-      if (!(ajout && b === 'course')) return liste.map(champ).join('');
+      if (!ajout) return liste.filter(f => !['dplus', 'dmoins'].includes(f[0])).map(f => (f[0] === 'distance' ? trois() : champ(f))).join('');
+      if (b !== 'course') return liste.map(champ).join('');
       return liste.filter(f => ESSENTIELS.includes(f[0])).map(champ).join('') +
         '<section class="fc-bloc fc-plus fc-large"><button type="button" class="fc-bloc-titre" data-bloc="plus" aria-expanded="false">' + CHEVRON + 'Plus de détails</button>' +
         '<div class="fc-grille" hidden>' + liste.filter(f => !ESSENTIELS.includes(f[0])).map(champ).join('') + '</div></section>';
@@ -295,8 +343,17 @@
       hote = voile.querySelector('.mc-corps');
     }
     const racine = document.createElement('div');
-    racine.className = 'fc-fiche';
-    racine.innerHTML =
+    racine.className = zone ? 'fc-zone' : 'fc-fiche';
+    if (zone) {
+      const vus = new Set(RANGES.map(f => f[0])), parNom = k => CHAMPS.find(f => f[0] === k);
+      const suites = new Set(Object.entries(SUITE).flatMap(([k, l]) => (k === 'trois' ? [] : l)));
+      racine.innerHTML = '<form novalidate role="group" aria-labelledby="fc-titre"><h3 class="mrt-rub-titre" id="fc-titre">' + ZONES[zone].titre + '</h3>' +
+        '<div class="fc-grille' + (zone === 'resultat' ? ' fc-grille-3' : '') + '">' + Z.map(k => (k === 'trois' ? trois() : champ(parNom(k)))).join('') +
+          // « Proposer un objectif » sait importer un tracé : son choix de fichier, et la question d'un fichier à plusieurs tracés.
+          (zone === 'objectif' ? '<div class="fc-large fc-gpx"><input type="file" class="fc-gpx-fichier" accept=".gpx" hidden><div class="tr-choix-zone" hidden></div><p class="fc-erreur" id="fc-gpx-err" aria-live="polite"></p></div>' : '') + '</div>' +
+        '<div hidden>' + CHAMPS.filter(f => !vus.has(f[0]) && !suites.has(f[0]) && !['fichier', 'ravitaillements'].includes(f[2])).map(champ).join('') + '</div>' +
+        '<p class="fc-msg" aria-live="polite"></p><p class="fc-actions"><button type="button" class="mrt-btn" data-fc="annuler">Annuler</button><button type="submit" class="mrt-btn is-principal">Enregistrer</button></p></form>';
+    } else racine.innerHTML =
       '<form novalidate>' +
         // Modèle de la fenêtre d'une séance (design, § 6) : la croix en haut (fermer sans enregistrer, avec « Fermer sans
         // modifications ? » après une saisie), « Enregistrer » collé en bas, seul bouton qui range la course.
@@ -322,12 +379,13 @@
     const $ = s => racine.querySelector(s);
     const val = k => racine.querySelector('[data-k="' + k + '"]');
     const avant = document.activeElement;
-    val('course').focus({ preventScroll: true });
+    racine.querySelectorAll('.fc-aide[id]').forEach(a => { const e = racine.querySelector('#' + a.id.slice(0, -5)); if (e && e.type !== 'hidden') e.setAttribute('aria-describedby', a.id); });
+    (zone ? $('.fc-grille :is(input:checked, input:not([type="radio"]), select, textarea)') : val('course')).focus({ preventScroll: true });
     // Champ visé (lien « Ouverture à renseigner ») : son bloc s'ouvre, le curseur s'y place.
     const visee = champVise && val(champVise);
     if (visee) {
       const titreBloc = racine.querySelector('[data-bloc="' + (CHAMPS.find(f => f[0] === champVise) || [])[3] + '"]');
-      if (titreBloc) { titreBloc.setAttribute('aria-expanded', 'true'); titreBloc.nextElementSibling.hidden = false; }
+      if (titreBloc && !zone) { titreBloc.setAttribute('aria-expanded', 'true'); titreBloc.nextElementSibling.hidden = false; }
       visee.focus({ preventScroll: true });
       visee.scrollIntoView({ block: 'center' });
     }
@@ -359,6 +417,7 @@
       if (etat() !== depart && !(await window.mrtConfirmer(window.mrtAbandon))) return;
       terminer('annule');
     }
+    if (zone) $('[data-fc="annuler"]').addEventListener('click', e => { e.stopPropagation(); terminer('annule'); }); // le bouton dit ce qu'il fait : pas de question
     function clavier(e) { if (e.key === 'Escape' && !document.querySelector('.cal-voile')) annuler(); }
     // Retour du navigateur ou du téléphone, feuille à elle seule : comme « Annuler », sans quitter la page. La feuille
     // ajoute une entrée d'historique à son ouverture et la retire à la fin, quelle qu'en soit la façon.
@@ -396,6 +455,7 @@
     const ravitosSaisis = () => (ravitos ? ravitos.saisis() : {});
     function tracer() {
       const hote = $('.fc-trace');
+      if (!hote) { dire('Tracé prêt : il sera rangé avec « Enregistrer ».', true); return; } // zone Objectif : pas de carte ici
       surTrace = null;
       if (ravitos) ravitos.profil(false);
       hote.innerHTML = '';
@@ -428,7 +488,7 @@
           // Le choix se fait dans le bloc Parcours ; la fenêtre de l'objectif revient ensuite, recalculée.
           suite.choix();
           const t = $('.fc-bloc-titre[data-bloc="parcours"]');
-          if (t.getAttribute('aria-expanded') === 'false') t.click();
+          if (t && t.getAttribute('aria-expanded') === 'false') t.click();
           requestAnimationFrame(() => zone.scrollIntoView({ block: 'center' }));
         }
         const choisi = plusieurs ? await window.mrtTrace.choisir(zone, v.pistes, parseNombre(val('distance').value)) : v.pistes[0];
@@ -506,6 +566,11 @@
       const facultatif = k => (venir ? (k === 'date' || k === 'distance') && val('statut').value === 'a_surveiller' : k === 'temps' && val('dnf').checked);
       ['date', 'distance', 'temps'].forEach(k => { const e = racine.querySelector('label[for="fc-' + k + '"] .fc-oblig'); if (e) e.hidden = facultatif(k); });
     }
+    if (venir) racine.querySelectorAll('[name="fc-statut"]').forEach(r => r.addEventListener('change', () => {
+      val('statut').value = r.value;
+      $('#fc-statut-aide').textContent = AIDE_STATUT[r.value];
+      val('statut').dispatchEvent(new Event('change', { bubbles: true }));
+    }));
     if (venir) val('statut').addEventListener('change', majOblig); else val('dnf').addEventListener('change', majOblig);
     majOblig();
 
@@ -519,7 +584,9 @@
       const km = parseNombre(val('distance').value);
       if (val('type').value === 'trail' && km > 0) val('format').value = trailSelonDistance(km);
     }
-    val('type').addEventListener('change', () => { remplirSous(''); proposerTrail(); });
+    const aideFormat = () => { $('#fc-format-aide').hidden = val('type').value !== 'trail'; };
+    aideFormat();
+    val('type').addEventListener('change', () => { remplirSous(''); proposerTrail(); aideFormat(); });
     val('distance').addEventListener('change', proposerTrail);
 
     // L'heure de départ n'a de sens qu'avec une date exacte : sans date ou en mois seul, le champ se vide et se grise.
@@ -555,7 +622,12 @@
       val('ouverture_approx').addEventListener('change', ouv);
       val('ouverture_heure').disabled = val('ouverture_approx').checked;
       // Le numéro de dossard ne se saisit qu'une fois inscrit.
-      const inscrit = () => { val('dossard').disabled = !val('inscrit').checked; };
+      // Dans la zone Inscription, seuls les champs utiles se voient : le dossard une fois inscrit, l'ouverture avant.
+      const inscrit = () => {
+        const oui = val('inscrit').checked;
+        val('dossard').disabled = !oui;
+        if (zone) { val('dossard').closest('.fc-champ').hidden = !oui; $('.fc-ligne-ouv').hidden = oui; }
+      };
       val('inscrit').addEventListener('change', inscrit);
       inscrit();
     }
@@ -599,7 +671,8 @@
       const statut = venir ? val('statut').value : null;
       const approx = venir && val('date_approx').checked;
       const approxO = venir && val('ouverture_approx').checked;
-      for (const [k, lib, genre, , oblig0] of CHAMPS) {
+      for (const [k, lib, genre, , oblig0] of RANGES) {
+        if (zone && /^ouverture_/.test(k) && val('inscrit').checked) continue; // champs cachés : ils gardent leur valeur
         if (k === 'type') { ok = erreur(k, val(k).value ? '' : 'Choisis un type.') && ok; continue; }
         if (k === 'date_approx') { out[k] = approx; continue; }
         if (k === 'ouverture_approx') { out[k] = approxO; continue; }
@@ -670,11 +743,13 @@
         ok = erreur(k, msg) && ok;
         out[k] = v;
       }
-      if (venir && !out.ouverture_inscriptions) { out.ouverture_approx = false; out.ouverture_heure = null; } // sans date d'ouverture, ni mois seul ni heure
-      if (venir && !out.inscrit) out.dossard = null; // un numéro de dossard suppose d'être inscrit
+      // Une course qui entre dans la saison a une date et une distance : elles se donnent dans une autre zone.
+      if (zone === 'inscription' && ok && statut !== 'a_surveiller' && statut !== c.statut && (!c.date || c.distance == null)) { dire('Donne d\'abord sa date et sa distance (« Épreuve et date ») : sans elles, la course reste Repérée.'); return null; }
+      if ('ouverture_inscriptions' in out && !out.ouverture_inscriptions) { out.ouverture_approx = false; out.ouverture_heure = null; } // sans date d'ouverture, ni mois seul ni heure
+      if ('inscrit' in out && !out.inscrit) out.dossard = null; // un numéro de dossard suppose d'être inscrit
       if (!venir) {
         if (out.dnf) { out.temps = null; out.allure = null; }
-        VITESSES.forEach(([a, v]) => { out[v] = out[a] ? Math.round(360000 / out[a]) / 100 : null; });
+        VITESSES.filter(([a]) => a in out).forEach(([a, v]) => { out[v] = out[a] ? Math.round(360000 / out[a]) / 100 : null; });
       }
       return ok ? out : null;
     }
@@ -712,7 +787,7 @@
         $('#fc-gpx-err').textContent = '';
       }
       if (a === 'supprimer') {
-        if (!(await window.mrtConfirmer({ texte: 'Supprimer cette course ? Cette action est définitive.', action: 'Supprimer', danger: true }))) return;
+        if (!(await window.mrtConfirmer(SUPPRIMER))) return;
         act.disabled = true;
         const { error } = await window.mrtSupabase.from('courses').delete().eq('id', c.id);
         if (error) { dire('Suppression impossible pour l\'instant.'); act.disabled = false; return; }
@@ -727,8 +802,8 @@
       e.preventDefault();
       const champs = lire();
       if (!champs) {
-        dire('Corrige les champs signalés.');
         const faux = $('[aria-invalid="true"]');
+        if (faux) dire('Corrige les champs signalés.');
         if (faux) faux.scrollIntoView({ block: 'center' });
         return;
       }
@@ -739,7 +814,7 @@
       if (marquer) champs.etat = 'courue';
       // Lieu changé : ses coordonnées (carte, distances, météo) seront recherchées d'après le nouveau lieu.
       if (existe && 'lieu' in champs && (champs.lieu || '') !== (c.lieu || '')) { champs.latitude = null; champs.longitude = null; }
-      const btn = $('.fc-plein');
+      const btn = $('[type="submit"]');
       btn.disabled = true;
       dire('Enregistrement…', true);
       // Phases réglées à la main dans Mon plan : décalées avec la date, ou remises aux règles quand la date approximative devient précise.
@@ -769,7 +844,7 @@
       }
       if ((gpx.fichier || (gpx.supprimer && c.gpx)) && window.mrtTrace) {
         const cc = Object.assign({}, c, { id });
-        const err = gpx.fichier ? await window.mrtTrace.ranger(cc, gpx.texte, { chiffres: false }) : await window.mrtTrace.retirer(cc);
+        const err = gpx.fichier ? await window.mrtTrace.ranger(cc, gpx.texte, { chiffres: !!zone }) : await window.mrtTrace.retirer(cc);
         if (err) await window.mrtConfirmer({ texte: 'Course enregistrée, mais pas le tracé : ' + err, action: 'Fermer', seul: true });
       }
       if (lg && !(await lg.enregistrer(id))) await window.mrtConfirmer({ texte: 'Course enregistrée, mais pas toute la logistique : réessaie dans un moment.', action: 'Fermer', seul: true });
@@ -805,7 +880,7 @@
         // Plusieurs parcours : un bouton par parcours (nom, distance, D+ s'ils sont connus).
         q('.fc-rp-liste').innerHTML = liste.map((p, i) => {
           const km = parseNombre(p.distance), dp = parseNombre(p.dplus);
-          const lib = [p.parcours || p.course || 'Parcours ' + (i + 1), km > 0 ? String(km).replace('.', ',') + ' km' : '', dp > 0 ? milliers(Math.round(dp)) + ' m D+' : ''].filter(Boolean).join(' · ');
+          const lib = [p.parcours || p.course || 'Épreuve ' + (i + 1), km > 0 ? String(km).replace('.', ',') + ' km' : '', dp > 0 ? milliers(Math.round(dp)) + ' m D+' : ''].filter(Boolean).join(' · ');
           return '<button type="button" class="mrt-btn" data-rp="' + i + '">' + esc(lib) + '</button>';
         }).join('');
         q('.fc-rp-liste').querySelectorAll('[data-rp]').forEach(b => b.addEventListener('click', () => appliquer(liste[+b.dataset.rp])));
@@ -877,6 +952,13 @@
 
     depart = etat();
     return { annuler };
+  };
+  // Supprimer une course depuis sa page (menu « ⋯ », n° 108) : la même question que dans la fiche ; vrai si c'est fait.
+  window.mrtSupprimerCourse = async id => {
+    if (!(await window.mrtConfirmer(SUPPRIMER))) return false;
+    const { error } = await window.mrtSupabase.from('courses').delete().eq('id', id);
+    if (error) { console.warn(error); await window.mrtConfirmer({ texte: 'Suppression impossible pour l\'instant.', action: 'Fermer', seul: true }); }
+    return !error;
   };
 
   // Pour les contrôles : lecture des durées, de l'heure et de l'objectif.

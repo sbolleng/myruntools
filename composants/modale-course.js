@@ -1,7 +1,8 @@
 // ===== Page d'une course, en modale : consultation et édition dans la même feuille =====
 //
 // Décrite par docs/module-objectif-specification.md (§ 3.4 et 3.8) ; style : composants/modale-course.css.
-// Le crayon et « Marquer comme courue » font basculer la feuille en édition (fiche-course.js), sans nouvelle couche.
+// Le crayon d'une zone ouvre ses champs à sa place (Objectif, § 3.7, n° 107) ; « Tout modifier » (menu « ⋯ ») et « Marquer comme courue » font
+// basculer la feuille entière en édition ; les deux par fiche-course.js, sans nouvelle couche.
 // La page d'une course s'ouvre au-dessus de la page d'origine (feuille de route, Calendrier, En un coup d'œil, Palmarès) :
 // fermer ramène exactement là où on était. Tout lien `course.html?id=…` de la page ouvre la modale ; la même
 // adresse, ouverte directement, affiche la feuille de route avec la modale par-dessus.
@@ -23,7 +24,7 @@
     // Présentation de la course ouverte, choisie à son affichage et gardée ensuite : une course qui devient courue
     // (« Marquer comme courue ») quitte la feuille de route et ferme la feuille.
     let courue = false;
-    let saisie = null; // fiche en cours d'édition ({ annuler }), sinon null
+    let saisie = null; // saisie en cours, fiche entière ou zone de la page ({ annuler }), sinon null
     let poussee = false, origineUrl = '', titreAvant = '', focusAvant = null;
 
     const url = (i, ancre) => 'course.html?id=' + encodeURIComponent(i) + (ancre || '');
@@ -55,12 +56,50 @@
     // Saisie ouverte sur la page (ravitaillements, stratégie : saisie-parcours.js) et modifiée : on demande avant de la quitter.
     const enSaisie = () => !!(window.mrtSaisieParcours && window.mrtSaisieParcours.modifiee(el));
     const libre = async () => !enSaisie() || window.mrtConfirmer(window.mrtAbandon);
-    async function quitter() { if (await libre()) fermer(); }
+    // La croix pendant la saisie d'une zone : retour à la lecture, comme pour la fiche entière.
+    async function quitter() { if (saisie) saisie.annuler(); else if (await libre()) fermer(); }
 
     function clavier(e) {
       // Un formulaire ou une fenêtre ouverts par-dessus gardent la touche Échap pour eux.
       if (e.key !== 'Escape' || document.querySelector('.cal-voile')) return;
-      if (saisie) saisie.annuler(); else quitter();
+      if (window.mrtFermerMenuCourse()) return; // le menu « ⋯ » d'abord
+      quitter();
+    }
+
+    const groupesConnus = () => [...new Set(ctx.courses.filter(x => x.statut === 'option' && x.groupe_options).map(x => x.groupe_options))];
+
+    // Une zone de la page (n° 107) : ses champs prennent sa place ; le reste pâlit et ne répond plus. Annuler remet la lecture telle quelle ;
+    // Enregistrer relit la course, la page est redessinée au même endroit, et le crayon de la zone reprend la main.
+    async function editerZone(z, champ) {
+      const c = ctx.courses.find(x => x.id === id);
+      if (!c || saisie || !(await libre())) return;
+      const references = await window.mrtReferences();
+      if (!ctx || saisie) return;
+      if (el.querySelector('form.sp')) dessiner(false); // une autre saisie, abandonnée : la page revient à la lecture
+      const page = el, hote = el.querySelector('[data-zone="' + z + '"]');
+      if (!hote) return;
+      const lecture = [...hote.childNodes], autres = [...page.children].filter(x => x !== hote && !x.classList.contains('pc-barre'));
+      const pose = oui => { page.classList.toggle('is-saisie', oui); hote.classList.toggle('is-saisie', oui); autres.forEach(x => { x.inert = oui; }); };
+      const retour = () => { const b = page.querySelector('[data-zone="' + z + '"] .pc-crayon'); if (b) b.focus({ preventScroll: true }); placer(page.querySelector('[data-zone="' + z + '"]')); };
+      pose(true);
+      saisie = window.mrtFicheCourse({ course: c, references, groupes: groupesConnus(), dans: hote, zone: z, champ, mode: courue ? 'courue' : 'a_venir',
+        preparation: courue ? null : { semaines: ctx.semaines },
+        fin: async r => {
+          if (r !== 'annule') await ctx.actualiser(); // la saisie reste affichée jusqu'à la page relue
+          saisie = null;
+          if (!ctx || page !== el) return;
+          if (hote.isConnected) hote.replaceChildren(...lecture);
+          pose(false);
+          retour();
+        } });
+      placer(hote);
+    }
+    // Zone hors de vue ou tout en bas : la feuille défile juste ce qu'il faut pour la voir depuis son début.
+    function placer(z) {
+      if (!z || !panneau) return;
+      const haut = panneau.getBoundingClientRect(), r = z.getBoundingClientRect(), barre = el.querySelector('.pc-barre').offsetHeight;
+      if (r.top >= haut.top + barre && r.bottom <= haut.bottom) return;
+      panneau.scrollBy({ top: r.top - haut.top - barre, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
 
     // Édition : la fiche remplace la consultation dans la même feuille ; à la fin, retour à la consultation, relue
@@ -70,7 +109,7 @@
       if (!c || saisie || !(await libre())) return;
       const references = await window.mrtReferences();
       if (!ctx) return;
-      const groupes = [...new Set(ctx.courses.filter(x => x.statut === 'option' && x.groupe_options).map(x => x.groupe_options))];
+      const groupes = groupesConnus();
       el = document.createElement('div');
       corps.replaceChildren(el);
       panneau.scrollTop = 0;
@@ -112,7 +151,7 @@
         // Déjà ouverte (précédente, suivante, autre candidate) : l'entrée d'historique est remplacée, pas ajoutée.
         if (ctx && o.toutOuvert != null) ctx.toutOuvert = !!o.toutOuvert;
         if (ctx && i !== id) { if (!(await libre())) return; if (poussee) historique('replaceState', i, ancre); afficher(i, ancre); }
-        else if (ctx && ancre === '#ouverture' && edition && !saisie) edition.modifier(i, { champ: 'ouverture_inscriptions' });
+        else if (ctx && ancre === '#ouverture' && edition && !saisie) edition.zone('inscription', 'ouverture_inscriptions');
         return;
       }
       titreAvant = document.title;
@@ -127,7 +166,7 @@
       document.body.appendChild(voile);
       document.documentElement.classList.add('mc-ouvert');
       document.addEventListener('keydown', clavier);
-      voile.addEventListener('click', e => { if (e.target !== voile) return; if (saisie) saisie.annuler(); else quitter(); });
+      voile.addEventListener('click', e => { if (e.target === voile) quitter(); });
       panneau.focus({ preventScroll: true });
       if (!o.direct && !o.deja) poussee = historique('pushState', i, ancre);
       else poussee = !!o.deja;
@@ -149,9 +188,11 @@
         dessiner(false);
       };
       // Retenir : celui d'Objectif (mrtEdition) ; modifier et marquer basculent la feuille en édition, une course courue
-      // dans sa fiche de résultat (seul le crayon s'y affiche). Rien en lecture seule.
+      // dans sa fiche de résultat ; zone : une seule zone, sur la page. Rien en lecture seule.
       const saisieObjectif = window.mrtEdition(page, () => (ctx ? ctx.courses : opts.courses()), () => ctx && ctx.actualiser());
-      edition = saisieObjectif && { retenir: saisieObjectif.retenir, modifier: (_, extra) => editer(Object.assign({ mode: courue ? 'courue' : 'a_venir' }, extra)), marquer: () => editer({ mode: 'courue', marquer: true }) };
+      edition = saisieObjectif && { retenir: saisieObjectif.retenir, modifier: (_, extra) => editer(Object.assign({ mode: courue ? 'courue' : 'a_venir' }, extra)), marquer: () => editer({ mode: 'courue', marquer: true }), zone: editerZone,
+        // Supprimée : la page d'origine se redessine et la feuille se ferme (dessiner).
+        supprimer: async () => { if (await window.mrtSupprimerCourse(id)) await ctx.actualiser(); } };
       afficher(i, ancre);
       // Ouverte depuis la case « Aujourd'hui » de l'accueil : directement la fiche du résultat.
       if (o.marquer && edition && edition.marquer) edition.marquer();

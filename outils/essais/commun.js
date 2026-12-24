@@ -435,4 +435,7 @@ const jeuParcours = (db0, champs) => {
   return { db, page: 'course.html?id=' + c.id, c };
 };
 
-module.exports = { zlib, zip, TRACE, jeuParcours, modifier, ouvrirDeplie, deplier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, actionCalendrier, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };
+// Page d'une course : « Tout modifier », dans le menu « ⋯ » (la fiche entière) ; statut : une pastille de la fiche ou de la zone Inscription.
+async function toutModifier(p) { await p.click('[data-ob="plus"]'); await p.click('[data-ob="modifier"]'); }
+const choisirStatut = (p, v) => p.click('.fc-pastilles label:has([value="' + v + '"])');
+module.exports = { toutModifier, choisirStatut, zlib, zip, TRACE, jeuParcours, modifier, ouvrirDeplie, deplier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, actionCalendrier, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };

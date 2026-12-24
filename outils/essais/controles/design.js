@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : un groupe par fonction, tiré du jeu d'essai de la spécification.
-const { chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, actionCalendrier, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
+const { chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, actionCalendrier, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER, toutModifier, choisirStatut } = require('../commun');
 
 module.exports = {
   // Repasse de navigation et de design (30 oct. 2026) : croix de « Course introuvable », course courue ouverte de partout,
@@ -147,18 +147,18 @@ module.exports = {
         libelles: [...new Set([...v.querySelectorAll('.cal-champ span')].map(s => getComputedStyle(s).fontSize))] }; });
     ({ p, ctx } = await ouvrir(nav, 'course.html?id=' + id(1), 1200, copie(), {}, PARIS));
     pb.push(egal('18px', await p.evaluate(() => getComputedStyle(document.querySelector('.pc-fermer .mrt-ico')).width), 'page d\'une course : croix de la feuille'));
-    await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche');
+    await toutModifier(p); await p.waitForSelector('.fc-fiche');
     pb.push(egal(COMMUN, await champs(p), 'fiche d\'une course : champs communs'));
     pb.push(egal({ principaux: 1, parametrer: false, oblig: await role(p, '--accent') }, await p.evaluate(() => ({ principaux: document.querySelectorAll('.fc-fiche .mrt-btn.is-principal').length,
       parametrer: !!document.querySelector('[data-fc="preparer"]'), oblig: getComputedStyle(document.querySelector('.fc-oblig')).color })), 'fiche : un seul bouton principal, aucun bouton de réglage du plan, astérisque en Accent'));
     await p.focus('#fc-lieu');
     pb.push(egal(await role(p, '--accent'), await style(p, '#fc-lieu', 'borderTopColor'), 'champ en cours de saisie : bordure en Accent'));
-    await p.selectOption('#fc-statut', 'option');
+    await choisirStatut(p, 'option');
     const nouveau = () => p.evaluate(() => document.querySelector('#fc-groupe_nouveau').getClientRects().length > 0);
     const avantChoix = await nouveau();
     await p.selectOption('#fc-groupe_options', '__nouveau__');
     pb.push(egal([false, true], [avantChoix, await nouveau()], 'Option : le champ « Nouveau groupe » n\'apparaît qu\'une fois choisi'));
-    await p.selectOption('#fc-statut', 'confirmee');
+    await choisirStatut(p, 'confirmee');
     await ctx.close();
     {
       const q = await ouvrir(nav, 'preparation.html', 1200, copie(), {}, PARIS);
@@ -213,7 +213,7 @@ module.exports = {
       const vu = new Set();
       document.querySelectorAll('main *, .mc-panneau *, .mrt-barre *, .mrt-nav *').forEach(e => {
         if (!e.getClientRects().length || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return;
-        if (e.closest('.mrt-header, .pc-titre, .pc-ch-v, .pc-grand, .st-grand, .ac-grand, .nu-kcal-val, .gd-titre, .connexion h1, .ml h1, .leaflet-container')) return;
+        if (e.closest('.mrt-header, .pc-titre, .pc-ch-v, .pc-obj, .pc-grand, .st-grand, .ac-grand, .nu-kcal-val, .gd-titre, .connexion h1, .ml h1, .leaflet-container')) return;
         vu.add(getComputedStyle(e).fontSize);
       });
       return [...vu].sort();
@@ -250,7 +250,7 @@ module.exports = {
     await o.p.waitForSelector('.mc-panneau .pc-titre');
     o.p.on('dialog', d => { natif.push(d.message()); d.dismiss(); });
     pb.push(egal([true, true], await o.p.evaluate(() => [!!document.querySelector('.pc-fermer svg.mrt-ico'), document.querySelector('.pc-fermer').textContent.trim() === '']), 'croix dessinée, sans caractère tapé'));
-    await o.p.click('[data-ob="modifier"]'); await o.p.waitForSelector('.fc-fiche');
+    await toutModifier(o.p); await o.p.waitForSelector('.fc-fiche');
     await o.p.fill('#fc-lieu', 'Ailleurs');
     await o.p.click('.fc-barre [data-fc="annuler"]');
     pb.push(egal(['Tes modifications ne sont pas enregistrées.', []], [await repondre(o.p, false), natif], 'croix après une saisie : confirmation du site, aucune fenêtre du navigateur'));
@@ -434,7 +434,7 @@ module.exports = {
     // La fiche d'une course (modification) et sa confirmation d'abandon.
     const o = await ouvrir(nav, 'course.html?id=' + id(3), 1200, db, {}, PARIS);
     await o.p.waitForSelector('.mc-panneau .pc-titre');
-    await o.p.click('[data-ob="modifier"]'); await o.p.waitForSelector('.fc-fiche');
+    await toutModifier(o.p); await o.p.waitForSelector('.fc-fiche');
     await interdits(o.p, 'fiche d\'une course');
     await o.p.fill('#fc-lieu', 'Ailleurs');
     await o.p.click('.fc-barre [data-fc="annuler"]');
@@ -483,7 +483,7 @@ module.exports = {
     const avecPps = d => { d.profil_entrainement = [{ utilisateur: d.profils[0].id, licence_type: 'pps', licence_numero: 'P1234567', licence_fin: '2026-10-30' }]; return d; };
     const ECRANS = [['index.html'], ['index.html', p => p.click('.ac-licence'), 'Mon PPS', avecPps],
       ['index.html', async p => { await p.click('.ac-licence'); await p.waitForSelector('.ps-carte'); await p.click('.ps-profil [data-q="licence"]'); await p.waitForSelector('.ps-carte.is-vignette'); }, 'Mon PPS, sa carte', d => { avecPps(d).profil_entrainement[0].licence_carte = d.profils[0].id + '/1.jpg'; d.fichiers = { ['licences/' + d.profils[0].id + '/1.jpg']: Buffer.from(PETIT_JPEG, 'base64') }; return d; }], ['objectif.html'], ['objectif.html', p => p.click('[data-cs="ajouter"]'), 'fiche, ajout'], ['course.html?id=' + id(3)],
-      ['course.html?id=' + id(3), p => p.click('[data-ob="modifier"]'), 'fiche, modification'], ['calendrier.html'], ['calendrier.html#mois'], ['calendrier.html#annee'],
+      ['course.html?id=' + id(3), p => toutModifier(p), 'fiche, modification'], ['calendrier.html'], ['calendrier.html#mois'], ['calendrier.html#annee'],
       ['calendrier.html', p => p.click('[data-edit="se-b"]'), 'séance'], ['objectif.html?vue=toutes'], ['palmares.html'], ['profil.html#reglages'], ['preparation.html'],
       ['preparation.html', p => reglage(p, '[data-preparer]'), 'phases'], ['profil.html'], ['nutrition.html'], ['guide.html'],
       ['stats.html', null, 'vide'], ['stats.html', null, 'avec séances', statsPleine], ['stats.html', p => p.click('.st-rappel [data-importer]'), 'import', statsPleine]];

@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : un groupe par fonction, tiré du jeu d'essai de la spécification.
-const { chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
+const { chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER, toutModifier } = require('../commun');
 
 module.exports = {
   // Module Courses (module-courses-a-surveiller-specification.md, § 8) : filtres, cartes, tableau, année, ouverture des inscriptions.
@@ -112,7 +112,7 @@ module.exports = {
     pb.push(egal([0, 'Toutes *'], [await p.locator('.cs-tableau').count(), (await p.evaluate(() => [...document.querySelectorAll('[data-vue]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : '')))).find(x => x.endsWith('*'))], 'affichage par défaut : les cartes (Toutes)'));
     await affiche(p, 'tableau');
     let tb = await lignes();
-    pb.push(egal(['Date', 'Événement', 'Course', 'Distance · D+', 'Inscription'], tb.en, 'tableau : les colonnes par défaut'));
+    pb.push(egal(['Date', 'Événement', 'Épreuve', 'Distance · D+', 'Inscription'], tb.en, 'tableau : les colonnes par défaut'));
     pb.push(egal([0, 0], [await p.locator('.mrt-groupe').count(), await p.locator('[data-groupe]').count()], 'tableau, rien de passé : pas de titre de groupe'));
     pb.push(egal([['11 avr. 2027', 'Marathon de la Baie La Baie', '—', '42,195 km', 'Ouvre le 3 nov. 2026 à 12 h'], ['10 sept. 2028', 'Trail des Sommets Haut-Val', '—', '80 km · 5 000 m D+', 'Ouverture à venir'],
       ['À définir', 'Ultra des Lacs', '—', '—', 'Ouverture : janvier 2027']], tb.l, 'tableau : une ligne par course'));
@@ -141,7 +141,7 @@ module.exports = {
     pb.push(egal([0, 0], [await p.locator('[data-colonne="evenement"], [data-colonne="date"]').count(), await p.locator('[data-colonne="pourquoi"]').count()], 'Date et Événement : toujours là, sans case ; plus de « Pourquoi cette course »'));
     await p.click('[data-colonne="lieu"]'); await p.click('[data-colonne="statut"]');
     tb = await lignes();
-    pb.push(egal(['Date', 'Événement', 'Course', 'Statut', 'Distance · D+', 'Lieu', 'Inscription'], tb.en, 'colonnes ajoutées : à leur place dans l\'ordre de la page de course'));
+    pb.push(egal(['Date', 'Événement', 'Épreuve', 'Statut', 'Distance · D+', 'Lieu', 'Inscription'], tb.en, 'colonnes ajoutées : à leur place dans l\'ordre de la page de course'));
     pb.push(egal(['Repérée', 'Haut-Val'], [tb.l[1][3], tb.l[1][5]], 'colonnes Statut et Lieu : valeurs'));
     await p.click('[data-col="lieu"]');
     pb.push(egal('Haut-Val', (await lignes()).l[0][5], 'colonne ajoutée : triable (Haut-Val avant La Baie)'));
@@ -149,7 +149,7 @@ module.exports = {
     pb.push(egal(['Statut', 'Lieu'], (await lignes()).en.filter(x => ['Statut', 'Lieu'].includes(x)), 'colonnes choisies : gardées après rechargement'));
     await p.click('[data-cs="colonnes"]'); await p.waitForSelector('#cs-colonnes:not([hidden])');
     await p.click('[data-colonne="lieu"]'); await p.click('[data-colonne="statut"]');
-    pb.push(egal(['Date', 'Événement', 'Course', 'Distance · D+', 'Inscription'], (await lignes()).en, 'colonnes retirées : retour aux colonnes par défaut'));
+    pb.push(egal(['Date', 'Événement', 'Épreuve', 'Distance · D+', 'Inscription'], (await lignes()).en, 'colonnes retirées : retour aux colonnes par défaut'));
     await vue(p, 'venir');
     pb.push(egal('15 nov. 2026 9 h', (await lignes()).l[0][0], 'tableau : l\'heure de départ sous la date'));
     await vue(p, 'courue');
@@ -168,13 +168,14 @@ module.exports = {
 
     // Toucher une carte : la fiche de modification (course à venir, sans date, courue).
     await vue(p, 'surveiller');
-    const ouverts = () => p.evaluate(() => ({ ouvert: document.querySelectorAll('.mc-panneau details.pc-cellule[open], .mc-panneau details.is-montre[open]').length, ferme: document.querySelectorAll('.mc-panneau details.pc-cellule:not([open]):not(.is-vide), .mc-panneau details.is-montre:not([open]):not(.is-vide)').length,
-      vides: [...document.querySelectorAll('.mc-panneau details.is-vide')].filter(d => !d.open && /Non renseigné/.test(d.textContent)).length, total: document.querySelectorAll('.mc-panneau details.pc-cellule, .mc-panneau details.is-montre').length }));
+    const ouverts = () => p.evaluate(() => ({ ouvert: document.querySelectorAll('.mc-panneau details.pc-cellule[open]').length, ferme: document.querySelectorAll('.mc-panneau details.pc-cellule:not([open]):not(.is-vide)').length,
+      vides: [...document.querySelectorAll('.mc-panneau details.is-vide')].filter(d => !d.open && /Non renseigné/.test(d.textContent)).length, total: document.querySelectorAll('.mc-panneau details.pc-cellule').length }));
     await p.locator('.cs-carte').nth(0).click(); await p.waitForSelector('.mc-panneau .pc-titre');
     pb.push(egal(['Marathon de la Baie', 0], [await t(p, '.pc-titre'), await p.locator('.fc-fiche').count()], 'toucher la carte : la page de la course, pas la fiche'));
     let ov = await ouverts();
     pb.push(egal([0, true, true], [ov.ouvert, ov.total > 0, ov.vides > 0], 'page ouverte depuis Courses : toutes les zones repliées à l\'arrivée, blocs vides affichés (« Non renseigné »)'));
-    // Rond « Ajouter à l'agenda » à droite de la date : un fichier .ics.
+    // « Ajouter à l'agenda », dans le menu « ⋯ » : un fichier .ics.
+    await p.click('[data-ob="plus"]');
     const [tel] = await Promise.all([p.waitForEvent('download'), p.click('[data-ob="agenda"]')]);
     const ics = require('fs').readFileSync(await tel.path(), 'utf8');
     pb.push(egal([true, true, true], [/SUMMARY:Marathon de la Baie/.test(ics), /DTSTART;VALUE=DATE:20270411/.test(ics), /DTEND;VALUE=DATE:20270412/.test(ics)], 'agenda : un événement d\'une journée à la date de la course'));
@@ -190,7 +191,7 @@ module.exports = {
     // Le crayon de la page ouvre la fiche de modification.
     await vue(p, 'surveiller');
     await p.locator('.cs-carte').nth(0).click(); await p.waitForSelector('.mc-panneau .pc-titre');
-    await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche');
+    await toutModifier(p); await p.waitForSelector('.fc-fiche');
     pb.push(egal(['Marathon de la Baie', 'Modifier la course'], [await p.locator('#fc-course').inputValue(), await t(p, '#fc-titre')], 'crayon : la fiche de modification'));
     await p.click('[data-fc="annuler"]'); await pause();
     await p.click('[data-ob="fermer"]'); await pause();
@@ -210,7 +211,7 @@ module.exports = {
 
     // Fiche : heure d'ouverture et mois seul.
     o = await neuve(1200); await vue(o.p, 'surveiller');
-    await o.p.locator('.cs-carte').nth(0).click(); await o.p.waitForSelector('.mc-panneau .pc-titre'); await o.p.click('[data-ob="modifier"]'); await o.p.waitForSelector('.fc-fiche');
+    await o.p.locator('.cs-carte').nth(0).click(); await o.p.waitForSelector('.mc-panneau .pc-titre'); await toutModifier(o.p); await o.p.waitForSelector('.fc-fiche');
     await o.p.evaluate(() => document.querySelectorAll('.fc-bloc-titre[aria-expanded="false"]').forEach(x => x.click()));
     pb.push(egal(['2026-11-03', '12:00', false, false], [await o.p.locator('#fc-ouverture_inscriptions').inputValue(), await o.p.locator('#fc-ouverture_heure').inputValue(),
       await o.p.locator('#fc-ouverture_approx').isChecked(), await o.p.locator('#fc-ouverture_heure').isDisabled()], 'fiche : date et heure d\'ouverture relues'));
@@ -224,7 +225,7 @@ module.exports = {
     pb.push(egal(['PATCH', '2027-02-01', true, null], [o.copie.ecritures[0].methode, w.ouverture_inscriptions, w.ouverture_approx, w.ouverture_heure], 'enregistrement : mois seul rangé au 1er, sans heure'));
     await o.ctx.close();
     o = await neuve(1200); await vue(o.p, 'surveiller');
-    await o.p.locator('.cs-carte').nth(0).click(); await o.p.waitForSelector('.mc-panneau .pc-titre'); await o.p.click('[data-ob="modifier"]'); await o.p.waitForSelector('.fc-fiche');
+    await o.p.locator('.cs-carte').nth(0).click(); await o.p.waitForSelector('.mc-panneau .pc-titre'); await toutModifier(o.p); await o.p.waitForSelector('.fc-fiche');
     await o.p.evaluate(() => document.querySelectorAll('.fc-bloc-titre[aria-expanded="false"]').forEach(x => x.click()));
     await o.p.fill('#fc-ouverture_inscriptions', ''); 
     await o.p.fill('#fc-ouverture_heure', '9h');

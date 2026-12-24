@@ -1,6 +1,6 @@
 // Lecture du parcours d'une course (module-objectif-specification.md, § 3.4, n° 78 à 85 ; § 10) : tableau des ravitaillements,
 // tronçon mis en valeur sur la carte et le profil.
-const { ouvrirDeplie, PARIS, egal, TRACE, jeuParcours: jeu } = require('../commun');
+const { ouvrirDeplie, PARIS, egal, TRACE, jeuParcours: jeu, toutModifier } = require('../commun');
 const simple = t => String(t).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
 
 // Une ligne du tableau : ses cellules, chaque cellule avec ses étages.
@@ -83,7 +83,7 @@ module.exports = {
   async lieuxRavitaillements(nav, db0) {
     const pb = [];
     const lieux = async p => (await tableau(p)).map(x => x.split(' | ')[0]);
-    const fiche = async p => { await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche'); await p.evaluate(() => { const g = document.getElementById('fc-ravitaillements_km').closest('.fc-grille'); if (g.hidden) g.previousElementSibling.click(); }); };
+    const fiche = async p => { await toutModifier(p); await p.waitForSelector('.fc-fiche'); await p.evaluate(() => { const g = document.getElementById('fc-ravitaillements_km').closest('.fc-grille'); if (g.hidden) g.previousElementSibling.click(); }); };
     // 1. Page puis fiche, sur ordinateur et téléphone.
     for (const w of [1200, 390]) {
       const { db, page, c } = jeu(db0, { ravitaillements_details: DETAILS });
@@ -193,7 +193,7 @@ module.exports = {
       await p.keyboard.press('Escape'); await question();
       await p.click('.mrt-dialogue >> text=Continuer la saisie'); await p.waitForSelector('.mrt-dialogue', { state: 'detached' });
       pb.push(egal('Autre chose', await p.inputValue('.sp-texte'), 'Échap : on demande ; « Continuer la saisie » garde le texte'));
-      await p.click('[data-ob="modifier"]'); await question(); await p.click('.mrt-dialogue >> text=Continuer la saisie'); await p.waitForSelector('.mrt-dialogue', { state: 'detached' });
+      await toutModifier(p); await question(); await p.click('.mrt-dialogue >> text=Continuer la saisie'); await p.waitForSelector('.mrt-dialogue', { state: 'detached' });
       pb.push(egal([0, 1], [await p.locator('.fc-fiche').count(), await p.locator('.sp-texte').count()], 'crayon de la page : la même question'));
       await p.fill('.sp-texte', ''); await p.click('.pc-strategie [type="submit"]'); await p.waitForSelector('.st-act .mrt-btn[data-st="modifier"]');
       pb.push(egal([null, ['Proposer une stratégie', 'Écrire moi-même']], [base().strategie, await p.locator('.st-act .mrt-btn').allTextContents()], 'stratégie vidée : rangée vide ; « Proposer une stratégie » et « Écrire moi-même »'));
@@ -244,7 +244,7 @@ module.exports = {
       pb.push(egal(['5', '9', '12', '16'], await kms(p), 'ligne vide : remplie, pas une de plus'));
       await p.click('.lp-saisie [type="submit"]'); await p.waitForSelector('.lp-saisie', { state: 'detached' });
       pb.push(egal([[5, 9, 12, 16], false], [db.courses.find(v => v.id === c.id).ravitaillements_km, await p.evaluate(() => document.querySelector('.tr-trace').classList.contains('is-pose'))], 'rangé ; le profil redevient une lecture'));
-      await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche'); await p.locator('.fc-trace').scrollIntoViewIfNeeded(); await p.waitForSelector('.fc-trace .tr-trace');
+      await toutModifier(p); await p.waitForSelector('.fc-fiche'); await p.locator('.fc-trace').scrollIntoViewIfNeeded(); await p.waitForSelector('.fc-trace .tr-trace');
       await p.mouse.click(...await place(p, 7));
       pb.push(egal([['5', '7', '9', '12', '16'], true], [await kms(p), await p.isVisible('.sp-ou')], 'fiche : le même geste'));
       await p.evaluate(() => { document.querySelector('[data-fc="gpx-supprimer"]').click(); });
@@ -302,7 +302,7 @@ module.exports = {
     for (const w of [1200, 390]) {
       const { db, page, c } = jeu(db0);
       const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, w, db, {}, PARIS);
-      await lu(p); await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche');
+      await lu(p); await toutModifier(p); await p.waitForSelector('.fc-fiche');
       await p.locator('.fc-trace').scrollIntoViewIfNeeded();
       await p.waitForSelector('.fc-trace .leaflet-overlay-pane path', { timeout: 8000, state: 'attached' });
       const etat = () => p.evaluate(() => [document.querySelectorAll('.fc-trace .leaflet-overlay-pane path').length, [...document.querySelectorAll('.fc-trace .tr-ravito i')].map(x => x.textContent), document.querySelectorAll('.fc-trace .tr-telecharger').length]);
@@ -324,7 +324,7 @@ module.exports = {
     // Sans tracé : pas de carte.
     const { db, page } = jeu(db0, { gpx: null });
     const { p, ctx } = await ouvrirDeplie(nav, page, 1200, db, {}, PARIS);
-    await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche');
+    await toutModifier(p); await p.waitForSelector('.fc-fiche');
     pb.push(egal(true, await p.evaluate(() => document.querySelector('.fc-trace').hidden), 'sans tracé : pas de carte'));
     await ctx.close();
     return pb;

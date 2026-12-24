@@ -87,7 +87,7 @@ Si la course du cap devient courue ou abandonnée, l'en-tête revient au cap par
 | --- | --- | --- |
 | Appartenance | `utilisateur` | Règles par ligne |
 | Identité | `course` (obligatoire : « Forez Trails », « Biscatrail »), `parcours` (facultatif : « L'Olmetoise »), `lieu`, `latitude`, `longitude` | Affichage (« Course · Parcours »), météo |
-| Liens | `lien` (site officiel), `inscription` (site d'inscription), `lien_resultats` (résultats en direct) | Liens de l'étape, suivi en course |
+| Liens | `lien` (site officiel), `inscription` (site d'inscription), `lien_resultats` (page des résultats, en direct le jour J) | Liens de l'étape, suivi en course |
 | Description | `description` : texte libre, 1 000 caractères au plus | Quelques infos sur la course |
 | Tracé | `gpx` : chemin du fichier GPX dans le stockage Supabase (dossier `traces/<utilisateur>/`), 5 Mo au plus ; vide : pas de tracé (évolution 016) | Carte, profil altimétrique, téléchargement (Objectif, § 3.4) |
 | Classement | `format` (le type s'en déduit) ; circuits dans `courses_circuits` (§ 4.3) | Palmarès, records, badges |

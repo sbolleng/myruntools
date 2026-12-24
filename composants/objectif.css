@@ -124,35 +124,49 @@
 .pc-info, .pc-groupe { color: var(--muted); }
 .pc-groupe { margin-top: 0.3rem; font-size: var(--t-second); }
 /* Page d'une course : aucun cadre, des filets d'un bord à l'autre du texte (design, § 1, Cadres) ; seules les cartes (logement, transport) gardent le leur. */
-.pc-fiche { gap: 0.75rem; margin: 1rem 0 0; padding: 1rem 0 0.85rem; font-size: var(--t-texte); color: var(--muted); border-top: 1px solid var(--border); }
-.pc-fiche .ob-ligne { grid-template-columns: 6.6rem minmax(0, 1fr); }
+.pc-fiche { gap: 0.75rem; margin: 1rem 0 0; padding: 1rem 0 0; font-size: var(--t-texte); color: var(--muted); border-top: 1px solid var(--border); }
+:is(.pc-fiche, .pc-zl) .ob-ligne { grid-template-columns: 6.6rem minmax(0, 1fr); }
 .pc-fiche .ob-cpt { font-size: var(--t-libelle); }
-/* Chiffres de la course (n° 9, 11) : en tête de la fiche, en grand (Space Mono 700, taille Titre), le libellé dessous, séparés d'un filet vertical ;
-   un filet les sépare du jour J. Téléphone : distance, D+ et D− sur une ligne, l'objectif sur la suivante. */
+/* Zones de la page (n° 107) : un filet entre deux, le crayon toujours à droite, à la hauteur du titre ou de la valeur, sans grandir sa ligne. */
+.pc-zone + .pc-zone { margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid var(--border); }
+.pc-zone + :is(.pc-textes, .pc-nav) { margin-top: 0.85rem; }
+.pc-zl { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0.8rem; font-size: var(--t-texte); color: var(--muted); }
+.pc-crayon { flex: none; margin: -0.3rem 0; }
+.pc-haut .pc-crayon { margin: 0; }
+.pc-obj { font-family: 'Space Mono', monospace; font-size: var(--t-titre); font-weight: 700; line-height: 1.1; color: var(--accent); }
+.pc-sous { display: flex; flex-wrap: wrap; gap: 0.1rem 0.9rem; margin-top: 0.25rem; font-size: var(--t-second); }
+.pc-sous .mrt-lien { font-size: inherit; }
+/* Pendant la saisie d'une zone, le reste pâlit et ne répond plus (inert) ; ni crayon ni menu. */
+.pc.is-saisie > :not(.is-saisie, .pc-barre) { opacity: 0.4; }
+.pc.is-saisie :is(.pc-crayon, .pc-plus) { visibility: hidden; }
+/* Menu « ⋯ » de la barre du haut (n° 108). */
+.pc-plus { position: relative; }
+.pc-plus .mrt-menu { right: 0; top: 100%; white-space: nowrap; }
+.pc-plus .mrt-menu-l svg { flex: none; width: 1rem; height: 1rem; color: var(--muted); }
+.pc-plus [data-ob="supprimer"], .pc-plus [data-ob="supprimer"] svg { color: var(--red); } /* « Supprimer » : en Alerte, comme le bouton Danger */
+/* Chiffres de la course (n° 9) : en tête de la fiche, en grand (Space Mono 700, taille Titre), le libellé dessous, séparés d'un filet vertical ;
+   un filet les sépare du jour J. */
 .pc-chiffres { display: flex; flex-wrap: wrap; row-gap: 0.85rem; margin-bottom: 0.2rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
 .pc-ch { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; padding: 0.1rem 1.6rem; border-left: 1px solid var(--border); }
 .pc-ch:first-child { padding-left: 0; border-left: 0; }
 .pc-ch-v { font-family: 'Space Mono', monospace; font-size: var(--t-titre); font-weight: 700; line-height: 1.1; color: var(--text); white-space: nowrap; }
 .pc-ch-u { font-size: var(--t-texte); font-weight: 400; color: var(--muted); }
-.pc-ch.is-obj .pc-ch-v { color: var(--accent); }
-.pc-ch .pc-precisions { margin-top: 0; }
 @media (max-width: 600px) {
   .pc-ch { flex: 1 1 0; padding: 0 0.7rem; }
-  .pc-ch.is-obj { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 0.7rem; padding: 0.85rem 0 0; border-left: 0; border-top: 1px solid var(--border); }
-  .pc-ch.is-obj:first-child { padding-top: 0; border-top: 0; }
-  .pc-ch.is-obj .pc-precisions { flex-basis: 100%; }
   /* Météo : toute la largeur de la fiche, sous son libellé. */
   .pc-fiche .ob-ligne.is-meteo { grid-template-columns: minmax(0, 1fr); row-gap: 0.3rem; }
 }
 /* Ronds de la fiche (agenda, prévisions) : à droite, sans grandir leur ligne. */
 .pc-fiche .ob-ligne .mrt-rond { margin: -0.3rem 0; }
-/* Course courue : Résultat et Montre (repliée), sans cadre comme la fiche d'une course à venir. */
-.pc-resultats { margin: 1.4rem 0 0.9rem; }
-.pc-resultats > .pc-section:first-child { margin-top: 0; }
-.pc-section { margin-top: 1.1rem; font-size: var(--t-texte); color: var(--muted); }
+/* Course courue : Résultat, puis Montre (repliée), deux zones comme celles d'une course à venir. */
+.pc-section { font-size: var(--t-texte); color: var(--muted); }
 .pc-intertitre { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.45rem; padding-bottom: 0.3rem;
   font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); }
-/* « Classement complet » : un lien (pas un bouton : il mène hors du site), casse normale, à droite de l'intertitre. */
+/* Le titre, puis à droite la page des résultats et le crayon. */
+.pc-section > .pc-intertitre { align-items: center; justify-content: flex-start; gap: 0.8rem; padding-bottom: 0; border-bottom: 0; }
+.pc-intertitre > span:first-child { margin-right: auto; }
+.pc-intertitre .pc-crayon { margin: -0.6rem 0; }
+/* « Page des résultats » : un lien (pas un bouton : il mène hors du site), casse normale, à droite de l'intertitre. */
 .pc-lien-res { display: inline-flex; align-items: center; gap: 0.25rem; font-family: 'Space Grotesk', sans-serif; font-size: var(--t-second); letter-spacing: 0; text-transform: none; }
 /* Résultat et Montre : libellé à gauche, valeur à droite ; temps et place en grand. */
 .pc-res-ligne { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); align-items: baseline; padding: 0.1rem 0; }
@@ -161,11 +175,8 @@
 .pc-sur-n { font-size: var(--t-texte); font-weight: 400; color: var(--muted); }
 .pc-cat { margin-left: 0.4rem; color: var(--muted); }
 .pc-precisions { display: block; margin-top: 0.1rem; font-size: var(--t-petit); color: var(--muted); }
-/* Montre : sous Résultat, repliée ; un toucher sur son titre (chevron) l'ouvre ; valeurs en Texte discret. */
-.pc-section.is-montre .ob-val { color: var(--muted); }
-details.pc-section > summary { align-items: center; justify-content: flex-start; gap: 0.5rem; list-style: none; cursor: pointer; }
-details.pc-section > summary::-webkit-details-marker { display: none; }
-details.pc-section:not([open]) > summary { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; } /* repliée, le filet des textes suffit */
+/* Montre : valeurs en Texte discret, Résultat reste en avant. */
+#montre .ob-val { color: var(--muted); }
 /* Lieu (vers OpenStreetMap) et liens écrits en toutes lettres (Site officiel, S'inscrire, En direct). */
 .pc-lieu { color: inherit; text-decoration: none; }
 .pc-lieu > span { text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 0.2em; }
@@ -176,16 +187,14 @@ details.pc-section:not([open]) > summary { margin-bottom: 0; padding-bottom: 0; 
 .pc-ext { display: inline-flex; align-items: center; gap: 0.25rem; } /* lien d'action commun (mrt-lien), flèche à droite */
 .pc-ext.is-ouvert { color: var(--red); } /* inscription ouverte : en Alerte, comme sur la carte */
 .pc-fiche .pc-ext { font-size: inherit; }
-/* Description : repliée dans le cadre de la fiche, sous un filet. */
-/* Bas de la fiche : « À propos de la course » à gauche, le site officiel à droite, sur la même ligne ; le titre a la taille des autres repliables (0,85 rem, 600), sans capitales. */
-.pc-fiche-bas { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; margin-top: 0.2rem; padding-top: 0.45rem; border-top: 1px solid var(--border); }
-/* Le texte déplié prend toute la largeur ; le lien se pose à droite du titre, sur la même ligne de base. */
+/* Zone repliable (À propos, Montre) : le titre, puis à droite, sur la même ligne, le site officiel et le crayon ; le texte déplié prend toute la largeur. */
+.pc-fiche-bas { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; column-gap: 0.8rem; }
 .pc-fiche-bas > .pc-cellule { grid-column: 1 / -1; grid-row: 1; }
-.pc-fiche-bas > .pc-officiel { grid-column: 2; grid-row: 1; justify-self: end; position: relative; z-index: 1; }
-.pc-fiche-bas > .pc-cellule:has(+ .pc-officiel) > summary { padding-right: 8rem; }
-.pc-fiche-bas > .pc-cellule > summary { padding: 0.4rem 0 0; align-items: baseline; }
-/* Ligne de base du titre : celle du texte, pas celle du chevron (centré à part). */
-.pc-fiche-bas > .pc-cellule > summary .mrt-chev { align-self: center; }
+.pc-fiche-bas > :is(.pc-officiel, .pc-crayon) { grid-row: 1; position: relative; z-index: 1; }
+.pc-fiche-bas > .pc-officiel { grid-column: 2; font-size: inherit; }
+.pc-fiche-bas > .pc-crayon { grid-column: 3; }
+.pc-fiche-bas > .pc-cellule > summary { padding: 0 2.8rem 0 0; }
+.pc-fiche-bas:has(> .pc-officiel) > .pc-cellule > summary { padding-right: 10.4rem; }
 .pc-fiche-bas > .pc-cellule[open] > summary { padding-bottom: 0.5rem; }
 .pc-fiche-bas > .pc-cellule .pc-corps { padding-bottom: 0; color: var(--text); }
 /* Sous-titres dans une rubrique (Boire et manger, En course) : en libellé, comme DOSSARD ou OBJECTIF ; la rubrique elle-même : mrt-rub-titre. */
@@ -262,9 +271,6 @@ details.pc-section:not([open]) > summary { margin-bottom: 0; padding-bottom: 0; 
 .ob-mini { position: absolute; z-index: -1; top: 2.6rem; right: 0.75rem; bottom: 0.75rem; width: min(62%, 22rem); pointer-events: none; color: var(--text); opacity: 0.09; }
 .ob-et.is-obj .ob-mini { color: var(--accent); opacity: 0.16; }
 
-/* Ligne Date d'une course à venir : le rond « Ajouter à l'agenda » à droite de la date. */
-.pc-datelig { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; } /* le rond à droite de la fiche, comme celui de la météo */
-.pc-datelig .mrt-rond .ob-ico { width: 0.95rem; height: 0.95rem; }
 /* Proposer une stratégie (Objectif, § 3.10) : message, proposition (54) et « OK » (55), sous la stratégie. */
 .st-msg { margin-top: 0.4rem; font-size: var(--t-second); color: var(--muted); }
 .st-msg:empty { display: none; }
@@ -276,10 +282,4 @@ details.pc-section:not([open]) > summary { margin-bottom: 0; padding-bottom: 0; 
 
 /* Téléphone : lien d'inscription à 2 rem touchables (audit du 1er déc. 2026). */
 @media (max-width: 600px) { .ob-ins { padding-block: 0.45rem; margin-block: -0.45rem; } }
-/* Ligne Inscription dépliable (audit, lot 3) : l'état, puis d'un toucher ouverture, prix et site d'inscription. */
-.ob-ins-deroule > summary { list-style: none; cursor: pointer; }
-.ob-ins-deroule > summary::-webkit-details-marker { display: none; }
-.ob-ins-deroule > summary .mrt-chev { margin-left: 0.3rem; vertical-align: middle; }
-.ob-ins-corps { margin: 0.3rem 0 0.2rem; display: grid; gap: 0.2rem; }
-.ob-ins-corps .pc-res-ligne { grid-template-columns: 6.6rem minmax(0, 1fr); }
 .pc-licence-tard { color: var(--red); } /* licence ou PPS qui expire avant la course (n° 76) */
