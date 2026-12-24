@@ -106,7 +106,8 @@ module.exports = {
     return pb;
   },
 
-  // Le graphique (n° 33, 34, 37) : « faite » quand la sortie longue l'est (85 %) ou la semaine finie ; « max. » ; la légende du « i ».
+  // Le graphique (n° 33, 34, 37 ; briques, Préparation 3.59) : une brique pleine par séance faite ; la sortie longue « faite » au détail
+  // quand elle l'est (85 %) ou la semaine finie ; « max. » en km-effort ; la légende du « i ».
   async planGraphique(nav, db0) {
     const pb = [];
     const { db, id } = jeuObjectif(db0);
@@ -116,13 +117,13 @@ module.exports = {
       const d = JSON.parse(JSON.stringify(db)); d.courses.find(c => c.id === id(1)).statut = 'a_surveiller'; d.seances = [seance('2026-11-08', 120), seance('2026-11-17', min)];
       const { p, ctx } = await ouvrir(nav, 'preparation.html', 390, d, {}, PARIS('2026-11-18'));
       await p.waitForSelector('.ps-graphe');
-      pb.push(egal([faite, faite ? 1 : 0], [/· faite 0/.test(await texte(p, '.ps-detail-sl')), await p.locator('.ps-g-col.is-courante .ps-g-faite').count()], 'semaine en cours, ' + nom + ' (' + await texte(p, '.ps-detail-sl') + ')'));
+      pb.push(egal([faite, 1], [/· faite 0/.test(await texte(p, '.ps-detail-sl')), await p.locator('.ps-g-col.is-courante .ps-g-b.is-faite').count()], 'semaine en cours, ' + nom + ' (' + await texte(p, '.ps-detail-sl') + ')'));
       if (min === 50) {
         const boite = () => p.evaluate(() => { const b = document.querySelector('[data-legende]'), a = getComputedStyle(b, '::after'); return [parseFloat(a.width) >= 44, parseFloat(a.height) >= 44, b.getAttribute('aria-expanded'), document.querySelector('#ps-g-legende').hidden]; });
         pb.push(egal([true, true, 'false', true], await boite(), 'le « i » du graphique : 44 px à toucher, légende repliée'));
         await p.click('[data-legende]');
-        pb.push(egal([[true, true, 'true', false], 'Base / Allègement / Développement / Affûtage / Course / max. : la plus longue du graphique'], [await boite(), await texte(p, '#ps-g-legende > span')], 'le « i » ouvre la légende : phases, course, « max. »'));
-        pb.push(egal(true, /^max\. \d\d:\d\d:00$/.test(await texte(p, '.ps-g-max')), '« max. » devant la plus longue du graphique'));
+        pb.push(egal([[true, true, 'true', false], 'Sortie longue / Endurance et autres / Base / Allègement / Développement / Affûtage / Course / km-effort : distance + D+ ÷ 100 · max. : la semaine la plus chargée'], [await boite(), await texte(p, '#ps-g-legende > span')], 'le « i » ouvre la légende : types, phases, course, « max. »'));
+        pb.push(egal([true, 'Volume'], [/^max\. \d+ km-effort$/.test(await texte(p, '.ps-g-max')), (await texte(p, '.ps-graphe .ps-libelle')).trim()], '« Volume », « max. » en km-effort'));
       }
       await ctx.close();
     }
