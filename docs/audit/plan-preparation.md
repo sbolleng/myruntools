@@ -1,0 +1,108 @@
+# Audit du plan (Mon plan, séances de l'IA)
+
+24 décembre 2026 · [Retour au sommaire](../README.md) · Rien n'est encore corrigé, sauf P01 (Préparation 3.60) ; lots au § 6. Le bilan de santé réel (§ 5) reste à lancer sur les deux comptes pilotes.
+
+Le plan est instable depuis le lancement : séances qui changent sans raison visible, séances le jour d'une course ou un jour passé, séances déplacées qui reviennent. L'audit cherche les **causes**, pas les symptômes : qui écrit les séances, quand, et avec quelles règles.
+
+**Gravité** : *bloquant* = séance fausse ou dangereuse (jour de course, charge) ; *gênant* = le plan change ou se contredit, le coureur perd confiance ; *détail* = écart sans conséquence.
+
+## 1. En bref
+
+| Cause | Ce qu'on voit | Constats |
+| --- | --- | --- |
+| Le plan entier est refait à chaque enregistrement de Mon profil | Le plan « change tout seul » ; séances déplacées ou annotées perdues | P02, P03 |
+| Un changement de course hors de Mon plan ne refait rien | Séance le jour d'une course confirmée après coup, ou d'une course déplacée | P04 |
+| Plusieurs chemins d'écriture, pas tous vérifiés | Course recopiée en séance (corrigé) ; plan à moitié refait | P01, P05, P06 |
+| Des règles dites à l'IA mais jamais vérifiées | Sortie longue un autre jour, deux séances le même jour, jour allégé trop chargé | P07 |
+| Le banc d'essai teste une IA qui ne se trompe pas | Les défauts réels n'y apparaissent jamais | P08 |
+
+## 2. Carte des écritures
+
+Qui écrit, remplace ou supprime des séances, et quand.
+
+```
+                       ┌───────────── propositions ─────────────┐
+ Arrivée sur Mon plan  │  brute ──► acceptée                    │
+ (automatique, 1 fois  │    │   └─► invalide (essai 1 corrigé)  │
+  par état)            │    └────► échec / abandonnée           │
+        │              └────────────────────────────────────────┘
+        ├─ (a) proposition en attente ............ verifier() puis accepter()   [P01, corrigé 3.60]
+        ├─ (b) profil ou saison changés ............ plan entier refait (6 blocs) [P02, P05]
+        ├─ (c) proposition de 4 semaines ou plus .... revue : readapter(), 4 semaines
+        └─ (d) blocs non couverts ................... proposerPlan(), bloc par bloc
+ Fin du parcours (Ton plan) ..................... proposerPlan()
+ « Adapter mon plan » (après l'analyse d'une séance) ... readapter(), 4 semaines
+
+ accepter() : supprime les séances de l'IA non faites des semaines du bloc, puis écrit les nouvelles   [P03, P06]
+ Fenêtre d'une séance, glisser-déposer : modifie, déplace (date_prevue), supprime, coche « faite »
+ Strava (synchronisation, import, association) : écrit les séances hors plan, rattache une activité à une séance prévue
+```
+
+| Chemin | Vérifié (garde-fous) | Remarque |
+| --- | --- | --- |
+| Nouvelle proposition (essais 1 et 2) | Oui | Avec les données du moment |
+| Proposition en attente (a, bloc après bloc) | Oui depuis 3.60 | Avant : écrite telle quelle (P01) |
+| Séances déjà écrites, quand une course change | **Non** | Rien ne les revoit (P04) |
+| Fenêtre d'une séance, déplacement | Non, et c'est voulu | Le coureur décide ; mais la prochaine écriture de l'IA efface son choix (P03) |
+
+## 3. Tableau des règles
+
+Chaque règle : dite à l'IA (consigne de `proposer-seances` ou contexte), vérifiée par les garde-fous (`gardeFous`, `seances-ia.js`), testée par le banc.
+
+| Règle | Dite | Vérifiée | Banc | Écart |
+| --- | --- | --- | --- | --- |
+| Jours disponibles du profil | Oui | Oui | Oui | |
+| Aucune séance le jour d'une course | Oui | Oui (courses Confirmées) | Oui (3.60) | Course « en option » : ni dite ni vérifiée, alors qu'elle compte dans le plan |
+| Lendemain de course : rien ou un Décrassage | Oui | Oui | Oui | |
+| Veille d'une Plaisir : repos | Oui | Oui | Oui | |
+| Jour allégé : une séance courte et facile au plus | Oui | **Non** | Non | P07 |
+| Récupération : facile, pas de sortie longue | Oui | Oui | Oui | |
+| Jour passé, semaine entamée | Oui | Oui (3.59) | Oui | |
+| Nombre de séances de course et de renforcement | Oui | Oui (au plus) | Oui | Le « au moins » de la semaine type n'est pas vérifié |
+| Une seule séance de course par jour | **Non** | **Non** | Non | P07 |
+| Sortie longue le jour prévu du profil | Oui (« de préférence ») | **Non** | Non | P07 |
+| Volume à ± 10 %, sortie longue − 15 % / + 5 %, D+ 80 % | Oui | Oui | Oui | |
+| Hausse de 110 % au plus (30 jours) | Oui | Oui | Oui | |
+| Affûtage 40 à 59 % de la référence | Oui | Oui | Oui | « Intensité maintenue » : dite, pas vérifiée |
+| Durée minimale, temps disponible | Oui | Oui | Oui | |
+| Séances dures : nombre, jamais deux jours de suite | Oui | Oui | Oui | Comptées avec les séances faites |
+| Distance de travail (seuil, fractionné, côtes) | Oui | Oui | Oui | |
+| Test de 6 min | Oui | Oui | Oui | |
+| 80 % du temps en endurance facile | Oui | **Non** | Non | Peu grave tant que les séances dures sont plafonnées |
+| Ne jamais recopier une course en séance | Oui (3.60) | Par « jour de course » | Oui | |
+
+## 4. Constats
+
+| N° | Gravité | Constat | Cause dans le code |
+| --- | --- | --- | --- |
+| P01 | bloquant | **Corrigé (3.60).** Une proposition restée en attente était écrite sans repasser les garde-fous : courses du 17 janvier et du 7 mars recopiées en séances. | `plan-saison.js`, `automatique` et `proposerPlan` |
+| P02 | gênant | **Chaque enregistrement de Mon profil refait tout le plan** (jusqu'à 6 blocs, 12 appels), même pour un détail sans effet sur les séances (une note de blessure guérie, un jour de renforcement). Le test de 6 min aussi (la VMA rangée change `maj`). D'où l'impression d'un plan qui change sans cesse, et un coût élevé. | `profil.js` (l. 198) et `preparation.js` (l. 869) posent `maj` ; `aMettreAJour` compare `maj` à la dernière proposition |
+| P03 | gênant | **Une séance de l'IA déplacée, modifiée ou annotée, pas encore faite, est effacée** à la prochaine écriture du plan (mise à jour, revue, « Adapter mon plan »). Le coureur perd ses choix. | `aRemplacer` : `origine === 'ia' && !faite`, sans regarder `date_prevue` ni le commentaire |
+| P04 | bloquant | **Une course confirmée, déplacée, ajoutée ou supprimée depuis Ma saison ou la page d'une course ne refait pas le plan.** Seules les actions faites dans Mon plan posent `plan_maj`. Les séances déjà écrites restent : une séance peut tomber le jour d'une course confirmée après coup. | `objectif.js` (l. 741), `fiche-course.js` (l. 792, 828, 959) : pas de `saisonChangee` |
+| P05 | gênant | **Plan à moitié refait** : lors d'une mise à jour, un bloc refusé deux fois par les garde-fous garde les séances de l'ancien plan, faites pour l'ancien profil ou l'ancienne saison. Le message « séances pas encore à jour » le dit, mais le calendrier mélange les deux. | `proposerPlan`, `manques` |
+| P06 | gênant | **Écriture en deux temps** : les anciennes séances sont supprimées, puis les nouvelles écrites. Si la seconde étape échoue (réseau), les semaines restent vides. Deux appareils ouverts en même temps peuvent aussi écrire deux fois (doublons). | `accepter` : `delete` puis `insert`, sans transaction |
+| P07 | gênant | **Règles dites à l'IA mais pas vérifiées** : jour allégé, une séance par jour, jour de la sortie longue (§ 3). L'IA les respecte la plupart du temps, pas toujours. | `gardeFous` |
+| P08 | gênant | **Le banc d'essai ne simule qu'une IA sage** : une réponse correcte, ou une faute prévue par le contrôle. Les fautes réelles (course recopiée, date passée, page quittée en route, deux appareils) n'y sont pas, ni le fil de plusieurs semaines. | `outils/essais/controles/preparation-ia.js` |
+| P09 | détail | Une course « en option » compte dans les phases du plan, mais l'IA ne la voit pas et peut placer une séance ce jour-là. | `coursesDuJour` (Confirmées seulement) |
+
+## 5. Bilan de santé réel
+
+`supabase/bilan-plan.sql` : deux requêtes en lecture seule, à lancer dans l'éditeur SQL de Supabase avec l'adresse du compte (jamais écrite dans le dépôt).
+
+1. **Anomalies** : A séance de l'IA un jour de course ; B lendemain de course autre qu'un Décrassage ; C deux séances le même jour ; D séances dures de suite ; E séance déplacée qui sera remplacée ; F séance passée pas faite ; G semaine de la préparation sans séance.
+2. **Semaines et propositions** : volume prévu (km-effort), sortie longue, séances dures de chaque semaine à venir ; propositions des 60 derniers jours, avec leurs corrections (les règles que l'IA casse le plus souvent).
+
+Résultats à reporter ici, pour les deux comptes pilotes, avant de fixer l'ordre des lots.
+
+## 6. Lots proposés
+
+| Lot | Contenu | Constats | Effort |
+| --- | --- | --- | --- |
+| 1 | **Mise à jour seulement quand elle change quelque chose** : seuls les champs de Mon profil qui changent les séances (jours, nombre de séances, niveau, engagement, temps disponible, repère d'allure, blessure en cours) posent `maj` ; les autres, non. Une mise à jour ne refait que les semaines à partir de la suivante, la semaine en cours reste. | P02 | Moyen |
+| 2 | **Les choix du coureur restent** : une séance de l'IA déplacée, modifiée ou annotée n'est plus remplacée ; l'IA la reçoit comme fixe et bâtit autour. | P03 | Moyen |
+| 3 | **Toute course qui change refait le plan** : confirmer, déplacer, ajouter, supprimer une course, où que ce soit, pose `plan_maj` ; à l'arrivée sur Mon plan, les séances déjà écrites repassent les garde-fous de jour (course, lendemain, repos), et une séance fautive est retirée. Courses en option vues par l'IA. | P04, P09 | Moyen |
+| 4 | **Écriture sûre** : écrire les nouvelles séances, puis retirer les anciennes (pas l'inverse) ; un verrou simple contre deux écritures en même temps ; une mise à jour dont un bloc échoue garde l'ancien plan entier plutôt qu'un mélange, et le dit. | P05, P06 | Moyen |
+| 5 | **Règles vérifiées** : jour allégé, une séance de course par jour, jour de la sortie longue (avec une tolérance d'un jour). | P07 | Petit |
+| 6 | **Banc « IA fautive »** : une IA simulée qui fait les fautes réelles (course recopiée, date passée, deux séances le même jour, réponse coupée), la page quittée en route, deux visites qui se chevauchent ; un scénario de 6 semaines, jour après jour (séances faites, déplacées, profil modifié, course confirmée), qui vérifie à chaque étape les invariants du bilan de santé (§ 5). | P08 | Gros |
+
+Ordre conseillé : le bilan de santé d'abord (il peut révéler d'autres causes), puis 6 (le banc attrape ensuite tout retour en arrière), puis 3, 1, 2, 4, 5. Chaque lot : spécification, construction, contrôles, mise en ligne, comme d'habitude.
