@@ -358,7 +358,7 @@
         // Modèle de la fenêtre d'une séance (design, § 6) : la croix en haut (fermer sans enregistrer, avec « Fermer sans
         // modifications ? » après une saisie), « Enregistrer » collé en bas, seul bouton qui range la course.
         '<div class="pc-barre fc-barre"><span></span><button type="button" class="mrt-rond is-fermer" data-fc="annuler" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>' +
-        // Le mode, en libellé (capitales discrètes), comme le rôle et l'étape en consultation.
+        // Le mode, en libellé, comme le rôle et l'étape en consultation.
         '<p class="fc-libelle" id="fc-titre">' + titreForm + '</p>' +
         (existe || marquer ? '' : REMPLIR) +
         BLOCS.map(([b, titre]) =>

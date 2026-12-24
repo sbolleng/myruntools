@@ -70,7 +70,7 @@ Même disposition sur téléphone (la carte sur toute la largeur) et sur ordinat
 En lecture, avec une carte              Sans carte
 ┌──────────────────────────────────┐    ┌──────────────────────────────────┐
 │                        (19) (20) │    │                        (19) (20) │
-│ (21) MON PPS                     │    │ (21) MON PPS                     │
+│ (21) Mon PPS                     │    │ (21) Mon PPS                     │
 │ (22) P1234567                    │    │ (22) P1234567                    │
 │ (23) Valable jusqu'au 30 sept. … │    │ (23) Valable jusqu'au 30 sept. … │
 │ (24) [Copier le numéro]     (30) │    │ (24) [Copier le numéro]          │

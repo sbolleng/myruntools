@@ -34,7 +34,7 @@
 .cal-sem.ph-entretien { border-left-color: var(--border); --ph: var(--muted); }
 .cal-sem.sans { border-left: 4px dotted var(--border); }
 .cal-sem-haut { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.9rem; margin-bottom: 0.5rem; }
-.cal-sem-titre { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cal-sem-titre { font-size: var(--t-petit); font-weight: 400; color: var(--muted); }
 .cal-sem-phase { font-size: var(--t-texte); font-weight: 600; color: var(--ph); }
 .cal-sem.sans .cal-sem-phase { color: var(--muted); font-weight: 400; }
 .cal-aussi { font-size: var(--t-libelle); color: var(--muted); }
@@ -43,7 +43,7 @@
 .cal-jr { position: relative; display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; min-height: 5.2rem; padding: 0.35rem 0.4rem 1.5rem; background: var(--case); border-radius: 4px; }
 .cal-jr.passe { background: none; box-shadow: inset 0 0 0 1px var(--border); }
 .cal-jr.auj { outline: 1px solid var(--text); outline-offset: -1px; }
-.cal-jr-nom { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cal-jr-nom { font-size: var(--t-petit); color: var(--muted); }
 .cal-jr-course { display: block; padding: 0.05rem 0.3rem; font-size: var(--t-libelle); font-weight: 600; line-height: 1.35; color: var(--bg); text-decoration: none; border-radius: 3px; overflow-wrap: anywhere; }
 .cal-jr-course.c-route-v { background: var(--route); color: var(--encre); }
 .cal-jr-course.c-trail-v { background: var(--trail); color: var(--encre); }
@@ -55,7 +55,7 @@
 .cal-se input { flex: none; margin-top: 0.15rem; accent-color: var(--accent); }
 .cal-se-txt { min-width: 0; padding: 0; font: inherit; text-align: left; color: var(--text); background: none; border: 0; cursor: pointer; overflow-wrap: anywhere; }
 /* Type en toutes lettres sur sa ligne, jamais coupé au milieu d'un mot (« Renforcement ») ; coupé par « … » s'il ne tient pas. */
-.cal-se-txt b { display: block; overflow: hidden; font-family: 'Space Mono', monospace; font-size: var(--t-micro); font-weight: 400; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); }
+.cal-se-txt b { display: block; overflow: hidden; font-size: var(--t-micro); font-weight: 400; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); }
 .cal-se.faite .cal-se-txt { color: var(--muted); }
 /* « + » : le petit rond commun (mrt-rond is-petit), en bas à droite du jour ou au bout de la ligne. */
 .cal-plus { position: absolute; right: 0.3rem; bottom: 0.25rem; }
@@ -79,9 +79,9 @@
 .cal-panneau { width: 100%; max-width: 30rem; max-height: calc(100vh - 2rem); overflow-y: auto; overscroll-behavior: contain; padding: 0 1.2rem 1.2rem; font-size: var(--t-texte); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 .cal-panneau.cal-preparer { max-width: 44rem; }
 .cal-barre { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; margin: 0 -1.2rem; padding: 1.2rem 1.2rem 0.4rem; background: var(--surface); }
-.cal-panneau-titre { margin: 0.2rem 0 0.6rem; font-family: 'Space Mono', monospace; font-size: var(--t-petit); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cal-panneau-titre { margin: 0.2rem 0 0.6rem; font-size: var(--t-petit); color: var(--muted); }
 .cal-champ { display: block; margin-bottom: 0.7rem; }
-.cal-champ span { display: block; margin-bottom: 0.3rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cal-champ span { display: block; margin-bottom: 0.3rem; font-size: var(--t-petit); color: var(--muted); }
 .cal-champ .mrt-champ { display: block; width: 100%; }
 /* Durée, distance, intensité d'une séance : trois champs côte à côte. */
 .cal-champs2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 0 0.6rem; align-items: end; }
@@ -197,7 +197,7 @@
 /* ----- Fenêtre d'une séance : le prévu d'une séance faite, du texte structuré, jamais des champs (un champ a un cadre : il s'édite) ----- */
 .cal-prevu-lecture { padding: 0.2rem 1rem 0.9rem; background: var(--surface2); border-radius: 0 0 8px 8px; }
 .cal-prevu-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: 0.7rem 1rem; margin: 0.8rem 0 0.7rem; }
-.cal-prevu-stats dt { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cal-prevu-stats dt { font-size: var(--t-petit); color: var(--muted); }
 .cal-prevu-stats dd { display: flex; align-items: center; margin: 0.15rem 0 0; font-size: var(--t-texte); font-weight: 600; color: var(--text); }
 .cal-prevu-stats dd .cal-int { margin-right: 0.4rem; }
 .cal-allure { min-height: 1.2em; margin: -0.2rem 0 0.8rem; font-size: var(--t-second); color: var(--muted); }
@@ -283,7 +283,7 @@
 .cal-lire-nom { margin: 0; font-size: var(--t-nom); font-weight: 600; color: var(--text); }
 .cal-lire-sous { margin: 0; font-size: var(--t-second); color: var(--muted); }
 .cal-lire-chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: 1rem; margin: 0; padding: 0.9rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-.cal-lire-chiffres dt, .cal-lire-lib { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cal-lire-chiffres dt, .cal-lire-lib { font-size: var(--t-petit); color: var(--muted); }
 .cal-lire-chiffres dd { display: flex; align-items: center; margin: 0.3rem 0 0; font-size: var(--t-texte); color: var(--text); }
 .cal-lire-chiffres dd .cal-int { margin-right: 0.4rem; }
 .cal-lire-chiffres:has(+ .cal-prevu-replie) { padding-bottom: 1rem; border-bottom: 0; }

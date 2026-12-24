@@ -2,7 +2,7 @@
 /* Un cadre pour la partie ; dedans, des rubriques repliables (pref-rub). */
 .mrt-section b { font-weight: 600; }
 .pref-intro { margin-bottom: 0.4rem; font-size: var(--t-second); color: var(--muted); }
-.pref-legende { margin: 1.1rem 0 0.4rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.pref-legende { margin: 1.1rem 0 0.4rem; font-size: var(--t-petit); color: var(--muted); }
 .pref-ligne { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
 /* Champs : l'élément commun (mrt-champ, en-tete.css) ; ici, leur largeur seulement. */
 .pref-ligne input { flex: 1 1 14rem; }
@@ -26,7 +26,7 @@
 .pref-exemple { margin-top: 0.9rem; padding: 0.7rem 0.9rem; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius, 6px); font-size: var(--t-second); }
 /* Rubriques (audit, lot 5b) : trois groupes en libellé ; une ligne par rubrique, titre repliable commun (chevron à gauche),
    la valeur actuelle à droite en Texte discret ; le contenu se déplie sous la ligne, une rubrique à la fois. */
-.pref-groupe { padding: 1.1rem 0 0.3rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.pref-groupe { padding: 1.1rem 0 0.3rem; font-size: var(--t-petit); color: var(--muted); }
 .pref-groupe:first-child { padding-top: 0; }
 .pref-rub { border-bottom: 1px solid var(--border); }
 .pref-tete { display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 2.75rem; padding: 0.6rem 0; border: 0; background: none; color: var(--text);
@@ -47,7 +47,7 @@
 /* Changer le mot de passe : trois champs l'un sous l'autre. */
 #mdp-ouvrir { margin-top: 0.7rem; }
 .pref-mdp { max-width: 22rem; margin-top: 0.8rem; }
-.pref-mdp label { display: block; margin: 0.8rem 0 0.35rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.pref-mdp label { display: block; margin: 0.8rem 0 0.35rem; font-size: var(--t-petit); color: var(--muted); }
 .pref-mdp label:first-child { margin-top: 0; }
 .pref-mdp input { width: 100%; } /* le champ commun (mrt-champ), sur toute la largeur */
 .pref-actions { margin-top: 1rem; }

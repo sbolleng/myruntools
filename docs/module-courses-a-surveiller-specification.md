@@ -32,22 +32,22 @@ L'adresse `courses-a-surveiller.html?vue=surveiller` (ou `venir`, `courue`, `ouv
 (37) [Saison] [Toutes]                                                       (22) [+ Course]
 (30) (⚲ 2)   (31) 7 sur 17 courses                              (38) (Colonnes)   (25) (▤)
 ┌ panneau, replié par défaut ─────────────────────────────────────────────────────────────┐
-│ (33) STATUT  [Confirmée 5] [Option 2] [Repérée 3] [Courue 7]      INSCRIPTIONS [Ouvertes 1]   (35) ˄ │
-│ (34) ANNÉE   [Toutes] [2028] [2027] [2026] [2025]                                         │
+│ (33) Statut  [Confirmée 5] [Option 2] [Repérée 3] [Courue 7]      Inscriptions [Ouvertes 1]   (35) ˄ │
+│ (34) Année   [Toutes] [2028] [2027] [2026] [2025]                                         │
 ├──────────────────────────────────────────────────────────────────────────────────────────┤
 │ (32) Réinitialiser                                                 (42) [Voir 7 courses] │
 └──────────────────────────────────────────────────────────────────────────────────────────┘
 ┌──────────────────────────────┐ ┌──────────────────────────────┐ ┌──────────────────
-│ (4) CONFIRMÉE ·     (5) [26 j]│ │ (4) REPÉRÉE ·   (3) 11 AVR. 2027│ │ …
-│     PRÉPARATOIRE (3) 15 NOV. 2026│ │     PRÉPARATOIRE             │ │
+│ (4) Confirmée ·     (5) [26 j]│ │ (4) Repérée ·   (3) 11 avr. 2027│ │ …
+│     Préparatoire (3) 15 nov. 2026│ │     Préparatoire             │ │
 │ (6) Trail du Lac             │ │ (6) Marathon de la Baie      │ │
 │     Le Tour du Lac           │ │ (8) La Baie · Marathon       │ │
-│ (8) Mont-Clair · Trail court │ │ DISTANCE     42,195 km       │ │
-│ DISTANCE     24 km · 650 m D+│ │ (11) INSCRIPTION ○ Ouvre le… │ │
-│ (11) INSCRIPTION ● Inscrit   │ │                              │ │
+│ (8) Mont-Clair · Trail court │ │ Distance     42,195 km       │ │
+│ Distance     24 km · 650 m D+│ │ (11) Inscription ○ Ouvre le… │ │
+│ (11) Inscription ● Inscrit   │ │                              │ │
 └──────────────────────────────┘ └──────────────────────────────┘ └──────────────────
 ┌ (39) ▸ Courses passées · 7 ──────────────────────────────────────────────────────────────┐
-│ (40) 2026 · 3 COURSES                                                                    │
+│ (40) 2026 · 3 courses                                                                    │
 │ (41) 4 oct.   Semi de San Sebastián                                         01:56:05     │
 │               21,1 km                                                       5:30 /km     │
 └──────────────────────────────────────────────────────────────────────────────────────────┘
@@ -59,12 +59,12 @@ Sur téléphone, le panneau passe sous la barre, les groupes l'un sous l'autre.
 
 **À venir** : les cartes de la vue Saison, telles quelles ([Objectif](module-objectif-specification.md), § 3.1, disposition du téléphone à toutes les largeurs), côte à côte, 18 rem au moins (trois par rangée sur ordinateur, de la même hauteur dans une rangée), **une seule colonne sur téléphone** ; toujours par date, sans titre de mois : la date est sur la carte.
 
-**Courses passées (39)** : un cadre à déplier, sous les cartes, fermé à l'ouverture ; **ouvert tout seul** quand un filtre est actif ou qu'aucune course à venir n'est affichée. Dedans, une ligne par course (41), rangées par année (40) ; les courses sans date en dernier, « DATE À DÉFINIR ». Le nombre de courses (31) n'est écrit que lorsqu'un filtre est actif.
+**Courses passées (39)** : un cadre à déplier, sous les cartes, fermé à l'ouverture ; **ouvert tout seul** quand un filtre est actif ou qu'aucune course à venir n'est affichée. Dedans, une ligne par course (41), rangées par année (40) ; les courses sans date en dernier, « Date à définir ». Le nombre de courses (31) n'est écrit que lorsqu'un filtre est actif.
 
 | N° | Élément | Exemple | Place | Style |
 | --- | --- | --- | --- | --- |
-| 3 | Date | 15 NOV. 2026 | À droite, sous le compteur (en haut sans compteur) | Libellé, Texte discret ; « À DÉFINIR » sans date |
-| 4 | Statut · rôle | CONFIRMÉE · OBJECTIF, REPÉRÉE · PLAISIR, OPTION · PRINTEMPS 2027 · PRÉPARATOIRE | Ligne 1, à gauche ; passe à la ligne au besoin | Libellé, Texte discret (Accent pour le statut d'un Objectif) ; le nom du groupe d'options suit « Option » |
+| 3 | Date | 15 nov. 2026 | À droite, sous le compteur (en haut sans compteur) | Libellé, Texte discret ; « À définir » sans date |
+| 4 | Statut · rôle | Confirmée · Objectif, Repérée · Plaisir, Option · Printemps 2027 · Préparatoire | Ligne 1, à gauche ; passe à la ligne au besoin | Libellé, Texte discret (Accent pour le statut d'un Objectif) ; le nom du groupe d'options suit « Option » |
 | 5 | Compteur | `26 j` | Ligne 1, à droite | Comme Objectif ([§ 5.1](module-objectif-specification.md)) ; **pas pour une course repérée**, qui n'est pas décidée |
 | 6 | Course · Parcours | Trail du Lac, Le Tour du Lac dessous | Sous la date | Nom, **en entier**, sur plusieurs lignes au besoin |
 | 8 | Lieu · format | Mont-Clair · Trail court | Sous le nom | Texte, Texte discret |

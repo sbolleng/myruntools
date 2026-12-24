@@ -50,7 +50,7 @@ module.exports = {
           h.style.width = h.style.flex = ''; return rates; }), 'logement : la flèche sur la ligne du dernier mot'));
         // Fenêtre d'un article : son titre comme celui de toutes les fenêtres.
         await p.locator('.lg-art-ouvrir').first().click(); await p.waitForSelector('.lg-feuille-t');
-        pb.push(egal(['uppercase', 'Space Mono'], await p.evaluate(() => { const s = getComputedStyle(document.querySelector('.lg-feuille-t')); return [s.textTransform, s.fontFamily.split(',')[0].replace(/["']/g, '')]; }), 'fenêtre d\'un article : titre en libellé'));
+        pb.push(egal(['none', 'Space Grotesk'], await p.evaluate(() => { const s = getComputedStyle(document.querySelector('.lg-feuille-t')); return [s.textTransform, s.fontFamily.split(',')[0].replace(/["']/g, '')]; }), 'fenêtre d\'un article : titre en libellé'));
         await fermer(o, 'course remplie');
       },
       // 2. Sans tracé ni stratégie : « + Ravitaillement », « Proposer une stratégie » et « Écrire moi-même » à gauche, sans crayon ; un ravitaillement enregistré reste à l'écran.

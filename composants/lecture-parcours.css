@@ -6,7 +6,7 @@
 .lp-titre .mrt-patience { margin-right: auto; }
 .lp-tete, .lp-ligne { display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--lp-c, 3), 4.4rem); align-items: start; column-gap: 0.5rem; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border); }
 .lp-points .lp-ligne { grid-template-columns: minmax(0, 1fr) 8rem; }
-.lp-tete { margin: 0; padding-block: 0.2rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.lp-tete { margin: 0; padding-block: 0.2rem; font-size: var(--t-petit); color: var(--muted); }
 .lp-tete > span:nth-child(n+2), .lp-n { text-align: right; }
 .lp-tete > span { white-space: nowrap; }
 .lp-liste { list-style: none; margin: 0; padding: 0; }

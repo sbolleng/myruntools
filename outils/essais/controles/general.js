@@ -276,7 +276,7 @@ module.exports = {
     pb.push(egal(['Ajouter des modules', 'profil.html#bloc-modules', 'Mon calendrier', 0], [(await p.innerText('.ac-liens')).replace(/\s+/g, ' ').trim(), await p.getAttribute('.ac-plus-modules', 'href'),
       (await p.textContent('.ac-aujourdhui .ac-titre a')).trim(), await p.locator('[data-bloc="dicila"], [data-bloc="decouvrir"]').count()],
       'bas de page : « Ajouter des modules › » seul (section Menu des Préférences) ; « Mon calendrier › » dans le titre d\'Aujourd\'hui ; ni D\'ici là ni « Pour aller plus loin »'));
-    pb.push(egal(['Prochaine course', true, 'Trail du Lac · Le Tour du Lac', 'Mont-Clair · Trail court', ['Date dim. 15 nov. · 9 h', 'Distance 24 km · 650 m D+', 'Objectif 02:45:00'], '02:45:00', 'Space Mono', 0],
+    pb.push(egal(['Prochaine course', true, 'Trail du Lac · Le Tour du Lac', 'Mont-Clair · Trail court', ['Date dim. 15 nov. · 9 h', 'Distance 24 km · 650 m D+', 'Objectif 02:45:00'], '02:45:00', 'Space Grotesk', 0],
       await p.evaluate(() => { const t = e => e.textContent.replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim(), q = s => document.querySelector(s);
         return [t(q('.ac-course .ac-titre')), !!q('.ac-course .ac-titre > .mrt-ico'), t(q('.ac-course-nom')), t(q('.ac-course-l2')),
           [...document.querySelectorAll('.ac-course .ob-ligne')].map(l => t(l.querySelector('.ob-lib')) + ' ' + t(l.lastElementChild)), t(q('.ac-course .ob-cible')),

@@ -4,7 +4,7 @@
 .nu-carte-t { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem; }
 .nu-carte-t .nu-titre { margin: 0; }
 .nu-titre { margin: 0 0 0.7rem; font-size: var(--t-texte); font-weight: 600; color: var(--text); } /* titre de cadre commun */
-.nu-sous-t { margin: 0.9rem 0 0.4rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.nu-sous-t { margin: 0.9rem 0 0.4rem; font-size: var(--t-petit); color: var(--muted); }
 
 /* Carte 1 : besoin du jour */
 .nu-profil-l { margin: 0; color: var(--text); }
@@ -18,7 +18,7 @@
 .nu-anneaux { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem 0.6rem; }
 @media (max-width: 600px) { .nu-anneaux { grid-template-columns: repeat(2, 1fr); } }
 .nu-jauge { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
-.nu-jauge-nom { margin: 0 0 0.5rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.nu-jauge-nom { margin: 0 0 0.5rem; font-size: var(--t-petit); color: var(--muted); }
 .nu-anneau { position: relative; width: 92px; height: 92px; }
 .nu-anneau svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .nu-anneau circle { fill: none; stroke-width: 8; }
@@ -67,7 +67,7 @@
 /* Carte 4 : journal du jour */
 .nu-repas { margin-bottom: 0.9rem; }
 .nu-repas:last-child { margin-bottom: 0; }
-.nu-repas-t { display: flex; justify-content: space-between; margin: 0 0 0.3rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.nu-repas-t { display: flex; justify-content: space-between; margin: 0 0 0.3rem; font-size: var(--t-petit); color: var(--muted); }
 .nu-lignes { margin: 0; padding: 0; list-style: none; }
 .nu-lignes li { border-top: 1px solid var(--border); }
 /* Une ligne du journal se touche tout entière (modifier, supprimer) : pas de rond au bout. */

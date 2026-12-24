@@ -71,8 +71,8 @@ Carte dépliée (crayon) :
 
 ```
 ┌ (53) Mode [Train ▾]  (54) [x] Aller-retour      (55) État [Confirmé ▾] ┐
-│ ALLER   De [ ] Départ [jour][heure]   À [ ] Arrivée [jour][heure]       │
-│ RETOUR  De [présaisi] …               À [présaisi] …                    │
+│ Aller   De [ ] Départ [jour][heure]   À [ ] Arrivée [jour][heure]       │
+│ Retour  De [présaisi] …               À [présaisi] …                    │
 │ Prix de l'aller-retour [ ] €          Lien de réservation [ ]           │
 │ page :  Supprimer ce transport                 [Annuler] [Enregistrer]  │
 │ fiche : Replier                                 Supprimer ce transport  │

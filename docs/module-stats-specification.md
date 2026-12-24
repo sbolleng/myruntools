@@ -29,11 +29,11 @@ Quatre cadres, une seule colonne, le même ordre sur téléphone et sur ordinate
 │ (60) Lire la suite      (61) 2 séances depuis Mettre à jour│
 ├───────────────────────────────────────────────────────────┤
 │ (19) Temps estimés                                         │
-│  VMA              SEUIL            5 KM                    │
+│  VMA              Seuil            5 km                    │
 │  13,5 km/h        11,9 km/h        00:23:59        (20)    │
 │  4:26 /km         5:03 /km         4:48 /km                │
 │  +1,2 km/h        +1,0 km/h        −2:24           (21)    │
-│  10 KM            SEMI             MARATHON                │
+│  10 km            Semi             Marathon                │
 │ (22) D'après ton 10 km du 15 oct. 2026 (00:50:00), le      │
 │      meilleur de tes 6 derniers mois. Évolution depuis le  │
 │      30 sept.                                              │
@@ -65,7 +65,7 @@ Strava pas connecté : (66) une ligne au-dessus du premier cadre, et pas de (65)
 ┌───────────────────────────────────────────────────────────┐
 │ Calcul des temps estimés                              (✕) │
 ├───────────────────────────────────────────────────────────┤
-│ (24) VITESSE SELON LA DURÉE                                │
+│ (24) Vitesse selon la durée                                │
 │  km/h                                                      │
 │  14 ┤ ■VMA                                                 │
 │     │  ●■5 km                                              │
@@ -77,7 +77,7 @@ Strava pas connecté : (66) une ligne au-dessus du premier cadre, et pas de (65)
 ├───────────────────────────────────────────────────────────┤
 │ (25) Texte du calcul (§ 3.2.3)                             │
 ├───────────────────────────────────────────────────────────┤
-│ (4) EFFORTS RETENUS · 6 derniers mois                      │
+│ (4) Efforts retenus · 6 derniers mois                      │
 │     Distance · Temps · Allure · Date · Origine             │
 └───────────────────────────────────────────────────────────┘
 ```
@@ -286,16 +286,16 @@ L'association se fait **en cochant la séance du plan** : la feuille « Effort e
 ```
 VUE SEMAINE (Calendrier) ET « CETTE SEMAINE » (Mon plan)
  15 │▌     ▂▄ Endurance                                  (46)  ☑  (+)
-JEU.│▌(47) 00:48:08 · 8,9 km · 25 m D+
+jeu.│▌(47) 00:48:08 · 8,9 km · 25 m D+
     │▌     prévu 00:32:00 · 5 km
  16 │┆(48) Course en extérieur                                  ☑  (+)
-VEN.│┆     00:38:36 · 6,4 km · 44 m D+
+ven.│┆     00:38:36 · 6,4 km · 44 m D+
     │┆(49) Strava · hors plan
 
 FEUILLE « EFFORT ET SENSATIONS », en cochant une séance du plan
 ┌ (50) COURSE À PIED · MER. 9 DÉC.                      ✕ ┐
 │ (51) Endurance · 32 min · 5 km                          │
-│ (52) TA SÉANCE SUR STRAVA                               │
+│ (52) Ta séance sur Strava                               │
 │ (53) ◉ ven. 11 déc. · Course en extérieur               │
 │        6,4 km · 38:36                                   │
 │      ○ mer. 9 déc. · Footing                            │

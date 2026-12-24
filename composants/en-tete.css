@@ -83,7 +83,7 @@ main { max-width: 960px; margin: 0 auto; padding: 2rem; font-size: var(--t-texte
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: var(--pad-cadre); margin-bottom: 1rem; }
 .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { width: 100%; border-collapse: collapse; font-size: var(--t-texte); }
-th { text-align: left; padding: 0.6rem 0.75rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); white-space: nowrap; } /* graisse normale, comme tous les libellés */
+th { text-align: left; padding: 0.6rem 0.75rem; font-size: var(--t-petit); font-weight: 400; color: var(--muted); border-bottom: 1px solid var(--border); white-space: nowrap; } /* graisse normale, comme tous les libellés */
 td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
 
 /* ----- En-tête ----- */
@@ -149,7 +149,7 @@ html.mrt-fondu main { animation: mrt-fondu 0.2s ease-out; }
 .mrt-stat { display: flex; flex-direction: column; gap: 0.15rem; max-width: 15rem; }
 .mrt-stat-val { font-family: 'Space Mono', monospace; font-size: 1.1rem; font-weight: 700; color: var(--text); }
 .mrt-stat-dplus { font-size: 0.8rem; font-weight: 400; color: var(--muted); }
-.mrt-stat-label { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+.mrt-stat-label { font-size: var(--t-petit); color: var(--muted); }
 .mrt-stat.is-tel { display: none; } /* le D+ à part : téléphone seulement */
 /* Profil de la saison (design, § 4) : d'un bord à l'autre, 150 px ; le dessin s'étire, repères et noms placés en %. Tout le profil ouvre Ma saison. */
 .mrt-profil { position: relative; display: block; height: 150px; margin: 3.2rem -2rem 0; color: inherit; text-decoration: none; }
@@ -242,7 +242,7 @@ html.mrt-fondu main { animation: mrt-fondu 0.2s ease-out; }
   .mrt-stat.is-tel { display: flex; }
   .mrt-stat-val { font-size: var(--t-petit); white-space: nowrap; }
   .mrt-stat-dplus { display: none; }
-  .mrt-stat-label { font-size: var(--t-micro); letter-spacing: 0.08em; }
+  .mrt-stat-label { font-size: var(--t-micro); }
   .mrt-profil { height: 92px; margin: 2.6rem -0.8rem 0; }
   .mrt-pf-lab b { font-size: 0.95rem; }
   .mrt-pf-lab > span { display: none; } /* les jours seuls */
@@ -316,7 +316,7 @@ textarea.mrt-champ { resize: vertical; }
 /* Date en trois champs (mrtDateTrois) : Jour, Mois, Année côte à côte, chacun son petit libellé. */
 .mrt-date3 { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) 6rem; gap: 0 0.6rem; align-items: end; }
 .mrt-date3 label { display: block; min-width: 0; }
-.mrt-date3 span { display: block; margin-bottom: 0.3rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.mrt-date3 span { display: block; margin-bottom: 0.3rem; font-size: var(--t-petit); color: var(--muted); }
 .mrt-date3 .mrt-champ { display: block; width: 100%; }
 /* Tableau serré (phases de « Paramétrer le plan ») : le même champ, en plus petit. */
 .mrt-champ.is-compact { padding: 0.25rem 0.4rem; font-size: var(--t-second); }
@@ -346,7 +346,7 @@ select.mrt-champ.is-compact { padding-right: 1.6rem; background-position: calc(1
 .mrt-choix::after { content: ''; position: absolute; inset: -0.4rem -0.3rem; }
 .mrt-choix[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); }
 /* En-tête de colonne triable (Palmarès, tableau d'À surveiller) : la colonne triée en Accent, son triangle allumé. */
-.mrt-tri { display: inline-flex; align-items: center; padding: 0.6rem 0.75rem; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; }
+.mrt-tri { display: inline-flex; align-items: center; padding: 0.6rem 0.75rem; font: inherit; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; }
 th[aria-sort="ascending"] .mrt-tri, th[aria-sort="descending"] .mrt-tri { color: var(--accent); }
 .mrt-tri-ico { display: inline-block; flex: none; width: 0.6rem; height: 0.85rem; margin-left: 0.4rem; vertical-align: -0.15em; }
 .mrt-tri-ico path { fill: currentColor; opacity: 0.45; }
@@ -369,7 +369,7 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
 .connexion h1 { font-size: 2rem; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 0.4rem; }
 .connexion .accroche { font-size: var(--t-texte); color: var(--muted); margin-bottom: 1.8rem; text-wrap: balance; }
 .connexion form { text-align: left; }
-.connexion label { display: block; margin-bottom: 0.4rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.connexion label { display: block; margin-bottom: 0.4rem; font-size: var(--t-petit); color: var(--muted); }
 .connexion input { width: 100%; }
 .connexion label.champ-suivant { margin-top: 0.9rem; }
 .connexion .oubli { display: block; width: auto; margin: 0.6rem 0 0; padding: 0; }
@@ -380,7 +380,7 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
 .connexion .titre-page { margin: -0.8rem 0 1.2rem; font-size: var(--t-nom); font-weight: 600; }
 .connexion .cc-ligne { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; } /* prénom et nom côte à côte, téléphone compris */
 .connexion .cc-oblig { color: var(--accent); font-weight: 700; margin-left: 0.15em; } /* champ obligatoire : l'étoile en Accent */
-.connexion .cc-accord { display: flex; gap: 0.5rem; align-items: flex-start; margin-top: 1rem; font-family: inherit; font-size: var(--t-petit); letter-spacing: 0; text-transform: none; color: var(--text); }
+.connexion .cc-accord { display: flex; gap: 0.5rem; align-items: flex-start; margin-top: 1rem; font-size: var(--t-petit); color: var(--text); }
 .connexion .cc-accord input { width: auto; margin-top: 0.15rem; accent-color: var(--accent); }
 .connexion .cc-legende { margin-top: 0.5rem; font-size: var(--t-libelle); color: var(--muted); text-align: right; }
 /* « Créer un compte » : bouton secondaire, sous « Se connecter », de la même largeur. */
@@ -492,7 +492,7 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
    le nombre de courses en Texte discret ; il reste à gauche quand le tableau glisse. */
 tr.mrt-groupe-ligne th { text-align: left; padding: 1rem 0 0.35rem; border-bottom: 1px solid var(--border); }
 tbody tr.mrt-groupe-ligne:first-child th { padding-top: 0.4rem; }
-.mrt-groupe { position: sticky; left: 0; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2rem; padding: 0.2rem 0; font-family: 'Space Grotesk', sans-serif; font-size: var(--t-texte); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text); background: none; border: none; cursor: pointer; }
+.mrt-groupe { position: sticky; left: 0; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2rem; padding: 0.2rem 0; font-family: 'Space Grotesk', sans-serif; font-size: var(--t-texte); font-weight: 600; color: var(--text); background: none; border: none; cursor: pointer; }
 .mrt-groupe-n { font-weight: 400; color: var(--muted); }
 /* Pied d'un panneau de filtres : « Réinitialiser » et « Voir 12 courses », collés en bas de l'écran tant que le panneau est plus haut que lui. */
 .mrt-pied-panneau { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 1.1rem calc(0.7rem + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); border-radius: 0 0 8px 8px; }
@@ -512,7 +512,7 @@ tbody tr.mrt-groupe-ligne:first-child th { padding-top: 0.4rem; }
 .mrt-beta-b:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mrt-beta .mrt-menu { top: 50%; right: calc(100% + 0.4rem); min-width: 12rem; margin: 0; transform: translateY(-50%); }
 .mrt-beta .mrt-menu-l { text-decoration: none; white-space: nowrap; }
-.mrt-beta-t { padding: 0.35rem 1.1rem 0.45rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.mrt-beta-t { padding: 0.35rem 1.1rem 0.45rem; font-size: var(--t-petit); color: var(--muted); }
 .mrt-beta.is-arrivee .mrt-beta-b { animation: mrt-beta-arrivee 0.8s ease-out; }
 html.mrt-attente .mrt-beta-b, html.mrt-attente-contenu .mrt-beta-b { animation-play-state: paused; } /* pas avant que la page se voie */
 @keyframes mrt-beta-arrivee { from { opacity: 0; } }

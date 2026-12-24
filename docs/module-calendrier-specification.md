@@ -24,7 +24,7 @@ Le zoom « une course » n'est pas une vue du Calendrier. Toucher une course (ca
 
 **Barre du haut**, la même sur les trois vues, sur une ligne (téléphone compris) :
 
-- **Menu « Vue »** (25), à gauche : un bouton qui porte le nom de la vue ouverte (« Semaine ⌄ ») ; touché, il déroule la liste « Semaine », « Mois » (§ 4.5), « 3 mois », « 6 mois », « Année » (12 mois) sous le libellé « PÉRIODICITÉ », le choix en cours repéré. La liste se ferme au choix, en touchant ailleurs ou par Échap (la main revient au bouton) ; ouverte au clavier, la main va au choix en cours. Chaque choix change l'adresse : le retour du navigateur ramène à la vue d'avant. « 3 mois », « 6 mois » et « Année » ouvrent la grille de l'Année sur cette durée, retenue sur l'appareil, à partir du mois en cours (ou du premier mois déjà affiché).
+- **Menu « Vue »** (25), à gauche : un bouton qui porte le nom de la vue ouverte (« Semaine ⌄ ») ; touché, il déroule la liste « Semaine », « Mois » (§ 4.5), « 3 mois », « 6 mois », « Année » (12 mois) sous le libellé « Vue », le choix en cours repéré. La liste se ferme au choix, en touchant ailleurs ou par Échap (la main revient au bouton) ; ouverte au clavier, la main va au choix en cours. Chaque choix change l'adresse : le retour du navigateur ramène à la vue d'avant. « 3 mois », « 6 mois » et « Année » ouvrent la grille de l'Année sur cette durée, retenue sur l'appareil, à partir du mois en cours (ou du premier mois déjà affiché).
 - **Menu « ⋯ »** (36), un rond à droite : « Afficher les phases » (26), « Afficher la légende » (37) et « Exporter … » (34), chacun avec son picto et son nom. Une action en cours s'appelle « Masquer … » ; l'export dit ce qu'il enregistre : « Exporter ces semaines (PDF ou papier) », « le mois », « ces 3 mois », « ces 6 mois », « l'année ». Il se ferme comme le menu « Vue », un seul des deux ouvert à la fois. Même barre sur téléphone et sur ordinateur.
 - **« Aujourd'hui »** (22, à contour), au bout de la barre, ramène au mois en cours (Année, Mois) ou à la semaine en cours (Semaine). À gauche de « ⋯ », sur ordinateur seulement, le rond **« plein écran »** (élément commun, [design](design.md)) : le Calendrier prend tout l'écran avec sa barre ; Échap ou le même rond pour sortir.
 
@@ -112,7 +112,7 @@ Vue d'ensemble de l'année : les couleurs plutôt que les textes. Quatre mois pa
 
 | N° | Élément | Exemple | Style |
 | --- | --- | --- | --- |
-| 1 | Onglet du mois | « OCT. 26 » | Comme 3 et 6 mois : Space Mono, capitales, fond Bordure, le mois en cours en Accent, collé sous la barre en défilant |
+| 1 | Onglet du mois | « oct. 26 » | Comme 3 et 6 mois : fond Bordure, le mois en cours en Accent, collé sous la barre en défilant |
 | 2 | Case du jour | | Fond Case, espace de 1 px, coins de 4 px ; samedi et dimanche fond Case du week-end (un cran sous la Bordure, design § 2) ; Plan : la couleur de la phase (un cran de plus le week-end) |
 | 3 | Numéro | « 14 » | Très petit, gras, Texte discret à 50 % |
 | 4 | Course | Case pleine | Route ou trail plein (confirmée), à 50 % (option), Texte discret (courue) ; numéro en encre |
@@ -138,10 +138,10 @@ L'ancienne grille du mois (une case par jour) a été retirée le 27 novembre 20
 (4) SEMAINE DU 19 AU 25 OCT.                                         (28) 1/4 séances · 8/32 km
     ┌──────┬────────────────────────────────────────────────────────────────┐
 (3) │  19  │ (6)     ┌ Renforcement ──────────────────────────── ☑ ┐ (10) + │
-    │ LUN. │ (7)     │ 00:33:35                                    │        │
+    │ lun. │ (7)     │ 00:33:35                                    │        │
     │      │ (38)    └ prévu 00:30:00 ─────────────────────────────┘        │
 (15)│ (20) │         ┌ ▂▄▆ Fractionné ────────────────────────── ☐ ┐      + │  ← cerclée
-    │ MAR. │         └ 01:00:00 · 11 km · 49 m D+ ─────────────────┘        │
+    │ mar. │         └ 01:00:00 · 11 km · 49 m D+ ─────────────────┘        │
     │  …   │                                                                  │
     └──────┴────────────────────────────────────────────────────────────────┘
     SEMAINE DU 26 OCT. AU 1ER NOV.
@@ -187,7 +187,7 @@ Fenêtre d'une séance : son plan (en lecture d'abord, « Déplacer » et « Mar
 - **Séance** : un type, écrit en toutes lettres partout : Course à pied, ou un des sports de Strava, sous son nom Strava (Renforcement pour « Entraînement aux poids ») ; la liste, les groupes et les mesures de chaque type (durée, distance, D+) sont ceux de [Connexion Strava](module-strava-specification.md), § 4 bis. Vélo et Marche : durée, distance et D+ ; Danse, Natation, Crossfit : durée seulement, comme le Renforcement ; l'intensité se demande aussi pour une séance Faite de Natation ou de Vélo : elle compte pour la dépense ([Nutrition](module-nutrition-specification.md), § 3). Puis un libellé libre, une case « faite ». Elle se saisit à la main (§ 7) ou arrive de Strava, en séance hors plan (Connexion Strava ; [Mes stats](module-stats-specification.md), § 6).
 - **Choix de séance par groupes** (27 nov. 2026, revu le 20 déc. 2026) : « Course à pied » (Endurance, Décrassage, Sortie longue, Seuil, Fractionné, Côtes) puis les groupes de Strava dans son ordre : Sports à pied, Sports sur roues, Renforcement, Sports de raquette, Sports nautiques, Sports d'hiver, Sports d'équipe, Autres sports ; intitulés non sélectionnables. Une séance d'un nouveau type a la couleur neutre (Bordure) et le mot « Autre » de la légende, comme le Vélo aujourd'hui.
 - **Ajout d'une séance : Faite ou À faire** (27 nov. 2026). Le formulaire d'ajout s'ouvre sur une bascule à deux pastilles, **Faite** (séance passée) ou **À faire** (séance à venir), présélectionnée d'après la date du jour touché (aujourd'hui et avant : Faite ; après : À faire), d'où qu'on vienne (Calendrier, Mon plan, Ma nutrition, En un coup d'œil) ; elle suit la date tant qu'on n'y a pas touché. **À faire** : date, séance, précisions, description, durée, distance, D+, intensité, sans « Ressenti ». **Faite** : date, séance, précisions, puis le réalisé (durée, distance, D+, FC moyenne et max), l'effort perçu, les sensations, la douleur, le commentaire : rien de prévu, rien saisi deux fois ; le réalisé est aussi le chiffre de la séance (comme une séance importée), sans intensité. Une séance Faite ne peut pas être datée dans le futur. La même bascule ouvre aussi la modification d'une séance (sur son état) : plus de case « Faite » dans la fenêtre. Sur la carte d'une séance faite, la case cochée suffit, sans libellé « Faite ». Le bouton « + » reste dans la case du jour.
-- **Saisie d'une séance** : le « + » d'un jour ouvre une fenêtre (bascule Faite / À faire, date, séance choisie dans une liste en deux groupes, « Course à pied » puis les groupes de Strava, précisions de 80 caractères au plus ; puis, facultatifs, durée en minutes, distance en km et intensité : Facile, Modérée ou Intense), la croix en haut, « Enregistrer » collé en bas (13 déc. 2026), le titre en libellé (« AJOUTER UNE SÉANCE »), les champs communs du site ; toucher une séance la modifie, ou la supprime par « Supprimer la séance » (à contour rouge, seul en fin de contenu, avec confirmation) ; sa case « faite » s'enregistre aussitôt. Une séance ajoutée depuis un plan est liée à sa course.
+- **Saisie d'une séance** : le « + » d'un jour ouvre une fenêtre (bascule Faite / À faire, date, séance choisie dans une liste en deux groupes, « Course à pied » puis les groupes de Strava, précisions de 80 caractères au plus ; puis, facultatifs, durée en minutes, distance en km et intensité : Facile, Modérée ou Intense), la croix en haut, « Enregistrer » collé en bas (13 déc. 2026), le titre en libellé (« Ajouter une séance »), les champs communs du site ; toucher une séance la modifie, ou la supprime par « Supprimer la séance » (à contour rouge, seul en fin de contenu, avec confirmation) ; sa case « faite » s'enregistre aussitôt. Une séance ajoutée depuis un plan est liée à sa course.
 
 ### 4.5 Vue Mois : plan de page
 
@@ -424,7 +424,7 @@ Résultats attendus, durées de prépa (vue Année, Plan enfoncé) :
 
 Résultats attendus, fenêtres :
 
-- Fenêtre « Régler les phases » et fenêtre d'une séance (ajout ou modification) : la croix seule en haut, « Enregistrer » collé en bas ; la croix, Échap, un toucher à côté ou le retour du navigateur ferment sans rien ranger, après « Tes modifications ne sont pas enregistrées. » s'il y a eu une saisie (« Continuer la saisie » garde la fenêtre) ; le retour du navigateur ne quitte pas le Calendrier. Les deux : titre en libellé (Space Mono, capitales) ; libellés de champ à 0,7 rem ; le voile de la feuille d'une course. « Supprimer la séance » à contour rouge, avec sa poubelle, seul en fin de contenu, au-dessus du bouton du bas.
+- Fenêtre « Régler les phases » et fenêtre d'une séance (ajout ou modification) : la croix seule en haut, « Enregistrer » collé en bas ; la croix, Échap, un toucher à côté ou le retour du navigateur ferment sans rien ranger, après « Tes modifications ne sont pas enregistrées. » s'il y a eu une saisie (« Continuer la saisie » garde la fenêtre) ; le retour du navigateur ne quitte pas le Calendrier. Les deux : titre et noms de champ en libellé (0,75 rem) ; le voile de la feuille d'une course. « Supprimer la séance » à contour rouge, avec sa poubelle, seul en fin de contenu, au-dessus du bouton du bas.
 
 Résultats attendus, « Régler les phases » (Mon plan) et page d'une course :
 
