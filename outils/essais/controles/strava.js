@@ -1,7 +1,7 @@
 // Contrôles du banc d'essai (voir ../essais.js) : Connexion Strava (module-strava-specification.md, § 8), réponses de Strava simulées.
 const fs = require('fs');
 const path = require('path');
-const { DOSSIER, RACINE, PARIS, AUJOURDHUI, ouvrir, egal } = require('../commun');
+const { DOSSIER, RACINE, PARIS, AUJOURDHUI, ouvrir, rejouer, egal } = require('../commun');
 
 // Réponse fictive de « strava-synchro », au format d'avant la version 0.9 (fonction pas encore recollée : sans sport, pratique null
 // pour les autres sports) : une course de 10,2 km le 15 octobre (cadence 85 : une jambe), une randonnée de 12 km le 17 octobre,
@@ -20,24 +20,6 @@ const SPORTS = [
   { strava_id: '913', debut: '2026-10-18T09:00:00Z', date: '2026-10-18', nom: 'Vélo en extérieur', sport: 'Ride', pratique: 'autre', duree_s: 5400, distance_m: 31500, denivele_m: 120, fc_moyenne: 130, fc_max: 150, cadence: null, meilleurs: null },
   { strava_id: '914', debut: '2026-10-19T17:00:00Z', date: '2026-10-19', nom: 'Entraînement du soir 🏋️', sport: 'WeightTraining', pratique: 'autre', duree_s: 1800, distance_m: 0, denivele_m: 0, fc_moyenne: null, fc_max: null, cadence: null, meilleurs: null }
 ];
-
-// Une fonction Supabase rejouée dans Node : son code, avec une base (tables : listes de lignes) et un réseau (fetch) simulés.
-// Rend appel(corps) → [statut, réponse], pour l'utilisateur « u1 ».
-function rejouer(nom, tables, reseau) {
-  const code = fs.readFileSync(path.resolve(DOSSIER, '../../supabase/functions/' + nom + '/index.ts'), 'utf8').replace(/^import .*$/m, '');
-  const requete = table => {
-    const f = []; let maj = null, efface = false, tri = null, max = Infinity, une = false;
-    const q = { select: () => q, update: v => { maj = v; return q; }, delete: () => { efface = true; return q; }, eq: (k, v) => { f.push(x => x[k] === v); return q; }, in: (k, l) => { f.push(x => l.includes(x[k])); return q; },
-      is: (k, v) => { f.push(x => (x[k] == null ? null : x[k]) === v); return q; }, gte: (k, v) => { f.push(x => x[k] >= v); return q; }, order: (k, o) => { tri = [k, o && o.ascending === false ? -1 : 1]; return q; },
-      limit: n => { max = n; return q; }, maybeSingle: () => { une = true; return q; },
-      then: (ok, ko) => { let l = tables[table].filter(x => f.every(g => g(x))); if (maj) l.forEach(x => Object.assign(x, maj)); if (efface) tables[table] = tables[table].filter(x => !l.includes(x)); if (tri) l = l.slice().sort((a, b) => (a[tri[0]] < b[tri[0]] ? -1 : a[tri[0]] > b[tri[0]] ? 1 : 0) * tri[1]);
-        l = l.slice(0, max); return Promise.resolve({ data: une ? l[0] || null : l, error: null }).then(ok, ko); } };
-    return q;
-  };
-  let traiter = null;
-  new Function('createClient', 'Deno', 'fetch', code)(() => ({ auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) }, from: requete }), { env: { get: () => 'x' }, serve: f => { traiter = f; } }, reseau);
-  return async (corps = {}) => { const r = await traiter(new Request('https://x/', { method: 'POST', body: JSON.stringify(corps) })); return [r.status, await r.json()]; };
-}
 
 module.exports = {
   async strava(nav, db0) {

@@ -468,9 +468,10 @@
   async function appel(corps) {
     const { data, error } = await sb().functions.invoke('proposer-seances', { body: corps });
     if (!error) { if (data && data.id) MIENNES.add(data.id); return { data }; }
-    let code = null, prochaine = null;
-    try { const j = await error.context.json(); code = j.code; prochaine = j.prochaine; } catch (e) { /* réponse sans corps lisible */ }
+    let code = null, prochaine = null, corpsErreur = null;
+    try { const j = corpsErreur = await error.context.json(); code = j.code; prochaine = j.prochaine; } catch (e) { /* réponse sans corps lisible */ }
     if (code === 'reserve') return { erreur: 'Réservé aux comptes pilotes pour l\'instant.' };
+    if (code === 'questions') return { erreur: code, questions: corpsErreur.questions || [] }; // les trois questions d'une séance sont posées
     if (code === 'plafond') return { erreur: window.mrtUtilisationIA.epuisee(prochaine), epuise: window.mrtUtilisationIA.retour(prochaine) };
     console.warn(error);
     return { erreur: 'Proposition impossible pour l\'instant, réessaie plus tard.' };
@@ -617,12 +618,17 @@
       historique
     };
   }
-  // Rend { analyse, adapter } (le texte est rangé sur la séance), { reserve } (compte non pilote : rien à dire) ou { message }.
+  // Le plan de la page, avec le profil d'entraînement lu s'il manque.
+  async function complet(ctx) {
+    const c = Object.assign({ courses: [], seances: [], semaines: [] }, ctx);
+    if (c.profil === undefined) { const { data } = await sb().from('profil_entrainement').select('*'); c.profil = (data && data[0]) || null; }
+    return c;
+  }
+  // Rend { analyse, adapter, questions } (le texte et les questions suggérées sont rangés sur la séance), { reserve } (compte non pilote : rien à dire) ou { message }.
   async function analyser(ctx, s) {
     // Autre sport reçu de Strava (vélo, renforcement…) : il ne part pas à l'IA (Connexion Strava, § 7) ; rien à dire, comme un compte non pilote.
     if (window.mrtPourIA && window.mrtPourIA.horsIA && window.mrtPourIA.horsIA(s)) return { reserve: true };
-    const c = Object.assign({ courses: [], seances: [], semaines: [] }, ctx);
-    if (c.profil === undefined) { const { data } = await sb().from('profil_entrainement').select('*'); c.profil = (data && data[0]) || null; }
+    const c = await complet(ctx);
     const r = await appel({ mode: 'analyse', contexte: contexteAnalyse(c, s, c.profil) });
     if (r.erreur === 'Réservé aux comptes pilotes pour l\'instant.') return { reserve: true };
     if (r.epuise) return { message: r.erreur };
@@ -631,12 +637,26 @@
     if (!texte) { console.warn('analyse : réponse sans texte', r.data); return { message: 'Analyse impossible pour l\'instant, réessaie plus tard.' }; }
     const { error } = await sb().from('seances').update({ analyse_ia: texte }).eq('id', s.id);
     if (error) console.warn('analyse non rangée (évolution 041 passée ?)', error);
-    return { analyse: texte, adapter: r.data.adapter === true };
+    // Les questions suggérées s'écrivent à part : sans leur colonne (évolution 077), l'analyse se range quand même.
+    const questions = (Array.isArray(r.data.questions) ? r.data.questions : []).map(String).slice(0, 3);
+    if (s.questions_ia !== undefined) { const x = await sb().from('seances').update({ questions_suggerees: questions }).eq('id', s.id); if (x.error) console.warn(x.error); }
+    return { analyse: texte, adapter: r.data.adapter === true, questions };
+  }
+  // ----- Question sur l'analyse d'une séance (mode « question » ; spécification Préparation, § 5.5, 63 à 69) -----
+  // La fonction lit l'analyse et les échanges dans la base et y range la réponse. Rend { questions, adapter } ou { message }.
+  async function demander(ctx, s, question) {
+    const c = await complet(ctx);
+    const r = await appel({ mode: 'question', seance: s.id, question, contexte: contexteAnalyse(c, s, c.profil) });
+    if (!r.erreur && Array.isArray((r.data || {}).questions)) return { questions: r.data.questions, adapter: r.data.adapter === true };
+    // Les trois sont déjà posées (depuis une autre page) : elles s'affichent, sans message.
+    if (r.questions) return { questions: r.questions, adapter: false };
+    if (r.epuise || /^Réservé/.test(r.erreur || '')) return { message: r.erreur };
+    return { message: 'Réponse impossible pour l\'instant, réessaie plus tard.' };
   }
   // Historique (élément 10) : une ligne par proposition (la reprise d'une proposition refusée par les garde-fous n'en fait qu'une).
   const MOTIFS = { proposer: 'Proposer', refaire: 'Refaire', readaptation: 'Réadaptation' };
   const STATUTS = { brute: 'En attente', acceptee: 'Acceptée', abandonnee: 'Abandonnée', echec: 'Impossible à vérifier' };
   const historique = ctx => (ctx.propositions || []).filter(x => x.statut !== 'invalide' && !(x.statut === 'echec' && x.essai === 2)).sort((a, b) => (a.cree < b.cree ? 1 : -1));
 
-  window.mrtSeancesIA = { verifier, ajuster, horsJour, apercu, autreCalcul, qualiteMax, semaineDuTest, estTest, TEST, semaineType, doses, plafondTravail, construction, normaliser, analyser, readapter, historique, MOTIFS, STATUTS, seancesDe, recommandationDe, contexte, gardeFous, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
+  window.mrtSeancesIA = { verifier, ajuster, horsJour, apercu, autreCalcul, qualiteMax, semaineDuTest, estTest, TEST, semaineType, doses, plafondTravail, construction, normaliser, analyser, demander, readapter, historique, MOTIFS, STATUTS, seancesDe, recommandationDe, contexte, gardeFous, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
 })();

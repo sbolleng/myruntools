@@ -1,8 +1,8 @@
 # À faire
 
-Version 3.14 · 24 décembre 2026 · [Retour au sommaire](README.md) · n° 46 : audit du plan.
+Version 3.15 · 24 décembre 2026 · [Retour au sommaire](README.md) · n° 47 : questions sur l'analyse d'une séance.
 
-Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 47). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
+Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 48). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
 **Qui agit** : **À toi** (un essai, un choix, une information à me donner) · **À moi** (à construire ou à écrire) · **En attente** (d'un fichier, d'un tiers, de l'usage).
 
@@ -27,6 +27,9 @@ Dans l'ordre :
 
 - [ ] **n° 46 · Audit du plan** · **À moi** · [audit](audit/plan-preparation.md)
   - Bilan réel des deux comptes pilotes fait (§ 5) ; lot 6 fait (Préparation 3.61) ; la suite dans l'ordre : lots 1, 4, 7, 3, 2, 8, 5 (§ 6).
+- [ ] **n° 47 · Questions sur l'analyse d'une séance** · **À toi** (construit le 24 déc.) · [Préparation](module-preparation-specification.md), § 5.5, n° 63 à 69
+  - Coller l'évolution 077, puis la fonction `proposer-seances` ; noter une séance et poser une question.
+  - Plus tard, si tu le veux : une analyse, donc des questions, pour une course courue (Palmarès).
 - [ ] **n° 1 · Renforcement dans Mon plan** · **À moi** · [Préparation](module-preparation-specification.md)
   - Section Renforcement de Ma semaine dans le parcours, séances de renforcement dans le plan (voir aussi n° 13).
   - À vérifier : les durées minimum par format sur les pages entières (seuls des extraits lus).

@@ -110,7 +110,7 @@ Sous un bouton de l'IA
 | 8, 10 | Rappel | Voir le schéma | Sous le bouton | `mrt-ia-rappel` : 0,8 rem, Texte discret |
 | 9 | Libellé | « Ce qui l'a utilisée » | Au-dessus de 4 | Libellé |
 
-**Ce qui compte** : chaque réponse de l'IA, pour son coût réel (jetons lus et écrits, au prix du modèle qui a répondu), les mises à jour automatiques du plan comprises. Une proposition refusée ensuite par les garde-fous compte ; sa reprise automatique (essai 2), non ; une panne ou un refus de l'IA, non plus. Le résumé du mode course compte avec les stratégies. Le site n'affiche que des parts, jamais un montant.
+**Ce qui compte** : chaque réponse de l'IA, pour son coût réel (jetons lus et écrits, au prix du modèle qui a répondu), les mises à jour automatiques du plan comprises. Une proposition refusée ensuite par les garde-fous compte ; sa reprise automatique (essai 2), non ; une panne ou un refus de l'IA, non plus. Le résumé du mode course compte avec les stratégies, une question sur l'analyse d'une séance avec les analyses. Le site n'affiche que des parts, jamais un montant.
 
 **Le mois** est civil, en temps universel : la jauge repart de zéro le 1er.
 

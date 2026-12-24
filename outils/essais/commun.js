@@ -461,4 +461,25 @@ const jeuParcours = (db0, champs) => {
 // Page d'une course : « Tout modifier », dans le menu « ⋯ » (la fiche entière) ; statut : une pastille de la fiche ou de la zone Inscription.
 async function toutModifier(p) { await p.click('[data-ob="plus"]'); await p.click('[data-ob="modifier"]'); }
 const choisirStatut = (p, v) => p.click('.fc-pastilles label:has([value="' + v + '"])');
-module.exports = { toutModifier, choisirStatut, zlib, zip, TRACE, jeuParcours, modifier, ouvrirParcours, volet, ouvrirZone, casesCourse, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, actionCalendrier, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };
+// Une fonction Supabase rejouée dans Node : son code, avec une base (tables : listes de lignes) et un réseau (fetch) simulés.
+// Rend appel(corps) → [statut, réponse], pour l'utilisateur « u1 ». ia(demande) : la réponse de l'IA (messages.create) ; env : les secrets (« x » à défaut).
+function rejouer(nom, tables, reseau, ia, env) {
+  const code = fs.readFileSync(path.resolve(DOSSIER, '../../supabase/functions/' + nom + '/index.ts'), 'utf8').replace(/^import .*$/gm, '');
+  const requete = table => {
+    const f = []; let maj = null, neuf = null, efface = false, tri = null, max = Infinity, une = false;
+    const q = { select: () => q, update: v => { maj = v; return q; }, insert: v => { neuf = v; return q; }, delete: () => { efface = true; return q; }, eq: (k, v) => { f.push(x => x[k] === v); return q; }, in: (k, l) => { f.push(x => l.includes(x[k])); return q; },
+      is: (k, v) => { f.push(x => (x[k] == null ? null : x[k]) === v); return q; }, gte: (k, v) => { f.push(x => x[k] >= v); return q; }, order: (k, o) => { tri = [k, o && o.ascending === false ? -1 : 1]; return q; },
+      limit: n => { max = n; return q; }, maybeSingle: () => { une = true; return q; },
+      then: (ok, ko) => { if (neuf) { tables[table].push(Object.assign({}, neuf)); return Promise.resolve({ data: null, error: null }).then(ok, ko); } let l = tables[table].filter(x => f.every(g => g(x))); if (maj) l.forEach(x => Object.assign(x, maj)); if (efface) tables[table] = tables[table].filter(x => !l.includes(x)); if (tri) l = l.slice().sort((a, b) => (a[tri[0]] < b[tri[0]] ? -1 : a[tri[0]] > b[tri[0]] ? 1 : 0) * tri[1]);
+        l = l.slice(0, max); return Promise.resolve({ data: une ? l[0] || null : l, count: l.length, error: null }).then(ok, ko); } };
+    return q;
+  };
+  // utilisation_ia() (évolution 076) : la part du mois, par usage ; tables.usage_ia est le journal du mois.
+  const rpc = async () => ({ data: [...new Set(tables.usage_ia.map(l => l.usage))].map(usage => { const l = tables.usage_ia.filter(x => x.usage === usage && x.compte !== false);
+    return { usage, cout: String(l.reduce((t, x) => t + x.cout, 0)), appels: l.length, reprises: 0 }; }), error: null });
+  let traiter = null;
+  new Function('createClient', 'Deno', 'fetch', 'Anthropic', code)(() => ({ auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) }, from: requete, rpc }), { env: { get: k => (env ? env[k] : 'x') }, serve: f => { traiter = f; } }, reseau, function () { this.beta = { messages: { create: async d => ia(d) } }; });
+  return async (corps = {}) => { const r = await traiter(new Request('https://x/', { method: 'POST', body: JSON.stringify(corps) })); return [r.status, await r.json()]; };
+}
+
+module.exports = { rejouer, toutModifier, choisirStatut, zlib, zip, TRACE, jeuParcours, modifier, ouvrirParcours, volet, ouvrirZone, casesCourse, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, actionCalendrier, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };
