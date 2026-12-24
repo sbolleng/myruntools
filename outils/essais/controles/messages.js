@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : le message d'une fenêtre à bouton collé en bas (design, § 1) se lit en Alerte au-dessus de ce bouton, où qu'on en soit dans la fenêtre.
-const { ouvrir, reglage, modifier, toutModifier, jeuObjectif, PARIS, egal, pause } = require('../commun');
+const { ouvrir, reglage, modifier, toutModifier, jeuObjectif, PARIS, egal, pause, ouvrirZone } = require('../commun');
 
 module.exports = {
   async messages(nav, db0) {
@@ -26,7 +26,7 @@ module.exports = {
       ['repas, panne', 'nutrition.html', repas, PANNE, async p => { await p.click('.nu-ligne:has-text("Riz cuit")'); await p.waitForSelector('.nu-modifier'); await p.fill('.nu-modifier .nu-qte', '3'); }, '.nu-modifier [type="submit"]', true],
       ['aliment libre, sans nom', 'nutrition.html', repas, 'Écris le nom de l\'aliment.', async p => { await p.locator('.nu-journal .mrt-rond').first().click(); await p.click('[data-source="libre"]'); await p.waitForSelector('#nu-libre'); }, '[form="nu-libre"]', false, null, true],
       ['fiche d\'une course, panne', 'course.html?id=' + id(3), null, PANNE, async p => { await toutModifier(p); await p.waitForSelector('.fc-fiche'); }, '.fc-plein', true],
-      ['zone d\'une course, panne', 'course.html?id=' + id(3), null, PANNE, async p => { await p.click('[data-z="objectif"]'); await p.waitForSelector('.fc-zone'); }, '.fc-zone [type="submit"]', true]
+      ['zone d\'une course, panne', 'course.html?id=' + id(3), null, PANNE, p => ouvrirZone(p, 'objectif'), '.fc-zone [type="submit"]', true]
     ];
     async function voir([quoi, page, maj, texte, ouvre, bouton, panne, fenetre, enHaut], largeur) {
       const d = jeu(maj), { p, ctx } = await ouvrir(nav, page, largeur, d, {}, PARIS), qui = quoi + ' (' + largeur + ' px)';

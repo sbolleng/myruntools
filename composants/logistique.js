@@ -419,25 +419,13 @@
       const parties = [['Dossard', Number(c.prix) || 0], ['Logement', somme(E.logements, confirme)], ['Transport', somme(E.trajets, confirme)]].filter(p => p[1] > 0);
       z.innerHTML = t > 0 ? '<button type="button" class="mrt-lien" data-ed="detail" aria-expanded="' + E.detail + '">Total ' + euros(t) + '</button>' +
         (E.detail ? '<div class="lg-detail">' + parties.map(p => '<span>' + p[0] + ' ' + euros(p[1]) + '</span>').join('') + (opt ? '<span class="lg-opt">En option : ' + euros(opt) + '</span>' : '') + '</div>' : '') : '';
-      resumer();
     }
-    // Résumé sous le titre replié de la page (Objectif, § 3.4, n° 102) : le total, en disant si le dossard y est, ce qui est saisi et, course à venir, le matériel pris.
-    function resumer() {
-      const z = page && zone.closest('.lg-cellule') && zone.closest('.lg-cellule').querySelector('.pc-resume');
-      if (!z) return;
-      const t = totalDe(c, E), articles = c.etat === 'a_venir' ? articlesDe(E) : [];
-      const dossard = Number(c.prix) || 0, nb = (l, mot) => (l.length ? l.length + ' ' + mot + (l.length > 1 ? 's' : '') : '');
-      z.textContent = [t > 0 ? (dossard === t ? 'Dossard ' + euros(t) : euros(t) + (dossard ? ', dossard compris' : '')) : '', nb(vus(E.logements), 'logement'), nb(vus(E.trajets), 'transport')]
-        .concat(articles.length ? 'matériel : ' + comptePris(articles) : '').filter(Boolean).join(' · ') || (c.logistique ? 'Notes' : 'Non renseigné');
-    }
-
     // --- Matos : une ligne par article (case Pris, nom, Imposé, équipement, crayon, poubelle) ; le crayon ouvre ses réglages ---
     function matos() {
       const box = zone.querySelector('.lg-matos');
       const articles = articlesDe(E);
       const cpt = zone.querySelector('.lg-matos-t .lg-compte');
       if (cpt) cpt.textContent = articles.length ? comptePris(articles) : '';
-      resumer();
       const jj = zone.querySelector('.lg-matos-t [data-ed="jour-j"]');
       if (jj) jj.hidden = !articles.length;
       // Une ligne : la case Pris, puis le nom, Imposé et l'équipement ; toucher le nom (chevron ›) ouvre la petite feuille de l'article.
@@ -713,23 +701,16 @@
       delete cache[id];
       return ok;
     }
-    const pret = recharger();
-    return { valider, enregistrer, pret, a: () => E.logements.length || E.trajets.length || E.matos.length };
+    recharger();
+    return { valider, enregistrer };
   }
 
   // ===================== Page de la course =====================
-  // Le bloc Logistique est replié à l'arrivée sur la page, comme les autres zones ; « vide » (ni logement, transport, matos ni notes) s'il ne contient rien.
-  function html(c) {
-    return '<details class="pc-cellule mrt-deroule lg-cellule" id="logistique" data-lg="' + esc(c.id) + '"><summary>' + window.mrtIcone.chevron + '<span class="pc-cel-t">Logistique</span><span class="pc-resume">\u00a0</span></summary>' +
-      '<div class="pc-corps lg-corps"></div></details>';
-  }
+  // Le contenu du volet Logistique de la page (objectif.js), rempli une fois les données lues.
+  const html = () => '<div class="lg-corps"></div>';
   function brancher(el, c) {
-    const cellule = el.querySelector('#logistique');
-    if (!cellule) return;
-    el.dataset.lgVu = c.id;
-    const b = bloc(cellule.querySelector('.lg-corps'), c, 'page');
-    // Vide (ni logement, transport, matériel ni notes) : replié et marqué « vide », comme les autres blocs sans contenu, même ouverte depuis la page Courses.
-    b.pret.then(() => { const plein = !!(b.a() || c.logistique); cellule.classList.toggle('is-vide', !plein); });
+    const zone = el.querySelector('#logistique > .lg-corps');
+    if (zone) bloc(zone, c, 'page');
   }
   function edition(zone, c) { return bloc(zone, c, 'fiche'); }
 

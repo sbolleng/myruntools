@@ -1,6 +1,6 @@
 # Courses à surveiller · spécification fonctionnelle
 
-Version 0.20 · 24 décembre 2026 · [Retour au sommaire](README.md) · Tableau : la colonne « Course » devient « Épreuve », le mot de la fiche (§ 3.1).
+Version 0.21 · 24 décembre 2026 · [Retour au sommaire](README.md) · Toucher une course ouvre sa page, la même que partout ailleurs (§ 3.1).
 
 ## 1. Rôle
 
@@ -125,7 +125,7 @@ Au téléphone, le cadre du tableau et le panneau des filtres vont d'un bord à 
 
 - **Pas de tri ni de regroupement à choisir** en vue cartes : toujours par date ; pour un autre ordre, le tableau (colonnes triables).
 - **La même carte que dans Saison**, avec le compteur, le rôle et l'objectif ; seul le tracé en filigrane reste propre à Saison. Cadre en pointillé, sans fond, pour une option ou une course repérée ; plein pour une confirmée ; en Accent pour un Objectif.
-- **Toucher la carte, ou une ligne des courses passées, ouvre la page de la course**, blocs vides compris ; son crayon ouvre la fiche. Ce sont des liens : un nouvel onglet est possible.
+- **Toucher la carte, ou une ligne des courses passées, ouvre la page de la course** ([Objectif](module-objectif-specification.md), § 3.4). Ce sont des liens : un nouvel onglet est possible.
 - **Groupe d'options** : pas de regroupement, une carte par course ; le nom du groupe suit le statut.
 
 ## 5. Ouverture des inscriptions

@@ -399,12 +399,21 @@ const sansInsecable = x => String(JSON.stringify(x)).replace(/[\u00a0\u202f]/g, 
 const egal = (attendu, obtenu, quoi) => (sansInsecable(attendu) === sansInsecable(obtenu) ? null : quoi + ' : attendu ' + JSON.stringify(attendu) + ', obtenu ' + JSON.stringify(obtenu));
 const DOSSIER = __dirname; // dossier du banc : captures/ s'y range
 
-// Comme ouvrir, puis les zones de la page d'une course dépliées : à l'arrivée elles sont toutes repliées, les contrôles qui agissent dans une zone la déplient d'abord.
-const deplier = p => p.evaluate(() => document.querySelectorAll('details.pc-cellule').forEach(d => { d.open = true; }));
-async function ouvrirDeplie(...a) {
+// Page d'une course : montre un volet (Course à l'arrivée, puis Parcours et Logistique) ; sans effet sur une autre page.
+const volet = (p, v = 'parcours') => p.evaluate(k => { const b = document.querySelector('.pc-onglet[data-volet="' + k + '"]'); if (b) b.click(); }, v);
+async function ouvrirParcours(...a) {
   const r = await ouvrir(...a);
-  await deplier(r.p);
+  await volet(r.p);
   return r;
+}
+// Ses cases, dans l'ordre : « Distance | 45 km | Trail long » (libellé, valeur, détails).
+const casesCourse = (p, sel = '#course') => p.evaluate(s => { const t = e => e.textContent.replace(/\s+/g, ' ').trim();
+  return [...document.querySelectorAll(s + ' .pc-lib')].map(l => [l, ...[...l.parentNode.children].filter(e => e.matches('.pc-val, .pc-det'))].map(t).join(' | ')); }, sel);
+// « Modifier la course » (n° 113) s'il le faut, puis le crayon d'une zone.
+async function ouvrirZone(p, z) {
+  const crayon = p.locator('.pc-crayon[data-z="' + z + '"]');
+  if (!(await crayon.isVisible())) await p.click('[data-ob="ajuster"]');
+  await crayon.click(); await p.waitForSelector('.fc-zone');
 }
 // Archive ZIP fictive : fichiers rangés tels quels (0) ou compressés (8).
 const zlib = require('zlib');
@@ -441,4 +450,4 @@ const jeuParcours = (db0, champs) => {
 // Page d'une course : « Tout modifier », dans le menu « ⋯ » (la fiche entière) ; statut : une pastille de la fiche ou de la zone Inscription.
 async function toutModifier(p) { await p.click('[data-ob="plus"]'); await p.click('[data-ob="modifier"]'); }
 const choisirStatut = (p, v) => p.click('.fc-pastilles label:has([value="' + v + '"])');
-module.exports = { toutModifier, choisirStatut, zlib, zip, TRACE, jeuParcours, modifier, ouvrirDeplie, deplier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, actionCalendrier, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };
+module.exports = { toutModifier, choisirStatut, zlib, zip, TRACE, jeuParcours, modifier, ouvrirParcours, volet, ouvrirZone, casesCourse, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, actionCalendrier, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };

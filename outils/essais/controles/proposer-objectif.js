@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : Proposer un objectif (module-objectif-specification.md, § 3.12 et § 10).
-const { ouvrirDeplie, path, CAPTURES, GPX, GPX_DEUX, PARIS, jeuObjectif, repondre, sansInsecable, egal, DOSSIER, toutModifier } = require('../commun');
+const { ouvrirParcours, path, CAPTURES, GPX, GPX_DEUX, PARIS, jeuObjectif, repondre, sansInsecable, egal, DOSSIER, toutModifier } = require('../commun');
 
 module.exports = {
   async 'proposer-objectif'(nav, db0) {
@@ -19,7 +19,7 @@ module.exports = {
     const net = x => JSON.parse(sansInsecable(x)); // espaces insécables ramenées à des espaces
     const B = '[data-fc="objectif-proposer"]', F = '.lg-feuille';
     const editer = async (n, db, largeur = 1200, opts = PARIS) => {
-      const o = await ouvrirDeplie(nav, 'course.html?id=' + id(n), largeur, db, {}, opts);
+      const o = await ouvrirParcours(nav, 'course.html?id=' + id(n), largeur, db, {}, opts);
       await toutModifier(o.p); await o.p.waitForSelector('.fc-fiche');
       await o.p.evaluate(() => { const b = document.querySelector('[data-fc="objectif-proposer"]').closest('.fc-plus'); if (b) b.hidden = false; document.querySelectorAll('.fc-bloc-titre[aria-expanded="false"]').forEach(x => x.click()); });
       return o;
@@ -97,7 +97,7 @@ module.exports = {
     await ctx.close();
 
     // Calcul seul : trail comparable (+10 %), bornes, D+ non renseigné, VMA, rien.
-    ({ p, ctx } = await ouvrirDeplie(nav, 'objectif.html', 1200, jeu(), {}, PARIS));
+    ({ p, ctx } = await ouvrirParcours(nav, 'objectif.html', 1200, jeu(), {}, PARIS));
     const calc = e => p.evaluate(x => { const r = window.mrtProposerObjectif.calculer(Object.assign(x, { aujourdhui: new Date(2026, 9, 20, 10) }));
       return r && [...['assure', 'realiste', 'ambitieux'].map(k => window.mrtFormat.duree(r.temps[k])), r.comparables, Math.round(r.coef * 100) / 100, window.mrtProposerObjectif.explication(r, 'realiste')]; }, e).then(r => r && net(r));
     const gorges = { id: 'g', type: 'trail', format: 'trail_long', distance: 45, dplus: 2100 };
@@ -145,7 +145,7 @@ module.exports = {
     await ctx.close();
 
     // Course courue (Palmarès) : pas de proposition.
-    ({ p, ctx } = await ouvrirDeplie(nav, 'palmares.html', 1200, JSON.parse(JSON.stringify(db0)), {}, PARIS));
+    ({ p, ctx } = await ouvrirParcours(nav, 'palmares.html', 1200, JSON.parse(JSON.stringify(db0)), {}, PARIS));
     await p.click('[data-act="add"]'); await p.waitForSelector('.fc-fiche');
     pb.push(egal(0, await p.locator(B).count(), 'course courue : pas de bouton'));
     await ctx.close();

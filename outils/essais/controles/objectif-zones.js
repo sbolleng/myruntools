@@ -1,8 +1,7 @@
-// Page d'une course : un crayon par zone, saisie à sa place (Objectif, § 3.4, n° 107 à 110, et § 3.7).
-const { CAPTURES, path, ouvrir, choisirStatut, surDialogue, jeuObjectif, GPX, egal, pause, PARIS } = require('./../commun');
+// Page d'une course : « Modifier la course », un crayon par zone, saisie à sa place (Objectif, § 3.4, n° 107 à 113, et § 3.7).
+const { CAPTURES, path, ouvrir, ouvrirZone, casesCourse, choisirStatut, surDialogue, jeuObjectif, GPX, egal, pause, PARIS } = require('./../commun');
 const DOSSIER = path.join(__dirname, '..');
 const COURUE = '00000000-0000-0000-0001-000000000007';
-const ouvrirZone = async (p, z) => { await p.click('[data-z="' + z + '"]'); await p.waitForSelector('.fc-zone'); };
 const enregistrer = async p => { await p.click('.fc-zone [type="submit"]'); await p.waitForSelector('.fc-zone', { state: 'detached' }); };
 // Champs visibles de la zone ouverte : leur nom.
 const noms = p => p.evaluate(() => [...document.querySelectorAll('.fc-zone label:not(.mrt-pastille), .fc-zone .fc-lib-seul')].filter(l => l.offsetParent).map(l => l.textContent.replace(/\s*\*$/, '').trim()));
@@ -15,15 +14,20 @@ module.exports = {
       const { db, id } = jeuObjectif(db0); db.ecritures = []; db.persister = true;
       const { p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(3), l, db, {}, PARIS);
       await p.waitForSelector('.pc-titre');
-      // Lecture : quatre crayons, l'un sous l'autre à droite ; le menu « ⋯ » ; l'inscription se lit sans rien déplier.
-      const lecture = await p.evaluate(() => { const c = [...document.querySelectorAll('.pc-crayon')], x = c.map(b => Math.round(b.getBoundingClientRect().right));
-        return { zones: c.map(b => b.dataset.z), alignes: x.every(v => v === x[0]), menu: [...document.querySelectorAll('#pc-menu .mrt-menu-l')].map(b => b.textContent), ferme: document.querySelector('#pc-menu').hidden, haut: document.querySelectorAll('.pc-barre > .mrt-rond, .pc-plus > .mrt-rond').length }; });
-      pb.push(egal({ zones: ['epreuve', 'objectif', 'inscription', 'a-propos'], alignes: true, menu: ['Ajouter à l\'agenda', 'Tout modifier', 'Supprimer la course'], ferme: true, haut: 2 }, lecture, l + ' px : un crayon par zone, à la même place ; en haut, « ⋯ » et la croix'));
-      pb.push(egal('Inscrit · n° 1287 Dossard 58 € Site d\'inscription', await texte(p, '[data-zone="inscription"] .ob-ligne > div'), l + ' px : inscription, prix et site visibles d\'emblée'));
+      // Lecture : aucun crayon ; « Modifier la course », en bas du volet Course, montre les quatre, et devient « Terminé », qui les range. Le menu « ⋯ » en haut.
+      const etatCrayons = () => p.evaluate(() => [[...document.querySelectorAll('.pc-crayon')].filter(b => b.offsetParent).map(b => b.dataset.z), document.querySelector('[data-ob="ajuster"]').textContent]);
+      const lecture = await etatCrayons(); await p.click('[data-ob="ajuster"]'); const reglage = await etatCrayons(); await p.click('[data-ob="ajuster"]');
+      pb.push(egal([[[], 'Modifier la course'], [['epreuve', 'objectif', 'inscription', 'a-propos'], 'Terminé'], [[], 'Modifier la course']], [lecture, reglage, await etatCrayons()], l + ' px : « Modifier la course » montre un crayon par zone, « Terminé » les range'));
+      // Changer de volet range aussi les crayons ; les flèches du clavier passent d'un onglet à l'autre.
+      await p.click('[data-ob="ajuster"]'); await p.focus('.pc-onglet[aria-selected="true"]'); await p.keyboard.press('ArrowRight');
+      const surParcours = await p.evaluate(() => [document.activeElement.dataset.volet, [...document.querySelectorAll('.pc-volet')].filter(v => !v.hidden).map(v => v.id), document.querySelectorAll('.pc-onglet[tabindex="0"]').length]);
+      await p.keyboard.press('ArrowLeft');
+      pb.push(egal([['parcours', ['parcours'], 1], [[], 'Modifier la course']], [surParcours, await etatCrayons()], l + ' px : onglets au clavier, un seul volet à la fois ; les crayons rangés'));
+      pb.push(egal({ menu: ['Ajouter à l\'agenda', 'Tout modifier', 'Supprimer la course'], ferme: true, haut: 2 }, await p.evaluate(() => ({ menu: [...document.querySelectorAll('#pc-menu .mrt-menu-l')].map(b => b.textContent), ferme: document.querySelector('#pc-menu').hidden, haut: document.querySelectorAll('.pc-barre > .mrt-rond, .pc-plus > .mrt-rond').length })), l + ' px : en haut, « ⋯ » et la croix'));
       // Le menu : Échap et un toucher ailleurs le ferment, pas la page.
       await p.click('[data-ob="plus"]'); await p.keyboard.press('Escape');
       const apresEchap = [await p.locator('#pc-menu').isVisible(), await p.locator('.mc-voile').count()];
-      await p.click('[data-ob="plus"]'); await p.click('.pc-info', { position: { x: 5, y: 5 } });
+      await p.click('[data-ob="plus"]'); await p.click('.pc-date', { position: { x: 5, y: 5 } });
       pb.push(egal([[false, 1], false], [apresEchap, await p.locator('#pc-menu').isVisible()], l + ' px : Échap puis un toucher ailleurs ferment le menu seul'));
 
       // Épreuve et date : ses champs seulement, à sa place ; le reste pâlit et ne répond plus.
@@ -32,7 +36,7 @@ module.exports = {
       pb.push(egal({ titre: 'Épreuve et date', boutons: ['Annuler', 'Enregistrer'], crayons: 0, menu: false, inertes: true, pale: '0.4', deborde: false, curseur: 'fc-course' }, await p.evaluate(() => ({
         titre: document.querySelector('.fc-zone h3').textContent, boutons: [...document.querySelectorAll('.fc-zone .fc-actions button')].map(b => b.textContent),
         crayons: [...document.querySelectorAll('.pc-crayon')].filter(b => getComputedStyle(b).visibility === 'visible').length, menu: getComputedStyle(document.querySelector('.pc-plus')).visibility === 'visible',
-        inertes: [...document.querySelectorAll('.pc > *')].filter(x => !x.matches('.pc-barre, .is-saisie')).every(x => x.inert), pale: getComputedStyle(document.querySelector('.pc-textes')).opacity,
+        inertes: [...document.querySelectorAll('.pc > *')].filter(x => !x.matches('.pc-barre, .is-saisie')).every(x => x.inert), pale: getComputedStyle(document.querySelector('.pc-onglets')).opacity,
         deborde: document.querySelector('.mc-panneau').scrollWidth > document.querySelector('.mc-panneau').clientWidth, curseur: document.activeElement.id })), l + ' px : saisie d\'une zone, à sa place'));
       if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'course-zone-' + l + '.png') });
       // Lignes d'aide : sous les champs dont le nom ne suffit pas, reliées à eux ; le format, pour un trail seulement.
@@ -57,9 +61,14 @@ module.exports = {
       const sans = await noms(p);
       await p.selectOption('#fc-objectif_type', 'sub'); await p.fill('#fc-objectif', '61500'); await p.click('#fc-objectif_precisions');
       await enregistrer(p);
-      pb.push(egal([['Ce que tu vises', 'Précisions sur l\'objectif'], { objectif: 'Sub 06:15:00', objectif_precisions: 'Sous 6 h 45 dans tous les cas.' }, 'Sub 06:15:00 Sous 6 h 45 dans tous les cas.', 'objectif'],
-        [sans, db.ecritures[0].corps, await texte(p, '[data-zone="objectif"] .ob-ligne > div'), await p.evaluate(() => document.activeElement.dataset.z)], l + ' px : Objectif rangé seul ; « Finisher » n\'a pas de temps'));
+      pb.push(egal([['Ce que tu vises', 'Précisions sur l\'objectif'], { objectif: 'Sub 06:15:00', objectif_precisions: 'Sous 6 h 45 dans tous les cas.' }, 'Objectif | Sub 06:15:00 | Sous 6 h 45 dans tous les cas.', 'objectif'],
+        [sans, db.ecritures[0].corps, (await casesCourse(p, '[data-zone="objectif"]'))[0], await p.evaluate(() => document.activeElement.dataset.z)], l + ' px : Objectif rangé seul ; « Finisher » n\'a pas de temps'));
 
+      // Inscription, au milieu de la grille : la saisie prend toute la largeur, les autres cases pâlissent aussi.
+      await ouvrirZone(p, 'inscription');
+      pb.push(egal([true, ['0.4', '0.4'], true], await p.evaluate(() => { const g = document.querySelector('#course > .pc-grille'), z = document.querySelector('.pc-zone.is-saisie'), pale = e => getComputedStyle(e).opacity;
+        return [Math.abs(z.getBoundingClientRect().width - g.getBoundingClientRect().width) < 1, [pale(document.querySelector('.pc-tete')), pale(document.querySelector('[data-zone="objectif"]'))], [...g.children].filter(x => x !== z).every(x => x.inert)]; }), l + ' px : la case en saisie prend toute la largeur'));
+      await p.click('.fc-zone [data-fc="annuler"]'); await pause();
       // Inscription : inscrit, le dossard ; pas inscrit, l'ouverture ; option, le groupe ; une explication par statut.
       await ouvrirZone(p, 'inscription');
       const inscrit = await noms(p);
@@ -70,8 +79,8 @@ module.exports = {
       await choisirStatut(p, 'confirmee'); await p.fill('#fc-ouverture_inscriptions', '2026-10-01');
       await enregistrer(p); await p.waitForSelector('[data-zone="inscription"] .pc-a-renseigner'); // PPS : lu dans Mon profil juste après
       const corps = db.ecritures[1].corps;
-      pb.push(egal([['dossard', 'groupe_options', 'inscription', 'inscrit', 'ouverture_approx', 'ouverture_heure', 'ouverture_inscriptions', 'prix', 'statut'], null, 'Inscription ouverte Dossard 58 € S\'inscrire PPS à renseigner ›', true],
-        [Object.keys(corps).sort(), corps.dossard, await texte(p, '[data-zone="inscription"] .ob-ligne > div'), await p.locator('[data-zone="inscription"] .pc-ext.is-ouvert').count() === 1], l + ' px : Inscription rangée seule ; ouverte, « S\'inscrire » en Alerte'));
+      pb.push(egal([['dossard', 'groupe_options', 'inscription', 'inscrit', 'ouverture_approx', 'ouverture_heure', 'ouverture_inscriptions', 'prix', 'statut'], null, 'Inscription | Inscription ouverte | Dossard 58 € | S\'inscrire | PPS à renseigner ›', true],
+        [Object.keys(corps).sort(), corps.dossard, (await casesCourse(p, '[data-zone="inscription"]'))[0], await p.locator('[data-zone="inscription"] .pc-ext.is-ouvert').count() === 1], l + ' px : Inscription rangée seule ; ouverte, « S\'inscrire » en Alerte'));
 
       // À propos : description et deux liens.
       await ouvrirZone(p, 'a-propos');
@@ -121,7 +130,8 @@ module.exports = {
       await choix.setFiles({ name: 'gorges.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(GPX) });
       await p.waitForFunction(() => /^Tracé prêt/.test(document.querySelector('.fc-zone .fc-msg').textContent));
       await p.keyboard.press('Escape'); await pause(); await enregistrer(p);
-      pb.push(egal([true, ['5,4 km', '120 m', '120 m'], 'Tracé GPX · Stratégie'], [/\.gpx$/.test(db.courses.find(c => c.id === id(3)).gpx), await p.$$eval('.pc-ch-v', l => l.map(e => e.textContent.replace(/[\u00a0\u202f]/g, ' '))), await texte(p, '#parcours .pc-resume')], 'zone Objectif : le tracé importé est rangé, les chiffres suivent'));
+      await p.click('[data-volet="parcours"]'); await p.waitForSelector('#parcours .tr-carte'); // le tracé rangé se dessine dans son volet
+      pb.push(egal([true, ['Distance | 5,4 km | Trail long', 'Dénivelé | 120 m D+ | 120 m D−']], [/\.gpx$/.test(db.courses.find(c => c.id === id(3)).gpx), (await casesCourse(p)).filter(x => /^(Distance|Dénivelé)/.test(x))], 'zone Objectif : le tracé importé est rangé, les chiffres suivent'));
       pb.push(egal([], o.erreurs, 'groupe et tracé, erreurs JavaScript'));
       await o.ctx.close();
     }
@@ -137,8 +147,8 @@ module.exports = {
       await p.fill('#fc-allure', '500'); await p.click('#fc-place'); await enregistrer(p);
       const c = db.ecritures[0].corps;
       pb.push(egal([300, 12, false, false], [c.allure, c.vitesse, 'course' in c, 'montre_temps' in c], 'courue : Résultat rangé seul, la vitesse tirée de l\'allure'));
-      await ouvrirZone(p, 'montre'); await p.fill('#fc-fc_moyenne', '151'); await enregistrer(p); await p.click('#montre > summary');
-      pb.push(egal('FC MOYENNE 151 bpm', await texte(p, '#montre .pc-corps'), 'courue : la Montre se remplit depuis son crayon'));
+      await ouvrirZone(p, 'montre'); await p.fill('#fc-fc_moyenne', '151'); await enregistrer(p);
+      pb.push(egal('Montre FC moyenne 151 bpm', await texte(p, '[data-zone="montre"] .pc-zone-c'), 'courue : la Montre se remplit depuis son crayon'));
       pb.push(egal([], o.erreurs, 'courue, zones, erreurs JavaScript'));
       await o.ctx.close();
     }

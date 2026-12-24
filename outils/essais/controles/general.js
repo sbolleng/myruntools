@@ -353,7 +353,7 @@ module.exports = {
     await p.waitForSelector('.mc-voile .pc-titre');
     const vuJ = await p.evaluate(() => localStorage.getItem('mrt-jourj'));
     pb.push(egal([true, id(1) + '|2026-11-14'], [/Trail du Lac/.test(await p.textContent('.mc-voile .pc-titre')), vuJ], 'la veille à 12 h : la page de la course s\'ouvre d\'office, retenue sur l\'appareil'));
-    pb.push(egal(0, await p.locator('.mc-panneau details.pc-cellule[open]').count(), 'la page ouverte d\'office a toutes ses zones repliées, comme à chaque arrivée'));
+    pb.push(egal([true, false], [await p.locator('.mc-panneau #course').isVisible(), await p.locator('.mc-panneau #parcours').isVisible()], 'la page ouverte d\'office montre le volet Course, comme à chaque arrivée'));
     await p.click('.mc-voile [data-ob="fermer"]'); await p.waitForSelector('.mc-voile', { state: 'detached' });
     pb.push(egal(['', NOM, 1, 'Ta course approche'], await annonce(p), 'la croix ramène à la page ; la veille après 12 h : toujours « Demain » seul, pas de ligne « Jour J »'));
     await p.click('.ac-demain-course'); await p.waitForSelector('.mc-voile .pc-titre');

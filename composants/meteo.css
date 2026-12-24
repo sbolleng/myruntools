@@ -7,14 +7,14 @@
 .mt-l { color: var(--text); }
 .mt-lib { color: var(--muted); }
 .mt-fiab { font-size: var(--t-petit); color: var(--muted); }
-/* Dans la fiche de la course : une ligne « Météo » comme les autres, à la taille de la fiche, sans filet ; « Heure par heure » repliée en dernier.
+/* Page d'une course : la case « Météo », à la taille du texte, sans filet ; « Heure par heure » repliée en dernier.
    Un seul interligne entre toutes ses lignes (0,3 rem) ; le toucher de « Heure par heure » déborde sans grandir la ligne. */
-.pc-fiche .mt-meteo { gap: 0.3rem; margin: 0; padding: 0; font-size: inherit; border: 0; }
-.pc-fiche .mt-lignes { gap: 0.3rem; }
-.pc-fiche .mt-l { row-gap: 0.3rem; }
-.pc-fiche .mt-heures summary { position: relative; display: flex; width: max-content; min-height: 0; }
-.pc-fiche .mt-heures summary::after { content: ''; position: absolute; inset: -0.45rem -0.5rem; }
-.pc-fiche .mt-heures ul { gap: 0.3rem; margin-top: 0.3rem; }
+.pc .mt-meteo { gap: 0.3rem; margin: 0; padding: 0; font-size: inherit; border: 0; }
+.pc .mt-lignes { gap: 0.3rem; }
+.pc .mt-l { row-gap: 0.3rem; }
+.pc .mt-heures summary { position: relative; display: flex; width: max-content; min-height: 0; }
+.pc .mt-heures summary::after { content: ''; position: absolute; inset: -0.45rem -0.5rem; }
+.pc .mt-heures ul { gap: 0.3rem; margin-top: 0.3rem; }
 .mt-heures summary { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 2rem; color: var(--muted); cursor: pointer; list-style: none; }
 .mt-heures summary::-webkit-details-marker { display: none; }
 .mt-heures ul { display: flex; flex-direction: column; gap: 0.15rem; margin: 0.2rem 0 0; padding: 0; list-style: none; color: var(--text); }
@@ -31,7 +31,7 @@
 .mt-tuile { display: flex; align-items: center; gap: 0.8rem; padding: 0.55rem 0.8rem; color: var(--text); text-decoration: none; border: 1px solid var(--border); border-radius: 8px; }
 a.mt-tuile:hover, a.mt-tuile:focus-visible { border-color: var(--accent); }
 div.mt-tuile { color: var(--muted); } /* pendant la lecture : la phrase et les trois traits de l'attente */
-.pc-fiche .mt-meteo > .mrt-patience { align-self: flex-start; }
+.pc .mt-meteo > .mrt-patience { align-self: flex-start; }
 .mt-tuile .mt-lignes { flex: 1; }
 .mt-grand .mt-ciel { gap: 0.4rem; }
 .mt-grand .mt-ciel .mt-ico { width: 1.6rem; height: 1.6rem; color: var(--text); }

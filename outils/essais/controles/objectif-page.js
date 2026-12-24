@@ -1,9 +1,7 @@
-// Contrôles du banc d'essai (voir ../essais.js) : la page d'une course (module-objectif-specification.md, § 3.4) : filets sans cadre, résumés, liens.
-const { ouvrir, jeuParcours, jeuObjectif, PARIS, pause, egal } = require('../commun');
+// Contrôles du banc d'essai (voir ../essais.js) : la page d'une course (module-objectif-specification.md, § 3.4) : aucun cadre, volets Parcours et Logistique, lecture seule.
+const { ouvrir, volet, casesCourse, jeuParcours, jeuObjectif, PARIS, pause, egal } = require('../commun');
 
 const TEL = Object.assign({ mobile: true }, PARIS);
-const simple = t => String(t || '').replace(/[\s  ]+/g, ' ').trim();
-const resumes = p => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.pc-cellule')].filter(d => d.querySelector('.pc-resume')).map(d => [d.querySelector('.pc-cel-t').textContent, d.querySelector('.pc-resume').textContent.replace(/\s+/g, ' ').trim()])));
 
 module.exports = {
   async pageCourse(nav, db0) {
@@ -19,28 +17,16 @@ module.exports = {
       return j;
     };
     await Promise.all([
-      // 1. Remplie, au téléphone : aucun cadre, un filet entre deux zones ; chaque zone repliée dit ce qu'elle contient, le résumé part à l'ouverture.
+      // 1. Remplie, au téléphone : aucun cadre ; Parcours et Logistique, chacun son volet, contenu ouvert.
       async () => {
         const { db, page } = remplie(), o = await charger(page, 390, db), { p } = o;
-        await p.waitForFunction(() => /€/.test(document.querySelector('#logistique .pc-resume').textContent));
-        const r = await resumes(p);
-        pb.push(egal({ Parcours: 'Tracé GPX · 3 ravitaillements · Stratégie', Logistique: '222 €, dossard compris · 1 logement · matériel : 1 sur 2 pris' }, { Parcours: r.Parcours, Logistique: r.Logistique }, 'résumés : Parcours et Logistique remplis'));
-        pb.push(egal(['Logistique', 'Parcours'], Object.keys(r).sort(), 'résumés : Parcours et Logistique seulement, plus de rubrique Préparation'));
-        pb.push(egal([[], true], await p.evaluate(() => { const cel = [...document.querySelectorAll('.pc-textes > .pc-cellule')];
-          return [[...document.querySelectorAll('.pc-fiche, .pc-textes, .pc-cellule, .pc-strategie')].filter(e => { const s = getComputedStyle(e); return parseFloat(s.borderLeftWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)'; }).map(e => e.className),
-            cel.slice(1).every(e => parseFloat(getComputedStyle(e).borderTopWidth) > 0)]; }), 'aucun cadre : un filet entre deux zones'));
-        // Format et lieu : une phrase qui passe à la ligne, le point jamais seul en bout de ligne ; le repère reste avec le premier mot.
-        // Essayé à toutes les largeurs : la coupure tombe à un endroit différent selon le nom et l'écran.
-        pb.push(egal([], await p.evaluate(() => { const i = document.querySelector('.pc-info'), l = i.querySelector('.pc-lieu'), a = document.createRange(), m = document.createRange(), mot = l.querySelector('span').firstChild, x = document.createTreeWalker(i, NodeFilter.SHOW_TEXT), rates = []; let pt;
-          while ((pt = x.nextNode()) && !pt.data.includes('·')); a.setStart(pt, pt.data.indexOf('·')); a.setEnd(pt, pt.data.indexOf('·') + 1); m.setStart(mot, 0); m.setEnd(mot, 5);
-          const y = r => { const q = r.getBoundingClientRect(); return (q.top + q.bottom) / 2; };
-          for (let w = 100; w <= 358; w += 3) { i.style.width = w + 'px'; if (Math.abs(y(a) - y(m)) > 4 || Math.abs(y(l.querySelector('svg')) - y(m)) > 4) rates.push(w); }
-          i.style.width = '240px'; const s = l.querySelector('.pc-lieu-suite').getClientRects(); if (s[s.length - 1].bottom < m.getBoundingClientRect().bottom + 8 || i.scrollWidth > 241) rates.push('ne passe pas à la ligne');
-          i.style.width = ''; return rates; }), 'format et lieu : le point et le repère sur la ligne du premier mot du lieu'));
-        await p.click('#parcours > summary');
-        pb.push(egal([false, true, 0], [await p.locator('#parcours .pc-resume').isVisible(), await p.locator('.pc-st-texte').isVisible(), await p.locator('.pc-strategie details').count()], 'Parcours ouvert : plus de résumé ; le texte de la stratégie affiché directement'));
+        pb.push(egal([], await p.evaluate(() => [...document.querySelectorAll('.pc-tete, .pc-onglets, .pc-volet, .pc-case, .pc-strategie')].filter(e => { const s = getComputedStyle(e); return parseFloat(s.borderLeftWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)'; }).map(e => e.className)), 'aucun cadre'));
+        // Lieu long : il passe à la ligne sans déborder.
+        pb.push(egal([true, false], await p.evaluate(() => { const l = document.querySelector('.pc-lieu'), i = l.parentNode; i.style.width = '160px'; const r = [l.getClientRects().length > 1, i.scrollWidth > 161]; i.style.width = ''; return r; }), 'lieu long : il passe à la ligne'));
+        await volet(p);
+        pb.push(egal([true, 0], [await p.locator('.pc-st-texte').isVisible(), await p.locator('.pc-strategie details').count()], 'Parcours : le texte de la stratégie affiché directement'));
         // Logement au nom long : la flèche reste avec le dernier mot.
-        await p.click('#logistique > summary'); await p.waitForSelector('.lg-carte-nom .lg-lien-nom');
+        await volet(p, 'logistique'); await p.waitForSelector('.lg-carte-nom .lg-lien-nom');
         pb.push(egal([], await p.evaluate(() => { const h = document.querySelector('.lg-carte-nom'), l = h.querySelector('.lg-lien-nom'), x = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), m = document.createRange(), rates = []; let t, d;
           while ((t = x.nextNode())) if (t.data.trim()) d = t;
           m.setStart(d, d.data.trimEnd().length - 1); m.setEnd(d, d.data.trimEnd().length); h.style.flex = 'none';
@@ -51,31 +37,32 @@ module.exports = {
         pb.push(egal(['uppercase', 'Space Mono'], await p.evaluate(() => { const s = getComputedStyle(document.querySelector('.lg-feuille-t')); return [s.textTransform, s.fontFamily.split(',')[0].replace(/["']/g, '')]; }), 'fenêtre d\'un article : titre en libellé'));
         await fermer(o, 'course remplie');
       },
-      // 2. Sans tracé ni stratégie : « + Ravitaillement », « Proposer une stratégie » et « Écrire moi-même » à gauche, sans crayon ; un ravitaillement enregistré change le résumé.
+      // 2. Sans tracé ni stratégie : « + Ravitaillement », « Proposer une stratégie » et « Écrire moi-même » à gauche, sans crayon ; un ravitaillement enregistré reste à l'écran.
       async () => {
         const { db, page } = jeuParcours(db0, { gpx: null, ravitaillements_km: null }), o = await charger(page, 390, db), { p } = o;
-        pb.push(egal('Non renseigné', (await resumes(p)).Parcours, 'résumé : rien de saisi, « Non renseigné »'));
-        await p.click('#parcours > summary');
+        await volet(p);
         pb.push(egal([['Ravitaillement', 'Ajouter un ravitaillement', 1], [['Proposer une stratégie', 'mrt-btn'], ['Écrire moi-même', 'mrt-btn']], true, 0], await p.evaluate(() => { const b = document.querySelector('.lp-vide .mrt-btn'), t = document.querySelector('.pc-st-tete .mrt-rub-titre').getBoundingClientRect(), a = [...document.querySelectorAll('.st-act button')];
           return [[b.textContent.trim(), b.title, b.querySelectorAll('svg').length], a.map(x => [x.textContent.trim(), x.className]), Math.abs(a[0].getBoundingClientRect().left - t.left) <= 1 && a[0].getBoundingClientRect().top >= t.bottom, document.querySelectorAll('.pc-strategie .mrt-rond').length]; }), 'Parcours vide : « + Ravitaillement », puis les deux actions en boutons secondaires sous le titre, à gauche, sans crayon'));
         await p.click('.lp-vide .mrt-btn'); await p.locator('.sp-ligne [data-rv="km"]').first().fill('8'); await p.click('.lp-saisie [type="submit"]'); await p.waitForSelector('.lp-saisie', { state: 'detached' });
-        await p.click('#parcours > summary'); await pause();
-        pb.push(egal('1 ravitaillement', (await resumes(p)).Parcours, 'ravitaillement ajouté : le résumé suit à la fermeture'));
+        pb.push(egal([true, 1], [await p.locator('#parcours').isVisible(), await p.locator('.lp-ravitos .lp-ligne:not(.is-arrivee)').count() ? 1 : 0], 'ravitaillement ajouté : le volet Parcours reste, le tableau le montre'));
         await fermer(o, 'sans tracé');
       },
-      // 3. Depuis la page Courses, les zones vides sont là : « Non renseigné » sous leur titre ; ouvrir et refermer ne casse rien.
+      // 3. Site partagé en lecture seule : ni « Modifier la course », ni Logistique ; sans Parcours, un seul volet, donc pas d'onglets ; ce qui manque ne s'affiche pas.
       async () => {
-        const { db, id } = jeuObjectif(db0), o = await ouvrir(nav, 'objectif.html', 390, db, {}, TEL), { p } = o;
-        await p.waitForSelector('.ob-et, .cs-barre'); await p.evaluate(i => window.mrtOuvrirCourse(i, '', { toutOuvert: true }), id(9)); await p.waitForSelector('.pc-titre');
-        await pause(); const r = await resumes(p); await p.click('#parcours > summary'); await pause(); await p.click('#parcours > summary'); await pause();
-        pb.push(egal([true, 'Non renseigné'], [Object.keys(r).length >= 3 && Object.values(r).every(x => x), (await resumes(p)).Parcours], 'depuis Courses : chaque zone, vide comprise, a son résumé (' + JSON.stringify(r) + ')'));
-        await fermer(o, 'depuis Courses');
+        const autre = '00000000-0000-0000-0000-00000000000b', partage = JSON.parse(JSON.stringify(jeuObjectif(db0).db)), { id } = jeuObjectif(db0);
+        partage.courses.forEach(c => { c.utilisateur = autre; }); partage.rpc = { partages_avec_moi: [{ id: autre, prenom: 'Autre', nom: 'Essai' }] };
+        partage.preferences.push({ utilisateur: autre, theme: 'bleu-orange', course_cap: null, modules: null, palmares_groupe: false });
+        for (const [n, onglets] of [[3, ['Course', 'Parcours']], [5, []]]) {
+          const o = await ouvrir(nav, 'course.html?id=' + id(n), 390, partage, { 'mrt-vue': autre }, TEL), { p } = o; await p.waitForSelector('.pc-titre');
+          pb.push(egal([onglets, true, 0, 0], [await p.locator('.pc-onglet').allTextContents(), await p.locator('#course').isVisible(), await p.locator('[data-ob="ajuster"], .pc-crayon').count(), await p.locator('.pc-vide').count()], 'lecture seule, course ' + n));
+          await fermer(o, 'lecture seule');
+        }
       },
-      // 4. Course courue : « Site officiel » sous les informations, aucun compteur de matériel.
+      // 4. Course courue : le site officiel dans À propos, le total de Logistique sans compteur de matériel.
       async () => {
         const j = remplie(); Object.assign(j.c, { date: '2026-10-04', etat: 'courue', lien: 'https://example.org' });
-        const o = await charger(j.page, 390, j.db), { p } = o; await p.waitForFunction(() => /€/.test(document.querySelector('#logistique .pc-resume').textContent));
-        pb.push(egal([0, 'Site officiel', '222 €, dossard compris · 1 logement'], [await p.locator('.pc-titre a').count(), simple(await p.textContent('.pc-liens-haut .pc-officiel')), (await resumes(p)).Logistique], 'course courue : « Site officiel » en toutes lettres, le total seul'));
+        const o = await charger(j.page, 390, j.db), { p } = o; await volet(p, 'logistique'); await p.waitForSelector('#logistique [data-ed="detail"]');
+        pb.push(egal(['À propos | Site officiel', 'Total 222 €'], [(await casesCourse(p, '[data-zone="a-propos"]')).map(x => x.replace(/^(À propos) \| .* \| /, '$1 | '))[0], (await p.textContent('#logistique [data-ed="detail"]')).replace(/[\u00a0\u202f]/g, ' ')], 'course courue : « Site officiel » en toutes lettres, le total'));
         await fermer(o, 'course courue');
       },
       // 5. Ordinateur : « Cap sur » et le rond de compte alignés sur le contenu.

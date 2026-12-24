@@ -1,6 +1,6 @@
 // Passages d'une course (module-objectif-specification.md, § 3.4, n° 95 à 101 ; F66, F67 ; § 10) : arrêts, barrières horaires, glucides et eau à prévoir,
 // météo de chaque passage. Même course fictive que lecture-parcours.js (commun.js, jeuParcours) : 20 km, ravitaillements 5 et 12, 7 h 30, 02:32:24.
-const { ouvrirDeplie, PARIS, egal, jeuParcours, toutModifier } = require('../commun');
+const { ouvrirParcours, PARIS, egal, jeuParcours, toutModifier, volet } = require('../commun');
 const simple = t => String(t).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
 // Samedi 31 octobre 2026 : 11 jours après la date du banc (prévision possible).
 const PLAN = { date: '2026-10-31', format: 'trail_court', barriere_arrivee: '10:00', glucides_h: 50, eau_h: 600,
@@ -20,7 +20,7 @@ module.exports = {
     const pb = [];
     const voir = async (w, champs) => {
       const { db, page } = jeuParcours(db0, champs);
-      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, w, db, {}, PARIS);
+      const { p, ctx, erreurs } = await ouvrirParcours(nav, page, w, db, {}, PARIS);
       await lu(p); await p.waitForFunction(() => !document.querySelector('.lp-meteo:empty'));
       const r = { lignes: await vues(p), tetes: await tetes(p), note: await note(p), depasse: await depasse(p), retards: await p.locator('.is-retard').count() };
       pb.push(egal([], erreurs, 'passages, erreurs JavaScript'));
@@ -75,7 +75,7 @@ module.exports = {
     const msg = async p => simple(await p.textContent('.sp-msg'));
     const page = async w => {
       const { db, page: url, c } = jeuParcours(db0, Object.assign({}, PLAN, VIDE));
-      const { p, ctx, erreurs } = await ouvrirDeplie(nav, url, w, db, {}, w === 390 ? Object.assign({}, PARIS, { mobile: true }) : PARIS);
+      const { p, ctx, erreurs } = await ouvrirParcours(nav, url, w, db, {}, w === 390 ? Object.assign({}, PARIS, { mobile: true }) : PARIS);
       const range = () => db.courses.find(x => x.id === c.id);
       await lu(p); await p.click('[data-lp="modifier"]');
       pb.push(egal([false, 'Barrière le lendemain ou après : ajoute le jour (« dim. 16:30 »). | Repère au-delà de 2 h 30 : 60 à 70 g de glucides par heure, jusqu\'à 90 g si ton estomac y est entraîné.'], [await depasse(p), simple((await p.locator('.sp-aide').allTextContents()).join(' | '))], 'saisie (' + w + ' px) : rien ne dépasse, le repère de cette course'));
@@ -113,7 +113,7 @@ module.exports = {
       const { db, page: url, c } = jeuParcours(db0, { ravitaillements_details: null });
       ['barriere_arrivee', 'glucides_h', 'eau_h'].forEach(k => db.courses.forEach(x => { delete x[k]; }));
       db.colonnesAbsentes = ['barriere_arrivee', 'glucides_h', 'eau_h'];
-      const { p, ctx, erreurs } = await ouvrirDeplie(nav, url, 1200, db, {}, PARIS);
+      const { p, ctx, erreurs } = await ouvrirParcours(nav, url, 1200, db, {}, PARIS);
       await lu(p); await p.click('[data-lp="modifier"]');
       pb.push(egal([0, 2], [await p.locator('[data-rc]').count(), await p.locator('[data-rv="arret"]').count()], 'sans l\'évolution 071 : pas de repères, l\'arrêt et la barrière restent'));
       await rv(p, 'arret', 0).fill('5'); await p.click('.lp-saisie [type="submit"]'); await p.waitForSelector('.lp-saisie', { state: 'detached' });
@@ -141,11 +141,11 @@ module.exports = {
     const place = (p, sel) => p.evaluate(x => { const b = document.querySelector(x), t = b.closest('.mrt-rubrique').querySelector('.mrt-rub-titre').getBoundingClientRect(), r = b.getBoundingClientRect(); return [b.textContent.trim(), b.className, Math.round(r.left - t.left), Math.round(r.top - t.bottom), Math.round(r.height)]; }, sel);
     await Promise.all([1200, 390].map(async w => {
       const { db, page } = jeuParcours(db0, Object.assign({}, PLAN, VIDE, { ravitaillements_km: null, strategie: 'Stratégie\nPartir doucement.\n\nBoire et manger\nBoire tôt.' }));
-      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, w, db, {}, PARIS);
-      await lu(p); await p.evaluate(() => { document.querySelector('#logistique').open = true; }); await p.waitForSelector('#logistique .lg-ajouter');
-      const parcours = await lire(p, '#parcours'), logis = await lire(p, '#logistique'), lecture = await place(p, '#parcours .lp-vide .mrt-btn');
+      const { p, ctx, erreurs } = await ouvrirParcours(nav, page, w, db, {}, PARIS);
+      await lu(p); const parcours = await lire(p, '#parcours'), lecture = await place(p, '#parcours .lp-vide .mrt-btn'), strategieVue = await p.locator('.pc-st-texte').isVisible();
+      await volet(p, 'logistique'); await p.waitForSelector('#logistique .lg-ajouter'); const logis = await lire(p, '#logistique'); await volet(p);
       pb.push(egal([['Points clés', 'Ravitaillements', 'Stratégie de course'], [true, true, true], logis.styles], [parcours.titres, parcours.filets, parcours.styles], 'page (' + w + ' px) : les rubriques de Parcours, un filet avant chacune, le style de Logistique'));
-      pb.push(egal([1, true], [logis.styles.length, await p.locator('.pc-st-texte').isVisible()], 'un seul style ; le texte de la stratégie affiché directement'));
+      pb.push(egal([1, true], [logis.styles.length, strategieVue], 'un seul style ; le texte de la stratégie affiché directement'));
       pb.push(egal(['Ravitaillement', 'mrt-btn'], lecture.slice(0, 2), 'page sans ravitaillement : le bouton de la saisie'));
       await p.click('#parcours .lp-vide .mrt-btn'); await p.waitForSelector('.lp-saisie .sp-ligne');
       pb.push(egal([['Points clés', 'Ravitaillements', 'Arrivée', 'À prévoir par heure', 'Stratégie de course'], logis.styles], await lire(p, '#parcours').then(r => [r.titres, r.styles]), 'saisie sur la page : les mêmes titres'));
@@ -165,7 +165,7 @@ module.exports = {
     const pb = [];
     const voir = async (champs, meteo) => {
       const { db, page } = jeuParcours(db0, Object.assign({}, PLAN, champs)); db.meteo = Object.assign({ appels: [] }, meteo);
-      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, 1200, db, {}, PARIS);
+      const { p, ctx, erreurs } = await ouvrirParcours(nav, page, 1200, db, {}, PARIS);
       await lu(p); await p.waitForFunction(() => !document.querySelector('.lp-meteo:empty'));
       const r = { lignes: await p.evaluate(() => [...document.querySelectorAll('.lp-ravitos .lp-ligne')].map(l => { const m = l.querySelector('.lp-meteo'); return m && [...m.querySelectorAll('svg')].map(x => x.getAttribute('aria-label')).join(' ') + ' ' + [...m.querySelectorAll('.mt-v')].map(x => { const c = x.cloneNode(true); c.querySelector('svg').remove(); return c.textContent; }).join(' '); })), note: /Météo[^.]*\./.exec(await note(p) || '') };
       r.lignes = r.lignes.map(x => x && simple(x)); r.note = r.note && r.note[0];
