@@ -99,9 +99,12 @@ module.exports = {
       // Réglages, arrivé par l'adresse de la rubrique : elle s'ouvre, la page y descend.
       let o = await ouvrir(nav, 'profil.html#bloc-ia', l, copie(j), {}, PARIS);
       await o.p.waitForSelector('#bloc-ia:not([hidden]) .mrt-jauge');
-      const vu = await o.p.evaluate(() => { const r = document.getElementById('bloc-ia'), b = r.querySelector('.mrt-jauge > span'); return { ouverte: r.querySelector('.pref-tete').getAttribute('aria-expanded'), larg: b.style.width, alerte: b.classList.contains('is-alerte'),
+      const vu = await o.p.evaluate(() => { const r = document.getElementById('bloc-ia'), s = [...r.querySelectorAll('.mrt-jauge > span')], f = e => getComputedStyle(e).backgroundColor, pas = [...r.querySelectorAll('.pref-ia i')];
+        return { ouverte: r.querySelector('.pref-tete').getAttribute('aria-expanded'), larg: Math.round(s.reduce((t, x) => t + parseFloat(x.style.width), 0)) + '%', alerte: r.querySelector('.pref-valeur').classList.contains('is-alerte'),
+        barres: r.querySelectorAll('.mrt-jauge').length, memes: s.map(f).join() === pas.map(f).join(), distinctes: new Set(s.map(f)).size === s.length, visibles: s.every(x => x.getBoundingClientRect().width >= 3), dedans: !s.length || s[s.length - 1].getBoundingClientRect().right <= r.querySelector('.mrt-jauge').getBoundingClientRect().right + 0.5,
         lignes: [...r.querySelectorAll('.pref-ia li')].map(x => x.innerText.replace(/\s+/g, ' ').trim()), haut: r.getBoundingClientRect().top < innerHeight, dernier: r === r.parentNode.lastElementChild, deborde: document.documentElement.scrollWidth > innerWidth }; });
-      pb.push(egal(attendu, [await texte(o.p, '#bloc-ia .pref-valeur'), await texte(o.p, '.pref-ia-phrase'), vu.lignes, vu.larg, vu.alerte], 'Réglages, ' + nom + ' : part, phrase, détail du plus gros au plus petit, barre'));
+      pb.push(egal(attendu, [await texte(o.p, '#bloc-ia .pref-valeur'), await texte(o.p, '.pref-ia-phrase'), vu.lignes, vu.larg, vu.alerte], 'Réglages, ' + nom + ' : part, phrase, légende du plus gros au plus petit, barre'));
+      pb.push(egal([1, true, true, true, true], [vu.barres, vu.memes, vu.distinctes, vu.visibles, vu.dedans], 'Réglages, ' + nom + ' : une seule barre, un segment par usage, la couleur de sa légende'));
       pb.push(egal(['true', true, true, false], [vu.ouverte, vu.haut, vu.dernier, vu.deborde], 'Réglages, ' + nom + ' : ouverte par son adresse, dernière rubrique, sans débordement'));
       pb.push(egal([], o.erreurs, 'Réglages, ' + nom + ' : erreurs JavaScript')); await o.ctx.close();
       // En un coup d'œil : une ligne sous les cartes, qui mène à la rubrique.
