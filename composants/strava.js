@@ -98,25 +98,34 @@
     if (!course) course = faireSynchro().catch(e => { console.warn('Strava : synchronisation impossible', e); return { panne: true }; }).finally(() => { course = null; });
     return course;
   }
+  // Départ de la dernière séance de l'archive (l'import peut venir bien après : ce qui a été couru entre les deux n'y est pas).
+  async function finExport() {
+    const { data } = await sb().from('activites').select('debut').eq('provenance', 'export').order('debut', { ascending: false, nullsFirst: false }).limit(1);
+    return (data && data[0] && data[0].debut) || null;
+  }
   async function faireSynchro() {
     if (!etat) await lire();
     if (!etat) return { non: true };
     if (etat.etat === 'expire') return { expire: true };
     try { await chargerImport(); } catch (e) { return { panne: true }; }
-    // Fenêtre : dernière synchronisation moins deux jours ; la première fois, depuis le dernier import de l'export, sinon 30 jours.
-    // Rattrapage des autres sports (§ 4, une fois) : la fenêtre de la première fois, depuis le dernier import, sinon 30 jours avant la connexion.
-    let apres = null;
-    const rattrapage = !!etat.derniere_synchro && !etat.rattrapage;
-    if (etat.derniere_synchro && !rattrapage) apres = new Date(Date.parse(etat.derniere_synchro) - 2 * JOUR);
+    // Fenêtre : dernière synchronisation moins deux jours ; la première fois, depuis la dernière séance de l'export, sinon 30 jours.
+    // Rattrapage des autres sports (§ 4, une fois) : la fenêtre de la première fois, depuis l'export, sinon 30 jours avant la connexion.
+    let fenetre = null;
+    const rattrapage = !!etat.derniere_synchro && !etat.rattrapage, longue = rattrapage || !etat.derniere_synchro;
+    if (!longue) fenetre = new Date(Date.parse(etat.derniere_synchro) - 2 * JOUR);
     else {
-      const d = await window.mrtImport.dernierImport(), base = rattrapage && etat.cree ? Date.parse(etat.cree) : Date.now();
-      apres = new Date(d ? Date.parse(d) : base - 30 * JOUR);
+      const d = await finExport() || await window.mrtImport.dernierImport(), base = rattrapage && etat.cree ? Date.parse(etat.cree) : Date.now();
+      fenetre = new Date(d ? Date.parse(d) : base - 30 * JOUR);
     }
-    const r = await appeler('strava-synchro', rattrapage ? { apres: apres.toISOString(), rattrapage: true } : { apres: apres.toISOString() });
+    // Séances manquantes (§ 4) : la demande remonte toujours à 30 jours, que la fonction lit de toute façon (une heure de marge :
+    // au-delà, elle ferait une lecture de plus chez Strava).
+    const apres = new Date(Math.min(fenetre.getTime(), Date.now() - 30 * JOUR + HEURE));
+    const r = await appeler('strava-synchro', longue ? { apres: apres.toISOString(), rattrapage: true } : { apres: apres.toISOString() });
     if (r.etat === 'non_connecte') { etat = null; return { non: true }; }
     if (r.etat === 'expire') { await effacer(); etat = Object.assign({}, etat, { etat: 'expire' }); return { expire: true }; }
     if (r.erreur || r.etat !== 'connecte' || !Array.isArray(r.activites)) return { panne: true };
-    const ex = await sb().from('activites').select('id, strava_id, provenance, debut');
+    // Les activités du site sur la même période (un jour de marge : date locale) : Supabase en rend 1 000 au plus à la fois.
+    const ex = await sb().from('activites').select('id, strava_id, provenance, debut').gte('date', new Date(apres.getTime() - JOUR).toISOString().slice(0, 10));
     if (ex.error) return { panne: true };
     const existantes = ex.data || [];
     // Activités supprimées sur Strava : reçues par la connexion, des 30 derniers jours, absentes de la liste rendue.
@@ -127,7 +136,10 @@
     }
     const acts = r.activites.map(a => Object.assign({}, a, { strava_id: String(a.strava_id), debut: a.debut ? new Date(a.debut) : null, cadence: window.mrtImport.cadenceDouble(a.cadence) }))
       .filter(a => a.strava_id && /^\d{4}-\d\d-\d\d$/.test(String(a.date)));
-    const prep = window.mrtImport.preparer(acts, existantes);
+    // Avant la fenêtre, seules les séances manquantes comptent : ni les déjà reçues, ni les sports inconnus ne gonflent le bilan.
+    const dans = a => !a.debut || a.debut >= fenetre;
+    const manquantes = window.mrtImport.preparer(acts.filter(a => !dans(a)), existantes).nouvelles;
+    const prep = window.mrtImport.preparer(manquantes.concat(acts.filter(dans)), existantes);
     if (prep.nouvelles.length && !await window.mrtImport.enregistrer(prep, 'connexion')) return { panne: true };
     const maintenant = new Date().toISOString();
     // Rattrapage enregistré : noté, il ne revient plus (une première synchronisation vaut rattrapage).

@@ -166,9 +166,12 @@ function simulerBase(ctx, db) {
     }
     const table = u.pathname.split('/').pop();
     const filtres = [...u.searchParams].filter(([k]) => !['select', 'order', 'limit', 'offset'].includes(k));
-    // Filtres : eq. (et valeur nue), neq., in.(…)
-    const garde = (x, k, v) => (/^in\.\(/.test(v) ? v.slice(4, -1).split(',').includes(String(x[k])) : /^neq\./.test(v) ? String(x[k]) !== v.slice(4) : String(x[k]) === v.replace(/^eq\./, ''));
-    const lignes = (db[table] || []).filter(x => filtres.every(([k, v]) => garde(x, k, v)));
+    // Filtres : eq. (et valeur nue), neq., gte., in.(…) ; avec une limite, l'ordre (première colonne) puis la limite.
+    const garde = (x, k, v) => (/^in\.\(/.test(v) ? v.slice(4, -1).split(',').includes(String(x[k])) : /^neq\./.test(v) ? String(x[k]) !== v.slice(4) : /^gte\./.test(v) ? x[k] != null && String(x[k]) >= v.slice(4) : String(x[k]) === v.replace(/^eq\./, ''));
+    let lignes = (db[table] || []).filter(x => filtres.every(([k, v]) => garde(x, k, v)));
+    const limite = Number(u.searchParams.get('limit')) || 0, [col, sens] = String(u.searchParams.get('order') || '').split(',')[0].split('.');
+    if (limite && col) lignes = lignes.slice().sort((a, b) => (a[col] == null) - (b[col] == null) || (a[col] < b[col] ? -1 : a[col] > b[col] ? 1 : 0) * (sens === 'desc' ? -1 : 1));
+    if (limite) lignes = lignes.slice(0, limite);
     const une = (req.headers()['accept'] || '').includes('vnd.pgrst.object');
     return route.fulfill({ contentType: 'application/json', body: JSON.stringify(une ? lignes[0] || null : lignes) });
   });
