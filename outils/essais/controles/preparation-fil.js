@@ -18,7 +18,7 @@ function construire(cx) {
   const seances = [];
   cx.semaines.forEach(w => {
     const t = w.trajectoire || {}, recup = j => (j.reperes || []).some(r => /récupération/.test(r));
-    const libres = w.jours.filter(j => j.possible.includes('course') && !j.course && !courses.has(jour(j.date, -1)) && !(j.reperes || []).some(r => /repos/.test(r)));
+    const libres = w.jours.filter(j => j.possible.includes('course') && !j.course && !courses.has(jour(j.date, -1)) && !(j.reperes || []).some(r => /repos/.test(r)) && !(j.seances_gardees || []).some(x => x.type === 'run'));
     const runs = libres.slice(-nbRun);
     // La course de la semaine tient lieu de sortie longue, sauf l'Objectif de la saison (sa semaine est celle de l'affûtage final).
     const avecCourse = w.jours.some(j => j.course && j.date !== (cx.objectif_de_saison || {}).date);
@@ -47,6 +47,7 @@ function fauter(r, cx, faute) {
   const jc = cx.semaines.flatMap(w => w.jours).find(j => j.course);
   if (faute === 'course' && jc) s.push({ date: jc.date, type: 'run', libelle: 'Endurance : course préparatoire (course recopiée)', duree_min: 150, distance_km: jc.course[0].distance_km || 20, denivele_m: 0, intensite: 'facile' });
   else if (faute === 'passe' && jour(cx.aujourd_hui, -1) >= cx.bloc.debut) s.push(Object.assign({}, endu, { date: jour(cx.aujourd_hui, -1) }));
+  else if (faute === 'pris') { const jp = cx.semaines.flatMap(w => w.jours).find(j => (j.seances_gardees || []).some(x => x.type === 'run')); if (jp) s.push(Object.assign({}, endu, { date: jp.date })); }
   else if (faute === 'annee') s.forEach(x => { if (x.libelle === 'Sortie longue') x.date = '2012' + x.date.slice(4); });
   else if (faute === 'volume' || faute === 'volume-bas') s.filter(x => x.libelle === 'Endurance').forEach(x => { x.distance_km = km(x.distance_km * (faute === 'volume' ? 1.5 : 0.6)); x.duree_min = Math.round(x.distance_km * 6.5); });
   else if (faute === 'longue' || faute === 'longue-bas') s.filter(x => x.libelle === 'Sortie longue').forEach(x => { x.distance_km = km(x.distance_km * (faute === 'longue' ? 1.4 : 0.6)); x.duree_min = Math.round(x.distance_km * 6.5); x.denivele_m = 0; });
@@ -173,6 +174,47 @@ module.exports = {
     pb.push(egal([1, 'echec', true, []], [brute, d.propositions[0].statut, d.seances.some(s => s.date < '2026-11-16'), invariants(d, '2026-10-20', new Set(), moi)],
       'page quittée en route : l\'essai 1 fautif reste « brute » ; à la visite suivante, refusé (« échec »), bloc reproposé et écrit ; aucune anomalie'));
     await v.ctx.close();
+    return pb;
+  },
+
+  // Les choix du coureur restent (audit du plan, lot 2 ; Préparation, § 6) : une séance de l'IA déplacée n'est plus remplacée, l'IA la
+  // reçoit comme gardée et bâtit autour ; une séance seulement commentée est refaite, son commentaire sert de consigne.
+  async preparationGardees(nav, db0) {
+    const pb = [];
+    const { db } = jeuObjectif(db0);
+    const moi = db.profils[0].id;
+    const PROFIL = { utilisateur: moi, niveau: 'intermediaire', volume_tranche: '20-40', sortie_tranche: '1h30-2h', jours_course: [2, 4, 5, 6], jours_renfo: [4], nb_sorties: 3, nb_renfo: 1, jour_long: 6, allure_type: '10km', temps_10km_s: 2730, maj: '2026-10-01T08:00:00.000Z' };
+    const fin = async (p, d) => { await p.waitForFunction(() => document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b'), null, { timeout: 60000 }); for (let k = 0; k < 10; k++) { const n = d.appels.length; await pause(); if (n === d.appels.length) break; } };
+    const LE21 = Object.assign({}, PARIS, { maintenant: new Date('2026-10-21T10:00:00+02:00') });
+    // Plan écrit le 20 octobre ; le 21, une endurance du jeudi déplacée au vendredi, une autre commentée, puis Mon profil change (mise à jour).
+    const plan = async fautes => {
+      const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.seances = []; d.propositions = []; d.profil_entrainement = [Object.assign({}, PROFIL)]; d.fautes = []; d.relais = relais(d, moi);
+      const o = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS); await fin(o.p, d); await o.ctx.close();
+      const jeudis = d.seances.filter(s => s.origine === 'ia' && s.type === 'run' && s.libelle === 'Endurance' && new Date(s.date + 'T12:00:00').getDay() === 4 && s.date > '2026-11-01');
+      const dep = jeudis[0], com = jeudis[1];
+      Object.assign(dep, { date_prevue: dep.date, date: jour(dep.date, 1) });
+      com.commentaire = 'genou sensible, plutôt du plat';
+      Object.assign(d.profil_entrainement[0], { temps_10km_s: 2600, maj: '2026-10-21T06:00:00.000Z' });
+      d.horloge = '2026-10-21T07:00:00.000Z'; d.fautes = fautes || [];
+      return { d, dep: Object.assign({}, dep), com: Object.assign({}, com) };
+    };
+    let { d, dep, com } = await plan();
+    let n0 = d.appels.length;
+    let o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE21); await fin(o.p, d);
+    const garde = d.seances.find(s => s.id === dep.id), vu = d.appels.slice(n0).some(c => c.contexte.semaines.some(w => w.jours.some(j => j.date === dep.date && (j.seances_gardees || []).some(x => /déplacée ici/.test(x.garde)))));
+    const consigne = d.appels.slice(n0).some(c => (c.contexte.commentaires_a_venir || []).some(x => x.date === com.date && /genou/.test(x.commentaire)));
+    pb.push(egal([5, true, dep.date, true, false, true, []], [d.appels.length - n0, !!garde, garde && garde.date, vu, d.seances.some(s => s.id === com.id), consigne, invariants(d, '2026-10-21', new Set(d.seances.map(s => s.id)), moi)],
+      'mise à jour : la séance déplacée gardée (même jour), vue par l\'IA comme gardée ; la séance commentée refaite, son commentaire dans le contexte ; aucune anomalie'));
+    pb.push(egal([], o.erreurs, 'séance déplacée : erreurs JavaScript'));
+    await o.ctx.close();
+    // Faute : l'IA place une endurance le jour de la séance gardée : refusée (« jour déjà pris »), essai 2 écrit.
+    ({ d, dep } = await plan(['pris'])); // l'essai 1 de chaque bloc ; sans effet dans les blocs sans séance gardée
+    n0 = d.appels.length;
+    o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE21); await fin(o.p, d);
+    const blocDep = d.appels.slice(n0).findIndex(c => c.contexte.semaines.some(w => w.jours.some(j => j.date === dep.date)));
+    pb.push(egal([6, true, true, []], [d.appels.length - n0, d.propositions.some(x => (x.corrections || []).some(y => /jour déjà pris par une séance gardée/.test(y))), d.seances.some(s => s.id === dep.id), invariants(d, '2026-10-21', new Set(d.seances.map(s => s.id)), moi)],
+      'faute « jour déjà pris » (bloc ' + (blocDep + 1) + ') : refusée par les garde-fous, essai 2 écrit (6 appels) ; la séance gardée reste, aucune autre ce jour-là'));
+    await o.ctx.close();
     return pb;
   },
 

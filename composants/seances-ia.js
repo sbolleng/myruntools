@@ -124,11 +124,14 @@
   // Semaine du bloc qui porte le test (repère « Je ne sais pas ») : la première semaine de charge sans récupération, course, ni
   // jour repère, dès la semaine en cours ; aucun test déjà prévu ; proposé deux fois au plus (le premier, puis une fois encore).
   // Semaine entamée (§ 6) : la semaine en cours, un jour au moins déjà passé.
+  // Séance de l'IA que l'IA peut remplacer : pas faite, et pas déplacée par le coureur (une séance déplacée est son choix : elle reste
+  // telle quelle, l'IA bâtit autour ; audit du plan, lot 2). Une séance seulement commentée est refaite, le commentaire sert de consigne.
+  const remplacable = s => s.origine === 'ia' && !s.faite && !s.date_prevue;
   const entameeDe = l => { const a = iso(new Date()); return l < a && lundiDe(a) === l; };
   function semaineDuTest(ctx, lundi, ps) {
     const pr = ctx.profil || {}, auj = iso(new Date()), fin = addDays(lundi, 7 * BLOC - 1);
     if (pr.allure_type !== 'inconnu' || pr.blessure) return null;
-    const remplacee = s => s.origine === 'ia' && !s.faite && s.date >= lundi && s.date <= fin;
+    const remplacee = s => remplacable(s) && s.date >= lundi && s.date <= fin;
     const tests = (ctx.seances || []).filter(estTest);
     if (tests.some(s => s.faite) || tests.some(s => s.date >= auj && !remplacee(s)) || tests.filter(s => s.date < auj).length >= 2) return null;
     for (let i = 0; i < BLOC; i++) {
@@ -155,7 +158,10 @@
         const j = addDays(l, k), rep = P.reperesDuJour(ps, j).map(r => r.type === 'allege' ? 'allégé (avant une course Préparatoire)' : r.type === 'repos' ? 'repos (veille d\'une course Plaisir)' : 'récupération (séances faciles seulement)');
         const cs = coursesDuJour(ctx, j).map(c => ({ role: ROLES[P.roleDe(c)] || c.role, format: c.formatLibelle || c.format, distance_km: c.distance != null ? Number(c.distance) : null, dplus_m: c.dplus != null ? Number(c.dplus) : null }));
         // Un jour passé (§ 6) : aucune séance, rien à rattraper.
-        jours.push(Object.assign({ date: j, jour: NOMS_JOURS[parse(j).getDay()], possible: j < auj || l === garder ? [] : possibles(pr, j) }, j < auj ? { passe: 'jour passé : aucune séance' } : l === garder ? { garde: 'semaine en cours gardée : aucune séance' } : {}, rep.length ? { reperes: rep } : {}, cs.length ? { course: cs } : {}));
+        // Séances qui restent ce jour-là (saisies ou déplacées par le coureur ; lot 2) : l'IA les compte et bâtit autour.
+        const gardees = j >= auj && l !== garder ? ctx.seances.filter(s => s.date === j && !remplacable(s) && !s.faite).map(s => Object.assign({ type: s.type, libelle: s.libelle, duree_min: enMin(s.duree_s), distance_km: s.distance_km == null ? null : Number(s.distance_km), intensite: s.intensite || null },
+          { garde: (s.origine === 'ia' ? 'déplacée ici par le coureur' : 'saisie par le coureur') + ' : elle reste telle quelle ; compte-la dans la semaine (volume, nombre de séances), ne propose pas d\'autre séance du même type ce jour-là' })) : [];
+        jours.push(Object.assign({ date: j, jour: NOMS_JOURS[parse(j).getDay()], possible: j < auj || l === garder ? [] : possibles(pr, j) }, j < auj ? { passe: 'jour passé : aucune séance' } : l === garder ? { garde: 'semaine en cours gardée : aucune séance' } : {}, rep.length ? { reperes: rep } : {}, cs.length ? { course: cs } : {}, gardees.length ? { seances_gardees: gardees } : {}));
       }
       // Trajectoire de la semaine (§ 4.1) : les chiffres à suivre, vérifiés par les garde-fous.
       const sxw = x && (x.saison || x.maintien), t = sxw ? P.trajectoire(ctx, sxw) : null, w = t && t.semaines.get(l);
@@ -257,7 +263,7 @@
   function ajuster(reponse, ctx, lundi, opts) {
     const garder = (opts && opts.garder) || null, pr = ctx.profil || {}, ps = P.planSaison(ctx), fin = addDays(lundi, 7 * BLOC - 1), faits = [];
     const runs = seancesDe(reponse).filter(x => x.type === 'run' && /^\d{4}-\d\d-\d\d$/.test(String(x.date || '')) && x.date >= lundi && x.date <= fin);
-    const remplacees = new Set(ctx.seances.filter(x => x.origine === 'ia' && !x.faite && x.date >= lundi && x.date <= fin && lundiDe(x.date) !== garder).map(x => x.id));
+    const remplacees = new Set(ctx.seances.filter(x => remplacable(x) && x.date >= lundi && x.date <= fin && lundiDe(x.date) !== garder).map(x => x.id));
     const restent = ctx.seances.filter(x => !remplacees.has(x.id));
     const D = P.dureesDe(pr), dS = Number(pr.duree_max_semaine_min) || Infinity, dL = Number(pr.duree_max_longue_min) || Infinity;
     const un = v => Math.round(v * 10) / 10;
@@ -340,6 +346,8 @@
       if (!/^\d{4}-\d\d-\d\d$/.test(j) || j < lundi || j > fin) return err.push(quand + ' : date hors du bloc (' + lundi + ' au ' + fin + ')');
       if (j < iso(new Date())) return err.push(quand + ' : jour passé, aucune séance');
       if (garder && lundiDe(j) === garder) return err.push(quand + ' : semaine en cours gardée, aucune séance');
+      const prise = ctx.seances.find(x => x.date === j && x.type === s.type && !x.faite && !remplacable(x));
+      if (prise) err.push(quand + ' : jour déjà pris par une séance gardée (« ' + prise.libelle + ' »), aucune autre séance du même type');
       if (!TYPES[s.type]) err.push(quand + ' : type inconnu');
       if (!String(s.libelle || '').trim() || String(s.libelle).length > 100) err.push(quand + ' : libellé vide ou de plus de 100 caractères');
       const nomOk = P.lireLibelle(s.libelle), dispo = P.nomsDuType(s.type).map(x => x.nom);
@@ -378,7 +386,7 @@
     // Trajectoire (§ 4.1) : volume, sortie longue et son D+, hausse d'une séance, qualité, affûtage sur sa référence fixe.
     // Les semaines avec une course, des jours repères (récupération, allégés, repos) ou une blessure en cours ne sont pas comparées.
     // Séances qui vont être remplacées : celles de l'IA, non faites, dans les semaines du bloc seulement.
-    const remplacees = new Set(ctx.seances.filter(x => x.origine === 'ia' && !x.faite && x.date >= lundi && x.date <= fin && lundiDe(x.date) !== garder).map(x => x.id));
+    const remplacees = new Set(ctx.seances.filter(x => remplacable(x) && x.date >= lundi && x.date <= fin && lundiDe(x.date) !== garder).map(x => x.id));
     const restent = ctx.seances.filter(x => !remplacees.has(x.id));
     const km = x => (x.type === 'run' ? Number(P.reel(x).distance_km) || 0 : 0);
     const intense = x => x.type === 'run' && ['moderee', 'intense'].includes(P.reel(x).intensite || x.intensite);
@@ -498,7 +506,7 @@
     return false;
   }
   // Séances de l'IA déjà acceptées, pas encore faites, dans ces semaines : une nouvelle acceptation les remplace (jamais celles saisies à la main, ni les faites).
-  const aRemplacer = (ctx, lundis) => ctx.seances.filter(s => s.origine === 'ia' && !s.faite && lundis.includes(lundiDe(s.date)));
+  const aRemplacer = (ctx, lundis) => ctx.seances.filter(s => remplacable(s) && lundis.includes(lundiDe(s.date)));
   // Séances retenues : écrites avec leur origine (IA) ; la proposition passe en « acceptée ».
   // Lignes à écrire pour une proposition, dans ces semaines ; la semaine en cours sans aucune séance proposée (gardée par une mise à
   // jour, § 6) en est retirée et garde ses séances. Rend { lignes, lundis }.
@@ -545,7 +553,7 @@
   // plan, lot 3) : jour de course, lendemain de course (sauf un Décrassage), jour de repos avant une course. Mon plan les retire.
   function horsJour(ctx) {
     const ps = P.planSaison(ctx), auj = iso(new Date());
-    return ctx.seances.filter(s => s.origine === 'ia' && !s.faite && s.date >= auj && (coursesDuJour(ctx, s.date).length
+    return ctx.seances.filter(s => remplacable(s) && s.date >= auj && (coursesDuJour(ctx, s.date).length
       || (coursesDuJour(ctx, addDays(s.date, -1)).length && !(s.type === 'run' && P.lireLibelle(s.libelle).nom === 'Décrassage'))
       || P.reperesDuJour(ps, s.date).some(r => r.type === 'repos')));
   }
