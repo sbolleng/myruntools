@@ -28,7 +28,7 @@ Dans l'ordre :
 - [ ] **n° 46 · Audit du plan** · **À moi** · [audit](audit/plan-preparation.md)
   - Bilan réel des deux comptes pilotes fait (§ 5) ; lot 6 fait (Préparation 3.61) ; la suite dans l'ordre : lots 1, 4, 7, 3, 2, 8, 5 (§ 6).
 - [ ] **n° 47 · Questions sur l'analyse d'une séance** · **À toi** (construit le 24 déc.) · [Préparation](module-preparation-specification.md), § 5.5, n° 63 à 69
-  - Coller l'évolution 077 (après la 076), puis la fonction `proposer-seances` ; noter une séance et poser une question.
+  - Coller l'évolution 077, puis la fonction `proposer-seances` ; noter une séance et poser une question.
   - Plus tard, si tu le veux : une analyse, donc des questions, pour une course courue (Palmarès).
 - [ ] **n° 1 · Renforcement dans Mon plan** · **À moi** · [Préparation](module-preparation-specification.md)
   - Section Renforcement de Ma semaine dans le parcours, séances de renforcement dans le plan (voir aussi n° 13).
