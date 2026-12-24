@@ -342,7 +342,9 @@ create table profil_entrainement (
   licence_type   text check (licence_type in ('ffa', 'pps', 'aucun')),
   licence_numero text check (char_length(licence_numero) <= 30),
   licence_fin    date,
-  licence_carte  text
+  licence_carte  text,
+  -- Évolution 074 : dernier changement des jours possibles, du nombre de séances ou de la blessure (la semaine en cours est refaite aussi).
+  maj_semaine    timestamptz
 );
 
 -- ----- Nutrition : aliments de l'utilisateur et lignes de repas

@@ -156,6 +156,61 @@ module.exports = {
     return pb;
   },
 
+  // Mise à jour seulement quand elle change quelque chose (audit du plan, lot 1 ; Préparation, § 6).
+  async preparationMaj(nav, db0) {
+    const pb = [];
+    const { db } = jeuObjectif(db0);
+    const moi = db.profils[0].id;
+    const PROFIL = { utilisateur: moi, niveau: 'intermediaire', volume_tranche: '20-40', sortie_tranche: '1h30-2h', jours_course: [2, 4, 6], jours_renfo: [4], nb_sorties: 3, nb_renfo: 1, jour_long: 6, allure_type: '10km', temps_10km_s: 2730, fragiles: 'mollet', maj: '2026-10-01T08:00:00.000Z' };
+    const base = () => { const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.seances = []; d.propositions = []; d.profil_entrainement = [Object.assign({}, PROFIL)]; d.relais = relais(d, moi); return d; };
+
+    // Mon profil : une réponse inchangée ou la licence ne posent pas `maj` ; une réponse qui touche les séances, oui ; la blessure pose aussi `maj_semaine`.
+    // (niveau absent : le profil incomplet s'ouvre depuis Mon plan.)
+    let d = base(); delete d.profil_entrainement[0].niveau;
+    let { p, ctx, erreurs } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS);
+    await p.click('.ps-ia-aide [data-profil]'); await p.waitForSelector('.ps-profil .ps-ligne-q');
+    const valeur = async (q, v) => { await p.click('.ps-profil [data-q="' + q + '"]'); await p.fill('.ps-profil [name="valeur"]', v); await p.click('.ps-profil .ps-valeur [type="submit"]'); await p.waitForSelector('.ps-profil .ps-ligne-q'); await pause(); };
+    const lu = () => { const x = d.profil_entrainement[0]; return [x.maj, x.maj_semaine || null]; };
+    await valeur('fragiles', 'mollet');
+    const r1 = lu();
+    await valeur('fragiles', 'tendon d\'Achille');
+    const r2 = lu();
+    await p.click('.ps-profil [data-q="blessure"]'); await p.fill('.ps-profil [name="blessure"]', 'entorse'); await p.fill('.ps-profil [name="debut"]', '2026-10-12'); await p.click('.ps-profil .ps-valeur [type="submit"]'); await p.waitForSelector('.ps-profil .ps-ligne-q'); await pause();
+    const r3 = lu();
+    pb.push(egal([['2026-10-01T08:00:00.000Z', null], true, false, true],
+      [r1, r2[0] > PROFIL.maj, !!r2[1], !!r3[1] && r3[0] === r3[1]],
+      'Mon profil : réponse inchangée, rien ; points fragiles changés, `maj` seul (semaine en cours gardée) ; blessure, `maj` et `maj_semaine`'));
+    pb.push(egal([], erreurs, 'Mon profil : erreurs JavaScript'));
+    await ctx.close();
+
+    // Plan couvert, puis profil changé (repère d'allure) : la semaine en cours garde ses séances, les suivantes sont refaites ;
+    // l'IA reçoit la semaine gardée sans jour possible. Avec `maj_semaine` (jours changés), la semaine en cours est refaite aussi.
+    const visite = async (d, maintenant) => {
+      const o = await ouvrir(nav, 'preparation.html', 1200, d, {}, Object.assign({}, PARIS, { maintenant: new Date(maintenant) }));
+      await o.p.waitForFunction(() => document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b'), null, { timeout: 60000 });
+      for (let k = 0; k < 10; k++) { const n = d.appels.length; await pause(); if (n === d.appels.length) break; }
+      await o.ctx.close(); return o.erreurs;
+    };
+    for (const semaine of [false, true]) {
+      d = base();
+      await visite(d, '2026-10-20T10:00:00+02:00');
+      const sem1 = () => d.seances.filter(s => s.date >= '2026-10-21' && s.date <= '2026-10-25').map(s => s.id).sort();
+      const avant1 = sem1(), apres = d.seances.filter(s => s.date >= '2026-10-26').map(s => s.id);
+      const n0 = d.appels.length, avantIds = new Set(d.seances.map(s => s.id));
+      Object.assign(d.profil_entrainement[0], { temps_10km_s: 2600, maj: '2026-10-21T06:00:00.000Z' }, semaine ? { maj_semaine: '2026-10-21T06:00:00.000Z' } : {});
+      d.horloge = '2026-10-21T07:00:00.000Z';
+      const err = await visite(d, '2026-10-21T10:00:00+02:00');
+      const cx = d.appels[n0].contexte, j = cx.semaines[0].jours.find(x => x.date === '2026-10-22');
+      pb.push(egal([5, !semaine, semaine ? [] : ['course', 'renforcement'], true, semaine ? 'refaite' : 'gardée', []],
+        [d.appels.length - n0, JSON.stringify(sem1()) === JSON.stringify(avant1), semaine ? (cx.semaines[0].jours.find(x => x.date === '2026-10-20') || {}).possible : j.possible.length ? j.possible : ['course', 'renforcement'],
+          d.seances.filter(s => s.date >= '2026-10-26').every(s => !apres.includes(s.id)), JSON.stringify(sem1()) === JSON.stringify(avant1) ? 'gardée' : 'refaite', invariants(d, '2026-10-21', avantIds, moi)],
+        semaine ? 'jours changés (maj_semaine) : tout le plan refait, semaine en cours comprise' : 'repère d\'allure changé (maj seul) : semaine en cours gardée (mêmes séances), les suivantes refaites (5 blocs) ; aucune anomalie'));
+      if (!semaine) pb.push(egal([[], 'semaine en cours gardée : aucune séance'], [j.possible, j.garde], 'contexte : la semaine gardée sans jour possible, et dit pourquoi'));
+      pb.push(egal([], err, 'mise à jour : erreurs JavaScript'));
+    }
+    return pb;
+  },
+
   // Six semaines, visite après visite : séances faites, déplacée, oubliée, profil modifié, course confirmée, deux visites qui se chevauchent,
   // revue des 4 semaines ; l'IA fait une faute un appel sur trois. Après chaque visite, les invariants du bilan de santé.
   async preparationFil(nav, db0) {

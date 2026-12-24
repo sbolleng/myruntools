@@ -320,9 +320,12 @@
     // ne couvre la semaine en cours), et une proposition restée en attente s'applique. Une fois par visite.
     // Ce qui déclenche une mise à jour : la saison (rôle donné, course ajoutée ou retirée) ou le profil a changé depuis la dernière proposition.
     const cleAuto = () => [(ctx.prefs || {}).plan_maj || '', (ctx.profil || {}).maj || ''].join('|');
+    // Rend null (rien à refaire), ou { semaine } : vrai si la semaine en cours est refaite aussi (jours possibles, nombre de séances ou
+    // blessure changés : maj_semaine) ; sinon elle reste telle quelle et seules les suivantes sont refaites (§ 6 ; audit du plan, lot 1).
     function aMettreAJour() {
-      const d = IA().historique(ctx).find(x => x.statut === 'brute' || x.statut === 'acceptee'), pm = (ctx.prefs || {}).plan_maj;
-      return !!d && !!((ctx.profil && ctx.profil.maj && String(ctx.profil.maj) > String(d.cree)) || (pm && String(pm) > String(d.cree)));
+      const d = IA().historique(ctx).find(x => x.statut === 'brute' || x.statut === 'acceptee'), pm = (ctx.prefs || {}).plan_maj, pr = ctx.profil || {};
+      if (!d || !((pr.maj && String(pr.maj) > String(d.cree)) || (pm && String(pm) > String(d.cree)))) return null;
+      return { semaine: !!(pr.maj_semaine && String(pr.maj_semaine) > String(d.cree)) };
     }
     // Une seule tentative par état (saison, profil) : un échec ne se rejoue pas en boucle.
     async function automatique(lundi) {
@@ -338,7 +341,8 @@
         await recharger(); prop = couvrante(ctx, lundi);
       }
       // Mise à jour (§ 6) : la saison ou le profil a changé, tout le plan est refait de la semaine en cours à l'Objectif (hors plafond).
-      if (aMettreAJour()) return proposerPlan(lundi, { tout: true });
+      const maj = aMettreAJour();
+      if (maj) return proposerPlan(lundi, { tout: true, semaine: maj.semaine });
       // Revue (§ 6) : la proposition qui couvre cette semaine date de 4 semaines ou plus : les 4 prochaines semaines sont refaites avec ce qui a été fait.
       if (prop && Date.now() - new Date(prop.cree).getTime() >= 28 * 864e5) {
         ctx.ia = { encours: true, readaptation: true, revue: true }; dessiner();
@@ -361,6 +365,8 @@
     // Seule la première proposition compte pour le plafond : les suivantes sont de motif « readaptation » (hors plafond).
     async function proposerPlan(lundi, opts) {
       const tout = !!(opts && opts.tout);
+      // Mise à jour (§ 6) : la semaine en cours reste telle quelle, sauf si les jours, le nombre de séances ou la blessure ont changé.
+      const garder = tout && !opts.semaine ? lundiDe(iso(new Date())) : null;
       const { lundis, fin } = blocsDuPlan(lundi), ecrire = l => lundisDu(l).filter(x => x <= fin);
       // Couvert : une proposition acceptée depuis le dernier changement de saison ou de profil (un bloc resté à l'ancien plan est reproposé).
       const depuis = [String((ctx.prefs || {}).plan_maj || ''), String((ctx.profil || {}).maj || '')].sort().pop();
@@ -371,12 +377,12 @@
         ctx.ia = { encours: true, bloc: i + 1, blocs: aFaire.length, maj: tout }; dessiner();
         let att = tout ? null : enAttenteDe(aFaire[i]);
         if (att && !(await IA().verifier(ctx, att, aFaire[i]))) att = null; // refusée par les garde-fous : reproposée
-        const r = att ? { id: att.id, reponse: att.reponse } : await IA().proposer(ctx, aFaire[i], !tout && i === 0 ? 'proposer' : 'readaptation');
+        const r = att ? { id: att.id, reponse: att.reponse } : await IA().proposer(ctx, aFaire[i], !tout && i === 0 ? 'proposer' : 'readaptation', aFaire[i] === garder ? { garder } : undefined);
         // Bloc refusé par les garde-fous : on passe au suivant ; il sera reproposé à la prochaine visite. Toute autre erreur arrête le plan.
         if (r.message && r.garde) { manques.push(ecrire(aFaire[i])); continue; }
         if (r.message) { ctx.ia = { message: r.message }; break; }
         if (r.id) {
-          const err = await IA().accepter(ctx, r, ecrire(aFaire[i]));
+          const err = await IA().accepter(ctx, r, ecrire(aFaire[i]).filter(x => x !== garder));
           if (err) { console.warn(err); ctx.ia = { message: 'Enregistrement impossible pour l\'instant.' }; break; }
         }
         await IA().lirePropositions(ctx); await ctx.actualiser();
