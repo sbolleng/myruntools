@@ -1,6 +1,6 @@
 # Design
 
-Version 1.14 · 24 décembre 2026 · [Retour au sommaire](README.md) · Repère de l'IA (§ 1 et 11) : « IA » en Accent sur tout ce qui la fait travailler, bouton ou attente, et sur rien d'autre.
+Version 1.15 · 24 décembre 2026 · [Retour au sommaire](README.md) · Le logo sur les pages publiques et l'icône du site (§ 5).
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -153,7 +153,7 @@ Sobre, sans en-tête ni menu, centrée dans la page, 22 rem de large au plus.
 
 | Élément | Police | Taille | Couleur |
 | --- | --- | --- | --- |
-| « MyRunTools » | Space Grotesk, graisse 700, espacement −0,02 em | 2 rem | Texte |
+| Logo (`composants/images/logo-myruntools.webp`, fond transparent) | Dessiné dans l'image | 13 rem de large, 11 rem sur téléphone ; 1 rem dessous | Blanc et orange du logo |
 | Accroche | Space Grotesk | 0,85 rem | Texte discret |
 | « Créer un compte » | Bouton secondaire, sur toute la largeur, sous « Se connecter » | 0,85 rem | Texte |
 | Libellés « Adresse e-mail », « Mot de passe » | Space Grotesk, casse normale | 0,75 rem | Texte discret |
@@ -161,6 +161,10 @@ Sobre, sans en-tête ni menu, centrée dans la page, 22 rem de large au plus.
 | Bouton « Se connecter » | Bouton principal (§ 1) : Space Grotesk 600, casse normale | 0,8 rem | Accent plein, coins arrondis, toute la largeur |
 | Lien « Mot de passe oublié ? » | Space Grotesk, lien (§ 1) | 0,78 rem | Texte discret, sous le champ mot de passe, aligné à gauche |
 | Ligne d'aide et messages | Space Grotesk | 0,75 rem | Texte discret ; Alerte pour une erreur |
+
+La silhouette et le nom étant blancs, ce logo ne va que sur un fond sombre : les pages publiques gardent toujours le thème par défaut. Un emplacement qui suit le thème choisi demanderait une version foncée.
+
+**Icône du site** : la silhouette seule, blanche sur `#060b14` (le chrono, le tracé et le calendrier sont illisibles en petit). `favicon.ico` (16, 32 et 48 px, coins arrondis) pour l'onglet ; `icone-192.png` (Android) et `icone-180.png` (iPhone) dans `composants/images/`, carrées, le téléphone arrondit lui-même. Image d'origine : `logo-myruntools.png`, affichée nulle part.
 
 ## 6. Formulaires et bandeau
 

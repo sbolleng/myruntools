@@ -370,7 +370,9 @@ th[aria-sort="ascending"] .mrt-tri-bas, th[aria-sort="descending"] .mrt-tri-haut
 /* Pages publiques (connexion, nouveau mot de passe) : sobres, sans en-tête ni menu, centrées. */
 body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr auto; padding: 1.5rem 1.5rem 0; }
 .connexion { width: 100%; max-width: 22rem; text-align: center; }
-.connexion h1 { font-size: 2rem; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 0.4rem; }
+.connexion h1 { font-size: 2rem; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 1rem; }
+.connexion h1 img { display: block; width: 13rem; height: auto; margin: 0 auto; } /* le logo ; son texte de remplacement garde la taille du titre */
+@media (max-width: 600px) { .connexion h1 img { width: 11rem; } } /* « Se connecter » reste dans le premier écran, contrôle anti-robot compris */
 .connexion .accroche { font-size: var(--t-texte); color: var(--muted); margin-bottom: 1.8rem; text-wrap: balance; }
 .connexion form { text-align: left; }
 .connexion label { display: block; margin-bottom: 0.4rem; font-size: var(--t-petit); color: var(--muted); }
