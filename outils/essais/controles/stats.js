@@ -147,10 +147,11 @@ module.exports = {
     await o.ctx.close();
 
     // Association (§ 6.1) : proposition dans le Calendrier, un toucher ; feuille ; dissocier ; sans écraser un réalisé saisi.
+    // L'activité est la veille de la séance du plan (14 octobre) : pas un cas évident, rien n'est rattaché d'office (audit du plan, lot 8).
     const hors = d => {
-      d.seances.push({ id: 's-imp', utilisateur: U, date: '2026-10-15', type: 'run', libelle: 'Endurance du soir', faite: true, origine: 'import', distance_km: 12, duree_s: 3600,
+      d.seances.push({ id: 's-imp', utilisateur: U, date: '2026-10-14', type: 'run', libelle: 'Endurance du soir', faite: true, origine: 'import', distance_km: 12, duree_s: 3600,
         distance_reelle_km: 12, duree_reelle_s: 3600, denivele_reel_m: 60, fc_moyenne: 152, commentaire: 'Bonnes jambes' });
-      d.activites = [{ id: 'a-106', utilisateur: U, strava_id: '106', nom: 'Endurance du soir', date: '2026-10-15', pratique: 'course', duree_s: 3600, distance_m: 12000, denivele_m: 60, fc_moyenne: 152, cadence: 170, seance: 's-imp' }];
+      d.activites = [{ id: 'a-106', utilisateur: U, strava_id: '106', nom: 'Endurance du soir', date: '2026-10-14', pratique: 'course', duree_s: 3600, distance_m: 12000, denivele_m: 60, fc_moyenne: 152, cadence: 170, seance: 's-imp' }];
     };
     db = jeu(hors);
     o = await ouvrir(nav, 'calendrier.html#semaines=2026-10-12', 1200, db, {}, PARIS);
@@ -189,16 +190,16 @@ module.exports = {
     const encart = () => o.p.evaluate(() => { const e = document.querySelector('.as-encart'), t = s => { const x = e && e.querySelector(s); return x ? x.textContent.replace(/[\u00a0\u202f]/g, ' ').trim() : null; };
       return [t('.fc-libelle'), t('.as-encart-l1'), t('.as-encart-l2'), t('.mrt-btn'), document.querySelector('.cal-pied .is-principal').textContent]; });
     await o.p.click('[data-carte="s-ia"] [data-edit]'); await o.p.waitForSelector('.as-encart');
-    pb.push(egal(['Ta séance sur Strava', 'jeu. 15 oct. · Endurance du soir', '12 km · 01:00:00 · 60 m D+', null, 'Associer et noter'], await encart(), 'séance de l\'IA : encart « Ta séance sur Strava », le bouton du bas « Associer et noter »'));
+    pb.push(egal(['Ta séance sur Strava', 'mer. 14 oct. · Endurance du soir', '12 km · 01:00:00 · 60 m D+', null, 'Associer et noter'], await encart(), 'séance de l\'IA : encart « Ta séance sur Strava », le bouton du bas « Associer et noter »'));
     await o.p.click('.cal-barre [data-act="annuler"]'); await o.p.waitForSelector('.cal-seance', { state: 'detached' });
     await o.p.click('[data-carte="s-plan2"] [data-edit]'); await o.p.waitForSelector('.as-encart');
-    pb.push(egal(['Ta séance sur Strava', 'jeu. 15 oct. · Endurance du soir', '12 km · 01:00:00 · 60 m D+', null, 'Associer et noter'], await encart(), 'séance saisie à la main : même encart, même bouton du bas'));
+    pb.push(egal(['Ta séance sur Strava', 'mer. 14 oct. · Endurance du soir', '12 km · 01:00:00 · 60 m D+', null, 'Associer et noter'], await encart(), 'séance saisie à la main : même encart, même bouton du bas'));
     await o.p.click('[data-act="modifier"]');
     pb.push(egal([false, 'Enregistrer'], [await o.p.isVisible('.as-encart'), (await o.p.textContent('.cal-pied .is-principal')).trim()], 'en saisie : « Enregistrer », plus d\'encart'));
     await o.p.keyboard.press('Escape'); await o.p.waitForSelector('.cal-seance', { state: 'detached' });
     await o.p.click('[data-carte="s-loin"] [data-edit]');
     await o.p.waitForSelector('[data-associer-f]');
-    pb.push(egal([0, 'mrt-lien', 'Associer une séance'], [await o.p.locator('.as-encart').count(), await o.p.getAttribute('[data-associer-f]', 'class'), await o.p.textContent('[data-associer-f]')], 'à 5 jours : pas d\'encart, le lien « Associer une séance »'));
+    pb.push(egal([0, 'mrt-lien', 'Associer une séance'], [await o.p.locator('.as-encart').count(), await o.p.getAttribute('[data-associer-f]', 'class'), await o.p.textContent('[data-associer-f]')], 'à 6 jours : pas d\'encart, le lien « Associer une séance »'));
     await o.p.click('[data-associer-f]');
     await o.p.waitForSelector('.as-feuille');
     pb.push(egal(['Côtes · mar. 20 oct.', 1, true], [(await o.p.textContent('.as-rappel')).trim(), await o.p.locator('.as-feuille .ps-choix').count(), await o.p.isDisabled('[data-associer-ok]')], 'feuille : rappel, une séance hors plan dans les 7 jours, « Associer » inactif'));
