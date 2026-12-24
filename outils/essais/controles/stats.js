@@ -315,10 +315,10 @@ module.exports = {
     o = await ouvrir(nav, 'stats.html', 390, db, {}, PARIS);
     const etatAnalyse = () => o.p.evaluate(() => { const q = s => document.querySelector(s), vu = s => !!q(s) && q(s).getBoundingClientRect().height > 0;
       return [q('.st-texte > p').textContent, vu('.st-suite'), q('[data-suite]').textContent, q('[data-suite]').getAttribute('aria-expanded'), q('.st-depuis') ? q('.st-depuis').textContent : null]; });
-    pb.push(egal(['L\'essentiel.', false, 'Lire la suite', 'false', '2 séances depuis Mettre à jour'], await etatAnalyse(), 'analyse : le premier paragraphe seul, les séances courues ou reçues depuis'));
+    pb.push(egal(['L\'essentiel.', false, 'Lire la suite', 'false', '2 séances depuis Mettre à jour avec l\'IA'], await etatAnalyse(), 'analyse : le premier paragraphe seul, les séances courues ou reçues depuis'));
     await o.p.click('[data-suite]');
     await o.p.waitForFunction(() => { const s = document.querySelector('.st-suite'); return !s.hidden && !s.getAnimations().length; }); // déroulé fini : il suit l'heure réelle, pas l'horloge figée
-    pb.push(egal(['L\'essentiel.', true, 'Réduire', 'true', '2 séances depuis Mettre à jour'], await etatAnalyse(), '« Lire la suite » : tout le texte'));
+    pb.push(egal(['L\'essentiel.', true, 'Réduire', 'true', '2 séances depuis Mettre à jour avec l\'IA'], await etatAnalyse(), '« Lire la suite » : tout le texte'));
     await o.p.click('[data-maj]'); await o.p.waitForSelector('.st-analyse .st-msg');
     pb.push(egal(['Trois mises à jour par jour au plus : reviens demain.', true], [(await o.p.textContent('.st-analyse .st-msg')).trim(), (await o.p.textContent('.st-texte')).startsWith('L\'essentiel.')], '« Mettre à jour », plafond du jour : dit, l\'analyse reste'));
     await o.p.click('[data-maj]'); await o.p.waitForFunction(() => /Du neuf/.test((document.querySelector('.st-texte') || {}).textContent || ''));

@@ -359,8 +359,9 @@
     });
     montrerVolet(el, el.dataset.pcVolet || 'course');
   }
-  // « Modifier la course » (n° 113), en bas du volet Course : montre les crayons des zones ; il devient « Terminé », qui les range.
-  const boutonAjuster = el => '<p class="pc-modifier"><button type="button" class="mrt-btn" data-ob="ajuster">' + (el.classList.contains('is-ajuste') ? 'Terminé' : 'Modifier la course') + '</button></p>';
+  // « Modifier la course » (n° 113), dans la barre du haut, toujours à l'écran tant que le volet Course est ouvert : montre les crayons des zones ;
+  // il devient « Terminé », qui les range.
+  const boutonAjuster = el => '<button type="button" class="mrt-btn pc-modifier" data-ob="ajuster">' + (el.classList.contains('is-ajuste') ? 'Terminé' : 'Modifier la course') + '</button>';
   function ajuster(el, oui) {
     el.classList.toggle('is-ajuste', oui);
     const b = el.querySelector('[data-ob="ajuster"]');
@@ -466,12 +467,12 @@
     (prec ? '<a class="is-precedente mrt-zone" href="' + pageCourse(prec) + '"><span>' + window.mrtIcone.gauche + 'Course précédente</span><b>' + esc(nom(prec)) + '</b></a>' : '') +
     (suiv ? '<a class="is-suivante mrt-zone" href="' + pageCourse(suiv) + '"><span>Course suivante' + window.mrtIcone.droite + '</span><b>' + esc(nom(suiv)) + '</b></a>' : '') + '</nav>';
 
-  // Barre du haut : « ⋯ » (n° 108 : agenda, tout modifier, supprimer) puis la croix ; pas de menu s'il est vide.
+  // Barre du haut : « Modifier la course » (n° 113), « ⋯ » (n° 108 : agenda, tout modifier, supprimer) puis la croix ; pas de menu s'il est vide.
   const POUBELLE = '<svg class="ob-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  function barreHaut(c, edition) {
+  function barreHaut(el, c, edition) {
     const items = [c && pourAgenda(c) ? ['agenda', AGENDA, 'Ajouter à l\'agenda'] : null,
       c && edition ? ['modifier', window.mrtIcone.crayon, 'Tout modifier'] : null, c && edition ? ['supprimer', POUBELLE, 'Supprimer la course'] : null].filter(Boolean);
-    return '<div class="pc-barre">' + (items.length ? '<div class="pc-plus"><button type="button" class="mrt-rond" data-ob="plus" aria-expanded="false" aria-controls="pc-menu" aria-label="Autres actions" title="Autres actions">' + window.mrtIcone.points + '</button>' +
+    return '<div class="pc-barre">' + (c && edition ? boutonAjuster(el) : '') + (items.length ? '<div class="pc-plus"><button type="button" class="mrt-rond" data-ob="plus" aria-expanded="false" aria-controls="pc-menu" aria-label="Autres actions" title="Autres actions">' + window.mrtIcone.points + '</button>' +
       '<div class="mrt-menu" id="pc-menu" hidden>' + items.map(([a, i, t]) => '<button type="button" class="mrt-menu-l" data-ob="' + a + '">' + i + t + '</button>').join('') + '</div></div>' : '') +
       '<button type="button" class="pc-fermer mrt-rond is-fermer" data-ob="fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>';
   }
@@ -579,7 +580,7 @@
     const horsRoute = i < 0 ? courses.find(x => x.id === id && x.etat === 'a_venir') : null;
     if (horsRoute) { suite.push(horsRoute); i = suite.length - 1; }
     if (i < 0) {
-      el.innerHTML = barreHaut(null) + '<p class="ob-vide">Course introuvable.</p>';
+      el.innerHTML = barreHaut(el, null) + '<p class="ob-vide">Course introuvable.</p>';
       brancher(el, { fermer: ctx.modale.fermer });
       return null;
     }
@@ -591,7 +592,7 @@
     // Passée sans résultat : le bandeau « À faire » (n° 40) tient lieu de « Départ dans · Course courue ».
     const aFaire = !!edition && marquable && window.mrtDernierJour(c) < aujourdhui();
     const enDirect = !c.date_approx && c.date === aujourdhui() && lienSur(c.lien_resultats);
-    el.innerHTML = barreHaut(c, edition) +
+    el.innerHTML = barreHaut(el, c, edition) +
       teteHtml(c, edition,
         (sansCompteur(c) || aFaire ? '' : '<div class="pc-cpt" role="timer" title="Départ dans">' + compteurHtml(c) + '</div>') +
         (enDirect ? '<p class="pc-direct">' + lienExterne(c.lien_resultats, 'Résultats en direct') + '</p>' : '') +
@@ -605,7 +606,7 @@
         course: '<div class="pc-grille">' + zoneObjectif(c, edition) + chiffresHtml(c) + saisonHtml(c, rang, etapes.length) + zoneInscription(c, edition) +
           // Météo (§ 5.4) : lue ensuite (meteo.js).
           (window.mrtMeteo && window.mrtMeteo.possible(c) ? '<div class="pc-case is-double"><span class="pc-lib">Météo</span>' + window.mrtMeteo.html(c) + '</div>' : '') +
-          zoneApropos(c, edition) + '</div>' + (edition ? boutonAjuster(el) : ''),
+          zoneApropos(c, edition) + '</div>',
         parcours: parcoursHtml(c, edition), logistique: logistiqueHtml(c, edition) }) +
       voisinesHtml(prec, suiv);
     brancher(el, Object.assign(actionsPage(el, c, ctx, edition), edition && { retenir: () => edition.retenir(c.id), marquer: () => edition.marquer(c.id) }));
@@ -646,7 +647,7 @@
     el.classList.add('pc');
     const c = courses.find(x => x.id === id && x.etat === 'courue');
     if (!c) {
-      el.innerHTML = barreHaut(null) + '<p class="ob-vide">Course introuvable.</p>';
+      el.innerHTML = barreHaut(el, null) + '<p class="ob-vide">Course introuvable.</p>';
       brancher(el, { fermer: ctx.modale.fermer });
       return null;
     }
@@ -668,13 +669,13 @@
     const km = v => (v != null ? esc(nombre(v)) + ' km' : ''), m = (v, sens) => (v != null ? esc(nombre(v)) + ' m ' + sens : '');
     const montre = cases([['Temps', esc(hmsFiche(c.montre_temps))], ['Distance', km(c.montre_distance)], ['Dénivelé', m(c.montre_dplus, 'D+') || m(c.montre_dmoins, 'D−'), c.montre_dplus != null ? m(c.montre_dmoins, 'D−') : ''],
       ['Allure', esc(allureTxt(c.montre_allure))], ['FC moyenne', c.fc_moyenne != null ? esc(c.fc_moyenne) + ' bpm' : '']]);
-    el.innerHTML = barreHaut(c, edition) + teteHtml(c, edition) +
+    el.innerHTML = barreHaut(el, c, edition) + teteHtml(c, edition) +
       voletsHtml({
         course: '<div class="pc-grille">' +
           (temps || places || page || edition ? caseZone('resultat', '<div class="pc-grille">' + caseHtml('Temps', temps ? '<b class="pc-obj">' + esc(temps) + '</b>' : VIDE, page, 'is-large') + places + '</div>', edition, 'is-large') : '') +
           chiffresHtml(c) + (c.dossard ? caseHtml('Dossard', esc(c.dossard)) : '') +
           (montre || edition ? caseZone('montre', '<h3 class="mrt-rub-titre">Montre</h3>' + (montre ? '<div class="pc-grille">' + montre + '</div>' : VIDE), edition, 'is-large') : '') +
-          zoneApropos(c, edition) + '</div>' + (edition ? boutonAjuster(el) : ''),
+          zoneApropos(c, edition) + '</div>',
         parcours: parcoursHtml(c, edition), logistique: logistiqueHtml(c, edition) }) +
       voisinesHtml(prec, suiv);
     brancher(el, actionsPage(el, c, ctx, edition));

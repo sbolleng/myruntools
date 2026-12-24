@@ -1,6 +1,6 @@
 # Mes stats · spécification fonctionnelle
 
-Version 0.22 · 24 décembre 2026 · [Retour au sommaire](README.md) · Temps estimés : un effort rapide n'est plus écarté quand une autre distance de la même séance le confirme (§ 3.2.1).
+Version 0.23 · 24 décembre 2026 · [Retour au sommaire](README.md) · « Mettre à jour avec l'IA » : le même bouton que la stratégie d'une course, « IA » en Accent (n° 61).
 
 ## 1. Rôle
 
@@ -26,7 +26,8 @@ Quatre cadres, une seule colonne, le même ordre sur téléphone et sur ordinate
 │ ───────────────────────────────────────────────────────── │
 │ (3) Analyse  au 16 oct. 2026                               │
 │     Premier paragraphe : l'essentiel en deux phrases.      │
-│ (60) Lire la suite      (61) 2 séances depuis Mettre à jour│
+│ (60) Lire la suite                                         │
+│          (61) 2 séances depuis [⟳ Mettre à jour avec l'IA] │
 ├───────────────────────────────────────────────────────────┤
 │ (19) Temps estimés                                         │
 │  VMA              Seuil            5 km                    │
@@ -106,7 +107,7 @@ Strava pas connecté : (66) une ligne au-dessus du premier cadre, et pas de (65)
 | 25 | Texte du calcul | Trois phrases (§ 3.2.3) | Texte `--t-texte` |
 | 59 | Phrase | « Est-ce que je progresse ? » en une phrase, calculée par le site, donc juste à chaque visite et pour tous les comptes (§ 3.8) | 1 rem, 600, Texte |
 | 60 | Lire la suite | Déplie le reste de l'analyse, « Réduire » la referme ; absent quand elle tient en un paragraphe | Lien ; déroulé commun |
-| 61 | Mettre à jour | « 2 séances depuis » et « Mettre à jour » : les séances de course faites après l'analyse, ou reçues de Strava après elle ; absent s'il n'y en a pas. Trois fois par jour au plus (§ 5) | Texte secondaire et lien, à droite |
+| 61 | Mettre à jour | « 2 séances depuis » et « Mettre à jour avec l'IA » : les séances de course faites après l'analyse, ou reçues de Strava après elle ; absent s'il n'y en a pas. Trois fois par jour au plus (§ 5) | Texte secondaire et bouton IA commun ([design](design.md), § 11), à droite |
 | 62 | Mois par mois | Un cadre, une ligne repliable par indicateur (8 à 13) : titre, résumé dessous, petite courbe (64) à droite ; au toucher, le graphique remplace le résumé et la petite courbe. L'ordre va de ce qu'on fait (volume, D+) à ce qu'on y gagne (allure-effort, efficience, cadence), puis à l'Objectif. L'état des lignes tient quand la période change, pas d'une visite à l'autre | Titre de cadre ; lignes séparées par un filet, comme la page d'une course |
 | 63 | Repères d'entraînement | Allures (6) et zones (14), repliées : on les consulte, on ne les suit pas ; résumé : la VMA, d'où elle vient, et la Z2 ; rien de renseigné : « À renseigner dans Mon profil » | Cadre, une ligne repliable |
 | 64 | Petite courbe | La forme des 12 derniers mois au plus de la période ; mêmes barres ou courbe, même sens de lecture que le graphique ; à partir de trois mois pour une courbe | 5 × 1,6 rem ; trait en Texte discret, dernier mois en Accent, cible en pointillé ; invisible aux lecteurs d'écran (le résumé dit la valeur) |
@@ -388,6 +389,6 @@ Résultats attendus :
 - **Période** : passer de 12 mois à « Depuis le début » ne change ni la phrase ni le bloc 19, et garde les lignes dépliées.
 - **Allures** : Endurance plus lente que 5:20 ; Marathon de 5:20 à 4:42 ; Seuil de 4:42 à 4:21 ; VMA de 4:13 à 3:49 ; Sprint plus rapide que 3:49 ; dessous, « D'après Mon profil : VMA 15,0 km/h. Tes efforts récents donnent 13,5 km/h. »
 - **Zones** : Z1 119–132, Z2 132–146, Z3 146–159, Z4 159–173, Z5 173–186 bpm ; sans FC de repos : le message et le lien vers Mon profil.
-- **Analyse** (réponse simulée) : au plus 1 500 caractères ; un texte de 1 600 est coupé à la dernière phrase entière ; aucun des mots « Huawei », « Garmin », « Strava », « montre », « renforcement » dans le texte affiché ; analyse du 16 octobre en trois paragraphes : le premier seul, « Lire la suite », « 2 séances depuis Mettre à jour » (une courue après, une reçue de Strava après) ; plafond du jour dit, l'analyse reste ; nouvelle analyse : repliée, plus de « Mettre à jour » ; panne après un import : « Analyse impossible pour l'instant. », l'analyse précédente reste ; utilisateur non pilote : pas de bloc.
+- **Analyse** (réponse simulée) : au plus 1 500 caractères ; un texte de 1 600 est coupé à la dernière phrase entière ; aucun des mots « Huawei », « Garmin », « Strava », « montre », « renforcement » dans le texte affiché ; analyse du 16 octobre en trois paragraphes : le premier seul, « Lire la suite », « 2 séances depuis Mettre à jour avec l'IA » (une courue après, une reçue de Strava après) ; plafond du jour dit, l'analyse reste ; nouvelle analyse : repliée, plus de « Mettre à jour » ; panne après un import : « Analyse impossible pour l'instant. », l'analyse précédente reste ; utilisateur non pilote : pas de bloc.
 - **Période** : « Année » donne les mêmes mois (tous en 2026) ; « Depuis le début » commence en août.
 - **Divers** : page absente du menu par défaut, présente une fois cochée ; site partagé : « Les stats ne sont pas partagées. » ; page vide : le message, « Connecter Strava » en principal, « Importer un fichier » en second ; Strava connecté : plus d'« Importer » ; téléphone sans débordement à 320, 360 et 390 px, tout déplié, tuiles (20) sur trois colonnes ; contrôle « vocabulaire » sans écart.

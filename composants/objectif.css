@@ -167,12 +167,12 @@
 .pc-texte { font-size: var(--t-texte); line-height: 1.5; text-wrap: pretty; }
 .pc-sur-n { font-size: var(--t-texte); color: var(--muted); }
 .pc-vide { color: var(--muted); }
-.pc-modifier { margin-top: 1.6rem; }
+.pc:not([data-pc-volet="course"]) .pc-modifier { display: none; } /* les crayons sont dans la tête et le volet Course */
 [data-zone="montre"] .pc-val { font-size: var(--t-texte); color: var(--muted); } /* plus discrète que le résultat */
 @media (max-width: 600px) { .pc-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Pendant la saisie d'une zone, le reste pâlit et ne répond plus (inert) ; ni crayon ni menu. */
 .pc.is-saisie [inert] { opacity: 0.4; }
-.pc.is-saisie :is(.pc-crayon, .pc-plus) { visibility: hidden; }
+.pc.is-saisie :is(.pc-crayon, .pc-plus, .pc-modifier) { visibility: hidden; }
 .pc-zone.is-saisie { display: block; }
 /* Menu « ⋯ » de la barre du haut (n° 108). */
 .pc-plus { position: relative; }
@@ -192,6 +192,7 @@
 .pc-st-tete .mrt-rub-titre { margin-bottom: 0; }
 .pc-st-tete .mrt-patience { margin-right: auto; } /* attente : juste à droite du titre, même quand les actions passent dessous */
 .st-act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.st-act > [hidden] { display: none; } /* « Refaire » et le crayon, tant qu'une proposition attend */
 .pc-st-tete.is-vide .st-act { flex-basis: 100%; }
 .pc-st-texte { padding-top: 0.3rem; }
 /* Stratégie structurée : titre de partie (sous-titre commun), titre de tronçon en gras, listes à puces serrées. */

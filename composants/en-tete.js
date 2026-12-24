@@ -135,7 +135,7 @@
     menu: icone('M2.5 4.5h11M2.5 8h11M2.5 11.5h11'),
     // Chevron d'un bouton Menu (design, § 11) : vers le bas, il tourne quand le menu est ouvert (classe mrt-ico-bas, en-tete.css).
     chevronBas: icone('M4 6l4 4 4-4').replace('class="mrt-ico"', 'class="mrt-ico mrt-ico-bas"'),
-    // Deux flèches en cercle : refaire avec l'IA (stratégie d'une course).
+    // Deux flèches en cercle : refaire avec l'IA (mrtBoutonIA).
     refaire: icone('M13.3 7.3a5.3 5.3 0 0 0-9.5-3.3L2.7 5.3M2.7 2.3v3h3M2.7 8.7a5.3 5.3 0 0 0 9.5 3.3l1.1-1.3M13.3 13.7v-3h-3'),
     // Chrono : ouvrir le mode course.
     chrono: icone('M8 4a5 5 0 1 1 0 10a5 5 0 1 1 0-10zM8 9V6.6M6.5 1.7h3M8 1.7V4M12.4 4.6l.9-.9'),
@@ -153,6 +153,8 @@
     // Chevron des titres repliables : tourné vers la droite quand c'est replié (mrt-chev, en-tete.css).
     chevron: '<svg class="mrt-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
+  // Bouton qui fait travailler l'IA (design, § 11) : un secondaire, les deux flèches, « Refaire avec l'IA », « IA » en Accent ; attr : ses attributs.
+  window.mrtBoutonIA = (verbe, attr) => '<button type="button" class="mrt-btn mrt-ia" ' + attr + '>' + window.mrtIcone.refaire + '<span>' + verbe + ' avec l\'<b>IA</b></span></button>';
   // Page vide (design, § 1) : une phrase et le bouton qui la remplit, dans un cadre ; ni titre ni barre d'outils au-dessus.
   window.mrtVide = (phrase, bouton) => '<div class="mrt-cadre mrt-vide"><p>' + phrase + '</p>' + (bouton || '') + '</div>';
   // Attente (design, § 1) : trois traits qui s'allument l'un après l'autre, la seule animation de chargement du site (figés si l'appareil demande

@@ -400,9 +400,9 @@ module.exports = {
         courante: (document.querySelector('.cal-s-semaine.is-courante .cal-s-titre') || {}).textContent || null,
         dates: [...document.querySelectorAll('.cal-s-semaine:first-of-type .cal-s-date')].map(e => e.textContent),
         auj: [...document.querySelectorAll('.cal-s-ligne.auj')].map(e => e.dataset.jourLigne),
-        seances: [...document.querySelectorAll('.cal-s-ligne .cal-carte')].map(e => [ligne(e), [...e.querySelectorAll('.cal-carte-det, .cal-carte-nom')].map(x => x.textContent.replace(/\s+/g, ' ').trim()).join(' / '), e.querySelector('input').checked]),
+        seances: [...document.querySelectorAll('.cal-s-ligne .cal-carte:not(.cal-v-course)')].map(e => [ligne(e), [...e.querySelectorAll('.cal-carte-det, .cal-carte-nom')].map(x => x.textContent.replace(/\s+/g, ' ').trim()).join(' / '), e.querySelector('input').checked]),
         rdv: [...document.querySelectorAll('.cal-s-ligne .cal-v-rdv')].map(e => [ligne(e), e.textContent]),
-        courses: [...document.querySelectorAll('.cal-s-ligne .cal-v-course')].map(e => [ligne(e), e.textContent, [...e.classList].find(c => /^c-|^courue$/.test(c))]),
+        courses: [...document.querySelectorAll('.cal-s-ligne .cal-v-course')].map(e => [ligne(e), [...e.querySelectorAll('.cal-carte-nom, .cal-carte-det')].map(x => x.textContent.replace(/\s+/g, ' ')).join(' / '), [...e.classList].find(c => /^c-|^courue$/.test(c))]),
         plus: document.querySelectorAll('.cal-s-ligne [data-ajout]').length,
         phases: [...document.querySelectorAll('.cal-s-ligne')].filter(e => /\bph-/.test(e.className)).map(e => [e.dataset.jourLigne, [...e.classList].find(x => x.startsWith('ph-'))]),
         legende: [...document.querySelectorAll('.cal-legende .cal-groupe > span')].map(x => x.textContent),
@@ -484,7 +484,15 @@ module.exports = {
     // Une semaine choisie (depuis le Mois ou l'Année) : le jour de course et le rendez-vous clé mènent à la page de la course.
     ({ p, ctx } = await ouvrir(nav, 'calendrier.html#semaines=2026-11-09', 1200, copie(), {}, PARIS));
     r = await lire(p);
-    pb.push(egal(['Semaine du 9 au 15 nov.', ['2026-11-15', 'Trail du Lac', 'c-trail-v']], [r.semaines[0], r.courses[0]], 'semaine choisie : la première affichée, avec le jour de course'));
+    pb.push(egal(['Semaine du 9 au 15 nov.', ['2026-11-15', 'Trail du Lac / 9 h · 24 km · 650 m D+', 'c-trail-v']], [r.semaines[0], r.courses[0]], 'semaine choisie : la première affichée, avec le jour de course'));
+    // La carte d'une course a la largeur, la hauteur et l'arrondi d'une carte de séance ; téléphone compris.
+    for (const w of [1200, 390]) {
+      const dc = copie(); dc.seances.push(Object.assign({}, dc.seances[0], { id: 'se-forme', date: '2026-11-12', type: 'run', libelle: 'Côtes', duree_s: 2400, distance_km: 6, denivele_m: 60, faite: false }));
+      const o = await ouvrir(nav, 'calendrier.html#semaines=2026-11-09', w, dc, {}, PARIS);
+      const formes = await o.p.evaluate(() => ['.cal-carte:not(.cal-v-course)', '.cal-v-course'].map(s => { const e = document.querySelector('.cal-s-semaine:first-of-type ' + s), r = e.getBoundingClientRect(), c = getComputedStyle(e); return [Math.round(r.left), Math.round(r.width), Math.round(r.height), c.borderRadius, c.borderLeftWidth]; }));
+      pb.push(egal(formes[0], formes[1], w + ' px, Semaine : une course a la taille et la forme d\'une séance'), egal([], o.erreurs, w + ' px, course en carte, erreurs JavaScript'));
+      await o.ctx.close();
+    }
     await p.click('.cal-v-course');
     await p.waitForSelector('.mc-panneau .pc-titre');
     pb.push(egal(id(1), await p.evaluate(() => history.state && history.state.mrtCourse), 'jour de course : page de la course en modale'));

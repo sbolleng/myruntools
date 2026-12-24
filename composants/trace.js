@@ -403,7 +403,8 @@
     const t = texte != null && lire(texte, Number(c.distance));
     if (!t) { el.innerHTML = '<p class="tr-attente">Tracé indisponible pour l\'instant.</p>'; el.__trace = false; return; }
     const bouton = o.telecharger === false ? '<div class="tr-bas"></div>' : '<div class="tr-bas"><button type="button" class="mrt-btn tr-telecharger" title="Télécharger le GPX, ravitaillements saisis compris">' + FLECHE_BAS + 'GPX</button></div>';
-    el.innerHTML = '<div class="tr-carte" role="img" aria-label="Carte du tracé"></div>' + (profil(t, bouton, c.ravitaillements_km) || bouton);
+    el.innerHTML = '<div class="tr-carte" role="img" aria-label="Carte du tracé"></div>' + (profil(t, bouton, c.ravitaillements_km) || bouton) +
+      '<div class="tr-cles"></div>'; // les points clés, en plein écran seulement (lecture-parcours.js)
     if (o.telecharger !== false) el.querySelector('.tr-telecharger').addEventListener('click', () => telecharger(c));
     let reperage = null;
     const pose = survol(el, t, p => { if (reperage) reperage(p); });

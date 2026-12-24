@@ -11,7 +11,7 @@ module.exports = {
     let { p, ctx, erreurs } = await ouvrir(nav, 'objectif.html', 1200, db, {}, PARIS);
     await toucher(p, '.ob-et:nth-child(3) .ob-info');
     await p.waitForSelector('.mc-panneau .pc-titre');
-    pb.push(egal({ titre: 'Trail des Gorges', barre: ['plus', 'agenda', 'modifier', 'supprimer', 'fermer'], retour: 0, cartes: 6, fond: true, defilement: 'hidden' }, await p.evaluate(() => ({
+    pb.push(egal({ titre: 'Trail des Gorges', barre: ['ajuster', 'plus', 'agenda', 'modifier', 'supprimer', 'fermer'], retour: 0, cartes: 6, fond: true, defilement: 'hidden' }, await p.evaluate(() => ({
       titre: document.querySelector('.pc-titre').firstChild.textContent.trim(), barre: [...document.querySelectorAll('.pc-barre [data-ob]')].map(b => b.dataset.ob), retour: document.querySelectorAll('.pc-retour').length,
       cartes: document.querySelectorAll('.ob-et').length, fond: getComputedStyle(document.querySelector('.mc-voile')).backgroundColor !== 'rgba(0, 0, 0, 0)',
       defilement: getComputedStyle(document.documentElement).overflow })), 'ordinateur : modale ouverte, feuille de route dessous'));
@@ -97,17 +97,17 @@ module.exports = {
         parcours: !!q('#parcours') && !q('#parcours').hidden };
     });
 
-    // 1. Trail des Gorges : ravitaillements ; à droite du titre de la stratégie, le rond « Refaire » et la pastille « Mode course » ; la proposition, puis « OK ».
+    // 1. Trail des Gorges : ravitaillements ; à droite du titre de la stratégie, « Refaire avec l'IA » et « Mode course » ; la proposition, puis « OK ».
     let d = copie();
     let { p, ctx, erreurs } = await ouvrirParcours(nav, 'course.html?id=' + id(3), 1200, d, {}, PARIS);
     await p.waitForSelector('.pc-titre');
     let e = await etat(p);
-    pb.push(egal({ ravitos: '12 · 25 · 38 · 45', strategie: ['Stratégie de courseMode course', 'Partir prudemment jusqu\'au premier ravitaillement.'], bouton: ['Refaire la stratégie avec l\'IA', false, false], msg: '', proposition: false, parcours: true },
+    pb.push(egal({ ravitos: '12 · 25 · 38 · 45', strategie: ['Stratégie de courseRefaire avec l\'IAMode course', 'Partir prudemment jusqu\'au premier ravitaillement.'], bouton: ['Refaire avec l\'IA', false, false], msg: '', proposition: false, parcours: true },
       { ravitos: e.ravitos, strategie: e.strategie, bouton: e.bouton, msg: e.msg, proposition: e.proposition, parcours: e.parcours }, 'Trail des Gorges : ravitaillements, titre et ses actions, texte complet, Parcours ouvert'));
     const ordre = await p.evaluate(() => { const cl = el => [...el.children].map(x => x.className).filter(c => !/^tr-/.test(c));
       return [cl(document.querySelector('#parcours')), cl(document.querySelector('.pc-strategie')), cl(document.querySelector('.st-act'))]; });
-    pb.push(egal([['mrt-rubrique', 'lp mrt-rubrique', 'pc-strategie mrt-rubrique'], ['pc-st-tete', 'st-zone', 'pc-st-texte'], ['mrt-rond', 'mrt-rond', 'mrt-btn']], ordre,
-      'Parcours : ravitaillements puis stratégie (titre, zone de proposition, texte) ; à droite du titre, les ronds « Refaire » et crayon, puis la pastille, plus de carte Mode course'));
+    pb.push(egal([['mrt-rubrique', 'lp mrt-rubrique', 'pc-strategie mrt-rubrique'], ['pc-st-tete', 'st-zone', 'pc-st-texte'], ['mrt-btn mrt-ia', 'mrt-rond', 'mrt-btn']], ordre,
+      'Parcours : ravitaillements puis stratégie (titre, zone de proposition, texte) ; à droite du titre, « Refaire avec l\'IA », le crayon, « Mode course »'));
     // Ordinateur : les actions sur la ligne du titre, calées à droite.
     pb.push(egal([true, true], await p.evaluate(() => { const t = document.querySelector('.pc-st-tete'), a = document.querySelector('.st-act'), h = t.querySelector('.mrt-rub-titre');
       const rt = t.getBoundingClientRect(), ra = a.getBoundingClientRect(), rh = h.getBoundingClientRect();
@@ -116,6 +116,7 @@ module.exports = {
     await p.waitForSelector('.st-proposition:not([hidden])');
     e = await etat(p);
     pb.push(egal({ titres: ['Stratégie', 'Boire et manger'], bouton: true, msg: '' }, { titres: e.titres, bouton: e.bouton[2], msg: e.msg }, 'proposition : deux parties titrées, « OK » ; le bouton masqué'));
+    pb.push(egal([false, false, true], await Promise.all(['proposer', 'modifier', 'mode-course'].map(x => p.locator('[data-st="' + x + '"]').isVisible())), 'proposition en attente : « Refaire » et le crayon ne se voient plus'));
     const cx = d.appels[0] && d.appels[0].contexte, brut = JSON.stringify(cx || {});
     pb.push(egal([1, false, false, false], [d.appels.length, /Trail des Gorges/.test(brut), /Mont-Clair/.test(brut), /Essai|@/.test(JSON.stringify(cx.profil || {}))], 'contexte : un appel, ni nom de course, ni lieu, ni nom du coureur'));
     pb.push(egal({ format: 'Trail long', distance_km: 45, dplus_m: 2100, objectif: '06:30:00', ravitaillements_km: [12, 25, 38], heure_depart: '07:30' },
@@ -271,15 +272,16 @@ module.exports = {
     pb.push(egal([0, 0], [await p.locator('.mco').count(), await p.locator('.mco-fond').count()], 'Échap ferme la fenêtre et le fond'));
     await ctx.close();
 
-    // 1 ter. Résumé à jour d'un seul passage (l'arrivée) : « Refaire » est un rond, une seule pastille (« Mode course ») ; l'écran s'ouvre sans appel ni attente,
+    // 1 ter. Résumé à jour d'un seul passage (l'arrivée) : « Refaire avec l'IA » dit son nom, « IA » seul en Accent ; l'écran s'ouvre sans appel ni attente,
     //       avec eau, glucides (entiers) et consigne.
     const emp = t => { let h = 5381; for (const ch of String(t || '')) h = ((h << 5) + h + ch.charCodeAt(0)) | 0; return String(h >>> 0); };
     const un = JSON.parse(JSON.stringify(db)); un.appels = []; un.relais = corps => { un.appels.push(corps); return { status: 200, body: RESUME }; };
     un.courses.find(c => c.id === id(1)).strategie_course = { source: emp(lac.strategie), troncons: [{ du_km: 0, au_km: 24, temps_s: 9480, allure: '6:30' }], eau_ml_h: 475, glucides: '40 à 60 g par heure, toutes les 20-30 min', consigne: 'Pars à 7:00 par km' };
     ({ p, ctx, erreurs } = await ouvrirParcours(nav, 'course.html?id=' + id(1), 1200, un, {}, quand('2026-11-14T18:00:00+01:00')));
     await p.waitForSelector('[data-st="mode-course"]');
-    pb.push(egal(['mrt-rond', 'Refaire la stratégie avec l\'IA', 1], await p.evaluate(() => { const b = document.querySelector('[data-st="proposer"]');
-      return [b.className, b.getAttribute('aria-label'), document.querySelectorAll('.pc-st-tete .mrt-btn').length]; }), 'avec une stratégie : « Refaire » en rond (nommé), une seule pastille'));
+    pb.push(egal(['mrt-btn mrt-ia', 'Refaire avec l\'IA', 'Refaire la stratégie avec l\'IA', 'IA', true, false], await p.evaluate(() => { const b = document.querySelector('[data-st="proposer"]'), ia = b.querySelector('b'), c = e => getComputedStyle(e).color;
+      const t = document.createElement('i'); t.style.color = 'var(--accent)'; document.body.append(t); const accent = c(t); t.remove();
+      return [b.className, b.textContent, b.title, ia.textContent, c(ia) === accent, c(b) === accent]; }), 'avec une stratégie : « Refaire avec l\'IA », « IA » seul en Accent'));
     await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-troncon');
     pb.push(egal([0, 0, 1, true], [un.appels.length, await p.locator('.mco-msg').count(), await p.locator('.mco-troncon').count(),
       /475 ml\/h/.test(await p.textContent('.mco-nutri')) && /40 à 60 g par heure, toutes les 20-30 min/.test(await p.textContent('.mco-nutri'))], 'résumé à jour : l\'écran s\'ouvre sans appel ; un tronçon, eau et glucides entiers'));
