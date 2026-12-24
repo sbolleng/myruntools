@@ -216,6 +216,8 @@ create table seances (
   fc_moyenne          smallint check (fc_moyenne between 30 and 250),
   fc_max              smallint check (fc_max between 30 and 250),
   analyse_ia  text check (char_length(analyse_ia) <= 1500),                        -- analyse de la séance faite par l'IA (évolution 041)
+  questions_suggerees text[] check (cardinality(questions_suggerees) <= 3),        -- questions proposées avec l'analyse (évolution 077)
+  questions_ia jsonb check (questions_ia is null or case when jsonb_typeof(questions_ia) = 'array' then jsonb_array_length(questions_ia) <= 3 else false end),  -- questions posées et réponses : [{ question, reponse, le }] (évolution 077)
   date_prevue date,                                                -- jour d'origine d'une séance déplacée
   realise_provenance text not null default 'saisie' check (realise_provenance in ('saisie', 'export', 'connexion')),  -- évolution 062
   hors_plan_garde boolean not null default false,                -- séance hors plan importée gardée hors plan : plus de question d'association (évolution 063)
