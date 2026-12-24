@@ -50,8 +50,8 @@ module.exports = {
 
     // 2. Logement ajouté sur la page : une seule carte dépliée, son « Annuler · Enregistrer » ; adresse par autocomplétion.
     await o.p.click(P + '.lg-cartes[data-r="logement"] [data-ed="ajouter"]');
-    pb.push(egal([1, 'option', 1], [await o.p.locator(P + '.lg-carte.is-ouverte').count(), await o.p.inputValue(P + '.lg-carte.is-ouverte [data-ed-sel="statut"]'), await o.p.locator('.mc-panneau .mrt-btn.is-principal').count()],
-      'page : nouvelle carte dépliée, en Option, un seul bouton principal'));
+    pb.push(egal([1, 'option', 1], [await o.p.locator(P + '.lg-carte.is-ouverte').count(), await o.p.inputValue(P + '.lg-carte.is-ouverte [data-ed-sel="statut"]'), await o.p.locator('.mc-panneau .mrt-btn.is-principal:visible').count()],
+      'page : nouvelle carte dépliée, en Option, un seul bouton principal visible'));
     const c1 = ouverte(o.p, P);
     await c1.locator('[data-f="nom"]').fill('Gîte des Crêtes');
     await c1.locator('[data-f="adresse"]').pressSequentially('rue des Crê');
