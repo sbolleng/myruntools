@@ -356,7 +356,7 @@ module.exports = {
     o = await ouvrir(nav, 'profil.html', 1200, db, {}, PARIS);
     // Mon profil : « Importer un export » au menu « Plus » de la section Strava ; le bilan sous les boutons.
     await o.p.waitForSelector('[data-strava-plus]');
-    const date = () => o.p.textContent('#st-strava-menu [data-import] small');
+    const date = () => o.p.textContent('#st-strava-menu [data-import] small:last-child');
     const avant = await date();
     await o.p.click('[data-strava-plus]'); await o.p.click('#connexions [data-import]');
     await o.p.setInputFiles('.st-import input[type=file]', { name: 'export.zip', mimeType: 'application/zip', buffer: ZIP });

@@ -1,12 +1,12 @@
 # Connexion Strava · spécification fonctionnelle
 
-Version 0.17 · 24 décembre 2026 · [Retour au sommaire](README.md) · La synchronisation reprend les séances des 30 derniers jours absentes du site (§ 4).
+Version 0.18 · 24 décembre 2026 · [Retour au sommaire](README.md) · La première connexion remonte à 12 mois (§ 4) ; l'import de l'export dit à quoi il sert (§ 2).
 
 ## 1. Rôle
 
 Le coureur relie une fois son compte Strava ; ses activités arrivent ensuite d'elles-mêmes dans le site, sans export à demander : **tous ses sports**, pas seulement la course à pied (§ 4 bis). Une activité reçue suit **les mêmes règles que l'import de l'export** ([Mes stats](module-stats-specification.md), § 6) : chaque activité devient une séance hors plan que le coureur **associe** d'un toucher à une séance prévue du même groupe (Mes stats, § 6.1), mêmes doublons (une activité a le même identifiant dans l'export et dans la connexion : l'une ne reprend jamais l'autre).
 
-L'import de l'export reste, pour l'historique ancien et pour qui ne se connecte pas.
+L'import de l'export reste facultatif : pour remonter à plus de 12 mois, et pour qui ne se connecte pas (ou ne le peut pas : l'application est limitée à 10 coureurs connectés, § 6).
 
 ## 2. Plan de page
 
@@ -34,7 +34,7 @@ Section **Strava**, la première de Mon profil (le plus visible : c'est le régl
 | 2 | Connecter | **Bouton officiel de Strava** « Connect with Strava » (§ 7) ; ouvre la page d'autorisation de Strava ; aussi quand la connexion a expiré |
 | 3 | État | Deux lignes : « Connecté », puis « Synchronisé le 20 oct. à 8 h 42 » (formats communs : « 9 h », « 18 h 42 ») ou « Jamais synchronisé » ; « Non connecté », puis l'invitation ; « Connexion expirée », puis « Reconnecte Strava pour recevoir tes séances. » en Alerte |
 | 4 | Synchroniser | Bouton secondaire, à gauche ; pendant l'appel (et au retour de la connexion), les trois traits de l'attente à sa droite ([design](design.md), § 1), bouton grisé |
-| 5 | Plus | Bouton Menu (design, § 11), à droite : les actions rares, « Importer un export » (la feuille d'import de [Mes stats](module-stats-specification.md), § 6 ; dessous, en Texte discret, « Dernier import le 28 nov. 2026 » ou « Jamais importé », relu après chaque import) et, si une connexion existe, « Déconnecter » (confirmation « Déconnecter Strava ? Les séances reçues de Strava perdent leur réalisé ; ce que tu as saisi reste. ») ; un choix, un toucher ailleurs ou Échap le referme |
+| 5 | Plus | Bouton Menu (design, § 11), à droite : les actions rares, « Importer un export » (la feuille d'import de [Mes stats](module-stats-specification.md), § 6 ; dessous, en Texte discret, son usage : « Seulement pour remonter à plus de 12 mois », ou « Pour récupérer tes séances sans connecter Strava » si Strava n'est pas connecté ; puis « Dernier import le 28 nov. 2026 » ou « Jamais importé », relu après chaque import) et, si une connexion existe, « Déconnecter » (confirmation « Déconnecter Strava ? Les séances reçues de Strava perdent leur réalisé ; ce que tu as saisi reste. ») ; un choix, un toucher ailleurs ou Échap le referme |
 | 6 | Bilan | Après une synchronisation ou un import : le même bilan que l'import (nouvelles, ignorées) ; « Rien de nouveau. » sinon |
 | 7 | Mention | « Powered by Strava » (image officielle, 20 px de haut), une fois connecté, dans la section |
 
@@ -55,7 +55,7 @@ Refus ou annulation sur Strava : « Connexion à Strava annulée. » ; permissio
 
 **Quand** : à l'ouverture d'une page du site, au plus une fois par heure, sans rien afficher (une panne reste silencieuse), en reprenant l'état de la connexion si la page l'a déjà lu (Mon profil, Mes stats, En un coup d'œil) ; et par « Synchroniser », qui affiche le bilan (6).
 
-**Fenêtre** : les activités commencées depuis la dernière synchronisation, moins deux jours (une activité envoyée en retard par la montre) ; la première fois, depuis la dernière séance de l'export importé (pas la date de l'import : l'archive s'arrête avant), sinon les 30 derniers jours. Au plus 200 activités par synchronisation, 1 000 la première fois.
+**Fenêtre** : les activités commencées depuis la dernière synchronisation, moins deux jours (une activité envoyée en retard par la montre) ; la première fois, depuis la dernière séance de l'export importé (pas la date de l'import : l'archive s'arrête avant), sinon les **12 derniers mois** (ce que Mes stats affiche d'abord). Au plus 200 activités par synchronisation, 1 000 la première fois.
 
 **Séances manquantes** : chaque synchronisation reprend aussi les activités des **30 derniers jours** absentes du site, d'où que vienne le manque (couru entre l'archive et la connexion, envoyé très tard, sport ajouté depuis au § 4 bis). Une activité déjà reçue ne revient jamais, même si le coureur a supprimé sa séance. Avant la fenêtre, seules les séances ajoutées comptent au bilan, ni les déjà importées, ni les ignorées. Un manque plus ancien se comble en important une archive récente (Mes stats, § 6) : elle n'ajoute que ce qui manque.
 
@@ -67,7 +67,7 @@ Refus ou annulation sur Strava : « Connexion à Strava annulée. » ; permissio
 
 **Correspondances** : le sport Strava de l'activité (`sport_type`) donne son type de séance (§ 4 bis). La course à pied garde sa pratique, pour Mes stats : course (`Run`, tapis si l'activité est marquée « sur tapis »), trail (`TrailRun`), tapis (`VirtualRun`) ; marche (`Walk`), randonnée (`Hike`) ; tous les autres sports ont la pratique « autre ». Un sport absent du tableau du § 4 bis (code inconnu) est ignoré.
 
-Valeurs reprises : identifiant, sport Strava (son code, tel quel), date et heure de départ (heure locale), nom, temps de déplacement, FC moyenne et maximale ; distance et D+ selon les mesures du type (§ 4 bis) ; pour la course à pied, la marche et la randonnée, la cadence moyenne (sous 120 : une seule jambe, doublée). **Meilleurs temps** (1 km, 5 km, 10 km, 15 km, 20 km, semi, 30 km, marathon) : lus dans le détail de chaque nouvelle course ou trail (un appel de plus par activité, 60 au plus par synchronisation, manquants compris). La description de l'activité (la liste d'exercices d'une application de musculation, par exemple) n'est pas lue.
+Valeurs reprises : identifiant, sport Strava (son code, tel quel), date et heure de départ (heure locale), nom, temps de déplacement, FC moyenne et maximale ; distance et D+ selon les mesures du type (§ 4 bis) ; pour la course à pied, la marche et la randonnée, la cadence moyenne (sous 120 : une seule jambe, doublée). **Meilleurs temps** (1 km, 5 km, 10 km, 15 km, 20 km, semi, 30 km, marathon) : lus dans le détail de chaque nouvelle course ou trail (un appel de plus par activité, les plus récentes d'abord, 60 au plus par synchronisation, manquants compris) : à la première connexion, les autres suivent aux synchronisations d'après. La description de l'activité (la liste d'exercices d'une application de musculation, par exemple) n'est pas lue.
 
 **Activité supprimée sur Strava** : chaque synchronisation relit les 30 derniers jours ; une activité de provenance `connexion` qui n'y figure plus est effacée (§ 5 bis). **Activité modifiée** sur Strava : rien ne change dans le site (le coureur corrige la séance à la main).
 
@@ -180,6 +180,7 @@ Réponse fictive de `strava-synchro` : six activités, une course de 10,2 km le 
 | Essai | Résultat attendu |
 |---|---|
 | Section Strava, non connecté | Première section de Mon profil, titre « Strava » ; « Non connecté » et le bouton officiel ; au menu « Plus », « Importer un export » seul ; pas de « Powered by Strava » |
+| Menu « Plus », sous « Importer un export » | Connecté : « Seulement pour remonter à plus de 12 mois » ; non connecté : « Pour récupérer tes séances sans connecter Strava » |
 | Menu « Plus » | Fermé ; ouvert d'un toucher, chevron tourné ; Échap et un toucher ailleurs le referment ; sous « Importer un export » : « Jamais importé », puis « Dernier import le 20 oct. 2026 » après un import |
 | Mes stats et Premiers pas, non connecté | « Connecter Strava › » mène à `profil.html#connexions` |
 | « Connecter » | Ouvre l'adresse d'autorisation de Strava avec la permission de lecture de toutes les activités et un jeton de contrôle |
@@ -200,7 +201,9 @@ Réponse fictive de `strava-synchro` : six activités, une course de 10,2 km le 
 | Fonction, quota de Strava atteint au neuvième détail | La synchronisation réussit ; 8 séances complétées, les autres attendent |
 | Mes stats ouverte pendant une synchronisation discrète qui complète un 10 km en 50:00 | Les temps estimés apparaissent sans recharger la page |
 | « Synchroniser », dernière synchronisation la veille ; chez Strava : une course du 15 octobre jamais reçue, une course du 10 octobre reçue dont la séance a été supprimée, un sport inconnu le 5 octobre, une randonnée du 17 octobre déjà reçue | La demande remonte à 30 jours ; « 2 activités : 1 nouvelle, 1 déjà importée » : la course du 15 octobre arrive, celle du 10 ne revient pas ; une deuxième fois : « Rien de nouveau. » |
-| Première synchronisation, archive importée le 5 septembre, dernière séance le 1er septembre | La demande part du 1er septembre, 1 000 activités au plus ; sans heure de départ dans l'export, du 5 septembre |
+| Première synchronisation, archive importée le 5 septembre, dernière séance le 1er septembre | La demande part du 1er septembre, 1 000 activités au plus ; sans heure de départ dans l'export, du 5 septembre ; sans export, du 20 octobre 2025 (12 mois) |
+| Fonction, première connexion, 70 courses sur un an | Les 70 rendues, le détail des 60 plus récentes, de la dernière à la plus ancienne |
+| « Déconnecter » après un an de séances (250) | Tout est effacé, par lots de 100 |
 | Réponse « accès retiré » | « Connexion expirée : reconnecte Strava. » |
 | Réponse en panne | « Synchronisation impossible pour l'instant. » ; rien n'est enregistré |
 | « Déconnecter » puis confirmer | État « Non connecté » ; la séance du 15 octobre reste faite, sans réalisé ; les séances hors plan reçues (sans retour saisi), randonnée et autres sports compris, sont supprimées ; « Les données reçues de Strava sont effacées. » |
@@ -228,3 +231,4 @@ Réponse fictive de `strava-synchro` : six activités, une course de 10,2 km le 
 5. **Tous les sports** (20 déc. 2026) : les sports de Strava arrivent sous leur nom et leur groupe Strava, « Entraînement aux poids » restant « Renforcement » ; aucun seuil de durée ; association dans le même groupe seulement ; hors des chiffres de Mes stats et de l'IA ; dépense calculée par le site ; liste d'exercices non gardée ; rattrapage une fois, et marches déjà importées converties (§ 4 bis).
 6. **Meilleurs temps manquants** (24 déc. 2026) : complétés par la synchronisation plutôt que par un nouvel import de l'export, sur 7 mois seulement (ce que lisent les temps estimés) ; effacés avec la connexion.
 7. **Séances manquantes** (24 déc. 2026) : reprises sur 30 jours à chaque synchronisation, sans lecture de plus chez Strava (la liste des 30 jours était déjà lue) ; rien à recoller.
+8. **Import de l'export gardé, facultatif** (24 déc. 2026) : la première connexion remonte à 12 mois, un nouveau coureur n'a donc plus besoin de l'archive ; elle reste le seul moyen sans connexion et pour un historique plus ancien.

@@ -5,7 +5,7 @@
 // enregistre. Rien n'est envoyé à l'IA. Les meilleurs temps sont lus dans le détail de chaque nouvelle course ou trail ; ceux qui
 // manquent aux courses et trails déjà dans le site sont complétés ici même (completer), 60 détails au plus en tout.
 //   POST { apres: 'AAAA-MM-JJTHH:MM:SSZ', rattrapage }   début de la fenêtre (le site la calcule : dernière synchronisation moins deux jours…) ;
-//     rattrapage : vrai pour le rattrapage des autres sports (§ 4, une fois) : 1 000 activités au plus au lieu de 200
+//     rattrapage : vrai à la première synchronisation (12 mois) et au rattrapage des autres sports (§ 4) : 1 000 activités au plus au lieu de 200
 //   Chaque activité porte son sport (code Strava, `sport`) ; pratique : course, trail, tapis, marche, randonnee, ou autre pour tous
 //   les autres sports (le site garde ceux de sa table, sports.js, et ignore un code inconnu).
 //     → 200 { etat: 'connecte', activites: [...], presentes: ['id', …], depuis, complet, completees, reste }
@@ -149,13 +149,16 @@ Deno.serve(async req => {
       const { data } = await sb.from('activites').select('strava_id').eq('utilisateur', user.id).in('strava_id', ids);
       (data || []).forEach(x => deja.add(String(x.strava_id)));
     }
-    let details = 0;
-    for (const a of activites) {
-      if ((a.pratique !== 'course' && a.pratique !== 'trail') || deja.has(a.strava_id) || details >= MAX_DETAILS) continue;
-      details++;
-      try { a.meilleurs = meilleurs(await lire(API + '/activities/' + a.strava_id, acces)); } catch (e) { if (e.statut === 401) throw e; /* sans meilleurs temps */ }
+    // Les plus récentes d'abord, 6 à la fois : à la première connexion (12 mois), les temps estimés ont tout de suite leurs derniers
+    // mois ; le reste est complété aux synchronisations suivantes (completer). Quota de Strava atteint : on s'arrête là.
+    const aLire = activites.filter(a => (a.pratique === 'course' || a.pratique === 'trail') && !deja.has(a.strava_id)).reverse().slice(0, MAX_DETAILS);
+    let arret = false;
+    for (let i = 0; i < aLire.length && !arret; i += LOT) {
+      await Promise.all(aLire.slice(i, i + LOT).map(async a => {
+        try { a.meilleurs = meilleurs(await lire(API + '/activities/' + a.strava_id, acces)); } catch (e) { if (e.statut === 401) throw e; if (e.statut === 429) arret = true; /* sans meilleurs temps */ }
+      }));
     }
-    const { completees, reste } = await completer(sb, acces, user.id, MAX_DETAILS - details);
+    const { completees, reste } = await completer(sb, acces, user.id, arret ? 0 : MAX_DETAILS - aLire.length);
     await sb.from('connexions_strava').update({ derniere_synchro: new Date(maintenant).toISOString() }).eq('utilisateur', user.id);
     return repondre(200, { etat: 'connecte', activites, presentes: trente.toutes.map(a => String(a.id)), depuis: new Date(depuis).toISOString(), complet: trente.complet, completees, reste });
   } catch (e) {

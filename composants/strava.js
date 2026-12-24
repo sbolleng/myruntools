@@ -5,7 +5,7 @@
 // les gardent. Une activité reçue suit les règles de l'import de l'export (import-strava.js : pratiques, doublons, séance hors
 // plan), marquée « connexion » pour pouvoir l'effacer (§ 5 bis). Ce qui part à l'IA passe par mrtPourIA (donnees.js).
 //   mrtStrava.ligneHtml({ importer, dernier })  bloc de la section Strava (Mon profil), après mrtStrava.lire() ; importer : « Importer un export »
-//                                    au menu Plus ; dernier : date du dernier import de l'export (null : jamais), sous ce choix
+//                                    au menu Plus ; dernier : date du dernier import de l'export (null : jamais), sous ce choix, après son usage
 //   mrtStrava.brancher(el, redessiner)   boutons de la ligne ; traite le retour de Strava (code dans l'adresse)
 //   mrtStrava.lire()                 état de la connexion (null : non connecté ; { etat, derniere_synchro })
 //   mrtStrava.synchroniser()         → { bilan } | { rien } | { expire } | { panne } | { non } ; completees, reste : meilleurs temps
@@ -19,7 +19,7 @@
   const AUTORISATION = 'https://www.strava.com/oauth/authorize';
   const JETON = 'mrt-strava-jeton'; // jeton de contrôle à usage unique (sessionStorage)
   const VU = 'mrt-strava-vu'; // dernier contrôle discret (localStorage), pour ne pas relire l'état à chaque page
-  const HEURE = 3600000, JOUR = 864e5;
+  const HEURE = 3600000, JOUR = 864e5, AN = 365 * JOUR; // la première connexion remonte à un an (Mes stats s'ouvre sur 12 mois)
   const ICI = (document.currentScript && document.currentScript.src) || '';
   const sb = () => window.mrtSupabase;
   const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -108,14 +108,14 @@
     if (!etat) return { non: true };
     if (etat.etat === 'expire') return { expire: true };
     try { await chargerImport(); } catch (e) { return { panne: true }; }
-    // Fenêtre : dernière synchronisation moins deux jours ; la première fois, depuis la dernière séance de l'export, sinon 30 jours.
+    // Fenêtre : dernière synchronisation moins deux jours ; la première fois, depuis la dernière séance de l'export, sinon 12 mois.
     // Rattrapage des autres sports (§ 4, une fois) : la fenêtre de la première fois, depuis l'export, sinon 30 jours avant la connexion.
     let fenetre = null;
     const rattrapage = !!etat.derniere_synchro && !etat.rattrapage, longue = rattrapage || !etat.derniere_synchro;
     if (!longue) fenetre = new Date(Date.parse(etat.derniere_synchro) - 2 * JOUR);
     else {
-      const d = await finExport() || await window.mrtImport.dernierImport(), base = rattrapage && etat.cree ? Date.parse(etat.cree) : Date.now();
-      fenetre = new Date(d ? Date.parse(d) : base - 30 * JOUR);
+      const d = await finExport() || await window.mrtImport.dernierImport();
+      fenetre = new Date(d ? Date.parse(d) : rattrapage && etat.cree ? Date.parse(etat.cree) - 30 * JOUR : Date.now() - (rattrapage ? 30 * JOUR : AN));
     }
     // Séances manquantes (§ 4) : la demande remonte toujours à 30 jours, que la fonction lit de toute façon (une heure de marge :
     // au-delà, elle ferait une lecture de plus chez Strava).
@@ -176,11 +176,17 @@
     const { data, error } = await sb().from('activites').select('id, meilleurs').eq('provenance', 'export');
     if (error) return false;
     const ids = (data || []).filter(a => a.meilleurs && a.meilleurs.strava).map(a => a.id);
+    return !(await parLots(ids, l => sb().from('activites').update({ meilleurs: null }).in('id', l))).error;
+  }
+  // Par lots de 100 : les identifiants passent dans l'adresse, dont la longueur est limitée (un an de séances n'y tient pas).
+  async function parLots(ids, requete) {
+    let data = [];
     for (let i = 0; i < ids.length; i += 100) {
-      const r = await sb().from('activites').update({ meilleurs: null }).in('id', ids.slice(i, i + 100));
-      if (r.error) return false;
+      const r = await requete(ids.slice(i, i + 100));
+      if (r.error) return r;
+      data = data.concat(r.data || []);
     }
-    return true;
+    return { data, error: null };
   }
   async function effacer(ids) {
     if (!ids && !(await oublierMeilleurs())) return false;
@@ -191,15 +197,15 @@
     const sids = acts.map(a => a.seance).filter(Boolean);
     let seances = [];
     if (sids.length) {
-      const r = await sb().from('seances').select('*').in('id', sids);
+      const r = await parLots(sids, l => sb().from('seances').select('*').in('id', l));
       if (r.error) return false;
       seances = r.data || [];
     }
     const vides = Object.fromEntries(REALISE.map(k => [k, null]));
     const aSupprimer = seances.filter(s => s.origine === 'import' && RETOUR.every(k => s[k] == null)).map(s => s.id);
     const aVider = seances.filter(s => !aSupprimer.includes(s.id) && s.realise_provenance === 'connexion');
-    let r = await sb().from('activites').delete().in('id', acts.map(a => a.id));
-    if (!r.error && aSupprimer.length) r = await sb().from('seances').delete().in('id', aSupprimer);
+    let r = await parLots(acts.map(a => a.id), l => sb().from('activites').delete().in('id', l));
+    if (!r.error && aSupprimer.length) r = await parLots(aSupprimer, l => sb().from('seances').delete().in('id', l));
     for (const s of aVider) {
       if (r.error) break;
       r = await sb().from('seances').update(Object.assign({ realise_provenance: 'saisie' }, vides, s.origine === 'import' ? { duree_s: null, distance_km: null, denivele_m: null } : {})).eq('id', s.id);
@@ -232,12 +238,13 @@
     '<img class="mrt-strava-clair" src="composants/images/strava/powered-by-noir.svg" alt="Powered by Strava" height="20"></p>' : '');
   // Le bloc de la section Strava : l'état (11) ; « Synchroniser » ou le bouton officiel (12) ; le menu « Plus » (13), actions rares :
   // « Importer un export » (o.importer : la page s'en charge, data-import ; o.dernier : la date du dernier import, null s'il n'y en a
-  // jamais eu, dessous en Texte discret) et « Déconnecter » ; le bilan ; « Powered by Strava » (14).
+  // jamais eu) et « Déconnecter » ; sous « Importer un export », en Texte discret : à quoi il sert, puis cette date ; le bilan ; « Powered by Strava » (14).
   function ligneHtml(o) {
     o = o || {};
     const connecte = etat && etat.etat === 'connecte', [titre, detail] = etatTexte();
     const dernier = o.dernier === undefined ? '' : '<small>' + (o.dernier ? 'Dernier import le ' + window.mrtFormat.date(String(o.dernier).slice(0, 10)) : 'Jamais importé') + '</small>';
-    const items = (o.importer ? '<button type="button" class="mrt-menu-l" role="menuitem" data-import><span>Importer un export' + dernier + '</span></button>' : '') +
+    const usage = '<small>' + (etat ? 'Seulement pour remonter à plus de 12 mois' : 'Pour récupérer tes séances sans connecter Strava') + '</small>';
+    const items = (o.importer ? '<button type="button" class="mrt-menu-l" role="menuitem" data-import><span>Importer un export' + usage + dernier + '</span></button>' : '') +
       (etat ? '<button type="button" class="mrt-menu-l" role="menuitem" data-strava-deconnecter>Déconnecter</button>' : '');
     return '<div class="st-strava" data-strava><p class="st-strava-etat" data-strava-etat>' + esc(titre) + '<small' + (etat && etat.etat === 'expire' ? ' class="is-alerte"' : '') + '>' + esc(detail) + '</small></p>' +
       '<div class="st-strava-actions">' + (connecte ? '<button type="button" class="mrt-btn" data-strava-synchro' + (enCours ? ' disabled' : '') + '>Synchroniser</button>' : boutonConnecter()) + (enCours ? window.mrtPatience('Synchronisation…') : '') +
