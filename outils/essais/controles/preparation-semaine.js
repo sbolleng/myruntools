@@ -97,4 +97,35 @@ module.exports = {
     await ctx.close();
     return pb;
   },
+
+  // Jours passés et semaine entamée (Préparation 3.59, § 6) : mercredi 18 novembre 2026 ; le graphique en briques (§ 5.1 bis, n° 3).
+  async preparationJours(nav, db0) {
+    const pb = [];
+    const { db } = jeuObjectif(db0);
+    const moi = db.profils[0].id, PARIS18 = { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-18T10:00:00+01:00') };
+    const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.propositions = [];
+    d.profil_entrainement = [{ utilisateur: moi, niveau: 'intermediaire', volume_tranche: '20-40', sortie_tranche: '1h30-2h', jours_course: [1, 2, 4, 6], nb_sorties: 4, jour_long: 6, allure_type: '10km', temps_10km_s: 2730 }];
+    const se = (id, date, libelle, km, dplus, o) => Object.assign({ id: '00000000-0000-0000-0009-0000000000' + id, utilisateur: moi, date, type: 'run', libelle, distance_km: km, denivele_m: dplus, duree_s: km * 420, origine: 'ia' }, o || {});
+    // Côtes faites hier (5 km, 130 m D+), sortie longue prévue dimanche (15 km), une Endurance pas faite lundi.
+    d.seances = [se('31', '2026-11-17', 'Côtes : 8 x 1 min', 5, 130, { faite: true, intensite: 'intense' }), se('32', '2026-11-22', 'Sortie longue', 15, 0, { intensite: 'facile' }), se('33', '2026-11-16', 'Endurance', 8, 0, { intensite: 'facile' })];
+    const { p, ctx, erreurs } = await ouvrir(nav, 'preparation.html', 390, d, {}, PARIS18);
+    await p.waitForSelector('.ps-graphe');
+    const r = await p.evaluate(() => {
+      const x = [...document.querySelectorAll('*')].find(e => e.__ctx).__ctx, IA = window.mrtSeancesIA;
+      const s = (date, libelle, km, intensite) => ({ date, type: 'run', libelle, duree_min: 50, distance_km: km, denivele_m: 0, intensite, description: 'a\nb\nc', km_travail: 0 });
+      const cx = IA.contexte(x, '2026-11-16'), s1 = cx.semaines[0], s2 = cx.semaines[1];
+      const err = IA.gardeFous({ recommandation: '', seances: [s('2026-11-16', 'Endurance', 6, 'facile'), s('2026-11-19', 'Endurance', 6, 'facile')] }, x, '2026-11-16');
+      const col = document.querySelector('.ps-g-col.is-courante');
+      const briques = e => (e ? [...e.querySelectorAll('.ps-g-b')].map(b => [...b.classList].filter(c => c !== 'ps-g-b').join(' ')) : null);
+      return { jours: [0, 1, 3].map(k => s1.jours[k]).map(j => [j.date, j.possible.length, j.passe || '']), entamee: [!!(s1.trajectoire || {}).semaine_entamee, 'volume_km' in (s1.trajectoire || {}), 'volume_km' in (s2.trajectoire || {})],
+        err: err.filter(e => /jour passé|km, il faut|au moins une séance/.test(e)), briques: briques(col), detail: (document.querySelector('.ps-detail-v') || {}).textContent };
+    });
+    pb.push(egal([['2026-11-16', 0, 'jour passé : aucune séance'], ['2026-11-17', 0, 'jour passé : aucune séance'], ['2026-11-19', 1, '']], r.jours, 'contexte de l\'IA : lundi et mardi passés, sans jour possible ; jeudi possible'));
+    pb.push(egal([true, false, true], r.entamee, 'contexte de l\'IA : la semaine entamée sans cible de volume, la suivante avec'));
+    pb.push(egal(['lun. 16 nov. 2026 : jour passé, aucune séance'], r.err, 'garde-fous : une séance un jour passé refusée ; semaine entamée : ni volume ni qualité exigés'));
+    pb.push(egal([['l-sl', 'l-neutre', 'l-cotes is-faite'], 'Volume : 29 km-effort, dont 6 faits'], [r.briques, r.detail], 'graphique : une brique par séance, sortie longue en bas, Endurance pas faite en contour, Côtes faites en plein (couleur du Calendrier) ; détail du volume'));
+    pb.push(egal([], erreurs, 'jours passés, erreurs JavaScript'));
+    await ctx.close();
+    return pb;
+  },
 };
