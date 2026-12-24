@@ -331,6 +331,13 @@
     // Une seule tentative par état (saison, profil) : un échec ne se rejoue pas en boucle.
     async function automatique(lundi) {
       if (ctx.lectureSeule || !IA() || ctx.profil === undefined || ctx.propositions === undefined || ctx.ia.encours || ctx.profilOuvert) return;
+      // Séances de l'IA tombées sur un jour de course, un lendemain ou un jour de repos (course changée après coup ; audit du plan, lot 3) :
+      // retirées, sans appel à l'IA ; la mise à jour qui suit refait ces semaines.
+      const fautives = IA().horsJour(ctx).map(s => s.id);
+      if (fautives.length) {
+        const { error } = await window.mrtSupabase.from('seances').delete().in('id', fautives);
+        if (error) console.warn(error); else await ctx.actualiser();
+      }
       if (manquants(ctx.profil).length) return;
       const cle = cleAuto();
       if (ctx.autoCle === cle) return;

@@ -28,6 +28,7 @@
   const ceMois = () => iso(new Date()).slice(0, 7);
 
   // Courses confirmées à venir du bloc, et repères de chaque jour.
+  // Courses d'un jour pour les règles de jour : les confirmées seulement (une option n'applique aucune règle, § 2).
   const coursesDuJour = (ctx, j) => ctx.courses.filter(c => c.statut === 'confirmee' && c.etat === 'a_venir' && c.date === j);
   const temps = s => (s == null ? null : (s >= 3600 ? Math.floor(s / 3600) + ' h ' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') : Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s'));
 
@@ -232,6 +233,105 @@
   }
   const recommandationDe = r => (!r ? '' : r.recommandation || (r.semaines || []).map(w => w.explication).filter(Boolean).join(' '));
 
+  // Mesures d'une séance de course (km, minutes) et plus longue des 30 jours avant une date (séances, proposition, courses), pour
+  // l'ajustement des sommes : mêmes calculs que dans les garde-fous (à changer ensemble).
+  const kmDe = x => (x.type === 'run' ? Number(P.reel(x).distance_km) || 0 : 0);
+  const mnDe = x => (x.type === 'run' ? Number(x.duree_min) || (Number(P.reel(x).duree_s) || 0) / 60 : 0);
+  function plusLongueAvant(ctx, t, autres, date, enMin) {
+    const pr = ctx.profil || {}, dans = x => String(x.date) < date && String(x.date) >= addDays(date, -30);
+    const courses = ctx.courses.filter(c => c.date && (c.etat === 'courue' || (c.etat === 'a_venir' && c.statut === 'confirmee')) && dans(c));
+    if (enMin) return Math.max(t.sl0Min || 0, ...autres.filter(dans).map(mnDe), ...courses.map(c => P.dureeEffort(c, pr)));
+    return Math.max(t.sl0 || 0, ...autres.filter(dans).map(kmDe), ...courses.map(c => Number(c.distance) || 0));
+  }
+  // Semaines comparées aux cibles (mêmes conditions que dans les garde-fous) : ni course (hors l'Objectif de la saison, semaine de l'affûtage final),
+  // ni jours repères, ni blessure.
+  function semaineComparee(ctx, ps, l) {
+    const t = trajectoireDe(ctx, ps, l), w = t && t.semaines.get(l);
+    if (!w || (ctx.profil || {}).blessure) return null;
+    const sx = (P.phaseDe(ps, l) || {}).saison;
+    if ([0, 1, 2, 3, 4, 5, 6].map(k => addDays(l, k)).some(j => coursesDuJour(ctx, j).some(c => !sx || c.id !== sx.course.id) || P.reperesDuJour(ps, j).length)) return null;
+    return { t, w };
+  }
+
+  // Le site ajuste les sommes lui-même (audit du plan, lot 7 ; § 6) : après la réponse de l'IA et avant les garde-fous, la sortie longue
+  // est ramenée à sa cible (distance, ou durée en trail ; D+ au minimum demandé) et la distance des séances faciles recalée, à leur allure,
+  // pour tomber sur le volume de la semaine. Rien ne change dans une semaine non comparée, entamée ou gardée. Ce qui ne peut pas être
+  // ajusté (temps disponible, durée minimale, séance sans distance) reste aux garde-fous. Rend la liste des ajustements faits.
+  function ajuster(reponse, ctx, lundi, opts) {
+    const garder = (opts && opts.garder) || null, pr = ctx.profil || {}, ps = P.planSaison(ctx), fin = addDays(lundi, 7 * BLOC - 1), faits = [];
+    const runs = seancesDe(reponse).filter(x => x.type === 'run' && /^\d{4}-\d\d-\d\d$/.test(String(x.date || '')) && x.date >= lundi && x.date <= fin);
+    const remplacees = new Set(ctx.seances.filter(x => x.origine === 'ia' && !x.faite && x.date >= lundi && x.date <= fin && lundiDe(x.date) !== garder).map(x => x.id));
+    const restent = ctx.seances.filter(x => !remplacees.has(x.id));
+    const D = P.dureesDe(pr), dS = Number(pr.duree_max_semaine_min) || Infinity, dL = Number(pr.duree_max_longue_min) || Infinity;
+    const un = v => Math.round(v * 10) / 10;
+    // Nouvelle distance, à la même allure (la durée suit) ; ou nouvelle durée, la distance suit.
+    const enKm = (x, k) => { const d = Number(x.distance_km); if (d > 0 && x.duree_min > 0) x.duree_min = Math.max(1, Math.round(x.duree_min * k / d)); x.distance_km = un(k); };
+    const enMin = (x, m) => { const d = Number(x.distance_km); if (d > 0 && x.duree_min > 0) x.distance_km = un(d * m / x.duree_min); x.duree_min = Math.max(1, Math.round(m)); };
+    // 0. Durées (§ 4.3), dans toutes les semaines du bloc sauf la semaine gardée : une séance plus courte que la durée minimale du niveau
+    // (sauf un Décrassage) est allongée, une plus longue que le temps disponible raccourcie ; la distance suit, à la même allure.
+    runs.filter(x => lundiDe(x.date) !== garder && Number.isInteger(x.duree_min) && x.duree_min > 0).forEach(x => {
+      const nom = P.lireLibelle(x.libelle).nom;
+      if (nom === 'Décrassage') return;
+      const mini = Math.min(dS, ['Seuil', 'Fractionné', 'Côtes'].includes(nom) ? D.qualite : D.min), maxi = nom === 'Sortie longue' ? dL : dS;
+      const n = x.duree_min < mini ? mini : x.duree_min > maxi + (nom === 'Sortie longue' ? 5 : 0) ? maxi : null;
+      if (n != null && n !== Infinity) { faits.push(longue(x.date) + ' : ' + nom + ' ' + x.duree_min + ' → ' + n + ' min'); enMin(x, n); }
+    });
+    [...new Set(runs.map(x => lundiDe(x.date)))].sort().forEach(l => {
+      const c = l !== garder && !entameeDe(l) && semaineComparee(ctx, ps, l);
+      if (!c) return;
+      const { t, w } = c, quand = 'semaine du ' + longue(l);
+      const propo = runs.filter(x => lundiDe(x.date) === l), sem = propo.concat(restent.filter(x => x.type === 'run' && lundiDe(x.date) === l));
+      const mesure = w.slMin ? mnDe : kmDe;
+      const sl = sem.reduce((m, x) => (!m || mesure(x) > mesure(m) || (mesure(x) === mesure(m) && (Number(x.denivele_m) || 0) > (Number(m.denivele_m) || 0)) ? x : m), null);
+      // 1. Sortie longue (une séance proposée seulement).
+      if (sl && propo.includes(sl) && P.lireLibelle(sl.libelle).nom === 'Sortie longue') {
+        const autres = restent.concat(runs).filter(x => x !== sl);
+        if (w.slMin) {
+          const d = mnDe(sl), M = plusLongueAvant(ctx, t, autres, sl.date, true), haut = Math.min(1.05 * w.slMin, dL + 5, M > 0 ? P.HAUSSE * M + 2 : Infinity);
+          if (d > 1.05 * w.slMin || d < 0.85 * w.slMin || d > haut) { const n = Math.floor(Math.min(w.slMin, haut)); faits.push(quand + ' : sortie longue ' + Math.round(d) + ' → ' + n + ' min'); enMin(sl, n); }
+        } else if (w.sortieLongue > 0 && Number(sl.distance_km) > 0) {
+          const d = kmDe(sl), M = plusLongueAvant(ctx, t, autres, sl.date, false), haut = Math.min(1.05 * w.sortieLongue, M > 0 ? P.HAUSSE * M + 0.25 : Infinity);
+          const plafond = mnDe(sl) >= t.plafondMin - 5;
+          if (d > haut || (d < 0.85 * w.sortieLongue && !plafond)) {
+            const avant = d;
+            enKm(sl, Math.floor(Math.min(w.sortieLongue, haut) * 10) / 10);
+            const cap = Math.min(t.plafondMin, dL + 5);
+            if (sl.duree_min > cap) enMin(sl, cap);
+            faits.push(quand + ' : sortie longue ' + kmTxt(avant) + ' → ' + kmTxt(kmDe(sl)) + ' km');
+          }
+        }
+        if (w.dplus > 0 && (Number(sl.denivele_m) || 0) < 0.8 * w.dplus) { faits.push(quand + ' : D+ de la sortie longue ' + (Number(sl.denivele_m) || 0) + ' → ' + Math.round(w.dplus) + ' m'); sl.denivele_m = Math.round(w.dplus); }
+      }
+      // 2. Volume de la semaine : les séances faciles proposées (hors sortie longue, décrassage et test) absorbent l'écart.
+      const ref = w.phase === 'affutage' ? (t.reference > 0 ? t.reference : 0) : 0;
+      const [bas, haut, cible] = ref ? [0.40 * ref, 0.59 * ref, 0.5 * ref] : w.volume > 0 ? [0.9 * w.volume, 1.1 * w.volume, w.volume] : [0, Infinity, 0];
+      const vol = sem.reduce((a, x) => a + kmDe(x), 0);
+      if (!cible || (vol >= bas && vol <= haut)) return;
+      const faciles = propo.filter(x => x !== sl && x.intensite === 'facile' && !estTest(x) && Number(x.distance_km) > 0 && Number(x.duree_min) > 0 && !['Sortie longue', 'Décrassage'].includes(P.lireLibelle(x.libelle).nom));
+      if (!faciles.length) return;
+      const plafondSl = x => (!sl || x === sl ? Infinity : w.slMin ? mnDe(sl) - 1 : kmDe(sl) - 0.5);
+      // Deux passes : l'écart se répartit au prorata des distances ; une séance bloquée (durée minimale, temps disponible, plus longue
+      // que la sortie longue) laisse le reste aux autres.
+      let libres = faciles.slice();
+      for (let k = 0; k < 3 && libres.length; k++) {
+        const ecart = cible - sem.reduce((a, x) => a + kmDe(x), 0), total = libres.reduce((a, x) => a + kmDe(x), 0);
+        if (Math.abs(ecart) < 0.05 || total <= 0) break;
+        const bloquees = [];
+        libres.forEach(x => {
+          const allure = x.duree_min / x.distance_km, mini = Math.min(dS, D.min);
+          let nk = kmDe(x) * (total + ecart) / total;
+          const kMin = mini / allure, kMax = Math.min(dS / allure, w.slMin ? plafondSl(x) / allure : plafondSl(x));
+          if (nk < kMin) { nk = kMin; bloquees.push(x); } else if (nk > kMax) { nk = kMax; bloquees.push(x); }
+          x.distance_km = un(Math.max(0.1, nk)); x.duree_min = Math.max(1, Math.round(x.distance_km * allure));
+        });
+        libres = libres.filter(x => !bloquees.includes(x));
+      }
+      const apres = sem.reduce((a, x) => a + kmDe(x), 0);
+      if (Math.abs(apres - vol) >= 0.05) faits.push(quand + ' : volume ' + kmTxt(vol) + ' → ' + kmTxt(apres) + ' km');
+    });
+    return faits;
+  }
+
   // Garde-fous (spécification, § 6) : rend la liste des règles non respectées, en phrases courtes (renvoyées à l'IA pour corriger).
   function gardeFous(reponse, ctx, lundi, opts) {
     const garder = (opts && opts.garder) || null, err = [], pr = ctx.profil || {}, ps = P.planSaison(ctx), fin = addDays(lundi, 7 * BLOC - 1);
@@ -378,12 +478,12 @@
     const cx = contexte(ctx, lundi, opts), m = motif || 'proposer';
     const r1 = await appel({ bloc: lundi, essai: 1, motif: m, contexte: cx });
     if (r1.erreur) return { message: r1.erreur };
-    normaliser(r1.data.reponse, lundi);
+    normaliser(r1.data.reponse, lundi); ajuster(r1.data.reponse, ctx, lundi, opts);
     const e1 = gardeFous(r1.data.reponse, ctx, lundi, opts);
     if (!e1.length) return { id: r1.data.id, reponse: r1.data.reponse };
     const r2 = await appel({ bloc: lundi, essai: 2, motif: m, contexte: cx, corrections: e1 });
     if (r2.erreur) { await statut(r1.data.id, 'echec'); await noter(r1.data.id, e1); return { message: r2.erreur }; }
-    normaliser(r2.data.reponse, lundi);
+    normaliser(r2.data.reponse, lundi); ajuster(r2.data.reponse, ctx, lundi, opts);
     const e2 = gardeFous(r2.data.reponse, ctx, lundi, opts);
     await noter(r1.data.id, e1);
     if (!e2.length) { await statut(r1.data.id, 'invalide'); return { id: r2.data.id, reponse: r2.data.reponse }; }
@@ -395,7 +495,7 @@
   // Une proposition restée en attente (page quittée en route, essai 1 en cours de correction…) repasse les garde-fous avant d'être écrite
   // (Préparation 3.60, § 6) : refusée, elle passe en « échec » avec ses corrections, et le bloc est reproposé.
   async function verifier(ctx, prop, lundi) {
-    normaliser(prop.reponse, lundi);
+    normaliser(prop.reponse, lundi); ajuster(prop.reponse, ctx, lundi);
     const e = gardeFous(prop.reponse, ctx, lundi);
     if (!e.length) return true;
     await statut(prop.id, 'echec'); await noter(prop.id, e);
@@ -444,6 +544,14 @@
     }
     const { error } = await statut(prop.id, 'acceptee');
     return error || null;
+  }
+  // Séances de l'IA à venir, pas faites, tombées sur un jour interdit après coup (une course ajoutée, déplacée ou confirmée ; audit du
+  // plan, lot 3) : jour de course, lendemain de course (sauf un Décrassage), jour de repos avant une course. Mon plan les retire.
+  function horsJour(ctx) {
+    const ps = P.planSaison(ctx), auj = iso(new Date());
+    return ctx.seances.filter(s => s.origine === 'ia' && !s.faite && s.date >= auj && (coursesDuJour(ctx, s.date).length
+      || (coursesDuJour(ctx, addDays(s.date, -1)).length && !(s.type === 'run' && P.lireLibelle(s.libelle).nom === 'Décrassage'))
+      || P.reperesDuJour(ps, s.date).some(r => r.type === 'repos')));
   }
   // Un calcul en cours ailleurs (autre onglet, autre appareil ; audit du plan, lot 4) : une proposition de moins de 90 secondes qui n'est
   // pas de cette page (un calcul en range une à chaque appel). Une seule page appelle l'IA à la fois ; les autres attendent.
@@ -525,5 +633,5 @@
   const STATUTS = { brute: 'En attente', acceptee: 'Acceptée', abandonnee: 'Abandonnée', echec: 'Impossible à vérifier' };
   const historique = ctx => (ctx.propositions || []).filter(x => x.statut !== 'invalide' && !(x.statut === 'echec' && x.essai === 2)).sort((a, b) => (a.cree < b.cree ? 1 : -1));
 
-  window.mrtSeancesIA = { verifier, apercu, autreCalcul, qualiteMax, semaineDuTest, estTest, TEST, semaineType, doses, plafondTravail, construction, normaliser, analyser, readapter, historique, MOTIFS, STATUTS, PLAFOND, seancesDe, recommandationDe, contexte, gardeFous, restantes, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
+  window.mrtSeancesIA = { verifier, ajuster, horsJour, apercu, autreCalcul, qualiteMax, semaineDuTest, estTest, TEST, semaineType, doses, plafondTravail, construction, normaliser, analyser, readapter, historique, MOTIFS, STATUTS, PLAFOND, seancesDe, recommandationDe, contexte, gardeFous, restantes, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
 })();
