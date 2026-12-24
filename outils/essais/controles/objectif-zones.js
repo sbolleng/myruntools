@@ -136,6 +136,27 @@ module.exports = {
       await o.ctx.close();
     }
 
+    // Course complète, tracé déjà rangé : chaque zone s'ouvre et « Annuler » répond, à venir comme courue ; « Proposer un objectif » va jusqu'au bout.
+    for (const [quoi, n, zones] of [['à venir', 3, ['epreuve', 'objectif', 'inscription', 'a-propos']], ['courue', 0, ['epreuve', 'resultat', 'montre', 'a-propos']]]) {
+      const { db, id } = jeuObjectif(db0); db.ecritures = []; db.persister = true;
+      db.profil_entrainement = [{ utilisateur: db.profils[0].id, niveau: 'intermediaire', allure_type: '10km', temps_10km_s: 2730 }];
+      const c = db.courses.find(x => x.id === (n ? id(n) : COURUE));
+      Object.assign(c, { gpx: c.utilisateur + '/' + c.id + '.gpx', ravitaillements_km: [2, 4], strategie: 'Partir doucement.', logistique: 'Navette.', description: 'Boucle.' }); db.fichiers = { ['traces/' + c.gpx]: GPX };
+      const o = await ouvrir(nav, 'course.html?id=' + c.id, 1200, db, {}, PARIS), { p } = o;
+      await p.waitForSelector('.pc-titre');
+      const rendues = [];
+      for (const z of zones) { await ouvrirZone(p, z); await p.click('.fc-zone [data-fc="annuler"]'); await pause(); rendues.push(await p.locator('.mc-panneau :is(.fc-zone, .is-saisie, [inert])').count()); }
+      pb.push(egal([0, 0, 0, 0], rendues, 'tracé déjà rangé, ' + quoi + ' : chaque zone s\'ouvre et se referme'));
+      if (n) {
+        await ouvrirZone(p, 'objectif'); await p.click('[data-fc="objectif-proposer"]'); await p.waitForSelector('.lg-feuille .po-temps');
+        const t = await texte(p, '.lg-feuille .po-temps');
+        await p.click('[data-po="ajouter"]'); await p.waitForSelector('.lg-feuille', { state: 'detached' }); await enregistrer(p);
+        pb.push(egal([true, 'Objectif | Sub ' + t, 1], [/^\d\d:\d\d:\d\d$/.test(t), (await casesCourse(p, '[data-zone="objectif"]'))[0].split(' | ').slice(0, 2).join(' | '), db.ecritures.filter(e => e.table === 'courses').length], 'tracé déjà rangé : « Proposer un objectif », ajouté puis enregistré'));
+      }
+      pb.push(egal([], o.erreurs, 'tracé déjà rangé, ' + quoi + ' : erreurs JavaScript'));
+      await o.ctx.close();
+    }
+
     // Course courue : quatre zones aussi ; le résultat rangé seul, la vitesse suit l'allure.
     {
       const db = Object.assign(JSON.parse(JSON.stringify(db0)), { ecritures: [], persister: true }), o = await ouvrir(nav, 'course.html?id=' + COURUE, 390, db, {}, PARIS), { p } = o;
