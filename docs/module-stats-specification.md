@@ -140,7 +140,7 @@ Tendance de l'allure-effort : droite des moindres carrés sur les mois de la pé
 
 ### 3.1 Meilleurs tronçons
 
-Distances : 1 km, 5 km, 10 km, 15 km, 20 km, semi-marathon, 30 km, marathon. Pour chacune et pour chaque séance importée de course ou de trail (pas le tapis, dont la distance n'est pas mesurée par le GPS), le temps le plus court sur un tronçon continu de cette distance. Ils sont calculés à l'import (§ 6) ou lus à la synchronisation ([Connexion Strava](module-strava-specification.md)) ; les traces elles-mêmes ne sont pas gardées. Ils servent aux temps estimés (§ 3.2) et sont listés dans la feuille du calcul (4), sur les 6 derniers mois.
+Distances : 1 km, 5 km, 10 km, 15 km, 20 km, semi-marathon, 30 km, marathon. Pour chacune et pour chaque séance importée de course ou de trail (pas le tapis, dont la distance n'est pas mesurée par le GPS), le temps le plus court sur un tronçon continu de cette distance. Ils sont calculés à l'import (§ 6) ou lus à la synchronisation, qui complète aussi ceux qui manquent aux 7 derniers mois ([Connexion Strava](module-strava-specification.md), § 4) ; les traces elles-mêmes ne sont pas gardées. Ils servent aux temps estimés (§ 3.2) et sont listés dans la feuille du calcul (4), sur les 6 derniers mois.
 
 ### 3.2 Temps estimés
 

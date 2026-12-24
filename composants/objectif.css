@@ -206,7 +206,7 @@
 .pc-st-tete .mrt-rub-titre { margin-bottom: 0; }
 .pc-st-tete .mrt-patience { margin-right: auto; } /* attente : juste à droite du titre, même quand les actions passent dessous */
 .st-act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-.pc-st-tete.is-vide .st-act { flex-basis: 100%; gap: 0.5rem 1rem; }
+.pc-st-tete.is-vide .st-act { flex-basis: 100%; }
 .pc-st-texte { padding-top: 0.3rem; }
 /* Stratégie structurée : titre de partie (sous-titre commun), titre de tronçon en gras, listes à puces serrées. */
 .pc-st-partie:not(:first-child), .pc-strategie .pc-st-partie { margin-top: 1rem; }

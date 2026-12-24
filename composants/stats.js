@@ -485,7 +485,7 @@
     });
     el.addEventListener('toggle', ev => { const l = ev.target.dataset && ev.target.dataset.ligne; if (l) ouvertes[ev.target.open ? 'add' : 'delete'](l); }, true);
     // Synchronisation discrète de Strava (strava.js) qui a ajouté des séances : la page est relue.
-    window.addEventListener('mrt-strava', async e => { if (e.detail && e.detail.bilan) donnees = await lireTout(ctx); strava = window.mrtStrava.etat(); dessiner(); });
+    window.addEventListener('mrt-strava', async e => { if (e.detail && (e.detail.bilan || e.detail.completees)) donnees = await lireTout(ctx); strava = window.mrtStrava.etat(); dessiner(); });
     dessiner();
     // Première visite d'un pilote avec des séances : une première analyse ; un compte non pilote est refusé sans frais (le bloc reste absent).
     if (!analyse && donnees.seances.some(s => s.type === 'run' && s.faite)) analyser('premiere');

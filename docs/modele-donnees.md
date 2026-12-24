@@ -228,7 +228,7 @@ Une ligne par activité importée de l'export Strava ; la trace elle-même n'est
 | `pratique` | `course`, `trail`, `tapis`, `marche`, `randonnee` | Oui |
 | `duree_s`, `distance_m`, `denivele_m` | Temps de déplacement, distance, D+ | Non |
 | `fc_moyenne`, `fc_max`, `cadence` | Fréquence cardiaque ; cadence en pas par minute (deux jambes) | Non |
-| `meilleurs` | Meilleurs temps de la trace, en secondes par distance (`{"1000": 300, "21097": 6965}`) | Non |
+| `meilleurs` | Meilleurs temps de la trace, en secondes par distance (`{"1000": 300, "21097": 6965}`) ; `"strava": 1` : complétés par la connexion Strava (seul : Strava n'en a pas) | Non |
 | `seance` | Séance rattachée ; vidé si la séance est supprimée | Non |
 | `provenance` | `export` (par défaut) ou `connexion` (reçue par la connexion Strava, effaçable : évolution 062) | Oui (d'office) |
 | `importe_le` | Date de l'import | Oui (d'office) |

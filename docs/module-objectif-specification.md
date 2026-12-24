@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.34 · 24 décembre 2026 · [Retour au sommaire](README.md) · Page d'une course : un crayon par zone, qui se modifie à sa place, un menu « ⋯ », des noms de champs plus clairs et une ligne d'aide (§ 3.4, n° 107 à 110 ; § 3.7 et 3.8).
+Version 1.35 · 24 décembre 2026 · [Retour au sommaire](README.md) · Page d'une course : un crayon par zone, qui se modifie à sa place, un menu « ⋯ », des noms de champs plus clairs et une ligne d'aide (§ 3.4, n° 107 à 110 ; § 3.7 et 3.8).
 
 ## 1. Rôle
 
@@ -182,7 +182,7 @@ Parcours déplié, sans tracé ni stratégie
 (82) [+ Ravitaillement]
      ─────────────────────────────────────────
 (16) Stratégie de course
-(53) [Proposer une stratégie]   (92) Écrire moi-même
+(53) [Proposer une stratégie]   (92) [Écrire moi-même]
 ```
 
 | N° | Élément | Contenu | Règle et style |
@@ -232,7 +232,7 @@ Parcours déplié, sans tracé ni stratégie
 | 89 | Ajouter un ravitaillement | « + Ravitaillement » | Sous les lignes : une ligne vide en dernier, le curseur sur son km ; absent à 50 lignes |
 | 90 | Retirer | Croix, « Retirer ce ravitaillement » | À droite de la ligne, sans question : rien n'est rangé avant « Enregistrer » |
 | 91 | Annuler · Enregistrer | « Annuler », « Enregistrer » | Sur la page seulement, sous la saisie (ravitaillements ou stratégie) : rangé aussitôt, sans redessiner la carte ni fermer l'autre saisie ; dans la fiche, tout part avec son « Enregistrer » (F25). Quitter la page avec une saisie modifiée (croix, Échap, retour, crayon, autre course) : « Tes modifications ne sont pas enregistrées. » |
-| 92 | Écrire ou modifier la stratégie | Sans stratégie, lien « Écrire moi-même » ; avec une stratégie, rond « Modifier la stratégie » | Le lien à droite de « Proposer une stratégie » (53) : un crayon veut dire « modifier », il n'y a rien à modifier ([design](design.md), § 1). Le rond à droite du titre de 16, après « Refaire avec l'IA » (74). Hors site partagé ; course courue : seulement si elle a une stratégie. Le texte s'écrit à sa place, dans un champ qui suit sa hauteur ; « ## » fait un titre, « - » une puce. Masqué tant qu'une proposition (54) est affichée ; rangée, la stratégie s'affiche et les heures de 81 la suivent |
+| 92 | Écrire ou modifier la stratégie | Sans stratégie, bouton « Écrire moi-même » ; avec une stratégie, rond « Modifier la stratégie » | Bouton secondaire, à droite de « Proposer une stratégie » (53), le même (dessous si la place manque) : un crayon veut dire « modifier », il n'y a rien à modifier ([design](design.md), § 1). Le rond à droite du titre de 16, après « Refaire avec l'IA » (74). Hors site partagé ; course courue : seulement si elle a une stratégie. Le texte s'écrit à sa place, dans un champ qui suit sa hauteur ; « ## » fait un titre, « - » une puce. Masqué tant qu'une proposition (54) est affichée ; rangée, la stratégie s'affiche et les heures de 81 la suivent |
 | 93 | Poser sur le profil | Souris : un clic au km voulu. Doigt : toucher ou glisser pour viser, puis « Ajouter » dans la bulle (49) | Quand la saisie (88) est ouverte, sur la page ou dans la fiche, avec un tracé qui a des altitudes ; sinon le profil se lit seulement. La ligne arrive à sa place, km rempli au dixième (une ligne vide sert d'abord), et s'allume un instant ; le curseur ne bouge pas ; la bulle dit « Ajouté au km 13,4 », ou « Déjà un ravitaillement au km 13,4 ». À côté de 89 : « ou directement sur le profil » |
 | 94 | Ravitaillements dans le GPX | Un point d'intérêt par ravitaillement : lieu (ou « Ravitaillement 2 »), altitude, « km 12 · Eau · Solide » | Dans le fichier de 27, pour une montre ou une application qui lit ces points ; ajoutés au téléchargement, le fichier rangé ne change pas ; le tracé n'est pas touché ; un point du même nom déjà là (moins de 100 m) n'est pas doublé ; un km au-delà du tracé n'y est pas |
 | 95 | Arrêt | « arrêt 5 min » (saisie : « Arrêt 5 min », F66) | Sous l'heure de passage (81), Texte discret ; sous 900 px, sa ligne. Les heures estimées (« ≈ ») en tiennent compte ; l'objectif et les passages de la stratégie ne changent pas ; des arrêts plus longs que le temps restant : pas d'estimation |
@@ -618,7 +618,7 @@ Après (53) : la proposition s'affiche sous la stratégie
 
 | N° | Élément | Contenu | Style |
 |---|---|---|---|
-| 53 | Proposer une stratégie | Sans stratégie, sous le titre (16), à gauche, suivi du lien « Écrire moi-même » (92) ; avec une stratégie, c'est le rond « Refaire avec l'IA » (74, § 3.11). Envoie le contexte à l'IA ; pendant l'attente, les trois traits ([design](design.md), § 1) à droite du titre (16), bouton grisé ; masqué tant que la proposition (54) est affichée | Bouton commun |
+| 53 | Proposer une stratégie | Sans stratégie, sous le titre (16), à gauche, suivi du bouton « Écrire moi-même » (92) ; avec une stratégie, c'est le rond « Refaire avec l'IA » (74, § 3.11). Envoie le contexte à l'IA ; pendant l'attente, les trois traits ([design](design.md), § 1) à droite du titre (16), bouton grisé ; masqué tant que la proposition (54) est affichée | Bouton commun |
 | 54 | Proposition | Deux parties titrées « Stratégie » (1 600 caractères au plus) et « Boire et manger » (900), en texte simple (paragraphes courts, tirets) ; rangée telle quelle, titres compris | Encadré en tirets fins (Bordure), coins de 8 px : le seul encadré de la page, le temps de choisir ; titres en libellé ; texte `--t-texte` |
 | 55 | OK | Range la proposition à la place de la stratégie (16), aussitôt, sans confirmation ; la proposition se ferme, 16 montre le nouveau texte, (53) revient | Bouton commun, à droite |
 
@@ -1054,7 +1054,7 @@ Résultats attendus, page d'une course :
   - tracé, trois ravitaillements, stratégie, logement à 164 €, dossard à 58 €, un article sur deux pris : « Tracé GPX · 3 ravitaillements · Stratégie », « 222 € · matériel : 1 sur 2 pris » ; le résumé disparaît à l'ouverture ; aucun cadre ;
   - rien de saisi : « Non renseigné » ; un ravitaillement ajouté puis Parcours refermé : « 1 ravitaillement » ;
   - lieu ou nom de logement long, à toutes les largeurs : ni point, ni repère, ni flèche seuls sur leur ligne ;
-  - Parcours vide : « + Ravitaillement », puis « Proposer une stratégie » et « Écrire moi-même » sous le titre, à gauche, sans crayon ;
+  - Parcours vide : « + Ravitaillement », puis « Proposer une stratégie » et « Écrire moi-même », deux boutons secondaires, sous le titre, à gauche, sans crayon ;
   - course courue : « Site officiel ↗ » en toutes lettres sous les informations, le total seul en Logistique.
 - Trail des Gorges avec un GPX (boucle fictive de 5,4 km, de 500 à 620 m) : Parcours replié à l'arrivée ; une fois déplié : la carte (tracé, départ, arrivée), le profil (620 m et 500 m à gauche, 0 km et 5,4 km dessous), « ↓ GPX » sous les distances du profil, puis la stratégie ; le bouton télécharge « Trail des Gorges.gpx ».
 - Lecture et saisie du parcours (78 à 101), course fictive de 20 km, tracé de 540 m D+ (300 m du km 2 au km 5, 240 m du km 12 au km 13,5), ravitaillements 5 et 12, départ 7 h 30, objectif 02:32:24 :
