@@ -1,4 +1,4 @@
--- Évolution 075 · 24 décembre 2026 · Préparation 3.65 (audit du plan, lot 3)
+-- Évolution 075 · 24 décembre 2026 · Préparation 3.66 (audit du plan, lot 3)
 -- Toute course à venir qui change refait le plan : un déclencheur pose preferences.plan_maj (dernier changement de la saison)
 -- quand une course confirmée, à venir et datée d'aujourd'hui ou plus tard, est ajoutée, retirée, ou change de date,
 -- de statut (une option confirmée), de rôle, de format, de distance ou de D+ ; quelle que soit la page (Ma saison, page d'une course, calendrier, import).
