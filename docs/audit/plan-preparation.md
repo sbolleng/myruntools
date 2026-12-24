@@ -1,6 +1,6 @@
 # Audit du plan (Mon plan, séances de l'IA)
 
-24 décembre 2026 · [Retour au sommaire](../README.md) · Rien n'est encore corrigé, sauf P01 (Préparation 3.60) ; lots au § 6. Le bilan de santé réel (§ 5) reste à lancer sur les deux comptes pilotes.
+24 décembre 2026 · [Retour au sommaire](../README.md) · Rien n'est encore corrigé, sauf P01 (Préparation 3.60) ; bilan réel des deux comptes pilotes au § 5 ; lots au § 6.
 
 Le plan est instable depuis le lancement : séances qui changent sans raison visible, séances le jour d'une course ou un jour passé, séances déplacées qui reviennent. L'audit cherche les **causes**, pas les symptômes : qui écrit les séances, quand, et avec quelles règles.
 
@@ -15,6 +15,8 @@ Le plan est instable depuis le lancement : séances qui changent sans raison vis
 | Plusieurs chemins d'écriture, pas tous vérifiés | Course recopiée en séance (corrigé) ; plan à moitié refait | P01, P05, P06 |
 | Des règles dites à l'IA mais jamais vérifiées | Sortie longue un autre jour, deux séances le même jour, jour allégé trop chargé | P07 |
 | Le banc d'essai teste une IA qui ne se trompe pas | Les défauts réels n'y apparaissent jamais | P08 |
+| L'IA calcule mal les sommes (volume, sortie longue) | Un appel sur trois refusé, essais refaits, blocs « pas encore à jour » | P12 |
+| Deux calculs en même temps, une activité Strava non rattachée | Essai 1 resté en attente ; séance prévue « pas faite » alors qu'elle est courue | P10, P11 |
 
 ## 2. Carte des écritures
 
@@ -83,6 +85,9 @@ Chaque règle : dite à l'IA (consigne de `proposer-seances` ou contexte), véri
 | P06 | gênant | **Écriture en deux temps** : les anciennes séances sont supprimées, puis les nouvelles écrites. Si la seconde étape échoue (réseau), les semaines restent vides. Deux appareils ouverts en même temps peuvent aussi écrire deux fois (doublons). | `accepter` : `delete` puis `insert`, sans transaction |
 | P07 | gênant | **Règles dites à l'IA mais pas vérifiées** : jour allégé, une séance par jour, jour de la sortie longue (§ 3). L'IA les respecte la plupart du temps, pas toujours. | `gardeFous` |
 | P08 | gênant | **Le banc d'essai ne simule qu'une IA sage** : une réponse correcte, ou une faute prévue par le contrôle. Les fautes réelles (course recopiée, date passée, page quittée en route, deux appareils) n'y sont pas, ni le fil de plusieurs semaines. | `outils/essais/controles/preparation-ia.js` |
+| P10 | gênant | **Activité Strava non rattachée à la séance prévue du même jour** (bilan réel : 29 novembre, 2 décembre). La séance de l'IA reste « pas faite », l'activité compte à part : le plan croit à une séance manquée, l'IA réadapte sur des données fausses, le graphique compte deux briques. | Rattachement laissé à une question (`association.js`) ; pas de rattachement d'office quand il n'y a qu'un candidat évident |
+| P11 | bloquant | **Deux calculs en même temps** : un essai 1 reste « en attente » à côté de l'essai 2 accepté du même bloc (bilan réel : 1 fois sur le compte pilote trail, 3 fois sur le compte test Rome). Avant 3.60, la visite suivante l'écrivait (P01). | Rien n'empêche deux calculs du même bloc (deux pages, une visite pendant un calcul) ; `statut(r1, 'invalide')` n'est pas garanti |
+| P12 | gênant | **L'IA calcule mal les sommes** : sur 66 appels en 5 jours (compte pilote trail), 24 échecs ; les règles cassées sont d'abord le volume de la semaine à ± 10 % (18 fois) et la distance de la sortie longue (12), loin devant l'affûtage (3), le D+ de la sortie longue (2) et l'année des dates (2). Chaque refus coûte un appel et peut laisser un bloc à l'ancien plan (P05). | Le site demande à l'IA de tomber juste sur des totaux qu'il sait calculer lui-même |
 | P09 | détail | Une course « en option » compte dans les phases du plan, mais l'IA ne la voit pas et peut placer une séance ce jour-là. | `coursesDuJour` (Confirmées seulement) |
 
 ## 5. Bilan de santé réel
@@ -92,7 +97,18 @@ Chaque règle : dite à l'IA (consigne de `proposer-seances` ou contexte), véri
 1. **Anomalies** : A séance de l'IA un jour de course ; B lendemain de course autre qu'un Décrassage ; C deux séances le même jour ; D séances dures de suite ; E séance déplacée qui sera remplacée ; F séance passée pas faite ; G semaine de la préparation sans séance.
 2. **Semaines et propositions** : volume prévu (km-effort), sortie longue, séances dures de chaque semaine à venir ; propositions des 60 derniers jours, avec leurs corrections (les règles que l'IA casse le plus souvent).
 
-Résultats à reporter ici, pour les deux comptes pilotes, avant de fixer l'ordre des lots.
+3. **Règles cassées et appels par jour** : les corrections regroupées par règle (dates et nombres remplacés par N), le nombre d'appels, d'échecs et de propositions en attente par jour.
+
+**Résultats du 24 décembre 2026** :
+
+| | Compte pilote trail | Compte test Rome |
+| --- | --- | --- |
+| Anomalies (requête 1) | Aucune séance un jour de course (les deux recopiées venaient d'être supprimées), aucun lendemain fautif, aucune séance dure de suite, aucune semaine vide ; activité Strava non rattachée les 29 novembre et 2 décembre (P10) ; 4 séances passées pas faites | Rien de lié au plan ; 2 séances passées pas faites (1er et 15 décembre) |
+| Plan réécrit | 5 jours en un mois (28 et 29 novembre, 20, 21 et 23 décembre), plusieurs blocs chaque fois : 66 appels (P02) | 5 jours (24, 25 et 27 novembre, 9 et 21 décembre) : 17 appels |
+| Échecs | 24 sur 66 ; volume (18), sortie longue (12), affûtage (3), D+ (2), année des dates (2) (P12) | 4 sur 17 |
+| En attente | 1 essai 1 en attente à côté de l'essai 2 accepté (23 décembre, bloc du 21) (P11) | 3 (27 novembre, 9 décembre) (P11) |
+
+Ce que le bilan ne voit pas : les séances déplacées ou annotées déjà effacées (P03), puisqu'il ne lit que l'état final.
 
 ## 6. Lots proposés
 
@@ -101,8 +117,10 @@ Résultats à reporter ici, pour les deux comptes pilotes, avant de fixer l'ordr
 | 1 | **Mise à jour seulement quand elle change quelque chose** : seuls les champs de Mon profil qui changent les séances (jours, nombre de séances, niveau, engagement, temps disponible, repère d'allure, blessure en cours) posent `maj` ; les autres, non. Une mise à jour ne refait que les semaines à partir de la suivante, la semaine en cours reste. | P02 | Moyen |
 | 2 | **Les choix du coureur restent** : une séance de l'IA déplacée, modifiée ou annotée n'est plus remplacée ; l'IA la reçoit comme fixe et bâtit autour. | P03 | Moyen |
 | 3 | **Toute course qui change refait le plan** : confirmer, déplacer, ajouter, supprimer une course, où que ce soit, pose `plan_maj` ; à l'arrivée sur Mon plan, les séances déjà écrites repassent les garde-fous de jour (course, lendemain, repos), et une séance fautive est retirée. Courses en option vues par l'IA. | P04, P09 | Moyen |
-| 4 | **Écriture sûre** : écrire les nouvelles séances, puis retirer les anciennes (pas l'inverse) ; un verrou simple contre deux écritures en même temps ; une mise à jour dont un bloc échoue garde l'ancien plan entier plutôt qu'un mélange, et le dit. | P05, P06 | Moyen |
+| 4 | **Écriture sûre** : écrire les nouvelles séances, puis retirer les anciennes (pas l'inverse) ; un verrou contre deux calculs du même bloc en même temps (P11), et l'essai 1 toujours classé quand l'essai 2 passe ; une mise à jour dont un bloc échoue garde l'ancien plan entier plutôt qu'un mélange, et le dit. | P05, P06 | Moyen |
 | 5 | **Règles vérifiées** : jour allégé, une séance de course par jour, jour de la sortie longue (avec une tolérance d'un jour). | P07 | Petit |
 | 6 | **Banc « IA fautive »** : une IA simulée qui fait les fautes réelles (course recopiée, date passée, deux séances le même jour, réponse coupée), la page quittée en route, deux visites qui se chevauchent ; un scénario de 6 semaines, jour après jour (séances faites, déplacées, profil modifié, course confirmée), qui vérifie à chaque étape les invariants du bilan de santé (§ 5). | P08 | Gros |
+| 7 | **Le site ajuste les sommes lui-même** : après la réponse de l'IA, la distance des endurances est ajustée (avec leur durée) pour tomber sur le volume de la semaine, et la sortie longue ramenée dans sa fourchette ; les garde-fous ne vérifient plus que ce que le site ne peut pas corriger. Moins d'échecs, moins d'appels, plus de blocs laissés à l'ancien plan. | P12, P05 | Moyen |
+| 8 | **Rattachement Strava d'office** : une activité de course à pied le jour d'une seule séance de course prévue non faite y est rattachée d'office (comme une association), avec une annulation possible ; sinon la question reste. | P10 | Petit à moyen |
 
-Ordre conseillé : le bilan de santé d'abord (il peut révéler d'autres causes), puis 6 (le banc attrape ensuite tout retour en arrière), puis 3, 1, 2, 4, 5. Chaque lot : spécification, construction, contrôles, mise en ligne, comme d'habitude.
+Ordre conseillé après le bilan réel : **6** (le banc, pour ne plus régresser), puis **1** et **4** (les réécritures et les calculs en même temps : la plus grosse part de l'instabilité mesurée), **7** (un appel sur trois refusé), **3**, **2**, **8**, **5**. Chaque lot : spécification, construction, contrôles, mise en ligne, comme d'habitude.

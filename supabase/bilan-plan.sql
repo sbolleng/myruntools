@@ -1,6 +1,6 @@
 -- Bilan de santé du plan d'un compte (audit du plan, docs/audit/plan-preparation.md) : lecture seule, rien n'est modifié.
 -- Remplacer ADRESSE par l'adresse du compte (jamais écrite dans le dépôt), coller dans l'éditeur SQL de Supabase,
--- lancer les deux requêtes l'une après l'autre (l'éditeur ne montre que le résultat de la dernière).
+-- lancer les trois requêtes l'une après l'autre (l'éditeur ne montre que le résultat de la dernière).
 
 -- 1. Anomalies des séances : une ligne par anomalie (type, date, détail), dans l'ordre des dates.
 with u as (select id from auth.users where email = 'ADRESSE'),
@@ -18,7 +18,7 @@ select * from (
   union all
   -- C. Deux séances de course à pied le même jour.
   select 'C deux séances le même jour', date, string_agg(libelle || ' (' || origine || ')', ' + ')
-    from s where type = 'run' group by date having count(*) > 1
+    from s where type = 'run' group by date having count(*) > 1 and count(*) filter (where origine <> 'import') > 0  -- deux activités Strava le même jour : rien à voir avec le plan
   union all
   -- D. Deux séances modérées ou intenses deux jours de suite.
   select 'D dures de suite', d2.date, d1.lib || ' puis ' || d2.lib from dures d1 join dures d2 on d2.date = d1.date + 1
@@ -51,3 +51,14 @@ select 'proposition', p.cree::date, p.motif || ' · bloc du ' || p.bloc || ' · 
   from propositions p join u on p.utilisateur = u.id
   where p.cree >= now() - interval '60 days'
 order by 1 desc, 2;
+
+-- 3. Les règles que l'IA casse le plus souvent (60 derniers jours : dates et nombres remplacés par N), puis les appels par jour.
+with u as (select id from auth.users where email = 'ADRESSE')
+select 'regle' quoi, count(*) n, regexp_replace(regexp_replace(c, '^.*?\d{4}( \(affûtage\))? : ', ''), '\d+([,.]\d+)?', 'N', 'g') detail
+  from propositions p join u on p.utilisateur = u.id, unnest(p.corrections) c
+  where p.cree >= now() - interval '60 days' group by 3
+union all
+select 'jour ' || p.cree::date, count(*), count(*) filter (where p.statut = 'echec') || ' échecs · ' || count(*) filter (where p.statut = 'brute') || ' en attente · ' ||
+       count(*) filter (where p.statut = 'acceptee') || ' acceptées · ' || string_agg(distinct p.motif, ', ')
+  from propositions p join u on p.utilisateur = u.id where p.cree >= now() - interval '60 days' group by p.cree::date
+order by 1, 2 desc;
