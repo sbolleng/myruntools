@@ -24,7 +24,7 @@
 .ob-cpt-case { display: inline-flex; align-items: baseline; gap: 0.15rem; padding: 0 0.4rem; line-height: 1.5; text-transform: none; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; }
 .ob-cpt-case b { font-weight: 400; color: var(--accent); font-variant-numeric: tabular-nums; }
 .ob-cpt.is-fini { color: var(--muted); }
-.pc-fiche .ob-cpt.is-fini { font: inherit; letter-spacing: normal; text-transform: none; color: var(--text); } /* « Donné à 8 h 30 » : une valeur, comme la date au-dessus */
+
 
 /* Dossard : un point, puis l'état ; point plein en Accent (inscrit), anneau en Accent (ouvre bientôt), Alerte (inscription ouverte). */
 .ob-ins { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 0.45rem; color: var(--muted); text-decoration: none; }
@@ -117,86 +117,64 @@
 .ob-cand { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nom date" "info info" "lignes lignes"; gap: 0.3rem 1.2rem; align-items: center; padding-top: 0.6rem; margin-top: 0.3rem; border-top: 1px solid var(--border); }
 .ob-cand .ob-nom a::after { border-radius: 0; }
 
-/* ----- Page d'une course : sans en-tête ; la carte en grand, puis les textes repliables ----- */
-/* Même largeur que les autres pages (main) : pas de limite propre. */
-.pc-sur { display: flex; flex-wrap: wrap; gap: 0 0.5rem; }
-.pc-titre { margin: 0.2rem 0 0.25rem; font-size: var(--t-titre); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; color: var(--accent); }
-.pc-info, .pc-groupe { color: var(--muted); }
-.pc-groupe { margin-top: 0.3rem; font-size: var(--t-second); }
-/* Page d'une course : aucun cadre, des filets d'un bord à l'autre du texte (design, § 1, Cadres) ; seules les cartes (logement, transport) gardent le leur. */
-.pc-fiche { gap: 0.75rem; margin: 1rem 0 0; padding: 1rem 0 0; font-size: var(--t-texte); color: var(--muted); border-top: 1px solid var(--border); }
-:is(.pc-fiche, .pc-zl) .ob-ligne { grid-template-columns: 6.6rem minmax(0, 1fr); }
-.pc-fiche .ob-cpt { font-size: var(--t-libelle); }
-/* Zones de la page (n° 107) : un filet entre deux, le crayon toujours à droite, à la hauteur du titre ou de la valeur, sans grandir sa ligne. */
-.pc-zone + .pc-zone { margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid var(--border); }
-.pc-zone + :is(.pc-textes, .pc-nav) { margin-top: 0.85rem; }
-.pc-zl { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0.8rem; font-size: var(--t-texte); color: var(--muted); }
-.pc-crayon { flex: none; margin: -0.3rem 0; }
-.pc-haut .pc-crayon { margin: 0; }
-.pc-obj { font-family: 'Space Mono', monospace; font-size: var(--t-titre); font-weight: 700; line-height: 1.1; color: var(--accent); }
-.pc-sous { display: flex; flex-wrap: wrap; gap: 0.1rem 0.9rem; margin-top: 0.25rem; font-size: var(--t-second); }
-.pc-sous .mrt-lien { font-size: inherit; }
+/* ----- Page d'une course (§ 3.4) : la tête, trois onglets, une grille de cases ; aucun cadre, un seul filet, celui des onglets ----- */
+/* Même largeur que les autres pages (main) : pas de limite propre. Libellés de cette page en casse normale (pc-lib), pas en capitales. */
+.pc-titre { margin: 0 0 0.35rem; font-size: var(--t-titre); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; color: var(--accent); }
+.pc-date { font-size: var(--t-nom); color: var(--text); }
+.pc-info { margin-top: 0.1rem; color: var(--muted); }
+.pc-groupe { margin-top: 0.6rem; font-size: var(--t-second); color: var(--muted); }
+.pc-direct { margin-top: 0.6rem; }
+/* Compte à rebours (n° 13) : sur une ligne, sans cases ; les chiffres en grand, en Accent, les unités discrètes. */
+.pc-cpt { margin-top: 0.6rem; }
+.pc-cpt .ob-cpt { gap: 0.7rem; font-family: inherit; font-size: var(--t-second); letter-spacing: normal; text-transform: none; }
+.pc-cpt .ob-cpt-case { gap: 0.2rem; padding: 0; line-height: 1.2; border: 0; }
+.pc-cpt .ob-cpt-case b { font-family: 'Space Mono', monospace; font-size: var(--t-titre); font-weight: 700; letter-spacing: -0.03em; }
+.pc-cpt .ob-cpt.is-fini { font-size: var(--t-nom); color: var(--accent); }
+/* Zones (n° 107) : le crayon à droite, seulement après « Modifier » (n° 113). */
+.pc-zone { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.8rem; }
+.pc-zone-c { flex: 1; min-width: 0; }
+.pc-crayon { flex: none; }
+.pc:not(.is-ajuste) .pc-crayon { display: none; }
+/* Onglets (n° 111) : le volet ouvert en Accent, souligné, comme la page ouverte dans le menu du site. */
+.pc-onglets { display: flex; gap: 1.6rem; margin-top: 1rem; border-bottom: 1px solid var(--border); }
+.pc-onglet { min-height: 2.75rem; margin-bottom: -1px; padding: 0; font: inherit; font-weight: 600; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; }
+.pc-onglet[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.pc-onglet:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pc-volet { padding-top: 1.4rem; }
+.pc-volet[hidden] { display: none; }
+.pc-volet:where(:not(#course)) p + p, .pc-texte p + p { margin-top: 0.4rem; }
+/* Cases (n° 112) : libellé discret, valeur, détail dessous ; quatre par ligne, deux sur téléphone. */
+.pc-grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem 1.25rem; }
+.pc-case { min-width: 0; }
+.pc-case.is-double { grid-column: span 2; }
+.pc-case.is-large, .pc-case.is-saisie { grid-column: 1 / -1; }
+.pc-lib { display: block; font-size: var(--t-second); color: var(--muted); }
+.pc-val { font-size: var(--t-nom); line-height: 1.4; color: var(--text); overflow-wrap: break-word; }
+.pc-val .ob-ins { align-items: baseline; }
+.pc-val span.ob-ins { text-decoration: none; } /* un état, pas un lien : « S'inscrire », dessous, en est un */
+.pc-det { margin-top: 0.1rem; font-size: var(--t-second); color: var(--muted); }
+.pc-det .mrt-lien { font-size: inherit; }
+.pc-obj { display: block; font-size: var(--t-titre); font-weight: 700; line-height: 1.25; color: var(--accent); }
+.pc-role.is-obj { color: var(--accent); }
+.pc-texte { font-size: var(--t-texte); line-height: 1.5; text-wrap: pretty; }
+.pc-sur-n { font-size: var(--t-texte); color: var(--muted); }
+.pc-vide { color: var(--muted); }
+.pc-modifier { margin-top: 1.6rem; }
+[data-zone="montre"] .pc-val { font-size: var(--t-texte); color: var(--muted); } /* plus discrète que le résultat */
+@media (max-width: 600px) { .pc-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Pendant la saisie d'une zone, le reste pâlit et ne répond plus (inert) ; ni crayon ni menu. */
-.pc.is-saisie > :not(.is-saisie, .pc-barre) { opacity: 0.4; }
+.pc.is-saisie [inert] { opacity: 0.4; }
 .pc.is-saisie :is(.pc-crayon, .pc-plus) { visibility: hidden; }
+.pc-zone.is-saisie { display: block; }
 /* Menu « ⋯ » de la barre du haut (n° 108). */
 .pc-plus { position: relative; }
 .pc-plus .mrt-menu { right: 0; top: 100%; white-space: nowrap; }
 .pc-plus .mrt-menu-l svg { flex: none; width: 1rem; height: 1rem; color: var(--muted); }
 .pc-plus [data-ob="supprimer"], .pc-plus [data-ob="supprimer"] svg { color: var(--red); } /* « Supprimer » : en Alerte, comme le bouton Danger */
-/* Chiffres de la course (n° 9) : en tête de la fiche, en grand (Space Mono 700, taille Titre), le libellé dessous, séparés d'un filet vertical ;
-   un filet les sépare du jour J. */
-.pc-chiffres { display: flex; flex-wrap: wrap; row-gap: 0.85rem; margin-bottom: 0.2rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
-.pc-ch { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; padding: 0.1rem 1.6rem; border-left: 1px solid var(--border); }
-.pc-ch:first-child { padding-left: 0; border-left: 0; }
-.pc-ch-v { font-family: 'Space Mono', monospace; font-size: var(--t-titre); font-weight: 700; line-height: 1.1; color: var(--text); white-space: nowrap; }
-.pc-ch-u { font-size: var(--t-texte); font-weight: 400; color: var(--muted); }
-@media (max-width: 600px) {
-  .pc-ch { flex: 1 1 0; padding: 0 0.7rem; }
-  /* Météo : toute la largeur de la fiche, sous son libellé. */
-  .pc-fiche .ob-ligne.is-meteo { grid-template-columns: minmax(0, 1fr); row-gap: 0.3rem; }
-}
-/* Ronds de la fiche (agenda, prévisions) : à droite, sans grandir leur ligne. */
-.pc-fiche .ob-ligne .mrt-rond { margin: -0.3rem 0; }
-/* Course courue : Résultat, puis Montre (repliée), deux zones comme celles d'une course à venir. */
-.pc-section { font-size: var(--t-texte); color: var(--muted); }
-.pc-intertitre { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.45rem; padding-bottom: 0.3rem;
-  font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); }
-/* Le titre, puis à droite la page des résultats et le crayon. */
-.pc-section > .pc-intertitre { align-items: center; justify-content: flex-start; gap: 0.8rem; padding-bottom: 0; border-bottom: 0; }
-.pc-intertitre > span:first-child { margin-right: auto; }
-.pc-intertitre .pc-crayon { margin: -0.6rem 0; }
-/* « Page des résultats » : un lien (pas un bouton : il mène hors du site), casse normale, à droite de l'intertitre. */
-.pc-lien-res { display: inline-flex; align-items: center; gap: 0.25rem; font-family: 'Space Grotesk', sans-serif; font-size: var(--t-second); letter-spacing: 0; text-transform: none; }
-/* Résultat et Montre : libellé à gauche, valeur à droite ; temps et place en grand. */
-.pc-res-ligne { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); align-items: baseline; padding: 0.1rem 0; }
-.pc-grand { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
-.ob-cible-1 { color: var(--accent); }
-.pc-sur-n { font-size: var(--t-texte); font-weight: 400; color: var(--muted); }
-.pc-cat { margin-left: 0.4rem; color: var(--muted); }
-.pc-precisions { display: block; margin-top: 0.1rem; font-size: var(--t-petit); color: var(--muted); }
-/* Montre : valeurs en Texte discret, Résultat reste en avant. */
-#montre .ob-val { color: var(--muted); }
-/* Lieu (vers OpenStreetMap) et liens écrits en toutes lettres (Site officiel, S'inscrire, En direct). */
-.pc-lieu { color: inherit; text-decoration: none; }
-.pc-lieu > span { text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 0.2em; }
-.pc-insec { white-space: nowrap; }
-.pc-lieu-suite { white-space: normal; }
-.pc-repere { width: 0.8em; height: 0.8em; margin-right: 0.25em; vertical-align: -0.08em; }
-.pc-liens-haut { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin-top: 0.5rem; }
+/* Lieu (vers OpenStreetMap) et liens écrits en toutes lettres (Site officiel, S'inscrire, Résultats en direct). */
+.pc-lieu { color: inherit; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 0.2em; }
 .pc-ext { display: inline-flex; align-items: center; gap: 0.25rem; } /* lien d'action commun (mrt-lien), flèche à droite */
 .pc-ext.is-ouvert { color: var(--red); } /* inscription ouverte : en Alerte, comme sur la carte */
-.pc-fiche .pc-ext { font-size: inherit; }
-/* Zone repliable (À propos, Montre) : le titre, puis à droite, sur la même ligne, le site officiel et le crayon ; le texte déplié prend toute la largeur. */
-.pc-fiche-bas { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; column-gap: 0.8rem; }
-.pc-fiche-bas > .pc-cellule { grid-column: 1 / -1; grid-row: 1; }
-.pc-fiche-bas > :is(.pc-officiel, .pc-crayon) { grid-row: 1; position: relative; z-index: 1; }
-.pc-fiche-bas > .pc-officiel { grid-column: 2; font-size: inherit; }
-.pc-fiche-bas > .pc-crayon { grid-column: 3; }
-.pc-fiche-bas > .pc-cellule > summary { padding: 0 2.8rem 0 0; }
-.pc-fiche-bas:has(> .pc-officiel) > .pc-cellule > summary { padding-right: 10.4rem; }
-.pc-fiche-bas > .pc-cellule[open] > summary { padding-bottom: 0.5rem; }
-.pc-fiche-bas > .pc-cellule .pc-corps { padding-bottom: 0; color: var(--text); }
 /* Sous-titres dans une rubrique (Boire et manger, En course) : en libellé, comme DOSSARD ou OBJECTIF ; la rubrique elle-même : mrt-rub-titre. */
 .pc-sous-titre { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .pc-sous-titre { margin-bottom: 0.3rem; }
@@ -213,22 +191,10 @@
 .pc-st-titre { margin: 0.8rem 0 0.2rem; font-weight: 600; color: var(--text); }
 .pc-st-liste { margin: 0 0 0.3rem; padding-left: 1.1rem; list-style: disc; }
 .pc-st-liste li { margin: 0.15rem 0; }
-/* Textes : une liste séparée par des filets ; un toucher sur le titre les ouvre ou les ferme. Résumé (n° 102) sous le titre replié, aligné sur lui. */
-.pc-textes { border: solid var(--border); border-width: 1px 0; }
-.pc-resume { flex-basis: 100%; margin-top: -0.35rem; padding-left: 1.3rem; font-size: var(--t-second); font-weight: 400; color: var(--muted); }
-.pc-cellule[open] > summary .pc-resume { display: none; }
-.pc-cellule + .pc-cellule { border-top: 1px solid var(--border); }
-.pc-cellule > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.85rem 0; font-size: var(--t-texte); font-weight: 600; color: var(--text); list-style: none; cursor: pointer; }
-.pc-cellule > summary::-webkit-details-marker { display: none; }
-.pc-corps { padding-bottom: 1rem; }
-.pc-corps p + p { margin-top: 0.4rem; }
-.pc-vide { color: var(--muted); }
-.pc-liens { list-style: none; }
-.pc-liens li + li { margin-top: 0.3rem; }
-.pc-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.4rem; }
+.pc-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; }
 .pc-nav a { max-width: 48%; text-decoration: none; }
 .pc-nav a.is-suivante { margin-left: auto; text-align: right; }
-.pc-nav span { display: block; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.pc-nav span { display: block; font-size: var(--t-second); color: var(--muted); }
 .pc-nav b { font-weight: 600; color: var(--text); }
 
 @media (max-width: 600px) {
@@ -253,11 +219,12 @@
   .ob-et.is-opt .ob-carte:not(.ob-groupe):hover { background: var(--surface); }
   .ob-cand:hover .ob-nom a { text-decoration: underline; }
   .pc-nav a:hover b { text-decoration: underline; }
-  .pc-lien-res:hover, .pc-ext:hover, .pc-lieu:hover { color: var(--accent); }
+  .pc-ext:hover, .pc-lieu:hover { color: var(--accent); }
+  .pc-onglet[aria-selected="false"]:hover { color: var(--text); }
 }
 
 /* ----- Saisie et édition (§ 3.7) : boutons ronds du Palmarès, pastilles du formulaire ----- */
-.ob-haut, .pc-haut { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.ob-haut { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
 /* Feuille de route sans titre : le « + » seul, à droite, au-dessus de la première carte. */
 .ob-haut { justify-content: flex-end; margin-bottom: 0.9rem; }
 .ob-rond .ob-ico { width: 0.95rem; height: 0.95rem; }

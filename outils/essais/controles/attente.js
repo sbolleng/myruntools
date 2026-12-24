@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : l'attente (design, § 1), une seule animation sur tout le site, les trois traits de mrtPatience.
-const { zip, fs, path, RACINE, TUILE, CAPTURES, DOSSIER, GPX, ouvrir, ouvrirBloc, jeuParcours, jeuObjectif, PARIS, egal, toutModifier } = require('../commun');
+const { zip, fs, path, RACINE, TUILE, CAPTURES, DOSSIER, GPX, ouvrir, ouvrirBloc, jeuParcours, jeuObjectif, PARIS, egal, toutModifier, volet } = require('../commun');
 
 module.exports = {
   async attente(nav, db0) {
@@ -60,7 +60,6 @@ module.exports = {
       pb.push(egal([], o.erreurs, quoi + ', erreurs JavaScript'));
       await o.ctx.close();
     }
-    const deplier = (p, sel) => p.evaluate(s => { const d = document.querySelector(s); d.querySelector('summary').scrollIntoView({ block: 'center' }); if (!d.open) d.querySelector('summary').click(); }, sel);
     // Le tracé et la logistique sont lus une fois : la course s'ouvre depuis le Calendrier, qui ne les lit pas.
     const annee = p => p.waitForSelector('.cal-a-j[data-course="' + id(3) + '"]');
     const course = async p => { await p.click('.cal-a-j[data-course="' + id(3) + '"]'); await p.waitForSelector('.pc-titre'); };
@@ -79,18 +78,18 @@ module.exports = {
       '106,"Oct 15, 2026, 5:00:00 PM",Endurance du soir,Run,3600,12.00,168,,3600,12000.0,60,85,152\n', true]]);
     const CAS = l => { const proche = jeu(d => Object.assign(d.courses.find(x => x.id === id(1)), { date: '2026-10-30', latitude: 45.0, longitude: 6.0 })); return [
       ['arrivée sur le site', 'objectif.html', l, jeu(), '.mrt-ouverture', 'bloc', 'Chargement…', p => p.waitForSelector('.ob-et'), async p => { await p.evaluate(() => sessionStorage.clear()); await aller(p, 'palmares.html'); }],
-      ['météo d\'une course', 'calendrier.html#annee', l, jeu(situee), '.pc-fiche .mt-meteo', 'seuls', 'Chargement de la météo…', async (p, ctx) => { await annee(p); await lent(ctx, /open-meteo\.com/); }, course],
+      ['météo d\'une course', 'calendrier.html#annee', l, jeu(situee), '.pc .mt-meteo', 'seuls', 'Chargement de la météo…', async (p, ctx) => { await annee(p); await lent(ctx, /open-meteo\.com/); }, course],
       ['météo à l\'accueil', 'index.html', l, proche, '.ac-course .mt-tuile', 'ligne', 'Chargement de la météo…',
         async (p, ctx) => { await p.waitForSelector('.ac-course .mt-l'); await lent(ctx, /open-meteo\.com/); }, p => { proche.latence = 0; return aller(p, 'index.html'); }], // la base répond : seule la météo tarde
       ['météo des passages', 'calendrier.html#annee', l, Object.assign(jeuParcours(db0, { date: '2026-10-31' }).db, { persister: true }), '.lp-ravitos .lp-titre', 'seuls', 'Chargement de la météo…',
-        async (p, ctx) => { await annee(p); await lent(ctx, /open-meteo\.com/); await course(p); }, p => deplier(p, '#parcours')],
+        async (p, ctx) => { await annee(p); await lent(ctx, /open-meteo\.com/); await course(p); }, p => volet(p)],
       ['recherche d\'adresse', 'course.html?id=' + id(3), l, jeu(situee), '#logistique .lg-carte.is-ouverte .lg-auto', 'seuls', 'Recherche en cours…', async (p, ctx) => {
         await ctx.route(/tile\.openstreetmap\.org/, r => r.fulfill({ body: TUILE, contentType: 'image/png' }));
         await lent(ctx, /photon\.komoot\.io/, { contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"features":[]}' });
-        await p.waitForSelector('.pc-titre'); await deplier(p, '#logistique'); await p.click('#logistique .lg-cartes[data-r="logement"] [data-ed="ajouter"]'); await pose(p, '#logistique .lg-carte.is-ouverte [data-f="adresse"]'); },
+        await p.waitForSelector('.pc-titre'); await volet(p, 'logistique'); await p.click('#logistique .lg-cartes[data-r="logement"] [data-ed="ajouter"]'); await pose(p, '#logistique .lg-carte.is-ouverte [data-f="adresse"]'); },
         async p => { const champ = p.locator('#logistique .lg-carte.is-ouverte [data-f="adresse"]'); await champ.click(); await champ.pressSequentially('rue des Crêtes'); }],
       ['OK d\'une stratégie', 'course.html?id=' + id(3), l, jeu(d => { d.relais = () => ({ status: 200, body: { strategie: 'Partir à l\'économie.', boire_manger: '- 60 g de glucides par heure.' } }); }), '.st-ok', 'seuls', 'Enregistrement de la stratégie…',
-        async p => { await p.waitForSelector('.pc-titre'); await deplier(p, '#parcours'); await p.click('[data-st="proposer"]'); await p.waitForSelector('.st-proposition:not([hidden])'); await p.locator('[data-st="ok"]').scrollIntoViewIfNeeded(); await pose(p, '[data-st="ok"]'); }, p => p.click('[data-st="ok"]')],
+        async p => { await p.waitForSelector('.pc-titre'); await volet(p); await p.click('[data-st="proposer"]'); await p.waitForSelector('.st-proposition:not([hidden])'); await p.locator('[data-st="ok"]').scrollIntoViewIfNeeded(); await pose(p, '[data-st="ok"]'); }, p => p.click('[data-st="ok"]')],
       ['association d\'une séance', 'calendrier.html#semaines=2026-10-12', l, jeu(d => { horsPlan(d); d.seances[1].date = d.activites[0].date = '2026-10-12'; }), '.as-feuille .cal-msg', 'ligne', 'Association en cours…',
         async p => { await p.click('[data-carte="s-plan"] [data-edit]'); await p.click('[data-associer-f]'); await p.click('.as-feuille .ps-choix'); }, p => p.click('[data-associer-ok]')],
       ['association et effort', 'calendrier.html#semaines=2026-10-12', l, jeu(horsPlan), '.cal-feuille-retour .mc-pied', 'ligne', 'Association en cours…',
@@ -100,11 +99,11 @@ module.exports = {
       ['import confirmé', 'stats.html', l, jeu(), '.st-import .st-msg', 'ligne', 'Import en cours…', async p => { await p.click('[data-importer]'); await p.waitForSelector('.st-import');
         await p.setInputFiles('.st-import input[type=file]', { name: 'export.zip', mimeType: 'application/zip', buffer: ZIP }); await p.waitForSelector('.mc-pied [data-importer]:not([disabled])'); }, p => p.click('.mc-pied [data-importer]')],
       ['page d\'une course', 'objectif.html', l, jeu(), '.mc-panneau', 'bloc', 'Chargement…', p => p.waitForSelector('.ob-et .ob-info'), p => p.locator('.ob-et .ob-nom a').nth(2).click()],
-      ['tracé', 'calendrier.html#annee', l, jeu(avecTrace), '#parcours .tr-zone', 'bloc', 'Chargement du tracé…', async p => { await annee(p); await course(p); }, p => deplier(p, '#parcours')],
+      ['tracé', 'calendrier.html#annee', l, jeu(avecTrace), '#parcours .tr-zone', 'bloc', 'Chargement du tracé…', async p => { await annee(p); await course(p); }, p => volet(p)],
       ['tracé dans la fiche', 'calendrier.html#annee', l, jeu(avecTrace), '.fc-trace', 'bloc', 'Chargement du tracé…', async p => { await annee(p); await course(p); await toutModifier(p); await p.waitForSelector('.fc-fiche'); }, p => ouvrirBloc(p, 'parcours')],
-      ['import d\'un GPX', 'course.html?id=' + id(2), l, jeu(), '#parcours .tr-actions', 'seuls', 'Envoi du GPX…', async p => { await p.waitForSelector('.pc-titre'); await deplier(p, '#parcours'); },
+      ['import d\'un GPX', 'course.html?id=' + id(2), l, jeu(), '#parcours .tr-actions', 'seuls', 'Envoi du GPX…', async p => { await p.waitForSelector('.pc-titre'); await volet(p); },
         p => p.setInputFiles('.tr-fichier', { name: 'corrida.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(GPX) })],
-      ['logistique', 'calendrier.html#annee', l, jeu(), '#logistique', 'bloc', 'Chargement…', annee, async p => { await course(p); await deplier(p, '#logistique'); }],
+      ['logistique', 'calendrier.html#annee', l, jeu(), '#logistique', 'bloc', 'Chargement…', annee, async p => { await course(p); await volet(p, 'logistique'); }],
       ['remplir la fiche', 'objectif.html', l, jeu(d => { d.relais = () => ({ status: 200, body: { parcours: [] } }); }), '.fc-rp-msg', 'ligne', 'Lecture du texte…',
         async p => { await p.click('[data-cs="ajouter"]'); await p.waitForSelector('.fc-fiche'); await p.click('[data-fc="rp-ouvrir"]'); await p.fill('.fc-rp-texte', 'Trail des Hauts'); }, p => p.click('[data-fc="rp-remplir"]')],
       // Une inscription cochée redessine la page : le bloc Nutrition relit la base (à l'ouverture, ses lectures sont déjà là : pas d'attente).

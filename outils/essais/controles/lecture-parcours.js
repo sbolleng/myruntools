@@ -1,6 +1,6 @@
 // Lecture du parcours d'une course (module-objectif-specification.md, § 3.4, n° 78 à 85 ; § 10) : tableau des ravitaillements,
 // tronçon mis en valeur sur la carte et le profil.
-const { ouvrirDeplie, PARIS, egal, TRACE, jeuParcours: jeu, toutModifier } = require('../commun');
+const { ouvrirParcours, PARIS, egal, TRACE, jeuParcours: jeu, toutModifier } = require('../commun');
 const simple = t => String(t).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
 
 // Une ligne du tableau : ses cellules, chaque cellule avec ses étages.
@@ -19,7 +19,7 @@ module.exports = {
     // 1. Sans stratégie : l'objectif (2 h 32 min 24 s pour 25,4 km-effort, 6 min chacun) réparti selon le km-effort.
     for (const w of [1200, 390]) {
       const { db, page } = jeu(db0);
-      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, w, db, {}, PARIS);
+      const { p, ctx, erreurs } = await ouvrirParcours(nav, page, w, db, {}, PARIS);
       await lu(p);
       pb.push(egal(['N° 1 | 5 / +5 km | +300 m / 0 m | ≈ 8 h 18 / 00:48:00', 'N° 2 | 12 / +7 km | 0 m / −100 m | ≈ 9 h / 01:30:00', 'Arrivée | 20 / +8 km | +240 m / −440 m | 10 h 02 / 02:32:24'], await tableau(p),
         'ravitaillements (' + w + ' px) : distance, D+ et D− depuis le précédent, passage estimé ; l\'arrivée à l\'objectif, sans « ≈ »'));
@@ -60,7 +60,7 @@ module.exports = {
     ];
     for (const [quoi, champs, attendu, texte] of cas) {
       const { db, page } = jeu(db0, champs);
-      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, 390, db, {}, PARIS);
+      const { p, ctx, erreurs } = await ouvrirParcours(nav, page, 390, db, {}, PARIS);
       if (champs.gpx !== null) await lu(p); else await p.waitForSelector('.lp-ravitos');
       const l = await tableau(p);
       pb.push(egal(attendu, attendu ? l.map(x => x.split(' | ')[3]) : l.some(x => x.split(' | ').length > (champs.gpx === null ? 2 : 3)) || null, quoi + ' : colonne Passage'), egal(texte, await note(p), quoi + ' : note'), egal([], erreurs, quoi + ', erreurs JavaScript'));
@@ -70,7 +70,7 @@ module.exports = {
     // 3. Tracé sans ravitaillement : l'action pour les saisir.
     {
       const { db, page } = jeu(db0, { ravitaillements_km: null });
-      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, 1200, db, {}, PARIS);
+      const { p, ctx, erreurs } = await ouvrirParcours(nav, page, 1200, db, {}, PARIS);
       await lu(p);
       pb.push(egal('Ravitaillements | Ravitaillement / Ajouter un ravitaillement', (await p.evaluate(() => [...document.querySelector('.lp-vide').children].map(x => x.textContent + (x.title ? ' / ' + x.title : '')).join(' | '))), 'sans ravitaillement : le titre et le bouton'));
       pb.push(egal([[null, null], [true, true]], await p.evaluate(() => ['courue', 'a_venir'].map(etat => window.mrtLectureParcours.lignes({ etat, type: 'route', distance: 10, objectif: '01:00:00', ravitaillements_km: [5] }, null).map(x => x.passage && x.passage.s > 0))), 'course courue : pas de passage ; route sans tracé : réparti selon la distance'));
@@ -87,7 +87,7 @@ module.exports = {
     // 1. Page puis fiche, sur ordinateur et téléphone.
     for (const w of [1200, 390]) {
       const { db, page, c } = jeu(db0, { ravitaillements_details: DETAILS });
-      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, w, db, {}, PARIS);
+      const { p, ctx, erreurs } = await ouvrirParcours(nav, page, w, db, {}, PARIS);
       await lu(p);
       pb.push(egal(['Bois <b>Clair</b> / Eau · Solide', 'N° 2 / Eau', 'Arrivée'], await lieux(p), 'page (' + w + ' px) : le lieu saisi, sinon le numéro ; les services dessous'));
       if (w === 1200) {
@@ -117,7 +117,7 @@ module.exports = {
     // 2. Contrôles, puis tout retiré.
     {
       const { db, page, c } = jeu(db0, { ravitaillements_details: DETAILS });
-      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, 1200, db, {}, PARIS);
+      const { p, ctx, erreurs } = await ouvrirParcours(nav, page, 1200, db, {}, PARIS);
       await lu(p); await fiche(p);
       for (const [saisie, msg, fautif] of [['douze', 'Km illisible (ex. 12,5).', '1'], ['20', 'Un ravitaillement se place entre le départ et l\'arrivée.', '1'], ['0', 'Un ravitaillement se place entre le départ et l\'arrivée.', '1'], ['5', 'Deux ravitaillements au même km.', null], ['', 'Indique le km de chaque ravitaillement.', null]]) {
         await p.locator('.sp-ligne', { has: p.locator('[data-rv="nom"]:placeholder-shown') }).locator('[data-rv="km"]').fill(saisie);
@@ -136,7 +136,7 @@ module.exports = {
     // 3. Évolution 070 pas passée : course existante, les km seuls ; nouvelle course, rangée sans les lieux, avec un message.
     {
       const { db, page, c } = jeu(db0); db.colonnesAbsentes = ['ravitaillements_details'];
-      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, 1200, db, {}, PARIS);
+      const { p, ctx, erreurs } = await ouvrirParcours(nav, page, 1200, db, {}, PARIS);
       await lu(p); await fiche(p);
       pb.push(egal([2, 0], [await p.locator('.sp-ligne [data-rv="km"]').count(), await p.locator('.sp-ligne [data-rv="nom"], .sp-ligne .mrt-pastille').count()], 'sans la colonne : les km seuls'));
       await km(p, 0).fill('6'); await p.click('.fc-plein'); await p.waitForSelector('.fc-fiche', { state: 'detached' });
@@ -160,7 +160,7 @@ module.exports = {
     const reperes = p => p.evaluate(() => [document.querySelectorAll('.tr-carte .leaflet-overlay-pane path').length, [...document.querySelectorAll('.tr-ravito i')].map(x => x.textContent)]);
     for (const w of [1200, 390]) {
       const { db, page, c } = jeu(db0, { ravitaillements_details: DETAILS, strategie: 'Partir doucement.' });
-      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, w, db, {}, PARIS);
+      const { p, ctx, erreurs } = await ouvrirParcours(nav, page, w, db, {}, PARIS);
       const base = () => db.courses.find(x => x.id === c.id);
       await lu(p);
       const carte = await p.evaluate(() => { window.__carte = document.querySelector('.tr-carte'); return !!window.__carte; });
@@ -204,7 +204,7 @@ module.exports = {
     // Sans tracé ni ravitaillement : « Ajouter un ravitaillement », une ligne vide prête ; panne : message, la saisie reste.
     {
       const { db, page, c } = jeu(db0, { gpx: null, ravitaillements_km: null, ravitaillements_details: null });
-      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, 390, db, {}, PARIS);
+      const { p, ctx, erreurs } = await ouvrirParcours(nav, page, 390, db, {}, PARIS);
       await p.click('.lp-vide [data-lp="modifier"]');
       pb.push(egal([[['', '', false, false]], 'km'], [await rang(p), await p.evaluate(() => document.activeElement.dataset.rv)], 'aucun ravitaillement : une ligne vide, le curseur sur le km'));
       await p.keyboard.type('10 km'); db.colonnesAbsentes = ['ravitaillements_km'];
@@ -225,7 +225,7 @@ module.exports = {
     // 1. Souris : la page, puis la fiche.
     {
       const { db, page, c } = jeu(db0, { ravitaillements_details: DETAILS });
-      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, 1200, db, {}, PARIS);
+      const { p, ctx, erreurs } = await ouvrirParcours(nav, page, 1200, db, {}, PARIS);
       await lu(p);
       await p.mouse.click(...await place(p, 9));
       pb.push(egal([0, false], [await p.locator('.sp-ligne').count(), await p.evaluate(() => document.querySelector('.tr-trace').classList.contains('is-pose'))], 'en lecture : un clic sur le profil n\'ajoute rien'));
@@ -255,7 +255,7 @@ module.exports = {
     // 2. Doigt : toucher montre la lecture et « Ajouter » ; rien n'est posé avant.
     {
       const { db, page } = jeu(db0, { ravitaillements_details: DETAILS });
-      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, 390, db, {}, Object.assign({}, PARIS, { mobile: true }));
+      const { p, ctx, erreurs } = await ouvrirParcours(nav, page, 390, db, {}, Object.assign({}, PARIS, { mobile: true }));
       await lu(p); await p.tap('[data-lp="modifier"]');
       await p.touchscreen.tap(...await place(p, 9)); await p.waitForSelector('.tr-poser');
       const vise = /^km (\d+(?:,\d)?) · /.exec(await bulle(p));
@@ -275,7 +275,7 @@ module.exports = {
     const dl = async (champs, fichier) => {
       const { db, page } = jeu(db0, champs);
       if (fichier) Object.keys(db.fichiers).forEach(k => { db.fichiers[k] = fichier; });
-      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, 1200, db, {}, PARIS);
+      const { p, ctx, erreurs } = await ouvrirParcours(nav, page, 1200, db, {}, PARIS);
       await lu(p);
       const [f] = await Promise.all([p.waitForEvent('download'), p.click('.tr-telecharger')]);
       const texte = fs.readFileSync(await f.path(), 'utf8');
@@ -301,7 +301,7 @@ module.exports = {
     const pb = [];
     for (const w of [1200, 390]) {
       const { db, page, c } = jeu(db0);
-      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, w, db, {}, PARIS);
+      const { p, ctx, erreurs } = await ouvrirParcours(nav, page, w, db, {}, PARIS);
       await lu(p); await toutModifier(p); await p.waitForSelector('.fc-fiche');
       await p.locator('.fc-trace').scrollIntoViewIfNeeded();
       await p.waitForSelector('.fc-trace .leaflet-overlay-pane path', { timeout: 8000, state: 'attached' });
@@ -323,7 +323,7 @@ module.exports = {
     }
     // Sans tracé : pas de carte.
     const { db, page } = jeu(db0, { gpx: null });
-    const { p, ctx } = await ouvrirDeplie(nav, page, 1200, db, {}, PARIS);
+    const { p, ctx } = await ouvrirParcours(nav, page, 1200, db, {}, PARIS);
     await toutModifier(p); await p.waitForSelector('.fc-fiche');
     pb.push(egal(true, await p.evaluate(() => document.querySelector('.fc-trace').hidden), 'sans tracé : pas de carte'));
     await ctx.close();
@@ -334,7 +334,7 @@ module.exports = {
     const pb = [];
     for (const w of [1200, 390]) {
       const { db, page } = jeu(db0);
-      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, w, db, {}, PARIS);
+      const { p, ctx, erreurs } = await ouvrirParcours(nav, page, w, db, {}, PARIS);
       await lu(p);
       pb.push(egal([['is-1', 'is-2', 'is-1'], 'Pente moins de 8 % 8 à 15 % plus de 15 %', false], await p.evaluate(() => [[...document.querySelectorAll('.tr-profil .tr-raide')].map(x => x.getAttribute('class').replace('tr-raide ', '')),
         [...document.querySelectorAll('.tr-legende > span')].map(x => x.textContent.replace(/\s+/g, ' ').trim()).join(' '), document.documentElement.scrollWidth > innerWidth]), 'pente (' + w + ' px) : 10 % puis 16 % en montée, 11 % en descente ; légende ; rien ne dépasse'));
@@ -361,7 +361,7 @@ module.exports = {
     ];
     for (const [quoi, w, champs, attendu] of cas) {
       const { db, page } = jeu(db0, champs);
-      const { p, ctx, erreurs } = await ouvrirDeplie(nav, page, w, db, {}, PARIS);
+      const { p, ctx, erreurs } = await ouvrirParcours(nav, page, w, db, {}, PARIS);
       await lu(p);
       pb.push(egal(attendu, await points(p), 'points clés, ' + quoi), egal(0, await p.locator('text=Touche une ligne').count(), quoi + ' : pas de mode d\'emploi'));
       await p.locator('.lp-points .lp-ligne').nth(1).click();

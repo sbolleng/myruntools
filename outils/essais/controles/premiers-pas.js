@@ -143,7 +143,7 @@ module.exports = {
         await o.p.click('[data-ob="plus"]');
         pb.push(egal([], await o.p.evaluate(PETITS, SAUF), 'menu « ⋯ » d\'une course : tout fait 44 px à toucher'));
         await o.p.click('[data-ob="plus"]');
-        const s = o.p.locator('[data-z="inscription"]'); await s.scrollIntoViewIfNeeded(); const b = await s.boundingBox();
+        await o.p.click('[data-ob="ajuster"]'); const s = o.p.locator('[data-z="inscription"]'); await s.scrollIntoViewIfNeeded(); const b = await s.boundingBox();
         await o.p.touchscreen.tap(b.x + b.width / 2, b.y - 3); await o.p.waitForSelector('.fc-zone', { timeout: 3000 }).catch(() => {});
         pb.push(egal([true, 'Inscription'], [b.height < 40, await o.p.evaluate(() => (document.querySelector('.fc-zone h3') || {}).textContent)], 'crayon d\'une zone : dessin inchangé, il répond au toucher juste au-dessus'),
           egal([], await o.p.evaluate(PETITS, SAUF), 'zone Inscription en saisie : tout fait 44 px à toucher'));

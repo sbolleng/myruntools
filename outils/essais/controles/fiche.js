@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : un groupe par fonction, tiré du jeu d'essai de la spécification.
-const { chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER, toutModifier } = require('../commun');
+const { chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER, toutModifier, casesCourse } = require('../commun');
 
 module.exports = {
   // Fiche d'une course : consultation et édition dans la même feuille (module-objectif-specification.md, § 3.8 et § 10).
@@ -43,7 +43,7 @@ module.exports = {
     // Enregistrer : la course est rangée, retour à la consultation mise à jour.
     await p.click('.fc-plein');
     await p.waitForSelector('.fc-fiche', { state: 'detached' }); await consultation(p);
-    await p.waitForFunction(() => /Ailleurs/.test(document.querySelector('.pc-info .pc-lieu').textContent));
+    await p.waitForFunction(() => /Ailleurs/.test(document.querySelector('.pc-lieu').textContent));
     pb.push(egal(['PATCH', 'Ailleurs', 1], [d.ecritures[0].methode, d.ecritures[0].corps.lieu, await p.locator('.mc-voile').count()], 'Enregistrer : rangée, consultation mise à jour'));
     pb.push(egal([], erreurs, 'fiche, édition, erreurs JavaScript'));
     await ctx.close();
@@ -96,28 +96,21 @@ module.exports = {
     // Consultation d'une course courue (§ 3.8) : toucher une ligne du Palmarès ouvre la feuille en consultation.
     const SEB = '00000000-0000-0000-0001-000000000007';
     const ligneSeb = p => p.evaluate(id => document.querySelector('#palmares tbody tr[data-id="' + id + '"] td').click(), SEB);
-    // Consultation d'une course courue : lignes sous le titre, sections (intertitre → « Libellé | valeur » par ligne).
-    const fiche = p => p.evaluate(() => {
-      const t = e => e.innerText.trim().replace(/\s+/g, ' ');
-      const r = { infos: [...document.querySelectorAll('.pc-info')].map(t) };
-      if (document.querySelector('#montre')) document.querySelector('#montre').open = true; // Montre repliée : ouverte pour la lire
-      document.querySelectorAll('.pc-section, #montre').forEach(s => {
-        const titre = s.querySelector('.pc-intertitre > span, .pc-cel-t').textContent.trim();
-        r[titre] = [...s.querySelectorAll('.pc-res-ligne')].map(l => l.firstChild.textContent.trim() + ' | ' + t(l.lastChild));
-      });
-      return r;
-    });
+    const zoneTexte = (p, z) => p.evaluate(k => document.querySelector('[data-zone="' + k + '"] .pc-zone-c').innerText.trim().replace(/\s+/g, ' '), z);
+    // Consultation d'une course courue : ce qui se lit dans la tête, puis dans chaque zone (« Libellé | valeur | détails »).
+    const fiche = async p => ({ tete: await p.evaluate(() => [...document.querySelectorAll('.pc-tete :is(.pc-date, .pc-info)')].map(e => e.innerText.trim())), resultat: await casesCourse(p, '[data-zone="resultat"]'),
+      epreuve: await casesCourse(p, '#course > .pc-grille > .pc-case:not(.pc-zone) >'), montre: await casesCourse(p, '[data-zone="montre"]') });
     d = copie();
     ({ p, ctx, erreurs } = await ouvrir(nav, 'palmares.html', 1200, d, {}, PARIS));
     await ligneSeb(p);
     await consultation(p);
-    pb.push(egal({ titre: 'Semi de San Sebastián', libelle: 0, crayon: 1, croix: 1, actions: 0, compteur: 0, plan: 0, edition: 0 },
-      { titre: await p.locator('.pc-titre').textContent(), libelle: await p.locator('.pc-sur').count(), crayon: await p.locator('[data-ob="modifier"]').count(), croix: await p.locator('.pc-fermer').count(),
+    pb.push(egal({ titre: 'Semi de San Sebastián', modifier: 1, crayon: 1, croix: 1, actions: 0, compteur: 0, plan: 0, edition: 0 },
+      { titre: await p.locator('.pc-titre').textContent(), modifier: await p.locator('[data-ob="ajuster"]').count(), crayon: await p.locator('[data-ob="modifier"]').count(), croix: await p.locator('.pc-fermer').count(),
         actions: await p.locator('.pc-actions').count(), compteur: await p.locator('.ob-cpt').count(), plan: await p.locator('#preparation').count(), edition: await p.locator('.fc-fiche').count() }, 'Palmarès : toucher une ligne ouvre la consultation d\'une course courue'));
-    pb.push(egal({ infos: ['dim. 4 oct. 2026', 'Semi-marathon', '21,1 km'], Résultat: ['Temps | 01:56:05', 'Place | 1 951e', 'Vitesse | 10,9 km/h', 'Allure | 5:30 /km'], Montre: [] }, await fiche(p),
+    pb.push(egal({ tete: ['dim. 4 oct. 2026'], resultat: ['Temps | 01:56:05', 'Place | 1 951e', 'Vitesse | 10,9 km/h', 'Allure | 5:30 /km'], epreuve: ['Distance | 21,1 km | Semi-marathon'], montre: [] }, await fiche(p),
       'consultation : date sans heure, format, distance ; Résultat (temps, place, vitesse tirée de l\'allure, allure) ; Montre vide, pour son crayon'));
-    pb.push(egal([['Montre', 'À propos', 'Parcours', 'Logistique'], 1, 0, 0], [await p.locator('.pc-cellule > summary > .pc-cel-t').allTextContents(), await p.locator('[data-ob="importer"]').count(), await p.locator('.pc-fiche').count(), await p.locator('.pc-lien-res').count()],
-      'consultation : sans rien de saisi, les zones restent, « Non renseigné », pour leur crayon ; Parcours propose « Importer un GPX » ; ni fiche encadrée, ni lien Résultats sans adresse'));
+    pb.push(egal([['Course', 'Parcours', 'Logistique'], 'Montre Non renseigné', 'À propos Non renseigné', 1, 0], [await p.locator('.pc-onglet').allTextContents(), await zoneTexte(p, 'montre'), await zoneTexte(p, 'a-propos'), await p.locator('[data-ob="importer"]').count(), await p.locator('.pc-lien-res').count()],
+      'consultation : sans rien de saisi, les zones restent, « Non renseigné », pour leur crayon ; Parcours propose « Importer un GPX » ; pas de lien Résultats sans adresse'));
     // Crayon : édition dans la même feuille ; Annuler sans saisie revient à la consultation, sans question.
     await toutModifier(p);
     await p.waitForSelector('.mc-panneau .fc-fiche');
@@ -148,56 +141,32 @@ module.exports = {
     ({ p, ctx, erreurs } = await ouvrir(nav, 'palmares.html', 1200, d, {}, PARIS));
     await ligneSeb(p);
     await consultation(p);
-    pb.push(egal({ infos: ['dim. 4 oct. 2026', 'Semi-marathon · Dossard 1287', '21,1 km · 40 m D+'],
-      Résultat: ['Temps | 01:56:05', 'Objectif | 01:50:00 Sous 1 h 55 dans tous les cas.', 'Place | 112e / 640', 'Catégorie | 18e / 96 Master 2 Homme', 'Sexe | 95e / 510', 'Vitesse | 10,9 km/h', 'Allure | 5:30 /km'],
-      Montre: ['Temps | 01:55:50', 'Distance | 21,3 km', 'Dénivelé | 40 m D+', 'FC moyenne | 151 bpm'] },
-      await fiche(p), 'consultation : dossard, distance et D+ sous le titre ; temps, objectif visé et ses précisions, puis place ; catégorie en clair ; Montre sous le Résultat ; ni prix'));
-    pb.push(egal([['Résultat'], 'https://example.org/resultats', 'Page des résultats', 0], [await p.locator('.pc-intertitre > span').allTextContents(), await p.locator('.pc-lien-res').getAttribute('href'),
-      (await p.locator('.pc-lien-res').textContent()).trim(), await p.locator('.pc-liens').count()], 'consultation : « Page des résultats » à droite de Résultat, plus de bloc Liens'));
-    // Rien de saisi n'est caché : sous la Montre, les textes repliés, comme pour une course à venir ; course courue sans tracé : Parcours replié, même avec une stratégie.
-    pb.push(egal({ cellules: ['À propos', 'Parcours', 'Logistique'], ouvertes: [], textes: ['Semi.', 'Stratégie de course Partir prudemment.', 'Total 58 € Logement Logement Transport Transport Matériel Notes complémentaires Train.'], sous: true },
-      await p.evaluate(() => { const cel = [...document.querySelectorAll('.pc-cellule:not(#montre)')], t = e => e.innerText.trim().replace(/\s+/g, ' ');
-        const ouv = cel.filter(d => d.open).map(d => d.querySelector('.pc-cel-t').textContent.trim());
-        cel.forEach(d => { d.open = true; });
-        return { cellules: cel.map(d => d.querySelector('.pc-cel-t').textContent.trim()), ouvertes: ouv, textes: cel.map(d => t(d.querySelector('.pc-corps')).replace(/^Importer un GPX ?/, '')),
-          sous: document.querySelector('.pc-textes').getBoundingClientRect().top >= document.querySelector('[data-zone="montre"]').getBoundingClientRect().bottom }; }),
-      'consultation : À propos (la description seule), Parcours, Logistique, repliés sous la Montre ; course courue sans tracé : Parcours replié même avec une stratégie'));
-    // Course courue avec tracé GPX : toutes les zones repliées à l'arrivée, comme les autres
-    {
-      const g = JSON.parse(JSON.stringify(d)), c = g.courses.find(x => x.id === SEB);
-      c.gpx = c.utilisateur + '/' + c.id + '.gpx'; g.fichiers = { ['traces/' + c.gpx]: GPX };
-      const o = await ouvrir(nav, 'palmares.html', 1200, g, {}, PARIS);
-      await ligneSeb(o.p); await consultation(o.p);
-      await pause(); pb.push(egal([], await o.p.evaluate(() => [...document.querySelectorAll('.pc-cellule')].filter(x => x.open).map(x => x.querySelector('.pc-cel-t').textContent.trim())), 'course courue avec tracé GPX : toutes les zones repliées à l\'arrivée'));
-      await o.ctx.close();
-    }
-    pb.push(egal([true, 'rgb', true], await p.evaluate(() => { document.querySelector('#montre').open = true; const [r, m] = [...document.querySelectorAll('.pc-section, #montre')], coul = e => getComputedStyle(e).color;
-      return [m.getBoundingClientRect().top >= r.getBoundingClientRect().bottom, coul(m.querySelector('.ob-val')).slice(0, 3), coul(m.querySelector('.ob-val')) !== coul(r.querySelector('.pc-res-ligne .ob-val'))]; }),
-      'ordinateur : Montre sous Résultat, valeurs en Texte discret'));
-    await ctx.close();
-    // Montre repliée à l'ouverture ; un clic sur son titre l'ouvre ; la feuille tient sans défilement sur un écran d'ordinateur (1200 × 700).
-    ({ p, ctx } = await ouvrir(nav, 'palmares.html', 1200, d, {}, Object.assign({ hauteur: 700 }, PARIS)));
-    await ligneSeb(p);
-    await consultation(p);
-    const replie = await p.evaluate(() => { const m = document.querySelector('#montre'), pan = document.querySelector('.mc-panneau');
-      return [!!m && !m.open, m.getBoundingClientRect().bottom <= pan.getBoundingClientRect().bottom]; });
-    await p.click('#montre > summary');
-    pb.push(egal([[true, true], true], [replie, await p.evaluate(() => document.querySelector('#montre').open)], 'Montre repliée à l\'ouverture, Résultat et Montre tiennent sans défilement ; un clic sur « Montre » l\'ouvre'));
-    pb.push(egal([0, 'Site officiel', 1], [await p.locator('.pc-titre a').count(), (await p.locator('.pc-liens-haut .pc-officiel').textContent()).trim(), await p.locator('.pc-liens-haut .pc-officiel svg').count()], 'course courue : « Site officiel » en toutes lettres sous les informations, flèche dessinée (pas de caractère ↗, emoji sur iPhone), rien dans le titre'));
+    pb.push(egal({ tete: ['dim. 4 oct. 2026'],
+      resultat: ['Temps | 01:56:05 | Page des résultats', 'Objectif | 01:50:00 | Sous 1 h 55 dans tous les cas.', 'Place | 112e / 640', 'Catégorie | 18e / 96 | Master 2 Homme', 'Sexe | 95e / 510', 'Vitesse | 10,9 km/h', 'Allure | 5:30 /km'],
+      epreuve: ['Distance | 21,1 km | Semi-marathon', 'Dénivelé | 40 m D+ | 38 m D−', 'Dossard | 1287'], montre: ['Temps | 01:55:50', 'Distance | 21,3 km', 'Dénivelé | 40 m D+', 'FC moyenne | 151 bpm'] },
+      await fiche(p), 'consultation : le temps, l\'objectif visé et ses précisions, les places, l\'allure ; distance, dénivelé et dossard ; la Montre ; pas le prix'));
+    pb.push(egal(['https://example.org/resultats', 'À propos Semi. Site officiel', 0, 1], [await p.locator('.pc-lien-res').getAttribute('href'), await zoneTexte(p, 'a-propos'), await p.locator('.pc-titre a').count(), await p.locator('.pc-officiel svg').count()],
+      'consultation : « Page des résultats » sous le temps, « Site officiel » sous la description, flèche dessinée (pas de caractère ↗, emoji sur iPhone), rien dans le titre'));
+    // Rien de saisi n'est caché : la stratégie dans Parcours, la logistique dans la sienne.
+    const contenu = {};
+    for (const v of ['parcours', 'logistique']) { await p.click('[data-volet="' + v + '"]'); contenu[v] = (await p.locator('#' + v).innerText()).trim().replace(/\s+/g, ' ').replace(/^Importer un GPX ?/, ''); }
+    await p.click('[data-volet="course"]');
+    pb.push(egal({ parcours: 'Stratégie de course Partir prudemment.', logistique: 'Total 58 € Logement Logement Transport Transport Matériel Notes complémentaires Train.' }, contenu, 'consultation : Parcours et Logistique, chacun son volet, avec tout ce qui a été saisi'));
+    pb.push(egal([true, true], await p.evaluate(() => { const [r, m] = ['resultat', 'montre'].map(z => document.querySelector('[data-zone="' + z + '"]')), coul = e => getComputedStyle(e).color, tous = z => [...z.querySelectorAll('.pc-val')];
+      return [m.getBoundingClientRect().top >= r.getBoundingClientRect().bottom, coul(tous(m)[0]) !== coul(tous(r)[1])]; }), 'ordinateur : la Montre sous le résultat, plus discrète'));
     await ctx.close();
     // Téléphone : rien ne dépasse.
     ({ p, ctx } = await ouvrir(nav, 'palmares.html', 390, d, {}, Object.assign({ mobile: true }, PARIS)));
     await ligneSeb(p);
     await consultation(p);
     pb.push(egal(false, await p.evaluate(() => document.querySelector('.mc-panneau').scrollWidth > document.querySelector('.mc-panneau').clientWidth), 'téléphone : Résultat et Montre ne dépassent pas'));
-    pb.push(egal(true, await p.evaluate(() => { const [r, m] = [...document.querySelectorAll('.pc-section, #montre')].map(x => x.getBoundingClientRect()); return m.top >= r.bottom; }), 'téléphone : Montre sous Résultat'));
     await ctx.close();
     d = copie();
     Object.assign(d.courses.find(c => c.id === SEB), { dnf: true, temps: null, allure: null });
     ({ p, ctx } = await ouvrir(nav, 'palmares.html', 1200, d, {}, PARIS));
     await ligneSeb(p);
     await consultation(p);
-    pb.push(egal(['Temps | DNF', 'Place | 1 951e'], (await fiche(p)).Résultat, 'course non terminée : DNF, ni vitesse ni allure'));
+    pb.push(egal(['Temps | DNF', 'Place | 1 951e'], (await fiche(p)).resultat, 'course non terminée : DNF, ni vitesse ni allure'));
     await ctx.close();
 
     // Première place : « 1er », « 1re » pour une coureuse ; chaque valeur sur une ligne.
@@ -208,8 +177,8 @@ module.exports = {
       ({ p, ctx } = await ouvrir(nav, 'palmares.html', 1200, d, {}, PARIS));
       await ligneSeb(p);
       await consultation(p);
-      const uneLigne = await p.evaluate(() => [...document.querySelectorAll('.pc-res-ligne')].every(l => l.getBoundingClientRect().height < 50));
-      pb.push(egal([attendu, true], [(await fiche(p)).Résultat[1], uneLigne], 'première place ' + (sexe === 'femme' ? '« 1re »' : '« 1er »') + ' ; chaque valeur sur une ligne'));
+      const uneLigne = await p.evaluate(() => [...document.querySelectorAll('[data-zone="resultat"] .pc-val')].slice(1).every(l => l.getBoundingClientRect().height < 30));
+      pb.push(egal([attendu, true], [(await fiche(p)).resultat[1], uneLigne], 'première place ' + (sexe === 'femme' ? '« 1re »' : '« 1er »') + ' ; chaque valeur sur une ligne'));
       await ctx.close();
     }
     // Site partagé en lecture seule : la consultation s'ouvre, sans crayon.
@@ -230,8 +199,8 @@ module.exports = {
     await ligneSeb(p);
     await consultation(p);
     await p.waitForFunction(() => !document.getAnimations().length);
-    pb.push(egal({ haut: 0, debordement: false, cellules: 4 }, await p.evaluate(() => ({ haut: Math.round(document.querySelector('.mc-panneau').getBoundingClientRect().top),
-      debordement: document.documentElement.scrollWidth > innerWidth || document.querySelector('.mc-panneau').scrollWidth > document.querySelector('.mc-panneau').clientWidth, cellules: document.querySelectorAll('.pc-cellule').length })), 'téléphone : consultation en plein écran, rien ne dépasse'));
+    pb.push(egal({ haut: 0, debordement: false, onglets: 3 }, await p.evaluate(() => ({ haut: Math.round(document.querySelector('.mc-panneau').getBoundingClientRect().top),
+      debordement: document.documentElement.scrollWidth > innerWidth || document.querySelector('.mc-panneau').scrollWidth > document.querySelector('.mc-panneau').clientWidth, onglets: document.querySelectorAll('.pc-onglet').length })), 'téléphone : consultation en plein écran, rien ne dépasse'));
     await ctx.close();
 
     // Marquer comme courue : bascule en édition, état Courue ; enregistrée, la feuille se ferme.
