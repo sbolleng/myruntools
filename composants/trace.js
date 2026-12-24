@@ -452,8 +452,8 @@
       trait.setStyle({ opacity: tronc ? 0.35 : 0.95 });
       if (tronc) { surligne = L.polyline(portion(t, tronc[0], tronc[1]), { color: accent, weight: 6, opacity: 1, interactive: false }).addTo(carte); surligne.bringToBack(); trait.bringToBack(); }
     };
-    if (tronc) surCarte();
     carte.fitBounds(trait.getBounds(), { padding: [12, 12] });
+    if (tronc) surCarte(); // après le cadrage : avant, Leaflet n'a encore rien dessiné
     // La carte naît dans un texte qui se déplie : sa taille est relue une fois l'ouverture finie.
     setTimeout(() => { carte.invalidateSize(); carte.fitBounds(trait.getBounds(), { padding: [12, 12] }); }, 300);
     // Repère de la position survolée sur le profil (n° 50).

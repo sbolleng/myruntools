@@ -247,12 +247,8 @@
       redessiner();
     }));
     sur('[data-annee]', b => { etat.annee = b.dataset.annee || null; filtrer(); });
-    // Toucher une carte ou une ligne : la page de la course, blocs vides compris. Les cartes et les courses passées sont des liens (nouvel onglet possible).
-    const ouvrir = id => window.mrtOuvrirCourse(id, '', { toutOuvert: true });
-    el.querySelectorAll('.cs-carte .ob-nom a, .cs-passee').forEach(a => a.addEventListener('click', e => {
-      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      e.preventDefault(); ouvrir(a.closest('[data-id]').dataset.id);
-    }));
+    // Toucher une ligne : la page de la course. Les cartes et les courses passées sont des liens, que la modale ouvre (modale-course.js).
+    const ouvrir = id => window.mrtOuvrirCourse(id, '');
     el.querySelectorAll('.cs-ligne').forEach(k => {
       k.addEventListener('click', e => { if (!e.target.closest('a')) ouvrir(k.dataset.id); });
       k.addEventListener('keydown', e => { if (e.target === k && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ouvrir(k.dataset.id); } });

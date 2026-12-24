@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.12 · 24 décembre 2026 · [Retour au sommaire](README.md) · n° 24 : page d'une course modifiée zone par zone ; « À régler » en piste.
+Version 3.13 · 24 décembre 2026 · [Retour au sommaire](README.md) · n° 24 : page d'une course en trois onglets ; « À régler » en piste.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 46). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -65,7 +65,7 @@ Dans l'ordre :
   - **Retrait des dossards** : lieu, jours et horaires, pièces à présenter ; à situer par rapport à la Logistique · **À moi**.
   - Plus tard, chacun décidé à son tour : badges UTMB, suivi en course.
 - [ ] **n° 24 · Accès rapide aux rubriques de la page d'une course ?** · **En attente** (de l'usage, rien de décidé)
-  - Depuis le 24 déc. : la page se modifie zone par zone et tient presque dans un écran de téléphone (Objectif 1.36). À voir après quelques semaines d'usage : une ligne « À régler » en haut de la page (inscription ouverte, objectif vide, heure manquante…).
+  - Depuis le 24 déc. : trois onglets, Course, Parcours et Logistique, chacun à un toucher ; la page se modifie zone par zone (Objectif 1.37). À voir après quelques semaines d'usage : les libellés sans capitales, à étendre au site ou non ; une ligne « À régler » en haut de la page (inscription ouverte, objectif vide, heure manquante…).
   - Sur téléphone, les rubriques repliées sont sous le premier écran. Pistes : (A) Parcours replié à l'ouverture ; (B) une ligne de liens vers les rubriques non vides, à partir de trois ; (C) un raccourci selon le moment (Logistique la veille, Inscription à l'ouverture).
 - [ ] **n° 28 · Stratégie en fond d'écran** · **À toi** (préciser « + pages ») : un fond d'écran de téléphone qui porte la stratégie, pour le jour J ; lien avec le mode course ; plan de page d'abord, demander avant toute image.
 

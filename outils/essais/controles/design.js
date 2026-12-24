@@ -24,17 +24,16 @@ module.exports = {
     await ctx.close();
 
     // N2 : une course courue s'ouvre avec son résultat, d'où qu'elle vienne.
-    const resultat = q => q.evaluate(() => ({ sur: (document.querySelector('.pc-section .pc-intertitre span') || {}).textContent || null,
-      temps: [...document.querySelectorAll('.pc-res-ligne .ob-lib')].some(l => l.textContent === 'Temps'), voisines: document.querySelectorAll('.pc-nav a').length }));
+    const resultat = q => q.evaluate(() => ({ temps: (document.querySelector('[data-zone="resultat"] .pc-lib') || {}).textContent || null, voisines: document.querySelectorAll('.pc-nav a').length }));
     ({ p, ctx } = await ouvrir(nav, 'course.html?id=' + SEMI, 1200, copie(), {}, PARIS));
-    pb.push(egal({ sur: 'Résultat', temps: true, voisines: 1 }, await resultat(p), 'adresse d\'une course courue : son résultat ; la plus récente, une seule voisine (par date)'));
+    pb.push(egal({ temps: 'Temps', voisines: 1 }, await resultat(p), 'adresse d\'une course courue : son résultat ; la plus récente, une seule voisine (par date)'));
     await p.click('.pc-fermer'); await pause();
     pb.push(egal([false, true], [await ouverte(p), await route(p)], 'course courue ouverte par son adresse : fermer laisse la feuille de route'));
     await ctx.close();
     ({ p, ctx } = await ouvrir(nav, 'calendrier.html#annee', 1200, copie(), {}, PARIS));
     await p.locator('[data-course="' + SEMI + '"]').scrollIntoViewIfNeeded();
     await p.click('[data-course="' + SEMI + '"]'); await p.waitForSelector('.mc-panneau .pc-titre');
-    pb.push(egal([SEMI, 'Résultat'], [await p.evaluate(() => history.state && history.state.mrtCourse), (await resultat(p)).sur], 'Calendrier, vue Année : une course courue ouvre son résultat'));
+    pb.push(egal([SEMI, 'Temps'], [await p.evaluate(() => history.state && history.state.mrtCourse), (await resultat(p)).temps], 'Calendrier, vue Année : une course courue ouvre son résultat'));
     await ctx.close();
     // N3 : sur téléphone (375 et 390 px), le bouton du menu à la place des onglets, sur toutes les pages (12 déc. 2026) : la liste des modules construits,
     // la page ouverte en Accent, dans l'écran ; l'engrenage à droite de la barre.
@@ -213,7 +212,7 @@ module.exports = {
       const vu = new Set();
       document.querySelectorAll('main *, .mc-panneau *, .mrt-barre *, .mrt-nav *').forEach(e => {
         if (!e.getClientRects().length || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return;
-        if (e.closest('.mrt-header, .pc-titre, .pc-ch-v, .pc-obj, .pc-grand, .st-grand, .ac-grand, .nu-kcal-val, .gd-titre, .connexion h1, .ml h1, .leaflet-container')) return;
+        if (e.closest('.mrt-header, .pc-titre, .pc-obj, .pc-cpt, .st-grand, .ac-grand, .nu-kcal-val, .gd-titre, .connexion h1, .ml h1, .leaflet-container')) return;
         vu.add(getComputedStyle(e).fontSize);
       });
       return [...vu].sort();
@@ -451,7 +450,7 @@ module.exports = {
     const pb = [];
     // mrt-strava : le bouton officiel « Connect with Strava » (design, § 11, exceptions), le seul admis hors du panneau.
     const COMMUNS = /\bmrt-(btn|rond|lien|pastille|choix|tri|gear|barre-cap|tab|menu-l|strava)\b/;
-    const AUTRES = /\b(pref-tete|mg-titre|mg-pt|fc-bloc-titre|cal-carte-txt|cal-se-txt|cal-m2-txt|cal-m2-course|cal-v-course|cal-v-rdv|cal-voisin|ob-carte|ps-carte|ps-g-col|ps-choix|ps-ligne-q|is-precedente|is-suivante|ob-ins|pc-lieu|nu-ligne|nu-aliment|cal-info|cal-a-j|cal-y-j|ac-course|ac-licence|cs-passee|mrt-groupe|mt-tuile|lp-ligne|mrt-beta-b|mrt-zone is-texte)\b/;
+    const AUTRES = /\b(pref-tete|mg-titre|mg-pt|fc-bloc-titre|cal-carte-txt|cal-se-txt|cal-m2-txt|cal-m2-course|cal-v-course|cal-v-rdv|cal-voisin|ob-carte|ps-carte|ps-g-col|ps-choix|ps-ligne-q|is-precedente|is-suivante|ob-ins|pc-lieu|pc-onglet|nu-ligne|nu-aliment|cal-info|cal-a-j|cal-y-j|ac-course|ac-licence|cs-passee|mrt-groupe|mt-tuile|lp-ligne|mrt-beta-b|mrt-zone is-texte)\b/;
     const releve = p => p.evaluate(([c, a]) => {
       const COM = new RegExp(c), AUT = new RegExp(a);
       const vis = e => { const r = e.getBoundingClientRect(), st = getComputedStyle(e); return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.opacity !== '0'; };

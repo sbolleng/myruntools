@@ -1,7 +1,7 @@
 // ===== Page d'une course, en modale : consultation et édition dans la même feuille =====
 //
 // Décrite par docs/module-objectif-specification.md (§ 3.4 et 3.8) ; style : composants/modale-course.css.
-// Le crayon d'une zone ouvre ses champs à sa place (Objectif, § 3.7, n° 107) ; « Tout modifier » (menu « ⋯ ») et « Marquer comme courue » font
+// « Modifier la course » montre les crayons ; celui d'une zone ouvre ses champs à sa place (Objectif, § 3.7, n° 107 et 113) ; « Tout modifier » (menu « ⋯ ») et « Marquer comme courue » font
 // basculer la feuille entière en édition ; les deux par fiche-course.js, sans nouvelle couche.
 // La page d'une course s'ouvre au-dessus de la page d'origine (feuille de route, Calendrier, En un coup d'œil, Palmarès) :
 // fermer ramène exactement là où on était. Tout lien `course.html?id=…` de la page ouvre la modale ; la même
@@ -78,9 +78,11 @@
       if (el.querySelector('form.sp')) dessiner(false); // une autre saisie, abandonnée : la page revient à la lecture
       const page = el, hote = el.querySelector('[data-zone="' + z + '"]');
       if (!hote) return;
-      const lecture = [...hote.childNodes], autres = [...page.children].filter(x => x !== hote && !x.classList.contains('pc-barre'));
+      window.mrtVoletCourse(page, 'course'); // les zones sont dans la tête et dans ce volet
+      const lecture = [...hote.childNodes], autres = []; // tout ce qui n'est pas la zone, à chaque étage de la page
+      for (let x = hote; x !== page; x = x.parentElement) autres.push(...[...x.parentElement.children].filter(y => y !== x && !y.classList.contains('pc-barre')));
       const pose = oui => { page.classList.toggle('is-saisie', oui); hote.classList.toggle('is-saisie', oui); autres.forEach(x => { x.inert = oui; }); };
-      const retour = () => { const b = page.querySelector('[data-zone="' + z + '"] .pc-crayon'); if (b) b.focus({ preventScroll: true }); placer(page.querySelector('[data-zone="' + z + '"]')); };
+      const retour = () => { const b = page.querySelector(page.classList.contains('is-ajuste') ? '[data-zone="' + z + '"] .pc-crayon' : '[data-ob="ajuster"]'); if (b) b.focus({ preventScroll: true }); placer(page.querySelector('[data-zone="' + z + '"]')); };
       pose(true);
       saisie = window.mrtFicheCourse({ course: c, references, groupes: groupesConnus(), dans: hote, zone: z, champ, mode: courue ? 'courue' : 'a_venir',
         preparation: courue ? null : { semaines: ctx.semaines },
@@ -109,7 +111,7 @@
       if (!c || saisie || !(await libre())) return;
       const references = await window.mrtReferences();
       if (!ctx) return;
-      const groupes = groupesConnus();
+      const groupes = groupesConnus(), volet = el.dataset.pcVolet;
       el = document.createElement('div');
       corps.replaceChildren(el);
       panneau.scrollTop = 0;
@@ -118,7 +120,7 @@
         fin: async r => {
           saisie = null;
           if (!ctx) return;
-          afficher(id, '');
+          afficher(id, '', volet);
           if (r !== 'annule') await ctx.actualiser();
         } }, extra));
     }
@@ -131,13 +133,14 @@
       return c;
     }
 
-    function afficher(i, ancre) {
+    function afficher(i, ancre, volet) {
       id = i;
       const c = ctx.courses.find(x => x.id === i);
       courue = c ? c.etat === 'courue' : !!opts.courue;
       ctx.ancre = ancre || '';
       ctx.ancreFaite = false;
       el = document.createElement('div');
+      if (volet) el.dataset.pcVolet = volet;
       corps.replaceChildren(el);
       panneau.scrollTop = 0;
       dessiner(true);
@@ -149,7 +152,6 @@
       if (o.siPresente && !opts.courue && !window.mrtCoursesRoute(opts.courses()).some(x => x.id === i)) return;
       if (voile) {
         // Déjà ouverte (précédente, suivante, autre candidate) : l'entrée d'historique est remplacée, pas ajoutée.
-        if (ctx && o.toutOuvert != null) ctx.toutOuvert = !!o.toutOuvert;
         if (ctx && i !== id) { if (!(await libre())) return; if (poussee) historique('replaceState', i, ancre); afficher(i, ancre); }
         else if (ctx && ancre === '#ouverture' && edition && !saisie) edition.zone('inscription', 'ouverture_inscriptions');
         return;
@@ -173,7 +175,7 @@
       const plan = await page.relirePlan();
       if (!voile) return; // fermée pendant la lecture
       ctx = { courses: opts.courses(), seances: plan.seances, semaines: plan.semaines, lectureSeule: page.lectureSeule, modale: { fermer: quitter, libre }, ordre: opts.ordre,
-        feminin: opts.feminin != null ? opts.feminin : feminin(), toutOuvert: !!o.toutOuvert };
+        feminin: opts.feminin != null ? opts.feminin : feminin() };
       ctx.relire = async () => {
         const [courses, p] = await Promise.all([page.relire(), page.relirePlan()]);
         return { courses, seances: p.seances, semaines: p.semaines };

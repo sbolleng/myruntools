@@ -135,11 +135,15 @@ module.exports = {
     pb.push(egal([['PATCH', 'courses'], ['DELETE', 'plan_semaines', '?course=eq.' + id(6)]], o.copie.ecritures.slice(0, 2).map((e, i) => i ? [e.methode, e.table, e.filtres] : [e.methode, e.table]), 'enregistrement : date précise, phases du plan remises aux règles'));
     await ctx.close();
 
-    // Crayon avec « À propos de la course » déplié : la fiche s'ouvre sur Course, où se trouve la description
+    // « Tout modifier » depuis le volet Course : la fiche s'ouvre sur Course, où se trouve la description ; depuis Parcours, sur Parcours.
     o = await neuve(1200, COURSE(3)); ({ p, ctx } = o);
-    await p.evaluate(() => { document.querySelectorAll('details.pc-cellule').forEach(x => { x.open = x.id === 'a-propos'; }); document.getElementById('a-propos').scrollIntoView(); });
     await p.evaluate(() => document.querySelector('[data-ob="modifier"]').click()); await p.waitForSelector('.fc-fiche');
-    pb.push(egal([['course'], 'Boucle par les crêtes et les gorges.'], [await p.evaluate(() => [...document.querySelectorAll('.fc-bloc-titre[aria-expanded="true"]')].map(b => b.dataset.bloc)), await lire(p, '#fc-description')], 'crayon depuis À propos : Course ouvert, la description dedans'));
+    pb.push(egal([['course'], 'Boucle par les crêtes et les gorges.'], [await p.evaluate(() => [...document.querySelectorAll('.fc-bloc-titre[aria-expanded="true"]')].map(b => b.dataset.bloc)), await lire(p, '#fc-description')], '« Tout modifier » depuis Course : Course ouvert, la description dedans'));
+    await p.click('[data-fc="annuler"]'); await p.waitForSelector('.pc-onglet'); await p.click('[data-volet="parcours"]');
+    await p.evaluate(() => document.querySelector('[data-ob="modifier"]').click()); await p.waitForSelector('.fc-fiche');
+    const vise = await p.evaluate(() => [...document.querySelectorAll('.fc-bloc-titre[aria-expanded="true"]')].map(b => b.dataset.bloc));
+    await p.click('[data-fc="annuler"]'); await p.waitForSelector('.pc-onglet');
+    pb.push(egal([true, true], [vise.includes('parcours'), await p.locator('#parcours').isVisible()], '« Tout modifier » depuis Parcours : la fiche sur Parcours, et le même volet au retour'));
     await ctx.close();
 
     // Téléphone : un bloc du bas, une fois ouvert, montre son contenu au-dessus d'« Enregistrer », son titre sous la barre du haut

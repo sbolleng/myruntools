@@ -168,12 +168,9 @@ module.exports = {
 
     // Toucher une carte : la fiche de modification (course à venir, sans date, courue).
     await vue(p, 'surveiller');
-    const ouverts = () => p.evaluate(() => ({ ouvert: document.querySelectorAll('.mc-panneau details.pc-cellule[open]').length, ferme: document.querySelectorAll('.mc-panneau details.pc-cellule:not([open]):not(.is-vide)').length,
-      vides: [...document.querySelectorAll('.mc-panneau details.is-vide')].filter(d => !d.open && /Non renseigné/.test(d.textContent)).length, total: document.querySelectorAll('.mc-panneau details.pc-cellule').length }));
     await p.locator('.cs-carte').nth(0).click(); await p.waitForSelector('.mc-panneau .pc-titre');
     pb.push(egal(['Marathon de la Baie', 0], [await t(p, '.pc-titre'), await p.locator('.fc-fiche').count()], 'toucher la carte : la page de la course, pas la fiche'));
-    let ov = await ouverts();
-    pb.push(egal([0, true, true], [ov.ouvert, ov.total > 0, ov.vides > 0], 'page ouverte depuis Courses : toutes les zones repliées à l\'arrivée, blocs vides affichés (« Non renseigné »)'));
+    pb.push(egal([['course'], true], await p.evaluate(() => [[...document.querySelectorAll('.pc-volet:not([hidden])')].map(v => v.id), [...document.querySelectorAll('#course .pc-vide')].length > 0]), 'page ouverte depuis Courses : le volet Course, ce qui manque s\'y lit « Non renseigné »'));
     // « Ajouter à l'agenda », dans le menu « ⋯ » : un fichier .ics.
     await p.click('[data-ob="plus"]');
     const [tel] = await Promise.all([p.waitForEvent('download'), p.click('[data-ob="agenda"]')]);
@@ -185,8 +182,7 @@ module.exports = {
     await p.click('[data-ob="fermer"]'); await pause();
     await vue(p, 'courue');
     await p.locator('.cs-passee').nth(0).click(); await p.waitForSelector('.mc-panneau .pc-titre');
-    ov = await ouverts();
-    pb.push(egal(['Semi de San Sebastián', 0], [await t(p, '.pc-titre'), ov.ouvert], 'course courue : sa page, Résultat visible, Montre et zones repliées à l\'arrivée'));
+    pb.push(egal(['Semi de San Sebastián', true], [await t(p, '.pc-titre'), await p.locator('[data-zone="resultat"] .pc-obj').isVisible()], 'course courue : sa page, le résultat visible'));
     await p.click('[data-ob="fermer"]'); await pause();
     // Le crayon de la page ouvre la fiche de modification.
     await vue(p, 'surveiller');

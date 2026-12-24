@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : un groupe par fonction, tiré du jeu d'essai de la spécification.
-const { ouvrirDeplie, deplier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER, toutModifier } = require('../commun');
+const { volet, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER, toutModifier } = require('../commun');
 
 module.exports = {
   // Logistique d'une course (module-logistique-specification.md, § 6) : logement, transport, total, matos, jour J, Mon matériel, partage.
@@ -13,7 +13,8 @@ module.exports = {
     db.equipements = [{ id: 'eq-ch', utilisateur: moi, type: 'chaussures', marque: 'Salomon', modele: 'Speedcross', surnom: 'les rouges', km_depart: 120, km_limite: 800, actif: true },
       { id: 'eq-fr', utilisateur: moi, type: 'frontale', marque: 'Petzl', modele: 'Actik', surnom: null, km_depart: 0, km_limite: null, actif: true }];
     db.logements = []; db.trajets = []; db.course_materiel = [];
-    const attr = p => p.evaluate(() => document.querySelector('#logistique .pc-resume').textContent.replace(/\u00a0|\u202f/g, ' ').split(' · ')[0]);
+    const ouvrirLogistique = async (...a) => { const r = await ouvrir(...a); await volet(r.p, 'logistique'); return r; };
+    const attr = p => p.evaluate(() => (document.querySelector('#logistique [data-ed="detail"]') || { textContent: '' }).textContent.replace(/\u00a0|\u202f/g, ' '));
     const texte = (p, sel) => p.evaluate(s => [...document.querySelectorAll(s)].map(e => e.textContent.replace(/\s+/g, ' ').trim()), sel);
     const attendre = async p => { await pause(); };
 
@@ -40,12 +41,12 @@ module.exports = {
     const contient = (p, sel, re) => p.evaluate(([s, r]) => new RegExp(r).test((document.querySelector(s) || {}).textContent || ''), [sel, re]);
     const attendreListe = async (p, sel, re) => { for (let i = 0; i < 20 && !(await contient(p, sel, re)); i++) await pause(); };
 
-    // 1. Page de la course : Logistique ouverte d'office (les Notes complémentaires sont remplies), modifiable ici.
-    let o = await ouvrirDeplie(nav, 'course.html?id=' + GORGES, 1200, db, {}, PARIS);
+    // 1. Page de la course : le volet Logistique, modifiable ici.
+    let o = await ouvrirLogistique(nav, 'course.html?id=' + GORGES, 1200, db, {}, PARIS);
     await simuler(o.ctx);
     await o.p.waitForSelector(P + '.lg-ed'); await pause();
     pb.push(egal([true, ['Logement', 'Transport', 'Matériel Jour J', 'Notes complémentaires'], ['Logement / Ajouter un logement', 'Transport / Ajouter un transport'], true],
-      [await o.p.evaluate(() => document.querySelector('#logistique').open), await texte(o.p, P + '.lg-rub-titre'), await o.p.$$eval(P + '.lg-ajouter', l => l.map(b => b.textContent.trim() + ' / ' + b.title)), await o.p.$$eval(P + '.lg-ajouter', l => l.every(b => b.querySelector('svg')))], 'page : Logistique ouverte d\'office, titres, « + Logement », « + Transport » (nom complet au survol) sous chaque rubrique'));
+      [await o.p.locator('#logistique').isVisible(), await texte(o.p, P + '.lg-rub-titre'), await o.p.$$eval(P + '.lg-ajouter', l => l.map(b => b.textContent.trim() + ' / ' + b.title)), await o.p.$$eval(P + '.lg-ajouter', l => l.every(b => b.querySelector('svg')))], 'page : volet Logistique, titres, « + Logement », « + Transport » (nom complet au survol) sous chaque rubrique'));
 
     // 2. Logement ajouté sur la page : une seule carte dépliée, son « Annuler · Enregistrer » ; adresse par autocomplétion.
     await o.p.click(P + '.lg-cartes[data-r="logement"] [data-ed="ajouter"]');
@@ -97,7 +98,7 @@ module.exports = {
     await o.p.selectOption(P + '.lg-carte.is-ouverte [data-ed-sel="statut"]', 'confirme');
     pb.push(egal('Passer les autres logements en option en Non retenu ?', await repondre(o.p, false), 'confirmer : la question des autres options'));
     await o.p.click(P + '.lg-carte.is-ouverte [data-ed="enregistrer"]'); await pause();
-    pb.push(egal([['confirme', 'option'], '238 €, dossard compris', 1], [db.logements.map(l => l.statut), await attr(o.p), await o.p.locator(P + '.lg-cartes[data-r="logement"] .lg-carte.is-option').count()], 'garder les options : confirmé + option en tirets ; total 238 €'));
+    pb.push(egal([['confirme', 'option'], 'Total 238 €', 1], [db.logements.map(l => l.statut), await attr(o.p), await o.p.locator(P + '.lg-cartes[data-r="logement"] .lg-carte.is-option').count()], 'garder les options : confirmé + option en tirets ; total 238 €'));
     // 6. Annuler une carte dépliée : rien ne change.
     await o.p.click(P + '.lg-cartes[data-r="logement"] .lg-carte:nth-child(2) [data-ed="deplier"]');
     await ouverte(o.p, P).locator('[data-f="prix"]').fill('999');
@@ -184,8 +185,8 @@ module.exports = {
     pb.push(egal([['avion', true, 'confirme', 'Aéroport de Nice', 100], ['voiture', false, 'non_retenu', null, 70]], db.trajets.map(t => [t.type, t.prix_aller_retour, t.statut, t.retour_lieu_depart, t.prix]), 'fiche : transports enregistrés, l\'autre option passée en Non retenu'));
 
     // 10. Page : le non retenu n'apparaît pas ; total, détail, lignes, menu d'itinéraires.
-    await deplier(o.p); await o.p.waitForSelector(P + '.lg-cartes[data-r="trajet"] .lg-carte'); await pause();
-    pb.push(egal(['338 €, dossard compris', 1], [await attr(o.p), await o.p.locator(P + '.lg-cartes[data-r="trajet"] .lg-carte').count()], 'page : total 338 € ; le transport non retenu n\'apparaît pas'));
+    await volet(o.p, 'logistique'); await o.p.waitForSelector(P + '.lg-cartes[data-r="trajet"] .lg-carte'); await pause();
+    pb.push(egal(['Total 338 €', 1], [await attr(o.p), await o.p.locator(P + '.lg-cartes[data-r="trajet"] .lg-carte').count()], 'page : total 338 € ; le transport non retenu n\'apparaît pas'));
     await o.p.click(P + '[data-ed="detail"]');
     pb.push(egal(['Dossard 58 €', 'Logement 180 €', 'Transport 100 €', 'En option : 95 €'], await texte(o.p, P + '.lg-detail span'), 'détail du total, options à part'));
     pb.push(egal([['Aller : Aéroport de Lyon 8 h 12 Aéroport de Nice, sam. 6 mars', 'Retour : Aéroport de Nice 18 h Aéroport de Lyon, lun. 8 mars'], 2],
@@ -208,9 +209,9 @@ module.exports = {
     await o.ctx.close();
 
     // 11 bis. Départ sans coordonnées (Trail du Lac, lieu Mont-Clair) : cherchées d'après le lieu, le drapeau sur la carte.
-    o = await ouvrirDeplie(nav, 'course.html?id=' + id(1), 1200, db, {}, PARIS);
+    o = await ouvrirLogistique(nav, 'course.html?id=' + id(1), 1200, db, {}, PARIS);
     await simuler(o.ctx); await o.p.reload(); await o.p.waitForSelector('.mc-panneau .pc-barre'); await pause();
-    await o.p.click('#logistique > summary'); await o.p.waitForSelector(P + '.lg-pin.is-course');
+    await volet(o.p, 'logistique'); await o.p.waitForSelector(P + '.lg-pin.is-course');
     pb.push(egal([true, 1], [demandes.some(d => d[0] === 'Mont-Clair' && d[1] === null), await o.p.locator(P + '.lg-pin.is-course').count()], 'départ sans coordonnées : cherchées d\'après le lieu, drapeau sur la carte'));
     await o.ctx.close();
 
@@ -219,19 +220,19 @@ module.exports = {
     db.logements.push({ id: 'lg-lac', utilisateur: moi, course: LAC, nom: 'Chalet du Lac', statut: 'confirme', arrivee: '2026-11-14T18:00:00', prix: 60 });
     db.course_materiel.push({ utilisateur: moi, course: LAC, article: 'art-2', impose: false, pris: false, equipement: null });
     const j5 = { fuseau: 'Europe/Paris', maintenant: new Date('2026-11-10T10:00:00+01:00') };
-    o = await ouvrirDeplie(nav, 'index.html', 1200, db, {}, j5);
+    o = await ouvrir(nav, 'index.html', 1200, db, {}, j5);
     await o.p.waitForSelector('.lg-approche .lg-approche-b');
     pb.push(egal(['Ta course approche', ['Logement : Chalet du Lac · arrivée sam. 14 nov. · 18 h'], 'Matériel : 0 sur 1 pris'], [(await o.p.textContent('[data-bloc="prochaine"] .ac-titre span')).trim(), await texte(o.p, '.lg-approche-l'), (await o.p.textContent('.lg-approche-b span')).trim()],
       'En un coup d\'œil à J-5 : « Ta course approche », logement et matos'));
     await o.p.click('.lg-approche [data-lg-act="jour-j"]');
     pb.push(egal(1, await o.p.locator('.lg-jourj').count(), 'En un coup d\'œil : « Jour J » ouvre la liste'));
     await o.ctx.close();
-    o = await ouvrirDeplie(nav, 'index.html', 1200, db, {}, PARIS);
+    o = await ouvrir(nav, 'index.html', 1200, db, {}, PARIS);
     pb.push(egal(['Prochaine course', 0], [(await o.p.textContent('[data-bloc="prochaine"] .ac-titre span')).trim(), await o.p.locator('.lg-approche').count()], 'En un coup d\'œil, 26 jours avant : rien de la logistique'));
     await o.ctx.close();
 
     // Téléphone : la fiche, bloc Logistique ouvert, sans débordement.
-    o = await ouvrirDeplie(nav, 'course.html?id=' + GORGES, 390, db, {}, PARIS);
+    o = await ouvrirLogistique(nav, 'course.html?id=' + GORGES, 390, db, {}, PARIS);
     await simuler(o.ctx);
     await o.p.waitForSelector(P + '.lg-cartes .lg-carte'); await o.p.click(P + '.lg-cartes[data-r="logement"] [data-ed="deplier"] >> nth=0');
     pb.push(egal([false, []], await o.p.evaluate(() => [document.documentElement.scrollWidth > innerWidth, [...document.querySelectorAll('#logistique *:not(.lg-plan *)')].filter(e => e.getBoundingClientRect().right > innerWidth + 1).map(e => e.className || e.tagName).slice(0, 5)]), 'téléphone : page, carte dépliée, sans débordement'));
@@ -247,7 +248,7 @@ module.exports = {
       document.querySelector('.mp-cadre > section:nth-last-child(2) summary .mp-sec-t').textContent.trim()]), 'Mon matériel : avant Mes données, replié d\'office, le nombre d\'équipements au titre'));
     await o.ctx.close();
     // Kilomètres seulement pour les chaussures ; ajout.
-    o = await ouvrirDeplie(nav, 'profil.html#materiel', 1200, db, {}, PARIS);
+    o = await ouvrir(nav, 'profil.html#materiel', 1200, db, {}, PARIS);
     await o.p.waitForSelector('#materiel .st-connexion'); await pause();
     pb.push(egal(['Salomon Speedcross (les rouges)Chaussures · départ 120 km · limite 800 km', 'Petzl ActikFrontale'], (await texte(o.p, '#materiel .st-connexion span')).filter(Boolean).slice(0, 2), 'Mon matériel : kilomètres sur les chaussures seulement'));
     pb.push(egal([0, true, 'Équipement'], await o.p.evaluate(() => [document.querySelectorAll('#materiel .mrt-rond').length, [...document.querySelectorAll('#materiel .lg-eq-l')].every(l => l.dataset.mmAct === 'modifier'), document.querySelector('#materiel [data-mm-act="ajouter"]').textContent]),
@@ -271,7 +272,7 @@ module.exports = {
     d2.rpc = { partages_avec_moi: [{ id: autre, prenom: 'Autre', nom: 'Essai' }] };
     d2.preferences.push({ utilisateur: autre, theme: 'bleu-orange', course_cap: null, modules: null, palmares_groupe: false });
     d2.courses.push(Object.assign({}, d2.courses.find(c => c.id === GORGES), { id: COURSE_AUTRE, utilisateur: autre, course: 'Course partagée' }));
-    o = await ouvrirDeplie(nav, 'course.html?id=' + COURSE_AUTRE, 1200, d2, { 'mrt-vue': autre }, PARIS);
+    o = await ouvrir(nav, 'course.html?id=' + COURSE_AUTRE, 1200, d2, { 'mrt-vue': autre }, PARIS);
     pb.push(egal([1, 0], [await o.p.locator('.pc-titre').count(), await o.p.locator('#logistique').count()], 'site partagé : la course s\'affiche sans Logistique'));
     await o.ctx.close();
     return pb;
