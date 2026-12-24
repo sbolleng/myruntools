@@ -187,9 +187,9 @@
   const avecTexte = c => !!String(c.strategie || '').trim();
   const off = c => (manque(c) ? ' disabled' : '');
   // Crayon (n° 92), sur la page à venir comme courue : la stratégie s'écrit sur place (saisie-parcours.js, branché par objectif.js).
-  // Sans stratégie, rien à modifier : le lien « Écrire moi-même », à côté de « Proposer une stratégie » (design, § 1 : un crayon veut dire « modifier »).
+  // Sans stratégie, rien à modifier : le bouton secondaire « Écrire moi-même », à côté de « Proposer une stratégie » (design, § 1 : un crayon veut dire « modifier »).
   const crayon = c => (avecTexte(c) ? '<button type="button" class="mrt-rond" data-st="modifier" aria-label="Modifier la stratégie" title="Modifier la stratégie">' + window.mrtIcone.crayon + '</button>'
-    : '<button type="button" class="mrt-lien" data-st="modifier">Écrire moi-même</button>');
+    : '<button type="button" class="mrt-btn" data-st="modifier">Écrire moi-même</button>');
   const actions = c => (c.etat !== 'a_venir' ? '<div class="st-act">' + crayon(c) + '</div>' : '<div class="st-act">' + (!avecTexte(c) ? '<button type="button" class="mrt-btn" data-st="proposer"' + off(c) + '>Proposer une stratégie</button>' + crayon(c)
     : '<button type="button" class="mrt-rond" data-st="proposer" aria-label="Refaire la stratégie avec l\'IA" title="Refaire la stratégie avec l\'IA"' + off(c) + '>' + window.mrtIcone.refaire + '</button>' + crayon(c) +
       '<button type="button" class="mrt-btn" data-st="mode-course">' + window.mrtIcone.chrono + 'Mode course</button>') + '</div>');
