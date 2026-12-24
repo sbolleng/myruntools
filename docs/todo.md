@@ -114,7 +114,8 @@ Dans l'ordre :
   - [x] Codes Strava vérifiés auprès de Strava (24 déc.), sauf Hybrid Racing : code inconnu, une telle activité est ignorée ; à relever le jour où une activité Hybrid Racing est enregistrée · **À toi**, sans urgence.
   - Au prochain import d'un export Strava (Mes stats) : vérifier que les autres sports arrivent bien ; sinon, me donner l'intitulé de la colonne « type » d'une ligne qui manque · **À toi**, sans urgence.
 - [ ] **n° 44 · Meilleurs temps d'avant la connexion Strava** · [Connexion Strava](module-strava-specification.md), § 4 · construit (24 déc.) : la synchronisation complète ceux des 7 derniers mois
-  - Recoller la fonction `strava-synchro`, « Synchroniser », puis vérifier que « Voir le calcul » (Mes stats) montre des efforts d'avant la connexion · **À toi**.
+  - [x] Fonction `strava-synchro` recollée, synchronisation essayée en réel, concluante (24 déc.).
+  - Vérifier que « Voir le calcul » (Mes stats) montre des efforts d'avant la connexion · **À toi**.
   - Cause côté export, inconnue : au prochain import, si les meilleurs temps manquent encore, me donner l'extension des fichiers du dossier `activities/` et l'intitulé de la colonne du fichier dans `activities.csv` · **À toi**, sans urgence.
 
 ### Mon profil et Préférences
