@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.43 · 24 décembre 2026 · [Retour au sommaire](README.md) · Stratégie, mode course et lecture d'une page comptent dans la jauge de l'IA du mois, sans limite à eux (§ 3.9 à 3.11).
+Version 1.44 · 24 décembre 2026 · [Retour au sommaire](README.md) · Le tracé en filigrane s'affiche aussi pour une course d'un groupe d'options (§ 3.1, n° 14, et § 3.6).
 
 ## 1. Rôle
 
@@ -70,7 +70,7 @@ Plan de page d'une carte (ordinateur) :
 | — | Distance | DISTANCE `24 km · 650 m D+` | Ligne 4 | Libellé à gauche, valeur en Texte |
 | 9, 10 | Objectif | OBJECTIF `02:45:00` | Ligne 5 | Libellé à gauche, valeur en Accent ; ligne absente si l'objectif est vide |
 | 11 à 13 | Inscription | INSCRIPTION ● Inscrit · n° 412 | Ligne 6 | Libellé à gauche, puis le point et l'état (§ 3.5) |
-| 14 | Tracé en filigrane | Le tracé du GPX | Fond de la carte, en bas à droite : sous la date (3) jusqu'au bas de la carte, 62 % de sa largeur au plus (22 rem sur ordinateur), derrière le texte | Téléphone et ordinateur ; absent sans tracé ; carte d'étape seulement (ni groupe d'options, ni En un coup d'œil) ; le trait seul, sans fond ni départ ni arrivée, en couleur Texte à 9 % d'opacité, en Accent à 16 % sur la carte de l'Objectif ; même épaisseur quelle que soit la taille ; la carte reste lisible, rien ne bouge ; apparaît une fois la liste affichée (un tracé se télécharge par étape) ; ne reçoit pas le toucher : il ouvre la page de la course |
+| 14 | Tracé en filigrane | Le tracé du GPX | Fond de la carte, en bas à droite : sous la date (3) jusqu'au bas de la carte, 62 % de sa largeur au plus (22 rem sur ordinateur), derrière le texte | Téléphone et ordinateur ; absent sans tracé ; carte d'étape, et bloc de chaque option dans un groupe (§ 3.6) ; pas dans En un coup d'œil ; le trait seul, sans fond ni départ ni arrivée, en couleur Texte à 9 % d'opacité, en Accent à 16 % sur la carte de l'Objectif ; même épaisseur quelle que soit la taille ; la carte reste lisible, rien ne bouge ; apparaît une fois la liste affichée (un tracé se télécharge par étape) ; ne reçoit pas le toucher : il ouvre la page de la course |
 
 - **Trois styles de texte seulement**, un seul interligne (1,5), le même écart entre toutes les lignes : *Nom* (Space Grotesk 1 rem, 600), *Texte* (Space Grotesk 0,8 rem), *Libellé* (Space Grotesk 0,75 rem, Texte discret).
 - **Distance** : la distance, puis le D+ s'il est connu ; ligne absente si les deux sont vides.
@@ -283,7 +283,7 @@ Sur la saison et sur la page de la course : un point, puis l'état. L'état se d
 
 - Une seule carte par groupe, placée dans la saison à la date de sa première option.
 - En tête : le nom du groupe (« Printemps 2027 »), dans le style du nom d'une course, en couleur Texte ; dessous, « x options · Rôle » (« 2 options · Préparatoire »), x étant calculé : le nombre de courses du groupe au statut Option et à l'état À venir (« 1 option » au singulier).
-- Puis un bloc par option, dans l'ordre chronologique, séparé par un filet : nom et date, lieu · format, distance, dossard. Ni rôle, ni objectif, ni compteur.
+- Puis un bloc par option, dans l'ordre chronologique, séparé par un filet : nom et date, lieu · format, distance, dossard, et le tracé en filigrane (14) dans le fond du bloc, sous sa date. Ni rôle, ni objectif, ni compteur.
 - Toucher une option ouvre sa page.
 
 - **Rôles différents** : si les options n'ont pas le même rôle, les deux sont dits (« 2 options · Objectif ou Préparatoire »).
@@ -1058,6 +1058,7 @@ Résultats attendus, page d'une course :
   - aucun cadre ; lieu long : il passe à la ligne ; nom de logement long : pas de flèche seule sur sa ligne ;
   - Parcours vide : « + Ravitaillement », puis « Proposer une stratégie avec l'IA » et « Écrire moi-même », deux boutons secondaires, sous le titre, à gauche, sans crayon ; un ravitaillement ajouté : le volet reste, le tableau le montre ;
   - course courue : « Site officiel ↗ » en toutes lettres dans À propos, « Total 222 € » en Logistique.
+- Trail des Cimes (groupe Printemps 2027) avec un GPX, 390 et 1 200 px : le tracé en filigrane dans son bloc, sous sa date, rien dans celui d'Ultra du Plateau ; le toucher ouvre toujours sa page.
 - Trail des Gorges avec un GPX (boucle fictive de 5,4 km, de 500 à 620 m) : le tracé ne se dessine qu'à l'ouverture du volet Parcours : la carte (tracé, départ, arrivée), le profil (620 m et 500 m à gauche, 0 km et 5,4 km dessous), « ↓ GPX » sous les distances du profil, puis la stratégie ; le bouton télécharge « Trail des Gorges.gpx ».
 - Lecture et saisie du parcours (78 à 101), course fictive de 20 km, tracé de 540 m D+ (300 m du km 2 au km 5, 240 m du km 12 au km 13,5), ravitaillements 5 et 12, départ 7 h 30, objectif 02:32:24 :
   - tableau : « N° 1 · 5 · +300 m · ≈ 8 h 18 (00:48:00) », « N° 2 · 12 · −100 m · ≈ 9 h (01:30:00) », « Arrivée · 20 · +240 m / −440 m · 10 h 02 (02:32:24) » ; note « ≈ : estimé d'après ton objectif, réparti selon le km-effort. » ;
