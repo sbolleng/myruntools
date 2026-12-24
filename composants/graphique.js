@@ -124,7 +124,10 @@
         '<div>' + (b.lien ? '<a class="mg-nom" href="' + esc(b.lien) + '">' + esc(b.nom) + '</a>' : esc(b.nom)) + '</div>' +
         (b.details ? '<div class="mg-sub">' + esc(b.details) + '</div>' : '');
       bulle.hidden = false;
-      bulle.style.left = Math.min(Math.max(p.x, 20), 80) + '%';
+      // Centrée sur le point, sans jamais sortir du graphique (graduations comprises à gauche) : une bulle qui dépasse à droite élargit la page,
+      // et Safari (iPhone) la réduit alors tout entière, le bas devenant hors d'atteinte.
+      const large = plot.clientWidth, demi = bulle.offsetWidth / 2, gauche = demi - parseFloat(getComputedStyle(plot.parentNode).marginLeft);
+      bulle.style.left = Math.max(Math.min(p.x / 100 * large, large - demi), gauche) + 'px';
       bulle.style.top = p.yy + '%';
       bulle.classList.toggle('is-dessous', p.yy < 45);
       plot.querySelectorAll('.mg-pt.is-on').forEach(x => x.classList.remove('is-on'));

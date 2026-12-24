@@ -64,7 +64,7 @@
 .mg-etiq { text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface), 0 0 2px var(--surface); }
 
 /* Bulle : au-dessus du point (dessous s'il est trop haut). */
-.mg-bulle { position: absolute; z-index: 2; transform: translate(-50%, calc(-100% - 14px)); min-width: 11rem; max-width: 17rem; padding: 0.5rem 0.7rem;
+.mg-bulle { position: absolute; z-index: 2; transform: translate(-50%, calc(-100% - 14px)); width: max-content; min-width: 11rem; max-width: min(17rem, 100%); padding: 0.5rem 0.7rem;
   background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; font-size: var(--t-second); color: var(--text); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
 .mg-bulle[hidden] { display: none; }
 .mg-bulle.is-dessous { transform: translate(-50%, 14px); }
