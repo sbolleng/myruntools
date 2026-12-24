@@ -421,12 +421,13 @@
         (E.detail ? '<div class="lg-detail">' + parties.map(p => '<span>' + p[0] + ' ' + euros(p[1]) + '</span>').join('') + (opt ? '<span class="lg-opt">En option : ' + euros(opt) + '</span>' : '') + '</div>' : '') : '';
       resumer();
     }
-    // Résumé sous le titre replié de la page (Objectif, § 3.4, n° 102) : le total et, course à venir, le matériel pris ; sans prix, ce qui est saisi.
+    // Résumé sous le titre replié de la page (Objectif, § 3.4, n° 102) : le total, en disant si le dossard y est, ce qui est saisi et, course à venir, le matériel pris.
     function resumer() {
       const z = page && zone.closest('.lg-cellule') && zone.closest('.lg-cellule').querySelector('.pc-resume');
       if (!z) return;
       const t = totalDe(c, E), articles = c.etat === 'a_venir' ? articlesDe(E) : [];
-      z.textContent = (t > 0 ? [euros(t)] : [vus(E.logements).length ? 'Logement' : '', vus(E.trajets).length ? 'Transport' : ''])
+      const dossard = Number(c.prix) || 0, nb = (l, mot) => (l.length ? l.length + ' ' + mot + (l.length > 1 ? 's' : '') : '');
+      z.textContent = [t > 0 ? (dossard === t ? 'Dossard ' + euros(t) : euros(t) + (dossard ? ', dossard compris' : '')) : '', nb(vus(E.logements), 'logement'), nb(vus(E.trajets), 'transport')]
         .concat(articles.length ? 'matériel : ' + comptePris(articles) : '').filter(Boolean).join(' · ') || (c.logistique ? 'Notes' : 'Non renseigné');
     }
 

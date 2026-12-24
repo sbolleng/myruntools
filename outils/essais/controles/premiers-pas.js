@@ -124,24 +124,29 @@ module.exports = {
         await o.p.waitForSelector('[data-maj]'); await o.p.evaluate(() => document.querySelectorAll('.st-ligne').forEach(d => { d.open = true; })); await pause();
         pb.push(egal([7, 1, 2], await o.p.evaluate(() => ['.st-ligne[open]', '[data-suite]', '.st-rappel .mrt-lien'].map(s => document.querySelectorAll(s).length)), 'Mes stats : tout est là pour la mesure'));
       }
-      pb.push(egal([], await o.p.evaluate(SAUF => {
+      const PETITS = SAUF => {
         const px = v => (v === 'auto' ? 0 : -parseFloat(v) || 0);
         const taille = e => { const r = e.getBoundingClientRect(); let l = r.width, h = r.height;
           if (getComputedStyle(e).overflow === 'visible') for (const q of ['::after', '::before']) { const a = getComputedStyle(e, q); if (a.content === 'none' || a.position !== 'absolute') continue; l = Math.max(l, r.width + px(a.left) + px(a.right)); h = Math.max(h, r.height + px(a.top) + px(a.bottom)); } return [Math.round(l), Math.round(h)]; };
         const zone = document.querySelector('.mc-panneau') || document;
         return [...zone.querySelectorAll('a[href], button, [role="button"], select, input, summary')].filter(e => e.getClientRects().length && e.getBoundingClientRect().width > 0 && !e.matches(SAUF))
           .map(e => [e, taille(e)]).filter(([, [l, h]]) => l < 44 || h < 44).map(([e, z]) => e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0] + ' ' + z.join('×') + ' « ' + (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 24) + ' »').slice(0, 6);
-      }, SAUF), u + ', écran tactile : tout fait 44 px à toucher'));
+      };
+      pb.push(egal([], await o.p.evaluate(PETITS, SAUF), u + ', écran tactile : tout fait 44 px à toucher'));
       // Pied de page : deux lignes rapprochées, un seul bloc ; leurs marges à toucher ne se recouvrent pas.
       pb.push(egal([true, true], await o.p.evaluate(() => { const l = [...document.querySelectorAll('.mrt-pied-l')], px = v => parseFloat(v) || 0;
         const bord = (i, cote) => [...l[i].querySelectorAll('a')].map(a => { const r = a.getBoundingClientRect(), z = getComputedStyle(a, '::after'); return cote === 'bas' ? r.bottom - px(z.bottom) : r.top + px(z.top); });
         const ecart = l[1].getBoundingClientRect().top - l[0].getBoundingClientRect().bottom;
         return [ecart > 0 && ecart <= 8, Math.max(...bord(0, 'bas')) <= Math.min(...bord(1, 'haut')) + 0.5]; }), u + ' : pied de page, deux lignes rapprochées sans que leurs zones à toucher se recouvrent'));
-      // La marge invisible répond vraiment : toucher 16 px au-dessus du milieu de la ligne Inscription (22 px dessinés) l'ouvre.
+      // Page d'une course : le menu « ⋯ » et la saisie d'une zone aussi ; la marge invisible répond vraiment : toucher juste au-dessus du crayon l'ouvre.
       if (/course/.test(u)) {
-        const s = o.p.locator('#inscription > summary'); await s.scrollIntoViewIfNeeded(); const b = await s.boundingBox();
-        await o.p.touchscreen.tap(b.x + 40, b.y + b.height / 2 - 16); await pause();
-        pb.push(egal([true, true], [b.height < 30, await o.p.evaluate(() => document.getElementById('inscription').open)], 'ligne Inscription : dessin inchangé, elle s\'ouvre au toucher juste au-dessus'));
+        await o.p.click('[data-ob="plus"]');
+        pb.push(egal([], await o.p.evaluate(PETITS, SAUF), 'menu « ⋯ » d\'une course : tout fait 44 px à toucher'));
+        await o.p.click('[data-ob="plus"]');
+        const s = o.p.locator('[data-z="inscription"]'); await s.scrollIntoViewIfNeeded(); const b = await s.boundingBox();
+        await o.p.touchscreen.tap(b.x + b.width / 2, b.y - 3); await o.p.waitForSelector('.fc-zone', { timeout: 3000 }).catch(() => {});
+        pb.push(egal([true, 'Inscription'], [b.height < 40, await o.p.evaluate(() => (document.querySelector('.fc-zone h3') || {}).textContent)], 'crayon d\'une zone : dessin inchangé, il répond au toucher juste au-dessus'),
+          egal([], await o.p.evaluate(PETITS, SAUF), 'zone Inscription en saisie : tout fait 44 px à toucher'));
       }
       await o.ctx.close();
     }

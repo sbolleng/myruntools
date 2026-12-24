@@ -22,7 +22,7 @@ const [filtre, racineArg, sortieArg] = process.argv.slice(2);
 const racine = path.resolve(racineArg || path.join(__dirname, '../..')) + '/';
 const sortie = path.resolve(sortieArg || path.join(__dirname, 'captures/pages'));
 const LIB = fs.readFileSync(E + 'node_modules/@supabase/supabase-js/dist/umd/supabase.js', 'utf8');
-const { jeuObjectif, GPX } = require('./commun');
+const { toutModifier, jeuObjectif, GPX } = require('./commun');
 const { db: db0, id } = jeuObjectif(JSON.parse(fs.readFileSync(E + 'donnees-fictives.json', 'utf8')));
 // VIERGE=1 : un compte neuf, tel que la base le crée (évolution 015) : prénom et nom seuls, préférences vides, aucune donnée.
 if (process.env.VIERGE) {
@@ -65,7 +65,7 @@ const PAGES = {
   // Page d'une course, « À propos de la course » ouvert : le texte prend toute la largeur de la fiche.
   'course-apropos': { url: 'course.html?id=' + id(3), action: async p => { await p.waitForSelector('.mc-panneau .pc-titre'); await p.click('.pc-fiche-bas summary'); await p.waitForTimeout(400); } },
   candidat: { url: 'course.html?id=' + id(4) },
-  fiche: { url: 'course.html?id=' + id(3), largeurs: { tel: [390, 844] }, action: async p => { await p.locator('[data-ob="modifier"]').click(); await p.waitForSelector('.fc-fiche'); } },
+  fiche: { url: 'course.html?id=' + id(3), largeurs: { tel: [390, 844] }, action: async p => { await toutModifier(p); await p.waitForSelector('.fc-fiche'); } },
   modale: { url: 'objectif.html', largeurs: { tel: [390, 844] }, action: async p => { await p.locator('.ob-et:nth-child(3) .ob-nom a:not(.ob-ext)').click(); await p.waitForSelector('.mc-panneau .pc-titre'); } },
   // Courses à surveiller : deux courses de plus à surveiller (une avec heure d'ouverture, une sans date).
   courses: { url: 'objectif.html?vue=toutes', donnees: d => { const b = d.courses.find(x => x.id === id(9));
@@ -116,7 +116,7 @@ const PAGES = {
   'palmares-paysage': { url: 'palmares.html', largeurs: { paysage: [844, 390] } },
   'fiche-courue': { url: 'palmares.html', action: async p => { await p.locator('.pv2-add').click(); await p.waitForSelector('.fc-fiche'); } },
   'fiche-classements': { url: 'palmares.html', action: async p => { await p.locator('.pv2-add').click(); await p.waitForSelector('.fc-fiche'); await voir(p, 'resultat'); /* Résultat s'ouvre d'office sur une course courue */ } },
-  'fiche-modifier': { url: 'course.html?id=' + id(3), action: async p => { await p.locator('[data-ob="modifier"]').first().click(); await p.waitForSelector('.fc-fiche'); } },
+  'fiche-modifier': { url: 'course.html?id=' + id(3), action: async p => { await toutModifier(p); await p.waitForSelector('.fc-fiche'); } },
   'fiche-prep-parametrer': { url: 'preparation.html', action: async p => { await p.locator('[data-preparer]').first().click(); await p.waitForSelector('.cal-preparer'); } } // fenêtre « Régler les phases » (bouton Personnaliser de Mon plan)
 };
 const LARG = { tel: [390, 844], ordi: [1200, 900] };

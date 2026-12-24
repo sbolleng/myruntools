@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : un groupe par fonction, tiré du jeu d'essai de la spécification.
-const { chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
+const { chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER, toutModifier } = require('../commun');
 
 module.exports = {
   // Objectif : feuille de route et page d'une course (module-objectif-specification.md, § 10).
@@ -118,55 +118,55 @@ module.exports = {
         return {
           barre: [...document.querySelectorAll('.pc-barre [data-ob]')].map(b => b.dataset.ob), sur: t(q('.pc-sur')), titre: q('.pc-titre') ? t(q('.pc-titre').firstChild) : null, info: q('.pc-info') && t(q('.pc-info')).replace(/ +/g, ' '), groupe: t(q('.pc-groupe')),
           fiche: [...document.querySelectorAll('.pc-fiche .ob-ligne')].filter(l => !l.querySelector('.ob-cpt')).map(l => t(l.children[0]) + ' | ' + t(l.children[1])),
-          chiffres: [...document.querySelectorAll('.pc-fiche > .pc-chiffres:first-child > .pc-ch')].map(ch => [ch.querySelector('.pc-ch-v'), ch.querySelector('.ob-lib'), ch.querySelector('.pc-precisions')].filter(Boolean).map(t).join(' | ')),
+          chiffres: [...document.querySelectorAll('.pc-fiche > .pc-chiffres:first-child > .pc-ch')].map(ch => [ch.querySelector('.pc-ch-v'), ch.querySelector('.ob-lib')].filter(Boolean).map(t).join(' | ')),
           compteur: [...document.querySelectorAll('.pc-fiche .ob-cpt-case')].map(t).join(' '), dossards: document.querySelectorAll('.mc-panneau .ob-ins').length,
-          cellules: [...document.querySelectorAll('.pc-cellule > summary > .pc-cel-t')].map(t), resumes: [...document.querySelectorAll('.pc-cellule > summary > .pc-resume')].map(t), inscription: [...document.querySelectorAll('.ob-ins-corps .pc-res-ligne')].map(e => [...e.children].map(t).join(' | ')), modale: !!q('.mc-panneau .pc'),
+          cellules: [...document.querySelectorAll('.pc-cellule > summary > .pc-cel-t')].map(t), resumes: [...document.querySelectorAll('.pc-cellule > summary > .pc-resume')].map(t), zones: [...document.querySelectorAll('.pc-zone')].map(z => z.dataset.zone + (z.querySelector('.pc-crayon') ? ' ✎' : '')), objectif: q('[data-zone="objectif"]') && [...q('[data-zone="objectif"] .ob-ligne > div').children].map(t).join(' | '), etat: t(q('[data-zone="inscription"] .ob-ins')), inscription: [...document.querySelectorAll('[data-zone="inscription"] .pc-sous > span')].map(t), modale: !!q('.mc-panneau .pc'),
           liens: [...document.querySelectorAll('.pc-liens-haut a, .pc-officiel')].map(t), officiel: !!q('.pc-fiche-bas > .pc-cellule + .pc-officiel'), nav: [...document.querySelectorAll('.pc-nav a')].map(a => a.classList[0] + ' | ' + t(a.querySelector('b'))),
           vide: t(q('.ob-vide')), titreDoc: document.title,
           fleches: [document.querySelectorAll('.pc-liens-haut a .ob-fleche, .pc-officiel .ob-fleche').length, /↗/.test((q('.pc') || document.body).textContent)],
           lieu: q('.pc-info .pc-lieu') ? [t(q('.pc-lieu')), q('.pc-lieu').getAttribute('href'), q('.pc-lieu').target] : null, titreLien: document.querySelectorAll('.pc-titre a').length,
-          descFiche: !!q('.pc-fiche .pc-fiche-bas > .pc-cellule'), apropos: t(q('.pc-fiche-bas .pc-corps')), prepa: document.querySelectorAll('#preparation').length,
-          insLien: document.querySelectorAll('.pc-fiche a.ob-ins').length, licTard: document.querySelectorAll('.ob-ins-corps .pc-licence-tard').length, licLien: q('.ob-ins-corps .pc-a-renseigner') ? q('.ob-ins-corps .pc-a-renseigner').getAttribute('href') : null
+          descFiche: !!q('[data-zone="a-propos"] > .pc-fiche-bas > .pc-cellule'), apropos: t(q('.pc-fiche-bas .pc-corps')), prepa: document.querySelectorAll('#preparation').length,
+          insLien: document.querySelectorAll('[data-zone="inscription"] a.ob-ins').length, licTard: document.querySelectorAll('.pc-sous .pc-licence-tard').length, licLien: q('.pc-sous .pc-a-renseigner') ? q('.pc-sous .pc-a-renseigner').getAttribute('href') : null
         };
       });
       await o.ctx.close();
       return [r, o.erreurs];
     };
     let [r, err] = await pageCourse(id(3));
-    pb.push(egal({ modale: true, barre: ['modifier', 'fermer'], sur: 'Confirmée · Objectif · Étape 3 sur 6', titre: 'Trail des Gorges', info: 'Trail long · Mont-Clair',
-      chiffres: ['45 km | Distance', '2 100 m | D+', '2 100 m | D−', '06:30:00 | Objectif | Sous 6 h 45 dans tous les cas.'],
-      compteur: '137j 22h 30min 00s', fiche: ['Date | dim. 7 mars 2027 · 7 h 30', 'Inscription | Inscrit · n° 1287'], dossards: 1 },
-      { modale: r.modale, barre: r.barre, sur: r.sur, titre: r.titre, info: r.info, chiffres: r.chiffres, compteur: r.compteur, fiche: r.fiche, dossards: r.dossards },
-      'page Trail des Gorges : le lieu sous le titre ; les chiffres en tête de la fiche (distance, D+, D−, objectif et ses précisions) ; puis date, compteur, inscription'));
-    pb.push(egal(['À propos de la course', 'Parcours', 'Logistique'], r.cellules, 'page Trail des Gorges, textes : À propos de la course, Parcours, Logistique en dernier (plus de bloc Inscription)'));
-    pb.push(egal(['Prix | 58 €', 'Site | Site d\'inscription'], r.inscription, 'page Trail des Gorges : la ligne Inscription se déplie sur le prix et le site d\'inscription'));
-    pb.push(egal(true, r.descFiche, 'page Trail des Gorges, « À propos de la course » dans le cadre de la fiche'));
+    pb.push(egal({ modale: true, barre: ['plus', 'agenda', 'modifier', 'supprimer', 'fermer'], sur: 'Confirmée · Objectif · Étape 3 sur 6', titre: 'Trail des Gorges', info: 'Trail long · Mont-Clair',
+      chiffres: ['45 km | Distance', '2 100 m | D+', '2 100 m | D−'], objectif: '06:30:00 | Sous 6 h 45 dans tous les cas.', zones: ['epreuve ✎', 'objectif ✎', 'inscription ✎', 'a-propos ✎'],
+      compteur: '137j 22h 30min 00s', fiche: ['Date | dim. 7 mars 2027 · 7 h 30'], etat: 'Inscrit · n° 1287', dossards: 1 },
+      { modale: r.modale, barre: r.barre, sur: r.sur, titre: r.titre, info: r.info, chiffres: r.chiffres, objectif: r.objectif, zones: r.zones, compteur: r.compteur, fiche: r.fiche, etat: r.etat, dossards: r.dossards },
+      'page Trail des Gorges : quatre zones, un crayon chacune ; le lieu sous le titre, les chiffres (distance, D+, D−), la date et le compteur ; puis l\'objectif et ses précisions, l\'inscription'));
+    pb.push(egal(['À propos', 'Parcours', 'Logistique'], r.cellules, 'page Trail des Gorges, textes : À propos, Parcours, Logistique en dernier (plus de bloc Inscription)'));
+    pb.push(egal(['Dossard 58 €', 'Site d\'inscription'], r.inscription, 'page Trail des Gorges : sous l\'état de l\'inscription, le prix du dossard et le site, visibles d\'emblée'));
+    pb.push(egal(true, r.descFiche, 'page Trail des Gorges, « À propos » dans sa zone'));
     pb.push(egal(['Boucle par les crêtes et les gorges.', 0], [r.apropos, r.prepa], 'page Trail des Gorges, À propos : la description seule ; plus de « Pourquoi cette course » ni de rubrique Préparation'));
-    pb.push(egal([['Site officiel'], true], [r.liens, r.officiel], 'page Trail des Gorges : site officiel en bas à droite de la fiche, sur la ligne d\'« À propos de la course », pas de « S\'inscrire » (inscrit)'));
+    pb.push(egal([['Site officiel'], true], [r.liens, r.officiel], 'page Trail des Gorges : site officiel à droite, sur la ligne d\'« À propos », pas de « S\'inscrire » (inscrit)'));
     pb.push(egal([1, false, 0], [...r.fleches, r.titreLien], 'liens : flèche dessinée, plus de caractère ↗ (emoji sur iPhone), plus de flèche dans le titre'));
     pb.push(egal(['Mont-Clair', 'https://www.openstreetmap.org/search?query=Mont-Clair', '_blank'], r.lieu, 'lieu : lien vers OpenStreetMap, nouvel onglet'));
     pb.push(egal(['is-precedente | Corrida de Noël', 'is-suivante | Trail des Cimes'], r.nav, 'page Trail des Gorges, navigation'));
     pb.push(egal('Trail des Gorges · MyRunTools', r.titreDoc, 'page Trail des Gorges, titre de l\'onglet'));
     pb.push(egal([], err, 'page d\'une course, erreurs JavaScript'));
     [r] = await pageCourse(id(2));
-    pb.push(egal({ cellules: ['Parcours', 'Logistique'], info: '10 km · Ville-Haute', chiffres: ['10 km | Distance', '40 m | D+', 'Sub 45 min | Objectif'],
-      fiche: ['Date | dim. 13 déc. 2026 · 18 h 30', 'Inscription | Ouvre le 1er nov. 2026'], liens: ['Site officiel'] },
-      { cellules: r.cellules, info: r.info, chiffres: r.chiffres, fiche: r.fiche, liens: r.liens }, 'page Corrida de Noël : ni D− (pas de case vide), ni prix ; Parcours pour importer un GPX'));
-    pb.push(egal(['PPS | À renseigner ›'], r.inscription, 'page Corrida de Noël (pas inscrite, ni prix ni site) : l\'Inscription se déplie sur la seule ligne PPS (76), à renseigner'));
+    pb.push(egal({ cellules: ['À propos', 'Parcours', 'Logistique'], info: '10 km · Ville-Haute', chiffres: ['10 km | Distance', '40 m | D+'], objectif: 'Sub 45 min',
+      fiche: ['Date | dim. 13 déc. 2026 · 18 h 30'], etat: 'Ouvre le 1er nov. 2026', liens: ['Site officiel'] },
+      { cellules: r.cellules, info: r.info, chiffres: r.chiffres, objectif: r.objectif, fiche: r.fiche, etat: r.etat, liens: r.liens }, 'page Corrida de Noël : ni D− (pas de case vide), ni prix ; Parcours pour importer un GPX'));
+    pb.push(egal(['PPS à renseigner ›'], r.inscription, 'page Corrida de Noël (pas inscrite, ni prix ni site) : sous l\'état, le PPS (76) seul, à renseigner'));
     [r] = await pageCourse(id(5));
-    pb.push(egal({ liens: ['S\'inscrire', 'Site officiel'], insLien: 0, chiffres: ['55 km | Distance', '2 800 m | D+'], fiche: ['Date | sam. 26 juin 2027', 'Inscription | Inscription ouverte'] },
-      { liens: r.liens, insLien: r.insLien, chiffres: r.chiffres, fiche: r.fiche }, 'page Ultra du Plateau : « S\'inscrire » en tête, la ligne Dossard sans lien ; sans objectif, les chiffres de la course seuls'));
-    pb.push(egal([['Site | Site d\'inscription', 'PPS | À renseigner ›'], 'profil.html#licence'], [r.inscription, r.licLien], 'page Ultra du Plateau (pas inscrit), Mon profil vide : « PPS À renseigner › », lien vers la section Licence ou PPS de Mon profil'));
+    pb.push(egal({ liens: ['Site officiel'], insLien: 0, chiffres: ['55 km | Distance', '2 800 m | D+'], objectif: 'Non renseigné', fiche: ['Date | sam. 26 juin 2027'], etat: 'Inscription ouverte' },
+      { liens: r.liens, insLien: r.insLien, chiffres: r.chiffres, objectif: r.objectif, fiche: r.fiche, etat: r.etat }, 'page Ultra du Plateau : l\'état de l\'inscription sans lien ; sans objectif, « Non renseigné » et son crayon'));
+    pb.push(egal([['S\'inscrire', 'PPS à renseigner ›'], 'profil.html#licence'], [r.inscription, r.licLien], 'page Ultra du Plateau (pas inscrit), Mon profil vide : « S\'inscrire » puis « PPS à renseigner › », lien vers la section Licence ou PPS de Mon profil'));
     // Licence ou PPS (76) lus dans Mon profil : PPS, licence, « Aucun » ; jamais sur une course inscrite (Trail des Gorges, plus haut).
-    for (const [type, numero, attendu, quoi] of [['pps', 'P1234567', ['Site | Site d\'inscription', 'PPS | P1234567'], 'passe PPS'], ['ffa', '1234567', ['Site | Site d\'inscription', 'Licence | 1234567'], 'licencié FFA'],
-      ['pps', null, ['Site | Site d\'inscription', 'PPS | —'], 'passe PPS sans numéro'], ['aucun', null, ['Site | Site d\'inscription'], '« Aucun »']]) {
+    for (const [type, numero, attendu, quoi] of [['pps', 'P1234567', ['S\'inscrire', 'PPS P1234567'], 'passe PPS'], ['ffa', '1234567', ['S\'inscrire', 'Licence 1234567'], 'licencié FFA'],
+      ['pps', null, ['S\'inscrire', 'PPS —'], 'passe PPS sans numéro'], ['aucun', null, ['S\'inscrire'], '« Aucun »']]) {
       const base = JSON.parse(JSON.stringify(db));
       base.profil_entrainement = [{ utilisateur: base.profils[0].id, licence_type: type, licence_numero: numero }];
       [r] = await pageCourse(id(5), PARIS, base);
       pb.push(egal(attendu, r.inscription, 'page Ultra du Plateau, ' + quoi + ' : ' + (attendu.slice(1).join(', ') || 'pas de ligne 76')));
     }
     // La validité à côté du numéro ; en Alerte quand elle finit avant la course (26 juin 2027), pas le jour même.
-    for (const [fin, attendu, tard] of [['2027-06-26', 'PPS | P1234567 · jusqu\'au 26 juin 2027', 0], ['2027-06-25', 'PPS | P1234567 · expire le 25 juin 2027, avant la course', 1]]) {
+    for (const [fin, attendu, tard] of [['2027-06-26', 'PPS P1234567 · jusqu\'au 26 juin 2027', 0], ['2027-06-25', 'PPS P1234567 · expire le 25 juin 2027, avant la course', 1]]) {
       const base = JSON.parse(JSON.stringify(db));
       base.profil_entrainement = [{ utilisateur: base.profils[0].id, licence_type: 'pps', licence_numero: 'P1234567', licence_fin: fin }];
       [r] = await pageCourse(id(5), PARIS, base);
@@ -196,7 +196,7 @@ module.exports = {
         }; }), 'ordinateur : une colonne, aucun cadre (des filets), tout replié à l\'arrivée, même les zones renseignées'));
     await p.locator('#a-propos > summary').click();
     await p.waitForTimeout(400);
-    pb.push(egal(true, await p.evaluate(() => document.querySelector('#a-propos').open), 'ordinateur : toucher « À propos de la course » l\'ouvre'));
+    pb.push(egal(true, await p.evaluate(() => document.querySelector('#a-propos').open), 'ordinateur : toucher « À propos » l\'ouvre'));
     await ctx.close();
     // Téléphone : rien ne dépasse, compteur sur une ligne, fiche dans le premier écran, textes repliés sauf le premier.
     ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(3), 390, db, {}, PARIS));
@@ -205,11 +205,11 @@ module.exports = {
       const cases = [...document.querySelectorAll('.pc-fiche .ob-cpt-case')].map(c => c.getBoundingClientRect());
       const ch = [...document.querySelectorAll('.pc-ch')].map(c => c.getBoundingClientRect());
       return { debordement: document.documentElement.scrollWidth > innerWidth, compteurUneLigne: cases.every(c => Math.abs(c.top - cases[0].top) < 3),
-        chiffres: [ch.length, ch.slice(0, 3).every(c => Math.abs(c.top - ch[0].top) < 2), ch[3].top > ch[0].bottom],
+        chiffres: [ch.length, ch.every(c => Math.abs(c.top - ch[0].top) < 2)],
         ouvertes: [...document.querySelectorAll('.pc-cellule')].map(d => d.open), haut: Math.round(document.querySelector('.pc-fiche').getBoundingClientRect().top) };
     });
-    pb.push(egal({ debordement: false, compteurUneLigne: true, chiffres: [4, true, true], ouvertes: [false, false, false] },
-      { debordement: tc.debordement, compteurUneLigne: tc.compteurUneLigne, chiffres: tc.chiffres, ouvertes: tc.ouvertes }, 'téléphone : page d\'une course (distance, D+ et D− sur une ligne, l\'objectif dessous)'));
+    pb.push(egal({ debordement: false, compteurUneLigne: true, chiffres: [3, true], ouvertes: [false, false, false] },
+      { debordement: tc.debordement, compteurUneLigne: tc.compteurUneLigne, chiffres: tc.chiffres, ouvertes: tc.ouvertes }, 'téléphone : page d\'une course (distance, D+ et D− sur une ligne)'));
     if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'objectif-course-telephone.png'), fullPage: false });
     pb.push(egal(true, tc.haut < 330, 'téléphone : la fiche commence dans le premier écran (' + tc.haut + ' px)'));
     await p.locator('.pc-cellule > summary').nth(2).click();
@@ -318,7 +318,7 @@ module.exports = {
       const form = JSON.parse(JSON.stringify(db));
       form.persister = true; form.ecritures = [];
       o = await ouvrir(nav, 'course.html?id=' + id(1), 1200, form, {}, PARIS);
-      await o.p.click('[data-ob="modifier"]'); await o.p.waitForSelector('.fc-fiche');
+      await toutModifier(o.p); await o.p.waitForSelector('.fc-fiche');
       pb.push(egal([['Importer un tracé'], 0], [await o.p.locator('.fc-gpx button').allTextContents(), await o.p.locator('.fc-gpx-etat').count()], 'formulaire : « Tracé GPX », sans tracé : « Importer un tracé » seul, sans ligne d\'état'));
       await o.p.setInputFiles('.fc-gpx-fichier', { name: 'lac.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(GPX) });
       await o.p.waitForFunction(() => document.querySelector('[data-k="distance"]').value === '5,4');
@@ -330,7 +330,7 @@ module.exports = {
       await o.p.waitForSelector('.mc-panneau .pc-titre');
       pb.push(egal([true, moi + '/' + id(1) + '.gpx'], [!!form.fichiers[chemin(id(1))], form.courses.find(c => c.id === id(1)).gpx], 'formulaire : « Enregistrer » range le GPX avec la course'));
       pb.push(egal([5.4, 125, 120], (({ distance, dplus, dmoins }) => [distance, dplus, dmoins])(form.courses.find(c => c.id === id(1))), 'formulaire : « Enregistrer » garde les chiffres du tracé, y compris une correction à la main (D+ 125)'));
-      await o.p.click('[data-ob="modifier"]'); await o.p.waitForSelector('.fc-fiche');
+      await toutModifier(o.p); await o.p.waitForSelector('.fc-fiche');
       await ouvrirBloc(o.p, 'parcours');
       await o.p.click('[data-fc="gpx-supprimer"]');
       await o.p.click('.fc-plein');
@@ -432,7 +432,7 @@ module.exports = {
     [r] = await pageCourse(id(3), PARIS, partage, { 'mrt-vue': autre });
     pb.push(egal(['Trail des Gorges', 'Confirmée · Objectif · Étape 3 sur 6'], [r.titre, r.sur], 'lecture seule, page d\'une course'));
     [r] = await pageCourse(id(5), PARIS, partage, { 'mrt-vue': autre });
-    pb.push(egal(['Site | Site d\'inscription'], r.inscription, 'lecture seule, Ultra du Plateau (pas inscrit) : pas de ligne Licence ou PPS (76)'));
+    pb.push(egal(['S\'inscrire'], r.inscription, 'lecture seule, Ultra du Plateau (pas inscrit) : pas de ligne Licence ou PPS (76)'));
     return pb;
   },
 

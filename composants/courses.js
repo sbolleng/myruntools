@@ -40,7 +40,7 @@
   }
 
   // Tableau : toutes les colonnes d'une page de course, au choix (rond « Colonnes », comme le Palmarès) ; une ligne par course.
-  // Par défaut : Date et Événement (toujours là), Course, Distance · D+, Inscription. tel : la cellule sur téléphone (la date sur deux lignes ;
+  // Par défaut : Date et Événement (toujours là), Épreuve, Distance · D+, Inscription. tel : la cellule sur téléphone (la date sur deux lignes ;
   // le nom avec, dessous, la distance : les colonnes Course et Distance · D+ y sont fondues, le lieu vient au bout).
   const heureTxt = h => window.mrtFormat.heure(h);
   const tiret = '<span class="cs-sous">—</span>';
@@ -60,7 +60,7 @@
     { k: 'evenement', lib: 'Événement', fixe: true, cls: 'is-nom', cle: c => c.course.toLowerCase(),
       tel: (c, avecDistance) => '<div class="mrt-nom"><strong>' + esc(nomLigne(c)) + '</strong>' + (avecDistance && distance(c) ? '<span class="mrt-sous">' + esc(distance(c)) + '</span>' : '') + '</div>',
       html: c => '<strong>' + esc(c.course) + '</strong>' + (c.lieu ? '<br><span class="cs-sous">' + esc(c.lieu) + '</span>' : '') },
-    { k: 'course', lib: 'Course', def: true, cle: c => (c.parcours || '').toLowerCase() || null, txt: c => (c.parcours && c.parcours !== c.course ? c.parcours : '') },
+    { k: 'course', lib: 'Épreuve', def: true, cle: c => (c.parcours || '').toLowerCase() || null, txt: c => (c.parcours && c.parcours !== c.course ? c.parcours : '') },
     { k: 'statut', lib: 'Statut', cle: c => statut(c), txt: c => statut(c) },
     { k: 'role', lib: 'Rôle', cle: c => c.role || null, txt: c => ({ objectif: 'Objectif', objectif_intermediaire: 'Objectif', preparatoire: 'Préparatoire', plaisir: 'Plaisir' })[c.role] || '' },
     { k: 'type', lib: 'Type', cle: c => c.typeLibelle || null, txt: c => c.typeLibelle || '' },
@@ -129,7 +129,7 @@
     if (!etat.plis) etat.plis = {}; // groupes ouverts ou fermés à la main (venir, passees) ; sans choix : À venir ouvert, Courses passées fermé, sauf avec un filtre
     window.mrtCartes.majCap(courses);
     if (!etat.cols) etat.cols = lireCols();
-    // Colonnes affichées : Date et Événement d'abord, puis celles choisies dans l'ordre de la liste ; téléphone : Course et Distance · D+
+    // Colonnes affichées : Date et Événement d'abord, puis celles choisies dans l'ordre de la liste ; téléphone : Épreuve et Distance · D+
     // sont dans la cellule du nom, le lieu au bout.
     const tel = TEL.matches ? { distance: etat.cols.includes('distance') } : null;
     const cols = COLS.filter(c => (c.fixe || etat.cols.includes(c.k)) && !(tel && ['course', 'distance'].includes(c.k)));

@@ -15,7 +15,7 @@ module.exports = {
       return d; };
     // Le crayon : le bouton qui précède la croix, sur la même ligne, à moins de 1 rem d'elle ; rien d'autre qui porte un crayon dans la fenêtre.
     const crayon = p => p.evaluate(() => { const vus = q => [...document.querySelectorAll(q)].filter(e => e.getClientRects().length).pop();
-      const pan = vus('[role="dialog"]'), croix = [...pan.querySelectorAll('.is-fermer')].filter(e => e.getClientRects().length)[0], c = [...pan.querySelectorAll('button[aria-label="Modifier la séance"], button[aria-label="Modifier la course"]')].filter(e => e.getClientRects().length);
+      const pan = vus('[role="dialog"]'), croix = [...pan.querySelectorAll('.is-fermer')].filter(e => e.getClientRects().length)[0], c = [...pan.querySelectorAll('button[aria-label="Modifier la séance"]')].filter(e => e.getClientRects().length);
       if (!c.length) return 'aucun';
       const a = c[0].getBoundingClientRect(), b = croix.getBoundingClientRect();
       return c.length === 1 && Math.abs(a.top - b.top) < 1 && b.left - a.right > 0 && b.left - a.right < 16 ? 'à gauche de la croix' : 'ailleurs'; });
@@ -71,9 +71,11 @@ module.exports = {
       pb.push(egal([], o.erreurs, 'Ma nutrition, séance : erreurs JavaScript'));
       await o.ctx.close();
     }
-    // La page d'une course suit la même règle.
+    // Page à plusieurs zones (design, § 1) : la page d'une course a un crayon par zone ; près de la croix, « ⋯ », à la même place que le crayon d'une fenêtre.
     const o = await ouvrir(nav, 'course.html?id=' + id(3), 390, jeu(), {}, PARIS);
-    pb.push(egal('à gauche de la croix', await crayon(o.p), 'page d\'une course : le crayon juste à gauche de la croix'));
+    await o.p.waitForSelector('.pc-titre');
+    pb.push(egal([true, 0, 4], await o.p.evaluate(() => { const a = document.querySelector('[data-ob="plus"]').getBoundingClientRect(), b = document.querySelector('.pc-fermer').getBoundingClientRect();
+      return [Math.abs(a.top - b.top) < 1 && b.left - a.right > 0 && b.left - a.right < 16, document.querySelectorAll('.pc-barre .pc-crayon').length, document.querySelectorAll('.pc-crayon').length]; }), 'page d\'une course : « ⋯ » juste à gauche de la croix, un crayon par zone'));
     await o.ctx.close();
     return pb;
   }

@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : un groupe par fonction, tiré du jeu d'essai de la spécification.
-const { ouvrirDeplie, deplier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
+const { ouvrirDeplie, deplier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER, toutModifier } = require('../commun');
 
 module.exports = {
   // Logistique d'une course (module-logistique-specification.md, § 6) : logement, transport, total, matos, jour J, Mon matériel, partage.
@@ -32,7 +32,7 @@ module.exports = {
       await ctx.route(/tile\.openstreetmap\.org/, r => r.fulfill({ body: TUILE, contentType: 'image/png' }));
     };
     const fiche = async p => {
-      await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche');
+      await toutModifier(p); await p.waitForSelector('.fc-fiche');
       await ouvrirBloc(p, 'logistique'); await p.waitForSelector('.fc-logistique .lg-cartes');
     };
     const P = '#logistique ', Z = '.fc-logistique ';
@@ -97,7 +97,7 @@ module.exports = {
     await o.p.selectOption(P + '.lg-carte.is-ouverte [data-ed-sel="statut"]', 'confirme');
     pb.push(egal('Passer les autres logements en option en Non retenu ?', await repondre(o.p, false), 'confirmer : la question des autres options'));
     await o.p.click(P + '.lg-carte.is-ouverte [data-ed="enregistrer"]'); await pause();
-    pb.push(egal([['confirme', 'option'], '238 €', 1], [db.logements.map(l => l.statut), await attr(o.p), await o.p.locator(P + '.lg-cartes[data-r="logement"] .lg-carte.is-option').count()], 'garder les options : confirmé + option en tirets ; total 238 €'));
+    pb.push(egal([['confirme', 'option'], '238 €, dossard compris', 1], [db.logements.map(l => l.statut), await attr(o.p), await o.p.locator(P + '.lg-cartes[data-r="logement"] .lg-carte.is-option').count()], 'garder les options : confirmé + option en tirets ; total 238 €'));
     // 6. Annuler une carte dépliée : rien ne change.
     await o.p.click(P + '.lg-cartes[data-r="logement"] .lg-carte:nth-child(2) [data-ed="deplier"]');
     await ouverte(o.p, P).locator('[data-f="prix"]').fill('999');
@@ -157,7 +157,7 @@ module.exports = {
 
     // 8. Crayon de la page (C5) : la fiche s'ouvre sur la zone regardée (Logistique), le même bloc.
     await o.p.locator(P + '.lg-rub-titre').first().scrollIntoViewIfNeeded();
-    await o.p.click('[data-ob="modifier"]'); await o.p.waitForSelector('.fc-fiche'); await o.p.waitForSelector(Z + '.lg-cartes .lg-carte');
+    await toutModifier(o.p); await o.p.waitForSelector('.fc-fiche'); await o.p.waitForSelector(Z + '.lg-cartes .lg-carte');
     pb.push(egal(['true', ['Logement', 'Transport', 'Matériel 1 sur 1 pris'], 'Notes complémentaires'], [await o.p.getAttribute('.fc-bloc-titre[data-bloc="logistique"]', 'aria-expanded'), await texte(o.p, Z + '.lg-rub-titre'),
       (await o.p.textContent('.fc-champ:has([data-k="logistique"]) label')).trim()], 'crayon : la fiche s\'ouvre sur Logistique ; mêmes titres ; « Notes complémentaires »'));
     pb.push(egal(1, await o.p.locator('.fc-fiche .mrt-btn.is-principal').count(), 'fiche : un seul bouton principal (Enregistrer de la fiche)'));
@@ -185,7 +185,7 @@ module.exports = {
 
     // 10. Page : le non retenu n'apparaît pas ; total, détail, lignes, menu d'itinéraires.
     await deplier(o.p); await o.p.waitForSelector(P + '.lg-cartes[data-r="trajet"] .lg-carte'); await pause();
-    pb.push(egal(['338 €', 1], [await attr(o.p), await o.p.locator(P + '.lg-cartes[data-r="trajet"] .lg-carte').count()], 'page : total 338 € ; le transport non retenu n\'apparaît pas'));
+    pb.push(egal(['338 €, dossard compris', 1], [await attr(o.p), await o.p.locator(P + '.lg-cartes[data-r="trajet"] .lg-carte').count()], 'page : total 338 € ; le transport non retenu n\'apparaît pas'));
     await o.p.click(P + '[data-ed="detail"]');
     pb.push(egal(['Dossard 58 €', 'Logement 180 €', 'Transport 100 €', 'En option : 95 €'], await texte(o.p, P + '.lg-detail span'), 'détail du total, options à part'));
     pb.push(egal([['Aller : Aéroport de Lyon 8 h 12 Aéroport de Nice, sam. 6 mars', 'Retour : Aéroport de Nice 18 h Aéroport de Lyon, lun. 8 mars'], 2],

@@ -1,0 +1,147 @@
+// Page d'une course : un crayon par zone, saisie à sa place (Objectif, § 3.4, n° 107 à 110, et § 3.7).
+const { CAPTURES, path, ouvrir, choisirStatut, surDialogue, jeuObjectif, GPX, egal, pause, PARIS } = require('./../commun');
+const DOSSIER = path.join(__dirname, '..');
+const COURUE = '00000000-0000-0000-0001-000000000007';
+const ouvrirZone = async (p, z) => { await p.click('[data-z="' + z + '"]'); await p.waitForSelector('.fc-zone'); };
+const enregistrer = async p => { await p.click('.fc-zone [type="submit"]'); await p.waitForSelector('.fc-zone', { state: 'detached' }); };
+// Champs visibles de la zone ouverte : leur nom.
+const noms = p => p.evaluate(() => [...document.querySelectorAll('.fc-zone label:not(.mrt-pastille), .fc-zone .fc-lib-seul')].filter(l => l.offsetParent).map(l => l.textContent.replace(/\s*\*$/, '').trim()));
+const texte = (p, s) => p.evaluate(x => { const e = document.querySelector(x); return e && e.innerText.replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim(); }, s);
+
+module.exports = {
+  async zonesCourse(nav, db0) {
+    const pb = [];
+    for (const l of [390, 1200]) {
+      const { db, id } = jeuObjectif(db0); db.ecritures = []; db.persister = true;
+      const { p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(3), l, db, {}, PARIS);
+      await p.waitForSelector('.pc-titre');
+      // Lecture : quatre crayons, l'un sous l'autre à droite ; le menu « ⋯ » ; l'inscription se lit sans rien déplier.
+      const lecture = await p.evaluate(() => { const c = [...document.querySelectorAll('.pc-crayon')], x = c.map(b => Math.round(b.getBoundingClientRect().right));
+        return { zones: c.map(b => b.dataset.z), alignes: x.every(v => v === x[0]), menu: [...document.querySelectorAll('#pc-menu .mrt-menu-l')].map(b => b.textContent), ferme: document.querySelector('#pc-menu').hidden, haut: document.querySelectorAll('.pc-barre > .mrt-rond, .pc-plus > .mrt-rond').length }; });
+      pb.push(egal({ zones: ['epreuve', 'objectif', 'inscription', 'a-propos'], alignes: true, menu: ['Ajouter à l\'agenda', 'Tout modifier', 'Supprimer la course'], ferme: true, haut: 2 }, lecture, l + ' px : un crayon par zone, à la même place ; en haut, « ⋯ » et la croix'));
+      pb.push(egal('Inscrit · n° 1287 Dossard 58 € Site d\'inscription', await texte(p, '[data-zone="inscription"] .ob-ligne > div'), l + ' px : inscription, prix et site visibles d\'emblée'));
+      // Le menu : Échap et un toucher ailleurs le ferment, pas la page.
+      await p.click('[data-ob="plus"]'); await p.keyboard.press('Escape');
+      const apresEchap = [await p.locator('#pc-menu').isVisible(), await p.locator('.mc-voile').count()];
+      await p.click('[data-ob="plus"]'); await p.click('.pc-info', { position: { x: 5, y: 5 } });
+      pb.push(egal([[false, 1], false], [apresEchap, await p.locator('#pc-menu').isVisible()], l + ' px : Échap puis un toucher ailleurs ferment le menu seul'));
+
+      // Épreuve et date : ses champs seulement, à sa place ; le reste pâlit et ne répond plus.
+      await ouvrirZone(p, 'epreuve');
+      pb.push(egal(['Événement', 'Épreuve', 'Date', 'Seul le mois est connu', 'Heure de départ', 'Lieu', 'Type', 'Format', 'Distance (km)', 'D+ (m)', 'D− (m)'], await noms(p), l + ' px : Épreuve et date, onze champs'));
+      pb.push(egal({ titre: 'Épreuve et date', boutons: ['Annuler', 'Enregistrer'], crayons: 0, menu: false, inertes: true, pale: '0.4', deborde: false, curseur: 'fc-course' }, await p.evaluate(() => ({
+        titre: document.querySelector('.fc-zone h3').textContent, boutons: [...document.querySelectorAll('.fc-zone .fc-actions button')].map(b => b.textContent),
+        crayons: [...document.querySelectorAll('.pc-crayon')].filter(b => getComputedStyle(b).visibility === 'visible').length, menu: getComputedStyle(document.querySelector('.pc-plus')).visibility === 'visible',
+        inertes: [...document.querySelectorAll('.pc > *')].filter(x => !x.matches('.pc-barre, .is-saisie')).every(x => x.inert), pale: getComputedStyle(document.querySelector('.pc-textes')).opacity,
+        deborde: document.querySelector('.mc-panneau').scrollWidth > document.querySelector('.mc-panneau').clientWidth, curseur: document.activeElement.id })), l + ' px : saisie d\'une zone, à sa place'));
+      if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'course-zone-' + l + '.png') });
+      // Lignes d'aide : sous les champs dont le nom ne suffit pas, reliées à eux ; le format, pour un trail seulement.
+      pb.push(egal(['Le nom de l\'organisation, celui de l\'affiche.', true, false], await p.evaluate(() => {
+        const e = document.getElementById('fc-course'), f = document.getElementById('fc-format-aide'), avant = !f.hidden, t = document.getElementById('fc-type');
+        t.value = 'route'; t.dispatchEvent(new Event('change', { bubbles: true }));
+        return [document.getElementById(e.getAttribute('aria-describedby')).textContent, avant, !f.hidden]; }), l + ' px : aide sous le champ ; celle du format pour un trail seulement'));
+      // Annuler : la lecture revient telle quelle, sans question ni écriture ; le crayon reprend la main.
+      const questions = []; let reponse = false;
+      await surDialogue(p, q => { questions.push(q); return reponse; });
+      await p.fill('#fc-course', 'Autre nom'); await p.click('.fc-zone [data-fc="annuler"]'); await pause();
+      pb.push(egal([[], 0, 'Trail des Gorges', 'epreuve', 0, 0], [questions, await p.locator('.fc-zone').count(), await texte(p, '.pc-titre'), await p.evaluate(() => document.activeElement.dataset.z), await p.evaluate(() => document.querySelectorAll('.pc [inert], .pc.is-saisie, .pc-zone.is-saisie').length), db.ecritures.length], l + ' px : « Annuler » rend la lecture'));
+      // La croix ou Échap après une saisie : la question ; refusée, la saisie reste ; acceptée, retour à la lecture, la page reste ouverte.
+      await ouvrirZone(p, 'epreuve'); await p.fill('#fc-lieu', 'Ailleurs'); await p.keyboard.press('Escape'); await pause();
+      const reste = await p.locator('.fc-zone').count(); reponse = true; await p.click('.pc-fermer'); await pause();
+      pb.push(egal([1, 0, 1, 2], [reste, await p.locator('.fc-zone').count(), await p.locator('.mc-voile').count(), questions.filter(q => q === 'Tes modifications ne sont pas enregistrées.').length], l + ' px : la croix pendant une saisie : la question, puis la lecture'));
+
+      // Objectif : enregistré seul (deux colonnes), la page se met à jour à sa place.
+      await ouvrirZone(p, 'objectif');
+      pb.push(egal(['Ce que tu vises', 'Temps', 'Précisions sur l\'objectif'], await noms(p), l + ' px : Objectif, trois champs'));
+      await p.selectOption('#fc-objectif_type', 'finisher');
+      const sans = await noms(p);
+      await p.selectOption('#fc-objectif_type', 'sub'); await p.fill('#fc-objectif', '61500'); await p.click('#fc-objectif_precisions');
+      await enregistrer(p);
+      pb.push(egal([['Ce que tu vises', 'Précisions sur l\'objectif'], { objectif: 'Sub 06:15:00', objectif_precisions: 'Sous 6 h 45 dans tous les cas.' }, 'Sub 06:15:00 Sous 6 h 45 dans tous les cas.', 'objectif'],
+        [sans, db.ecritures[0].corps, await texte(p, '[data-zone="objectif"] .ob-ligne > div'), await p.evaluate(() => document.activeElement.dataset.z)], l + ' px : Objectif rangé seul ; « Finisher » n\'a pas de temps'));
+
+      // Inscription : inscrit, le dossard ; pas inscrit, l'ouverture ; option, le groupe ; une explication par statut.
+      await ouvrirZone(p, 'inscription');
+      const inscrit = await noms(p);
+      await p.uncheck('#fc-inscrit'); const pas = await noms(p);
+      await choisirStatut(p, 'option'); const option = await noms(p), aide = await texte(p, '#fc-statut-aide');
+      pb.push(egal([['Statut', 'Inscrit', 'Numéro de dossard', 'Prix du dossard (€)', 'Site d\'inscription'], ['Statut', 'Inscrit', 'Ouverture des inscriptions', 'Heure d\'ouverture', 'Seul le mois est connu', 'Prix du dossard (€)', 'Site d\'inscription'], true, 'Tu hésites encore : elle est dans ta saison, en pointillé.'],
+        [inscrit, pas, option.includes('Groupe d\'options'), aide], l + ' px : Inscription, les champs utiles seulement'));
+      await choisirStatut(p, 'confirmee'); await p.fill('#fc-ouverture_inscriptions', '2026-10-01');
+      await enregistrer(p); await p.waitForSelector('[data-zone="inscription"] .pc-a-renseigner'); // PPS : lu dans Mon profil juste après
+      const corps = db.ecritures[1].corps;
+      pb.push(egal([['dossard', 'groupe_options', 'inscription', 'inscrit', 'ouverture_approx', 'ouverture_heure', 'ouverture_inscriptions', 'prix', 'statut'], null, 'Inscription ouverte Dossard 58 € S\'inscrire PPS à renseigner ›', true],
+        [Object.keys(corps).sort(), corps.dossard, await texte(p, '[data-zone="inscription"] .ob-ligne > div'), await p.locator('[data-zone="inscription"] .pc-ext.is-ouvert').count() === 1], l + ' px : Inscription rangée seule ; ouverte, « S\'inscrire » en Alerte'));
+
+      // À propos : description et deux liens.
+      await ouvrirZone(p, 'a-propos');
+      pb.push(egal(['Description', 'Site officiel', 'Page des résultats'], await noms(p), l + ' px : À propos, trois champs'));
+      await p.fill('#fc-lien', 'gorges.fr'); await p.click('.fc-zone [type="submit"]');
+      pb.push(egal(['Lien attendu : il commence par http:// ou https://.', 'Corrige les champs signalés.', 2], [await texte(p, '#fc-lien-err'), await texte(p, '.fc-zone .fc-msg'), db.ecritures.length], l + ' px : un champ fautif retient la zone'));
+      await p.fill('#fc-lien', ''); await enregistrer(p);
+      pb.push(egal(0, await p.locator('.pc-officiel').count(), l + ' px : À propos rangé, plus de site officiel'));
+      pb.push(egal([], erreurs, l + ' px : zones, erreurs JavaScript'));
+      await ctx.close();
+    }
+
+    // « Ouverture à renseigner » : la zone Inscription s'ouvre, le curseur sur la date.
+    {
+      const { db, id } = jeuObjectif(db0); db.ecritures = []; db.persister = true;
+      let o = await ouvrir(nav, 'course.html?id=' + id(6) + '#ouverture', 1200, db, {}, PARIS);
+      await o.p.waitForSelector('.fc-zone');
+      pb.push(egal(['Inscription', 'fc-ouverture_inscriptions'], await o.p.evaluate(() => [document.querySelector('.fc-zone h3').textContent, document.activeElement.id]), '#ouverture : la zone Inscription, curseur sur l\'ouverture'));
+      await o.ctx.close();
+      // Une course repérée sans date ne passe pas Confirmée depuis Inscription : le message dit où la donner.
+      Object.assign(db.courses.find(c => c.id === id(9)), { date: null });
+      o = await ouvrir(nav, 'course.html?id=' + id(9), 1200, db, {}, PARIS);
+      await ouvrirZone(o.p, 'inscription'); await choisirStatut(o.p, 'confirmee'); await o.p.click('.fc-zone [type="submit"]');
+      pb.push(egal(['Donne d\'abord sa date et sa distance (« Épreuve et date ») : sans elles, la course reste Repérée.', 0], [await texte(o.p, '.fc-zone .fc-msg'), db.ecritures.length], 'repérée sans date : pas de statut Confirmée'));
+      await o.ctx.close();
+      // Supprimer, depuis le menu : la question, puis la page se ferme.
+      o = await ouvrir(nav, 'objectif.html', 1200, db, {}, PARIS);
+      await o.p.click('a[href="course.html?id=' + id(2) + '"]'); await o.p.waitForSelector('.pc-titre');
+      const q = []; await surDialogue(o.p, x => { q.push(x); return true; });
+      await o.p.click('[data-ob="plus"]'); await o.p.click('[data-ob="supprimer"]'); await o.p.waitForSelector('.mc-voile', { state: 'detached' });
+      pb.push(egal([['Supprimer cette course ? Cette action est définitive.'], 'DELETE', false], [q, db.ecritures.pop().methode, db.courses.some(c => c.id === id(2))], '« Supprimer la course » dans le menu'));
+      pb.push(egal([], o.erreurs, 'suppression, erreurs JavaScript'));
+      await o.ctx.close();
+    }
+
+    // Nouveau groupe d'options depuis Inscription ; tracé importé depuis « Proposer un objectif », zone Objectif : rangé avec la zone, chiffres repris.
+    {
+      const { db, id } = jeuObjectif(db0); db.ecritures = []; db.persister = true;
+      const o = await ouvrir(nav, 'course.html?id=' + id(3), 1200, db, {}, PARIS), { p } = o;
+      await ouvrirZone(p, 'inscription'); await choisirStatut(p, 'option'); await p.selectOption('#fc-groupe_options', { label: 'Nouveau groupe…' });
+      await p.click('.fc-zone [type="submit"]');
+      const sansNom = await p.$$eval('.fc-zone .fc-erreur', l => l.map(e => e.textContent).filter(Boolean));
+      await p.fill('#fc-groupe_nouveau', 'Hiver 2027'); await enregistrer(p);
+      pb.push(egal([['Écris le nom du groupe.'], 'option', 'Hiver 2027'], [sansNom, db.ecritures[0].corps.statut, db.ecritures[0].corps.groupe_options], 'Inscription : un nouveau groupe d\'options'));
+      await ouvrirZone(p, 'objectif'); await p.click('[data-fc="objectif-proposer"]');
+      const [choix] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-po="importer"]')]);
+      await choix.setFiles({ name: 'gorges.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(GPX) });
+      await p.waitForFunction(() => /^Tracé prêt/.test(document.querySelector('.fc-zone .fc-msg').textContent));
+      await p.keyboard.press('Escape'); await pause(); await enregistrer(p);
+      pb.push(egal([true, ['5,4 km', '120 m', '120 m'], 'Tracé GPX · Stratégie'], [/\.gpx$/.test(db.courses.find(c => c.id === id(3)).gpx), await p.$$eval('.pc-ch-v', l => l.map(e => e.textContent.replace(/[\u00a0\u202f]/g, ' '))), await texte(p, '#parcours .pc-resume')], 'zone Objectif : le tracé importé est rangé, les chiffres suivent'));
+      pb.push(egal([], o.erreurs, 'groupe et tracé, erreurs JavaScript'));
+      await o.ctx.close();
+    }
+
+    // Course courue : quatre zones aussi ; le résultat rangé seul, la vitesse suit l'allure.
+    {
+      const db = Object.assign(JSON.parse(JSON.stringify(db0)), { ecritures: [], persister: true }), o = await ouvrir(nav, 'course.html?id=' + COURUE, 390, db, {}, PARIS), { p } = o;
+      await p.waitForSelector('.pc-titre');
+      pb.push(egal([['epreuve', 'resultat', 'montre', 'a-propos'], ['Tout modifier', 'Supprimer la course']], await p.evaluate(() => [[...document.querySelectorAll('.pc-crayon')].map(b => b.dataset.z), [...document.querySelectorAll('#pc-menu .mrt-menu-l')].map(b => b.textContent)]), 'courue : Épreuve et date, Résultat, Montre, À propos'));
+      await ouvrirZone(p, 'epreuve');
+      pb.push(egal(['Événement', 'Épreuve', 'Date', 'Heure de départ', 'Lieu', 'Type', 'Format', 'Distance (km)', 'D+ (m)', 'D− (m)', 'Numéro de dossard'], await noms(p), 'courue : Épreuve et date, le dossard en plus, sans mois seul'));
+      await p.click('.fc-zone [data-fc="annuler"]'); await ouvrirZone(p, 'resultat');
+      await p.fill('#fc-allure', '500'); await p.click('#fc-place'); await enregistrer(p);
+      const c = db.ecritures[0].corps;
+      pb.push(egal([300, 12, false, false], [c.allure, c.vitesse, 'course' in c, 'montre_temps' in c], 'courue : Résultat rangé seul, la vitesse tirée de l\'allure'));
+      await ouvrirZone(p, 'montre'); await p.fill('#fc-fc_moyenne', '151'); await enregistrer(p); await p.click('#montre > summary');
+      pb.push(egal('FC MOYENNE 151 bpm', await texte(p, '#montre .pc-corps'), 'courue : la Montre se remplit depuis son crayon'));
+      pb.push(egal([], o.erreurs, 'courue, zones, erreurs JavaScript'));
+      await o.ctx.close();
+    }
+    return pb;
+  }
+};

@@ -24,7 +24,7 @@ module.exports = {
         const { db, page } = remplie(), o = await charger(page, 390, db), { p } = o;
         await p.waitForFunction(() => /€/.test(document.querySelector('#logistique .pc-resume').textContent));
         const r = await resumes(p);
-        pb.push(egal({ Parcours: 'Tracé GPX · 3 ravitaillements · Stratégie', Logistique: '222 € · matériel : 1 sur 2 pris' }, { Parcours: r.Parcours, Logistique: r.Logistique }, 'résumés : Parcours et Logistique remplis'));
+        pb.push(egal({ Parcours: 'Tracé GPX · 3 ravitaillements · Stratégie', Logistique: '222 €, dossard compris · 1 logement · matériel : 1 sur 2 pris' }, { Parcours: r.Parcours, Logistique: r.Logistique }, 'résumés : Parcours et Logistique remplis'));
         pb.push(egal(['Logistique', 'Parcours'], Object.keys(r).sort(), 'résumés : Parcours et Logistique seulement, plus de rubrique Préparation'));
         pb.push(egal([[], true], await p.evaluate(() => { const cel = [...document.querySelectorAll('.pc-textes > .pc-cellule')];
           return [[...document.querySelectorAll('.pc-fiche, .pc-textes, .pc-cellule, .pc-strategie')].filter(e => { const s = getComputedStyle(e); return parseFloat(s.borderLeftWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)'; }).map(e => e.className),
@@ -75,7 +75,7 @@ module.exports = {
       async () => {
         const j = remplie(); Object.assign(j.c, { date: '2026-10-04', etat: 'courue', lien: 'https://example.org' });
         const o = await charger(j.page, 390, j.db), { p } = o; await p.waitForFunction(() => /€/.test(document.querySelector('#logistique .pc-resume').textContent));
-        pb.push(egal([0, 'Site officiel', '222 €'], [await p.locator('.pc-titre a').count(), simple(await p.textContent('.pc-liens-haut .pc-officiel')), (await resumes(p)).Logistique], 'course courue : « Site officiel » en toutes lettres, le total seul'));
+        pb.push(egal([0, 'Site officiel', '222 €, dossard compris · 1 logement'], [await p.locator('.pc-titre a').count(), simple(await p.textContent('.pc-liens-haut .pc-officiel')), (await resumes(p)).Logistique], 'course courue : « Site officiel » en toutes lettres, le total seul'));
         await fermer(o, 'course courue');
       },
       // 5. Ordinateur : « Cap sur » et le rond de compte alignés sur le contenu.

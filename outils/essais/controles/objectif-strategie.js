@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : un groupe par fonction, tiré du jeu d'essai de la spécification.
-const { ouvrirDeplie, deplier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
+const { ouvrirDeplie, deplier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER, toutModifier } = require('../commun');
 
 module.exports = {
   // Objectif : la page d'une course en modale (module-objectif-specification.md, § 3.4 et § 10).
@@ -11,7 +11,7 @@ module.exports = {
     let { p, ctx, erreurs } = await ouvrir(nav, 'objectif.html', 1200, db, {}, PARIS);
     await toucher(p, '.ob-et:nth-child(3) .ob-info');
     await p.waitForSelector('.mc-panneau .pc-titre');
-    pb.push(egal({ titre: 'Trail des Gorges', barre: ['modifier', 'fermer'], retour: 0, cartes: 6, fond: true, defilement: 'hidden' }, await p.evaluate(() => ({
+    pb.push(egal({ titre: 'Trail des Gorges', barre: ['plus', 'agenda', 'modifier', 'supprimer', 'fermer'], retour: 0, cartes: 6, fond: true, defilement: 'hidden' }, await p.evaluate(() => ({
       titre: document.querySelector('.pc-titre').firstChild.textContent.trim(), barre: [...document.querySelectorAll('.pc-barre [data-ob]')].map(b => b.dataset.ob), retour: document.querySelectorAll('.pc-retour').length,
       cartes: document.querySelectorAll('.ob-et').length, fond: getComputedStyle(document.querySelector('.mc-voile')).backgroundColor !== 'rgba(0, 0, 0, 0)',
       defilement: getComputedStyle(document.documentElement).overflow })), 'ordinateur : modale ouverte, feuille de route dessous'));
@@ -183,7 +183,7 @@ module.exports = {
     // 4. Fiche d'édition : un ravitaillement corrigé (détail de la saisie : lecture-parcours.js, « lieuxRavitaillements »).
     d = copie();
     ({ p, ctx, erreurs } = await ouvrirDeplie(nav, 'course.html?id=' + id(3), 1200, d, {}, PARIS));
-    await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche');
+    await toutModifier(p); await p.waitForSelector('.fc-fiche');
     await ouvrirBloc(p, 'parcours');
     pb.push(egal(['12', '25', '38'], await p.evaluate(() => [...document.querySelectorAll('.sp-ligne [data-rv="km"]')].map(x => x.value)), 'fiche : une ligne par ravitaillement'));
     await p.locator('.sp-ligne [data-rv="km"]').nth(1).fill('20,5');
@@ -398,7 +398,7 @@ module.exports = {
     await p.fill('.fc-rp-texte', 'Trail des Hauts, édition 2027 : Le 25 et Le 50…');
     await p.click('[data-fc="rp-remplir"]');
     await p.waitForSelector('.fc-rp-choix:not([hidden])');
-    pb.push(egal(['Plusieurs parcours trouvés : lequel ?', ['Le 25 · 25 km · 900 m D+', 'Le 50 · 50 km · 2 400 m D+']],
+    pb.push(egal(['Plusieurs épreuves trouvées : laquelle ?', ['Le 25 · 25 km · 900 m D+', 'Le 50 · 50 km · 2 400 m D+']],
       [await p.textContent('.fc-rp-question'), await p.evaluate(() => [...document.querySelectorAll('[data-rp]')].map(b => b.textContent))], 'deux parcours : la question et un bouton par parcours'));
     const appel = d.appels[0] || {};
     pb.push(egal([1, 'Trail des Hauts, édition 2027 : Le 25 et Le 50…', '2026-10-20', true, true],
@@ -468,7 +468,7 @@ module.exports = {
 
     // 4. Pas d'encart pour une course existante (crayon) ; téléphone : rien ne dépasse.
     ({ p, ctx } = await ouvrir(nav, 'course.html?id=' + id(3), 1200, copie(), {}, PARIS));
-    await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche');
+    await toutModifier(p); await p.waitForSelector('.fc-fiche');
     pb.push(egal(0, await p.locator('.fc-remplir').count(), 'course existante : pas d\'encart'));
     await ctx.close();
     ({ p, ctx, erreurs } = await ajouter(390, copie()));

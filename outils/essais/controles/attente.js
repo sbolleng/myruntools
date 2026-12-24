@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : l'attente (design, § 1), une seule animation sur tout le site, les trois traits de mrtPatience.
-const { zip, fs, path, RACINE, TUILE, CAPTURES, DOSSIER, GPX, ouvrir, ouvrirBloc, jeuParcours, jeuObjectif, PARIS, egal } = require('../commun');
+const { zip, fs, path, RACINE, TUILE, CAPTURES, DOSSIER, GPX, ouvrir, ouvrirBloc, jeuParcours, jeuObjectif, PARIS, egal, toutModifier } = require('../commun');
 
 module.exports = {
   async attente(nav, db0) {
@@ -101,7 +101,7 @@ module.exports = {
         await p.setInputFiles('.st-import input[type=file]', { name: 'export.zip', mimeType: 'application/zip', buffer: ZIP }); await p.waitForSelector('.mc-pied [data-importer]:not([disabled])'); }, p => p.click('.mc-pied [data-importer]')],
       ['page d\'une course', 'objectif.html', l, jeu(), '.mc-panneau', 'bloc', 'Chargement…', p => p.waitForSelector('.ob-et .ob-info'), p => p.locator('.ob-et .ob-nom a').nth(2).click()],
       ['tracé', 'calendrier.html#annee', l, jeu(avecTrace), '#parcours .tr-zone', 'bloc', 'Chargement du tracé…', async p => { await annee(p); await course(p); }, p => deplier(p, '#parcours')],
-      ['tracé dans la fiche', 'calendrier.html#annee', l, jeu(avecTrace), '.fc-trace', 'bloc', 'Chargement du tracé…', async p => { await annee(p); await course(p); await p.click('[data-ob="modifier"]'); await p.waitForSelector('.fc-fiche'); }, p => ouvrirBloc(p, 'parcours')],
+      ['tracé dans la fiche', 'calendrier.html#annee', l, jeu(avecTrace), '.fc-trace', 'bloc', 'Chargement du tracé…', async p => { await annee(p); await course(p); await toutModifier(p); await p.waitForSelector('.fc-fiche'); }, p => ouvrirBloc(p, 'parcours')],
       ['import d\'un GPX', 'course.html?id=' + id(2), l, jeu(), '#parcours .tr-actions', 'seuls', 'Envoi du GPX…', async p => { await p.waitForSelector('.pc-titre'); await deplier(p, '#parcours'); },
         p => p.setInputFiles('.tr-fichier', { name: 'corrida.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(GPX) })],
       ['logistique', 'calendrier.html#annee', l, jeu(), '#logistique', 'bloc', 'Chargement…', annee, async p => { await course(p); await deplier(p, '#logistique'); }],

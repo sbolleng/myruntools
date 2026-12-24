@@ -1,6 +1,6 @@
 # Logistique d'une course · spécification fonctionnelle
 
-Version 0.19 · 23 décembre 2026 · [Retour au sommaire](README.md) · Crayon de la page : À propos de la course remplace Préparation, retirée de la page d'une course (§ 3).
+Version 0.20 · 24 décembre 2026 · [Retour au sommaire](README.md) · Résumé replié : ce que le total compte, dossard compris (§ 3).
 
 ## 1. Rôle
 
@@ -32,7 +32,7 @@ Maquette : [`docs/maquettes/logistique.html`](maquettes/logistique.html) (A édi
 
 Le bloc a **exactement la même présentation** sur la page de la course et dans la fiche « Modifier la course » : mêmes cartes, mêmes titres, mêmes filets. Il est modifiable aux deux endroits :
 
-- **Page de la course** : chaque carte se déplie par son crayon, avec son « Annuler · Enregistrer » (une seule carte dépliée à la fois, donc un seul bouton principal) ; le matos s'enregistre aussitôt. Le bloc est replié à l'arrivée sur la page, comme les autres zones ; sous son titre, ce qu'il contient : « 300 € · matériel : 4 sur 10 pris » (« Non renseigné » s'il ne contient rien ; [Objectif](module-objectif-specification.md), § 3.4, n° 102).
+- **Page de la course** : chaque carte se déplie par son crayon, avec son « Annuler · Enregistrer » (une seule carte dépliée à la fois, donc un seul bouton principal) ; le matos s'enregistre aussitôt. Le bloc est replié à l'arrivée sur la page, comme les autres zones ; sous son titre, ce qu'il contient : « 300 €, dossard compris · 1 logement · 1 transport · matériel : 4 sur 10 pris » (seuls les confirmés comptent ; le dossard seul payé : « Dossard 58 € » ; « Non renseigné » s'il ne contient rien ; [Objectif](module-objectif-specification.md), § 3.4, n° 102).
 - **Fiche** : tout part avec « Enregistrer » de la fiche ; une carte dépliée a « Replier » à la place de « Annuler · Enregistrer ». Les non retenus n'apparaissent que dans la fiche, regroupés (« Non retenus (n) »).
 
 ```
@@ -136,12 +136,12 @@ Banc d'essai, groupe `logistique` : course « Trail des Gorges » (dossard 58 �
 2. Page, « + Logement » : une carte dépliée, en Option, un seul bouton principal ; « rue des Crê » : deux propositions, la plus proche d'abord, « à 1 km du départ » ; Entrée choisit ; « Enregistrer » range le logement.
 3. Logement sans nom : « Indique le nom du logement. » ; second logement (adresse à la main) : coordonnées cherchées ; les deux options en cartes en tirets, plus de ligne « en option ».
 4. Carte : un drapeau, deux maisons ; survol d'un logement : son repère s'allume.
-5. Confirmer le premier : « Passer les autres logements en option en Non retenu ? » ; « Les garder » : confirmé + option ; total 238 €.
+5. Confirmer le premier : « Passer les autres logements en option en Non retenu ? » ; « Les garder » : confirmé + option ; résumé « 238 €, dossard compris ».
 6. « Annuler » une carte modifiée : rien n'est enregistré.
 7. Matériel : « Ranger dans » et « Imposé » absents, puis affichés au toucher du champ, qui ne bouge pas ; En course et « Imposé » cochés avant la saisie : Frontale ajoutée en En course, imposée ; autocomplétion ; « Frontale » et « Gants » ajoutés aussitôt ; plus de crayon ni de poubelle par ligne ; toucher le nom ouvre la petite feuille : groupe, Imposé, équipement, nom (« Gants chauds ») enregistrés par « Enregistrer » ; Échap ferme la feuille seule ; « Retirer de la course », après confirmation : sorti de la course, gardé au catalogue ; case Pris enregistrée ; « Jour J ».
 8. Crayon de la page, Logistique à l'écran : la fiche s'ouvre sur Logistique ; mêmes titres ; « Notes complémentaires » ; un seul bouton principal.
 9. Fiche : avion aller-retour (retour présaisi, un seul prix) et voiture (sans heures) en option ; confirmer l'avion, « Passer en Non retenu » ; « Enregistrer » : avion confirmé, voiture non retenue.
-10. Page : total 338 €, détail avec « En option : 95 € » ; la voiture n'apparaît pas ; aller et retour avec flèches dessinées ; adresse, distance, arrivée et départ ; menu d'itinéraires, refermé au toucher ailleurs.
+10. Page : résumé « 338 €, dossard compris », détail avec « En option : 95 € » ; la voiture n'apparaît pas ; aller et retour avec flèches dessinées ; adresse, distance, arrivée et départ ; menu d'itinéraires, refermé au toucher ailleurs.
 11. Fiche : « Non retenus (1) ».
 11 bis. Course sans coordonnées (lieu Mont-Clair) : cherchées d'après le lieu, drapeau sur la carte.
 12. En un coup d'œil le 10 nov. (Trail du Lac le 15) : « Ta course approche », logement, « Matériel : 0 sur 1 pris », « Jour J » ; le 20 oct. : rien de la logistique.

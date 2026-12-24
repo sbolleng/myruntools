@@ -456,6 +456,7 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
    Ronds de 2 rem, petit rond de 1,5 rem, cases (mrt-coche), pastilles, engrenage. */
 @media (pointer: coarse) {
   :where(.mrt-rond) { position: relative; } /* sans écraser un rond posé ailleurs (position: absolute) */
+  .mrt-menu-l { min-height: 44px; } /* les lignes d'un menu se touchent : pas de marge invisible, elles grandissent (41 px sinon) */
   .mrt-rond::after { content: ''; position: absolute; inset: -0.375rem; }
   .mrt-rond.is-petit::after { inset: -0.625rem; }
   .mrt-coche::after { inset: -0.85rem; }

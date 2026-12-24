@@ -1,6 +1,6 @@
 # Courses à surveiller · spécification fonctionnelle
 
-Version 0.19 · 23 décembre 2026 · [Retour au sommaire](README.md) · Vue Saison : les courses courues restent là quand rien n'est à venir (§ 3.1) ; la ligne d'une course passée (41) sert aussi dans Saison.
+Version 0.20 · 24 décembre 2026 · [Retour au sommaire](README.md) · Tableau : la colonne « Course » devient « Épreuve », le mot de la fiche (§ 3.1).
 
 ## 1. Rôle
 
@@ -95,17 +95,17 @@ Au choix (25), les mêmes courses, les mêmes filtres : un tableau dans un cadre
 | --- | --- | --- |
 | Date | Toujours là, en premier, sur une ligne ; l'heure de départ dessous si elle est connue ; « À définir » sans date | 15 nov. 2026 · 9 h |
 | Événement | Toujours là : la course, en gras ; lien vers le site officiel quand il est renseigné ; le lieu dessous | **Trail du Lac** · Mont-Clair |
-| Course | Le parcours ; « — » sans parcours | Le Tour du Lac |
+| Épreuve | Le nom de l'épreuve ; « — » sans épreuve | Le Tour du Lac |
 | Distance · D+ | Comme sur la carte ; « — » si inconnue | 24 km · 650 m D+ |
 | Inscription | L'état comme sur la carte (§ 5), sans lien ; « — » pour une course courue | ● Ouvre le 3 nov. 2026 à 12 h |
 
 Les autres rubriques d'une page de course s'ajoutent par le rond Colonnes (38).
 
-**Téléphone** : Date (l'année sous le jour), Événement (le nom entier, course et parcours, la distance dessous) et l'Inscription, sur plusieurs lignes, en vue sans glisser ; puis, en glissant, le Lieu. Une colonne ajoutée se range à sa place dans l'ordre de la page de course. **Le nom reste au bord gauche** quand le reste glisse.
+**Téléphone** : Date (l'année sous le jour), Événement (le nom entier, événement et épreuve, la distance dessous) et l'Inscription, sur plusieurs lignes, en vue sans glisser ; puis, en glissant, le Lieu. Une colonne ajoutée se range à sa place dans l'ordre de la page de course. **Le nom reste au bord gauche** quand le reste glisse.
 
 Toucher une ligne ouvre la page de la course ; sur ordinateur, le lien du nom ouvre le site officiel.
 
-**Colonnes triables, comme le Palmarès**, dans chaque groupe : chaque titre de colonne est un bouton avec le double triangle du Palmarès. Premier toucher : croissant ; deuxième : décroissant ; troisième : retour à l'ordre d'origine (date croissante, ou décroissante pour la seule Courue). La colonne triée est en Accent. Tri par Événement et Course : alphabétique ; Distance : numérique ; Date : chronologique ; Inscription : les inscriptions déjà ouvertes d'abord, puis les plus proches, les inscrits puis les courues à la fin. Une valeur vide passe toujours en dernier. 
+**Colonnes triables, comme le Palmarès**, dans chaque groupe : chaque titre de colonne est un bouton avec le double triangle du Palmarès. Premier toucher : croissant ; deuxième : décroissant ; troisième : retour à l'ordre d'origine (date croissante, ou décroissante pour la seule Courue). La colonne triée est en Accent. Tri par Événement et Épreuve : alphabétique ; Distance : numérique ; Date : chronologique ; Inscription : les inscriptions déjà ouvertes d'abord, puis les plus proches, les inscrits puis les courues à la fin. Une valeur vide passe toujours en dernier. 
 
 **Aucune course** (compte neuf), dans les trois vues, la page vide commune ([design](design.md), § 1) ; ni barre, ni vues, ni outils :
 
@@ -178,7 +178,7 @@ Données fictives du banc d'essai (groupe `courses`), 20 octobre 2026, 10 h. Cou
 | + Course | Repérée seule filtrée : statut préchoisi Repérée ; sinon Confirmée ; Courue seule : fiche de résultat |
 | Fiche | Date et heure d'ouverture relues ; « Mois seulement » : la date devient un mois, l'heure se vide ; enregistré au 1er du mois, sans heure ; sans date d'ouverture, ni mois seul ni heure |
 | Ouverture le jour même | Avant l'heure : « Ouvre le 20 oct. 2026 à 14 h » ; après : « Inscription ouverte » |
-| Tableau | Choisi par la bascule : colonnes Date, Événement, Course, Distance · D+, Inscription (Repérée : Marathon de la Baie, Trail des Sommets, Ultra des Lacs, sans titre de groupe) ; l'heure sous la date (« 9 h ») ; « — » pour l'inscription d'une course courue ; sans filtre : « À venir · 10 courses » ouvert, « Courses passées · 7 courses » fermé, chacun se plie et se déplie ; toucher une ligne ouvre la page de la course ; le choix est gardé après rechargement, les filtres repartent à zéro ; tris des colonnes comme au § 3.1 |
+| Tableau | Choisi par la bascule : colonnes Date, Événement, Épreuve, Distance · D+, Inscription (Repérée : Marathon de la Baie, Trail des Sommets, Ultra des Lacs, sans titre de groupe) ; l'heure sous la date (« 9 h ») ; « — » pour l'inscription d'une course courue ; sans filtre : « À venir · 10 courses » ouvert, « Courses passées · 7 courses » fermé, chacun se plie et se déplie ; toucher une ligne ouvre la page de la course ; le choix est gardé après rechargement, les filtres repartent à zéro ; tris des colonnes comme au § 3.1 |
 | Ordinateur (1200 px) | Trois cartes par rangée, de la même hauteur ; le compteur en haut à droite, la date dessous |
 | Téléphone (390 px) | Rien ne dépasse ; une colonne ; statut et compteur sur la même ligne, la date et le nom entier dessous. Tableau : Date, Événement, Inscription, Lieu ; « 15 nov. » et « 2026 » dessous, « 24 km · 650 m D+ » sous le nom, l'inscription entière ; en glissant, le nom reste au bord gauche |
 | Menu | Onglet « Courses » après Calendrier ; les cinq onglets tiennent à 375 et 390 px |
