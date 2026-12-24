@@ -17,6 +17,22 @@ module.exports = {
       return j;
     };
     await Promise.all([
+      // 0. Date (34) : la toucher télécharge le rendez-vous (.ics), sans ouvrir le lieu juste dessous ; date au mois seul ou course courue : du texte.
+      async () => {
+        const { db, id } = jeuObjectif(db0), o = await charger('course.html?id=' + id(3), 390, db), { p } = o;
+        const b = await p.locator('.pc-date [data-ob="agenda"]').boundingBox(), l = await p.locator('.pc-lieu').boundingBox();
+        const [f] = await Promise.all([p.waitForEvent('download'), p.touchscreen.tap(b.x + b.width / 2, b.y - 10)]);
+        const ics = require('fs').readFileSync(await f.path(), 'utf8');
+        pb.push(egal([true, true, true, 1], [/SUMMARY:Trail des Gorges/, /DTSTART:20270307T073000/, /LOCATION:Mont-Clair/].map(r => r.test(ics)).concat(await p.locator('.mc-voile').count()), 'date touchée : le rendez-vous, à l\'heure du départ et au lieu ; la page reste'));
+        const cible = y => p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e.closest('[data-ob="agenda"]') ? 'date' : e.closest('.pc-lieu') ? 'lieu' : ''; }, [l.x + 10, y]);
+        pb.push(egal(['date', 'lieu', 'lieu'], [await cible(b.y + b.height - 2), await cible(l.y + 2), await cible(l.y + 40)], 'date et lieu : 44 px chacun, sans se recouvrir'));
+        await fermer(o, 'agenda');
+        for (const [n, quoi] of [[6, 'date au mois seul'], [7, 'course courue']]) {
+          const s = await charger('course.html?id=' + (n === 7 ? '00000000-0000-0000-0001-000000000007' : id(n)), 390, n === 7 ? db0 : db);
+          pb.push(egal([0, true], [await s.p.locator('[data-ob="agenda"]').count(), (await s.p.textContent('.pc-date')).trim().length > 0], quoi + ' : pas d\'agenda'));
+          await fermer(s, quoi);
+        }
+      },
       // 1. Remplie, au téléphone : aucun cadre ; Parcours et Logistique, chacun son volet, contenu ouvert.
       async () => {
         const { db, page } = remplie(), o = await charger(page, 390, db), { p } = o;

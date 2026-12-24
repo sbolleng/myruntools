@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.37 · 24 décembre 2026 · [Retour au sommaire](README.md) · Page d'une course plus sobre : trois onglets (Course, Parcours, Logistique), des cases sans cadre, « Modifier la course » pour montrer les crayons (§ 3.4, n° 111 à 113 ; § 3.8).
+Version 1.38 · 24 décembre 2026 · [Retour au sommaire](README.md) · Page d'une course : toucher la date ajoute la course à l'agenda (§ 3.4, n° 34).
 
 ## 1. Rôle
 
@@ -200,7 +200,7 @@ Téléphone : la même page ; les cases sur deux colonnes (Distance et Dénivel�
 | 29 | Site d'inscription | « S'inscrire ↗ », « Site d'inscription ↗ » une fois inscrit | Dans la case Inscription (12), sous l'état ; seulement si le site est connu ; « S'inscrire » en Alerte quand l'inscription est ouverte |
 | 8 | Actions | « Retenir cette course », « Marquer comme courue » | Boutons à contour (§ 3.7) |
 | 33 | Lieu | « Mont-Clair » | Sous la date (34), en Texte discret, souligné ; lien vers OpenStreetMap, nouvel onglet, sur les coordonnées si elles sont connues, sinon sur une recherche du nom ; il passe à la ligne comme un texte ; absent si le lieu est vide |
-| 34 | Date | « dim. 7 mars 2027 · 7 h 30 » | Juste sous le titre, en Texte ; heure vide (ou date au mois seul) : la date seule, sans tiret ; « Ajouter à l'agenda » est dans le menu (108) |
+| 34 | Date | « dim. 7 mars 2027 · 7 h 30 » | Juste sous le titre, en Texte ; heure vide (ou date au mois seul) : la date seule, sans tiret. Course à venir à la date exacte : **la toucher ajoute la course à l'agenda**, comme le menu (108) ; un rendez-vous (`.ics`) à l'heure du départ et au lieu, sur la journée sans heure ; soulignée comme le lieu, un petit calendrier à droite, « Ajouter à l'agenda » en infobulle ; aussi en lecture seule. Au mois seul, ou course courue : du texte |
 | 13 | Compte à rebours | « 137 j 22 h 30 min 00 s » (§ 5.1) | Dans la tête, sans libellé ni cadre, visible quel que soit l'onglet : chiffres en Accent, à la taille du titre, unités en Texte discret, sans les zéros du début ; départ passé : « Départ donné à 9 h » ; pas pour une option au mois seul |
 | 31 | Résultats en direct | « Résultats en direct ↗ » | Lien sous le compte à rebours, le jour de la course seulement, si l'adresse est connue ; ensuite, rien : le résultat est dans le Palmarès et sur la page de la course courue (§ 3.8) |
 | 9 | Distance, Dénivelé | « 45 km » ; « 2 100 m D+ », dessous « 2 100 m D− » | Deux cases (112), sur la même ligne au téléphone ; chacune seulement si elle est connue (sans trou) ; milliers séparés d'une espace fine. Elles se modifient par le crayon du titre, « Épreuve et date » |
@@ -1053,7 +1053,7 @@ Résultats attendus, graphique de difficulté :
 
 Résultats attendus, page d'une course :
 
-- Trail des Gorges, la tête : « Trail des Gorges », « dim. 7 mars 2027 · 7 h 30 », « Mont-Clair » (lien vers OpenStreetMap, nouvel onglet), `137 j` `22 h` `30 min` `00 s` ; ni Résultats en direct (pas le jour J).
+- Trail des Gorges, la tête : « Trail des Gorges », « dim. 7 mars 2027 · 7 h 30 », « Mont-Clair » (lien vers OpenStreetMap, nouvel onglet), `137 j` `22 h` `30 min` `00 s` ; ni Résultats en direct (pas le jour J). La date touchée : un fichier `.ics`, le 7 mars 2027 à 7 h 30, à Mont-Clair, et la page reste ouverte ; au doigt, la date et le lieu font 44 px chacun, sans se recouvrir. Trail de la Forêt (mois seul) et une course courue : la date n'est qu'un texte.
 - Trail des Gorges, trois onglets, Course ouvert ; ses cases, sans rien déplier : Objectif « 06:30:00 », « Sous 6 h 45 dans tous les cas. » ; Distance « 45 km », « Trail long » ; Dénivelé « 2 100 m D+ », « 2 100 m D− » ; Ma saison « Étape 3 sur 6 », « Objectif, confirmée » ; Inscription ● « Inscrit · n° 1287 », « Dossard 58 € », « Site d'inscription ↗ » ; À propos : la description, « Site officiel ↗ ». L'état du dossard n'est écrit qu'une fois sur la page ; ni rubrique Préparation, ni phases, ni avis, même ouverte par un ancien lien en `#preparation`.
 - Onglets, 390 et 1 200 px : aucun crayon à l'arrivée ; « Modifier la course » en montre quatre et devient « Terminé », qui les range ; changer d'onglet les range aussi ; flèches du clavier : l'onglet suivant, un seul volet à la fois. Lecture seule : Course et Parcours seulement, ni crayon, ni « Modifier la course », ni « Non renseigné » ; sans Parcours : pas d'onglets.
 - Page d'une course (contrôle « pageCourse » du banc, 390 px) :

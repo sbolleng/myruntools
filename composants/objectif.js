@@ -174,6 +174,7 @@
   const PLUS = '<svg class="ob-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   // Agenda : un fichier .ics (iCalendar) que le téléphone ou l'ordinateur ajoute à son agenda ; journée entière sans heure de départ, sinon une heure.
   const AGENDA = '<svg class="ob-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v10h-11z M2.5 6.5h11 M5.5 2v3 M10.5 2v3 M8 8.5v3.5 M6.25 10.25h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const pourAgenda = c => c.etat === 'a_venir' && !!c.date && !c.date_approx; // une course à venir, à la date exacte
   const sansTiret = d => String(d).replace(/-/g, '');
   const icsTexte = t => String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
   function ajouterAgenda(c) {
@@ -454,8 +455,13 @@
     return c.description || site || edition ? caseZone('a-propos', contenuCase('À propos', c.description ? '<div class="pc-texte">' + texte(c.description) + '</div>' : site || VIDE, c.description ? site : ''), edition, 'is-double') : '';
   }
   // Tête de la page, à venir comme courue : nom, date et heure, lieu ; puis ce que chaque page y ajoute.
+  // Date (n° 34) : la toucher ajoute la course à l'agenda, comme le menu « ⋯ ».
+  function dateHtml(c) {
+    const t = esc([dateLongue(c, true), heureTxt(c)].filter(Boolean).join(' · '));
+    return '<p class="pc-date">' + (pourAgenda(c) ? '<button type="button" class="mrt-lien pc-ext" data-ob="agenda" aria-label="' + t + ', ajouter à l\'agenda" title="Ajouter à l\'agenda">' + t + AGENDA + '</button>' : t) + '</p>';
+  }
   const teteHtml = (c, edition, suite) => zone('epreuve', '<h2 class="pc-titre">' + nomHtml(c) + '</h2>' +
-    '<p class="pc-date">' + esc([dateLongue(c, true), heureTxt(c)].filter(Boolean).join(' · ')) + '</p>' + lieuHtml(c) + (suite || ''), edition, 'pc-tete');
+    dateHtml(c) + lieuHtml(c) + (suite || ''), edition, 'pc-tete');
   const voisinesHtml = (prec, suiv) => '<nav class="pc-nav" aria-label="Courses voisines">' +
     (prec ? '<a class="is-precedente mrt-zone" href="' + pageCourse(prec) + '"><span>' + window.mrtIcone.gauche + 'Course précédente</span><b>' + esc(nom(prec)) + '</b></a>' : '') +
     (suiv ? '<a class="is-suivante mrt-zone" href="' + pageCourse(suiv) + '"><span>Course suivante' + window.mrtIcone.droite + '</span><b>' + esc(nom(suiv)) + '</b></a>' : '') + '</nav>';
@@ -463,7 +469,7 @@
   // Barre du haut : « ⋯ » (n° 108 : agenda, tout modifier, supprimer) puis la croix ; pas de menu s'il est vide.
   const POUBELLE = '<svg class="ob-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function barreHaut(c, edition) {
-    const items = [c && c.etat === 'a_venir' && c.date && !c.date_approx ? ['agenda', AGENDA, 'Ajouter à l\'agenda'] : null,
+    const items = [c && pourAgenda(c) ? ['agenda', AGENDA, 'Ajouter à l\'agenda'] : null,
       c && edition ? ['modifier', window.mrtIcone.crayon, 'Tout modifier'] : null, c && edition ? ['supprimer', POUBELLE, 'Supprimer la course'] : null].filter(Boolean);
     return '<div class="pc-barre">' + (items.length ? '<div class="pc-plus"><button type="button" class="mrt-rond" data-ob="plus" aria-expanded="false" aria-controls="pc-menu" aria-label="Autres actions" title="Autres actions">' + window.mrtIcone.points + '</button>' +
       '<div class="mrt-menu" id="pc-menu" hidden>' + items.map(([a, i, t]) => '<button type="button" class="mrt-menu-l" data-ob="' + a + '">' + i + t + '</button>').join('') + '</div></div>' : '') +
