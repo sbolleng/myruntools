@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.10 · 23 décembre 2026 · [Retour au sommaire](README.md) · points de vigilance : l'adresse de l'API de Strava changera début 2027.
+Version 3.11 · 24 décembre 2026 · [Retour au sommaire](README.md) · n° 37 : synchronisation essayée en réel, codes Strava vérifiés sauf Hybrid Racing.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 44). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -108,11 +108,11 @@ Dans l'ordre :
   - **Essai réel de « Déconnecter »** (Mon profil, menu « Plus » de Strava) · **À toi** : les séances reçues de Strava sont effacées, le réalisé des séances associées disparaît, les séances saisies à la main restent intactes ; puis se reconnecter.
   - Au-delà de 10 coureurs connectés : faire valider l'application par Strava (voir Points de vigilance).
 - [ ] **n° 37 · Tous les sports de Strava** · [Connexion Strava](module-strava-specification.md), § 4 bis · construit (20 déc.)
-  - Évolutions 066 et 067 et fonction `strava-synchro` collées (21 déc.) ; « Synchroniser » une fois (rattrapage) et essayer en réel · **À toi**.
+  - [x] Évolutions 066 et 067 et fonction `strava-synchro` collées (21 déc.) ; synchronisation essayée en réel, concluante (24 déc.).
   - [x] Évolution 068 (kinésithérapie rangée en Renforcement) collée le 21 déc.
   - [x] MET des nouveaux types (Nutrition § 3.2, Compendium 2024) : validés et construits le 21 déc. ; Vélomobile et Kitesurf hors dépense.
-  - Codes Strava à confirmer sur une activité réelle : Hybrid Racing, Padel, Basket-ball, Volley-ball, Cricket, Danse ; sports éventuels sous « Golf » dans l'appli Strava, à relever · **À toi**.
-  - Intitulés exacts des types dans une archive réelle de l'export (anglais ou français), sans la verser au dépôt · **À toi**.
+  - [x] Codes Strava vérifiés auprès de Strava (24 déc.), sauf Hybrid Racing : code inconnu, une telle activité est ignorée ; à relever le jour où une activité Hybrid Racing est enregistrée · **À toi**, sans urgence.
+  - Au prochain import d'un export Strava (Mes stats) : vérifier que les autres sports arrivent bien ; sinon, me donner l'intitulé de la colonne « type » d'une ligne qui manque · **À toi**, sans urgence.
 
 ### Mon profil et Préférences
 

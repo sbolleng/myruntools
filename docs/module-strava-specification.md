@@ -1,6 +1,6 @@
 # Connexion Strava · spécification fonctionnelle
 
-Version 0.14 · 23 décembre 2026 · [Retour au sommaire](README.md) · À l'ouverture, l'état de la connexion n'est lu qu'une fois (§ 4).
+Version 0.15 · 24 décembre 2026 · [Retour au sommaire](README.md) · Codes Strava vérifiés (§ 4 bis), sauf celui d'Hybrid Racing, encore inconnu.
 
 ## 1. Rôle
 
@@ -93,17 +93,17 @@ Les types de séance du site **reprennent les sports de Strava**, leur nom et le
 | | Hybrid Racing | à relever ¹ | t |
 | | HIIT | `HighIntensityIntervalTraining` | t |
 | | Crossfit | `Crossfit` | t |
-| Sports de raquette | Tennis, Padel ¹, Pickleball, Racquetball, Squash, Badminton, Tennis de table | `Tennis`, `Padel`, `Pickleball`, `Racquetball`, `Squash`, `Badminton`, `TableTennis` | t |
+| Sports de raquette | Tennis, Padel, Pickleball, Racquetball, Squash, Badminton, Tennis de table | `Tennis`, `Padel`, `Pickleball`, `Racquetball`, `Squash`, `Badminton`, `TableTennis` | t |
 | Sports nautiques | Natation | `Swim` | t (comme aujourd'hui) |
 | | Stand up paddle, Kayak, Aviron, Canoë | `StandUpPaddling`, `Kayaking`, `Rowing` et `VirtualRow`, `Canoeing` | d |
 | | Surf, Windsurf, Kitesurf, Voile | `Surfing`, `Windsurf`, `Kitesurf`, `Sail` | t |
 | Sports d'hiver | Ski nordique, Ski nordique libre, Ski nordique classique, Ski de randonnée, Raquettes | `NordicSki`, `SkateNordicSki`, `ClassicNordicSki`, `BackcountrySki`, `Snowshoe` | D |
 | | Patin à glace, Ski alpin, Snowboard | `IceSkate`, `AlpineSki`, `Snowboard` | t |
-| Sports d'équipe | Football, Basket-ball ¹, Volley-ball ¹, Cricket ¹ | `Soccer`, `Basketball`, `Volleyball`, `Cricket` | t |
+| Sports d'équipe | Football, Basket-ball, Volley-ball, Cricket | `Soccer`, `Basketball`, `Volleyball`, `Cricket` | t |
 | Autres sports | Roller, Ski à roulettes | `InlineSkate`, `RollerSki` | d |
-| | Escalade, Vélo elliptique, Simulateur d'escalier, Yoga, Danse ¹, Skateboard, Golf | `RockClimbing`, `Elliptical`, `StairStepper`, `Yoga`, `Dance`, `Skateboard`, `Golf` | t |
+| | Escalade, Vélo elliptique, Simulateur d'escalier, Yoga, Danse, Skateboard, Golf | `RockClimbing`, `Elliptical`, `StairStepper`, `Yoga`, `Dance`, `Skateboard`, `Golf` | t |
 
-¹ Code à confirmer sur une activité réelle (premier essai) ; d'ici là, une activité de ce sport est ignorée si son code diffère.
+Les codes ont été vérifiés auprès de Strava le 24 déc. 2026, sauf ¹ : Hybrid Racing n'a pas encore de code connu ; une activité de ce sport est ignorée tant qu'il n'est pas relevé sur une activité réelle.
 
 Les types qui existaient déjà (Course à pied, Renforcement, Vélo, Danse, Natation, Marche, Crossfit) gardent leurs mesures et leurs règles ; l'intensité ne se demande, une fois faite, que pour la Natation et le Vélo, comme aujourd'hui. Chaque nouveau type a un MET tiré du Compendium 2024 ([Nutrition](module-nutrition-specification.md), § 3.2) ; Vélomobile et Kitesurf, sans entrée, ne comptent pas dans la dépense.
 
