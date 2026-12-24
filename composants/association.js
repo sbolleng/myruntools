@@ -69,6 +69,20 @@
     return true;
   }
 
+  // Rattachement d'office (audit du plan, lot 8 ; Mes stats, § 6.1) : une activité de course à pied importée, pas gardée hors plan, le
+  // jour d'une seule séance de course du plan pas faite, et seule activité de course ce jour-là, y est associée sans question.
+  // « Dissocier » (fenêtre de la séance) l'annule, et l'activité est alors gardée hors plan : plus rattachée d'office. Rend le nombre.
+  const course = x => (SP ? SP.memeGroupe(x.type, 'run') : x.type === 'run');
+  async function rattacherDOffice(ctx) {
+    const liste = seances(ctx), hors = liste.filter(h => importee(h) && h.faite && !h.hors_plan_garde && course(h));
+    let n = 0;
+    for (const h of hors) {
+      const plans = liste.filter(x => duPlan(x) && !x.faite && x.date === h.date && course(x));
+      if (plans.length === 1 && hors.filter(y => y.date === h.date).length === 1 && await associer(plans[0], h)) n++;
+    }
+    return n;
+  }
+
   // Dissocier : la séance hors plan revient (valeurs de l'activité, retour compris) ; la séance du plan perd ce qui venait d'elle.
   async function dissocier(plan) {
     const { data, error } = await sb().from('activites').select('*').eq('seance', plan.id);
@@ -80,7 +94,8 @@
     const PRAT = { course: 'run', trail: 'run', tapis: 'run', marche: 'marche', randonnee: 'randonnee' };
     const def = SP ? (a.sport && SP.parCode(a.sport)) || SP.type(PRAT[a.pratique]) || SP.type(plan.type) : null;
     if (def) { if (SP.sansDistance(def.type)) re.distance_reelle_km = null; if (SP.sansDenivele(def.type)) re.denivele_reel_m = null; }
-    const hors = Object.assign({ id, date: a.date || plan.date, type: def ? def.type : 'run', libelle: def ? SP.libelle(a, def) : String(a.nom || 'Course à pied').slice(0, 100), faite: true, origine: 'import',
+    // Gardée hors plan : le rattachement d'office ne la reprend pas (lot 8) ; « Associer » reste possible.
+    const hors = Object.assign({ id, hors_plan_garde: true, date: a.date || plan.date, type: def ? def.type : 'run', libelle: def ? SP.libelle(a, def) : String(a.nom || 'Course à pied').slice(0, 100), faite: true, origine: 'import',
       duree_s: re.duree_reelle_s, distance_km: re.distance_reelle_km, denivele_m: re.denivele_reel_m, realise_provenance: a.provenance === 'connexion' ? 'connexion' : 'export' }, re, retour);
     const maj = { faite: false, realise_provenance: 'saisie' };
     REALISE.forEach(k => { if (plan[k] != null && plan[k] === re[k]) maj[k] = null; }); // un réalisé saisi (autre valeur) reste
@@ -196,5 +211,5 @@
     }
   }
 
-  window.mrtAssociation = { ligneHtml, agir, aCocher, km, duree, DATE, feuille, fenetre, associer, dissocier, candidats, realise, aUnRealise, REALISE, RETOUR };
+  window.mrtAssociation = { rattacherDOffice, ligneHtml, agir, aCocher, km, duree, DATE, feuille, fenetre, associer, dissocier, candidats, realise, aUnRealise, REALISE, RETOUR };
 })();

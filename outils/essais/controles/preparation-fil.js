@@ -48,6 +48,9 @@ function fauter(r, cx, faute) {
   if (faute === 'course' && jc) s.push({ date: jc.date, type: 'run', libelle: 'Endurance : course préparatoire (course recopiée)', duree_min: 150, distance_km: jc.course[0].distance_km || 20, denivele_m: 0, intensite: 'facile' });
   else if (faute === 'passe' && jour(cx.aujourd_hui, -1) >= cx.bloc.debut) s.push(Object.assign({}, endu, { date: jour(cx.aujourd_hui, -1) }));
   else if (faute === 'pris') { const jp = cx.semaines.flatMap(w => w.jours).find(j => (j.seances_gardees || []).some(x => x.type === 'run')); if (jp) s.push(Object.assign({}, endu, { date: jp.date })); }
+  else if (faute === 'allege') { const ja = cx.semaines.flatMap(w => w.jours).filter(j => (j.reperes || []).some(r => /allégé/.test(r))).map(j => j.date); const x = s.find(y => y.type === 'run' && ja.includes(y.date)); if (x) Object.assign(x, { libelle: 'Seuil : 3 x 10 min', duree_min: 55, intensite: 'moderee' }); }
+  else if (faute === 'jourlong') { const w = cx.semaines.find(z => z.trajectoire && z.trajectoire.volume_km && !z.jours.some(j => j.course || j.reperes)); const sl = w && s.find(y => y.libelle === 'Sortie longue' && y.date >= w.jours[0].date && y.date <= w.jours[6].date);
+    const autre = sl && s.filter(y => y.type === 'run' && y !== sl && y.date >= w.jours[0].date && y.date <= w.jours[6].date).sort((a, b) => (a.date < b.date ? -1 : 1))[0]; if (autre) { const d = sl.date; sl.date = autre.date; autre.date = d; } }
   else if (faute === 'annee') s.forEach(x => { if (x.libelle === 'Sortie longue') x.date = '2012' + x.date.slice(4); });
   else if (faute === 'volume' || faute === 'volume-bas') s.filter(x => x.libelle === 'Endurance').forEach(x => { x.distance_km = km(x.distance_km * (faute === 'volume' ? 1.5 : 0.6)); x.duree_min = Math.round(x.distance_km * 6.5); });
   else if (faute === 'longue' || faute === 'longue-bas') s.filter(x => x.libelle === 'Sortie longue').forEach(x => { x.distance_km = km(x.distance_km * (faute === 'longue' ? 1.4 : 0.6)); x.duree_min = Math.round(x.distance_km * 6.5); x.denivele_m = 0; });
@@ -127,7 +130,8 @@ module.exports = {
     // Chaque faute, à l'essai 1 d'un bloc seulement : corrigée par l'essai 2, ou rattrapée par le site (année, sommes : lot 7).
     for (const [faute, appels, attendu, k] of [
       ['course', 6, 'jour de course', 0], ['passe', 6, 'jour passé', 0], ['doublon', 6, 'sorties', 0], ['annee', 5, null, 0],
-      ['volume', 5, null, 1], ['volume-bas', 5, null, 1], ['longue', 5, null, 1], ['longue-bas', 5, null, 1]]) {
+      ['volume', 5, null, 1], ['volume-bas', 5, null, 1], ['longue', 5, null, 1], ['longue-bas', 5, null, 1],
+      ['allege', 6, 'jour allégé', 0], ['jourlong', 6, 'loin de son jour', 1]]) {
       d = base(k ? [null, faute, null, null, null, null, null] : [faute, null, null, null, null, null, null]);
       v = await visite(d);
       const p1 = d.propositions[k];
@@ -174,6 +178,55 @@ module.exports = {
     pb.push(egal([1, 'echec', true, []], [brute, d.propositions[0].statut, d.seances.some(s => s.date < '2026-11-16'), invariants(d, '2026-10-20', new Set(), moi)],
       'page quittée en route : l\'essai 1 fautif reste « brute » ; à la visite suivante, refusé (« échec »), bloc reproposé et écrit ; aucune anomalie'));
     await v.ctx.close();
+    return pb;
+  },
+
+  // Rattachement Strava d'office (audit du plan, lot 8) : une activité de course à pied importée, le jour d'une seule séance de course
+  // prévue pas faite, y est associée sans question (Mon plan, Calendrier) ; « Dissocier » l'annule et elle n'est plus reprise.
+  async preparationRattachement(nav, db0) {
+    const pb = [];
+    const { db } = jeuObjectif(db0);
+    const moi = db.profils[0].id;
+    const PROFIL = { utilisateur: moi, niveau: 'intermediaire', volume_tranche: '20-40', sortie_tranche: '1h30-2h', jours_course: [2, 4, 6], jours_renfo: [4], nb_sorties: 3, nb_renfo: 1, jour_long: 6, allure_type: '10km', temps_10km_s: 2730, maj: '2026-10-01T08:00:00.000Z' };
+    const fin = async (p, d) => { await p.waitForFunction(() => document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b'), null, { timeout: 60000 }); for (let k = 0; k < 10; k++) { const n = d.appels.length; await pause(); if (n === d.appels.length) break; } };
+    const LE22 = Object.assign({}, PARIS, { maintenant: new Date('2026-10-22T10:00:00+02:00') });
+    // Plan écrit le 20 octobre ; une activité Strava de 8 km le mardi 20 (jour d'une séance prévue), importée.
+    const jeu = async (imports) => {
+      const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.seances = []; d.propositions = []; d.profil_entrainement = [Object.assign({}, PROFIL)]; d.fautes = []; d.relais = relais(d, moi); d.activites = [];
+      const o = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS); await fin(o.p, d); await o.ctx.close();
+      imports.forEach((km, i) => {
+        d.seances.push({ id: 'imp' + i, utilisateur: moi, date: '2026-10-20', type: 'run', libelle: 'Course en extérieur', faite: true, origine: 'import', etat: 'acceptee', realise_provenance: 'connexion', duree_s: km * 360, distance_km: km, duree_reelle_s: km * 360, distance_reelle_km: km });
+        d.activites.push({ id: 'act' + i, utilisateur: moi, seance: 'imp' + i, date: '2026-10-20', sport: 'Run', pratique: 'course', nom: 'Course en extérieur', distance_m: km * 1000, duree_s: km * 360, provenance: 'connexion' });
+      });
+      return d;
+    };
+    let d = await jeu([8]);
+    const prevue = d.seances.find(s => s.date === '2026-10-20' && s.origine === 'ia' && s.type === 'run');
+    let o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE22); await fin(o.p, d);
+    let x = d.seances.find(s => s.id === (prevue || {}).id) || {};
+    pb.push(egal([true, true, 8, false, x.id], [!!prevue, !!x.faite, Number(x.distance_reelle_km), d.seances.some(s => s.id === 'imp0'), d.activites[0].seance],
+      'Mon plan : l\'activité Strava du 20 octobre rattachée d\'office à la séance prévue ce jour-là (faite, 8 km), la séance hors plan retirée, l\'activité suivie'));
+    pb.push(egal([], o.erreurs, 'rattachement d\'office : erreurs JavaScript'));
+    // « Dissocier » : la séance hors plan revient, gardée hors plan ; à la visite suivante, plus de rattachement.
+    await o.p.evaluate(id => window.mrtAssociation.dissocier(document.getElementById('saison').__ctx.seances.find(s => s.id === id)), x.id);
+    await o.ctx.close();
+    const revenue = d.seances.find(s => s.origine === 'import' && s.date === '2026-10-20');
+    o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE22); await fin(o.p, d);
+    pb.push(egal([true, true, false], [!!revenue, !!(revenue && revenue.hors_plan_garde), !!(d.seances.find(s => s.id === x.id) || {}).faite],
+      'Dissocier : la séance hors plan revient, gardée hors plan ; la visite suivante ne la rattache plus'));
+    await o.ctx.close();
+    // Deux activités de course le même jour : rien d'office (la question reste).
+    d = await jeu([5, 8]);
+    o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE22); await fin(o.p, d);
+    pb.push(egal([2, false], [d.seances.filter(s => s.origine === 'import').length, d.seances.some(s => s.origine === 'ia' && s.date === '2026-10-20' && s.faite)],
+      'deux activités le même jour : aucun rattachement d\'office'));
+    await o.ctx.close();
+    // Calendrier : le même rattachement à l'ouverture.
+    d = await jeu([8]);
+    o = await ouvrir(nav, 'calendrier.html', 1200, d, {}, LE22);
+    for (let k = 0; k < 20 && d.seances.some(s => s.id === 'imp0'); k++) await pause();
+    pb.push(egal([false, true], [d.seances.some(s => s.id === 'imp0'), d.seances.some(s => s.origine === 'ia' && s.date === '2026-10-20' && s.faite)], 'Calendrier : rattachement d\'office à l\'ouverture'));
+    await o.ctx.close();
     return pb;
   },
 

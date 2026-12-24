@@ -276,7 +276,9 @@
       const nom = P.lireLibelle(x.libelle).nom;
       if (nom === 'Décrassage') return;
       const mini = Math.min(dS, ['Seuil', 'Fractionné', 'Côtes'].includes(nom) ? D.qualite : D.min), maxi = nom === 'Sortie longue' ? dL : dS;
-      const n = x.duree_min < mini ? mini : x.duree_min > maxi + (nom === 'Sortie longue' ? 5 : 0) ? maxi : null;
+      // Jour allégé (lot 5) : une séance facile ramenée à la durée minimale du niveau.
+      const allege = x.intensite === 'facile' && nom !== 'Sortie longue' && P.reperesDuJour(ps, x.date).some(r => r.type === 'allege') ? D.min : Infinity;
+      const n = x.duree_min < mini ? mini : x.duree_min > Math.min(allege, maxi + (nom === 'Sortie longue' ? 5 : 0)) ? Math.min(allege, maxi) : null;
       if (n != null && n !== Infinity) { faits.push(longue(x.date) + ' : ' + nom + ' ' + x.duree_min + ' → ' + n + ' min'); enMin(x, n); }
     });
     [...new Set(runs.map(x => lundiDe(x.date)))].sort().forEach(l => {
@@ -375,8 +377,24 @@
       if (reps.some(r => r.type === 'repos')) err.push(quand + ' : jour de repos (veille de course), aucune séance');
       if (reps.some(r => r.type === 'recup') && s.intensite !== 'facile') err.push(quand + ' : jour de récupération, séance facile seulement');
       if (reps.some(r => r.type === 'recup') && s.type === 'run' && nomOk.nom === 'Sortie longue') err.push(quand + ' : jour de récupération, pas de sortie longue');
+      // Jour allégé (avant une Préparatoire ; audit du plan, lot 5) : une séance courte et facile au plus.
+      if (reps.some(r => r.type === 'allege') && s.type === 'run' && (s.intensite !== 'facile' || nomOk.nom === 'Sortie longue' || s.duree_min > P.dureesDe(pr).min))
+        err.push(quand + ' : jour allégé, une séance courte et facile au plus (' + P.dureesDe(pr).min + ' min)');
       const l = lundiDe(j); vol[l] = (vol[l] || 0) + (Number(s.duree_min) || 0);
       nb[l] = nb[l] || { run: 0, renfo: 0 }; if (nb[l][s.type] != null) nb[l][s.type]++;
+    });
+    // Une séance de course par jour (audit du plan, lot 5).
+    const parJour = {};
+    seances.filter(x => x.type === 'run' && /^\d{4}-\d\d-\d\d$/.test(String(x.date))).forEach(x => { parJour[x.date] = (parJour[x.date] || 0) + 1; });
+    Object.keys(parJour).sort().filter(j => parJour[j] > 1).forEach(j => err.push(longue(j) + ' : ' + parJour[j] + ' séances de course le même jour, une au plus'));
+    // Jour de la sortie longue (Mon profil ; audit du plan, lot 5) : un jour d'écart au plus, sauf si ce jour-là ne se prête pas à courir
+    // (passé, semaine gardée, jour non prévu, course ou lendemain de course, jour repère, séance gardée).
+    if (pr.jour_long) seances.filter(x => x.type === 'run' && P.lireLibelle(x.libelle).nom === 'Sortie longue' && /^\d{4}-\d\d-\d\d$/.test(String(x.date))).forEach(x => {
+      const l = lundiDe(x.date), jl = [0, 1, 2, 3, 4, 5, 6].map(k => addDays(l, k)).find(j => numJour(j) === Number(pr.jour_long));
+      if (!jl || jl < iso(new Date()) || l === garder || !possibles(pr, jl).includes('course') || coursesDuJour(ctx, jl).length || coursesDuJour(ctx, addDays(jl, -1)).length
+        || P.reperesDuJour(ps, jl).length || ctx.seances.some(y => y.date === jl && y.type === 'run' && !y.faite && !remplacable(y))) return;
+      const ecart = Math.abs((parse(x.date) - parse(jl)) / 864e5);
+      if (ecart > 1.5) err.push(longue(x.date) + ' : sortie longue loin de son jour (' + longue(jl) + ', un jour d\'écart au plus)');
     });
     // Nombre de séances : pas plus de sorties ni de renforcements par semaine que le profil n'en prévoit.
     Object.keys(nb).forEach(l => {
