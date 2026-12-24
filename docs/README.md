@@ -83,7 +83,7 @@ Chaque module suit le même cycle : spécification, validation, modèle de donn�
 
 En bref, dans l'ordre (« En ce moment » de la [todo](todo.md), même numéro ; le reste y est rangé par module, avec qui doit agir) :
 
-45. **Audit du plan** ([audit](audit/plan-preparation.md)) : carte des écritures, tableau des règles, 9 constats, 6 lots ; P01 corrigé (Préparation 3.60). À toi : lancer le bilan de santé (`supabase/bilan-plan.sql`) sur les deux comptes pilotes ; puis lots dans l'ordre 6, 3, 1, 2, 4, 5.
+46. **Audit du plan** ([audit](audit/plan-preparation.md)) : carte des écritures, tableau des règles, 12 constats, 8 lots ; bilan réel des deux comptes pilotes fait, lot 6 fait (Préparation 3.61) ; la suite dans l'ordre : lots 1, 4, 7, 3, 2, 8, 5.
 41. **Mon plan : semaine bâtie à partir des séances, but, engagement, temps disponible, test** : construit (Préparation 3.48) ; évolution 069 et fonction `proposer-seances` collées ; à toi : essayer en réel.
 2. **Parcours d'une course** : points clés, tableau des ravitaillements, profil selon la pente, saisie sur la page, arrêts, barrières, météo du passage, glucides et eau à prévoir, construits (Objectif 1.23), évolution 071 collée ; « Proposer un objectif » construit (Objectif 1.21) ; à toi : essayer sur une vraie course.
 39. **Mon plan : construction des séances et Me maintenir en forme** : construit ; évolution 064 et fonction collées ; à toi : essayer en réel.

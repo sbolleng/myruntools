@@ -1,8 +1,8 @@
 # À faire
 
-Version 3.13 · 24 décembre 2026 · [Retour au sommaire](README.md) · n° 24 : page d'une course en trois onglets ; « À régler » en piste.
+Version 3.14 · 24 décembre 2026 · [Retour au sommaire](README.md) · n° 46 : audit du plan.
 
-Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 46). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
+Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 47). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
 **Qui agit** : **À toi** (un essai, un choix, une information à me donner) · **À moi** (à construire ou à écrire) · **En attente** (d'un fichier, d'un tiers, de l'usage).
 
@@ -10,20 +10,23 @@ Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans l
 
 Dans l'ordre :
 
-1. n° 41 · Mon plan : semaine bâtie à partir des séances, but, engagement, temps disponible, test : construit, collé (22 déc.) ; essais réels · **À toi**
-2. n° 2 · Parcours d'une course (points clés, ravitaillements, pente, arrêts et barrières, météo, à prévoir) : construit, évolution 071 collée ; essayer sur une vraie course · **À toi**
-3. n° 39 · Mon plan : construction des séances et Me maintenir en forme : construit, collé ; essais réels en cours · **À toi**
-4. n° 37 · Strava, tous les sports : construit, MET en place ; évolutions 066 à 068 collées ; « Synchroniser » (rattrapage) et essayer en réel · **À toi**
-5. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
-6. n° 33 · vidéo de présentation · **À toi** (décider)
-7. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; relancé le 22 déc. : [inventaire n° 2](audit/inventaire-2.md), 46 constats tranchés, dix lots validés ; lots 1 (Mon plan dit vrai), 2 (récupération, une seule consigne), 3 (haut de page et accueil), 4 (Mon calendrier), 5 (Ma saison et Mon palmarès), 6 (fenêtre d'une séance), 7 (page d'une course), 8 (premiers pas), 9 (finitions) et 10 (Mes stats) en ligne : audit terminé, l'inventaire à garder · **À moi** (retirer la ligne après les essais)
-8. n° 12 · Logistique : à travailler et à tester · **À toi**
-9. n° 1 · Mon plan : ajouter le renforcement · **À moi**
+1. n° 46 · Mon plan : audit du plan, lot 6 fait ; prochain : lot 1 · **À moi**
+2. n° 41 · Mon plan : semaine bâtie à partir des séances, but, engagement, temps disponible, test : construit, collé (22 déc.) ; essais réels · **À toi**
+3. n° 2 · Parcours d'une course (points clés, ravitaillements, pente, arrêts et barrières, météo, à prévoir) : construit, évolution 071 collée ; essayer sur une vraie course · **À toi**
+4. n° 39 · Mon plan : construction des séances et Me maintenir en forme : construit, collé ; essais réels en cours · **À toi**
+5. n° 37 · Strava, tous les sports : construit, MET en place ; évolutions 066 à 068 collées ; « Synchroniser » (rattrapage) et essayer en réel · **À toi**
+6. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
+7. n° 33 · vidéo de présentation · **À toi** (décider)
+8. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; relancé le 22 déc. : [inventaire n° 2](audit/inventaire-2.md), 46 constats tranchés, dix lots validés ; lots 1 (Mon plan dit vrai), 2 (récupération, une seule consigne), 3 (haut de page et accueil), 4 (Mon calendrier), 5 (Ma saison et Mon palmarès), 6 (fenêtre d'une séance), 7 (page d'une course), 8 (premiers pas), 9 (finitions) et 10 (Mes stats) en ligne : audit terminé, l'inventaire à garder · **À moi** (retirer la ligne après les essais)
+9. n° 12 · Logistique : à travailler et à tester · **À toi**
+10. n° 1 · Mon plan : ajouter le renforcement · **À moi**
 
 ## Chantiers, par module
 
 ### Mon plan (Préparation)
 
+- [ ] **n° 46 · Audit du plan** · **À moi** · [audit](audit/plan-preparation.md)
+  - Bilan réel des deux comptes pilotes fait (§ 5) ; lot 6 fait (Préparation 3.61) ; la suite dans l'ordre : lots 1, 4, 7, 3, 2, 8, 5 (§ 6).
 - [ ] **n° 1 · Renforcement dans Mon plan** · **À moi** · [Préparation](module-preparation-specification.md)
   - Section Renforcement de Ma semaine dans le parcours, séances de renforcement dans le plan (voir aussi n° 13).
   - À vérifier : les durées minimum par format sur les pages entières (seuls des extraits lus).
