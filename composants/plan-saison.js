@@ -48,6 +48,9 @@
   const mesure = (plan, v) => (plan.duree ? chrono(v) : km(v));
   const jourMois = l => { const d = parse(l); return (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + MOIS[d.getMonth()]; };
   const SL_FAITE = 0.85;
+  // (3) Une séance en km-effort (distance + D+ ÷ 100), la même mesure sur route et en trail.
+  const keDe = s => { const r = P.reel(s); return (Number(r.distance_km) || 0) + (Number(r.denivele_m) || 0) / 100; };
+  const keTxt = v => F.nombre(Math.round(v)) + ' km-effort';
   // Les semaines de la préparation de l'Objectif visé, du début au jour J : la phase, la sortie longue prévue (trajectoire, § 4.1 :
   // celle d'aujourd'hui pour les semaines à venir, celle du début pour les semaines passées) et la sortie longue faite
   // (la plus longue séance de course à pied faite de la semaine, ou une course courue).
@@ -68,7 +71,14 @@
       // La semaine en cours : « faite » seulement quand la sortie longue l'est (85 % de la prévue, la tolérance des séances de l'IA) ou
       // qu'une course a été courue ; un footing du mardi n'est pas la sortie longue (audit n° 2, C32).
       const faite = w.lundi === lundi && !courues.length && !(prevue > 0 && plusLongue >= SL_FAITE * prevue) ? null : plusLongue;
-      return { n: i + 1, lundi: w.lundi, phase: t.phase || w.phase, prevue, km: t.sortieLongue || 0, dplus: t.dplus || 0, faite, courses: cs, recups: P.recupsDeSemaine(ps, w.lundi) };
+      // Les briques (3) : une par séance de course à pied de la semaine (du plan ou hors plan), à la couleur de son type (celle du Calendrier),
+      // la sortie longue en bas ; faite en plein, prévue en contour. Une semaine à venir sans séance : la trajectoire (sortie longue, reste du volume).
+      const runs = (ctx.seances || []).filter(s => s.type === 'run' && dansSem(s.date) && keDe(s) > 0).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+      const slT = (t.sortieLongue || 0) + (t.dplus || 0) / 100, reste = Math.max(0, (t.volume || 0) - (t.sortieLongue || 0));
+      const briques = runs.length ? runs.map(s => ({ l: P.lisere(s), v: keDe(s), faite: !!s.faite, sl: P.lireLibelle(s.libelle).nom === 'Sortie longue' })).sort((a, b) => b.sl - a.sl)
+        : w.lundi < lundi ? [] : [slT > 0 ? { l: 'l-sl', v: slT, faite: false, sl: true } : null, reste > 0 ? { l: 'l-neutre', v: reste, faite: false } : null].filter(Boolean);
+      const volume = briques.reduce((a, b) => a + b.v, 0), volFait = briques.reduce((a, b) => a + (b.faite ? b.v : 0), 0);
+      return { n: i + 1, lundi: w.lundi, phase: t.phase || w.phase, prevue, km: t.sortieLongue || 0, dplus: t.dplus || 0, faite, courses: cs, recups: P.recupsDeSemaine(ps, w.lundi), briques, volume, volFait };
     }) };
   }
   // (32) Le fil du plan en une phrase, juste à toutes les dates (audit n° 2, C28, C29) : avant la plus longue sortie, sa semaine,
@@ -98,23 +108,26 @@
   // La suite est déjà choisie (un autre Objectif, ou Me maintenir en forme) : une ligne du bandeau rappelle la récupération et le résultat à saisir.
   const recupHtml = (ctx, r) => (r ? '<p class="ps-recup">' + nom(r.course) + ' : récupération jusqu\'au ' + esc(jourSem(r.recupFin)) +
     (r.role !== 'objectif' || ctx.lectureSeule || resultatDe(r.course) ? ', séances faciles seulement.' : ' <span class="ps-insec">· <button type="button" class="mrt-lien" data-resultat="' + esc(r.course.id) + '">Saisir ton résultat</button></span>') + '</p>' : '');
-  // (3, 33) Le graphique de la sortie longue : une barre par semaine, prévue en contour, faite en plein, à la couleur de sa phase ;
-  // la semaine en cours repérée ; un toucher montre le détail de la semaine (34).
+  // (3, 33) Le graphique des semaines : une barre par semaine, une brique par séance de course à pied, en km-effort, à la couleur de son type ;
+  // faite en plein, prévue en contour ; la phase en trait sous la barre ; la semaine en cours repérée ; un toucher montre le détail (34).
+  const TYPES_G = [['l-sl', 'Sortie longue'], ['l-seuil', 'Seuil'], ['l-frac', 'Fractionné'], ['l-cotes', 'Côtes'], ['l-neutre', 'Endurance et autres']];
   function grapheHtml(plan, lundi, choisie, fin, legende) {
-    const ws = plan.semaines, max = Math.max(1, ...ws.map(w => Math.max(w.prevue, w.faite || 0)));
-    const pc = v => Math.round(v / max * 100);
+    const ws = plan.semaines, max = Math.max(1, ...ws.map(w => w.volume));
+    const pc = v => Math.round(v / max * 1000) / 10;
     const cols = ws.map(w => {
-      const lib = 'Semaine du ' + jourMois(w.lundi) + ' · ' + NOM_PHASE[w.phase] + ' · sortie longue prévue ' + (w.prevue ? mesure(plan, w.prevue) : 'aucune') + (w.faite ? ', faite ' + mesure(plan, w.faite) : w.faite === 0 && w.prevue ? ', pas faite' : '');
+      const lib = 'Semaine du ' + jourMois(w.lundi) + ' · ' + NOM_PHASE[w.phase] + ' · ' + (w.volume ? keTxt(w.volume) + (w.volFait ? ', dont ' + F.nombre(Math.round(w.volFait)) + ' faits' : '') : 'aucune séance') +
+        ' · sortie longue prévue ' + (w.prevue ? mesure(plan, w.prevue) : 'aucune') + (w.faite ? ', faite ' + mesure(plan, w.faite) : w.faite === 0 && w.prevue ? ', pas faite' : '');
       return '<button type="button" class="ps-g-col ph-' + w.phase + (w.lundi === lundi ? ' is-courante' : '') + (w.lundi === choisie ? ' is-choisie' : '') + (w.lundi < lundi ? ' is-passee' : '') + '" data-semaine="' + w.lundi + '" aria-label="' + esc(lib) + '" title="' + esc(lib) + '">' +
-        '<span class="ps-g-zone">' + (w.prevue ? '<span class="ps-g-prevue" style="height:' + pc(w.prevue) + '%"></span>' : '') + (w.faite ? '<span class="ps-g-faite" style="height:' + pc(w.faite) + '%"></span>' : '') + '</span>' +
+        '<span class="ps-g-zone">' + w.briques.map(b => '<span class="ps-g-b ' + b.l + (b.faite ? ' is-faite' : '') + '" style="height:' + pc(b.v) + '%"></span>').join('') + '</span><span class="ps-g-ph"></span>' +
         '<span class="ps-g-rep">' + w.courses.map(c => '<span class="ps-g-c r-' + (roleDe(c) || 'objectif') + '" title="' + esc(c.course) + '">' + window.mrtIcone.repere + '</span>').join('') + '</span></button>';
     }).join('');
     // (37) Le « i » : ce que veulent dire les couleurs (les phases du graphique), le triangle et « max. » (audit n° 2, C33).
-    const phases = [...new Set(ws.map(w => w.phase))], courses = ws.some(w => w.courses.length);
-    const aide = '<div class="ps-g-aide" id="ps-g-legende"' + (legende ? '' : ' hidden') + '>' + phases.map(p => '<span><i class="ps-g-k ph-' + p + '"></i>' + NOM_PHASE[p] + '</span>').join('') +
-      (courses ? '<span>' + window.mrtIcone.repere + 'Course</span>' : '') + '<span>max. : la plus longue du graphique</span></div>';
-    return '<section class="ps-graphe"><div class="ps-g-tete"><h3 class="ps-libelle">Sortie longue<button type="button" class="cal-info ps-g-i" data-legende aria-expanded="' + !!legende + '" aria-controls="ps-g-legende" aria-label="Légende du graphique" title="Légende">' + PICTO.info + '</button></h3>' +
-      '<span class="ps-g-max">max. ' + mesure(plan, max) + '</span></div>' + aide +
+    const phases = [...new Set(ws.map(w => w.phase))], courses = ws.some(w => w.courses.length), types = new Set([].concat(...ws.map(w => w.briques.map(b => b.l))));
+    const aide = '<div class="ps-g-aide" id="ps-g-legende"' + (legende ? '' : ' hidden') + '>' + TYPES_G.filter(([l]) => types.has(l)).map(([l, n]) => '<span><i class="ps-g-k ps-g-b is-faite ' + l + '"></i>' + n + '</span>').join('') +
+      phases.map(p => '<span><i class="ps-g-k is-trait ph-' + p + '"></i>' + NOM_PHASE[p] + '</span>').join('') +
+      (courses ? '<span>' + window.mrtIcone.repere + 'Course</span>' : '') + '<span>km-effort : distance + D+ ÷ 100 · max. : la semaine la plus chargée</span></div>';
+    return '<section class="ps-graphe"><div class="ps-g-tete"><h3 class="ps-libelle">Volume<button type="button" class="cal-info ps-g-i" data-legende aria-expanded="' + !!legende + '" aria-controls="ps-g-legende" aria-label="Légende du graphique" title="Légende">' + PICTO.info + '</button></h3>' +
+      '<span class="ps-g-max">max. ' + keTxt(max) + '</span></div>' + aide +
       '<div class="ps-g-cols">' + cols + '</div>' +
       '<div class="ps-g-bornes"><span>' + jourMois(ws[0].lundi) + '</span><span>' + (fin || 'Jour J') + '</span></div>' +
       '<p class="ps-g-legende"><span class="ps-g-l-faite"></span>faite <span class="ps-g-l-prevue"></span>prévue</p></section>';
@@ -128,6 +141,7 @@
     return '<div class="ps-detail" aria-live="polite"><p class="ps-detail-t">Semaine ' + w.n + ' · du ' + jourMois(w.lundi) + ' · <span class="ps-detail-ph ph-' + w.phase + '">' + NOM_PHASE[w.phase] + '</span>' + (w.lundi === lundi ? ' · cette semaine' : '') + '</p>' +
       w.recups.map(r => '<p class="ps-detail-r">' + esc(P.phraseRecup(r)) + '</p>').join('') +
       (raisonDe(w.phase, plan.duree) ? '<p class="ps-detail-r">' + raisonDe(w.phase, plan.duree) + '</p>' : '') +
+      (w.volume ? '<p class="ps-detail-v">Volume : ' + keTxt(w.volume) + (w.lundi > lundi ? ' prévus' : ', dont ' + F.nombre(Math.round(w.volFait)) + ' faits') + '</p>' : '') +
       '<p class="ps-detail-sl">' + (w.prevue ? 'Sortie longue : ' + sl : w.phase === 'recuperation' ? 'Pas de sortie longue' : jourJ ? 'Pas de sortie longue : c\'est la semaine de ta course' : 'Pas de sortie longue prévue') + (w.faite ? (w.phase === 'recuperation' ? ' · plus longue séance : ' : ' · faite ') + mesure(plan, w.faite) : w.faite === 0 && w.prevue ? ' · pas faite' : '') + (autre ? ' · ' + esc(autre.course) + ' en tient lieu' : '') + '</p>' +
       '<a class="mrt-lien" href="calendrier.html#semaines=' + w.lundi + '">Voir la semaine' + window.mrtIcone.droite + '</a></div>';
   }

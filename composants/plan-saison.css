@@ -273,10 +273,14 @@
 .ps-g-k { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; background: var(--ph, var(--muted)); }
 .ps-g-cols { display: flex; align-items: stretch; gap: 3px; margin-top: 0.5rem; touch-action: pan-y; } /* glisser le doigt choisit la semaine */
 .ps-g-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 0.25rem; padding: 0.2rem 0 0; background: none; border: 0; border-radius: 4px; cursor: pointer; color: var(--text); }
-.ps-g-zone { position: relative; display: block; height: 7rem; border-bottom: 1px solid var(--border); }
-.ps-g-prevue, .ps-g-faite { position: absolute; left: 12%; right: 12%; bottom: 0; border-radius: 3px 3px 0 0; }
-.ps-g-prevue { border: 1.5px solid var(--ph, var(--muted)); border-bottom: 0; }
-.ps-g-faite { background: var(--ph, var(--muted)); }
+.ps-g-zone { position: relative; display: flex; flex-direction: column-reverse; height: 7rem; padding: 0 12%; border-bottom: 1px solid var(--border); }
+/* Une brique par séance (3) : la couleur de son type (celle du Calendrier, preparation.css), en contour si prévue, pleine si faite. */
+.ps-g-b { --l: var(--muted); flex: none; box-sizing: border-box; min-height: 2px; margin-top: 1px; border: 1.5px solid var(--l); border-radius: 2px; }
+.ps-g-b.is-faite { background: var(--l); }
+.ps-g-b.l-sl { --l: var(--l-sl); } .ps-g-b.l-seuil { --l: var(--l-seuil); } .ps-g-b.l-frac { --l: var(--l-frac); } .ps-g-b.l-cotes { --l: var(--l-cotes); }
+/* La phase de la semaine : un trait sous la barre. */
+.ps-g-ph { display: block; height: 3px; margin: 0 12%; border-radius: 2px; background: var(--ph, var(--border)); }
+.ps-g-k.is-trait { height: 3px; }
 :is(.ps-g-col, .ps-g-k).ph-base { --ph: var(--ph-base); }
 :is(.ps-g-col, .ps-g-k).ph-developpement { --ph: var(--ph-developpement); }
 :is(.ps-g-col, .ps-g-k).ph-affutage { --ph: var(--ph-affutage); }
@@ -303,4 +307,5 @@
 .ps-detail-ph.ph-affutage { color: var(--ph-affutage); }
 .ps-detail-ph.ph-deload { color: var(--ph-deload); }
 .ps-detail-r { margin: 0.35rem 0 0; font-size: var(--t-second); line-height: 1.5; color: var(--muted); }
+.ps-detail-v { margin: 0.35rem 0 0; font-size: var(--t-second); color: var(--text); }
 .ps-detail-sl { margin: 0.35rem 0 0.6rem; font-size: var(--t-second); color: var(--text); }
