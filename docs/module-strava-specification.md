@@ -1,6 +1,6 @@
 # Connexion Strava · spécification fonctionnelle
 
-Version 0.15 · 24 décembre 2026 · [Retour au sommaire](README.md) · Codes Strava vérifiés (§ 4 bis), sauf celui d'Hybrid Racing, encore inconnu.
+Version 0.16 · 24 décembre 2026 · [Retour au sommaire](README.md) · La synchronisation complète les meilleurs temps manquants des séances déjà dans le site (§ 4).
 
 ## 1. Rôle
 
@@ -59,11 +59,13 @@ Refus ou annulation sur Strava : « Connexion à Strava annulée. » ; permissio
 
 **Rattrapage des autres sports** (une seule fois par coureur déjà connecté, à la première synchronisation après la mise en ligne de la version 0.9) : la fenêtre repart de celle de sa première synchronisation (depuis le dernier import de l'export, sinon 30 jours avant la connexion), pour reprendre les sports jusqu'ici ignorés ; les courses déjà reçues sont des doublons, ignorées. En une fois, 1 000 activités au plus (au-delà, le reste vient de l'export) ; enregistré, il est noté (date du rattrapage, que le navigateur écrit lui-même : seule colonne de `connexions_strava` qu'il peut modifier) et ne revient plus. Une toute première synchronisation vaut rattrapage. L'historique plus ancien vient de l'export : le réimporter ajoute les autres sports (Mes stats, § 6).
 
+**Meilleurs temps manquants** : à chaque synchronisation, la fonction complète aussi ceux des courses et des trails **déjà dans le site** qui n'en ont pas (venus de l'export, ou reçus au-delà des 60 détails), sur les **7 derniers mois** : ce que regardent les temps estimés et leur évolution (Mes stats, § 3.2). Les plus récents d'abord, après les nouvelles activités ; elle les range elle-même. Une activité pour laquelle Strava n'en a pas, ou supprimée chez Strava, est notée et n'est plus relue. Quota de Strava atteint : ce qui est lu est gardé, la suite vient à la synchronisation suivante. Le bilan le dit : « Rien de nouveau. Meilleurs temps ajoutés à 23 séances. », avec « , la suite à la prochaine synchronisation » s'il en reste. Le réalisé de la séance n'est pas touché.
+
 **Partage du travail** : la fonction `strava-synchro` renouvelle le jeton s'il a expiré, lit les activités chez Strava et rend une liste déjà mise au format d'une activité, avec les identifiants des activités des 30 derniers jours ; **le navigateur applique ensuite les règles de l'import** (même code que l'export : pratiques, doublons, cadence doublée, séance hors plan), enregistre et efface ce qui a été supprimé sur Strava. Une synchronisation à la fois : celle de l'ouverture et « Synchroniser » se rejoignent.
 
 **Correspondances** : le sport Strava de l'activité (`sport_type`) donne son type de séance (§ 4 bis). La course à pied garde sa pratique, pour Mes stats : course (`Run`, tapis si l'activité est marquée « sur tapis »), trail (`TrailRun`), tapis (`VirtualRun`) ; marche (`Walk`), randonnée (`Hike`) ; tous les autres sports ont la pratique « autre ». Un sport absent du tableau du § 4 bis (code inconnu) est ignoré.
 
-Valeurs reprises : identifiant, sport Strava (son code, tel quel), date et heure de départ (heure locale), nom, temps de déplacement, FC moyenne et maximale ; distance et D+ selon les mesures du type (§ 4 bis) ; pour la course à pied, la marche et la randonnée, la cadence moyenne (sous 120 : une seule jambe, doublée). **Meilleurs temps** (1 km, 5 km, 10 km, 15 km, 20 km, semi, 30 km, marathon) : lus dans le détail de chaque nouvelle course ou trail (un appel de plus par activité, 60 au plus par synchronisation). La description de l'activité (la liste d'exercices d'une application de musculation, par exemple) n'est pas lue.
+Valeurs reprises : identifiant, sport Strava (son code, tel quel), date et heure de départ (heure locale), nom, temps de déplacement, FC moyenne et maximale ; distance et D+ selon les mesures du type (§ 4 bis) ; pour la course à pied, la marche et la randonnée, la cadence moyenne (sous 120 : une seule jambe, doublée). **Meilleurs temps** (1 km, 5 km, 10 km, 15 km, 20 km, semi, 30 km, marathon) : lus dans le détail de chaque nouvelle course ou trail (un appel de plus par activité, 60 au plus par synchronisation, manquants compris). La description de l'activité (la liste d'exercices d'une application de musculation, par exemple) n'est pas lue.
 
 **Activité supprimée sur Strava** : chaque synchronisation relit les 30 derniers jours ; une activité de provenance `connexion` qui n'y figure plus est effacée (§ 5 bis). **Activité modifiée** sur Strava : rien ne change dans le site (le coureur corrige la séance à la main).
 
@@ -127,7 +129,8 @@ Tout ce qui arrive par la connexion est **marqué** (provenance `connexion`), po
 
 - supprimer les activités de provenance `connexion` ;
 - supprimer les séances hors plan créées par la connexion (non associées), sauf si le coureur y a saisi un retour (effort, sensations, douleur, commentaire) : la séance reste alors, faite, sans réalisé ;
-- vider le réalisé des séances du plan **rempli par une séance associée venue de la connexion** (la séance reste faite) ; un réalisé saisi par le coureur n'est jamais touché.
+- vider le réalisé des séances du plan **rempli par une séance associée venue de la connexion** (la séance reste faite) ; un réalisé saisi par le coureur n'est jamais touché ;
+- à la déconnexion et à l'accès retiré, oublier les meilleurs temps complétés par la connexion sur des activités de l'export (§ 4) ; ceux lus dans la trace de l'export restent.
 
 **Quand** : à la déconnexion ; quand l'accès est retiré depuis Strava (constaté à la synchronisation suivante) ; pour une activité supprimée sur Strava (§ 4) ; et pour tous les coureurs si Strava coupe l'accès de l'application, **dans les 30 jours** (commande prévue pour l'administrateur). Le coureur reçoit la confirmation : « Les données reçues de Strava sont effacées. »
 
@@ -136,9 +139,9 @@ Tout ce qui arrive par la connexion est **marqué** (provenance `connexion`), po
 Évolution `062-connexion-strava.sql` ([modèle de données](modele-donnees.md)) :
 
 - Table **`connexions_strava`** (une ligne par utilisateur) : identifiant de l'athlète Strava, jeton d'accès, jeton de renouvellement, expiration, permissions accordées, date de la dernière synchronisation. Règles par ligne ; le navigateur ne lit que l'état (connecté, permissions, dernière synchronisation), jamais les jetons (droits par colonne) ; seules les fonctions écrivent.
-- `activites` : nouvelle colonne **`provenance`** (`export` par défaut, ou `connexion`).
+- `activites` : nouvelle colonne **`provenance`** (`export` par défaut, ou `connexion`). Dans `meilleurs`, la marque `strava` (1) signale des meilleurs temps complétés par la connexion (§ 4) ; seule, que Strava n'en a pas.
 - `seances` : nouvelle colonne **`realise_provenance`** (`saisie` par défaut, `export` ou `connexion`), pour savoir quel réalisé effacer (§ 5 bis) ; une séance hors plan créée par la connexion a l'origine `import` et cette provenance.
-- Fonction SQL `effacer_donnees_strava(u, ids)`, réservée à la clé de service : le même effacement (§ 5 bis), pour l'administrateur (commande pour tous les coureurs en fin d'évolution). Le site, lui, efface depuis le navigateur.
+- Fonction SQL `effacer_donnees_strava(u, ids)`, réservée à la clé de service : le même effacement (§ 5 bis), pour l'administrateur (commandes pour tous les coureurs en fin d'évolution, dont celle des meilleurs temps complétés). Le site, lui, efface depuis le navigateur.
 - Remise à zéro d'un compte pilote (Préparation, § 7.1) : efface aussi sa ligne de `connexions_strava`.
 
 Évolutions `066-tous-les-sports.sql` (les nouveaux types, à coller seule) et `067-tous-les-sports-suite.sql` (le reste, à coller après) :
@@ -188,6 +191,12 @@ Réponse fictive de `strava-synchro` : six activités, une course de 10,2 km le 
 | Ouverture d'une page, synchronisée il y a moins d'une heure | Aucun appel |
 | Ouverture de Mon profil, première de l'heure | L'état de la connexion lu une seule fois |
 | Ouverture d'une page, synchronisée il y a trois heures | Une synchronisation, sans rien afficher |
+| « Synchroniser », aucune activité nouvelle, meilleurs temps complétés sur 60 séances et il en reste | « Rien de nouveau. Meilleurs temps ajoutés à 60 séances, la suite à la prochaine synchronisation. » ; pour une seule, sans reste : « … à 1 séance. » |
+| Puis « Déconnecter » | Meilleurs temps complétés oubliés sur les activités de l'export ; ceux lus dans sa trace gardés |
+| Fonction, sept activités (course à 60 jours ; trail à 40 jours, rien chez Strava ; tapis ; course qui a déjà ses temps ; course à 300 jours ; course d'un autre coureur ; course à 90 jours supprimée chez Strava) | Trois lues, de la plus récente à la plus ancienne (40, 60, 90 jours) ; une complétée ; les autres intactes ; la fois suivante, plus rien à lire |
+| Fonction, 65 séances à compléter et une activité nouvelle | 60 détails : la nouvelle activité, puis 59 séances ; la fois suivante, les 6 dernières |
+| Fonction, quota de Strava atteint au neuvième détail | La synchronisation réussit ; 8 séances complétées, les autres attendent |
+| Mes stats ouverte pendant une synchronisation discrète qui complète un 10 km en 50:00 | Les temps estimés apparaissent sans recharger la page |
 | Réponse « accès retiré » | « Connexion expirée : reconnecte Strava. » |
 | Réponse en panne | « Synchronisation impossible pour l'instant. » ; rien n'est enregistré |
 | « Déconnecter » puis confirmer | État « Non connecté » ; la séance du 15 octobre reste faite, sans réalisé ; les séances hors plan reçues (sans retour saisi), randonnée et autres sports compris, sont supprimées ; « Les données reçues de Strava sont effacées. » |
@@ -213,3 +222,4 @@ Réponse fictive de `strava-synchro` : six activités, une course de 10,2 km le 
 3. **Conservation** (12 déc. 2026) : séances reçues gardées, risque accepté ; tout ce qui vient de Strava est marqué et effaçable (§ 5 bis).
 4. **Association proposée** (12 déc. 2026) : rien n'est rempli tout seul ; chaque activité devient une séance hors plan, visible et comptée partout, associée d'un toucher à la séance du plan ; même règle pour l'import de l'export.
 5. **Tous les sports** (20 déc. 2026) : les sports de Strava arrivent sous leur nom et leur groupe Strava, « Entraînement aux poids » restant « Renforcement » ; aucun seuil de durée ; association dans le même groupe seulement ; hors des chiffres de Mes stats et de l'IA ; dépense calculée par le site ; liste d'exercices non gardée ; rattrapage une fois, et marches déjà importées converties (§ 4 bis).
+6. **Meilleurs temps manquants** (24 déc. 2026) : complétés par la synchronisation plutôt que par un nouvel import de l'export, sur 7 mois seulement (ce que lisent les temps estimés) ; effacés avec la connexion.
