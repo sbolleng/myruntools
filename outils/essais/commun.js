@@ -103,7 +103,10 @@ function simulerBase(ctx, db) {
     // attente (ms, facultatif) : la réponse tarde, pour voir le message d'attente.
     if (u.pathname.startsWith('/functions/v1/')) {
       if (req.method() === 'OPTIONS') return route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, body: 'ok' });
-      const r = db.relais ? db.relais(req.postDataJSON(), u.pathname.split('/').pop()) : { status: 404, body: { message: 'Function not found' } };
+      // Jauge de l'IA (fonction « proposer-seances », mode « utilisation ») : db.utilisationIA, sans passer par db.relais ; absente : pas de budget réglé.
+      const jauge = u.pathname.endsWith('/proposer-seances') && (req.postDataJSON() || {}).mode === 'utilisation';
+      if (jauge) db.lecturesJauge = (db.lecturesJauge || 0) + 1;
+      const r = jauge ? { status: 200, body: Object.assign({ fonction: 'proposer-seances', budget: false }, db.utilisationIA) } : db.relais ? db.relais(req.postDataJSON(), u.pathname.split('/').pop()) : { status: 404, body: { message: 'Function not found' } };
       if (r.attente) await new Promise(f => setTimeout(f, r.attente));
       return route.fulfill({ status: r.status, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(r.body) });
     }
@@ -233,7 +236,7 @@ async function ouvrir(navigateur, page, largeur, db, stockage = {}, opts = {}) {
   await ctx.route(/tile\.opentopomap\.org/, r => r.fulfill({ body: TUILE, contentType: 'image/png' }));
   // Météo (Open-Meteo) simulée, sans réseau : db.meteo = { erreur, appels } (meteoSimulee).
   await ctx.route(/open-meteo\.com/, r => r.fulfill(meteoSimulee(r.request().url(), db)));
-  // Réglages du site remplacés (donnees/supabase.js), le temps d'un essai : db.reglages (ex. { plafondIA: 4 }).
+  // Réglages du site remplacés (donnees/supabase.js), le temps d'un essai : db.reglages (ex. { inscription: false }).
   if (db && db.reglages) await ctx.addInitScript(`(() => { let v; Object.defineProperty(window, 'MRT_SUPABASE', { configurable: true, get: () => v, set: x => { v = Object.assign(x, ${JSON.stringify(db.reglages)}); } }); })()`);
   await simulerBase(ctx, db);
   const p = await ctx.newPage();
@@ -471,8 +474,11 @@ function rejouer(nom, tables, reseau, ia, env) {
         l = l.slice(0, max); return Promise.resolve({ data: une ? l[0] || null : l, count: l.length, error: null }).then(ok, ko); } };
     return q;
   };
+  // utilisation_ia() (évolution 076) : la part du mois, par usage ; tables.usage_ia est le journal du mois.
+  const rpc = async () => ({ data: [...new Set(tables.usage_ia.map(l => l.usage))].map(usage => { const l = tables.usage_ia.filter(x => x.usage === usage && x.compte !== false);
+    return { usage, cout: String(l.reduce((t, x) => t + x.cout, 0)), appels: l.length, reprises: 0 }; }), error: null });
   let traiter = null;
-  new Function('createClient', 'Deno', 'fetch', 'Anthropic', code)(() => ({ auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) }, from: requete }), { env: { get: k => (env ? env[k] : 'x') }, serve: f => { traiter = f; } }, reseau, function () { this.beta = { messages: { create: async d => ia(d) } }; });
+  new Function('createClient', 'Deno', 'fetch', 'Anthropic', code)(() => ({ auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) }, from: requete, rpc }), { env: { get: k => (env ? env[k] : 'x') }, serve: f => { traiter = f; } }, reseau, function () { this.beta = { messages: { create: async d => ia(d) } }; });
   return async (corps = {}) => { const r = await traiter(new Request('https://x/', { method: 'POST', body: JSON.stringify(corps) })); return [r.status, await r.json()]; };
 }
 

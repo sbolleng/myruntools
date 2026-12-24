@@ -1,6 +1,6 @@
 # Préférences · spécification fonctionnelle
 
-Version 1.23 · 22 décembre 2026 · [Retour au sommaire](README.md) · En un coup d'œil : plus de lien « Dernière course › ».
+Version 1.24 · 24 décembre 2026 · [Retour au sommaire](README.md) · Rubrique « Utilisation de l'IA » : la jauge du mois, commune à tout ce que fait l'IA (§ 6 bis).
 
 ## 1. Objet
 
@@ -11,7 +11,7 @@ La partie **Réglages** de Mon profil (`profil.html#reglages`, audit, lot 4c ; l
 
 ## 2. Organisation
 
-Trois groupes, titrés en libellé (audit, lot 5b) : **Apparence** (Thème, Ton des textes), **Mon espace** (Objectif principal, Modules), **Compte et partage** (Compte : le compte connecté, « Se déconnecter », « Changer le mot de passe » ; Partage). Chaque rubrique tient sur une ligne : son nom, sa valeur actuelle (« Bleu et orange », « Avec personne »…) et le chevron des titres repliables ; un toucher la déplie sur place et replie celle qui était ouverte. Tout est replié en arrivant ; l'adresse d'une rubrique (`#bloc-theme`, `#bloc-modules`, `#partage`… ; `#bloc-menu` des anciens liens mène à Modules) l'ouvre. La déconnexion se trouve aussi dans le menu du téléphone.
+Trois groupes, titrés en libellé (audit, lot 5b) : **Apparence** (Thème, Ton des textes), **Mon espace** (Objectif principal, Modules), **Compte et partage** (Compte : le compte connecté, « Se déconnecter », « Changer le mot de passe » ; Partage ; Utilisation de l'IA, § 6 bis). Chaque rubrique tient sur une ligne : son nom, sa valeur actuelle (« Bleu et orange », « Avec personne »…) et le chevron des titres repliables ; un toucher la déplie sur place et replie celle qui était ouverte. Tout est replié en arrivant ; l'adresse d'une rubrique (`#bloc-theme`, `#bloc-modules`, `#partage`, `#bloc-ia`… ; `#bloc-menu` des anciens liens mène à Modules) l'ouvre. La déconnexion se trouve aussi dans le menu du téléphone.
 
 - **Enregistrement immédiat** : chaque changement est enregistré dès qu'il est fait, sans bouton « Enregistrer ». Un court message « Enregistré » apparaît sous le bloc ; en cas d'échec, « Enregistrement impossible pour l'instant », et le réglage revient à sa valeur précédente.
 - **Effet immédiat** : le thème et le menu de la page se mettent à jour sans recharger ; le cap se voit dans l'en-tête de la page de démarrage et dans la barre fine.
@@ -75,6 +75,56 @@ Ton des textes (1)
 - **Compte** : prénom et nom, adresse de connexion, « Changer le mot de passe », lien « Se déconnecter ».
 - **Changer le mot de passe** : un bouton à contour déplie trois champs, « Mot de passe actuel », « Nouveau mot de passe » et « Confirmation », avec l'œil de la page de connexion et les mêmes règles (14 caractères au moins, deux saisies identiques). L'ancien mot de passe est vérifié avant tout changement ; un échec affiche « Mot de passe actuel incorrect. » sans rien modifier. Enregistré : « Mot de passe modifié. », les champs se referment, les autres appareils sont déconnectés et un e-mail d'alerte est envoyé. Utilisable aussi quand on regarde l'espace d'un autre : c'est toujours le compte de l'utilisateur connecté.
 
+## 6 bis. Utilisation de l'IA
+
+Une seule jauge pour tout ce que fait l'IA : chacun s'en sert autant qu'il veut, où il veut, dans la limite d'un budget par mois. Aucune limite par fonction.
+
+```
+ (1) Utilisation de l'IA                      (2) 42 %  ⌄
+ ┌──────────────────────────────────────────────────┐
+ │ (6) ██████████░░░░░░░░░░░░░░                     │
+ │ (3) 42 % en octobre · remise à zéro le 1er nov.  │
+ │ (9) Ce qui l'a utilisée                          │
+ │ (4) Mon plan                            (5) 28 % │
+ │     Stratégies de course                     8 % │
+ │     Analyses de séance                       5 % │
+ │     Mes stats                                1 % │
+ │     Fiches remplies                        < 1 % │
+ └──────────────────────────────────────────────────┘
+En un coup d'œil (élément 52), sous les cartes
+ ┌──────────────────────────────────────────────────┐
+ │ Utilisation de l'IA   ██████████░░░░░░░    42 % ›│
+ └──────────────────────────────────────────────────┘
+Sous un bouton de l'IA
+ (8)  à partir de 80 % : « 84 % de ton IA du mois utilisés »
+ (10) à 100 %, bouton grisé : « Ton IA du mois est épuisée, elle revient le 1er nov. »
+```
+
+| N° | Nom | Exemple | Place | Style |
+| --- | --- | --- | --- | --- |
+| 1 | Titre | « Utilisation de l'IA » | Dernière rubrique de Compte et partage | Comme les autres rubriques, « IA » en Accent, 700 |
+| 2 | Part du mois | « 42 % » | Valeur de la rubrique | Texte discret |
+| 3 | Phrase du mois | « 42 % en octobre · remise à zéro le 1er nov. » ; épuisée : (10) | Sous la barre | 0,8 rem, Texte discret |
+| 4, 5 | Ce qui l'a utilisée | « Mon plan », « 28 % » | Une ligne chacun, du plus gros au plus petit | 0,85 rem, Texte ; part en 600 |
+| 6 | Barre | | Toute la largeur | `mrt-jauge` : Accent sur Bordure, Alerte dès 80 % |
+| 8, 10 | Rappel | Voir le schéma | Sous le bouton | `mrt-ia-rappel` : 0,8 rem, Texte discret |
+| 9 | Libellé | « Ce qui l'a utilisée » | Au-dessus de 4 | Libellé |
+
+**Ce qui compte** : chaque réponse de l'IA, pour son coût réel (jetons lus et écrits, au prix du modèle qui a répondu), les mises à jour automatiques du plan comprises. Une proposition refusée ensuite par les garde-fous compte ; sa reprise automatique (essai 2), non ; une panne ou un refus de l'IA, non plus. Le résumé du mode course compte avec les stratégies, une question sur l'analyse d'une séance avec les analyses. Le site n'affiche que des parts, jamais un montant.
+
+**Le mois** est civil, en temps universel : la jauge repart de zéro le 1er.
+
+**À 100 %**, l'IA s'arrête jusqu'au 1er. Le plan reste tel quel (« Ton IA du mois est épuisée : ton plan reste tel quel jusqu'au 1er nov. »), les saisies à la main restent possibles. Deux exceptions, pour le plan seulement :
+
+- un plan commencé se termine (ses blocs suivants), jusqu'à 125 % ;
+- une blessure en cours l'allège encore, jusqu'à 200 %.
+
+**Les pilotes** ont la même jauge et ne sont jamais arrêtés : elle dépasse 100 % (« 187 % »), la barre reste pleine.
+
+**Réglages** (secrets des fonctions) : `BUDGET_IA`, le budget par compte et par mois, en dollars (2) ; `IA_OUVERTE` à « oui » ouvre l'IA à tous. Tant que `BUDGET_IA` est vide, il n'y a ni jauge ni arrêt, et l'IA reste réservée aux pilotes (`PILOTES`), même « ouverte ».
+
+**Technique** : les quatre fonctions de l'IA portent le même bloc (budget, prix des modèles, autorisation, journal) ; chaque réponse est une ligne de `usage_ia` ([Modèle de données](modele-donnees.md), évolution 076). La jauge vient de `proposer-seances`, mode `utilisation`, sans appel à l'IA ; `composants/utilisation-ia.js` l'affiche. Prix à revoir dans le bloc commun quand un modèle change. Contrôles « jaugeIA » et « utilisationIA ».
+
 ## 7. Site partagé en lecture seule
 
 Quand l'utilisateur regarde l'espace d'un autre (bandeau « Lecture seule ») :
@@ -82,7 +132,7 @@ Quand l'utilisateur regarde l'espace d'un autre (bandeau « Lecture seule ») :
 - la pastille n'est plus affichée ; la page reste accessible par son adresse ;
 
 - les rubriques Thème, Ton des textes, Objectif principal et Modules ne sont pas modifiables ; à leur place : « Reviens à ton espace pour modifier tes réglages. » ;
-- les blocs Partage et Compte restent les siens et fonctionnent normalement.
+- les blocs Partage, Compte et Utilisation de l'IA restent les siens et fonctionnent normalement ; la carte d'En un coup d'œil ne s'affiche pas.
 
 ## 8. Contrôles
 
@@ -100,7 +150,7 @@ Résultats attendus :
 
 - La pastille ouvre Mon profil ; la page a la barre fine (« Cap sur … » et la pastille), pas l'en-tête ; elle ne figure pas dans le menu.
 - Sans connexion, la page renvoie vers la connexion sans rien afficher.
-- Trois groupes : APPARENCE (Thème · Bleu et orange ; Ton des textes · Coach neutre, factuel), MON ESPACE (Objectif principal · Trail des Crêtes ; Modules · Aucun), COMPTE ET PARTAGE (Compte · l'adresse ; Partage · Avec personne), tout replié ; déplier Thème puis Modules : seul Modules reste ouvert ; toucher sa ligne la replie.
+- Trois groupes : APPARENCE (Thème · Bleu et orange ; Ton des textes · Coach neutre, factuel), MON ESPACE (Objectif principal · Trail des Crêtes ; Modules · Aucun), COMPTE ET PARTAGE (Compte · l'adresse ; Partage · Avec personne ; Utilisation de l'IA · sa part, seulement quand un budget est réglé), tout replié ; déplier Thème puis Modules : seul Modules reste ouvert ; toucher sa ligne la replie.
 - Thème : Bleu et orange est coché. Choisir Vert et rose : la page change de couleurs aussitôt, « Enregistré » apparaît ; recharger : Vert et rose est toujours coché, et l'accueil s'ouvre en vert et rose.
 - Page ouverte avec `?t=violet-turquoise` : sans effet, la page reste en vert et rose.
 - Ton des textes : Coach neutre est coché à l'ouverture, avec l'exemple « 12 km à 5:10/km, contre 8 km d'habitude. … » ; choisir Coach proche : l'exemple devient « Belle séance ! … », « Enregistré. » apparaît, la base garde `proche` ; recharger : Coach proche est toujours coché ; Coach exigeant : l'exemple finit par « pas d'exception. » ; aucun exemple ne vouvoie.
@@ -114,4 +164,7 @@ Résultats attendus :
 - Échec d'enregistrement (base injoignable) : « Enregistrement impossible pour l'instant », le réglage revient à sa valeur précédente.
 - Changer le mot de passe : actuel erroné → « Mot de passe actuel incorrect. » ; nouveau de 13 caractères refusé ; confirmation différente refusée ; 14 caractères identiques acceptés → « Mot de passe modifié. ».
 - Site partagé en lecture seule : Thème, Ton des textes, Objectif principal et Modules affichent « Reviens à ton espace pour modifier tes réglages. » ; Partage et Compte restent utilisables.
+- Utilisation de l'IA, 0,84 $ sur 2 $ (plan 0,556, stratégies 0,16, analyses 0,092, Mes stats 0,024, fiches 0,008) : « 42 % », « 42 % en octobre · remise à zéro le 1er nov. », Mon plan 28 %, Stratégies de course 8 %, Analyses de séance 5 %, Mes stats 1 %, Fiches remplies < 1 % ; pilote à 3,74 $ : « 187 % », barre pleine en Alerte, jamais arrêté ; autre compte à 2,10 $ : « 100 % », « Ton IA du mois est épuisée, elle revient le 1er nov. » ; `profil.html#bloc-ia` ouvre la rubrique ; sans budget : ni rubrique, ni carte, ni rappel.
+- Rappels : rien à 79 % ; à 80 %, « 80 % de ton IA du mois utilisés » sous le bouton, qui marche ; épuisée : bouton grisé, sans appel, la saisie à la main reste ; avec une blessure en cours, « Construire mon plan » et « Adapter mon plan » restent ouverts.
+- Fonctions, un autre compte : à 100 %, 429 sans appel à l'IA ; bloc suivant d'un plan commencé permis jusqu'à 125 %, plan d'un blessé jusqu'à 200 % ; second essai noté sans compter ; panne ou refus : rien de noté ; sans budget : 403, sauf pour un pilote.
 - Téléphone : la page tient dans la largeur de l'écran, sans défilement horizontal.

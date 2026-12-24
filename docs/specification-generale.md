@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.82 · 24 décembre 2026 · [Retour au sommaire](README.md) · Confidentialité : les questions sur l'analyse d'une séance partent à l'IA (§ 11 ter, P7).
+Version 0.83 · 24 décembre 2026 · [Retour au sommaire](README.md) · Confidentialité : les questions sur l'analyse d'une séance partent à l'IA (§ 11 ter, P7).
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -268,6 +268,9 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 │ (50) ◯ 11    Mon PPS                (51) │  licence ou PPS saisi seulement
 │      mois    P1234567                 ▦  │
 │              Valable jusqu'au 30 sept. 2027 │
+├──────────────────────────────────────────┤
+│ (52) Utilisation de l'IA          42 % › │  si un budget est réglé
+│ ███████████████░░░░░░░░░░░░░░░░░░░░░░    │
 └──────────────────────────────────────────┘
 ╔══════════════════════════════════════════╗
 ║ (19) [+ Repas]  (18) [+ Séance]                   ║  collée en bas
@@ -296,6 +299,8 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
       │ (14) (29) (44)          │ │ (27) ◯ ◯ ◯              │ │ Mon PPS, P1234567 │
       │ (45) (46)               │ │                         │ │ Valable…  (51) ▦  │
       └─────────────────────────┘ └─────────────────────────┘ └───────────────────┘
+      ┌ (52) Utilisation de l'IA  ██████████████░░░░░░░░░░░░░░░░░░░░░░ 42 % › ┐
+      └───────────────────────────────────────────────────────────────────────┘
       (43) Ajouter des modules ›
 ```
 
@@ -314,6 +319,7 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 | 49 | Licence ou PPS à renouveler | « Renouveler ton PPS ↗ », « expire le 30 oct. 2026 · avant Trail du Lac » | Sous À régler, entre les résultats et les inscriptions | Comme 5 et 6 ; « expiré depuis le … » en Alerte |
 | 50 | Mon PPS | Anneau « 11 mois » ; « Mon PPS » ou « Ma licence », « P1234567 », « Valable jusqu'au 30 sept. 2027 » | Dernière carte de la rangée | Anneau de Nutrition, 4,6 rem (5,75 rem en colonne étroite) ; titre de cadre ; numéro 1 rem, 600 ; validité 0,8 rem, Texte discret ; 30 jours avant la fin : reste et validité en Alerte |
 | 51 | QR code | Carré de points | Dans la carte 50, à droite (dessous en colonne étroite), si une image a été ajoutée | `mrt-rond`, « Carte en plein écran » |
+| 52 | Utilisation de l'IA | « Utilisation de l'IA », barre, « 42 % › » ; épuisée : « Ton IA du mois est épuisée, elle revient le 1er nov. » | Une ligne pleine largeur sous la rangée de cartes ; téléphone : la barre dessous. Absente sans budget réglé, sur l'espace d'un autre et sur un compte neuf | Titre de cadre, « IA » en Accent ; `mrt-jauge` ; part en 600, Alerte dès 80 % ; toute la ligne ouvre la rubrique des Réglages ([Préférences](module-preferences-specification.md), § 6 bis) |
 | 26 | Mon calendrier | « Mon calendrier › » | Titre d'Aujourd'hui, à droite | `mrt-lien` |
 | 13–16, 29, 44–46 | Carte Prochaine course | « Trail du Lac · Le Tour du Lac », « Mont-Clair · Trail court », Date « dim. 15 nov. · 9 h », Distance « 24 km · 650 m D+ », Objectif « 02:45:00 » | Bloc | Comme les cartes de Ma saison : titre de cadre (13) et chevron à droite ; nom (14) 1 rem 600 ; lieu · format (29) en Texte discret 0,8 rem ; lignes à libellé (44 à 46, et 15) : libellé en Texte discret, valeur en Texte, l'objectif en Accent ; inscription (15), météo (36) et logistique (16) seulement s'il y a lieu |
 | 36, 21–25 | Tuile météo | Ciel, température, pluie, vent ; « Au sommet » | Dans la carte, sous les chiffres, à partir de J-15 | Libellés en colonne (design, § 9) ; toute la tuile ouvre meteoblue |
@@ -560,6 +566,7 @@ Résultats attendus :
 - En un coup d'œil par défaut : grand en-tête avec le profil, son onglet en premier, « œil » en picto ; Aujourd'hui, Prochaine course (Trail du Lac) ; pas de bloc « Pour aller plus loin » : sur ordinateur, le lien « Ajouter des modules › », seul en bas de page, ouvre la section Menu des Préférences ; aucun bloc « bientôt ».
 - En un coup d'œil, ordre proposé (12 déc. 2026), téléphone 375 px, le 20 oct. 2026 : Aujourd'hui (« Rien de prévu aujourd'hui ni demain », puis « À régler » ; ni compteur ni « 7 jours » ; avec une séance le 20 et une le 21 : la séance à cocher, « Demain · Footing 45 min », puis « À régler »), Prochaine course ; plus de bloc Demain ni de D'ici là ; carte « Prochaine course » avec un chevron, « Trail du Lac », « dim. 15 nov. · 9 h · Mont-Clair », « 24 km · 650 m D+ · 02:45:00 » ; ni chrono, ni « Puis », ni « Le Tour du Lac · Trail court » ; pas d'inscription (inscrit) ; pas de tuile météo (26 j : avant J-15) ; « Mon calendrier › » dans le titre d'Aujourd'hui, seul lien vers le calendrier ; barre d'ajout collée en bas, « Ajouter une séance » seul en principal (Nutrition absent du menu) ; Nutrition au menu : bloc Nutrition après Prochaine course, « Ajouter un repas » principal et « Ajouter une séance » secondaire ; jamais deux principaux ; la barre ne masque pas la dernière ligne de la page.
 - Météo dans la carte Prochaine course : le 30 oct. (16 j), pas de tuile ; le 31 oct. (15 j), la tuile sous les chiffres, libellés en colonne, toute la tuile ouvre meteoblue.
+- Utilisation de l'IA (52) : « 42 % › », barre à 42 %, vers `profil.html#bloc-ia` ; pilote : « 187 % », barre pleine ; épuisée : la phrase dessous ; sans budget réglé ou sur l'espace d'un autre : rien (contrôle « utilisationIA »).
 - À régler, inscriptions : le 20 oct., « S'inscrire ↗ », « Ultra du Plateau · Le 55 » dessous (Option, ouverte le 1er sept.) ; le 31 oct., « S'inscrire », « Corrida de Noël · ouvre demain » ; le 1er nov., « S'inscrire », « Corrida de Noël » ; Trail des Cimes absent avant le 9 janv. 2027 ; Trail de la Forêt (ouverture inconnue) jamais. Cocher la Corrida : `inscrit` vrai, la ligne passe en faite, aucune fiche ; cocher l'Ultra du Plateau : `inscrit` vrai et la course passe en Confirmée.
 - À régler, licence ou PPS, le 20 oct. 2026 : fin le 20 nov. (31 j) : rien ; le 19 nov. (30 j) : « Renouveler ton PPS ↗ », « expire le 19 nov. 2026 · avant Corrida de Noël » ; le 30 oct. : « avant Trail du Lac » ; le 20 oct. : encore « expire » ; le 30 sept. : « expiré depuis le 30 sept. 2026 · à refaire avant Trail du Lac » ; licence au 31 août : « Renouveler ta licence », « expirée depuis le 31 août 2026 ». Cocher ouvre la saisie, case vide ; 19 oct. 2027 enregistré : la ligne disparaît. Carte Mon PPS : fin le 30 sept. 2027, « 11 mois », anneau presque plein ; 10 janv. 2028 : « 14 mois », plein ; 20 nov. 2026 : « 1 mois » ; 30 oct. 2026 : « 10 jours », en Alerte ; 30 sept. 2026 : « 0 jour », anneau vide ; sans date : « — » ; dernière carte de la rangée, en ligne sur téléphone, en colonne à 1 200 px ; QR code seulement avec une image, il l'ouvre en plein écran sans la fenêtre ; carte absente sans licence, avec « Aucun » et sur un espace partagé.
 - Séance du jour cochée : la feuille « Effort et sensations » s'ouvre ; fermée sans effort, la case se décoche. « + Séance » : formulaire du Calendrier, bascule sur Faite.

@@ -142,7 +142,7 @@ module.exports = {
     const moi = db.profils[0].id;
     const COMPLET = { utilisateur: moi, niveau: 'intermediaire', engagement: 'equilibre', volume_tranche: '20-40', volume_max_tranche: 'idem', sortie_tranche: '1h30-2h', jours_course: [2, 4, 6], nb_sorties: 3, jour_long: 6, allure_type: '10km', temps_10km_s: 2730 };
     const copie = f => {
-      const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.seances = []; d.propositions = []; d.profil_entrainement = []; d.reglages = { plafondIA: 4 }; d.appels = [];
+      const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.seances = []; d.propositions = []; d.profil_entrainement = []; d.appels = [];
       d.relais = corps => { d.appels.push(corps); return { status: 200, body: { id: 'prop-1', reponse: { recommandation: 'Entretien.', seances: [] } } }; };
       if (f) f(d);
       return d;

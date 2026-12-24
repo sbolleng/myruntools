@@ -453,7 +453,7 @@ module.exports = {
     // Les fonctions qui appellent l'IA, et d'où : un nouvel appel s'ajoute ici, avec son bouton ou son attente ci-dessous.
     const IA = fs.readdirSync(path.join(DOSSIER, '../..', 'supabase/functions')).filter(f => { const x = path.join(DOSSIER, '../..', 'supabase/functions', f, 'index.ts'); return fs.existsSync(x) && /api\.anthropic\.com|npm:@anthropic|ANTHROPIC_API_KEY/.test(fs.readFileSync(x, 'utf8')); });
     const js = fs.readdirSync(dossier).filter(f => /\.js$/.test(f)), appels = js.flatMap(f => [...lire(f).matchAll(/functions\.invoke\('([\w-]+)'/g)].filter(m => IA.includes(m[1])).map(m => f + ' ' + m[1])).sort();
-    pb.push(egal(['fiche-course.js lire-page-course', 'seances-ia.js proposer-seances', 'stats.js analyser-stats', 'strategie.js proposer-strategie', 'strategie.js proposer-strategie'], appels, 'appels à l\'IA : les cinq connus'));
+    pb.push(egal(['fiche-course.js lire-page-course', 'seances-ia.js proposer-seances', 'stats.js analyser-stats', 'strategie.js proposer-strategie', 'strategie.js proposer-strategie', 'utilisation-ia.js proposer-seances'], appels, 'appels à l\'IA : les cinq connus'));
     const boutons = js.flatMap(f => [...lire(f).matchAll(/mrtBoutonIA\('([^']+)'/g)].map(m => m[1])).sort();
     pb.push(egal(['Adapter mon plan', 'Construire mon plan', 'Demander', 'Mettre à jour', 'Proposer une stratégie', 'Refaire', 'Remplir'], boutons, 'sept boutons « … avec l\'IA »'));
     const attentes = js.flatMap(f => [...lire(f).matchAll(/'([^'\\]+ avec )l\\'IA…'/g)].map(m => m[1].trim())).filter((x, i, l) => l.indexOf(x) === i).sort();

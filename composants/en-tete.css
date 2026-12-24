@@ -278,6 +278,17 @@ html.mrt-fondu main { animation: mrt-fondu 0.2s ease-out; }
 .mrt-ia { white-space: nowrap; }
 .mrt-ia-mot { font-weight: 700; color: var(--accent); } /* repère de l'IA : ce qui la fait travailler, et rien d'autre (design, § 1) */
 .is-principal .mrt-ia-mot { color: inherit; } /* le bouton est déjà en Accent plein */
+/* Utilisation de l'IA (utilisation-ia.js) : la barre du mois ; sous un bouton, le rappel dès 80 % ; l'IA épuisée, le bouton est grisé. */
+.mrt-jauge { display: block; height: 0.5rem; overflow: hidden; background: var(--border); border-radius: 999px; }
+.mrt-jauge > span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.mrt-jauge > span.is-alerte { background: var(--red); }
+.mrt-ia[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+:is(.st-act, .fc-rp-actions, .pp-pied):has(> .mrt-ia-rappel) { flex-wrap: wrap; row-gap: 0.5rem; }
+.mrt-ia-rappel { flex: 1 0 100%; margin: 0; font-size: var(--t-second); color: var(--muted); }
+.st-act > .mrt-ia-rappel { contain: inline-size; } /* sur sa ligne, sans élargir les actions */
+:is(.fc-rp-actions, .pp-pied) > .mrt-ia-rappel { text-align: right; }
+.mc-pied > .mrt-ia-rappel { margin-top: 0.5rem; text-align: center; }
+.mrt-ia[hidden] ~ .mrt-ia-rappel { display: none; }
 .mrt-rond { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2rem; height: 2rem; padding: 0; font: inherit; line-height: 1; color: var(--muted); background: none; border: 1px solid var(--border); border-radius: 50%; cursor: pointer; }
 .mrt-rond.is-actif, .mrt-rond[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 .mrt-ico { flex: none; width: 0.95rem; height: 0.95rem; }

@@ -1,24 +1,27 @@
 // ===== Séances proposées par l'IA (Supabase Edge Function « proposer-seances ») =====
 //
 // docs/module-preparation-specification.md, § 6. Le site envoie le contexte d'un bloc de 4 semaines (trame, repères, courses
-// sans leur nom, profil, séances passées) ; la fonction vérifie l'utilisateur connecté, la liste des pilotes et le plafond,
+// sans leur nom, profil, séances passées) ; la fonction vérifie l'utilisateur connecté, la liste des pilotes et le budget du mois,
 // demande les séances à Claude dans un format imposé, range l'appel dans la table « propositions » et rend la réponse.
 // Les garde-fous (jours, durées, récupération, affûtage) sont vérifiés par le site, qui refait une fois la demande (essai 2).
-//   POST { bloc: 'AAAA-MM-JJ', essai: 1 | 2, motif?: 'proposer' | 'refaire' | 'readaptation', contexte: {…}, corrections?: ['…'] }
-//   Une réadaptation (relancée par l'utilisateur après l'analyse d'une séance) ne compte pas dans le plafond.
+//   POST { bloc: 'AAAA-MM-JJ', essai: 1 | 2, motif?: 'proposer' | 'refaire' | 'readaptation', suite?: true, contexte: {…}, corrections?: ['…'] }
+//   suite : bloc suivant d'un plan commencé, qui se termine même si le budget s'épuise en route. L'essai 2 (reprise) ne compte pas dans la jauge.
+//   POST { mode: 'utilisation' } : la jauge du compte, sans appel à l'IA ;
+//     → 200 { budget: false } (pas de jauge) ou { budget: true, part: 0.42, detail: [{ usage, part }], pilote, prochaine, epuise, plan } ;
+//       epuise : l'IA est arrêtée jusqu'à « prochaine » ; plan : le plan peut encore être refait (blessure en cours).
 //   POST { mode: 'analyse', contexte: {…} } : l'analyse d'une séance faite (fiche complète, retour de l'utilisateur, 4 dernières semaines) ;
-//     → 200 { analyse: 'texte de 1 000 caractères au plus', adapter: true | false, questions: ['…', '…', '…'] } ; rien n'est rangé dans « propositions », rien ne compte dans le plafond.
+//     → 200 { analyse: 'texte de 1 000 caractères au plus', adapter: true | false, questions: ['…', '…', '…'] } ; rien n'est rangé dans « propositions ».
 //   POST { mode: 'question', seance: id, question: '…', contexte: {…} } : une question du coureur sur l'analyse de cette séance, trois au plus par séance ;
-//     → 200 { questions: [{ question, reponse, le }], adapter: true | false } ; la réponse est rangée ici sur la séance (questions_ia, évolution 076).
+//     → 200 { questions: [{ question, reponse, le }], adapter: true | false } ; la réponse est rangée ici sur la séance (questions_ia, évolution 077).
 //     → 404 (séance sans analyse), 429 { code: 'questions', questions } (les trois sont posées) ou { code: 'plafond', prochaine }
 //     → 200 { id, reponse: { recommandation, seances: [{ date, type, libelle, duree_min, distance_km, denivele_m, intensite }] } }
-//     → 401 (pas connecté), 403 { code: 'reserve' } (pas pilote, IA fermée), 429 { code: 'plafond', prochaine }, 502 { code: 'ia' | 'refus' }
+//     → 401 (pas connecté), 403 { code: 'reserve' } (pas pilote, IA fermée), 429 { code: 'plafond', prochaine } (budget du mois épuisé), 502 { code: 'ia' | 'refus' }
 // Réglages (secrets de la fonction, dans le tableau de bord de Supabase ; jamais dans le dépôt) :
 //   ANTHROPIC_API_KEY  la clé de l'API d'Anthropic
-//   IA_OUVERTE         « oui » : l'IA est ouverte à tout compte connecté (plafonds mensuels pour les non-pilotes) ; absent : réservée aux pilotes
+//   BUDGET_IA          l'IA d'un compte par mois civil, en dollars (ex. 2) ; absent : ni jauge ni arrêt, et l'IA reste réservée aux pilotes
+//   IA_OUVERTE         « oui », avec un budget : l'IA est ouverte à tout compte connecté ; absent : réservée aux pilotes
 //   PILOTES            les identifiants des comptes autorisés, séparés par des virgules (Authentication → Users)
 //   MODELE             facultatif, claude-sonnet-5-5 par défaut
-//   PLAFOND            facultatif : propositions par mois et par compte ; absent ou 0, sans limite (essais des pilotes)
 // Écrit en JavaScript (valide en TypeScript).
 import Anthropic from 'npm:@anthropic-ai/sdk';
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -29,7 +32,6 @@ const ENTETES = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Content-Type': 'application/json'
 };
-const PLAFOND = Number(Deno.env.get('PLAFOND')) || 0; // propositions par mois civil (essai 1), 0 : sans limite ; les reprises (essai 2) ne comptent pas, dans la limite d'autant
 // Analyse d'une séance faite (voir CONSIGNES_ANALYSE) : un texte et l'avis « adapter le plan ou non » ; l'adaptation se fait ensuite, à la demande de l'utilisateur.
 const MAX_ANALYSE = 1000;
 const SCHEMA_ANALYSE = {
@@ -78,24 +80,38 @@ const borner = (t, max = MAX_ANALYSE) => {
 const NOM = 'proposer-seances';
 const repondre = (status, corps) => new Response(JSON.stringify(Object.assign({ fonction: NOM }, corps)), { status, headers: ENTETES });
 
-// IA ouverte à tous les comptes quand le secret IA_OUVERTE vaut « oui » ; sinon réservée aux pilotes (PILOTES).
-// Plafond par mois civil et par compte, pour les comptes non pilotes seulement ; les pilotes n'en ont pas (docs/module-preparation-specification.md, § 6).
-const OUVERTE = ['oui', 'true', '1'].includes(String(Deno.env.get('IA_OUVERTE') || '').trim().toLowerCase());
-const PLAFONDS = { strategie: 10, lecture: 10, analyse: 30, question: 30 };
-const PLAFOND_INVITE = 6; // propositions de séances par mois civil, comptes non pilotes ; les pilotes : PLAFOND (secret, facultatif)
-// Rend null si l'appel est permis (il est alors noté dans « usage_ia », évolution 059), sinon la réponse d'erreur à renvoyer.
-async function compter(sb, pilote, usage) {
-  const now = new Date(), debut = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
-  const prochaine = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString().slice(0, 10);
-  if (!pilote) {
-    const { count, error } = await sb.from('usage_ia').select('id', { count: 'exact', head: true }).eq('usage', usage).gte('cree', debut);
-    if (error) return repondre(500, { message: error.message });
-    if ((count || 0) >= PLAFONDS[usage]) return repondre(429, { code: 'plafond', prochaine });
-  }
-  const { error: ecriture } = await sb.from('usage_ia').insert({ usage });
-  if (ecriture && !pilote) return repondre(500, { message: ecriture.message });
-  return null;
+// ----- Utilisation de l'IA : bloc identique dans les quatre fonctions (contrôle « jaugeIA ») · docs/module-preferences-specification.md, § 6 bis -----
+// Un budget par compte et par mois civil (temps universel), en dollars (secret BUDGET_IA), commun à tout ce que fait l'IA ; chaque réponse y compte
+// pour son coût réel, noté dans « usage_ia » (évolution 076). Les pilotes (PILOTES) ne sont jamais arrêtés. Sans budget, l'IA reste réservée aux pilotes.
+const BUDGET = Math.max(0, Number(String(Deno.env.get('BUDGET_IA') || '').replace(',', '.')) || 0);
+const OUVERTE = BUDGET > 0 && ['oui', 'true', '1'].includes(String(Deno.env.get('IA_OUVERTE') || '').trim().toLowerCase());
+const estPilote = id => String(Deno.env.get('PILOTES') || '').split(',').map(x => x.trim()).filter(Boolean).includes(id);
+// Prix d'un million de jetons (entrée, sortie), en dollars, du modèle qui a répondu ; modèle inconnu : le prix le plus haut.
+const PRIX = [[/haiku-4/, 1, 5], [/haiku/, 0.1, 0.5], [/sonnet-4/, 3, 15], [/sonnet/, 2, 10], [/opus-5-[5-9]/, 4, 20], [/opus/, 5, 25]];
+const coutDe = (modele, entree, sortie) => { const [, e, s] = PRIX.find(([m]) => m.test(modele)) || [null, 10, 50]; return Math.round(entree * e + sortie * s) / 1e6; };
+const prochainMois = () => { const n = new Date(); return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1)).toISOString().slice(0, 10); };
+// Au-delà du budget, pour le plan seulement : un plan commencé se termine (jusqu'à 125 %), une blessure en cours l'allège encore (jusqu'à 200 %).
+const MARGE_SUITE = 1.25, MARGE_BLESSURE = 2;
+const blesse = async (sb, id) => { const { data } = await sb.from('profil_entrainement').select('blessure').eq('utilisateur', id).maybeSingle(); return !!(data && String(data.blessure || '').trim()); };
+// Rend null si l'appel est permis, sinon la réponse à renvoyer. suite : bloc suivant d'un plan commencé ; reprise : second essai d'un bloc, qui ne
+// compte pas (jamais plus de reprises que de premiers essais dans le mois).
+async function autoriser(sb, id, usage, { suite = false, reprise = false } = {}) {
+  if (estPilote(id)) return null;
+  if (!OUVERTE) return repondre(403, { code: 'reserve' });
+  const { data, error } = await sb.rpc('utilisation_ia');
+  if (error) return repondre(500, { message: error.message });
+  const total = data.reduce((t, x) => t + Number(x.cout), 0), plan = data.find(x => x.usage === 'plan') || { appels: 0, reprises: 0 };
+  if (reprise && plan.reprises >= plan.appels) return repondre(429, { code: 'plafond', prochaine: prochainMois() });
+  if (total < BUDGET || (usage === 'plan' && ((suite || reprise) && total < BUDGET * MARGE_SUITE || total < BUDGET * MARGE_BLESSURE && await blesse(sb, id)))) return null;
+  return repondre(429, { code: 'plafond', prochaine: prochainMois() });
 }
+// Note une réponse utilisable (jamais une panne ni un refus) ; une erreur d'écriture ne retire pas la réponse, déjà payée.
+async function noter(sb, usage, rep, modele, compte = true) {
+  const servi = String(rep.model || modele).slice(0, 60), u = rep.usage || {}, entree = u.input_tokens || 0, sortie = u.output_tokens || 0;
+  const { error } = await sb.from('usage_ia').insert({ usage, modele: servi, jetons_entree: entree, jetons_sortie: sortie, cout: coutDe(servi, entree, sortie), compte });
+  if (error) console.error('usage_ia', error);
+}
+// ----- fin du bloc commun -----
 // Ton des textes (Préférences, évolution 055) : lu dans la base pour l'utilisateur connecté, ajouté à la consigne ; vide ou inconnu : neutre.
 const TONS = {
   proche: `Ton : coach proche et encourageant. Commence par ce qui va bien, présente les points faibles comme des pistes de progrès, reste chaleureux sans flatter : pas de « superbe » ni de « parfait » que les chiffres ne justifient pas. Mêmes constats et mêmes chiffres que dans n'importe quel autre ton ; seul le ton change.`,
@@ -163,6 +179,17 @@ Règles impératives :
 Retours du coureur (ils priment sur le plan prévu) : pour chaque séance passée, le contexte peut donner le ressenti (effort perçu de 1 à 10, échelle de Borg modifiée, et son libellé) et la charge (ressenti × durée en minutes, méthode de Foster), la douleur (aucune, légère, forte, et où), les sensations (indépendantes de l'effort), la fatigue du jour (1 à 5), un commentaire et le jour d'origine si elle a été déplacée ; les séances à venir peuvent porter un commentaire (une contrainte, une envie) ; le profil peut donner une blessure en cours. Adapte le bloc en conséquence, toujours dans les règles impératives ; en cas de douleur forte ou de blessure en cours, reste sur des séances faciles et dis-le dans la recommandation, sans avis médical.
 Rends une recommandation pour l'ensemble du bloc (deux phrases courtes au plus, sans détailler chaque séance), puis toutes les séances du bloc, dans l'ordre des dates.`;
 
+// Jauge de l'IA (Réglages, En un coup d'œil, rappels sous les boutons) : la part du budget du mois, en tout et par usage ; jamais de montant.
+async function jauge(sb, id) {
+  const pilote = estPilote(id);
+  if (!BUDGET || (!pilote && !OUVERTE)) return repondre(200, { budget: false });
+  const { data, error } = await sb.rpc('utilisation_ia');
+  if (error) { console.error(error); return repondre(200, { budget: false }); }
+  const total = data.reduce((t, x) => t + Number(x.cout), 0), epuise = !pilote && total >= BUDGET;
+  return repondre(200, { budget: true, part: total / BUDGET, detail: data.map(x => ({ usage: x.usage, part: Number(x.cout) / BUDGET })), pilote, prochaine: prochainMois(),
+    epuise, plan: !epuise || (total < BUDGET * MARGE_BLESSURE && await blesse(sb, id)) });
+}
+
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: ENTETES });
   if (req.method !== 'POST') return repondre(405, { message: 'POST seulement' });
@@ -171,17 +198,15 @@ Deno.serve(async req => {
   const sb = createClient(Deno.env.get('SUPABASE_URL'), Deno.env.get('SUPABASE_ANON_KEY'), { global: { headers: { Authorization: auth } } });
   const { data: { user } } = await sb.auth.getUser(auth.replace(/^Bearer /, ''));
   if (!user) return repondre(401, { message: 'connexion requise' });
-  const pilotes = String(Deno.env.get('PILOTES') || '').split(',').map(x => x.trim()).filter(Boolean);
-  const pilote = pilotes.includes(user.id);
-  if (!pilote && !OUVERTE) return repondre(403, { code: 'reserve' });
 
   let corps;
   try { corps = await req.json(); } catch (e) { return repondre(400, { message: 'corps illisible' }); }
-  // Analyse d'une séance faite : hors plafond des propositions (elle a le sien, « analyse »), rien n'est rangé.
+  if (corps.mode === 'utilisation') return jauge(sb, user.id);
+  // Analyse d'une séance faite : rien n'est rangé.
   if (corps.mode === 'analyse') {
     if (!corps.contexte) return repondre(400, { message: 'contexte manquant' });
-    const limiteA = await compter(sb, pilote, 'analyse');
-    if (limiteA) return limiteA;
+    const arretA = await autoriser(sb, user.id, 'analyse');
+    if (arretA) return arretA;
     const modeleA = Deno.env.get('MODELE') || 'claude-sonnet-5-5';
     const clientA = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') });
     let repA;
@@ -196,6 +221,7 @@ Deno.serve(async req => {
     try {
       const r = JSON.parse((repA.content || []).filter(b => b.type === 'text').map(b => b.text).join(''));
       const questions = (Array.isArray(r.questions) ? r.questions : []).map(q => String(q || '').trim()).filter(q => q && q.length <= 80).slice(0, 3);
+      await noter(sb, 'analyse', repA, modeleA);
       return repondre(200, { analyse: borner(r.analyse), adapter: r.adapter === true, questions });
     } catch (e) { return repondre(502, { code: 'ia', message: 'réponse illisible' }); }
   }
@@ -210,13 +236,14 @@ Deno.serve(async req => {
     if (eQ) return repondre(500, { message: eQ.message });
     if (!seance || !seance.analyse_ia) return repondre(404, { message: 'séance sans analyse' });
     if (echanges(seance).length >= MAX_QUESTIONS) return repondre(429, { code: 'questions', questions: echanges(seance) });
-    const limiteQ = await compter(sb, pilote, 'question');
-    if (limiteQ) return limiteQ;
+    const arretQ = await autoriser(sb, user.id, 'analyse'); // dans la jauge, une question compte avec les analyses de séance
+    if (arretQ) return arretQ;
+    const modeleQ = Deno.env.get('MODELE') || 'claude-sonnet-5-5';
     const clientQ = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') });
     let repQ, r;
     try {
       repQ = await clientQ.beta.messages.create({
-        model: Deno.env.get('MODELE') || 'claude-sonnet-5-5', max_tokens: 4000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+        model: modeleQ, max_tokens: 4000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
         output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA_QUESTION } },
         system: CONSIGNES_QUESTION + '\n' + await consigneTon(sb, user.id),
         messages: [{ role: 'user', content: 'Contexte :\n' + JSON.stringify(corps.contexte) + '\n\nTon analyse :\n' + seance.analyse_ia +
@@ -227,6 +254,7 @@ Deno.serve(async req => {
     try { r = JSON.parse((repQ.content || []).filter(b => b.type === 'text').map(b => b.text).join('')); } catch (e) { return repondre(502, { code: 'ia', message: 'réponse illisible' }); }
     const reponse = borner(r.reponse, MAX_REPONSE);
     if (!reponse) return repondre(502, { code: 'ia', message: 'réponse vide' });
+    await noter(sb, 'analyse', repQ, modeleQ);
     // Relue juste avant d'écrire : une autre page a pu poser une question entre-temps (trois au plus, contrôle de la base compris).
     const { data: apres } = await lire();
     const questions = echanges(apres || seance).concat([{ question, reponse, le: new Date().toISOString() }]);
@@ -239,15 +267,8 @@ Deno.serve(async req => {
   const motif = ['refaire', 'readaptation'].includes(corps.motif) ? corps.motif : 'proposer';
   if (!/^\d{4}-\d\d-\d\d$/.test(String(corps.bloc || '')) || !corps.contexte) return repondre(400, { message: 'bloc ou contexte manquant' });
 
-  // Plafond du mois civil.
-  const now = new Date(), debut = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
-  const prochaine = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString().slice(0, 10);
-  const { data: mois, error: e1 } = await sb.from('propositions').select('essai, statut, motif').gte('cree', debut);
-  if (e1) return repondre(500, { message: e1.message });
-  const horsReadaptation = mois.filter(x => x.motif !== 'readaptation');
-  const comptees = horsReadaptation.filter(x => x.essai === 1 && x.statut !== 'echec').length, reprises = horsReadaptation.filter(x => x.essai === 2).length;
-  const plafond = pilote ? PLAFOND : PLAFOND_INVITE;
-  if (plafond && motif !== 'readaptation' && ((essai === 1 && comptees >= plafond) || (essai === 2 && reprises >= plafond))) return repondre(429, { code: 'plafond', prochaine });
+  const arret = await autoriser(sb, user.id, 'plan', { suite: corps.suite === true, reprise: essai === 2 });
+  if (arret) return arret;
 
   // Appel à Claude : format imposé ; repli côté serveur si le modèle décline (fallbacks « default »).
   const modele = Deno.env.get('MODELE') || 'claude-sonnet-5-5';
@@ -274,6 +295,7 @@ Deno.serve(async req => {
   let reponse;
   try { reponse = JSON.parse(texte); } catch (e) { return repondre(502, { code: 'ia', message: 'réponse illisible' }); }
 
+  await noter(sb, 'plan', rep, modele, essai === 1);
   const { data: ligne, error: e2 } = await sb.from('propositions').insert({
     bloc: corps.bloc, essai, motif, modele: String(rep.model || modele).slice(0, 60),
     jetons_entree: (rep.usage && rep.usage.input_tokens) || 0, jetons_sortie: (rep.usage && rep.usage.output_tokens) || 0, reponse

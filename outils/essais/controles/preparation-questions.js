@@ -64,14 +64,14 @@ module.exports = {
     pb.push(egal(false, await p.isVisible('.cal-questions'), 'en saisie : les questions ne s\'affichent pas'));
     pb.push(egal([], erreurs, 'questions : erreurs JavaScript')); await ctx.close();
 
-    // 2. Une panne ne prend aucune question ; le plafond du mois se dit ; une réponse peut proposer d'adapter le plan.
+    // 2. Une panne ne prend aucune question ; l'IA du mois épuisée se dit ; une réponse peut proposer d'adapter le plan.
     d = jeu(); d.repondre = () => ({ status: 502, body: { code: 'ia' } });
     ({ p, ctx, erreurs } = await ouvrir(nav, 'calendrier.html', 390, d, {}, TEL)); await ouvre(p);
     await p.fill('.cal-questions textarea', 'Et demain ?'); await p.click('[data-demander]'); await p.waitForFunction(() => (document.querySelector('.cal-questions .cal-msg') || {}).textContent); e = await lire(p);
     pb.push(egal(['3 questions possibles', 'Et demain ?', true, 'Réponse impossible pour l\'instant, réessaie plus tard.'], [e.reste, e.champ, e.demander, e.message], 'panne : la question reste dans le champ, aucune n\'est décomptée'));
     d.repondre = () => ({ status: 429, body: { code: 'plafond', prochaine: '2026-11-01' } });
-    await p.click('[data-demander]'); await p.waitForFunction(() => /ce mois-ci/.test((document.querySelector('.cal-questions .cal-msg') || {}).textContent || '')); e = await lire(p);
-    pb.push(egal('Plus de questions ce mois-ci : les prochaines le dim. 1er nov. 2026.', e.message, 'plafond du mois : la date des prochaines'));
+    await p.click('[data-demander]'); await p.waitForFunction(() => /épuisée/.test((document.querySelector('.cal-questions .cal-msg') || {}).textContent || '')); e = await lire(p);
+    pb.push(egal(['Ton IA du mois est épuisée, elle revient le 1er nov.', 'Et demain ?', '3 questions possibles'], [e.message, e.champ, e.reste], 'IA du mois épuisée entre-temps : la date de son retour, la question gardée'));
     d.repondre = x => ({ status: 200, body: { questions: [echange(x.question, 'Lève le pied.')], adapter: true } });
     await p.click('[data-demander]'); await fini(p, 1);
     pb.push(egal([1, 'Adapter mon plan avec l\'IA'], [await p.locator('.cal-questions-adapter .is-principal').count(), await p.textContent('.cal-questions-adapter')], 'réponse qui le justifie : « Adapter mon plan avec l\'IA »'));
@@ -79,7 +79,13 @@ module.exports = {
     d.repondre = () => ({ status: 429, body: { code: 'questions', questions: [echange('A ?', 'a'), echange('B ?', 'b'), echange('C ?', 'c')] } });
     await p.fill('.cal-questions textarea', 'Une de trop ?'); await p.click('[data-demander]'); await fini(p, 3); e = await lire(p);
     pb.push(egal([['A ?', 'B ?', 'C ?'], null, ''], [e.questions.map(x => x[0]), e.champ, e.message], 'trois questions déjà posées ailleurs : elles s\'affichent, plus de champ'));
-    pb.push(egal([], erreurs, 'panne et plafond : erreurs JavaScript')); await ctx.close();
+    pb.push(egal([], erreurs, 'panne et IA épuisée : erreurs JavaScript')); await ctx.close();
+    // Jauge déjà à 100 % à l'ouverture : « Demander » grisé, sans effet, le rappel dessous ; les réponses se relisent.
+    d = jeu({ questions_ia: [echange('A ?', 'a')] }); d.utilisationIA = { budget: true, part: 1.02, detail: [{ usage: 'analyse', part: 1.02 }], pilote: false, prochaine: '2026-11-01', epuise: true, plan: false };
+    ({ p, ctx, erreurs } = await ouvrir(nav, 'calendrier.html', 390, d, {}, TEL)); await ouvre(p); await p.waitForSelector('.cal-questions .mrt-ia-rappel');
+    await p.fill('.cal-questions textarea', 'Et demain ?'); await p.click('[data-demander]', { force: true }); await pause(); e = await lire(p);
+    pb.push(egal([0, 'true', 'Ton IA du mois est épuisée, elle revient le 1er nov.', [['A ?', true]]], [d.demandes.length, await p.getAttribute('[data-demander]', 'aria-disabled'), (await p.textContent('.cal-questions .mrt-ia-rappel')).replace(/[\u00a0\u202f]/g, ' '), e.questions], 'jauge à 100 % : « Demander » grisé et sans effet, le rappel dessous'));
+    pb.push(egal([], erreurs, 'jauge à 100 % : erreurs JavaScript')); await ctx.close();
 
     // 3. L'analyse qui vient d'être écrite : le bloc est entre l'analyse et « Adapter mon plan », ses suggestions rangées sur la séance.
     d = jeu({ faite: false, ressenti: null, sensations: null, douleur: null, commentaire: null, analyse_ia: null, questions_suggerees: null, duree_reelle_s: null, distance_reelle_km: null });
@@ -95,7 +101,7 @@ module.exports = {
     pb.push(egal(['Encore 2', [[SUGG[0], true]]], [e.reste, e.questions], 'séance rouverte après la feuille : la question et sa réponse y sont'));
     pb.push(egal([], erreurs, 'feuille : erreurs JavaScript')); await ctx.close();
 
-    // 4. Base sans la colonne (évolution 076 pas passée) : rien. Vélo venu de Strava : les réponses se relisent, sans champ.
+    // 4. Base sans la colonne (évolution 077 pas passée) : rien. Vélo venu de Strava : les réponses se relisent, sans champ.
     for (const [o, attendu, dit] of [[{ questions_ia: undefined, questions_suggerees: undefined }, null, 'base sans la colonne : pas de bloc'], [{ analyse_ia: null }, null, 'séance faite sans analyse : pas de bloc'],
       [{ type: 'ride', libelle: 'Vélo', realise_provenance: 'connexion', questions_ia: [echange('A ?', 'a')] }, [[['A ?', true]], null, null], 'autre sport de Strava : la réponse se relit, sans champ']]) {
       ({ p, ctx } = await ouvrir(nav, 'calendrier.html', 390, jeu(o), {}, TEL)); await ouvre(p); e = await etat(p);
@@ -106,10 +112,10 @@ module.exports = {
 
   // La fonction « proposer-seances », mode « question », rejouée dans Node.
   async questionsFonction() {
-    const pb = [], CX = { seance: { nom: 'Endurance' } }, PILOTE = { PILOTES: 'u1' }, INVITE = { IA_OUVERTE: 'oui' };
+    const pb = [], CX = { seance: { nom: 'Endurance' } }, PILOTE = { PILOTES: 'u1' }, INVITE = { IA_OUVERTE: 'oui', BUDGET_IA: '2' };
     const essai = async ({ seance = {}, env = PILOTE, usage = [], rendre = { reponse: 'Oui, un peu.', adapter: false }, corps = {} } = {}) => {
       const tables = { seances: [Object.assign({ id: 'se-q', analyse_ia: ANALYSE, questions_ia: null }, seance)], usage_ia: usage, preferences: [] }, demandes = [];
-      const appel = rejouer('proposer-seances', tables, null, d => { demandes.push(d); if (rendre === 'panne') throw new Error('panne'); return { stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(rendre) }] }; }, env);
+      const appel = rejouer('proposer-seances', tables, null, d => { demandes.push(d); if (rendre === 'panne') throw new Error('panne'); return { model: 'claude-sonnet-5-5', usage: { input_tokens: 5000, output_tokens: 400 }, stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(rendre) }] }; }, env);
       const [statut, r] = await appel(Object.assign({ mode: 'question', seance: 'se-q', question: 'Trop vite ?', contexte: CX }, corps));
       return { statut, r, tables, demandes };
     };
@@ -117,19 +123,20 @@ module.exports = {
     try {
       let x = await essai({ seance: { questions_ia: [echange('Avant ?', 'Déjà dit.')] } });
       const envoi = x.demandes[0].messages[0].content;
-      pb.push(egal([200, ['Avant ?', 'Trop vite ?'], ['Avant ?', 'Trop vite ?'], false, ['question']], [x.statut, x.r.questions.map(q => q.question), x.tables.seances[0].questions_ia.map(q => q.question), x.r.adapter, x.tables.usage_ia.map(u => u.usage)], 'question : réponse rendue et rangée après la précédente, comptée comme « question »'));
+      pb.push(egal([200, ['Avant ?', 'Trop vite ?'], ['Avant ?', 'Trop vite ?'], false, [['analyse', 0.014]]], [x.statut, x.r.questions.map(q => q.question), x.tables.seances[0].questions_ia.map(q => q.question), x.r.adapter, x.tables.usage_ia.map(u => [u.usage, u.cout])], 'question : réponse rendue et rangée après la précédente, notée à son coût avec les analyses'));
       pb.push(egal([true, true, true], [envoi.includes(ANALYSE), envoi.includes('Déjà dit.'), envoi.endsWith('"Trop vite ?"')], 'envoi à l\'IA : l\'analyse, les échanges d\'avant, puis la question'));
       x = await essai({ seance: { questions_ia: ['a', 'b', 'c'].map(q => echange(q, q)) } });
       pb.push(egal([429, 'questions', 3, 0], [x.statut, x.r.code, x.r.questions.length, x.demandes.length], 'quatrième question : refusée, aucun appel à l\'IA'));
       x = await essai({ seance: { analyse_ia: null } }); pb.push(egal([404, 0], [x.statut, x.demandes.length], 'séance sans analyse : refusée'));
       x = await essai({ corps: { seance: 'autre' } }); pb.push(egal([404, 0], [x.statut, x.demandes.length], 'séance inconnue (ou d\'un autre compte) : refusée'));
       x = await essai({ corps: { question: '   ' } }); pb.push(egal([400, 0], [x.statut, x.demandes.length], 'question vide : refusée'));
-      x = await essai({ rendre: 'panne' }); pb.push(egal([502, null], [x.statut, x.tables.seances[0].questions_ia], 'panne de l\'IA : aucune question décomptée'));
+      x = await essai({ rendre: 'panne' }); pb.push(egal([502, null, 0], [x.statut, x.tables.seances[0].questions_ia, x.tables.usage_ia.length], 'panne de l\'IA : aucune question décomptée, rien dans la jauge'));
       x = await essai({ rendre: { reponse: 'Une phrase de quarante caractères tout net. '.repeat(20), adapter: true } });
       pb.push(egal([true, true, true], [x.r.questions[0].reponse.length <= 600, x.r.questions[0].reponse.endsWith('net.'), x.r.adapter], 'réponse trop longue : coupée à la dernière phrase, 600 caractères au plus'));
-      const mois = (usage, n) => Array.from({ length: n }, () => ({ usage, cree: new Date().toISOString() }));
-      x = await essai({ env: INVITE, usage: mois('question', 30) }); pb.push(egal([429, 'plafond', 0], [x.statut, x.r.code, x.demandes.length], 'compte non pilote : 30 questions par mois'));
-      x = await essai({ env: INVITE, usage: mois('analyse', 30).concat(mois('question', 29)) }); pb.push(egal(200, x.statut, 'compte non pilote : comptées à part des analyses'));
+      const note = c => [{ usage: 'plan', cout: c }];
+      x = await essai({ env: INVITE, usage: note(2) }); pb.push(egal([429, 'plafond', 0], [x.statut, x.r.code, x.demandes.length], 'jauge du mois à 100 % : refusée, aucun appel à l\'IA'));
+      x = await essai({ env: INVITE, usage: note(1.99) }); pb.push(egal([200, 2], [x.statut, x.tables.usage_ia.length], 'jauge sous 100 % : permise, et elle y compte'));
+      x = await essai({ env: Object.assign({ BUDGET_IA: '2' }, PILOTE), usage: note(3) }); pb.push(egal(200, x.statut, 'pilote : jamais arrêté'));
       x = await essai({ env: {} }); pb.push(egal([403, 'reserve'], [x.statut, x.r.code], 'IA fermée, compte non pilote : réservé'));
       x = await essai({ corps: { mode: 'analyse' }, rendre: { analyse: 'Bien.', adapter: false, questions: ['Un ?', 'Deux ?', 'x'.repeat(90), 'Trois ?', 'Quatre ?'] } });
       pb.push(egal([200, 'Bien.', ['Un ?', 'Deux ?', 'Trois ?']], [x.statut, x.r.analyse, x.r.questions], 'analyse : trois questions suggérées au plus, les trop longues écartées'));

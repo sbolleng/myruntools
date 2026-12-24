@@ -311,6 +311,7 @@
 .cal-questions-saisie { margin-top: 0.4rem; }
 .cal-questions-sugg { display: flex; flex-wrap: wrap; gap: 0.6rem 0.5rem; margin-bottom: 0.8rem; }
 .cal-questions-saisie .cal-champ { margin-bottom: 0.7rem; }
+.cal-questions-saisie > .mrt-ia-rappel { margin-top: 0.5rem; }
 .cal-lire-ligne { display: flex; align-items: center; gap: 1rem; margin: 0.45rem 0; }
 .cal-lire-ligne .cal-lire-lib { width: 8rem; flex: none; }
 .cal-lire-val { display: inline-flex; align-items: center; gap: 0.7rem; flex: 1; font-size: var(--t-texte); color: var(--text); }

@@ -383,7 +383,7 @@
       if (reserve || (!analyse && !enCours && !panne)) return '';
       const paras = analyse ? analyse.texte.split(/\n+/).filter(Boolean) : [], n = analyse ? nouvelles() : 0, p = l => l.map(x => '<p>' + esc(x) + '</p>').join('');
       return '<section class="st-analyse"><h2 class="mg-titre is-fixe st-titre">Analyse' + (analyse ? '<small>au ' + F().date(iso(new Date(analyse.cree))) + '</small>' : '') + '</h2>' +
-        (panne ? '<p class="st-msg">' + (panne === 'plafond' ? 'Trois mises à jour par jour au plus : reviens demain.' : 'Analyse impossible pour l\'instant.') + '</p>' : '') +
+        (panne ? '<p class="st-msg">' + (panne === true ? 'Analyse impossible pour l\'instant.' : esc(panne)) + '</p>' : '') +
         (enCours ? window.mrtPatience('Analyse avec l\'IA…', 'bloc') : analyse ? '<div class="st-texte">' + p(paras.slice(0, 1)) +
           (paras.length > 1 ? '<div class="st-suite" id="st-suite"' + (suite ? '' : ' hidden') + '>' + p(paras.slice(1)) + '</div>' : '') + '</div>' +
           (paras.length > 1 || n ? '<div class="st-analyse-bas">' + (paras.length > 1 ? '<button type="button" class="mrt-lien" data-suite aria-expanded="' + suite + '" aria-controls="st-suite">' + (suite ? 'Réduire' : 'Lire la suite') + '</button>' : '') +
@@ -443,7 +443,7 @@
       }
     };
 
-    // Analyse de l'IA (§ 5) : réservée aux pilotes ; refaite après un import, ou au toucher de « Mettre à jour » (trois fois par jour au plus).
+    // Analyse de l'IA (§ 5) : réservée aux pilotes ; refaite après un import, ou au toucher de « Mettre à jour ».
     // Première analyse (à l'arrivée) : rien ne s'affiche avant la réponse, et une panne reste silencieuse (la page ne bouge pas pour rien).
     const analyser = async motif => {
       if (reserve || enCours) return;
@@ -453,11 +453,11 @@
       let res = null;
       try {
         const { data, error } = await window.mrtSupabase.functions.invoke('analyser-stats', { body: { motif, periode, contexte: contexteIA(calcIA(), donnees.entrainement, periode) } });
-        let code = data && data.code;
-        if (error && error.context && typeof error.context.json === 'function') { try { code = (await error.context.json()).code; } catch (x) { /* corps illisible */ } }
+        let code = data && data.code, prochaine = null;
+        if (error && error.context && typeof error.context.json === 'function') { try { ({ code, prochaine } = await error.context.json()); } catch (x) { /* corps illisible */ } }
         if (code === 'reserve') reserve = true;
         else if (!error && data && data.texte) res = data;
-        else panne = !discret && (code === 'plafond' ? 'plafond' : true);
+        else panne = !discret && (code === 'plafond' ? window.mrtUtilisationIA.epuisee(prochaine) : true); // true : une panne ; sinon le message
       } catch (e) { panne = !discret; }
       enCours = false;
       if (res) { suite = false; analyse = { texte: nettoyer(res.texte), cree: res.cree || new Date().toISOString(), motif }; donnees.analyses.unshift(analyse); }

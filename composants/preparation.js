@@ -1085,7 +1085,7 @@
   }
   // ----- Tes questions sur l'analyse (spécification Préparation, § 5.5, 63 à 69) -----
   // Trois par séance, pour de bon : la fonction les compte et range la réponse (questions_ia). Le bloc n'existe pas tant que la base n'a pas
-  // sa colonne (évolution 076) ; une séance d'un autre sport venue de Strava ne part pas à l'IA : ses réponses se relisent, sans champ.
+  // sa colonne (évolution 077) ; une séance d'un autre sport venue de Strava ne part pas à l'IA : ses réponses se relisent, sans champ.
   const QUESTIONS = 3, MAX_QUESTION = 200;
   const echanges = s => (Array.isArray(s.questions_ia) ? s.questions_ia : []);
   const peutDemander = s => !!(window.mrtSeancesIA && !(window.mrtPourIA && window.mrtPourIA.horsIA(s))) && echanges(s).length < QUESTIONS;

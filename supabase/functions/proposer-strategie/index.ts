@@ -8,10 +8,11 @@
 //     → 200 { strategie: 'texte', boire_manger: 'texte' }
 //   POST { mode: 'resume', strategie: 'texte', course: { distance_km, objectif, heure_depart, ravitaillements_km } }   (mode course, § 3.11)
 //     → 200 { troncons: [{ du_km, au_km, temps_s, allure }], eau_ml_h, glucides, consigne }   (tronçons depuis le 20 déc. 2026)
-//     → 401 (pas connecté), 403 { code: 'reserve' } (pas pilote, IA fermée), 429 { code: 'plafond', prochaine }, 502 { code: 'ia' | 'refus' }
+//     → 401 (pas connecté), 403 { code: 'reserve' } (pas pilote, IA fermée), 429 { code: 'plafond', prochaine } (budget du mois épuisé), 502 { code: 'ia' | 'refus' }
 // Réglages (secrets de la fonction, dans le tableau de bord de Supabase ; jamais dans le dépôt) :
 //   ANTHROPIC_API_KEY  la clé de l'API d'Anthropic
-//   IA_OUVERTE         « oui » : l'IA est ouverte à tout compte connecté (avec plafonds mensuels, hors pilotes) ; absent : réservée aux pilotes
+//   BUDGET_IA          l'IA d'un compte par mois civil, en dollars (ex. 2) ; absent : ni jauge ni arrêt, et l'IA reste réservée aux pilotes
+//   IA_OUVERTE         « oui », avec un budget : l'IA est ouverte à tout compte connecté ; absent : réservée aux pilotes
 //   PILOTES            les identifiants des comptes autorisés, séparés par des virgules (Authentication → Users)
 //   MODELE             facultatif, claude-sonnet-5-5 par défaut
 // Écrit en JavaScript (valide en TypeScript).
@@ -35,23 +36,38 @@ const borner = (t, max) => {
 const NOM = 'proposer-strategie';
 const repondre = (status, corps) => new Response(JSON.stringify(Object.assign({ fonction: NOM }, corps)), { status, headers: ENTETES });
 
-// IA ouverte à tous les comptes quand le secret IA_OUVERTE vaut « oui » ; sinon réservée aux pilotes (PILOTES).
-// Plafond par mois civil et par compte, pour les comptes non pilotes seulement ; les pilotes n'en ont pas (docs/module-preparation-specification.md, § 6).
-const OUVERTE = ['oui', 'true', '1'].includes(String(Deno.env.get('IA_OUVERTE') || '').trim().toLowerCase());
-const PLAFONDS = { strategie: 10, lecture: 10, analyse: 30 };
-// Rend null si l'appel est permis (il est alors noté dans « usage_ia », évolution 059), sinon la réponse d'erreur à renvoyer.
-async function compter(sb, pilote, usage) {
-  const now = new Date(), debut = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
-  const prochaine = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString().slice(0, 10);
-  if (!pilote) {
-    const { count, error } = await sb.from('usage_ia').select('id', { count: 'exact', head: true }).eq('usage', usage).gte('cree', debut);
-    if (error) return repondre(500, { message: error.message });
-    if ((count || 0) >= PLAFONDS[usage]) return repondre(429, { code: 'plafond', prochaine });
-  }
-  const { error: ecriture } = await sb.from('usage_ia').insert({ usage });
-  if (ecriture && !pilote) return repondre(500, { message: ecriture.message });
-  return null;
+// ----- Utilisation de l'IA : bloc identique dans les quatre fonctions (contrôle « jaugeIA ») · docs/module-preferences-specification.md, § 6 bis -----
+// Un budget par compte et par mois civil (temps universel), en dollars (secret BUDGET_IA), commun à tout ce que fait l'IA ; chaque réponse y compte
+// pour son coût réel, noté dans « usage_ia » (évolution 076). Les pilotes (PILOTES) ne sont jamais arrêtés. Sans budget, l'IA reste réservée aux pilotes.
+const BUDGET = Math.max(0, Number(String(Deno.env.get('BUDGET_IA') || '').replace(',', '.')) || 0);
+const OUVERTE = BUDGET > 0 && ['oui', 'true', '1'].includes(String(Deno.env.get('IA_OUVERTE') || '').trim().toLowerCase());
+const estPilote = id => String(Deno.env.get('PILOTES') || '').split(',').map(x => x.trim()).filter(Boolean).includes(id);
+// Prix d'un million de jetons (entrée, sortie), en dollars, du modèle qui a répondu ; modèle inconnu : le prix le plus haut.
+const PRIX = [[/haiku-4/, 1, 5], [/haiku/, 0.1, 0.5], [/sonnet-4/, 3, 15], [/sonnet/, 2, 10], [/opus-5-[5-9]/, 4, 20], [/opus/, 5, 25]];
+const coutDe = (modele, entree, sortie) => { const [, e, s] = PRIX.find(([m]) => m.test(modele)) || [null, 10, 50]; return Math.round(entree * e + sortie * s) / 1e6; };
+const prochainMois = () => { const n = new Date(); return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1)).toISOString().slice(0, 10); };
+// Au-delà du budget, pour le plan seulement : un plan commencé se termine (jusqu'à 125 %), une blessure en cours l'allège encore (jusqu'à 200 %).
+const MARGE_SUITE = 1.25, MARGE_BLESSURE = 2;
+const blesse = async (sb, id) => { const { data } = await sb.from('profil_entrainement').select('blessure').eq('utilisateur', id).maybeSingle(); return !!(data && String(data.blessure || '').trim()); };
+// Rend null si l'appel est permis, sinon la réponse à renvoyer. suite : bloc suivant d'un plan commencé ; reprise : second essai d'un bloc, qui ne
+// compte pas (jamais plus de reprises que de premiers essais dans le mois).
+async function autoriser(sb, id, usage, { suite = false, reprise = false } = {}) {
+  if (estPilote(id)) return null;
+  if (!OUVERTE) return repondre(403, { code: 'reserve' });
+  const { data, error } = await sb.rpc('utilisation_ia');
+  if (error) return repondre(500, { message: error.message });
+  const total = data.reduce((t, x) => t + Number(x.cout), 0), plan = data.find(x => x.usage === 'plan') || { appels: 0, reprises: 0 };
+  if (reprise && plan.reprises >= plan.appels) return repondre(429, { code: 'plafond', prochaine: prochainMois() });
+  if (total < BUDGET || (usage === 'plan' && ((suite || reprise) && total < BUDGET * MARGE_SUITE || total < BUDGET * MARGE_BLESSURE && await blesse(sb, id)))) return null;
+  return repondre(429, { code: 'plafond', prochaine: prochainMois() });
 }
+// Note une réponse utilisable (jamais une panne ni un refus) ; une erreur d'écriture ne retire pas la réponse, déjà payée.
+async function noter(sb, usage, rep, modele, compte = true) {
+  const servi = String(rep.model || modele).slice(0, 60), u = rep.usage || {}, entree = u.input_tokens || 0, sortie = u.output_tokens || 0;
+  const { error } = await sb.from('usage_ia').insert({ usage, modele: servi, jetons_entree: entree, jetons_sortie: sortie, cout: coutDe(servi, entree, sortie), compte });
+  if (error) console.error('usage_ia', error);
+}
+// ----- fin du bloc commun -----
 // Ton des textes (Préférences, évolution 055) : lu dans la base pour l'utilisateur connecté, ajouté à la consigne ; vide ou inconnu : neutre.
 const TONS = {
   proche: `Ton : coach proche et encourageant. Commence par ce qui va bien, présente les points faibles comme des pistes de progrès, reste chaleureux sans flatter : pas de « superbe » ni de « parfait » que les chiffres ne justifient pas. Mêmes constats et mêmes chiffres que dans n'importe quel autre ton ; seul le ton change.`,
@@ -115,7 +131,7 @@ Règles :
 - Tronçons : chaque bloc de tronçon du texte (« ## Montée · km 2,9 à 7,5 »…), dans l'ordre : ses kilomètres de début et de fin, le passage visé à sa fin (temps de course cumulé, converti en secondes : « 1:21:58 » = 4918, « 14:30 » = 870) et l'allure à tenir, courte (« 5:00 » pour 5:00 par km, « 5:30/4:50 » pour une fourchette, « marche »). Ne calcule rien : reprends les chiffres du texte.
 - Eau et glucides : le rythme donné par la partie « Boire et manger », en chiffres.
 - Consigne : la phrase la plus utile en course, courte, à l'impératif, en tutoyant.`;
-async function resumer(corps, client, modele) {
+async function resumer(sb, corps, client, modele) {
   const strategie = String(corps.strategie || '').slice(0, 4000);
   if (!strategie.trim()) return repondre(400, { message: 'stratégie manquante' });
   let rep;
@@ -134,6 +150,7 @@ async function resumer(corps, client, modele) {
       .filter(x => Number.isFinite(Number(x.du_km)) && Number.isFinite(Number(x.au_km)))
       .map(x => ({ du_km: Math.round(Number(x.du_km) * 10) / 10, au_km: Math.round(Number(x.au_km) * 10) / 10,
         temps_s: x.temps_s != null && Number.isFinite(Number(x.temps_s)) && Number(x.temps_s) > 0 ? Math.round(Number(x.temps_s)) : null, allure: String(x.allure || '').slice(0, 10) }));
+    await noter(sb, 'strategie', rep, modele);
     return repondre(200, { troncons, eau_ml_h: Number.isFinite(Number(r.eau_ml_h)) && r.eau_ml_h !== null ? Math.round(Number(r.eau_ml_h)) : null,
       glucides: String(r.glucides || '').slice(0, 60), consigne: String(r.consigne || '').slice(0, 60) });
   } catch (e) { return repondre(502, { code: 'ia', message: 'réponse illisible' }); }
@@ -146,19 +163,16 @@ Deno.serve(async req => {
   const sb = createClient(Deno.env.get('SUPABASE_URL'), Deno.env.get('SUPABASE_ANON_KEY'), { global: { headers: { Authorization: auth } } });
   const { data: { user } } = await sb.auth.getUser(auth.replace(/^Bearer /, ''));
   if (!user) return repondre(401, { message: 'connexion requise' });
-  const pilotes = String(Deno.env.get('PILOTES') || '').split(',').map(x => x.trim()).filter(Boolean);
-  const pilote = pilotes.includes(user.id);
-  if (!pilote && !OUVERTE) return repondre(403, { code: 'reserve' });
 
   let corps;
   try { corps = await req.json(); } catch (e) { return repondre(400, { message: 'corps illisible' }); }
   const resume = !!corps && corps.mode === 'resume';
   if (!resume && (!corps || !corps.contexte)) return repondre(400, { message: 'contexte manquant' });
-  const limite = await compter(sb, pilote, resume ? 'analyse' : 'strategie'); // le résumé du mode course se compte avec les analyses
-  if (limite) return limite;
+  const arret = await autoriser(sb, user.id, 'strategie'); // le résumé du mode course compte avec les stratégies
+  if (arret) return arret;
   const modele = Deno.env.get('MODELE') || 'claude-sonnet-5-5';
   const client = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') });
-  if (resume) return resumer(corps, client, modele);
+  if (resume) return resumer(sb, corps, client, modele);
   let rep;
   try {
     rep = await client.beta.messages.create({
@@ -170,6 +184,7 @@ Deno.serve(async req => {
   if (rep.stop_reason === 'refusal') return repondre(502, { code: 'refus' });
   try {
     const r = JSON.parse((rep.content || []).filter(b => b.type === 'text').map(b => b.text).join(''));
+    await noter(sb, 'strategie', rep, modele);
     return repondre(200, { strategie: borner(r.strategie, MAX.strategie), boire_manger: borner(r.boire_manger, MAX.boire_manger) });
   } catch (e) { return repondre(502, { code: 'ia', message: 'réponse illisible' }); }
 });

@@ -21,7 +21,6 @@ module.exports = {
     // Base simulée : le relais range chaque appel dans « propositions », comme la fonction, et rend la réponse choisie.
     const copie = (reponses, f) => {
       const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.seances = []; d.propositions = []; d.profil_entrainement = [Object.assign({}, PROFIL)];
-      d.reglages = { plafondIA: 4 }; // le plafond se vérifie avec sa valeur d'ouverture ; le site est aujourd'hui sans limite (essais)
       d.appels = []; d.analyses = [];
       d.relais = corps => {
         // Analyse d'une séance faite : rangée à part, hors des appels de proposition.
@@ -113,9 +112,9 @@ module.exports = {
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
     for (let k = 0; k < 60 && d.appels.length < 5; k++) await pause();
     await p.waitForFunction(() => document.querySelector('.ps-reco b') && /deux footings/.test(document.querySelector('.ps-reco').textContent));
-    pb.push(egal([5, 'readaptation', ['ia-a', 'ia-b', 'main-c'], 1, 0, true], [d.appels.length, d.appels[0].motif, d.seances.filter(x => !String(x.id).startsWith('nouveau')).map(x => x.id), d.seances.filter(x => x.libelle === 'Ancien footing').length, await p.locator('[data-ia="refaire"]').count(),
+    pb.push(egal([5, 'readaptation', [false, true, true, true, true], ['ia-a', 'ia-b', 'main-c'], 1, 0, true], [d.appels.length, d.appels[0].motif, d.appels.map(x => x.suite === true), d.seances.filter(x => !String(x.id).startsWith('nouveau')).map(x => x.id), d.seances.filter(x => x.libelle === 'Ancien footing').length, await p.locator('[data-ia="refaire"]').count(),
       d.seances.some(x => String(x.id).startsWith('nouveau') && x.date >= '2026-10-26')],
-      'saison changée : le plan est refait d\'office (5 blocs, hors plafond) à partir de la semaine suivante ; la semaine en cours est gardée (séance de l\'IA non faite comprise, § 6) ; la saisie et la faite restent ; plus de « Refaire »'));
+      'saison changée : le plan est refait d\'office (5 blocs, les suivants annoncés « suite » : un plan commencé se termine) à partir de la semaine suivante ; la semaine en cours est gardée (séance de l\'IA non faite comprise, § 6) ; la saisie et la faite restent ; plus de « Refaire »'));
     await ctx.close();
 
     // Garde-fou : un jour non disponible ; la demande est refaite une fois, avec la correction, puis écrite.
@@ -126,7 +125,7 @@ module.exports = {
       'garde-fou : jour non prévu pour courir, proposition refaite (essai 2, avec la correction) ; la première marquée invalide, la seconde écrite'));
     await ctx.close();
 
-    // Deux réponses fautives de suite : message, plafond inchangé, rien d'écrit, pas de nouvel essai dans la visite.
+    // Deux réponses fautives de suite : message, rien d'écrit, pas de nouvel essai dans la visite.
     d = copie([mauvaise()]);
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
     await fini(p); await pause();
@@ -187,23 +186,24 @@ module.exports = {
     pb.push(egal([1, 'echec', 11], [d.appels.length, d.propositions.find(y => y.id === 'att-nov').statut, d.seances.length], 'bloc resté en attente (page quittée en route) : repasse les garde-fous à l\'arrivée ; refusé, reproposé et écrit'));
     await ctx.close();
 
-    // Revue : la proposition qui couvre la semaine date de plus de 4 semaines (15 septembre) : les 4 prochaines semaines sont refaites (hors plafond), à l'arrivée.
+    // Revue : la proposition qui couvre la semaine date de plus de 4 semaines (15 septembre) : les 4 prochaines semaines sont refaites, à l'arrivée.
     d = copie([bonne()], x => { x.propositions.push({ id: 'p-vieille', utilisateur: moi, cree: '2026-09-15T10:00:00Z', bloc: '2026-09-28', essai: 1, statut: 'acceptee', motif: 'proposer', reponse: { recommandation: 'Ancienne.', seances: [] } }); couvrir(x); });
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
     await fini(p);
     for (let k = 0; k < 40 && !d.appels.length; k++) await pause();
     await p.waitForFunction(() => document.querySelector('.ps-reco b'));
-    pb.push(egal([1, 'readaptation', '2026-10-19'], [d.appels.length, d.appels[0] && d.appels[0].motif, d.appels[0] && d.appels[0].bloc], 'revue : une proposition de plus de 4 semaines est revue à l\'arrivée (un appel, hors plafond, bloc de la semaine en cours)'));
+    pb.push(egal([1, 'readaptation', '2026-10-19'], [d.appels.length, d.appels[0] && d.appels[0].motif, d.appels[0] && d.appels[0].bloc], 'revue : une proposition de plus de 4 semaines est revue à l\'arrivée (un appel, bloc de la semaine en cours)'));
     await ctx.close();
 
-    // Plafond atteint : rien d'office, « Refaire » grisé ; refus de la fonction (plafond, réservé aux pilotes) : son message.
-    d = copie([bonne()], x => { for (let i = 0; i < 4; i++) x.propositions.push({ id: 'vieille-' + i, utilisateur: moi, cree: '2026-10-0' + (i + 1) + 'T10:00:00Z', bloc: '2026-09-28', essai: 1, statut: 'acceptee', reponse: null }); });
+    // IA du mois épuisée (429 de la fonction) : un seul appel, rien d'écrit. Une mise à jour laisse le plan tel quel, et le dit.
+    const epuisee = { status: 429, body: { code: 'plafond', prochaine: '2026-11-01' } };
+    d = copie([epuisee], x => { x.propositions.push({ id: 'p0', utilisateur: moi, cree: '2026-10-19T10:00:00Z', bloc: '2026-10-19', essai: 1, statut: 'acceptee', motif: 'proposer', reponse: { recommandation: 'Ancienne.', seances: [] } });
+      couvrir(x); x.preferences[0].plan_maj = '2026-10-19T12:00:00Z'; x.seances.push({ id: 'ia-a', utilisateur: moi, date: '2026-10-28', type: 'run', libelle: 'Endurance', duree_s: 1800, origine: 'ia', etat: 'acceptee', faite: false }); });
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
-    await pause(); await pause(); await pause();
-    r = await lire(p);
-    pb.push(egal([0, 0], [d.appels.length, r.refaire], 'plafond atteint (4 ce mois-ci) : rien d\'office, « Refaire » grisé'));
+    await p.waitForSelector('.ps-ia-msg'); await pause();
+    pb.push(egal([1, ['ia-a'], 'Ton IA du mois est épuisée : ton plan reste tel quel jusqu\'au 1er nov.'], [d.appels.length, d.seances.map(x => x.id), String((await lire(p)).msg).replace(/[\u00a0\u202f]/g, ' ')], 'mise à jour du plan, IA du mois épuisée : un appel, rien de changé, c\'est dit'));
     await ctx.close();
-    for (const [rep, attendu, nom] of [[{ status: 429, body: { code: 'plafond', prochaine: '2026-11-01' } }, /^Plus de proposition ce mois-ci\s:\sla prochaine le .*1er\snov\.\s2026\.$/, 'plafond de la fonction'],
+    for (const [rep, attendu, nom] of [[epuisee, /^Ton IA du mois est épuisée, elle revient le 1er\snov\.$/, 'IA du mois épuisée'],
       [{ status: 403, body: { code: 'reserve' } }, /^Réservé aux comptes pilotes pour l'instant\.$/, 'compte non pilote']]) {
       d = copie([rep]);
       ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
@@ -244,7 +244,7 @@ module.exports = {
     await p.waitForSelector('.ps-cadre');
     pb.push(egal(0, await p.locator('[data-ia], .ps-ia-aide, .ps-proposition').count(), 'lecture seule : rien de l\'IA'));
     await ctx.close();
-    // Lot 6b : un commentaire sur une séance relance aussitôt une réadaptation (hors plafond), avec les retours et la blessure en cours.
+    // Lot 6b : un commentaire sur une séance relance aussitôt une réadaptation, avec les retours et la blessure en cours.
     {
       const d6 = copie([bonne()], x => {
         x.seances = [
@@ -277,7 +277,7 @@ module.exports = {
       pb.push(egal([1, 'Séance bien menée.', 'Jambes lourdes', 6, 'tendinite', 'Séance bien menée.', 0, 1],
         [d6.analyses.length, await q.p.textContent('.cal-analyse-texte'), fiche.commentaire, fiche.ressenti_sur_10, ((an.contexte || {}).blessure_en_cours || {}).description, (d6.seances.find(x => x.id === 'se-a') || {}).analyse_ia, d6.appels.length - avant, await q.p.locator('[data-adapter]').count()],
         'séance faite, effort noté : analyse demandée (fiche, commentaire, blessure), texte affiché et rangé sur la séance, aucune réadaptation sans accord ; « Adapter mon plan » proposé'));
-      // « Adapter mon plan » : la réadaptation (hors plafond) s'écrit, sur l'accord de l'utilisateur.
+      // « Adapter mon plan » : la réadaptation s'écrit, sur l'accord de l'utilisateur.
       await q.p.click('[data-adapter]');
       for (let k = 0; k < 40 && !aPart(d6).some(x => x.motif === 'readaptation' && x.statut === 'acceptee'); k++) await pause();
       const ap = d6.appels[d6.appels.length - 1] || {}, cx = ap.contexte || {};
@@ -286,8 +286,8 @@ module.exports = {
       pb.push(egal({ ressenti_sur_10: 8, ressenti: 'Seuil, allure semi-marathon ou 10 km', charge_ua: 400, douleur: 'légère (mollet)', fatigue_sur_5: 4, commentaire: 'Dur', deplacee_du: '2026-10-12' }, (h => h && { ressenti_sur_10: h.ressenti_sur_10, ressenti: h.ressenti, charge_ua: h.charge_ua, douleur: h.douleur, fatigue_sur_5: h.fatigue_sur_5, commentaire: h.commentaire, deplacee_du: h.deplacee_du })((cx.historique || []).find(x => x.date === '2026-10-13')),
         'séances passées : ressenti, douleur, fatigue, commentaire et jour d\'origine envoyés'));
       const q2 = await ouvrir(nav, 'preparation.html', 1200, d6, {}, PARIS); await fini(q2.p);
-      pb.push(egal([3, 'acceptee', 14], [await q2.p.evaluate(() => window.mrtSeancesIA.restantes(document.getElementById('saison').__ctx)), (aPart(d6).find(x => x.motif === 'readaptation') || {}).statut, d6.seances.length],
-        'réadaptation hors plafond (seule la proposition du 19 octobre compte : 3 restantes), ses 12 séances écrites d\'office ; la séance saisie et la passée restent'));
+      pb.push(egal(['acceptee', 14], [(aPart(d6).find(x => x.motif === 'readaptation') || {}).statut, d6.seances.length],
+        'réadaptation : ses 12 séances écrites d\'office ; la séance saisie et la passée restent'));
       pb.push(egal([], q.erreurs.concat(q2.erreurs), 'réadaptation : erreurs JavaScript'));
       await q.ctx.close(); await q2.ctx.close();
       // Calendrier : la même analyse ; « Adapter mon plan » écrit la réadaptation et le dit dans la feuille.

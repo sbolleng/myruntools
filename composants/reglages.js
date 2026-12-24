@@ -94,7 +94,9 @@
     <div class="pref-legende">Je partage avec</div>
     <ul class="pref-liste" id="mes-partages"></ul>
     <div class="pref-legende">Espaces partagés avec moi</div>
-    <ul class="pref-liste" id="partages-avec-moi"></ul>`);
+    <ul class="pref-liste" id="partages-avec-moi"></ul>`) +
+    // Cachée tant que la jauge n'est pas lue, ou sans budget réglé (utilisation-ia.js) ; en dernier : son arrivée ne déplace rien.
+    rubrique('bloc-ia', window.mrtUtilisationIA.TITRE, '<div class="pref-corps"></div>').replace('<section ', '<section hidden ');
   const valeur = (id, texte) => { const v = document.querySelector('#' + id + ' .pref-valeur'); if (v) v.textContent = texte || ''; };
   // Déplie une rubrique (et replie les autres) ; ouvrir(null) replie tout.
   function ouvrir(id) {
@@ -307,6 +309,9 @@
     });
     brancherCompte();
     brancherReglages(page);
+    // La jauge du compte connecté, même en regardant l'espace d'un autre ; arrivé par son adresse, la page y descend une fois la rubrique là.
+    const ia = document.getElementById('bloc-ia');
+    window.mrtUtilisationIA.rubrique(ia).then(e => { if (e && location.hash === '#bloc-ia') { ouvrir('bloc-ia'); ia.scrollIntoView(); } });
     return afficherPartages(page).catch(e => console.warn(e));
   };
 })();

@@ -216,8 +216,8 @@ create table seances (
   fc_moyenne          smallint check (fc_moyenne between 30 and 250),
   fc_max              smallint check (fc_max between 30 and 250),
   analyse_ia  text check (char_length(analyse_ia) <= 1500),                        -- analyse de la séance faite par l'IA (évolution 041)
-  questions_suggerees text[] check (cardinality(questions_suggerees) <= 3),        -- questions proposées avec l'analyse (évolution 076)
-  questions_ia jsonb check (case when jsonb_typeof(questions_ia) = 'array' then jsonb_array_length(questions_ia) <= 3 else false end),  -- questions posées et réponses : [{ question, reponse, le }] (évolution 076)
+  questions_suggerees text[] check (cardinality(questions_suggerees) <= 3),        -- questions proposées avec l'analyse (évolution 077)
+  questions_ia jsonb check (case when jsonb_typeof(questions_ia) = 'array' then jsonb_array_length(questions_ia) <= 3 else false end),  -- questions posées et réponses : [{ question, reponse, le }] (évolution 077)
   date_prevue date,                                                -- jour d'origine d'une séance déplacée
   realise_provenance text not null default 'saisie' check (realise_provenance in ('saisie', 'export', 'connexion')),  -- évolution 062
   hors_plan_garde boolean not null default false,                -- séance hors plan importée gardée hors plan : plus de question d'association (évolution 063)
@@ -293,12 +293,18 @@ create table analyses_stats (
 );
 create index analyses_stats_utilisateur_cree on analyses_stats (utilisateur, cree);
 
--- Usage de l'IA des fonctions sans compteur propre (évolution 059) : lu et ajouté par le compte, jamais modifié ni supprimé.
+-- Utilisation de l'IA (évolutions 059 et 076) : journal unique des quatre fonctions, une ligne par réponse reçue, avec son coût en dollars ;
+-- lu et ajouté par le compte, jamais modifié ni supprimé. « compte » à faux : une reprise automatique, notée mais pas comptée.
 create table usage_ia (
-  id          uuid primary key default gen_random_uuid(),
-  utilisateur uuid not null default auth.uid() references profils (id) on delete cascade,
-  cree        timestamptz not null default now(),
-  usage       text not null check (usage in ('strategie', 'lecture', 'analyse', 'question'))  -- « question » : évolution 076
+  id            uuid primary key default gen_random_uuid(),
+  utilisateur   uuid not null default auth.uid() references profils (id) on delete cascade,
+  cree          timestamptz not null default now(),
+  usage         text not null check (usage in ('plan', 'strategie', 'lecture', 'analyse', 'stats')),
+  modele        text check (char_length(modele) <= 60),
+  jetons_entree integer not null default 0 check (jetons_entree >= 0),
+  jetons_sortie integer not null default 0 check (jetons_sortie >= 0),
+  cout          numeric(10, 6) not null default 0 check (cout >= 0 and cout < 1000), -- ni négatif ni « NaN »
+  compte        boolean not null default true
 );
 create index usage_ia_utilisateur_cree on usage_ia (utilisateur, usage, cree);
 
@@ -714,6 +720,18 @@ language sql stable security definer set search_path = '' as $$
   select p.id, p.prenom, p.nom, p.sexe from public.partages s join public.profils p on p.id = s.proprietaire
   where s.invite = (select auth.uid()) order by p.prenom
 $$;
+
+-- ----- Utilisation de l'IA du mois civil (temps universel), par usage, pour le compte connecté (évolution 076) : la jauge.
+create function public.utilisation_ia()
+returns table (usage text, cout numeric, appels integer, reprises integer)
+language sql stable set search_path = '' as $$
+  select u.usage, coalesce(sum(u.cout) filter (where u.compte), 0), (count(*) filter (where u.compte))::integer, (count(*) filter (where not u.compte))::integer
+  from public.usage_ia u
+  where u.utilisateur = (select auth.uid()) and u.cree >= date_trunc('month', now() at time zone 'utc') at time zone 'utc'
+  group by u.usage
+$$;
+revoke execute on function public.utilisation_ia() from public, anon;
+grant execute on function public.utilisation_ia() to authenticated;
 
 revoke execute on function partager(text), mes_partages(), partages_avec_moi() from public, anon;
 grant execute on function partager(text), mes_partages(), partages_avec_moi() to authenticated;

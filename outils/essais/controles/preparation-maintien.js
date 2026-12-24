@@ -10,7 +10,7 @@ module.exports = {
     const COMPLET = { utilisateur: moi, niveau: 'intermediaire', engagement: 'equilibre', volume_tranche: '20-40', volume_max_tranche: 'idem', sortie_tranche: '1h30-2h', jours_course: [2, 4, 6], nb_sorties: 3, jour_long: 6, allure_type: '10km', temps_10km_s: 2730, maj: '2026-10-01T10:00:00Z' };
     // Ni rôle (aucune course n'agit sur le plan), ni course courue (elles compteraient dans SL₀) ; séances faites au besoin.
     const copie = (profil, seances, f) => {
-      const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.propositions = []; d.reglages = { plafondIA: 4 }; d.appels = [];
+      const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.propositions = []; d.appels = [];
       d.courses = d.courses.filter(c => c.etat !== 'courue'); d.courses.forEach(c => { c.role = null; });
       d.seances = seances || []; d.profil_entrainement = profil ? [Object.assign({}, COMPLET, profil)] : [];
       d.relais = corps => { d.appels.push(corps); return { status: 200, body: { id: 'prop-' + d.appels.length, reponse: { recommandation: 'Entretien.', seances: [] } } }; };
