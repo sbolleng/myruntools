@@ -1,6 +1,6 @@
 # Mes stats · spécification fonctionnelle
 
-Version 0.21 · 23 décembre 2026 · [Retour au sommaire](README.md) · Page refaite en quatre cadres : une phrase dit d'abord si tu progresses, l'analyse se déplie et se met à jour au toucher, une ligne repliable par indicateur (§ 2, 3.8 et 5).
+Version 0.22 · 24 décembre 2026 · [Retour au sommaire](README.md) · Temps estimés : un effort rapide n'est plus écarté quand une autre distance de la même séance le confirme (§ 3.2.1).
 
 ## 1. Rôle
 
@@ -153,7 +153,7 @@ Une courbe vitesse-durée, tirée des meilleurs efforts du coureur, donne le tem
 - **Courses** : les courses **courues** du Palmarès sur route, à distance fixe, avec un temps (pas d'abandon).
 - **Meilleurs tronçons** (§ 3.1) des séances de **course** (pas le trail, que le D+ ralentit ; pas le tapis) : pour chaque distance, le meilleur de chaque mois.
 - **Équivalent 10 km** d'un effort de distance D en temps T : T × (10 000 ÷ D)^e, où e est l'exposant du coureur (§ 3.2.3).
-- **Effort écarté** : un tronçon dont l'équivalent 10 km est plus de 10 % plus rapide que le meilleur équivalent d'une autre séance ou d'une course (erreur de GPS probable). Une course n'est jamais écartée.
+- **Effort écarté** : un tronçon dont l'équivalent 10 km est plus de 10 % plus rapide que celui de tous les autres efforts, ceux de la même séance compris (erreur de GPS probable). Une séance rapide confirmée par une autre de ses distances compte donc, même si le reste de la fenêtre n'est fait que de footings. Une course n'est jamais écartée. Limite : une sortie à vélo enregistrée en course à pied n'est pas écartée.
 - **Référence** : le meilleur équivalent 10 km des efforts retenus. Un footing tranquille ne le baisse pas : seul le meilleur effort compte.
 
 #### 3.2.2 Valeurs
@@ -382,7 +382,8 @@ Résultats attendus :
 - **Temps estimés** (19), exposant 1,06 (une seule course au Palmarès) ; référence : le 10 km du 15 oct. (00:50:00), le Semi valant 00:52:37 et le 10 km du 15 août 00:55:00 : VMA 13,5 km/h (4:26 /km), Seuil 11,9 km/h (5:03 /km), 5 km 00:23:59 (4:48 /km), 10 km 00:50:00 (5:00 /km), semi 01:50:19 (5:14 /km), marathon 03:50:01 (5:27 /km). Aide : « D'après ton 10 km du 15 oct. 2026 (00:50:00), le meilleur de tes 6 derniers mois. Évolution depuis le 30 sept. »
 - **Évolution** (calcul au 30 sept., référence : le 10 km du 15 août) : VMA +1,2 km/h, Seuil +1,0 km/h, 5 km −2:24, 10 km −5:00, semi −11:02, marathon −23:00.
 - **Texte du calcul** : « Quand la distance double, tu perds 4,2 % de vitesse (valeur moyenne : … ». Avec en plus un 10 km fictif au Palmarès en 00:50:00 le 20 sept. 2026 : exposant tiré des courses 1,13, ramené à 1,12 ; « tu perds 8,7 % de vitesse (d'après tes courses). » ; 5 km 00:23:00, semi 01:55:22, marathon 04:10:46, VMA 15,1 km/h, Seuil 11,8 km/h.
-- **Effort écarté** : un tronçon fictif de 1 km en 2:30 ajouté à la séance du 15 oct. (équivalent 00:28:42, bien plus rapide que le Semi) : écarté, croix sur le graphique, « écarté » dans la liste ; les temps estimés ne changent pas.
+- **Effort écarté** : un tronçon fictif de 1 km en 2:30 ajouté à la séance du 15 oct. (équivalent 00:28:42, bien plus rapide que le Semi et que les 5 et 10 km de la même séance) : écarté, croix sur le graphique, « écarté » dans la liste ; les temps estimés ne changent pas.
+- **Séance rapide confirmée** : sans le Semi, un footing seul en août (1 km 6:30, 5 km 35:50, 10 km 01:15:00), une autre séance en octobre moins rapide que celle du 15 (1 km 5:20, 5 km 27:30, 10 km 00:58:20) : rien n'est écarté, les temps estimés restent ceux du 10 km du 15 oct. (00:50:00).
 - **Repli sur Mon profil** : sans A1, A6 ni le Semi, d'après la VMA de 15 km/h : VMA 15,0 km/h, Seuil 13,2 km/h, 5 km 00:21:30, 10 km 00:44:49, semi 01:38:54, marathon 03:26:12 ; aide « D'après ta VMA de Mon profil (15,0 km/h). » ; ni évolution ni « Voir le calcul ». Sans VMA non plus : « Renseigne ta VMA dans Mon profil. ».
 - **Période** : passer de 12 mois à « Depuis le début » ne change ni la phrase ni le bloc 19, et garde les lignes dépliées.
 - **Allures** : Endurance plus lente que 5:20 ; Marathon de 5:20 à 4:42 ; Seuil de 4:42 à 4:21 ; VMA de 4:13 à 3:49 ; Sprint plus rapide que 3:49 ; dessous, « D'après Mon profil : VMA 15,0 km/h. Tes efforts récents donnent 13,5 km/h. »

@@ -61,7 +61,7 @@
     const ex = exposant(e.courses || [], iso(moisAvant(quand, 24)), fin);
     const liste = [];
     (e.courses || []).forEach(c => { if (c.etat === 'courue' && !c.dnf && Number(c.temps) > 0 && FORMATS_EST[c.format] && c.date && c.date >= debut && c.date <= fin)
-      liste.push({ origine: 'course', km: FORMATS_EST[c.format], nom: NOM_DIST[FORMATS_EST[c.format]], s: Number(c.temps), date: c.date, source: 'c' + (c.id || c.course), libelle: c.course }); });
+      liste.push({ origine: 'course', km: FORMATS_EST[c.format], nom: NOM_DIST[FORMATS_EST[c.format]], s: Number(c.temps), date: c.date, libelle: c.course }); });
     const parCle = {};
     seances.filter(v => v.date >= debut && v.date <= fin && v.meilleurs && (v.pratique === 'course' || v.pratique === 'trail')).forEach(v => {
       MEILLEURS.forEach(([cle, nom, km]) => {
@@ -69,15 +69,16 @@
         if (!(s > 0)) return;
         // Course : le meilleur de chaque mois ; trail (non compté) : le meilleur de la fenêtre.
         const k = v.pratique + '|' + cle + (v.pratique === 'course' ? '|' + v.date.slice(0, 7) : '');
-        if (!parCle[k] || s < parCle[k].s) parCle[k] = { origine: v.pratique === 'trail' ? 'trail' : 'troncon', km, nom, s, date: v.date, source: 's' + v.id, libelle: v.libelle, dist: v.dist, dplus: v.dplus };
+        if (!parCle[k] || s < parCle[k].s) parCle[k] = { origine: v.pratique === 'trail' ? 'trail' : 'troncon', km, nom, s, date: v.date, libelle: v.libelle, dist: v.dist, dplus: v.dplus };
       });
     });
     Object.values(parCle).forEach(x => liste.push(x));
     liste.forEach(x => { x.eq = eq10(x.s, x.km, ex.e); x.vitesse = x.km / x.s * 3600; });
-    // Effort écarté (erreur de GPS probable) : un tronçon plus de 10 % plus rapide que le meilleur effort d'une autre séance ou d'une course.
+    // Effort écarté (erreur de GPS probable) : un tronçon plus de 10 % plus rapide que tous les autres efforts, ceux de sa propre séance
+    // compris. Une séance rapide confirmée par ses autres distances compte donc, même quand les autres mois n'ont que des footings.
     const comptes = liste.filter(x => x.origine !== 'trail');
     comptes.filter(x => x.origine === 'troncon').forEach(x => {
-      const autres = comptes.filter(y => y.source !== x.source).map(y => y.eq);
+      const autres = comptes.filter(y => y !== x).map(y => y.eq);
       if (autres.length && x.eq * ECART_GPS < Math.min(...autres)) x.ecarte = true;
     });
     const retenus = comptes.filter(x => !x.ecarte);
