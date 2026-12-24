@@ -14,6 +14,9 @@
 .pref-msg.erreur { color: var(--red); }
 /* Sans message, la ligne ne prend aucune place (plus de vide sous chaque section) ; elle reste annoncée quand elle se remplit. */
 .pref-msg:empty { min-height: 0; margin-top: 0; }
+.pref-ia-phrase { margin-top: 0.5rem; font-size: var(--t-second); color: var(--muted); } /* Utilisation de l'IA : sous la barre (mrt-jauge) */
+.pref-ia { font-size: var(--t-texte); }
+.pref-ia b { font-weight: 600; }
 .pref-vide { font-size: var(--t-second); color: var(--muted); }
 /* Thème et Ton : les tuiles de choix de Mon profil (ps-choix, audit, lot 2c) ; le bouton radio reste, lu par les lecteurs d'écran. */
 .pref-tuile { justify-content: flex-start; }

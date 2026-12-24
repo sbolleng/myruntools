@@ -110,6 +110,7 @@
     };
     fonctions.invoke = async function (nom, options) {
       const r = await invoquer(nom, options);
+      if (window.mrtUtilisationIA) window.mrtUtilisationIA.apres(nom, options && options.body); // la jauge de l'IA se relit après chaque appel
       let recu = r.data && typeof r.data === 'object' ? r.data.fonction : null;
       if (!recu && r.error && r.error.context && typeof r.error.context.clone === 'function') {
         try { recu = (await r.error.context.clone().json()).fonction; } catch (e) { /* réponse sans corps lisible */ }

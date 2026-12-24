@@ -147,7 +147,7 @@ Dans l'ordre :
   - **Supprimer mon compte** (fonction côté serveur) ; d'ici là, par e-mail au contact · **À moi**. Effacer aussi les fichiers du compte (stockage `traces` et `licences`) : ils ne partent pas avec lui. (« Exporter mes données » est fait.)
   - **Tester avec un compte non pilote** le message « Réservé aux comptes pilotes pour l'instant. » (Mon plan) · **À toi**.
   - **Surveiller** les premiers comptes (Authentication → Users) et les limites d'envoi d'e-mails (Resend, Rate Limits) · **À toi**.
-  - Plus tard : alerte par e-mail à l'administrateur quand l'IA est en panne ; abonnement.
+  - Plus tard : alerte par e-mail à l'administrateur quand l'IA est en panne ; abonnement. L'IA s'ouvre à tous avec un budget par compte (secrets `BUDGET_IA` et `IA_OUVERTE`, [Préférences](module-preferences-specification.md), § 6 bis).
 - [x] **n° 35 · Dire que MyRunTools est en version bêta** · **fait** (22 déc.) · [spécification générale](specification-generale.md), § 11 quater. Reste à décider quand retirer la mention · **À toi** ; proposé : essais réels des n° 41, 39, 37 et 34 faits, audit relancé (n° 36), suppression du compte depuis le site (n° 6).
 - [ ] **n° 33 · Vidéo de présentation, puis diffusion** (après le n° 32) · **À toi** (décider) : la publier sur LinkedIn, le site et Strava ; faire connaître le site (lien dans chaque publication, page d'accueil publique ?). Avant toute production : durée, écrans montrés, sous-titres, à confirmer ; compte d'essai et données fictives seulement.
 - [x] **n° 19 · Donner mon avis** · **fait** (22 déc.) : lien du pied de page, par e-mail.

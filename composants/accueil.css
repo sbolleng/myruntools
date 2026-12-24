@@ -78,6 +78,19 @@
   }
 }
 
+/* Utilisation de l'IA (52) : une ligne sur toute la largeur, sous les cartes (titre, barre, part) ; sur téléphone, la barre dessous. */
+.ac-ia-l { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.6rem 1.2rem; color: inherit; text-decoration: none; }
+.ac-ia .ac-titre { display: block; margin: 0; }
+.ac-ia-v { font-size: var(--t-texte); font-weight: 600; white-space: nowrap; }
+.ac-ia-v .mrt-ico { width: 0.85rem; height: 0.85rem; margin-left: 0.5rem; vertical-align: -0.1em; color: var(--muted); }
+.ac-ia-v.is-alerte { color: var(--red); }
+.ac-ia-fin { grid-column: 1 / -1; font-size: var(--t-second); color: var(--muted); }
+.ac-ia-l:is(:hover, :focus-visible) .ac-titre { color: var(--accent); }
+@media (max-width: 600px) {
+  .ac-ia-l { grid-template-columns: minmax(0, 1fr) auto; }
+  .ac-ia .mrt-jauge { grid-column: 1 / -1; grid-row: 2; }
+}
+
 /* Lien du bas de page : Ajouter des modules (ordinateur ; sur téléphone, dans le menu). */
 .ac-liens { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; color: var(--muted); font-size: var(--t-second); }
 @media (max-width: 600px) { .ac-liens { display: none; } }

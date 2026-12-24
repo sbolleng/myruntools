@@ -173,7 +173,7 @@ module.exports = {
     }
 
     // 2. Compte non pilote, panne : message, stratégie inchangée.
-    for (const [rep, msg] of [[{ status: 403, body: { code: 'reserve' } }, 'Réservé aux comptes pilotes pour l\'instant.'], [{ status: 429, body: { code: 'plafond', prochaine: '2026-11-01' } }, 'Plus de proposition de stratégie ce mois-ci : la prochaine le 1er du mois prochain.'], [{ status: 502, body: { code: 'ia' } }, 'La proposition n\'a pas abouti. Réessaie dans un moment.']]) {
+    for (const [rep, msg] of [[{ status: 403, body: { code: 'reserve' } }, 'Réservé aux comptes pilotes pour l\'instant.'], [{ status: 429, body: { code: 'plafond', prochaine: '2026-11-01' } }, 'Ton IA du mois est épuisée, elle revient le 1er nov.'], [{ status: 502, body: { code: 'ia' } }, 'La proposition n\'a pas abouti. Réessaie dans un moment.']]) {
       d = copie(rep);
       ({ p, ctx, erreurs } = await ouvrirParcours(nav, 'course.html?id=' + id(3), 1200, d, {}, PARIS));
       await p.waitForSelector('[data-st="proposer"]');
@@ -358,13 +358,13 @@ module.exports = {
     pb.push(egal([0, true, []], [await p.locator('.mco').count(), await p.locator('.mc-voile .pc-titre').count() > 0, erreurs], 'la croix ferme le mode course, la page de la course reste'));
     await ctx.close();
 
-    // 3. Mise à jour impossible (plafond) : sans ancien résumé, le message dans l'écran du mode course (la croix le ferme) ; avec un ancien résumé, c'est lui qui s'ouvre.
-    const plaf = JSON.parse(JSON.stringify(db)); plaf.relais = () => ({ status: 429, body: { code: 'plafond' } });
+    // 3. Mise à jour impossible (IA du mois épuisée) : sans ancien résumé, le message dans l'écran du mode course (la croix le ferme) ; avec un ancien résumé, c'est lui qui s'ouvre.
+    const plaf = JSON.parse(JSON.stringify(db)); plaf.relais = () => ({ status: 429, body: { code: 'plafond', prochaine: '2026-12-01' } });
     ({ p, ctx, erreurs } = await ouvrirParcours(nav, 'course.html?id=' + id(1), 390, plaf, {}, quand('2026-11-14T18:00:00+01:00')));
     await p.waitForSelector('[data-st="mode-course"]'); await p.click('[data-st="mode-course"]');
-    await p.waitForFunction(() => /Plus de résumé/.test((document.querySelector('.mco-msg') || {}).textContent || ''));
-    pb.push(egal(['Plus de résumé ce mois-ci : le prochain le 1er du mois prochain.', 0], [(await p.textContent('.mco-msg')).replace(/[\u00a0\u202f]/g, ' ').trim(), await p.locator('.mco-troncon').count()],
-      'plafond atteint, pas de résumé : le message dans l\'écran du mode course, sans passages'));
+    await p.waitForFunction(() => /épuisée/.test((document.querySelector('.mco-msg') || {}).textContent || ''));
+    pb.push(egal(['Ton IA du mois est épuisée, elle revient le 1er déc.', 0], [(await p.textContent('.mco-msg')).replace(/[\u00a0\u202f]/g, ' ').trim(), await p.locator('.mco-troncon').count()],
+      'IA du mois épuisée, pas de résumé : le message dans l\'écran du mode course, sans passages'));
     await p.click('[data-mco="fermer"]'); await p.waitForTimeout(100);
     pb.push(egal([0, true], [await p.locator('.mco').count(), await p.locator('.mc-voile .pc-titre').count() > 0], 'la croix ferme l\'écran, la page de la course reste'));
     await ctx.close();
@@ -372,7 +372,7 @@ module.exports = {
     ({ p, ctx, erreurs } = await ouvrirParcours(nav, 'course.html?id=' + id(1), 390, ancien, {}, quand('2026-11-15T09:30:00+01:00')));
     await p.waitForSelector('[data-st="mode-course"]'); await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-troncon');
     pb.push(egal([4, '6 → 12,5', '1:28:00'], [await p.locator('.mco-troncon').count(), (await p.textContent('[data-mco-troncon="1"] .mco-km')).trim(), (await p.textContent('[data-mco-troncon="1"] .mco-pass')).trim()],
-      'plafond atteint, ancien résumé (ravitaillements seuls) : il s\'ouvre quand même, lu en tronçons d\'un passage au suivant'));
+      'IA du mois épuisée, ancien résumé (ravitaillements seuls) : il s\'ouvre quand même, lu en tronçons d\'un passage au suivant'));
     await ctx.close();
 
     // 3 bis. Le texte fait foi : un passage mal repris par le résumé est remplacé par celui du bloc (« passage visé : 1:56:40 ») ; une allure absente
@@ -495,7 +495,7 @@ module.exports = {
       'mois seul : « Seul le mois est connu » coché, sans heure (date et ouverture)'));
     await ctx.close();
     for (const [rep, texte] of [[{ status: 200, body: { parcours: [] } }, 'Aucune information à ajouter n\'a été trouvée dans ce texte.'], [{ status: 403, body: { code: 'reserve' } }, 'Réservé aux comptes pilotes pour l\'instant.'],
-      [{ status: 429, body: { code: 'plafond', prochaine: '2026-11-01' } }, 'Plus de lecture de page ce mois-ci : remplis la fiche à la main, ou réessaie le 1er du mois prochain.'],
+      [{ status: 429, body: { code: 'plafond', prochaine: '2026-11-01' } }, 'Ton IA du mois est épuisée, elle revient le 1er nov.'],
       [{ status: 502, body: { code: 'ia' } }, 'La lecture n\'a pas abouti. Réessaie dans un moment, ou remplis la fiche à la main.']]) {
       d = copie(rep);
       ({ p, ctx, erreurs } = await ajouter(1200, d));

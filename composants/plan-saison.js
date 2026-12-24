@@ -348,7 +348,7 @@
         setTimeout(() => { if (ctx.autoCle === cle && !ctx.ia.encours) { ctx.autoCle = null; ctx.ia = {}; automatique(lundiDe(iso(new Date()))); } }, 60000);
         return;
       }
-      // Mise à jour (§ 6) : la saison ou le profil a changé, tout le plan est refait de la semaine en cours à l'Objectif (hors plafond) ;
+      // Mise à jour (§ 6) : la saison ou le profil a changé, tout le plan est refait de la semaine en cours à l'Objectif ;
       // elle passe avant une proposition en attente (celle d'une mise à jour interrompue n'est jamais écrite seule).
       const maj = aMettreAJour();
       if (maj) return proposerPlan(lundi, { tout: true, semaine: maj.semaine });
@@ -365,7 +365,7 @@
         ctx.ia = { message: r.reserve ? null : r.message || null };
         return recharger();
       }
-      if (IA().restantes(ctx)) await proposerPlan(lundi);
+      await proposerPlan(lundi);
     }
     // Les blocs du plan : de la semaine en cours à la semaine de l'Objectif visé, 6 blocs de 4 semaines au plus (la revue ajoute la suite).
     function blocsDuPlan(lundi) {
@@ -377,7 +377,7 @@
     }
     // Propose, bloc après bloc, ceux qu'aucune proposition acceptée ne couvre encore (§ 6) ; chacun s'écrit aussitôt et sert d'historique au suivant.
     // Un bloc dont la proposition est restée en attente (page quittée en route) est écrit sans nouvel appel.
-    // Seule la première proposition compte pour le plafond : les suivantes sont de motif « readaptation » (hors plafond).
+    // Les blocs suivants sont de motif « readaptation », et « suite » : un plan commencé se termine, même si l'IA du mois s'épuise en route.
     async function proposerPlan(lundi, opts) {
       const tout = !!(opts && opts.tout);
       // Mise à jour (§ 6) : la semaine en cours reste telle quelle, sauf si les jours, le nombre de séances ou la blessure ont changé.
@@ -393,7 +393,7 @@
         ctx.ia = { encours: true, bloc: i + 1, blocs: aFaire.length, maj: tout }; dessiner();
         let att = enAttenteDe(aFaire[i]);
         if (att && !(await IA().verifier(ctx, att, aFaire[i]))) att = null; // refusée par les garde-fous : reproposée
-        const r = att ? { id: att.id, reponse: att.reponse } : await IA().proposer(ctx, aFaire[i], i === 0 ? 'proposer' : 'readaptation');
+        const r = att ? { id: att.id, reponse: att.reponse } : await IA().proposer(ctx, aFaire[i], i === 0 ? 'proposer' : 'readaptation', i ? { suite: true } : undefined);
         // Bloc refusé par les garde-fous : on passe au suivant ; il sera reproposé à la prochaine visite. Toute autre erreur arrête le plan.
         if (r.message && r.garde) { manques.push(ecrire(aFaire[i])); continue; }
         if (r.message) { ctx.ia = { message: r.message }; break; }
@@ -417,8 +417,8 @@
       let refus = null;
       for (let i = 0; i < aFaire.length; i++) {
         ctx.ia = { encours: true, bloc: i + 1, blocs: aFaire.length, maj: true }; dessiner();
-        const r = await IA().proposer(vu, aFaire[i], 'readaptation', aFaire[i] === garder ? { garder } : undefined);
-        if (r.message) { refus = r.garde ? 'Mise à jour pas encore possible (semaines ' + periode(aFaire[i], addDays(ecrire(aFaire[i]).slice(-1)[0], 6)) + ' refusées par les vérifications) : ton plan reste tel quel, nouvel essai à ta prochaine visite.' : r.message; break; }
+        const r = await IA().proposer(vu, aFaire[i], 'readaptation', Object.assign(aFaire[i] === garder ? { garder } : {}, i ? { suite: true } : {}));
+        if (r.message) { refus = r.epuise ? 'Ton IA du mois est épuisée : ton plan reste tel quel jusqu\'au ' + r.epuise : r.garde ? 'Mise à jour pas encore possible (semaines ' + periode(aFaire[i], addDays(ecrire(aFaire[i]).slice(-1)[0], 6)) + ' refusées par les vérifications) : ton plan reste tel quel, nouvel essai à ta prochaine visite.' : r.message; break; }
         const semaines = ecrire(aFaire[i]).filter(x => x !== garder);
         retenues.push({ r, semaines });
         vu.seances = IA().apercu(vu.seances, r, semaines);
@@ -444,7 +444,7 @@
     }
     const recharger = async () => { await IA().lirePropositions(ctx); await ctx.actualiser(); };
     ctx.proposer = async () => {
-      if (ctx.lectureSeule || !IA() || ctx.profil === undefined || manquants(ctx.profil).length || !IA().restantes(ctx) || ctx.ia.encours || ctx.autoFait) return;
+      if (ctx.lectureSeule || !IA() || ctx.profil === undefined || manquants(ctx.profil).length || ctx.ia.encours || ctx.autoFait) return;
       ctx.autoFait = true; ctx.autoCle = cleAuto();
       await proposerPlan(lundiDe(iso(new Date())));
     };

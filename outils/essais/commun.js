@@ -103,7 +103,10 @@ function simulerBase(ctx, db) {
     // attente (ms, facultatif) : la réponse tarde, pour voir le message d'attente.
     if (u.pathname.startsWith('/functions/v1/')) {
       if (req.method() === 'OPTIONS') return route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, body: 'ok' });
-      const r = db.relais ? db.relais(req.postDataJSON(), u.pathname.split('/').pop()) : { status: 404, body: { message: 'Function not found' } };
+      // Jauge de l'IA (fonction « proposer-seances », mode « utilisation ») : db.utilisationIA, sans passer par db.relais ; absente : pas de budget réglé.
+      const jauge = u.pathname.endsWith('/proposer-seances') && (req.postDataJSON() || {}).mode === 'utilisation';
+      if (jauge) db.lecturesJauge = (db.lecturesJauge || 0) + 1;
+      const r = jauge ? { status: 200, body: Object.assign({ fonction: 'proposer-seances', budget: false }, db.utilisationIA) } : db.relais ? db.relais(req.postDataJSON(), u.pathname.split('/').pop()) : { status: 404, body: { message: 'Function not found' } };
       if (r.attente) await new Promise(f => setTimeout(f, r.attente));
       return route.fulfill({ status: r.status, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(r.body) });
     }
@@ -233,7 +236,7 @@ async function ouvrir(navigateur, page, largeur, db, stockage = {}, opts = {}) {
   await ctx.route(/tile\.opentopomap\.org/, r => r.fulfill({ body: TUILE, contentType: 'image/png' }));
   // Météo (Open-Meteo) simulée, sans réseau : db.meteo = { erreur, appels } (meteoSimulee).
   await ctx.route(/open-meteo\.com/, r => r.fulfill(meteoSimulee(r.request().url(), db)));
-  // Réglages du site remplacés (donnees/supabase.js), le temps d'un essai : db.reglages (ex. { plafondIA: 4 }).
+  // Réglages du site remplacés (donnees/supabase.js), le temps d'un essai : db.reglages (ex. { inscription: false }).
   if (db && db.reglages) await ctx.addInitScript(`(() => { let v; Object.defineProperty(window, 'MRT_SUPABASE', { configurable: true, get: () => v, set: x => { v = Object.assign(x, ${JSON.stringify(db.reglages)}); } }); })()`);
   await simulerBase(ctx, db);
   const p = await ctx.newPage();
