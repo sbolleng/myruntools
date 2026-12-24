@@ -176,6 +176,54 @@ module.exports = {
     return pb;
   },
 
+  // Toute course qui change refait le plan (audit du plan, lot 3 ; Préparation, § 6) : le déclencheur de la base pose plan_maj ; à
+  // l'ouverture, Mon plan retire les séances tombées sur un jour de course, puis refait le plan.
+  async preparationCourses(nav, db0) {
+    const pb = [];
+    const { db } = jeuObjectif(db0);
+    const moi = db.profils[0].id;
+    const PROFIL = { utilisateur: moi, niveau: 'intermediaire', volume_tranche: '20-40', sortie_tranche: '1h30-2h', jours_course: [2, 4, 6], jours_renfo: [4], nb_sorties: 3, nb_renfo: 1, jour_long: 6, allure_type: '10km', temps_10km_s: 2730, maj: '2026-10-01T08:00:00.000Z' };
+    const fin = async (p, d) => { await p.waitForFunction(() => document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b'), null, { timeout: 60000 }); for (let k = 0; k < 10; k++) { const n = d.appels.length; await pause(); if (n === d.appels.length) break; } };
+    const msg = p => p.evaluate(() => ((document.querySelector('.ps-ia-msg') || {}).textContent || '').replace(/[\u00a0\u202f]/g, ' '));
+    const LE21 = Object.assign({}, PARIS, { maintenant: new Date('2026-10-21T10:00:00+02:00') });
+    // Plan écrit le 20 octobre ; le 21, une course s'ajoute (page d'une course, calendrier…) : le déclencheur pose plan_maj.
+    const plan = async (statut, date, fautes) => {
+      const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.seances = []; d.propositions = []; d.profil_entrainement = [Object.assign({}, PROFIL)]; d.fautes = []; d.relais = relais(d, moi);
+      const o = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS); await fin(o.p, d); await o.ctx.close();
+      const modele = d.courses.find(c => c.utilisateur === moi && c.format === 'route_10km') || d.courses.find(c => c.utilisateur === moi);
+      d.courses.push(Object.assign({}, modele, { id: 'ajoutee', course: 'Cross du Parc', parcours: null, date, format: 'route_10km', distance: 10, dplus: 0, statut, etat: 'a_venir', role: 'preparatoire', groupe_options: null }));
+      const x = d.preferences.find(y => y.utilisateur === moi); if (x) x.plan_maj = '2026-10-21T06:00:00.000Z'; else d.preferences.push({ utilisateur: moi, plan_maj: '2026-10-21T06:00:00.000Z' });
+      d.horloge = '2026-10-21T07:00:00.000Z'; d.fautes = fautes || [];
+      return d;
+    };
+    // Une course confirmée le samedi 5 décembre, jour d'une sortie longue écrite ; l'IA échoue (deux essais fautifs) : la séance du jour
+    // de course est retirée quand même, le reste du plan ne bouge pas (tout ou rien).
+    let d = await plan('confirmee', '2026-12-05', ['deux']);
+    const avant = d.seances.filter(s => s.date !== '2026-12-05').map(s => s.id).sort().join(), avait = d.seances.some(s => s.date === '2026-12-05');
+    let o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE21); await fin(o.p, d);
+    pb.push(egal([true, false, true, true], [avait, d.seances.some(s => s.date === '2026-12-05'), d.seances.map(s => s.id).sort().join() === avant, /^Mise à jour pas encore possible/.test(await msg(o.p))],
+      'course confirmée après coup, IA en échec : la séance du jour de course retirée, les autres gardées, « Mise à jour pas encore possible »'));
+    pb.push(egal([], o.erreurs, 'course ajoutée : erreurs JavaScript'));
+    await o.ctx.close();
+    // Même chose, IA sage : la mise à jour refait le plan (5 blocs) ; la course est dans le contexte ; aucune anomalie.
+    d = await plan('confirmee', '2026-12-05');
+    let n0 = d.appels.length;
+    o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE21); await fin(o.p, d);
+    const vue = j => d.appels.slice(n0).some(c => c.contexte.semaines.some(w => w.jours.some(x => x.date === j && x.course)));
+    pb.push(egal([5, true, []], [d.appels.length - n0, vue('2026-12-05'), invariants(d, '2026-10-21', new Set(d.seances.map(s => s.id)), moi)],
+      'course confirmée après coup : mise à jour (5 blocs), course dans le contexte de l\'IA ; aucune anomalie'));
+    await o.ctx.close();
+    // Course en option passée « confirmée » (le déclencheur pose plan_maj) : comme une course ajoutée.
+    d = await plan('option', '2026-12-05');
+    d.courses.find(c => c.id === 'ajoutee').statut = 'confirmee';
+    n0 = d.appels.length;
+    o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE21); await fin(o.p, d);
+    pb.push(egal([5, true, []], [d.appels.length - n0, vue('2026-12-05'), invariants(d, '2026-10-21', new Set(d.seances.map(s => s.id)), moi)],
+      'option confirmée : mise à jour (5 blocs), course dans le contexte de l\'IA ; aucune anomalie'));
+    await o.ctx.close();
+    return pb;
+  },
+
   // Écriture sûre (audit du plan, lot 4 ; Préparation, § 6) : une mise à jour n'écrit que si tous ses blocs passent ; les nouvelles séances
   // s'écrivent avant que les anciennes partent ; une seule page appelle l'IA à la fois.
   async preparationEcriture(nav, db0) {

@@ -501,6 +501,30 @@ create table preferences (
   foreign key (utilisateur, course_cap) references courses (utilisateur, id) on delete set null (course_cap)
 );
 
+-- Toute course à venir qui change pose preferences.plan_maj : Mon plan se refait à l'ouverture (évolution 075)
+create or replace function public.course_change_plan() returns trigger language plpgsql set search_path = '' as $$
+declare
+  avant boolean := tg_op <> 'INSERT' and old.statut = 'confirmee' and old.etat = 'a_venir' and old.date >= current_date;
+  apres boolean := tg_op <> 'DELETE' and new.statut = 'confirmee' and new.etat = 'a_venir' and new.date >= current_date;
+begin
+  if tg_op = 'UPDATE' and old.etat = 'a_venir' and new.etat = 'courue' then return null; end if;
+  if tg_op = 'UPDATE' and avant = apres and (not apres or (old.date, old.statut, old.role, old.format, old.distance, old.dplus, old.date_approx)
+      is not distinct from (new.date, new.statut, new.role, new.format, new.distance, new.dplus, new.date_approx)) then
+    return null;
+  end if;
+  if avant or apres then
+    -- Le profil doit exister : la suppression d'un compte efface ses courses en cascade, sans rien recréer.
+    insert into public.preferences (utilisateur, plan_maj)
+      select p.id, now() from public.profils p where p.id = coalesce(new.utilisateur, old.utilisateur)
+      on conflict (utilisateur) do update set plan_maj = excluded.plan_maj;
+  end if;
+  return null;
+end $$;
+
+create trigger courses_plan_maj after insert or update or delete on public.courses
+  for each row execute function public.course_change_plan();
+
+
 -- ============================================================================
 -- Règles par ligne : chacun ne lit et n'écrit que ses propres données
 -- ============================================================================

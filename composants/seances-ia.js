@@ -28,6 +28,7 @@
   const ceMois = () => iso(new Date()).slice(0, 7);
 
   // Courses confirmées à venir du bloc, et repères de chaque jour.
+  // Courses d'un jour pour les règles de jour : les confirmées seulement (une option n'applique aucune règle, § 2).
   const coursesDuJour = (ctx, j) => ctx.courses.filter(c => c.statut === 'confirmee' && c.etat === 'a_venir' && c.date === j);
   const temps = s => (s == null ? null : (s >= 3600 ? Math.floor(s / 3600) + ' h ' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') : Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s'));
 
@@ -544,6 +545,14 @@
     const { error } = await statut(prop.id, 'acceptee');
     return error || null;
   }
+  // Séances de l'IA à venir, pas faites, tombées sur un jour interdit après coup (une course ajoutée, déplacée ou confirmée ; audit du
+  // plan, lot 3) : jour de course, lendemain de course (sauf un Décrassage), jour de repos avant une course. Mon plan les retire.
+  function horsJour(ctx) {
+    const ps = P.planSaison(ctx), auj = iso(new Date());
+    return ctx.seances.filter(s => s.origine === 'ia' && !s.faite && s.date >= auj && (coursesDuJour(ctx, s.date).length
+      || (coursesDuJour(ctx, addDays(s.date, -1)).length && !(s.type === 'run' && P.lireLibelle(s.libelle).nom === 'Décrassage'))
+      || P.reperesDuJour(ps, s.date).some(r => r.type === 'repos')));
+  }
   // Un calcul en cours ailleurs (autre onglet, autre appareil ; audit du plan, lot 4) : une proposition de moins de 90 secondes qui n'est
   // pas de cette page (un calcul en range une à chaque appel). Une seule page appelle l'IA à la fois ; les autres attendent.
   async function autreCalcul() {
@@ -624,5 +633,5 @@
   const STATUTS = { brute: 'En attente', acceptee: 'Acceptée', abandonnee: 'Abandonnée', echec: 'Impossible à vérifier' };
   const historique = ctx => (ctx.propositions || []).filter(x => x.statut !== 'invalide' && !(x.statut === 'echec' && x.essai === 2)).sort((a, b) => (a.cree < b.cree ? 1 : -1));
 
-  window.mrtSeancesIA = { verifier, ajuster, apercu, autreCalcul, qualiteMax, semaineDuTest, estTest, TEST, semaineType, doses, plafondTravail, construction, normaliser, analyser, readapter, historique, MOTIFS, STATUTS, PLAFOND, seancesDe, recommandationDe, contexte, gardeFous, restantes, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
+  window.mrtSeancesIA = { verifier, ajuster, horsJour, apercu, autreCalcul, qualiteMax, semaineDuTest, estTest, TEST, semaineType, doses, plafondTravail, construction, normaliser, analyser, readapter, historique, MOTIFS, STATUTS, PLAFOND, seancesDe, recommandationDe, contexte, gardeFous, restantes, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
 })();
