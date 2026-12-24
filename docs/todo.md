@@ -14,12 +14,11 @@ Dans l'ordre :
 2. n° 2 · Parcours d'une course (points clés, ravitaillements, pente, arrêts et barrières, météo, à prévoir) : construit, évolution 071 collée ; essayer sur une vraie course · **À toi**
 3. n° 39 · Mon plan : construction des séances et Me maintenir en forme : construit, collé ; essais réels en cours · **À toi**
 4. n° 37 · Strava, tous les sports : construit, MET en place ; évolutions 066 à 068 collées ; « Synchroniser » (rattrapage) et essayer en réel · **À toi**
-5. n° 34 · Strava : recoller la fonction `strava-connexion` · **À toi**
-6. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
-7. n° 33 · vidéo de présentation · **À toi** (décider)
-8. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; relancé le 22 déc. : [inventaire n° 2](audit/inventaire-2.md), 46 constats tranchés, dix lots validés ; lots 1 (Mon plan dit vrai), 2 (récupération, une seule consigne), 3 (haut de page et accueil), 4 (Mon calendrier), 5 (Ma saison et Mon palmarès), 6 (fenêtre d'une séance), 7 (page d'une course), 8 (premiers pas), 9 (finitions) et 10 (Mes stats) en ligne : audit terminé, l'inventaire à garder · **À moi** (retirer la ligne après les essais)
-9. n° 12 · Logistique : à travailler et à tester · **À toi**
-10. n° 1 · Mon plan : ajouter le renforcement · **À moi**
+5. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
+6. n° 33 · vidéo de présentation · **À toi** (décider)
+7. n° 36 · audit d'ergonomie : lots 1 à 6 et cadres faits (20 déc.) ; relancé le 22 déc. : [inventaire n° 2](audit/inventaire-2.md), 46 constats tranchés, dix lots validés ; lots 1 (Mon plan dit vrai), 2 (récupération, une seule consigne), 3 (haut de page et accueil), 4 (Mon calendrier), 5 (Ma saison et Mon palmarès), 6 (fenêtre d'une séance), 7 (page d'une course), 8 (premiers pas), 9 (finitions) et 10 (Mes stats) en ligne : audit terminé, l'inventaire à garder · **À moi** (retirer la ligne après les essais)
+8. n° 12 · Logistique : à travailler et à tester · **À toi**
+9. n° 1 · Mon plan : ajouter le renforcement · **À moi**
 
 ## Chantiers, par module
 
@@ -106,7 +105,7 @@ Dans l'ordre :
 ### Connexion Strava
 
 - [ ] **n° 34 · Connexion Strava** · [Connexion Strava](module-strava-specification.md)
-  - Recoller `strava-connexion` (Strava 0.19) : se déconnecter réussit même si Strava est injoignable · **À toi**.
+  - [x] `strava-connexion` (Strava 0.19) recollée (24 déc.) : se déconnecter réussit même si Strava est injoignable.
   - **Essai réel de « Déconnecter »** (Mon profil, menu « Plus » de Strava) · **En attente** qu'un coureur se déconnecte (pas de compte de test ; la fonction et la page sont contrôlées au banc) : les séances reçues de Strava sont effacées, le réalisé des séances associées disparaît, les séances saisies à la main restent intactes ; puis se reconnecter.
   - Au-delà de 10 coureurs connectés : faire valider l'application par Strava (voir Points de vigilance).
 - [ ] **n° 37 · Tous les sports de Strava** · [Connexion Strava](module-strava-specification.md), § 4 bis · construit (20 déc.)
