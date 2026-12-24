@@ -447,6 +447,29 @@ module.exports = {
   // Panneau des boutons (design, § 11) : sept boutons, un sens chacun. Sur chaque page et ses feuilles : aucun bouton hors des classes
   // communes (ou des éléments qui ne sont pas des boutons : cartes, cases, tuiles, titres repliables) ; un seul principal visible ;
   // « Supprimer … » en danger, seul en bas de sa fenêtre (seul le pied, l'action principale collée en bas, vient après) ; une pastille ne mène nulle part ; le petit rond n'ajoute qu'une séance.
+  // Repère de l'IA (design, § 1) : « IA » en Accent sur tout ce qui la fait travailler, et sur rien d'autre.
+  async repereIA(nav, db0) {
+    const pb = [], dossier = path.join(DOSSIER, '../..', 'composants'), lire = f => fs.readFileSync(path.join(dossier, f), 'utf8');
+    // Les fonctions qui appellent l'IA, et d'où : un nouvel appel s'ajoute ici, avec son bouton ou son attente ci-dessous.
+    const IA = fs.readdirSync(path.join(DOSSIER, '../..', 'supabase/functions')).filter(f => { const x = path.join(DOSSIER, '../..', 'supabase/functions', f, 'index.ts'); return fs.existsSync(x) && /api\.anthropic\.com|npm:@anthropic|ANTHROPIC_API_KEY/.test(fs.readFileSync(x, 'utf8')); });
+    const js = fs.readdirSync(dossier).filter(f => /\.js$/.test(f)), appels = js.flatMap(f => [...lire(f).matchAll(/functions\.invoke\('([\w-]+)'/g)].filter(m => IA.includes(m[1])).map(m => f + ' ' + m[1])).sort();
+    pb.push(egal(['fiche-course.js lire-page-course', 'seances-ia.js proposer-seances', 'stats.js analyser-stats', 'strategie.js proposer-strategie', 'strategie.js proposer-strategie'], appels, 'appels à l\'IA : les cinq connus'));
+    const boutons = js.flatMap(f => [...lire(f).matchAll(/mrtBoutonIA\('([^']+)'/g)].map(m => m[1])).sort();
+    pb.push(egal(['Adapter mon plan', 'Construire mon plan', 'Mettre à jour', 'Proposer une stratégie', 'Refaire', 'Remplir'], boutons, 'six boutons « … avec l\'IA »'));
+    const attentes = js.flatMap(f => [...lire(f).matchAll(/'([^'\\]+ avec )l\\'IA…'/g)].map(m => m[1].trim())).filter((x, i, l) => l.indexOf(x) === i).sort();
+    pb.push(egal(['Adaptation de ton plan avec', 'Analyse avec', 'Analyse de ta séance avec', 'Lecture du texte avec', 'MyRunTools met à jour ton plan avec', 'MyRunTools prépare tes séances avec', 'MyRunTools réadapte tes séances avec', 'MyRunTools révise tes prochaines semaines avec', 'Préparation du mode course avec'],
+      attentes, 'neuf attentes « … avec l\'IA… »'));
+    // Le rendu : « IA » seul en Accent dans un secondaire et dans une attente ; dans un principal, de la couleur du texte. Une phrase sans l'IA ne porte rien.
+    const { p, ctx, erreurs } = await ouvrir(nav, 'index.html', 1200, db0, {}, PARIS);
+    pb.push(egal([['IA', true, false], ['IA', false, true], ['IA', true, false], 0, 2, 1], await p.evaluate(() => { const z = document.createElement('div'), c = e => getComputedStyle(e).color; document.body.append(z);
+      z.innerHTML = '<i style="color:var(--accent)"></i>' + mrtBoutonIA('Remplir', 'data-a') + mrtBoutonIA('Construire', 'data-b', { principal: true }) + '<p>' + mrtPatience('Analyse avec l\'IA…', 'ligne') + '</p><u>' + mrtPatience('Chargement…', 'bloc') + '</u>' + mrtBoutonIA('Refaire', 'data-c', { refaire: true });
+      const accent = c(z.querySelector('i')), un = s => { const m = z.querySelector(s + ' .mrt-ia-mot'); return [m.textContent, c(m) === accent, c(m) === c(m.parentElement)]; };
+      const r = [un('[data-a]'), un('[data-b]'), un('p'), z.querySelectorAll('u .mrt-ia-mot').length, z.querySelectorAll('.mrt-btn:not(:has(svg))').length, z.querySelectorAll('.mrt-btn svg').length]; z.remove(); return r; }),
+    'rendu : Accent (secondaire, attente), couleur du texte (principal) ; les deux flèches seulement pour refaire'));
+    pb.push(egal([], erreurs, 'repère de l\'IA, erreurs JavaScript'));
+    await ctx.close();
+    return pb;
+  },
   async boutons(nav, db0) {
     const { db, id } = jeuObjectif(db0);
     const pb = [];

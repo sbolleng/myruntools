@@ -3,7 +3,7 @@
 // tronçons (km, temps de passage cumulé, allure ; goutte en fin de tronçon s'il y a un ravitaillement), boire et manger, une consigne. Les chiffres viennent du résumé de la stratégie (courses.strategie_course), fait une fois avant la course :
 // rien n'est demandé au réseau une fois l'écran ouvert. Toujours en Blanc et orange (lisible en plein soleil) ; l'écran reste allumé.
 //   mrtModeCourse.ouvrir(c)         l'écran : pleine page sur téléphone, fenêtre de la taille d'un téléphone sur ordinateur
-//   mrtModeCourse.ouvrir(c, { preparer })   l'écran s'ouvre aussitôt sur « Préparation du mode course… » ; preparer() (async) range le résumé
+//   mrtModeCourse.ouvrir(c, { preparer })   l'écran s'ouvre aussitôt sur « Préparation du mode course avec l'IA… » ; preparer() (async) range le résumé
 //                                   dans c.strategie_course et rend {} ou { message } : sans résumé au retour, le message reste à l'écran
 //   mrtModeCourse.passages(c)       passages visés de la stratégie : [{ km, s }] (tableau des ravitaillements, lecture-parcours.js)
 //   mrtModeCourse.integrer(el, c)   le même contenu dans une carte de la page (le jour de la course, En un coup d'œil)
@@ -169,7 +169,7 @@
     });
     voile.addEventListener('keydown', e => { const p = e.target.closest('[data-mco-troncon]'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); p.click(); } });
     if (preparer) {
-      milieu(window.mrtPatience('Préparation du mode course…', 'bloc'));
+      milieu(window.mrtPatience('Préparation du mode course avec l\'IA…', 'bloc'));
       (async () => {
         let res = {};
         try { res = (await preparer()) || {}; } catch (e) { console.warn(e); res = { message: 'Le mode course n\'a pas pu être préparé. Réessaie dans un moment.' }; }

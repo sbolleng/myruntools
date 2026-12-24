@@ -196,7 +196,7 @@ module.exports = {
       await toutModifier(p); await question(); await p.click('.mrt-dialogue >> text=Continuer la saisie'); await p.waitForSelector('.mrt-dialogue', { state: 'detached' });
       pb.push(egal([0, 1], [await p.locator('.fc-fiche').count(), await p.locator('.sp-texte').count()], 'crayon de la page : la même question'));
       await p.fill('.sp-texte', ''); await p.click('.pc-strategie [type="submit"]'); await p.waitForSelector('.st-act .mrt-btn[data-st="modifier"]');
-      pb.push(egal([null, ['Proposer une stratégie', 'Écrire moi-même']], [base().strategie, await p.locator('.st-act .mrt-btn').allTextContents()], 'stratégie vidée : rangée vide ; « Proposer une stratégie » et « Écrire moi-même »'));
+      pb.push(egal([null, ['Proposer une stratégie avec l\'IA', 'Écrire moi-même']], [base().strategie, await p.locator('.st-act .mrt-btn').allTextContents()], 'stratégie vidée : rangée vide ; « Proposer une stratégie » et « Écrire moi-même »'));
       await p.click('[data-st="modifier"]'); await p.click('.pc-fermer'); await p.waitForSelector('.mc-voile', { state: 'detached' });
       pb.push(egal([], erreurs, 'saisie sur la page (' + w + ' px), erreurs JavaScript'));
       await ctx.close();

@@ -384,10 +384,10 @@
       const paras = analyse ? analyse.texte.split(/\n+/).filter(Boolean) : [], n = analyse ? nouvelles() : 0, p = l => l.map(x => '<p>' + esc(x) + '</p>').join('');
       return '<section class="st-analyse"><h2 class="mg-titre is-fixe st-titre">Analyse' + (analyse ? '<small>au ' + F().date(iso(new Date(analyse.cree))) + '</small>' : '') + '</h2>' +
         (panne ? '<p class="st-msg">' + (panne === 'plafond' ? 'Trois mises à jour par jour au plus : reviens demain.' : 'Analyse impossible pour l\'instant.') + '</p>' : '') +
-        (enCours ? window.mrtPatience('Analyse en cours…', 'bloc') : analyse ? '<div class="st-texte">' + p(paras.slice(0, 1)) +
+        (enCours ? window.mrtPatience('Analyse avec l\'IA…', 'bloc') : analyse ? '<div class="st-texte">' + p(paras.slice(0, 1)) +
           (paras.length > 1 ? '<div class="st-suite" id="st-suite"' + (suite ? '' : ' hidden') + '>' + p(paras.slice(1)) + '</div>' : '') + '</div>' +
           (paras.length > 1 || n ? '<div class="st-analyse-bas">' + (paras.length > 1 ? '<button type="button" class="mrt-lien" data-suite aria-expanded="' + suite + '" aria-controls="st-suite">' + (suite ? 'Réduire' : 'Lire la suite') + '</button>' : '') +
-            (n ? '<span class="st-depuis">' + window.mrtBoutonIA('Mettre à jour', 'data-maj title="Mettre à jour l\'analyse avec l\'IA"') + ' ' + n + ' séance' + (n > 1 ? 's' : '') + ' depuis</span>' : '') + '</div>' : '') : '') + '</section>';
+            (n ? '<span class="st-depuis">' + window.mrtBoutonIA('Mettre à jour', 'data-maj title="Mettre à jour l\'analyse avec l\'IA"', { refaire: true }) + ' ' + n + ' séance' + (n > 1 ? 's' : '') + ' depuis</span>' : '') + '</div>' : '') : '') + '</section>';
     };
 
     const dessiner = message => {
