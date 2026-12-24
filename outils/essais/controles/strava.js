@@ -289,6 +289,36 @@ module.exports = {
       'rattrapage : depuis 30 jours avant la connexion, une seule fois'));
     await o.ctx.close();
 
+    // Séances manquantes (§ 4) : la demande remonte à 30 jours même si la dernière synchronisation est d'hier. Une course du 15 octobre jamais
+    // reçue arrive ; déjà reçue avant la fenêtre (10 octobre, sa séance supprimée par le coureur) ou d'un sport inconnu (5 octobre) : ni
+    // recréée, ni comptée au bilan. Strava simulé rend ce qui commence après la date demandée.
+    const selonFenetre = (d, liste) => { d.relais = (r => (corps, nom) => { if (nom === 'strava-synchro') d.synchro = { activites: liste.filter(x => x.debut >= corps.apres), presentes: liste.map(x => x.strava_id) }; return r(corps, nom); })(d.relais); };
+    const PASSEES = [Object.assign({}, SPORTS[3], { strava_id: '920', date: '2026-10-05', debut: '2026-10-05T08:00:00Z' }), Object.assign({}, SPORTS[0], { strava_id: '921', date: '2026-10-10', debut: '2026-10-10T08:00:00Z' }), SPORTS[0], SPORTS[2]];
+    db = jeu({ connecte: { derniere_synchro: '2026-10-19T08:00:00Z', rattrapage: '2026-10-12T08:00:00Z', cree: '2026-10-12T08:00:00Z' }, maj: d => {
+      d.activites = [{ id: 'm1', utilisateur: U, strava_id: '921', provenance: 'connexion', seance: null, date: '2026-10-10', debut: '2026-10-10T08:00:00Z', pratique: 'course' },
+        { id: 'm2', utilisateur: U, strava_id: '902', provenance: 'connexion', seance: null, date: '2026-10-17', debut: '2026-10-17T08:00:00Z', pratique: 'randonnee' }]; } });
+    selonFenetre(db, PASSEES);
+    o = await ouvrir(nav, 'profil.html#connexions', 1200, db, CALME, PARIS);
+    const m1a = await synchroniser(o.p), m1b = db.seances.filter(x => x.origine === 'import').map(x => [x.date, x.realise_provenance]);
+    await o.p.click('[data-strava-synchro]');
+    await o.p.waitForFunction(() => (document.querySelector('.st-strava-bilan') || {}).textContent === 'Rien de nouveau.', null, { timeout: 5000 }).catch(() => {});
+    pb.push(egal(['2 activités : 1 nouvelle, 1 déjà importée · 1 séance hors plan ajoutée : associe-la à ton plan depuis le Calendrier.', [['2026-10-15', 'connexion']], 'Rien de nouveau.', 3,
+      new Date(PARIS.maintenant.getTime() - 30 * 864e5 + 36e5).toISOString().slice(0, 13)], [m1a, m1b, (await bilan(o.p)), db.activites.length, String(db.corpsSynchro[0].apres).slice(0, 13)],
+      'séance manquante des 30 derniers jours : reçue une fois, les autres laissées'));
+    pb.push(egal([], o.erreurs, 'séance manquante : erreurs JavaScript'));
+    await o.ctx.close();
+    // Première synchronisation après un import : depuis la dernière séance de l'archive (1er septembre), pas depuis la date de l'import (5 septembre) ;
+    // sans heure de départ dans l'export, depuis l'import. 1 000 activités au plus (rattrapage).
+    for (const [debut, attendu] of [['2026-09-01T07:00:00.000Z', '2026-09-01'], [null, '2026-09-05']]) {
+      db = jeu({ connecte: { rattrapage: null, cree: '2026-10-20T08:00:00Z' }, maj: d => { d.activites = [
+        { id: 'e2', utilisateur: U, strava_id: '702', provenance: 'export', seance: null, date: '2026-08-20', debut: debut && '2026-08-20T07:00:00.000Z', pratique: 'course', importe_le: '2026-09-05T10:00:00Z' },
+        { id: 'e1', utilisateur: U, strava_id: '701', provenance: 'export', seance: null, date: '2026-09-01', debut, pratique: 'course', importe_le: '2026-09-05T10:00:00Z' }]; } });
+      o = await ouvrir(nav, 'profil.html#connexions', 1200, db, CALME, PARIS);
+      await synchroniser(o.p);
+      pb.push(egal([attendu, true], [String(db.corpsSynchro[0].apres).slice(0, 10), db.corpsSynchro[0].rattrapage], 'première synchronisation : début de la fenêtre' + (debut ? '' : ', export sans heure de départ')));
+      await o.ctx.close();
+    }
+
     // Accès retiré, puis panne.
     db = jeu({ connecte: { derniere_synchro: '2026-10-19T08:00:00Z' }, reponse: 'expire' });
     o = await ouvrir(nav, 'profil.html#connexions', 1200, db, CALME, PARIS);

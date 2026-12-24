@@ -1,6 +1,6 @@
 # Connexion Strava · spécification fonctionnelle
 
-Version 0.16 · 24 décembre 2026 · [Retour au sommaire](README.md) · La synchronisation complète les meilleurs temps manquants des séances déjà dans le site (§ 4).
+Version 0.17 · 24 décembre 2026 · [Retour au sommaire](README.md) · La synchronisation reprend les séances des 30 derniers jours absentes du site (§ 4).
 
 ## 1. Rôle
 
@@ -55,9 +55,11 @@ Refus ou annulation sur Strava : « Connexion à Strava annulée. » ; permissio
 
 **Quand** : à l'ouverture d'une page du site, au plus une fois par heure, sans rien afficher (une panne reste silencieuse), en reprenant l'état de la connexion si la page l'a déjà lu (Mon profil, Mes stats, En un coup d'œil) ; et par « Synchroniser », qui affiche le bilan (6).
 
-**Fenêtre** : les activités commencées depuis la dernière synchronisation, moins deux jours (une activité envoyée en retard par la montre) ; la première fois, depuis le dernier import de l'export, sinon les 30 derniers jours. Au plus 200 activités par synchronisation ; au-delà, la suite vient à la synchronisation suivante.
+**Fenêtre** : les activités commencées depuis la dernière synchronisation, moins deux jours (une activité envoyée en retard par la montre) ; la première fois, depuis la dernière séance de l'export importé (pas la date de l'import : l'archive s'arrête avant), sinon les 30 derniers jours. Au plus 200 activités par synchronisation, 1 000 la première fois.
 
-**Rattrapage des autres sports** (une seule fois par coureur déjà connecté, à la première synchronisation après la mise en ligne de la version 0.9) : la fenêtre repart de celle de sa première synchronisation (depuis le dernier import de l'export, sinon 30 jours avant la connexion), pour reprendre les sports jusqu'ici ignorés ; les courses déjà reçues sont des doublons, ignorées. En une fois, 1 000 activités au plus (au-delà, le reste vient de l'export) ; enregistré, il est noté (date du rattrapage, que le navigateur écrit lui-même : seule colonne de `connexions_strava` qu'il peut modifier) et ne revient plus. Une toute première synchronisation vaut rattrapage. L'historique plus ancien vient de l'export : le réimporter ajoute les autres sports (Mes stats, § 6).
+**Séances manquantes** : chaque synchronisation reprend aussi les activités des **30 derniers jours** absentes du site, d'où que vienne le manque (couru entre l'archive et la connexion, envoyé très tard, sport ajouté depuis au § 4 bis). Une activité déjà reçue ne revient jamais, même si le coureur a supprimé sa séance. Avant la fenêtre, seules les séances ajoutées comptent au bilan, ni les déjà importées, ni les ignorées. Un manque plus ancien se comble en important une archive récente (Mes stats, § 6) : elle n'ajoute que ce qui manque.
+
+**Rattrapage des autres sports** (une seule fois par coureur déjà connecté, à la première synchronisation après la mise en ligne de la version 0.9) : la fenêtre repart de celle de sa première synchronisation (depuis la dernière séance de l'export, sinon 30 jours avant la connexion), pour reprendre les sports jusqu'ici ignorés ; les courses déjà reçues sont des doublons, ignorées. En une fois, 1 000 activités au plus (au-delà, le reste vient de l'export) ; enregistré, il est noté (date du rattrapage, que le navigateur écrit lui-même : seule colonne de `connexions_strava` qu'il peut modifier) et ne revient plus. Une toute première synchronisation vaut rattrapage. L'historique plus ancien vient de l'export : le réimporter ajoute les autres sports (Mes stats, § 6).
 
 **Meilleurs temps manquants** : à chaque synchronisation, la fonction complète aussi ceux des courses et des trails **déjà dans le site** qui n'en ont pas (venus de l'export, ou reçus au-delà des 60 détails), sur les **7 derniers mois** : ce que regardent les temps estimés et leur évolution (Mes stats, § 3.2). Les plus récents d'abord, après les nouvelles activités ; elle les range elle-même. Une activité pour laquelle Strava n'en a pas, ou supprimée chez Strava, est notée et n'est plus relue. Quota de Strava atteint : ce qui est lu est gardé, la suite vient à la synchronisation suivante. Le bilan le dit : « Rien de nouveau. Meilleurs temps ajoutés à 23 séances. », avec « , la suite à la prochaine synchronisation » s'il en reste. Le réalisé de la séance n'est pas touché.
 
@@ -197,6 +199,8 @@ Réponse fictive de `strava-synchro` : six activités, une course de 10,2 km le 
 | Fonction, 65 séances à compléter et une activité nouvelle | 60 détails : la nouvelle activité, puis 59 séances ; la fois suivante, les 6 dernières |
 | Fonction, quota de Strava atteint au neuvième détail | La synchronisation réussit ; 8 séances complétées, les autres attendent |
 | Mes stats ouverte pendant une synchronisation discrète qui complète un 10 km en 50:00 | Les temps estimés apparaissent sans recharger la page |
+| « Synchroniser », dernière synchronisation la veille ; chez Strava : une course du 15 octobre jamais reçue, une course du 10 octobre reçue dont la séance a été supprimée, un sport inconnu le 5 octobre, une randonnée du 17 octobre déjà reçue | La demande remonte à 30 jours ; « 2 activités : 1 nouvelle, 1 déjà importée » : la course du 15 octobre arrive, celle du 10 ne revient pas ; une deuxième fois : « Rien de nouveau. » |
+| Première synchronisation, archive importée le 5 septembre, dernière séance le 1er septembre | La demande part du 1er septembre, 1 000 activités au plus ; sans heure de départ dans l'export, du 5 septembre |
 | Réponse « accès retiré » | « Connexion expirée : reconnecte Strava. » |
 | Réponse en panne | « Synchronisation impossible pour l'instant. » ; rien n'est enregistré |
 | « Déconnecter » puis confirmer | État « Non connecté » ; la séance du 15 octobre reste faite, sans réalisé ; les séances hors plan reçues (sans retour saisi), randonnée et autres sports compris, sont supprimées ; « Les données reçues de Strava sont effacées. » |
@@ -223,3 +227,4 @@ Réponse fictive de `strava-synchro` : six activités, une course de 10,2 km le 
 4. **Association proposée** (12 déc. 2026) : rien n'est rempli tout seul ; chaque activité devient une séance hors plan, visible et comptée partout, associée d'un toucher à la séance du plan ; même règle pour l'import de l'export.
 5. **Tous les sports** (20 déc. 2026) : les sports de Strava arrivent sous leur nom et leur groupe Strava, « Entraînement aux poids » restant « Renforcement » ; aucun seuil de durée ; association dans le même groupe seulement ; hors des chiffres de Mes stats et de l'IA ; dépense calculée par le site ; liste d'exercices non gardée ; rattrapage une fois, et marches déjà importées converties (§ 4 bis).
 6. **Meilleurs temps manquants** (24 déc. 2026) : complétés par la synchronisation plutôt que par un nouvel import de l'export, sur 7 mois seulement (ce que lisent les temps estimés) ; effacés avec la connexion.
+7. **Séances manquantes** (24 déc. 2026) : reprises sur 30 jours à chaque synchronisation, sans lecture de plus chez Strava (la liste des 30 jours était déjà lue) ; rien à recoller.

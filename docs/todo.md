@@ -2,7 +2,7 @@
 
 Version 3.12 · 24 décembre 2026 · [Retour au sommaire](README.md) · n° 24 : page d'une course modifiée zone par zone ; « À régler » en piste.
 
-Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 45). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
+Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 46). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
 **Qui agit** : **À toi** (un essai, un choix, une information à me donner) · **À moi** (à construire ou à écrire) · **En attente** (d'un fichier, d'un tiers, de l'usage).
 
@@ -116,8 +116,10 @@ Dans l'ordre :
   - Au prochain import d'un export Strava (Mes stats) : vérifier que les autres sports arrivent bien ; sinon, me donner l'intitulé de la colonne « type » d'une ligne qui manque · **À toi**, sans urgence.
 - [ ] **n° 44 · Meilleurs temps d'avant la connexion Strava** · [Connexion Strava](module-strava-specification.md), § 4 · construit (24 déc.) : la synchronisation complète ceux des 7 derniers mois
   - [x] Fonction `strava-synchro` recollée, synchronisation essayée en réel, concluante (24 déc.).
-  - Vérifier que « Voir le calcul » (Mes stats) montre des efforts d'avant la connexion · **À toi**.
+  - [x] « Voir le calcul » (Mes stats) montre des efforts d'avant la connexion (24 déc.).
+  - Séances manquantes reprises sur 30 jours (Strava 0.17, 24 déc.) : vérifier, après une synchronisation, que la séance qui manquait est au Calendrier · **À toi**.
   - Cause côté export, inconnue : au prochain import, si les meilleurs temps manquent encore, me donner l'extension des fichiers du dossier `activities/` et l'intitulé de la colonne du fichier dans `activities.csv` · **À toi**, sans urgence.
+- [ ] **n° 45 · Plus de 1 000 séances ou activités** · **À moi**, sans urgence : Supabase rend 1 000 lignes au plus par lecture ; Mes stats, « Proposer un objectif » et la recherche des doublons à l'import de l'export lisent tout d'un coup. À lire par pages avant l'ouverture à des coureurs au long historique.
 
 ### Mon profil et Préférences
 
