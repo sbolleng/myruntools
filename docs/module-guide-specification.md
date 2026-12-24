@@ -1,6 +1,6 @@
 # Guide · spécification fonctionnelle
 
-Version 0.12 · 24 décembre 2026 · [Retour au sommaire](README.md) · « Ce que fait l'IA » : une seule limite par mois, commune à tout ce qu'elle fait ([Préférences](module-preferences-specification.md), § 6 bis).
+Version 0.13 · 24 décembre 2026 · [Retour au sommaire](README.md) · Séances de l'IA : l'accord se donne une fois, à « Construire mon plan » ([Préparation](module-preparation-specification.md), § 6).
 
 ## 1. Rôle
 
