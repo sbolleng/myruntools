@@ -409,7 +409,7 @@ module.exports = {
     // Réglages : trois groupes, une ligne par rubrique (nom, valeur), une seule dépliée à la fois ; Modules active Mon plan, Ma nutrition, Mes stats.
     ({ p, ctx } = await ouvrir(nav, 'profil.html#reglages', 1200, db, {}, PARIS));
     await p.waitForFunction(() => (document.querySelector('#partage .pref-valeur') || {}).textContent);
-    const lignes = () => p.evaluate(() => [...document.querySelectorAll('.pref-groupe, .pref-tete')].map(e => e.classList.contains('pref-groupe') ? e.textContent.toUpperCase()
+    const lignes = () => p.evaluate(() => [...document.querySelectorAll('.pref-groupe, .pref-tete')].filter(e => !e.closest('[hidden]')).map(e => e.classList.contains('pref-groupe') ? e.textContent.toUpperCase()
       : e.querySelector('.pref-nom').textContent + ' · ' + e.querySelector('.pref-valeur').textContent + (e.getAttribute('aria-expanded') === 'true' ? ' ▾' : '')));
     pb.push(egal(['APPARENCE', 'Thème · Bleu et orange', 'Ton des textes · Coach neutre, factuel', 'MON ESPACE', 'Objectif principal · Trail des Crêtes', 'Modules · Aucun',
       'COMPTE ET PARTAGE', 'Compte · essai@exemple.fr', 'Partage · Avec personne'], await lignes(), 'Réglages : trois groupes, une ligne par rubrique avec sa valeur, toutes repliées'));
@@ -706,7 +706,7 @@ module.exports = {
     pb.push(egal([true, true, false, true], await p.evaluate(() => { const g = document.querySelector('.mrt-barre .mrt-gear');
       return [g.getAttribute('href').endsWith('profil.html'), g.classList.contains('is-on'), !!document.querySelector('.mrt-header'), !!document.querySelector('.mrt-barre')]; }), 'pastille dans la barre fine, page sans en-tête'));
     pb.push(egal(false, (await menu()).some(t => /Préférences/.test(t)), 'Préférences hors des modules du menu'));
-    pb.push(egal(['Le coureur', 'Strava', 'Réglages', 'Thème', 'Ton des textes', 'Objectif principal', 'Modules', 'Compte', 'Partage'], await p.evaluate(() => [...document.querySelectorAll('main h2, .pref-nom')].map(h => h.textContent)), 'Mon profil : Le coureur, puis Réglages ; ordre des blocs'));
+    pb.push(egal(['Le coureur', 'Strava', 'Réglages', 'Thème', 'Ton des textes', 'Objectif principal', 'Modules', 'Compte', 'Partage'], await p.evaluate(() => [...document.querySelectorAll('main h2, .pref-nom')].filter(h => !h.closest('[hidden]')).map(h => h.textContent)), 'Mon profil : Le coureur, puis Réglages ; ordre des blocs'));
     pb.push(egal(['Bleu et orange', 'Vert et rose', 'Violet et turquoise', 'Blanc et orange', 'Noir et orange', 'Automatique · blanc ou noir selon le réglage de l\'appareil'],
       await p.evaluate(() => [...document.querySelectorAll('#bloc-theme .pref-tuile')].map(l => l.textContent.replace('✓', ''))), 'thèmes : trois en couleurs, blanc, noir, Automatique'));
 

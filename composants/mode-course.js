@@ -33,7 +33,7 @@
 
   // Un résumé en tronçons (depuis le 20 déc. 2026) ; un ancien résumé (ravitaillements seuls) est refait à l'ouverture.
   // Ancien résumé (ravitaillements et arrivée) : lu comme des tronçons d'un passage au suivant, sans allure ; il sert en secours (sans réseau,
-  // plafond atteint) le temps d'être refait.
+  // IA du mois épuisée) le temps d'être refait.
   const troncons = r => {
     if (!r) return [];
     if (Array.isArray(r.troncons)) return r.troncons;

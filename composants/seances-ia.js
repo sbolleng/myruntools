@@ -2,14 +2,12 @@
 //
 // docs/module-preparation-specification.md, § 6. Prépare le contexte d'un bloc de 4 semaines (sans nom de course ni nom de
 // personne), appelle la fonction Supabase « proposer-seances », vérifie la proposition par les garde-fous (des règles, jamais
-// l'IA) et la refait une fois si besoin ; deux échecs de suite ne comptent pas dans le plafond. L'affichage est dans plan-saison.js.
-//   mrtSeancesIA.contexte(ctx, lundi), .gardeFous(reponse, ctx, lundi), .proposer(ctx, lundi), .restantes(ctx), .enAttente(ctx, lundi)
+// l'IA) et la refait une fois si besoin (cette reprise ne compte pas dans la jauge de l'IA). L'affichage est dans plan-saison.js.
+//   mrtSeancesIA.contexte(ctx, lundi), .gardeFous(reponse, ctx, lundi), .proposer(ctx, lundi), .enAttente(ctx, lundi)
 (function () {
   const P = window.mrtPreparation;
   const { iso, parse, addDays, lundiDe, longue, TYPES, NOM_PHASE } = P;
   const BLOC = 4;
-  // Plafond mensuel des propositions : réglage du site (donnees/supabase.js, plafondIA) ; 0 : sans limite.
-  const PLAFOND = () => Number((window.MRT_SUPABASE || {}).plafondIA) || 0;
   const NOMS_JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const ROLES = { objectif: 'Objectif', preparatoire: 'Préparatoire', plaisir: 'Plaisir' };
   const numJour = j => ((parse(j).getDay() + 6) % 7) + 1; // 1 lundi … 7 dimanche
@@ -25,7 +23,6 @@
     terrain: { plat: 'pas de dénivelé', cotes: 'petites côtes (moins de 50 m de D+)', vallonne: 'vallonné (50 à 500 m de D+)', montagne: 'montagne (plus de 500 m de D+)' }
   };
   const sb = () => window.mrtSupabase;
-  const ceMois = () => iso(new Date()).slice(0, 7);
 
   // Courses confirmées à venir du bloc, et repères de chaque jour.
   // Courses d'un jour pour les règles de jour : les confirmées seulement (une option n'applique aucune règle, § 2).
@@ -459,8 +456,6 @@
     return err;
   }
 
-  // Propositions du mois (essai 1, sauf les échecs) ; il en reste PLAFOND moins celles-là.
-  const restantes = ctx => (!PLAFOND() ? Infinity : Math.max(0, PLAFOND() - (ctx.propositions || []).filter(x => x.essai === 1 && x.statut !== 'echec' && x.motif !== 'readaptation' && String(x.cree).slice(0, 7) === ceMois()).length));
   // Proposition en attente de validation pour ce bloc : la dernière « brute ».
   const enAttente = (ctx, lundi) => (ctx.propositions || []).filter(x => x.bloc === lundi && x.statut === 'brute').sort((a, b) => (a.cree < b.cree ? 1 : -1))[0] || null;
   const statut = (id, s) => sb().from('propositions').update({ statut: s }).eq('id', id);
@@ -469,28 +464,29 @@
 
   // Propositions rangées par cette page (autreCalcul ne les compte pas).
   const MIENNES = new Set();
-  // Appel de la fonction ; rend { data } ou { erreur : message pour l'utilisateur }.
+  // Appel de la fonction ; rend { data } ou { erreur : message pour l'utilisateur } (epuise : le jour où l'IA revient, quand celle du mois est épuisée).
   async function appel(corps) {
     const { data, error } = await sb().functions.invoke('proposer-seances', { body: corps });
     if (!error) { if (data && data.id) MIENNES.add(data.id); return { data }; }
     let code = null, prochaine = null;
     try { const j = await error.context.json(); code = j.code; prochaine = j.prochaine; } catch (e) { /* réponse sans corps lisible */ }
     if (code === 'reserve') return { erreur: 'Réservé aux comptes pilotes pour l\'instant.' };
-    if (code === 'plafond') return { erreur: 'Plus de proposition ce mois-ci : la prochaine le ' + (prochaine ? longue(prochaine) : '1er du mois prochain') + '.' };
+    if (code === 'plafond') return { erreur: window.mrtUtilisationIA.epuisee(prochaine), epuise: window.mrtUtilisationIA.retour(prochaine) };
     console.warn(error);
     return { erreur: 'Proposition impossible pour l\'instant, réessaie plus tard.' };
   }
 
-  // Une proposition : essai 1, garde-fous, essai 2 avec les corrections si besoin ; deux échecs : rien n'est décompté.
+  // Une proposition : essai 1, garde-fous, essai 2 avec les corrections si besoin. opts.suite : bloc suivant d'un plan commencé, qui se termine même si
+  // l'IA du mois s'épuise en route.
   async function proposer(ctx, lundi, motif, opts) {
-    const cx = contexte(ctx, lundi, opts), m = motif || 'proposer';
-    const r1 = await appel({ bloc: lundi, essai: 1, motif: m, contexte: cx });
-    if (r1.erreur) return { message: r1.erreur };
+    const cx = contexte(ctx, lundi, opts), m = motif || 'proposer', suite = opts && opts.suite ? { suite: true } : {};
+    const r1 = await appel(Object.assign({ bloc: lundi, essai: 1, motif: m, contexte: cx }, suite));
+    if (r1.erreur) return { message: r1.erreur, epuise: r1.epuise };
     normaliser(r1.data.reponse, lundi); ajuster(r1.data.reponse, ctx, lundi, opts);
     const e1 = gardeFous(r1.data.reponse, ctx, lundi, opts);
     if (!e1.length) return { id: r1.data.id, reponse: r1.data.reponse };
-    const r2 = await appel({ bloc: lundi, essai: 2, motif: m, contexte: cx, corrections: e1 });
-    if (r2.erreur) { await statut(r1.data.id, 'echec'); await noter(r1.data.id, e1); return { message: r2.erreur }; }
+    const r2 = await appel(Object.assign({ bloc: lundi, essai: 2, motif: m, contexte: cx, corrections: e1 }, suite));
+    if (r2.erreur) { await statut(r1.data.id, 'echec'); await noter(r1.data.id, e1); return { message: r2.erreur, epuise: r2.epuise }; }
     normaliser(r2.data.reponse, lundi); ajuster(r2.data.reponse, ctx, lundi, opts);
     const e2 = gardeFous(r2.data.reponse, ctx, lundi, opts);
     await noter(r1.data.id, e1);
@@ -578,7 +574,7 @@
   }
 
   // Réadaptation (lot 6b) : un commentaire enregistré sur une séance relance aussitôt une proposition pour le bloc qui commence
-  // cette semaine, sans compter dans le plafond, et ses séances s'écrivent ; la proposition en attente de ce bloc, s'il y en a une, est abandonnée.
+  // cette semaine, et ses séances s'écrivent ; la proposition en attente de ce bloc, s'il y en a une, est abandonnée.
   // ctx : { courses, seances, semaines, profil? } ; rend { message } (à montrer), { reserve } (compte non pilote : rien à dire) ou {}.
   async function readapter(ctx) {
     const c = Object.assign({}, ctx, { seances: ctx.seances || [], semaines: ctx.semaines || [], courses: ctx.courses || [] });
@@ -629,6 +625,7 @@
     if (c.profil === undefined) { const { data } = await sb().from('profil_entrainement').select('*'); c.profil = (data && data[0]) || null; }
     const r = await appel({ mode: 'analyse', contexte: contexteAnalyse(c, s, c.profil) });
     if (r.erreur === 'Réservé aux comptes pilotes pour l\'instant.') return { reserve: true };
+    if (r.epuise) return { message: r.erreur };
     if (r.erreur) { console.warn('analyse : ' + r.erreur); return { message: 'Analyse impossible pour l\'instant, réessaie plus tard.' }; }
     const texte = String((r.data && r.data.analyse) || '').trim();
     if (!texte) { console.warn('analyse : réponse sans texte', r.data); return { message: 'Analyse impossible pour l\'instant, réessaie plus tard.' }; }
@@ -641,5 +638,5 @@
   const STATUTS = { brute: 'En attente', acceptee: 'Acceptée', abandonnee: 'Abandonnée', echec: 'Impossible à vérifier' };
   const historique = ctx => (ctx.propositions || []).filter(x => x.statut !== 'invalide' && !(x.statut === 'echec' && x.essai === 2)).sort((a, b) => (a.cree < b.cree ? 1 : -1));
 
-  window.mrtSeancesIA = { verifier, ajuster, horsJour, apercu, autreCalcul, qualiteMax, semaineDuTest, estTest, TEST, semaineType, doses, plafondTravail, construction, normaliser, analyser, readapter, historique, MOTIFS, STATUTS, PLAFOND, seancesDe, recommandationDe, contexte, gardeFous, restantes, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
+  window.mrtSeancesIA = { verifier, ajuster, horsJour, apercu, autreCalcul, qualiteMax, semaineDuTest, estTest, TEST, semaineType, doses, plafondTravail, construction, normaliser, analyser, readapter, historique, MOTIFS, STATUTS, seancesDe, recommandationDe, contexte, gardeFous, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
 })();
