@@ -5,6 +5,7 @@
 La plus récente en haut. Les décisions d'octobre 2026 sont dans l'[archive du journal](journal-archive.md).
 
 | Date | Sujet | Décision |
+| 24/12/2026 | Audit du plan | Bilan réel des deux comptes pilotes : plan réécrit 5 jours en un mois, un appel à l'IA sur trois refusé (volume et sortie longue), essais restés en attente (deux calculs en même temps), activité Strava non rattachée ; constats P10 à P12, lots 7 (le site ajuste les sommes) et 8 (rattachement Strava d'office), ordre 6, 1, 4, 7, 3, 2, 8, 5 (`docs/audit/plan-preparation.md`, § 5 et 6). |
 | --- | --- | --- |
 | 24 déc. 2026 | Audit du plan | Demande : le plan est instable depuis le lancement, faire un audit complet, la solution la plus efficace même si plus coûteuse. Fait : carte des écritures, tableau des règles (dites, vérifiées, testées), 9 constats (P01 à P09) et 6 lots (`docs/audit/plan-preparation.md`) ; bilan de santé en lecture seule `supabase/bilan-plan.sql`, à lancer sur les comptes pilotes avant de fixer l'ordre des lots. |
 | 24 déc. 2026 | Préparation : proposition en attente revérifiée | Essai réel : deux courses Confirmées (Préparatoire du 17 janvier, Objectif du 7 mars) recopiées en séances le jour même. Cause : une proposition restée « en attente » (page quittée pendant le calcul, essai 1 refusé en attente de correction) était écrite à la visite suivante sans repasser les garde-fous. Retenu : elle les repasse, avec les données du jour ; refusée, « échec » et bloc reproposé ; consigne de l'IA : ne jamais recopier une course en séance (Préparation 3.60). |
