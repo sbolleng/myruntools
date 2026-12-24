@@ -17,6 +17,9 @@ module.exports = {
     // Replier le cadre (sans animation) et attendre que l'état soit retenu sur l'appareil.
     const replier = async (p, cle) => { await p.emulateMedia({ reducedMotion: 'reduce' }); await p.click('.mg-titre');
       for (let k = 0; k < 20 && await p.evaluate(c => localStorage.getItem(c), cle) !== '0'; k++) await p.clock.runFor(100); };
+    // Téléphone : chaque point touché, sa bulle entière à l'écran et la page à sa largeur (une page élargie est réduite par Safari sur iPhone, son bas hors d'atteinte).
+    const bullesEntieres = p => p.evaluate(() => { const W = document.documentElement.clientWidth; return [...document.querySelectorAll('.mg-pt')].filter(b => b.offsetWidth).map(b => { b.click();
+      const r = b.closest('.mg-plot').querySelector('.mg-bulle').getBoundingClientRect(); return r.width > 100 && r.left >= 0 && r.right <= W && document.documentElement.scrollWidth <= W ? '' : b.getAttribute('aria-label') + ' ' + Math.round(r.left) + '-' + Math.round(r.right); }).filter(Boolean); });
     const bulle = p => p.evaluate(tx => { const t = eval(tx); const b = document.querySelector('.mg-bulle'); return b.hidden ? null : [t(b.querySelector('strong')), t(b.querySelector('.mg-nom')), t(b.querySelector('.mg-sub'))]; }, t.toString());
 
     // ----- Difficulté : jeu d'essai d'Objectif, avec les courses courues de la même base -----
@@ -55,7 +58,14 @@ module.exports = {
     await p.emulateMedia({ reducedMotion: 'reduce' }); await p.click('.mg-titre'); await p.clock.runFor(300);
     pb.push(egal({ etiquettes: false, deborde: false }, await p.evaluate(() => ({ etiquettes: [...document.querySelectorAll('.mg-etiq')].some(e => getComputedStyle(e).display !== 'none'),
       deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth })), 'difficulté, téléphone : pas d\'étiquettes, rien ne dépasse'));
+    pb.push(egal([], await bullesEntieres(p), 'difficulté, téléphone : bulles entières, page à sa largeur'));
     await ctx.close();
+    for (const l of [393, 320]) {
+      ({ p, ctx } = await ouvrir(nav, 'objectif.html', l, db, {}, { fuseau: 'Europe/Paris', mobile: true, hauteur: 793 }));
+      await p.emulateMedia({ reducedMotion: 'reduce' }); await p.click('.mg-titre'); await p.clock.runFor(300);
+      pb.push(egal([], await bullesEntieres(p), 'difficulté, écran tactile de ' + l + ' px : bulles entières, page à sa largeur'));
+      await ctx.close();
+    }
 
     // ----- Progression : jeu d'essai du Palmarès -----
     const filtre = async (p, sel) => { if (await p.getAttribute('.pv2-btn', 'aria-expanded') !== 'true') await p.click('.pv2-btn'); await p.click(sel); };
@@ -140,6 +150,7 @@ module.exports = {
     ({ p, ctx } = await ouvrir(nav, 'palmares.html', 390, db0));
     pb.push(egal({ etiquettes: false, deborde: false }, await p.evaluate(() => ({ etiquettes: [...document.querySelectorAll('.mg-etiq')].some(e => getComputedStyle(e).display !== 'none'),
       deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth })), 'progression, téléphone : pas d\'étiquettes, rien ne dépasse'));
+    pb.push(egal([], await bullesEntieres(p), 'progression, téléphone : bulles entières, page à sa largeur'));
     pb.push(egal(true, await p.evaluate(() => Math.abs(document.querySelector('.pv2-card > .mg-titre').getBoundingClientRect().left - document.querySelector('.pv2-graphe .mg-titre').getBoundingClientRect().left) < 1),
       'téléphone : « Résultats » aligné sur « Progression »'));
     pb.push(egal(['juil. 25', 'janv. 26', 'juil.'], await p.evaluate(() => [...document.querySelectorAll('.pv2-graphe .mg-gx span')].map(x => x.textContent)), 'progression, téléphone : une date tous les 6 mois'));

@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.44 · 24 décembre 2026 · [Retour au sommaire](README.md) · Le tracé en filigrane s'affiche aussi pour une course d'un groupe d'options (§ 3.1, n° 14, et § 3.6).
+Version 1.45 · 24 décembre 2026 · [Retour au sommaire](README.md) · Graphique « Évolution de l'effort » : la bulle d'un point reste entière dans le graphique et n'élargit plus la page (§ 5.2, n° 11).
 
 ## 1. Rôle
 
@@ -892,7 +892,7 @@ Téléphone : même ordre, le graphique occupe toute la largeur du cadre ; les �
 | 8 | Axe du temps | janv. 26 · mars · mai | En bas | Une coche par mois ; la date écrite au pas le plus fin qui tient dans la largeur (chaque mois, tous les 2, 3, 6 ou 12 mois, calé sur janvier ; par exemple tous les 2 mois sur ordinateur, tous les 6 sur téléphone) ; l'année sur janvier et sur le premier repère (« janv. 27 ») ; Space Mono 0,7 rem, Texte discret |
 | 9 | (retiré) | — | — | L'axe commence aujourd'hui |
 | 10 | (retiré) | — | — | Le tableau des chiffres est remplacé par la définition (16) |
-| 11 | Bulle | Trail des Gorges · 7 mars 2027… | Au-dessus du point | Survol (souris), toucher ou clavier ; cadre Surface, km-effort en Space Mono ; une seule à la fois ; toucher ailleurs la ferme |
+| 11 | Bulle | Trail des Gorges · 7 mars 2027… | Au-dessus du point, centrée ; près d'un bord, elle se décale pour rester entière dans le graphique | Survol (souris), toucher ou clavier ; cadre Surface, km-effort en Space Mono ; une seule à la fois ; toucher ailleurs la ferme |
 | 12 | (retiré) | — | — | Un seul rôle Objectif, un seul losange (6) |
 | 14 | (retiré) | — | — | Les étiquettes sont supprimées (illisibles) ; la bulle (11) donne le nom |
 | 15 | Quadrillage | — | Derrière les points | Une ligne fine (Bordure) par graduation |
@@ -1045,6 +1045,7 @@ Résultats attendus, graphique de difficulté :
 - 7 courses, aucune courue : Trail du Lac 30,5, Corrida de Noël 10,4, Trail des Cimes 67,0, Ultra du Plateau · Le 55 83,0 et Trail de la Forêt 42,0 (trait pointillé sur juillet 2027), Trail du Lac et Corrida de Noël en point plein ; Trail des Cimes, Ultra du Plateau et Trail de la Forêt en point à contour (options) ; Trail des Gorges 66,0 et Trail des Crêtes 95,0 en losange. Ni étiquettes, ni trait « aujourd'hui », ni trait de période.
 - La ligne relie, dans l'ordre, Trail du Lac, Corrida de Noël, Trail des Gorges, Trail des Crêtes.
 - Trail des Gorges : 66,0, et non 76,5 (le D− n'est pas compté).
+- Téléphone (320, 390 et 393 px), chaque point touché : sa bulle est entière à l'écran et la page garde sa largeur.
 - Survol de Trail des Gorges : bulle « 66,0 km-effort », « Trail des Gorges · 7 mars 2027 · 45 km · 2 100 m D+ » ; le nom ouvre sa page.
 - Sous le graphique, la légende (« Course », « Course en option », « Objectif »), puis la définition (16), sans filet, en italique, qui cite l'ITRA et donne l'exemple 40 km + 2 000 m de D+ = 60 km-effort. Ligne entre les étapes fine et discrète.
 - Cadre ouvert puis page rechargée : refermé. Téléphone : pas d'étiquettes, rien ne dépasse.
