@@ -58,6 +58,13 @@
 .tr-pleine:fullscreen { position: static; }
 .tr-pleine .tr-carte { flex: 1 1 auto; height: auto; min-height: 40vh; }
 .tr-pleine .tr-profil { flex: none; grid-template-rows: 120px auto; }
+/* Points clés en plein écran (n° 83) : sous le profil ; en colonne à droite de la carte à partir de 900 px, et sur un téléphone tenu en largeur. */
+.tr-cles { display: none; }
+.tr-pleine .tr-cles:not(:empty) { display: block; flex: none; margin-top: 0.8rem; }
+@media (min-width: 900px), (min-width: 640px) and (orientation: landscape) {
+  .tr-pleine:has(.tr-cles:not(:empty)) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(17rem, 26vw, 20rem); grid-template-rows: minmax(0, 1fr) auto; column-gap: 1.2rem; }
+  .tr-pleine .tr-cles:not(:empty) { grid-column: 2; grid-row: 1 / 3; margin-top: 0; overflow: auto; }
+}
 html.tr-plein-ouvert { overflow: hidden; }
 /* Miniature d'une étape (Objectif, § 3.1, n° 14) : tracé en Accent sur des courbes de niveau stylisées (décor). */
 .tr-mini { display: block; width: 100%; height: 100%; overflow: hidden; }

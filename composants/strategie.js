@@ -181,7 +181,7 @@
   const resumeAJour = c => !!(c.strategie_course && c.strategie_course.source === empreinte(c.strategie) && Array.isArray(c.strategie_course.troncons));
 
   // Pour une course à venir hors lecture seule. actions() : à droite du titre « Stratégie de course » (§ 3.11) ; sans stratégie, dessous et à gauche,
-  // « Proposer une stratégie » (53) et « Écrire moi-même » (92) ; avec une stratégie, le rond « Refaire la stratégie avec l'IA » (74) et la pastille « Mode course » (59).
+  // « Proposer une stratégie » (53) et « Écrire moi-même » (92) ; avec une stratégie, « Refaire avec l'IA » (74, mrtBoutonIA), le crayon et « Mode course » (59).
   // Proposer et refaire sont grisés sans distance ou sans format. html() : sous le titre, le message et la proposition (54, 55).
   const manque = c => !(num(c.distance) > 0) || !c.format;
   const avecTexte = c => !!String(c.strategie || '').trim();
@@ -191,7 +191,7 @@
   const crayon = c => (avecTexte(c) ? '<button type="button" class="mrt-rond" data-st="modifier" aria-label="Modifier la stratégie" title="Modifier la stratégie">' + window.mrtIcone.crayon + '</button>'
     : '<button type="button" class="mrt-btn" data-st="modifier">Écrire moi-même</button>');
   const actions = c => (c.etat !== 'a_venir' ? '<div class="st-act">' + crayon(c) + '</div>' : '<div class="st-act">' + (!avecTexte(c) ? '<button type="button" class="mrt-btn" data-st="proposer"' + off(c) + '>Proposer une stratégie</button>' + crayon(c)
-    : '<button type="button" class="mrt-rond" data-st="proposer" aria-label="Refaire la stratégie avec l\'IA" title="Refaire la stratégie avec l\'IA"' + off(c) + '>' + window.mrtIcone.refaire + '</button>' + crayon(c) +
+    : window.mrtBoutonIA('Refaire', 'data-st="proposer" title="Refaire la stratégie avec l\'IA"' + off(c)) + crayon(c) +
       '<button type="button" class="mrt-btn" data-st="mode-course">' + window.mrtIcone.chrono + 'Mode course</button>') + '</div>');
   function html(c) {
     return '<div class="st-zone"><p class="st-msg" aria-live="polite">' + (manque(c) ? MSG.manque : '') + '</p>' +

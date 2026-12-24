@@ -132,7 +132,7 @@ module.exports = {
     };
     let [r, err] = await pageCourse(id(3));
     const uneCase = (r, lib) => r.cases.find(x => x.startsWith(lib + ' | ')) || null;
-    pb.push(egal({ modale: true, barre: ['plus', 'agenda', 'modifier', 'supprimer', 'fermer'], titre: 'Trail des Gorges', date: 'dim. 7 mars 2027 · 7 h 30', zones: ['epreuve ✎', 'objectif ✎', 'inscription ✎', 'a-propos ✎'],
+    pb.push(egal({ modale: true, barre: ['ajuster', 'plus', 'agenda', 'modifier', 'supprimer', 'fermer'], titre: 'Trail des Gorges', date: 'dim. 7 mars 2027 · 7 h 30', zones: ['epreuve ✎', 'objectif ✎', 'inscription ✎', 'a-propos ✎'],
       compteur: '137j 22h 30min 00s', onglets: ['Course *', 'Parcours', 'Logistique'], dossards: 1 },
       { modale: r.modale, barre: r.barre, titre: r.titre, date: r.date, zones: r.zones, compteur: r.compteur, onglets: r.onglets, dossards: r.dossards },
       'page Trail des Gorges : la tête (nom, date, lieu, compteur), trois onglets, Course ouvert ; quatre zones, un crayon chacune'));

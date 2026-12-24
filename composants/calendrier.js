@@ -42,7 +42,6 @@
   function contenus(ctx) {
     const rdvDuJour = jour => ctx.courses.filter(c => aPlan(c) && c.ouverture_inscriptions === jour);
     // Course, rendez-vous clé (ouverture des inscriptions), séance (case « faite », libellé qui ouvre sa fenêtre), « + ».
-    const courseHtml = c => '<a class="cal-v-course ' + couleur(c) + '" href="' + lienCourse(c.id) + '">' + esc(c.nom) + '</a>';
     const rdvHtml = (c, court) => '<a class="cal-v-rdv" href="' + lienCourse(c.id) + '"><svg class="cal-v-losange" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.8L9.2 5 5 9.2 0.8 5z" fill="currentColor"/></svg>Ouverture des inscriptions · ' + esc(c.course) + '</a>';
     // La séance : glissable (ordinateur), son type, son libellé, puis durée et distance ; un point à la couleur de son intensité ;
     // un picto quand elle a un commentaire (jamais sur le site partagé : le retour sur une séance n'est pas partagé).
@@ -57,6 +56,13 @@
       return prevu && prevu !== detail(s) ? 'prévu ' + prevu : '';
     };
     const COMMENTAIRE = '<svg class="cal-v-com" viewBox="0 0 16 16" aria-label="Commentaire" role="img"><path d="M3 3.5h10v7H7l-3 2.5v-2.5H3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+    // Carte d'une course (vue Semaine) : la forme d'une carte de séance, sa couleur en plus ; le nom, puis l'heure de départ (courue : son temps), la distance et le D+.
+    const courseHtml = c => {
+      const o = ctx.courses.find(x => x.id === c.id) || {}, courue = o.etat === 'courue';
+      const det = [courue ? (o.dnf ? 'DNF' : '') : o.heure && !o.date_approx ? window.mrtFormat.heure(o.heure) : ''].concat(valeurs(courue && !o.dnf ? Number(o.temps) : 0, o.distance, o.dplus)).filter(Boolean).join(SEP);
+      return '<a class="cal-carte cal-v-course ' + couleur(c) + '" href="' + lienCourse(c.id) + '"><span class="cal-carte-txt"><span class="cal-carte-nom"><span>' + esc(c.nom) + '</span></span>' +
+        (det ? '<span class="cal-carte-det">' + esc(det) + '</span>' : '') + '</span></a>';
+    };
     // Intensité : trois traits (comme un signal), un, deux ou trois allumés, du gris au rouge en passant par l'orange ; rien sans intensité.
     const traitsHtml = P.traits;
     const plusHtml = jour => (!ctx.lectureSeule ? '<button type="button" class="mrt-rond is-petit cal-v-plus" data-ajout="' + jour + '" aria-label="Ajouter une séance le ' + longue(jour) + '">' + window.mrtIcone.plus + '</button>' : '');
