@@ -296,6 +296,21 @@
 .cal-lire-bloc .cal-prevu-etapes { margin: 0; padding: 0; border: 0; }
 .cal-lire-bloc .cal-prevu-etapes li:last-child { margin-bottom: 0; }
 .cal-lire-txt { margin: 0; font-size: var(--t-texte); line-height: 1.5; color: var(--text); white-space: pre-line; }
+/* Tes questions sur l'analyse (63 à 69) : dans la fenêtre d'une séance et sous l'analyse qui vient d'être écrite. */
+.cal-analyse .cal-questions { border-top: 1px solid var(--border); border-bottom: 0; }
+.cal-questions-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.6rem; }
+.cal-questions-tete .cal-lire-titre { margin: 0; }
+.cal-questions-reste { font-size: var(--t-petit); color: var(--muted); }
+.cal-question > summary { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.35rem 0; font-size: var(--t-texte); font-weight: 600; line-height: 1.5; color: var(--text); list-style: none; cursor: pointer; }
+.cal-question > summary::-webkit-details-marker { display: none; }
+.cal-question > summary .mrt-ico { flex: none; width: 0.9rem; height: 0.9rem; margin: 0.2rem 0 0 auto; color: var(--muted); transition: transform 0.15s; }
+.cal-question[open] > summary .mrt-ico { transform: rotate(180deg); }
+.cal-question > .cal-lire-txt { padding-bottom: 0.6rem; }
+.cal-question-posee { margin: 0; padding: 0.35rem 0; font-size: var(--t-texte); font-weight: 600; line-height: 1.5; color: var(--text); }
+.cal-questions-adapter:not(:empty) { margin: 0.4rem 0 1rem; }
+.cal-questions-saisie { margin-top: 0.4rem; }
+.cal-questions-sugg { display: flex; flex-wrap: wrap; gap: 0.6rem 0.5rem; margin-bottom: 0.8rem; }
+.cal-questions-saisie .cal-champ { margin-bottom: 0.7rem; }
 .cal-lire-ligne { display: flex; align-items: center; gap: 1rem; margin: 0.45rem 0; }
 .cal-lire-ligne .cal-lire-lib { width: 8rem; flex: none; }
 .cal-lire-val { display: inline-flex; align-items: center; gap: 0.7rem; flex: 1; font-size: var(--t-texte); color: var(--text); }

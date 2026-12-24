@@ -455,10 +455,10 @@ module.exports = {
     const js = fs.readdirSync(dossier).filter(f => /\.js$/.test(f)), appels = js.flatMap(f => [...lire(f).matchAll(/functions\.invoke\('([\w-]+)'/g)].filter(m => IA.includes(m[1])).map(m => f + ' ' + m[1])).sort();
     pb.push(egal(['fiche-course.js lire-page-course', 'seances-ia.js proposer-seances', 'stats.js analyser-stats', 'strategie.js proposer-strategie', 'strategie.js proposer-strategie'], appels, 'appels à l\'IA : les cinq connus'));
     const boutons = js.flatMap(f => [...lire(f).matchAll(/mrtBoutonIA\('([^']+)'/g)].map(m => m[1])).sort();
-    pb.push(egal(['Adapter mon plan', 'Construire mon plan', 'Mettre à jour', 'Proposer une stratégie', 'Refaire', 'Remplir'], boutons, 'six boutons « … avec l\'IA »'));
+    pb.push(egal(['Adapter mon plan', 'Construire mon plan', 'Demander', 'Mettre à jour', 'Proposer une stratégie', 'Refaire', 'Remplir'], boutons, 'sept boutons « … avec l\'IA »'));
     const attentes = js.flatMap(f => [...lire(f).matchAll(/'([^'\\]+ avec )l\\'IA…'/g)].map(m => m[1].trim())).filter((x, i, l) => l.indexOf(x) === i).sort();
-    pb.push(egal(['Adaptation de ton plan avec', 'Analyse avec', 'Analyse de ta séance avec', 'Lecture du texte avec', 'MyRunTools met à jour ton plan avec', 'MyRunTools prépare tes séances avec', 'MyRunTools réadapte tes séances avec', 'MyRunTools révise tes prochaines semaines avec', 'Préparation du mode course avec'],
-      attentes, 'neuf attentes « … avec l\'IA… »'));
+    pb.push(egal(['Adaptation de ton plan avec', 'Analyse avec', 'Analyse de ta séance avec', 'Lecture du texte avec', 'MyRunTools met à jour ton plan avec', 'MyRunTools prépare tes séances avec', 'MyRunTools réadapte tes séances avec', 'MyRunTools révise tes prochaines semaines avec', 'Préparation du mode course avec', 'Réponse avec'],
+      attentes, 'dix attentes « … avec l\'IA… »'));
     // Le rendu : « IA » seul en Accent dans un secondaire et dans une attente ; dans un principal, de la couleur du texte. Une phrase sans l'IA ne porte rien.
     const { p, ctx, erreurs } = await ouvrir(nav, 'index.html', 1200, db0, {}, PARIS);
     pb.push(egal([['IA', true, false], ['IA', false, true], ['IA', true, false], 0, 2, 1], await p.evaluate(() => { const z = document.createElement('div'), c = e => getComputedStyle(e).color; document.body.append(z);
