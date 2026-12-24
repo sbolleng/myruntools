@@ -156,7 +156,19 @@ module.exports = {
     pb.push(egal([0, 12, 'acceptee'], [d.appels.length, d.seances.length, d.propositions[0].statut], 'proposition en attente d\'avant : écrite à l\'arrivée, sans appel'));
     await ctx.close();
 
-    // Page quittée en route : la proposition du bloc du 16 novembre est restée en attente ; à l'arrivée elle est écrite sans appel (les autres blocs sont couverts).
+    // La même, avec une séance le jour du Trail du Lac (Confirmée, 15 novembre) : elle repasse les garde-fous, est refusée (« échec », ses corrections)
+    // et le bloc est reproposé (Préparation 3.60, § 6).
+    d = copie([bonne()], x => { const r = bonne(); r.seances.push(Object.assign({}, r.seances[0], { date: '2026-11-15', libelle: 'Endurance : la course' }));
+      x.propositions.push({ id: 'p-att', utilisateur: moi, cree: '2026-10-19T10:00:00Z', bloc: '2026-10-19', essai: 1, statut: 'brute', motif: 'proposer', reponse: r }); couvrir(x); });
+    ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
+    await p.waitForFunction(() => document.querySelector('.ps-reco b'));
+    for (let k = 0; k < 40 && !d.seances.length; k++) await pause();
+    const pAtt = d.propositions.find(y => y.id === 'p-att');
+    pb.push(egal(['echec', true, 1, false], [pAtt.statut, (pAtt.corrections || []).some(e => /jour de course/.test(e)), d.appels.length, d.seances.some(z => z.date === '2026-11-15')],
+      'proposition en attente avec une séance un jour de course : refusée à l\'arrivée (échec, corrections), le bloc reproposé, rien le jour de la course'));
+    await ctx.close();
+
+    // Page quittée en route : la proposition du bloc du 16 novembre est restée en attente (les autres blocs sont couverts).
     d = copie([bonne()], x => {
       x.propositions.push({ id: 'p0', utilisateur: moi, cree: '2026-10-19T10:00:00Z', bloc: '2026-10-19', essai: 1, statut: 'acceptee', motif: 'proposer', reponse: { recommandation: 'Ancienne.', seances: [] } });
       couvrir(x);
@@ -166,7 +178,9 @@ module.exports = {
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
     await fini(p);
     for (let k = 0; k < 40 && d.propositions.find(y => y.id === 'att-nov').statut !== 'acceptee'; k++) await pause();
-    pb.push(egal([0, 'acceptee', 12], [d.appels.length, d.propositions.find(y => y.id === 'att-nov').statut, d.seances.length], 'bloc resté en attente (page quittée en route) : écrit à l\'arrivée, sans appel'));
+    // Ses séances (celles du 19 octobre décalées de 4 semaines) ne passent pas les garde-fous de leurs semaines : elle est refusée et le bloc reproposé
+    // (Préparation 3.60, § 6 ; une proposition en attente valable est écrite sans appel : contrôle ci-dessus).
+    pb.push(egal([1, 'echec', 11], [d.appels.length, d.propositions.find(y => y.id === 'att-nov').statut, d.seances.length], 'bloc resté en attente (page quittée en route) : repasse les garde-fous à l\'arrivée ; refusé, reproposé et écrit'));
     await ctx.close();
 
     // Revue : la proposition qui couvre la semaine date de plus de 4 semaines (15 septembre) : les 4 prochaines semaines sont refaites (hors plafond), à l'arrivée.
