@@ -117,9 +117,10 @@ Dans l'ordre :
 - [ ] **n° 44 · Meilleurs temps d'avant la connexion Strava** · [Connexion Strava](module-strava-specification.md), § 4 · construit (24 déc.) : la synchronisation complète ceux des 7 derniers mois
   - [x] Fonction `strava-synchro` recollée, synchronisation essayée en réel, concluante (24 déc.).
   - [x] « Voir le calcul » (Mes stats) montre des efforts d'avant la connexion (24 déc.).
+  - Recoller `strava-synchro` (Strava 0.18) avant la prochaine inscription : à la première connexion, les meilleurs temps des séances récentes d'abord ; rien ne presse, l'ancienne version marche · **À toi**.
   - Séances manquantes reprises sur 30 jours (Strava 0.17, 24 déc.) : vérifier, après une synchronisation, que la séance qui manquait est au Calendrier · **À toi**.
   - Cause côté export, inconnue : au prochain import, si les meilleurs temps manquent encore, me donner l'extension des fichiers du dossier `activities/` et l'intitulé de la colonne du fichier dans `activities.csv` · **À toi**, sans urgence.
-- [ ] **n° 45 · Plus de 1 000 séances ou activités** · **À moi**, sans urgence : Supabase rend 1 000 lignes au plus par lecture ; Mes stats, « Proposer un objectif » et la recherche des doublons à l'import de l'export lisent tout d'un coup. À lire par pages avant l'ouverture à des coureurs au long historique.
+- [ ] **n° 45 · Plus de 1 000 séances ou activités** · **À moi**, sans urgence : Supabase rend 1 000 lignes au plus par lecture ; Mes stats, « Proposer un objectif » et la recherche des doublons à l'import de l'export et l'effacement à la déconnexion lisent tout d'un coup. À lire par pages avant l'ouverture à des coureurs au long historique.
 
 ### Mon profil et Préférences
 

@@ -308,16 +308,32 @@ module.exports = {
     pb.push(egal([], o.erreurs, 'séance manquante : erreurs JavaScript'));
     await o.ctx.close();
     // Première synchronisation après un import : depuis la dernière séance de l'archive (1er septembre), pas depuis la date de l'import (5 septembre) ;
-    // sans heure de départ dans l'export, depuis l'import. 1 000 activités au plus (rattrapage).
-    for (const [debut, attendu] of [['2026-09-01T07:00:00.000Z', '2026-09-01'], [null, '2026-09-05']]) {
-      db = jeu({ connecte: { rattrapage: null, cree: '2026-10-20T08:00:00Z' }, maj: d => { d.activites = [
+    // sans heure de départ dans l'export, depuis l'import ; sans export, 12 mois. 1 000 activités au plus (rattrapage).
+    for (const [debut, attendu] of [['2026-09-01T07:00:00.000Z', '2026-09-01'], [null, '2026-09-05'], [undefined, '2025-10-20']]) {
+      db = jeu({ connecte: { rattrapage: null, cree: '2026-10-20T08:00:00Z' }, maj: d => { d.activites = debut === undefined ? [] : [
         { id: 'e2', utilisateur: U, strava_id: '702', provenance: 'export', seance: null, date: '2026-08-20', debut: debut && '2026-08-20T07:00:00.000Z', pratique: 'course', importe_le: '2026-09-05T10:00:00Z' },
         { id: 'e1', utilisateur: U, strava_id: '701', provenance: 'export', seance: null, date: '2026-09-01', debut, pratique: 'course', importe_le: '2026-09-05T10:00:00Z' }]; } });
       o = await ouvrir(nav, 'profil.html#connexions', 1200, db, CALME, PARIS);
       await synchroniser(o.p);
-      pb.push(egal([attendu, true], [String(db.corpsSynchro[0].apres).slice(0, 10), db.corpsSynchro[0].rattrapage], 'première synchronisation : début de la fenêtre' + (debut ? '' : ', export sans heure de départ')));
+      pb.push(egal([attendu, true], [String(db.corpsSynchro[0].apres).slice(0, 10), db.corpsSynchro[0].rattrapage], 'première synchronisation : début de la fenêtre (' + (debut === undefined ? 'sans export' : debut ? 'export' : 'export sans heure de départ') + ')'));
       await o.ctx.close();
     }
+
+    // Un an de séances (250), puis « Déconnecter » : tout est effacé, 100 identifiants au plus par demande (longueur de l'adresse).
+    db = jeu({ connecte: { derniere_synchro: '2026-10-19T08:00:00Z', rattrapage: '2026-10-19T08:00:00Z' }, maj: d => { for (let i = 0; i < 250; i++) {
+      d.seances.push({ id: 'an' + i, utilisateur: U, date: '2026-02-01', type: 'run', libelle: 'Sortie', faite: true, origine: 'import', realise_provenance: 'connexion', distance_reelle_km: 8 });
+      d.activites.push({ id: 'act' + i, utilisateur: U, strava_id: String(5000 + i), date: '2026-02-01', debut: '2026-02-01T08:00:00Z', pratique: 'course', provenance: 'connexion', seance: 'an' + i }); } } });
+    o = await ouvrir(nav, 'profil.html#connexions', 1200, db, CALME, PARIS);
+    await o.p.waitForSelector('[data-strava-plus]');
+    // Sous « Importer un export » : à quoi il sert, connecté ou non.
+    const usage = p => p.textContent('#st-strava-menu [data-import] small');
+    const u1 = await usage(o.p);
+    await deconnecter(o.p); await o.p.click('.mrt-dialogue [data-r="oui"]');
+    const effaces = await bilan(o.p), lots = db.ecritures.filter(e => e.methode === 'DELETE').map(e => [e.table, (decodeURIComponent(e.filtres).match(/in\.\((.*?)\)/) || ['', ''])[1].split(',').length]);
+    pb.push(egal(['Les données reçues de Strava sont effacées.', 0, 0, [['activites', 100], ['activites', 100], ['activites', 50], ['seances', 100], ['seances', 100], ['seances', 50]]],
+      [effaces, db.activites.length, db.seances.filter(x => x.origine === 'import').length, lots], 'Déconnecter après un an de séances : effacées par lots'));
+    pb.push(egal(['Seulement pour remonter à plus de 12 mois', 'Pour récupérer tes séances sans connecter Strava'], [u1, await usage(o.p)], 'menu Plus : l\'usage de l\'import, connecté puis non connecté'));
+    await o.ctx.close();
 
     // Accès retiré, puis panne.
     db = jeu({ connecte: { derniere_synchro: '2026-10-19T08:00:00Z' }, reponse: 'expire' });
@@ -434,7 +450,7 @@ module.exports = {
         return typeof r === 'number' ? reponse(r, {}) : reponse(200, { best_efforts: Object.entries(r || {}).map(([d, t]) => ({ distance: Number(d), elapsed_time: t })) });
       };
       new Function('createClient', 'Deno', 'fetch', code)(() => ({ auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) }, from: requete }), { env: { get: () => 'x' }, serve: f => { traiter = f; } }, reseau);
-      const appel = async () => { details.length = 0; const r = await traiter(new Request('https://x/', { method: 'POST', body: '{}' })); return [r.status, await r.json()]; };
+      const appel = async (corps = {}) => { details.length = 0; const r = await traiter(new Request('https://x/', { method: 'POST', body: JSON.stringify(corps) })); return [r.status, await r.json()]; };
       return { appel, details, tables };
     };
     const act = (id, n, o) => Object.assign({ id: 'l' + id, utilisateur: 'u1', strava_id: String(id), date: jour(n), pratique: 'course', provenance: 'export', meilleurs: null }, o);
@@ -454,6 +470,14 @@ module.exports = {
     const tours = [];
     for (let i = 0; i < 2; i++) { [st, d] = await l.appel(); tours.push([d.completees, d.reste, l.details.length, d.activites[0].meilleurs]); }
     pb.push(egal([[59, true, 60, { 1000: 300 }], [6, false, 7, { 1000: 300 }]], tours, '60 détails au plus par synchronisation, la nouvelle activité d\'abord'));
+
+    // Première connexion, 70 courses sur un an : le détail des 60 plus récentes ; la fois suivante, rangées par le site, les autres
+    // des 7 derniers mois.
+    const an = Array.from({ length: 70 }, (_, i) => Object.assign({}, course, { id: 1000 + i, start_date: new Date(Date.now() - (350 - i * 5) * 864e5).toISOString() }));
+    l = lancer([], () => ({ 1000: 300 }), an);
+    [st, d] = await l.appel({ apres: new Date(Date.now() - 365 * 864e5).toISOString(), rattrapage: true });
+    pb.push(egal([70, 60, '1069', 10, true, true], [d.activites.length, l.details.length, l.details[0], d.activites.filter(a => !a.meilleurs).length, !d.activites[9].meilleurs, !!d.activites[10].meilleurs],
+      'première connexion : meilleurs temps des plus récentes d\'abord'));
 
     // Quota de Strava atteint en route : la synchronisation réussit, la suite vient à la prochaine.
     let n = 0;

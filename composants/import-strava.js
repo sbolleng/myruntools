@@ -285,7 +285,7 @@
       return true;
     } catch (e) {
       console.warn('Import : enregistrement impossible', e);
-      if (ids.length) try { await sb().from('seances').delete().in('id', ids); } catch (x) { /* panne */ }
+      try { for (let i = 0; i < ids.length; i += 100) await sb().from('seances').delete().in('id', ids.slice(i, i + 100)); } catch (x) { /* panne */ }
       return false;
     }
   }
