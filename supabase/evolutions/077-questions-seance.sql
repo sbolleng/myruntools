@@ -8,4 +8,4 @@
 
 alter table seances
   add column if not exists questions_suggerees text[] check (cardinality(questions_suggerees) <= 3),
-  add column if not exists questions_ia jsonb check (case when jsonb_typeof(questions_ia) = 'array' then jsonb_array_length(questions_ia) <= 3 else false end);
+  add column if not exists questions_ia jsonb check (questions_ia is null or case when jsonb_typeof(questions_ia) = 'array' then jsonb_array_length(questions_ia) <= 3 else false end);
