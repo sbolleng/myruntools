@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.60 · 24 décembre 2026 · [Retour au sommaire](README.md) · Une proposition restée en attente repasse les garde-fous avant d'être écrite ; l'IA ne recopie jamais une course en séance (§ 6).
+Version 3.61 · 24 décembre 2026 · [Retour au sommaire](README.md) · Deux pages qui calculent le plan en même temps n'écrivent plus les séances en double (§ 6) ; banc d'essai « IA fautive » et fil de six semaines (§ 10).
 
 ## 1. Rôle
 
@@ -861,6 +861,8 @@ Trois zones titrées (Ressenti, Réalisé, Commentaire), en cartes, comme la fen
 
   **Proposition en attente** (24 décembre 2026) : une proposition restée « en attente » (page quittée pendant le calcul, quand l'essai 1 refusé attendait sa correction) repasse les garde-fous avant d'être écrite, avec les données du jour ; refusée, elle passe en « échec » avec ses corrections et le bloc est reproposé. La consigne de l'IA le dit aussi : ne jamais recopier une course en séance.
 
+  **Deux pages en même temps** (24 décembre 2026 ; audit du plan, P11) : deux pages ouvertes ensemble (onglets rouverts, téléphone et ordinateur) calculent chacune le plan. Avant d'écrire un bloc, les séances de l'IA à remplacer sont relues dans la base (pas celles connues à l'ouverture de la page) ; après l'écriture, si l'autre page a écrit les mêmes semaines, une seule version reste, la même choisie par les deux pages (celle dont le plus petit identifiant est le plus petit).
+
   Une proposition qui ne passe pas est refaite une fois automatiquement ; si elle échoue encore, le message « Proposition impossible à vérifier, réessaie plus tard. » s'affiche, sans rien décompter.
 - **Écrites d'office** (19 novembre 2026) : une proposition qui passe les garde-fous s'écrit aussitôt (origine IA), sans rien à accepter ; elle remplace les séances de l'IA non faites du bloc (celles des jours passés de la semaine en cours comprises : la semaine reprise les oublie), jamais celles saisies ni les faites ; les séances pas faites des semaines d'avant restent, en historique. L'IA propose : à « Construire mon plan » (tout le plan), à l'arrivée sur Mon plan pour les blocs qu'aucune proposition ne couvre encore (une fois par état de saison et de profil, s'il en reste ce mois-ci et que le profil est complet), et à chaque mise à jour (ci-dessous). Une proposition restée en attente d'avant s'écrit à l'arrivée.
 - **Réajustement** : quand des séances passées n'ont pas été faites, la revue (ci-dessus) refait les 4 prochaines semaines en en tenant compte.
@@ -1040,6 +1042,8 @@ Résultats attendus, vue d'ensemble (§ 5.1, depuis le 19 nov. 2026 ; ils rempla
 - Ni état du profil, ni « En cours »/« Tout », ni plein écran, ni historique, ni courses du plan, ni « Proposer les séances ».
 - Trail des Gorges en 8 semaines : « Plan court : 8 semaines (12 au minimum) ».
 - IA : à l'arrivée sans proposition, 12 séances écrites d'office, propositions acceptées (5 blocs jusqu'à l'Objectif) ; recommandation de trois phrases : deux montrées, sans « Refaire » ; au retour, pas de nouvel appel ; saison changée : le plan est refait d'office (5 appels hors plafond), la séance de l'IA non faite est remplacée, la saisie et la faite restent ; une proposition en attente d'avant s'écrit sans appel ; plafond atteint : rien d'office ; profil incomplet : « Compléter mon profil », aucun appel ; un commentaire : réadaptation écrite d'office, « Commentaire pris en compte : MyRunTools a réadapté tes séances. » dans le Calendrier.
+- IA fautive (audit du plan, lot 6) : une IA simulée bâtit chaque bloc à partir du contexte envoyé ; sage, les 5 blocs s'écrivent du premier coup. Chaque faute de l'essai 1 (course recopiée, jour passé, deux séances le même jour, volume faux au bloc 2) est refusée et l'essai 2 écrit ; l'année fausse (2012) est ramenée dans le bloc et écrite du premier coup ; deux essais fautifs : le bloc reste sans séance, « pas encore à jour », les autres s'écrivent ; réponse coupée : rien d'écrit ; page quittée pendant l'essai 1 fautif : à la visite suivante, refusé (« échec ») et le bloc reproposé. Aucune anomalie du bilan de santé (`supabase/bilan-plan.sql`) dans la base.
+- Fil de six semaines (20 octobre au 1er décembre 2026, 12 visites ; une faute de l'IA un appel sur deux) : séances faites (une sur sept oubliée), une déplacée, profil modifié, saison changée avec deux pages ouvertes en même temps, semaine de course, récupération, revue des 4 semaines : après chaque visite, ni séance un jour de course ou le lendemain, ni deux séances de course le même jour, ni deux séances dures de suite, ni séance écrite un jour passé, ni course recopiée, ni date fausse ; aucune erreur JavaScript.
 
 Résultats attendus, page et profil :
 
