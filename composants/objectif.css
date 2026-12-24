@@ -121,7 +121,14 @@
 /* Même largeur que les autres pages (main) : pas de limite propre. Libellés de cette page en casse normale (pc-lib), pas en capitales. */
 .pc-titre { margin: 0 0 0.35rem; font-size: var(--t-titre); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; color: var(--accent); }
 .pc-date { font-size: var(--t-nom); color: var(--text); }
+.pc-date .mrt-lien { gap: 0.4rem; font-size: inherit; text-align: left; color: inherit; text-decoration-color: var(--border); }
+.pc-date .mrt-lien::after { inset: -0.45rem -0.15rem 0; } /* vers le haut seulement : le lieu est juste dessous */
+.pc-date .mrt-lien svg { flex: none; width: 0.95rem; height: 0.95rem; color: var(--muted); }
 .pc-info { margin-top: 0.1rem; color: var(--muted); }
+@media (pointer: coarse) { /* 44 px chacun, sans se recouvrir : la date vers le haut, le lieu vers le bas */
+  .pc-date .mrt-lien::after { inset: min(0px, 100% - 44px) -0.15rem 0; }
+  .pc-date:has(.mrt-lien) + .pc-info .pc-lieu::after { inset: 0 0 min(0px, 100% - 44px); }
+}
 .pc-groupe { margin-top: 0.6rem; font-size: var(--t-second); color: var(--muted); }
 .pc-direct { margin-top: 0.6rem; }
 /* Compte à rebours (n° 13) : sur une ligne, sans cases ; les chiffres en grand, en Accent, les unités discrètes. */

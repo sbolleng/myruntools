@@ -397,7 +397,7 @@ module.exports = {
     pb.push(egal(0, await p.locator('[data-ob]').count(), 'lecture seule : pas de « + »'));
     await ctx.close();
     ({ p, ctx } = await ouvrir(nav, COURSE(4), 1200, partage, { 'mrt-vue': autre }, PARIS));
-    pb.push(egal([['plus', 'agenda', 'fermer'], 0], [await p.$$eval('[data-ob]', l => l.map(b => b.dataset.ob)), await p.locator('.pc-crayon').count()], 'lecture seule : ni crayon, ni « Tout modifier », ni Retenir ; l\'agenda reste dans le menu'));
+    pb.push(egal([['plus', 'agenda', 'fermer', 'agenda'], 0], [await p.$$eval('[data-ob]', l => l.map(b => b.dataset.ob)), await p.locator('.pc-crayon').count()], 'lecture seule : ni crayon, ni « Tout modifier », ni Retenir ; l\'agenda reste, dans le menu et sur la date'));
     await ctx.close();
     return pb;
   },
