@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex">
 <title>Ma saison · MyRunTools</title>
+<!-- Icône du site : onglet (favicon.ico, 16 à 48 px), écran d'accueil d'Android (192 px) et de l'iPhone (180 px). -->
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="composants/images/icone-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="composants/images/icone-180.png">
+<meta name="apple-mobile-web-app-title" content="MyRunTools">
 <script>
   // Les courses est devenue la vue Toutes de Ma saison (audit, lot 4b) : l'ancienne adresse y renvoie, avec son filtre.
   (function () { var v = new URLSearchParams(location.search).get('vue'); location.replace('objectif.html?vue=' + encodeURIComponent(v || 'toutes') + location.hash); })();

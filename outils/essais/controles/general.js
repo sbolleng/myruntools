@@ -1007,6 +1007,31 @@ module.exports = {
     await ctx.close();
     return pb;
   },
+  // Logo (design, § 5) : à la place du nom sur les trois pages publiques, sans déborder ni chasser « Se connecter » du premier écran ; icône du site sur chaque page.
+  async logo(nav, db0) {
+    const pb = [], SITE = path.resolve(DOSSIER, '../..'), lire = f => fs.readFileSync(path.join(SITE, f));
+    for (const [largeur, hauteur, attendu] of [[320, 568, 176], [390, 664, 176], [1200, 800, 208]]) {
+      await Promise.all(['connexion.html', 'creer-compte.html', 'nouveau-mot-de-passe.html'].map(async page => {
+        const ctx = await nav.newContext({ viewport: { width: largeur, height: hauteur } }), d = JSON.parse(JSON.stringify(db0)); d.ecritures = []; d.auth = { mdp: {}, appels: [], maintenant: null };
+        await ctx.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ body: LIB, contentType: 'application/javascript' }));
+        await simulerBase(ctx, d);
+        const p = await ctx.newPage(); await p.goto(RACINE + page); await p.waitForFunction(() => document.querySelector('h1 img').complete);
+        pb.push(egal({ nom: 'MyRunTools', charge: true, largeur: attendu, deforme: false, centre: true, deborde: false }, await p.evaluate(() => { const i = document.querySelector('h1 img'), r = i.getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect();
+          return { nom: i.alt, charge: i.naturalWidth > 0, largeur: Math.round(r.width), deforme: Math.abs(r.width / r.height - i.naturalWidth / i.naturalHeight) > 0.02, centre: Math.abs((r.left + r.right) - (m.left + m.right)) < 2,
+            deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth }; }), page + ' (' + largeur + ' px) : le logo'));
+        // Le contrôle anti-robot (65 px, absent du banc) : sa place est simulée.
+        if (page === 'connexion.html' && largeur === 390) pb.push(egal(true, await p.evaluate(() => { document.getElementById('captcha').style.height = '65px'; return document.querySelector('button[type="submit"]').getBoundingClientRect().bottom <= innerHeight; }), 'connexion (390 × 664 px) : « Se connecter » visible sans défiler, anti-robot compris'));
+        await ctx.close();
+      }));
+    }
+    pb.push(egal(true, lire('composants/images/logo-myruntools.webp').length < 80 * 1024, 'logo : moins de 80 Ko'));
+    const LIENS = ['<link rel="icon" href="favicon.ico" sizes="48x48">', '<link rel="icon" href="composants/images/icone-192.png" type="image/png" sizes="192x192">', '<link rel="apple-touch-icon" href="composants/images/icone-180.png">', '<meta name="apple-mobile-web-app-title" content="MyRunTools">'];
+    pb.push(egal([], fs.readdirSync(SITE).filter(f => f.endsWith('.html') && !LIENS.every(l => lire(f).includes(l))), 'chaque page porte les icônes du site'));
+    pb.push(egal([192, 192, 180, 180], ['icone-192.png', 'icone-180.png'].flatMap(f => { const b = lire('composants/images/' + f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; }), 'icônes : tailles annoncées'));
+    const ico = lire('favicon.ico');
+    pb.push(egal([1, [16, 32, 48]], [ico.readUInt16LE(2), Array.from({ length: ico.readUInt16LE(4) }, (_, n) => ico[6 + 16 * n]).sort((x, y) => x - y)], 'favicon.ico : 16, 32 et 48 px'));
+    return pb;
+  },
 
   async themes(nav, db0) {
     const pb = [];

@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.80 · 24 décembre 2026 · [Retour au sommaire](README.md) · Le jour J, la page de la course s'ouvre sur son onglet Course (§ 5 ter).
+Version 0.81 · 24 décembre 2026 · [Retour au sommaire](README.md) · Le logo sur la connexion (L9, § 3) et l'icône du site (§ 3).
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -35,7 +35,7 @@ L'en-tête et le menu forment un bloc commun, écrit une seule fois et repris pa
 
 ```
 ┌────────────────────────────┐
-│ MyRunTools                 │
+│ (L9) logo MyRunTools       │
 │ (L8) Ajoute ta course :    │
 │ MyRunTools construit ton…  │
 │ (L1) Adresse e-mail        │
@@ -56,6 +56,9 @@ L'en-tête et le menu forment un bloc commun, écrit une seule fois et repris pa
 | L6 | Message | Une seule erreur pour tout échec : « Adresse ou mot de passe incorrect. » (on ne dit jamais lequel) ; « Trop de tentatives, réessaie dans quelques minutes. » en cas de limitation ; « Contrôle anti-robot non validé : réessaie. » quand le contrôle est refusé (connexion comme « Mot de passe oublié ? ») |
 | L7 | « Créer un compte » | Bouton secondaire, sous « Se connecter », vers la page de création d'un compte ; absent tant que l'inscription n'est pas ouverte |
 | L8 | Accroche | « Ajoute ta course : MyRunTools construit ton plan semaine par semaine et calcule tes besoins en nutrition. » La même sur « Créer un compte » (C2) |
+| L9 | Logo | Le logo complet (coureur, nom, « Running & Training Tools »), à la place du nom écrit ; le même sur « Créer un compte » (C1) et « Nouveau mot de passe ». Un lecteur d'écran, ou une image qui ne se charge pas, donne « MyRunTools ». Sur téléphone, « Se connecter » reste visible sans défiler, contrôle anti-robot compris |
+
+**Icône du site** : la silhouette seule, blanche sur fond bleu nuit, sur toutes les pages : onglet du navigateur et écran d'accueil du téléphone, où le nom proposé est « MyRunTools » (sur iPhone).
 
 **Règles du mot de passe** : 14 caractères au moins, aucune règle de composition (une phrase de passe longue protège mieux) ; refusé s'il est identique à l'adresse e-mail. Il est haché par Supabase ; il ne figure jamais dans le dépôt et n'est jamais affiché en dehors de l'œil (L3).
 
@@ -67,7 +70,7 @@ L'en-tête et le menu forment un bloc commun, écrit une seule fois et repris pa
 
 ```
 ┌──────────────────────────────────────┐
-│            MyRunTools (C1)           │
+│         logo, comme L9 (C1)          │
 │     Accroche, comme L8 (C2)          │
 │        Créer un compte (C3)          │
 │  Prénom * (C4)       Nom * (C5)      │
@@ -572,6 +575,7 @@ Résultats attendus :
 - Passage de l'en-tête (390 et 1200 px) : la barre, le menu et le contenu partent de la place du menu de la page quittée et se posent en 0,4 s ; au retour, l'inverse ; rien ne glisse entre deux pages à barre fine, ni si la page est quittée plus bas, ni avec « moins d'animations ».
 - Mentions légales : la page s'ouvre sans être connecté ; aucun nom de personne ; contact, hébergeurs, crédits ; « Retour » mène à la connexion sans session, à l'accueil avec.
 - Languette BÊTA (390 et 1200 px) : collée au bord droit, sans défilement en largeur ; menu de trois lignes, fermé par Échap ou un toucher ailleurs ; e-mail de bug avec la page, la version, l'écran et le navigateur ; cachée sous une fiche ; un seul fondu par visite.
+- Logo : présent, centré, sans déborder, sur les trois pages publiques (320, 390 et 1200 px) ; « Se connecter » visible sans défiler sur un téléphone de 390 × 664 px, anti-robot compris ; icône du site déclarée sur chaque page.
 - Connexion et « Créer un compte » : l'accroche, « Créer un compte » en bouton secondaire sur la connexion.
 - Version bêta : une seule mention sur ces deux pages, dans le pied, qui mène à la rubrique ; « Donner mon avis » prépare un e-mail avec la page et la version ; pied sur deux lignes sur téléphone.
 - Pied de page « Mentions légales » en bas de chaque page, connexion comprise ; il ouvre la page des mentions.
