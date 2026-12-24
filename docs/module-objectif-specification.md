@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.34 · 24 décembre 2026 · [Retour au sommaire](README.md) · « Écrire moi-même » en bouton secondaire, comme « Proposer une stratégie » (§ 3.4, n° 92).
+Version 1.35 · 24 décembre 2026 · [Retour au sommaire](README.md) · « Importer un tracé » en bouton secondaire dans « Proposer un objectif » (§ 3.12, F64).
 
 ## 1. Rôle
 
@@ -703,7 +703,7 @@ OBJECTIF
 │ (64) Sans tracé, ce temps s'appuie sur la  │
 │      distance et le D+ saisis : un tracé   │
 │      donnerait ceux du parcours.           │
-│      Importer un tracé                     │
+│      [ Importer un tracé ]                 │
 ├────────────────────────────────────────────┤
 │ (65) [ Ajouter à l'objectif ]              │
 └────────────────────────────────────────────┘
@@ -718,7 +718,7 @@ Téléphone : la liste, la durée, puis (59) l'un sous l'autre ; la fenêtre gli
 | F61 | Niveau | Assuré, **Réaliste** (choisi d'office), Ambitieux ; le temps change aussitôt | Pastille |
 | F62 | Temps | `hh:mm:ss`, arrondi à la minute sur route, à 5 min en trail ; dessous l'allure au km et, en trail avec D+, au km-effort | Space Mono gras, Titre, Accent ; allures en Petit, Texte discret |
 | F63 | Explication | Deux phrases : d'où vient le temps, ce que fait le niveau | Texte |
-| F64 | Tracé manquant | Trail sans tracé seulement (sur route, le D+ n'entre pas dans le calcul) | Second, Texte discret ; lien |
+| F64 | Tracé manquant | Trail sans tracé seulement (sur route, le D+ n'entre pas dans le calcul) | Second, Texte discret ; bouton Secondaire |
 | F65 | Ajouter à l'objectif | Met « Moins de… (Sub) » et le temps dans la fiche, sans toucher aux précisions ; « Enregistrer » de la fiche range la course | Bouton Principal |
 
 **Calcul**
@@ -736,7 +736,7 @@ Téléphone : la liste, la durée, puis (59) l'un sous l'autre ; la fenêtre gli
 
 Ces écarts sont un choix du projet, à ajuster à l'usage. Le temps vaut pour la forme d'aujourd'hui : aucun progrès n'est supposé d'ici la course. Il est moins sûr quand la course est bien plus longue que l'effort de référence.
 
-**Importer un tracé** (F64) : choisir un fichier remplit distance, D+ et D− dans la fiche, comme dans Parcours ; le calcul se refait dans la fenêtre et la mention disparaît. Fichier refusé : la raison s'affiche sous le lien. Plusieurs tracés dans le fichier : la fenêtre laisse choisir dans Parcours, puis revient.
+**Importer un tracé** (F64) : choisir un fichier remplit distance, D+ et D− dans la fiche, comme dans Parcours ; le calcul se refait dans la fenêtre et la mention disparaît. Fichier refusé : la raison s'affiche sous le bouton. Plusieurs tracés dans le fichier : la fenêtre laisse choisir dans Parcours, puis revient.
 
 **Explication (F63)**
 
@@ -1121,7 +1121,7 @@ Résultats attendus, remplir depuis la page de la course (§ 3.9) ; réponse de 
 - Trail des Gorges (45 km, 2 100 m, sans tracé) : Réaliste choisi d'office, 06:10:00, « 8:13 /km · 5:36 /km-effort », « D'après ton 10 km du 15 oct. 2026 (00:50:00), prolongé sur 45 km et 2 100 m D+, soit 66 km-effort. Réaliste reprend ce temps tel quel. » ; Assuré 06:45:00 (9:00, 6:08) ; Ambitieux 05:50:00 (7:47, 5:18).
 - Croix, Échap et retour : la fenêtre seule se ferme, la fiche et son objectif (06:30:00) restent.
 - Assuré puis « Ajouter à l'objectif » : « Moins de… (Sub) » et 06:45:00 dans la fiche, précisions gardées, rien d'écrit en base ; « Enregistrer » range « Sub 06:45:00 ».
-- « Importer un tracé » : un fichier texte est refusé dans la fenêtre ; un tracé de 5,4 km et 120 m remplit la fiche, le calcul se refait, la mention disparaît ; un fichier à deux tracés : choix dans Parcours, puis la fenêtre revient.
+- « Importer un tracé », bouton secondaire : un fichier texte est refusé dans la fenêtre ; un tracé de 5,4 km et 120 m remplit la fiche, le calcul se refait, la mention disparaît ; un fichier à deux tracés : choix dans Parcours, puis la fenêtre revient.
 - Semi de 21,1 km sur route : 01:56:00 (5:30), 01:50:00 (5:13), 01:47:00 (5:04), rien sur le tracé ; 10 km : « prolongé » absent.
 - Un trail comparable (40 km, 2 000 m, 14 juin 2026) couru 10 % plus lentement que le calcul : 07:25:00, 06:45:00, 06:25:00, « et corrigé d'après ton trail comparable » ; trois fois plus lentement : correction bornée à 1,5 ; deux fois plus vite : 0,9 ; sans D+, abandonné ou sans effort avant lui : ignoré.
 - D+ vide : 04:30:00, 04:05:00, 03:55:00, « (D+ non renseigné) ». VMA 15,0 km/h seule, semi : 01:44:00, 01:39:00, 01:36:00.
