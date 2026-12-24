@@ -21,6 +21,24 @@ const SPORTS = [
   { strava_id: '914', debut: '2026-10-19T17:00:00Z', date: '2026-10-19', nom: 'Entraînement du soir 🏋️', sport: 'WeightTraining', pratique: 'autre', duree_s: 1800, distance_m: 0, denivele_m: 0, fc_moyenne: null, fc_max: null, cadence: null, meilleurs: null }
 ];
 
+// Une fonction Supabase rejouée dans Node : son code, avec une base (tables : listes de lignes) et un réseau (fetch) simulés.
+// Rend appel(corps) → [statut, réponse], pour l'utilisateur « u1 ».
+function rejouer(nom, tables, reseau) {
+  const code = fs.readFileSync(path.resolve(DOSSIER, '../../supabase/functions/' + nom + '/index.ts'), 'utf8').replace(/^import .*$/m, '');
+  const requete = table => {
+    const f = []; let maj = null, efface = false, tri = null, max = Infinity, une = false;
+    const q = { select: () => q, update: v => { maj = v; return q; }, delete: () => { efface = true; return q; }, eq: (k, v) => { f.push(x => x[k] === v); return q; }, in: (k, l) => { f.push(x => l.includes(x[k])); return q; },
+      is: (k, v) => { f.push(x => (x[k] == null ? null : x[k]) === v); return q; }, gte: (k, v) => { f.push(x => x[k] >= v); return q; }, order: (k, o) => { tri = [k, o && o.ascending === false ? -1 : 1]; return q; },
+      limit: n => { max = n; return q; }, maybeSingle: () => { une = true; return q; },
+      then: (ok, ko) => { let l = tables[table].filter(x => f.every(g => g(x))); if (maj) l.forEach(x => Object.assign(x, maj)); if (efface) tables[table] = tables[table].filter(x => !l.includes(x)); if (tri) l = l.slice().sort((a, b) => (a[tri[0]] < b[tri[0]] ? -1 : a[tri[0]] > b[tri[0]] ? 1 : 0) * tri[1]);
+        l = l.slice(0, max); return Promise.resolve({ data: une ? l[0] || null : l, error: null }).then(ok, ko); } };
+    return q;
+  };
+  let traiter = null;
+  new Function('createClient', 'Deno', 'fetch', code)(() => ({ auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) }, from: requete }), { env: { get: () => 'x' }, serve: f => { traiter = f; } }, reseau);
+  return async (corps = {}) => { const r = await traiter(new Request('https://x/', { method: 'POST', body: JSON.stringify(corps) })); return [r.status, await r.json()]; };
+}
+
 module.exports = {
   async strava(nav, db0) {
     const pb = [];
@@ -427,21 +445,11 @@ module.exports = {
   // La fonction « strava-synchro » elle-même (§ 4, meilleurs temps manquants) : son code rejoué ici, Supabase et Strava simulés.
   async stravaMeilleurs() {
     const pb = [];
-    const code = fs.readFileSync(path.resolve(DOSSIER, '../../supabase/functions/strava-synchro/index.ts'), 'utf8').replace(/^import .*$/m, '');
     const jour = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
     // tables : les lignes ; strava(id) : meilleurs temps du détail ({ 1000: 300 }), ou un statut d'erreur (429, 404…).
     const lancer = (activites, strava, recentes = []) => {
       const tables = { activites, connexions_strava: [{ utilisateur: 'u1', etat: 'connecte', access_token: 'a', refresh_token: 'r', expire_le: new Date(Date.now() + 36e5).toISOString() }] };
-      const requete = table => {
-        const f = []; let maj = null, tri = null, max = Infinity, une = false;
-        const q = { select: () => q, update: v => { maj = v; return q; }, eq: (k, v) => { f.push(x => x[k] === v); return q; }, in: (k, l) => { f.push(x => l.includes(x[k])); return q; },
-          is: (k, v) => { f.push(x => (x[k] == null ? null : x[k]) === v); return q; }, gte: (k, v) => { f.push(x => x[k] >= v); return q; }, order: (k, o) => { tri = [k, o && o.ascending === false ? -1 : 1]; return q; },
-          limit: n => { max = n; return q; }, maybeSingle: () => { une = true; return q; },
-          then: (ok, ko) => { let l = tables[table].filter(x => f.every(g => g(x))); if (maj) l.forEach(x => Object.assign(x, maj)); if (tri) l = l.slice().sort((a, b) => (a[tri[0]] < b[tri[0]] ? -1 : a[tri[0]] > b[tri[0]] ? 1 : 0) * tri[1]);
-            l = l.slice(0, max); return Promise.resolve({ data: une ? l[0] || null : l, error: null }).then(ok, ko); } };
-        return q;
-      };
-      const details = []; let traiter = null;
+      const details = [];
       const reponse = (statut, corps) => new Response(JSON.stringify(corps), { status: statut });
       const reseau = async url => {
         const u = new URL(url);
@@ -449,8 +457,8 @@ module.exports = {
         const id = u.pathname.split('/').pop(), r = strava(id); details.push(id);
         return typeof r === 'number' ? reponse(r, {}) : reponse(200, { best_efforts: Object.entries(r || {}).map(([d, t]) => ({ distance: Number(d), elapsed_time: t })) });
       };
-      new Function('createClient', 'Deno', 'fetch', code)(() => ({ auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) }, from: requete }), { env: { get: () => 'x' }, serve: f => { traiter = f; } }, reseau);
-      const appel = async (corps = {}) => { details.length = 0; const r = await traiter(new Request('https://x/', { method: 'POST', body: JSON.stringify(corps) })); return [r.status, await r.json()]; };
+      const demander = rejouer('strava-synchro', tables, reseau);
+      const appel = corps => { details.length = 0; return demander(corps); };
       return { appel, details, tables };
     };
     const act = (id, n, o) => Object.assign({ id: 'l' + id, utilisateur: 'u1', strava_id: String(id), date: jour(n), pratique: 'course', provenance: 'export', meilleurs: null }, o);
@@ -484,6 +492,37 @@ module.exports = {
     l = lancer(Array.from({ length: 20 }, (_, i) => act(200 + i, 10 + i)), () => (++n > 8 ? 429 : { 1000: 300 }));
     [st, d] = await l.appel();
     pb.push(egal([200, 'connecte', 8, true, 12, 12], [st, d.etat, d.completees, d.reste, l.details.length, l.tables.activites.filter(x => !x.meilleurs).length], 'quota atteint : ce qui est lu est gardé, le reste attend'));
+    return pb;
+  },
+
+  // La fonction « strava-connexion », déconnexion (§ 5) : l'accès est retiré chez Strava et la ligne des jetons effacée, celle du seul
+  // coureur ; Strava en panne ou injoignable n'empêche jamais de se déconnecter.
+  async stravaDeconnexion() {
+    const pb = [];
+    const dans = h => new Date(Date.now() + h * 36e5).toISOString();
+    // strava(chemin) : [statut, corps], ou null pour un réseau coupé.
+    const essai = async (expire_le, strava) => {
+      const tables = { connexions_strava: [{ utilisateur: 'u1', access_token: 'ancien', refresh_token: 'r1', expire_le }, { utilisateur: 'u2', access_token: 'autre', refresh_token: 'r2', expire_le }] }, appels = [];
+      const demander = rejouer('strava-connexion', tables, async (url, o) => {
+        const chemin = new URL(url).pathname, rep = strava(chemin);
+        appels.push([chemin, (o.headers || {}).Authorization || null]);
+        if (!rep) throw new TypeError('réseau coupé');
+        return new Response(JSON.stringify(rep[1]), { status: rep[0] });
+      });
+      const [statut, corps] = await demander({ action: 'deconnecter' }).catch(e => ['erreur', { etat: e.message }]);
+      return [statut, corps.etat, tables.connexions_strava.map(x => x.utilisateur), appels];
+    };
+    const RENOUVELER = '/oauth/token', RETIRER = '/oauth/deauthorize';
+    const erreurs = console.error; console.error = () => {}; // refus de Strava écrits dans les Logs : attendus ici
+    try {
+      const marche = c => (c === RENOUVELER ? [200, { access_token: 'neuf' }] : [200, {}]);
+      pb.push(egal([200, 'non_connecte', ['u2'], [[RETIRER, 'Bearer ancien']]], await essai(dans(3), marche), 'déconnexion : accès retiré chez Strava, jetons effacés'));
+      pb.push(egal([200, 'non_connecte', ['u2'], [[RENOUVELER, null], [RETIRER, 'Bearer neuf']]], await essai(dans(-3), marche), 'déconnexion, jeton expiré : renouvelé, puis accès retiré'));
+      pb.push(egal([200, 'non_connecte', ['u2'], [[RETIRER, 'Bearer ancien']]], await essai(dans(3), () => [503, {}]), 'déconnexion, Strava en panne : jetons effacés'));
+      pb.push(egal([200, 'non_connecte', ['u2'], [[RENOUVELER, null]]], await essai(dans(-3), () => [503, {}]), 'déconnexion, jeton expiré et Strava en panne : jetons effacés'));
+      pb.push(egal([200, 'non_connecte', ['u2'], [[RETIRER, 'Bearer ancien']]], await essai(dans(3), () => null), 'déconnexion, Strava injoignable : jetons effacés'));
+      pb.push(egal([200, 'non_connecte', ['u2'], [[RENOUVELER, null]]], await essai(dans(-3), () => null), 'déconnexion, jeton expiré et Strava injoignable : jetons effacés'));
+    } finally { console.error = erreurs; }
     return pb;
   }
 };
