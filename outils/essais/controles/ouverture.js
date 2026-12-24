@@ -59,7 +59,7 @@ module.exports = {
     pb.push(egal([true, true], ['grotesk', 'mono'].map(n => /SIL OPEN FONT LICENSE/i.test(lire(P + 'LICENCE-space-' + n + '.txt'))), 'les deux licences sont jointes'));
     // À l'ouverture : chaque fichier courant demandé une seule fois (préchargé et déclaré à la même adresse), les fichiers étendus jamais, puis au besoin.
     const db = jeuObjectif(db0).db, v = await visiter(nav, db, 390);
-    await v.p.goto(SITE + 'index.html'); await v.affichee();
+    await v.p.goto(SITE + 'objectif.html'); await v.affichee(); // Ma saison : les trois servent (textes, compteurs, compte à rebours de l'en-tête)
     const lues = () => v.fichiers.filter(f => f.endsWith('.woff2')).map(f => path.basename(f, '.woff2')).sort();
     const chargees = () => v.p.evaluate(() => document.fonts.ready.then(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/"/g, '') + ' ' + f.weight).sort()));
     pb.push(egal([COURANTS, ['Space Grotesk 300 700', 'Space Mono 400', 'Space Mono 700']], [lues(), await chargees()], 'à l\'ouverture : les trois polices, une demande chacune, au site'));

@@ -8,7 +8,7 @@
 .sp-ligne + .sp-ligne { border-top: 1px solid var(--border); }
 .sp-tete { padding: 0.2rem 0; border-bottom: 1px solid var(--border); }
 .sp-tete:has(+ .sp-lignes:empty) { display: none; }
-.sp-lib, .sp-tete { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: var(--muted); }
+.sp-lib, .sp-tete { font-size: var(--t-petit); white-space: nowrap; color: var(--muted); }
 .sp-lignes.is-km .sp-ligne { grid-template-columns: 7.2rem auto; justify-content: start; }
 .sp-km { display: flex; align-items: center; gap: 0.4rem; font-family: 'Space Mono', monospace; font-size: var(--t-second); color: var(--muted); }
 .sp-km .mrt-champ { width: 5.4rem; min-width: 0; font-variant-numeric: tabular-nums; }

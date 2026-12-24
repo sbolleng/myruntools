@@ -51,9 +51,9 @@ module.exports = {
       'https://www.meteoblue.com/fr/meteo/semaine/45.000N6.000E'], [await texte(p), d.meteo.appels.filter(u => /archive/.test(u)).length, await p.getAttribute('.mt-meteo .mt-tuile', 'href')],
       '15 jours avant : la prévision remplace « D\'habitude » (aucune archive lue), sans le mot « Prévue » sur la carte, icônes à la place des mots, pluie la plus forte sur la durée prévue, tendance ; toute la tuile mène aux prévisions détaillées'));
     pb.push(egal([0, 1], [await p.locator('.ac-course .mt-rond').count(), await p.locator('.ac-course .mt-grand .mt-ciel').count()], 'carte : plus de rond ; le ciel et la température en grand'));
-    // Tuile (design, § 9) : sous les chiffres de la carte ; libellés dans une colonne commune, en Space Mono ; valeurs alignées sur un même bord ;
+    // Tuile (design, § 9) : sous les chiffres de la carte ; libellés dans une colonne commune ; valeurs alignées sur un même bord ;
     // un seul écart de 0,3 rem entre deux lignes.
-    pb.push(egal({ sousChiffres: true, police: 'Space Mono', aligne: true, ecarts: [5, 5] }, await p.evaluate(() => {
+    pb.push(egal({ sousChiffres: true, police: 'Space Grotesk', aligne: true, ecarts: [5, 5] }, await p.evaluate(() => {
       const m = document.querySelector('.ac-course .mt-meteo'), v = [...m.querySelectorAll('.mt-vals')].map(e => Math.round(e.getBoundingClientRect().left));
       const l = [...m.querySelectorAll('.mt-cols > *')].map(e => e.getBoundingClientRect());
       return { sousChiffres: m.previousElementSibling.classList.contains('ac-course-lignes'), police: getComputedStyle(m.querySelector('.mt-lib')).fontFamily.split(',')[0].replace(/"/g, ''),

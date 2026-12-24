@@ -4,7 +4,7 @@
 
 .cal-cadre { --ligne: 1.5rem; /* --case : fond des jours, commun (en-tete.css) */
   padding: var(--pad-cadre); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
-.cal-libelle { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cal-libelle { font-size: var(--t-petit); font-weight: 400; color: var(--muted); }
 
 /* ----- Barre du haut : le menu « Périodicité » à gauche ; le bouton « Plan » et « Aujourd'hui » à droite ----- */
 .cal-haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.7rem 1.2rem; }
@@ -61,7 +61,7 @@
 .cal-v-se { display: flex; align-items: center; gap: 0.3rem; min-width: 0; font-size: var(--t-libelle); line-height: 1.35; color: var(--text); }
 .cal-v-se input { flex: none; width: 0.8rem; height: 0.8rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .cal-v-se-txt { min-width: 0; padding: 0; font: inherit; text-align: left; color: var(--text); background: none; border: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-.cal-v-se-txt b { font-family: 'Space Mono', monospace; font-size: var(--t-micro); font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.cal-v-se-txt b { font-size: var(--t-micro); font-weight: 400; color: var(--muted); }
 .cal-v-se.faite .cal-v-se-txt span { color: var(--muted); } /* faite : la case cochée le dit (plus de texte barré) */
 /* Durée et distance sous le libellé ; point de l'intensité devant le type ; picto du commentaire ; case visée pendant un glisser. */
 .cal-v-det { margin-left: 0.3rem; font-size: var(--t-micro); color: var(--muted); }
@@ -76,7 +76,7 @@
 .cal-a-blocs { display: flex; flex-direction: column; gap: 1.6rem; }
 .cal-a-bloc { display: grid; grid-template-columns: 2rem repeat(var(--n), minmax(0, 1fr)); column-gap: 0.4rem; row-gap: 1px; grid-template-rows: auto; grid-auto-rows: var(--ligne); } /* 1 px entre deux jours : le fond du cadre fait un fin liseré, comme dans le Mois */
 /* Onglet du mois, au-dessus de ses cases : Bordure, le mois en cours en Accent. */
-.cal-a-mois { padding: 0.3rem 0.4rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; text-align: center;
+.cal-a-mois { padding: 0.3rem 0.4rem; font-size: var(--t-petit); font-weight: 400; text-align: center;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); background: var(--border); border-radius: 4px 4px 0 0; }
 /* 3 et 6 mois, Année : le nom des mois reste collé sous la barre du haut (--cal-haut-h, sa hauteur : calendrier.js) ; 1 px dessous, sans jour entre les deux. */
 .cal-a-mois, .cal-a-bloc > span:first-child { position: sticky; top: calc(var(--mrt-nav-h, 3rem) + var(--cal-haut-h, 3.4rem) - 1px); z-index: 3; }
@@ -138,17 +138,17 @@
 .cal-s-jours { display: flex; flex-direction: column; gap: 3px; }
 .cal-s-ligne { position: relative; display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); align-items: center; gap: 0.8rem; min-height: 3.2rem; padding: 0.4rem 2.6rem 0.4rem 0.6rem; background: var(--case); border-radius: 4px; }
 .cal-s-ligne.auj { outline: 2px solid var(--text); outline-offset: -2px; }
-/* Numéro et nom du jour, centrés l'un sur l'autre (l'espacement des capitales est compensé). */
+/* Numéro et nom du jour, centrés l'un sur l'autre. */
 .cal-s-date { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; text-align: center; }
 .cal-s-date b { min-width: 1.8rem; padding: 0 0.3rem; font-size: var(--t-nom); font-weight: 600; line-height: 1.8rem; text-align: center; border-radius: 999px; }
 .cal-s-ligne.passe .cal-s-date b { color: var(--muted); }
 .cal-s-ligne.auj .cal-s-date b { color: var(--bg); background: var(--accent); }
-.cal-s-date small { margin-right: -0.1em; font-family: 'Space Mono', monospace; font-size: var(--t-micro); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cal-s-date small { font-size: var(--t-micro); color: var(--muted); }
 .cal-s-contenu { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1rem; min-width: 0; }
 .cal-s-contenu .cal-v-course, .cal-s-contenu .cal-v-rdv { font-size: var(--t-second); }
 .cal-s-contenu .cal-v-se { gap: 0.4rem; font-size: var(--t-texte); }
 .cal-s-contenu .cal-v-se input { width: 1rem; height: 1rem; }
-.cal-s-contenu .cal-v-se-txt b { font-size: var(--t-libelle); letter-spacing: 0.1em; }
+.cal-s-contenu .cal-v-se-txt b { font-size: var(--t-petit); }
 .cal-s-ligne .cal-v-plus { top: 50%; right: 0.5rem; margin-top: -0.75rem; } /* « + » : une seule taille partout (mrt-rond is-petit, 1,5 rem) */
 .cal-fin { height: 1px; }
 
@@ -184,7 +184,7 @@
   .cal-titre { font-size: var(--t-nom); }
   /* Année : trois mois par bloc ; le numéro seul (le fond de samedi et dimanche suffit à repérer la semaine). */
   .cal-a-bloc { grid-template-columns: 1.3rem repeat(var(--n), minmax(0, 1fr)); column-gap: 0.25rem; }
-  .cal-a-mois { padding: 0.25rem 0.2rem; font-size: var(--t-micro); letter-spacing: 0.05em; }
+  .cal-a-mois { padding: 0.25rem 0.2rem; font-size: var(--t-micro); }
   .cal-a-n { padding-right: 0.2rem; }
   .cal-a-n b { min-width: 1.1rem; line-height: 1.05rem; }
   .cal-a-nom { right: 0.85rem; font-size: var(--t-micro); }
@@ -204,7 +204,7 @@
 
 /* ----- Refonte (Préparation 1.6) : titre de semaine avec sa place dans le plan, total de la semaine, cartes de séance ----- */
 .cal-s-tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 1rem; }
-.cal-s-dates { display: block; margin-top: 0.15rem; font-family: 'Space Grotesk', sans-serif; font-size: var(--t-petit); letter-spacing: 0; text-transform: none; color: var(--muted); }
+.cal-s-dates { display: block; margin-top: 0.15rem; font-size: var(--t-petit); color: var(--muted); }
 .cal-ph-nom.ph-base { color: var(--ph-base); } .cal-ph-nom.ph-developpement { color: var(--ph-developpement); } .cal-ph-nom.ph-affutage { color: var(--ph-affutage); }
 .cal-ph-nom.ph-deload { color: var(--ph-deload); } .cal-ph-nom.ph-recuperation { color: var(--ph-recuperation); } .cal-ph-nom.ph-entretien { color: var(--muted); }
 .cal-total { font-size: var(--t-second); color: var(--muted); white-space: nowrap; }

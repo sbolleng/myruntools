@@ -5,9 +5,10 @@
    Trois styles de texte, un seul interligne (1,5) :
    Nom      Space Grotesk 1 rem, 600, Texte (Accent pour le titre de la page d'une course)
    Texte    Space Grotesk 0,8 rem, Texte discret ; valeurs en Texte
-   Libellé  Space Mono 0,7 rem, capitales (rôle, date, compteur, libellés) */
+   Libellé  Space Grotesk 0,75 rem, casse normale (rôle, date, libellés) ; le compteur reste en Space Mono 0,7 rem */
 .ob-vide { color: var(--muted); }
-.ob-lib, .ob-date, .ob-role, .ob-cpt { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+.ob-lib, .ob-date, .ob-role { font-size: var(--t-petit); white-space: nowrap; }
+.ob-cpt { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; white-space: nowrap; }
 .ob-lib { color: var(--muted); }
 .ob-date { color: var(--muted); }
 .ob-role { color: var(--muted); }
@@ -21,7 +22,7 @@
 
 /* Compteur : quatre cases fines ; chiffres en Accent, unités en Texte discret. */
 .ob-cpt { display: flex; gap: 0.25rem; }
-.ob-cpt-case { display: inline-flex; align-items: baseline; gap: 0.15rem; padding: 0 0.4rem; line-height: 1.5; text-transform: none; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; }
+.ob-cpt-case { display: inline-flex; align-items: baseline; gap: 0.15rem; padding: 0 0.4rem; line-height: 1.5; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; }
 .ob-cpt-case b { font-weight: 400; color: var(--accent); font-variant-numeric: tabular-nums; }
 .ob-cpt.is-fini { color: var(--muted); }
 
@@ -118,7 +119,7 @@
 .ob-cand .ob-nom a::after { border-radius: 0; }
 
 /* ----- Page d'une course (§ 3.4) : la tête, trois onglets, une grille de cases ; aucun cadre, un seul filet, celui des onglets ----- */
-/* Même largeur que les autres pages (main) : pas de limite propre. Libellés de cette page en casse normale (pc-lib), pas en capitales. */
+/* Même largeur que les autres pages (main) : pas de limite propre. */
 .pc-titre { margin: 0 0 0.35rem; font-size: var(--t-titre); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; color: var(--accent); }
 .pc-date { font-size: var(--t-nom); color: var(--text); }
 .pc-date .mrt-lien { gap: 0.4rem; font-size: inherit; text-align: left; color: inherit; text-decoration-color: var(--border); }
@@ -133,7 +134,7 @@
 .pc-direct { margin-top: 0.6rem; }
 /* Compte à rebours (n° 13) : sur une ligne, sans cases ; les chiffres en grand, en Accent, les unités discrètes. */
 .pc-cpt { margin-top: 0.6rem; }
-.pc-cpt .ob-cpt { gap: 0.7rem; font-family: inherit; font-size: var(--t-second); letter-spacing: normal; text-transform: none; }
+.pc-cpt .ob-cpt { gap: 0.7rem; font-family: inherit; font-size: var(--t-second); letter-spacing: normal; }
 .pc-cpt .ob-cpt-case { gap: 0.2rem; padding: 0; line-height: 1.2; border: 0; }
 .pc-cpt .ob-cpt-case b { font-family: 'Space Mono', monospace; font-size: var(--t-titre); font-weight: 700; letter-spacing: -0.03em; }
 .pc-cpt .ob-cpt.is-fini { font-size: var(--t-nom); color: var(--accent); }
@@ -183,7 +184,7 @@
 .pc-ext { display: inline-flex; align-items: center; gap: 0.25rem; } /* lien d'action commun (mrt-lien), flèche à droite */
 .pc-ext.is-ouvert { color: var(--red); } /* inscription ouverte : en Alerte, comme sur la carte */
 /* Sous-titres dans une rubrique (Boire et manger, En course) : en libellé, comme DOSSARD ou OBJECTIF ; la rubrique elle-même : mrt-rub-titre. */
-.pc-sous-titre { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.pc-sous-titre { font-size: var(--t-petit); font-weight: 400; color: var(--muted); }
 .pc-sous-titre { margin-bottom: 0.3rem; }
 /* Stratégie à venir : le titre, ses actions à droite (rond « Refaire avec l'IA », crayon, « Mode course ») ; trop étroit, elles passent sous le titre,
    à gauche. Sans stratégie : « Proposer une stratégie » et « Écrire moi-même », toujours sous le titre, à gauche. Puis le texte, sans cadre ni pli. */

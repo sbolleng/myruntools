@@ -11,7 +11,7 @@
 .mco-grand { font-family: 'Space Mono', monospace; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .mco-chrono { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 0.6rem; margin: 0; }
 .mco-chrono .mco-grand { font-size: 2rem; }
-.mco-lib { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.mco-lib { font-size: var(--t-petit); color: var(--muted); }
 .mco-heure { margin-left: auto; font-family: 'Space Mono', monospace; font-size: var(--t-nom); color: var(--muted); }
 .mco-ou { margin: 0; font-size: var(--t-texte); color: var(--text); }
 .mco-ecart { font-weight: 600; }
@@ -20,7 +20,7 @@
 /* Tableau des tronçons : tous visibles, une ligne chacun, à toucher en fin de tronçon ; lignes plus serrées au-delà de 8 tronçons. */
 .mco-tableau { flex: 1; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--border); }
 .mco-tete, .mco-troncon { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) 4.6em 6.2em; align-items: center; gap: 0.5rem; padding: 0 0.5rem; }
-.mco-tete { margin: 0; padding-top: 0.5rem; padding-bottom: 0.3rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.mco-tete { margin: 0; padding-top: 0.5rem; padding-bottom: 0.3rem; font-size: var(--t-petit); color: var(--muted); }
 .mco-tete span:nth-child(n+3), .mco-troncon > span:nth-child(n+3) { text-align: right; }
 .mco-troncons { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; overflow: hidden; }
 .mco-troncon { min-height: clamp(2.25rem, calc((100dvh - 21rem) / var(--mco-n, 6)), 3rem); border-bottom: 1px solid var(--border); border-left: 3px solid transparent;

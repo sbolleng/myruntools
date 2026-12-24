@@ -6,7 +6,6 @@
 .lg-corps .lg-plan { margin: 0.6rem 0 0; }
 .lg-titre { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 0.8rem; }
 .lg-titre .lg-actions { margin-left: auto; display: flex; gap: 0.4rem; }
-.lg-titre .mrt-btn { text-transform: none; letter-spacing: normal; }
 .lg-compte { color: var(--text); }
 .lg-total { margin-bottom: 0.8rem; }
 .lg-detail { display: flex; flex-direction: column; gap: 0.1rem; margin-top: 0.3rem; font-size: var(--t-second); color: var(--muted); }
@@ -48,7 +47,7 @@ html.lg-plein-ouvert { overflow: hidden; }
 .lg-art { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.7rem; min-height: 2rem; padding: 0.15rem 0; }
 .lg-art-l { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; }
 .lg-art-nom { color: var(--text); }
-.lg-impose { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+.lg-impose { font-size: var(--t-petit); color: var(--accent); }
 .lg-equip { font-size: var(--t-second); color: var(--muted); }
 @media (hover: hover) { .lg-art-l:hover .lg-art-nom { color: var(--accent); } }
 /* Liste du matos (29 nov. 2026) : la case Pris seule, puis le nom (et Imposé, l'équipement) ; toucher le nom ouvre la petite feuille (chevron ›). */
@@ -65,7 +64,7 @@ html.lg-plein-ouvert { overflow: hidden; }
 .lg-eq-ajout { margin-top: 0.7rem; }
 /* Petite feuille d'un article ou d'un équipement : titre et croix en haut, champs, « Enregistrer », puis l'action Danger seule en bas. */
 .lg-feuille .pc-barre { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
-.lg-feuille-t { font-family: 'Space Mono', monospace; font-size: var(--t-petit); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); } /* le titre de toutes les fenêtres, en libellé */
+.lg-feuille-t { font-size: var(--t-petit); font-weight: 400; color: var(--muted); } /* le titre de toutes les fenêtres, en libellé */
 .lg-feuille-c { padding-top: 0.4rem; }
 .lg-feuille .lg-form { display: flex; flex-direction: column; gap: 0.8rem; margin: 0; padding: 0; background: none; }
 .lg-feuille-act { display: inline-flex; align-items: center; gap: 0.5rem; }
@@ -92,7 +91,7 @@ html.lg-plein-ouvert { overflow: hidden; }
 .lg-carte-h > .mrt-lien.is-danger { margin-left: auto; }
 .lg-carte-nom { flex: 1; min-width: 0; font-weight: 600; color: var(--text); }
 .lg-carte-l { font-size: var(--t-second); color: var(--muted); }
-.lg-etat { font-family: 'Space Mono', monospace; font-size: var(--t-micro); letter-spacing: 0.1em; text-transform: uppercase; padding: 0.1rem 0.45rem; border-radius: 4px; white-space: nowrap; }
+.lg-etat { font-size: var(--t-micro); padding: 0.1rem 0.45rem; border-radius: 4px; white-space: nowrap; }
 .lg-etat.is-confirme { color: var(--bg); background: var(--accent); }
 .lg-etat.is-option { color: var(--text); border: 1px dashed var(--bord-champ); }
 .lg-etat.is-non_retenu { color: var(--muted); border: 1px solid var(--border); }
@@ -102,12 +101,12 @@ html.lg-plein-ouvert { overflow: hidden; }
 .lg-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem 0.8rem; margin-top: 0.7rem; }
 .lg-large { grid-column: 1 / -1; }
 .lg-champ { min-width: 0; }
-.lg-champ label { display: block; margin-bottom: 0.2rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.lg-champ label { display: block; margin-bottom: 0.2rem; font-size: var(--t-petit); color: var(--muted); }
 .lg-champ .mrt-champ { display: block; width: 100%; box-sizing: border-box; }
 .lg-champ[hidden] { display: none; }
 .lg-duo { display: grid; grid-template-columns: 1.4fr 1fr; gap: 0.4rem; }
 .lg-sens { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0.4rem 0.6rem; margin-top: 0.7rem; }
-.lg-sens-t { padding-top: 1.2rem; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text); }
+.lg-sens-t { padding-top: 1.2rem; font-size: var(--t-petit); color: var(--text); }
 .lg-sens-l { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 0.8rem; }
 .lg-reglages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.2rem; }
 .lg-reglage { display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--t-second); color: var(--muted); }

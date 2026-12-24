@@ -10,7 +10,7 @@
 .st-analyse-bas { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.6rem 1rem; margin-top: 0.7rem; }
 .st-depuis { font-size: var(--t-second); color: var(--muted); }
 .st-depuis .mrt-lien { margin-left: 0.4rem; }
-.st-libelle { margin: 0; font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.st-libelle { margin: 0; font-size: var(--t-petit); font-weight: 400; color: var(--muted); }
 .st-info { margin: 0 0 1rem; font-size: var(--t-petit); color: var(--muted); }
 .st-msg { margin: 0 0 0.4rem; font-size: var(--t-petit); color: var(--red); }
 .st-msg:empty { display: none; }
@@ -18,7 +18,7 @@
 /* Temps estimés (19) : six tuiles sur trois colonnes, téléphone compris ; allure et évolution en Texte discret */
 .st-tuiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 0.8rem; }
 .st-tuile { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
-.st-tuile-l { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.st-tuile-l { font-size: var(--t-petit); color: var(--muted); }
 .st-grand { font-size: 1.5rem; font-weight: 600; line-height: 1.2; color: var(--text); white-space: nowrap; } /* grands chiffres d'un résultat (design, § 3) */
 .st-tuile-s { font-size: var(--t-second); color: var(--muted); }
 @media (max-width: 600px) { .st-grand { font-size: var(--t-nom); } .st-tuiles { gap: 1rem 0.5rem; } }

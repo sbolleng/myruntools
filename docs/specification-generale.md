@@ -111,7 +111,7 @@ L'en-tête et le menu forment un bloc commun, écrit une seule fois et repris pa
 Règles transverses :
 
 - **Priorité au téléphone** : la mise en page est conçue d'abord pour un écran de 390 px de large, puis élargie. Seuil de bascule téléphone / ordinateur : 600 px. Un téléphone tenu en largeur garde la taille de texte et les marges du téléphone.
-- **Règles de style communes** : une seule apparence pour tout le site (couleurs, capitales, cadres, boutons, titres repliables), décrite dans le [document de design](design.md), § 1.
+- **Règles de style communes** : une seule apparence pour tout le site (couleurs, libellés, cadres, boutons, titres repliables), décrite dans le [document de design](design.md), § 1.
 - **Rechargement automatique** : quand une nouvelle version du site est en ligne, la page se recharge d'elle-même, une seule fois par version (utile sur iPhone, qui garde les pages en cache).
 - **Affichage automatique** : un bloc qui dépend de données (météo, suivi en course, graphique) apparaît de lui-même dès que ces données existent ; l'utilisateur n'a rien à activer. Chaque bloc est décrit dans la spécification de son module.
 - **Aucune donnée inventée** : un champ sans valeur n'est pas affiché, ou affiche « — ».
@@ -227,21 +227,21 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 ┌──────────────────────────────────────────┐
 │ (39) Cap sur Trail des Crêtes            │  grand en-tête
 │ 60 km     3 500 m   28 août 2027 Finisher│  quatre indicateurs
-│ DISTANCE  D+        DATE        OBJECTIF │
+│ Distance  D+        Date        Objectif │
 │                              311 j ⚑     │
 │        26 j       ╱╲                ╱╲   │  (37) profil de la saison,
 │ ─🏃──╱╲─○─╱╲─────╱  ╲──────────────╱  ╲─ │  d'un bord à l'autre
 ├──────────────────────────────────────────┤
-│ (40) [☰ En un coup d'œil]            (MD)│  collée en haut au défilement
+│ (40) [☰ En un coup d'œil]            (Md)│  collée en haut au défilement
 ├──────────────────────────────────────────┤
 │ (3) Aujourd'hui · (1) mar. 20 oct.  (26) Mon calendrier › │
 │ (20) Jour J · Trail du Lac ›             │  de la veille à 12 h au jour J
 │ (7) ☐ 8×400 m                            │
 │       Course à pied                      │
 │ (8) ☑ Renforcement 20 min (estompé, barré) │
-│ (9) DEMAIN  Footing 45 min               │
+│ (9) Demain  Footing 45 min               │
 │ ──────────────────────────────────────── │
-│ (48) À RÉGLER                            │
+│ (48) À régler                            │
 │ (5) ☐ Saisir ton résultat                │
 │       Trail X · 10 oct. 2026             │
 │ (49) ☐ Renouveler ton PPS ↗              │
@@ -252,10 +252,10 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 │ (13) Prochaine course                  › │  toute la carte ouvre la course
 │ (14) Trail du Lac · Le Tour du Lac       │
 │ (29) Mont-Clair · Trail court            │
-│ (44) DATE         dim. 15 nov. · 9 h     │
-│ (45) DISTANCE     24 km · 650 m D+       │
-│ (46) OBJECTIF     02:45:00               │
-│ (15) INSCRIPTION  Inscription ouverte    │  s'il reste à faire
+│ (44) Date         dim. 15 nov. · 9 h     │
+│ (45) Distance     24 km · 650 m D+       │
+│ (46) Objectif     02:45:00               │
+│ (15) Inscription  Inscription ouverte    │  s'il reste à faire
 │ (36) ┌ ciel, température, pluie, vent ┐  │  à partir de J-15
 │ (16) Logement ✓ · Transport — · Matériel 3/12 │  de J-5 au jour J
 ├──────────────────────────────────────────┤
@@ -312,7 +312,7 @@ Le chemin jusqu'au cap, dessiné comme le profil d'une course (décidé le 12 d�
 | 50 | Mon PPS | Anneau « 11 mois » ; « Mon PPS » ou « Ma licence », « P1234567 », « Valable jusqu'au 30 sept. 2027 » | Dernière carte de la rangée | Anneau de Nutrition, 4,6 rem (5,75 rem en colonne étroite) ; titre de cadre ; numéro 1 rem, 600 ; validité 0,8 rem, Texte discret ; 30 jours avant la fin : reste et validité en Alerte |
 | 51 | QR code | Carré de points | Dans la carte 50, à droite (dessous en colonne étroite), si une image a été ajoutée | `mrt-rond`, « Carte en plein écran » |
 | 26 | Mon calendrier | « Mon calendrier › » | Titre d'Aujourd'hui, à droite | `mrt-lien` |
-| 13–16, 29, 44–46 | Carte Prochaine course | « Trail du Lac · Le Tour du Lac », « Mont-Clair · Trail court », Date « dim. 15 nov. · 9 h », Distance « 24 km · 650 m D+ », Objectif « 02:45:00 » | Bloc | Comme les cartes de Ma saison : titre de cadre (13) et chevron à droite ; nom (14) 1 rem 600 ; lieu · format (29) en Texte discret 0,8 rem ; lignes à libellé (44 à 46, et 15) : libellé en Space Mono, capitales, Texte discret, valeur en Texte, l'objectif en Accent ; inscription (15), météo (36) et logistique (16) seulement s'il y a lieu |
+| 13–16, 29, 44–46 | Carte Prochaine course | « Trail du Lac · Le Tour du Lac », « Mont-Clair · Trail court », Date « dim. 15 nov. · 9 h », Distance « 24 km · 650 m D+ », Objectif « 02:45:00 » | Bloc | Comme les cartes de Ma saison : titre de cadre (13) et chevron à droite ; nom (14) 1 rem 600 ; lieu · format (29) en Texte discret 0,8 rem ; lignes à libellé (44 à 46, et 15) : libellé en Texte discret, valeur en Texte, l'objectif en Accent ; inscription (15), météo (36) et logistique (16) seulement s'il y a lieu |
 | 36, 21–25 | Tuile météo | Ciel, température, pluie, vent ; « Au sommet » | Dans la carte, sous les chiffres, à partir de J-15 | Libellés en colonne (design, § 9) ; toute la tuile ouvre meteoblue |
 | 11, 27 | Bilan nutrition, anneaux | « 350 / 2 117 kcal », « Reste 92 g » | Bloc Nutrition | Chiffre mangé en Accent, jauge de Nutrition ; anneaux de la page Nutrition, 64 px |
 | 43 | Ajouter des modules | « Ajouter des modules › » | Ordinateur : bas de page ; téléphone : dernière ligne de la liste du menu | `mrt-lien` ; ligne de menu `mrt-menu-l` |
@@ -414,15 +414,15 @@ Page publique `mentions-legales.html` : visible sans être connecté, non index�
 ```
 ┌────────────────────────────────────────────┐
 │ (M1) Mentions légales                      │
-│ (M13) VERSION BÊTA  ce que ça veut dire, avis │
-│ (M2) ÉDITEUR        Particulier, non professionnel │
-│ (M3) PUBLICATION    l'éditeur              │
-│ (M4) CONTACT        adresse e-mail         │
-│ (M5) HÉBERGEMENT DU SITE   GitHub Pages    │
-│ (M6) HÉBERGEMENT DES DONNÉES  Supabase     │
-│ (M7) PROPRIÉTÉ      textes, code, données  │
-│ (M8) CRÉDITS        polices, bibliothèques │
-│ (M9) DONNÉES PERSONNELLES → confidentialité│
+│ (M13) Version bêta  ce que ça veut dire, avis │
+│ (M2) Éditeur        Particulier, non professionnel │
+│ (M3) Publication    l'éditeur              │
+│ (M4) Contact        adresse e-mail         │
+│ (M5) Hébergement du site   GitHub Pages    │
+│ (M6) Hébergement des données  Supabase     │
+│ (M7) Propriété      textes, code, données  │
+│ (M8) Crédits        polices, bibliothèques │
+│ (M9) Données personnelles → confidentialité│
 │ (M10) Mise à jour : date                   │
 │ (M11) ← Retour                             │
 └────────────────────────────────────────────┘
@@ -477,7 +477,7 @@ Le site se dit en version bêta, sans bandeau ni fenêtre à fermer :
 
 ```
 │  carte                  ┌┤      │   ┌──────────────────┐ ┌┤
-│                         │B│      │   │ VERSION BÊTA     │ │B│
+│                         │B│      │   │ Version bêta     │ │B│
 │                         │Ê│  →   │   │ Donner mon avis  │ │Ê│
 │                         │T│      │   │ Signaler un bug  │ │T│
 │                         │A│      │   │ En savoir plus › │ │A│

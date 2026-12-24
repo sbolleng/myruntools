@@ -9,7 +9,7 @@
 /* Une partie : un cadre ; ses sections séparées par un filet (mrt-section). */
 .gd-partie { scroll-margin-top: 1rem; }
 @media (max-width: 600px) { .gd-partie, .gd-pli, .gd-inter { scroll-margin-top: 4.2rem; } } /* sous la barre du menu, collante */
-.gd-num, .gd-lib { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.gd-num, .gd-lib { font-size: var(--t-petit); font-weight: 400; color: var(--muted); }
 .gd-partie-titre { margin-top: 0.2rem; font-size: var(--t-nom); font-weight: 600; line-height: 1.4; color: var(--text); }
 /* Ses sections, repliées : le titre seul, 44 px à toucher, le chevron commun à gauche ; la liste des titres tient lieu de sommaire. */
 .gd-partie .mrt-section:not(.is-pli) { padding-bottom: 0.8rem; }

@@ -41,12 +41,12 @@ Plan de page d'une carte (ordinateur) :
 
 ```
 (2)●  ┌──────────────────────────────────────────────────────────────────┐
- │    │ (4) PRÉPARATOIRE                  (5) [25 j][23 h][59 min][56 s] │
- │    │ (6) Trail du Lac · Le Tour du Lac               (3) 15 NOV. 2026 │
+ │    │ (4) Préparatoire                  (5) [25 j][23 h][59 min][56 s] │
+ │    │ (6) Trail du Lac · Le Tour du Lac               (3) 15 nov. 2026 │
 (1)   │ (8) Mont-Clair · Trail court                                     │
- │    │ DISTANCE       24 km · 650 m D+                                  │
- │    │ (9) OBJECTIF   (10) 02:45:00                                     │
- │    │ (11) INSCRIPTION   (12)● (13) Inscrit · n° 412                       │
+ │    │ Distance       24 km · 650 m D+                                  │
+ │    │ (9) Objectif   (10) 02:45:00                                     │
+ │    │ (11) Inscription   (12)● (13) Inscrit · n° 412                       │
  │    └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -54,9 +54,9 @@ Plan de page d'une carte (ordinateur) :
 
 ```
  │    │ (8) Mont-Clair · Trail court                    ╭─╮              │
- │    │ DISTANCE       24 km · 650 m D+               ╭╯ │  (14)        │
- │    │ (9) OBJECTIF   (10) 02:45:00               ╭──╯  ╰─╮ filigrane  │
- │    │ (11) INSCRIPTION   (12)● (13) Inscrit · n° 412       ╰──           │
+ │    │ Distance       24 km · 650 m D+               ╭╯ │  (14)        │
+ │    │ (9) Objectif   (10) 02:45:00               ╭──╯  ╰─╮ filigrane  │
+ │    │ (11) Inscription   (12)● (13) Inscrit · n° 412       ╰──           │
 ```
  Le n° 7 (lien officiel) a été retiré : le site officiel n'est que sur la page de la course.
 
@@ -72,13 +72,13 @@ Plan de page d'une carte (ordinateur) :
 | 11 à 13 | Inscription | INSCRIPTION ● Inscrit · n° 412 | Ligne 6 | Libellé à gauche, puis le point et l'état (§ 3.5) |
 | 14 | Tracé en filigrane | Le tracé du GPX | Fond de la carte, en bas à droite : sous la date (3) jusqu'au bas de la carte, 62 % de sa largeur au plus (22 rem sur ordinateur), derrière le texte | Téléphone et ordinateur ; absent sans tracé ; carte d'étape seulement (ni groupe d'options, ni En un coup d'œil) ; le trait seul, sans fond ni départ ni arrivée, en couleur Texte à 9 % d'opacité, en Accent à 16 % sur la carte de l'Objectif ; même épaisseur quelle que soit la taille ; la carte reste lisible, rien ne bouge ; apparaît une fois la liste affichée (un tracé se télécharge par étape) ; ne reçoit pas le toucher : il ouvre la page de la course |
 
-- **Trois styles de texte seulement**, un seul interligne (1,5), le même écart entre toutes les lignes : *Nom* (Space Grotesk 1 rem, 600), *Texte* (Space Grotesk 0,8 rem), *Libellé* (Space Mono 0,7 rem, capitales).
+- **Trois styles de texte seulement**, un seul interligne (1,5), le même écart entre toutes les lignes : *Nom* (Space Grotesk 1 rem, 600), *Texte* (Space Grotesk 0,8 rem), *Libellé* (Space Grotesk 0,75 rem, Texte discret).
 - **Distance** : la distance, puis le D+ s'il est connu ; ligne absente si les deux sont vides.
 - **Objectif** : trois formes seulement, `hh:mm:ss` (« 02:45:00 »), « Finisher », ou « Sub » suivi d'une durée (« Sub 03:00:00 », « Sub 01:30:00 », « Sub 00:45:00 »). Les durées sont écrites `hh:mm:ss` sur tout le site, une seule forme de saisie (§ « Durées », design § 1).
 - **Date approximative** (mois seul) : pour une course Confirmée, compteur jusqu'au 1er du mois, à minuit, puis « Ce mois-ci » jusqu'à la fin du mois ; pour une option, pas de compteur.
 - **Sans compteur** (option dont seul le mois est connu) : la date remonte en ligne 1, à droite, son haut aligné sur celui du rôle.
 - **Course · Parcours** trop longs pour une ligne : le parcours passe à la ligne suivante, sans le point.
-- **Téléphone**, de haut en bas : statut et rôle à gauche (« CONFIRMÉE · PRÉPARATOIRE », comme sur ordinateur), leur haut aligné sur celui du compteur à droite (un rôle trop long passe sur deux lignes, à côté du compteur et de la date) ; date juste sous le compteur, à droite ; un interligne ; nom ; puis les autres lignes sur toute la largeur. Pour une option, sans rôle ni compteur : date, un interligne, nom.
+- **Téléphone**, de haut en bas : statut et rôle à gauche (« Confirmée · Préparatoire », comme sur ordinateur), leur haut aligné sur celui du compteur à droite (un rôle trop long passe sur deux lignes, à côté du compteur et de la date) ; date juste sous le compteur, à droite ; un interligne ; nom ; puis les autres lignes sur toute la largeur. Pour une option, sans rôle ni compteur : date, un interligne, nom.
 - Toucher la carte (hors lien d'inscription) ouvre la page de la course. Pas de lien vers le site officiel sur la carte : deux cibles voisines prêteraient à confusion ; il est sur la page de la course.
 - Une option isolée ne porte pas le mot « Option » : son cadre et son trait en pointillé suffisent.
 
@@ -252,7 +252,7 @@ Téléphone : la même page ; les cases sur deux colonnes (Distance et Dénivel�
 | 109 | Ligne d'aide | « Celui du départ : il sert à la météo et à la carte. » | Sous le champ, 0,8 rem, Texte discret, toujours visible (même le champ rempli), lue avec lui par un lecteur d'écran ; seulement quand le nom du champ ne suffit pas ; textes au § 3.7 |
 | 110 | Statut | Trois pastilles, Confirmée, Option, Repérée ; dessous, ce que veut dire celle qui est choisie | Remplace la liste ; l'explication (109) change avec le choix |
 | 111 | Onglets | « Course », « Parcours », « Logistique » | Un volet chacun, un seul montré ; Course à l'arrivée, d'où qu'on vienne, le jour J aussi. Ouvert : Accent, souligné d'un trait de 2 px en Accent ; les autres en Texte discret ; un filet dessous, sur toute la largeur. Au clavier : flèches, Début, Fin. Un seul volet (lecture seule sans Parcours) : pas d'onglets |
-| 112 | Case | Libellé, valeur, détail | Sans cadre ni filet. Libellé en Petit, Texte discret, **casse normale** (exception de cette page, [design](design.md), § 1) ; valeur en Texte ; détail en Petit, Texte discret, une ligne par information. Quatre colonnes sur ordinateur, deux sur téléphone |
+| 112 | Case | Libellé, valeur, détail | Sans cadre ni filet. Libellé en Petit, Texte discret, comme tous les libellés ([design](design.md), § 1) ; valeur en Texte ; détail en Petit, Texte discret, une ligne par information. Quatre colonnes sur ordinateur, deux sur téléphone |
 | 113 | Modifier la course | « Modifier la course », puis « Terminé » | Bouton secondaire en bas du volet Course : montre les crayons (107) ; « Terminé », ou un changement d'onglet, les range ; absent en lecture seule. Les volets Parcours et Logistique ont leurs propres boutons |
 
 **Pas de plan sur la page d'une course** (décidé le 23 déc. 2026) : la place de la course dans le plan, les phases et l'avis se lisent dans Mon plan seulement ([Préparation](module-preparation-specification.md), § 5.4) ; seul le rôle est écrit, dans la case Ma saison (2). L'ancienne rubrique Préparation (24) est retirée, à venir comme courue, et « Pourquoi cette course » (15) avec elle : il faisait doublon avec la description ; un ancien lien en `#preparation` ouvre la page, sans plus.
@@ -368,9 +368,9 @@ Ordinateur et téléphone · zone Objectif en saisie
 │ Course   Parcours   Logistique  (pâli, inerte)│
 │ ──────────────────────────────────────────── │
 │ Objectif                                      │
-│ CE QUE TU VISES      TEMPS                    │
+│ Ce que tu vises      Temps                    │
 │ [Temps précis ▾]     [06:30:00]  [Proposer…]  │
-│ PRÉCISIONS SUR L'OBJECTIF                     │
+│ Précisions sur l'objectif                     │
 │ [Sous 6 h 45 dans tous les cas.            ]  │
 │ Une phrase à garder en tête, affichée sous…   │
 │                     [Annuler]  [Enregistrer]  │
@@ -400,7 +400,7 @@ La fiche entière : « Tout modifier », « + Course », « Marquer comme courue
 | | Consultation | Édition |
 | --- | --- | --- |
 | Contenu | La page d'une course (§ 3.4) | La fiche de champs (ci-dessous) |
-| Barre du haut, fixe | « ⋯ » (108) puis croix (C1), à droite | La croix (F24), seule, à droite ; dessous, le mode (F1) en libellé : capitales discrètes, Space Mono, 0,75 rem |
+| Barre du haut, fixe | « ⋯ » (108) puis croix (C1), à droite | La croix (F24), seule, à droite ; dessous, le mode (F1) en libellé |
 | Fermer | La croix, Échap, un toucher à côté, le retour du téléphone | La croix (F24) revient à la consultation (ou ferme, pour un ajout), sans rien enregistrer ; s'il y a eu une saisie, « Tes modifications ne sont pas enregistrées. » (« Continuer la saisie » / « Fermer sans enregistrer ») d'abord. Échap, un toucher à côté et le retour du navigateur ou du téléphone font comme la croix, aussi pour la fiche ouverte seule (« Ajouter une course », crayon d'une ligne du Palmarès) : on ne quitte jamais la page |
 | Forme | Ordinateur : fenêtre au gabarit des pages (896 px de contenu) ; téléphone : plein écran, qui monte du bas (§ 3.4) | La même : on bascule dans la même feuille, sans nouvelle couche |
 
@@ -416,7 +416,7 @@ La fiche entière : « Tout modifier », « + Course », « Marquer comme courue
 Téléphone · consultation (plein écran)  Téléphone · édition (même écran)
 ┌─────────────────────────────────┐     ┌─────────────────────────────────┐
 │                  (108) ⋯ (C1) × │     │                         (F24) × │
-│ (C3) Trail des 2 Baies          │     │ (F1) MODIFIER LA COURSE         │
+│ (C3) Trail des 2 Baies          │     │ (F1) Modifier la course         │
 │ (C6) date, lieu                 │     │ ⌄ (F3) Course                   │
 │ (C13) 25 j 23 h 00 min 00 s     │     │   Événement * [              ]  │
 │ (111) Course Parcours Logistique│     │   …                             │
@@ -533,7 +533,7 @@ Contrôles de saisie, obligatoires et exemples : ceux du § 3.7 et du Palmarès 
 Fiche « Ajouter une course » (édition)
 ┌──────────────────────────────────────────────┐
 │                                     (F24) × │
-│ (F1) AJOUTER UNE COURSE                      │
+│ (F1) Ajouter une course                      │
 │ ┌ (F47) ─────────────────────────────────┐   │
 │ │ (F48) Tu as la page de la course       │   │
 │ │ (Finishers, site officiel…) ?          │   │
@@ -612,10 +612,10 @@ Téléphone : le même ordre, l'encart sur toute la largeur.
 
 Après (53) : la proposition s'affiche sous la stratégie
      (54) ┌──────────────────────────────────────────┐
-          │ STRATÉGIE                                 │
+          │ Stratégie                                 │
           │ Départ, tronçons (km, allure, temps visé),│
           │ montées et descentes, fin de course       │
-          │ BOIRE ET MANGER                           │
+          │ Boire et manger                           │
           │ Glucides et eau par heure, quoi et quand  │
           │ (aux ravitaillements et entre eux)        │
           │                                    [ OK ] │ (55)
@@ -722,10 +722,10 @@ Course courue : le texte de la stratégie comme avant, sans action. Site partag�
 ```
 ┌──────────────────────────────────────────┐
 │ (60) L'Hivernale des Templiers · Sub 2h10 (×) │
-│ (61) 1:12:17  EN COURSE          10 h 12 │
+│ (61) 1:12:17  En course          10 h 12 │
 │ (75) Tronçon 3 · fin dans 10 min · 1 min de retard │
 ├──────────────────────────────────────────┤
-│ (76) N°  KM              PASSAGE  ALLURE │
+│ (76) N°  Km              Passage  Allure │
 │ (77) 1   0 → 2,9           14:30   5:00 ✓│  fini : estompé
 │      2   2,9 → 7,5 💧      55:54   9:00 ✓│  goutte : ravitaillement en fin de tronçon
 │ ▌    3   7,5 → 12,1      1:21:58   5:40  │  en cours : liseré, chiffres en Accent
@@ -744,7 +744,7 @@ Course courue : le texte de la stratégie comme avant, sans action. Site partag�
 | 60 | Barre | Nom de la course, objectif (Accent), croix (ou Échap) qui ramène à la page de la course |
 | 61 | Chrono et heure | Sur une ligne : temps de course depuis le **top départ** (67), sinon depuis le départ prévu ; avant le départ, « −0:12:30 · Avant le départ » ; l'heure qu'il est, à droite. Le chrono seul en grands chiffres (Space Mono, 2 rem, hors échelle) ; « En course » en libellé, l'heure en Texte discret |
 | 75 | Où j'en suis | « Tronçon 3 · fin dans 10 min » (ou « fin visée il y a 3 min »), puis l'écart au dernier tronçon fini : « 1 min d'avance » (Texte) ou « 3 min de retard » (Alerte) ; avant le départ « Départ à 9 h » ; tout fini : « Arrivée » |
-| 76 | En-têtes | N°, Km, Passage, Allure | Libellé (Space Mono, capitales, Texte discret) |
+| 76 | En-têtes | N°, Km, Passage, Allure | Libellé |
 | 77 | Tronçons | Tous, une ligne chacun (48 px jusqu'à 8 tronçons, plus serrés au-delà, au moins 36 px) : numéro, « 7,5 → 12,1 » et une goutte quand un ravitaillement (F57) tombe en fin de tronçon (à 300 m près), le passage visé (« 14:30 » sous l'heure, « 1:21:58 » au-delà), l'allure. **Toucher** = « tronçon fini » (l'heure est retenue, retoucher l'annule) ; finis : estompés avec ✓. **En cours** : celui qui suit le dernier tronçon fini ; sans toucher, d'après le temps de course (le premier dont le passage visé est à venir) ; liseré et chiffres en Accent, fond Accent très léger. Lignes séparées d'un filet (Bordure), chiffres en Space Mono |
 | 65 | Boire et manger | Une ligne : goutte, eau par heure · glucides |
 | 66 | Consigne | Une phrase, Texte discret, italique |
@@ -862,7 +862,7 @@ Plan de page (ordinateur) :
 ┌──────────────────────────────────────────────────────────────┐
 │ (1) ▾ Évolution de l’effort                                     │
 │                                                              │
-│ (2) KM-EFFORT                                                │
+│ (2) km-effort                                                │
 │ 100 ┤ (15) ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄  │
 │  80 ┤                    ┆                   ○ (5)  ◆ (6)    │
 │  60 ┤                    ┆       ◇ (12)  ○        ╱ Trail des │
@@ -885,7 +885,7 @@ Téléphone : même ordre, le graphique occupe toute la largeur du cadre ; les �
 | N° | Élément | Exemple | Place | Style |
 | --- | --- | --- | --- | --- |
 | 1 | Titre repliable | ▾ Évolution de l’effort | En haut du cadre | Titre repliable commun (design § 1) : chevron Texte discret, Space Grotesk 0,85 rem, 600, Texte ; le même que Progression (Palmarès) et les textes d'une course |
-| 2 | Axe vertical | KM-EFFORT · 0 20 40… | À gauche | Libellé ; graduations en Space Mono 0,7 rem, Texte discret ; pas de 20, jusqu'au multiple de 20 au-dessus du plus grand km-effort |
+| 2 | Axe vertical | km-effort · 0 20 40… | À gauche | Libellé ; graduations en Space Mono 0,7 rem, Texte discret ; pas de 20, jusqu'au multiple de 20 au-dessus du plus grand km-effort |
 | 3 | (retiré) | — | — | Les courses courues ne sont plus montrées (la période commence aujourd'hui) |
 | 4 | Course de préparation | Trail du Lac | À sa date | Point plein, Accent, confirmée ou non ; les étapes confirmées sont reliées dans l'ordre par une ligne fine (1 px), Texte discret estompé, comme au Palmarès |
 | 5 | Course en option | Trail des Cimes | À sa date | Point à contour Accent, non relié |
@@ -1162,7 +1162,7 @@ Résultats attendus, fiche d'une course (§ 3.8) :
 - Semi de San Sebastián ouvert par son adresse, ou touché dans la vue Année du Calendrier, ou depuis Mon palmarès : sa consultation (Temps en premier) ; par son adresse, une seule course voisine (la plus récente n'a pas de « précédente ») ; la croix laisse la saison.
 - « + Course » puis le retour du navigateur : sans saisie, la fiche se ferme et la saison reste ; après une saisie, « Tes modifications ne sont pas enregistrées. » ; « Continuer la saisie » : la fiche reste ; « Fermer sans enregistrer » : elle se ferme. La croix retire aussi l'entrée d'historique de la fiche.
 - Site partagé en lecture seule : toucher une ligne ouvre la consultation, sans crayon ni « Importer un GPX ».
-- Téléphone (390 px) : édition en plein écran ; la croix en haut à droite, visible sans défiler, « Enregistrer » en bas de la fiche, pleine largeur ; « MODIFIER LA COURSE » en libellé dessous ; « Supprimer la course » seul en bas de la fiche; rien ne dépasse.
+- Téléphone (390 px) : édition en plein écran ; la croix en haut à droite, visible sans défiler, « Enregistrer » en bas de la fiche, pleine largeur ; « Modifier la course » en libellé dessous ; « Supprimer la course » seul en bas de la fiche; rien ne dépasse.
 
 Résultats attendus, remplir depuis la page de la course (§ 3.9) ; réponse de `lire-page-course` simulée par le banc (texte fictif « Trail des Hauts », type Trail, deux parcours : Le 25, 25 km, 900 m D+, 13 juin 2027 à 9 h ; Le 50, 50 km, 2 400 m D+, 12 juin 2027 à 6 h ; lieu Mont-Clair ; site officiel et site d'inscription en `https://` ; ouverture des inscriptions le 1er déc. 2026 ; 35 € et 60 €) :
 

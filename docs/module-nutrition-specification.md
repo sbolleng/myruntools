@@ -91,15 +91,15 @@ Deux cartes : le besoin du jour, le journal ; l'ajout d'un aliment et le sport d
 │ ─────────────────────────────────────────────────────── │
 │ (26–29)  quatre anneaux : nom, valeur, Reste, Besoin    │
 │ ─────────────────────────────────────────────────────── │
-│ (45) ┌ ACTIVITÉ        ┐  (46) ┌ REPAS           ┐       │
+│ (45) ┌ Activité        ┐  (46) ┌ Repas           ┐       │
 │      │ + Ajouter       │       │ + Ajouter       │       │
 │      └─────────────────┘       └─────────────────┘       │
 └─────────────────────────────────────────────────────────┘
 ┌ (17) Journal du jour ───────────────────────────────────┐
-│ (18) PETIT-DÉJ                         90 KCAL   (48)(+) │
+│ (18) Petit-déj                         90 kcal   (48)(+) │
 │      Banane                            90 kcal          │  ← toucher : Modifier (51)
-│      MIDI · ENCAS · SOIR (idem, chacun avec son +)      │
-│ (49) ACTIVITÉ                                      (+) │
+│      Midi · Encas · Soir (idem, chacun avec son +)      │
+│ (49) Activité                                      (+) │
 │ (50) Footing · Course à pied · 1 h · 10 km              │  ← toucher : Modifier la séance (51)
 └─────────────────────────────────────────────────────────┘
 
@@ -125,7 +125,7 @@ Numéros stables : 1 à 19 ceux de la première version (6 à 13 et 2 retirés),
 | 45 | Bouton Séance | « + Séance » et un chronomètre (toujours, comme le bouton Repas ; la séance saisie est dans le journal) | Sous les anneaux, à droite du 46 | Le bouton secondaire (`mrt-btn`), marges serrées et contenu plus gros, picto à droite du libellé ; ouvre la feuille Activité |
 | 46 | Bouton Repas | « + Repas » et l'assiette | Sous les anneaux, à gauche | Le bouton principal (`mrt-btn is-principal`), un seul par écran (design, § 11) ; ouvre la feuille d'ajout, repas d'après l'heure |
 | 47 | Feuilles | « Ajouter un aliment », « Ajouter une séance » | Par-dessus la page | Feuille de saisie rapide (design) : 30 × 40 rem sur ordinateur, plein écran sur téléphone, de la même taille d'un écran à l'autre, contenu qui glisse ; croix ronde, « ‹ » sur un deuxième écran, titre en libellé ; bouton qui valide collé en bas ; jamais de bouton « Fermer » |
-| 49 | Section Activité | « ACTIVITÉ » et son « + » | En fin de journal, après Soir, détachée des repas (un espace et un filet plein de 2 px avant elle) | Le « + » ouvre la saisie d'une séance (feuille) |
+| 49 | Section Activité | « Activité » et son « + » | En fin de journal, après Soir, détachée des repas (un espace et un filet plein de 2 px avant elle) | Le « + » ouvre la saisie d'une séance (feuille) |
 | 50 | Ligne de séance | « Footing · Course à pied · 1 h · 10 km » | Section 49 | Une séance du jour, avec sa case « faite » ; se touche (Modifier la séance, 51) |
 | 51 | Feuille Modifier | « Riz cuit » | Par-dessus la page | La feuille de saisie rapide (comme 47) : titre = nom de la ligne, croix ; quantité (−, champ, +) et repas en liste à choix unique (aliment), ou, pour une séance, l'écran de séance du Calendrier ; « Supprimer » à contour Alerte, poubelle, en fin de contenu ; « Enregistrer » collé en bas ; question « Supprimer cette ligne ? » (« … cette séance ? ») |
 | 52 | Choix de l'unité | « g · pièce · c. à soupe » | Étape 2 de l'ajout, sous la quantité (15), centré, pour tout aliment donné pour 100 g, même sans unité (pour les autres, une seule pastille « portion ») ; feuille Modifier (51), seulement s'il a au moins une unité | Pastilles à choix unique, la même famille que les pastilles de repas ; la pastille choisie donne l'unité de la quantité |
@@ -139,9 +139,9 @@ Numéros stables : 1 à 19 ceux de la première version (6 à 13 et 2 retirés),
 | 20 | Modifier le profil (retiré le 10 nov. 2026) | « Modifier » | En haut à droite de la carte 1 | `mrt-btn` ; ouvre la fenêtre du profil (§ 4.5) |
 | 21 | Profil du calcul | « Calculé pour F · 59 kg · 163 cm · sédentaire › » (H pour un homme) | Sous la phase, centré | Lien d'action (0,8 rem) ; ouvre la fenêtre du profil (§ 4.5) |
 | 22 | Phase | « Jour d'entraînement », « Carbo-loading » (J-3, J-2), « Veille de course » (J-1), sans « Phase · » devant | Sous le 21 | Texte discret ; la phase de Nutrition, celle qui règle le calcul (pas celle du plan) |
-| 23 | Titre « Sport du jour » | « SPORT DU JOUR » | Sous le 22 | Libellé en capitales (Space Mono) |
+| 23 | Titre « Sport du jour » | « Sport du jour » | Sous le 22 | Libellé |
 | 5 | Besoin du jour | « 2 817 kcal » | Sous le sélecteur de jour, comme un titre | Chiffre en Space Mono, Accent, 1,5 rem |
-| 26 | Nom de la jauge | « PROTÉINES » | Au-dessus de l'anneau | Libellé en capitales |
+| 26 | Nom de la jauge | « Protéines » | Au-dessus de l'anneau | Libellé |
 | 27 | Anneau | Valeur mangée au centre ; zone cible marquée | Centre de la jauge | Anneau Accent (vert dans la cible, rouge au-delà du maximum), zone en Accent à 30 % |
 | 28 | Reste | « Reste 92 g », « Dans la cible », « Dépassé de 8 g » | Sous l'anneau | Texte (Vert pour « Dans la cible », Alerte si dépassé) |
 | 29 | Besoin journalier | « Besoin 98–140 g » | Sous le 28 ; pas pour les calories : leur besoin est écrit en grand en haut de la page | Texte discret |
@@ -213,7 +213,7 @@ Bloc de la page, après Demain. Revu le 10 nov. 2026 (gardé le 28 nov. 2026 apr
 ┌ Calories du jour                  (43) Ma nutrition › ┐
 │ (40) 350 / 2 117 kcal                                 │
 │      ▓▓▓▓░░░░░░░░░░░░░░                               │
-│ (44)  PROTÉINES      GLUCIDES       LIPIDES           │
+│ (44)  Protéines      Glucides       Lipides           │
 │        ◯ 6 g          ◯ 76 g         ◯ 1 g            │
 │      Reste 92 g     Reste 189 g    Reste 58 g         │
 └───────────────────────────────────────────────────────┘
@@ -235,7 +235,7 @@ Plan retenu le 12 déc. 2026 (maquette `docs/maquettes/nutrition-ajout.html`) ; 
 
 ```
 ┌ (47) (‹)                                         (✕) ┐
-│ AJOUTER UN ALIMENT                                   │
+│ Ajouter un aliment                                   │
 │             (55) Kiwis · Bio Village            (☆)  │
 │                 (15) (−)  [  2  ]  (+)               │  ← grand champ, Space Mono
 │              (56) 1 pièce = 69 g (✎)                 │  ← hors « g » seulement

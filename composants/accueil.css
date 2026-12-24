@@ -34,7 +34,7 @@
 /* Aujourd'hui : en tête, sur toute la largeur ; ce qui est prévu, la ligne Demain, puis « À régler » sous un filet. */
 .ac-jour { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 0; font-size: var(--t-texte); }
 .ac-jour-ligne { display: flex; align-items: center; gap: 0.5rem; }
-.ac-jour-type { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.ac-jour-type { font-size: var(--t-petit); color: var(--muted); }
 /* Une ligne : la case, puis le nom (une ligne, coupé au besoin) et, dessous, « type · état » en petit et discret. */
 .ac-jour-ligne { align-items: flex-start; min-height: 2rem; } /* zone de toucher (design, § 1) */
 .ac-jour-corps { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 0.05rem; }

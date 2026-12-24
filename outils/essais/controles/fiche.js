@@ -21,11 +21,11 @@ module.exports = {
       { barre: await barre(p), croix: await p.locator('.pc-fermer').count(), couches: await p.locator('.cal-voile').count(), feuilles: await p.locator('.mc-voile').count(), blocs: await titres(p),
         dossard: await p.evaluate(() => { const e = document.querySelector('#fc-dossard'); return [e.closest('.fc-grille').previousElementSibling.dataset.bloc, e.value]; }),
         direct: await p.evaluate(() => document.querySelector('#fc-lien_resultats').closest('.fc-grille').previousElementSibling.dataset.bloc) }, 'crayon : édition dans la même feuille'));
-    // Libellé du mode en capitales discrètes ; « Supprimer la course » : bouton danger (poubelle et texte), seul en bas de la fiche (design, § 11).
-    pb.push(egal({ auxBords: true, libelle: 'uppercase', texte: ['Supprimer la course', null], poubelle: true, rouge: true, enBas: true }, await p.evaluate(() => {
+    // Libellé du mode, comme tous les libellés ; « Supprimer la course » : bouton danger (poubelle et texte), seul en bas de la fiche (design, § 11).
+    pb.push(egal({ auxBords: true, libelle: '12px', texte: ['Supprimer la course', null], poubelle: true, rouge: true, enBas: true }, await p.evaluate(() => {
       const b = document.querySelector('[data-fc="supprimer"]'), st = getComputedStyle(b), blocs = document.querySelectorAll('.fc-fiche .fc-bloc');
       const an = document.querySelector('.fc-barre [data-fc="annuler"]').getBoundingClientRect(), en = document.querySelector('.fc-plein').getBoundingClientRect(), br = document.querySelector('.fc-barre').getBoundingClientRect();
-      return { auxBords: br.right - an.right < 40 && !!document.querySelector('.fc-plein').closest('.mc-pied') && en.top > an.top, libelle: getComputedStyle(document.querySelector('#fc-titre')).textTransform, texte: [b.textContent.trim(), b.getAttribute('aria-label')], poubelle: !!b.querySelector('svg'),
+      return { auxBords: br.right - an.right < 40 && !!document.querySelector('.fc-plein').closest('.mc-pied') && en.top > an.top, libelle: getComputedStyle(document.querySelector('#fc-titre')).fontSize, texte: [b.textContent.trim(), b.getAttribute('aria-label')], poubelle: !!b.querySelector('svg'),
         rouge: st.borderTopColor === st.color && st.color === getComputedStyle(document.documentElement).getPropertyValue('--red').trim().replace(/^#(..)(..)(..)$/, (m, r, g, bl) => 'rgb(' + [r, g, bl].map(x => parseInt(x, 16)).join(', ') + ')'),
         enBas: !b.closest('.fc-barre') && b.getBoundingClientRect().top > blocs[blocs.length - 1].getBoundingClientRect().top };
     }), 'la croix en haut à droite, « Enregistrer » collé en bas ; libellé du mode ; Supprimer la course, à contour rouge, avec son texte, seul en bas'));

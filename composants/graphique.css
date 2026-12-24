@@ -10,7 +10,7 @@
 .mg-droite b { font-family: 'Space Mono', monospace; font-weight: 700; }
 .mg-droite .is-mieux { color: var(--accent); }
 .mg-corps { padding-top: 0.6rem; }
-.mg-axe-y { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+.mg-axe-y { font-size: var(--t-petit); color: var(--muted); margin-bottom: 0.5rem; }
 .mg-zone { position: relative; margin-left: 2.6rem; }
 .mg-plot { position: relative; height: 220px; }
 .mg-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }

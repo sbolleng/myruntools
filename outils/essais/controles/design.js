@@ -128,7 +128,7 @@ module.exports = {
     await ctx.close();
 
     // D2 à D6 : champs communs (fond Champ, entre Fond et Surface ; coins de 6 px ; Accent au focus) ; fenêtres comme la fiche ; un seul bouton
-    // principal ; libellés à 0,7 rem en Space Mono ; astérisque en Accent ; une seule croix ; « Toutes les semaines » au chevron.
+    // principal ; libellés à 0,75 rem, casse normale ; astérisque en Accent ; une seule croix ; « Toutes les semaines » au chevron.
     const champs = q => q.evaluate(() => {
       const t = document.createElement('i'); t.style.backgroundColor = 'var(--champ)'; document.body.append(t);
       const fond = getComputedStyle(t).backgroundColor, page = getComputedStyle(document.body).backgroundColor; t.remove();
@@ -163,7 +163,7 @@ module.exports = {
       const q = await ouvrir(nav, 'preparation.html', 1200, copie(), {}, PARIS);
       await q.p.waitForSelector('[data-reglages]'); await reglage(q.p, '[data-preparer]'); await q.p.waitForSelector('.cal-preparer');
       pb.push(egal(COMMUN, await champs(q.p), 'fenêtre « Régler les phases » : champs communs'));
-      pb.push(egal({ barre: ['Fermer'], pied: ['Enregistrer *'], titre: 'uppercase Space Mono', voile: true, libelles: ['11.2px'] }, await fenetre(q.p), 'fenêtre « Régler les phases » : comme une séance, la croix en haut, « Enregistrer » collé en bas'));
+      pb.push(egal({ barre: ['Fermer'], pied: ['Enregistrer *'], titre: 'none Space Grotesk', voile: true, libelles: ['12px'] }, await fenetre(q.p), 'fenêtre « Régler les phases » : comme une séance, la croix en haut, « Enregistrer » collé en bas'));
       await q.ctx.close();
     }
     const seances = copie();
@@ -176,7 +176,7 @@ module.exports = {
       'séance à faire : ouverte en lecture, ✎ et la croix en haut, « Marquer comme faite » en bas'));
     await p.click('[data-act="modifier"]');
     pb.push(egal(COMMUN, await champs(p), 'fenêtre d\'une séance : champs communs'));
-    pb.push(egal({ barre: ['Fermer'], pied: ['Enregistrer *'], titre: 'aucun', voile: true, libelles: ['11.2px'] }, await fenetre(p), 'fenêtre d\'une séance : la croix seule en haut, « Enregistrer » collé en bas ; pas de titre au-dessus des champs (Préparation, § 5.5, 20, 27 et 58)'));
+    pb.push(egal({ barre: ['Fermer'], pied: ['Enregistrer *'], titre: 'aucun', voile: true, libelles: ['12px'] }, await fenetre(p), 'fenêtre d\'une séance : la croix seule en haut, « Enregistrer » collé en bas ; pas de titre au-dessus des champs (Préparation, § 5.5, 20, 27 et 58)'));
     pb.push(egal(['Supprimer la séance', true, true], await p.evaluate(() => { const b = document.querySelector('.cal-bas .mrt-btn.is-danger'); return b ? [b.textContent.trim(), !!b.querySelector('svg'), b.getBoundingClientRect().top > document.querySelector('.cal-champ:last-of-type').getBoundingClientRect().bottom] : null; }),
       'séance : « Supprimer la séance » à contour Alerte, seul en bas'));
     await ctx.close();
@@ -190,7 +190,7 @@ module.exports = {
     pb.push(egal(COMMUN, await champs(p), 'Réglages (Partage) : champs communs'));
     await ctx.close();
     ({ p, ctx } = await ouvrir(nav, 'index.html', 1200, copie(), {}, PARIS));
-    pb.push(egal(['Space Mono', 'Space Mono'], await p.evaluate(() => ['.mrt-stat-label', '.mrt-pf-lab b'].map(s => getComputedStyle(document.querySelector(s)).fontFamily.split(',')[0].replace(/"/g, ''))), 'en-tête : libellés et jours du profil en Space Mono'));
+    pb.push(egal(['Space Grotesk', 'Space Mono'], await p.evaluate(() => ['.mrt-stat-label', '.mrt-pf-lab b'].map(s => getComputedStyle(document.querySelector(s)).fontFamily.split(',')[0].replace(/"/g, ''))), 'en-tête : libellés en Space Grotesk, jours du profil en Space Mono'));
     await ctx.close();
     const anonyme = await nav.newContext({ viewport: { width: 1200, height: 900 } });
     await anonyme.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ body: LIB, contentType: 'application/javascript' }));
@@ -228,9 +228,11 @@ module.exports = {
         await o.ctx.close();
       }
     }
-    // Libellés et en-têtes de colonnes : Space Mono, graisse normale.
+    // Aucun texte en capitales (design, § 1) : seuls le nom MyRunTools et la languette BÊTA ; libellés à 0,75 rem, graisse normale.
+    const cssDir = require('path').join(__dirname, '../../../composants'), fsLu = require('fs');
+    pb.push(egal(['.mrt-brand', '.mrt-beta-b span'], fsLu.readdirSync(cssDir).filter(f => f.endsWith('.css')).flatMap(f => [...fsLu.readFileSync(require('path').join(cssDir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{[^{}]*text-transform:\s*uppercase/g)].map(m => m[1].trim())), 'capitales : MyRunTools et BÊTA seulement'));
     let o = await ouvrir(nav, 'palmares.html', 1200, db, {}, PARIS);
-    pb.push(egal(['400'], await o.p.evaluate(() => [...new Set([...document.querySelectorAll('th, .ob-lib')].map(e => getComputedStyle(e).fontWeight))]), 'en-têtes de colonnes en graisse normale'));
+    pb.push(egal(['400 12px'], await o.p.evaluate(() => [...new Set([...document.querySelectorAll('th, .ob-lib')].map(e => getComputedStyle(e)).map(s => s.fontWeight + ' ' + s.fontSize))]), 'en-têtes de colonnes : le style des libellés'));
     // Lien d'action et crayon : zone de toucher de 2 rem au moins (marge invisible).
     await o.ctx.close();
     o = await ouvrir(nav, 'profil.html', 390, db, {}, PARIS, { mobile: true });

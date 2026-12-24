@@ -46,7 +46,7 @@
 .cs-vide { margin-top: 0.5rem; }
 
 .cs-lib { padding: 0.35rem 1.1rem 0.45rem; } /* l'en-tête « Vue » du menu du Calendrier */
-.cs-lib { font-family: 'Space Mono', monospace; font-size: var(--t-libelle); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cs-lib { font-size: var(--t-petit); color: var(--muted); }
 /* Tableau : colonnes de la veille dans le cadre commun (mrt-cadre) ; une ligne par course, toucher une ligne ouvre la fiche. */
 .cs-tableau table { min-width: 44rem; }
 .cs-tableau .mrt-tab-tel { min-width: 100%; }

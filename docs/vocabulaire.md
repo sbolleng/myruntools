@@ -39,7 +39,7 @@ Pour décrire un élément : **page › zone › élément (n° du plan de page)
 | Haut, autres pages | **Barre fine** : « Cap sur » + nom du cap, engrenage |
 | Sous le haut | **Menu** : onglets, l'onglet actif en Accent |
 | Corps | **Contenu**, fait de **cadres** (un bloc = un cadre ; jamais de cadre dans un cadre) |
-| Dans un cadre | **Section** (séparée par un filet), **titre de cadre** ou **titre repliable** (chevron à gauche), **libellé** (petites capitales), **valeur** |
+| Dans un cadre | **Section** (séparée par un filet), **titre de cadre** ou **titre repliable** (chevron à gauche), **libellé** (petit, gris), **valeur** |
 | Dans la page | **Bandeau** : messages de MyRunTools (alertes), par exemple sous la frise de Mon plan |
 
 ## 4. Ce qui s'ouvre par-dessus la page
