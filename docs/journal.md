@@ -5,6 +5,7 @@
 La plus récente en haut. Les décisions d'octobre 2026 sont dans l'[archive du journal](journal-archive.md).
 
 | Date | Sujet | Décision |
+| 24/12/2026 | Préparation 3.61 | Audit du plan, lot 6 : banc « IA fautive » (une IA simulée bâtit chaque bloc et fait les fautes réelles, page quittée en route) et fil de six semaines vérifié par les invariants du bilan de santé (contrôles « preparationFautes » et « preparationFil ») ; le fil a reproduit P11 (deux pages ouvertes ensemble : tout le plan en double) : séances à remplacer relues dans la base avant l'écriture, une seule version gardée après (§ 6). |
 | 24/12/2026 | Audit du plan | Bilan réel des deux comptes pilotes : plan réécrit 5 jours en un mois, un appel à l'IA sur trois refusé (volume et sortie longue), essais restés en attente (deux calculs en même temps), activité Strava non rattachée ; constats P10 à P12, lots 7 (le site ajuste les sommes) et 8 (rattachement Strava d'office), ordre 6, 1, 4, 7, 3, 2, 8, 5 (`docs/audit/plan-preparation.md`, § 5 et 6). |
 | --- | --- | --- |
 | 24 déc. 2026 | Page d'une course : la date vers l'agenda, disposition gardée | Question : mettre la distance et le D+ en haut à la place de la date et du lieu, comme d'autres sites ? Trois options et une maquette ; retenu : ne rien changer. En revanche, toucher la date ajoute la course à l'agenda (fichier `.ics`, comme le menu « ⋯ »), avec un petit calendrier pour le dire. Contrôle « pageCourse ». Objectif 1.38. |

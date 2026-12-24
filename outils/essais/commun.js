@@ -122,8 +122,10 @@ function simulerBase(ctx, db) {
       if (['seances', 'plan_semaines', 'aliments', 'repas_lignes', 'sport_jour', 'propositions', 'activites', 'analyses_stats', 'logements', 'trajets', 'materiel_catalogue', 'course_materiel', 'equipements', 'connexions_strava'].includes(tab) || (tab === 'courses' && req.method() === 'PATCH' && Object.keys(req.postDataJSON()).every(k => ['prepa_semaines', 'statut', 'role', 'groupe_options', 'temps_vise_s'].includes(k)))) {
         if (!db[tab]) db[tab] = [];
         // Valeurs par défaut de la base : identifiant, utilisateur ; `activites.importe_le` (default now()) à l'heure figée du jeu.
-        if (req.method() === 'POST') [].concat(req.postDataJSON()).forEach((l, i) => db[tab].push(Object.assign({ id: 'nouveau-' + db[tab].length + '-' + i, utilisateur: db.profils[0].id },
-          tab === 'activites' ? { importe_le: AUJOURDHUI.toISOString() } : {}, l)));
+        // Écriture suivie d'une lecture (insert(…).select(…)) : les lignes écrites, comme Supabase.
+        if (req.method() === 'POST') { const ecrites = [].concat(req.postDataJSON()).map((l, i) => Object.assign({ id: 'nouveau-' + (db[tab].length + i) + '-' + i, utilisateur: db.profils[0].id },
+          tab === 'activites' ? { importe_le: AUJOURDHUI.toISOString() } : {}, l)); db[tab].push(...ecrites);
+          if (u.searchParams.has('select')) return route.fulfill({ contentType: 'application/json', body: JSON.stringify(ecrites) }); }
         else if (req.method() === 'PATCH') db[tab].filter(correspond).forEach(x => Object.assign(x, req.postDataJSON()));
         else if (req.method() === 'DELETE') db[tab] = db[tab].filter(x => !correspond(x));
         return route.fulfill({ contentType: 'application/json', body: '[]' });
