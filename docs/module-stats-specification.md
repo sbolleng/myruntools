@@ -1,6 +1,6 @@
 # Mes stats · spécification fonctionnelle
 
-Version 0.24 · 24 décembre 2026 · [Retour au sommaire](README.md) · « Lire la suite » et « Mettre à jour avec l'IA » côte à côte, à gauche, sous le texte (n° 60 et 61).
+Version 0.25 · 24 décembre 2026 · [Retour au sommaire](README.md) · L'attente dit « Analyse avec l'IA… » (§ 5).
 
 ## 1. Rôle
 
@@ -243,7 +243,7 @@ Ni FC de repos ni FC max (elles servent aux zones et restent dans Mon profil) ; 
 - Première visite avec des séances faites et sans analyse : une première analyse est demandée ; rien ne s'affiche avant la réponse, et une panne reste alors silencieuse.
 - Par sécurité, une phrase qui citerait un appareil, une provenance ou le renforcement est retirée du texte affiché.
 - Fonction Supabase `analyser-stats` (secret `ANTHROPIC_API_KEY`) ; panne : « Analyse impossible pour l'instant. », l'analyse précédente reste.
-- Pendant le calcul : l'attente commune (trois traits, « Analyse en cours… » ; [design](design.md), § 1) à la place du texte.
+- Pendant le calcul : l'attente commune (trois traits, « Analyse avec l'IA… » ; [design](design.md), § 1) à la place du texte.
 
 ## 6. Import de l'export Strava
 

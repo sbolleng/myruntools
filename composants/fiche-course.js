@@ -193,12 +193,12 @@
     // Encart ouvert : la croix en haut à droite, comme une fenêtre (plus de lien « Fermer »).
     '<div class="fc-rp-ouvert" hidden>' + RP_X + '<p class="fc-rp-consigne">Copie tout le texte de la page (Ctrl+A puis Ctrl+C ; sur téléphone, « Tout sélectionner » puis « Copier ») et colle-le ici.</p>' +
       '<textarea class="mrt-champ fc-rp-texte" rows="5" placeholder="Colle ici le texte de la page" aria-label="Texte de la page de la course"></textarea>' +
-      '<div class="fc-rp-actions"><button type="button" class="mrt-btn" data-fc="rp-remplir" disabled>Remplir</button></div></div>' +
+      '<div class="fc-rp-actions">' + window.mrtBoutonIA('Remplir', 'data-fc="rp-remplir" disabled') + '</div></div>' +
     '<div class="fc-rp-choix" hidden>' + RP_X + '<p class="fc-rp-question">Plusieurs épreuves trouvées : laquelle ?</p><div class="fc-rp-liste"></div></div>' +
     '<p class="fc-rp-msg" aria-live="polite"></p></section>';
   const RP_MAX = 30000;
   const RP_MSG = {
-    attente: 'Lecture du texte…', rien: 'Aucune information à ajouter n\'a été trouvée dans ce texte.',
+    attente: 'Lecture du texte avec l\'IA…', rien: 'Aucune information à ajouter n\'a été trouvée dans ce texte.',
     reserve: 'Réservé aux comptes pilotes pour l\'instant.', plafond: 'Plus de lecture de page ce mois-ci : remplis la fiche à la main, ou réessaie le 1er du mois prochain.',
     panne: 'La lecture n\'a pas abouti. Réessaie dans un moment, ou remplis la fiche à la main.',
     fait: n => n + (n > 1 ? ' champs remplis' : ' champ rempli') + ' : vérifie-les avant d\'enregistrer.'

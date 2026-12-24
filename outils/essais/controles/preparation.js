@@ -248,7 +248,7 @@ module.exports = {
       if (!window.__attentes.includes(x)) window.__attentes.push(x); }).observe(document.body, { childList: true, subtree: true }); });
     await p.click('.pp [data-pp="construire"]');
     await p.waitForSelector('.ps-objectif .ps-titre');
-    pb.push(egal(['seuls | Construction en cours…Construire mon plan | true | true', 'ligne | MyRunTools prépare tes séances… Construire mon plan | true | true'], (await p.evaluate(() => window.__attentes)).filter(x => !/bloc \d/.test(x)), 'construire : l\'attente à gauche du bouton grisé'));
+    pb.push(egal(['seuls | Construction en cours…Construire mon plan avec l\'IA | true | true', 'ligne | MyRunTools prépare tes séances avec l\'IA… Construire mon plan avec l\'IA | true | true'], (await p.evaluate(() => window.__attentes)).filter(x => !/bloc \d/.test(x)), 'construire : l\'attente à gauche du bouton grisé'));
     await p.waitForFunction(() => document.querySelector('.ps-bandeau .ps-ia-msg, .ps-bandeau .ps-reco'));
     const maj = d.ecritures.filter(x => x.table === 'courses').map(x => x.filtres + ' ' + JSON.stringify(x.corps));
     const pr = d.profil_entrainement[0] || {};

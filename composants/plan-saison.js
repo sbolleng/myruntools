@@ -157,7 +157,7 @@
       const etat = ctx.ia || {}, manque = manquants(ctx.profil), prop = couvrante(ctx, lundi);
       const suite = etat.blocs > 1 ? ' (bloc ' + etat.bloc + ' sur ' + etat.blocs + ')' : '';
       if (manque.length) lignes.push('<p class="ps-ia-aide">Pour que MyRunTools propose tes séances : <button type="button" class="mrt-lien" data-profil>Compléter mon profil</button></p>');
-      else if (etat.encours) lignes.push('<p class="ps-reco">' + window.mrtPatience(etat.revue ? 'MyRunTools révise tes prochaines semaines…' : etat.maj ? 'MyRunTools met à jour ton plan…' + suite : etat.readaptation ? 'MyRunTools réadapte tes séances…' : 'MyRunTools prépare tes séances…' + suite, 'ligne') + '</p>');
+      else if (etat.encours) lignes.push('<p class="ps-reco">' + window.mrtPatience(etat.revue ? 'MyRunTools révise tes prochaines semaines avec l\'IA…' : etat.maj ? 'MyRunTools met à jour ton plan avec l\'IA…' + suite : etat.readaptation ? 'MyRunTools réadapte tes séances avec l\'IA…' : 'MyRunTools prépare tes séances avec l\'IA…' + suite, 'ligne') + '</p>');
       else {
         const reco = prop ? deuxPhrases(IA().recommandationDe(prop.reponse)) : '';
         if (reco) lignes.push('<p class="ps-reco"><b>MyRunTools</b> : ' + esc(reco) + '</p>');

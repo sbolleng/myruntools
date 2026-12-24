@@ -104,7 +104,7 @@ module.exports = {
       ['import d\'un GPX', 'course.html?id=' + id(2), l, jeu(), '#parcours .tr-actions', 'seuls', 'Envoi du GPX…', async p => { await p.waitForSelector('.pc-titre'); await volet(p); },
         p => p.setInputFiles('.tr-fichier', { name: 'corrida.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(GPX) })],
       ['logistique', 'calendrier.html#annee', l, jeu(), '#logistique', 'bloc', 'Chargement…', annee, async p => { await course(p); await volet(p, 'logistique'); }],
-      ['remplir la fiche', 'objectif.html', l, jeu(d => { d.relais = () => ({ status: 200, body: { parcours: [] } }); }), '.fc-rp-msg', 'ligne', 'Lecture du texte…',
+      ['remplir la fiche', 'objectif.html', l, jeu(d => { d.relais = () => ({ status: 200, body: { parcours: [] } }); }), '.fc-rp-msg', 'ligne', 'Lecture du texte avec l\'IA…',
         async p => { await p.click('[data-cs="ajouter"]'); await p.waitForSelector('.fc-fiche'); await p.click('[data-fc="rp-ouvrir"]'); await p.fill('.fc-rp-texte', 'Trail des Hauts'); }, p => p.click('[data-fc="rp-remplir"]')],
       // Une inscription cochée redessine la page : le bloc Nutrition relit la base (à l'ouverture, ses lectures sont déjà là : pas d'attente).
       ['nutrition à l\'accueil', 'index.html', l, jeu(d => Object.assign(d.profils[0], COMPLET)), 'main', 'bloc', 'Chargement…', p => p.waitForSelector('main [data-inscrit]'), async p => { await p.locator('main [data-inscrit]').first().click(); await p.click('.mrt-dialogue [data-r="oui"]'); }],
@@ -112,7 +112,7 @@ module.exports = {
         await ctx.route(/openfoodfacts\.org/, async r => { await new Promise(f => setTimeout(f, 1500)); r.fulfill({ status: 200, contentType: 'application/json', body: '{"products":[]}' }); });
         await p.click('.nu-tuile[data-act="ajout-repas"]'); await p.fill('.nu-recherche [name="q"]', 'quinoa'); }, p => p.press('.nu-recherche [name="q"]', 'Enter')],
       ['Mon plan', 'preparation.html', l, jeu(d => { d.profil_entrainement = [{ utilisateur: U, niveau: 'intermediaire', volume_tranche: '20-40', sortie_tranche: '1h30-2h', jours_course: [2, 6], jours_renfo: [4], nb_sorties: 2, nb_renfo: 1, jour_long: 6, allure_type: '10km', temps_10km_s: 2730 }];
-        d.seances = []; d.propositions = []; d.relais = () => ({ status: 502, body: { code: 'ia' } }); }), '.ps-bandeau .ps-reco', 'ligne', /^MyRunTools prépare tes séances…( \(bloc 1 sur \d\))?$/],
+        d.seances = []; d.propositions = []; d.relais = () => ({ status: 502, body: { code: 'ia' } }); }), '.ps-bandeau .ps-reco', 'ligne', /^MyRunTools prépare tes séances avec l['’]IA…( \(bloc 1 sur \d\))?$/],
       ['synchronisation Strava', 'profil.html', l, jeu(d => { d.connexions_strava = [{ utilisateur: U, etat: 'connecte', derniere_synchro: null, permissions: 'read,activity:read_all' }];
         d.relais = () => ({ status: 502, body: { code: 'strava' } }); }), '.st-strava-actions', 'seuls', 'Synchronisation…', p => p.waitForSelector('[data-strava-synchro]'), p => p.click('[data-strava-synchro]'), { 'mrt-strava-vu': String(PARIS.maintenant.getTime()) }],
       ['export de ses données', 'profil.html', l, jeu(), '.mp-donnees-msg', 'ligne', 'Préparation du fichier…', async p => { await p.waitForSelector('[data-exporter]', { state: 'attached' }); if (!(await p.locator('[data-exporter]').isVisible())) await p.click('.mrt-section-titre:has-text("Mes données")'); }, p => p.click('[data-exporter]')],

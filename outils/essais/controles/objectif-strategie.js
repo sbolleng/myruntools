@@ -194,7 +194,7 @@ module.exports = {
     ({ p, ctx } = await ouvrirParcours(nav, 'course.html?id=' + id(2), 1200, copie(), {}, PARIS));
     await p.waitForSelector('.pc-titre');
     e = await etat(p);
-    pb.push(egal([['Proposer une stratégie', true, false], 'Indique d\'abord la distance et le format de la course.', null, ['Stratégie de courseProposer une stratégieÉcrire moi-même', null]], [e.bouton, e.msg, e.ravitos, e.strategie],
+    pb.push(egal([['Proposer une stratégie avec l\'IA', true, false], 'Indique d\'abord la distance et le format de la course.', null, ['Stratégie de courseProposer une stratégie avec l\'IAÉcrire moi-même', null]], [e.bouton, e.msg, e.ravitos, e.strategie],
       'Corrida de Noël sans format, sans stratégie : le titre, dessous la pastille grisée et « Écrire moi-même », message ; pas de ravitaillements'));
     await ctx.close();
 
@@ -281,7 +281,7 @@ module.exports = {
     const quand = iso => ({ fuseau: 'Europe/Paris', maintenant: new Date(iso), hauteur: 750 });
 
     // 1. Page de la course (téléphone) : la pastille « Mode course » sous le titre de la stratégie, à gauche, sans carte ni aperçu, le texte affiché directement ;
-    //    au premier toucher, l'écran s'ouvre aussitôt sur « Préparation du mode course… », le résumé est préparé (envoyé à la fonction, rangé avec son empreinte,
+    //    au premier toucher, l'écran s'ouvre aussitôt sur « Préparation du mode course avec l'IA… », le résumé est préparé (envoyé à la fonction, rangé avec son empreinte,
     //    sans aperçu ni OK), puis l'écran se dessine.
     let { p, ctx, erreurs } = await ouvrirParcours(nav, 'course.html?id=' + id(1), 390, d, {}, quand('2026-11-14T18:00:00+01:00'));
     await p.waitForSelector('[data-st="mode-course"]');
@@ -291,8 +291,8 @@ module.exports = {
       'stratégie sans résumé, téléphone : « Mode course » et les autres actions à droite du titre, ou dessous à gauche si la place manque ; ni carte ni aperçu ; le texte affiché directement'));
     await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco .mrt-patience-bloc');
     if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'attente-mode-course-390.png') });
-    pb.push(egal(['Préparation du mode course…', 0, 1], [(await p.textContent('.mco .mrt-patience-bloc')).trim(), await p.locator('.mco-troncon').count(), await p.locator('.mco [data-mco="fermer"]').count()],
-      'au toucher, l\'écran du mode course s\'ouvre aussitôt sur l\'attente (les trois traits, « Préparation du mode course… »), avec la croix'));
+    pb.push(egal(['Préparation du mode course avec l\'IA…', 0, 1], [(await p.textContent('.mco .mrt-patience-bloc')).trim(), await p.locator('.mco-troncon').count(), await p.locator('.mco [data-mco="fermer"]').count()],
+      'au toucher, l\'écran du mode course s\'ouvre aussitôt sur l\'attente (les trois traits, « Préparation du mode course avec l\'IA… »), avec la croix'));
     await p.waitForSelector('.mco-troncon');
     pb.push(egal(['resume', lac.strategie, 6, 0], [d.appels[0] && d.appels[0].mode, d.appels[0] && d.appels[0].strategie, await p.locator('.mco-troncon').count(), await p.locator('.mco-msg, .mco .mrt-patience').count()],
       'le texte de la stratégie part à résumer, puis l\'écran se dessine : les six tronçons, plus de message'));
@@ -322,7 +322,7 @@ module.exports = {
     un.courses.find(c => c.id === id(1)).strategie_course = { source: emp(lac.strategie), troncons: [{ du_km: 0, au_km: 24, temps_s: 9480, allure: '6:30' }], eau_ml_h: 475, glucides: '40 à 60 g par heure, toutes les 20-30 min', consigne: 'Pars à 7:00 par km' };
     ({ p, ctx, erreurs } = await ouvrirParcours(nav, 'course.html?id=' + id(1), 1200, un, {}, quand('2026-11-14T18:00:00+01:00')));
     await p.waitForSelector('[data-st="mode-course"]');
-    pb.push(egal(['mrt-btn mrt-ia', 'Refaire avec l\'IA', 'Refaire la stratégie avec l\'IA', 'IA', true, false], await p.evaluate(() => { const b = document.querySelector('[data-st="proposer"]'), ia = b.querySelector('b'), c = e => getComputedStyle(e).color;
+    pb.push(egal(['mrt-btn mrt-ia', 'Refaire avec l\'IA', 'Refaire la stratégie avec l\'IA', 'IA', true, false], await p.evaluate(() => { const b = document.querySelector('[data-st="proposer"]'), ia = b.querySelector('.mrt-ia-mot'), c = e => getComputedStyle(e).color;
       const t = document.createElement('i'); t.style.color = 'var(--accent)'; document.body.append(t); const accent = c(t); t.remove();
       return [b.className, b.textContent, b.title, ia.textContent, c(ia) === accent, c(b) === accent]; }), 'avec une stratégie : « Refaire avec l\'IA », « IA » seul en Accent'));
     await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-troncon');

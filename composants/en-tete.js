@@ -153,8 +153,12 @@
     // Chevron des titres repliables : tourné vers la droite quand c'est replié (mrt-chev, en-tete.css).
     chevron: '<svg class="mrt-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
-  // Bouton qui fait travailler l'IA (design, § 11) : un secondaire, les deux flèches, « Refaire avec l'IA », « IA » en Accent ; attr : ses attributs.
-  window.mrtBoutonIA = (verbe, attr) => '<button type="button" class="mrt-btn mrt-ia" ' + attr + '>' + window.mrtIcone.refaire + '<span>' + verbe + ' avec l\'<b>IA</b></span></button>';
+  // Repère de l'IA (design, § 1 et 11) : « IA » en Accent, sur tout ce qui la fait travailler (bouton ou attente), et sur rien d'autre.
+  const REPERE_IA = 'l\'<span class="mrt-ia-mot">IA</span>';
+  // Bouton qui la lance : « Proposer une stratégie avec l'IA » ; attr : ses attributs. Un secondaire ; opts.principal : l'action qui conclut l'écran ;
+  // opts.refaire : les deux flèches, pour un contenu qui existe déjà.
+  window.mrtBoutonIA = (verbe, attr, opts) => '<button type="button" class="mrt-btn' + (opts && opts.principal ? ' is-principal' : '') + ' mrt-ia" ' + attr + '>' + (opts && opts.refaire ? window.mrtIcone.refaire : '') +
+    '<span>' + verbe + ' avec ' + REPERE_IA + '</span></button>';
   // Page vide (design, § 1) : une phrase et le bouton qui la remplit, dans un cadre ; ni titre ni barre d'outils au-dessus.
   window.mrtVide = (phrase, bouton) => '<div class="mrt-cadre mrt-vide"><p>' + phrase + '</p>' + (bouton || '') + '</div>';
   // Attente (design, § 1) : trois traits qui s'allument l'un après l'autre, la seule animation de chargement du site (figés si l'appareil demande
@@ -162,8 +166,9 @@
   //   mrtPatience(texte)            les traits seuls, à droite d'un titre ou d'un bouton ; le texte pour les lecteurs d'écran
   //   mrtPatience(texte, 'ligne')   dans une ligne de message : la phrase, puis les traits à sa droite
   //   mrtPatience(texte, 'bloc')    à la place d'un contenu : plus grands, centrés, la phrase dessous
+  // « l'IA » dans la phrase porte son repère.
   window.mrtPatience = (texte, forme) => {
-    const t = String(texte).replace(/&/g, '&amp;').replace(/</g, '&lt;'), trois = '<span class="mrt-trait"></span>'.repeat(3), traits = '<span class="mrt-patience" aria-hidden="true">' + trois + '</span>';
+    const t = String(texte).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/l'IA(?![\wÀ-ÿ])/g, REPERE_IA), trois = '<span class="mrt-trait"></span>'.repeat(3), traits = '<span class="mrt-patience" aria-hidden="true">' + trois + '</span>';
     return forme === 'bloc' ? '<div class="mrt-patience-bloc" role="status">' + traits + '<p>' + t + '</p></div>'
       : forme === 'ligne' ? '<span class="mrt-patience-ligne" role="status">' + t + '\u00a0' + traits + '</span>'
       : '<span class="mrt-patience" role="status">' + trois + '<span class="mrt-sr">' + t + '</span></span>';

@@ -302,7 +302,7 @@ module.exports = {
     await importer(o.p, ZIP);
     await o.p.click('.st-import [data-importer]');
     await o.p.waitForSelector('.st-analyse .mrt-patience-bloc');
-    pb.push(egal(['Analyse en cours…', 0], [(await o.p.textContent('.st-analyse .mrt-patience-bloc')).trim(), await o.p.locator('.st-texte').count()], 'pendant l\'analyse : l\'attente commune (les trois traits) à la place du texte'));
+    pb.push(egal(['Analyse avec l\'IA…', 0], [(await o.p.textContent('.st-analyse .mrt-patience-bloc')).trim(), await o.p.locator('.st-texte').count()], 'pendant l\'analyse : l\'attente commune (les trois traits) à la place du texte'));
     await o.p.waitForSelector('.st-analyse .st-msg');
     pb.push(egal(['Analyse impossible pour l\'instant.', 'Analyse précédente.'], [(await o.p.textContent('.st-analyse .st-msg')).trim(), (await o.p.textContent('.st-texte')).trim()], 'panne de l\'IA : l\'analyse précédente reste'));
     await o.ctx.close();
