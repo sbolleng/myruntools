@@ -86,7 +86,7 @@
         '<p class="po-temps"></p><p class="po-allure"></p><p class="po-texte"></p>' +
         // Sans tracé (trail) : la distance et le D+ sont ceux de l'organisateur, un tracé donne ceux du parcours.
         (r.trail && !c.trace ? '<div class="po-trace"><p>Sans tracé, ce temps s\'appuie sur la distance et le D+ saisis' + NB + ': un tracé donnerait ceux du parcours.</p>' +
-          '<button type="button" class="mrt-lien" data-po="importer">Importer un tracé</button><p class="po-erreur"></p></div>' : '');
+          '<button type="button" class="mrt-btn" data-po="importer">Importer un tracé</button><p class="po-erreur"></p></div>' : '');
       choisir();
     }
     function choisir() {

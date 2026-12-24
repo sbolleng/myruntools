@@ -65,7 +65,7 @@ Dans l'ordre :
   - **Retrait des dossards** : lieu, jours et horaires, pièces à présenter ; à situer par rapport à la Logistique · **À moi**.
   - Plus tard, chacun décidé à son tour : badges UTMB, suivi en course.
 - [ ] **n° 24 · Accès rapide aux rubriques de la page d'une course ?** · **En attente** (de l'usage, rien de décidé)
-  - Depuis le 24 déc. : la page se modifie zone par zone et tient presque dans un écran de téléphone (Objectif 1.35). À voir après quelques semaines d'usage : une ligne « À régler » en haut de la page (inscription ouverte, objectif vide, heure manquante…).
+  - Depuis le 24 déc. : la page se modifie zone par zone et tient presque dans un écran de téléphone (Objectif 1.36). À voir après quelques semaines d'usage : une ligne « À régler » en haut de la page (inscription ouverte, objectif vide, heure manquante…).
   - Sur téléphone, les rubriques repliées sont sous le premier écran. Pistes : (A) Parcours replié à l'ouverture ; (B) une ligne de liens vers les rubriques non vides, à partir de trois ; (C) un raccourci selon le moment (Logistique la veille, Inscription à l'ouverture).
 - [ ] **n° 28 · Stratégie en fond d'écran** · **À toi** (préciser « + pages ») : un fond d'écran de téléphone qui porte la stratégie, pour le jour J ; lien avec le mode course ; plan de page d'abord, demander avant toute image.
 

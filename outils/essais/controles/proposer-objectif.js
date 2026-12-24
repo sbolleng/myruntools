@@ -37,8 +37,8 @@ module.exports = {
       await p.evaluate(() => [document.querySelector('.lg-feuille-t').textContent, [...document.querySelectorAll('[data-niveau]')].map(b => b.textContent),
         [...document.querySelectorAll('[data-niveau]')].map(b => b.getAttribute('aria-pressed')), document.querySelector('.lg-feuille .mc-pied').textContent]), 'fenêtre : titre, trois niveaux, Réaliste choisi d\'office, un seul bouton'),
       egal(['06:10:00', '8:13 /km · 5:36 /km-effort', 'D\'après ton 10 km du 15 oct. 2026 (00:50:00), prolongé sur 45 km et 2 100 m D+, soit 66 km-effort. Réaliste reprend ce temps tel quel.'], await lu(p), 'trail : temps, allures, explication'),
-      egal(['Sans tracé, ce temps s\'appuie sur la distance et le D+ saisis : un tracé donnerait ceux du parcours.', 'Importer un tracé'],
-        net(await p.evaluate(() => [document.querySelector('.po-trace p').textContent, document.querySelector('.po-trace button').textContent])), 'trail sans tracé : dit ce qu\'un tracé apporterait'),
+      egal(['Sans tracé, ce temps s\'appuie sur la distance et le D+ saisis : un tracé donnerait ceux du parcours.', 'Importer un tracé', 'mrt-btn'],
+        net(await p.evaluate(() => [document.querySelector('.po-trace p').textContent, document.querySelector('.po-trace button').textContent, document.querySelector('.po-trace button').className])), 'trail sans tracé : dit ce qu\'un tracé apporterait, avec un bouton secondaire'),
       egal(['06:45:00 | 9:00 /km · 6:08 /km-effort', '06:10:00 | 8:13 /km · 5:36 /km-effort', '05:50:00 | 7:47 /km · 5:18 /km-effort'], await niveaux(p), 'trail : les trois niveaux'),
       egal('Ambitieux retire 5 % à ce temps.', (await lu(p))[2].split('. ').pop(), 'Ambitieux : ce que fait le niveau'));
     if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'proposer-objectif.png') });

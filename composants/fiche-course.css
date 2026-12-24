@@ -73,8 +73,9 @@
 .po-aide { margin: 0.6rem 0 0; font-size: var(--t-second); color: var(--muted); }
 .po-trace { margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px solid var(--border); font-size: var(--t-second); line-height: 1.5; color: var(--muted); }
 .po-trace p { margin: 0; }
-.po-trace .mrt-lien { margin-top: 0.3rem; }
+.po-trace .mrt-btn { margin-top: 0.6rem; }
 .po-trace .po-erreur { color: var(--red); }
+.po-trace .po-erreur:not(:empty) { margin-top: 0.5rem; }
 /* Résultat : le temps, la case DNF et l'allure moyenne sur une ligne. */
 .fc-ligne-res { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0 1rem; align-items: end; }
 /* Ouverture des inscriptions : date, heure et « Seul le mois est connu » sur une ligne. */
