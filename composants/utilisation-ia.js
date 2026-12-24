@@ -2,7 +2,7 @@
 //
 // docs/module-preferences-specification.md, § 6 bis. Une seule jauge pour tout ce que fait l'IA : la part du budget du mois, rendue par la fonction
 // « proposer-seances » (mode « utilisation », sans appel à l'IA), jamais un montant. Sans budget réglé (secret BUDGET_IA), rien ne s'affiche.
-//   mrtUtilisationIA.lire()          → { total, lignes: [{ nom, part }], mois, prochaine, pilote, epuise, plan } ou null ; une seule lecture par page
+//   mrtUtilisationIA.lire()          → { total, lignes: [{ usage, nom, part }], mois, prochaine, pilote, epuise, plan } ou null ; une seule lecture par page
 //   mrtUtilisationIA.epuisee(iso)    « Ton IA du mois est épuisée, elle revient le 1er nov. » : la réponse des fonctions au-delà du budget
 //   mrtUtilisationIA.retour(iso)     « 1er nov. » : le jour où elle revient
 //   mrtUtilisationIA.rubrique(el)    la rubrique des Réglages, cachée tant qu'il n'y a pas de jauge
@@ -22,7 +22,7 @@
   function resumer(d) {
     const total = Math.floor(d.part * 100 + 1e-6), affiche = d.pilote ? total : Math.min(100, total);
     const k = affiche < total ? affiche / d.part : 100; // montré à 100 % au plus : le détail aussi
-    const l = (d.detail || []).filter(x => x.part > 0 && NOMS[x.usage]).map(x => ({ nom: NOMS[x.usage], brut: x.part * k, part: Math.floor(x.part * k + 1e-6) })).sort((a, b) => b.brut - a.brut);
+    const l = (d.detail || []).filter(x => x.part > 0 && NOMS[x.usage]).map(x => ({ usage: x.usage, nom: NOMS[x.usage], brut: x.part * k, part: Math.floor(x.part * k + 1e-6) })).sort((a, b) => b.brut - a.brut);
     let reste = affiche - l.reduce((t, x) => t + x.part, 0);
     l.slice().sort((a, b) => (b.brut - b.part) - (a.brut - a.part)).forEach(x => { if (reste > 0) { x.part++; reste--; } });
     return { total: affiche, lignes: l, mois: F().MOIS_LONG[(Number(d.prochaine.slice(5, 7)) + 10) % 12], prochaine: d.prochaine, pilote: !!d.pilote, epuise: !!d.epuise, plan: d.plan !== false };
@@ -69,14 +69,18 @@
   }, true);
   const passer = ms => { clearTimeout(minuterie); minuterie = setTimeout(() => lire().then(rappels), ms); };
 
-  // Ce que montrent les Réglages : la barre, la phrase du mois, puis ce qui l'a utilisée, du plus gros au plus petit.
+  // Ce que montrent les Réglages : une seule barre, un segment par usage à sa couleur (reglages.css, is-<usage>), du plus gros au plus petit ;
+  // sa légende (pastille, nom, part), dans le même ordre ; la phrase du mois. Au-delà de 100 % (pilote), la barre est pleine : chacun sa part du tout.
+  const segments = e => '<span class="mrt-jauge pref-ia-barre" aria-hidden="true">' +
+    e.lignes.map(x => '<span class="is-' + x.usage + '" style="width:' + (x.brut * Math.min(1, 100 / e.total || 1)).toFixed(2) + '%"></span>').join('') + '</span>';
   const phrase = e => (e.epuise ? epuisee(e.prochaine) : e.total + ' % en ' + e.mois + ' · remise à zéro le ' + jour(e.prochaine));
   function rubrique(el) {
     return lire().then(e => {
       if (!e || !el.isConnected) return null;
-      el.querySelector('.pref-valeur').textContent = e.total + ' %';
-      el.querySelector('.pref-corps').innerHTML = barre(e) + '<p class="pref-ia-phrase">' + phrase(e) + '</p>' + (e.lignes.length ? '<div class="pref-legende">Ce qui l\'a utilisée</div><ul class="pref-liste pref-ia">' +
-        e.lignes.map(x => '<li><span>' + x.nom + '</span><b>' + (x.part || '< 1') + ' %</b></li>').join('') + '</ul>' : '');
+      const v = el.querySelector('.pref-valeur');
+      v.textContent = e.total + ' %'; v.classList.toggle('is-alerte', e.total >= RAPPEL);
+      el.querySelector('.pref-corps').innerHTML = segments(e) + (e.lignes.length ? '<ul class="pref-ia">' +
+        e.lignes.map(x => '<li><i class="is-' + x.usage + '" aria-hidden="true"></i>' + x.nom + ' <b>' + (x.part || '&lt; 1') + ' %</b></li>').join('') + '</ul>' : '') + '<p class="pref-ia-phrase">' + phrase(e) + '</p>';
       el.hidden = false;
       return e;
     });

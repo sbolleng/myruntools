@@ -14,9 +14,24 @@
 .pref-msg.erreur { color: var(--red); }
 /* Sans message, la ligne ne prend aucune place (plus de vide sous chaque section) ; elle reste annoncée quand elle se remplit. */
 .pref-msg:empty { min-height: 0; margin-top: 0; }
-.pref-ia-phrase { margin-top: 0.5rem; font-size: var(--t-second); color: var(--muted); } /* Utilisation de l'IA : sous la barre (mrt-jauge) */
-.pref-ia { font-size: var(--t-texte); }
+/* Utilisation de l'IA (Préférences, § 6 bis) : une seule barre (mrt-jauge), un segment par usage, puis sa légende.
+   Couleurs distinctes deux à deux (daltonismes compris) et lisibles sur la Surface : un jeu pour le fond blanc, un pour les thèmes sombres (design, § 2). */
+:root { --ia-plan: #22a3fa; --ia-strategie: #c65d36; --ia-analyse: #158e77; --ia-stats: #b34bca; --ia-lecture: #aca212; }
+.t-blanc-orange { --ia-plan: #1465e3; --ia-strategie: #813b21; --ia-analyse: #0e9a94; --ia-stats: #7417a4; --ia-lecture: #b8801f; }
+.pref-ia-barre { display: flex; gap: 2px; }
+.pref-ia-barre > span { flex: 0 1 auto; min-width: 4px; border-radius: 0; } /* moins de 1 % : un trait reste visible */
+.pref-ia-barre > span:last-child { border-radius: 0 999px 999px 0; }
+.pref-ia-barre > .is-plan, .pref-ia .is-plan { background: var(--ia-plan); }
+.pref-ia-barre > .is-strategie, .pref-ia .is-strategie { background: var(--ia-strategie); }
+.pref-ia-barre > .is-analyse, .pref-ia .is-analyse { background: var(--ia-analyse); }
+.pref-ia-barre > .is-stats, .pref-ia .is-stats { background: var(--ia-stats); }
+.pref-ia-barre > .is-lecture, .pref-ia .is-lecture { background: var(--ia-lecture); }
+.pref-ia { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; margin-top: 0.6rem; list-style: none; font-size: var(--t-second); }
+.pref-ia li { white-space: nowrap; }
+.pref-ia i { display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: 0.4rem; border-radius: 50%; }
 .pref-ia b { font-weight: 600; }
+.pref-ia-phrase { margin-top: 0.6rem; font-size: var(--t-second); color: var(--muted); }
+.pref-valeur.is-alerte { color: var(--red); }
 .pref-vide { font-size: var(--t-second); color: var(--muted); }
 /* Thème et Ton : les tuiles de choix de Mon profil (ps-choix, audit, lot 2c) ; le bouton radio reste, lu par les lecteurs d'écran. */
 .pref-tuile { justify-content: flex-start; }
