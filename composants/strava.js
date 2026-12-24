@@ -8,7 +8,8 @@
 //                                    au menu Plus ; dernier : date du dernier import de l'export (null : jamais), sous ce choix
 //   mrtStrava.brancher(el, redessiner)   boutons de la ligne ; traite le retour de Strava (code dans l'adresse)
 //   mrtStrava.lire()                 état de la connexion (null : non connecté ; { etat, derniere_synchro })
-//   mrtStrava.synchroniser()         → { bilan } | { rien } | { expire } | { panne } | { non }
+//   mrtStrava.synchroniser()         → { bilan } | { rien } | { expire } | { panne } | { non } ; completees, reste : meilleurs temps
+//                                    complétés sur des séances déjà dans le site (nombre), et s'il en manque encore
 //   mrtStrava.auto()                 synchronisation discrète à l'ouverture d'une page, au plus une fois par heure (donnees.js)
 //   mrtStrava.effacer(ids)           efface ce qui vient de la connexion (ids : identifiants Strava ; rien : tout)
 //   mrtStrava.mentionHtml()          « Powered by Strava » (Mon profil, Mes stats) quand Strava est connecté
@@ -136,10 +137,12 @@
     }
     etat = Object.assign({}, etat, { derniere_synchro: maintenant });
     try { localStorage.setItem(VU, String(Date.now())); } catch (e) { /* stockage indisponible */ }
-    return prep.bilan.nouvelles ? { bilan: prep.bilan } : { rien: true };
+    return Object.assign(prep.bilan.nouvelles ? { bilan: prep.bilan } : { rien: true }, { completees: Number(r.completees) || 0, reste: !!r.reste });
   }
-  const texteSynchro = s => (s.bilan ? window.mrtImport.bilanTexte(s.bilan) + ' · ' + window.mrtImport.finTexte({ ajoutees: s.bilan.nouvelles }) :
-    s.rien ? MSG.rien : s.expire ? MSG.expire : s.non ? '' : MSG.panne);
+  // Meilleurs temps complétés (§ 4), à la suite du bilan : « Meilleurs temps ajoutés à 23 séances. »
+  const texteCompletees = s => (s.completees ? ' Meilleurs temps ajoutés à ' + s.completees + (s.completees > 1 ? ' séances' : ' séance') + (s.reste ? ', la suite à la prochaine synchronisation.' : '.') : '');
+  const texteSynchro = s => (s.bilan ? window.mrtImport.bilanTexte(s.bilan) + ' · ' + window.mrtImport.finTexte({ ajoutees: s.bilan.nouvelles }) + texteCompletees(s) :
+    s.rien ? MSG.rien + texteCompletees(s) : s.expire ? MSG.expire : s.non ? '' : MSG.panne);
 
   // À l'ouverture d'une page : au plus une fois par heure, sans rien afficher (une panne reste silencieuse).
   async function auto() {
@@ -155,8 +158,20 @@
   }
 
   // ----- Effacement (§ 5 bis) : activités de provenance « connexion » ; séances hors plan créées par elles (sauf un retour saisi :
-  // la séance reste, faite, sans réalisé) ; réalisé venu de la connexion sur une séance du plan (un réalisé saisi n'est jamais touché).
+  // la séance reste, faite, sans réalisé) ; réalisé venu de la connexion sur une séance du plan (un réalisé saisi n'est jamais touché) ;
+  // tout effacer : aussi les meilleurs temps complétés par la connexion sur les activités de l'export (marque « strava »).
+  async function oublierMeilleurs() {
+    const { data, error } = await sb().from('activites').select('id, meilleurs').eq('provenance', 'export');
+    if (error) return false;
+    const ids = (data || []).filter(a => a.meilleurs && a.meilleurs.strava).map(a => a.id);
+    for (let i = 0; i < ids.length; i += 100) {
+      const r = await sb().from('activites').update({ meilleurs: null }).in('id', ids.slice(i, i + 100));
+      if (r.error) return false;
+    }
+    return true;
+  }
   async function effacer(ids) {
+    if (!ids && !(await oublierMeilleurs())) return false;
     const { data, error } = await sb().from('activites').select('id, strava_id, seance').eq('provenance', 'connexion');
     if (error) return false;
     const acts = (data || []).filter(a => !ids || ids.includes(String(a.strava_id)));

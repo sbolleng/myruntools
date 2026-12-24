@@ -60,4 +60,5 @@ grant execute on function effacer_donnees_strava(uuid, text[]) to service_role;
 
 -- Si Strava coupe l'accès de l'application, pour tous les coureurs (dans les 30 jours) :
 --   select effacer_donnees_strava(utilisateur) from (select distinct utilisateur from activites where provenance = 'connexion') x;
+--   update activites set meilleurs = null where provenance = 'export' and meilleurs ? 'strava';   -- meilleurs temps complétés par la connexion (§ 4)
 --   delete from connexions_strava;

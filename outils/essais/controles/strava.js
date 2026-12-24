@@ -1,6 +1,7 @@
 // Contrôles du banc d'essai (voir ../essais.js) : Connexion Strava (module-strava-specification.md, § 8), réponses de Strava simulées.
 const fs = require('fs');
-const { RACINE, PARIS, AUJOURDHUI, ouvrir, egal } = require('../commun');
+const path = require('path');
+const { DOSSIER, RACINE, PARIS, AUJOURDHUI, ouvrir, egal } = require('../commun');
 
 // Réponse fictive de « strava-synchro », au format d'avant la version 0.9 (fonction pas encore recollée : sans sport, pratique null
 // pour les autres sports) : une course de 10,2 km le 15 octobre (cadence 85 : une jambe), une randonnée de 12 km le 17 octobre,
@@ -320,6 +321,37 @@ module.exports = {
       pb.push(egal(n, appels(db, 'strava-synchro'), 'ouverture d\'une page (' + page + '), synchronisée il y a ' + il + ' min'));
       await o.ctx.close();
     }
+    // Meilleurs temps complétés sur des séances déjà dans le site (§ 4) : dits à la suite du bilan ; « Déconnecter » les oublie, sans
+    // toucher à ceux lus dans la trace de l'export.
+    const acts = d => { d.activites = [
+      { id: 'a-lue', utilisateur: U, strava_id: '801', date: '2026-09-01', pratique: 'course', provenance: 'export', meilleurs: { 1000: 310 } },
+      { id: 'a-completee', utilisateur: U, strava_id: '802', date: '2026-09-05', pratique: 'course', provenance: 'export', meilleurs: { 1000: 305, strava: 1 } }]; };
+    for (const [completees, reste, attendu] of [[1, false, 'Rien de nouveau. Meilleurs temps ajoutés à 1 séance.'], [60, true, 'Rien de nouveau. Meilleurs temps ajoutés à 60 séances, la suite à la prochaine synchronisation.']]) {
+      db = jeu({ connecte: { derniere_synchro: '2026-10-19T08:00:00Z', rattrapage: '2026-10-19T08:00:00Z' }, synchro: { activites: [], presentes: [], completees, reste }, maj: acts });
+      o = await ouvrir(nav, 'profil.html#connexions', 1200, db, CALME, PARIS);
+      pb.push(egal(attendu, await synchroniser(o.p), 'meilleurs temps complétés : bilan (' + completees + ')'));
+      if (reste) {
+        await deconnecter(o.p);
+        await o.p.click('.mrt-dialogue [data-r="oui"]');
+        await o.p.waitForFunction(() => /effacées/.test((document.querySelector('.st-strava-bilan') || {}).textContent || ''));
+        pb.push(egal([{ 1000: 310 }, null], db.activites.map(x => x.meilleurs), 'Déconnecter : meilleurs temps complétés oubliés, ceux de l\'export gardés'));
+      }
+      pb.push(egal([], o.erreurs, 'meilleurs temps complétés : erreurs JavaScript'));
+      await o.ctx.close();
+    }
+    // Mes stats ouverte pendant une synchronisation discrète qui complète des meilleurs temps : la page est relue.
+    db = jeu({ connecte: { derniere_synchro: '2026-10-19T08:00:00Z', rattrapage: '2026-10-19T08:00:00Z' }, synchro: { activites: [], presentes: [], completees: 1, reste: false }, maj: d => {
+      d.courses = []; d.profil_entrainement = [];
+      d.seances.push({ id: 'h9', utilisateur: U, date: '2026-10-09', type: 'run', libelle: 'Sortie', faite: true, origine: 'import', realise_provenance: 'export', distance_reelle_km: 10.2, duree_reelle_s: 3600 });
+      d.activites = [{ id: 'a9', utilisateur: U, strava_id: '809', date: '2026-10-09', pratique: 'course', provenance: 'export', seance: 'h9', meilleurs: null, importe_le: '2026-10-10T08:00:00Z' }]; } });
+    db.relais = (r => (corps, nom) => { if (nom === 'strava-synchro') db.activites[0].meilleurs = { 10000: 3000, strava: 1 }; return r(corps, nom); })(db.relais);
+    o = await ouvrir(nav, 'stats.html', 1200, db, {}, PARIS);
+    await o.p.waitForSelector('#st-blocs, .st-cadre, main section');
+    const avantStats = /00:50:00/.test(await o.p.evaluate(() => document.body.textContent));
+    await o.p.clock.runFor(2000);
+    await o.p.waitForFunction(() => /00:50:00/.test(document.body.textContent), null, { timeout: 5000 }).catch(() => {});
+    pb.push(egal([false, true], [avantStats, /00:50:00/.test(await o.p.evaluate(() => document.body.textContent))], 'Mes stats : temps estimés apparus après la synchronisation discrète'));
+    await o.ctx.close();
     // Mon profil, Mes données : un fichier JSON avec ses seules lignes (pas celles d'un autre coureur), la connexion Strava comprise.
     db = jeu({ connecte: {} });
     db.seances.push({ id: 's-autre', utilisateur: 'autre-coureur', date: '2026-10-10', type: 'run', libelle: 'Endurance', faite: false });
@@ -343,6 +375,61 @@ module.exports = {
     pb.push(egal([[false, 'Bien.'], [true, null], 'La fonction « proposer-seances » contient le code de « proposer-strategie » : recolle son code dans Supabase.'],
       [bon, mauvais, ((await o.p.textContent('.mrt-bandeau[data-fonction]').catch(() => '')) || '').trim()], 'fonction collée sous le mauvais nom : bandeau'));
     await o.ctx.close();
+    return pb;
+  },
+
+  // La fonction « strava-synchro » elle-même (§ 4, meilleurs temps manquants) : son code rejoué ici, Supabase et Strava simulés.
+  async stravaMeilleurs() {
+    const pb = [];
+    const code = fs.readFileSync(path.resolve(DOSSIER, '../../supabase/functions/strava-synchro/index.ts'), 'utf8').replace(/^import .*$/m, '');
+    const jour = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+    // tables : les lignes ; strava(id) : meilleurs temps du détail ({ 1000: 300 }), ou un statut d'erreur (429, 404…).
+    const lancer = (activites, strava, recentes = []) => {
+      const tables = { activites, connexions_strava: [{ utilisateur: 'u1', etat: 'connecte', access_token: 'a', refresh_token: 'r', expire_le: new Date(Date.now() + 36e5).toISOString() }] };
+      const requete = table => {
+        const f = []; let maj = null, tri = null, max = Infinity, une = false;
+        const q = { select: () => q, update: v => { maj = v; return q; }, eq: (k, v) => { f.push(x => x[k] === v); return q; }, in: (k, l) => { f.push(x => l.includes(x[k])); return q; },
+          is: (k, v) => { f.push(x => (x[k] == null ? null : x[k]) === v); return q; }, gte: (k, v) => { f.push(x => x[k] >= v); return q; }, order: (k, o) => { tri = [k, o && o.ascending === false ? -1 : 1]; return q; },
+          limit: n => { max = n; return q; }, maybeSingle: () => { une = true; return q; },
+          then: (ok, ko) => { let l = tables[table].filter(x => f.every(g => g(x))); if (maj) l.forEach(x => Object.assign(x, maj)); if (tri) l = l.slice().sort((a, b) => (a[tri[0]] < b[tri[0]] ? -1 : a[tri[0]] > b[tri[0]] ? 1 : 0) * tri[1]);
+            l = l.slice(0, max); return Promise.resolve({ data: une ? l[0] || null : l, error: null }).then(ok, ko); } };
+        return q;
+      };
+      const details = []; let traiter = null;
+      const reponse = (statut, corps) => new Response(JSON.stringify(corps), { status: statut });
+      const reseau = async url => {
+        const u = new URL(url);
+        if (u.pathname.endsWith('/athlete/activities')) return reponse(200, u.searchParams.get('page') === '1' ? recentes : []);
+        const id = u.pathname.split('/').pop(), r = strava(id); details.push(id);
+        return typeof r === 'number' ? reponse(r, {}) : reponse(200, { best_efforts: Object.entries(r || {}).map(([d, t]) => ({ distance: Number(d), elapsed_time: t })) });
+      };
+      new Function('createClient', 'Deno', 'fetch', code)(() => ({ auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) }, from: requete }), { env: { get: () => 'x' }, serve: f => { traiter = f; } }, reseau);
+      const appel = async () => { details.length = 0; const r = await traiter(new Request('https://x/', { method: 'POST', body: '{}' })); return [r.status, await r.json()]; };
+      return { appel, details, tables };
+    };
+    const act = (id, n, o) => Object.assign({ id: 'l' + id, utilisateur: 'u1', strava_id: String(id), date: jour(n), pratique: 'course', provenance: 'export', meilleurs: null }, o);
+
+    // Seules les courses et les trails sans meilleurs temps, à soi, des 7 derniers mois ; les plus récents d'abord ; la marque « strava ».
+    let l = lancer([act(1, 60), act(2, 40, { pratique: 'trail' }), act(3, 50, { pratique: 'tapis' }), act(4, 30, { meilleurs: { 1000: 280 } }), act(5, 300), act(6, 20, { utilisateur: 'u2' }), act(7, 90)],
+      id => ({ 1: { 1000: 300, 5000: 1600, 804.7: 200 }, 2: {}, 7: 404 }[id]));
+    let [st, d] = await l.appel();
+    pb.push(egal([200, 'connecte', 1, false, ['2', '1', '7']], [st, d.etat, d.completees, d.reste, l.details.slice()], 'meilleurs temps manquants : activités lues, bilan'));
+    pb.push(egal([{ 1000: 300, 5000: 1600, strava: 1 }, { strava: 1 }, null, { 1000: 280 }, null, null, { strava: 1 }], l.tables.activites.map(x => x.meilleurs), 'meilleurs temps manquants : rangés, marqués ; le reste intact'));
+    [st, d] = await l.appel();
+    pb.push(egal([0, false, []], [d.completees, d.reste, l.details.slice()], 'deuxième synchronisation : plus rien à lire, même sans meilleurs temps chez Strava'));
+
+    // 65 séances à compléter : 60 par synchronisation, nouvelles activités comprises.
+    const course = { id: 900, sport_type: 'Run', name: 'Endurance', start_date: new Date(Date.now() - 864e5).toISOString(), start_date_local: new Date(Date.now() - 864e5).toISOString(), moving_time: 3600, distance: 10000 };
+    l = lancer(Array.from({ length: 65 }, (_, i) => act(100 + i, 10 + i)), () => ({ 1000: 300 }), [course]);
+    const tours = [];
+    for (let i = 0; i < 2; i++) { [st, d] = await l.appel(); tours.push([d.completees, d.reste, l.details.length, d.activites[0].meilleurs]); }
+    pb.push(egal([[59, true, 60, { 1000: 300 }], [6, false, 7, { 1000: 300 }]], tours, '60 détails au plus par synchronisation, la nouvelle activité d\'abord'));
+
+    // Quota de Strava atteint en route : la synchronisation réussit, la suite vient à la prochaine.
+    let n = 0;
+    l = lancer(Array.from({ length: 20 }, (_, i) => act(200 + i, 10 + i)), () => (++n > 8 ? 429 : { 1000: 300 }));
+    [st, d] = await l.appel();
+    pb.push(egal([200, 'connecte', 8, true, 12, 12], [st, d.etat, d.completees, d.reste, l.details.length, l.tables.activites.filter(x => !x.meilleurs).length], 'quota atteint : ce qui est lu est gardé, le reste attend'));
     return pb;
   }
 };

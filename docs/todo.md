@@ -2,7 +2,7 @@
 
 Version 3.11 · 24 décembre 2026 · [Retour au sommaire](README.md) · n° 37 : synchronisation essayée en réel, codes Strava vérifiés sauf Hybrid Racing.
 
-Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 44). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
+Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 45). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
 **Qui agit** : **À toi** (un essai, un choix, une information à me donner) · **À moi** (à construire ou à écrire) · **En attente** (d'un fichier, d'un tiers, de l'usage).
 
@@ -113,7 +113,9 @@ Dans l'ordre :
   - [x] MET des nouveaux types (Nutrition § 3.2, Compendium 2024) : validés et construits le 21 déc. ; Vélomobile et Kitesurf hors dépense.
   - [x] Codes Strava vérifiés auprès de Strava (24 déc.), sauf Hybrid Racing : code inconnu, une telle activité est ignorée ; à relever le jour où une activité Hybrid Racing est enregistrée · **À toi**, sans urgence.
   - Au prochain import d'un export Strava (Mes stats) : vérifier que les autres sports arrivent bien ; sinon, me donner l'intitulé de la colonne « type » d'une ligne qui manque · **À toi**, sans urgence.
-- [ ] **n° 44 · Meilleurs temps d'avant la connexion Strava** · **À toi**, puis à moi : chez un pilote, les séances venues de l'export ne semblent pas compter dans les temps estimés ; me dire si « Voir le calcul » (Mes stats) montre des efforts d'avant la connexion, puis chercher la cause (trace de l'export illisible ?).
+- [ ] **n° 44 · Meilleurs temps d'avant la connexion Strava** · [Connexion Strava](module-strava-specification.md), § 4 · construit (24 déc.) : la synchronisation complète ceux des 7 derniers mois
+  - Recoller la fonction `strava-synchro`, « Synchroniser », puis vérifier que « Voir le calcul » (Mes stats) montre des efforts d'avant la connexion · **À toi**.
+  - Cause côté export, inconnue : au prochain import, si les meilleurs temps manquent encore, me donner l'extension des fichiers du dossier `activities/` et l'intitulé de la colonne du fichier dans `activities.csv` · **À toi**, sans urgence.
 
 ### Mon profil et Préférences
 
