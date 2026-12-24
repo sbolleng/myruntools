@@ -1,8 +1,8 @@
 # À faire
 
-Version 3.17 · 24 décembre 2026 · [Retour au sommaire](README.md) · n° 47 (questions sur l'analyse) fait.
+Version 3.18 · 24 décembre 2026 · [Retour au sommaire](README.md) · n° 49 : analyse et questions pour une course courue.
 
-Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 49). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
+Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 50). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
 **Qui agit** : **À toi** (un essai, un choix, une information à me donner) · **À moi** (à construire ou à écrire) · **En attente** (d'un fichier, d'un tiers, de l'usage).
 
@@ -70,6 +70,12 @@ Dans l'ordre :
   - Depuis le 24 déc. : trois onglets, Course, Parcours et Logistique, chacun à un toucher ; la page se modifie zone par zone (Objectif 1.37). Les libellés en casse normale, à l'essai sur cette page, sont étendus à tout le site le même jour (design 1.11). À voir après quelques semaines d'usage : une ligne « À régler » en haut de la page (inscription ouverte, objectif vide, heure manquante…).
   - Sur téléphone, les rubriques repliées sont sous le premier écran. Pistes : (A) Parcours replié à l'ouverture ; (B) une ligne de liens vers les rubriques non vides, à partir de trois ; (C) un raccourci selon le moment (Logistique la veille, Inscription à l'ouverture).
 - [ ] **n° 28 · Stratégie en fond d'écran** · **À toi** (préciser « + pages ») : un fond d'écran de téléphone qui porte la stratégie, pour le jour J ; lien avec le mode course ; plan de page d'abord, demander avant toute image.
+
+### Mon palmarès
+
+- [ ] **n° 49 · Analyse et questions pour une course courue** · **À moi** (à spécifier d'abord, plan de page) · [Palmarès](module-palmares-specification.md)
+  - Comme pour une séance faite ([Préparation](module-preparation-specification.md), § 5.5, n° 63 à 69) : une analyse de l'IA, puis trois questions au plus. Une course courue n'a pas d'analyse aujourd'hui.
+  - À trancher : ce qui part à l'IA (temps, objectif, parcours, stratégie, ressenti), quand l'analyse s'écrit, où elle se lit. Elle comptera dans la jauge de l'IA.
 
 ### Les courses (courses à surveiller, catalogue)
 
