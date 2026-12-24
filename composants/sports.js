@@ -17,7 +17,7 @@
   const GROUPES = ['Course à pied', 'Sports à pied', 'Sports sur roues', 'Renforcement', 'Sports de raquette', 'Sports nautiques', 'Sports d\'hiver', 'Sports d\'équipe', 'Autres sports'];
   // [type, nom, groupe (indice de GROUPES), mesures, codes Strava, abréviation (vue Mois sur téléphone)]
   // Abréviation longue : \u00ad marque où elle peut se couper (« Bad-minton »), rien ne se voit quand elle tient sur une ligne.
-  // Codes à confirmer sur une activité réelle (§ 4 bis, ¹) : HybridRacing, Padel, Basketball, Volleyball, Cricket, Dance.
+  // Codes vérifiés auprès de Strava le 24 déc. 2026 (§ 4 bis), sauf HybridRacing : code supposé, à relever sur une activité réelle.
   const T = [
     ['run', 'Course à pied', 0, 'D', ['Run', 'TrailRun', 'VirtualRun'], 'Course'],
     ['marche', 'Marche', 1, 'D', ['Walk']],
