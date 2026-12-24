@@ -331,8 +331,12 @@
       const cle = cleAuto();
       if (ctx.autoCle === cle) return;
       ctx.autoCle = cle;
-      const prop = couvrante(ctx, lundi);
-      if (prop && prop.statut === 'brute') { await appliquer({ id: prop.id, reponse: prop.reponse }, prop.bloc); await recharger(); return; }
+      let prop = couvrante(ctx, lundi);
+      // Une proposition en attente repasse les garde-fous (§ 6) : refusée, la suite la repropose.
+      if (prop && prop.statut === 'brute') {
+        if (await IA().verifier(ctx, prop, prop.bloc)) { await appliquer({ id: prop.id, reponse: prop.reponse }, prop.bloc); await recharger(); return; }
+        await recharger(); prop = couvrante(ctx, lundi);
+      }
       // Mise à jour (§ 6) : la saison ou le profil a changé, tout le plan est refait de la semaine en cours à l'Objectif (hors plafond).
       if (aMettreAJour()) return proposerPlan(lundi, { tout: true });
       // Revue (§ 6) : la proposition qui couvre cette semaine date de 4 semaines ou plus : les 4 prochaines semaines sont refaites avec ce qui a été fait.
@@ -365,7 +369,8 @@
       const aFaire = tout ? lundis : lundis.filter(l => !couvert(l)), manques = [];
       for (let i = 0; i < aFaire.length; i++) {
         ctx.ia = { encours: true, bloc: i + 1, blocs: aFaire.length, maj: tout }; dessiner();
-        const att = tout ? null : enAttenteDe(aFaire[i]);
+        let att = tout ? null : enAttenteDe(aFaire[i]);
+        if (att && !(await IA().verifier(ctx, att, aFaire[i]))) att = null; // refusée par les garde-fous : reproposée
         const r = att ? { id: att.id, reponse: att.reponse } : await IA().proposer(ctx, aFaire[i], !tout && i === 0 ? 'proposer' : 'readaptation');
         // Bloc refusé par les garde-fous : on passe au suivant ; il sera reproposé à la prochaine visite. Toute autre erreur arrête le plan.
         if (r.message && r.garde) { manques.push(ecrire(aFaire[i])); continue; }

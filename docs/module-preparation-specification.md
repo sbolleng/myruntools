@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.59 · 24 décembre 2026 · [Retour au sommaire](README.md) · Aucune séance de l'IA un jour passé, semaine entamée sans cible de volume (§ 6) ; graphique de Mon plan en briques, une par séance, en km-effort (§ 5.1 bis, n° 3, 33, 37).
+Version 3.60 · 24 décembre 2026 · [Retour au sommaire](README.md) · Une proposition restée en attente repasse les garde-fous avant d'être écrite ; l'IA ne recopie jamais une course en séance (§ 6).
 
 ## 1. Rôle
 
@@ -859,6 +859,8 @@ Trois zones titrées (Ressenti, Réalisé, Commentaire), en cartes, comme la fen
 
   Les règles non respectées sont renvoyées à l'IA, en phrases courtes, pour qu'elle corrige ; elles sont aussi rangées sur la proposition refusée (`propositions.corrections`, évolution 056), pour les relire sans console.
 
+  **Proposition en attente** (24 décembre 2026) : une proposition restée « en attente » (page quittée pendant le calcul, quand l'essai 1 refusé attendait sa correction) repasse les garde-fous avant d'être écrite, avec les données du jour ; refusée, elle passe en « échec » avec ses corrections et le bloc est reproposé. La consigne de l'IA le dit aussi : ne jamais recopier une course en séance.
+
   Une proposition qui ne passe pas est refaite une fois automatiquement ; si elle échoue encore, le message « Proposition impossible à vérifier, réessaie plus tard. » s'affiche, sans rien décompter.
 - **Écrites d'office** (19 novembre 2026) : une proposition qui passe les garde-fous s'écrit aussitôt (origine IA), sans rien à accepter ; elle remplace les séances de l'IA non faites du bloc (celles des jours passés de la semaine en cours comprises : la semaine reprise les oublie), jamais celles saisies ni les faites ; les séances pas faites des semaines d'avant restent, en historique. L'IA propose : à « Construire mon plan » (tout le plan), à l'arrivée sur Mon plan pour les blocs qu'aucune proposition ne couvre encore (une fois par état de saison et de profil, s'il en reste ce mois-ci et que le profil est complet), et à chaque mise à jour (ci-dessous). Une proposition restée en attente d'avant s'écrit à l'arrivée.
 - **Réajustement** : quand des séances passées n'ont pas été faites, la revue (ci-dessus) refait les 4 prochaines semaines en en tenant compte.
@@ -1154,5 +1156,6 @@ Résultats attendus, construction des séances et maintien (§ 2.1, § 4.2 ; gro
 
 - Contexte de l'IA : lundi et mardi « jour passé : aucune séance », sans jour possible ; jeudi possible ; la semaine entamée sans `volume_km`, la suivante avec.
 - Garde-fous : une Endurance lundi refusée (« lun. 16 nov. 2026 : jour passé, aucune séance ») ; aucune erreur de volume ni de qualité sur la semaine entamée.
+- Proposition en attente (groupe `preparationIA`) : une séance le jour du Trail du Lac (Confirmée, 15 novembre) ; à l'arrivée, la proposition passe en « échec » (correction « jour de course »), le bloc est reproposé, aucune séance le 15 novembre.
 - Graphique, semaine en cours : trois briques, sortie longue (contour, bleu) en bas, Endurance (contour, neutre), Côtes (plein, violet) ; détail « Volume : 29 km-effort, dont 6 faits ».
 - Titre « Volume », « max. … km-effort » ; légende : les types présents, les phases, Course, « km-effort : distance + D+ ÷ 100 · max. : la semaine la plus chargée ».
