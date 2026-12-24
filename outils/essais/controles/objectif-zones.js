@@ -14,16 +14,24 @@ module.exports = {
       const { db, id } = jeuObjectif(db0); db.ecritures = []; db.persister = true;
       const { p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(3), l, db, {}, PARIS);
       await p.waitForSelector('.pc-titre');
-      // Lecture : aucun crayon ; « Modifier la course », en bas du volet Course, montre les quatre, et devient « Terminé », qui les range. Le menu « ⋯ » en haut.
+      // Lecture : aucun crayon ; « Modifier la course », dans la barre du haut, montre les quatre, et devient « Terminé », qui les range. Le menu « ⋯ » en haut.
       const etatCrayons = () => p.evaluate(() => [[...document.querySelectorAll('.pc-crayon')].filter(b => b.offsetParent).map(b => b.dataset.z), document.querySelector('[data-ob="ajuster"]').textContent]);
       const lecture = await etatCrayons(); await p.click('[data-ob="ajuster"]'); const reglage = await etatCrayons(); await p.click('[data-ob="ajuster"]');
       pb.push(egal([[[], 'Modifier la course'], [['epreuve', 'objectif', 'inscription', 'a-propos'], 'Terminé'], [[], 'Modifier la course']], [lecture, reglage, await etatCrayons()], l + ' px : « Modifier la course » montre un crayon par zone, « Terminé » les range'));
+      // Toujours à l'écran dans le volet Course, page défilée jusqu'en bas ; absent des autres volets, dont chaque bloc a son crayon.
+      const bouton = p.locator('[data-ob="ajuster"]'), dansEcran = () => p.evaluate(() => { const r = document.querySelector('[data-ob="ajuster"]').getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; });
+      const auDebut = await dansEcran(); await p.setViewportSize({ width: l, height: 420 });
+      await p.evaluate(() => { const m = document.querySelector('.mc-panneau'); m.scrollTop = m.scrollHeight; });
+      const defile = await p.evaluate(() => document.querySelector('.mc-panneau').scrollTop > 0), enBas = await dansEcran();
+      await p.evaluate(() => { document.querySelector('.mc-panneau').scrollTop = 0; }); await p.setViewportSize({ width: l, height: 900 });
+      await p.click('[data-volet="logistique"]'); const ailleurs = await bouton.isVisible(); await p.click('[data-volet="course"]');
+      pb.push(egal([true, true, true, false], [auDebut, defile, enBas, ailleurs], l + ' px : « Modifier la course » à l\'écran à toute hauteur de page, dans le volet Course seulement'));
       // Changer de volet range aussi les crayons ; les flèches du clavier passent d'un onglet à l'autre.
       await p.click('[data-ob="ajuster"]'); await p.focus('.pc-onglet[aria-selected="true"]'); await p.keyboard.press('ArrowRight');
       const surParcours = await p.evaluate(() => [document.activeElement.dataset.volet, [...document.querySelectorAll('.pc-volet')].filter(v => !v.hidden).map(v => v.id), document.querySelectorAll('.pc-onglet[tabindex="0"]').length]);
       await p.keyboard.press('ArrowLeft');
       pb.push(egal([['parcours', ['parcours'], 1], [[], 'Modifier la course']], [surParcours, await etatCrayons()], l + ' px : onglets au clavier, un seul volet à la fois ; les crayons rangés'));
-      pb.push(egal({ menu: ['Ajouter à l\'agenda', 'Tout modifier', 'Supprimer la course'], ferme: true, haut: 2 }, await p.evaluate(() => ({ menu: [...document.querySelectorAll('#pc-menu .mrt-menu-l')].map(b => b.textContent), ferme: document.querySelector('#pc-menu').hidden, haut: document.querySelectorAll('.pc-barre > .mrt-rond, .pc-plus > .mrt-rond').length })), l + ' px : en haut, « ⋯ » et la croix'));
+      pb.push(egal({ menu: ['Ajouter à l\'agenda', 'Tout modifier', 'Supprimer la course'], ferme: true, haut: 2 }, await p.evaluate(() => ({ menu: [...document.querySelectorAll('#pc-menu .mrt-menu-l')].map(b => b.textContent), ferme: document.querySelector('#pc-menu').hidden, haut: document.querySelectorAll('.pc-barre > .mrt-rond, .pc-plus > .mrt-rond').length })), l + ' px : en haut, « ⋯ » et la croix, après « Modifier la course »'));
       // Le menu : Échap et un toucher ailleurs le ferment, pas la page.
       await p.click('[data-ob="plus"]'); await p.keyboard.press('Escape');
       const apresEchap = [await p.locator('#pc-menu').isVisible(), await p.locator('.mc-voile').count()];

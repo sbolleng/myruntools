@@ -1,6 +1,6 @@
 // Lecture du parcours d'une course (module-objectif-specification.md, § 3.4, n° 78 à 85 ; § 10) : tableau des ravitaillements,
 // tronçon mis en valeur sur la carte et le profil.
-const { ouvrirParcours, PARIS, egal, TRACE, jeuParcours: jeu, toutModifier } = require('../commun');
+const { ouvrirParcours, PARIS, egal, pause, TRACE, jeuParcours: jeu, toutModifier } = require('../commun');
 const simple = t => String(t).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
 
 // Une ligne du tableau : ses cellules, chaque cellule avec ses étages.
@@ -166,7 +166,7 @@ module.exports = {
       const carte = await p.evaluate(() => { window.__carte = document.querySelector('.tr-carte'); return !!window.__carte; });
       // « Annuler » : le tableau et les repères reviennent, rien de rangé.
       await p.click('[data-lp="modifier"]');
-      pb.push(egal([[['5', 'Bois <b>Clair</b>', true, true], ['12', '', true, false]], 0, 4, false], [await rang(p), await p.locator('.lp-ravitos').count(), await p.locator('.lp-points .lp-ligne').count(), await deborde(p)], 'crayon (' + w + ' px) : les lignes à la place du tableau, les points clés restent, rien ne dépasse'));
+      pb.push(egal([[['5', 'Bois <b>Clair</b>', true, true], ['12', '', true, false]], 0, 4, false], [await rang(p), await p.locator('.lp-ravitos').count(), await p.locator('.lp .lp-points .lp-ligne').count(), await deborde(p)], 'crayon (' + w + ' px) : les lignes à la place du tableau, les points clés restent, rien ne dépasse'));
       await km(p, 1).fill('14');
       pb.push(egal([5, ['5', '14']], await reperes(p), 'km changé : la carte et le profil suivent'));
       await p.click('[data-sp="annuler"]'); await p.mouse.move(1, 1); // sinon la ligne revenue sous la souris s'allume
@@ -352,7 +352,7 @@ module.exports = {
   // Points clés (n° 83).
   async pointsCles(nav, db0) {
     const pb = [];
-    const points = async p => (await p.evaluate(() => [...document.querySelectorAll('.lp-points .lp-ligne')].map(l => [...l.children].map(s => [...s.children].map(x => x.textContent).join(' / ')).join(' | ')))).map(simple);
+    const points = async p => (await p.evaluate(() => [...document.querySelectorAll('.lp .lp-points .lp-ligne')].map(l => [...l.children].map(s => [...s.children].map(x => x.textContent).join(' / ')).join(' | ')))).map(simple);
     const MAJ = 'Montée majeure / km 2,1 à 4,9 | +300 m / 10 % sur 2,8 km', RAIDE = 'Passage le plus raide / km 12 à 12,5 | 16 % / sur 500 m', DER = 'Dernière montée / km 12 à 13,5 | +240 m / 16 % sur 1,5 km';
     const cas = [
       ['tout', 1200, {}, [MAJ, RAIDE, 'Plus longue portion sans ravitaillement / km 12 à 20 | 8 km / ≈ 01:02:24', DER]],
@@ -364,8 +364,21 @@ module.exports = {
       const { p, ctx, erreurs } = await ouvrirParcours(nav, page, w, db, {}, PARIS);
       await lu(p);
       pb.push(egal(attendu, await points(p), 'points clés, ' + quoi), egal(0, await p.locator('text=Touche une ligne').count(), quoi + ' : pas de mode d\'emploi'));
-      await p.locator('.lp-points .lp-ligne').nth(1).click();
-      pb.push(egal([['60%', '37.5%'], 1], await p.evaluate(() => [[...document.querySelectorAll('.tr-voile')].map(v => v.style.width), document.querySelectorAll('.lp-ligne[aria-pressed="true"]').length]), quoi + ' : toucher un point clé montre son tronçon'));
+      await p.locator('.lp .lp-points .lp-ligne').nth(1).click();
+      pb.push(egal([['60%', '37.5%'], 1], await p.evaluate(() => [[...document.querySelectorAll('.tr-voile')].map(v => v.style.width), document.querySelectorAll('.lp .lp-ligne[aria-pressed="true"]').length]), quoi + ' : toucher un point clé montre son tronçon'));
+      // Plein écran : les mêmes points, visibles là seulement ; le choix fait dans la page y est, et celui fait en plein écran revient dans la page.
+      const plein = () => p.evaluate(() => [[...document.querySelectorAll('.tr-cles .lp-ligne')].map(l => l.getAttribute('aria-pressed')).indexOf('true'), [...document.querySelectorAll('.lp .lp-points .lp-ligne')].map(l => l.getAttribute('aria-pressed')).indexOf('true'),
+        [...document.querySelectorAll('.tr-voile')].filter(v => !v.hidden).map(v => v.style.width)]);
+      pb.push(egal(false, await p.locator('.tr-cles').isVisible(), quoi + ' : pas de second tableau dans la page'));
+      await p.click('.tr-plein'); await pause();
+      pb.push(egal([attendu.length, true, [1, 1, ['60%', '37.5%']]], [await p.locator('.tr-cles .lp-ligne').count(), await p.locator('.tr-cles').isVisible(), await plein()], quoi + ', plein écran : les points clés, le choisi en place'));
+      await p.locator('.tr-cles .lp-ligne').nth(0).click();
+      pb.push(egal([0, 0, ['10.5%', '75.5%']], await plein(), quoi + ', plein écran : un autre point clé montre son tronçon'));
+      pb.push(egal([true, false], await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), k = r('.tr-cles'), m = r('.tr-carte'); return [innerWidth >= 900 ? k.left >= m.right : k.top >= m.bottom && k.bottom <= innerHeight, document.querySelector('.tr-pleine').scrollWidth > innerWidth]; }),
+        quoi + ', plein écran : la liste à droite de la carte (ordinateur) ou sous le profil (téléphone), sans rien qui dépasse'));
+      await p.locator('.tr-cles .lp-ligne').nth(0).click(); await p.mouse.move(2, 2);
+      await p.keyboard.press('Escape'); await pause();
+      pb.push(egal([-1, -1, []], await plein(), quoi + ' : le retoucher le rend, page comprise'));
       pb.push(egal(false, await p.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.lp-ligne > span')].some(s => s.scrollWidth > s.clientWidth + 1)), quoi + ' : rien ne dépasse'), egal([], erreurs, quoi + ', erreurs JavaScript'));
       if (w === 1200) {
         // Une seule montée : elle est majeure, sans « la dernière » ; la majeure en dernier : une seule ligne ; parcours plat : pas de points clés.

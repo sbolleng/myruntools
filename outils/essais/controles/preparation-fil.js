@@ -149,10 +149,79 @@ module.exports = {
     await new Promise(r => setTimeout(r, 4500));
     const brute = d.propositions.filter(x => x.statut === 'brute').length;
     d.attente = null;
-    v = await visite(d);
+    // Trois minutes plus tard : la proposition laissée en route n'est plus prise pour un calcul en cours ailleurs (verrou, lot 4).
+    v = await visite(d, { maintenant: new Date('2026-10-20T10:03:00+02:00') });
     pb.push(egal([1, 'echec', true, []], [brute, d.propositions[0].statut, d.seances.some(s => s.date < '2026-11-16'), invariants(d, '2026-10-20', new Set(), moi)],
       'page quittée en route : l\'essai 1 fautif reste « brute » ; à la visite suivante, refusé (« échec »), bloc reproposé et écrit ; aucune anomalie'));
     await v.ctx.close();
+    return pb;
+  },
+
+  // Écriture sûre (audit du plan, lot 4 ; Préparation, § 6) : une mise à jour n'écrit que si tous ses blocs passent ; les nouvelles séances
+  // s'écrivent avant que les anciennes partent ; une seule page appelle l'IA à la fois.
+  async preparationEcriture(nav, db0) {
+    const pb = [];
+    const { db } = jeuObjectif(db0);
+    const moi = db.profils[0].id;
+    const PROFIL = { utilisateur: moi, niveau: 'intermediaire', volume_tranche: '20-40', sortie_tranche: '1h30-2h', jours_course: [2, 4, 6], jours_renfo: [4], nb_sorties: 3, nb_renfo: 1, jour_long: 6, allure_type: '10km', temps_10km_s: 2730, maj: '2026-10-01T08:00:00.000Z' };
+    const base = fautes => { const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.seances = []; d.propositions = []; d.profil_entrainement = [Object.assign({}, PROFIL)]; d.fautes = fautes; d.relais = relais(d, moi); return d; };
+    const fin = async (p, d) => { await p.waitForFunction(() => document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b'), null, { timeout: 60000 }); for (let k = 0; k < 10; k++) { const n = d.appels.length; await pause(); if (n === d.appels.length) break; } };
+    const msg = p => p.evaluate(() => ((document.querySelector('.ps-ia-msg') || {}).textContent || '').replace(/[\u00a0\u202f]/g, ' '));
+    // Plan écrit le 20 octobre, profil changé le 21 (repère d'allure : semaine en cours gardée).
+    const plan = async fautes => {
+      const d = base(fautes);
+      let o = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS); await fin(o.p, d); await o.ctx.close();
+      Object.assign(d.profil_entrainement[0], { temps_10km_s: 2600, maj: '2026-10-21T06:00:00.000Z' });
+      d.horloge = '2026-10-21T07:00:00.000Z';
+      return d;
+    };
+    const LE21 = Object.assign({}, PARIS, { maintenant: new Date('2026-10-21T10:00:00+02:00') });
+    const ids = d => d.seances.map(s => s.id).sort().join();
+
+    // Un bloc refusé deux fois (le 3e) : rien n'est écrit, les blocs 1 et 2 retenus sont abandonnés, l'ancien plan reste entier, le message le dit.
+    let d = await plan([null, null, null, null, null, null, null, 'deux', 'deux']);
+    let avant = ids(d), n0 = d.appels.length;
+    let o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE21); await fin(o.p, d);
+    pb.push(egal([4, true, ['abandonnee', 'abandonnee', 'echec', 'echec'], true],
+      [d.appels.length - n0, ids(d) === avant, d.propositions.slice(n0).map(x => x.statut), /^Mise à jour pas encore possible \(semaines .+ refusées par les vérifications\) : ton plan reste tel quel, nouvel essai à ta prochaine visite\.$/.test(await msg(o.p))],
+      'mise à jour, 3e bloc refusé deux fois : arrêt (4 appels), aucune séance changée, blocs 1 et 2 abandonnés, « Mise à jour pas encore possible (semaines …) : ton plan reste tel quel »'));
+    pb.push(egal([], o.erreurs, 'bloc refusé : erreurs JavaScript'));
+    await o.ctx.close();
+    // Visite suivante : la mise à jour est refaite (la proposition abandonnée ne compte pas), et réussit.
+    d.fautes = []; n0 = d.appels.length;
+    o = await ouvrir(nav, 'preparation.html', 1200, d, {}, Object.assign({}, PARIS, { maintenant: new Date('2026-10-22T10:00:00+02:00') })); await fin(o.p, d);
+    pb.push(egal([5, true, ''], [d.appels.length - n0, ids(d) !== avant, await msg(o.p)], 'visite suivante : la mise à jour est refaite (5 blocs) et écrite'));
+    await o.ctx.close();
+
+    // Écriture impossible (panne de la base) : les nouvelles séances ne s'écrivent pas, les anciennes restent (jamais de semaines vides).
+    d = await plan([]);
+    avant = ids(d); d.panne = true;
+    o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE21); await fin(o.p, d);
+    pb.push(egal([true, 'Enregistrement impossible pour l\'instant.'], [ids(d) === avant, await msg(o.p)], 'panne à l\'écriture : l\'ancien plan reste entier, message'));
+    await o.ctx.close();
+
+    // Un calcul en cours ailleurs (une proposition rangée il y a 30 s par une autre page) : rien ici, le message ; une minute plus tard, la page reprend.
+    d = await plan([]);
+    d.propositions.push({ id: 'ailleurs', utilisateur: moi, cree: '2026-10-21T07:59:30.000Z', bloc: '2026-10-19', essai: 1, statut: 'echec', motif: 'readaptation', reponse: { recommandation: 'x', seances: [] } });
+    n0 = d.appels.length;
+    o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE21);
+    await o.p.waitForSelector('.ps-ia-msg');
+    const m1 = await msg(o.p), n1 = d.appels.length - n0;
+    await o.p.clock.runFor(61000);
+    await o.p.waitForFunction(() => !/déjà en cours/.test((document.querySelector('.ps-ia-msg') || {}).textContent || '') && !document.querySelector('.ps-ia-attente, .mrt-attente-trait'), null, { timeout: 60000 }).catch(() => null);
+    for (let k = 0; k < 30; k++) { const n = d.appels.length; await pause(); await pause(); if (n === d.appels.length && d.appels.length - n0 >= 5) break; }
+    pb.push(egal([0, 'Ton plan est déjà en cours de mise à jour (autre onglet ou autre appareil) : nouvel essai dans une minute.', 5], [n1, m1, d.appels.length - n0],
+      'calcul en cours ailleurs : aucun appel, le message ; une minute plus tard, la mise à jour se fait (5 blocs)'));
+    await o.ctx.close();
+
+    // Mise à jour interrompue (page quittée après le 1er bloc) : sa proposition en attente n'est jamais écrite seule ; la mise à jour est refaite.
+    d = await plan([]);
+    d.propositions.push({ id: 'interrompue', utilisateur: moi, cree: '2026-10-21T07:00:00.000Z', bloc: '2026-10-19', essai: 1, statut: 'brute', motif: 'readaptation', reponse: { recommandation: 'x', seances: [{ date: '2026-10-27', type: 'run', libelle: 'Endurance', duree_min: 45, distance_km: 7, intensite: 'facile' }] } });
+    n0 = d.appels.length;
+    o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE21); await fin(o.p, d);
+    pb.push(egal([5, 'abandonnee', []], [d.appels.length - n0, d.propositions.find(x => x.id === 'interrompue').statut, invariants(d, '2026-10-21', new Set(d.seances.map(s => s.id)), moi)],
+      'mise à jour interrompue : la proposition en attente abandonnée, la mise à jour refaite (5 blocs) ; aucune anomalie'));
+    await o.ctx.close();
     return pb;
   },
 

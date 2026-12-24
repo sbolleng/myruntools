@@ -1,10 +1,11 @@
 /* ===== Courses (courses.js) · docs/module-courses-a-surveiller-specification.md =====
    La carte est celle de la Saison (objectif.css), rangée côte à côte quand l'écran le permet (une colonne sur téléphone) ; puis les courses passées, à déplier.
    Rien d'écrit en dur : les rôles de couleur du thème. */
-.cs-barre, .cs-outils { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1.1rem; }
+.cs-barre { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1.1rem; }
+.cs-outils { display: flex; align-items: center; gap: 0.6rem; margin-left: 0.6rem; } /* ce qui agit sur la liste, groupé, juste après les pastilles */
 .cs-vues { display: flex; gap: 0.5rem; }
 .cs-barre .ob-ajout { margin-left: auto; } /* toujours à droite, à la même place dans toutes les vues */
-.cs-droite { display: flex; gap: 0.6rem; margin-left: auto; }
+.cs-affichage { display: flex; gap: 0.6rem; } /* la bascule d'abord : elle ne bouge pas quand Colonnes apparaît */
 .cs-n { margin-left: 0.35rem; opacity: 0.7; font-variant-numeric: tabular-nums; }
 /* Filtres : rond commun, comme le Palmarès ; Accent quand un filtre est actif ou le panneau ouvert, avec le nombre de filtres actifs. */
 .cs-filtre { position: relative; }
@@ -21,6 +22,10 @@
 .cs-choix { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .cs-fermer { position: absolute; top: 0.5rem; right: 0.5rem; }
 @media (max-width: 600px) {
+  /* Téléphone : les outils sur leur ligne, sous les pastilles et « + Course » ; le filtre et le compte à gauche, l'affichage au bord droit. */
+  .cs-barre { flex-wrap: wrap; row-gap: 1.1rem; }
+  .cs-outils { order: 1; flex: 1 0 100%; margin-left: 0; gap: 0.7rem; }
+  .cs-affichage { order: 1; flex-direction: row-reverse; margin-left: auto; }
   .cs-pastille { white-space: nowrap; }
   main .cs-panneau.mrt-cadre { padding-right: 3rem; } /* bord à bord, la place de la flèche gardée */
   .cs-panneau .mrt-pied-panneau { flex-basis: calc(100% + 3rem + var(--marge-page, 1.25rem)); margin-left: calc(var(--marge-page, 1.25rem) * -1); padding-inline: var(--marge-page, 1.25rem); border-radius: 0; }

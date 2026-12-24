@@ -387,7 +387,7 @@
         (enCours ? window.mrtPatience('Analyse en cours…', 'bloc') : analyse ? '<div class="st-texte">' + p(paras.slice(0, 1)) +
           (paras.length > 1 ? '<div class="st-suite" id="st-suite"' + (suite ? '' : ' hidden') + '>' + p(paras.slice(1)) + '</div>' : '') + '</div>' +
           (paras.length > 1 || n ? '<div class="st-analyse-bas">' + (paras.length > 1 ? '<button type="button" class="mrt-lien" data-suite aria-expanded="' + suite + '" aria-controls="st-suite">' + (suite ? 'Réduire' : 'Lire la suite') + '</button>' : '') +
-            (n ? '<span class="st-depuis">' + n + ' séance' + (n > 1 ? 's' : '') + ' depuis <button type="button" class="mrt-lien" data-maj>Mettre à jour</button></span>' : '') + '</div>' : '') : '') + '</section>';
+            (n ? '<span class="st-depuis">' + window.mrtBoutonIA('Mettre à jour', 'data-maj title="Mettre à jour l\'analyse avec l\'IA"') + ' ' + n + ' séance' + (n > 1 ? 's' : '') + ' depuis</span>' : '') + '</div>' : '') : '') + '</section>';
     };
 
     const dessiner = message => {

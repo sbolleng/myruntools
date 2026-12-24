@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.39 · 24 décembre 2026 · [Retour au sommaire](README.md) · Page d'une course : l'Objectif se modifie aussi quand un tracé est déjà rangé (§ 10, Zones).
+Version 1.41 · 24 décembre 2026 · [Retour au sommaire](README.md) · Nouvelle stratégie : un seul texte à la fois, « Nouvelle · Actuelle » (114), et le choix collé en bas, « Garder l'actuelle » (115) ou « Remplacer » (55).
 
 ## 1. Rôle
 
@@ -137,12 +137,12 @@ Une modale, comme le formulaire d'une course : au-dessus de la page d'origine, q
 
 **Téléphone** : la modale prend tout l'écran, en montant du bas (animation courte, supprimée si l'appareil demande moins de mouvements) ; la croix la ferme. (Le bord transparent essayé d'abord a été abandonné : de la place perdue et des fermetures par erreur.)
 
-Plan de page (piste C, retenue le 24 déc. 2026 parmi trois maquettes ; numéros stables ; (108) et (1) sont dans la barre du haut, fixe). En haut, la **tête** : le nom, la date, le lieu, le compte à rebours. Dessous, **trois onglets (111)** : Course, Parcours, Logistique, un volet chacun ; un seul volet à la fois, son contenu visible d'emblée, rien à déplier. Le volet Course est une **grille de cases (112)** : un libellé, une valeur, un détail. **Aucun cadre** ; un seul filet, sous les onglets ; les cartes (logement, transport) gardent le leur. **L'Accent** est réservé à ce qui compte : le nom, le compte à rebours, l'objectif, le point « Inscrit », l'onglet ouvert.
+Plan de page (piste C, retenue le 24 déc. 2026 parmi trois maquettes ; numéros stables ; (113), (108) et (1) sont dans la barre du haut, fixe). En haut, la **tête** : le nom, la date, le lieu, le compte à rebours. Dessous, **trois onglets (111)** : Course, Parcours, Logistique, un volet chacun ; un seul volet à la fois, son contenu visible d'emblée, rien à déplier. Le volet Course est une **grille de cases (112)** : un libellé, une valeur, un détail. **Aucun cadre** ; un seul filet, sous les onglets ; les cartes (logement, transport) gardent le leur. **L'Accent** est réservé à ce qui compte : le nom, le compte à rebours, l'objectif, le point « Inscrit », l'onglet ouvert.
 
-La page se lit **sans crayon** : « Modifier la course » (113), en bas du volet Course, montre ceux des quatre zones (107) : Épreuve et date, Objectif, Inscription, À propos. Dans une course modifiable, une case ou une zone vide reste affichée, « Non renseigné », pour son crayon ; en lecture seule, elle disparaît.
+La page se lit **sans crayon** : « Modifier la course » (113), dans la barre du haut, montre ceux des quatre zones (107) : Épreuve et date, Objectif, Inscription, À propos. Dans une course modifiable, une case ou une zone vide reste affichée, « Non renseigné », pour son crayon ; en lecture seule, elle disparaît.
 
 ```
-                                                 (108) ⋯  (1) ✕
+                       (113) [Modifier la course]  (108) ⋯  (1) ✕
 (3)  Grand Trail des Crêtes · Le Tour du Grand Plateau   (107) ✎
 (34) dim. 28 févr. 2027 · 8 h 30
 (33) Mont-Clair
@@ -167,8 +167,6 @@ La page se lit **sans crayon** : « Modifier la course » (113), en bas du volet
      Prévue ☁ 4° · 40 %  (nuage)         Boucle par les crêtes…
      Au sommet −3° · 45 km/h        (30) Site officiel ↗
      › Heure par heure
-
-(113) [Modifier la course]
 
 (20) ‹ Course précédente                  Course suivante › (21)
 
@@ -212,7 +210,7 @@ Téléphone : la même page ; les cases sur deux colonnes (Distance et Dénivel�
 | 25 | Parcours | Carte (26), profil (32), téléchargement (27), points clés (83), ravitaillements (80), puis la stratégie (16) | Un volet (111), avec tout son contenu ; il reste ouvert après l'import d'un tracé, un ravitaillement ou une stratégie rangés ; sans GPX : « Importer un GPX » (28) au-dessus des ravitaillements, sauf en lecture seule ; sans GPX, ni ravitaillement, ni stratégie en lecture seule : pas d'onglet |
 | 26 | Carte du tracé | Tracé du GPX sur fond topographique, départ et arrivée marqués | Leaflet (chargé à la première carte), fond OpenTopoMap, crédits en bas à droite ; tracé en Accent ; dessinée à la première ouverture du volet ; zoom par les boutons ou aux doigts (pas à la molette, qui fait défiler la page, sauf en plein écran) ; un repère (50) suit la position survolée sur le profil |
 | 32 | Profil altimétrique | Altitude selon la distance, tirée du GPX | Courbe et aire en Accent ; altitudes mini et maxi à gauche, « 0 km » et la longueur du tracé dessous, en Space Mono discret ; un tracé coupé en segments ne compte pas le saut entre deux segments ; absent si le GPX n'a pas d'altitudes |
-| 47 | Plein écran | Bouton rond ⛶ (✕ en plein écran) | Sur la carte, sous les boutons + et −. Plein écran du navigateur, sinon plein écran « posé » (iPhone) ; la carte prend la place et le profil reste dessous ; la molette zoome en plein écran ; Échap ou ✕ en sort (Échap ne ferme pas la page de la course) |
+| 47 | Plein écran | Bouton rond ⛶ (✕ en plein écran) | Sur la carte, sous les boutons + et −. Plein écran du navigateur, sinon plein écran « posé » (iPhone) ; la carte prend la place, le profil reste dessous, et les points clés (83) suivent : à droite de la carte (ordinateur, téléphone tenu en largeur) ou sous le profil (téléphone) ; la molette zoome en plein écran ; Échap ou ✕ en sort (Échap ne ferme pas la page de la course) |
 | 48 | Lignes d'altitude | Traits pointillés, étiquettes « 550 », « 600 » | Dans le profil, à l'horizontale, à un pas rond (10, 20, 50, 100, 200, 500 m…) qui donne cinq lignes au plus ; fines, couleur des filets ; étiquette à gauche (Space Mono discret) sauf si elle recouvre l'altitude mini ou maxi ; légende « 1 trait = 50 m » au centre de la ligne des distances |
 | 49 | Lecture de la pente | « km 12,4 · 842 m · +8 % » | Au survol du profil (souris) ou au glissement du doigt : trait vertical et bulle qui suit le curseur ; pente en Accent en montée, en Texte discret en descente ; altitude lissée (moyenne sur 50 m), pente sur 100 m centrés (moins aux extrémités) ; au doigt, la lecture reste jusqu'au prochain toucher ailleurs |
 | 50 | Repère sur la carte | Pastille | Sur le tracé, à la position lue en 49, en Accent à contour sombre comme départ et arrivée ; disparaît avec la lecture |
@@ -253,7 +251,7 @@ Téléphone : la même page ; les cases sur deux colonnes (Distance et Dénivel�
 | 110 | Statut | Trois pastilles, Confirmée, Option, Repérée ; dessous, ce que veut dire celle qui est choisie | Remplace la liste ; l'explication (109) change avec le choix |
 | 111 | Onglets | « Course », « Parcours », « Logistique » | Un volet chacun, un seul montré ; Course à l'arrivée, d'où qu'on vienne, le jour J aussi. Ouvert : Accent, souligné d'un trait de 2 px en Accent ; les autres en Texte discret ; un filet dessous, sur toute la largeur. Au clavier : flèches, Début, Fin. Un seul volet (lecture seule sans Parcours) : pas d'onglets |
 | 112 | Case | Libellé, valeur, détail | Sans cadre ni filet. Libellé en Petit, Texte discret, comme tous les libellés ([design](design.md), § 1) ; valeur en Texte ; détail en Petit, Texte discret, une ligne par information. Quatre colonnes sur ordinateur, deux sur téléphone |
-| 113 | Modifier la course | « Modifier la course », puis « Terminé » | Bouton secondaire en bas du volet Course : montre les crayons (107) ; « Terminé », ou un changement d'onglet, les range ; absent en lecture seule. Les volets Parcours et Logistique ont leurs propres boutons |
+| 113 | Modifier la course | « Modifier la course », puis « Terminé » | Bouton secondaire dans la barre du haut, fixe, à gauche de « ⋯ » : à l'écran où qu'on soit dans la page, dans le volet Course seulement ; montre les crayons (107) ; « Terminé », ou un changement d'onglet, les range ; masqué pendant une saisie, absent en lecture seule. Les volets Parcours et Logistique ont leurs propres boutons |
 
 **Pas de plan sur la page d'une course** (décidé le 23 déc. 2026) : la place de la course dans le plan, les phases et l'avis se lisent dans Mon plan seulement ([Préparation](module-preparation-specification.md), § 5.4) ; seul le rôle est écrit, dans la case Ma saison (2). L'ancienne rubrique Préparation (24) est retirée, à venir comme courue, et « Pourquoi cette course » (15) avec elle : il faisait doublon avec la description ; un ancien lien en `#preparation` ouvre la page, sans plus.
 
@@ -302,7 +300,7 @@ Chacun ajoute, modifie et supprime ses courses à venir dans la page, sans autre
 | Bouton | Place | Effet |
 | --- | --- | --- |
 | « + Course » (nom complet en infobulle) | Bouton principal, le même que celui du Palmarès, en haut à droite de la saison, au-dessus de la première carte | Ouvre un formulaire vide ; statut Confirmée proposé |
-| « Modifier la course » (113) | Page d'une course, en bas du volet Course | Montre un crayon par zone |
+| « Modifier la course » (113) | Page d'une course, barre du haut (volet Course) | Montre un crayon par zone |
 | Crayon d'une zone (107) | Page d'une course, à droite de la zone | Ouvre les champs de la zone, à sa place (§ 3.8) |
 | « Tout modifier » (5) | Page d'une course, menu « ⋯ » | Bascule la feuille en édition, fiche remplie, tous les champs (§ 3.8) |
 | « Supprimer la course » | Page d'une course, menu « ⋯ », et bas de la fiche | Après confirmation |
@@ -400,7 +398,7 @@ La fiche entière : « Tout modifier », « + Course », « Marquer comme courue
 | | Consultation | Édition |
 | --- | --- | --- |
 | Contenu | La page d'une course (§ 3.4) | La fiche de champs (ci-dessous) |
-| Barre du haut, fixe | « ⋯ » (108) puis croix (C1), à droite | La croix (F24), seule, à droite ; dessous, le mode (F1) en libellé |
+| Barre du haut, fixe | « Modifier la course » (113, volet Course), « ⋯ » (108) puis croix (C1), à droite | La croix (F24), seule, à droite ; dessous, le mode (F1) en libellé |
 | Fermer | La croix, Échap, un toucher à côté, le retour du téléphone | La croix (F24) revient à la consultation (ou ferme, pour un ajout), sans rien enregistrer ; s'il y a eu une saisie, « Tes modifications ne sont pas enregistrées. » (« Continuer la saisie » / « Fermer sans enregistrer ») d'abord. Échap, un toucher à côté et le retour du navigateur ou du téléphone font comme la croix, aussi pour la fiche ouverte seule (« Ajouter une course », crayon d'une ligne du Palmarès) : on ne quitte jamais la page |
 | Forme | Ordinateur : fenêtre au gabarit des pages (896 px de contenu) ; téléphone : plein écran, qui monte du bas (§ 3.4) | La même : on bascule dans la même feuille, sans nouvelle couche |
 
@@ -415,14 +413,14 @@ La fiche entière : « Tout modifier », « + Course », « Marquer comme courue
 ```
 Téléphone · consultation (plein écran)  Téléphone · édition (même écran)
 ┌─────────────────────────────────┐     ┌─────────────────────────────────┐
-│                  (108) ⋯ (C1) × │     │                         (F24) × │
+│(113) [Modifier…] (108) ⋯ (C1) × │     │                         (F24) × │
 │ (C3) Trail des 2 Baies          │     │ (F1) Modifier la course         │
 │ (C6) date, lieu                 │     │ ⌄ (F3) Course                   │
 │ (C13) 25 j 23 h 00 min 00 s     │     │   Événement * [              ]  │
 │ (111) Course Parcours Logistique│     │   …                             │
 │ (C112) cases …                  │     │ › (F19) Inscription             │
-│ (113) [Modifier la course]      │     │ › …                             │
-│ (C20) ← précédente suivante (C21)│     │ (F22) message                   │
+│ (C20) ← précédente suivante (C21)│    │ › …                             │
+│                                 │     │ (F22) message                   │
 └─────────────────────────────────┘     └─────────────────────────────────┘
 ```
 
@@ -434,7 +432,7 @@ Ouverte en touchant une ligne du Palmarès, et partout ailleurs où une course c
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│                                                (108) ⋯ (C1) ×   │
+│                     (113) [Modifier la course] (108) ⋯ (C1) ×   │
 │ (C3)  Clam Trail · Le 10 K                              (107) ✎  │
 │ (C6)  dim. 18 oct. 2026                                          │
 │       Clamart (92)                                               │
@@ -462,7 +460,6 @@ Ouverte en touchant une ligne du Palmarès, et partout ailleurs où une course c
 │ (C18) À propos                                          (107) ✎  │
 │       La description    (C4) Site officiel ↗                     │
 │                                                                  │
-│ (113) [Modifier la course]                                       │
 │ (C20) ← Course précédente                 Course suivante → (C21)│
 └──────────────────────────────────────────────────────────────────┘
 ```
@@ -599,7 +596,7 @@ Téléphone : le même ordre, l'encart sur toute la largeur.
 
 ### 3.10 Proposer une stratégie
 
-**Principe** : sur la page d'une course à venir, un bouton demande à une IA une stratégie de course, en deux parties : d'abord **la stratégie à adopter** (la plus développée), puis **quoi boire et manger**. Elle s'appuie sur la course (tracé, distance, D+, heure, objectif, ravitaillements), sur Mon profil, le Palmarès, l'entraînement récent et les aliments favoris de Nutrition. Au toucher de « OK », elle **remplace** le texte de la stratégie (16), qui reste modifiable dans la fiche. Rien n'est inventé : sans une donnée, l'IA s'en passe et ne la suppose pas. Décidé le 21 nov. 2026.
+**Principe** : sur la page d'une course à venir, un bouton demande à une IA une stratégie de course, en deux parties : d'abord **la stratégie à adopter** (la plus développée), puis **quoi boire et manger**. Elle s'appuie sur la course (tracé, distance, D+, heure, objectif, ravitaillements), sur Mon profil, le Palmarès, l'entraînement récent et les aliments favoris de Nutrition. Au toucher de « Remplacer », elle prend la place du texte de la stratégie (16), qui reste modifiable dans la fiche. Rien n'est inventé : sans une donnée, l'IA s'en passe et ne la suppose pas. Décidé le 21 nov. 2026.
 
 **Où** : dans Parcours (25), sous la stratégie (16), pour une course **à venir** qui a une distance et un format. Jamais pour une course courue, ni sur un site partagé.
 
@@ -610,25 +607,27 @@ Téléphone : le même ordre, l'encart sur toute la largeur.
      (16) STRATÉGIE DE COURSE              (53) [ Proposer une stratégie ]
           texte actuel (absent si vide)
 
-Après (53) : la proposition s'affiche sous la stratégie
-     (54) ┌──────────────────────────────────────────┐
-          │ Stratégie                                 │
-          │ Départ, tronçons (km, allure, temps visé),│
-          │ montées et descentes, fin de course       │
-          │ Boire et manger                           │
-          │ Glucides et eau par heure, quoi et quand  │
-          │ (aux ravitaillements et entre eux)        │
-          │                                    [ OK ] │ (55)
-          └──────────────────────────────────────────┘
+Après (53) ou (74) : la proposition, à la place du texte
+     (16) STRATÉGIE DE COURSE                  (59) [ ⏱ Mode course ]
+     (114) [ Nouvelle ]  [ Actuelle ]          collées sous la barre du haut
+     (54) Départ, tronçons (km, allure, temps visé),
+          montées et descentes, fin de course
+          Boire et manger
+          Glucides et eau par heure, quoi et quand
+          (aux ravitaillements et entre eux)
+     ──────────────────── collé en bas de l'écran ────────────────────
+                       (115) [ Garder l'actuelle ]  (55) [ Remplacer ]
 ```
 
 | N° | Élément | Contenu | Style |
 |---|---|---|---|
-| 53 | Proposer une stratégie | Sans stratégie, sous le titre (16), à gauche, suivi du bouton « Écrire moi-même » (92) ; avec une stratégie, c'est le rond « Refaire avec l'IA » (74, § 3.11). Envoie le contexte à l'IA ; pendant l'attente, les trois traits ([design](design.md), § 1) à droite du titre (16), bouton grisé ; masqué tant que la proposition (54) est affichée | Bouton commun |
-| 54 | Proposition | Deux parties titrées « Stratégie » (1 600 caractères au plus) et « Boire et manger » (900), en texte simple (paragraphes courts, tirets) ; rangée telle quelle, titres compris | Encadré en tirets fins (Bordure), coins de 8 px : le seul encadré de la page, le temps de choisir ; titres en libellé ; texte `--t-texte` |
-| 55 | OK | Range la proposition à la place de la stratégie (16), aussitôt, sans confirmation ; la proposition se ferme, 16 montre le nouveau texte, (53) revient | Bouton commun, à droite |
+| 53 | Proposer une stratégie | Sans stratégie, sous le titre (16), à gauche, suivi du bouton « Écrire moi-même » (92) ; avec une stratégie, c'est « Refaire avec l'IA » (74, § 3.11). Envoie le contexte à l'IA ; pendant l'attente, les trois traits ([design](design.md), § 1) à droite du titre (16), bouton grisé ; masqué tant que la proposition (54) est affichée | Bouton commun |
+| 54 | Proposition | La stratégie (1 600 caractères au plus) puis « Boire et manger » (900), en texte simple (paragraphes courts, tirets) ; rangée telle quelle, titres compris. Présentée **comme le texte en place (73), à sa place** : un seul des deux est affiché, jamais l'un sous l'autre | Comme 73, sans encadré |
+| 114 | Nouvelle · Actuelle | Seulement quand une stratégie existe déjà ; « Nouvelle » choisie d'office. Passe d'un texte à l'autre sans bouger dans la page ; vers un texte plus court que l'endroit où l'on lit, le titre revient à l'écran | Pastilles de vue (`is-vue`) ; collées sous la barre du haut pendant la lecture |
+| 115 | Garder l'actuelle | Abandonne la proposition : rien n'est écrit, 73 revient avec 74 et le crayon (92). Sans stratégie en place : « Annuler » | Bouton secondaire, juste à gauche de 55 |
+| 55 | Remplacer | Range la proposition à la place de la stratégie (16), aussitôt, sans confirmation ; 73 montre le nouveau texte, 74 et le crayon reviennent. Sans stratégie en place : « Enregistrer » | Bouton principal ; 115 et 55 côte à côte, à droite (toute la largeur au téléphone), dans un pied collé en bas de la feuille |
 
-Pas d'autre bouton : quitter la page sans « OK » abandonne la proposition ; (53) se retouche pour en avoir une autre.
+Rien n'est écrit avant « Remplacer » ; quitter la page abandonne la proposition, comme « Garder l'actuelle ». (53) ou (74) se retouche pour en avoir une autre.
 
 **Ravitaillements (F57)** : dans le bloc Parcours (F46) de la fiche, sous le tracé, et sur la page au crayon (87) : une ligne par ravitaillement (88), avec son km (une décimale), son lieu (60 caractères au plus) et deux pastilles, Eau et Solide. Seul le km est obligatoire ; une ligne toute vide ne compte pas. Refusé, le km fautif signalé : « Km illisible (ex. 12,5). », « Un ravitaillement se place entre le départ et l'arrivée. », « Deux ravitaillements au même km. », « Indique le km de chaque ravitaillement. » (un lieu ou un service sans km). Facultatif ; vide, l'IA n'en parle pas comme d'une donnée connue.
 
@@ -675,7 +674,7 @@ La météo du jour J (§ 5.4) s'y ajoutera quand elle sera construite.
 | Compte non pilote | « Réservé aux comptes pilotes pour l'instant. » |
 | Panne (IA, réseau) | « La proposition n'a pas abouti. Réessaie dans un moment. » |
 
-**Accès** : réservé aux pilotes au début (secret `PILOTES`), ouvert à tous avec le plafond de l'IA (todo n° 6). En cas d'échec de l'enregistrement après « OK » : « Enregistrement impossible pour l'instant. », la proposition reste affichée.
+**Accès** : réservé aux pilotes au début (secret `PILOTES`), ouvert à tous avec le plafond de l'IA (todo n° 6). En cas d'échec de l'enregistrement après « Remplacer » : « Enregistrement impossible pour l'instant. », dans le pied, au-dessus des boutons ; la proposition reste affichée.
 
 **Fonction `proposer-strategie`** (Supabase, comme `lire-page-course`) : vérifie l'utilisateur connecté et la liste des pilotes ; envoie le contexte à l'IA (secret `ANTHROPIC_API_KEY`) ; rend `{ strategie: '…', boire_manger: '…' }`, que le site assemble sous les deux titres ; rien n'est rangé par la fonction. Réponses : 401 (pas connecté), 403 `{ code: 'reserve' }`, 502 `{ code: 'ia' }`.
 
@@ -687,24 +686,23 @@ La météo du jour J (§ 5.4) s'y ajoutera quand elle sera construite.
 
 **Préparer** : rien à demander. Le résumé se prépare **au premier toucher** de « Mode course » (59) : l'écran s'ouvre aussitôt sur les trois traits de l'attente et « Préparation du mode course… », au milieu, sous sa barre (croix comprise) ; la fonction `proposer-strategie`, mode `resume`, reçoit le texte de la stratégie (et distance, objectif, heure, ravitaillements) ; le résumé est rangé avec la course (`strategie_course`, évolution 057, avec l'empreinte du texte) et l'écran se dessine, sans aperçu ni « OK ». Un résumé fait d'après un autre texte (empreinte différente) est refait de la même façon au toucher suivant. Si la mise à jour échoue (plafond mensuel, compte réservé, panne) : un ancien résumé s'ouvre quand même (en course, pas toujours de réseau) ; sans ancien résumé, le message reste au milieu de l'écran, la croix le ferme. Résumé fait mais pas rangé (réseau) : il sert pour cette ouverture.
 
-**Sur la page de la course** (course à venir qui a une stratégie), dans Parcours : un seul bloc, la stratégie, ses actions **à droite de son titre**, ou dessous et à gauche si la place manque ; pas d'aperçu du mode course sur la page (l'écran se suffit, et le résumé ne se lit qu'en course). Règle : une pastille n'est qu'une action, **au plus une par zone** ; une action connue par son icône est un rond.
+**Sur la page de la course** (course à venir qui a une stratégie), dans Parcours : un seul bloc, la stratégie, ses actions **à droite de son titre**, ou dessous et à gauche si la place manque ; pas d'aperçu du mode course sur la page (l'écran se suffit, et le résumé ne se lit qu'en course). Règle : une action connue par son icône est un rond ; une action qui fait travailler l'IA le dit en toutes lettres (74).
 
 ```
 Ordinateur
-Stratégie de course              (74) (⟳)  (92) (✎)  (59) [ ⏱ Mode course ]
-(54) la proposition, quand il y en a une
-(73) Le texte de la stratégie, affiché directement
+Stratégie de course     (74) [ ⟳ Refaire avec l'IA ]  (92) (✎)  (59) [ ⏱ Mode course ]
+(73) Le texte de la stratégie, affiché directement ; une proposition (54) prend sa place le temps de choisir (§ 3.10)
 
 Téléphone, trop étroit : les actions passent sous le titre, à gauche
 Stratégie de course
-(74) (⟳)  (92) (✎)  (59) [ ⏱ Mode course ]
+(74) [ ⟳ Refaire avec l'IA ]  (92) (✎)  (59) [ ⏱ Mode course ]
 (73) Le texte de la stratégie
 ```
 
 | N° | Élément | Contenu | Style |
 |---|---|---|---|
-| 74 | Refaire avec l'IA | Rond à droite du titre « Stratégie de course » (16) quand une stratégie existe, nommé « Refaire la stratégie avec l'IA » : ouvre la proposition (§ 3.10, 53 à 55), qui s'affiche sous le titre, avant le texte en place : là où l'on vient de toucher. Sans stratégie, c'est « Proposer une stratégie » (53), sous le titre | Rond commun, icône de deux flèches en cercle ; grisé sans distance ou sans format |
-| 59 | Mode course | À droite du rond 74 : ouvre l'écran (60 à 68), qui prépare d'abord le résumé s'il manque ou n'est plus à jour | Bouton commun, icône de chrono à gauche ; seule pastille de la zone |
+| 74 | Refaire avec l'IA | À droite du titre « Stratégie de course » (16) quand une stratégie existe : ouvre la proposition (§ 3.10, 54, 55, 114, 115), à la place du texte : là où l'on vient de toucher. Sans stratégie, c'est « Proposer une stratégie » (53), sous le titre | Bouton IA commun ([design](design.md), § 11) : deux flèches en cercle, « Refaire avec l'IA », « IA » en Accent ; grisé sans distance ou sans format |
+| 59 | Mode course | Après 74 et le crayon (92) : ouvre l'écran (60 à 68), qui prépare d'abord le résumé s'il manque ou n'est plus à jour | Bouton commun, icône de chrono à gauche |
 | 73 | Texte de la stratégie | Le texte entier, affiché dès que Parcours est ouvert | Texte, sans cadre ni titre repliable : il est déjà dans une zone repliable |
 
 Retirés le 12 déc. 2026 : la carte Mode course (60'), son aperçu du résumé (70 à 72) et le bouton « Ouvrir le mode course » ; leurs numéros ne servent plus.
@@ -999,7 +997,7 @@ Mode course (§ 3.11), Trail du Lac (15 nov. 2026, 9 h) avec une stratégie, rav
 
 - Sans résumé (390 px) : « Mode course » à droite du titre de la stratégie, ni carte ni aperçu, texte complet replié ; touché : l'écran s'ouvre aussitôt sur l'attente, « Préparation du mode course… » (avec la croix), le texte part en mode `resume`, puis les six tronçons s'affichent ; le résumé est rangé avec son empreinte, sans « OK » ; un second toucher l'ouvre sans nouvel appel.
 - Le texte fait foi (390 px) : trois blocs, résumé avec un passage faux (1:23:20 au lieu de 1:29:20) et une allure vide : « 1|0 → 3|21:00|7:00 », « 2|3 → 7|48:20|≈6:50 », « 3|7 → 13|1:29:20|6:50 ».
-- Résumé à jour d'un seul tronçon : « Refaire » est un rond, une seule pastille ; l'écran s'ouvre sans appel, un tronçon, eau et glucides entiers.
+- Résumé à jour d'un seul tronçon : « Refaire avec l'IA » dit son nom, « IA » seul en Accent ; l'écran s'ouvre sans appel, un tronçon, eau et glucides entiers.
 - Ordinateur (1280 px) : fenêtre de 390 px sur un fond assombri ; Échap la ferme avec son fond.
 - Résumé fait d'après un autre texte : au toucher, le résumé est refait (un appel).
 - Plafond mensuel atteint, sans résumé : « Plus de résumé ce mois-ci… » au milieu de l'écran, sans tronçon ; la croix le ferme. Avec un ancien résumé (4 ravitaillements et arrivée) : il s'ouvre, lu en 4 tronçons (le 2e : « 6 → 12,5 », « 1:28:00 »).
@@ -1055,7 +1053,7 @@ Résultats attendus, page d'une course :
 
 - Trail des Gorges, la tête : « Trail des Gorges », « dim. 7 mars 2027 · 7 h 30 », « Mont-Clair » (lien vers OpenStreetMap, nouvel onglet), `137 j` `22 h` `30 min` `00 s` ; ni Résultats en direct (pas le jour J). La date touchée : un fichier `.ics`, le 7 mars 2027 à 7 h 30, à Mont-Clair, et la page reste ouverte ; au doigt, la date et le lieu font 44 px chacun, sans se recouvrir. Trail de la Forêt (mois seul) et une course courue : la date n'est qu'un texte.
 - Trail des Gorges, trois onglets, Course ouvert ; ses cases, sans rien déplier : Objectif « 06:30:00 », « Sous 6 h 45 dans tous les cas. » ; Distance « 45 km », « Trail long » ; Dénivelé « 2 100 m D+ », « 2 100 m D− » ; Ma saison « Étape 3 sur 6 », « Objectif, confirmée » ; Inscription ● « Inscrit · n° 1287 », « Dossard 58 € », « Site d'inscription ↗ » ; À propos : la description, « Site officiel ↗ ». L'état du dossard n'est écrit qu'une fois sur la page ; ni rubrique Préparation, ni phases, ni avis, même ouverte par un ancien lien en `#preparation`.
-- Onglets, 390 et 1 200 px : aucun crayon à l'arrivée ; « Modifier la course » en montre quatre et devient « Terminé », qui les range ; changer d'onglet les range aussi ; flèches du clavier : l'onglet suivant, un seul volet à la fois. Lecture seule : Course et Parcours seulement, ni crayon, ni « Modifier la course », ni « Non renseigné » ; sans Parcours : pas d'onglets.
+- Onglets, 390 et 1 200 px : aucun crayon à l'arrivée ; « Modifier la course », à l'écran à toute hauteur de page dans le volet Course seulement, en montre quatre et devient « Terminé », qui les range ; changer d'onglet les range aussi ; flèches du clavier : l'onglet suivant, un seul volet à la fois. Lecture seule : Course et Parcours seulement, ni crayon, ni « Modifier la course », ni « Non renseigné » ; sans Parcours : pas d'onglets.
 - Page d'une course (contrôle « pageCourse » du banc, 390 px) :
   - aucun cadre ; lieu long : il passe à la ligne ; nom de logement long : pas de flèche seule sur sa ligne ;
   - Parcours vide : « + Ravitaillement », puis « Proposer une stratégie » et « Écrire moi-même », deux boutons secondaires, sous le titre, à gauche, sans crayon ; un ravitaillement ajouté : le volet reste, le tableau le montre ;
@@ -1066,7 +1064,7 @@ Résultats attendus, page d'une course :
   - stratégie avec « Passage visé : 0:50:00 » au km 5 : « 8 h 20 », sans « ≈ » ; Finisher sans stratégie : pas de colonne Passage ; départ à 23 h : « ≈ lun. 0 h 30 » au km 12 ;
   - ligne N° 2 survolée, même avant que la carte soit prête : km 5 à 12 en valeur sur la carte et le profil ; souris partie : tout le parcours ; cliquée ou touchée : le tronçon reste, le profil est à l'écran ; retouchée : tout le parcours ;
   - fiche : carte et profil du tracé rangé ; une ligne ajoutée à 16,5 : un troisième repère aussitôt ; un km illisible : les autres restent ; « Supprimer le tracé » : la carte part ; un GPX choisi : montré avant « Enregistrer » ;
-  - points clés : montée majeure km 2,1 à 4,9 (+300 m), passage le plus raide km 12 à 12,5 (16 %), plus longue portion sans ravitaillement km 12 à 20 (≈ 01:02:24), dernière montée km 12 à 13,5 (+240 m) ; parcours plat : pas de points clés ;
+  - points clés : montée majeure km 2,1 à 4,9 (+300 m), passage le plus raide km 12 à 12,5 (16 %), plus longue portion sans ravitaillement km 12 à 20 (≈ 01:02:24), dernière montée km 12 à 13,5 (+240 m) ; plein écran, 390 et 1 200 px : les mêmes, un toucher montre leur tronçon, le choix suit en entrant et en sortant ; parcours plat : pas de points clés ;
   - profil : trois zones de pente (8 à 15 %, plus de 15 %, 8 à 15 %) et leur légende ;
   - sans ravitaillement : « + Ravitaillement », sous le titre, ouvre la saisie, une ligne vide et le curseur sur le km ; sans tracé : lignes sans D+, qui ne se touchent pas ;
   - lieu et services : « Eau · Solide » sous le lieu ; fiche : km 12 corrigé en 13, ses services suivent ; ligne ajoutée à 9,5 : en dernier tant qu'on l'écrit, puis entre 5 et 13 ; « douze », 0, 20, un second 5, un service sans km : refusés, le km signalé, rien de rangé ; lignes retirées : rangé vide ; base sans la colonne : les km seuls, la course s'enregistre ;
@@ -1182,14 +1180,16 @@ Résultats attendus, remplir depuis la page de la course (§ 3.9) ; réponse de 
 **Proposer une stratégie (§ 3.10)** : Trail des Gorges, ravitaillements « 12, 25, 38 » ; fonction simulée.
 
 - Fiche d'édition, Parcours : trois lignes sous « Ravitaillements », 12, 25 et 38 ; 25 corrigé en « 20,5 » : rangé [12, 20.5, 38], la page montre 12, 20,5, 38, puis l'arrivée à 45.
-- Page (1200 px) : le tableau des ravitaillements (12, 25, 38, puis l'arrivée à 45) au-dessus de la stratégie ; à droite du titre, sur sa ligne, les ronds « Refaire la stratégie avec l'IA » et « Modifier la stratégie », puis la pastille « Mode course » ; dessous, le texte, affiché directement (« Partir prudemment jusqu'au premier ravitaillement. »).
+- Page (1200 px) : le tableau des ravitaillements (12, 25, 38, puis l'arrivée à 45) au-dessus de la stratégie ; à droite du titre, sur sa ligne, « Refaire avec l'IA », le rond « Modifier la stratégie », puis « Mode course » ; dessous, le texte, affiché directement (« Partir prudemment jusqu'au premier ravitaillement. »).
 - Contexte envoyé : un appel ; format Trail long, distance 45 km, D+ 2 100 m, objectif 06:30:00, départ 07:30, ravitaillements ; profil (FC max 182, points fragiles « genou ») ; un seul aliment, le favori « Gel coco » (1 pièce, 90 kcal, 22 g de glucides) ; ni « Trail des Gorges », ni « Mont-Clair », ni le nom du coureur.
-- Réponse simulée (le rond 74 touché) : les trois traits à droite du titre, sur la même ligne, sans phrase affichée, avec ou sans stratégie ; retirés à la réponse, puis l'encadré avec « Stratégie », « Boire et manger » et « OK » ; le rond masqué.
-- « OK » : grisé, les trois traits de l'attente à sa gauche jusqu'à la page redessinée ; la stratégie affichée est la proposition, rangée en base ; le cadre fermé, le bouton revenu.
+- Réponse simulée (74 touché) : les trois traits à droite du titre, sur la même ligne, sans phrase affichée, avec ou sans stratégie ; retirés à la réponse, puis « Nouvelle » (choisie) et « Actuelle », le texte proposé seul, « Garder l'actuelle » et « Remplacer » côte à côte, à l'écran ; 74 et le crayon masqués. « Actuelle » : le texte en place, seul. « Garder l'actuelle » : rien d'écrit, le texte en place, 74 et le crayon revenus.
+- Proposition longue (1200 et 390 px), au milieu de la lecture : les pastilles sous la barre du haut, le pied au bas de la feuille ; « Actuelle », plus courte : son texte à l'écran.
+- Première stratégie : pas de pastilles, « Annuler » et « Enregistrer » ; « Annuler » : rien d'écrit, « Proposer une stratégie » revenu.
+- « Remplacer » : grisé avec « Garder l'actuelle », les trois traits de l'attente à sa gauche jusqu'à la page redessinée ; la stratégie affichée est la proposition, rangée en base ; pastilles et pied retirés, le bouton revenu.
 - Réponse 403 `reserve` : « Réservé aux comptes pilotes pour l'instant. » ; 502 : « La proposition n'a pas abouti. Réessaie dans un moment. » ; stratégie inchangée.
 - Course courue : pas de bouton. Corrida de Noël, format effacé, sans stratégie : le titre « Stratégie de course » et, à sa droite, « Proposer une stratégie » grisé, « Indique d'abord la distance et le format de la course. », pas de ligne Ravitaillements.
 - Tronçons d'un tracé qui monte de 500 à 700 m en 2 km puis redescend : 4 tronçons, pente du premier 9,9 % (altitude lissée), une montée de 0 à 2 km et une descente de 2 à 4 km, de 198 m chacune.
-- Téléphone (390 px) : l'encadré sur toute la largeur, rien ne dépasse.
+- Téléphone (390 px) : le texte et le pied sur toute la largeur, rien ne dépasse.
 - Ma saison : les pastilles Saison et Toutes et « + Course » seuls en tête, la saison dessous ; « Toutes » : les cartes par mois, Filtres et la bascule Cartes / Tableau, la saison cachée ; `courses-a-surveiller.html?vue=courue` ouvre Ma saison, Toutes, préfiltrée sur Courue (7 courses).
 
 **Proposer un objectif (§ 3.12)** : un 10 km en 00:50:00 le 15 oct. 2026 dans une séance importée, aucune course courue (exposant 1,06).

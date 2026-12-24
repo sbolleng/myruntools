@@ -62,10 +62,19 @@ module.exports = {
     pb.push(egal(true, await p.evaluate(() => { const h = document.querySelector('#cs-filtres'); return h.hidden || !!h.__deroule; }), 'la flèche replie le panneau en déroulé'));
     await p.waitForFunction(() => document.querySelector('#cs-filtres').hidden);
     pb.push(egal([[32, 32], [15]], await p.evaluate(() => { const r = document.querySelector('[data-cs="filtres"]').getBoundingClientRect(), i = document.querySelector('[data-cs="filtres"] svg').getBoundingClientRect(); return [[Math.round(r.width), Math.round(r.height)], [Math.round(i.width)]]; }), 'rond Filtres : 32 px, picto 15 px (comme le Palmarès)'));
-    // Deux lignes : les pastilles de vue et « + Course » ; puis Filtres à gauche, la bascule Cartes / Tableau à droite.
+    // Ordinateur, une ligne : les pastilles de vue, Filtres et la bascule Cartes / Tableau groupés, puis « + Course » au bord droit.
     pb.push(egal([['Saison', 'Toutes *'], 'Afficher en tableau', true, true], await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), f = r('[data-cs="filtres"]'), m = r('[data-mode]');
       return [[...document.querySelectorAll('.cs-barre [data-vue]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? ' *' : '')), document.querySelector('[data-mode]').getAttribute('aria-label'),
-        f.top >= r('.cs-barre').bottom, m.left > f.right && Math.abs(m.top - f.top) < 1]; }), 'barre : Saison et Toutes (choisie), les outils sur la deuxième ligne'));
+        f.left > r('[data-vue="toutes"]').right && m.left - r('[data-vue="toutes"]').right < 100, m.left > f.right && m.left - f.right < 16 && Math.abs(m.top - f.top) < 1 && Math.abs(r('.cs-barre').right - r('[data-cs="ajouter"]').right) <= 1]; }), 'barre, ordinateur : une ligne, les outils groupés après Saison et Toutes, « + Course » au bord droit'));
+    // La bascule ne bouge pas quand le rond Colonnes apparaît ; téléphone : deuxième ligne, Filtres à gauche, l'affichage au bord droit.
+    const placeMode = () => p.evaluate(() => Math.round(document.querySelector('[data-mode]').getBoundingClientRect().left)), placeAvant = await placeMode();
+    await p.click('[data-mode="tableau"]'); await p.waitForSelector('[data-cs="colonnes"]');
+    pb.push(egal(placeAvant, await placeMode(), 'bascule : à la même place en cartes et en tableau'));
+    await p.setViewportSize({ width: 390, height: 844 });
+    pb.push(egal([true, true, true], await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), f = r('[data-cs="filtres"]'), m = r('[data-mode]'), c = r('[data-cs="colonnes"]'), b = r('.cs-barre');
+      return [f.top >= r('[data-vue="toutes"]').bottom && Math.abs(f.left - b.left) <= 1, Math.abs(b.right - m.right) <= 1 && c.right < m.left, Math.abs(b.right - r('[data-cs="ajouter"]').right) <= 1 && r('[data-cs="ajouter"]').bottom <= f.top]; }), 'barre, téléphone : deux lignes, Filtres à gauche, l\'affichage au bord droit'));
+    await p.setViewportSize({ width: 1200, height: 900 });
+    await p.click('[data-mode="cartes"]'); await p.waitForSelector('.cs-liste');
     pb.push(egal([true, true], await p.evaluate(() => { const st = getComputedStyle(document.querySelector('[data-vue="toutes"]')), a = getComputedStyle(document.querySelector('[data-cs="ajouter"]')).backgroundColor;
       return [st.color === a && st.borderTopColor === a, st.backgroundColor === 'rgba(0, 0, 0, 0)']; }), 'pastille de vue choisie : contour et texte Accent, jamais pleine'));
     await vue(p, 'surveiller');

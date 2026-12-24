@@ -167,12 +167,12 @@
 .pc-texte { font-size: var(--t-texte); line-height: 1.5; text-wrap: pretty; }
 .pc-sur-n { font-size: var(--t-texte); color: var(--muted); }
 .pc-vide { color: var(--muted); }
-.pc-modifier { margin-top: 1.6rem; }
+.pc:not([data-pc-volet="course"]) .pc-modifier { display: none; } /* les crayons sont dans la tête et le volet Course */
 [data-zone="montre"] .pc-val { font-size: var(--t-texte); color: var(--muted); } /* plus discrète que le résultat */
 @media (max-width: 600px) { .pc-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Pendant la saisie d'une zone, le reste pâlit et ne répond plus (inert) ; ni crayon ni menu. */
 .pc.is-saisie [inert] { opacity: 0.4; }
-.pc.is-saisie :is(.pc-crayon, .pc-plus) { visibility: hidden; }
+.pc.is-saisie :is(.pc-crayon, .pc-plus, .pc-modifier) { visibility: hidden; }
 .pc-zone.is-saisie { display: block; }
 /* Menu « ⋯ » de la barre du haut (n° 108). */
 .pc-plus { position: relative; }
@@ -192,6 +192,7 @@
 .pc-st-tete .mrt-rub-titre { margin-bottom: 0; }
 .pc-st-tete .mrt-patience { margin-right: auto; } /* attente : juste à droite du titre, même quand les actions passent dessous */
 .st-act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.st-act > [hidden] { display: none; } /* « Refaire » et le crayon, tant qu'une proposition attend */
 .pc-st-tete.is-vide .st-act { flex-basis: 100%; }
 .pc-st-texte { padding-top: 0.3rem; }
 /* Stratégie structurée : titre de partie (sous-titre commun), titre de tronçon en gras, listes à puces serrées. */
@@ -246,12 +247,23 @@
 .ob-mini { position: absolute; z-index: -1; top: 2.6rem; right: 0.75rem; bottom: 0.75rem; width: min(62%, 22rem); pointer-events: none; color: var(--text); opacity: 0.09; }
 .ob-et.is-obj .ob-mini { color: var(--accent); opacity: 0.16; }
 
-/* Proposer une stratégie (Objectif, § 3.10) : message, proposition (54) et « OK » (55), sous la stratégie. */
-.st-msg { margin-top: 0.4rem; font-size: var(--t-second); color: var(--muted); }
-.st-msg:empty { display: none; }
-.st-proposition { margin-top: 0.6rem; padding: 0.55rem 0.8rem; border: 1px dashed var(--border); border-radius: 8px; }
+/* Proposer une stratégie (Objectif, § 3.10) : le message ; tant qu'une proposition attend, « Nouvelle · Actuelle » (114) collées sous la barre du
+   haut, un seul des deux textes, et le pied (115, 55) collé en bas de la feuille : le choix reste à l'écran où qu'on en soit de la lecture. */
+.pc-st-tete { scroll-margin-top: 3.5rem; } /* sous la barre du haut */
+.st-msg, .st-erreur { font-size: var(--t-second); color: var(--muted); }
+.st-msg { margin-top: 0.4rem; }
+.st-msg:empty, .st-erreur:empty { display: none; }
+.st-vues { position: sticky; top: 3.2rem; z-index: 2; display: flex; gap: 0.5rem; padding: 0.4rem 0; background: var(--surface); }
+.st-ok.mrt-pied-panneau { flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; margin: 1.2rem -2rem 0; padding-inline: 2rem; border-radius: 0; }
+.st-ok .mrt-btn { margin-left: 0; } /* côte à côte : deux réponses à la même question */
+.st-erreur { flex-basis: 100%; margin: 0; text-align: right; }
+.st-vues[hidden], .st-ok.mrt-pied-panneau[hidden] { display: none; }
 .st-texte p + .pc-sous-titre { margin-top: 0.7rem; }
-.st-ok { display: flex; justify-content: flex-end; align-items: center; gap: 0.7rem; margin-top: 0.6rem; }
+@media (max-width: 600px) {
+  .st-vues { top: 3rem; }
+  .st-ok.mrt-pied-panneau { margin-inline: -1rem; padding-inline: 1rem; }
+  .st-ok .mrt-btn { flex: 1; justify-content: center; }
+}
 .pc-afaire { margin: 0.8rem 0 0; padding-left: 0.6rem; border-left: 2px solid var(--red); font-size: var(--t-texte); }
 .pc-afaire b { color: var(--red); font-weight: 600; }
 

@@ -323,7 +323,8 @@
     // Rend null (rien à refaire), ou { semaine } : vrai si la semaine en cours est refaite aussi (jours possibles, nombre de séances ou
     // blessure changés : maj_semaine) ; sinon elle reste telle quelle et seules les suivantes sont refaites (§ 6 ; audit du plan, lot 1).
     function aMettreAJour() {
-      const d = IA().historique(ctx).find(x => x.statut === 'brute' || x.statut === 'acceptee'), pm = (ctx.prefs || {}).plan_maj, pr = ctx.profil || {};
+      // Dernière proposition écrite (une en attente d'une mise à jour interrompue ne compte pas : la mise à jour est refaite).
+      const d = IA().historique(ctx).find(x => x.statut === 'acceptee'), pm = (ctx.prefs || {}).plan_maj, pr = ctx.profil || {};
       if (!d || !((pr.maj && String(pr.maj) > String(d.cree)) || (pm && String(pm) > String(d.cree)))) return null;
       return { semaine: !!(pr.maj_semaine && String(pr.maj_semaine) > String(d.cree)) };
     }
@@ -334,15 +335,22 @@
       const cle = cleAuto();
       if (ctx.autoCle === cle) return;
       ctx.autoCle = cle;
+      // Un calcul déjà en cours ailleurs (§ 6 ; audit du plan, lot 4) : rien ici ; nouvel essai dans une minute, si l'état n'a pas changé.
+      if (await IA().autreCalcul()) {
+        ctx.ia = { message: 'Ton plan est déjà en cours de mise à jour (autre onglet ou autre appareil) : nouvel essai dans une minute.' }; dessiner();
+        setTimeout(() => { if (ctx.autoCle === cle && !ctx.ia.encours) { ctx.autoCle = null; ctx.ia = {}; automatique(lundiDe(iso(new Date()))); } }, 60000);
+        return;
+      }
+      // Mise à jour (§ 6) : la saison ou le profil a changé, tout le plan est refait de la semaine en cours à l'Objectif (hors plafond) ;
+      // elle passe avant une proposition en attente (celle d'une mise à jour interrompue n'est jamais écrite seule).
+      const maj = aMettreAJour();
+      if (maj) return proposerPlan(lundi, { tout: true, semaine: maj.semaine });
       let prop = couvrante(ctx, lundi);
       // Une proposition en attente repasse les garde-fous (§ 6) : refusée, la suite la repropose.
       if (prop && prop.statut === 'brute') {
         if (await IA().verifier(ctx, prop, prop.bloc)) { await appliquer({ id: prop.id, reponse: prop.reponse }, prop.bloc); await recharger(); return; }
         await recharger(); prop = couvrante(ctx, lundi);
       }
-      // Mise à jour (§ 6) : la saison ou le profil a changé, tout le plan est refait de la semaine en cours à l'Objectif (hors plafond).
-      const maj = aMettreAJour();
-      if (maj) return proposerPlan(lundi, { tout: true, semaine: maj.semaine });
       // Revue (§ 6) : la proposition qui couvre cette semaine date de 4 semaines ou plus : les 4 prochaines semaines sont refaites avec ce qui a été fait.
       if (prop && Date.now() - new Date(prop.cree).getTime() >= 28 * 864e5) {
         ctx.ia = { encours: true, readaptation: true, revue: true }; dessiner();
@@ -373,16 +381,17 @@
       const couvert = l => (ctx.propositions || []).some(x => x.statut === 'acceptee' && x.bloc <= l && l < addDays(x.bloc, 7 * BLOC) && String(x.cree) > depuis);
       const enAttenteDe = l => (ctx.propositions || []).filter(x => x.statut === 'brute' && x.bloc === l).sort((a, b) => (a.cree < b.cree ? 1 : -1))[0];
       const aFaire = tout ? lundis : lundis.filter(l => !couvert(l)), manques = [];
+      if (tout) return miseAJour(aFaire, ecrire, garder);
       for (let i = 0; i < aFaire.length; i++) {
         ctx.ia = { encours: true, bloc: i + 1, blocs: aFaire.length, maj: tout }; dessiner();
-        let att = tout ? null : enAttenteDe(aFaire[i]);
+        let att = enAttenteDe(aFaire[i]);
         if (att && !(await IA().verifier(ctx, att, aFaire[i]))) att = null; // refusée par les garde-fous : reproposée
-        const r = att ? { id: att.id, reponse: att.reponse } : await IA().proposer(ctx, aFaire[i], !tout && i === 0 ? 'proposer' : 'readaptation', aFaire[i] === garder ? { garder } : undefined);
+        const r = att ? { id: att.id, reponse: att.reponse } : await IA().proposer(ctx, aFaire[i], i === 0 ? 'proposer' : 'readaptation');
         // Bloc refusé par les garde-fous : on passe au suivant ; il sera reproposé à la prochaine visite. Toute autre erreur arrête le plan.
         if (r.message && r.garde) { manques.push(ecrire(aFaire[i])); continue; }
         if (r.message) { ctx.ia = { message: r.message }; break; }
         if (r.id) {
-          const err = await IA().accepter(ctx, r, ecrire(aFaire[i]).filter(x => x !== garder));
+          const err = await IA().accepter(ctx, r, ecrire(aFaire[i]));
           if (err) { console.warn(err); ctx.ia = { message: 'Enregistrement impossible pour l\'instant.' }; break; }
         }
         await IA().lirePropositions(ctx); await ctx.actualiser();
@@ -392,6 +401,34 @@
       if (manques.length && manques.length === aFaire.length && !ctx.ia.message) ctx.ia = { message: 'Proposition impossible à vérifier, réessaie plus tard.' };
       else if (manques.length && !ctx.ia.message) ctx.ia = { message: 'Semaines ' + manques.map(ls => periode(ls[0], addDays(ls[ls.length - 1], 6))).join(' et ') + ' : séances pas encore à jour, nouvel essai à ta prochaine visite.' };
       await recharger();
+    }
+    // Mise à jour (§ 6 ; audit du plan, lot 4) : tous les blocs sont proposés l'un après l'autre sur le plan à venir (aperçu, rien d'écrit),
+    // chacun servant d'historique au suivant ; ils ne s'écrivent que si tous passent. Un bloc refusé deux fois, ou une erreur, arrête tout :
+    // les propositions déjà retenues sont abandonnées, l'ancien plan reste entier, et le message le dit ; nouvel essai à la prochaine visite.
+    async function miseAJour(aFaire, ecrire, garder) {
+      const vu = Object.assign({}, ctx, { seances: ctx.seances.slice() }), retenues = [];
+      let refus = null;
+      for (let i = 0; i < aFaire.length; i++) {
+        ctx.ia = { encours: true, bloc: i + 1, blocs: aFaire.length, maj: true }; dessiner();
+        const r = await IA().proposer(vu, aFaire[i], 'readaptation', aFaire[i] === garder ? { garder } : undefined);
+        if (r.message) { refus = r.garde ? 'Mise à jour pas encore possible (semaines ' + periode(aFaire[i], addDays(ecrire(aFaire[i]).slice(-1)[0], 6)) + ' refusées par les vérifications) : ton plan reste tel quel, nouvel essai à ta prochaine visite.' : r.message; break; }
+        const semaines = ecrire(aFaire[i]).filter(x => x !== garder);
+        retenues.push({ r, semaines });
+        vu.seances = IA().apercu(vu.seances, r, semaines);
+      }
+      if (refus) {
+        for (const x of retenues) await IA().abandonner(x.r);
+        ctx.ia = { message: refus };
+        return recharger();
+      }
+      // Propositions restées en attente d'une mise à jour interrompue : abandonnées, le plan est à jour.
+      for (const x of (ctx.propositions || []).filter(y => y.statut === 'brute')) await IA().abandonner(x);
+      for (const x of retenues) {
+        const err = await IA().accepter(ctx, x.r, x.semaines);
+        if (err) { console.warn(err); ctx.ia = { message: 'Enregistrement impossible pour l\'instant.' }; return recharger(); }
+      }
+      ctx.ia = {};
+      return recharger();
     }
     async function appliquer(r, bloc) {
       const err = await IA().accepter(ctx, r, lundisDu(bloc));

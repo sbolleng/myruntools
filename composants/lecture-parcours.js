@@ -234,19 +234,24 @@
     el.__lp = Object.assign({ montrer() {}, ravitos() {}, poser() { return false; } }, p);
     // Saisie en cours : elle reste, le tracé qui vient d'être lu prend ses ravitaillements.
     if (el.__lpRelier) { el.__lpRelier(); return; }
-    const dessiner = () => { const q = el.__lp; el.innerHTML = pointsHtml(c, q.trace) + (tableau(c, q.trace, !!(q.editer && E)) || vide(c, q.editer && E)); meteos(el, c, q.trace); };
+    // Les points clés, une seconde fois dans la zone du tracé : la carte en plein écran cache le reste de la page (trace.css, tr-cles).
+    const copie = () => el.__lp.zone && el.__lp.zone.querySelector('.tr-cles');
+    const dessiner = () => { const q = el.__lp, points = pointsHtml(c, q.trace), z = copie(); el.innerHTML = points + (tableau(c, q.trace, !!(q.editer && E)) || vide(c, q.editer && E)); if (z) z.innerHTML = points; meteos(el, c, q.trace); };
     dessiner();
-    if (el.__lpBranche) return;
+    if (el.__lpBranche) { if (el.__lpSuivre) el.__lpSuivre(); return; }
     el.__lpBranche = true;
     // À la souris, le tronçon suit la ligne survolée ; un clic, un toucher ou Entrée le garde (et amène le profil à l'écran), un second le rend.
     let survolee = null;
     const montrer = l => { if (l) el.__lp.montrer(Number(l.dataset.lpDe), Number(l.dataset.lpA)); else el.__lp.montrer(); };
     const gardee = () => el.querySelector('[data-lp-de][aria-pressed="true"]');
+    // La même ligne dans la page et en plein écran : les deux s'allument ensemble.
+    const allumer = l => [el, copie()].forEach(h => h && h.querySelectorAll('[data-lp-de]').forEach(x =>
+      x.setAttribute('aria-pressed', l && (x === l || (!!x.closest('.lp-points') && !!l.closest('.lp-points') && x.dataset.lpDe === l.dataset.lpDe && x.dataset.lpA === l.dataset.lpA)) ? 'true' : 'false')));
     const choisir = l => {
       const on = l.getAttribute('aria-pressed') !== 'true';
-      el.querySelectorAll('[data-lp-de]').forEach(x => x.setAttribute('aria-pressed', x === l && on ? 'true' : 'false'));
+      allumer(on ? l : null);
       montrer(on ? l : survolee);
-      if (on && el.__lp.zone) amener(el.__lp.zone);
+      if (on && el.__lp.zone && el.contains(l)) amener(el.__lp.zone);
     };
     const survoler = l => { if (l !== survolee) { survolee = l; montrer(l || gardee()); } };
     // Crayon (n° 87) ou « Ajouter un ravitaillement » (82) : la saisie prend la place du tableau ; la carte et le profil suivent la frappe.
@@ -255,7 +260,7 @@
       let s = null;
       hote.className = 'lp-bloc lp-saisie mrt-rubrique';
       survolee = null;
-      el.querySelectorAll('[data-lp-de]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+      allumer(null);
       montrer(null);
       place.replaceWith(hote);
       const suivre = () => { if (s) el.__lp.ravitos(s.saisis()); };
@@ -277,10 +282,16 @@
         }
       });
     };
-    el.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') survoler(e.target.closest('[data-lp-de]')); });
-    el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') survoler(null); });
-    el.addEventListener('click', e => { if (e.target.closest('[data-lp="modifier"]')) { saisir(); return; } const l = e.target.closest('[data-lp-de]'); if (l) choisir(l); });
-    el.addEventListener('keydown', e => { const l = e.target.closest('[data-lp-de]'); if (l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choisir(l); } });
+    const suivreLignes = h => {
+      h.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') survoler(e.target.closest('[data-lp-de]')); });
+      h.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') survoler(null); });
+      h.addEventListener('click', e => { if (e.target.closest('[data-lp="modifier"]')) { saisir(); return; } const l = e.target.closest('[data-lp-de]'); if (l) choisir(l); });
+      h.addEventListener('keydown', e => { const l = e.target.closest('[data-lp-de]'); if (l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choisir(l); } });
+    };
+    suivreLignes(el);
+    // La copie n'existe qu'une fois le tracé dessiné : branchée à ce moment-là, une seule fois.
+    el.__lpSuivre = () => { const z = copie(); if (z && !z.__lp) { z.__lp = true; suivreLignes(z); } };
+    el.__lpSuivre();
   }
 
   window.mrtLectureParcours = { html, remplir, lignes, pointsCles, detail, SERVICES };

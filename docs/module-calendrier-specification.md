@@ -1,6 +1,6 @@
 # Calendrier · spécification fonctionnelle
 
-Version 0.55 · 23 décembre 2026 · [Retour au sommaire](README.md) · Une course touchée ouvre sa page, sans plan ni rubrique Préparation : le plan est dans Mon plan (§ 5.2).
+Version 0.56 · 24 décembre 2026 · [Retour au sommaire](README.md) · Vue Semaine : une course a la taille et la forme d'une carte de séance, à sa couleur (§ 4.3, n° 17).
 
 ## 1. Rôle
 
@@ -161,7 +161,7 @@ Téléphone : même ordre ; la barre du haut sur une ligne.
 | 4 | Titre de la semaine (la semaine en cours en Texte) | « Semaine du 19 au 25 oct. » | Au-dessus de ses sept jours |
 | 3 | Numéro et nom du jour, centrés l'un sur l'autre | « 19 / lun. » | Début de la ligne |
 | 15 | Aujourd'hui | numéro dans un rond Accent, ligne cerclée | Ligne du jour |
-| 17 | Course du jour : nom entier, sur deux lignes au besoin | « Trail du Lac » | Ligne du jour |
+| 17 | Course du jour, en **carte** : la largeur, la hauteur et l'arrondi d'une carte de séance (27), pleine de sa couleur (à moitié pour une option, Texte discret courue), sans case ; le nom entier, puis l'heure de départ (courue : son temps), la distance et le D+ connus ; toucher la carte : sa page | « Trail du Lac », « 9 h · 24 km · 650 m D+ » | Ligne du jour |
 | 8 | Rendez-vous clé | Losange dessiné, puis « Ouverture des inscriptions · Corrida de Noël » | Ligne du jour |
 | 27 | Séance en **carte** (fond de surface, contour, coins arrondis) : liseré de 4 px à gauche, couleur du type de séance (§ 4.5, n° 31) ; la case « faite » à droite ; toucher la carte : sa fenêtre ; glisser sur ordinateur | | Ligne du jour |
 | 6 | Nom, en gras (le libellé jusqu'aux deux-points), toujours **entier**, sur plusieurs lignes au besoin ; devant, les trois traits de l'intensité | « Fractionné » | Haut de la carte |
@@ -399,7 +399,7 @@ Résultats attendus, vue Semaine (`calendrier.html`, vue par défaut, séances d
 - Défilement : les semaines suivantes arrivent. Semaines passées : la première devient « Semaine du 21 au 27 sept. », la semaine du 19 octobre ne bouge pas à l'écran. « Aujourd'hui » : de nouveau trois semaines à partir du 19 octobre.
 - Cocher 8×400 m : écriture ; « + » du 21 sans libellé : « Écris le libellé de la séance. » ; puis « Footing 30 min » ajouté le 21 ; Footing 45 min modifié en Renforcement « Gainage 20 min », puis supprimé (confirmation).
 - Plan enfoncé : la semaine du 19 octobre sans fond (Entretien) ; la semaine du 30 novembre en base (préparation du Trail des Gorges), le même fond pour ses sept jours, la légende des phases, pas de nom de phase. Au 14 décembre, sans le Trail des Gorges : la semaine du 14 décembre sans fond de phase (Entretien avant le Trail des Crêtes).
-- `#semaines=2026-11-09` : « Semaine du 9 au 15 nov. » en tête, le Trail du Lac le 15, qui ouvre sa page.
+- `#semaines=2026-11-09` : « Semaine du 9 au 15 nov. » en tête, le Trail du Lac le 15 (« 9 h · 24 km · 650 m D+ »), aux mêmes largeur, hauteur et arrondi qu'une séance à 390 et 1 200 px ; il ouvre sa page.
 - Téléphone : un jour par ligne, rien ne déborde. Lecture seule : ni « + » ni modification, cases « faite » grisées.
 
 Résultats attendus, barre du haut (repasse) :

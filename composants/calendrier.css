@@ -50,12 +50,6 @@
 .cal-k-auj { box-shadow: inset 0 0 0 2px var(--text); }
 
 /* ----- Course, rendez-vous clé, séance, « + » : communs au Mois et à la Semaine ----- */
-.cal-v-course { display: block; padding: 0.05rem 0.3rem; font-size: var(--t-libelle); font-weight: 600; line-height: 1.35; overflow-wrap: break-word; color: var(--text); text-decoration: none; border-radius: 4px; } /* nom entier, sur deux lignes au besoin */
-.cal-v-course.c-route-v { background: var(--route); color: var(--encre); }
-.cal-v-course.c-trail-v { background: var(--trail); color: var(--encre); }
-.cal-v-course.c-route-n { background: color-mix(in srgb, var(--route) 50%, var(--border)); box-shadow: inset 0 0 0 1px var(--route); }
-.cal-v-course.c-trail-n { background: color-mix(in srgb, var(--trail) 50%, var(--border)); box-shadow: inset 0 0 0 1px var(--trail); }
-.cal-v-course.courue { background: var(--muted); color: var(--bg); }
 .cal-v-rdv { display: block; min-width: 0; font-size: var(--t-libelle); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); text-decoration: underline; text-underline-offset: 0.2em; } /* lien (design, § 11) */
 .cal-v-losange { display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.35em; vertical-align: 0.05em; }
 .cal-v-se { display: flex; align-items: center; gap: 0.3rem; min-width: 0; font-size: var(--t-libelle); line-height: 1.35; color: var(--text); }
@@ -145,7 +139,7 @@
 .cal-s-ligne.auj .cal-s-date b { color: var(--bg); background: var(--accent); }
 .cal-s-date small { font-size: var(--t-micro); color: var(--muted); }
 .cal-s-contenu { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1rem; min-width: 0; }
-.cal-s-contenu .cal-v-course, .cal-s-contenu .cal-v-rdv { font-size: var(--t-second); }
+.cal-s-contenu .cal-v-rdv { font-size: var(--t-second); }
 .cal-s-contenu .cal-v-se { gap: 0.4rem; font-size: var(--t-texte); }
 .cal-s-contenu .cal-v-se input { width: 1rem; height: 1rem; }
 .cal-s-contenu .cal-v-se-txt b { font-size: var(--t-petit); }
@@ -220,6 +214,14 @@
 .cal-carte.is-hors-plan { border-left: 4px dashed var(--muted); }
 .cal-carte[data-carte] { cursor: pointer; }
 .cal-carte[data-carte]:hover { border-color: var(--accent); }
+/* Course : la carte d'une séance (même largeur, même forme), pleine de sa couleur ; option : la couleur à moitié ; courue : gris. */
+.cal-v-course { --l: var(--muted); color: var(--text); text-decoration: none; border-color: var(--l); }
+.cal-v-course :is(.cal-carte-txt, .cal-carte-det) { color: inherit; }
+.cal-v-course:is(.c-route-v, .c-route-n) { --l: var(--route); } .cal-v-course:is(.c-trail-v, .c-trail-n) { --l: var(--trail); }
+.cal-v-course:is(.c-route-v, .c-trail-v) { color: var(--encre); background: var(--l); }
+.cal-v-course:is(.c-route-n, .c-trail-n) { background: color-mix(in srgb, var(--l) 50%, var(--border)); }
+.cal-v-course.courue { color: var(--bg); background: var(--muted); }
+@media (hover: hover) { .cal-v-course:hover { color: var(--text); border-color: var(--text); } .cal-v-course:is(.c-route-v, .c-trail-v):hover { color: var(--encre); } .cal-v-course.courue:hover { color: var(--bg); } }
 /* Légende des phases : l'Entretien en gris (ses jours gardent le fond ordinaire). */
 .cal-legende .cal-k.ph-entretien { background: var(--ph-entretien); }
 
