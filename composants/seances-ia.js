@@ -359,10 +359,12 @@
   // Raisons d'un refus des garde-fous, rangées sur la proposition (évolution 056) ; un échec d'écriture ne gêne rien.
   const noter = async (id, err) => { const { error } = await sb().from('propositions').update({ corrections: err.slice(0, 30).map(x => String(x).slice(0, 300)) }).eq('id', id); if (error) console.warn(error); };
 
+  // Propositions rangées par cette page (autreCalcul ne les compte pas).
+  const MIENNES = new Set();
   // Appel de la fonction ; rend { data } ou { erreur : message pour l'utilisateur }.
   async function appel(corps) {
     const { data, error } = await sb().functions.invoke('proposer-seances', { body: corps });
-    if (!error) return { data };
+    if (!error) { if (data && data.id) MIENNES.add(data.id); return { data }; }
     let code = null, prochaine = null;
     try { const j = await error.context.json(); code = j.code; prochaine = j.prochaine; } catch (e) { /* réponse sans corps lisible */ }
     if (code === 'reserve') return { erreur: 'Réservé aux comptes pilotes pour l\'instant.' };
@@ -402,32 +404,55 @@
   // Séances de l'IA déjà acceptées, pas encore faites, dans ces semaines : une nouvelle acceptation les remplace (jamais celles saisies à la main, ni les faites).
   const aRemplacer = (ctx, lundis) => ctx.seances.filter(s => s.origine === 'ia' && !s.faite && lundis.includes(lundiDe(s.date)));
   // Séances retenues : écrites avec leur origine (IA) ; la proposition passe en « acceptée ».
-  async function accepter(ctx, prop, lundis) {
+  // Lignes à écrire pour une proposition, dans ces semaines ; la semaine en cours sans aucune séance proposée (gardée par une mise à
+  // jour, § 6) en est retirée et garde ses séances. Rend { lignes, lundis }.
+  function lignesDe(prop, lundis) {
     if (prop.bloc || lundis[0]) normaliser(prop.reponse, prop.bloc || lundis[0]);
-    // La semaine en cours sans aucune séance proposée (gardée par une mise à jour, § 6) garde ses séances.
     const enCours = lundiDe(iso(new Date()));
     if (lundis.includes(enCours) && !seancesDe(prop.reponse).some(s => lundiDe(String(s.date)) === enCours)) lundis = lundis.filter(l => l !== enCours);
     const lignes = seancesDe(prop.reponse).filter(s => lundis.includes(lundiDe(s.date))).map(s => ({
       date: s.date, type: s.type, libelle: String(s.libelle).trim().slice(0, 100), duree_s: s.duree_min * 60,
       distance_km: Number(s.distance_km) > 0 ? Math.round(Number(s.distance_km) * 10) / 10 : null, denivele_m: Number(s.denivele_m) >= 1 && Number(s.denivele_m) < 10000 ? Math.round(Number(s.denivele_m)) : null, intensite: s.intensite, description: String(s.description || '').trim().slice(0, 800) || null, origine: 'ia', etat: 'acceptee', course: null }));
-    // Remplacer, pas ajouter : les séances de l'IA non faites de ces semaines partent avant l'écriture des nouvelles. Elles sont relues
-    // dans la base juste avant : une autre page ou un autre appareil a pu en écrire pendant le calcul (audit du plan, P11).
-    const { data: fraiches, error: e0 } = await sb().from('seances').select('id, date, faite, origine').eq('origine', 'ia').gte('date', lundis[0]);
-    if (e0) return e0;
-    const anciennes = aRemplacer(Object.assign({}, ctx, { seances: fraiches || [] }), lundis).map(s => s.id);
-    if (lignes.length && anciennes.length) { const { error } = await sb().from('seances').delete().in('id', anciennes); if (error) return error; }
-    let miens = [];
-    if (lignes.length) { const { data, error } = await sb().from('seances').insert(lignes).select('id'); if (error) return error; miens = (data || []).map(x => x.id); }
-    // Deux pages en même temps (P11) : chacune a pu écrire ces semaines. Relues après l'écriture, il n'en reste qu'une version : celle
-    // dont le plus petit identifiant est le plus petit ; les deux pages font le même choix.
-    if (miens.length) {
-      const { data: apres } = await sb().from('seances').select('id, date, faite, origine').eq('origine', 'ia').gte('date', lundis[0]);
-      const m = new Set(miens), autres = aRemplacer({ seances: apres || [] }, lundis).map(s => s.id).filter(x => !m.has(x));
-      const premier = l => l.slice().sort()[0];
-      if (autres.length) { const { error } = await sb().from('seances').delete().in('id', premier(autres) < premier(miens) ? miens : autres); if (error) console.warn(error); }
+    return { lignes, lundis };
+  }
+  // Séances telles qu'elles seraient une fois la proposition écrite, sans rien écrire : une mise à jour propose ses blocs l'un après
+  // l'autre sur ce plan à venir, puis n'écrit que si tous passent (§ 6 ; audit du plan, lot 4).
+  function apercu(seances, prop, lundis) {
+    const { lignes, lundis: ls } = lignesDe(prop, lundis), parti = new Set(aRemplacer({ seances }, ls).map(s => s.id));
+    return seances.filter(s => !parti.has(s.id)).concat(lignes.map((l, k) => Object.assign({ id: 'apercu-' + prop.id + '-' + k, faite: false }, l)));
+  }
+  // Séances retenues : écrites avec leur origine (IA) ; la proposition passe en « acceptée ». Les nouvelles s'écrivent d'abord, les
+  // anciennes partent ensuite (audit du plan, lot 4) : une écriture qui échoue laisse l'ancien plan en place, jamais des semaines vides.
+  async function accepter(ctx, prop, lundis) {
+    const { lignes, lundis: ls } = lignesDe(prop, lundis);
+    lundis = ls;
+    if (lignes.length) {
+      // Les séances à remplacer sont relues dans la base juste avant : une autre page ou un autre appareil a pu en écrire (P11).
+      const lire = async () => { const { data, error } = await sb().from('seances').select('id, date, faite, origine').eq('origine', 'ia').gte('date', lundis[0]); return { l: aRemplacer({ seances: data || [] }, lundis).map(s => s.id), error }; };
+      const avant = await lire();
+      if (avant.error) return avant.error;
+      const { data, error } = await sb().from('seances').insert(lignes).select('id');
+      if (error) return error;
+      const miens = (data || []).map(x => x.id), m = new Set(miens);
+      if (avant.l.length) { const { error: e } = await sb().from('seances').delete().in('id', avant.l); if (e) return e; }
+      // Deux pages en même temps (P11) : chacune a pu écrire ces semaines. Relues après l'écriture, il n'en reste qu'une version : celle
+      // dont le plus petit identifiant est le plus petit ; les deux pages font le même choix. Rien, si les siennes sont déjà parties.
+      if (miens.length) {
+        const apres = await lire(), autres = apres.l.filter(x => !m.has(x)), premier = l => l.slice().sort()[0];
+        if (autres.length && apres.l.some(x => m.has(x))) { const { error: e } = await sb().from('seances').delete().in('id', premier(autres) < premier(miens) ? miens : autres); if (e) console.warn(e); }
+      }
     }
     const { error } = await statut(prop.id, 'acceptee');
     return error || null;
+  }
+  // Un calcul en cours ailleurs (autre onglet, autre appareil ; audit du plan, lot 4) : une proposition de moins de 90 secondes qui n'est
+  // pas de cette page (un calcul en range une à chaque appel). Une seule page appelle l'IA à la fois ; les autres attendent.
+  async function autreCalcul() {
+    const { data, error } = await sb().from('propositions').select('id, cree').gte('cree', new Date(Date.now() - 90000).toISOString());
+    if (error) { console.warn(error); return false; }
+    // Une heure de création de plus de 5 minutes dans le futur (horloge de l'appareil en retard, donnée d'essai) ne compte pas.
+    const max = new Date(Date.now() + 300000).toISOString();
+    return (data || []).some(x => !MIENNES.has(x.id) && String(x.cree) <= max);
   }
 
   async function lirePropositions(ctx) {
@@ -500,5 +525,5 @@
   const STATUTS = { brute: 'En attente', acceptee: 'Acceptée', abandonnee: 'Abandonnée', echec: 'Impossible à vérifier' };
   const historique = ctx => (ctx.propositions || []).filter(x => x.statut !== 'invalide' && !(x.statut === 'echec' && x.essai === 2)).sort((a, b) => (a.cree < b.cree ? 1 : -1));
 
-  window.mrtSeancesIA = { verifier, qualiteMax, semaineDuTest, estTest, TEST, semaineType, doses, plafondTravail, construction, normaliser, analyser, readapter, historique, MOTIFS, STATUTS, PLAFOND, seancesDe, recommandationDe, contexte, gardeFous, restantes, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
+  window.mrtSeancesIA = { verifier, apercu, autreCalcul, qualiteMax, semaineDuTest, estTest, TEST, semaineType, doses, plafondTravail, construction, normaliser, analyser, readapter, historique, MOTIFS, STATUTS, PLAFOND, seancesDe, recommandationDe, contexte, gardeFous, restantes, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
 })();
