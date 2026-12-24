@@ -1,6 +1,6 @@
 # Connexion Strava · spécification fonctionnelle
 
-Version 0.18 · 24 décembre 2026 · [Retour au sommaire](README.md) · La première connexion remonte à 12 mois (§ 4) ; l'import de l'export dit à quoi il sert (§ 2).
+Version 0.19 · 24 décembre 2026 · [Retour au sommaire](README.md) · Se déconnecter réussit même si Strava est injoignable (§ 5).
 
 ## 1. Rôle
 
@@ -125,6 +125,8 @@ Les types qui existaient déjà (Course à pied, Renforcement, Vélo, Danse, Nat
 
 « Déconnecter » retire l'accès chez Strava, efface les jetons, puis **efface tout ce qui vient de la connexion** (§ 5 bis). Confirmation : « Déconnecter Strava ? Les séances reçues de Strava perdent leur réalisé ; ce que tu as saisi reste. » Supprimer son compte du site efface aussi la connexion.
 
+Strava en panne ou injoignable n'empêche jamais de se déconnecter : les jetons sont effacés quand même. L'application peut alors rester dans la liste des applications autorisées du compte Strava, où le coureur la retire lui-même.
+
 ## 5 bis. Effacement de ce qui vient de Strava
 
 Tout ce qui arrive par la connexion est **marqué** (provenance `connexion`), pour pouvoir l'effacer sans toucher au reste. Un réalisé corrigé à la main devient « saisi » : il n'est plus effacé. Effacer, c'est :
@@ -207,6 +209,7 @@ Réponse fictive de `strava-synchro` : six activités, une course de 10,2 km le 
 | Réponse « accès retiré » | « Connexion expirée : reconnecte Strava. » |
 | Réponse en panne | « Synchronisation impossible pour l'instant. » ; rien n'est enregistré |
 | « Déconnecter » puis confirmer | État « Non connecté » ; la séance du 15 octobre reste faite, sans réalisé ; les séances hors plan reçues (sans retour saisi), randonnée et autres sports compris, sont supprimées ; « Les données reçues de Strava sont effacées. » |
+| Fonction `strava-connexion`, déconnexion | Accès retiré chez Strava, jetons effacés, ceux des autres coureurs gardés ; jeton expiré : renouvelé d'abord ; Strava en panne ou injoignable : jetons effacés quand même |
 | Séance du 15 octobre avec un réalisé saisi avant la synchronisation, puis « Déconnecter » | Son réalisé saisi reste intact |
 | Synchronisation où l'activité du 17 octobre n'est plus chez Strava | La randonnée du 17 octobre est supprimée |
 | Site partagé en lecture seule | La séance du 15 octobre s'affiche sans réalisé |

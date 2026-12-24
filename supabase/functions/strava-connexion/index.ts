@@ -25,9 +25,13 @@ const JETON = 'https://www.strava.com/oauth/token';
 const RETRAIT = 'https://www.strava.com/oauth/deauthorize';
 const lecture = p => /(^|,)activity:read_all(,|$)/.test(String(p || '')) || /(^|,)activity:read(,|$)/.test(String(p || ''));
 
+// Rend les jetons, le refus de Strava ({ refus, erreurs }), ou null si Strava est injoignable.
 async function jetons(corps) {
-  const r = await fetch(JETON, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(Object.assign({ client_id: Deno.env.get('STRAVA_CLIENT_ID'), client_secret: Deno.env.get('STRAVA_CLIENT_SECRET') }, corps)) });
+  let r;
+  try {
+    r = await fetch(JETON, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ client_id: Deno.env.get('STRAVA_CLIENT_ID'), client_secret: Deno.env.get('STRAVA_CLIENT_SECRET') }, corps)) });
+  } catch (e) { return null; }
   if (!r.ok) {
     // Réponse de Strava, sans secret (ex. { resource: 'Application', field: 'client_secret', code: 'invalid' }), lisible dans les Logs.
     let detail = null;
