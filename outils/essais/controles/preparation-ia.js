@@ -38,6 +38,9 @@ module.exports = {
           const affutage = new Set(((corps.contexte && corps.contexte.semaines) || []).filter(w => w.phase === 'Affûtage').flatMap(w => w.jours.map(j => j.date)));
           r = Object.assign({}, r, { seances: r.seances.map(x => { const date = new Date(Date.parse(x.date) + decal * 864e5).toISOString().slice(0, 10); return Object.assign({}, x, { date }, affutage.has(date) ? { duree_min: Math.max(30, Math.round(x.duree_min * 0.45)) } : {}); }).filter(x => !interdits.has(x.date)) });
         }
+        // Comme la vraie IA : rien dans la semaine en cours gardée par une mise à jour (jours « garde », § 6).
+        const gardes = new Set(((corps.contexte && corps.contexte.semaines) || []).flatMap(w => w.jours).filter(j => j.garde).map(j => j.date));
+        if (gardes.size && Array.isArray(r.seances)) r = Object.assign({}, r, { seances: r.seances.filter(x => !gardes.has(x.date)) });
         // Comme la vraie IA : chaque semaine qui porte une trajectoire (§ 4.1) la suit (sortie longue et son D+, volume, qualité).
         const trajs = ((corps.contexte && corps.contexte.semaines) || []).filter(w => w.trajectoire);
         if (trajs.length && Array.isArray(r.seances)) {
@@ -110,8 +113,9 @@ module.exports = {
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
     for (let k = 0; k < 60 && d.appels.length < 5; k++) await pause();
     await p.waitForFunction(() => document.querySelector('.ps-reco b') && /deux footings/.test(document.querySelector('.ps-reco').textContent));
-    pb.push(egal([5, 'readaptation', ['ia-b', 'main-c'], 0, 0], [d.appels.length, d.appels[0].motif, d.seances.filter(x => !String(x.id).startsWith('nouveau')).map(x => x.id), d.seances.filter(x => x.libelle === 'Ancien footing').length, await p.locator('[data-ia="refaire"]').count()],
-      'saison changée : le plan est refait d\'office (5 blocs, hors plafond) ; la séance de l\'IA non faite est remplacée ; la saisie et la faite restent ; plus de « Refaire »'));
+    pb.push(egal([5, 'readaptation', ['ia-a', 'ia-b', 'main-c'], 1, 0, true], [d.appels.length, d.appels[0].motif, d.seances.filter(x => !String(x.id).startsWith('nouveau')).map(x => x.id), d.seances.filter(x => x.libelle === 'Ancien footing').length, await p.locator('[data-ia="refaire"]').count(),
+      d.seances.some(x => String(x.id).startsWith('nouveau') && x.date >= '2026-10-26')],
+      'saison changée : le plan est refait d\'office (5 blocs, hors plafond) à partir de la semaine suivante ; la semaine en cours est gardée (séance de l\'IA non faite comprise, § 6) ; la saisie et la faite restent ; plus de « Refaire »'));
     await ctx.close();
 
     // Garde-fou : un jour non disponible ; la demande est refaite une fois, avec la correction, puis écrite.

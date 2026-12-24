@@ -145,7 +145,9 @@
   const dureesMin = pr => { const D = P.dureesDe(pr); return D.min + ' min pour une Endurance ou une Sortie longue, ' + D.qualite + ' min pour une séance de qualité (échauffement compris) ; sauf un Décrassage'; };
   // Ce qui part à l'IA passe par mrtPourIA (donnees.js ; docs/module-strava-specification.md, § 7).
   const sansStrava = ctx => (window.mrtPourIA ? Object.assign({}, ctx, { seances: window.mrtPourIA.seances(ctx.seances || []) }) : ctx);
-  function contexte(ctx, lundi) {
+  // opts.garder : lundi de la semaine en cours gardée par une mise à jour (§ 6) : aucune séance à y proposer.
+  function contexte(ctx, lundi, opts) {
+    const garder = (opts && opts.garder) || null;
     ctx = sansStrava(ctx);
     const ps = P.planSaison(ctx), pr = ctx.profil || {}, fin = addDays(lundi, 7 * BLOC - 1);
     const semaines = [], lTest = semaineDuTest(ctx, lundi, ps), auj = iso(new Date());
@@ -155,13 +157,13 @@
         const j = addDays(l, k), rep = P.reperesDuJour(ps, j).map(r => r.type === 'allege' ? 'allégé (avant une course Préparatoire)' : r.type === 'repos' ? 'repos (veille d\'une course Plaisir)' : 'récupération (séances faciles seulement)');
         const cs = coursesDuJour(ctx, j).map(c => ({ role: ROLES[P.roleDe(c)] || c.role, format: c.formatLibelle || c.format, distance_km: c.distance != null ? Number(c.distance) : null, dplus_m: c.dplus != null ? Number(c.dplus) : null }));
         // Un jour passé (§ 6) : aucune séance, rien à rattraper.
-        jours.push(Object.assign({ date: j, jour: NOMS_JOURS[parse(j).getDay()], possible: j < auj ? [] : possibles(pr, j) }, j < auj ? { passe: 'jour passé : aucune séance' } : {}, rep.length ? { reperes: rep } : {}, cs.length ? { course: cs } : {}));
+        jours.push(Object.assign({ date: j, jour: NOMS_JOURS[parse(j).getDay()], possible: j < auj || l === garder ? [] : possibles(pr, j) }, j < auj ? { passe: 'jour passé : aucune séance' } : l === garder ? { garde: 'semaine en cours gardée : aucune séance' } : {}, rep.length ? { reperes: rep } : {}, cs.length ? { course: cs } : {}));
       }
       // Trajectoire de la semaine (§ 4.1) : les chiffres à suivre, vérifiés par les garde-fous.
       const sxw = x && (x.saison || x.maintien), t = sxw ? P.trajectoire(ctx, sxw) : null, w = t && t.semaines.get(l);
       // Semaine entamée (§ 6) : seulement les jours restants, chaque séance à sa durée habituelle ; aucune cible de volume.
       const entamee = entameeDe(l);
-      const traj = w ? Object.assign(entamee ? { semaine_entamee: 'seulement les jours restants, chaque séance à sa durée habituelle ; aucune cible de volume, rien à rattraper' } : { volume_km: kmTxt(w.volume) }, { sortie_longue_km: kmTxt(w.sortieLongue) },
+      const traj = w && l !== garder ? Object.assign(entamee ? { semaine_entamee: 'seulement les jours restants, chaque séance à sa durée habituelle ; aucune cible de volume, rien à rattraper' } : { volume_km: kmTxt(w.volume) }, { sortie_longue_km: kmTxt(w.sortieLongue) },
         w.slMin ? { sortie_longue_min: w.slMin, sortie_longue_en_duree: 'trail : la sortie longue se juge à sa durée (- 15 % à + 5 %), sa distance n\'est qu\'une estimation' } : {},
         w.sortieLongue > 0 ? { sortie_longue_dplus_m: w.dplus } : { sortie_longue: 'aucune' },
         (st => (st ? { semaine_type: st } : {}))(semaineType(w, pr)),
@@ -231,8 +233,8 @@
   const recommandationDe = r => (!r ? '' : r.recommandation || (r.semaines || []).map(w => w.explication).filter(Boolean).join(' '));
 
   // Garde-fous (spécification, § 6) : rend la liste des règles non respectées, en phrases courtes (renvoyées à l'IA pour corriger).
-  function gardeFous(reponse, ctx, lundi) {
-    const err = [], pr = ctx.profil || {}, ps = P.planSaison(ctx), fin = addDays(lundi, 7 * BLOC - 1);
+  function gardeFous(reponse, ctx, lundi, opts) {
+    const garder = (opts && opts.garder) || null, err = [], pr = ctx.profil || {}, ps = P.planSaison(ctx), fin = addDays(lundi, 7 * BLOC - 1);
     const seances = seancesDe(reponse);
     if (!seances.length) err.push('aucune séance proposée');
     const vol = {}, nb = {};
@@ -240,6 +242,7 @@
       const j = String(s.date || ''), quand = /^\d{4}-\d\d-\d\d$/.test(j) ? longue(j) : '« ' + j + ' »';
       if (!/^\d{4}-\d\d-\d\d$/.test(j) || j < lundi || j > fin) return err.push(quand + ' : date hors du bloc (' + lundi + ' au ' + fin + ')');
       if (j < iso(new Date())) return err.push(quand + ' : jour passé, aucune séance');
+      if (garder && lundiDe(j) === garder) return err.push(quand + ' : semaine en cours gardée, aucune séance');
       if (!TYPES[s.type]) err.push(quand + ' : type inconnu');
       if (!String(s.libelle || '').trim() || String(s.libelle).length > 100) err.push(quand + ' : libellé vide ou de plus de 100 caractères');
       const nomOk = P.lireLibelle(s.libelle), dispo = P.nomsDuType(s.type).map(x => x.nom);
@@ -278,7 +281,7 @@
     // Trajectoire (§ 4.1) : volume, sortie longue et son D+, hausse d'une séance, qualité, affûtage sur sa référence fixe.
     // Les semaines avec une course, des jours repères (récupération, allégés, repos) ou une blessure en cours ne sont pas comparées.
     // Séances qui vont être remplacées : celles de l'IA, non faites, dans les semaines du bloc seulement.
-    const remplacees = new Set(ctx.seances.filter(x => x.origine === 'ia' && !x.faite && x.date >= lundi && x.date <= fin).map(x => x.id));
+    const remplacees = new Set(ctx.seances.filter(x => x.origine === 'ia' && !x.faite && x.date >= lundi && x.date <= fin && lundiDe(x.date) !== garder).map(x => x.id));
     const restent = ctx.seances.filter(x => !remplacees.has(x.id));
     const km = x => (x.type === 'run' ? Number(P.reel(x).distance_km) || 0 : 0);
     const intense = x => x.type === 'run' && ['moderee', 'intense'].includes(P.reel(x).intensite || x.intensite);
@@ -369,17 +372,17 @@
   }
 
   // Une proposition : essai 1, garde-fous, essai 2 avec les corrections si besoin ; deux échecs : rien n'est décompté.
-  async function proposer(ctx, lundi, motif) {
-    const cx = contexte(ctx, lundi), m = motif || 'proposer';
+  async function proposer(ctx, lundi, motif, opts) {
+    const cx = contexte(ctx, lundi, opts), m = motif || 'proposer';
     const r1 = await appel({ bloc: lundi, essai: 1, motif: m, contexte: cx });
     if (r1.erreur) return { message: r1.erreur };
     normaliser(r1.data.reponse, lundi);
-    const e1 = gardeFous(r1.data.reponse, ctx, lundi);
+    const e1 = gardeFous(r1.data.reponse, ctx, lundi, opts);
     if (!e1.length) return { id: r1.data.id, reponse: r1.data.reponse };
     const r2 = await appel({ bloc: lundi, essai: 2, motif: m, contexte: cx, corrections: e1 });
     if (r2.erreur) { await statut(r1.data.id, 'echec'); await noter(r1.data.id, e1); return { message: r2.erreur }; }
     normaliser(r2.data.reponse, lundi);
-    const e2 = gardeFous(r2.data.reponse, ctx, lundi);
+    const e2 = gardeFous(r2.data.reponse, ctx, lundi, opts);
     await noter(r1.data.id, e1);
     if (!e2.length) { await statut(r1.data.id, 'invalide'); return { id: r2.data.id, reponse: r2.data.reponse }; }
     await statut(r1.data.id, 'echec'); await statut(r2.data.id, 'echec'); await noter(r2.data.id, e2);
@@ -401,6 +404,9 @@
   // Séances retenues : écrites avec leur origine (IA) ; la proposition passe en « acceptée ».
   async function accepter(ctx, prop, lundis) {
     if (prop.bloc || lundis[0]) normaliser(prop.reponse, prop.bloc || lundis[0]);
+    // La semaine en cours sans aucune séance proposée (gardée par une mise à jour, § 6) garde ses séances.
+    const enCours = lundiDe(iso(new Date()));
+    if (lundis.includes(enCours) && !seancesDe(prop.reponse).some(s => lundiDe(String(s.date)) === enCours)) lundis = lundis.filter(l => l !== enCours);
     const lignes = seancesDe(prop.reponse).filter(s => lundis.includes(lundiDe(s.date))).map(s => ({
       date: s.date, type: s.type, libelle: String(s.libelle).trim().slice(0, 100), duree_s: s.duree_min * 60,
       distance_km: Number(s.distance_km) > 0 ? Math.round(Number(s.distance_km) * 10) / 10 : null, denivele_m: Number(s.denivele_m) >= 1 && Number(s.denivele_m) < 10000 ? Math.round(Number(s.denivele_m)) : null, intensite: s.intensite, description: String(s.description || '').trim().slice(0, 800) || null, origine: 'ia', etat: 'acceptee', course: null }));

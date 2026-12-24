@@ -123,7 +123,8 @@ function simulerBase(ctx, db) {
         if (!db[tab]) db[tab] = [];
         // Valeurs par défaut de la base : identifiant, utilisateur ; `activites.importe_le` (default now()) à l'heure figée du jeu.
         // Écriture suivie d'une lecture (insert(…).select(…)) : les lignes écrites, comme Supabase.
-        if (req.method() === 'POST') { const ecrites = [].concat(req.postDataJSON()).map((l, i) => Object.assign({ id: 'nouveau-' + (db[tab].length + i) + '-' + i, utilisateur: db.profils[0].id },
+        if (req.method() === 'POST') { // Identifiant jamais repris, même après des suppressions (un compteur par base).
+          const ecrites = [].concat(req.postDataJSON()).map((l, i) => Object.assign({ id: 'nouveau-' + (db.ids = (db.ids || db[tab].length) + 1) + '-' + i, utilisateur: db.profils[0].id },
           tab === 'activites' ? { importe_le: AUJOURDHUI.toISOString() } : {}, l)); db[tab].push(...ecrites);
           if (u.searchParams.has('select')) return route.fulfill({ contentType: 'application/json', body: JSON.stringify(ecrites) }); }
         else if (req.method() === 'PATCH') db[tab].filter(correspond).forEach(x => Object.assign(x, req.postDataJSON()));

@@ -186,6 +186,9 @@
     }).join('');
   }
 
+  // Champs sans effet sur les séances (la licence) ; champs qui refont aussi la semaine en cours (Préparation, § 6).
+  const HORS_PLAN = ['licence_type', 'licence_numero', 'licence_fin', 'licence_carte'];
+  const SEMAINE = ['jours_course', 'jours_renfo', 'nb_sorties', 'nb_renfo', 'jour_long', 'blessure', 'blessure_debut'];
   // Enregistre des champs dans leur table ; rend vrai si c'est fait.
   async function ranger(etat, table, champs) {
     const sb = window.mrtSupabase;
@@ -195,9 +198,15 @@
       if (error || !data || !data.length) { console.warn(error || 'Profil introuvable : rien d\'enregistré'); return false; }
       etat.mesures = Object.assign({}, etat.mesures, champs);
     } else {
-      const ligne = Object.assign({}, etat.entrainement, champs, { maj: new Date().toISOString() });
+      // Mise à jour du plan (Préparation, § 6 ; audit du plan, lot 1) : seule une réponse qui change et touche les séances pose `maj` ;
+      // les jours possibles, le nombre de séances ou la blessure posent aussi `maj_semaine` (la semaine en cours est refaite aussi).
+      const avant = etat.entrainement || {}, val = v => JSON.stringify(Array.isArray(v) ? v.map(Number).sort() : v == null || v === '' ? null : v);
+      const touche = Object.keys(champs).filter(k => !HORS_PLAN.includes(k) && val(champs[k]) !== val(avant[k])), t = new Date().toISOString();
+      const ligne = Object.assign({}, avant, champs, touche.length ? { maj: t } : {}, touche.some(k => SEMAINE.includes(k)) ? { maj_semaine: t } : {});
       delete ligne.utilisateur;
       let { error } = await sb.from('profil_entrainement').upsert(ligne);
+      // Évolution 074 pas encore passée : rangé sans `maj_semaine` (la semaine en cours reste alors telle quelle).
+      if (error && error.code === 'PGRST204' && 'maj_semaine' in ligne) { delete ligne.maj_semaine; ({ error } = await sb.from('profil_entrainement').upsert(ligne)); }
       // Évolution 072 pas encore passée : la licence est rangée sans sa date, et on le dit.
       if (error && error.code === 'PGRST204' && 'licence_fin' in champs) {
         const date = champs.licence_fin;
@@ -206,7 +215,7 @@
         if (!error && date) await window.mrtConfirmer({ texte: 'Numéro enregistré, mais pas la date de validité : la base n\'est pas à jour (une évolution SQL reste à passer).', action: 'Fermer', seul: true });
       }
       if (error) { console.warn(error); return false; }
-      etat.entrainement = Object.assign({}, etat.entrainement, champs, { maj: ligne.maj });
+      etat.entrainement = Object.assign({}, etat.entrainement, champs, { maj: ligne.maj }, ligne.maj_semaine ? { maj_semaine: ligne.maj_semaine } : {});
       if ('licence_type' in champs && window.mrtOublierLicence) window.mrtOublierLicence(); // l'Inscription d'une course la relira
     }
     return true;

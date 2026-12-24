@@ -866,7 +866,9 @@
   async function rangerTest(ctx, m) {
     if (!m) return;
     const sb = window.mrtSupabase, vma = Math.round(m / 10) / 10, { data } = await sb.from('profil_entrainement').select('*').limit(1);
-    const ligne = Object.assign({}, (data && data[0]) || ctx.profil || {}, { allure_type: 'vma', vma, maj: new Date().toISOString() });
+    // Le plan n'est refait (à partir de la semaine suivante) que si le repère d'allure change (Préparation, § 6).
+    const avant = (data && data[0]) || ctx.profil || {}, change = avant.allure_type !== 'vma' || Number(avant.vma) !== vma;
+    const ligne = Object.assign({}, avant, { allure_type: 'vma', vma }, change ? { maj: new Date().toISOString() } : {});
     delete ligne.utilisateur;
     const { error } = await sb.from('profil_entrainement').upsert(ligne);
     if (error) return void console.warn(error);
