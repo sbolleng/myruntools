@@ -1,6 +1,6 @@
 # Design
 
-Version 1.12 · 24 décembre 2026 · [Retour au sommaire](README.md) · Bouton IA (§ 11) : un secondaire qui dit « avec l'IA », « IA » en Accent ; course de la vue Semaine en carte (§ 10) ; « Modifier la course » dans la barre du haut (§ 1).
+Version 1.13 · 24 décembre 2026 · [Retour au sommaire](README.md) · Boutons groupés (§ 1) : ce qui agit sur la même chose se suit ; choix entre deux versions (§ 1).
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -52,6 +52,8 @@ Ce document décrit l'apparence commune à toute l'application : couleurs, typog
 | L'essentiel sans glisser | Au téléphone, une liste de courses montre d'emblée **la date, le nom entier et ce qu'on vient chercher** (le temps au Palmarès, l'inscription dans Ma saison) ; ce qui les complète passe dessous, en Petit, Texte discret (`mrt-sous`) : « 13 déc. » puis « 2026 », « Corrida de Noël » puis « 10 km · 40 m D+ », « 01:06:40 » puis « 5:12 /km ». Le reste glisse, le nom reste en place (`mrt-tab-tel`, `mrtColonneNom`). Contrôle « saisonPalmares » du banc. |
 | Ce qui est passé se plie | Dans une longue liste de courses, ce qui est à venir d'abord ; le passé dans un titre repliable qui dit combien (« Courses passées · 40 »), une ligne par course ; un filtre l'ouvre tout seul. |
 | Panneau de filtres | Il se termine par un pied qui reste en vue (`mrt-pied-panneau`) : « Réinitialiser » et « Voir 12 courses » ; le nombre suit les choix, un toucher ferme. Le même au Palmarès et dans Ma saison. |
+| Boutons groupés | Les boutons qui agissent sur la même chose se suivent (0,5 à 0,6 rem), du côté où l'on lit ; jamais un à chaque bord d'une page large. Au bord droit, seul : ce qui ajoute (« + Course ») ou ce qui ferme. Sur téléphone, les deux bords d'une ligne restent proches : permis. |
+| Choix entre deux versions | Un seul texte à la fois, à la même place : deux pastilles de vue (« Nouvelle », choisie d'office, et « Actuelle »), collées sous la barre du haut, et le choix collé en bas (`mrt-pied-panneau`) : garder (secondaire), puis remplacer (principal), côte à côte. Rien n'est écrit avant. Stratégie d'une course. |
 | Cadres | **Un bouton se place à côté de ce qu'il modifie** : la barre de la page (Vue, période, filtres, ajout à la liste, choix du jour de Ma nutrition) hors cadre, sur le fond de la page, même collante (Calendrier) ; les actions d'un objet dans son cadre, près de son titre (✎, ⋯ et « + Préparatoire » de l'Objectif, dans Mon plan). **Un cadre par bloc, jamais un cadre dans un cadre** (Mon plan : l'Objectif et son fil, puis le graphique ; Mon profil : Strava, puis les rubriques). **Sur téléphone**, les cadres de bloc vont bord à bord : ni bord latéral ni arrondi, un filet en haut et en bas, le contenu aligné sur la marge de la page ; les cartes d'une liste (courses de Ma saison, séances) gardent leur cadre. Contrôle « harmonisation » du banc. |
 | Page vide | **Une phrase et le bouton qui la remplit**, dans un cadre (`mrtVide`, `en-tete.js` ; bord à bord au téléphone), et rien d'autre : ni titre, ni barre d'outils, ni en-têtes de colonnes, ni graphique. La phrase dit ce qui manque, puis quoi faire. Exemple : « Aucune course courue pour l'instant. Ajoute ton premier résultat. », « + Course ». Si la barre de la page porte déjà le bouton (Ma saison, courses passées seulement), la phrase seule, sous « Courses courues » à déplier. Mon calendrier montre sa grille, qui sert déjà. Mes stats a deux boutons (« Connecter Strava » en principal, « Importer un fichier ») et garde dessous les temps estimés, tirés de Mon profil. Contrôle « pagesVides ». |
 
@@ -293,7 +295,7 @@ Mêmes couleurs dans tous les thèmes (tons moyens, contraste ≥ 3:1 sur blanc 
 
 | Élément | Classe | Sens, et lui seul |
 | --- | --- | --- |
-| Pastille | `mrt-pastille` | **Choisir** parmi d'autres (filtres, tri et colonnes, sexe) ; choisie : fond Accent, texte Fond ; jamais pour agir ni pour aller ailleurs. **Pastille de vue** (`is-vue` : Saison, Toutes de Ma saison) : la choisie en contour et texte Accent, jamais pleine, pour laisser le bouton principal seul en plein |
+| Pastille | `mrt-pastille` | **Choisir** parmi d'autres (filtres, tri et colonnes, sexe) ; choisie : fond Accent, texte Fond ; jamais pour agir ni pour aller ailleurs. **Pastille de vue** (`is-vue` : Saison, Toutes de Ma saison ; Nouvelle, Actuelle d'une stratégie) : la choisie en contour et texte Accent, jamais pleine, pour laisser le bouton principal seul en plein |
 | Onglet | `pc-onglet` (dans `pc-onglets`) | Changer de volet dans une même page (page d'une course : Course, Parcours, Logistique) ; ouvert : Accent et trait de 2 px en Accent dessous ; les autres en Texte discret ; jamais pour agir |
 | Réglage discret | `mrt-choix` | Un choix en texte (durée de l'Année : 3, 6, 12 mois) |
 | En-tête triable | `mrt-tri` | Trier une colonne (Palmarès, tableau des Courses) |

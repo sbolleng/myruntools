@@ -1,7 +1,7 @@
 // ===== Proposer une stratégie (Objectif, § 3.10) =====
 // Sur la page d'une course à venir : une IA propose la stratégie de course, puis quoi boire et manger, d'après la course (tracé en
-// tronçons, ravitaillements), Mon profil, le Palmarès, l'entraînement récent et les aliments favoris. « OK » range la proposition à
-// la place du texte de la stratégie. Fonction Supabase « proposer-strategie » (pilotes seulement au début).
+// tronçons, ravitaillements), Mon profil, le Palmarès, l'entraînement récent et les aliments favoris. « Remplacer » range la proposition à
+// la place du texte de la stratégie, « Garder l'actuelle » l'abandonne. Fonction Supabase « proposer-strategie » (pilotes seulement au début).
 // Jamais envoyés : le nom de la course, son parcours, son lieu, ses coordonnées, ni le nom ou l'adresse du coureur.
 (function () {
   const sb = () => window.mrtSupabase;
@@ -133,20 +133,36 @@
     return { texte: 'Stratégie\n' + s + (b ? '\n\nBoire et manger\n' + b : '') };
   }
 
-  // Bouton (53), proposition (54) et « OK » (55), dans Parcours. apres() : la page se redessine (stratégie rangée).
+  // Bouton (53), proposition (54), « Nouvelle · Actuelle » (114), « Garder l'actuelle » (115) et « Remplacer » (55), dans Parcours.
+  // Un seul texte à la fois, à la même place : la proposition d'abord. apres() : la page se redessine (stratégie rangée).
   function brancher(el, c, ctx, apres) {
-    const zone = el.querySelector('.st-zone');
-    if (!zone) return;
-    const bouton = el.querySelector('[data-st="proposer"]'), msg = zone.querySelector('.st-msg'), cadre = zone.querySelector('.st-proposition');
-    const crayon = el.querySelector('[data-st="modifier"]') || {}; // pas d'écriture à la main pendant une proposition : l'une effacerait l'autre
+    const bloc = el.querySelector('.pc-strategie'), cadre = bloc && bloc.querySelector('.st-proposition');
+    if (!cadre) return;
+    const q = s => bloc.querySelector(s), bouton = q('[data-st="proposer"]'), msg = q('.st-msg'), vues = q('.st-vues'), pied = q('.st-ok'), actuel = q('.pc-st-texte');
+    const crayon = q('[data-st="modifier"]') || {}; // pas d'écriture à la main pendant une proposition : l'une effacerait l'autre
     if (!bouton || bouton.disabled) return;
     let texte = null;
+    const montrer = vue => {
+      cadre.hidden = vue !== 'nouvelle';
+      if (actuel) actuel.hidden = vue === 'nouvelle';
+      vues.querySelectorAll('[data-st-vue]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.stVue === vue)));
+      // Un texte plus court que l'endroit où on lisait : son début revient à l'écran.
+      const lu = cadre.hidden ? actuel : cadre, barre = el.querySelector('.pc-barre');
+      if (lu && lu.getBoundingClientRect().bottom < (barre ? barre.getBoundingClientRect().bottom : 0) + 96) q('.pc-st-tete').scrollIntoView({ block: 'start' });
+    };
+    const choix = ouvert => {
+      bouton.hidden = crayon.hidden = ouvert;
+      vues.hidden = !ouvert || !actuel;
+      pied.hidden = !ouvert;
+      montrer(ouvert ? 'nouvelle' : 'actuelle');
+    };
+    vues.addEventListener('click', e => { const b = e.target.closest('[data-st-vue]'); if (b) montrer(b.dataset.stVue); });
     bouton.addEventListener('click', async () => {
       bouton.disabled = crayon.disabled = true;
       msg.textContent = '';
       // Attente : les trois traits à droite du titre.
-      el.querySelector('.pc-st-tete .mrt-rub-titre').insertAdjacentHTML('afterend', window.mrtPatience('Proposition en cours…'));
-      const traits = el.querySelector('.pc-strategie .mrt-patience');
+      q('.pc-st-tete .mrt-rub-titre').insertAdjacentHTML('afterend', window.mrtPatience('Proposition en cours…'));
+      const traits = q('.mrt-patience');
       const r = await proposer(c, ctx);
       traits.remove();
       bouton.disabled = crayon.disabled = false;
@@ -154,24 +170,24 @@
       if (!r.texte) return;
       texte = r.texte;
       const esc = s => String(s).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
-      cadre.querySelector('.st-texte').innerHTML = window.mrtTexteStrategie ? window.mrtTexteStrategie(texte) : '<p>' + esc(texte).replace(/\n/g, '<br>') + '</p>';
-      cadre.hidden = false;
-      bouton.hidden = crayon.hidden = true;
+      cadre.querySelector('.st-texte').innerHTML = window.mrtTexteStrategie ? window.mrtTexteStrategie(texte.replace(/^Stratégie\n/, '')) /* présentée comme le texte en place : le titre est déjà au-dessus */ : '<p>' + esc(texte).replace(/\n/g, '<br>') + '</p>';
+      choix(true);
     });
-    cadre.querySelector('[data-st="ok"]').addEventListener('click', async e => {
-      const ok = e.currentTarget;
-      ok.disabled = true;
+    q('[data-st="garder"]').addEventListener('click', () => { choix(false); texte = null; bouton.focus({ preventScroll: true }); });
+    q('[data-st="ok"]').addEventListener('click', async e => {
+      const ok = e.currentTarget, garder = q('[data-st="garder"]'), erreur = q('.st-erreur');
+      ok.disabled = garder.disabled = true;
+      erreur.textContent = '';
       ok.insertAdjacentHTML('beforebegin', window.mrtPatience('Enregistrement de la stratégie…'));
-      const fini = () => { ok.previousElementSibling.remove(); ok.disabled = false; };
+      const traits = ok.previousElementSibling, fini = () => { traits.remove(); ok.disabled = garder.disabled = false; };
       const { error } = await sb().from('courses').update({ strategie: texte }).eq('id', c.id);
-      if (error) { fini(); console.warn(error); msg.textContent = 'Enregistrement impossible pour l\'instant.'; return; }
+      if (error) { fini(); console.warn(error); erreur.textContent = 'Enregistrement impossible pour l\'instant.'; return; }
       c.strategie = texte;
       msg.textContent = '';
       // La proposition reste, avec l'attente, jusqu'à la page redessinée.
       if (apres) await apres();
       fini();
-      cadre.hidden = true;
-      bouton.hidden = crayon.hidden = false;
+      choix(false);
     });
   }
 
@@ -182,7 +198,8 @@
 
   // Pour une course à venir hors lecture seule. actions() : à droite du titre « Stratégie de course » (§ 3.11) ; sans stratégie, dessous et à gauche,
   // « Proposer une stratégie » (53) et « Écrire moi-même » (92) ; avec une stratégie, « Refaire avec l'IA » (74, mrtBoutonIA), le crayon et « Mode course » (59).
-  // Proposer et refaire sont grisés sans distance ou sans format. html() : sous le titre, le message et la proposition (54, 55).
+  // Proposer et refaire sont grisés sans distance ou sans format. html(c, texte) : sous le titre, le message ; les pastilles
+  // « Nouvelle · Actuelle » (114), la proposition (54), le texte en place (73) et le pied (115, 55), visibles seulement tant qu'une proposition attend.
   const manque = c => !(num(c.distance) > 0) || !c.format;
   const avecTexte = c => !!String(c.strategie || '').trim();
   const off = c => (manque(c) ? ' disabled' : '');
@@ -193,9 +210,13 @@
   const actions = c => (c.etat !== 'a_venir' ? '<div class="st-act">' + crayon(c) + '</div>' : '<div class="st-act">' + (!avecTexte(c) ? '<button type="button" class="mrt-btn" data-st="proposer"' + off(c) + '>Proposer une stratégie</button>' + crayon(c)
     : window.mrtBoutonIA('Refaire', 'data-st="proposer" title="Refaire la stratégie avec l\'IA"' + off(c)) + crayon(c) +
       '<button type="button" class="mrt-btn" data-st="mode-course">' + window.mrtIcone.chrono + 'Mode course</button>') + '</div>');
-  function html(c) {
-    return '<div class="st-zone"><p class="st-msg" aria-live="polite">' + (manque(c) ? MSG.manque : '') + '</p>' +
-      '<div class="st-proposition" hidden><div class="st-texte"></div><p class="st-ok"><button type="button" class="mrt-btn" data-st="ok">OK</button></p></div></div>';
+  function html(c, texte) {
+    const vue = (cle, lib, on) => '<button type="button" class="mrt-pastille is-vue" data-st-vue="' + cle + '" aria-pressed="' + on + '">' + lib + '</button>', b = avecTexte(c);
+    return '<div class="st-zone"><p class="st-msg" aria-live="polite">' + (manque(c) ? MSG.manque : '') + '</p></div>' +
+      '<div class="st-vues" role="group" aria-label="Stratégie affichée" hidden>' + vue('nouvelle', 'Nouvelle', true) + vue('actuelle', 'Actuelle', false) + '</div>' +
+      '<div class="st-proposition" hidden><div class="st-texte"></div></div>' + (texte || '') +
+      '<div class="st-ok mrt-pied-panneau" hidden><p class="st-erreur" aria-live="polite"></p><button type="button" class="mrt-btn" data-st="garder">' + (b ? 'Garder l\'actuelle' : 'Annuler') + '</button>' +
+        '<button type="button" class="mrt-btn is-principal" data-st="ok">' + (b ? 'Remplacer' : 'Enregistrer') + '</button></div>';
   }
 
   // Résumé pour le mode course (§ 3.11) : l'IA reprend le texte de la stratégie, sans rien ajouter ; rend { resume } ou { message }.

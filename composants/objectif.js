@@ -506,15 +506,15 @@
     return (trace ? '<div class="mrt-rubrique">' + trace + '</div>' : '') + lecture + strategieHtml(c, edition);
   }
   // Stratégie à venir (§ 3.11) : le titre, ses actions à droite (Refaire avec l'IA, crayon, Mode course), hors lecture seule ; sans stratégie, dessous et à
-  // gauche (Proposer une stratégie, Écrire moi-même) ; puis le message et la proposition (53 à 55), et le texte. Course courue : le titre et le texte.
+  // gauche (Proposer une stratégie, Écrire moi-même) ; puis le message, la proposition et le texte, un seul à la fois (54, 55, 114, 115). Course courue : le titre et le texte.
   function strategieHtml(c, edition) {
     const S = window.mrtStrategie, avenir = c.etat === 'a_venir' && S, actions = edition && avenir;
     const texteStrat = c.strategie ? texteStrategie(String(c.strategie).replace(/^Stratégie\n/, '')) : '';
-    const titre = '<h4 class="mrt-rub-titre">Stratégie de course</h4>';
+    const titre = '<h4 class="mrt-rub-titre">Stratégie de course</h4>', texte = c.strategie ? '<div class="pc-st-texte">' + texteStrat + '</div>' : '';
     return !avenir ? (c.strategie ? '<div class="pc-strategie mrt-rubrique"><div class="pc-st-tete">' + titre + (edition && S ? S.actions(c) : '') + '</div>' + texteStrat + '</div>' : '')
       : !c.strategie && !actions ? ''
       : '<div class="pc-strategie mrt-rubrique"><div class="pc-st-tete' + (c.strategie ? '' : ' is-vide') + '">' + titre + (actions ? S.actions(c) : '') + '</div>' +
-        (actions ? S.html(c) : '') + (c.strategie ? '<div class="pc-st-texte">' + texteStrat + '</div>' : '') + '</div>';
+        (actions ? S.html(c, texte) : texte) + '</div>';
   }
   // La stratégie : IA et mode course (strategie.js), et son crayon (n° 92) qui l'ouvre à l'écriture, à sa place. Rangée, elle est redessinée seule :
   // ni la carte, ni une autre saisie ouverte ne bougent ; les heures de passage du tableau la suivent.

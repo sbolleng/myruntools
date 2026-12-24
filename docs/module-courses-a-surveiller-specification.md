@@ -1,6 +1,6 @@
 # Courses à surveiller · spécification fonctionnelle
 
-Version 0.21 · 24 décembre 2026 · [Retour au sommaire](README.md) · Toucher une course ouvre sa page, la même que partout ailleurs (§ 3.1).
+Version 0.22 · 24 décembre 2026 · [Retour au sommaire](README.md) · Ordinateur : les outils de la liste sur la ligne des pastilles, groupés à gauche (§ 3).
 
 ## 1. Rôle
 
@@ -29,8 +29,7 @@ L'adresse `courses-a-surveiller.html?vue=surveiller` (ou `venir`, `courue`, `ouv
 ## 3. Plan de page
 
 ```
-(37) [Saison] [Toutes]                                                       (22) [+ Course]
-(30) (⚲ 2)   (31) 7 sur 17 courses                              (38) (Colonnes)   (25) (▤)
+(37) [Saison] [Toutes]   (30) (⚲ 2)  (25) (▤)  (38) (Colonnes)  (31) 7 sur 17 courses       (22) [+ Course]
 ┌ panneau, replié par défaut ─────────────────────────────────────────────────────────────┐
 │ (33) Statut  [Confirmée 5] [Option 2] [Repérée 3] [Courue 7]      Inscriptions [Ouvertes 1]   (35) ˄ │
 │ (34) Année   [Toutes] [2028] [2027] [2026] [2025]                                         │
@@ -53,9 +52,16 @@ L'adresse `courses-a-surveiller.html?vue=surveiller` (ou `venir`, `courue`, `ouv
 └──────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
+Téléphone : les outils passent sur une deuxième ligne.
+
+```
+(37) [Saison] [Toutes]            (22) [+ Course]
+(30) (⚲ 2)  (31) 7 sur 17 courses   (38) (Colonnes)  (25) (▤)
+```
+
 Sur téléphone, le panneau passe sous la barre, les groupes l'un sous l'autre.
 
-**La première ligne (37, 22) est la même partout**, à la même place, sur téléphone comme sur ordinateur ; la vue Saison n'a qu'elle. La deuxième (30, 31, 38, 25) n'existe que dans Toutes.
+**Les pastilles (37) et « + Course » (22) sont les mêmes partout**, à la même place, sur téléphone comme sur ordinateur ; la vue Saison n'a qu'eux. Les outils de la liste (30, 25, 38, 31) n'existent que dans Toutes : ils agissent sur la même liste, donc ils se suivent, juste après les pastilles ; seul « + Course », une autre action, est à l'écart, au bord droit.
 
 **À venir** : les cartes de la vue Saison, telles quelles ([Objectif](module-objectif-specification.md), § 3.1, disposition du téléphone à toutes les largeurs), côte à côte, 18 rem au moins (trois par rangée sur ordinateur, de la même hauteur dans une rangée), **une seule colonne sur téléphone** ; toujours par date, sans titre de mois : la date est sur la carte.
 
@@ -75,10 +81,10 @@ Sur téléphone, le panneau passe sous la barre, les groupes l'un sous l'autre.
 | 41 | Course passée | 13 déc. · Corrida de Noël, 10 km · 40 m D+ dessous · 01:06:40, 5:12 /km dessous | Une ligne : le jour, le nom et sa distance, le temps et son allure | Texte ; la seconde ligne en Petit, Texte discret (`mrt-sous`) ; 🥇 sur un record (même règle que le [Palmarès](module-palmares-specification.md), § 5) ; « DNF », « — » sans temps, « Repérée » pour une repérée passée ; toute la ligne ouvre la course |
 | 22 | Ajouter | + Course (« Ajouter une course » en infobulle) | Haut de page, à droite | Bouton principal ; absent en lecture seule |
 | 37 | Vue | Saison · Toutes | Ligne 1, à gauche | Pastilles de vue (`mrt-pastille is-vue`) : la choisie en contour et texte Accent, jamais pleine ; Saison d'office à chaque visite ; Toutes reprend le dernier affichage |
-| 25 | Cartes / Tableau | Picto de l'autre affichage | Ligne 2, tout à droite | Rond `mrt-rond`, « Afficher en tableau » ou « Afficher en cartes » en infobulle ; choix gardé sur l'appareil (`mrt-courses-affichage`), cartes par défaut |
-| 38 | Colonnes | Picto à trois colonnes | À gauche du 25, en tableau seulement | Rond `mrt-rond` ; ouvre le choix des colonnes |
-| 30 | Filtres | Rond à trois traits, badge « 2 » | Ligne 2, à gauche | Rond `mrt-rond` du Palmarès ; en Accent, avec le nombre de groupes filtrés, quand un filtre est actif ou le panneau ouvert ; ouvre et ferme le panneau |
-| 31 | Compte | 7 sur 17 courses | Après le bouton Filtres | Texte discret ; seulement avec un filtre actif |
+| 25 | Cartes / Tableau | Picto de l'autre affichage | Après le 30, à la même place en cartes et en tableau ; téléphone : ligne 2, au bord droit | Rond `mrt-rond`, « Afficher en tableau » ou « Afficher en cartes » en infobulle ; choix gardé sur l'appareil (`mrt-courses-affichage`), cartes par défaut |
+| 38 | Colonnes | Picto à trois colonnes | Après le 25 (téléphone : à sa gauche), en tableau seulement | Rond `mrt-rond` ; ouvre le choix des colonnes |
+| 30 | Filtres | Rond à trois traits, badge « 2 » | Juste après les pastilles ; téléphone : ligne 2, à gauche | Rond `mrt-rond` du Palmarès ; en Accent, avec le nombre de groupes filtrés, quand un filtre est actif ou le panneau ouvert ; ouvre et ferme le panneau |
+| 31 | Compte | 7 sur 17 courses | Au bout des outils (téléphone : après le bouton Filtres) | Texte discret ; seulement avec un filtre actif |
 | 32 | Réinitialiser | Réinitialiser (« Réinitialiser les filtres » en infobulle) | Pied du panneau, à gauche | Lien commun (`mrt-lien`) ; seulement avec un filtre actif |
 | 42 | Voir les courses | Voir 12 courses, Voir 1 course, Aucune course | Pied du panneau, à droite ; le pied reste collé en bas de l'écran tant que le panneau est plus haut que lui (`mrt-pied-panneau`) | Bouton secondaire ; le nombre suit les choix ; ferme le panneau, les filtres restent ; inactif si rien ne correspond |
 | 33 | Statut, Inscriptions | Pastilles avec compteurs | Panneau | Pastilles communes (`mrt-pastille`), cumulables dans un groupe ; Libellé en tête de chaque groupe |
@@ -163,7 +169,7 @@ Données fictives du banc d'essai (groupe `courses`), 20 octobre 2026, 10 h. Cou
 | Essai | Résultat attendu |
 | --- | --- |
 | Ouverture de la page | 17 courses : dix cartes à venir, puis « Courses passées · 7 », fermé ; aucun filtre : pas de badge, de compte ni de lien « Réinitialiser » ; panneau replié |
-| Boutons | Le rond Filtres fait 32 px, comme ceux du Palmarès (picto de 15 px) ; ligne 1 : Saison, Toutes (choisie, en contour) et « + Course », à la même place en Saison, en cartes et en tableau (375 et 1200 px) ; ligne 2 : Filtres à gauche, la bascule à droite |
+| Boutons | Le rond Filtres fait 32 px, comme ceux du Palmarès (picto de 15 px) ; Saison, Toutes (choisie, en contour) et « + Course », à la même place en Saison, en cartes et en tableau (375 et 1200 px). 1200 px : une ligne, Filtres et la bascule groupés après les pastilles, la bascule à la même place en cartes et en tableau. 390 px : ligne 2, Filtres à gauche, la bascule au bord droit |
 | Repérée passée | Datée d'hier : dans « Courses passées », « Repérée » à la place du temps, absente d'« Ouvertes » ; une repérée du mois en cours, mois seul, reste en tête des cartes |
 | Fiche « + Course » | Lien « Chercher sur Finishers ↗ », dans un nouvel onglet |
 | Panneau | Statuts Confirmée, Option, Repérée 3, Courue 7 ; Ouvertes 1 ; la flèche le replie en déroulé (hauteur et fondu animés, panneau caché à la fin) |

@@ -7,7 +7,7 @@
 .st-titre.mg-titre.is-fixe { align-items: baseline; margin-bottom: 0.6rem; }
 .st-texte p { margin: 0 0 0.6rem; line-height: 1.55; }
 .st-texte > p:last-child, .st-suite p:last-child { margin-bottom: 0; }
-.st-analyse-bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; margin-top: 0.7rem; }
+.st-analyse-bas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 0.7rem; } /* groupés à gauche, sous le texte : l'œil ne traverse pas la page */
 .st-depuis { display: inline-flex; align-items: center; gap: 0.7rem; font-size: var(--t-second); color: var(--muted); }
 .st-libelle { margin: 0; font-size: var(--t-petit); font-weight: 400; color: var(--muted); }
 .st-info { margin: 0 0 1rem; font-size: var(--t-petit); color: var(--muted); }
