@@ -88,7 +88,7 @@ module.exports = {
   async utilisationIA(nav, db0) {
     const pb = [], { db, id } = jeuObjectif(db0);
     const J = (part, o) => Object.assign({ budget: true, part, pilote: false, prochaine: '2026-11-01', epuise: false, plan: true, detail: [['lecture', 0.004], ['stats', 0.012], ['plan', part - 0.142], ['strategie', 0.08], ['analyse', 0.046]].map(([usage, p]) => ({ usage, part: p })) }, o);
-    const copie = (j, f) => { const d = JSON.parse(JSON.stringify(db)); d.persister = true; d.utilisationIA = j; d.appels = []; d.relais = c => { d.appels.push(c); return { status: 502, body: { code: 'ia' } }; }; if (f) f(d); return d; };
+    const copie = (j, f) => { const d = JSON.parse(JSON.stringify(db)); d.persister = true; d.utilisationIA = j; d.lecturesJauge = 0; d.appels = []; d.relais = c => { d.appels.push(c); return { status: 502, body: { code: 'ia' } }; }; if (f) f(d); return d; };
     const net = t => t.replace(/\s+/g, ' ').trim(), texte = async (p, s) => (await p.locator(s).count()) ? net(await p.locator(s).first().innerText()) : null;
     const JAUGES = [['42 %', J(0.42), ['42 %', '42 % en octobre · remise à zéro le 1er nov.', ['Mon plan 28 %', 'Stratégies de course 8 %', 'Analyses de séance 5 %', 'Mes stats 1 %', 'Fiches remplies < 1 %'], '42%', false], null],
       ['pilote à 187 %', J(1.87, { pilote: true }), ['187 %', '187 % en octobre · remise à zéro le 1er nov.', ['Mon plan 173 %', 'Stratégies de course 8 %', 'Analyses de séance 5 %', 'Mes stats 1 %', 'Fiches remplies < 1 %'], '100%', true], null],
