@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr" class="t-bleu-orange">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Maquette Premiers pas</title>
+<meta name="claude:search" content="Maquette cliquable des Premiers pas de MyRunTools : une visite illustrée en huit écrans, au format téléphone. Un coureur traverse un paysage de montagne du lever au coucher du soleil ; chaque écran explique une fonction du site et propose de l'activer. Données fictives.">
+<link rel="stylesheet" href="../../composants/en-tete.css">
+<style>
+/* Maquette seulement : couleurs, polices, échelle et boutons de en-tete.css ; le décor se colore avec le thème.
+   Sur téléphone, plein écran ; sur ordinateur, un cadre de téléphone et les commandes de la maquette à côté.
+   ?t=vert-rose, violet-turquoise, blanc-orange, noir-orange : autre thème. */
+:root {
+  --ciel-nuit: var(--bg);
+  --ciel-jour: color-mix(in srgb, var(--border) 88%, var(--text));
+  --m1: color-mix(in srgb, var(--border) 72%, var(--bg));
+  --m2: color-mix(in srgb, var(--surface2) 78%, var(--bg));
+  --m3: color-mix(in srgb, var(--surface) 72%, var(--bg));
+  --sapin: color-mix(in srgb, var(--surface) 45%, var(--bg));
+  --neige: color-mix(in srgb, var(--text) 82%, var(--border));
+  --chaud: color-mix(in srgb, var(--accent) 62%, var(--red));
+}
+.t-blanc-orange {
+  --ciel-nuit: color-mix(in srgb, var(--border) 85%, var(--muted));
+  --ciel-jour: color-mix(in srgb, var(--surface2) 80%, var(--bg));
+  --m1: color-mix(in srgb, var(--border) 80%, var(--bg));
+  --m2: color-mix(in srgb, var(--border) 88%, var(--muted));
+  --m3: color-mix(in srgb, var(--muted) 45%, var(--bg));
+  --sapin: color-mix(in srgb, var(--muted) 78%, var(--bg));
+  --neige: var(--bg);
+}
+html, body { height: 100%; }
+body { min-height: 0; font-size: var(--t-texte); line-height: 1.5; }
+button { font: inherit; color: inherit; }
+
+.mq { display: grid; justify-content: center; align-content: center; gap: 2.5rem; min-height: 100%; }
+.tel { position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; background: var(--bg); }
+.mq-note { display: none; }
+@media (min-width: 760px) {
+  .mq { grid-template-columns: 390px 17rem; padding: 1.5rem; }
+  .tel { width: 390px; height: min(844px, calc(100vh - 3rem)); border: 1px solid var(--border); border-radius: 34px; }
+  .mq-note { display: block; align-self: center; }
+}
+.mq-note h1 { font-size: var(--t-nom); font-weight: 600; }
+.mq-note p { margin: 0.3rem 0 1.1rem; font-size: var(--t-second); color: var(--muted); }
+.mq-note ol { margin: 0 0 1.4rem; list-style: none; }
+.mq-note li button { display: block; width: 100%; padding: 0.35rem 0; text-align: left; font-size: var(--t-second); color: var(--muted); background: none; border: 0; cursor: pointer; }
+.mq-note li button[aria-current] { color: var(--accent); font-weight: 600; }
+.mq-themes { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.mq-themes .mrt-pastille { min-height: 2rem; }
+
+/* ----- Un écran de la visite ----- */
+.pp { display: flex; flex-direction: column; height: 100%; }
+.pp[hidden] { display: none; }
+.pp-scene { position: relative; flex: 1 1 0; min-height: 210px; overflow: hidden;
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--ciel-jour) var(--jour, 10%), var(--ciel-nuit)) 0%,
+    color-mix(in srgb, var(--chaud) var(--lueur2, 10%), color-mix(in srgb, var(--ciel-jour) var(--jour2, 30%), var(--ciel-nuit))) 52%,
+    color-mix(in srgb, var(--chaud) var(--lueur, 40%), color-mix(in srgb, var(--ciel-jour) var(--jour2, 30%), var(--ciel-nuit))) 84%); }
+#decor { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.pp-haut { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 0.75rem; padding: calc(0.8rem + env(safe-area-inset-top, 0px)) 1rem 0; }
+.pp-haut .mrt-rond { color: var(--text); background: color-mix(in srgb, var(--bg) 45%, transparent); }
+.pp-haut .mrt-rond[disabled] { visibility: hidden; }
+.pp-haut .mrt-lien { color: var(--text); }
+.pp-piste { flex: 1; display: flex; align-items: center; }
+.pp-piste i { flex: 1; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--text) 28%, transparent); overflow: hidden; }
+.pp-piste i + i { margin-left: 4px; }
+.pp-piste i::after { content: ''; display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.6s ease-out; }
+.pp-piste i.is-fait::after { transform: none; }
+
+.pp-texte { flex: none; padding: 0.55rem 1.25rem 0; transition: opacity 0.22s, transform 0.22s; }
+.pp-texte.is-sorti { opacity: 0; transform: translateX(-14px); }
+.pp-texte h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.pp-texte > p { margin-top: 0.45rem; font-size: 0.9rem; line-height: 1.45; text-wrap: pretty; }
+.pp-points { margin-top: 0.6rem; list-style: none; }
+.pp-points button { position: relative; display: block; width: 100%; padding: 0.36rem 0 0.36rem 1.35rem; text-align: left; line-height: 1.35; background: none; border: 0; cursor: pointer; }
+.pp-points button::before { content: ''; position: absolute; left: 0.1rem; top: 0.72rem; width: 0.55rem; height: 0.55rem; border: 1.5px solid var(--bord-champ); border-radius: 50%; transition: background 0.3s, border-color 0.3s, box-shadow 0.3s; }
+.pp-points .is-vu button::before { background: var(--accent); border-color: var(--accent); }
+.pp-points .is-la button::before { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent); }
+.pp-points b { display: block; font-size: var(--t-texte); font-weight: 600; }
+.pp-points span { display: block; font-size: var(--t-second); color: var(--muted); }
+.pp-note { margin-top: 0.35rem; font-size: var(--t-petit); color: var(--muted); }
+.pp-bas { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.8rem 1.25rem calc(1rem + env(safe-area-inset-bottom, 0px)); }
+.pp-bas .mrt-btn { min-height: 2.75rem; }
+.pp-bas .mrt-btn.is-principal { flex: 1; }
+.pp-menu { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+.pp-menu .mrt-pastille { min-height: 2.4rem; padding-inline: 0.9rem; }
+.pp-menu .mrt-pastille::before { content: '+'; margin-right: 0.4rem; }
+.pp-menu .mrt-pastille[aria-pressed="true"]::before { content: '✓'; }
+.pp-toujours { margin-top: 0.8rem; font-size: var(--t-second); color: var(--muted); }
+
+/* ----- Le décor ----- */
+#decor text { font-family: 'Space Grotesk', sans-serif; font-size: 11px; fill: var(--text); }
+#decor .mono { font-family: 'Space Mono', monospace; font-weight: 700; }
+#decor .disc { fill: var(--muted); }
+#decor .acc { fill: var(--accent); }
+#decor .nuit { fill: var(--bg); }
+#decor .c { text-anchor: middle; }
+#decor .d { text-anchor: end; }
+#decor .g { font-weight: 600; }
+.s-carte { fill: var(--surface); stroke: var(--border); }
+.s-trait { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.s-fin { fill: none; stroke: var(--border); stroke-width: 1.2; }
+.s-pic { fill: var(--surface2); }
+.s-ombre { fill: var(--bg); opacity: 0.22; }
+.s-neige { fill: var(--neige); }
+.coureur { fill: var(--text); }
+/* Le coureur : posé, il respire ; en route, il rebondit et soulève la poussière. */
+.cr { transform-box: fill-box; transform-origin: 50% 100%; animation: respire 2.6s ease-in-out infinite; }
+.is-route .cr { animation: foulee 0.3s ease-in-out infinite alternate; }
+@keyframes respire { 50% { transform: scaleY(1.025); } }
+@keyframes foulee { from { transform: translateY(0) rotate(4deg); } to { transform: translateY(-7px) rotate(-3deg); } }
+.poussiere circle { fill: var(--muted); opacity: 0; }
+.is-route .poussiere circle { animation: poussiere 0.6s linear infinite; }
+.poussiere circle:nth-child(2) { animation-delay: 0.2s !important; } .poussiere circle:nth-child(3) { animation-delay: 0.4s !important; }
+@keyframes poussiere { from { opacity: 0.6; transform: none; } to { opacity: 0; transform: translate(-22px, -8px); } }
+.nuage { fill: var(--text); opacity: 0.1; animation: derive 60s linear infinite alternate; }
+.t-blanc-orange #etoiles { display: none; }
+.t-blanc-orange .nuage { fill: var(--bg); opacity: 0.85; }
+@keyframes derive { to { transform: translateX(120px); } }
+
+.leve { transform: translateY(var(--leve, 0px)); }
+
+/* Trois temps par scène (t1, t2, t3) : chaque élément attend le sien, un temps par point expliqué. */
+.a { transform-box: fill-box; transition: opacity 0.45s, transform 0.65s cubic-bezier(0.2, 1.3, 0.4, 1); transition-delay: var(--d, 0s); }
+.a-pousse { transform: scaleY(0); transform-origin: 50% 100%; }
+.a-pop { opacity: 0; transform: scale(0.2); transform-origin: 50% 50%; }
+.a-monte { opacity: 0; transform: translateY(14px); }
+.a-tombe { opacity: 0; transform: translateY(-150px); transition: opacity 0.15s, transform 0.6s cubic-bezier(0.5, 0, 0.9, 0.6); transition-delay: var(--d, 0s); }
+.a-trace { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.5s ease-in-out; transition-delay: var(--d, 0s); }
+.a-voile { transform: none; transform-origin: 100% 50%; transition: transform 1.5s ease-in-out; }
+.a-large { transform: scaleX(0); transform-origin: 0 50%; transition: transform 1s ease-out; transition-delay: var(--d, 0s); }
+.on1 .t1, .on2 .t2, .on3 .t3 { opacity: 1; transform: none; stroke-dashoffset: 0; }
+.on1 .a-voile.t1 { transform: scaleX(0); }
+.is-net * { transition: none !important; }
+
+.planche path { fill: var(--surface2); stroke: var(--border); transition: fill 0.4s; transition-delay: var(--e, 0s); }
+#decor .planche text { transition: fill 0.4s; transition-delay: var(--e, 0s); }
+.planche { transition: opacity 0.4s; transition-delay: var(--e, 0s); }
+.on2 .p-non path { fill: var(--m3); stroke: var(--m1); }
+#decor .on2 .p-non text { fill: var(--m1); }
+.on2 .p-oui path, .on2.on3 .p-retour path { fill: var(--accent); stroke: var(--accent); }
+#decor .on2 .p-oui text, #decor .on2.on3 .p-retour text { fill: var(--bg); }
+.s-cloche { transform-box: fill-box; transform-origin: 50% 0; }
+.on3 .s-cloche { animation: cloche 0.5s ease-in-out 4 alternate; }
+@keyframes cloche { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+.s-train { transform: translateX(330px); transition: transform 2.4s cubic-bezier(0.1, 0.6, 0.3, 1); }
+.on1 .s-train { transform: none; }
+.s-fenetre { fill: var(--bg); transition: fill 0.4s 0.9s; }
+.on1 .s-fenetre { fill: var(--accent); }
+.s-glisse { transition: transform 0.9s cubic-bezier(0.5, 0, 0.2, 1) 0.3s; }
+.on3 .s-glisse { transform: translate(100px, 0); }
+.s-seance { opacity: 0; }
+.on1 .s-seance { animation: seance 0.7s cubic-bezier(0.5, 0, 0.9, 0.6) var(--d) both; }
+@keyframes seance { 0% { opacity: 0; transform: translateY(-190px); } 15% { opacity: 1; } 85% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(6px); } }
+.s-anneau { fill: none; stroke-width: 6; stroke-linecap: round; }
+.confetti rect { transform-box: fill-box; opacity: 0; }
+.on1 .confetti rect { animation: confetti 3.4s linear var(--d) 3; }
+@keyframes confetti { 0% { opacity: 1; transform: translateY(0) rotate(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--v), 250px) rotate(620deg); } }
+.fanion { transform-box: fill-box; transform-origin: 0 100%; transform: scale(0); transition: transform 0.5s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.fanion.is-la { transform: none; }
+
+/* ----- Après la visite : En un coup d'œil ----- */
+.ap { height: 100%; overflow-y: auto; padding: calc(1.4rem + env(safe-area-inset-top, 0px)) 0.8rem 2rem; }
+.ap[hidden] { display: none; }
+.ap h2 { padding: 0 0.2rem; font-size: 1.5rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+.ap h2 b { color: var(--accent); }
+.ap-menu { margin: 0.5rem 0 1rem; padding: 0 0.2rem; font-size: var(--t-second); color: var(--muted); }
+.ap-cadre { padding: 0.8rem 0 0.9rem; overflow: hidden; background: var(--surface); border: 1px solid var(--accent); border-radius: 8px; }
+.ap-titre { display: flex; justify-content: space-between; padding: 0 0.9rem; font-size: var(--t-texte); font-weight: 600; }
+.ap-titre span { font-weight: 400; color: var(--muted); }
+.ap-cadre svg { display: block; width: 100%; height: auto; margin: 0.4rem 0 0.8rem; }
+.ap-cadre svg text { font-family: 'Space Grotesk', sans-serif; font-size: 11px; fill: var(--muted); text-anchor: middle; }
+.ap-cadre svg text.is-la { fill: var(--text); font-weight: 600; }
+.ap-etape { padding: 0 0.9rem; }
+.ap-etape h3 { font-size: var(--t-nom); font-weight: 600; line-height: 1.3; }
+.ap-etape p { margin-top: 0.2rem; font-size: var(--t-second); color: var(--muted); }
+.ap-boutons { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-top: 0.8rem; }
+.ap-boutons .mrt-btn { min-height: 2.75rem; }
+.ap-maq { margin-top: 1.6rem; padding: 0.9rem 0.2rem 0; border-top: 1px solid var(--border); }
+.ap-maq p { margin-bottom: 0.6rem; font-size: var(--t-petit); color: var(--muted); }
+
+@media (min-height: 780px) {
+  .pp-texte h2 { font-size: 1.7rem; }
+  .pp-texte > p { font-size: 1rem; }
+  .pp-points button { padding-block: 0.42rem; } .pp-points button::before { top: 0.85rem; }
+  .pp-points b { font-size: 0.95rem; } .pp-points span, .pp-toujours { font-size: 0.88rem; }
+}
+@media (max-height: 700px) {
+  .pp-texte h2 { font-size: 1.3rem; }
+  .pp-texte > p { font-size: var(--t-texte); }
+  .pp-points { margin-top: 0.3rem; }
+  .pp-points button { padding-block: 0.22rem; } .pp-points button::before { top: 0.55rem; }
+  .pp-bas { padding-top: 0.5rem; padding-bottom: 0.7rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="mq">
+  <div class="tel">
+    <section class="pp" id="visite" aria-label="Premiers pas">
+      <div class="pp-scene" id="scene">
+        <svg id="decor" aria-hidden="true" preserveAspectRatio="xMidYMax slice"></svg>
+        <div class="pp-haut">
+          <button type="button" class="mrt-rond" id="retour" aria-label="Écran précédent"><svg class="mrt-ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="pp-piste" id="piste" role="img"></div>
+          <button type="button" class="mrt-lien" id="passer">Passer</button>
+        </div>
+      </div>
+      <div class="pp-texte" id="texte" aria-live="polite"></div>
+      <div class="pp-bas" id="bas"></div>
+    </section>
+    <section class="ap" id="apres" aria-label="En un coup d'œil" hidden></section>
+  </div>
+  <aside class="mq-note">
+    <h1>Maquette · Premiers pas</h1>
+    <p>Huit écrans, puis En un coup d'œil. Toucher une explication rejoue son dessin. Données fictives.</p>
+    <ol id="sommaire"></ol>
+    <div class="mq-themes" data-themes></div>
+  </aside>
+</div>
+<script>
+(function () {
+  // ===== Contenu : un écran par fonction, trois points par écran, chacun lié à un temps du dessin =====
+  const ECRANS = [
+    { nom: 'Bienvenue', titre: 'Bienvenue, Essai', texte: 'MyRunTools est un outil simple, qui s\'adapte à ta façon de courir.',
+      points: [['Une fonction à la fois', 'Six arrêts pour voir ce que le site sait faire.'],
+        ['Tu choisis ce qui te sert', 'Le reste reste caché, ton menu va à l\'essentiel.'],
+        ['Rien n\'est définitif', 'Une fonction s\'ajoute ou se retire après coup.']], suite: 'C\'est parti' },
+    { nom: 'Ma saison', titre: 'Ta saison d\'un seul regard', texte: 'Ajoute tes courses : elles deviennent les sommets de ta saison et se rangent dans ton calendrier.',
+      points: [['Repérée, en option ou confirmée', 'Garde toutes tes envies, puis choisis.'],
+        ['Les jours qui restent', 'Avant chaque course, et jusqu\'à ton Objectif.'],
+        ['Les inscriptions à ne pas rater', 'Le rappel arrive la veille de l\'ouverture.']] },
+    { nom: 'Parcours', titre: 'Connais ton parcours avant de le courir', texte: 'Importe le tracé GPX de ta course.',
+      points: [['La carte et le profil', 'La distance, le dénivelé et chaque pente.'],
+        ['Les ravitaillements', 'Ton heure de passage, l\'eau, les glucides.'],
+        ['Ta stratégie de course', 'L\'IA te propose une allure par tronçon.']] },
+    { nom: 'Logistique', cle: 'logistique', menu: 'Logistique', titre: 'Pars l\'esprit tranquille', texte: 'Tout ce qui entoure ta course, réuni sur sa page.',
+      points: [['Logement et transport', 'En option, puis confirmés.'],
+        ['Le matériel', 'Une liste à cocher en faisant ton sac.'],
+        ['Le coût total', 'Dossard, logement et transport additionnés.']] },
+    { nom: 'Progression', cle: 'stats', menu: 'Mes stats', titre: 'Est-ce que tu progresses ?', texte: 'Connecte Strava : tes 12 derniers mois arrivent, puis chaque nouvelle séance.',
+      points: [['Ton volume, mois par mois', 'Les kilomètres et le dénivelé.'],
+        ['Tes temps estimés', 'Du 5 km au marathon, d\'après tes séances.'],
+        ['Une analyse écrite', 'Ce qui avance, ce qui bloque, à ta demande.']] },
+    { nom: 'Plan', cle: 'plan', menu: 'Mon plan', titre: 'Un plan qui te suit', texte: 'Pour préparer une course, ou pour te maintenir en forme.',
+      points: [['Des semaines qui montent, puis s\'allègent', 'Pour arriver frais le jour de la course.'],
+        ['Tes séances, jour par jour', 'Proposées par l\'IA, vérifiées par des règles.'],
+        ['Il s\'ajuste', 'Déplace une séance, change de course : il suit.']] },
+    { nom: 'Nutrition', cle: 'nutrition', menu: 'Ma nutrition', titre: 'Mange selon ce que tu cours', texte: 'Ton besoin du jour, calculé avec tes séances.',
+      points: [['Tes calories', 'Plus de kilomètres, plus de carburant.'],
+        ['Protéines, glucides, lipides', 'Trois anneaux à remplir dans la journée.'],
+        ['Tes repas en quelques touches', 'Tes favoris et tes aliments récents sous la main.']] },
+    { nom: 'Arrivée', titre: 'Ton MyRunTools est prêt', texte: 'Voici ton menu. Touche une fonction pour l\'ajouter ou la retirer.', suite: 'Ajouter ma première course' }
+  ];
+  const N = ECRANS.length, W = 390, SOL_BAS = 364;
+  const choix = new Set();
+  const $ = s => document.querySelector(s);
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ===== Dessin =====
+  const COUREUR = 'M75.2 0.5C71.2 1.3 69.1 4.3 69.5 8.6C69.8 11.1 69.7 11.4 68.9 11.9C67.6 12.8 65.9 12.6 63.1 11.4C60.7 10.3 60.3 10.2 57.5 10.1C55.6 10 54.6 9.8 53 9.4C51.9 9.2 50.6 8.8 50.1 8.7C48.6 8.4 42.5 8.4 41.4 8.8C39.8 9.4 36.8 11.8 32.7 15.9C29.3 19.4 28.7 19.9 26.2 21.2C22.1 23.5 21.6 25 23.8 28.4C25.2 30.4 25.7 30.7 26.9 30C27.4 29.7 27.5 29.6 28.1 29.8C29.6 30.3 31.6 27.7 31.9 24.6C32 23.1 33.1 22.3 39.1 19C40.5 18.2 42.2 17.2 43 16.7C44.5 15.7 44.5 15.7 45 16C46.5 16.6 48.4 17.3 51.3 18C53.9 18.7 56.4 19.6 56.2 19.9C56.2 19.9 55.5 19.8 54.6 19.7C52.8 19.4 53 19.2 51.7 22.2C48.8 29 46.6 32.7 44.3 34.8C38.1 40.4 37.1 42.2 37 47.3C37 49.9 37.2 49.5 34.6 52.9C32.6 55.6 31.2 57.8 29 61.3C27.3 64.1 26.9 64.5 23.5 66.1C19.2 68.2 18.1 69.1 14.3 73.6C9.2 79.5 7.9 80.6 5.6 80.8C0.4 81.3 -0.7 82.8 1 87.3C1.4 88.5 1.7 89.5 1.8 90.5C1.9 91.3 2 92.6 2.1 93.3C2.5 96.5 5.2 98.9 8.6 98.9C11.5 98.9 12.1 97.1 10 94.7C9 93.5 9.1 92.7 10.7 89.2C10.8 89 11.1 88.2 11.3 87.5C11.9 85.8 12 85.7 14.5 83.5C19.5 79.1 24.2 75.9 30.6 72.8C32.2 71.9 32.8 71.6 34.1 70.3C35.7 68.9 38.1 66.9 40.9 64.8C43.5 62.8 48.9 57.1 48.5 56.8C48.4 56.8 47.9 56.6 47.3 56.4C44.5 55.4 42 53.6 40.8 51.6C40.4 50.9 40.6 50.9 41.5 51.8C44.3 54.4 48.7 56.1 56.1 57.4C58.5 57.8 59.8 58 62.4 58.5C63 58.6 63 58.6 61.9 59.2C59.5 60.5 58.1 62.2 56 66.3C54.8 68.7 54.4 69.3 52.9 71.3C51.1 73.6 50.1 74.5 48 75.5C45.8 76.5 44.6 77.5 43.9 79C43 80.7 43.2 81 46.3 84.1C47.7 85.5 49.5 87.3 50.3 88.2C53.3 91.3 57.6 92.5 59.6 90.7C60.4 89.9 60 88.7 58.3 86.9C56.7 85.2 56.3 84.2 55.6 79.4C55.4 78.1 55.4 78.1 56.3 77.1C58.4 74.7 63 70.6 69.8 65.2C74.7 61.3 76.3 57.9 74.6 55C72.9 52.2 68 48.3 62.7 45.5C58.4 43.2 58.6 43.4 59.4 42.4C59.7 42 60.4 41.2 61 40.4C62.6 38.3 63.8 37.2 66.7 35C69.7 32.8 71.6 31 72.2 29.8C72.8 28.9 72.8 28.9 72.9 29.1C72.9 29.1 72.8 29.5 72.7 29.9C72.1 31.5 73.2 33.3 76.9 37.1C82.3 42.6 83.1 42.3 92.8 31.3C93.7 30.3 95.6 28.4 97.3 26.9C100.1 24.3 100.3 23.5 98.7 21.1C96.6 17.9 96.1 17.7 94.3 19.4C93.7 20 93.7 20 93.4 19.7C92 18.5 90.6 21.1 90.8 24.3C90.9 26 90.3 26.6 84.8 30.2C82.2 31.9 82.3 31.9 82.3 31.5C82.3 30.8 81.2 28.7 79.8 26.8C79.1 25.8 78.9 25.5 78.6 24.1C78.2 22.2 77.7 21.4 76.4 20C74.9 18.4 75.5 17.8 77.8 18.5C79.9 19.2 80.7 18.9 81.5 17.3C82.4 15.3 82.7 14.9 83.2 14.7C84.2 14.5 84.3 14.1 83.8 12.2C83.6 11.1 83.6 11 83.8 10.2C84 9.6 84.1 8.8 84.1 7.9C84.1 6.6 84.1 6.5 84.6 6C86.5 3.9 79.3 -0.3 75.2 0.5';
+  const sol = x => 326 + 7 * Math.sin(x / 118) + 3.5 * Math.sin(x / 47 + 1.3);
+  const hasard = g => () => { g = (g * 16807) % 2147483647; return g / 2147483647; };
+  const r1 = v => Math.round(v * 10) / 10;
+  const T = (x, y, t, c, plus) => `<text x="${r1(x)}" y="${r1(y)}" class="${c || ''}"${plus || ''}>${t}</text>`;
+  const A = (t, genre, d, corps) => `<g class="a a-${genre} t${t}" style="--d:${d}s">${corps}</g>`; // un élément animé, à son temps
+  const L = corps => `<g class="leve">${corps}</g>`; // monte quand l'écran laisse du ciel
+  const carte = (x, y, l, h) => `<rect class="s-carte" x="${x}" y="${y}" width="${l}" height="${h}" rx="8"/>`;
+  const sapin = (x, y, h) => `<path d="M${r1(x)} ${r1(y - h)}l${r1(h * .2)} ${r1(h * .38)}h${r1(-h * .08)}l${r1(h * .15)} ${r1(h * .3)}h${r1(-h * .1)}l${r1(h * .14)} ${r1(h * .32)}h${r1(-h * .62)}l${r1(h * .14)} ${r1(-h * .32)}h${r1(-h * .1)}l${r1(h * .15)} ${r1(-h * .3)}h${r1(-h * .08)}z"/>`;
+
+  // Une chaîne de montagnes : arêtes, faces à l'ombre, neige sur les plus hautes.
+  function chaine(graine, large, pas, bas, haut, neige) {
+    const h = hasard(graine), pts = [];
+    for (let x = -80, i = 0; x < large + 80; x += pas * (.7 + h() * .6), i++) pts.push([x, i % 2 ? bas + (haut - bas) * (.45 + h() * .55) : bas + (bas - haut) * h() * .12]);
+    let forme = `M-80 420`, ombre = '', blanc = '';
+    pts.forEach(([x, y], i) => {
+      forme += `L${r1(x)} ${r1(y)}`;
+      const s = pts[i + 1], a = pts[i - 1];
+      if (i % 2 && s && a) {
+        ombre += `M${r1(x)} ${r1(y)}L${r1(s[0])} ${r1(s[1])}L${r1(x + (s[0] - x) * .25)} ${r1(s[1] + 14)}L${r1(x - 5)} ${r1(y + (s[1] - y) * .45)}Z`;
+        if (neige && y < bas + (haut - bas) * .68) { const k = .24, gx = x + (a[0] - x) * k, gy = y + (a[1] - y) * k, dx = x + (s[0] - x) * k, dy = y + (s[1] - y) * k;
+          blanc += `M${r1(x)} ${r1(y)}L${r1(dx)} ${r1(dy)}L${r1(x + (dx - x) * .45)} ${r1(dy - 3)}L${r1(x)} ${r1(dy + 5)}L${r1(x + (gx - x) * .5)} ${r1(gy - 3)}L${r1(gx)} ${r1(gy)}Z`; }
+      }
+    });
+    return `<path d="${forme}L${large + 80} 420Z"/><path class="s-ombre" d="${ombre}"/>` + (blanc ? `<path class="s-neige" opacity=".55" d="${blanc}"/>` : '');
+  }
+
+  // Un sommet de la saison (écran 2)
+  const pic = (x, base, l, h) => `<path class="s-pic" d="M${x - l / 2} ${base}L${x - l * .2} ${base - h * .52}L${x - l * .13} ${base - h * .5}L${x} ${base - h}L${x + l * .16} ${base - h * .6}L${x + l * .22} ${base - h * .62}L${x + l / 2} ${base}Z"/>` +
+    `<path class="s-ombre" d="M${x} ${base - h}L${x + l * .16} ${base - h * .6}L${x + l * .22} ${base - h * .62}L${x + l / 2} ${base}H${x + l * .12}L${x - l * .03} ${base - h * .45}Z"/>` +
+    `<path class="s-neige" d="M${x} ${base - h}L${x + l * .088} ${base - h * .78}L${x + l * .03} ${base - h * .81}L${x} ${base - h * .72}L${x - l * .035} ${base - h * .8}L${x - l * .075} ${base - h * .75}Z"/>`;
+
+  const SCENES = [
+    // 1 · Départ : l'arche et le poteau de randonnée
+    s => {
+      const y = s(262), planche = (py, t, sens, c, e) => { const x = sens > 0 ? 214 : 190, l = 122, p = 11;
+        return `<g class="planche ${c}" style="--e:${e}s"><path d="${sens > 0 ? `M${x} ${py}h${l - p}l${p} 12l${-p} 12h${-(l - p)}z` : `M${x + l} ${py}h${-(l - p)}l${-p} 12l${p} 12h${l - p}z`}"/>${T(x + l / 2, py + 16, t, 'c g')}</g>`; };
+      return `<g><path d="M20 ${s(20) + 4}V214M104 ${s(104) + 4}V214" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/><rect x="14" y="206" width="96" height="26" rx="4" fill="var(--accent)"/>${T(62, 223, 'Départ', 'c g nuit', ' style="font-size:13px"')}</g>` +
+        A(1, 'pousse', .3, `<rect x="258" y="112" width="8" height="${y - 108}" rx="2" fill="var(--muted)"/>`) +
+        [['Courses', 1, 'p-oui'], ['Logistique', -1, 'p-non'], ['Progression', 1, 'p-oui'], ['Plan', -1, 'p-oui'], ['Nutrition', 1, 'p-non p-retour']]
+          .map(([t, sens, c], i) => A(1, 'pop', .6 + i * .16, planche(122 + i * 31, t, sens, c, i * .12))).join('');
+    },
+    // 2 · Ma saison : les sommets, leurs jours, l'inscription
+    s => A(1, 'pousse', .1, pic(148, s(148) + 8, 104, 100)) +
+      A(1, 'pousse', .45, `<path d="M178 ${s(178) + 4}L204 250L210 252L222 232L236 262L262 ${s(262) + 4}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 5" stroke-linejoin="round"/>`) +
+      A(1, 'pousse', .8, pic(312, s(312) + 8, 150, 176)) +
+      A(1, 'pop', 1.4, `<path d="M312 158V128" stroke="var(--text)" stroke-width="2.4" stroke-linecap="round"/><path d="M312 128l22 7l-22 8z" fill="var(--accent)"/>`) +
+      A(1, 'monte', .7, T(148, 201, 'Trail du Lac', 'c')) + A(1, 'monte', 1, T(222, 214, 'En option', 'c')) + A(1, 'monte', 1.4, T(312, 98, 'Trail des Crêtes', 'c g')) +
+      A(2, 'pop', 0, T(148, 219, '26 j', 'c mono acc', ' style="font-size:17px"')) + A(2, 'pop', .35, T(312, 119, '311 j', 'c mono acc', ' style="font-size:19px"')) +
+      L(A(3, 'monte', 0, `${carte(18, 112, 206, 54)}<g class="s-cloche"><path d="M42 126c-6 0-8 5-8 10v5l-3 4h22l-3-4v-5c0-5-2-10-8-10zM39 148a3 3 0 0 0 6 0" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></g>${T(64, 135, 'S\'inscrire', 'g', ' style="font-size:12.5px"')}${T(64, 152, 'Corrida · ouvre demain à 12 h', 'disc')}`)),
+    // 3 · Parcours : la carte, le profil, les ravitaillements, la stratégie
+    () => {
+      const niv = (cx, cy, n) => Array.from({ length: n }, (_, i) => { const k = 15 + i * 15; return `<path class="s-fin" d="M${cx - k * 1.3} ${cy}c0 ${-k * .9} ${k * .7} ${-k * 1.1} ${k * 1.4} ${-k * .85}s${k * 1.3} ${k * .4} ${k * 1.1} ${k * 1.05}s${-k * .9} ${k * .9} ${-k * 1.5} ${k * .7}s${-k} ${-k * .2} ${-k} ${-k * .9}z"/>`; }).join('');
+      const haut = [22, 26, 38, 52, 47, 58, 66, 50, 34, 30, 44, 56, 48, 30, 20], X = i => 100 + i * 270 / 14, Y = v => 322 - v;
+      const ligne = (a, b) => haut.slice(a, b + 1).map((v, i) => (i ? 'L' : 'M') + r1(X(a + i)) + ' ' + r1(Y(v))).join('');
+      const ravito = (x, y, d) => A(2, 'pop', d, `<circle cx="${x}" cy="${y}" r="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"/><path d="M${x} ${y - 5.5}c2.5 3.4 3.8 5 3.8 6.8a3.8 3.8 0 0 1-7.6 0c0-1.8 1.3-3.4 3.8-6.8z" fill="var(--accent)"/>`);
+      const heure = (x, y, d, t) => A(2, 'monte', d, `<rect x="${x}" y="${y}" width="58" height="18" rx="9" fill="var(--bg)"/>${T(x + 29, y + 13, t, 'c')}`);
+      return `<clipPath id="cadre-carte"><rect x="99" y="85" width="272" height="142" rx="7"/></clipPath>${carte(98, 84, 274, 144)}<g clip-path="url(#cadre-carte)">${niv(165, 130, 5)}${niv(300, 175, 6)}<path d="M330 84c-6 14 8 22 18 20s16-10 24-6v-20z" fill="var(--surface2)"/></g>` +
+        `<path id="trace" class="s-trait a a-trace t1" pathLength="1" d="M122 206C138 172 128 142 156 132S196 168 214 148S232 106 262 108S300 138 326 134S356 162 340 186S292 180 268 200S196 214 170 198S138 212 122 206"/>` +
+        `<circle id="point" r="5.5" fill="var(--text)" stroke="var(--bg)" stroke-width="2" cx="122" cy="206"/>` +
+        `${carte(98, 238, 274, 86)}<path d="${ligne(0, 14)}V323H100Z" fill="var(--surface2)"/><path d="${ligne(0, 14)}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round"/>` +
+        [[0, 3, 'var(--accent)', '8:10', 128], [3, 7, 'var(--red)', '11:30', 201], [7, 14, 'var(--accent)', '7:05', 308]].map(([a, b, c, t, x], i) => A(3, 'pop', i * .3, `<path d="${ligne(a, b)}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="${x - 26}" y="${i === 1 ? 240 : 244}" width="52" height="16" rx="8" fill="${c}"/>${T(x, i === 1 ? 252 : 256, t + ' /km', 'c g nuit', ' style="font-size:10px"')}`)).join('') +
+        `<rect class="a a-voile t1" x="100" y="240" width="270" height="82" fill="var(--surface)"/>` +
+        ravito(214, 148, 0) + heure(226, 146, .15, '8 h 42') + ravito(326, 134, .35) + heure(296, 108, .5, '10 h 15') + ravito(170, 198, .7) + heure(182, 200, .85, '12 h 03');
+    },
+    // 4 · Logistique : le chalet, le train, le sac, le total
+    s => {
+      const yc = s(330), ys = s(196), objets = ['Frontale', 'Flasques', 'Veste', 'Bâtons'];
+      const wagon = (x, tete) => `<path d="M${x} 222h${tete ? 30 : 42}${tete ? 'c10 0 16 8 18 20' : 'v20'}H${x}z" fill="var(--text)"/><path d="M${x + 6} 227h9v7h-9zM${x + 20} 227h9v7h-9z" fill="var(--accent)"/>`;
+      return `<path d="M0 244H390" stroke="var(--muted)" stroke-width="3"/><path d="M20 244V400M90 244V400M160 244V400M230 244V400M300 244V400M370 244V400" stroke="var(--muted)" stroke-width="3" opacity=".55"/>` +
+        `<g class="s-train">${wagon(118)}${wagon(164)}${wagon(210, true)}</g>` +
+        `<g><path d="M296 ${yc + 6}v-44h72v44z" fill="var(--surface2)"/><path d="M286 ${yc - 36}L332 ${yc - 74}L378 ${yc - 36}z" fill="var(--muted)"/><path d="M290 ${yc - 38}L332 ${yc - 73}L374 ${yc - 38}l-7 0L332 ${yc - 66}L297 ${yc - 38}z" fill="var(--neige)"/><rect class="s-fenetre" x="306" y="${yc - 28}" width="18" height="16" rx="1.5"/><rect class="s-fenetre" x="340" y="${yc - 28}" width="18" height="16" rx="1.5"/></g>` +
+        `<g fill="var(--sapin)">${sapin(272, s(272) + 4, 58)}${sapin(256, s(256) + 5, 38)}</g>` +
+        A(2, 'pousse', 0, `<g transform="translate(196 ${r1(ys + 3)})"><path d="M-12 -58c0 -14 24 -14 24 0" fill="none" stroke="var(--text)" stroke-width="4"/><rect x="-25" y="-60" width="50" height="60" rx="13" fill="var(--accent)"/><rect x="-17" y="-26" width="34" height="19" rx="5" fill="var(--bg)" opacity=".3"/><path d="M-25 -42h50" stroke="var(--bg)" stroke-width="3" opacity=".3"/></g>`) +
+        L(A(1, 'monte', .2, `${carte(258, 84, 114, 116)}${T(270, 104, 'Dossard')}${T(360, 104, '58 €', 'd')}${T(270, 124, 'Logement')}${T(360, 124, '84 €', 'd')}${T(270, 144, 'Transport')}${T(360, 144, '46 €', 'd')}<path class="s-fin" d="M270 154h90"/>`) +
+        A(3, 'pop', 0, T(315, 184, '188 €', 'c mono acc', ' style="font-size:23px"')) +
+        A(2, 'monte', .15, `${carte(98, 84, 150, 116)}${T(110, 104, 'Matériel', 'g')}`) +
+        objets.map((o, i) => A(2, 'monte', .3 + i * .1, `<rect x="110" y="${114 + i * 20}" width="12" height="12" rx="3" fill="none" stroke="var(--muted)"/>${T(130, 124 + i * 20, o)}`) + A(2, 'pop', .75 + i * .28, `<rect x="110" y="${114 + i * 20}" width="12" height="12" rx="3" fill="var(--accent)"/><path d="M113 ${120 + i * 20}l2.5 2.8l4 -5" fill="none" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`)).join(''));
+    },
+    // 5 · Progression : les séances tombent en barres, la courbe, l'analyse
+    s => [26, 34, 30, 44, 40, 56, 48, 64, 60, 74, 70, 86].map((h, i) => { const x = 112 + i * 22, y = s(x + 8) + 4;
+        return `<g class="s-seance" style="--d:${i * .09}s"><circle cx="${x + 8}" cy="${r1(y - h - 6)}" r="5" fill="var(--text)"/></g>` + A(1, 'pousse', .35 + i * .09, `<rect x="${x}" y="${r1(y - h)}" width="16" height="${h}" rx="3" fill="${i === 11 ? 'var(--accent)' : 'color-mix(in srgb, var(--muted) 45%, var(--border))'}"/>`); }).join('') +
+      L(A(2, 'monte', 0, `${carte(98, 84, 274, 104)}${T(112, 106, '10 km estimé', 'disc')}${T(112, 132, '00:48:30', 'mono', ' style="font-size:21px"')}`) +
+      `<path class="s-trait a a-trace t2" pathLength="1" style="--d:.4s" d="M118 152C150 148 170 158 200 154S250 160 280 164S330 168 356 173"/>` +
+      A(2, 'pop', 1.8, '<circle cx="356" cy="173" r="5.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>')) +
+      A(3, 'pop', 0, `<path d="M22 204h166a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8H84l-10 13l-4-13H22a8 8 0 0 1-8-8v-36a8 8 0 0 1 8-8z" fill="var(--text)"/>${T(26, 225, '53 s gagnées en trois mois.', 'g nuit')}${T(26, 243, 'Tes côtes paient, continue.', 'nuit')}`),
+    // 6 · Plan : la montée des semaines, la semaine, la séance déplacée
+    s => {
+      const jours = ['L', 'M', 'M', 'J', 'V', 'S', 'D'], seances = [null, ['Seuil', '55 min'], null, null, ['Facile', '40 min'], null, ['Longue', '1 h 45']];
+      const pastille = (i, [n, d], c) => `<rect x="${22 + i * 50}" y="110" width="42" height="38" rx="6" fill="var(${c ? '--accent' : '--border'})"/>${T(43 + i * 50, 126, n, 'c g' + (c ? ' nuit' : ''), ' style="font-size:10.5px"')}${T(43 + i * 50, 140, d, 'c' + (c ? ' nuit' : ''), ' style="font-size:9.5px"')}`;
+      const sem = [42, 52, 62, 40, 68, 80, 92, 56, 104, 116, 72, 44];
+      return sem.map((h, i) => { const x = 104 + i * 21.5, y = s(x + 8) + 4; return A(1, 'pousse', i * .1, `<rect x="${x}" y="${r1(y - h)}" width="17.5" height="${h}" rx="3" fill="${i < 4 ? 'var(--border)' : i < 10 ? 'var(--muted)' : 'var(--accent)'}"/>`); }).join('') +
+        A(1, 'pop', 1.3, `<path d="M364 ${r1(s(364) + 4)}v-66" stroke="var(--text)" stroke-width="2.6" stroke-linecap="round"/><path d="M364 ${r1(s(364) - 62)}l-24 8l24 8z" fill="var(--text)"/>`) +
+        [['Base', 144], ['Développement', 250], ['Affûtage', 342]].map(([t, x], i) => A(1, 'monte', .3 + i * .5, T(x, 354, t, 'c disc'))).join('') +
+        L(A(2, 'monte', 0, carte(18, 84, 354, 70) + jours.map((j, i) => T(43 + i * 50, 102, j, 'c disc')).join('')) +
+        seances.map((x, i) => x && i !== 1 ? A(2, 'pop', .15 + i * .1, pastille(i, x)) : '').join('') +
+        `<g class="s-glisse">${A(2, 'pop', .25, pastille(1, seances[1], true))}</g>` +
+        A(3, 'monte', .2, `<path d="M64 162c22 14 78 14 104 0" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4"/><path d="M160 161l9 0l-4 8" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`));
+    },
+    // 7 · Nutrition : le besoin, les anneaux, les aliments
+    s => {
+      const anneau = (x, k, v, n, d) => { const P = 2 * Math.PI * 24; return A(2, 'pop', d, `<circle cx="${x}" cy="194" r="24" fill="var(--bg)"/><circle class="s-anneau" cx="${x}" cy="194" r="24" stroke="var(--border)"/>${T(x, 198, v, 'c mono', ' style="font-size:12px"')}${T(x, 236, n, 'c')}`) +
+        `<circle class="s-anneau a a-trace t2" pathLength="1" style="stroke-dasharray:${k} 1;--d:${d + .3}s" cx="${x}" cy="194" r="24" stroke="var(--accent)" transform="rotate(-90 ${x} 194)"/>`; };
+      const y = s(245) + 4;
+      return L(A(1, 'monte', 0, `${carte(98, 84, 274, 56)}${T(112, 105, 'Besoin du jour', 'disc')}${T(358, 106, '2 640 kcal', 'd mono', ' style="font-size:14px"')}<rect x="112" y="118" width="246" height="9" rx="4.5" fill="var(--border)"/>`) +
+        `<rect class="a a-large t1" style="--d:.3s" x="112" y="118" width="188" height="9" rx="4.5" fill="var(--muted)"/><rect class="a a-large t1" style="--d:1.2s" x="297" y="118" width="61" height="9" rx="4.5" fill="var(--accent)"/>` +
+        A(1, 'pop', 1.8, `<path d="M327 131l-5 8h10z" fill="var(--accent)"/><rect x="284" y="138" width="88" height="19" rx="9.5" fill="var(--accent)"/>${T(328, 151, '+ 620, ta séance', 'c g nuit', ' style="font-size:10px"')}`) +
+        anneau(142, .72, '96 g', 'Protéines', 0) + anneau(226, .55, '210 g', 'Glucides', .2) + anneau(310, .64, '58 g', 'Lipides', .4)) +
+        A(3, 'pousse', 0, `<path d="M124 ${y + 2}h246l-14 -13h-218z" fill="var(--text)"/><path d="M160 ${y + 2}l9 -13M206 ${y + 2}l5 -13M250 ${y + 2}v-13M292 ${y + 2}l-5 -13M334 ${y + 2}l-9 -13" stroke="var(--accent)" stroke-width="5"/>`) +
+        A(3, 'tombe', .25, `<g transform="translate(170 ${y - 6})"><path d="M-26 -22h52c0 14 -10 22 -26 22s-26 -8 -26 -22z" fill="var(--accent)"/><path d="M-22 -23c2 -9 9 -11 13 -7c4 -8 12 -7 15 -1c6 -4 14 0 15 8z" fill="var(--neige)"/><path d="M-14 -27c3 -3 6 -3 9 0M2 -28c3 -3 6 -3 9 0" fill="none" stroke="var(--muted)" stroke-width="1.6"/></g>`) +
+        A(3, 'tombe', .5, `<g transform="translate(228 ${y - 7})"><path d="M-20 -22c4 16 24 20 36 6c2 -2 5 -1 4 2c-7 18 -36 20 -44 -5c-1 -4 3 -6 4 -3z" fill="#f4cf4b"/><path d="M-20 -22l-3 -5" stroke="#8a6a1f" stroke-width="3" stroke-linecap="round"/></g>`) +
+        A(3, 'tombe', .75, `<g transform="translate(282 ${y - 6})"><path d="M-20 0c-8 -4 -8 -20 0 -24c10 -6 30 -6 40 0c8 4 8 20 0 24z" fill="#c98b4a"/><path d="M-10 -21l5 8M0 -23l5 8M10 -22l5 8" stroke="#f0d3a4" stroke-width="2.6" stroke-linecap="round"/></g>`) +
+        A(3, 'tombe', 1, `<g transform="translate(328 ${y - 6})"><rect x="-8" y="-36" width="16" height="36" rx="5" fill="var(--border)"/><rect x="-8" y="-22" width="16" height="22" rx="5" fill="var(--muted)"/><rect x="-5" y="-43" width="10" height="8" rx="2" fill="var(--text)"/></g>`);
+    },
+    // 8 · Arrivée : l'arche et les confettis
+    s => { const h = hasard(77), coul = ['--accent', '--text', '--muted', '--red'];
+      return `<g><path d="M176 ${s(176) + 4}V196M304 ${s(304) + 4}V196" stroke="var(--text)" stroke-width="6" stroke-linecap="round"/><rect x="164" y="180" width="152" height="36" rx="5" fill="var(--accent)"/>${T(240, 204, 'Arrivée', 'c g nuit', ' style="font-size:18px"')}</g>` +
+        `<g class="confetti">${Array.from({ length: 34 }, (_, i) => `<rect x="${r1(70 + h() * 310)}" y="${r1(70 + h() * 40)}" width="7" height="${r1(4 + h() * 7)}" rx="1" fill="var(${coul[i % 4]})" style="--d:${r1(h() * 3)}s;--v:${Math.round(h() * 60 - 30)}px"/>`).join('')}</g>`; }
+  ];
+
+  const svg = $('#decor'), scene = $('#scene'), long = N * W + 60;
+  (function dessiner() {
+    const h = hasard(4242);
+    let bord = `M-60 ${r1(sol(-60))}`; for (let x = -54; x <= long; x += 6) bord += `L${x} ${r1(sol(x))}`;
+    let bois = '', foret = ''; // sapins : sur les collines, et au bord du chemin entre deux scènes
+    const colline = x => 300 + 16 * Math.sin(x / 90) + 9 * Math.sin(x / 37 + 2);
+    let col = 'M-60 420'; for (let x = -60; x <= long; x += 8) col += `L${x} ${r1(colline(x))}`;
+    for (let x = -40; x < long * .75; x += 12 + h() * 34) foret += sapin(x, colline(x) + 5, 16 + h() * 18);
+    for (let i = 0; i < N; i++) [[-14, 44], [2, 30], [386, 52]].forEach(([dx, t]) => { const x = i * W + dx + h() * 6; bois += sapin(x, sol(x) + 4, t + h() * 12); });
+    svg.innerHTML = `<defs><radialGradient id="halo"><stop offset="0" stop-color="var(--accent)" stop-opacity=".75"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient></defs>` +
+      `<g id="etoiles" fill="var(--text)">${Array.from({ length: 46 }, () => `<circle cx="${r1(h() * W)}" cy="${r1(-160 + h() * 380)}" r="${r1(.5 + h() * 1.1)}"/>`).join('')}</g>` +
+      `<g id="soleil"><circle r="86" fill="url(#halo)"/><circle r="26" fill="var(--accent)"/></g>` +
+      `<g class="nuage"><path d="M20 60c4-14 22-14 26-4c8-8 24-4 24 6c10 0 12 12 2 12H18c-12 0-10-14 2-14z"/><path d="M230 20c4-14 22-14 26-4c8-8 24-4 24 6c10 0 12 12 2 12h-54c-12 0-10-14 2-14z"/></g>` +
+      `<g id="loin" fill="var(--m1)">${chaine(913, W + 7 * W * .12, 46, 286, 168, true)}</g><g id="milieu" fill="var(--m2)">${chaine(5021, W + 7 * W * .3, 38, 304, 222, false)}</g>` +
+      `<g id="collines"><g fill="var(--m3)">${foret}<path d="${col}V420Z"/></g></g>` +
+      `<g id="monde"><g fill="var(--sapin)">${bois}</g>${SCENES.map((f, i) => `<g class="scene" transform="translate(${i * W} 0)">${f(x => sol(i * W + x))}</g>`).join('')}` +
+      `<path d="${bord}V420H-60Z" fill="var(--bg)"/><path d="${bord}" fill="none" stroke="var(--border)" stroke-width="2.5"/>` +
+      `<clipPath id="fait"><rect id="fait-r" x="-60" y="0" height="420" width="100"/></clipPath><path d="${bord}" clip-path="url(#fait)" fill="none" stroke="var(--accent)" stroke-width="3"/>` +
+      ECRANS.map((e, i) => e.cle ? `<g transform="translate(${i * W + 380} ${r1(sol(i * W + 380))})"><g class="fanion" data-fanion="${e.cle}"><path d="M0 2V-40" stroke="var(--text)" stroke-width="2.6" stroke-linecap="round"/><path d="M1 -40l22 7l-22 8z" fill="var(--accent)"/></g></g>` : '').join('') +
+      `<g id="coureur"><g class="poussiere"><circle cx="-20" cy="-3" r="3.4"/><circle cx="-24" cy="-6" r="2.6"/><circle cx="-16" cy="-2" r="3"/></g><g class="cr"><path class="coureur" transform="translate(-26 -52) scale(.53)" d="${COUREUR}"/></g></g>` +
+      `</g>`;
+    // Le sol passe devant les scènes ; les textes posés dessous (phases du plan) repassent au-dessus.
+    const monde = svg.querySelector('#monde'), devant = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    devant.id = 'devant'; devant.setAttribute('class', 'scene'); devant.dataset.double = 5; devant.setAttribute('transform', `translate(${5 * W} 0)`);
+    monde.querySelectorAll('.scene')[5].querySelectorAll('.t1 > text[y="354"]').forEach(t => devant.appendChild(t.parentNode));
+    monde.insertBefore(devant, monde.querySelector('.fanion').parentNode);
+  })();
+  const scenes = [...svg.querySelectorAll('.scene:not(#devant)')], devant = svg.querySelector('#devant');
+
+  // ===== Caméra : le décor défile, la lumière tourne, le coureur suit le relief =====
+  // Un écran : soleil (x, y), nuit (étoiles), jour (haut, bas du ciel), lueur (bas, milieu).
+  const LUMIERE = [[128, 214, .75, 6, 26, 62, 26], [240, 104, .25, 34, 50, 40, 14], [196, 60, 0, 62, 74, 14, 4], [226, 40, 0, 84, 90, 6, 0], [262, 46, 0, 90, 94, 6, 0], [300, 62, 0, 70, 80, 18, 5], [352, 250, .1, 40, 52, 44, 18], [240, 250, .6, 8, 26, 82, 40]];
+  let cam = 0, etape = 0, minuteurs = [], boucle = 0;
+  const entre = (a, b, k) => a + (b - a) * k;
+  function placer() {
+    const s = cam / W, i = Math.min(N - 2, Math.floor(s)), k = s - i, L = LUMIERE[i].map((v, j) => entre(v, LUMIERE[i + 1][j], k));
+    const bouge = (id, f) => svg.querySelector(id).setAttribute('transform', `translate(${r1(-cam * f)} 0)`);
+    bouge('#loin', .12); bouge('#milieu', .3); bouge('#collines', .6); bouge('#monde', 1);
+    svg.querySelector('#soleil').setAttribute('transform', `translate(${r1(L[0])} ${r1(L[1])}) scale(${r1(1 + Math.max(0, s - 6) * .5)})`);
+    svg.querySelector('#etoiles').style.opacity = L[2];
+    [['--jour', L[3]], ['--jour2', L[4]], ['--lueur', L[5]], ['--lueur2', L[6]]].forEach(([n, v]) => scene.style.setProperty(n, r1(v) + '%'));
+    const x = cam + entre(58, 240, Math.max(0, s - 6)), y = sol(x), pente = Math.atan2(sol(x + 8) - sol(x - 8), 16) * 57.3;
+    svg.querySelector('#coureur').setAttribute('transform', `translate(${r1(x)} ${r1(y)}) rotate(${r1(pente * .7)})${sens < 0 ? ' scale(-1 1)' : ''}`);
+    svg.querySelector('#fait-r').setAttribute('width', r1(x + 60));
+  }
+  let sens = 1;
+  function rouler(vers, fini) {
+    cancelAnimationFrame(boucle);
+    const de = cam, a = vers * W, t0 = performance.now(), duree = calme ? 0 : Math.min(2600, 700 + Math.abs(a - de) * 1.7);
+    sens = a < de ? -1 : 1;
+    if (!duree) { cam = a; sens = 1; placer(); fini(); return; }
+    svg.classList.add('is-route');
+    const pas = t => { const p = Math.min(1, Math.max(0, (t - t0) / duree)), k = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      cam = de + (a - de) * k; placer();
+      if (p < 1) { boucle = requestAnimationFrame(pas); return; }
+      svg.classList.remove('is-route'); sens = 1; placer(); fini(); };
+    boucle = requestAnimationFrame(pas);
+  }
+  // Le point qui parcourt le tracé (écran 3)
+  const trace = svg.querySelector('#trace'), point = svg.querySelector('#point');
+  let tour = 0;
+  const parcourir = t => { if (etape !== 2) { tour = 0; return; } const l = trace.getTotalLength(), p = trace.getPointAtLength(l * ((t / 9000) % 1)); point.setAttribute('cx', p.x); point.setAttribute('cy', p.y); tour = requestAnimationFrame(parcourir); };
+
+  // ===== Les trois temps d'une scène, chacun avec son explication =====
+  const groupes = i => (i === 5 ? [scenes[5], devant] : [scenes[i]]);
+  const raz = i => groupes(i).forEach(g => { g.classList.add('is-net'); g.classList.remove('on1', 'on2', 'on3'); void g.getBoundingClientRect(); g.classList.remove('is-net'); });
+  function temps(i, n, rejoue) {
+    groupes(i).forEach(g => { if (rejoue) { g.classList.add('is-net'); g.classList.remove('on' + n); void g.getBoundingClientRect(); g.classList.remove('is-net'); } g.classList.add('on' + n); });
+    document.querySelectorAll('.pp-points li').forEach((li, j) => { if (j < n) li.classList.add('is-vu'); li.classList.toggle('is-la', j === n - 1); });
+  }
+  function jouer(i) { arreter(); if (calme) { [1, 2, 3].forEach(n => temps(i, n)); return; } [[1, 100], [2, 2700], [3, 5200]].forEach(([n, d]) => minuteurs.push(setTimeout(() => temps(i, n), d))); }
+  const arreter = () => { minuteurs.forEach(clearTimeout); minuteurs = []; };
+
+  // ===== Écrans =====
+  const bouton = (cle, texte, principal) => `<button type="button" class="mrt-btn${principal ? ' is-principal' : ''}" data-va="${cle}">${texte}</button>`;
+  function corps(i) {
+    const e = ECRANS[i];
+    return `<h2>${e.titre}</h2><p>${e.texte}</p>` + (i === N - 1
+      ? `<div class="pp-menu">${ECRANS.filter(x => x.cle).map(x => `<button type="button" class="mrt-pastille" data-choix="${x.cle}" aria-pressed="${choix.has(x.cle)}">${x.menu}</button>`).join('')}</div><p class="pp-toujours">Toujours là : En un coup d'œil, Ma saison, Mon calendrier.<br>Mon palmarès arrive avec ta première course courue.</p>`
+      : `<ul class="pp-points">${e.points.map(([t, d], j) => `<li><button type="button" data-temps="${j + 1}"><b>${t}</b><span>${d}</span></button></li>`).join('')}</ul>`);
+  }
+  function ecrire(i) {
+    const e = ECRANS[i], fin = i === N - 1;
+    $('#texte').innerHTML = corps(i);
+    $('#bas').innerHTML = e.cle ? bouton('non', 'Pas pour l\'instant') + bouton('oui', choix.has(e.cle) ? 'Je la garde' : 'Je l\'active', true) : bouton('suite', e.suite || 'Continuer', true);
+    $('#retour').disabled = i === 0;
+    $('#passer').style.visibility = fin ? 'hidden' : '';
+    $('#piste').innerHTML = $('#piste').innerHTML || ECRANS.map(() => '<i></i>').join('');
+    $('#piste').setAttribute('aria-label', `Écran ${i + 1} sur ${N}`);
+    [...$('#piste').children].forEach((x, j) => x.classList.toggle('is-fait', j <= i));
+    document.querySelectorAll('#sommaire button').forEach((b, j) => b.toggleAttribute('aria-current', j === i));
+  }
+  function aller(i) {
+    $('#visite').hidden = false; $('#apres').hidden = true;
+    const avant = etape; etape = i; arreter(); raz(i);
+    $('#texte').classList.add('is-sorti');
+    setTimeout(() => { ecrire(i); $('#texte').classList.remove('is-sorti'); }, calme ? 0 : 240);
+    rouler(i, () => { if (avant !== i) raz(avant); jouer(i); if (i === 2 && !tour && !calme) tour = requestAnimationFrame(parcourir); });
+  }
+  const fanions = () => svg.querySelectorAll('.fanion').forEach(f => f.classList.toggle('is-la', choix.has(f.dataset.fanion)));
+
+  // ===== Après la visite : En un coup d'œil, un sommet par fonction choisie =====
+  const GESTES = {
+    course: ['Course', 'Ajoute ta première course', 'Une course à venir, ou déjà courue.', '+ Course'],
+    logistique: ['Logistique', 'Prépare ton départ', 'Note un logement, un transport ou ton matériel.', 'Ouvrir la logistique'],
+    stats: ['Strava', 'Connecte Strava', 'Tes 12 derniers mois de séances arrivent, puis les suivantes.', 'Connecter Strava'],
+    plan: ['Plan', 'Construis ton plan', 'Quelques questions sur toi, puis tes semaines, séance par séance.', 'Construire mon plan'],
+    nutrition: ['Repas', 'Note ton premier repas', 'Quatre questions d\'abord, pour calculer ton besoin du jour.', '+ Repas']
+  };
+  let fait = 0;
+  function apres(depuis) {
+    arreter(); $('#visite').hidden = true; const z = $('#apres'); z.hidden = false;
+    const liste = ['course', ...ECRANS.filter(e => e.cle && choix.has(e.cle)).map(e => e.cle)], n = liste.length, fini = fait >= n, g = GESTES[liste[fait]];
+    const pas = 330 / (n + .35), X = i => 26 + pas * (i + .5), H = i => 70 - (i % 2) * 12 - (i === n - 1 ? 14 : 0);
+    let d = 'M0 104'; const pts = [[4, 104]];
+    for (let i = 0; i < n; i++) { const x = X(i), y = 104 - 0.6 * (104 - H(i)) * 1.5; d += `C${r1(x - pas * .3)} 104 ${r1(x - pas * .18)} ${r1(y)} ${r1(x)} ${r1(y)}S${r1(x + pas * .3)} 104 ${r1(x + pas * .5)} 104`; pts.push([x, y]); }
+    d += 'L360 104';
+    z.innerHTML = `<h2>Bienvenue, <b>Essai</b></h2><p class="ap-menu">Ton menu : ${['En un coup d\'œil', 'Ma saison', 'Mon calendrier', ...ECRANS.filter(e => choix.has(e.cle) && e.cle !== 'logistique').map(e => e.menu)].join(' · ')}</p>` +
+      `<div class="ap-cadre"><div class="ap-titre">Premiers pas<span>${Math.min(fait, n)} sur ${n}</span></div>` +
+      `<svg viewBox="0 0 360 138" aria-hidden="true"><path d="${d}V138H0Z" fill="var(--surface2)"/><path d="${d}" fill="none" stroke="var(--border)" stroke-width="2"/><path id="ap-fait" d="${d}" fill="none" stroke="var(--accent)" stroke-width="3"/>` +
+      liste.map((c, i) => `<circle cx="${r1(pts[i + 1][0])}" cy="${r1(pts[i + 1][1])}" r="5" fill="var(${i < fait ? '--accent' : '--surface'})" stroke="var(--accent)" stroke-width="2"/><text x="${r1(pts[i + 1][0])}" y="126" class="${i === fait ? 'is-la' : ''}">${GESTES[c][0]}</text>`).join('') +
+      `<path d="M350 104V76" stroke="var(--text)" stroke-width="2.4" stroke-linecap="round"/><path d="M350 76l-17 5.5l17 6z" fill="var(--accent)"/><g id="ap-coureur"><path fill="var(--text)" transform="translate(-15 -31) scale(.31)" d="${COUREUR}"/></g></svg>` +
+      `<div class="ap-etape">${fini ? '<h3>Te voilà lancé dans ta saison</h3><p>Ce parcours laisse la place à celui de tes courses.</p>' : `<h3>${g[1]}</h3><p>${g[2]}</p><div class="ap-boutons"><button type="button" class="mrt-lien" data-geste>Passer</button><button type="button" class="mrt-btn is-principal" data-geste>${g[3]}</button></div>`}</div></div>` +
+      `<div class="ap-maq"><p>Maquette : ici, toucher le bouton coche l'étape ; sur le site, seul le vrai geste la cochera.</p><p><button type="button" class="mrt-btn" data-refaire>Revoir la visite</button></p><div class="mq-themes" data-themes></div></div>`;
+    themes(); z.scrollTop = 0;
+    // Le coureur monte du dernier sommet franchi au suivant.
+    const chemin = z.querySelector('#ap-fait'), L = chemin.getTotalLength(), cr = z.querySelector('#ap-coureur');
+    const long = x => { let a = 0, b = L; for (let k = 0; k < 24; k++) { const m = (a + b) / 2; if (chemin.getPointAtLength(m).x < x) a = m; else b = m; } return a; };
+    const cible = i => long(i >= n ? 334 : i ? pts[i][0] : 14);
+    const poser = l => { const p = chemin.getPointAtLength(l); cr.setAttribute('transform', `translate(${r1(p.x)} ${r1(p.y - 1)})`); chemin.setAttribute('stroke-dasharray', `${l} ${L}`); };
+    const de = cible(depuis === undefined ? fait : depuis), a = cible(fait), t0 = performance.now();
+    if (calme || de === a) { poser(a); return; }
+    const pasA = t => { const p = Math.min(1, Math.max(0, (t - t0) / 1100)); poser(entre(de, a, 1 - Math.pow(1 - p, 3))); if (p < 1 && chemin.isConnected) requestAnimationFrame(pasA); };
+    poser(de); requestAnimationFrame(pasA);
+  }
+
+  // ===== Commandes =====
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.va) {
+      const e = ECRANS[etape];
+      if (b.dataset.va === 'oui') choix.add(e.cle); if (b.dataset.va === 'non') choix.delete(e.cle);
+      fanions();
+      if (etape === N - 1) { fait = 0; apres(); } else aller(etape + 1);
+    } else if (b.dataset.temps) { arreter(); temps(etape, +b.dataset.temps, true); }
+    else if (b.dataset.choix) { const c = b.dataset.choix; if (!choix.delete(c)) choix.add(c); b.setAttribute('aria-pressed', choix.has(c)); fanions(); }
+    else if (b.id === 'retour') aller(etape - 1);
+    else if (b.id === 'passer') aller(N - 1);
+    else if (b.dataset.ecran) aller(+b.dataset.ecran);
+    else if ('geste' in b.dataset) { fait++; apres(fait - 1); }
+    else if ('refaire' in b.dataset) { choix.clear(); fanions(); cam = 0; aller(0); }
+    else if (b.dataset.theme) { poserTheme(b.dataset.theme); }
+  });
+  document.addEventListener('keydown', ev => { if ($('#visite').hidden) return; if (ev.key === 'ArrowRight' && etape < N - 1) aller(etape + 1); if (ev.key === 'ArrowLeft' && etape) aller(etape - 1); });
+
+  const THEMES = [['bleu-orange', 'Bleu et orange'], ['vert-rose', 'Vert et rose'], ['violet-turquoise', 'Violet et turquoise'], ['blanc-orange', 'Blanc'], ['noir-orange', 'Noir']];
+  const themes = () => document.querySelectorAll('[data-themes]').forEach(z => { z.innerHTML = THEMES.map(([c, n]) => `<button type="button" class="mrt-pastille" data-theme="${c}" aria-pressed="${document.documentElement.classList.contains('t-' + c)}">${n}</button>`).join(''); });
+  function poserTheme(t) { if (!THEMES.some(x => x[0] === t)) t = 'bleu-orange'; document.documentElement.className = 't-' + t; themes(); }
+  $('#sommaire').innerHTML = ECRANS.map((e, i) => `<li><button type="button" data-ecran="${i}">${i + 1}. ${e.nom}</button></li>`).join('');
+
+  // Le texte garde la hauteur du plus long écran : le paysage ne change pas de taille d'un écran à l'autre.
+  let largeur = 0;
+  function cadrer() {
+    const l = scene.clientWidth; if (!l) return;
+    if (l !== largeur) { largeur = l; const z = $('#texte'), ici = z.innerHTML; z.style.minHeight = '';
+      const m = Math.max(...ECRANS.map((e, i) => { z.innerHTML = corps(i); return z.offsetHeight; })); z.innerHTML = ici; z.style.minHeight = m + 'px'; }
+    const v = Math.max(328, W * scene.clientHeight / l), large = v * l / scene.clientHeight; // petit écran : on recule un peu plutôt que de couper
+    svg.setAttribute('viewBox', `${r1((W - large) / 2)} ${r1(SOL_BAS - v)} ${r1(large)} ${r1(v)}`);
+    scene.style.setProperty('--leve', -Math.round(Math.min(48, Math.max(0, (v - 340) * .45))) + 'px');
+  }
+  new ResizeObserver(cadrer).observe(scene);
+  document.fonts.ready.then(() => { largeur = 0; cadrer(); });
+  poserTheme(new URLSearchParams(location.search).get('t') || 'bleu-orange');
+  cadrer(); ecrire(0); placer(); jouer(0);
+})();
+</script>
+</body>
+</html>
