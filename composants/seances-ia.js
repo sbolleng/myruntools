@@ -642,14 +642,13 @@
     if (c.profil === undefined) { const { data } = await sb().from('profil_entrainement').select('*'); c.profil = (data && data[0]) || null; }
     return c;
   }
-  // Rend { analyse, adapter, questions } (le texte et les questions suggérées sont rangés sur la séance), { reserve } (compte non pilote : rien à dire) ou { message }.
+  // Rend { analyse, adapter, questions } (le texte et les questions suggérées sont rangés sur la séance), { reserve } (sport qui ne part pas à l'IA : rien à dire) ou { message }.
   async function analyser(ctx, s) {
-    // Autre sport reçu de Strava (vélo, renforcement…) : il ne part pas à l'IA (Connexion Strava, § 7) ; rien à dire, comme un compte non pilote.
+    // Autre sport reçu de Strava (vélo, renforcement…) : il ne part pas à l'IA (Connexion Strava, § 7) ; l'analyse n'est pas proposée non plus.
     if (window.mrtPourIA && window.mrtPourIA.horsIA && window.mrtPourIA.horsIA(s)) return { reserve: true };
     const c = await complet(ctx);
     const r = await appel({ mode: 'analyse', contexte: contexteAnalyse(c, s, c.profil) });
-    if (r.erreur === 'Réservé aux comptes pilotes pour l\'instant.') return { reserve: true };
-    if (r.epuise) return { message: r.erreur };
+    if (r.epuise || /^Réservé/.test(r.erreur || '')) return { message: r.erreur }; // demandée par le coureur : la raison est dite
     if (r.erreur) { console.warn('analyse : ' + r.erreur); return { message: 'Analyse impossible pour l\'instant, réessaie plus tard.' }; }
     const texte = String((r.data && r.data.analyse) || '').trim();
     if (!texte) { console.warn('analyse : réponse sans texte', r.data); return { message: 'Analyse impossible pour l\'instant, réessaie plus tard.' }; }

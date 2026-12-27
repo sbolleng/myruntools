@@ -165,6 +165,7 @@ module.exports = {
       await o.p.inputValue('.cal-feuille-retour [name="distance_reelle"]'), await o.p.evaluate(() => document.querySelector('.cal-feuille-retour [name="distance_reelle"]').readOnly)], 'cocher : séance Strava proposée, réalisé en lecture'));
     await o.p.fill('.cal-feuille-retour .cal-curseur', '4');
     await o.p.click('.cal-feuille-retour .mc-pied .is-principal');
+    await o.p.click('.cal-analyse [data-fermer]'); // l'analyse, proposée, est laissée
     await o.p.waitForFunction(() => !document.querySelector('.cal-feuille-retour'));
     let pl = db.seances.find(x => x.id === 's-plan');
     pb.push(egal([true, 12, 3600, 60, 152, 'Bonnes jambes', false, 's-plan'], [pl.faite, pl.distance_reelle_km, pl.duree_reelle_s, pl.denivele_reel_m, pl.fc_moyenne, pl.commentaire,
@@ -208,6 +209,12 @@ module.exports = {
     await o.p.waitForFunction(() => !document.querySelector('.as-feuille'));
     pl = db.seances.find(x => x.id === 's-loin');
     pb.push(egal([true, 11, 170], [pl.faite, pl.distance_reelle_km, (db.activites.find(a => a.seance === 's-loin') || {}).cadence], 'association sans écraser : le réalisé saisi est gardé, la cadence rattachée'));
+    // L'effort se note aussitôt : la feuille s'ouvre, dit la séance associée, sans autre choix ; le réalisé saisi reste modifiable. Fermée sans noter : la séance reste faite.
+    await o.p.waitForSelector('.cal-strava.is-associee');
+    pb.push(egal(['Associée à ta séance Strava', 'mer. 14 oct. · Endurance du soir', '12 km · 01:00:00 · 60 m D+', 0, '11', false], await o.p.evaluate(() => { const z = document.querySelector('.cal-strava'), t = s => z.querySelector(s).textContent.replace(/[\u00a0\u202f]/g, ' '), d = document.querySelector('.cal-feuille-retour [name="distance_reelle"]');
+      return [t('.fc-libelle'), t('.as-encart-l1'), t('.as-encart-l2'), z.querySelectorAll('.ps-choix').length, d.value, d.readOnly]; }), 'après « Associer » : la feuille de l\'effort, avec la séance Strava associée'));
+    await o.p.click('.cal-feuille-retour [data-fermer]'); await o.p.waitForSelector('.cal-feuille-retour', { state: 'detached' }); await o.p.waitForTimeout(200);
+    pb.push(egal(true, db.seances.find(x => x.id === 's-loin').faite, 'fermée sans noter l\'effort : la séance associée reste faite'));
     pb.push(egal([], o.erreurs, 'feuille d\'association : erreurs JavaScript'));
     await o.ctx.close();
 

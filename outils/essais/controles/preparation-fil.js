@@ -206,6 +206,8 @@ module.exports = {
     let x = d.seances.find(s => s.id === (prevue || {}).id) || {};
     pb.push(egal([true, true, 8, false, x.id], [!!prevue, !!x.faite, Number(x.distance_reelle_km), d.seances.some(s => s.id === 'imp0'), d.activites[0].seance],
       'Mon plan : l\'activité Strava du 20 octobre rattachée d\'office à la séance prévue ce jour-là (faite, 8 km), la séance hors plan retirée, l\'activité suivie'));
+    await o.p.waitForSelector('.cal-strava.is-associee').catch(() => {});
+    pb.push(egal(1, await o.p.locator('.cal-strava.is-associee').count(), 'Mon plan : l\'effort de la séance rattachée se note aussitôt'));
     pb.push(egal([], o.erreurs, 'rattachement d\'office : erreurs JavaScript'));
     // « Dissocier » : la séance hors plan revient, gardée hors plan ; à la visite suivante, plus de rattachement.
     await o.p.evaluate(id => window.mrtAssociation.dissocier(document.getElementById('saison').__ctx.seances.find(s => s.id === id)), x.id);

@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.70 · 24 décembre 2026 · [Retour au sommaire](README.md) · Garde-fous du jour allégé, d'une séance de course par jour et du jour de la sortie longue ; activité Strava rattachée d'office à la seule séance prévue du jour (§ 6 ; Mes stats, § 6.1).
+Version 3.71 · 27 décembre 2026 · [Retour au sommaire](README.md) · L'analyse d'une séance se propose une fois l'effort noté, elle ne part plus d'office (§ 5.5, n° 70 et E16 à E19 ; § 6).
 
 ## 1. Rôle
 
@@ -735,7 +735,7 @@ EFFORT PERÇU   ━━━━━━━━━━━━━──  9/10 · Très dif
 SENSATIONS     😐 Moyennes
 DOULEUR        Aucune
 ─────────────────────────────────────────────────────────────
-Commentaire · (31) Analyse de MyRunTools
+Commentaire · (31) Analyse de MyRunTools · pas encore d'analyse : (70) [Analyser avec l'IA]
 ─────────────────────────────────────────────────────────────
 (63) Tes questions                                 (64) Encore 1
 (65) Ai-je couru trop vite ?                                    ⌄
@@ -783,7 +783,8 @@ Chaque bloc n'apparaît que s'il a un contenu ; un filet au-dessus de chacun, le
 | 28 | Ressenti | L'effort perçu en mots (8, 14, 15), avec son repère (61), sensations (16, 17), douleur et où (11, 12) |
 | 62 | Noter l'effort | Lien, à la place de l'effort, d'une séance faite dont l'effort n'est pas noté : passe à la saisie, la zone Ressenti en vue |
 | 56, 30 | Réalisé, allure moyenne | Durée, distance, D+ (le prévu en repère), FC moyenne et max ; l'allure est calculée du réalisé |
-| 31 | Analyse de MyRunTools | En lecture, seulement quand l'IA l'a écrite |
+| 31 | Analyse de MyRunTools | En lecture, quand l'IA l'a écrite ; sinon le bouton 70 à sa place |
+| 70 | Analyser | Bouton IA, secondaire, sous le titre « Analyse de MyRunTools » : séance faite, effort noté, pas encore d'analyse. Touché, la fenêtre se ferme et l'analyse s'écrit aussitôt, dans sa feuille (E17). Jamais pour un sport reçu de Strava autre que la course, la marche et la randonnée |
 | 63 | Tes questions | Sous l'analyse (31) d'une séance faite, après un filet : en lecture dans cette fenêtre, et dans la feuille où l'analyse vient de s'écrire (au-dessus d'« Adapter mon plan avec l'IA », collé en bas) ; jamais en saisie. Titre de bloc, corps du texte, 600 |
 | 64 | Questions restantes | À droite du titre, Petit, Texte discret : « 3 questions possibles », « Encore 2 », « Encore 1 », puis plus rien |
 | 65 | Question posée | Dans l'ordre, corps du texte, 600, chevron à droite ; la toucher déplie ou replie sa réponse ; seule la dernière est ouverte |
@@ -822,6 +823,14 @@ La saisie d'une séance saisie à la main ou importée garde son formulaire : ba
 ──────────────────────────────────────
 (E14) COMMENTAIRE [            ] 0/300
 (E15) [ Enregistrer ]
+
+UNE FOIS ENREGISTRÉE, DANS LA MÊME FEUILLE       (E1) ✕
+(E2) (E3)
+(E16) Séance enregistrée.
+      Veux-tu l'analyse de ta séance ? Tu peux aussi la demander
+      plus tard, en rouvrant la séance.
+(E17) [ Analyser avec l'IA ]
+(E18) [ Fermer ]
 ```
 
 | N° | Élément | Règle |
@@ -832,6 +841,10 @@ La saisie d'une séance saisie à la main ou importée garde son formulaire : ba
 | E10 à E12 | Réalisé | deux champs par ligne ; l'allure calculée |
 | E13 | Fréquence cardiaque | lien d'action, « + » dessiné, qui déplie FC moyenne et FC max |
 | E14, E15 | Commentaire, Enregistrer | inchangés |
+| E16 | Proposition | à la place du formulaire, une fois la séance enregistrée ; retour changé sur une séance déjà analysée : « Ton retour a changé : veux-tu refaire l'analyse ? » |
+| E17 | Analyser | bouton IA, principal (« Refaire avec l'IA » pour une séance déjà analysée) : l'attente, puis l'analyse dans la feuille ; avec le bouton 70, le seul geste qui la lance |
+| E18 | Fermer | bouton secondaire ; comme la croix, Échap ou un toucher à côté : la séance reste enregistrée, l'IA n'est pas appelée, l'analyse d'avant reste |
+| E19 | Associée à ta séance Strava | entre E4 et E6, l'encart de « Ta séance sur Strava » sans choix, quand la séance vient d'être associée (d'office, ou par « Associer une séance ») : le réalisé reçu, en lecture ; fermer sans noter l'effort laisse la séance faite ([Mes stats](module-stats-specification.md), § 6.1) |
 
 Trois zones titrées (Ressenti, Réalisé, Commentaire), en cartes, comme la fenêtre d'une séance (13 déc. 2026) ; au-dessus, « Ta séance sur Strava » à contour Accent ([Mes stats](module-stats-specification.md), § 6.1).
 - **Ressenti** : effort perçu, échelle de Borg modifiée de 1 à 10 ([Runmotion](https://run-motion.com/rpe-mesure-perception-effort-ressenti-running/)) ; sous les pastilles, le libellé du niveau choisi, et avant tout choix « À noter 15 à 30 minutes après la séance. » :
@@ -896,7 +909,7 @@ Trois zones titrées (Ressenti, Réalisé, Commentaire), en cartes, comme la fen
   Une proposition qui ne passe pas est refaite une fois automatiquement ; si elle échoue encore, le message « Proposition impossible à vérifier, réessaie plus tard. » s'affiche, sans rien décompter.
 - **Écrites d'office** (19 novembre 2026) : une proposition qui passe les garde-fous s'écrit aussitôt (origine IA), sans rien à accepter ; elle remplace les séances de l'IA non faites du bloc (celles des jours passés de la semaine en cours comprises : la semaine reprise les oublie), jamais celles saisies ni les faites ; les séances pas faites des semaines d'avant restent, en historique. L'IA propose : à « Construire mon plan » (tout le plan), à l'arrivée sur Mon plan pour les blocs qu'aucune proposition ne couvre encore (une fois par état de saison et de profil, s'il en reste ce mois-ci et que le profil est complet), et à chaque mise à jour (ci-dessous). Une proposition restée en attente d'avant s'écrit à l'arrivée.
 - **Réajustement** : quand des séances passées n'ont pas été faites, la revue (ci-dessus) refait les 4 prochaines semaines en en tenant compte.
-- **Analyse d'une séance faite** (20 novembre 2026) : l'IA n'intervient que sur une séance faite. Quand l'effort perçu est noté (feuille « Effort et sensations », ou fenêtre de la séance), la feuille reste ouverte : l'attente commune, trois traits qui s'allument l'un après l'autre (« Analyse de ta séance avec l'IA… »), puis un texte de 1 000 caractères au plus, factuel, tiré de la fiche complète (nom, durée, distance, D+, intensité prévue, effort, sensations, douleur et où, commentaire), de la phase du plan, de la prochaine course (sans son nom), du profil utile et des 4 semaines d'avant. Le texte se range sur la séance (colonne `analyse_ia`, évolution 041) et se relit à l'ouverture de la séance. Il se relance seulement si l'effort, les sensations, la douleur ou le commentaire ont changé. Le texte finit, quand le retour le justifie, par la proposition d'adapter le plan : le bouton « Adapter mon plan avec l'IA » lance alors la réadaptation ; sans clic, rien ne change. Ni cases cochées sans effort noté, ni séance à venir, ni commentaire seul ne déclenchent l'IA. Fonction `proposer-seances`, mode `analyse` (rien dans `propositions`). Réservé aux pilotes : un autre compte ferme la feuille sans message.
+- **Analyse d'une séance faite** (20 novembre 2026) : l'IA n'intervient que sur une séance faite. **Elle se propose, elle ne part jamais d'office** (27 décembre 2026) : quand l'effort perçu est noté (feuille « Effort et sensations », fenêtre de la séance, ou séance faite ajoutée à la main), la feuille dit la séance enregistrée et propose « Analyser avec l'IA » ou « Fermer » (§ 5.5, E16 à E18) ; laissée, l'analyse se demande plus tard en rouvrant la séance (§ 5.5, 70). Demandée : l'attente commune, trois traits qui s'allument l'un après l'autre (« Analyse de ta séance avec l'IA… »), puis un texte de 1 000 caractères au plus, factuel, tiré de la fiche complète (nom, durée, distance, D+, intensité prévue, effort, sensations, douleur et où, commentaire), de la phase du plan, de la prochaine course (sans son nom), du profil utile et des 4 semaines d'avant. Le texte se range sur la séance (colonne `analyse_ia`, évolution 041) et se relit à l'ouverture de la séance. La refaire n'est proposé que si l'effort, les sensations, la douleur ou le commentaire ont changé. Le texte finit, quand le retour le justifie, par la proposition d'adapter le plan : le bouton « Adapter mon plan avec l'IA » lance alors la réadaptation ; sans clic, rien ne change. Ni cases cochées sans effort noté, ni séance à venir, ni commentaire seul ne la font proposer. Fonction `proposer-seances`, mode `analyse` (rien dans `propositions`). Réservé aux pilotes : un autre compte lit « Réservé aux comptes pilotes pour l'instant. ».
 - **Questions sur l'analyse** (24 décembre 2026, § 5.5, 63 à 69) : trois questions au plus par séance, pour de bon, même si l'analyse est refaite. La réponse (600 caractères au plus) s'appuie sur le même contexte que l'analyse, sur l'analyse et sur les questions déjà posées ; une donnée absente (détail au kilomètre, météo) est dite absente, jamais inventée ; pas d'avis médical ; hors de l'entraînement, elle le dit en une phrase. Elle ne change jamais le plan : si la séance le justifie, « Adapter mon plan avec l'IA » s'affiche sous la réponse ; une contrainte donnée dans la question seule (un jour pris) est à noter dans le commentaire. Fonction `proposer-seances`, mode `question` : elle lit l'analyse et les échanges dans la base, compte les trois, et range elle-même la réponse (`questions_ia`, évolution 077), même si la page est fermée entre-temps. Une panne ne prend aucune des trois questions (« Réponse impossible pour l'instant, réessaie plus tard. », la question reste dans le champ). Dans la jauge de l'IA, une question compte avec les analyses de séance ; épuisée, « Demander » est grisé. Autre sport venu de Strava : les réponses se relisent, sans champ. Les questions suggérées arrivent avec l'analyse (`questions_suggerees`).
 - **Séance de l'IA et réalisé** (20 novembre 2026, revu le même jour) : la saisie d'une séance saisie à la main est un formulaire : séance, précisions, **description**, durée, distance, D+, intensité. Le prévu d'une séance de l'IA se lit (nom, précisions, durée, distance, D+, intensité en trois traits, description en étapes numérotées en Accent), jamais en champs, **sans mention « Proposée par MyRunTools »** ; il ne se modifie pas : seule la **date** se change (§ 5.5, 22 et 59) ; l'écart avec le prévu se dit dans le réalisé et le commentaire, analysés par l'IA. La **description** (800 caractères au plus, une étape par ligne, évolution 043) donne le déroulé ; l'IA l'écrit **toujours** pour ses séances (au moins trois lignes pour une endurance simple), avec une allure ou une FC seulement si le profil fournit un repère. Le commentaire se saisit une fois la séance faite. Une séance faite montre la zone « Réalisé » : durée, distance, D+ (le prévu en repère), FC moyenne et FC max (30 à 250, moyenne au plus égale au max) ; l'allure moyenne se calcule. **La feuille « Effort et sensations »** (case « Faite » cochée depuis le Calendrier, Mon plan, En un coup d'œil ou Nutrition) porte la même zone « Réalisé », aux mêmes bornes. Le réalisé, quand il est saisi, remplace le prévu dans la charge (UA), les totaux « fait sur prévu » et Nutrition ; l'analyse de l'IA le compare au prévu (évolution 042). Le prévu n'est jamais écrasé.
 - **Réadaptation** (lot 6b, revue le 20 nov. 2026) : lancée seulement par « Adapter mon plan avec l'IA » après l'analyse d'une séance faite (plus par un commentaire). Elle propose le bloc de la semaine en cours, motif « Réadaptation » ; la proposition en attente de ce bloc est abandonnée et les séances de l'IA non faites sont remplacées. Les commentaires des séances à venir non faites sont envoyés à l'IA comme contraintes.
@@ -1201,6 +1214,15 @@ Résultats attendus, construction des séances et maintien (§ 2.1, § 4.2 ; gro
 - Proposition en attente (groupe `preparationIA`) : une séance le jour du Trail du Lac (Confirmée, 15 novembre) ; à l'arrivée, la proposition passe en « échec » (correction « jour de course »), le bloc est reproposé, aucune séance le 15 novembre.
 - Graphique, semaine en cours : trois briques, sortie longue (contour, bleu) en bas, Endurance (contour, neutre), Côtes (plein, violet) ; détail « Volume : 29 km-effort, dont 6 faits ».
 - Titre « Volume », « max. … km-effort » ; légende : les types présents, les phases, Course, « km-effort : distance + D+ ÷ 100 · max. : la semaine la plus chargée ».
+
+**Analyse proposée** (groupe `propositionAnalyse`) : une Sortie longue de 26,5 km prévue le 20 octobre, Strava connecté, une course de 25,9 km reçue ce jour-là.
+
+- Calendrier ouvert quand la synchronisation finit : la séance est rattachée et cochée, la feuille s'ouvre, « Associée à ta séance Strava », réalisé 02:37:37, 25,9 km, 351 m, 148 bpm en lecture. Fermée sans noter : la séance reste faite ; à la visite suivante, la feuille ne revient pas.
+- Effort 6, Enregistrer : « Séance enregistrée. », « Analyser avec l'IA » et « Fermer », aucun appel à l'IA. « Fermer », puis séance rouverte : « Analyser avec l'IA » sous « Analyse de MyRunTools » ; touché, un seul appel, l'analyse s'écrit et se range ; rouverte, plus de bouton.
+- Séance analysée dont le commentaire change : « Refaire avec l'IA » proposé ; « Fermer » garde l'ancienne analyse, sans appel. Rouverte et enregistrée sans rien changer : rien n'est proposé.
+- Fenêtre d'une séance ouverte pendant la synchronisation : elle reste, la séance reçue s'affiche dessous, hors plan. Séance reçue un autre jour : affichée hors plan, sans question.
+- Séance faite ajoutée à la main : même proposition, l'analyse se range sur elle ; ajoutée « À faire » : rien. Vélo venu de Strava : la feuille se ferme, sans proposition.
+- IA du mois épuisée : « Analyser avec l'IA » grisé, le rappel dessous ; l'effort est enregistré quand même. Compte non pilote : « Réservé aux comptes pilotes pour l'instant. ».
 
 **Questions sur l'analyse** (groupes `questionsSeance` et `questionsFonction`) : une Endurance de 8 km faite le 20 octobre, effort 7/10, analysée, trois questions suggérées.
 

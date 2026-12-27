@@ -928,8 +928,10 @@
   // En un coup d'œil, Nutrition). La petite feuille du site (hauteur du contenu ; feuille du bas sur téléphone) ; en tête, le type
   // et le jour en libellé, puis le nom de la séance (avant « : ») et son détail (après) ; « Enregistrer » en bas, l'effort obligatoire.
   // Pas de séance faite sans effort noté : fermer sans enregistrer décoche la séance (sauf si son effort était déjà noté) ;
-  // annule() redessine la page appelante, ctx.actualiser à défaut.
-  function feuilleRetour(ctx, s, annule) {
+  // annule() redessine la page appelante, ctx.actualiser à défaut. opts.strava : la séance Strava qui vient de lui être associée (d'office ou
+  // par « Associer une séance ») ; son réalisé se lit, rien d'autre n'est proposé, et fermer sans noter laisse la séance faite.
+  function feuilleRetour(ctx, s, annule, opts) {
+    const strava = (opts && opts.strava) || null;
     const lib = String(s.libelle || ''), k = lib.indexOf(' : ') >= 0 ? lib.indexOf(' : ') : lib.indexOf(': ');
     const nom = k > 0 ? lib.slice(0, k).trim() : lib, detail = k > 0 ? lib.slice(k + (lib[k] === ' ' ? 3 : 2)).trim() : '';
     // Séance à venir cochée « faite » (prise d'avance) : « Faite » (Aujourd'hui) (son jour), « Aujourd'hui » d'office ; elle se déplace, son jour prévu gardé.
@@ -941,7 +943,7 @@
       '<p class="fc-libelle">' + esc(TYPES[s.type] || '') + ' · ' + esc(jourPrevu) + '</p>' +
       '<h2 class="cal-retour-nom" id="cal-retour-nom">' + esc(nom.charAt(0).toUpperCase() + nom.slice(1)) + '</h2>' +
       (detail ? '<p class="cal-retour-detail">' + esc(detail.charAt(0).toUpperCase() + detail.slice(1)) + '</p>' : '') +
-      '<form class="cal-ecran" novalidate><div class="cal-strava" hidden></div>' + (aVenir ? '<div class="cal-champ cal-jour-fait"><span>Faite</span>' +
+      '<form class="cal-ecran" novalidate>' + (strava ? '<div class="cal-strava is-associee">' + window.mrtAssociation.lignes('Associée à ta séance Strava', strava) + '</div>' : '<div class="cal-strava" hidden></div>') + (aVenir ? '<div class="cal-champ cal-jour-fait"><span>Faite</span>' +
         pastilles('jour_fait', [[aujourdhui, 'Aujourd\'hui'], [s.date, jourPrevu.charAt(0).toUpperCase() + jourPrevu.slice(1)]], aujourdhui).replace('data-groupe="jour_fait"', 'data-groupe="jour_fait" data-requis') + '</div>' : '') +
         zonesRetour(s, true) +
       '<div class="mc-pied">' + MESSAGE + '<button type="submit" class="mrt-btn is-principal">Enregistrer</button></div></form></div></div>';
@@ -950,7 +952,7 @@
     let range = false;
     const fermer = async () => {
       voile.remove(); document.documentElement.classList.remove('mc-ouvert'); document.removeEventListener('keydown', echap);
-      if (range || s.ressenti) return;
+      if (range || s.ressenti || strava) return;
       const { error } = await window.mrtSupabase.from('seances').update({ faite: false }).eq('id', s.id);
       if (error) console.warn(error);
       if (annule) annule(); else if (ctx.actualiser) await ctx.actualiser();
@@ -985,7 +987,8 @@
       if (choisie && (choisie.fc_moyenne != null || choisie.fc_max != null)) { f.querySelector('[data-fc]').hidden = true; f.querySelector('.cal-fc').hidden = false; }
       majAllure();
     };
-    if (window.mrtAssociation && s.origine !== 'import') window.mrtAssociation.aCocher(ctx, s).then(l => {
+    if (strava) { if (s.realise_provenance && s.realise_provenance !== 'saisie') Object.keys(CHAMPS).forEach(k => { f[k].readOnly = true; }); } // un réalisé saisi avant l'association reste à la main
+    else if (window.mrtAssociation && s.origine !== 'import') window.mrtAssociation.aCocher(ctx, s).then(l => {
       liste = l;
       if (!liste.length || !voile.isConnected) return;
       const A = window.mrtAssociation, z = f.querySelector('.cal-strava');
@@ -1012,13 +1015,14 @@
         valider.disabled = true;
         m.innerHTML = window.mrtPatience('Association en cours…', 'ligne');
         const echec = () => { valider.disabled = false; m.textContent = 'Enregistrement impossible pour l\'instant.'; };
-        if (!await window.mrtAssociation.associer(s, choisie)) return echec();
+        const liee = await window.mrtAssociation.associer(s, choisie);
+        if (!liee) return echec();
         const { error } = await window.mrtSupabase.from('seances').update(champs).eq('id', s.id);
         if (error) { echec(); console.warn(error); return; }
         range = true;
         if (ctx.actualiser) await ctx.actualiser();
-        const avecReel = Object.assign({}, s, Object.fromEntries(window.mrtAssociation.REALISE.map(k => [k, choisie[k] == null ? null : choisie[k]])), champs, { faite: true, realise_provenance: choisie.realise_provenance || 'export' });
-        if (analysable(s, champs)) analyseDans(voile, ctx, avecReel, fermer); else fermer();
+        const notee = Object.assign({}, liee, champs);
+        if (analysable(s, notee)) proposerAnalyse(voile, ctx, notee, fermer); else fermer();
         return;
       }
       // Réalisé : mêmes bornes que dans la fenêtre de la séance ; envoyé s'il y en a un (ou s'il y en avait un).
@@ -1042,20 +1046,36 @@
       range = true;
       if (test.test_m && test.test_m !== s.test_m) await rangerTest(ctx, test.test_m);
       if (ctx.actualiser) await ctx.actualiser();
-      // L'effort est noté : l'IA analyse la séance, dans cette même feuille (animation d'attente, puis le texte).
-      if (analysable(s, champs)) analyseDans(voile, ctx, Object.assign({}, s, champs), fermer); else fermer();
+      // L'effort est noté : l'analyse de l'IA se propose, dans cette même feuille.
+      const notee = Object.assign({}, s, champs);
+      if (analysable(s, notee)) proposerAnalyse(voile, ctx, notee, fermer); else fermer();
     });
   }
 
   // ----- Analyse de la séance faite par l'IA (spécification Préparation, § 6.3) -----
-  // Elle se lance quand l'effort est noté, et seulement si le retour est nouveau ou changé (modifier la date ou la durée ne la relance pas).
-  // Le texte se range sur la séance (colonne « analyse_ia ») ; adapter le plan reste à la demande de l'utilisateur.
-  const analysable = (avant, apres) => !!(window.mrtSeancesIA && apres.ressenti && (['ressenti', 'sensations', 'douleur', 'douleur_ou', 'commentaire'].some(k => (avant[k] == null ? null : avant[k]) !== (apres[k] == null ? null : apres[k]))));
-  async function analyseDans(voile, ctx, s, fermer) {
-    const f = voile.querySelector('form');
-    const zone = document.createElement('div');
+  // Jamais lancée d'office : elle se propose une fois l'effort noté (saisie ou séance Strava associée), et seulement si le retour est nouveau ou
+  // changé (modifier la date ou la durée ne la propose pas) ; sinon elle se demande dans la fenêtre de la séance (70). Le texte se range sur la
+  // séance (colonne « analyse_ia ») ; adapter le plan reste à la demande de l'utilisateur. Un autre sport venu de Strava ne part pas à l'IA.
+  const pourIA = s => !!(window.mrtSeancesIA && !(window.mrtPourIA && window.mrtPourIA.horsIA(s)));
+  const analysable = (avant, apres) => !!(pourIA(apres) && apres.ressenti && (['ressenti', 'sensations', 'douleur', 'douleur_ou', 'commentaire'].some(k => (avant[k] == null ? null : avant[k]) !== (apres[k] == null ? null : apres[k]))));
+  // La zone de l'analyse, à la place du formulaire de la feuille.
+  function zoneAnalyse(voile) {
+    const f = voile.querySelector('form'), zone = document.createElement('div');
     zone.className = 'cal-analyse'; zone.setAttribute('aria-live', 'polite');
     if (f) f.replaceWith(zone); else voile.querySelector('.mc-corps').appendChild(zone);
+    return zone;
+  }
+  // La proposition (E16 à E18) : la séance est déjà enregistrée, « Fermer » n'appelle pas l'IA ; séance déjà analysée dont le retour a changé : la refaire.
+  function proposerAnalyse(voile, ctx, s, fermer) {
+    const zone = zoneAnalyse(voile), refaire = !!s.analyse_ia, options = { principal: true, refaire };
+    zone.innerHTML = '<p class="cal-analyse-ok">Séance enregistrée.</p><p class="cal-analyse-invite">' + (refaire ? 'Ton retour a changé : veux-tu refaire l\'analyse ?'
+      : 'Veux-tu l\'analyse de ta séance ? Tu peux aussi la demander plus tard, en rouvrant la séance.') + '</p>' +
+      '<div class="mc-pied">' + (refaire ? window.mrtBoutonIA('Refaire', 'data-analyser', options) : window.mrtBoutonIA('Analyser', 'data-analyser', options)) +
+      '<button type="button" class="mrt-btn" data-fermer>Fermer</button></div>';
+    zone.querySelector('[data-analyser]').addEventListener('click', () => analyseDans(zone, ctx, s, fermer));
+    voile.querySelector('.mc-panneau').focus({ preventScroll: true }); // « Enregistrer » a disparu : la feuille garde la main
+  }
+  async function analyseDans(zone, ctx, s, fermer) {
     zone.innerHTML = window.mrtPatience('Analyse de ta séance avec l\'IA…', 'bloc');
     const r = await window.mrtSeancesIA.analyser(ctx, s);
     if (r.reserve) return fermer();
@@ -1088,7 +1108,7 @@
   // sa colonne (évolution 077) ; une séance d'un autre sport venue de Strava ne part pas à l'IA : ses réponses se relisent, sans champ.
   const QUESTIONS = 3, MAX_QUESTION = 200;
   const echanges = s => (Array.isArray(s.questions_ia) ? s.questions_ia : []);
-  const peutDemander = s => !!(window.mrtSeancesIA && !(window.mrtPourIA && window.mrtPourIA.horsIA(s))) && echanges(s).length < QUESTIONS;
+  const peutDemander = s => pourIA(s) && echanges(s).length < QUESTIONS;
   const aQuestions = s => !!(s.faite && s.analyse_ia && s.questions_ia !== undefined && (echanges(s).length || peutDemander(s)));
   function questionsDans(zone, ctx, s) {
     zone.className = 'cal-lire-bloc cal-questions';
@@ -1139,8 +1159,9 @@
     });
     dessiner();
   }
-  // La même feuille, ouverte seule (après l'enregistrement d'une séance faite dans sa fenêtre).
-  function feuilleAnalyse(ctx, s) {
+  // La même feuille, ouverte seule : la proposition (séance faite enregistrée dans sa fenêtre, ou associée avec son retour) ;
+  // demandee : l'analyse aussitôt (« Analyser avec l'IA » de la fenêtre, 70).
+  function feuilleAnalyse(ctx, s, demandee) {
     const l = lireLibelle(s.libelle), voile = document.createElement('div');
     voile.className = 'mc-voile';
     voile.innerHTML = '<div class="mc-panneau mc-etroit mc-court cal-feuille-retour" role="dialog" aria-modal="true" aria-labelledby="cal-retour-nom" tabindex="-1"><div class="mc-corps">' +
@@ -1156,7 +1177,7 @@
     voile.addEventListener('mousedown', e => { if (e.target === voile) fermer(); });
     voile.addEventListener('click', e => { if (e.target.closest('[data-fermer]')) fermer(); });
     voile.querySelector('.mc-panneau').focus({ preventScroll: true });
-    analyseDans(voile, ctx, s, fermer);
+    if (demandee) analyseDans(zoneAnalyse(voile), ctx, s, fermer); else proposerAnalyse(voile, ctx, s, fermer);
   }
 
   // ----- Déplacer une séance : libre, avec un conseil quand une règle n'est pas respectée (spécification Préparation, § 5.5) -----
@@ -1270,7 +1291,9 @@
         '<div class="cal-lire-corps">' + (chiffres ? '<dl class="cal-lire-chiffres">' + chiffres + '</dl>' : '') + (prevu ? prevuReplie() : '') +
         (s.description && !prevu ? bloc('Description', /\n/.test(s.description.trim()) ? etapes(s.description) : '<p class="cal-lire-txt">' + esc(s.description.trim()) + '</p>') : '') + (ressenti ? bloc('Ressenti', ressenti) : '') +
         (s.commentaire ? bloc('Commentaire', '<p class="cal-lire-txt">' + esc(s.commentaire) + '</p>') : '') +
-        (s.analyse_ia ? bloc('Analyse de MyRunTools', '<p class="cal-lire-txt">' + esc(s.analyse_ia) + '</p>') : '') + (aQuestions(s) ? '<section class="cal-questions"></section>' : '') + '</div>';
+        // L'analyse (31) ; pas encore demandée, le bouton qui la lance (70).
+        (s.analyse_ia ? bloc('Analyse de MyRunTools', '<p class="cal-lire-txt">' + esc(s.analyse_ia) + '</p>')
+          : s.faite && s.ressenti && pourIA(s) && !ctx.lectureSeule ? bloc('Analyse de MyRunTools', window.mrtBoutonIA('Analyser', 'data-act="analyser"')) : '') + (aQuestions(s) ? '<section class="cal-questions"></section>' : '') + '</div>';
     };
     // Le crayon, juste à gauche de la croix (design, § 1) ; pas pour une séance de l'IA à faire : son prévu ne se modifie pas, sa date se déplace.
     const crayon = !lire || (verrou && aFaire) ? '' : '<button type="button" class="mrt-rond" data-act="modifier" aria-label="Modifier la séance" title="Modifier la séance">' + window.mrtIcone.crayon + '</button>';
@@ -1384,6 +1407,8 @@
     if (lire && boutonModifier) boutonModifier.addEventListener('click', saisir);
     const zoneQ = f.querySelector('.cal-questions');
     if (zoneQ) questionsDans(zoneQ, ctx, s);
+    const demande = f.querySelector('[data-act="analyser"]');
+    if (demande) demande.addEventListener('click', () => { v.fermer(); feuilleAnalyse(ctx, s, true); });
     const noter = f.querySelector('[data-act="noter"]');
     if (noter) noter.addEventListener('click', () => { saisir(); f.querySelector('.cal-si-faite').scrollIntoView({ block: 'start' }); });
     // Associer, Dissocier, Voir sur Strava (Mes stats, § 6.1) ; l'encart « Ta séance sur Strava » (§ 5.5, 25).
@@ -1462,6 +1487,7 @@
         // Le dénivelé n'est envoyé que s'il y en a un (ou s'il y en avait un) : la base peut ne pas avoir sa colonne (évolution 039).
         !sansDist && dDen !== null ? { denivele_m: dDen } : (s && s.denivele_m != null ? { denivele_m: null } : {}), reelChamps, test, descChamps, degage ? { origine: 'saisie' } : {},
         s ? { date_prevue: date === s.date ? (s.date_prevue || null) : datePrevue(s, date) } : {});
+      const connues = new Set((ctx.seances || []).map(x => x.id));
       const { error } = s ? await sb.from('seances').update(champs).eq('id', s.id)
         : await sb.from('seances').insert(Object.assign({ course: opts.course || null }, champs));
       if (error) return echec(error);
@@ -1469,8 +1495,10 @@
       if (test.test_m && (!s || test.test_m !== s.test_m)) await rangerTest(ctx, test.test_m);
       if (s && date !== s.date) await conseiller(ctx, Object.assign({}, s, champs), s);
       await ctx.actualiser();
-      // Séance faite avec son effort noté : l'IA l'analyse (feuille « Effort et sensations ») ; elle n'intervient jamais sur une séance à venir.
-      if (s && champs.faite && analysable(s, champs)) feuilleAnalyse(ctx, Object.assign({}, s, champs, { date }));
+      // Séance faite avec son effort noté : son analyse se propose ; jamais pour une séance à venir. Une séance ajoutée est retrouvée dans
+      // les séances relues : l'analyse se range sur elle.
+      const rangee = s ? Object.assign({}, s, champs, { date }) : (ctx.seances || []).find(x => !connues.has(x.id) && x.date === date && x.libelle === libelle);
+      if (rangee && champs.faite && analysable(s || {}, rangee)) feuilleAnalyse(ctx, rangee);
     });
   }
 
@@ -1588,6 +1616,6 @@
   }
 
   window.mrtPreparation = { traits, lisere, reel, allure, deplacable, NOMS, NOM_RENFO, AUTRES, sansDistance, sansDenivele, avecIntensite, nomsDuType, lireLibelle, MOIS, JOURS, PHASES, NOM_PHASE, TYPES, INTENSITES, nombre, fenetre, croix, pied, titreFenetre, iso, parse, addDays, lundiDe, jourCourt, dateCourte, longue, courte, esc, famille, lienCourse,
-    ouvrirSeance, deplacer, conseils, feuilleRetour, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, sortieMin, DUREES, dureesDe, ENGAGEMENTS, engagementDe, regleEngagement, qualitesDe, borne, limiteDispo, estTrail, dureeEffort, V0_TRANCHE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, brancher, ouvrirPreparer, REGLAGES,
+    ouvrirSeance, deplacer, conseils, feuilleRetour, feuilleAnalyse, analysable, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, sortieMin, DUREES, dureesDe, ENGAGEMENTS, engagementDe, regleEngagement, qualitesDe, borne, limiteDispo, estTrail, dureeEffort, V0_TRANCHE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, brancher, ouvrirPreparer, REGLAGES,
     fenetreConseillee, minimumDe, derniereCourue, objectifDuMois, recupEnCours, recupsDeSemaine, phraseRecup, phaseDuJour, texteAlerte, avisCourse, avisHtml, commentaireAvis, raisonAvis, sourcesHtml, suggestion, NIVEAUX };
 })();
