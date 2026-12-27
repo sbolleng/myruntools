@@ -5,8 +5,8 @@
 // comparables du Palmarès, son entraînement des 12 dernières semaines et ses aliments favoris. La fonction vérifie
 // l'utilisateur connecté et la liste des pilotes, demande la stratégie à Claude dans un format imposé et la rend ; rien n'est rangé.
 //   POST { contexte: {…} }
-//     → 200 { strategie: 'texte', boire_manger: 'texte' }
-//   POST { mode: 'resume', strategie: 'texte', course: { distance_km, objectif, heure_depart, ravitaillements_km } }   (mode course, § 3.11)
+//     → 200 { strategie: 'texte', boire_manger: 'texte', troncons, eau_ml_h, glucides, consigne }   (avec son résumé pour le mode course, § 3.11, depuis le 27 déc. 2026)
+//   POST { mode: 'resume', strategie: 'texte', course: { distance_km, objectif, heure_depart, ravitaillements_km } }   (stratégie écrite ou modifiée à la main)
 //     → 200 { troncons: [{ du_km, au_km, temps_s, allure }], eau_ml_h, glucides, consigne }   (tronçons depuis le 20 déc. 2026)
 //     → 401 (pas connecté), 403 { code: 'reserve' } (pas pilote, IA fermée), 429 { code: 'plafond', prochaine } (budget du mois épuisé), 502 { code: 'ia' | 'refus' }
 // Réglages (secrets de la fonction, dans le tableau de bord de Supabase ; jamais dans le dépôt) :
@@ -79,14 +79,37 @@ const consigneTon = async (sb, id) => {
   return TONS[data && data.ton_textes] || TONS.neutre;
 };
 
+// Le résumé de la stratégie pour le mode course (§ 3.11) : rendu avec le texte, ou seul (mode « resume »).
+const RESUME = {
+  troncons: {
+    type: 'array', description: 'Les tronçons de la stratégie, dans l\'ordre, du départ à l\'arrivée, tels que le texte les découpe',
+    items: {
+      type: 'object', additionalProperties: false, required: ['du_km', 'au_km', 'temps_s', 'allure'],
+      properties: {
+        du_km: { type: 'number', description: 'Kilomètre du début du tronçon' },
+        au_km: { type: 'number', description: 'Kilomètre de la fin du tronçon' },
+        temps_s: { anyOf: [{ type: 'integer' }, { type: 'null' }], description: 'Temps de course cumulé visé à la fin du tronçon (le passage visé), en secondes ; null si le texte ne le donne pas' },
+        allure: { type: 'string', description: 'L\'allure à tenir telle que le texte la donne, courte : « 5:00 », « 5:30/4:50 », « marche » ; 10 caractères au plus ; chaîne vide si le texte ne la donne pas' }
+      }
+    }
+  },
+  // « Nombre ou null » en anyOf : la forme documentée des sorties structurées (un tableau de types n'en fait pas partie).
+  eau_ml_h: { anyOf: [{ type: 'number' }, { type: 'null' }], description: 'Eau à boire par heure, en millilitres, si le texte la donne ; sinon null' },
+  glucides: { type: 'string', description: 'Le rythme des glucides en quelques mots (« 30 g toutes les 30 min »), 60 caractères au plus ; chaîne vide si le texte ne le donne pas' },
+  consigne: { type: 'string', description: 'La consigne la plus importante du texte, à l\'impératif, 60 caractères au plus' }
+};
 const SCHEMA = {
-  type: 'object', additionalProperties: false, required: ['strategie', 'boire_manger'],
+  type: 'object', additionalProperties: false, required: ['strategie', 'boire_manger', 'troncons', 'eau_ml_h', 'glucides', 'consigne'],
   properties: {
     strategie: { type: 'string', description: 'La stratégie à adopter, en français, 1 600 caractères au plus, en blocs séparés par une ligne vide ; chaque bloc : une ligne « ## Titre » puis des lignes commençant par « - », style nominal' },
-    boire_manger: { type: 'string', description: 'Quoi boire et manger, en français, 900 caractères au plus, en blocs séparés par une ligne vide ; chaque bloc : une ligne « ## Titre » puis des lignes commençant par « - », style nominal' }
+    boire_manger: { type: 'string', description: 'Quoi boire et manger, en français, 900 caractères au plus, en blocs séparés par une ligne vide ; chaque bloc : une ligne « ## Titre » puis des lignes commençant par « - », style nominal' },
+    ...RESUME
   }
 };
 
+const REGLES_RESUME = `- Tronçons : chaque bloc de tronçon du texte (« ## Montée · km 2,9 à 7,5 »…), dans l'ordre : ses kilomètres de début et de fin, le passage visé à sa fin (temps de course cumulé, converti en secondes : « 1:21:58 » = 4918, « 14:30 » = 870) et l'allure à tenir, courte (« 5:00 » pour 5:00 par km, « 5:30/4:50 » pour une fourchette, « marche »). Ne calcule rien : reprends les chiffres du texte.
+- Eau et glucides : le rythme donné par la partie « Boire et manger », en chiffres.
+- Consigne : la phrase la plus utile en course, courte, à l'impératif, en tutoyant.`;
 const CONSIGNES = `Tu es un entraîneur de course à pied et de trail. Tu proposes à un coureur la stratégie de sa prochaine course, en français, en le tutoyant.
 Le contexte (JSON) donne : la course (date, heure de départ, type, format, distance, D+, D−, objectif et ses précisions, rôle dans la saison, kilomètres des ravitaillements, et avec un tracé : altitude, D+, D− et pente de chaque kilomètre, montées et descentes de plus de 100 m) ; le profil du coureur (sexe, âge, poids, niveau, ancienneté, volume, repère d'allure ou VMA, FC max et de repos, terrain, points fragiles, blessure en cours) ; ses courses comparables (temps en secondes, allure en minutes décimales par km) ; son entraînement des 12 dernières semaines ; ses aliments favoris.
 Règles :
@@ -101,36 +124,27 @@ Règles :
 - Marge : vise une arrivée 4 à 6 % sous le temps de l'objectif (pour 2 h 10, entre 2 h 04 et 2 h 06) et dis-le dans le bilan ; ne cale jamais le plan sur le temps exact de l'objectif. Dans une montée, prends une allure prudente (marche) dès que la pente dépasse 10 %.
 - Point fragile ou blessure du profil : nomme-le dans le bloc de chaque tronçon concerné (un genou dans chaque descente, par exemple) et n'y vise jamais une allure plus rapide que celle du plat.
 - Rôle de la course : cite-le seulement en phrase complète avec sa conséquence (« Course préparatoire : ne cherche pas à dépasser l'objectif »), jamais en mots isolés ; sinon, omets-le.
-- Ni avis médical : en cas de blessure en cours ou de point fragile, une prudence en une phrase. Ne cite ni appareil ni application.`;
+- Ni avis médical : en cas de blessure en cours ou de point fragile, une prudence en une phrase. Ne cite ni appareil ni application.
+- Écran du jour de la course : une fois les deux textes écrits, rends aussi leur résumé, à partir de ces textes seulement.
+${REGLES_RESUME}`;
 
 // ----- Mode course (§ 3.11) : le résumé de la stratégie déjà écrite, pour un écran de téléphone lu en courant -----
 const SCHEMA_RESUME = {
-  type: 'object', additionalProperties: false, required: ['troncons', 'eau_ml_h', 'glucides', 'consigne'],
-  properties: {
-    troncons: {
-      type: 'array', description: 'Les tronçons de la stratégie, dans l\'ordre, du départ à l\'arrivée, tels que le texte les découpe',
-      items: {
-        type: 'object', additionalProperties: false, required: ['du_km', 'au_km', 'temps_s', 'allure'],
-        properties: {
-          du_km: { type: 'number', description: 'Kilomètre du début du tronçon' },
-          au_km: { type: 'number', description: 'Kilomètre de la fin du tronçon' },
-          temps_s: { anyOf: [{ type: 'integer' }, { type: 'null' }], description: 'Temps de course cumulé visé à la fin du tronçon (le passage visé), en secondes ; null si le texte ne le donne pas' },
-          allure: { type: 'string', description: 'L\'allure à tenir telle que le texte la donne, courte : « 5:00 », « 5:30/4:50 », « marche » ; 10 caractères au plus ; chaîne vide si le texte ne la donne pas' }
-        }
-      }
-    },
-    // « Nombre ou null » en anyOf : la forme documentée des sorties structurées (un tableau de types n'en fait pas partie).
-    eau_ml_h: { anyOf: [{ type: 'number' }, { type: 'null' }], description: 'Eau à boire par heure, en millilitres, si le texte la donne ; sinon null' },
-    glucides: { type: 'string', description: 'Le rythme des glucides en quelques mots (« 30 g toutes les 30 min »), 60 caractères au plus ; chaîne vide si le texte ne le donne pas' },
-    consigne: { type: 'string', description: 'La consigne la plus importante du texte, à l\'impératif, 60 caractères au plus' }
-  }
+  type: 'object', additionalProperties: false, required: ['troncons', 'eau_ml_h', 'glucides', 'consigne'], properties: RESUME
 };
 const CONSIGNES_RESUME = `Tu résumes, en français, la stratégie de course d'un coureur pour un écran de téléphone qu'il lira en courant.
 Règles :
 - Ne reprends que ce que dit le texte de la stratégie ; n'ajoute ni tronçon, ni temps, ni allure, ni quantité. Une donnée absente du texte reste vide (ou null).
-- Tronçons : chaque bloc de tronçon du texte (« ## Montée · km 2,9 à 7,5 »…), dans l'ordre : ses kilomètres de début et de fin, le passage visé à sa fin (temps de course cumulé, converti en secondes : « 1:21:58 » = 4918, « 14:30 » = 870) et l'allure à tenir, courte (« 5:00 » pour 5:00 par km, « 5:30/4:50 » pour une fourchette, « marche »). Ne calcule rien : reprends les chiffres du texte.
-- Eau et glucides : le rythme donné par la partie « Boire et manger », en chiffres.
-- Consigne : la phrase la plus utile en course, courte, à l'impératif, en tutoyant.`;
+${REGLES_RESUME}`;
+// Les champs du résumé, bornés : 15 tronçons au plus, des nombres, des textes courts.
+function lireResume(r) {
+  const troncons = (Array.isArray(r.troncons) ? r.troncons : []).slice(0, 15)
+    .filter(x => Number.isFinite(Number(x.du_km)) && Number.isFinite(Number(x.au_km)))
+    .map(x => ({ du_km: Math.round(Number(x.du_km) * 10) / 10, au_km: Math.round(Number(x.au_km) * 10) / 10,
+      temps_s: x.temps_s != null && Number.isFinite(Number(x.temps_s)) && Number(x.temps_s) > 0 ? Math.round(Number(x.temps_s)) : null, allure: String(x.allure || '').slice(0, 10) }));
+  return { troncons, eau_ml_h: Number.isFinite(Number(r.eau_ml_h)) && r.eau_ml_h !== null ? Math.round(Number(r.eau_ml_h)) : null,
+    glucides: String(r.glucides || '').slice(0, 60), consigne: String(r.consigne || '').slice(0, 60) };
+}
 async function resumer(sb, corps, client, modele) {
   const strategie = String(corps.strategie || '').slice(0, 4000);
   if (!strategie.trim()) return repondre(400, { message: 'stratégie manquante' });
@@ -146,13 +160,8 @@ async function resumer(sb, corps, client, modele) {
   if (rep.stop_reason === 'refusal') return repondre(502, { code: 'refus' });
   try {
     const r = JSON.parse((rep.content || []).filter(b => b.type === 'text').map(b => b.text).join(''));
-    const troncons = (Array.isArray(r.troncons) ? r.troncons : []).slice(0, 15)
-      .filter(x => Number.isFinite(Number(x.du_km)) && Number.isFinite(Number(x.au_km)))
-      .map(x => ({ du_km: Math.round(Number(x.du_km) * 10) / 10, au_km: Math.round(Number(x.au_km) * 10) / 10,
-        temps_s: x.temps_s != null && Number.isFinite(Number(x.temps_s)) && Number(x.temps_s) > 0 ? Math.round(Number(x.temps_s)) : null, allure: String(x.allure || '').slice(0, 10) }));
     await noter(sb, 'strategie', rep, modele);
-    return repondre(200, { troncons, eau_ml_h: Number.isFinite(Number(r.eau_ml_h)) && r.eau_ml_h !== null ? Math.round(Number(r.eau_ml_h)) : null,
-      glucides: String(r.glucides || '').slice(0, 60), consigne: String(r.consigne || '').slice(0, 60) });
+    return repondre(200, lireResume(r));
   } catch (e) { return repondre(502, { code: 'ia', message: 'réponse illisible' }); }
 }
 
@@ -185,6 +194,6 @@ Deno.serve(async req => {
   try {
     const r = JSON.parse((rep.content || []).filter(b => b.type === 'text').map(b => b.text).join(''));
     await noter(sb, 'strategie', rep, modele);
-    return repondre(200, { strategie: borner(r.strategie, MAX.strategie), boire_manger: borner(r.boire_manger, MAX.boire_manger) });
+    return repondre(200, { strategie: borner(r.strategie, MAX.strategie), boire_manger: borner(r.boire_manger, MAX.boire_manger), ...lireResume(r) });
   } catch (e) { return repondre(502, { code: 'ia', message: 'réponse illisible' }); }
 });

@@ -1,8 +1,8 @@
 # À faire
 
-Version 3.22 · 27 décembre 2026 · [Retour au sommaire](README.md) · n° 2 : météo dès la ville saisie, construite.
+Version 3.23 · 27 décembre 2026 · [Retour au sommaire](README.md) · Mon plan et le mode course proposent l'IA (n° 50, A et B, faites) ; la fonction `proposer-strategie` à recoller (n° 51).
 
-Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 51). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
+Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 52). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
 **Un essai** se range dans « À essayer », jamais dans un chantier ; concluant, sa ligne disparaît.
 
@@ -12,7 +12,7 @@ Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans l
 
 Dans l'ordre :
 
-1. Les essais, réunis dans [À essayer](#à-essayer) (n° 46, 41, 39, 2 et 48 d'abord) · **À toi**
+1. Les essais, réunis dans [À essayer](#à-essayer) (n° 51, 46, 41, 39, 2 et 48 d'abord) · **À toi**
 2. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
 3. n° 33 · Vidéo de présentation · **À toi** (décider)
 4. n° 12 · Logistique : à travailler · **À toi**
@@ -25,6 +25,7 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 **Mon plan**
 
 - [ ] **n° 46 · Le plan se met-il à jour ?** Les huit lots de l'[audit du plan](audit/plan-preparation.md) sont faits ; le bilan du 27 décembre a montré toutes les mises à jour refusées depuis le 25, corrigé (Préparation 3.73). Après quelques jours d'usage, relancer le bilan (`supabase/bilan-plan.sql`) et me donner les résultats.
+- [ ] **n° 50 · Mon plan propose l'IA** : l'encadré « Ton plan n'est plus à jour » après un changement de Mon profil ou d'une course, « Plus tard » puis le menu ⋯, « Réviser 4 semaines » (Préparation 3.74, § 5.1 bis, n° 43).
 - [ ] **n° 46 · Une course reçue de Strava le jour d'une séance prévue** : « Est-ce cette séance Strava ? », puis l'effort noté et « Analyser avec l'IA » au toucher (Préparation 3.71 et 3.72).
 - [ ] **n° 41 · Un plan construit avec le nouveau parcours** : engagement, plus gros volume, durées maximum, but en trail, test de 6 min, semaine 1 au récapitulatif.
 - [ ] **n° 39 · Un « Me maintenir en forme » et un plan de course sur route** (Ton but).
@@ -32,6 +33,7 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 
 **Objectif (page d'une course)**
 
+- [ ] **n° 51 · Fonction `proposer-strategie` à recoller** dans Supabase (Edge Functions), puis une stratégie proposée et « Remplacer » : le mode course doit s'ouvrir complet, sans ligne de mise à jour (Objectif 1.48, § 3.11). Sans elle, il s'ouvre avec les tronçons du texte et propose « Compléter avec l'IA ».
 - [ ] **n° 2 · Stratégie, de la génération au mode course** : la proposer avec l'IA, la garder ou la retoucher, ouvrir le mode course, puis s'en servir le jour J ([Objectif](module-objectif-specification.md), § 3.10 et 3.11).
 - [ ] **n° 2 · Parcours** : D+, points clés, heures de passage, marges sur les barrières, glucides et eau à prévoir, comparés à une vraie course (§ 3.4, n° 78 à 101).
 - [ ] **n° 2 · GPX sur la montre** : les ravitaillements s'y voient (n° 94).
@@ -62,7 +64,6 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 ### L'IA, partout
 
 - [ ] **n° 50 · Où proposer l'IA** · **À toi** (choisir les lettres à construire) · règle du 27 déc. : toujours une proposition, tout compte dans la jauge ([Préférences](module-preferences-specification.md), § 6 bis)
-  - **Part encore d'office, à passer en proposition** : (A) Mon plan, la mise à jour (profil, saison ou course changée), la revue des 4 semaines et les blocs manquants : une ligne en haut de Mon plan, « Ton plan n'est plus à jour », et son bouton ; (B) le résumé du mode course, à sa première ouverture.
   - **Nouveaux usages** : (C) bilan d'une course courue et trois questions (n° 49) ; (D) « Adapter ma semaine » d'après une contrainte écrite en une phrase, sans passer par l'analyse d'une séance ; (E) matériel obligatoire lu dans le règlement, à cocher dans la Logistique (n° 12) ; (F) nutrition, « Décris ton repas » : les aliments et les quantités proposés, validés par le coureur ; (G) nutrition, idées de repas d'après ce qui reste du jour, la séance du lendemain et les favoris ; (H) stratégie, la météo et Mes stats dans ce qui part à l'IA, et « Refaire » proposé quand la prévision du jour J arrive ; (I) questions sur la stratégie et sur l'analyse de Mes stats ; (J) bilan de la semaine dans En un coup d'œil.
   - **Sans IA, le calcul suffit** : besoin du jour, « Proposer un objectif », temps estimés, avis sur une course ; et pas de course « trouvée » par l'IA, elle pourrait en inventer.
 

@@ -19,14 +19,17 @@
 .mco-ecart.is-retard { color: var(--red); }
 /* Tableau des tronçons : tous visibles, une ligne chacun, à toucher en fin de tronçon ; lignes plus serrées au-delà de 8 tronçons. */
 .mco-tableau { flex: 1; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--border); }
-.mco-tete, .mco-troncon { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) 4.6em 6.2em; align-items: center; gap: 0.5rem; padding: 0 0.5rem; }
+/* Colonnes en rem : l'en-tête, en plus petit, tombe au-dessus de ses chiffres. */
+.mco-tete, .mco-troncon { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr) 4.6rem 5.7rem; align-items: center; gap: 0.35rem; padding: 0 0.5rem; }
 .mco-tete { margin: 0; padding-top: 0.5rem; padding-bottom: 0.3rem; font-size: var(--t-petit); color: var(--muted); }
 .mco-tete span:nth-child(n+3), .mco-troncon > span:nth-child(n+3) { text-align: right; }
 .mco-troncons { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; overflow: hidden; }
 .mco-troncon { min-height: clamp(2.25rem, calc((100dvh - 21rem) / var(--mco-n, 6)), 3rem); border-bottom: 1px solid var(--border); border-left: 3px solid transparent;
   font-family: 'Space Mono', monospace; font-size: var(--t-nom); font-variant-numeric: tabular-nums; cursor: pointer; }
 .mco-troncon > span:first-child { color: var(--muted); font-size: var(--t-second); }
-.mco-km { display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; overflow: hidden; }
+/* La goutte reste entière au téléphone : la flèche se rapproche des kilomètres. */
+.mco-km { display: inline-flex; align-items: center; gap: 0.25rem; white-space: nowrap; word-spacing: -0.35em; }
+@media (max-width: 374px) { .mco-troncon { font-size: var(--t-texte); } }
 .mco-pass { font-weight: 700; }
 .mco-allure { white-space: nowrap; }
 .mco-troncon.is-fait { opacity: 0.45; }
@@ -46,7 +49,15 @@
 .mco.mco-integre { position: static; z-index: auto; height: auto; padding: 0 1rem 1rem; border: 1px solid var(--border); border-radius: 10px; font-size: 1rem; }
 .mco-integre .mco-tableau, .mco-integre .mco-troncons { flex: none; }
 .mco-integre .mco-troncon { min-height: 2.75rem; }
-/* Attente : « Préparation du mode course… », ou ce qui empêche l'écran (plafond, panne), au milieu de l'écran, sous la barre. */
+/* (117) Résumé pas à jour : une ligne sous la barre, jusqu'au top départ ; la liste défile alors si elle ne tient plus. */
+.mco-maj { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+.mco-maj p { margin: 0; font-size: var(--t-second); }
+.mco-maj .mco-msg { flex: 1 0 100%; }
+.mco-maj ~ .mco-tableau .mco-troncons { overflow-y: auto; }
+/* (116) Aucun tronçon : ce qui manque et « Préparer avec l'IA », ou son attente, au milieu de l'écran, sous la barre. */
+.mco-propose { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; max-width: 19rem; }
+.mco-propose p { margin: 0; line-height: 1.5; }
+.mco-propose .mco-propose-t { font-size: var(--t-nom); font-weight: 600; }
 .mco-attente { flex: 1; display: flex; align-items: center; justify-content: center; padding: 1rem; text-align: center; }
 .mco-attente .mrt-patience-bloc { padding: 0; font-size: var(--t-nom); }
-.mco-msg { margin: 0; font-size: var(--t-nom); color: var(--muted); }
+.mco-msg { margin: 0; font-size: var(--t-second); color: var(--red); }

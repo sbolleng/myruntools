@@ -501,8 +501,8 @@
       .concat(changements(ctx, st, x).map(c => sb.from('courses').update({ role: c.role }).eq('id', c.course.id)));
     const res = await Promise.all(maj), err = res.find(r => r.error);
     if (err) { console.warn(err.error); st.encours = false; st.msg = 'Enregistrement impossible pour l\'instant.'; return ctx.redessiner(); }
-    // « Personnaliser » : la fenêtre « Régler les phases » de l'Objectif.
-    if (d.mode === 'perso') { ctx.parcours = null; await ctx.actualiser(); return P.ouvrirPreparer(ctx, x.id); }
+    // « Personnaliser » : la fenêtre « Régler les phases » de l'Objectif ; enregistrées, l'IA propose les séances.
+    if (d.mode === 'perso') { ctx.parcours = null; await ctx.actualiser(); return P.ouvrirPreparer(ctx, x.id, { construire: true }); }
     // Sinon l'IA propose le premier bloc : on attend sur le récapitulatif (« MyRunTools prépare tes séances avec l'IA… »), puis la page du plan s'ouvre.
     st.attente = true;
     await ctx.actualiser();

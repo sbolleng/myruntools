@@ -455,10 +455,13 @@ module.exports = {
     const js = fs.readdirSync(dossier).filter(f => /\.js$/.test(f)), appels = js.flatMap(f => [...lire(f).matchAll(/functions\.invoke\('([\w-]+)'/g)].filter(m => IA.includes(m[1])).map(m => f + ' ' + m[1])).sort();
     pb.push(egal(['fiche-course.js lire-page-course', 'seances-ia.js proposer-seances', 'stats.js analyser-stats', 'strategie.js proposer-strategie', 'strategie.js proposer-strategie', 'utilisation-ia.js proposer-seances'], appels, 'appels à l\'IA : les cinq connus'));
     const boutons = js.flatMap(f => [...lire(f).matchAll(/mrtBoutonIA\('([^']+)'/g)].map(m => m[1])).sort();
-    pb.push(egal(['Adapter mon plan', 'Analyser', 'Construire mon plan', 'Demander', 'Mettre à jour', 'Proposer une stratégie', 'Refaire', 'Remplir'], boutons.filter((x, i, l) => l.indexOf(x) === i), 'huit boutons « … avec l\'IA »'));
+    pb.push(egal(['Adapter mon plan', 'Analyser', 'Compléter', 'Construire mon plan', 'Demander', 'Mettre à jour', 'Proposer une stratégie', 'Préparer', 'Refaire', 'Remplir'], boutons.filter((x, i, l) => l.indexOf(x) === i), 'dix boutons « … avec l\'IA »'));
     const attentes = js.flatMap(f => [...lire(f).matchAll(/'([^'\\]+ avec )l\\'IA…'/g)].map(m => m[1].trim())).filter((x, i, l) => l.indexOf(x) === i).sort();
-    pb.push(egal(['Adaptation de ton plan avec', 'Analyse avec', 'Analyse de ta séance avec', 'Lecture du texte avec', 'MyRunTools met à jour ton plan avec', 'MyRunTools prépare tes séances avec', 'MyRunTools réadapte tes séances avec', 'MyRunTools révise tes prochaines semaines avec', 'Préparation du mode course avec', 'Réponse avec'],
-      attentes, 'dix attentes « … avec l\'IA… »'));
+    // Mon plan : ses boutons viennent de la proposition (verbe: '…', plan-saison.js).
+    const verbes = [...lire('plan-saison.js').matchAll(/verbe: ([^\n]+?)(?: \}|,|$)/gm)].flatMap(m => [...m[1].matchAll(/'([A-Z][^']+)'/g)].map(x => x[1].trim())).filter((x, i, l) => l.indexOf(x) === i).sort();
+    pb.push(egal(['Alléger mon plan', 'Compléter mon plan', 'Mettre à jour mon plan', 'Réviser', 'Réviser cette semaine', 'Réviser et compléter'], verbes, 'Mon plan : les boutons « … avec l\'IA » de la proposition'));
+    pb.push(egal(['Adaptation de ton plan avec', 'Analyse avec', 'Analyse de ta séance avec', 'Lecture du texte avec', 'MyRunTools met à jour ton plan avec', 'MyRunTools prépare tes séances avec', 'MyRunTools révise tes prochaines semaines avec', 'Préparation du mode course avec', 'Réponse avec'],
+      attentes, 'neuf attentes « … avec l\'IA… »'));
     // Le rendu : « IA » seul en Accent dans un secondaire et dans une attente ; dans un principal, de la couleur du texte. Une phrase sans l'IA ne porte rien.
     const { p, ctx, erreurs } = await ouvrir(nav, 'index.html', 1200, db0, {}, PARIS);
     pb.push(egal([['IA', true, false], ['IA', false, true], ['IA', true, false], 0, 2, 1], await p.evaluate(() => { const z = document.createElement('div'), c = e => getComputedStyle(e).color; document.body.append(z);

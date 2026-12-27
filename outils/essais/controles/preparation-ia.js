@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : un groupe par fonction, tiré du jeu d'essai de la spécification.
-const { modifier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
+const { demanderPlan, modifier, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
 
 module.exports = {
   async preparationIA(nav, db0) {
@@ -77,10 +77,10 @@ module.exports = {
       refaire: document.querySelectorAll('[data-ia="refaire"]').length, desactive: !!(document.querySelector('[data-ia="refaire"]') || {}).disabled,
       anciens: document.querySelectorAll('[data-ia="proposer"], [data-ia="tout"], [data-ia="choisir"], [data-ia="abandonner"], .ps-prop-repli, .cal-v-prop').length
     }));
-    // La page a fini : la recommandation et « Refaire », un message, ou le lien vers le profil.
-    const fini = p => p.waitForFunction(() => document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b'));
+    // Ce que la page propose est demandé (l'IA ne part jamais seule) ; elle a fini : la recommandation, un message, ou le lien vers le profil.
+    const fini = async (p, voulue) => { await demanderPlan(p, voulue); await p.waitForFunction(() => document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b')); };
 
-    // Profil complet, aucune proposition : l'IA propose d'office, les séances s'écrivent (§ 6) ; rien à accepter.
+    // Profil complet, aucune proposition : « Compléter mon plan avec l'IA » ; demandées, les séances s'écrivent (§ 6), rien à accepter.
     let d = copie([Object.assign(bonne(), { recommandation: 'Entretien : deux footings et une sortie longue par semaine. Garde une allure facile. Hydrate-toi bien.' })]);
     let { p, ctx, erreurs } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS);
     await fini(p);
@@ -88,7 +88,7 @@ module.exports = {
     const envoi = d.appels[0];
     pb.push(egal([5, 59, 'ia', 'acceptee', 'acceptee', null, null, 0],
       [d.appels.length, d.seances.length, d.seances[0].origine, d.seances[0].etat, d.propositions[0].statut, d.seances.find(x => x.type === 'renfo').distance_km, r.reste, r.anciens],
-      'à l\'arrivée : l\'IA propose d\'office tout le plan, bloc après bloc (5 blocs jusqu\'à l\'Objectif), 59 séances écrites (origine IA), propositions acceptées ; plus rien à accepter'));
+      'demandé : l\'IA propose tout le plan, bloc après bloc (5 blocs jusqu\'à l\'Objectif), 59 séances écrites (origine IA), propositions acceptées ; plus rien à accepter'));
     pb.push(egal('MyRunTools : Entretien : deux footings et une sortie longue par semaine. Garde une allure facile.', r.reco, 'bandeau : la recommandation en deux phrases au plus, sans « Refaire » ni compteur'));
     pb.push(egal([1, '2026-10-19', '2026-11-15', 'Entretien', false, false, [['mardi', 'samedi'], ['jeudi']], ['allégé (avant une course Préparatoire)']],
       [envoi.essai, envoi.contexte.bloc.debut, envoi.contexte.bloc.fin, envoi.contexte.semaines[0].phase, /Trail du Lac|Trail des Gorges|Corrida/.test(JSON.stringify(envoi)), JSON.stringify(envoi).includes(db.profils[0].prenom || '§§'),
@@ -99,7 +99,7 @@ module.exports = {
     pb.push(egal([], erreurs, 'erreurs JavaScript'));
     await ctx.close();
 
-    // Mise à jour d'office (la saison a changé) : remplace les séances de l'IA non faites, sans toucher aux séances saisies ni aux faites.
+    // Mise à jour demandée (la saison a changé) : remplace les séances de l'IA non faites, sans toucher aux séances saisies ni aux faites.
     d = copie([bonne()], x => {
       x.propositions.push({ id: 'p0', utilisateur: moi, cree: '2026-10-19T10:00:00Z', bloc: '2026-10-19', essai: 1, statut: 'acceptee', motif: 'proposer', reponse: { recommandation: 'Ancienne.', seances: [] } });
       couvrir(x);
@@ -110,11 +110,11 @@ module.exports = {
         { id: 'main-c', utilisateur: moi, date: '2026-10-23', type: 'run', libelle: 'Ma séance', duree_s: 1800, origine: 'saisie', etat: 'acceptee', faite: false });
     });
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
-    for (let k = 0; k < 60 && d.appels.length < 5; k++) await pause();
+    pb.push(egal('maj', await demanderPlan(p), 'saison changée : la mise à jour se propose'));
     await p.waitForFunction(() => document.querySelector('.ps-reco b') && /deux footings/.test(document.querySelector('.ps-reco').textContent));
     pb.push(egal([5, 'readaptation', [false, true, true, true, true], ['ia-a', 'ia-b', 'main-c'], 1, 0, true], [d.appels.length, d.appels[0].motif, d.appels.map(x => x.suite === true), d.seances.filter(x => !String(x.id).startsWith('nouveau')).map(x => x.id), d.seances.filter(x => x.libelle === 'Ancien footing').length, await p.locator('[data-ia="refaire"]').count(),
       d.seances.some(x => String(x.id).startsWith('nouveau') && x.date >= '2026-10-26')],
-      'saison changée : le plan est refait d\'office (5 blocs, les suivants annoncés « suite » : un plan commencé se termine) à partir de la semaine suivante ; la semaine en cours est gardée (séance de l\'IA non faite comprise, § 6) ; la saisie et la faite restent ; plus de « Refaire »'));
+      'saison changée, mise à jour demandée : le plan est refait (5 blocs, les suivants annoncés « suite » : un plan commencé se termine) à partir de la semaine suivante ; la semaine en cours est gardée (séance de l\'IA non faite comprise, § 6) ; la saisie et la faite restent ; plus de « Refaire »'));
     await ctx.close();
 
     // Garde-fou : un jour non disponible ; la demande est refaite une fois, avec la correction, puis écrite.
@@ -137,18 +137,18 @@ module.exports = {
     pb.push(egal([10, true], [notes.length, notes.every(x => x.corps.corrections.some(c => /jour non prévu pour courir/.test(c)))], 'deux échecs : les raisons du refus rangées sur chaque proposition'));
     await ctx.close();
 
-    // Premier bloc refusé deux fois, les suivants acceptés : la suite est écrite, le message nomme les semaines ; à la visite suivante, le bloc manquant est reproposé.
+    // Premier bloc refusé deux fois, les suivants acceptés : la suite est écrite, le message nomme les semaines ; à la visite suivante, « Compléter mon plan avec l'IA » demande le bloc manquant.
     d = copie([mauvaise(), mauvaise(), bonne()]);
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
-    await p.waitForFunction(() => /prochaine visite|impossible/.test((document.querySelector('.ps-ia-msg') || {}).textContent || ''));
+    await demanderPlan(p, true);
     r = await lire(p);
     const suite = [r.msg, d.appels.length, d.propositions.filter(x => x.statut === 'acceptee').map(x => x.bloc)];
     await ctx.close();
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
     await fini(p); await pause(); await pause();
-    pb.push(egal(['Semaines du 19 oct. au 15 nov. : séances pas encore à jour, nouvel essai à ta prochaine visite.', 6, ['2026-11-16', '2026-12-14', '2027-01-11', '2027-02-08'], 7, true],
+    pb.push(egal(['Semaines du 19 oct. au 15 nov. : séances refusées par les vérifications, réessaie plus tard.', 6, ['2026-11-16', '2026-12-14', '2027-01-11', '2027-02-08'], 7, true],
       suite.concat([d.appels.length, d.propositions.some(x => x.statut === 'acceptee' && x.bloc === '2026-10-19')]),
-      'bloc refusé : la suite est écrite, message des semaines manquantes ; visite suivante : le bloc manquant reproposé et écrit'));
+      'bloc refusé : la suite est écrite, message des semaines manquantes ; visite suivante : le bloc manquant demandé et écrit'));
     await ctx.close();
 
     // Une proposition restée en attente (d'avant) pour la semaine : écrite à l'arrivée, sans appel.
@@ -160,15 +160,14 @@ module.exports = {
     await ctx.close();
 
     // La même, avec une séance le jour du Trail du Lac (Confirmée, 15 novembre) : elle repasse les garde-fous, est refusée (« échec », ses corrections)
-    // et le bloc est reproposé (Préparation 3.60, § 6).
+    // et le bloc est à demander (Préparation, § 6).
     d = copie([bonne()], x => { const r = bonne(); r.seances.push(Object.assign({}, r.seances[0], { date: '2026-11-15', libelle: 'Endurance : la course' }));
       x.propositions.push({ id: 'p-att', utilisateur: moi, cree: '2026-10-19T10:00:00Z', bloc: '2026-10-19', essai: 1, statut: 'brute', motif: 'proposer', reponse: r }); couvrir(x); });
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
-    await p.waitForFunction(() => document.querySelector('.ps-reco b'));
-    for (let k = 0; k < 40 && !d.seances.length; k++) await pause();
+    pb.push(egal('manque', await demanderPlan(p, true), 'proposition en attente refusée : ses semaines sont à compléter'));
     const pAtt = d.propositions.find(y => y.id === 'p-att');
     pb.push(egal(['echec', true, 1, false], [pAtt.statut, (pAtt.corrections || []).some(e => /jour de course/.test(e)), d.appels.length, d.seances.some(z => z.date === '2026-11-15')],
-      'proposition en attente avec une séance un jour de course : refusée à l\'arrivée (échec, corrections), le bloc reproposé, rien le jour de la course'));
+      'proposition en attente avec une séance un jour de course : refusée à l\'arrivée (échec, corrections), le bloc demandé et écrit, rien le jour de la course'));
     await ctx.close();
 
     // Page quittée en route : la proposition du bloc du 16 novembre est restée en attente (les autres blocs sont couverts).
@@ -179,20 +178,17 @@ module.exports = {
       nov.reponse = { recommandation: 'Suite.', seances: bonne().seances.map(z => Object.assign({}, z, { date: new Date(Date.parse(z.date) + 28 * 864e5).toISOString().slice(0, 10) })) };
     });
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
-    await fini(p);
-    for (let k = 0; k < 40 && d.propositions.find(y => y.id === 'att-nov').statut !== 'acceptee'; k++) await pause();
-    // Ses séances (celles du 19 octobre décalées de 4 semaines) ne passent pas les garde-fous de leurs semaines : elle est refusée et le bloc reproposé
+    await fini(p, true);
+    // Ses séances (celles du 19 octobre décalées de 4 semaines) ne passent pas les garde-fous de leurs semaines : elle est refusée, le bloc est à demander
     // (Préparation 3.60, § 6 ; une proposition en attente valable est écrite sans appel : contrôle ci-dessus).
-    pb.push(egal([1, 'echec', 11], [d.appels.length, d.propositions.find(y => y.id === 'att-nov').statut, d.seances.length], 'bloc resté en attente (page quittée en route) : repasse les garde-fous à l\'arrivée ; refusé, reproposé et écrit'));
+    pb.push(egal([1, 'echec', 11], [d.appels.length, d.propositions.find(y => y.id === 'att-nov').statut, d.seances.length], 'bloc resté en attente (page quittée en route) : repasse les garde-fous à l\'arrivée ; refusé, demandé et écrit'));
     await ctx.close();
 
-    // Revue : la proposition qui couvre la semaine date de plus de 4 semaines (15 septembre) : les 4 prochaines semaines sont refaites, à l'arrivée.
+    // Revue : la proposition qui couvre la semaine date de plus de 4 semaines (15 septembre) : la revue des 4 prochaines semaines se propose.
     d = copie([bonne()], x => { x.propositions.push({ id: 'p-vieille', utilisateur: moi, cree: '2026-09-15T10:00:00Z', bloc: '2026-09-28', essai: 1, statut: 'acceptee', motif: 'proposer', reponse: { recommandation: 'Ancienne.', seances: [] } }); couvrir(x); });
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
-    await fini(p);
-    for (let k = 0; k < 40 && !d.appels.length; k++) await pause();
-    await p.waitForFunction(() => document.querySelector('.ps-reco b'));
-    pb.push(egal([1, 'readaptation', '2026-10-19'], [d.appels.length, d.appels[0] && d.appels[0].motif, d.appels[0] && d.appels[0].bloc], 'revue : une proposition de plus de 4 semaines est revue à l\'arrivée (un appel, bloc de la semaine en cours)'));
+    const avantRevue = d.appels.length, typeRevue = await demanderPlan(p, true);
+    pb.push(egal([0, 'revue', 1, 'readaptation', '2026-10-19'], [avantRevue, typeRevue, d.appels.length, d.appels[0] && d.appels[0].motif, d.appels[0] && d.appels[0].bloc], 'revue : une proposition de plus de 4 semaines ; proposée, puis demandée (un appel, bloc de la semaine en cours)'));
     await ctx.close();
 
     // IA du mois épuisée (429 de la fonction) : un seul appel, rien d'écrit. Une mise à jour laisse le plan tel quel, et le dit.
@@ -200,14 +196,14 @@ module.exports = {
     d = copie([epuisee], x => { x.propositions.push({ id: 'p0', utilisateur: moi, cree: '2026-10-19T10:00:00Z', bloc: '2026-10-19', essai: 1, statut: 'acceptee', motif: 'proposer', reponse: { recommandation: 'Ancienne.', seances: [] } });
       couvrir(x); x.preferences[0].plan_maj = '2026-10-19T12:00:00Z'; x.seances.push({ id: 'ia-a', utilisateur: moi, date: '2026-10-28', type: 'run', libelle: 'Endurance', duree_s: 1800, origine: 'ia', etat: 'acceptee', faite: false }); });
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
-    await p.waitForSelector('.ps-ia-msg'); await pause();
+    await demanderPlan(p, true); await p.waitForSelector('.ps-ia-msg');
     pb.push(egal([1, ['ia-a'], 'Ton IA du mois est épuisée : ton plan reste tel quel jusqu\'au 1er nov.'], [d.appels.length, d.seances.map(x => x.id), String((await lire(p)).msg).replace(/[\u00a0\u202f]/g, ' ')], 'mise à jour du plan, IA du mois épuisée : un appel, rien de changé, c\'est dit'));
     await ctx.close();
     for (const [rep, attendu, nom] of [[epuisee, /^Ton IA du mois est épuisée, elle revient le 1er\snov\.$/, 'IA du mois épuisée'],
       [{ status: 403, body: { code: 'reserve' } }, /^Réservé aux comptes pilotes pour l'instant\.$/, 'compte non pilote']]) {
       d = copie([rep]);
       ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
-      await p.waitForSelector('.ps-ia-msg');
+      await demanderPlan(p, true); await p.waitForSelector('.ps-ia-msg');
       r = await lire(p);
       pb.push(egal(true, attendu.test(r.msg || ''), nom + ' : « ' + r.msg + ' »'));
       await ctx.close();
@@ -366,10 +362,10 @@ module.exports = {
     await p.evaluate(m => { const c = document.getElementById('saison').__ctx; c.semaines = m; window.mrtPreparation.ouvrirPreparer(c, m[0].course); }, m);
     await p.waitForSelector('.cal-preparer');
     pb.push(egal(true, sansInsecable(await p.textContent('.cal-preparer')).includes('Affûtage seulement en fin de préparation : la semaine 4 sera allégée.'), '« Régler les phases » : message de l\'affûtage hors fin de préparation'));
-    // Enregistrer les phases : la saison a changé (plan_maj), tout le plan sera refait.
+    // Enregistrer les phases : la saison a changé (plan_maj), Mon plan propose de se mettre à jour.
     await p.click('.cal-preparer [data-act="enregistrer"]');
     await p.waitForFunction(() => !document.querySelector('.cal-preparer'));
-    pb.push(egal(true, d.ecritures.some(x => x.table === 'preferences' && x.corps && x.corps.plan_maj), 'phases enregistrées : la saison a changé, le plan sera refait en entier'));
+    pb.push(egal(true, d.ecritures.some(x => x.table === 'preferences' && x.corps && x.corps.plan_maj), 'phases enregistrées : la saison a changé, le plan est à mettre à jour'));
     // Garde-fous de la trajectoire, au 20 octobre (bloc du 16 novembre au 13 décembre ; S6 : 21 au 27 décembre, hors bloc).
     const gf = await p.evaluate(() => {
       const P = window.mrtPreparation, base = window.__route(document.getElementById('saison').__ctx);

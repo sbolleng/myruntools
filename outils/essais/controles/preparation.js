@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : un groupe par fonction, tiré du jeu d'essai de la spécification.
-const { chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
+const { demanderPlan, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
 
 module.exports = {
   // Spécification générale, thèmes : chaque page prend le thème de l'utilisateur, cadres compris.
@@ -295,7 +295,7 @@ module.exports = {
     await ctx.close();
     // Le plan entier est déjà proposé après le premier bloc (blocs du 16 novembre au 8 février) : seule la mise à jour est à voir.
     const couvrirPlan = x => { ['2026-11-16', '2026-12-14', '2027-01-11', '2027-02-08'].forEach((b, i) => x.propositions.push({ id: 'plan-' + i, utilisateur: moi, cree: '2026-10-19T10:00:00Z', bloc: b, essai: 1, statut: 'acceptee', motif: 'readaptation', reponse: { recommandation: 'Suite.', seances: [] } })); };
-    // 4. Mon profil changé après la dernière proposition : le plan est mis à jour d'office à l'arrivée (rien avant) ; dans Mon profil, la ligne d'information.
+    // 4. Mon profil changé après la dernière proposition : la mise à jour se propose (rien avant), et se fait sur demande ; dans Mon profil, aucune ligne d'information.
     const relaisOk = d0 => { d0.appels = []; d0.relais = corps => { d0.appels.push(corps); const id = 'prop-' + d0.appels.length, r = { recommandation: 'Mise à jour.', seances: [] };
       d0.propositions.push({ id, utilisateur: moi, cree: '2026-10-20T10:00:00Z', bloc: corps.bloc, essai: corps.essai, statut: 'brute', motif: corps.motif, reponse: r }); return { status: 200, body: { id, reponse: r } }; }; return d0; };
     const avecProp = maj => relaisOk(copie(x => {
@@ -306,20 +306,20 @@ module.exports = {
     let dAvant = avecProp('2026-10-18T10:00:00Z');
     ({ p, ctx, erreurs } = await ouvrir(nav, 'preparation.html', 1200, dAvant, {}, PARIS));
     await p.waitForSelector('.ps-bandeau .ps-reco'); await pause();
-    const avant = dAvant.appels.length;
+    const avant = [dAvant.appels.length, await p.locator('[data-plan-ia]').count()];
     await ctx.close();
     d = avecProp('2026-10-19T12:00:00Z');
     ({ p, ctx, erreurs } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
-    for (let k = 0; k < 60 && !d.appels.length; k++) await pause();
+    const typeMaj = await demanderPlan(p, true);
     await p.waitForSelector('.ps-bandeau .ps-reco');
-    const miseAJour = [d.appels.length > 0, (d.appels[0] || {}).motif, (d.appels[0] || {}).bloc];
+    const miseAJour = [typeMaj, d.appels.length > 0, (d.appels[0] || {}).motif, (d.appels[0] || {}).bloc];
     // Audit, lot 6b : « Mon profil » n'est plus au menu de Mon plan (la pastille y mène) ; la feuille, et la mise à jour du plan à sa fermeture, s'ouvrent par le même geste.
     await p.evaluate(() => { const b = document.createElement('button'); b.type = 'button'; b.dataset.profil = ''; document.querySelector('.ps-vue').appendChild(b); b.click(); }); await p.waitForSelector('.ps-profil .ps-ligne-q');
     const infoAvant = await p.locator('.ps-profil .ps-info').count();
     await p.click('.ps-profil [data-q="niveau"]'); await p.click('.ps-profil [data-val="expert"]'); await p.waitForSelector('.ps-profil .ps-ligne-q');
-    pb.push(egal([0, [true, 'readaptation', '2026-10-19'], 0, 0],
+    pb.push(egal([[0, 0], ['maj', true, 'readaptation', '2026-10-19'], 0, 0],
       [avant, miseAJour, infoAvant, await p.locator('.ps-profil .ps-info').count()],
-      'profil changé après la dernière proposition : aucun appel avant ; à l\'arrivée, le plan est mis à jour d\'office (réadaptation, de la semaine en cours) ; dans Mon profil, aucune ligne d\'information'));
+      'profil changé après la dernière proposition : rien de proposé avant ; après, la mise à jour se propose et, demandée, refait le plan (réadaptation, de la semaine en cours) ; dans Mon profil, aucune ligne d\'information'));
     pb.push(egal([], erreurs, 'profil changé, erreurs JavaScript'));
     await ctx.close();
     return pb;
@@ -334,7 +334,7 @@ module.exports = {
     const puces = p => p.evaluate(() => [...document.querySelectorAll('.ps-sc, .ps-sc-plus')].map(b => b.textContent.replace(/\s+/g, ' ').trim()));
     const majCourses = d => d.ecritures.filter(x => x.table === 'courses').map(x => x.filtres + ' ' + JSON.stringify(x.corps));
     const planMaj = d => d.ecritures.some(x => x.table === 'preferences' && x.corps && x.corps.plan_maj);
-    // Le plan entier est déjà proposé après le premier bloc : seule la mise à jour d'office est à voir ; le relais note les appels.
+    // Le plan entier est déjà proposé après le premier bloc : seule la mise à jour est à voir ; le relais note les appels.
     const couvrirPlan = x => { ['2026-11-16', '2026-12-14', '2027-01-11', '2027-02-08'].forEach((b, i) => x.propositions.push({ id: 'plan-' + i, utilisateur: moi, cree: '2026-10-19T10:00:00Z', bloc: b, essai: 1, statut: 'acceptee', motif: 'readaptation', reponse: { recommandation: 'Suite.', seances: [] } })); };
     const relaisOk = d0 => { d0.appels = []; d0.relais = corps => { d0.appels.push(corps); const id2 = 'prop-' + d0.appels.length, r = { recommandation: 'Mise à jour.', seances: [] };
       d0.propositions.push({ id: id2, utilisateur: moi, cree: '2026-10-20T10:00:00Z', bloc: corps.bloc, essai: corps.essai, statut: 'brute', motif: corps.motif, reponse: r }); return { status: 200, body: { id: id2, reponse: r } }; }; return d0; };
@@ -384,7 +384,7 @@ module.exports = {
       'feuille : Préparatoire, son avis, ses actions ; « Retirer du plan » : rôle vide, la saison a changé, la course quitte la carte'));
     pb.push(egal([], erreurs, 'feuille d\'une course, erreurs JavaScript'));
     await ctx.close();
-    // La saison a changé après la dernière proposition : le plan est mis à jour d'office à l'arrivée.
+    // La saison a changé après la dernière proposition : la mise à jour se propose, et se fait sur demande.
     d = relaisOk(copie(x => {
       x.profil_entrainement = [{ utilisateur: moi, niveau: 'intermediaire', volume_tranche: '20-40', sortie_tranche: '1h30-2h', jours_course: [2, 4, 6], nb_sorties: 3, jour_long: 6, allure_type: '10km', temps_10km_s: 2730, maj: '2026-10-18T10:00:00Z' }];
       x.propositions = [{ id: 'p1', utilisateur: moi, cree: '2026-10-19T10:00:00Z', bloc: '2026-10-19', essai: 1, statut: 'acceptee', motif: 'proposer', reponse: { recommandation: 'Entretien.', seances: [] } }];
@@ -392,9 +392,9 @@ module.exports = {
       couvrirPlan(x);
     }));
     ({ p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS));
-    for (let k = 0; k < 60 && !d.appels.length; k++) await pause();
+    const typeS = await demanderPlan(p, true);
     await p.waitForSelector('.ps-bandeau .ps-reco');
-    pb.push(egal([true, 'readaptation', 0], [d.appels.length > 0, (d.appels[0] || {}).motif, await p.locator('.ps-profil-change, [data-ia="refaire"]').count()], 'saison changée après la dernière proposition : le plan est mis à jour d\'office, sans « Refaire » ni ligne d\'avertissement'));
+    pb.push(egal(['maj', true, 'readaptation', 0], [typeS, d.appels.length > 0, (d.appels[0] || {}).motif, await p.locator('.ps-profil-change, [data-ia="refaire"]').count()], 'saison changée après la dernière proposition : la mise à jour se propose et se fait sur demande, sans « Refaire »'));
     await ctx.close();
     // Fiche d'une course : le rôle en lecture seule (« réglé dans Mon plan ») ; une course sans rôle : « Hors plan ».
     d = copie(x => { x.courses.find(k => k.id === id(2)).role = null; });
