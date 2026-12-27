@@ -6,6 +6,7 @@
 // ne s'écrivent qu'à « Construire mon plan ».
 //   mrtParcours.nouveau(ctx)          état d'un parcours (ctx.parcours), à créer quand la page l'ouvre
 //   mrtParcours.dessiner(root, ctx)   dessine l'écran en cours ; ctx.parcours.fin() et ctx.parcours.fermer() : voir plan-saison.js
+//   mrtParcours.visite                les mêmes écrans, un à la fois, dans les Premiers pas (premiers-pas.js) ; voir plus bas
 // ctx : celui de renderSaison (courses, profil, id, mesures, edition, actualiser, lectureSeule).
 (function () {
   const P = window.mrtPreparation, PR = () => window.mrtProfil;
@@ -74,7 +75,23 @@
     if (opts && opts.prepa) return { mode: 'prepa', pile: ['prepa'], filtre: 'confirmees', objectifId: opts.objectif, fenetre: !!opts.fenetre, etat, sauter: [] };
     // ✎ de la carte du maintien (§ 2.1) : l'écran Ta distance seul.
     if (opts && opts.distance) return { mode: 'forme', seul: true, pile: ['distance'], etat, sauter: [] };
-    return { pile: ['plan'], filtre: 'confirmees', etat, sauter: null };
+    return { pile: ['plan'], filtre: 'confirmees', etat, sauter: null, reprise: lireSuite(ctx.id) };
+  }
+  // Les Premiers pas (spécification générale, § 5 bis) ont déjà posé les questions : la course, le but et le début, gardés dans l'onglet, passent ici ;
+  // le parcours s'ouvre alors sur le récapitulatif (ou sur la première réponse qui manque). Effacés à « Construire mon plan ».
+  const SUITE = 'mrt-parcours';
+  function lireSuite(id) { try { const s = JSON.parse(sessionStorage.getItem(SUITE)); return s && s.id === id ? s : null; } catch (err) { return null; } }
+  const oublierSuite = () => { try { sessionStorage.removeItem(SUITE); } catch (err) { /* stockage indisponible */ } };
+  function reprendre(ctx, st) {
+    const r = st.reprise, x = r && ctx.courses.find(c => c.id === r.course && aVenir(c) && !c.date_approx && !(roleDe(c) === 'objectif' && c.statut === 'confirmee'));
+    st.reprise = null;
+    if (!x) return;
+    st.courseId = x.id;
+    st.but = r.but || undefined;
+    st.debut = departs(ctx, st, x).find(d => d.mode === r.debut) || null;
+    st.sauter = [...new Set(st.sauter.concat('engagement'))]; // Équilibré d'office, à changer dans Mon profil
+    const s = suite(ctx, st), fait = k => (k === 'plan' || k === 'course' ? true : k === 'but' ? !!(st.but && st.but.mode) : k === 'debut' ? !!st.debut : false);
+    st.pile = ['plan', 'course', s.find(k => !fait(k))];
   }
   // L'avis d'une course si elle devenait Préparatoire (§ 3.5) : Conseillée, Possible ou Déconseillée.
   function avisPrepa(ctx, c) {
@@ -104,6 +121,7 @@
   const courant = st => st.pile[st.pile.length - 1];
   function aller(st, k) { st.msg = ''; st.detail = false; st.pile.push(k); }
   function suivant(ctx, st) {
+    if (st.mode === 'visite') { st.passe = true; return; } // les Premiers pas choisissent l'écran suivant
     if (st.depuisRecap && courant(st) !== 'recap') { st.depuisRecap = false; return aller(st, 'recap'); }
     const s = suite(ctx, st), i = s.indexOf(courant(st));
     aller(st, s[Math.min(i + 1, s.length - 1)]);
@@ -298,6 +316,7 @@
       if (ctx.profil === undefined) { root.innerHTML = '<div class="pp mrt-cadre"></div>'; return; }
       st.etat.entrainement = ctx.profil;
       st.sauter = PROFIL.filter(k => FAIT[k](ctx.profil || {}));
+      if (st.reprise) reprendre(ctx, st);
     }
     st.etat.courses = ctx.courses;
     // Une course dont la date vient d'être précisée : elle est choisie, le parcours continue.
@@ -312,11 +331,7 @@
       if (nv) { st.courseId = nv.id; if (st.mode === 'prepa') return void choisirPrepa(ctx, st, nv.id); suivant(ctx, st); }
     }
     const k = courant(st), s = suite(ctx, st), i = Math.max(0, s.indexOf(k)), pct = Math.round(100 * i / (s.length - 1));
-    // Repère d'allure : un résultat du Palmarès de moins de 12 mois, prérempli (la première fois, s'il n'y a pas encore de repère).
-    if (k === 'allure' && st.palmares === undefined) {
-      st.palmares = PR().duPalmares(st.etat) || null;
-      if (st.palmares && !PR().allureFaite(e(st))) { st.allure = st.palmares.type; st.allureVal = PR().enTemps(st.palmares.s); }
-    }
+    if (k === 'allure') prefillir(st);
     const fermable = st.mode === 'prepa' || P.enMaintien(ctx.profil) || !!P.derniereCourue(P.planSaison(ctx)) || ctx.courses.some(c => c.statut === 'confirmee' && aVenir(c) && roleDe(c) === 'objectif');
     root.innerHTML = '<div class="pp mrt-cadre" data-ecran="' + k + '"><div class="pp-barre">' +
       (st.pile.length > 1 ? '<button type="button" class="mrt-rond" data-pp="retour" aria-label="Écran précédent" title="Retour">' + window.mrtIcone.gauche + '</button>' : '<span class="pp-place"></span>') +
@@ -326,6 +341,41 @@
     const champ = root.querySelector('.pp-form [name]');
     if (champ && k === 'allure') champ.focus({ preventScroll: true });
   }
+
+  // Repère d'allure : un résultat du Palmarès de moins de 12 mois, prérempli (la première fois, s'il n'y a pas encore de repère).
+  function prefillir(st) {
+    if (st.palmares !== undefined) return;
+    st.palmares = PR().duPalmares(st.etat) || null;
+    if (st.palmares && !PR().allureFaite(e(st))) { st.allure = st.palmares.type; st.allureVal = PR().enTemps(st.palmares.s); }
+  }
+
+  // ----- Les Premiers pas (premiers-pas.js) : les mêmes écrans et les mêmes enregistrements, un à la fois, sans la barre ni le cadre -----
+  //   visite.ouvrir(ctx)              à l'ouverture ; ctx.profil connu ; ctx.redessiner() après chaque réponse (visite.passee(ctx) : l'écran est fini)
+  //   visite.manquent(ctx)            les questions du profil encore sans réponse (l'engagement n'est pas posé : Équilibré, à changer dans Mon profil)
+  //   visite.dessiner(el, ctx, k, id) l'écran k ; id : la course, pour « Ton but » et « Début »
+  //   visite.garder(ctx)              le but et le début, pour Mon plan (lireSuite) ; visite.faite(ctx) : les deux sont choisis
+  const visite = {
+    ouvrir(ctx) { ctx.parcours = { mode: 'visite', pile: [''], sauter: [], etat: { id: ctx.id, mesures: ctx.mesures || {}, entrainement: ctx.profil || null, courses: ctx.courses } }; },
+    manquent: ctx => PROFIL.filter(k => k !== 'engagement' && !FAIT[k](ctx.profil || {})),
+    passee(ctx) { const st = ctx.parcours, p = !!st.passe; st.passe = false; return p; },
+    dessiner(el, ctx, k, id) {
+      const st = ctx.parcours;
+      st.etat.courses = ctx.courses;
+      if (id !== st.courseId) { st.courseId = id; st.but = undefined; st.debut = null; }
+      if (courant(st) !== k) { st.pile = [k]; st.msg = ''; }
+      if (k === 'allure') prefillir(st);
+      el.innerHTML = '<div class="pp" data-ecran="' + k + '"><p class="ps-msg" role="alert">' + esc(st.msg || '') + '</p>' + ecran(ctx, st) + '</div>';
+      brancher(el, ctx);
+      const champ = el.querySelector('.pp-form [name="valeur"], .pp-form [name="but"]');
+      if (champ) champ.focus({ preventScroll: true });
+    },
+    faite: ctx => { const st = ctx.parcours; return !!(st.courseId && st.but && st.but.mode && st.debut); },
+    garder(ctx) {
+      const st = ctx.parcours;
+      if (!st.courseId) return;
+      try { sessionStorage.setItem(SUITE, JSON.stringify({ id: ctx.id, course: st.courseId, but: st.but && st.but.mode ? st.but : null, debut: st.debut ? st.debut.mode : null })); } catch (err) { /* Mon plan reposera ces deux questions */ }
+    }
+  };
 
   // ----- Les réponses -----
   async function ranger(ctx, st, champs) {
@@ -342,6 +392,8 @@
     // Les champs d'une semaine : relus avant chaque redessin (le chiffre tapé reste).
     const lireSemaine = st => { const n = root.querySelector('.pp [name="nb_sorties"]'); if (n && st.sem) st.sem.ns = n.value.trim(); };
     root.addEventListener('input', ev => { const st = ctx.parcours; if (st && ev.target.name === 'valeur') st.allureVal = ev.target.value; });
+    // Entrée dans un champ (repère d'allure, temps visé) : comme « Continuer », sans recharger la page.
+    root.addEventListener('submit', ev => { const c = ev.target.closest('.pp') && root.querySelector('[data-pp="continuer"]'); if (!c) return; ev.preventDefault(); c.click(); });
     root.addEventListener('click', async ev => {
       const st = ctx.parcours;
       if (!st || !ev.target.closest('.pp')) return;
@@ -501,6 +553,7 @@
       .concat(changements(ctx, st, x).map(c => sb.from('courses').update({ role: c.role }).eq('id', c.course.id)));
     const res = await Promise.all(maj), err = res.find(r => r.error);
     if (err) { console.warn(err.error); st.encours = false; st.msg = 'Enregistrement impossible pour l\'instant.'; return ctx.redessiner(); }
+    oublierSuite();
     // « Personnaliser » : la fenêtre « Régler les phases » de l'Objectif.
     if (d.mode === 'perso') { ctx.parcours = null; await ctx.actualiser(); return P.ouvrirPreparer(ctx, x.id); }
     // Sinon l'IA propose le premier bloc : on attend sur le récapitulatif (« MyRunTools prépare tes séances avec l'IA… »), puis la page du plan s'ouvre.
@@ -512,5 +565,5 @@
     window.scrollTo(0, 0);
   }
 
-  window.mrtParcours = { nouveau, dessiner: (root, ctx) => { brancher(root, ctx); dessiner(root, ctx); }, conflits, rolePerdant, departs };
+  window.mrtParcours = { nouveau, dessiner: (root, ctx) => { brancher(root, ctx); dessiner(root, ctx); }, visite, conflits, rolePerdant, departs };
 })();

@@ -194,9 +194,9 @@
           objectif: c.role === 'objectif' || c.role === 'objectif_intermediaire', cap: c.id === cap.id }))
         .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.cap ? 1 : b.cap ? -1 : 0));
     }
-    // « Ajouter des modules » (spécification générale, § 5) : un module à cocher manque au menu ; pas tant que Découvrir MyRunTools est là.
+    // « Ajouter des modules » (spécification générale, § 5) : un module à cocher manque au menu.
     const affiches = modulesAffiches(prefs).map(m => m.nom);
-    const ajouterModules = prefs.decouverte_vue !== false && MODULES.some(m => m.page && m.defaut === false && !affiches.includes(m.nom));
+    const ajouterModules = MODULES.some(m => m.page && m.defaut === false && !affiches.includes(m.nom));
     return {
       theme: prefs.theme,
       objectif,

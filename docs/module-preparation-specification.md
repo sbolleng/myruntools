@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.73 · 27 décembre 2026 · [Retour au sommaire](README.md) · « Deux séances dures de suite » ne refuse plus une proposition pour deux séances déjà faites ou passées : l'IA n'y peut rien (§ 4.2).
+Version 3.74 · 27 décembre 2026 · [Retour au sommaire](README.md) · Le parcours commencé dans les Premiers pas s'ouvre sur son récapitulatif ; Entrée dans un champ vaut « Continuer » (§ 5.0).
 
 ## 1. Rôle
 
@@ -346,7 +346,9 @@ Sans Objectif à venir, la page Mon plan **est** le parcours ; avec un Objectif,
 | P3 | Choix | Les lignes du profil (M6) ; une seconde ligne en Texte discret quand le choix se décrit ; la tuile choisie cerclée d'Accent (design § 1) |
 | P4 | Continuer | `mrt-btn is-principal`, en bas à droite ; seulement sur les écrans à plusieurs saisies |
 
-Un choix unique enregistre la réponse (dans Mon profil pour les questions du coureur) et passe aussitôt à l'écran suivant. Les questions du profil **déjà répondues sont sautées** ; le récapitulatif (9) ramène à chacune. La croix garde ce qui est enregistré ; le rôle et la durée ne s'écrivent qu'à « Construire mon plan ».
+Un choix unique enregistre la réponse (dans Mon profil pour les questions du coureur) et passe aussitôt à l'écran suivant. Les questions du profil **déjà répondues sont sautées** ; le récapitulatif (9) ramène à chacune. La croix garde ce qui est enregistré ; le rôle et la durée ne s'écrivent qu'à « Construire mon plan ». Entrée dans un champ vaut « Continuer ».
+
+**Depuis les Premiers pas** ([spécification générale](specification-generale.md), § 5 bis) : les mêmes écrans, un par un (niveau, blessures, volume, repère d'allure, semaine, but, début), sans la barre P1. La course, le but et le début choisis attendent dans l'onglet : Mon plan s'ouvre sur le récapitulatif, ou sur le premier écran sans réponse. L'engagement reste Équilibré ; rien n'est construit avant « Construire mon plan avec l'IA ».
 
 | Écran | Question | Contenu |
 |---|---|---|
@@ -972,7 +974,7 @@ do $$
 declare u uuid := (select id from auth.users where email = 'ADRESSE');
 begin
   if u is null then raise exception 'compte introuvable'; end if;
-  -- Profil : mesures de Mon profil (le profil express revient dans les Premiers pas)
+  -- Profil : mesures de Mon profil (les Premiers pas les redemandent)
   update profils set sexe = null, naissance = null, poids = null, taille = null,
     pointure = null, fc_repos = null, vo2max = null, activite = null where id = u;
   -- Réponses du parcours et blessure en cours

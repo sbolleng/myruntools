@@ -87,29 +87,37 @@
     // Bloc Nutrition : le profil de l'utilisateur connecté ; rien sur un site partagé.
     const nutrition = { profil: page.session.profil || {}, id: page.session.id, lectureSeule: page.lectureSeule, seances: [] };
     const dessiner = () => renderAccueil(el, courses, page.preferences(), nutrition);
-    // Découvrir MyRunTools : la case « Au menu » ajoute ou retire le module ; « J'ai compris » range le bloc (Préférences : « Revoir la découverte »).
+    // Rend vrai si c'est enregistré.
     const garderPrefs = async champs => {
       const prefs = page.preferences();
       const { error } = await mrtSupabase.from('preferences').upsert(Object.assign({ utilisateur: page.session.id }, champs));
       if (error) console.warn(error); else { Object.assign(prefs, champs); page.redessiner(prefs); }
       dessiner();
+      return !error;
     };
-    nutrition.basculerModule = (nom, on) => garderPrefs({ modules: on ? mrtModulesAvec(page.preferences(), nom) : mrtModulesSans(page.preferences(), nom) });
-    nutrition.decouverteVue = () => garderPrefs({ decouverte_vue: true });
-    // Premiers pas : le profil express (sexe, naissance, poids, taille, repère d'allure) et la fiche d'ajout d'une course.
     const etatProfil = { id: page.session.id, mesures: nutrition.profil };
-    nutrition.ouvrirProfil = () => mrtProfil.feuille({ etat: etatProfil, suite: mrtProfil.EXPRESS, surMaj: e => { nutrition.profil = e.mesures; nutrition.entrainement = e.entrainement || null; dessiner(); } });
     // Licence ou PPS : sa carte (lecture) ou sa saisie, quand elle est à renouveler.
     nutrition.ouvrirLicence = o => mrtProfil.feuille(Object.assign({ etat: etatProfil, surMaj: e => { nutrition.entrainement = e.entrainement || null; dessiner(); } }, o));
-    const edition = mrtEdition(page, () => courses, async () => { courses = await page.relire(); dessiner(); });
+    let visite = null; // Premiers pas en cours
+    const edition = mrtEdition(page, () => courses, async () => { courses = await page.relire(); dessiner(); if (visite) visite.coursesChangees(); });
     nutrition.ajouterCourse = () => edition && edition.ajouter();
-    // Le profil d'entraînement (repère d'allure) est lu avant le premier affichage : les Premiers pas ne surgissent pas après coup.
-    // L'état de la connexion Strava aussi (troisième étape des Premiers pas).
-    if (!page.lectureSeule) mrtAttendre(Promise.all([mrtSupabase.from('profil_entrainement').select('*'), window.mrtStrava ? mrtStrava.lire() : null]).then(([{ data, error }, strava]) => {
+    // Le profil d'entraînement (licence, réponses de Mon plan) est lu avant le premier affichage : rien ne surgit après coup.
+    // Premiers pas (spécification générale, § 5 bis) : un compte neuf, ou « Refaire les Premiers pas » ; la visite est prête avant le premier affichage
+    // et reste par-dessus la page jusqu'à « Ouvrir MyRunTools ». Ses fichiers illisibles : la page seule.
+    const due = !page.lectureSeule && mrtVisiteDue(page.session.id, courses, page.preferences());
+    if (!page.lectureSeule) mrtAttendre(Promise.all([mrtSupabase.from('profil_entrainement').select('*'), due ? mrtStrava.lire() : null]).then(async ([{ data, error }, strava]) => {
       if (error) console.warn(error);
       nutrition.entrainement = etatProfil.entrainement = (data && data[0]) || null;
-      nutrition.strava = strava;
       dessiner();
+      if (due) visite = await mrtVisite({
+        etat: etatProfil, strava, refaire: due.refaire, courses: () => courses, prefs: page.preferences, edition,
+        basculer: (nom, on) => garderPrefs({ modules: on ? mrtModulesAvec(page.preferences(), nom) : mrtModulesSans(page.preferences(), nom) }),
+        fermer: async adresse => {
+          visite = null; nutrition.profil = etatProfil.mesures; nutrition.entrainement = etatProfil.entrainement;
+          if (page.preferences().decouverte_vue !== true) await garderPrefs({ decouverte_vue: true }); else dessiner();
+          if (adresse) location.href = adresse;
+        }
+      }).catch(e => { console.warn(e); return null; });
     }));
     dessiner();
     // Les séances du jour arrivent ensuite : le bloc « Aujourd'hui » se redessine avec elles.
@@ -122,7 +130,7 @@
     // Jour J (spécification générale, § 5 ter) : de la veille à 12 h au jour de la course, la page de la course s'ouvre d'office,
     // une fois par jour (retenu sur l'appareil) ; la ligne « Demain » la veille, « Jour J » le jour même, la rouvre. Jamais sur un site partagé.
     // Pas d'ouverture d'office quand la course a un résumé de stratégie : le mode course est dans la carte « C'est aujourd'hui » (les lignes restent).
-    const j = !page.lectureSeule && mrtJourJ(courses), avecResume = j && window.mrtModeCourse && mrtModeCourse.avecResume(j);
+    const j = !page.lectureSeule && !due && mrtJourJ(courses), avecResume = j && window.mrtModeCourse && mrtModeCourse.avecResume(j);
     if (j && !avecResume) {
       const d = new Date(), cle = j.id + '|' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
       let vu = null; try { vu = localStorage.getItem('mrt-jourj'); } catch (e) { /* stockage indisponible */ }

@@ -95,6 +95,9 @@
     // La prochaine course confirmée de la feuille de route.
     prochaine: (courses, prefs, nutrition) => {
       const c = window.mrtCoursesRoute(courses).find(x => x.statut === 'confirmee' && window.mrtDernierJour(x) >= jourIso());
+      // Aucune course du tout : l'invitation à ajouter la première, au bouton secondaire (le principal est dans la barre d'ajout).
+      if (!courses.length && nutrition && !nutrition.lectureSeule && nutrition.ajouterCourse) return bloc('prochaine', 'Prochaine course', null, '<div class="ac-premiere"><p class="ac-vide">Ajoute ta prochaine course : son compte à rebours s\'affichera ici.</p>' +
+        '<button type="button" class="mrt-btn" data-ajout-course>' + window.mrtIcone.plus + 'Course</button></div>');
       if (!c) return bloc('prochaine', 'Prochaine course', ['objectif.html', 'Ma saison'], vide('Aucune course confirmée à venir.'));
       // Cinq jours avant (Logistique) : « Ta course approche », avec logement, transport et matos sous la carte.
       const proche = !c.date_approx && joursAvant(c.date) <= 5;
@@ -196,88 +199,56 @@
   }
 
   // Lien du bas de page : Ajouter des modules (43, ordinateur ; sur téléphone, la dernière ligne du menu), tant qu'un module à cocher manque au
-  // menu : il ouvre la section Menu des Préférences. Pas sur le site d'un autre, ni tant que Découvrir MyRunTools est là (il en tient lieu).
+  // menu : il ouvre la section Menu des Préférences. Pas sur le site d'un autre.
   function liens(prefs, plusModules) {
     const affiches = window.mrtModulesAffiches(prefs).map(m => m.nom);
     return plusModules && window.mrtModules.some(m => m.page && m.defaut === false && !affiches.includes(m.nom))
       ? '<p class="ac-liens"><a class="mrt-lien ac-plus-modules" href="profil.html#bloc-modules">Ajouter des modules' + window.mrtIcone.droite + '</a></p>' : '';
   }
 
-  // ----- Premiers pas : un compte neuf, en tête de page ; deux étapes, cochées une fois faites ; le bloc disparaît quand les deux le sont -----
-  // nutrition.entrainement : la ligne de profil_entrainement (undefined tant qu'elle n'est pas lue : pas de bloc) ;
-  // nutrition.ouvrirProfil() : le profil express ; nutrition.ajouterCourse() : la fiche d'ajout d'une course.
-  // Troisième étape, facultative (elle ne retient pas le bloc) : Strava, un lien vers la section Strava de Mon profil, où est le bouton officiel.
-  // nutrition.strava : l'état de la connexion (strava.js ; undefined tant qu'il n'est pas lu : pas d'étape).
-  const strava = nutrition => {
-    if (!window.mrtStrava || nutrition.strava === undefined) return '';
-    const fait = !!(nutrition.strava && nutrition.strava.etat === 'connecte');
-    return '<li class="ac-pas' + (fait ? ' is-fait' : '') + '" data-pas="strava"><span class="ac-pas-n" aria-hidden="true">' + (fait ? '✓' : 3) + '</span>' +
-      '<span class="ac-module"><b>Strava</b><span>Facultatif : tes séances arrivent d\'elles-mêmes.</span></span>' +
-      (fait ? '<span class="ac-pas-fait">Fait</span>' : '<a class="mrt-btn" href="profil.html#connexions">Connecter Strava</a>') + '</li>';
+  // ----- Premiers pas (§ 5 bis) : la visite d'un compte neuf, en plein écran (premiers-pas.js) ; qui la voit, et ses fichiers, chargés pour lui seul -----
+  // preferences.decouverte_vue : faux tant qu'elle n'est pas finie. Offerte à un compte sans course ; commencée, elle reprend à son écran
+  // (retenu sur l'appareil) ; « Refaire les Premiers pas » (Réglages) ouvre index.html?premiers-pas, sans rien remettre à zéro.
+  const VISITE = 'mrt-premiers-pas', ICI = (document.currentScript && document.currentScript.src) || '';
+  window.mrtVisiteDue = function (id, courses, prefs) {
+    if (/[?&]premiers-pas\b/.test(location.search)) {
+      try { sessionStorage.setItem(VISITE, JSON.stringify({ id, ecran: 'bienvenue' })); } catch (e) { /* elle reprendra au début */ }
+      history.replaceState(history.state, '', location.pathname);
+      return { refaire: true };
+    }
+    const encours = zone => { try { const v = JSON.parse(zone().getItem(VISITE)); return !!v && v.id === id; } catch (e) { return false; } };
+    if (encours(() => sessionStorage)) return { refaire: true };
+    return (prefs || {}).decouverte_vue === false && (!courses.length || encours(() => localStorage)) ? { refaire: false } : null;
   };
-  const premiers = (courses, nutrition) => {
-    if (!nutrition || nutrition.lectureSeule || nutrition.entrainement === undefined || !window.mrtProfil) return '';
-    const profil = window.mrtProfil.expressFait(nutrition.profil, nutrition.entrainement), course = courses.length > 0;
-    if (profil && course) return '';
-    const etape = (n, cle, nom, aide, fait, bouton) => '<li class="ac-pas' + (fait ? ' is-fait' : '') + '" data-pas="' + cle + '"><span class="ac-pas-n" aria-hidden="true">' + (fait ? '✓' : n) + '</span>' +
-      '<span class="ac-module"><b>' + nom + '</b><span>' + aide + '</span></span>' +
-      (fait ? '<span class="ac-pas-fait">Fait</span>' : '<button type="button" class="mrt-btn' + (premier(cle) ? ' is-principal' : '') + '" data-premier="' + cle + '">' + bouton + '</button>') + '</li>';
-    // Trois étapes de même rang, en bouton secondaire ; un seul principal par écran (design, § 1) : celui de la première étape à faire.
-    const premier = cle => cle === (!profil ? 'profil' : 'course');
-    return '<section class="ac-bloc ac-premiers" data-bloc="premiers"><h2 class="ac-titre"><span>Premiers pas</span></h2><ol>' +
-      etape(1, 'profil', 'Mon profil', 'Quelques questions, pour ton plan et ta nutrition.', profil, 'Compléter') +
-      etape(2, 'course', 'Ma première course', 'Une course à venir, ou déjà courue.', course, window.mrtIcone.plus + 'Course') + strava(nutrition) + '</ol></section>';
-  };
-
-  // ----- Découvrir MyRunTools : chaque module, dans l'ordre où il sert, une phrase ; les options ont leur case « Au menu » ; jusqu'à « J'ai compris » -----
-  // Affiché quand preferences.decouverte_vue vaut false (compte neuf) ; absent (colonne pas encore créée) : jamais.
-  const DECOUVRIR = [
-    ['Objectif', 'Le chemin vers ton cap, les courses à venir dans l\'ordre ; et toutes celles qui t\'intéressent, repérées ou déjà courues.'],
-    ['Calendrier', 'Tes séances et tes courses, jour par jour.'],
-    ['Palmarès', 'Tes résultats et ta progression.'],
-    null, // les options, à activer (audit, lot 5b) : seules à avoir leur case « Au menu »
-    ['Préparation', 'Ta préparation en phases, et des séances proposées.'],
-    ['Nutrition', 'Ton besoin du jour et ton journal des repas.'],
-    ['Stats', 'Ta progression mois par mois, tes meilleurs temps et une analyse.']
-  ];
-  const decouverteAffichee = (prefs, nutrition) => !!nutrition && !nutrition.lectureSeule && !!prefs && prefs.decouverte_vue === false;
-  const decouverte = prefs => {
-    const affiches = window.mrtModulesAffiches(prefs).map(m => m.nom);
-    const ligne = ([nom, aide]) => {
-      const m = window.mrtModules.find(x => x.nom === nom);
-      if (!m) return '';
-      return '<li><span class="ac-module"><b>' + esc(m.libelle || m.nom) + '</b><span>' + esc(aide) + '</span></span>' +
-        (window.mrtOptions.includes(nom) ? '<label class="ac-au-menu"><input type="checkbox" data-menu="' + esc(nom) + '"' + (affiches.includes(nom) ? ' checked' : '') + '> Au menu</label>' : '') + '</li>';
-    };
-    return '<section class="ac-bloc ac-decouverte" data-bloc="decouverte"><h2 class="ac-titre"><span>Découvrir MyRunTools</span><button type="button" class="mrt-btn" data-compris>J\'ai compris</button></h2><ul>' +
-      DECOUVRIR.map(x => (x ? ligne(x) : '</ul><p class="fc-libelle ac-options">Options</p><ul>')).join('') + '</ul></section>';
+  const charger = nom => new Promise((ok, ko) => {
+    const css = nom.endsWith('.css'), x = document.createElement(css ? 'link' : 'script'), u = ICI.replace(/accueil\.js/, nom);
+    if (css) { x.rel = 'stylesheet'; x.href = u; } else { x.async = false; x.src = u; }
+    x.onload = ok; x.onerror = () => ko(new Error('Premiers pas : ' + nom + ' illisible'));
+    // Les feuilles de Mon plan et de Mes stats à leur place habituelle, avant celle de Mon profil.
+    const avant = css && nom !== 'premiers-pas.css' && document.querySelector('link[href*="composants/profil.css"]');
+    if (avant) avant.before(x); else document.head.appendChild(x);
+  });
+  window.mrtVisite = async o => {
+    await Promise.all(['plan-saison.css', 'stats.css', 'premiers-pas.css', 'plan-parcours.js', 'premiers-pas-dessins.js', 'premiers-pas.js'].map(charger));
+    return window.mrtPremiersPas.ouvrir(o);
   };
 
   // nutrition : { profil, id, seances, semaines, lectureSeule, … } (page index.html).
   window.renderAccueil = function (el, courses, prefs, nutrition) {
-    // Aucune course : le bloc Prochaine course attend la première.
-    const blocs = window.mrtBlocsAffiches(prefs).filter(b => courses.length || b.id !== 'prochaine');
-    // Compte neuf (aucune course) : les Premiers pas et la découverte seuls ; le reste de la page vient avec la première course.
-    // La découverte, tant qu'elle est là, tient lieu d'« Ajouter des modules ».
-    const pas = premiers(courses, nutrition), dec = decouverteAffichee(prefs, nutrition) ? decouverte(prefs) : '';
-    const lecture = !nutrition || !!nutrition.lectureSeule, complet = !(pas && !courses.length);
-    // Barre d'ajout : absente d'un site partagé et d'un compte sans course ; tant que les Premiers pas sont là, ses boutons
-    // passent en secondaire (un seul principal par écran : celui des Premiers pas).
-    const barre = !lecture && complet ? (pas ? barreAjout(prefs).replace(/ is-principal/g, '') : barreAjout(prefs)) : '';
-    // Sur ordinateur, la barre est en tête du contenu, juste avant Aujourd'hui (après les Premiers pas), alignée à droite ;
+    const blocs = window.mrtBlocsAffiches(prefs), lecture = !nutrition || !!nutrition.lectureSeule;
+    // Barre d'ajout : absente d'un site partagé.
+    const barre = lecture ? '' : barreAjout(prefs);
+    // Sur ordinateur, la barre est en tête du contenu, juste avant Aujourd'hui, alignée à droite ;
     // sur téléphone, collée en bas de l'écran (accueil.css).
     // Aujourd'hui sur toute la largeur, puis les blocs choisis en une rangée de cartes de même hauteur (une colonne sur téléphone).
-    const cartes = complet ? blocs.map(b => BLOCS[b.id](courses, prefs, nutrition)).concat(lecture ? '' : carteLicence(nutrition.entrainement)).filter(Boolean) : [];
+    const cartes = blocs.map(b => BLOCS[b.id](courses, prefs, nutrition)).concat(lecture ? '' : carteLicence(nutrition.entrainement)).filter(Boolean);
     const rangee = cartes.length ? '<div class="ac-rangee" style="--n:' + Math.min(cartes.length, 3) + '">' + cartes.join('') + '</div>' : '';
-    el.innerHTML = '<div class="ac-grille">' + pas + dec + (complet ? barre + aujourdhui(courses, nutrition) + rangee + (lecture ? '' : '<div class="ac-ia-place" hidden></div>') +
-      liens(prefs, !lecture && !dec) : '') + '</div>';
+    el.innerHTML = '<div class="ac-grille">' + barre + aujourdhui(courses, nutrition) + rangee + (lecture ? '' : '<div class="ac-ia-place" hidden></div>') +
+      liens(prefs, !lecture) + '</div>';
     document.body.classList.toggle('ac-avec-barre', !!barre);
-    el.querySelectorAll('[data-menu]').forEach(c => c.addEventListener('change', () => { c.disabled = true; nutrition.basculerModule(c.dataset.menu, c.checked); }));
-    const compris = el.querySelector('[data-compris]');
-    if (compris) compris.addEventListener('click', () => { compris.disabled = true; nutrition.decouverteVue(); });
-    el.querySelectorAll('[data-premier]').forEach(b => b.addEventListener('click', () => {
-      if (b.dataset.premier === 'profil') nutrition.ouvrirProfil(); else nutrition.ajouterCourse();
-    }));
+    // Aucune course : « + Course » de la carte Prochaine course ouvre la fiche d'ajout.
+    const ajout = el.querySelector('[data-ajout-course]');
+    if (ajout) ajout.addEventListener('click', () => nutrition.ajouterCourse());
     // « Ajouter un repas » : la feuille d'ajout de Nutrition ; « Ajouter une séance » : le formulaire du Calendrier, sur « Faite ».
     document.querySelectorAll('.ac-barre [data-rapide]').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.rapide === 'repas') { location.href = 'nutrition.html?ajout=repas'; return; }

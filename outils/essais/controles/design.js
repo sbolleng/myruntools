@@ -531,7 +531,7 @@ module.exports = {
     const pb = [];
     const { db } = jeuObjectif(db0);
     const TOUS = ['En un coup d\'œil', 'Objectif', 'Préparation', 'Calendrier', 'Nutrition', 'Courses à surveiller', 'Palmarès', 'Profil', 'Stats', 'Guide'];
-    // Tous les modules au menu, un profil complet (Ma nutrition calcule ; plus de Premiers pas à l'accueil).
+    // Tous les modules au menu, un profil complet (Ma nutrition calcule).
     const base = () => { const d = JSON.parse(JSON.stringify(db)); d.preferences[0].modules = TOUS;
       Object.assign(d.profils[0], { sexe: 'homme', naissance: '1986-03-15', poids: 70, taille: 175, activite: 'peu' }); return d; };
     const TEL = Object.assign({}, PARIS, { mobile: true });
