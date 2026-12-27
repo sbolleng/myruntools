@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.21 · 27 décembre 2026 · [Retour au sommaire](README.md) · page d'une course : ce qui reste à construire, dans l'ordre retenu.
+Version 3.22 · 27 décembre 2026 · [Retour au sommaire](README.md) · n° 2 : météo dès la ville saisie, construite.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 51). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -36,6 +36,7 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 - [ ] **n° 2 · Parcours** : D+, points clés, heures de passage, marges sur les barrières, glucides et eau à prévoir, comparés à une vraie course (§ 3.4, n° 78 à 101).
 - [ ] **n° 2 · GPX sur la montre** : les ravitaillements s'y voient (n° 94).
 - [ ] **n° 2 · Proposer un objectif** : comparer les trois temps à une vraie course ; j'ajuste ensuite les écarts (+ 10 % et − 5 % en trail, + 5 % et − 3 % sur route, § 3.12).
+- [ ] **n° 2 · Météo dès la ville saisie** : créer une course avec une ville, sa météo est là aussitôt ; toucher le lieu pour vérifier que la carte s'ouvre sur la bonne ville (§ 5.4).
 - [ ] **n° 2 · GPX à plusieurs tracés** (toutes les distances d'une épreuve) · **En attente** d'un fichier.
 
 **Calendrier et Logistique**
@@ -86,7 +87,6 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 - [ ] **n° 2 · Objectif, à construire** · **À moi** · [Objectif](module-objectif-specification.md) · dans l'ordre :
   - **Une stratégie mieux informée** (n° 50, H) : l'IA connaît la course, le tracé, Mon profil, les courses comparables, les 12 dernières semaines et les aliments favoris. Lui envoyer aussi la météo prévue, les temps estimés de Mes stats, et ce qui est saisi sur les ravitaillements (services, arrêts, barrières, glucides et eau par heure).
   - **Retrait des dossards** : lieu, jours et horaires, pièces à présenter, en champs propres (aujourd'hui dans les Notes de la Logistique).
-  - **Météo dès la ville saisie** : sans tracé, la position de la ville n'est cherchée qu'à l'ouverture de la page d'une course ; la météo ne s'affiche donc qu'à la visite suivante.
   - **« Cap sur… » depuis la page d'une course** : choisir là la course affichée en haut du site (aujourd'hui dans les Réglages seulement).
   - **Règlement de la course** (lecture par l'IA : n° 50, E) : ranger son fichier avec la course et le relire depuis la page.
   - Plus tard, chacun décidé à son tour : badges UTMB, suivi en course.

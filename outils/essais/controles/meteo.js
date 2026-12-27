@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : un groupe par fonction, tiré du jeu d'essai de la spécification.
-const { ouvrir, jeuObjectif, egal } = require('../commun.js');
+const { ouvrir, ouvrirZone, jeuObjectif, egal, pause } = require('../commun.js');
 
 // Météo (module-objectif-specification.md, § 5.4, jeu d'essai « Météo ») : Open-Meteo simulé (commun.js, meteoSimulee).
 // Trail du Lac (15 nov. 2026, 9 h, objectif 02:45:00) : coordonnées et tracé (départ à 900 m, point le plus haut à 1 450 m).
@@ -113,6 +113,84 @@ module.exports = {
     await p.waitForSelector('.ac-course');
     pb.push(egal([0, 0], [await p.locator('.mt-meteo').count(), d.meteo.appels.length], 'course sans coordonnées : pas de météo, aucun appel'));
     await ctx.close();
+    return pb;
+  },
+
+  // Météo dès la ville saisie (§ 5.4) : une course sans coordonnées, mais avec un lieu ; Photon simulé, une position par ville.
+  async meteoVille(nav, db0) {
+    const pb = [], VILLES = { 'Mont-Clair': [6.0, 45.0], 'Ville-Haute': [4.0, 44.0] };
+    const jeu = maj => { const { db, id } = jeuObjectif(db0); if (maj) maj(db, id); Object.assign(db, { persister: true, ecritures: [], meteo: { appels: [] }, villes: [] }); return db; };
+    const { id } = jeuObjectif(db0), course = (d, n) => d.courses.find(c => c.id === id(n));
+    // La page s'ouvre après la mise en place de Photon : une première page, sans course, puis la bonne.
+    const aller = async (page, d, date, stock) => {
+      const o = await ouvrir(nav, 'profil.html', 390, d, stock || {}, quand(date));
+      await o.ctx.route(/photon\.komoot\.io/, r => {
+        const q = new URL(r.request().url()).searchParams.get('q'); d.villes.push(q);
+        if (d.photonPanne) return r.fulfill({ status: 503, body: '' });
+        r.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ features: VILLES[q] ? [{ properties: { name: q, city: q, countrycode: 'FR' }, geometry: { coordinates: VILLES[q] } }] : [] }) });
+      });
+      d.meteo.appels = [];
+      await o.p.goto(new URL(page, o.p.url()).href); await o.p.waitForSelector('html[data-mrt-donnees]');
+      return o;
+    };
+    const positions = d => d.ecritures.filter(e => e.table === 'courses' && 'latitude' in (e.corps || {})).map(e => [e.corps.latitude, e.corps.longitude]);
+    const cas = p => p.evaluate(() => [...document.querySelectorAll('#course .pc-lib')].some(x => x.textContent.trim() === 'Météo'));
+
+    // 1. Première ouverture de la page : la météo est là, une seule recherche (la Logistique la partage), la position rangée.
+    let d = jeu(), o = await aller('course.html?id=' + id(1), d, '2026-11-09T10:00:00+01:00');
+    await o.p.waitForSelector('.pc .mt-meteo .mt-l'); await pause();
+    pb.push(egal([true, ['Mont-Clair'], [[45, 6]], 45, true], [/^Prévue/.test((await texte(o.p))[0]), d.villes, positions(d), course(d, 1).latitude, d.meteo.appels.every(u => /latitude=45&longitude=6/.test(u))],
+      'page d\'une course sans coordonnées : météo dès la première ouverture, une seule recherche de la ville, position rangée'));
+    // 2. Ville changée depuis la page : la météo de la nouvelle ville, sans recharger.
+    d.meteo.appels = [];
+    await ouvrirZone(o.p, 'epreuve'); await o.p.fill('#fc-lieu', 'Ville-Haute'); await o.p.click('.fc-zone [type="submit"]');
+    await o.p.waitForFunction(() => { const r = document.querySelector('.pc .mt-rond'); return r && /44\.000N4\.000E/.test(r.href); }); await pause();
+    pb.push(egal([['Mont-Clair', 'Ville-Haute'], 44, true], [d.villes, course(d, 1).latitude, d.meteo.appels.length > 0 && d.meteo.appels.every(u => /latitude=44&longitude=4/.test(u))],
+      'ville changée : météo de la nouvelle ville aussitôt, sans recharger'));
+    // 3. Ville retirée : plus de case, plus de position.
+    await ouvrirZone(o.p, 'epreuve'); await o.p.fill('#fc-lieu', ''); await o.p.click('.fc-zone [type="submit"]');
+    await o.p.waitForFunction(() => !document.querySelector('.fc-zone')); await pause();
+    pb.push(egal([false, null, 2, []], [await cas(o.p), course(d, 1).latitude, d.villes.length, o.erreurs], 'ville retirée : pas de case Météo, aucune recherche, pas d\'erreur'));
+    await o.ctx.close();
+
+    // 4. Ville saisie sur une course qui n'en avait pas.
+    d = jeu((x, i) => { x.courses.find(c => c.id === i(1)).lieu = null; });
+    o = await aller('course.html?id=' + id(1), d, '2026-11-09T10:00:00+01:00');
+    await o.p.waitForSelector('.pc .pc-lib'); await pause();
+    const avant = await cas(o.p);
+    await ouvrirZone(o.p, 'epreuve'); await o.p.fill('#fc-lieu', 'Mont-Clair'); await o.p.click('.fc-zone [type="submit"]');
+    await o.p.waitForSelector('.pc .mt-meteo .mt-l'); await pause();
+    pb.push(egal([false, true, ['Mont-Clair'], [45, 6]], [avant, await cas(o.p), d.villes, positions(d).pop()], 'ville saisie : la météo apparaît à l\'enregistrement'));
+    await o.ctx.close();
+
+    // 5. En un coup d'œil, à J-6, sans être passé par la page de la course.
+    d = jeu(); o = await aller('index.html', d, '2026-11-09T10:00:00+01:00');
+    await o.p.waitForSelector('.ac-course .mt-meteo .mt-l'); await pause();
+    pb.push(egal([['Mont-Clair'], [[45, 6]], 'https://www.meteoblue.com/fr/meteo/semaine/45.000N6.000E', []], [d.villes, positions(d), await o.p.getAttribute('.ac-course .mt-tuile', 'href'), o.erreurs],
+      'En un coup d\'œil : la tuile dès la première visite, position rangée'));
+    await o.ctx.close();
+
+    // 6. Ville introuvable, puis service de recherche en panne : ni case, ni tuile, ni erreur, rien de rangé.
+    for (const [nom, maj, panne] of [['ville introuvable', (x, i) => { x.courses.find(c => c.id === i(1)).lieu = 'Nulle-Part'; }, false], ['recherche en panne', null, true]]) {
+      d = jeu(maj); d.photonPanne = panne;
+      o = await aller('course.html?id=' + id(1), d, '2026-11-09T10:00:00+01:00');
+      await o.p.waitForFunction(() => document.querySelector('.pc .pc-lib') && !document.querySelector('.mt-meteo')); await pause();
+      const page = await cas(o.p);
+      await o.p.goto(new URL('index.html', o.p.url()).href);
+      await o.p.waitForFunction(() => document.querySelector('.ac-course') && !document.querySelector('.mt-meteo')); await pause();
+      pb.push(egal([false, 0, 0, [], []], [page, await o.p.locator('.mt-meteo').count(), d.meteo.appels.length, positions(d), o.erreurs], nom + ' : pas de météo, pas de trou, rien de rangé'));
+      await o.ctx.close();
+    }
+
+    // 7. Espace partagé : le lieu d'un autre coureur n'est jamais cherché.
+    const autre = '00000000-0000-0000-0000-00000000000b';
+    d = jeu(x => { x.courses = x.courses.filter(c => c.utilisateur !== autre).map(c => Object.assign({}, c, { utilisateur: autre })); });
+    d.rpc = { partages_avec_moi: [{ id: autre, prenom: 'Autre', nom: 'Essai' }] };
+    d.preferences.push({ utilisateur: autre, theme: 'bleu-orange', course_cap: null, modules: null, palmares_groupe: false });
+    o = await aller('course.html?id=' + id(1), d, '2026-11-09T10:00:00+01:00', { 'mrt-vue': autre });
+    await o.p.waitForSelector('.pc .pc-lib'); await pause();
+    pb.push(egal([false, [], []], [await cas(o.p), d.villes, positions(d)], 'espace partagé : aucune recherche, aucune écriture'));
+    await o.ctx.close();
     return pb;
   }
 };

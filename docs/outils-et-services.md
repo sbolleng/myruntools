@@ -26,7 +26,7 @@ La liste de tous les outils et services de MyRunTools : à quoi chacun sert, où
 | Open Food Facts | `world.openfoodfacts.org`, `search.openfoodfacts.org` | Recherche de produits dans Nutrition, par le relais Supabase `recherche-aliments` | Utilisé |
 | OpenTopoMap | `opentopomap.org` (tuiles `*.tile.opentopomap.org`) | Fond de carte du tracé GPX | Utilisé |
 | OpenStreetMap | `openstreetmap.org` | Lien vers le lieu d'une course ; données de la carte | Utilisé |
-| Photon (OpenStreetMap) | `photon.komoot.io` | Autocomplétion de l'adresse d'un logement (Logistique), pendant la frappe, les plus proches du départ d'abord ; coordonnées d'une adresse saisie à la main, à l'enregistrement ; le texte saisi et les coordonnées du départ sont envoyés | Utilisé |
+| Photon (OpenStreetMap) | `photon.komoot.io` | Autocomplétion de l'adresse d'un logement (Logistique), pendant la frappe, les plus proches du départ d'abord ; coordonnées d'une adresse saisie à la main, à l'enregistrement ; position d'une course d'après son lieu (météo, Logistique) ; le texte saisi et les coordonnées du départ sont envoyés | Utilisé |
 | Plan OpenStreetMap | `tile.openstreetmap.org` | Fond de la carte des logements (Logistique) | Utilisé |
 | Google Maps, Waze, Plans | `google.com/maps`, `waze.com`, `maps.apple.com` | Menu d'itinéraires de l'adresse d'un logement (Logistique) ; Plans seulement sur iPhone et iPad ; rien n'est envoyé avant le toucher | Utilisé |
 | jsDelivr | `cdn.jsdelivr.net` | Bibliothèque `supabase-js` (version 2.45.4) | Utilisé |
