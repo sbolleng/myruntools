@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.72 · 27 décembre 2026 · [Retour au sommaire](README.md) · Une course reçue de Strava le jour d'une séance prévue : le site demande si c'est elle, rien n'est associé d'office (§ 5.5, E19 ; § 6 ; Mes stats, § 6.1).
+Version 3.73 · 27 décembre 2026 · [Retour au sommaire](README.md) · « Deux séances dures de suite » ne refuse plus une proposition pour deux séances déjà faites ou passées : l'IA n'y peut rien (§ 4.2).
 
 ## 1. Rôle
 
@@ -240,7 +240,7 @@ L'**allure de course** (« allure spécifique ») est un détail du libellé (Se
 **Garde-fous ajoutés** (§ 6) :
 
 - au plus **une** séance modérée ou intense par semaine avec 3 sorties ou moins, deux sinon (Débutant : une) ; Base : une (Expert : deux) ;
-- jamais deux séances modérées ou intenses **deux jours de suite** ;
+- jamais deux séances modérées ou intenses **deux jours de suite** ; la règle ne vise qu'une paire dont l'un des jours au moins porte une séance dure **proposée** : deux séances qui restent (faites, passées, gardées) collées l'une à l'autre ne refusent rien, l'IA n'y peut rien (bilan du 27 décembre 2026 : deux Côtes passées, les 23 et 24 décembre, refusaient chaque mise à jour) ;
 - la réponse de l'IA donne, pour chaque Seuil, Fractionné ou Côtes, la **distance de travail** (`km_travail` : la somme des répétitions, sans échauffement ni récupération) : Seuil et côtes longues au plus 10 % du volume visé de la semaine, Fractionné et côtes courtes au plus 8 % (et 10 km), avec le plancher (3 km de seuil, 2 km de VMA).
 
 ### 4.3 Une semaine bâtie à partir des séances (21 décembre 2026, construit)
