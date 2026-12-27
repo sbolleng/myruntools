@@ -593,6 +593,7 @@
     // Passée sans résultat : le bandeau « À faire » (n° 40) tient lieu de « Départ dans · Course courue ».
     const aFaire = !!edition && marquable && window.mrtDernierJour(c) < aujourdhui();
     const enDirect = !c.date_approx && c.date === aujourdhui() && lienSur(c.lien_resultats);
+    const meteoHtml = window.mrtMeteo ? window.mrtMeteo.html(c, { situer: !!edition }) : '';
     el.innerHTML = barreHaut(el, c, edition) +
       teteHtml(c, edition,
         (sansCompteur(c) || aFaire ? '' : '<div class="pc-cpt" role="timer" title="Départ dans">' + compteurHtml(c) + '</div>') +
@@ -606,7 +607,7 @@
       voletsHtml({
         course: '<div class="pc-grille">' + zoneObjectif(c, edition) + chiffresHtml(c) + saisonHtml(c, rang, etapes.length) + zoneInscription(c, edition) +
           // Météo (§ 5.4) : lue ensuite (meteo.js).
-          (window.mrtMeteo && window.mrtMeteo.possible(c) ? '<div class="pc-case is-double"><span class="pc-lib">Météo</span>' + window.mrtMeteo.html(c) + '</div>' : '') +
+          (meteoHtml ? '<div class="pc-case is-double"><span class="pc-lib">Météo</span>' + meteoHtml + '</div>' : '') +
           zoneApropos(c, edition) + '</div>',
         parcours: parcoursHtml(c, edition), logistique: logistiqueHtml(c, edition) }) +
       voisinesHtml(prec, suiv);
