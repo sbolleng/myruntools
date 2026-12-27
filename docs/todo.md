@@ -146,7 +146,6 @@ Au-delà de 10 coureurs connectés, faire valider l'application par Strava (n° 
 - [ ] **n° 32 · Menu et En un coup d'œil**
   - **Revoir le tuto et le pas à pas de la première arrivée** : tu as l'idée, à me la donner · **À toi** (lien avec le n° 23).
 - [ ] **n° 23 · Premiers pas** (`docs/maquettes/premiers-pas.html`, à valider) : une visite en neuf écrans à la place de « Premiers pas » et « Découvrir » : Bienvenue, Ma saison, Le jour J, puis Mes stats, Mon plan et Ma nutrition au choix, la première course, les seules questions du profil utiles à ces choix, C'est prêt ; le menu ne montre que les pages choisies. Ensuite : plan de page dans la Spécification générale (§ 5 bis), construction, contrôles · **À moi**.
-  - Maquette cliquable (27 déc.) : [premiers-pas.html](maquettes/premiers-pas.html), une visite en huit écrans (un par fonction, trois explications animées, « Je l'active » ou « Pas pour l'instant »), puis un sommet à gravir par fonction choisie dans En un coup d'œil · **À toi** (ton avis) ; ensuite, plan de page dans la spécification générale, § 5 bis.
 
 ### Guide
 
