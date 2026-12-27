@@ -170,6 +170,18 @@ module.exports = {
       'En un coup d\'œil : la tuile dès la première visite, position rangée'));
     await o.ctx.close();
 
+    // 5 bis. meteoblue s'ouvre sur la ville : ni l'homonyme lointain, ni l'aéroport ; département retiré ; gardée sur l'appareil, donc cherchée une fois.
+    const T = 'https://www.meteoblue.com/fr/meteo/semaine/', TROUVEES = [{ id: 11, name: 'Mont-Clair', latitude: 48, longitude: 2, country: 'France', feature_code: 'PPL' },
+      { id: 12, name: 'Mont-Clair Aéroport', latitude: 45, longitude: 6, country: 'France', feature_code: 'AIRP' }, { id: 13, name: 'Mont-Clair-l\'Évêque', latitude: 45.01, longitude: 6.02, country: 'Pays-Bas', feature_code: 'PPLA3' }];
+    const lien = (p, sel) => p.waitForFunction(s => document.querySelector(s) && !/\dN\d/.test(document.querySelector(s).href), sel).then(() => p.getAttribute(sel, 'href'));
+    d = jeu((x, i) => { Object.assign(x.courses.find(c => c.id === i(1)), { lieu: 'Mont-Clair (62)', latitude: 45, longitude: 6 }); }); d.meteo.villes = { 'Mont-Clair': TROUVEES };
+    o = await aller('course.html?id=' + id(1), d, '2026-11-09T10:00:00+01:00');
+    const surPage = await lien(o.p, '.pc .mt-rond');
+    await o.p.goto(new URL('index.html', o.p.url()).href);
+    pb.push(egal([T + 'mont-clair-l-eveque_pays-bas_13', T + 'mont-clair-l-eveque_pays-bas_13', ['Mont-Clair'], []], [surPage, await lien(o.p, '.ac-course .mt-tuile'), d.meteo.recherches, o.erreurs],
+      'prévisions détaillées : la page de la ville chez meteoblue, aux deux places, une seule recherche'));
+    await o.ctx.close();
+
     // 6. Ville introuvable, puis service de recherche en panne : ni case, ni tuile, ni erreur, rien de rangé.
     for (const [nom, maj, panne] of [['ville introuvable', (x, i) => { x.courses.find(c => c.id === i(1)).lieu = 'Nulle-Part'; }, false], ['recherche en panne', null, true]]) {
       d = jeu(maj); d.photonPanne = panne;

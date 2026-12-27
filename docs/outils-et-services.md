@@ -31,8 +31,8 @@ La liste de tous les outils et services de MyRunTools : à quoi chacun sert, où
 | Google Maps, Waze, Plans | `google.com/maps`, `waze.com`, `maps.apple.com` | Menu d'itinéraires de l'adresse d'un logement (Logistique) ; Plans seulement sur iPhone et iPad ; rien n'est envoyé avant le toucher | Utilisé |
 | jsDelivr | `cdn.jsdelivr.net` | Bibliothèque `supabase-js` (version 2.45.4) | Utilisé |
 | cdnjs | `cdnjs.cloudflare.com` | Leaflet 1.9.4 (carte) | Utilisé |
-| Open-Meteo | `open-meteo.com` | Météo d'une course : prévision à J-15 (`api.open-meteo.com`), archives sur 10 ans (`archive-api.open-meteo.com`) ; gratuit, sans clé | En service (En un coup d'œil) |
-| meteoblue | `meteoblue.com` | Lien « Prévisions détaillées » (rond de la météo) : la semaine au point du départ, dans un nouvel onglet ; aucun appel du site | En service (lien seulement) |
+| Open-Meteo | `open-meteo.com` | Météo d'une course : prévision à J-15 (`api.open-meteo.com`), archives sur 10 ans (`archive-api.open-meteo.com`) ; ville du départ d'après son nom (`geocoding-api.open-meteo.com`), pour le lien meteoblue ; gratuit, sans clé | En service (En un coup d'œil) |
+| meteoblue | `meteoblue.com` | Lien « Prévisions détaillées » (rond de la météo) : la semaine de la ville (sinon au point du départ), dans un nouvel onglet ; aucun appel du site | En service (lien seulement) |
 | PPS (Fédération française d'athlétisme) | `pps.athle.fr` | Lien « Renouveler ton PPS » (En un coup d'œil, À régler), dans un nouvel onglet ; aucun appel du site | En service (lien seulement) |
 
 Les polices (Space Grotesk, Space Mono) sont dans le dépôt, `composants/polices/`, avec leurs licences : aucun service extérieur.
