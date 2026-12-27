@@ -1,14 +1,20 @@
 // ===== Associer une séance hors plan importée à une séance du plan (Mes stats, § 6.1) =====
 //
 // docs/module-stats-specification.md. Une activité importée (export Strava, puis connexion) devient une séance hors plan
-// (origine « import ») ; rien n'est rempli tout seul. Le coureur l'associe à la séance du plan : la séance du plan devient
+// (origine « import »). Le coureur l'associe à la séance du plan (le site le lui propose dans le cas évident) : la séance du plan devient
 // faite et reçoit le réalisé (sauf un réalisé saisi), le retour saisi la suit, l'activité lui est rattachée, la séance hors
-// plan est supprimée. « Dissocier » fait l'inverse.
+// plan est supprimée, et l'effort se note aussitôt. « Dissocier » fait l'inverse.
 //   mrtAssociation.aCocher(ctx, plan)         séances Strava proposées quand on coche la séance du plan (feuille « Effort et sensations »)
 //   mrtAssociation.agir(ctx, id, avec)        toucher la proposition : associe « avec », sinon ouvre la feuille
 //   mrtAssociation.feuille(ctx, plan)         petite feuille « Associer une séance »
 //   mrtAssociation.fenetre(conteneur, ctx, s, fermer)   liens de la fenêtre d'une séance (Associer, Dissocier, Voir sur Strava)
 //   mrtAssociation.realise(a)                 réalisé d'une séance tiré d'une activité (aussi pour l'import)
+//   mrtAssociation.proposer(ctx)              cas évident : « Est-ce cette séance Strava ? », dans la feuille de l'effort ; rien n'est associé d'office
+//   mrtAssociation.enAttente(seances)         les paires [séance prévue, séance Strava] qui attendent une réponse
+//   mrtAssociation.pourPlan(seances)          les séances vues par le plan : sans les séances prévues en attente
+//   mrtAssociation.garderHorsPlan(hors)       « Non » : gardée hors plan, la question ne revient plus
+//   mrtAssociation.suivreSynchro(ctx)         redessine la page et pose la question quand la synchronisation discrète de Strava finit
+//   mrtAssociation.lignes(titre, h)           une séance Strava en deux lignes, sous un libellé (encart, feuille de l'effort)
 (function () {
   const sb = () => window.mrtSupabase;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -56,7 +62,7 @@
   const ligneHtml = () => '';
 
   // Associer : la séance du plan prend le réalisé (sauf un réalisé saisi) et le retour de la séance hors plan, puis celle-ci disparaît.
-  // Elle garde son type et son libellé ; le réalisé suit ses propres mesures (sans distance pour une séance de durée seule…).
+  // Elle garde son type et son libellé ; le réalisé suit ses propres mesures (sans distance pour une séance de durée seule…). Rend la séance à jour, ou false.
   const horsMesures = (type, k) => SP && ((k === 'distance_reelle_km' && SP.sansDistance(type)) || (k === 'denivele_reel_m' && SP.sansDenivele(type)));
   async function associer(plan, hors) {
     const maj = { faite: true };
@@ -66,21 +72,65 @@
     if (!r.error) r = await sb().from('seances').update(maj).eq('id', plan.id);
     if (!r.error) r = await sb().from('seances').delete().eq('id', hors.id);
     if (r.error) { console.warn('Association impossible', r.error); return false; }
-    return true;
+    return Object.assign({}, plan, maj);
   }
 
-  // Rattachement d'office (audit du plan, lot 8 ; Mes stats, § 6.1) : une activité de course à pied importée, pas gardée hors plan, le
-  // jour d'une seule séance de course du plan pas faite, et seule activité de course ce jour-là, y est associée sans question.
-  // « Dissocier » (fenêtre de la séance) l'annule, et l'activité est alors gardée hors plan : plus rattachée d'office. Rend le nombre.
+  // Le cas évident (Mes stats, § 6.1) : une activité de course à pied importée, pas gardée hors plan, seule activité de course de son jour, le
+  // jour d'une seule séance de course du plan pas faite. Rien n'est associé d'office : la question se pose, la séance prévue est « en attente ».
+  // Rend les paires [séance prévue, séance Strava] ; retenues par liste de séances (le plan les redemande pour chaque séance).
   const course = x => (SP ? SP.memeGroupe(x.type, 'run') : x.type === 'run');
-  async function rattacherDOffice(ctx) {
-    const liste = seances(ctx), hors = liste.filter(h => importee(h) && h.faite && !h.hors_plan_garde && course(h));
-    let n = 0;
-    for (const h of hors) {
-      const plans = liste.filter(x => duPlan(x) && !x.faite && x.date === h.date && course(x));
-      if (plans.length === 1 && hors.filter(y => y.date === h.date).length === 1 && await associer(plans[0], h)) n++;
+  const paires = new WeakMap();
+  function enAttente(liste) {
+    if (!liste) return [];
+    if (!paires.has(liste)) {
+      const jours = new Map();
+      liste.filter(x => course(x) && ((importee(x) && x.faite && !x.hors_plan_garde) || (duPlan(x) && !x.faite))).forEach(x => {
+        const j = jours.get(x.date) || { hors: [], plans: [] };
+        (importee(x) ? j.hors : j.plans).push(x); jours.set(x.date, j);
+      });
+      paires.set(liste, [...jours.values()].filter(j => j.hors.length === 1 && j.plans.length === 1).map(j => [j.plans[0], j.hors[0]]));
     }
-    return n;
+    return paires.get(liste);
+  }
+  // Les séances vues par le plan (graphique, ce qui part à l'IA) : sans les séances prévues en attente. La course reçue compte une fois,
+  // la séance prévue n'est ni faite ni manquée.
+  function pourPlan(liste) {
+    const att = new Set(enAttente(liste).map(p => p[0].id));
+    return att.size ? liste.filter(x => !att.has(x.id)) : liste || [];
+  }
+  // La question (feuille « Effort et sensations ») : « Est-ce cette séance Strava ? », pour la plus récente des 7 derniers jours, une par visite.
+  // Fermée sans répondre, elle ne se repose pas d'elle-même (retenu sur l'appareil) ; l'encart de la séance prévue reste. Rien par-dessus une
+  // fenêtre ouverte : ce sera à la visite suivante.
+  const DEMANDEES = 'mrt-strava-demandees';
+  const demandees = () => { try { return JSON.parse(localStorage.getItem(DEMANDEES)) || []; } catch (e) { return []; } };
+  const retenir = id => { try { localStorage.setItem(DEMANDEES, JSON.stringify(demandees().concat(id).slice(-50))); } catch (e) { /* stockage indisponible : la question revient */ } };
+  const fenetreOuverte = () => document.documentElement.classList.contains('mc-ouvert') || !!document.querySelector('.cal-voile, .mrt-dialogue');
+  function proposer(ctx) {
+    if (fenetreOuverte()) return;
+    const vues = demandees(), a = new Date(), auj = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()) / 864e5;
+    const p = enAttente(seances(ctx)).filter(x => !vues.includes(x[1].id) && auj - jourNum(x[1].date) <= JOURS).sort((x, y) => (x[0].date < y[0].date ? 1 : -1))[0];
+    if (p) window.mrtPreparation.feuilleRetour(ctx, p[0], () => retenir(p[1].id), { proposee: p[1] });
+  }
+  // « Non » : la séance Strava est gardée hors plan, la question ne revient plus. Rend vrai si c'est écrit.
+  async function garderHorsPlan(hors) {
+    const { error } = await sb().from('seances').update({ hors_plan_garde: true }).eq('id', hors.id);
+    if (error) console.warn(error);
+    return !error;
+  }
+  // Une séance vient d'être associée par « Associer une séance » : son effort se note aussitôt (feuille « Effort et sensations ») ; déjà noté sur la séance Strava, son analyse se propose.
+  function noter(ctx, s, hors) {
+    const P = window.mrtPreparation;
+    if (!s.ressenti) P.feuilleRetour(ctx, s, null, { strava: hors });
+    else if (!s.analyse_ia && P.analysable({}, s)) P.feuilleAnalyse(ctx, s);
+  }
+  // La synchronisation discrète finit après l'ouverture de la page : ce qu'elle a ajouté s'y affiche, sans attendre la visite suivante. Pas pendant
+  // un calcul du plan ni une saisie de Mon plan (parcours, profil), que la page redessinée interromprait.
+  function suivreSynchro(ctx) {
+    window.addEventListener('mrt-strava', async e => {
+      if (!e.detail || !e.detail.bilan || (ctx.ia && ctx.ia.encours) || ctx.parcours || ctx.profilOuvert) return;
+      await ctx.actualiser();
+      proposer(ctx);
+    });
   }
 
   // Dissocier : la séance hors plan revient (valeurs de l'activité, retour compris) ; la séance du plan perd ce qui venait d'elle.
@@ -94,7 +144,7 @@
     const PRAT = { course: 'run', trail: 'run', tapis: 'run', marche: 'marche', randonnee: 'randonnee' };
     const def = SP ? (a.sport && SP.parCode(a.sport)) || SP.type(PRAT[a.pratique]) || SP.type(plan.type) : null;
     if (def) { if (SP.sansDistance(def.type)) re.distance_reelle_km = null; if (SP.sansDenivele(def.type)) re.denivele_reel_m = null; }
-    // Gardée hors plan : le rattachement d'office ne la reprend pas (lot 8) ; « Associer » reste possible.
+    // Gardée hors plan : la question ne se repose pas ; « Associer » reste possible.
     const hors = Object.assign({ id, hors_plan_garde: true, date: a.date || plan.date, type: def ? def.type : 'run', libelle: def ? SP.libelle(a, def) : String(a.nom || 'Course à pied').slice(0, 100), faite: true, origine: 'import',
       duree_s: re.duree_reelle_s, distance_km: re.distance_reelle_km, denivele_m: re.denivele_reel_m, realise_provenance: a.provenance === 'connexion' ? 'connexion' : 'export' }, re, retour);
     const maj = { faite: false, realise_provenance: 'saisie' };
@@ -107,6 +157,11 @@
     return true;
   }
 
+  // Une séance Strava en deux lignes, sous un libellé : son jour et son nom, puis ses chiffres.
+  const lignes = (titre, h) => {
+    const det = [km(h), duree(h), h.denivele_reel_m ? window.mrtFormat.nombre(h.denivele_reel_m) + ' m D+' : ''].filter(Boolean).join(' · ');
+    return '<p class="fc-libelle">' + titre + '</p><p class="as-encart-l1">' + esc(DATE(h.date) + ' · ' + h.libelle) + '</p>' + (det ? '<p class="as-encart-l2">' + esc(det) + '</p>' : '');
+  };
   const heure = iso => (iso ? new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '');
 
   // Petite feuille « Associer une séance » (41) : rappel (42), séances hors plan des 7 jours autour (43), « Associer » (44).
@@ -150,9 +205,11 @@
       const b = ev.currentTarget;
       b.disabled = true;
       $('.cal-msg').innerHTML = window.mrtPatience('Association en cours…', 'ligne');
-      if (!await associer(plan, hors)) { $('.cal-msg').textContent = 'Association impossible pour l\'instant.'; b.disabled = false; return; }
+      const liee = await associer(plan, hors);
+      if (!liee) { $('.cal-msg').textContent = 'Association impossible pour l\'instant.'; b.disabled = false; return; }
       fermer();
       if (ctx.actualiser) await ctx.actualiser();
+      noter(ctx, liee, hors);
     });
     (voile.querySelector('.ps-choix') || voile.querySelector('[data-fermer]')).focus();
   }
@@ -201,9 +258,8 @@
       // Plus loin (7 jours au plus) : le lien « Associer une séance ».
       const proches = await aCocher(ctx, s), marquer = conteneur.querySelector('[data-act="marquer"]');
       if (proches.length) {
-        const h = proches[0], det = [km(h), duree(h), h.denivele_reel_m ? window.mrtFormat.nombre(h.denivele_reel_m) + ' m D+' : ''].filter(Boolean).join(' · ');
         zone.classList.add('as-encart');
-        zone.innerHTML = '<p class="fc-libelle">Ta séance sur Strava</p><p class="as-encart-l1">' + esc(DATE(h.date) + ' · ' + h.libelle) + '</p>' + (det ? '<p class="as-encart-l2">' + esc(det) + '</p>' : '');
+        zone.innerHTML = lignes('Ta séance sur Strava', proches[0]);
         if (marquer) marquer.textContent = 'Associer et noter';
       } else if (candidats(ctx, s).length) zone.innerHTML = '<button type="button" class="mrt-lien" data-associer-f>Associer une séance</button>';
       const b = zone.querySelector('[data-associer-f]');
@@ -211,5 +267,5 @@
     }
   }
 
-  window.mrtAssociation = { rattacherDOffice, ligneHtml, agir, aCocher, km, duree, DATE, feuille, fenetre, associer, dissocier, candidats, realise, aUnRealise, REALISE, RETOUR };
+  window.mrtAssociation = { proposer, enAttente, pourPlan, garderHorsPlan, suivreSynchro, lignes, ligneHtml, agir, aCocher, km, duree, DATE, feuille, fenetre, associer, dissocier, candidats, realise, aUnRealise, REALISE, RETOUR };
 })();

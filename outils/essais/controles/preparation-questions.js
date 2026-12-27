@@ -93,7 +93,7 @@ module.exports = {
     pb.push(egal(null, await etat(p), 'séance à faire : pas de question'));
     await p.click('[data-act="marquer"]'); await p.waitForSelector('.cal-feuille-retour form');
     await p.evaluate(() => { const r = document.querySelector('.cal-feuille-retour [name="ressenti"]'); r.value = '7'; r.dispatchEvent(new Event('input', { bubbles: true })); });
-    await p.click('.cal-feuille-retour button[type="submit"]'); await p.waitForSelector('.cal-analyse .cal-questions');
+    await p.click('.cal-feuille-retour button[type="submit"]'); await p.click('[data-analyser]'); await p.waitForSelector('.cal-analyse .cal-questions');
     for (let k = 0; k < 20 && !d.seances[0].questions_suggerees; k++) await pause();
     pb.push(egal([['H3', 'P', 'SECTION', 'DIV'], 'Séance bien menée.', SUGG, 1], [await p.evaluate(() => [...document.querySelector('.cal-analyse').children].map(x => x.tagName)), d.seances[0].analyse_ia, d.seances[0].questions_suggerees, await p.locator('.is-principal').filter({ visible: true }).count()], 'analyse écrite : le bloc juste dessous, les suggestions rangées, « Adapter mon plan » seul bouton principal'));
     await p.click('[data-suggestion]'); await p.click('[data-demander]'); await fini(p, 1);

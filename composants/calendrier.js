@@ -458,7 +458,8 @@
     window.addEventListener('hashchange', () => { if (dessiner()) window.scrollTo(0, 0); });
     if (mobile.addEventListener) mobile.addEventListener('change', () => { if (lireHash().v !== 'semaines') dessiner(); });
     dessiner();
-    // Activités Strava rattachées d'office à la seule séance de course prévue du même jour (audit du plan, lot 8).
-    if (ecrit() && window.mrtAssociation) window.mrtAssociation.rattacherDOffice(ctx).then(n => { if (n) ctx.actualiser(); });
+    // Course reçue de Strava le jour d'une seule séance de course prévue : l'association se propose, avec l'effort à noter (Mes stats, § 6.1) ;
+    // de même quand la synchronisation finit, la page ouverte.
+    if (ecrit() && window.mrtAssociation) { window.mrtAssociation.proposer(ctx); window.mrtAssociation.suivreSynchro(ctx); }
   };
 })();

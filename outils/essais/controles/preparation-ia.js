@@ -266,13 +266,14 @@ module.exports = {
       pb.push(egal(['Continuer la saisie', 'Fermer sans enregistrer'], await q.p.locator('.mrt-dialogue-boutons button').allTextContents(), 'séance modifiée puis « Annuler » : la confirmation d\'abandon'));
       await q.p.click('.mrt-dialogue-boutons button:last-child'); await q.p.waitForSelector('.cal-seance', { state: 'detached' }); await pause();
       pb.push(egal(avant, d6.appels.length, 'fenêtre fermée sans enregistrer : aucun appel à l\'IA'));
-      // Séance faite, effort noté : l'IA l'analyse (animation puis texte, dans la feuille) ; adapter le plan ne se fait que sur demande.
+      // Séance faite, effort noté : l'analyse est proposée, puis écrite sur demande (animation puis texte, dans la feuille) ; adapter le plan aussi.
       await q.p.click('[data-edit="se-a"]'); await q.p.waitForSelector('.cal-seance'); await modifier(q.p);
       await q.p.click('.cal-seance [data-quand="passee"]');
       await q.p.evaluate(() => { const c = document.querySelector('.cal-seance [name="ressenti"]'); c.value = '6'; c.dispatchEvent(new Event('input', { bubbles: true })); });
       await q.p.fill('.cal-seance [name="commentaire"]', 'Jambes lourdes');
       await q.p.click('.cal-seance button[type="submit"]');
-      await q.p.waitForSelector('.cal-analyse-texte');
+      await q.p.waitForSelector('[data-analyser]'); pb.push(egal(0, d6.analyses.length, 'séance faite, effort noté : aucune analyse sans accord'));
+      await q.p.click('[data-analyser]'); await q.p.waitForSelector('.cal-analyse-texte');
       const an = d6.analyses[0] || {}, fiche = (an.contexte || {}).seance || {};
       pb.push(egal([1, 'Séance bien menée.', 'Jambes lourdes', 6, 'tendinite', 'Séance bien menée.', 0, 1],
         [d6.analyses.length, await q.p.textContent('.cal-analyse-texte'), fiche.commentaire, fiche.ressenti_sur_10, ((an.contexte || {}).blessure_en_cours || {}).description, (d6.seances.find(x => x.id === 'se-a') || {}).analyse_ia, d6.appels.length - avant, await q.p.locator('[data-adapter]').count()],
@@ -298,16 +299,22 @@ module.exports = {
       await c.p.evaluate(() => { const r = document.querySelector('.cal-seance [name="ressenti"]'); r.value = '5'; r.dispatchEvent(new Event('input', { bubbles: true })); });
       await c.p.fill('.cal-seance [name="commentaire"]', 'Genou sensible');
       await c.p.click('.cal-seance button[type="submit"]');
-      await c.p.waitForSelector('[data-adapter]'); await c.p.click('[data-adapter]'); await c.p.waitForSelector('.cal-analyse-ok');
+      await c.p.click('[data-analyser]'); await c.p.waitForSelector('[data-adapter]'); await c.p.click('[data-adapter]'); await c.p.waitForSelector('.cal-analyse-ok');
       pb.push(egal([1, 'readaptation', 'Plan adapté : les séances à venir sont à jour dans Mon plan.'], [d7.analyses.length, (d7.appels[0] || {}).motif, await c.p.textContent('.cal-analyse-ok')], 'Calendrier : analyse, puis adaptation sur demande'));
       // Rouvrir la séance : l'analyse est relue ; enregistrer sans rien changer ne relance pas l'IA.
       await c.p.click('[data-fermer]'); await c.p.waitForSelector('.cal-feuille-retour', { state: 'detached' });
       await c.p.click('[data-edit="se-a"]'); await c.p.waitForSelector('.cal-seance'); await modifier(c.p);
       const relue = await c.p.textContent('.cal-analyse-lue .cal-analyse-texte');
       await c.p.click('.cal-seance button[type="submit"]'); await c.p.waitForSelector('.cal-seance', { state: 'detached' }); await pause();
-      pb.push(egal(['Séance bien menée.', 1, 0], [relue, d7.analyses.length, await c.p.locator('.cal-analyse-texte').count()], 'séance rouverte : analyse relue ; rien de changé, pas de nouvelle analyse'));
+      pb.push(egal(['Séance bien menée.', 1, 0], [relue, d7.analyses.length, await c.p.locator('.cal-analyse-texte, [data-analyser]').count()], 'séance rouverte : analyse relue ; rien de changé, pas de nouvelle analyse, ni proposée'));
+      // Le retour change : l'analyse à refaire est proposée ; « Fermer » garde l'ancienne, sans appel.
+      await c.p.click('[data-edit="se-a"]'); await c.p.waitForSelector('.cal-seance'); await modifier(c.p); await c.p.fill('.cal-seance [name="commentaire"]', 'Genou sensible, finalement'); await c.p.click('.cal-seance button[type="submit"]');
+      await c.p.waitForSelector('[data-analyser]');
+      pb.push(egal(['Ton retour a changé : veux-tu refaire l\'analyse ?', 'Refaire avec l\'IA'], [await c.p.textContent('.cal-analyse-invite'), (await c.p.textContent('[data-analyser]')).trim()], 'retour changé : refaire l\'analyse est proposé'));
+      await c.p.click('.cal-analyse [data-fermer]'); await c.p.waitForSelector('.cal-feuille-retour', { state: 'detached' });
+      pb.push(egal([1, 'Séance bien menée.'], [d7.analyses.length, d7.seances.find(x => x.id === 'se-a').analyse_ia], '« Fermer » : aucun appel, l\'analyse d\'avant reste'));
       await c.ctx.close();
-      // Compte non pilote : l'IA répond « réservé » ; la feuille se referme sans rien dire.
+      // Compte non pilote : l'IA répond « réservé » ; l'analyse a été demandée, la raison est dite.
       const d8 = copie([bonne()], x => { x.seances = [{ id: 'se-a', utilisateur: moi, date: '2026-10-20', type: 'run', libelle: 'Endurance', faite: false, origine: 'saisie', etat: 'acceptee', course: null }]; });
       d8.analyseReponse = { status: 403, body: { code: 'reserve' } };
       const c8 = await ouvrir(nav, 'calendrier.html', 1200, d8, {}, PARIS);
@@ -315,8 +322,8 @@ module.exports = {
       await c8.p.click('.cal-seance [data-quand="passee"]');
       await c8.p.evaluate(() => { const r = document.querySelector('.cal-seance [name="ressenti"]'); r.value = '4'; r.dispatchEvent(new Event('input', { bubbles: true })); });
       await c8.p.click('.cal-seance button[type="submit"]');
-      await c8.p.waitForSelector('.cal-feuille-retour', { state: 'detached' }); await pause();
-      pb.push(egal([1, 0, []], [d8.analyses.length, await c8.p.locator('.cal-analyse-texte, .cal-msg:not(:empty)').count(), c8.erreurs], 'compte non pilote : analyse refusée, feuille refermée sans message'));
+      await c8.p.click('[data-analyser]'); await c8.p.waitForSelector('.cal-analyse .cal-msg');
+      pb.push(egal([1, 'Réservé aux comptes pilotes pour l\'instant.', []], [d8.analyses.length, await c8.p.textContent('.cal-analyse'), c8.erreurs], 'compte non pilote : analyse refusée, la raison est dite'));
       await c8.ctx.close();
     }
     return pb;

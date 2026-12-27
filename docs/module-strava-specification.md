@@ -1,6 +1,6 @@
 # Connexion Strava · spécification fonctionnelle
 
-Version 0.19 · 24 décembre 2026 · [Retour au sommaire](README.md) · Se déconnecter réussit même si Strava est injoignable (§ 5).
+Version 0.21 · 27 décembre 2026 · [Retour au sommaire](README.md) · Mon plan et le Calendrier ouverts montrent aussitôt les séances reçues, et demandent si la course du jour est la séance prévue (§ 4).
 
 ## 1. Rôle
 
@@ -53,7 +53,7 @@ Refus ou annulation sur Strava : « Connexion à Strava annulée. » ; permissio
 
 ## 4. Synchronisation
 
-**Quand** : à l'ouverture d'une page du site, au plus une fois par heure, sans rien afficher (une panne reste silencieuse), en reprenant l'état de la connexion si la page l'a déjà lu (Mon profil, Mes stats, En un coup d'œil) ; et par « Synchroniser », qui affiche le bilan (6).
+**Quand** : à l'ouverture d'une page du site, au plus une fois par heure, sans rien afficher (une panne reste silencieuse), en reprenant l'état de la connexion si la page l'a déjà lu (Mon profil, Mes stats, En un coup d'œil) ; et par « Synchroniser », qui affiche le bilan (6). Mes stats, Mon plan et le Calendrier, ouverts à ce moment-là, relisent leurs données et montrent les séances reçues sans recharger la page ; une course reçue le jour d'une séance prévue ouvre alors la question « Est-ce cette séance Strava ? » ([Mes stats](module-stats-specification.md), § 6.1).
 
 **Fenêtre** : les activités commencées depuis la dernière synchronisation, moins deux jours (une activité envoyée en retard par la montre) ; la première fois, depuis la dernière séance de l'export importé (pas la date de l'import : l'archive s'arrête avant), sinon les **12 derniers mois** (ce que Mes stats affiche d'abord). Au plus 200 activités par synchronisation, 1 000 la première fois.
 
@@ -201,6 +201,7 @@ Réponse fictive de `strava-synchro` : six activités, une course de 10,2 km le 
 | Fonction, sept activités (course à 60 jours ; trail à 40 jours, rien chez Strava ; tapis ; course qui a déjà ses temps ; course à 300 jours ; course d'un autre coureur ; course à 90 jours supprimée chez Strava) | Trois lues, de la plus récente à la plus ancienne (40, 60, 90 jours) ; une complétée ; les autres intactes ; la fois suivante, plus rien à lire |
 | Fonction, 65 séances à compléter et une activité nouvelle | 60 détails : la nouvelle activité, puis 59 séances ; la fois suivante, les 6 dernières |
 | Fonction, quota de Strava atteint au neuvième détail | La synchronisation réussit ; 8 séances complétées, les autres attendent |
+| Calendrier ouvert pendant une synchronisation discrète qui reçoit la course du jour, une seule séance prévue | La course s'affiche sans recharger la page, « Est-ce cette séance Strava ? » s'ouvre, rien n'est associé |
 | Mes stats ouverte pendant une synchronisation discrète qui complète un 10 km en 50:00 | Les temps estimés apparaissent sans recharger la page |
 | « Synchroniser », dernière synchronisation la veille ; chez Strava : une course du 15 octobre jamais reçue, une course du 10 octobre reçue dont la séance a été supprimée, un sport inconnu le 5 octobre, une randonnée du 17 octobre déjà reçue | La demande remonte à 30 jours ; « 2 activités : 1 nouvelle, 1 déjà importée » : la course du 15 octobre arrive, celle du 10 ne revient pas ; une deuxième fois : « Rien de nouveau. » |
 | Première synchronisation, archive importée le 5 septembre, dernière séance le 1er septembre | La demande part du 1er septembre, 1 000 activités au plus ; sans heure de départ dans l'export, du 5 septembre ; sans export, du 20 octobre 2025 (12 mois) |

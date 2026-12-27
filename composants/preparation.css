@@ -172,6 +172,9 @@
 /* Feuille : les mêmes zones que la fenêtre (Ressenti, Réalisé, Commentaire) ; Ta séance sur Strava (Mes stats, § 6.1, 52 à 54) à contour Accent ; réalisé sur deux colonnes ; FC repliée. */
 .cal-feuille-retour .cal-strava { margin: 0 0 0.9rem; padding: 0.85rem 1rem 0.4rem; background: var(--bg); border: 1.5px solid var(--accent); border-radius: 10px; }
 .cal-feuille-retour .cal-strava .fc-libelle { margin: 0 0 0.5rem; color: var(--accent); }
+.cal-feuille-retour form.is-non > :not(.cal-strava):not(.mc-pied) { display: none; } /* « Non, la garder hors plan » : plus rien à noter */
+.cal-feuille-retour .cal-strava.is-associee { padding-bottom: 0.85rem; }
+.cal-strava.is-associee .as-encart-l1 { margin-top: 0; }
 .cal-strava[hidden] { display: none; }
 .cal-feuille-retour .cal-champs3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cal-feuille-retour .cal-jour-fait { margin-bottom: 1.1rem; }
@@ -181,9 +184,10 @@
 
 /* ----- Analyse de la séance faite par l'IA : texte, retour de l'adaptation (attente : mrt-patience, en-tete.css) ----- */
 .cal-analyse .fc-libelle, .cal-analyse-lue .fc-libelle { margin: 0.6rem 0 0.4rem; }
-.cal-analyse-texte { margin: 0 0 0.8rem; font-size: var(--t-texte); line-height: 1.55; white-space: pre-line; color: var(--text); }
+.cal-analyse-texte, .cal-analyse-invite { margin: 0 0 0.8rem; font-size: var(--t-texte); line-height: 1.55; white-space: pre-line; color: var(--text); }
 .cal-analyse-ok { margin: 0.4rem 0 0; font-size: var(--t-texte); color: var(--accent); }
 .cal-analyse-lue { margin-top: 0.8rem; }
+.cal-analyse > .mc-pied .mrt-btn + .mrt-btn { margin-top: 0.6rem; } /* la proposition : « Analyser », puis « Fermer » */
 
 /* Intensité : trois traits montants (comme un signal), un, deux ou trois allumés ; gris (facile), orange (modérée), rouge (intense).
    Ici plutôt que dans calendrier.css : la fenêtre d'une séance s'ouvre aussi depuis Ma nutrition. */

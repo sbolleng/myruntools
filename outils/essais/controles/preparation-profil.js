@@ -224,6 +224,7 @@ module.exports = {
     pb.push(egal('Note ton effort perçu pour marquer la séance faite.', await p.textContent('.cal-seance .cal-msg'), 'ajout d\'une séance faite : l\'effort est obligatoire'));
     await p.fill('.cal-seance .cal-curseur', '4'); await p.click('.cal-seance button[type="submit"]');
     await p.waitForFunction(() => !document.querySelector('.cal-voile'));
+    await p.click('.cal-analyse [data-fermer]'); await p.waitForSelector('.cal-feuille-retour', { state: 'detached' }); // l'analyse, proposée, est laissée
     const sv = d.seances[d.seances.length - 1];
     pb.push(egal({ type: 'velo', libelle: 'Vélo', faite: true, duree_s: 5400, duree_reelle_s: 5400, distance_km: 31.5, distance_reelle_km: 31.5, intensite: null, fc_moyenne: 130 },
       sv && { type: sv.type, libelle: sv.libelle, faite: sv.faite, duree_s: sv.duree_s, duree_reelle_s: sv.duree_reelle_s, distance_km: sv.distance_km, distance_reelle_km: sv.distance_reelle_km, intensite: sv.intensite, fc_moyenne: sv.fc_moyenne },
@@ -262,13 +263,13 @@ module.exports = {
     await p.fill('.cal-seance [name="douleur_ou"]', 'genou droit');
     await p.fill('.cal-seance [name="commentaire"]', 'Dur sur la fin');
     pb.push(egal([false, false, '14/300'], [await p.evaluate(() => document.querySelector('.cal-si-faite').hidden), await p.evaluate(() => document.querySelector('.cal-douleur-ou').hidden), await p.textContent('.cal-zone-commentaire .cal-compteur')], 'faite : ressenti affiché ; douleur légère : « Où » ; compteur du commentaire'));
-    // L'effort noté ouvre l'analyse de l'IA ; puis le conseil d'un déplacement, refusé.
+    // L'effort noté propose l'analyse de l'IA ; puis le conseil d'un déplacement, refusé.
     let question = null, reponse = true;
     await surDialogue(p, q => { question = q; return reponse; });
     d.ecritures = [];
     await p.click('.cal-seance button[type="submit"]'); await p.waitForFunction(() => !document.querySelector('.cal-voile')); await pause();
-    // L'effort est noté : la feuille d'analyse s'ouvre ; sans réponse de l'IA (fonction absente dans l'essai), son message, puis la croix la ferme.
-    await p.waitForSelector('.cal-feuille-retour .cal-msg');
+    // L'effort est noté : la feuille propose l'analyse ; sans réponse de l'IA (fonction absente dans l'essai), son message, puis la croix la ferme.
+    await p.click('[data-analyser]'); await p.waitForSelector('.cal-feuille-retour .cal-msg');
     pb.push(egal('Analyse impossible pour l\'instant, réessaie plus tard.', await p.textContent('.cal-feuille-retour .cal-msg'), 'effort noté : feuille d\'analyse, message quand l\'IA ne répond pas'));
     await p.click('.cal-feuille-retour [data-fermer]'); await p.waitForSelector('.cal-feuille-retour', { state: 'detached' });
     const ecrit = () => d.ecritures.filter(x => x.table === 'seances' && x.methode === 'PATCH').map(x => x.corps);
@@ -316,8 +317,8 @@ module.exports = {
     for (let k = 0; k < 10 && !question; k++) await pause();
     pb.push(egal(true, (question || '').includes('indépendantes de l\'effort'), 'rond « i » : l\'explication des sensations'));
     await p.waitForFunction(() => !document.querySelector('.mrt-dialogue'));
-    await p.click('.cal-feuille-retour .mc-pied .is-principal'); await p.waitForSelector('.cal-feuille-retour .cal-analyse'); // la feuille passe à l'analyse de l'IA
-    await p.click('.cal-feuille-retour [data-fermer]'); await p.waitForSelector('.cal-feuille-retour', { state: 'detached' }); await pause();
+    await p.click('.cal-feuille-retour .mc-pied .is-principal'); await p.waitForSelector('.cal-feuille-retour .cal-analyse'); // la feuille passe à la proposition d'analyse
+    await p.click('.cal-analyse [data-fermer]'); await p.waitForSelector('.cal-feuille-retour', { state: 'detached' }); await pause();
     pb.push(egal({ ressenti: 4, sensations: 1 }, (c => c && { ressenti: c.ressenti, sensations: c.sensations })(ecrit()[1]), 'feuille : effort et sensations enregistrés'));
     // En tête de la feuille : le type et le jour, puis le nom de la séance (avant « : ») et son détail (après).
     await p.evaluate(() => window.mrtPreparation.feuilleRetour({}, { id: 'x', type: 'run', libelle: 'Côtes : échauffement, 8 x 1 min en côte, retour au trot', date: '2026-11-13' }));

@@ -24,7 +24,8 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 
 **Mon plan**
 
-- [ ] **n° 46 · Le plan tient-il dans le temps ?** Les huit lots de l'[audit du plan](audit/plan-preparation.md) sont faits ; après quelques jours d'usage, relancer le bilan (`supabase/bilan-plan.sql`) sur les deux comptes pilotes et me donner les résultats.
+- [ ] **n° 46 · Le plan se met-il à jour ?** Les huit lots de l'[audit du plan](audit/plan-preparation.md) sont faits ; le bilan du 27 décembre a montré toutes les mises à jour refusées depuis le 25, corrigé (Préparation 3.73). Après quelques jours d'usage, relancer le bilan (`supabase/bilan-plan.sql`) et me donner les résultats.
+- [ ] **n° 46 · Une course reçue de Strava le jour d'une séance prévue** : « Est-ce cette séance Strava ? », puis l'effort noté et « Analyser avec l'IA » au toucher (Préparation 3.71 et 3.72).
 - [ ] **n° 41 · Un plan construit avec le nouveau parcours** : engagement, plus gros volume, durées maximum, but en trail, test de 6 min, semaine 1 au récapitulatif.
 - [ ] **n° 39 · Un « Me maintenir en forme » et un plan de course sur route** (Ton but).
 - [ ] **n° 1 · Ma semaine** : « Annuler » et « Enregistrer » en haut ; avec 7 sorties et les 7 jours cochés, l'IA n'en propose que 4 : faut-il changer la consigne « au plus N » en « vise N, au plus N » ?
