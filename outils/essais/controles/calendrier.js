@@ -292,7 +292,7 @@ module.exports = {
       await o.p.click('[data-edit="se-l"]'); await o.p.waitForSelector('.cal-seance .cal-lire');
       const txt = q => o.p.evaluate(q => [...document.querySelectorAll(q)].map(e => e.textContent.replace(/\s+/g, ' ').trim()), q);
       pb.push(egal({ nom: ['Footing · en endurance'], sous: ['Course à pied · lun. 19 oct. · ✓ Faite'], chiffres: ['Durée', 'Distance', 'Allure', 'Intensité'],
-        blocs: ['Ressenti', 'Commentaire'], aide: ['Allure confortable, conversation complète sans essoufflement.'] },
+        blocs: ['Ressenti', 'Commentaire', 'Analyse de MyRunTools'], aide: ['Allure confortable, conversation complète sans essoufflement.'] },
         { nom: await txt('.cal-lire-nom'), sous: await txt('.cal-lire-sous'), chiffres: await txt('.cal-lire-chiffres dt'), blocs: await txt('.cal-lire-titre'), aide: await txt('.cal-lire-aide') },
         'séance faite : en lecture, nom, type et jour, Faite, chiffres, ressenti avec l\'effort expliqué, commentaire'));
       await o.p.click('[data-act="modifier"]');
@@ -335,7 +335,7 @@ module.exports = {
       // Séance faite et notée, rouverte : en lecture ; ✎ passe à la saisie.
       dI.ecritures = [];
       await o.p.click('[data-edit="se-iaf"]'); await o.p.waitForSelector('.cal-seance .cal-lire');
-      pb.push(egal([['Course à pied · dim. 18 oct. · ✓ Faite'], ['Modifier la séance', 'Fermer'], ['00:45:00 · 8 km · Facile'], false, ['Ressenti'], ['Effort perçu4/10 · Facile'], [], 0],
+      pb.push(egal([['Course à pied · dim. 18 oct. · ✓ Faite'], ['Modifier la séance', 'Fermer'], ['00:45:00 · 8 km · Facile'], false, ['Ressenti', 'Analyse de MyRunTools'], ['Effort perçu4/10 · Facile'], [], 0],
         [await net('.cal-lire-sous'), await barre(), await net('.cal-prevu-resume'), await o.p.evaluate(() => document.querySelector('.cal-prevu-replie').open), await net('.cal-lire-titre'), await net('.cal-lire-ligne'), await net('.cal-pied .mrt-btn'),
           await o.p.locator('.cal-seance input:visible').count()], 'séance de l\'IA faite et notée : en lecture, le crayon juste à gauche de la croix, le prévu replié, pas d\'« Enregistrer »'));
       await o.p.click('[data-act="modifier"]');
