@@ -199,6 +199,7 @@ module.exports = {
     db.seances.push({ id: 's-saisie', utilisateur: U, date: '2026-10-18', type: 'run', libelle: 'Endurance', faite: true, distance_km: 8, duree_s: 2700, distance_reelle_km: 8, duree_reelle_s: 2700, origine: 'saisie', realise_provenance: 'saisie' });
     o = await ouvrir(nav, 'stats.html', 1200, db, CALME, PARIS);
     await o.p.waitForFunction(() => document.querySelector('[data-g="volume"]'));
+    await o.p.click('.st-analyse [data-maj]');
     for (let i = 0; i < 20 && !db.envoiStats; i++) await o.p.waitForTimeout(100);
     const oct = db.envoiStats && (db.envoiStats.contexte.mois || []).find(m => m.mois === '2026-10');
     pb.push(egal([true, 30.2], [!!db.envoiStats, oct ? oct.volume_km != null ? oct.volume_km : oct.volume : null], 'analyser-stats : octobre avec les 10,2 km et les 12 km reçus de Strava'));

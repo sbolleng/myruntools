@@ -124,7 +124,7 @@ module.exports = {
     // Même sens de lecture : l'axe de l'allure-effort et de l'efficience est retourné, en haut le meilleur.
     pb.push(egal([true, true], await o.p.evaluate(() => ['allure', 'efficience'].map(k => { const g = [...document.querySelectorAll('[data-g="' + k + '"] .mg-gy')].map(x => [parseFloat(x.style.top), Number(x.textContent.replace(/\D/g, ''))]).sort((a, b) => a[0] - b[0]); return g[0][1] < g[g.length - 1][1]; })), 'allure-effort et efficience : la courbe monte quand on progresse'));
     pb.push(egal(true, (await o.p.textContent('[data-g="specificite"]')).includes('Trail d\'essai · 50 m/km'), 'écart de spécificité : étiquette de l\'Objectif'));
-    pb.push(egal(0, await o.p.locator('.st-analyse').count(), 'compte non pilote : pas de bloc d\'analyse, même après un import'));
+    pb.push(egal([1, 0], [await o.p.locator('.st-analyse [data-maj]').count(), await o.p.locator('.st-analyse .st-msg').count()], 'après un premier import : l\'analyse se propose, elle ne part pas'));
     // Second import du même fichier : rien de nouveau, rien d'écrit ; un fichier texte refusé.
     const ecrites = db.ecritures.length;
     pb.push(egal(['6 activités : 0 nouvelle, 6 déjà importées', '', true], await importer(o.p, ZIP), 'second import : rien de nouveau, « Importer » grisé'));
@@ -296,20 +296,29 @@ module.exports = {
     pb.push(egal(1, await o.p.locator('.ps-profil').count(), 'lien vers la feuille Mon profil'));
     await o.ctx.close();
 
-    // Analyse de l'IA (réponses simulées) : bornée, nettoyée ; premier paragraphe puis « Lire la suite » ; « Mettre à jour » ; panne après un import ; compte non pilote.
+    // Analyse de l'IA (réponses simulées) : bornée, nettoyée ; premier paragraphe puis « Lire la suite » ; « Mettre à jour » ; panne ; compte non pilote. Rien ne part sans un toucher.
     const long = 'Ton volume monte bien depuis août. '.repeat(40) + 'Ta montre Garmin le confirme. Fin.';
-    db = jeu(d => { d.relais = c => ({ status: 200, body: { texte: long, cree: '2026-10-20T08:00:00Z' } }); });
+    db = jeu(d => { d.appels = []; d.relais = c => { d.appels.push(c); return d.appels.length === 1 ? { status: 403, body: { code: 'reserve' } } : { status: 200, body: { texte: long, cree: '2026-10-20T08:00:00Z' } }; }; });
     o = await ouvrir(nav, 'stats.html', 1200, db, {}, PARIS);
-    await o.p.waitForSelector('.st-analyse .st-texte p');
+    await o.p.waitForSelector('.st-analyse [data-maj]'); await o.p.waitForTimeout(500);
+    pb.push(egal([['Analyse', 'Ton progrès le plus net et ce que tu peux travailler, en quelques lignes.', 'Analyser avec l\'IA', false], 0], [await o.p.evaluate(() => { const b = document.querySelector('.st-analyse [data-maj]');
+      return [document.querySelector('.st-analyse .st-titre').textContent, document.querySelector('.st-analyse .st-texte').textContent, b.textContent.trim(), b.classList.contains('is-principal')]; }), db.appels.length], 'première visite : l\'analyse se propose, aucun appel à l\'IA'));
+    await o.p.click('.st-analyse [data-maj]'); await o.p.waitForSelector('.st-analyse .st-msg');
+    pb.push(egal(['Réservé aux comptes pilotes pour l\'instant.', 1], [(await o.p.textContent('.st-analyse .st-msg')).trim(), await o.p.locator('.st-analyse [data-maj]').count()], 'compte non pilote : dit au toucher, le bouton reste'));
+    await o.p.click('.st-analyse [data-maj]'); await o.p.waitForFunction(() => /volume monte/.test((document.querySelector('.st-texte') || {}).textContent || ''));
+    pb.push(egal([['premiere', 'premiere'], 0], [db.appels.map(c => c.motif), await o.p.locator('.st-analyse [data-maj]').count()], '« Analyser avec l\'IA » : le motif envoyé, puis plus rien à demander'));
     const aff = await o.p.textContent('.st-analyse .st-texte');
     pb.push(egal([true, true, false], [aff.length <= 1500, /\.$/.test(aff.trim()), /huawei|garmin|strava|montre|renforcement/i.test(aff)], 'analyse : 1 500 caractères au plus, phrase entière, sans appareil ni renforcement'));
     await o.ctx.close();
-    db = jeu(d => { d.analyses_stats = [{ id: 'a1', utilisateur: U, cree: '2026-10-19T07:00:00Z', motif: 'import', texte: 'Analyse précédente.' }]; d.relais = () => ({ status: 502, body: { code: 'ia' }, attente: 800 }); });
+    db = jeu(d => { d.analyses_stats = [{ id: 'a1', utilisateur: U, cree: '2026-10-19T07:00:00Z', motif: 'import', texte: 'Analyse précédente.' }]; d.appels = []; d.relais = c => { d.appels.push(c); return { status: 502, body: { code: 'ia' }, attente: 800 }; }; });
     o = await ouvrir(nav, 'stats.html', 1200, db, {}, PARIS);
     pb.push(egal([0, 'Analyse précédente.', 'Analyseau 19 oct. 2026'], [await o.p.locator('.st-analyse button').count(), (await o.p.textContent('.st-texte')).trim(), await o.p.textContent('.st-analyse .st-titre')], 'analyse à jour, d\'un seul paragraphe : le texte et sa date, sans bouton'));
     await importer(o.p, ZIP);
-    await o.p.click('.st-import [data-importer]');
-    await o.p.waitForSelector('.st-analyse .mrt-patience-bloc');
+    await o.p.click('.st-import [data-importer]'); await o.p.waitForSelector('.st-info');
+    // Les activités importées sont reçues après l'analyse : la base simulée ne pose pas la date d'import, la base réelle si.
+    db.activites.forEach(a => { a.importe_le = '2026-10-20T08:00:00Z'; }); await o.p.reload(); await o.p.waitForSelector('.st-analyse [data-maj]'); await o.p.waitForTimeout(500);
+    pb.push(egal([0, 'Mettre à jour avec l\'IA'], [db.appels.length, (await o.p.textContent('.st-analyse [data-maj]')).trim()], 'après un import : aucune analyse d\'office, « Mettre à jour » la propose'));
+    await o.p.click('.st-analyse [data-maj]'); await o.p.waitForSelector('.st-analyse .mrt-patience-bloc');
     pb.push(egal(['Analyse avec l\'IA…', 0], [(await o.p.textContent('.st-analyse .mrt-patience-bloc')).trim(), await o.p.locator('.st-texte').count()], 'pendant l\'analyse : l\'attente commune (les trois traits) à la place du texte'));
     await o.p.waitForSelector('.st-analyse .st-msg');
     pb.push(egal(['Analyse impossible pour l\'instant.', 'Analyse précédente.'], [(await o.p.textContent('.st-analyse .st-msg')).trim(), (await o.p.textContent('.st-texte')).trim()], 'panne de l\'IA : l\'analyse précédente reste'));

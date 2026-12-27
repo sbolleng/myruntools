@@ -365,7 +365,7 @@
     if (ctx.lectureSeule) { el.innerHTML = '<div class="card"><p class="st-vide">Les stats ne sont pas partagées.</p></div>'; return; }
     let [donnees, strava] = await Promise.all([lireTout(ctx), window.mrtStrava ? window.mrtStrava.lire() : null]);
     let periode = PERIODES.some(p => p[0] === lire(CLE_PERIODE)) ? lire(CLE_PERIODE) : '12mois';
-    let analyse = donnees.analyses[0] ? Object.assign({}, donnees.analyses[0], { texte: nettoyer(donnees.analyses[0].texte) }) : null, enCours = false, panne = false, reserve = false, suite = false;
+    let analyse = donnees.analyses[0] ? Object.assign({}, donnees.analyses[0], { texte: nettoyer(donnees.analyses[0].texte) }) : null, enCours = false, panne = false, suite = false;
     const ouvertes = new Set(['volume']); // lignes dépliées : Volume à l'arrivée ; gardées d'un dessin à l'autre
     const aujourdhui = () => new Date();
     const calc = p => calculer({ seances: donnees.seances, activites: donnees.activites, courses: ctx.courses, mesures: ctx.mesures, entrainement: donnees.entrainement, periode: p || periode, aujourdhui: aujourdhui() });
@@ -380,14 +380,15 @@
       return donnees.seances.filter(s => s.type === 'run' && s.faite && s.date <= iso(aujourdhui()) && (s.date > jour || recue[s.id])).length;
     };
     const htmlAnalyse = () => {
-      if (reserve || (!analyse && !enCours && !panne)) return '';
+      if (!analyse && !donnees.seances.some(s => s.type === 'run' && s.faite)) return ''; // rien à analyser
       const paras = analyse ? analyse.texte.split(/\n+/).filter(Boolean) : [], n = analyse ? nouvelles() : 0, p = l => l.map(x => '<p>' + esc(x) + '</p>').join('');
       return '<section class="st-analyse"><h2 class="mg-titre is-fixe st-titre">Analyse' + (analyse ? '<small>au ' + F().date(iso(new Date(analyse.cree))) + '</small>' : '') + '</h2>' +
         (panne ? '<p class="st-msg">' + (panne === true ? 'Analyse impossible pour l\'instant.' : esc(panne)) + '</p>' : '') +
         (enCours ? window.mrtPatience('Analyse avec l\'IA…', 'bloc') : analyse ? '<div class="st-texte">' + p(paras.slice(0, 1)) +
           (paras.length > 1 ? '<div class="st-suite" id="st-suite"' + (suite ? '' : ' hidden') + '>' + p(paras.slice(1)) + '</div>' : '') + '</div>' +
           (paras.length > 1 || n ? '<div class="st-analyse-bas">' + (paras.length > 1 ? '<button type="button" class="mrt-lien" data-suite aria-expanded="' + suite + '" aria-controls="st-suite">' + (suite ? 'Réduire' : 'Lire la suite') + '</button>' : '') +
-            (n ? '<span class="st-depuis">' + window.mrtBoutonIA('Mettre à jour', 'data-maj title="Mettre à jour l\'analyse avec l\'IA"', { refaire: true }) + ' ' + n + ' séance' + (n > 1 ? 's' : '') + ' depuis</span>' : '') + '</div>' : '') : '') + '</section>';
+            (n ? '<span class="st-depuis">' + window.mrtBoutonIA('Mettre à jour', 'data-maj title="Mettre à jour l\'analyse avec l\'IA"', { refaire: true }) + ' ' + n + ' séance' + (n > 1 ? 's' : '') + ' depuis</span>' : '') + '</div>' : '') :
+          '<div class="st-texte"><p>Ton progrès le plus net et ce que tu peux travailler, en quelques lignes.</p></div><div class="st-analyse-bas">' + window.mrtBoutonIA('Analyser', 'data-maj title="Analyser mes stats avec l\'IA"') + '</div>') + '</section>';
     };
 
     const dessiner = message => {
@@ -443,22 +444,20 @@
       }
     };
 
-    // Analyse de l'IA (§ 5) : réservée aux pilotes ; refaite après un import, ou au toucher de « Mettre à jour ».
-    // Première analyse (à l'arrivée) : rien ne s'affiche avant la réponse, et une panne reste silencieuse (la page ne bouge pas pour rien).
-    const analyser = async motif => {
-      if (reserve || enCours) return;
-      const discret = motif === 'premiere';
-      enCours = !discret; panne = false;
+    // Analyse de l'IA (§ 5) : jamais d'office, au toucher de « Analyser avec l'IA » (la première) ou de « Mettre à jour » (des séances depuis).
+    const analyser = async () => {
+      if (enCours) return;
+      const motif = analyse ? 'actualiser' : 'premiere';
+      enCours = true; panne = false;
       majAnalyse();
       let res = null;
       try {
         const { data, error } = await window.mrtSupabase.functions.invoke('analyser-stats', { body: { motif, periode, contexte: contexteIA(calcIA(), donnees.entrainement, periode) } });
         let code = data && data.code, prochaine = null;
         if (error && error.context && typeof error.context.json === 'function') { try { ({ code, prochaine } = await error.context.json()); } catch (x) { /* corps illisible */ } }
-        if (code === 'reserve') reserve = true;
-        else if (!error && data && data.texte) res = data;
-        else panne = !discret && (code === 'plafond' ? window.mrtUtilisationIA.epuisee(prochaine) : true); // true : une panne ; sinon le message
-      } catch (e) { panne = !discret; }
+        if (!error && data && data.texte) res = data;
+        else panne = code === 'plafond' ? window.mrtUtilisationIA.epuisee(prochaine) : code === 'reserve' ? 'Réservé aux comptes pilotes pour l\'instant.' : true; // true : une panne ; sinon le message
+      } catch (e) { panne = true; }
       enCours = false;
       if (res) { suite = false; analyse = { texte: nettoyer(res.texte), cree: res.cree || new Date().toISOString(), motif }; donnees.analyses.unshift(analyse); }
       majAnalyse();
@@ -474,12 +473,11 @@
       if (choix) { periode = choix.dataset.periode; ecrire(CLE_PERIODE, periode); dessiner(); el.querySelector('[data-periode-menu]').focus(); return; }
       const plus = ev.target.closest('[data-suite]');
       if (plus) { suite = !suite; plus.textContent = suite ? 'Réduire' : 'Lire la suite'; plus.setAttribute('aria-expanded', String(suite)); window.mrtDeroule(el.querySelector('#st-suite'), suite); return; }
-      if (ev.target.closest('[data-maj]')) { analyser('actualiser'); return; }
+      if (ev.target.closest('[data-maj]')) { analyser(); return; }
       if (ev.target.closest('[data-calcul]')) { feuilleCalcul(el.__resultat); return; }
       if (ev.target.closest('[data-importer]')) window.mrtImport.feuille({ id: ctx.id, surFin: async res => {
         donnees = await lireTout(ctx);
-        dessiner(window.mrtImport.finTexte(res));
-        analyser('import');
+        dessiner(window.mrtImport.finTexte(res)); // des séances reçues : « Mettre à jour » le dit, l'analyse ne part pas seule
       } });
       else if (ev.target.closest('[data-profil]') && window.mrtProfil) window.mrtProfil.feuille({ etat: { id: ctx.id, mesures: ctx.mesures, courses: ctx.courses }, surFermer: async () => { donnees = await lireTout(ctx); dessiner(); } });
     });
@@ -487,8 +485,6 @@
     // Synchronisation discrète de Strava (strava.js) qui a ajouté des séances : la page est relue.
     window.addEventListener('mrt-strava', async e => { if (e.detail && (e.detail.bilan || e.detail.completees)) donnees = await lireTout(ctx); strava = window.mrtStrava.etat(); dessiner(); });
     dessiner();
-    // Première visite d'un pilote avec des séances : une première analyse ; un compte non pilote est refusé sans frais (le bloc reste absent).
-    if (!analyse && donnees.seances.some(s => s.type === 'run' && s.faite)) analyser('premiere');
   }
 
   window.mrtStats = { calculer, phrase, resumes, page, contexteIA, nettoyer, temps, allure, texteCalcul };
