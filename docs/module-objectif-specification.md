@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.47 · 27 décembre 2026 · [Retour au sommaire](README.md) · Mode course : l'écran vient avec la stratégie de l'IA ; pour une stratégie écrite ou modifiée à la main, il se propose, sans départ d'office (§ 3.11, n° 116 et 117).
+Version 1.48 · 27 décembre 2026 · [Retour au sommaire](README.md) · Mode course : l'écran vient avec la stratégie de l'IA ; pour une stratégie écrite ou modifiée à la main, il se propose, sans départ d'office (§ 3.11, n° 116 et 117).
 
 ## 1. Rôle
 
@@ -965,7 +965,7 @@ Un seul composant, à deux places : la carte **Prochaine course** d'En un coup d
 - **À chaque passage** : dans le tableau des ravitaillements (n° 98), ciel, température et pluie à l'heure et à l'altitude du passage, de J-15 à la course ; le lieu vient du tracé.
 - **Fiabilité** (24), en Texte discret : de J-15 à J-8 seulement, « Tendance à 12 jours, encore incertaine » ; ensuite, rien (plus d'heure de mise à jour).
 - **Icônes** (29 nov. 2026) : dessinées, en Texte discret, à la place des mots : ciel (soleil, éclaircies, nuage, brouillard, pluie, neige, orage), goutte pour la pluie (probabilité, ou « 3 jours sur 10 »), vent ; « rafales 45 » et « (ressenti 0°) » en Texte discret.
-- **Prévisions détaillées** : sur la page de la course, un rond (nuage dessiné) à droite de la ligne principale ; sur la carte d'En un coup d'œil, la tuile entière ; ouvre la semaine de meteoblue au point du départ, dans un nouvel onglet.
+- **Prévisions détaillées** : sur la page de la course, un rond (nuage dessiné) à droite de la ligne principale ; sur la carte d'En un coup d'œil, la tuile entière ; ouvre la semaine de meteoblue, dans un nouvel onglet, sur la page de la ville (« Le Touquet-Paris-Plage »). La ville est cherchée d'après son nom (Open-Meteo, sans le département entre parenthèses ni ce qui suit une virgule), une seule fois, puis gardée sur l'appareil (`mrt-meteo-ville`) ; elle convient à moins de 20 km du départ, pour écarter les homonymes. Pas trouvée : le point du départ, que meteoblue nomme par ses coordonnées.
 - **Mise en cache** : prévision gardée 15 minutes ; d'habitude, voir plus haut.
 - **Après la course** : plus de météo, ni sur En un coup d'œil ni sur la page de la course.
 - **Attente** ([design](design.md), § 1) : à la première lecture, les trois traits à droite du libellé « Météo » (page de la course) ; dans le cadre de la tuile, « Chargement de la météo… » et les traits (En un coup d'œil). Rien si la météo est déjà gardée.
@@ -1049,6 +1049,7 @@ Météo (§ 5.4), service simulé : Trail du Lac a des coordonnées et un tracé
 - Corrida de Noël : aucune ligne météo, ni sur sa page ni ailleurs. Service en erreur : « Météo indisponible pour l'instant », « D'habitude » gardé reste affiché.
 - Course en « mois seulement » (Trail de la Forêt) : pas de météo.
 - Trail du Lac sans coordonnées, le 9 nov. (une position par ville) : à la première ouverture de sa page, « Prévue », une seule recherche de « Mont-Clair » (la Logistique la partage), position rangée ; de même sur En un coup d'œil sans être passé par sa page. Lieu changé en « Ville-Haute » : la météo de Ville-Haute aussitôt ; lieu retiré : plus de case. Course sans lieu : pas de case, elle apparaît dès qu'une ville est enregistrée. Ville introuvable ou recherche en panne : ni case ni tuile, rien de rangé, pas d'erreur. Espace partagé : aucune recherche, aucune écriture.
+- Trail du Lac à « Mont-Clair (62) » : le rond, puis la tuile d'En un coup d'œil, ouvrent la page meteoblue de la ville ; « Mont-Clair » est cherché une seule fois ; ni l'homonyme à 400 km, ni l'aéroport. Ville inconnue d'Open-Meteo : `45.000N6.000E`.
 - Page du Trail du Lac, le 9 nov. : la case « Météo » juste avant « À propos », sans titre ; « Au sommet » juste sous la prévision, « Heure par heure » en dernier ; le même interligne entre toutes ces lignes ; « Heure par heure » repliée, trois lignes (9 h, 10 h, 11 h : la durée prévue de 2 h 45), chacune sur une ligne au téléphone ; un toucher la déplie ; le rond des prévisions détaillées à droite.
 
 Résultats attendus, saison :

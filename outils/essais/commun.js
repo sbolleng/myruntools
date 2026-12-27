@@ -197,6 +197,12 @@ function simulerBase(ctx, db) {
 // Plusieurs lieux en un appel (passages d'une course) : une liste, un élément par lieu ; température : l'heure + 20 − altitude ÷ 100.
 function meteoSimulee(url, db) {
   const u = new URL(url), m = (db && db.meteo) || {};
+  // Recherche d'une ville (meteoblue) : db.meteo.villes = { nom cherché: [résultats] }, aucune d'office ; db.meteo.recherches : les noms demandés.
+  if (/^geocoding/.test(u.host)) {
+    const nom = u.searchParams.get('name');
+    if (db) { db.meteo = m; (m.recherches = m.recherches || []).push(nom); }
+    return m.erreur ? { status: 503, body: '' } : { status: 200, contentType: 'application/json', body: JSON.stringify({ results: (m.villes || {})[nom] }) };
+  }
   if (db) { db.meteo = m; (m.appels = m.appels || []).push(url); }
   if (m.erreur) return { status: 503, body: '' };
   const haut = u.searchParams.has('elevation'), debut = u.searchParams.get('start_date'), fin = u.searchParams.get('end_date');
