@@ -82,12 +82,18 @@ module.exports = {
       const err = r => IA.gardeFous({ recommandation: '', seances: r }, x, '2026-10-19').filter(e => /modérées ou intenses|de travail/.test(e));
       const quatre = Object.assign({}, x, { profil: Object.assign({}, x.profil, { nb_sorties: 4, jours_course: [2, 3, 4, 6] }) });
       const deSuite = IA.gardeFous({ recommandation: '', seances: [s('2026-10-20', 'Seuil : 3 x 5 min', 5, 'moderee', 3), s('2026-10-21', 'Fractionné : 6 x 1 min', 4, 'intense', 1.5), s('2026-10-22', 'Endurance', 3.5, 'facile'), s('2026-10-24', 'Sortie longue', 8.5, 'facile')] }, quatre, '2026-10-19').filter(e => /de suite/.test(e));
+      // Deux séances dures faites de suite (dim. 18 et lun. 19) : l'IA n'y peut rien, pas de refus ; une séance dure proposée le 20, collée au 19 : refusée.
+      const cotes = (id, date) => ({ id, utilisateur: x.profil.utilisateur, date, type: 'run', libelle: 'Côtes : 7 x 30 s en côte', intensite: 'intense', faite: true, origine: 'ia', distance_km: 6, duree_s: 2700 });
+      const faitesDeSuite = Object.assign({}, quatre, { seances: x.seances.concat([cotes('c18', '2026-10-18'), cotes('c19', '2026-10-19')]) });
+      const passe = r => IA.gardeFous({ recommandation: '', seances: r }, faitesDeSuite, '2026-10-19').filter(e => /de suite/.test(e));
+      deSuite.push(passe([s('2026-10-21', 'Endurance', 4, 'facile'), s('2026-10-22', 'Endurance', 3.5, 'facile'), s('2026-10-24', 'Sortie longue', 8.5, 'facile')]).length,
+        passe([s('2026-10-20', 'Seuil : 3 x 5 min', 5, 'moderee', 3), s('2026-10-22', 'Endurance', 3.5, 'facile'), s('2026-10-24', 'Sortie longue', 8.5, 'facile')]).length);
       return [err(base), err([base[0], s('2026-10-22', 'Fractionné : 6 x 1 min', 4, 'intense', 1.5), base[2]]), err([s('2026-10-20', 'Seuil : 3 x 7 min', 5, 'moderee', 3.5), base[1], base[2]]), deSuite,
         [IA.plafondTravail('Seuil', 40), IA.plafondTravail('Seuil', 20), IA.plafondTravail('Fractionné', 30), IA.plafondTravail('Fractionné', 200)]];
     });
     pb.push(egal([[], ['semaine du lun. 19 oct. 2026 : 2 séances modérées ou intenses, 1 au plus'], ['mar. 20 oct. 2026 : Seuil de 3,5 km de travail, 3 km au plus (10 % de 22,5 km)'],
-      ['mar. 20 oct. 2026 et mer. 21 oct. 2026 : deux séances modérées ou intenses de suite'], [4, 3, 2.4, 10]],
-      gf, 'garde-fous : une séance dure au plus avec 3 sorties ; jamais deux jours de suite ; distance de travail sous 10 % (seuil, 3 km au moins) et 8 % (fractionné, 2 à 10 km) du volume (§ 4.2)'));
+      ['mar. 20 oct. 2026 et mer. 21 oct. 2026 : deux séances modérées ou intenses de suite', 0, 1], [4, 3, 2.4, 10]],
+      gf, 'garde-fous : une séance dure au plus avec 3 sorties ; jamais deux jours de suite (sauf deux séances déjà faites : l\'IA n\'y peut rien) ; distance de travail sous 10 % (seuil, 3 km au moins) et 8 % (fractionné, 2 à 10 km) du volume (§ 4.2)'));
     // ✎ : l'écran Ta distance seul ; Moyenne s'enregistre aussitôt, retour au plan.
     await p.click('.ps-maintien [data-distance]'); await vers(p, 'distance');
     const seul = [await ecran(p), await p.locator('.pp [data-pp="retour"]').count(), await p.locator('.pp [data-pp="fermer"]').count()];

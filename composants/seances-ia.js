@@ -463,9 +463,11 @@
       const n = seances.filter(y => lundiDe(String(y.date)) === l).concat(restent.filter(y => lundiDe(y.date) === l)).filter(intense).length;
       if (n > max) err.push('semaine du ' + longue(l) + ' : ' + n + ' séances modérées ou intenses, ' + max + ' au plus');
     });
-    const dures = [...new Set(seances.filter(y => /^\d{4}-\d\d-\d\d$/.test(String(y.date)) && intense(y)).map(y => y.date)
-      .concat(restent.filter(y => y.date >= addDays(lundi, -1) && y.date <= addDays(fin, 1) && intense(y)).map(y => y.date)))].sort();
-    dures.forEach((j, i) => { if (i && addDays(dures[i - 1], 1) === j && (j >= lundi || dures[i - 1] >= lundi)) err.push(longue(dures[i - 1]) + ' et ' + longue(j) + ' : deux séances modérées ou intenses de suite'); });
+    // Deux jours de suite : seulement si l'un des deux porte une séance dure proposée ; deux séances qui restent (faites, passées, gardées),
+    // l'IA n'y peut rien : sinon chaque mise à jour serait refusée (bilan du 27 décembre 2026).
+    const proposees = new Set(seances.filter(y => /^\d{4}-\d\d-\d\d$/.test(String(y.date)) && intense(y)).map(y => y.date));
+    const dures = [...new Set([...proposees].concat(restent.filter(y => y.date >= addDays(lundi, -1) && y.date <= addDays(fin, 1) && intense(y)).map(y => y.date)))].sort();
+    dures.forEach((j, i) => { if (i && addDays(dures[i - 1], 1) === j && (proposees.has(j) || proposees.has(dures[i - 1]))) err.push(longue(dures[i - 1]) + ' et ' + longue(j) + ' : deux séances modérées ou intenses de suite'); });
     seances.forEach(y => {
       const nomY = P.lireLibelle(y.libelle).nom, kt = Number(y.km_travail);
       if (y.type !== 'run' || !['Seuil', 'Fractionné', 'Côtes'].includes(nomY) || !(kt > 0) || !/^\d{4}-\d\d-\d\d$/.test(String(y.date))) return;
