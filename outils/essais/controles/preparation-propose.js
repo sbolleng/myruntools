@@ -99,6 +99,19 @@ module.exports = {
       await o.ctx.close();
     }
 
+    // « Régler les phases » enregistrées : la mise à jour se propose ; ouvertes par « Construire mon plan » (Personnaliser), les séances suivent, l'accord est déjà donné.
+    for (const construire of [false, true]) {
+      d = jeu(x => { if (construire) x.propositions = []; });
+      d.horloge = '2026-10-20T08:01:00.000Z'; // la réponse arrive après les phases enregistrées, comme en vrai
+      o = await voir(d);
+      await o.p.evaluate(([k, c]) => window.mrtPreparation.ouvrirPreparer(document.getElementById('saison').__ctx, k, c ? { construire: true } : undefined), [id(3), construire]);
+      await o.p.waitForSelector('.cal-preparer'); await o.p.click('.cal-preparer [data-act="enregistrer"]'); await o.p.waitForSelector('.cal-preparer', { state: 'detached' });
+      if (construire) { for (let k = 0; k < 40 && d.appels.length < 5; k++) await pause(); await o.p.waitForFunction(() => !document.querySelector('.ps-propose'), null, { timeout: 20000 }); }
+      else await o.p.waitForSelector('.ps-propose [data-plan-ia]');
+      pb.push(egal([construire ? 5 : 0, construire ? null : 'maj', []], [d.appels.length, ((await lire(o.p)) || {}).type || null, o.erreurs], construire ? '« Personnaliser » : les phases enregistrées, le plan se construit (5 blocs)' : 'phases réglées dans Mon plan : la mise à jour se propose, aucun appel'));
+      await o.ctx.close();
+    }
+
     // Course qui change pendant que la page est ouverte (« Ajouter » une préparatoire) : la proposition apparaît aussitôt, sans appel.
     d = jeu(x => x.courses.push(Object.assign({}, x.courses.find(k => k.id === id(1)), { id: id(40), course: 'Trail de l\'Hiver', parcours: null, date: '2027-01-31', statut: 'a_surveiller', inscrit: false, dossard: null, role: null })));
     o = await voir(d);

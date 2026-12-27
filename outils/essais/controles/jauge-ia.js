@@ -56,6 +56,17 @@ module.exports = {
       pb.push(egal([200, 2], [w[0], pi.usage.length], f + ' (' + usage + ') : un pilote dépasse, et sa réponse compte'));
     }
 
+    // Stratégie : le résumé du mode course vient dans la même réponse, avec les mêmes règles et les mêmes bornes que demandé seul (une seule fois compté).
+    {
+      const T = { du_km: 0, au_km: 2.94, temps_s: 870.4, allure: '5:30/4:50 au plus' }, R = { troncons: Array(17).fill(T), eau_ml_h: 499.6, glucides: 'g'.repeat(80), consigne: 'c'.repeat(80) };
+      const rendu = [{ du_km: 0, au_km: 2.9, temps_s: 870, allure: '5:30/4:50 ' }, 15, 500, 60, 60], lu = r => [r.troncons && r.troncons[0], (r.troncons || []).length, r.eau_ml_h, String(r.glucides).length, String(r.consigne).length];
+      const a = { env: OUVERT, reponse: dit(Object.assign({ strategie: 'S', boire_manger: 'B' }, R), 'claude-opus-5-5', 5000, 1000) }, b = { env: OUVERT, reponse: dit(R, 'claude-sonnet-5-5', 1000, 500) };
+      const [, ra] = await rejouerIA('proposer-strategie', a)({ contexte: {} }), [, rb] = await rejouerIA('proposer-strategie', b)({ mode: 'resume', strategie: 'S' });
+      const schema = o => o.demandes[0].output_config.format.schema.properties, regle = o => /Ne calcule rien : reprends les chiffres du texte/.test(JSON.stringify(o.demandes[0].system));
+      pb.push(egal([['S', 'B'], rendu, rendu, 1, true, [true, true]], [[ra.strategie, ra.boire_manger], lu(ra), lu(rb), a.usage.length, JSON.stringify(schema(a).troncons) === JSON.stringify(schema(b).troncons), [regle(a), regle(b)]],
+        'stratégie : le texte et le résumé du mode course dans une seule réponse, bornés comme le résumé seul, comptés une fois'));
+    }
+
     // Sans budget : réservée aux pilotes, même « ouverte » ; base pas à jour : un pilote continue, un autre compte non.
     const appel = async (o, corps) => { o.reponse = o.reponse || PLAN; const r = await rejouerIA('proposer-seances', o)(corps || CORPS); return [r[0], r[1].code || null]; };
     pb.push(egal([[403, 'reserve'], [200, null], [403, 'reserve']], [await appel({ env: { IA_OUVERTE: 'oui' } }), await appel({ env: { PILOTES: 'u1' } }), await appel({ env: { BUDGET_IA: '2' } })],
