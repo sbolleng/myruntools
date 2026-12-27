@@ -75,13 +75,13 @@
   // Carte de la prochaine course (18 déc. 2026, comme les cartes de Ma saison) : titre (13) et chevron, nom (14), lieu · format (29),
   // puis des lignes à libellé : Date (44), Distance (45), Objectif (46), Inscription (15) s'il reste quelque chose à faire ;
   // puis la tuile météo (36, à partir de J-15). Ni chrono (les jours sont sur le profil de la saison), ni rôle, ni miniature. Toute la carte ouvre la course.
-  function carteCourse(c, titre) {
+  function carteCourse(c, titre, lecture) {
     const C = window.mrtCartes;
     const quand = [c.date_approx ? F.date(c.date.slice(0, 7)) : jourCourt(c.date), c.heure && !c.date_approx ? F.heure(String(c.heure).slice(0, 5)) : ''].filter(Boolean).join(' · ');
     const ligne = (lib, html) => '<div class="ob-ligne"><span class="ob-lib">' + lib + '</span><span class="ob-val">' + html + '</span></div>';
     // L'inscription seulement s'il reste quelque chose à faire (ouverture à renseigner, inscription ouverte…), sans lien : la carte en est un.
     const ins = C.dossardEtat(c) === 'inscrit' ? '' : C.dossardHtml(c, true).replace(/<a [^>]*>/, '<span class="ob-ins is-saisie">').replace('</a>', '</span>');
-    const meteo = window.mrtMeteo && !c.date_approx && joursAvant(c.date) <= 15 ? window.mrtMeteo.html(c) : '';
+    const meteo = window.mrtMeteo && !c.date_approx && joursAvant(c.date) <= 15 ? window.mrtMeteo.html(c, { situer: !lecture }) : '';
     const info = C.lieuFormat(c), dist = C.distance(c);
     return '<div class="ac-course"><h2 class="ac-titre"><span>' + esc(titre) + '</span>' + window.mrtIcone.droite + '</h2>' +
       '<a class="ac-course-l1 mrt-zone" href="' + pageCourse(c) + '"><b class="ac-course-nom">' + esc(window.mrtNomCourse(c)) + '</b></a>' +
@@ -101,7 +101,7 @@
       // Le jour de la course, avec un résumé de stratégie (préparé depuis la page de la course) : le mode course est là, sans bouton (Objectif, § 3.11).
       const jour = !c.date_approx && c.date === jourIso(), mode = jour && !(nutrition && nutrition.lectureSeule) && window.mrtModeCourse && window.mrtModeCourse.avecResume(c);
       return '<section class="ac-bloc" data-bloc="prochaine">' + (mode ? '<div class="ac-mode-course" data-course="' + esc(c.id) + '"></div>' : '') +
-        carteCourse(c, jour ? 'C\'est aujourd\'hui' : proche ? 'Ta course approche' : 'Prochaine course') +
+        carteCourse(c, jour ? 'C\'est aujourd\'hui' : proche ? 'Ta course approche' : 'Prochaine course', !!(nutrition && nutrition.lectureSeule)) +
         (proche ? '<div class="lg-approche" data-course="' + esc(c.id) + '"></div>' : '') + '</section>';
     },
     pensebete: () => bloc('pensebete', 'Pense-bête', null, vide('Rappels tirés de tes courses (inscriptions, objectifs à fixer) et notes perso.'), true),

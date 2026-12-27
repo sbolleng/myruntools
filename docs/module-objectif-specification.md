@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.45 · 24 décembre 2026 · [Retour au sommaire](README.md) · Graphique « Évolution de l'effort » : la bulle d'un point reste entière dans le graphique et n'élargit plus la page (§ 5.2, n° 11).
+Version 1.46 · 27 décembre 2026 · [Retour au sommaire](README.md) · Météo dès la ville saisie : la position de la course est cherchée d'après son lieu dès que la météo en a besoin (§ 5.4).
 
 ## 1. Rôle
 
@@ -19,7 +19,7 @@ Les deux profils pilotes ont chacun leur version de la page, écrite à la main.
 | Graphique de difficulté | Oui | Non | Calculé depuis la liste des courses |
 | Badges UTMB | Oui | Non | Pour les courses qui en ont |
 | Suivi en course | Non | Oui (un semi-marathon) | Pour toute course qui a une stratégie de passage |
-| Météo du jour J | Non | Oui (un semi-marathon) | Pour toute course qui a des coordonnées |
+| Météo du jour J | Non | Oui (un semi-marathon) | Pour toute course qui a un lieu |
 | Courses à surveiller | Tableau de repli | Tableau de veille | Sort de la page : module séparé |
 
 Aujourd'hui, côté trail, les courses du graphique de difficulté sont saisies une deuxième fois dans le code. Avec une seule liste de courses, ce double emploi disparaît.
@@ -923,7 +923,8 @@ Aucune lecture automatique des résultats officiels : les sites de chronométrag
 
 Un seul composant, à deux places : la carte **Prochaine course** d'En un coup d'œil ([spécification générale](specification-generale.md), § 5 bis, n° 21 à 25 et 36 ; **à partir de J-15 seulement**, la prévision : avant, « D'habitude » reste sur la page de la course, décidé le 12 déc. 2026) et la **page de la course**, dans le volet Course (75) ; un toucher l'y déplie en heure par heure sur la durée prévue (décidé le 28 nov. 2026). Le jour J, elle est ouverte d'office (§ 5 ter de la spécification générale). **Construite** (`composants/meteo.js`). **Place** (29 nov. 2026) : sans titre, aux deux places : dans la carte d'En un coup d'œil, une **tuile** (cadre fin) sous les chiffres de la course, sans le mot « Prévue » : le ciel en grande icône et la température en grand, puis ressenti, pluie et vent ; « Au sommet » et la tendance dessous ; toute la tuile ouvre meteoblue (flèche ↗), sans rond ; sur la page de la course, une case « Météo » du volet Course (§ 3.4, n° 75). Ordre : la ligne principale (« Prévue » ou « D'habitude »), « Au sommet », puis la tendance ; dans la fiche, « Heure par heure » (repliée, une ligne par heure de la durée prévue : heure, icône du ciel, température, pluie, vent) vient en dernier. Dans la fiche, toutes ces lignes sont séparées du même interligne (0,3 rem), « Heure par heure » compris (son toucher déborde sans grandir la ligne). Le rond des prévisions détaillées est à droite de la fiche, sans grandir la ligne.
 
-- **Conditions** : une course à venir, datée au jour (pas « mois seulement »), avec ses coordonnées. Sans heure de départ : la journée (« Météo du jour », températures mini et maxi). Sans coordonnées : rien, pas de trou.
+- **Conditions** : une course à venir, datée au jour (pas « mois seulement »), avec un lieu. Sans heure de départ : la journée (« Météo du jour », températures mini et maxi). Sans lieu : rien, pas de trou.
+- **Position** : celle du lieu saisi (Photon, première réponse), cherchée une seule fois, à la première page qui en a besoin (page de la course, tuile d'En un coup d'œil, Logistique), puis rangée avec la course. Ville saisie ou changée : la météo suit à l'enregistrement, sans recharger. Ville introuvable ou recherche en panne : rien, pas de trou ; en panne, redemandée à la visite suivante. Elle se vérifie en touchant le lieu (33), qui ouvre la carte. Sur un espace partagé, aucune recherche : la météo n'y est que si la position est déjà rangée.
 - **Source** : Open-Meteo, gratuit, sans clé : prévision (modèle européen ECMWF quand il couvre l'échéance) et archives (réanalyse ERA5, depuis 1940).
 - **D'habitude** (23) : **soit la prévision, soit « D'habitude »** (29 nov. 2026) : affiché tant qu'il n'y a pas de prévision (avant J-15, ou si la prévision manque). Les 10 dernières années complètes, à la même date à trois jours près (70 jours), à l'heure du départ : « 1° à 9° » (températures entre le 10e et le 90e centile), pluie « 3 jours sur 10 » (jours avec au moins 1 mm sur la durée prévue), vent moyen. Ces chiffres ne changent pas : calculés une fois, gardés sur l'appareil (`mrt-meteo-hab`, par course, date et coordonnées) ; recalculés si la date ou le lieu changent.
 - **Prévue** (22) : à partir de **J-15** (horizon du service). Le ciel en icône (son nom au survol et pour les lecteurs d'écran), température et ressentie (si elle diffère) à l'heure du départ, plus forte probabilité de pluie sur la durée prévue, vent moyen, et les rafales quand elles dépassent le vent de plus de 10 km/h. Sans heure de départ : la journée (températures mini et maxi, vent moyen).
@@ -1006,13 +1007,14 @@ Mode course (§ 3.11), Trail du Lac (15 nov. 2026, 9 h) avec une stratégie, rav
 - Toucher le tronçon 1 : fini (estompé, ✓), le tronçon 2 en cours, « … · N min de retard ».
 - « Top départ » : « 0:00:00 », plus aucun tronçon fini, « Parti à 10 h 27 ». La croix ferme l'écran, la page de la course reste.
 
-Météo (§ 5.4), service simulé : Trail du Lac a des coordonnées et un tracé (point le plus haut à 1 450 m, départ à 900 m) ; Corrida de Noël n'a pas de coordonnées.
+Météo (§ 5.4), service simulé : Trail du Lac a des coordonnées et un tracé (point le plus haut à 1 450 m, départ à 900 m) ; Corrida de Noël n'a pas de coordonnées, et sa ville est introuvable.
 
 - Le 20 oct. (26 j) : sur la page de la course, sans titre, « D'habitude 1° à 9° · 3 jours sur 10 · 15 km/h » puis « Au sommet (1 450 m) −5° à 3° » ; pas de « Prévue » ; un second affichage n'interroge pas les archives ; sur En un coup d'œil, pas de tuile (avant J-15).
 - Le 31 oct. (15 j) : la tuile apparaît dans la carte d'En un coup d'œil, libellés en colonne ; « Prévue » remplace « D'habitude » (aucune archive lue), « Au sommet » prévu, « Tendance à 15 jours, encore incertaine » ; le rond mène à meteoblue (45.000N6.000E) ; le 9 nov. et le 14 nov. : la prévision seule, sans horodatage.
 - Durée prévue de Trail du Lac : 2 h 45 (son objectif) ; la probabilité de pluie affichée est la plus forte entre 9 h et 11 h 45.
 - Corrida de Noël : aucune ligne météo, ni sur sa page ni ailleurs. Service en erreur : « Météo indisponible pour l'instant », « D'habitude » gardé reste affiché.
 - Course en « mois seulement » (Trail de la Forêt) : pas de météo.
+- Trail du Lac sans coordonnées, le 9 nov. (une position par ville) : à la première ouverture de sa page, « Prévue », une seule recherche de « Mont-Clair » (la Logistique la partage), position rangée ; de même sur En un coup d'œil sans être passé par sa page. Lieu changé en « Ville-Haute » : la météo de Ville-Haute aussitôt ; lieu retiré : plus de case. Course sans lieu : pas de case, elle apparaît dès qu'une ville est enregistrée. Ville introuvable ou recherche en panne : ni case ni tuile, rien de rangé, pas d'erreur. Espace partagé : aucune recherche, aucune écriture.
 - Page du Trail du Lac, le 9 nov. : la case « Météo » juste avant « À propos », sans titre ; « Au sommet » juste sous la prévision, « Heure par heure » en dernier ; le même interligne entre toutes ces lignes ; « Heure par heure » repliée, trois lignes (9 h, 10 h, 11 h : la durée prévue de 2 h 45), chacune sur une ligne au téléphone ; un toucher la déplie ; le rond des prévisions détaillées à droite.
 
 Résultats attendus, saison :
