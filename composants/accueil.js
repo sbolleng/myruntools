@@ -207,18 +207,17 @@
   }
 
   // ----- Premiers pas (§ 5 bis) : la visite d'un compte neuf, en plein écran (premiers-pas.js) ; qui la voit, et ses fichiers, chargés pour lui seul -----
-  // preferences.decouverte_vue : faux tant qu'elle n'est pas finie. Offerte à un compte sans course ; commencée, elle reprend à son écran
+  // preferences.decouverte_vue : faux tant qu'elle n'est pas finie ; elle s'ouvre alors, avec ou sans courses ; commencée, elle reprend à son écran
   // (retenu sur l'appareil) ; « Refaire les Premiers pas » (Réglages) ouvre index.html?premiers-pas, sans rien remettre à zéro.
   const VISITE = 'mrt-premiers-pas', ICI = (document.currentScript && document.currentScript.src) || '';
-  window.mrtVisiteDue = function (id, courses, prefs) {
+  window.mrtVisiteDue = function (id, prefs) {
     if (/[?&]premiers-pas\b/.test(location.search)) {
       try { sessionStorage.setItem(VISITE, JSON.stringify({ id, ecran: 'bienvenue' })); } catch (e) { /* elle reprendra au début */ }
       history.replaceState(history.state, '', location.pathname);
       return { refaire: true };
     }
-    const encours = zone => { try { const v = JSON.parse(zone().getItem(VISITE)); return !!v && v.id === id; } catch (e) { return false; } };
-    if (encours(() => sessionStorage)) return { refaire: true };
-    return (prefs || {}).decouverte_vue === false && (!courses.length || encours(() => localStorage)) ? { refaire: false } : null;
+    try { const v = JSON.parse(sessionStorage.getItem(VISITE)); if (v && v.id === id) return { refaire: true }; } catch (e) { /* pas commencée */ }
+    return (prefs || {}).decouverte_vue === false ? { refaire: false } : null;
   };
   const charger = nom => new Promise((ok, ko) => {
     const css = nom.endsWith('.css'), x = document.createElement(css ? 'link' : 'script'), u = ICI.replace(/accueil\.js/, nom);

@@ -104,7 +104,7 @@
     // Le profil d'entraînement (licence, réponses de Mon plan) est lu avant le premier affichage : rien ne surgit après coup.
     // Premiers pas (spécification générale, § 5 bis) : un compte neuf, ou « Refaire les Premiers pas » ; la visite est prête avant le premier affichage
     // et reste par-dessus la page jusqu'à « Ouvrir MyRunTools ». Ses fichiers illisibles : la page seule.
-    const due = !page.lectureSeule && mrtVisiteDue(page.session.id, courses, page.preferences());
+    const due = !page.lectureSeule && mrtVisiteDue(page.session.id, page.preferences());
     if (!page.lectureSeule) mrtAttendre(Promise.all([mrtSupabase.from('profil_entrainement').select('*'), due ? mrtStrava.lire() : null]).then(async ([{ data, error }, strava]) => {
       if (error) console.warn(error);
       nutrition.entrainement = etatProfil.entrainement = (data && data[0]) || null;

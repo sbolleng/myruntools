@@ -164,11 +164,17 @@ module.exports = {
     pb.push(egal([true, false], [/Enregistrement impossible/.test(await p.textContent('body')), (await onglets(p)).includes('Mon plan')], 'base injoignable : « Enregistrement impossible pour l\'instant. », la page n\'est pas au menu'));
     await ctx.close();
 
-    // Qui la voit : ni un compte d'avant la visite, ni un compte avec des courses ; « Refaire les Premiers pas » (Mon profil) l'ouvre avec ses choix.
+    // Qui la voit : un compte qui ne l'a pas finie, même avec des courses ; une fois finie, plus ; « Refaire les Premiers pas » (Mon profil) l'ouvre avec ses choix.
     const { db } = jeuObjectif(db0);
     d = copie(db); d.preferences[0].decouverte_vue = false; d.preferences[0].modules = ['Préparation'];
     ({ p, ctx, erreurs } = await ouvrir(nav, 'index.html', 1200, d, {}, PARIS));
-    pb.push(egal(0, await p.locator('.vi').count(), 'un compte qui a déjà des courses : pas de visite'));
+    await p.waitForSelector('.vi');
+    const deja = await puis(p, () => p.click('[data-vi="passer"]')), menu = JSON.stringify(d.preferences[0].modules);
+    await puis(p, () => bas(p, 'suite')); await puis(p, () => p.click('[data-vi="passer"]'));
+    await bas(p, 'ouvrir'); await fermee(p);
+    pb.push(egal(['Ta prochaine course', true, true, db.courses.length], [deja[0], d.preferences[0].decouverte_vue, JSON.stringify(d.preferences[0].modules) === menu, d.courses.length], 'un compte qui a déjà des courses : la visite aussi, une fois ; passée, ni son menu ni ses courses ne changent'));
+    await p.reload(); await p.waitForSelector('html[data-mrt-donnees]'); await p.waitForSelector('.ac-grille');
+    pb.push(egal(0, await p.locator('.vi').count(), 'finie : elle ne revient pas'));
     await p.goto(RACINE + 'profil.html#bloc-modules'); await p.waitForSelector('.pref-revoir', { state: 'visible' });
     const lien = [simple(await p.textContent('.pref-revoir')), await p.getAttribute('.pref-revoir', 'href')];
     await p.click('.pref-revoir'); await p.waitForSelector('.vi');
