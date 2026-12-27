@@ -1,6 +1,6 @@
 # Préférences · spécification fonctionnelle
 
-Version 1.27 · 27 décembre 2026 · [Retour au sommaire](README.md) · Utilisation de l'IA : Mon plan et le mode course se proposent aussi, plus rien ne part d'office (§ 6 bis).
+Version 1.28 · 27 décembre 2026 · [Retour au sommaire](README.md) · « Refaire les Premiers pas » remplace « Revoir la découverte » (rubrique Modules).
 
 ## 1. Objet
 
@@ -55,7 +55,7 @@ Ton des textes (1)
 - Les options à activer, chacune avec la case commune, son nom et sa phrase : **Mon plan**, **Ma nutrition**, **Mes stats**. Une option cochée entre au menu, à sa place dans l'ordre du catalogue (spécification générale, § 7) ; décochée, elle en sort.
 - Sous la liste : « Toujours au menu : En un coup d'œil, Ma saison, Mon calendrier, Mon palmarès. » Le socle ne se décoche pas et l'ordre du menu ne se choisit pas (audit, lot 5b) : En un coup d'œil est toujours la page de démarrage. Un menu enregistré avant (ordre, modules du socle retirés) ne compte plus.
 - **En un coup d'œil** n'a plus de réglage : ses blocs suivent l'ordre proposé (Aujourd'hui, Prochaine course, Nutrition si Ma nutrition est activée).
-- « Revoir la découverte » (bouton à contour, sous la liste), une fois le bloc Découvrir MyRunTools rangé par « J'ai compris » : il revient sur En un coup d'œil.
+- « Refaire les Premiers pas » (bouton à contour, sous la liste) : la visite guidée d'un compte neuf ([spécification générale](specification-generale.md), § 5 bis), avec les modules et les réponses du moment ; rien n'est remis à zéro.
 - Valeur de la ligne : les options activées (« Mon plan · Ma nutrition »), ou « Aucun ». « Ajouter des modules » (menu du téléphone, bas d'En un coup d'œil) ouvre cette rubrique, dépliée.
 
 ## 5. Objectif principal

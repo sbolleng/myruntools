@@ -4,13 +4,14 @@
 // ouvre sa question, un écran par question, enregistrée à chaque choix. Deux usages, une seule liste :
 //   mrtProfil.page(el, etat)          la page Mon plan (profil.html) : la liste dans la page, une question en feuille
 //   mrtProfil.feuille({ etat, surMaj }) la feuille « Mon profil » (Mon plan, Nutrition) : la liste et ses questions
-//   mrtProfil.feuille({ etat, suite: mrtProfil.EXPRESS, surMaj }) le profil express (Premiers pas d'En un coup d'œil) :
-//                                       les questions de la suite qui manquent, l'une après l'autre, puis la feuille se ferme
+//   mrtProfil.feuille({ etat, suite: ['poids', …], surMaj }) les questions de la suite qui manquent, l'une après l'autre, puis la feuille se ferme
+//                                       (Ma nutrition)
+//   mrtProfil.feuille({ etat, question: 'poids', hote: el, surMaj, surFermer }) une question dans `el`, sans feuille ni barre (Premiers pas, premiers-pas.js) ;
+//                                       etat.entrainement connu ; surFermer : la réponse est enregistrée
 //   mrtProfil.feuille({ etat, lecture: true, surMaj }) « Mon PPS » ou « Ma licence » (En un coup d'œil) : la licence en lecture, à copier ;
 //                                       le crayon ouvre sa question
 //   mrtProfil.validite(entrainement)    l'échéance de la licence ou du PPS (null sans date) : { fin, expiree, alerte }
 //   mrtProfil.quandLicence(entrainement) l'échéance en mots : « Valable jusqu'au 30 sept. 2027 », « Expire le… », « Expiré depuis le… »
-//   mrtProfil.expressFait(mesures, entrainement)  vrai quand le profil express est rempli
 //   mrtProfil.manquants(entrainement)   questions indispensables à l'IA qui manquent (Mon plan)
 // etat : { id, mesures (ligne de `profils`), entrainement (ligne de `profil_entrainement`, lue si absente), courses }.
 // Les mesures sont rangées dans `profils`, le reste dans `profil_entrainement` (règles par ligne : chacun sa ligne).
@@ -133,11 +134,7 @@
   const TABLE = { prenom: 'mesures', nom: 'mesures', sexe: 'mesures', naissance: 'mesures', activite: 'mesures', poids: 'mesures', taille: 'mesures', pointure: 'mesures', fc_repos: 'mesures' };
   // Questions indispensables pour que l'IA propose des séances (Mon plan) : leur nom, dans l'ordre.
   const IA = [['niveau', 'niveau'], ['volume_tranche', 'distance moyenne par semaine'], ['sortie_tranche', 'plus longue séance récente'], ['semaine', 'ma semaine'], ['allure', 'repère d\'allure']];
-  // Profil express (premiers pas d'un nouveau compte) : ce qui sert tout de suite à Nutrition et à Mon plan.
-  // Depuis le 17 nov. 2026, le repère d'allure se demande dans le parcours de Mon plan (Préparation, § 5.0).
-  const EXPRESS = ['sexe', 'naissance', 'poids', 'taille'];
   const faiteDe = (k, m, e) => !!ligneDe(k)[2](m || {}, e || {});
-  const expressFait = (m, e) => EXPRESS.every(k => faiteDe(k, m, e));
   const manquants = e => IA.filter(([k]) => !ligneDe(k)[2]({}, e || {})).map(x => x[1]);
   // Toutes les questions obligatoires qui manquent (état de la page).
   const tousManquants = (m, e) => LIGNES.filter(l => l[3] && !l[2](m || {}, e || {})).map(l => (l[0] === 'semaine' ? 'ma semaine' : l[1].toLowerCase()));
@@ -239,20 +236,22 @@
     const lecture = !!opts.lecture; // « Mon PPS » : la licence en lecture tient lieu de liste
     const seule = opts.question || (suite ? (suite.find(k => !faiteDe(k, etat.mesures, etat.entrainement)) || suite[0]) : null);
     let courante = seule;
-    const voile = document.createElement('div');
-    voile.className = 'mc-voile';
+    const voile = document.createElement('div'), hote = opts.hote || null;
+    voile.className = hote ? 'ps-hote' : 'mc-voile';
     // Petite feuille, comme les saisies rapides de Nutrition : 30 rem de large. Une seule question (page Mon profil) : hauteur
-    // selon le contenu (sur téléphone, elle monte du bas), suite de questions (profil express) comprise ; la liste : hauteur fixe, le contenu glisse.
-    voile.innerHTML = '<div class="mc-panneau mc-etroit ' + (opts.question || suite || lecture ? 'mc-court' : 'mc-ecrans') + ' ps-profil" role="dialog" aria-modal="true" aria-labelledby="ps-titre" tabindex="-1"><div class="mc-corps"></div></div>';
-    const corps = voile.querySelector('.mc-corps');
-    document.body.appendChild(voile);
-    document.documentElement.classList.add('mc-ouvert');
-    const fermer = () => { fermeeA = Date.now(); voile.remove(); retour.retirer(); document.documentElement.classList.remove('mc-ouvert'); document.removeEventListener('keydown', clavier); if (opts.surFermer) opts.surFermer(etat); };
+    // selon le contenu (sur téléphone, elle monte du bas), suite de questions (Ma nutrition) comprise ; la liste : hauteur fixe, le contenu glisse.
+    if (!hote) voile.innerHTML = '<div class="mc-panneau mc-etroit ' + (opts.question || suite || lecture ? 'mc-court' : 'mc-ecrans') + ' ps-profil" role="dialog" aria-modal="true" aria-labelledby="ps-titre" tabindex="-1"><div class="mc-corps"></div></div>';
+    const corps = hote ? voile : voile.querySelector('.mc-corps');
+    (hote || document.body).appendChild(voile);
+    if (!hote) document.documentElement.classList.add('mc-ouvert');
+    const fermer = () => { if (hote) return void (opts.surFermer && opts.surFermer(etat)); fermeeA = Date.now(); voile.remove(); retour.retirer(); document.documentElement.classList.remove('mc-ouvert'); document.removeEventListener('keydown', clavier); if (opts.surFermer) opts.surFermer(etat); };
     // Retour du navigateur (B30) : d'une question, retour à la liste (comme « ‹ ») ; sinon, la feuille se ferme (comme la croix).
-    const retour = window.mrtRetour(() => quitter(ecran === 'question' && !seule ? racine : fermer));
+    const retour = hote ? null : window.mrtRetour(() => quitter(ecran === 'question' && !seule ? racine : fermer));
     const clavier = e => { if (e.key === 'Escape' && !document.querySelector('.mrt-dialogue, .cal-voile')) quitter(fermer); };
-    document.addEventListener('keydown', clavier);
-    voile.addEventListener('mousedown', e => { if (e.target === voile) quitter(fermer); });
+    if (!hote) {
+      document.addEventListener('keydown', clavier);
+      voile.addEventListener('mousedown', e => { if (e.target === voile) quitter(fermer); });
+    }
     const msg = () => corps.querySelector('.ps-msg');
     // La carte de la licence ou du PPS, en image (carte-licence.js) : son chemin dans le profil ; celle qui vient d'être choisie attend « Enregistrer ».
     const C = window.mrtCarteLicence, noterCarte = chemin => ranger(etat, 'entrainement', { licence_carte: chemin });
@@ -267,10 +266,10 @@
     const garder = async (table, champs) => { if (await ranger(etat, table, champs)) apres(); else msg().textContent = 'Enregistrement impossible pour l\'instant.'; };
     // Barre du haut : « ‹ » (retour à la liste, feuille seulement) à gauche dans une question, la croix à droite ; dessous, le titre en libellé.
     // Ma semaine aussi (audit, lot 2c) : « Enregistrer » en bas, la croix ferme sans enregistrer.
-    const barre = (titre, retour) => '<div class="pc-barre ps-profil-barre">' +
+    const barre = (titre, retour) => (hote ? '<p class="ps-msg" role="alert"></p>' : '<div class="pc-barre ps-profil-barre">' +
         (retour && !seule ? '<button type="button" class="mrt-rond" data-q="liste" aria-label="' + (lecture ? 'Retour' : 'Retour à la liste') + '" title="Retour">' + window.mrtIcone.gauche + '</button>' : '<span></span>') +
         '<button type="button" class="mrt-rond is-fermer" data-fermer aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>' +
-      '<p class="fc-libelle" id="ps-titre">' + titre + (suite && suite.includes(courante) ? '<span class="ps-etape"> · ' + (suite.indexOf(courante) + 1) + ' sur ' + suite.length + '</span>' : '') + '</p><p class="ps-msg" role="alert"></p>';
+      '<p class="fc-libelle" id="ps-titre">' + titre + (suite && suite.includes(courante) ? '<span class="ps-etape"> · ' + (suite.indexOf(courante) + 1) + ' sur ' + suite.length + '</span>' : '') + '</p><p class="ps-msg" role="alert"></p>');
 
     // Glissement du contenu (ordinateur seulement, voir modale-course.css) : vers une question par la droite, retour à la liste par la gauche.
     let ecran = seule ? 'question' : 'liste';
@@ -554,6 +553,7 @@
       const k = q.dataset.q;
       if (k === 'fermer') quitter(fermer); else if (k === 'liste') quitter(racine); else question(k);
     });
+    if (hote) return void question(seule);
     lireEntrainement(etat).then(() => {
       if (seule) question(seule); else racine();
       voile.querySelector('.mc-panneau').focus({ preventScroll: true });
@@ -655,6 +655,6 @@
   }
 
   // Pour le parcours de Mon plan (plan-parcours.js) : les mêmes échelles, résumés, contrôles et enregistrements.
-  window.mrtProfil = { page, feuille, validite, quandLicence, EXPRESS, expressFait, manquants, tousManquants, duPalmares, ECHELLES, libelleDe, choixTexte, ranger, lireEntrainement, faiteDe,
+  window.mrtProfil = { page, feuille, validite, quandLicence, manquants, tousManquants, duPalmares, ECHELLES, libelleDe, choixTexte, ranger, lireEntrainement, faiteDe,
     resumeAllure, resumeCourse, allureFaite, DUREES_SEMAINE, DUREES_LONGUE, libDuree, secondes, enTemps, nombre, virgule, CHAMP_TEMPS, NOM_TEMPS, BORNES_TEMPS, repereDe, JOURS_COURTS, JOURS_LONGS, joursDe };
 })();

@@ -13,6 +13,7 @@
 //   mrtStrava.auto()                 synchronisation discrète à l'ouverture d'une page, au plus une fois par heure (donnees.js)
 //   mrtStrava.effacer(ids)           efface ce qui vient de la connexion (ids : identifiants Strava ; rien : tout)
 //   mrtStrava.mentionHtml()          « Powered by Strava » (Mon profil, Mes stats) quand Strava est connecté
+//   mrtStrava.boutonConnecter(), connecter(page), retour()   le bouton officiel ; l'adresse de retour (Mon profil d'office) ; le message du retour (Premiers pas)
 //   mrtStrava.quand(iso)             « 20 oct. à 18 h 42 » (date et heure de la dernière synchronisation)
 (function () {
   const CLIENT_ID = '306518'; // identifiant public de l'application chez Strava (le secret reste dans Supabase)
@@ -66,15 +67,15 @@
   }
 
   // ----- Connexion (§ 3)
-  function connecter() {
+  function connecter(page) {
     const a = new Uint8Array(16); crypto.getRandomValues(a);
     const jeton = [...a].map(x => x.toString(16).padStart(2, '0')).join('');
     try { sessionStorage.setItem(JETON, jeton); } catch (e) { /* stockage indisponible */ }
-    const retour = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '') + 'profil.html';
+    const retour = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '') + (page || 'profil.html');
     const q = new URLSearchParams({ client_id: CLIENT_ID, redirect_uri: retour, response_type: 'code', approval_prompt: 'auto', scope: 'activity:read_all', state: jeton });
     location.assign(AUTORISATION + '?' + q.toString());
   }
-  // Retour de Strava sur Mon profil : ?state=…&code=…&scope=… (ou &error=access_denied).
+  // Retour de Strava sur Mon profil, ou sur En un coup d'œil pendant les Premiers pas : ?state=…&code=…&scope=… (ou &error=access_denied).
   async function retour() {
     const p = new URLSearchParams(location.search);
     if (!p.has('state') || !(p.has('code') || p.has('error'))) return null;
@@ -295,5 +296,5 @@
     }
   }
 
-  window.mrtStrava = { lire, quand, ligneHtml, brancher, synchroniser, auto, effacer, mentionHtml, connecter, texteSynchro, secours, etat: () => etat };
+  window.mrtStrava = { lire, quand, ligneHtml, brancher, synchroniser, auto, effacer, mentionHtml, connecter, texteSynchro, secours, boutonConnecter, retour, etat: () => etat };
 })();

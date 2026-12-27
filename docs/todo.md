@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.23 · 27 décembre 2026 · [Retour au sommaire](README.md) · Mon plan et le mode course proposent l'IA (n° 50, A et B, faites) ; la fonction `proposer-strategie` à recoller (n° 51).
+Version 3.25 · 27 décembre 2026 · [Retour au sommaire](README.md) · n° 23 : Premiers pas construits, à essayer ; `proposer-strategie` à recoller (n° 51).
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 52). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -55,6 +55,7 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 
 **Comptes et e-mails**
 
+- [ ] **n° 23 · Premiers pas** : la visite d'un compte neuf, en vrai : Mon profil → Réglages → Modules → « Refaire les Premiers pas » la rejoue sur ton compte sans rien effacer ; puis avec un compte neuf, sur téléphone, Strava compris.
 - [ ] **n° 48 · E-mails au logo** : recoller dans Supabase (Authentication → Emails) les deux modèles de `supabase/emails/` (Confirm signup, Reset password), puis s'envoyer un « Mot de passe oublié ? ».
 - [ ] **n° 6 · Compte non pilote** : le message « Réservé aux comptes pilotes pour l'instant. » (Mon plan).
 - [ ] **n° 36 · Ergonomie** : les deux [audits](audit/inventaire-2.md) sont terminés, leurs lots en ligne ; me dire ce qui coince encore à l'usage.
@@ -142,12 +143,6 @@ Au-delà de 10 coureurs connectés, faire valider l'application par Strava (n° 
 - [ ] **n° 7 · Changer son adresse e-mail** dans les Préférences (bloc Compte), avec confirmation envoyée à la nouvelle adresse · **À moi**.
 - [ ] **n° 8 · Refonte des Préférences** : s'inspirer d'Oleno et de Babelio ; plan de page d'abord · **À moi**.
 
-### En un coup d'œil, menu et premiers pas
-
-- [ ] **n° 32 · Menu et En un coup d'œil**
-  - **Revoir le tuto et le pas à pas de la première arrivée** : tu as l'idée, à me la donner · **À toi** (lien avec le n° 23).
-- [ ] **n° 23 · Pas à pas ludique** à la place de « Premiers pas » et « Découvrir » : les courses, la saison, le plan, le calendrier, puis « plus loin » (Ma nutrition, Mon palmarès, Mes stats), une étape à la fois, cochée par le geste réel ; plan de page d'abord · **À moi**.
-
 ### Guide
 
 - [ ] **n° 20 · Guide** · [Guide](module-guide-specification.md) : me trouver les liens des deux sources de nutrition, de la formule de Black et al. (métabolisme de base) et de l'équation de course de l'ACSM, et ceux du temps à viser (Riegel, 1981 ; règle du km-effort de l'ITRA) ; citées sans lien d'ici là · **À moi**.
@@ -159,7 +154,7 @@ Au-delà de 10 coureurs connectés, faire valider l'application par Strava (n° 
   - **Surveiller** les premiers comptes (Authentication → Users) et les limites d'envoi d'e-mails (Resend, Rate Limits) · **À toi**.
   - Plus tard : alerte par e-mail à l'administrateur quand l'IA est en panne ; abonnement. L'IA s'ouvre à tous avec un budget par compte (secrets `BUDGET_IA` et `IA_OUVERTE`, [Préférences](module-preferences-specification.md), § 6 bis).
 - [ ] **n° 35 · Retirer la mention « version bêta »** · **À toi** (décider quand) · [spécification générale](specification-generale.md), § 11 quater ; proposé : une fois concluants les essais des n° 41, 39, 37 et 34, et la suppression du compte possible depuis le site (n° 6).
-- [ ] **n° 33 · Vidéo de présentation, puis diffusion** (après le n° 32) · **À toi** (décider) : la publier sur LinkedIn, le site et Strava ; faire connaître le site (lien dans chaque publication, page d'accueil publique ?). Avant toute production : durée, écrans montrés, sous-titres, à confirmer ; compte d'essai et données fictives seulement.
+- [ ] **n° 33 · Vidéo de présentation, puis diffusion** · **À toi** (décider) : la publier sur LinkedIn, le site et Strava ; faire connaître le site (lien dans chaque publication, page d'accueil publique ?). Avant toute production : durée, écrans montrés, sous-titres, à confirmer ; compte d'essai et données fictives seulement.
 
 ## Idées de modules
 
