@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.23 · 27 décembre 2026 · [Retour au sommaire](README.md) · n° 23 : maquette cliquable des Premiers pas, à regarder.
+Version 3.24 · 27 décembre 2026 · [Retour au sommaire](README.md) · n° 23 : maquette des Premiers pas refaite en neuf écrans, à valider.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 51). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -145,7 +145,7 @@ Au-delà de 10 coureurs connectés, faire valider l'application par Strava (n° 
 
 - [ ] **n° 32 · Menu et En un coup d'œil**
   - **Revoir le tuto et le pas à pas de la première arrivée** : tu as l'idée, à me la donner · **À toi** (lien avec le n° 23).
-- [ ] **n° 23 · Pas à pas ludique** à la place de « Premiers pas » et « Découvrir » : les courses, la saison, le plan, le calendrier, puis « plus loin » (Ma nutrition, Mon palmarès, Mes stats), une étape à la fois, cochée par le geste réel ; plan de page d'abord · **À moi**.
+- [ ] **n° 23 · Premiers pas** (`docs/maquettes/premiers-pas.html`, à valider) : une visite en neuf écrans à la place de « Premiers pas » et « Découvrir » : Bienvenue, Ma saison, Le jour J, puis Mes stats, Mon plan et Ma nutrition au choix, la première course, les seules questions du profil utiles à ces choix, C'est prêt ; le menu ne montre que les pages choisies. Ensuite : plan de page dans la Spécification générale (§ 5 bis), construction, contrôles · **À moi**.
   - Maquette cliquable (27 déc.) : [premiers-pas.html](maquettes/premiers-pas.html), une visite en huit écrans (un par fonction, trois explications animées, « Je l'active » ou « Pas pour l'instant »), puis un sommet à gravir par fonction choisie dans En un coup d'œil · **À toi** (ton avis) ; ensuite, plan de page dans la spécification générale, § 5 bis.
 
 ### Guide
