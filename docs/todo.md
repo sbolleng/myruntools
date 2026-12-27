@@ -36,7 +36,7 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 - [ ] **n° 2 · Parcours** : D+, points clés, heures de passage, marges sur les barrières, glucides et eau à prévoir, comparés à une vraie course (§ 3.4, n° 78 à 101).
 - [ ] **n° 2 · GPX sur la montre** : les ravitaillements s'y voient (n° 94).
 - [ ] **n° 2 · Proposer un objectif** : comparer les trois temps à une vraie course ; j'ajuste ensuite les écarts (+ 10 % et − 5 % en trail, + 5 % et − 3 % sur route, § 3.12).
-- [ ] **n° 2 · Météo dès la ville saisie** : créer une course avec une ville, sa météo est là aussitôt ; toucher le lieu pour vérifier que la carte s'ouvre sur la bonne ville (§ 5.4).
+- [ ] **n° 2 · Météo dès la ville saisie** : créer une course avec une ville, sa météo est là aussitôt ; toucher le nuage : meteoblue s'ouvre sur la ville, plus sur des coordonnées (§ 5.4).
 - [ ] **n° 2 · GPX à plusieurs tracés** (toutes les distances d'une épreuve) · **En attente** d'un fichier.
 
 **Calendrier et Logistique**

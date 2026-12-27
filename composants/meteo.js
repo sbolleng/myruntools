@@ -12,7 +12,7 @@
 //                             rend pour chacun son HTML (ciel, température, pluie), '' au-delà de l'horizon de la prévision
 // Style : composants/meteo.css.
 (function () {
-  const PREVISION = 'https://api.open-meteo.com/v1/forecast', ARCHIVES = 'https://archive-api.open-meteo.com/v1/archive';
+  const PREVISION = 'https://api.open-meteo.com/v1/forecast', ARCHIVES = 'https://archive-api.open-meteo.com/v1/archive', VILLES = 'https://geocoding-api.open-meteo.com/v1/search';
   const HORIZON = 15; // jours : la prévision commence à J-15
   const QUART = 15 * 60 * 1000; // une prévision est gardée 15 minutes
   const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -46,9 +46,9 @@
     : code <= 57 ? ['pluie', 'Bruine'] : code <= 67 ? ['pluie', 'Pluie'] : code <= 77 ? ['neige', 'Neige'] : code <= 82 ? ['pluie', 'Averses'] : code <= 86 ? ['neige', 'Averses de neige'] : ['orage', 'Orage']);
   const icoCiel = c => (c ? ico(c[0], c[1]) : '');
   const icoPluie = ico('goutte', 'Pluie'), icoVent = ico('vent', 'Vent');
-  // Prévisions détaillées, sur un site extérieur : au point du départ.
-  const lienDetail = c => 'https://www.meteoblue.com/fr/meteo/semaine/' + Math.abs(Number(c.latitude)).toFixed(3) + (Number(c.latitude) >= 0 ? 'N' : 'S') +
-    Math.abs(Number(c.longitude)).toFixed(3) + (Number(c.longitude) >= 0 ? 'E' : 'W');
+  // Prévisions détaillées (meteoblue) : la page de la ville quand elle est connue (meteoblue la range sous son numéro GeoNames), sinon celle du point du départ.
+  const lienDetail = c => 'https://www.meteoblue.com/fr/meteo/semaine/' + (lireStock('mrt-meteo-ville')[cleVille(c)] ||
+    Math.abs(Number(c.latitude)).toFixed(3) + (Number(c.latitude) >= 0 ? 'N' : 'S') + Math.abs(Number(c.longitude)).toFixed(3) + (Number(c.longitude) >= 0 ? 'E' : 'W'));
   const NUAGE_ROND = '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="' + NUAGE + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const FLECHE = '<svg class="mt-fleche" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const rond = c => '<a class="mrt-rond mt-rond" href="' + esc(lienDetail(c)) + '" target="_blank" rel="noopener" aria-label="Prévisions détaillées (meteoblue)" title="Prévisions détaillées (meteoblue)">' + NUAGE_ROND + '</a>';
@@ -73,6 +73,24 @@
   const ecrireStock = (cle, v) => { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) { /* tant pis : relu la prochaine fois */ } };
   const lireJson = url => fetch(url).then(r => (r.ok ? r.json() : Promise.reject(new Error('Open-Meteo : ' + r.status))));
   const lieu = p => 'latitude=' + p.lat + '&longitude=' + p.lon + (p.alt != null ? '&elevation=' + Math.round(p.alt) : '');
+
+  // ----- La ville du départ chez meteoblue (« le-touquet-paris-plage_france_2999139 »), gardée sur l'appareil -----
+  // Le nom saisi, sans son département entre parenthèses ni ce qui suit une virgule ; seule une ville à moins de 20 km du départ convient (homonymes).
+  const cleVille = c => [String(c.lieu || '').trim(), c.latitude, c.longitude].join('|');
+  const mots = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const loin = (c, v) => Math.hypot(v.latitude - c.latitude, (v.longitude - c.longitude) * Math.cos(c.latitude * Math.PI / 180)) * 111 > 20;
+  const cherchees = new Map(); // une seule recherche par ville et par visite
+  function ville(c) {
+    const nom = String(c.lieu || '').replace(/\([^)]*\)/g, ' ').split(',')[0].trim(), cle = cleVille(c);
+    if (!nom || lireStock('mrt-meteo-ville')[cle]) return Promise.resolve(false);
+    if (!cherchees.has(cle)) cherchees.set(cle, lireJson(VILLES + '?name=' + encodeURIComponent(nom) + '&count=100&language=fr&format=json').then(r => {
+      const v = (r.results || []).find(x => /^PPL/.test(x.feature_code || '') && !loin(c, x));
+      if (!v) return false;
+      const tout = lireStock('mrt-meteo-ville'); tout[cle] = [mots(v.name), mots(v.country), v.id].filter(Boolean).join('_'); ecrireStock('mrt-meteo-ville', tout);
+      return true;
+    }));
+    return cherchees.get(cle);
+  }
 
   // ----- D'habitude : les 10 dernières années complètes, même date à trois jours près (70 jours), gardé sur l'appareil -----
   const enCours = new Map();
@@ -245,6 +263,8 @@
     el.innerHTML = html;
     if (ouvert && el.querySelector('.mt-heures')) el.querySelector('.mt-heures').open = true;
     derniers.set(cleDessin, html);
+    // La ville chez meteoblue, sans retenir l'affichage : le lien la prend dès qu'elle est trouvée ; sinon il garde le point du départ.
+    ville(c).then(ok => { if (ok) el.querySelectorAll('a[href*="meteoblue.com"]').forEach(a => { a.href = lienDetail(c); }); }).catch(() => {});
   }
 
   window.mrtMeteo = {
