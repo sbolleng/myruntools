@@ -1,8 +1,8 @@
 # À faire
 
-Version 3.19 · 27 décembre 2026 · [Retour au sommaire](README.md) · tous les essais réunis dans une section, « À essayer ».
+Version 3.20 · 27 décembre 2026 · [Retour au sommaire](README.md) · n° 50 : où proposer l'IA.
 
-Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 50). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
+Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 51). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
 **Un essai** se range dans « À essayer », jamais dans un chantier ; concluant, sa ligne disparaît.
 
@@ -57,6 +57,13 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 - [ ] **n° 36 · Ergonomie** : les deux [audits](audit/inventaire-2.md) sont terminés, leurs lots en ligne ; me dire ce qui coince encore à l'usage.
 
 ## Chantiers, par module
+
+### L'IA, partout
+
+- [ ] **n° 50 · Où proposer l'IA** · **À toi** (choisir les lettres à construire) · règle du 27 déc. : toujours une proposition, tout compte dans la jauge ([Préférences](module-preferences-specification.md), § 6 bis)
+  - **Part encore d'office, à passer en proposition** : (A) Mon plan, la mise à jour (profil, saison ou course changée), la revue des 4 semaines et les blocs manquants : une ligne en haut de Mon plan, « Ton plan n'est plus à jour », et son bouton ; (B) le résumé du mode course, à sa première ouverture.
+  - **Nouveaux usages** : (C) bilan d'une course courue et trois questions (n° 49) ; (D) « Adapter ma semaine » d'après une contrainte écrite en une phrase, sans passer par l'analyse d'une séance ; (E) matériel obligatoire lu dans le règlement, à cocher dans la Logistique (n° 12) ; (F) nutrition, « Décris ton repas » : les aliments et les quantités proposés, validés par le coureur ; (G) nutrition, idées de repas d'après ce qui reste du jour, la séance du lendemain et les favoris ; (H) stratégie, la météo et Mes stats dans ce qui part à l'IA, et « Refaire » proposé quand la prévision du jour J arrive ; (I) questions sur la stratégie et sur l'analyse de Mes stats ; (J) bilan de la semaine dans En un coup d'œil.
+  - **Sans IA, le calcul suffit** : besoin du jour, « Proposer un objectif », temps estimés, avis sur une course ; et pas de course « trouvée » par l'IA, elle pourrait en inventer.
 
 ### Mon plan (Préparation)
 

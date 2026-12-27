@@ -1,6 +1,6 @@
 # Préférences · spécification fonctionnelle
 
-Version 1.25 · 24 décembre 2026 · [Retour au sommaire](README.md) · Utilisation de l'IA : une seule barre, une couleur par usage, sa légende dessous (§ 6 bis).
+Version 1.26 · 27 décembre 2026 · [Retour au sommaire](README.md) · Utilisation de l'IA : une règle, l'IA se propose et tout ce qu'elle fait compte (§ 6 bis).
 
 ## 1. Objet
 
@@ -78,6 +78,8 @@ Ton des textes (1)
 ## 6 bis. Utilisation de l'IA
 
 Une seule jauge pour tout ce que fait l'IA : chacun s'en sert autant qu'il veut, où il veut, dans la limite d'un budget par mois. Aucune limite par fonction.
+
+**L'IA se propose** (27 décembre 2026) : elle ne travaille qu'au toucher d'un bouton « … avec l'IA », et tout ce qu'elle fait compte dans la jauge. Restent à passer en proposition ([todo](todo.md), n° 50) : la mise à jour et la revue de Mon plan, le résumé du mode course.
 
 ```
  (1) Utilisation de l'IA                      (2) 42 %  ⌄
