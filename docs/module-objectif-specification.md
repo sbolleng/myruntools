@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.45 · 24 décembre 2026 · [Retour au sommaire](README.md) · Graphique « Évolution de l'effort » : la bulle d'un point reste entière dans le graphique et n'élargit plus la page (§ 5.2, n° 11).
+Version 1.46 · 27 décembre 2026 · [Retour au sommaire](README.md) · Mode course : l'écran vient avec la stratégie de l'IA ; pour une stratégie écrite ou modifiée à la main, il se propose, sans départ d'office (§ 3.11, n° 116 et 117).
 
 ## 1. Rôle
 
@@ -625,7 +625,7 @@ Après (53) ou (74) : la proposition, à la place du texte
 | 54 | Proposition | La stratégie (1 600 caractères au plus) puis « Boire et manger » (900), en texte simple (paragraphes courts, tirets) ; rangée telle quelle, titres compris. Présentée **comme le texte en place (73), à sa place** : un seul des deux est affiché, jamais l'un sous l'autre | Comme 73, sans encadré |
 | 114 | Nouvelle · Actuelle | Seulement quand une stratégie existe déjà ; « Nouvelle » choisie d'office. Passe d'un texte à l'autre sans bouger dans la page ; vers un texte plus court que l'endroit où l'on lit, le titre revient à l'écran | Pastilles de vue (`is-vue`) ; collées sous la barre du haut pendant la lecture |
 | 115 | Garder l'actuelle | Abandonne la proposition : rien n'est écrit, 73 revient avec 74 et le crayon (92). Sans stratégie en place : « Annuler » | Bouton secondaire, juste à gauche de 55 |
-| 55 | Remplacer | Range la proposition à la place de la stratégie (16), aussitôt, sans confirmation ; 73 montre le nouveau texte, 74 et le crayon reviennent. Sans stratégie en place : « Enregistrer » | Bouton principal ; 115 et 55 côte à côte, à droite (toute la largeur au téléphone), dans un pied collé en bas de la feuille |
+| 55 | Remplacer | Range la proposition à la place de la stratégie (16), et avec elle son résumé pour le mode course (§ 3.11), aussitôt, sans confirmation ; 73 montre le nouveau texte, 74 et le crayon reviennent. Sans stratégie en place : « Enregistrer » | Bouton principal ; 115 et 55 côte à côte, à droite (toute la largeur au téléphone), dans un pied collé en bas de la feuille |
 
 Rien n'est écrit avant « Remplacer » ; quitter la page abandonne la proposition, comme « Garder l'actuelle ». (53) ou (74) se retouche pour en avoir une autre.
 
@@ -676,15 +676,47 @@ La météo du jour J (§ 5.4) s'y ajoutera quand elle sera construite.
 
 **Accès** : réservé aux pilotes au début (secret `PILOTES`), ouvert à tous avec le budget de l'IA ([Préférences](module-preferences-specification.md), § 6 bis). En cas d'échec de l'enregistrement après « Remplacer » : « Enregistrement impossible pour l'instant. », dans le pied, au-dessus des boutons ; la proposition reste affichée.
 
-**Fonction `proposer-strategie`** (Supabase, comme `lire-page-course`) : vérifie l'utilisateur connecté et la liste des pilotes ; envoie le contexte à l'IA (secret `ANTHROPIC_API_KEY`) ; rend `{ strategie: '…', boire_manger: '…' }`, que le site assemble sous les deux titres ; rien n'est rangé par la fonction. Réponses : 401 (pas connecté), 403 `{ code: 'reserve' }`, 502 `{ code: 'ia' }`.
+**Fonction `proposer-strategie`** (Supabase, comme `lire-page-course`) : vérifie l'utilisateur connecté et la liste des pilotes ; envoie le contexte à l'IA (secret `ANTHROPIC_API_KEY`) ; rend `{ strategie: '…', boire_manger: '…' }`, que le site assemble sous les deux titres, et, dans la même réponse, le résumé pour le mode course (tronçons, eau, glucides, consigne : § 3.11) ; rien n'est rangé par la fonction. Réponses : 401 (pas connecté), 403 `{ code: 'reserve' }`, 502 `{ code: 'ia' }`.
 
 **Données** : colonne `ravitaillements_km` (liste de nombres, 50 au plus) sur `courses`, évolution `044-ravitaillements.sql` ; la stratégie reste le champ texte `strategie`. Construit le 21 nov. 2026 : `composants/strategie.js` (contexte, appel, bouton), `supabase/functions/proposer-strategie`.
 
 ### 3.11 Mode course
 
-**Principe** (4 déc. 2026) : en course, on ouvre le téléphone et on lit la stratégie d'un coup d'œil, sur **un seul écran, sans défilement, en gros**. Le texte de la stratégie (16) est trop long pour ça : l'IA le **résume une fois**, avant la course, en passages, rythme de boire et manger et une consigne, sans rien y ajouter ; le résumé est validé par « OK » et rangé avec la course. En course, plus rien n'est demandé au réseau.
+**Principe** (4 déc. 2026) : en course, on ouvre le téléphone et on lit la stratégie d'un coup d'œil, sur **un seul écran, sans défilement, en gros**. Le texte de la stratégie (16) est trop long pour ça : il est **résumé une fois**, avant la course, en tronçons, rythme de boire et manger et une consigne, sans rien y ajouter ; le résumé est rangé avec la course. En course, plus rien n'est demandé au réseau.
 
-**Préparer** : rien à demander. Le résumé se prépare **au premier toucher** de « Mode course » (59) : l'écran s'ouvre aussitôt sur les trois traits de l'attente et « Préparation du mode course avec l'IA… », au milieu, sous sa barre (croix comprise) ; la fonction `proposer-strategie`, mode `resume`, reçoit le texte de la stratégie (et distance, objectif, heure, ravitaillements) ; le résumé est rangé avec la course (`strategie_course`, évolution 057, avec l'empreinte du texte) et l'écran se dessine, sans aperçu ni « OK ». Un résumé fait d'après un autre texte (empreinte différente) est refait de la même façon au toucher suivant. Si la mise à jour échoue (IA du mois épuisée, compte réservé, panne) : un ancien résumé s'ouvre quand même (en course, pas toujours de réseau) ; sans ancien résumé, le message reste au milieu de l'écran, la croix le ferme. Résumé fait mais pas rangé (réseau) : il sert pour cette ouverture.
+**Préparer** (27 décembre 2026) : l'écran s'ouvre toujours aussitôt, **sans appel à l'IA**. D'où vient son résumé (`strategie_course`, évolution 057, avec l'empreinte du texte) :
+
+| La stratégie | L'écran |
+|---|---|
+| Écrite par l'IA | Son résumé vient dans la même réponse (§ 3.10) et se range avec elle au toucher de « Remplacer » ou « Enregistrer » : l'écran est prêt, rien à demander |
+| Écrite à la main, sans tronçons | « Préparer avec l'IA » à la place de l'écran (116) |
+| Écrite à la main, avec ses tronçons (deux blocs « ## … · km A à B » au moins, avec leur passage visé) | L'écran, avec les tronçons du texte ; une ligne propose de le compléter (117) : eau, glucides, consigne |
+| Modifiée depuis le résumé (empreinte différente) | L'écran d'avant, ou les tronçons du nouveau texte s'il en a ; une ligne propose de le mettre à jour (117) |
+
+```
+(116)  L'Hivernale des Templiers · Sub 2h10   (×)
+       ─────────────────────────────────────────
+                Ta stratégie n'a pas de tronçons
+          Pour l'écran du jour J, il faut des tronçons, des temps
+          de passage, quoi boire et manger. L'IA les tire de ton
+          texte, sans rien y ajouter.
+                    [ Préparer avec l'IA ]
+                    Modifier ma stratégie
+
+(117)  L'Hivernale des Templiers · Sub 2h10   (×)
+       ─────────────────────────────────────────
+       Ta stratégie a changé depuis.
+       [ ⟳ Mettre à jour avec l'IA ]
+       ─────────────────────────────────────────
+       (61) chrono, puis l'écran habituel
+```
+
+| N° | Élément | Règle |
+|---|---|---|
+| 116 | Préparer avec l'IA | Aucun tronçon : ce qui manque, le bouton IA, et le lien « Modifier ma stratégie » (il ferme l'écran et ouvre la stratégie à l'écriture, 92). Touché : l'attente à la même place, « Préparation du mode course avec l'IA… », puis l'écran se dessine, sans aperçu ni « OK ». Un refus (IA du mois épuisée, compte réservé, panne, « Pas de tronçon trouvé dans ta stratégie : refais-la ou complète-la. ») s'écrit dessous, en Alerte |
+| 117 | Mise à jour | Une ligne sous la barre : « Ta stratégie a changé depuis. » et « Mettre à jour avec l'IA », ou « Cet écran peut être complété. » et « Compléter avec l'IA ». L'écran reste lisible pendant l'attente, qui prend la place de la ligne. **Elle disparaît au top départ** (67) ; jamais dans la carte du jour J |
+
+Au toucher de 116 ou 117, la fonction `proposer-strategie`, mode `resume`, reçoit le texte de la stratégie (et distance, objectif, heure, ravitaillements) ; le résumé est rangé avec la course. Il compte dans l'utilisation de l'IA ([Préférences](module-preferences-specification.md), § 6 bis) ; venu avec la stratégie, il est compris dans son appel.
 
 **Sur la page de la course** (course à venir qui a une stratégie), dans Parcours : un seul bloc, la stratégie, ses actions **à droite de son titre**, ou dessous et à gauche si la place manque ; pas d'aperçu du mode course sur la page (l'écran se suffit, et le résumé ne se lit qu'en course). Règle : une action connue par son icône est un rond ; une action qui fait travailler l'IA le dit en toutes lettres (74).
 
@@ -702,7 +734,7 @@ Stratégie de course
 | N° | Élément | Contenu | Style |
 |---|---|---|---|
 | 74 | Refaire avec l'IA | À droite du titre « Stratégie de course » (16) quand une stratégie existe : ouvre la proposition (§ 3.10, 54, 55, 114, 115), à la place du texte : là où l'on vient de toucher. Sans stratégie, c'est « Proposer une stratégie avec l'IA » (53), sous le titre | Bouton IA commun ([design](design.md), § 11) : deux flèches en cercle, « Refaire avec l'IA », « IA » en Accent ; grisé sans distance ou sans format |
-| 59 | Mode course | Après 74 et le crayon (92) : ouvre l'écran (60 à 68), qui prépare d'abord le résumé s'il manque ou n'est plus à jour | Bouton commun, icône de chrono à gauche |
+| 59 | Mode course | Après 74 et le crayon (92) : ouvre l'écran (60 à 68, 75 à 77), ou ce qui lui manque (116, 117) | Bouton commun, icône de chrono à gauche |
 | 73 | Texte de la stratégie | Le texte entier, affiché dès que Parcours est ouvert | Texte, sans cadre ni titre repliable : il est déjà dans une zone repliable |
 
 Retirés le 12 déc. 2026 : la carte Mode course (60'), son aperçu du résumé (70 à 72) et le bouton « Ouvrir le mode course » ; leurs numéros ne servent plus.
@@ -711,9 +743,9 @@ Course courue : le texte de la stratégie comme avant, sans action. Site partag�
 
 **Selon l'appareil** : sur téléphone (moins de 600 px ou écran tactile) l'écran s'ouvre en **pleine page** ; sur ordinateur, en **fenêtre de 390 px de large** (au plus 844 px de haut), centrée sur un fond assombri, avec la croix ou Échap.
 
-**Le jour de la course** : dans En un coup d'œil, la carte « Prochaine course » devient **« C'est aujourd'hui »** et contient le mode course (60 à 67), sans bouton pour l'ouvrir ; un bouton « Plein écran » dans sa barre ouvre l'écran ci-dessous. Elle est mise au-dessus de la carte de la course, qui garde chrono, météo et « Ta course approche ». Sans résumé préparé la veille, la carte reste « Prochaine course ». Jamais sur un site partagé. La bascule « Jour J » ([spécification générale](specification-generale.md), § 5 ter) n'ouvre plus d'office la page de la course quand un résumé existe : la carte est visible d'emblée, la ligne « Jour J » reste.
+**Le jour de la course** : dans En un coup d'œil, la carte « Prochaine course » devient **« C'est aujourd'hui »** et contient le mode course (60 à 67), sans bouton pour l'ouvrir ; un bouton « Plein écran » dans sa barre ouvre l'écran ci-dessous. Elle est mise au-dessus de la carte de la course, qui garde chrono, météo et « Ta course approche ». Sans aucun tronçon (ni résumé, ni dans le texte), la carte reste « Prochaine course ». Jamais sur un site partagé. La bascule « Jour J » ([spécification générale](specification-generale.md), § 5 ter) n'ouvre plus d'office la page de la course quand l'écran a ses tronçons : la carte est visible d'emblée, la ligne « Jour J » reste.
 
-**Résumé** (rendu par l'IA, vérifié par la fonction ; en tronçons depuis le 20 déc. 2026) : jusqu'à 15 tronçons `{ du_km, au_km, temps_s (passage cumulé visé à la fin du tronçon, en secondes, ou rien), allure (« 5:00 », « 5:30/4:50 », « marche », 10 caractères au plus, ou vide) }`, tels que le texte de la stratégie les découpe (ses blocs « ## Montée · km 2,9 à 7,5 ») ; `eau_ml_h` (ou rien), `glucides`, `consigne`. Rien d'inventé ni calculé : les chiffres du texte. **Le texte fait foi** : à l'affichage, chaque bloc « ## … · km A à B » du texte redonne son passage visé (« passage visé : 1:56:40 ») et son allure (« 6:50 par km », « 5:30 à 6:00 par km »), qui remplacent ceux du résumé ; une allure absente du texte (« garde l'effort ») se déduit des deux passages (durée ÷ distance) et s'affiche précédée de « ≈ » (« ≈6:50 »). Un ancien résumé (ravitaillements et arrivée seulement) est refait au premier toucher de « Mode course » ; en secours (pas de réseau, IA du mois épuisée), il s'affiche lu en tronçons d'un passage au suivant, sans allure. Sans aucun tronçon : « Pas de tronçon trouvé dans ta stratégie : refais-la ou complète-la. ».
+**Résumé** (rendu par l'IA, vérifié par la fonction ; en tronçons depuis le 20 déc. 2026) : jusqu'à 15 tronçons `{ du_km, au_km, temps_s (passage cumulé visé à la fin du tronçon, en secondes, ou rien), allure (« 5:00 », « 5:30/4:50 », « marche », 10 caractères au plus, ou vide) }`, tels que le texte de la stratégie les découpe (ses blocs « ## Montée · km 2,9 à 7,5 ») ; `eau_ml_h` (ou rien), `glucides`, `consigne`. Rien d'inventé ni calculé : les chiffres du texte. **Le texte fait foi** : à l'affichage, chaque bloc « ## … · km A à B » du texte redonne son passage visé (« passage visé : 1:56:40 ») et son allure (« 6:50 par km », « 5:30 à 6:00 par km »), qui remplacent ceux du résumé ; une allure absente du texte (« garde l'effort ») se déduit des deux passages (durée ÷ distance) et s'affiche précédée de « ≈ » (« ≈6:50 »). Un ancien résumé (ravitaillements et arrivée seulement) s'affiche lu en tronçons d'un passage au suivant, sans allure ; 117 propose de le compléter.
 
 **L'écran** (plein écran, toujours en **Blanc et orange**, lisible en plein soleil, quel que soit le thème ; l'écran du téléphone reste allumé tant qu'il est ouvert). **Sobre** (20 déc. 2026) : les éléments du site, le chrono seul en grands chiffres, la ligne en cours seule en Accent ; tous les tronçons visibles, sans défilement :
 
@@ -724,8 +756,8 @@ Course courue : le texte de la stratégie comme avant, sans action. Site partag�
 │ (75) Tronçon 3 · fin dans 10 min · 1 min de retard │
 ├──────────────────────────────────────────┤
 │ (76) N°  Km              Passage  Allure │
-│ (77) 1   0 → 2,9           14:30   5:00 ✓│  fini : estompé
-│      2   2,9 → 7,5 💧      55:54   9:00 ✓│  goutte : ravitaillement en fin de tronçon
+│ (77) ✓   0 → 2,9           14:30   5:00  │  fini : estompé, ✓ à la place du numéro
+│      ✓   2,9 → 7,5 💧      55:54   9:00  │  goutte : ravitaillement en fin de tronçon
 │ ▌    3   7,5 → 12,1      1:21:58   5:40  │  en cours : liseré, chiffres en Accent
 │      4   12,1 → 15,5 💧  1:38:25   4:50  │
 │      5   15,5 → 16,9     1:45:27  5:30/4:50 │
@@ -743,7 +775,7 @@ Course courue : le texte de la stratégie comme avant, sans action. Site partag�
 | 61 | Chrono et heure | Sur une ligne : temps de course depuis le **top départ** (67), sinon depuis le départ prévu ; avant le départ, « −0:12:30 · Avant le départ » ; l'heure qu'il est, à droite. Le chrono seul en grands chiffres (Space Mono, 2 rem, hors échelle) ; « En course » en libellé, l'heure en Texte discret |
 | 75 | Où j'en suis | « Tronçon 3 · fin dans 10 min » (ou « fin visée il y a 3 min »), puis l'écart au dernier tronçon fini : « 1 min d'avance » (Texte) ou « 3 min de retard » (Alerte) ; avant le départ « Départ à 9 h » ; tout fini : « Arrivée » |
 | 76 | En-têtes | N°, Km, Passage, Allure | Libellé |
-| 77 | Tronçons | Tous, une ligne chacun (48 px jusqu'à 8 tronçons, plus serrés au-delà, au moins 36 px) : numéro, « 7,5 → 12,1 » et une goutte quand un ravitaillement (F57) tombe en fin de tronçon (à 300 m près), le passage visé (« 14:30 » sous l'heure, « 1:21:58 » au-delà), l'allure. **Toucher** = « tronçon fini » (l'heure est retenue, retoucher l'annule) ; finis : estompés avec ✓. **En cours** : celui qui suit le dernier tronçon fini ; sans toucher, d'après le temps de course (le premier dont le passage visé est à venir) ; liseré et chiffres en Accent, fond Accent très léger. Lignes séparées d'un filet (Bordure), chiffres en Space Mono |
+| 77 | Tronçons | Tous, une ligne chacun (48 px jusqu'à 8 tronçons, plus serrés au-delà, au moins 36 px) : numéro, « 7,5 → 12,1 » et une goutte quand un ravitaillement (F57) tombe en fin de tronçon (à 300 m près), le passage visé (« 14:30 » sous l'heure, « 1:21:58 » au-delà), l'allure. **Toucher** = « tronçon fini » (l'heure est retenue, retoucher l'annule) ; finis : estompés, ✓ à la place du numéro. **En cours** : celui qui suit le dernier tronçon fini ; sans toucher, d'après le temps de course (le premier dont le passage visé est à venir) ; liseré et chiffres en Accent, fond Accent très léger. Lignes séparées d'un filet (Bordure), chiffres en Space Mono |
 | 65 | Boire et manger | Une ligne : goutte, eau par heure · glucides |
 | 66 | Consigne | Une phrase, Texte discret, italique |
 | 67 | Top départ | Bouton principal ; touché, le chrono part de maintenant et les tronçons finis sont remis à zéro ; ensuite « Parti à 9 h 02 » et le lien « Refaire le top départ » (avec confirmation) |
@@ -995,15 +1027,17 @@ Trail des Gorges a aussi : rôle dans la préparation « Répétition générale
 
 Mode course (§ 3.11), Trail du Lac (15 nov. 2026, 9 h) avec une stratégie, ravitaillements km 7,5 et 15,5 ; fonction simulée qui rend 6 tronçons : 0 → 2,9 (14:30, 5:00), 2,9 → 7,5 (55:54, 9:00), 7,5 → 12,1 (1:21:58, 5:40), 12,1 → 15,5 (1:38:25, 4:50), 15,5 → 16,9 (1:45:27, 5:30/4:50), 16,9 → 17,9 (1:54:27, marche) ; 500 ml/h, « 30 g toutes les 30 min », « Marche dès que la pente dépasse 15 % » :
 
-- Sans résumé (390 px) : « Mode course » à droite du titre de la stratégie, ni carte ni aperçu, texte complet replié ; touché : l'écran s'ouvre aussitôt sur l'attente, « Préparation du mode course avec l'IA… » (avec la croix), le texte part en mode `resume`, puis les six tronçons s'affichent ; le résumé est rangé avec son empreinte, sans « OK » ; un second toucher l'ouvre sans nouvel appel.
+- Sans résumé ni tronçons dans le texte (390 px) : « Mode course » à droite du titre de la stratégie, ni carte ni aperçu, texte complet ; touché : « Ta stratégie n'a pas de tronçons » (116), aucun appel ; « Préparer avec l'IA » : l'attente (avec la croix), le texte part en mode `resume`, puis les six tronçons s'affichent ; le résumé est rangé avec son empreinte, sans « OK » ; un second toucher l'ouvre sans nouvel appel ni ligne (117). « Modifier ma stratégie » : l'écran se ferme, le texte s'ouvre à l'écriture, aucun appel.
+- Trail des Gorges, stratégie proposée par l'IA avec deux tronçons, puis « Remplacer » : une seule écriture, la stratégie et son résumé ; « Mode course » s'ouvre complet, sans second appel.
+- Tronçons dans le texte (le même que ci-dessous), sans résumé : les trois tronçons, « Cet écran peut être complété. », aucun appel ; résumé d'un autre texte : les mêmes, « Ta stratégie a changé depuis. ».
 - Le texte fait foi (390 px) : trois blocs, résumé avec un passage faux (1:23:20 au lieu de 1:29:20) et une allure vide : « 1|0 → 3|21:00|7:00 », « 2|3 → 7|48:20|≈6:50 », « 3|7 → 13|1:29:20|6:50 ».
 - Résumé à jour d'un seul tronçon : « Refaire avec l'IA » dit son nom, « IA » seul en Accent ; l'écran s'ouvre sans appel, un tronçon, eau et glucides entiers.
 - Ordinateur (1280 px) : fenêtre de 390 px sur un fond assombri ; Échap la ferme avec son fond.
-- Résumé fait d'après un autre texte : au toucher, le résumé est refait (un appel).
-- Plafond mensuel atteint, sans résumé : « Plus de résumé ce mois-ci… » au milieu de l'écran, sans tronçon ; la croix le ferme. Avec un ancien résumé (4 ravitaillements et arrivée) : il s'ouvre, lu en 4 tronçons (le 2e : « 6 → 12,5 », « 1:28:00 »).
+- Résumé fait d'après un autre texte, sans tronçons dans le nouveau : l'écran d'avant s'ouvre, aucun appel, « Ta stratégie a changé depuis. » (117), sans défilement ; « Top départ » : la ligne disparaît ; « Mettre à jour avec l'IA » : un appel, l'écran reste lisible, puis la ligne disparaît.
+- IA du mois épuisée, sans résumé, « Préparer avec l'IA » touché : « Ton IA du mois est épuisée, elle revient le 1er déc. » sous la proposition, « Modifier ma stratégie » reste ; la croix ferme l'écran. Avec un ancien résumé (4 ravitaillements et arrivée) : il s'ouvre, lu en 4 tronçons (le 2e : « 6 → 12,5 », « 1:28:00 »), « Compléter avec l'IA ».
 - Le 15 nov. (jour J, En un coup d'œil, 1200 px) : « C'est aujourd'hui » avec les 6 tronçons dans la carte, sans bouton ; « Plein écran » ouvre l'écran. La veille : « Prochaine course », sans mode course.
 - Le 15 nov. à 10 h 27, sans top départ : fond blanc, sans défilement à 390 × 750, « 1:27:… EN COURSE », « Tronçon 4 · fin dans 11 min » (déduit du temps), en-têtes « N° Km Passage Allure », les 6 lignes (« 2 · 2,9 → 7,5 💧 · 55:54 · 9:00 », « 6 · 16,9 → 17,9 · 1:54:27 · marche »), une seule ligne en cours, « 500 ml/h · 30 g toutes les 30 min », la consigne.
-- Toucher le tronçon 1 : fini (estompé, ✓), le tronçon 2 en cours, « … · N min de retard ».
+- Les gouttes entières à 390 px. Toucher le tronçon 1 : fini (estompé, ✓ à la place du 1), le tronçon 2 en cours, « … · N min de retard ».
 - « Top départ » : « 0:00:00 », plus aucun tronçon fini, « Parti à 10 h 27 ». La croix ferme l'écran, la page de la course reste.
 
 Météo (§ 5.4), service simulé : Trail du Lac a des coordonnées et un tracé (point le plus haut à 1 450 m, départ à 900 m) ; Corrida de Noël n'a pas de coordonnées.

@@ -408,6 +408,14 @@ function navigateur() {
 
 // Attente réelle (la base simulée répond hors de l'horloge de la page).
 const pause = () => new Promise(r => setTimeout(r, 400));
+// Mon plan : l'IA ne part jamais seule (Préparation, § 6). Touche la proposition du bandeau (« … avec l'IA ») si la page en a une et attend qu'elle ait
+// fini ; rend son type (« maj », « blessure », « revue », « manque »), ou null. voulue : la page en aura une, on l'attend.
+const demanderPlan = async (p, voulue) => {
+  await p.waitForFunction(v => document.querySelector('.ps-propose [data-plan-ia]') || (!v && document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b')), !!voulue, { timeout: 60000 });
+  const type = await p.evaluate(() => { const b = document.querySelector('.ps-propose [data-plan-ia]'); if (!b) return null; b.click(); return b.dataset.planIa; });
+  if (type) await p.waitForFunction(() => !document.querySelector('.ps-propose .mrt-patience'), null, { timeout: 90000 });
+  return type;
+};
 // Une espace insécable (posée à l'affichage devant « ? : ; ! », design § 3) compte comme une espace.
 const sansInsecable = x => String(JSON.stringify(x)).replace(/[\u00a0\u202f]/g, ' ');
 const egal = (attendu, obtenu, quoi) => (sansInsecable(attendu) === sansInsecable(obtenu) ? null : quoi + ' : attendu ' + JSON.stringify(attendu) + ', obtenu ' + JSON.stringify(obtenu));
@@ -485,4 +493,4 @@ function rejouer(nom, tables, reseau, ia, env) {
   return async (corps = {}) => { const r = await traiter(new Request('https://x/', { method: 'POST', body: JSON.stringify(corps) })); return [r.status, await r.json()]; };
 }
 
-module.exports = { rejouer, toutModifier, choisirStatut, zlib, zip, TRACE, jeuParcours, modifier, ouvrirParcours, volet, ouvrirZone, casesCourse, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, actionCalendrier, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };
+module.exports = { demanderPlan, rejouer, toutModifier, choisirStatut, zlib, zip, TRACE, jeuParcours, modifier, ouvrirParcours, volet, ouvrirZone, casesCourse, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, actionCalendrier, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };

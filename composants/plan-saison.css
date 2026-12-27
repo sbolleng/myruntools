@@ -216,6 +216,14 @@
 @media (max-width: 600px) { .ps-sem { flex-basis: calc((100cqw - 12px) / 4); } }
 /* Bandeau de MyRunTools : toujours ouvert, sous la frise. */
 .ps-bandeau { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.6rem 0.8rem; border-left: 3px solid var(--accent); background: var(--case); border-radius: 0 6px 6px 0; }
+/* (43) Ce que l'IA peut refaire, en tête ; un filet la sépare de la suite. */
+.ps-propose { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+.ps-propose:not(:last-child) { padding-bottom: 0.7rem; margin-bottom: 0.3rem; border-bottom: 1px solid var(--border); }
+.ps-propose p { margin: 0; font-size: var(--t-second); line-height: 1.5; color: var(--text); }
+.ps-propose .ps-propose-t { font-weight: 600; }
+.ps-propose .ps-propose-t.is-alerte, .ps-propose .ps-ia-msg { color: var(--red); }
+.ps-propose-act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.ps-propose-act .mrt-ia-rappel { color: var(--muted); }
 .ps-bandeau .ps-alertes { margin: 0; }
 .ps-bandeau .ps-alerte { padding: 0; border: 0; background: none; }
 .ps-bandeau .ps-profil-change { margin: 0; padding: 0; border: 0; background: none; }

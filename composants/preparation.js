@@ -1517,7 +1517,8 @@
 
   // Fenêtre « Préparer » (spécification § 5.3) : durée, frise à glisser, tableau semaine par semaine.
   // Ouverte depuis la page Préparation seulement (design § 12 : un seul lieu de réglage du plan).
-  function ouvrirPreparer(ctx, id) {
+  // opts.construire : ouverte par « Construire mon plan avec l'IA » (Personnaliser) ; les phases enregistrées, l'IA propose les séances.
+  function ouvrirPreparer(ctx, id, opts) {
     const c = ctx.courses.find(x => x.id === id);
     if (!c) return;
     const draft = { duree: c.prepaSemaines || c.prepaFormat || 12, modifs: modifsDe(ctx.semaines, id) };
@@ -1587,9 +1588,10 @@
       if (!r.error) r = await sb.from('plan_semaines').delete().eq('course', id);
       if (!r.error && lignes.length) r = await sb.from('plan_semaines').insert(lignes);
       if (r.error) { msg.textContent = 'Enregistrement impossible pour l\'instant.'; btn.disabled = false; console.warn(r.error); return; }
-      // Les phases font partie de la saison : le plan est refait en entier (spécification Préparation, § 6, mise à jour).
+      // Les phases font partie de la saison : Mon plan propose de se refaire en entier (spécification Préparation, § 6, mise à jour).
       if (ctx.saisonChangee) await ctx.saisonChangee();
-      v.fermer(); ctx.actualiser();
+      v.fermer(); await ctx.actualiser();
+      if (opts && opts.construire && ctx.proposer) ctx.proposer();
     });
   }
 
