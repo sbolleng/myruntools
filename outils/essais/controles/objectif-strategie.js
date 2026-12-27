@@ -86,7 +86,9 @@ module.exports = {
     db.aliments = [{ id: 'al-1', utilisateur: moi, nom: 'Gel coco', portion: '1 pièce', kcal: 90, proteines: 0, glucides: 22, lipides: 0, favori: true },
       { id: 'al-2', utilisateur: moi, nom: 'Pain', portion: '100 g', kcal: 250, proteines: 8, glucides: 50, lipides: 1, favori: false }];
     db.profil_entrainement = [{ utilisateur: moi, niveau: 'intermediaire', fc_max: 182, fragiles: 'genou' }];
-    const REPONSE = { strategie: 'Partir à l\'économie jusqu\'au km 12.\n- Marcher dès 15 % de pente.', boire_manger: '- 60 g de glucides par heure.' };
+    // La fonction rend la stratégie et, dans la même réponse, son résumé pour le mode course (§ 3.11).
+    const REPONSE = { strategie: 'Partir à l\'économie jusqu\'au km 12.\n- Marcher dès 15 % de pente.', boire_manger: '- 60 g de glucides par heure.',
+      troncons: [{ du_km: 0, au_km: 12, temps_s: 5400, allure: '7:30' }, { du_km: 12, au_km: 45, temps_s: 23400, allure: '9:05' }], eau_ml_h: 500, glucides: '60 g par heure', consigne: 'Marche dès 15 %' };
     const copie = rep => { const d = JSON.parse(JSON.stringify(db)); d.persister = true; d.ecritures = []; d.appels = [];
       d.relais = corps => { d.appels.push(corps); return rep || { status: 200, body: REPONSE }; }; return d; };
     const etat = p => p.evaluate(() => {
@@ -144,6 +146,12 @@ module.exports = {
     e = await etat(p);
     pb.push(egal([texte, false, false, true], [d.courses.find(c => c.id === id(3)).strategie, e.proposition, e.bouton[2], e.parcours], '« Remplacer » : la stratégie remplacée et rangée ; la proposition fermée, le bouton revenu, Parcours ouvert'));
     pb.push(egal([[], false, true, [], null, null], await choixStrategie(p), '« Remplacer » : ni pastilles, ni pied'));
+    // Le résumé du mode course se range avec la stratégie, en une écriture ; l'écran s'ouvre complet, sans second appel.
+    const ecrits = d.ecritures.filter(x => x.table === 'courses').map(x => Object.keys(x.corps).sort().join()), resume = d.courses.find(c => c.id === id(3)).strategie_course || {}, nA = d.appels.length;
+    await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-troncon');
+    pb.push(egal([['strategie,strategie_course'], 2, true, 2, 0, 0], [ecrits, (resume.troncons || []).length, !!resume.source, await p.locator('.mco-troncon').count(), await p.locator('.mco-maj, .mco-propose').count(), d.appels.length - nA],
+      '« Remplacer » : le résumé du mode course rangé avec la stratégie ; l\'écran s\'ouvre complet, sans second appel'));
+    await p.click('[data-mco="fermer"]');
     // Texte structuré : « ## Titre » en gras, lignes « - » en liste, un ancien texte inchangé.
     const rendu = await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = window.mrtTexteStrategie('Stratégie\n## Départ · km 0 à 2,9\n- Descente de 131 m\n- Effort facile\n\nBoire et manger\n## Avant le départ\n- Dernier repas 3 h avant\n\nPartir prudemment.');
       return [[...d.querySelectorAll('.pc-st-partie')].map(x => x.textContent), [...d.querySelectorAll('.pc-st-titre')].map(x => x.textContent), [...d.querySelectorAll('li')].length, d.lastChild.tagName + ':' + d.lastChild.textContent]; });
@@ -281,28 +289,44 @@ module.exports = {
     const quand = iso => ({ fuseau: 'Europe/Paris', maintenant: new Date(iso), hauteur: 750 });
 
     // 1. Page de la course (téléphone) : la pastille « Mode course » sous le titre de la stratégie, à gauche, sans carte ni aperçu, le texte affiché directement ;
-    //    au premier toucher, l'écran s'ouvre aussitôt sur « Préparation du mode course avec l'IA… », le résumé est préparé (envoyé à la fonction, rangé avec son empreinte,
-    //    sans aperçu ni OK), puis l'écran se dessine.
+    //    stratégie sans tronçons, sans résumé : au toucher, l'écran s'ouvre aussitôt, sans appel, et propose « Préparer avec l'IA » (116) ; touché, l'attente à sa place, le
+    //    résumé rangé avec son empreinte, sans aperçu ni OK, puis l'écran se dessine.
     let { p, ctx, erreurs } = await ouvrirParcours(nav, 'course.html?id=' + id(1), 390, d, {}, quand('2026-11-14T18:00:00+01:00'));
     await p.waitForSelector('[data-st="mode-course"]');
     pb.push(egal([0, 0, 'Mode course', true, true], await p.evaluate(() => { const b = document.querySelector('.pc-st-tete .st-act [data-st="mode-course"]'), t = document.querySelector('.pc-st-tete'), a = document.querySelector('.st-act');
       return [document.querySelectorAll('.pc-mode-course').length, document.querySelectorAll('.st-digest').length, b && b.textContent.trim(), document.querySelector('.pc-st-texte').getClientRects().length > 0,
         a.getBoundingClientRect().top >= t.querySelector('.mrt-rub-titre').getBoundingClientRect().bottom ? Math.abs(a.getBoundingClientRect().left - t.getBoundingClientRect().left) <= 1 : Math.abs(a.getBoundingClientRect().right - t.getBoundingClientRect().right) <= 1]; }),
       'stratégie sans résumé, téléphone : « Mode course » et les autres actions à droite du titre, ou dessous à gauche si la place manque ; ni carte ni aperçu ; le texte affiché directement'));
-    await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco .mrt-patience-bloc');
+    await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-propose');
+    if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'mode-course-propose-390.png') });
+    pb.push(egal([0, 'Ta stratégie n\'a pas de tronçons', 'Pour l\'écran du jour J, il faut des tronçons, des temps de passage, quoi boire et manger. L\'IA les tire de ton texte, sans rien y ajouter.', 'Préparer avec l\'IA', 'mrt-btn mrt-ia', 'Modifier ma stratégie', 1, 0, false],
+      await p.evaluate(n => { const t = s => (document.querySelector(s) || {}).textContent; return [n, t('.mco-propose-t'), document.querySelectorAll('.mco-propose p')[1].textContent, t('[data-mco="preparer"]'), document.querySelector('[data-mco="preparer"]').className, t('[data-mco="modifier"]'),
+        document.querySelectorAll('.mco [data-mco="fermer"]').length, document.querySelectorAll('.mco-troncon, .mco-chrono').length, document.querySelector('.mco').scrollWidth > innerWidth]; }, d.appels.length),
+      'stratégie sans tronçons : l\'écran s\'ouvre sans appel, dit ce qui manque et propose « Préparer avec l\'IA » ou « Modifier ma stratégie »'));
+    await p.click('[data-mco="preparer"]'); await p.waitForSelector('.mco .mrt-patience-bloc');
     if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'attente-mode-course-390.png') });
     pb.push(egal(['Préparation du mode course avec l\'IA…', 0, 1], [(await p.textContent('.mco .mrt-patience-bloc')).trim(), await p.locator('.mco-troncon').count(), await p.locator('.mco [data-mco="fermer"]').count()],
-      'au toucher, l\'écran du mode course s\'ouvre aussitôt sur l\'attente (les trois traits, « Préparation du mode course avec l\'IA… »), avec la croix'));
+      '« Préparer avec l\'IA » : l\'attente à la place de la proposition (les trois traits, « Préparation du mode course avec l\'IA… »), avec la croix'));
     await p.waitForSelector('.mco-troncon');
-    pb.push(egal(['resume', lac.strategie, 6, 0], [d.appels[0] && d.appels[0].mode, d.appels[0] && d.appels[0].strategie, await p.locator('.mco-troncon').count(), await p.locator('.mco-msg, .mco .mrt-patience').count()],
-      'le texte de la stratégie part à résumer, puis l\'écran se dessine : les six tronçons, plus de message'));
+    pb.push(egal(['resume', lac.strategie, 6, 0], [d.appels[0] && d.appels[0].mode, d.appels[0] && d.appels[0].strategie, await p.locator('.mco-troncon').count(), await p.locator('.mco-msg, .mco-propose, .mco-maj, .mco .mrt-patience').count()],
+      'le texte de la stratégie part à résumer, puis l\'écran se dessine : les six tronçons, plus rien à proposer'));
     const range = (d.ecritures.find(e => e.table === 'courses' && e.corps && e.corps.strategie_course) || {}).corps;
     pb.push(egal([6, 500, true], [range && range.strategie_course.troncons.length, range && range.strategie_course.eau_ml_h, !!(range && range.strategie_course.source)], 'le résumé est rangé avec la course (avec l\'empreinte du texte), sans « OK »'));
     await p.click('[data-mco="fermer"]'); await p.waitForTimeout(100);
     pb.push(egal([0, 0, true], [await p.locator('.mco').count(), await p.locator('.st-digest').count(), await p.locator('.mc-voile .pc-titre').count() > 0], 'fermé : la page de la course, toujours sans aperçu'));
     await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-troncon');
-    pb.push(egal([1, 0, []], [d.appels.length, await p.locator('.mco-msg').count(), erreurs], 'second toucher : le résumé rangé s\'ouvre directement, sans nouvel appel'));
+    pb.push(egal([1, 0, []], [d.appels.length, await p.locator('.mco-msg, .mco-propose, .mco-maj').count(), erreurs], 'second toucher : le résumé rangé s\'ouvre directement, sans nouvel appel'));
     await ctx.close();
+
+    // « Modifier ma stratégie » : l'écran se ferme, la stratégie s'ouvre à l'écriture ; aucun appel.
+    {
+      const m = JSON.parse(JSON.stringify(db)); m.appels = []; m.relais = corps => { m.appels.push(corps); return { status: 200, body: RESUME }; };
+      const o = await ouvrirParcours(nav, 'course.html?id=' + id(1), 390, m, {}, quand('2026-11-14T18:00:00+01:00'));
+      await o.p.waitForSelector('[data-st="mode-course"]'); await o.p.click('[data-st="mode-course"]'); await o.p.click('[data-mco="modifier"]');
+      await o.p.waitForFunction(() => [...document.querySelectorAll('.pc-strategie textarea')].some(x => x.getClientRects().length));
+      pb.push(egal([0, 0, []], [await o.p.locator('.mco').count(), m.appels.length, o.erreurs], '« Modifier ma stratégie » : l\'écran fermé, la stratégie à l\'écriture, aucun appel'));
+      await o.ctx.close();
+    }
 
     // 1 bis. Ordinateur : la fenêtre de la taille d'un téléphone sur un fond assombri ; Échap la ferme.
     const deja = JSON.parse(JSON.stringify(db)); deja.courses.find(c => c.id === id(1)).strategie_course = Object.assign({ source: '0' }, RESUME);
@@ -331,16 +355,28 @@ module.exports = {
     await ctx.close();
 
     // 2. L'écran, le jour de la course, avant le top départ : un seul écran (pas de défilement), fond blanc, chrono sur l'heure prévue.
-    //    Résumé fait d'après un autre texte : il est refait au toucher (une seule fois).
-    const avec = JSON.parse(JSON.stringify(db)); avec.persister = true; avec.ecritures = []; avec.appels = []; avec.relais = corps => { avec.appels.push(corps); return { status: 200, body: RESUME }; };
-    avec.courses.find(c => c.id === id(1)).strategie_course = Object.assign({ source: 'autre' }, RESUME);
+    //    Résumé fait d'après un autre texte : il s'ouvre quand même, la ligne (117) propose de le mettre à jour ; jamais d'office.
+    const avec = JSON.parse(JSON.stringify(db)); avec.persister = true; avec.ecritures = []; avec.appels = []; avec.relais = corps => { avec.appels.push(corps); return { status: 200, body: RESUME, attente: 400 }; };
+    avec.courses.find(c => c.id === id(1)).strategie_course = Object.assign({ source: 'autre' }, RESUME, { consigne: 'Ancienne consigne' });
     ({ p, ctx, erreurs } = await ouvrirParcours(nav, 'course.html?id=' + id(1), 390, avec, {}, quand('2026-11-15T10:27:15+01:00')));
     await p.waitForSelector('[data-st="mode-course"]');
     await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-troncon');
-    pb.push(egal(1, avec.appels.length, 'stratégie changée : le résumé est refait au toucher'));
+    if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'mode-course-change-390.png') });
+    const maj = () => p.evaluate(() => { const m = document.querySelector('.mco-maj'), e = document.querySelector('.mco'); return m ? [m.textContent.replace(/\s+/g, ' ').trim(), e.scrollHeight <= innerHeight + 1, e.scrollWidth <= innerWidth] : null; });
+    pb.push(egal([0, 6, '« Ancienne consigne »', ['Ta stratégie a changé depuis.Mettre à jour avec l\'IA', true, true]], [avec.appels.length, await p.locator('.mco-troncon').count(), (await p.textContent('.mco-consigne')).trim(), await maj()],
+      'stratégie changée : l\'ancien écran s\'ouvre sans appel, « Ta stratégie a changé depuis. » et « Mettre à jour avec l\'IA », toujours sans défilement'));
+    // Au top départ, la ligne disparaît : plus rien à préparer en course.
+    await p.click('[data-mco="top"]'); await p.waitForFunction(() => document.querySelector('.mco-top span'));
+    pb.push(egal(null, await maj(), 'top départ : la ligne de mise à jour a disparu'));
+    await p.evaluate(k => localStorage.removeItem(k), 'mrt-top-' + id(1)); await p.click('[data-mco="fermer"]'); await p.click('[data-st="mode-course"]');
+    await p.click('[data-mco="preparer"]'); await p.waitForSelector('.mco-maj .mrt-patience');
+    const lisible = await p.locator('.mco-troncon').count();
+    await p.waitForSelector('.mco-maj', { state: 'detached' });
+    pb.push(egal([6, 1], [lisible, avec.appels.length], 'mise à jour demandée : un appel, l\'attente dans la ligne, l\'écran reste lisible ; faite, la ligne a disparu'));
     const ecran = await p.evaluate(() => { const m = document.querySelector('.mco'), t = s => (m.querySelector(s) || {}).textContent.replace(/\s+/g, ' ').trim();
       return [m.classList.contains('t-blanc-orange'), getComputedStyle(m).backgroundColor, m.scrollHeight <= innerHeight + 1, t('.mco-chrono .mco-grand').slice(0, 5), t('.mco-ou'), [...m.querySelector('.mco-tete').children].map(x => x.textContent).join(' '),
-        [...m.querySelectorAll('.mco-troncon')].map(l => [...l.children].map(x => x.textContent.trim()).join('|') + (l.querySelector('.mco-ico') ? ' 💧' : '')),
+        [...m.querySelectorAll('.mco-troncon')].map(l => { const g = l.querySelector('.mco-ico'), z = g && g.getBoundingClientRect(), k = l.querySelector('.mco-km').getBoundingClientRect();
+          return [...l.children].map(x => x.textContent.trim()).join('|') + (g ? (z.right <= k.right + 0.5 ? ' 💧' : ' goutte coupée') : ''); }),
         document.querySelectorAll('.mco-troncon.is-encours').length, t('.mco-nutri'), t('.mco-consigne')]; });
     pb.push(egal([true, 'rgb(255, 255, 255)', true, '1:27:', 'Tronçon 4 · fin dans 11 min', 'N° Km Passage Allure',
       ['1|0 → 2,9|14:30|5:00', '2|2,9 → 7,5|55:54|9:00 💧', '3|7,5 → 12,1|1:21:58|5:40', '4|12,1 → 15,5|1:38:25|4:50 💧', '5|15,5 → 16,9|1:45:27|5:30/4:50', '6|16,9 → 17,9|1:54:27|marche'],
@@ -348,8 +384,8 @@ module.exports = {
       'mode course : Blanc et orange, un seul écran, chrono depuis le départ prévu (9 h), où j\'en suis (déduit du temps), tous les tronçons (km, passage, allure, goutte aux ravitaillements), boire et manger, consigne'));
     // Toucher le tronçon 1 « fini » : il passe en fait, l'écart s'affiche (retard : 1:27 contre 14:30), le tronçon en cours devient le 2.
     await p.click('[data-mco-troncon="0"]');
-    pb.push(egal([true, true, true], await p.evaluate(() => [document.querySelector('[data-mco-troncon="0"]').classList.contains('is-fait'), document.querySelector('[data-mco-troncon="1"]').classList.contains('is-encours'),
-      /^Tronçon 2 · .* · \d+ min de retard$/.test(document.querySelector('.mco-ou').textContent.replace(/\s+/g, ' ').trim())]), 'toucher un tronçon : fini, le suivant est en cours, retard calculé'));
+    pb.push(egal([true, '✓', '5:00', true, true], await p.evaluate(() => [document.querySelector('[data-mco-troncon="0"]').classList.contains('is-fait'), document.querySelector('[data-mco-troncon="0"] span').textContent, document.querySelector('[data-mco-troncon="0"] .mco-allure').textContent, document.querySelector('[data-mco-troncon="1"]').classList.contains('is-encours'),
+      /^Tronçon 2 · .* · \d+ min de retard$/.test(document.querySelector('.mco-ou').textContent.replace(/\s+/g, ' ').trim())]), 'toucher un tronçon : fini (✓ à la place de son numéro), le suivant est en cours, retard calculé'));
     // Top départ : le chrono repart de zéro, les tronçons touchés sont remis à zéro.
     await p.click('[data-mco="top"]'); await p.waitForTimeout(100);
     pb.push(egal(['0:00:00', 0, true], await p.evaluate(() => [document.querySelector('.mco-chrono .mco-grand').textContent, document.querySelectorAll('.mco-troncon.is-fait').length,
@@ -358,21 +394,21 @@ module.exports = {
     pb.push(egal([0, true, []], [await p.locator('.mco').count(), await p.locator('.mc-voile .pc-titre').count() > 0, erreurs], 'la croix ferme le mode course, la page de la course reste'));
     await ctx.close();
 
-    // 3. Mise à jour impossible (IA du mois épuisée) : sans ancien résumé, le message dans l'écran du mode course (la croix le ferme) ; avec un ancien résumé, c'est lui qui s'ouvre.
+    // 3. IA du mois épuisée : sans résumé, le message sous la proposition, dans l'écran du mode course (la croix le ferme) ; avec un ancien résumé, c'est lui qui s'ouvre.
     const plaf = JSON.parse(JSON.stringify(db)); plaf.relais = () => ({ status: 429, body: { code: 'plafond', prochaine: '2026-12-01' } });
     ({ p, ctx, erreurs } = await ouvrirParcours(nav, 'course.html?id=' + id(1), 390, plaf, {}, quand('2026-11-14T18:00:00+01:00')));
-    await p.waitForSelector('[data-st="mode-course"]'); await p.click('[data-st="mode-course"]');
+    await p.waitForSelector('[data-st="mode-course"]'); await p.click('[data-st="mode-course"]'); await p.click('[data-mco="preparer"]');
     await p.waitForFunction(() => /épuisée/.test((document.querySelector('.mco-msg') || {}).textContent || ''));
-    pb.push(egal(['Ton IA du mois est épuisée, elle revient le 1er déc.', 0], [(await p.textContent('.mco-msg')).replace(/[\u00a0\u202f]/g, ' ').trim(), await p.locator('.mco-troncon').count()],
-      'IA du mois épuisée, pas de résumé : le message dans l\'écran du mode course, sans passages'));
+    pb.push(egal(['Ton IA du mois est épuisée, elle revient le 1er déc.', 0, true], [(await p.textContent('.mco-msg')).replace(/[\u00a0\u202f]/g, ' ').trim(), await p.locator('.mco-troncon').count(), await p.locator('[data-mco="modifier"]').isVisible()],
+      'IA du mois épuisée, pas de résumé : le message sous la proposition, sans passages ; « Modifier ma stratégie » reste'));
     await p.click('[data-mco="fermer"]'); await p.waitForTimeout(100);
     pb.push(egal([0, true], [await p.locator('.mco').count(), await p.locator('.mc-voile .pc-titre').count() > 0], 'la croix ferme l\'écran, la page de la course reste'));
     await ctx.close();
     const ancien = JSON.parse(JSON.stringify(plaf)); ancien.courses.find(c => c.id === id(1)).strategie_course = Object.assign({ source: emp(lac.strategie) }, ANCIEN);
     ({ p, ctx, erreurs } = await ouvrirParcours(nav, 'course.html?id=' + id(1), 390, ancien, {}, quand('2026-11-15T09:30:00+01:00')));
     await p.waitForSelector('[data-st="mode-course"]'); await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-troncon');
-    pb.push(egal([4, '6 → 12,5', '1:28:00'], [await p.locator('.mco-troncon').count(), (await p.textContent('[data-mco-troncon="1"] .mco-km')).trim(), (await p.textContent('[data-mco-troncon="1"] .mco-pass')).trim()],
-      'IA du mois épuisée, ancien résumé (ravitaillements seuls) : il s\'ouvre quand même, lu en tronçons d\'un passage au suivant'));
+    pb.push(egal(['Cet écran peut être complété.Compléter avec l\'IA', 4, '6 → 12,5', '1:28:00'], [(await p.textContent('.mco-maj')).trim(), await p.locator('.mco-troncon').count(), (await p.textContent('[data-mco-troncon="1"] .mco-km')).trim(), (await p.textContent('[data-mco-troncon="1"] .mco-pass')).trim()],
+      'IA du mois épuisée, ancien résumé (ravitaillements seuls) : il s\'ouvre quand même, lu en tronçons d\'un passage au suivant ; « Compléter avec l\'IA »'));
     await ctx.close();
 
     // 3 bis. Le texte fait foi : un passage mal repris par le résumé est remplacé par celui du bloc (« passage visé : 1:56:40 ») ; une allure absente
@@ -390,12 +426,24 @@ module.exports = {
       'le texte fait foi : passage repris du bloc, allure absente déduite des passages (≈)'));
     await ctx.close();
 
+    // 3 ter. Sans résumé, ou fait d'après un autre texte : les tronçons du texte lui-même (deux au moins avec leur passage visé), sans appel ; « Compléter » ou « Mettre à jour ».
+    for (const [quoi, resume, attendue] of [['sans résumé', null, 'Cet écran peut être complété.Compléter avec l\'IA'], ['texte changé', Object.assign({ source: 'autre' }, RESUME), 'Ta stratégie a changé depuis.Mettre à jour avec l\'IA']]) {
+      const lu = JSON.parse(JSON.stringify(foi)); lu.appels = []; lu.relais = corps => { lu.appels.push(corps); return { status: 200, body: RESUME }; };
+      lu.courses.find(c => c.id === id(1)).strategie_course = resume;
+      ({ p, ctx, erreurs } = await ouvrirParcours(nav, 'course.html?id=' + id(1), 390, lu, {}, quand('2026-11-14T18:00:00+01:00')));
+      await p.waitForSelector('[data-st="mode-course"]'); await p.click('[data-st="mode-course"]'); await p.waitForSelector('.mco-troncon');
+      pb.push(egal([['1|0 → 3|21:00|7:00', '2|3 → 7|48:20|≈6:50', '3|7 → 13|1:29:20|6:50'], attendue, 0, []],
+        [await p.evaluate(() => [...document.querySelectorAll('.mco-troncon')].map(l => [...l.children].map(x => x.textContent.trim()).join('|'))), (await p.textContent('.mco-maj')).trim(), lu.appels.length, erreurs],
+        quoi + ' : les tronçons lus dans le texte de la stratégie, aucun appel, l\'IA proposée'));
+      await ctx.close();
+    }
+
     // 4. Le jour de la course, En un coup d'œil : « C'est aujourd'hui » porte le mode course dans la carte, sans bouton ; « Plein écran » ouvre l'écran.
     const jourJ = JSON.parse(JSON.stringify(db)); jourJ.courses.find(c => c.id === id(1)).strategie_course = Object.assign({ source: 'autre' }, RESUME);
     ({ p, ctx, erreurs } = await ouvrirParcours(nav, 'index.html', 1200, jourJ, { 'mrt-jourj': id(1) + '|2026-11-15' }, quand('2026-11-15T10:27:15+01:00')));
     await p.waitForSelector('.ac-mode-course.mco .mco-troncon');
-    pb.push(egal(['C\'est aujourd\'hui', 6, 0], [(await p.textContent('[data-bloc="prochaine"] .ac-titre span')).trim(), await p.locator('.ac-mode-course .mco-troncon').count(),
-      await p.locator('.ac-mode-course [data-st="mode-course"]').count()], 'jour J : « C\'est aujourd\'hui », les six tronçons dans la carte, pas de bouton'));
+    pb.push(egal(['C\'est aujourd\'hui', 6, 0, 0], [(await p.textContent('[data-bloc="prochaine"] .ac-titre span')).trim(), await p.locator('.ac-mode-course .mco-troncon').count(),
+      await p.locator('.ac-mode-course [data-st="mode-course"]').count(), await p.locator('.ac-mode-course .mco-maj').count()], 'jour J : « C\'est aujourd\'hui », les six tronçons dans la carte, pas de bouton ni de mise à jour'));
     await p.click('.ac-mode-course [data-mco="plein"]'); await p.waitForSelector('body > .mco');
     pb.push(egal(1, await p.locator('body > .mco').count(), '« Plein écran » ouvre l\'écran du mode course'));
     await ctx.close();

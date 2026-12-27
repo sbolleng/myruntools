@@ -1,78 +1,9 @@
 // Contrôles du banc d'essai (voir ../essais.js) : audit du plan, lot 6 (docs/audit/plan-preparation.md).
-// Une IA simulée qui bâtit le bloc à partir du contexte envoyé, comme la vraie, puis y glisse les fautes vues en vrai
+// Une IA simulée (../ia-simulee.js) bâtit le bloc à partir du contexte envoyé, comme la vraie, puis y glisse les fautes vues en vrai
 // (course recopiée, jour passé, deux séances le même jour, mauvaise année, volume faux, réponse coupée) ; après chaque visite,
 // les invariants du bilan de santé (supabase/bilan-plan.sql) sont vérifiés sur la base simulée.
-const { ouvrir, jeuObjectif, PARIS, pause, egal } = require('../commun');
-
-const jour = (j, n) => { const d = new Date(j + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const lundiDe = j => { const d = new Date(j + 'T12:00:00Z'); return jour(j, -((d.getUTCDay() + 6) % 7)); };
-const NUM = { lundi: 1, mardi: 2, mercredi: 3, jeudi: 4, vendredi: 5, samedi: 6, dimanche: 0 };
-const numJour = j => new Date(j + 'T12:00:00Z').getUTCDay();
-const km = v => Math.round(v * 10) / 10;
-
-// Le bloc tel qu'une IA sage le bâtirait : jours possibles, sortie longue le jour préféré, trajectoire suivie, qualité, test, renforcement.
-function construire(cx) {
-  const pr = cx.profil, nbRun = pr.sorties_course_par_semaine || 3, nbRenfo = pr.renforcements_par_semaine || 0;
-  const jLong = NUM[String(pr.jour_sortie_longue || '').split(' ')[0]];
-  const courses = new Set(cx.semaines.flatMap(w => w.jours.filter(j => j.course).map(j => j.date)));
-  const seances = [];
-  cx.semaines.forEach(w => {
-    const t = w.trajectoire || {}, recup = j => (j.reperes || []).some(r => /récupération/.test(r));
-    const libres = w.jours.filter(j => j.possible.includes('course') && !j.course && !courses.has(jour(j.date, -1)) && !(j.reperes || []).some(r => /repos/.test(r)) && !(j.seances_gardees || []).some(x => x.type === 'run'));
-    const runs = libres.slice(-nbRun);
-    // La course de la semaine tient lieu de sortie longue, sauf l'Objectif de la saison (sa semaine est celle de l'affûtage final).
-    const avecCourse = w.jours.some(j => j.course && j.date !== (cx.objectif_de_saison || {}).date);
-    const slJ = avecCourse || t.sortie_longue === 'aucune' ? null : (runs.filter(j => !recup(j)).find(j => numJour(j.date) === jLong) || runs.filter(j => !recup(j)).slice(-1)[0] || null);
-    const autres = runs.filter(j => j !== slJ);
-    const slKm = slJ ? (Number(t.sortie_longue_km) || 15) : 0;
-    const vol = Number(t.volume_km) || 0;
-    const kmAutre = !vol || t.semaine_entamee || avecCourse ? 8 : km(Math.max(5, (vol - slKm) / Math.max(1, autres.length)));
-    const qualJ = (w.test || t.seances_de_qualite) ? autres.find(j => !recup(j)) : null;
-    autres.forEach(j => {
-      const q = j === qualJ;
-      seances.push({ date: j.date, type: 'run', libelle: q ? (w.test ? w.test.seance : 'Côtes : 8 x 1 min') : 'Endurance', duree_min: Math.max(q ? 40 : 30, Math.round(kmAutre * 6.5)),
-        distance_km: kmAutre, denivele_m: 0, intensite: q ? (w.test ? 'intense' : 'moderee') : 'facile' });
-    });
-    if (slJ) seances.push({ date: slJ.date, type: 'run', libelle: 'Sortie longue', duree_min: Number(t.sortie_longue_min) || Math.max(30, Math.round(slKm * 6.5)),
-      distance_km: slKm, denivele_m: Number(t.sortie_longue_dplus_m) || 0, intensite: 'facile' });
-    w.jours.filter(j => j.possible.includes('renforcement') && !j.course).slice(0, nbRenfo)
-      .forEach(j => seances.push({ date: j.date, type: 'renfo', libelle: 'Renforcement : Gainage', duree_min: 30, distance_km: 0, intensite: 'facile' }));
-  });
-  return { recommandation: 'Bloc simulé.', seances: seances.sort((a, b) => (a.date < b.date ? -1 : 1)) };
-}
-
-// Fautes de l'essai 1, vues sur les comptes pilotes (bilan du 24 décembre 2026) ; l'essai 2 rend le bloc sage.
-function fauter(r, cx, faute) {
-  const s = r.seances, endu = s.find(x => x.libelle === 'Endurance') || s[0];
-  const jc = cx.semaines.flatMap(w => w.jours).find(j => j.course);
-  if (faute === 'course' && jc) s.push({ date: jc.date, type: 'run', libelle: 'Endurance : course préparatoire (course recopiée)', duree_min: 150, distance_km: jc.course[0].distance_km || 20, denivele_m: 0, intensite: 'facile' });
-  else if (faute === 'passe' && jour(cx.aujourd_hui, -1) >= cx.bloc.debut) s.push(Object.assign({}, endu, { date: jour(cx.aujourd_hui, -1) }));
-  else if (faute === 'pris') { const jp = cx.semaines.flatMap(w => w.jours).find(j => (j.seances_gardees || []).some(x => x.type === 'run')); if (jp) s.push(Object.assign({}, endu, { date: jp.date })); }
-  else if (faute === 'allege') { const ja = cx.semaines.flatMap(w => w.jours).filter(j => (j.reperes || []).some(r => /allégé/.test(r))).map(j => j.date); const x = s.find(y => y.type === 'run' && ja.includes(y.date)); if (x) Object.assign(x, { libelle: 'Seuil : 3 x 10 min', duree_min: 55, intensite: 'moderee' }); }
-  else if (faute === 'jourlong') { const w = cx.semaines.find(z => z.trajectoire && z.trajectoire.volume_km && !z.jours.some(j => j.course || j.reperes)); const sl = w && s.find(y => y.libelle === 'Sortie longue' && y.date >= w.jours[0].date && y.date <= w.jours[6].date);
-    const autre = sl && s.filter(y => y.type === 'run' && y !== sl && y.date >= w.jours[0].date && y.date <= w.jours[6].date).sort((a, b) => (a.date < b.date ? -1 : 1))[0]; if (autre) { const d = sl.date; sl.date = autre.date; autre.date = d; } }
-  else if (faute === 'annee') s.forEach(x => { if (x.libelle === 'Sortie longue') x.date = '2012' + x.date.slice(4); });
-  else if (faute === 'volume' || faute === 'volume-bas') s.filter(x => x.libelle === 'Endurance').forEach(x => { x.distance_km = km(x.distance_km * (faute === 'volume' ? 1.5 : 0.6)); x.duree_min = Math.round(x.distance_km * 6.5); });
-  else if (faute === 'longue' || faute === 'longue-bas') s.filter(x => x.libelle === 'Sortie longue').forEach(x => { x.distance_km = km(x.distance_km * (faute === 'longue' ? 1.4 : 0.6)); x.duree_min = Math.round(x.distance_km * 6.5); x.denivele_m = 0; });
-  else s.push(Object.assign({}, endu)); // 'doublon', et le repli des autres : deux séances le même jour
-  return r;
-}
-
-// Base simulée : le relais range chaque appel dans « propositions » (statut « brute »), comme la vraie fonction, à l'heure de la visite.
-function relais(d, moi) {
-  d.appels = []; d.horloge = '2026-10-20T08:00:00.000Z';
-  return corps => {
-    if (corps.mode === 'analyse') return { status: 200, body: { analyse: 'Séance bien menée.', adapter: false } };
-    d.appels.push(corps);
-    const n = d.appels.length, faute = (d.fautes || [])[(n - 1) % ((d.fautes || []).length || 1)] || null;
-    if (corps.essai === 1 && faute === 'coupee') return { status: 502, body: { message: 'Réponse coupée' } };
-    let r = construire(corps.contexte);
-    if (faute && (corps.essai === 1 || faute === 'deux')) r = fauter(r, corps.contexte, faute === 'deux' ? 'course' : faute);
-    const id = 'prop-' + n, cree = new Date(Date.parse(d.horloge) + n * 1000).toISOString();
-    d.propositions.push({ id, utilisateur: moi, cree, bloc: corps.bloc, essai: corps.essai, statut: 'brute', motif: corps.motif || 'proposer', reponse: JSON.parse(JSON.stringify(r)) });
-    return Object.assign({ status: 200, body: { id, reponse: r } }, d.attente && n === d.attente.appel ? { attente: d.attente.ms } : d.lent ? { attente: d.lent } : {});
-  };
-}
+const { ouvrir, jeuObjectif, PARIS, pause, egal, demanderPlan } = require('../commun');
+const { jour, relais } = require('../ia-simulee');
 
 // Invariants du bilan de santé (§ 5 de l'audit), après une visite le jour `auj` ; `avant` : identifiants des séances d'avant la visite.
 function invariants(d, auj, avant, moi) {
@@ -106,6 +37,7 @@ module.exports = {
     const visite = async (d, opts) => {
       const avant = new Set(d.seances.map(s => s.id));
       const { p, ctx, erreurs } = await ouvrir(nav, 'preparation.html', 1200, d, {}, Object.assign({}, PARIS, opts || {}));
+      await demanderPlan(p, opts && opts.voulue);
       await p.waitForFunction(() => document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b'), null, { timeout: 60000 });
       await pause();
       return { p, ctx, erreurs, avant };
@@ -154,8 +86,8 @@ module.exports = {
     d = base(['deux', 'deux', null, null, null, null]);
     v = await visite(d);
     const msg = await v.p.evaluate(() => (document.querySelector('.ps-ia-msg') || {}).textContent || '');
-    pb.push(egal([6, ['echec', 'echec'], true, true, []], [d.appels.length, d.propositions.slice(0, 2).map(x => x.statut), /pas encore à jour/.test(msg), !d.seances.some(s => s.date < '2026-11-16'), invariants(d, '2026-10-20', v.avant, moi)],
-      'deux essais fautifs : le premier bloc reste sans séance, message « pas encore à jour », les 4 autres écrits ; aucune anomalie'));
+    pb.push(egal([6, ['echec', 'echec'], true, true, []], [d.appels.length, d.propositions.slice(0, 2).map(x => x.statut), /refusées par les vérifications/.test(msg), !d.seances.some(s => s.date < '2026-11-16'), invariants(d, '2026-10-20', v.avant, moi)],
+      'deux essais fautifs : le premier bloc reste sans séance, message « refusées par les vérifications », les 4 autres écrits ; aucune anomalie'));
     await v.ctx.close();
 
     // Réponse coupée (erreur de la fonction) : le plan s'arrête, message ; rien d'écrit, rien en attente d'écrit à la visite suivante.
@@ -168,27 +100,28 @@ module.exports = {
     // les garde-fous, est refusé et le bloc reproposé (P01) : rien de fautif n'est écrit.
     d = base(['course', null, null, null, null, null, null, null], x => { x.attente = { appel: 1, ms: 4000 }; });
     const { p, ctx } = await ouvrir(nav, 'preparation.html', 1200, d, {}, PARIS);
+    await p.click('.ps-propose [data-plan-ia]');
     for (let k = 0; k < 20 && !d.propositions.length; k++) await pause();
     await ctx.close();
     await new Promise(r => setTimeout(r, 4500));
     const brute = d.propositions.filter(x => x.statut === 'brute').length;
     d.attente = null;
     // Trois minutes plus tard : la proposition laissée en route n'est plus prise pour un calcul en cours ailleurs (verrou, lot 4).
-    v = await visite(d, { maintenant: new Date('2026-10-20T10:03:00+02:00') });
+    v = await visite(d, { maintenant: new Date('2026-10-20T10:03:00+02:00'), voulue: true });
     pb.push(egal([1, 'echec', true, []], [brute, d.propositions[0].statut, d.seances.some(s => s.date < '2026-11-16'), invariants(d, '2026-10-20', new Set(), moi)],
-      'page quittée en route : l\'essai 1 fautif reste « brute » ; à la visite suivante, refusé (« échec »), bloc reproposé et écrit ; aucune anomalie'));
+      'page quittée en route : l\'essai 1 fautif reste « brute » ; à la visite suivante, refusé (« échec »), puis le bloc demandé et écrit ; aucune anomalie'));
     await v.ctx.close();
     return pb;
   },
 
-  // Rattachement Strava d'office (audit du plan, lot 8) : une activité de course à pied importée, le jour d'une seule séance de course
-  // prévue pas faite, y est associée sans question (Mon plan, Calendrier) ; « Dissocier » l'annule et elle n'est plus reprise.
+  // Rattachement Strava (audit du plan, lot 8) : une activité de course à pied importée, le jour d'une seule séance de course
+  // prévue pas faite : « Est-ce cette séance Strava ? » (Mon plan, Calendrier) ; « Dissocier » l'annule et elle n'est plus reprise.
   async preparationRattachement(nav, db0) {
     const pb = [];
     const { db } = jeuObjectif(db0);
     const moi = db.profils[0].id;
     const PROFIL = { utilisateur: moi, niveau: 'intermediaire', volume_tranche: '20-40', sortie_tranche: '1h30-2h', jours_course: [2, 4, 6], jours_renfo: [4], nb_sorties: 3, nb_renfo: 1, jour_long: 6, allure_type: '10km', temps_10km_s: 2730, maj: '2026-10-01T08:00:00.000Z' };
-    const fin = async (p, d) => { await p.waitForFunction(() => document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b'), null, { timeout: 60000 }); for (let k = 0; k < 10; k++) { const n = d.appels.length; await pause(); if (n === d.appels.length) break; } };
+    const fin = async (p, d) => { await demanderPlan(p); await p.waitForFunction(() => document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b'), null, { timeout: 60000 }); for (let k = 0; k < 10; k++) { const n = d.appels.length; await pause(); if (n === d.appels.length) break; } };
     const LE22 = Object.assign({}, PARIS, { maintenant: new Date('2026-10-22T10:00:00+02:00') });
     // Plan écrit le 20 octobre ; une activité Strava de 8 km le mardi 20 (jour d'une séance prévue), importée.
     const jeu = async (imports) => {
@@ -270,7 +203,7 @@ module.exports = {
     const { db } = jeuObjectif(db0);
     const moi = db.profils[0].id;
     const PROFIL = { utilisateur: moi, niveau: 'intermediaire', volume_tranche: '20-40', sortie_tranche: '1h30-2h', jours_course: [2, 4, 5, 6], jours_renfo: [4], nb_sorties: 3, nb_renfo: 1, jour_long: 6, allure_type: '10km', temps_10km_s: 2730, maj: '2026-10-01T08:00:00.000Z' };
-    const fin = async (p, d) => { await p.waitForFunction(() => document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b'), null, { timeout: 60000 }); for (let k = 0; k < 10; k++) { const n = d.appels.length; await pause(); if (n === d.appels.length) break; } };
+    const fin = async (p, d) => { await demanderPlan(p); await p.waitForFunction(() => document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b'), null, { timeout: 60000 }); for (let k = 0; k < 10; k++) { const n = d.appels.length; await pause(); if (n === d.appels.length) break; } };
     const LE21 = Object.assign({}, PARIS, { maintenant: new Date('2026-10-21T10:00:00+02:00') });
     // Plan écrit le 20 octobre ; le 21, une endurance du jeudi déplacée au vendredi, une autre commentée, puis Mon profil change (mise à jour).
     const plan = async fautes => {
@@ -311,7 +244,7 @@ module.exports = {
     const { db } = jeuObjectif(db0);
     const moi = db.profils[0].id;
     const PROFIL = { utilisateur: moi, niveau: 'intermediaire', volume_tranche: '20-40', sortie_tranche: '1h30-2h', jours_course: [2, 4, 6], jours_renfo: [4], nb_sorties: 3, nb_renfo: 1, jour_long: 6, allure_type: '10km', temps_10km_s: 2730, maj: '2026-10-01T08:00:00.000Z' };
-    const fin = async (p, d) => { await p.waitForFunction(() => document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b'), null, { timeout: 60000 }); for (let k = 0; k < 10; k++) { const n = d.appels.length; await pause(); if (n === d.appels.length) break; } };
+    const fin = async (p, d) => { await demanderPlan(p); await p.waitForFunction(() => document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b'), null, { timeout: 60000 }); for (let k = 0; k < 10; k++) { const n = d.appels.length; await pause(); if (n === d.appels.length) break; } };
     const msg = p => p.evaluate(() => ((document.querySelector('.ps-ia-msg') || {}).textContent || '').replace(/[\u00a0\u202f]/g, ' '));
     const LE21 = Object.assign({}, PARIS, { maintenant: new Date('2026-10-21T10:00:00+02:00') });
     // Plan écrit le 20 octobre ; le 21, une course s'ajoute (page d'une course, calendrier…) : le déclencheur pose plan_maj.
@@ -360,7 +293,7 @@ module.exports = {
     const moi = db.profils[0].id;
     const PROFIL = { utilisateur: moi, niveau: 'intermediaire', volume_tranche: '20-40', sortie_tranche: '1h30-2h', jours_course: [2, 4, 6], jours_renfo: [4], nb_sorties: 3, nb_renfo: 1, jour_long: 6, allure_type: '10km', temps_10km_s: 2730, maj: '2026-10-01T08:00:00.000Z' };
     const base = fautes => { const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.seances = []; d.propositions = []; d.profil_entrainement = [Object.assign({}, PROFIL)]; d.fautes = fautes; d.relais = relais(d, moi); return d; };
-    const fin = async (p, d) => { await p.waitForFunction(() => document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b'), null, { timeout: 60000 }); for (let k = 0; k < 10; k++) { const n = d.appels.length; await pause(); if (n === d.appels.length) break; } };
+    const fin = async (p, d) => { await demanderPlan(p); await p.waitForFunction(() => document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b'), null, { timeout: 60000 }); for (let k = 0; k < 10; k++) { const n = d.appels.length; await pause(); if (n === d.appels.length) break; } };
     const msg = p => p.evaluate(() => ((document.querySelector('.ps-ia-msg') || {}).textContent || '').replace(/[\u00a0\u202f]/g, ' '));
     // Plan écrit le 20 octobre, profil changé le 21 (repère d'allure : semaine en cours gardée).
     const plan = async fautes => {
@@ -378,14 +311,14 @@ module.exports = {
     let avant = ids(d), n0 = d.appels.length;
     let o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE21); await fin(o.p, d);
     pb.push(egal([4, true, ['abandonnee', 'abandonnee', 'echec', 'echec'], true],
-      [d.appels.length - n0, ids(d) === avant, d.propositions.slice(n0).map(x => x.statut), /^Mise à jour pas encore possible \(semaines .+ refusées par les vérifications\) : ton plan reste tel quel, nouvel essai à ta prochaine visite\.$/.test(await msg(o.p))],
+      [d.appels.length - n0, ids(d) === avant, d.propositions.slice(n0).map(x => x.statut), /^Mise à jour pas encore possible \(semaines .+ refusées par les vérifications\) : ton plan reste tel quel, réessaie plus tard\.$/.test(await msg(o.p))],
       'mise à jour, 3e bloc refusé deux fois : arrêt (4 appels), aucune séance changée, blocs 1 et 2 abandonnés, « Mise à jour pas encore possible (semaines …) : ton plan reste tel quel »'));
     pb.push(egal([], o.erreurs, 'bloc refusé : erreurs JavaScript'));
     await o.ctx.close();
-    // Visite suivante : la mise à jour est refaite (la proposition abandonnée ne compte pas), et réussit.
+    // Visite suivante : la mise à jour se propose encore (la proposition abandonnée ne compte pas) ; demandée, elle réussit.
     d.fautes = []; n0 = d.appels.length;
     o = await ouvrir(nav, 'preparation.html', 1200, d, {}, Object.assign({}, PARIS, { maintenant: new Date('2026-10-22T10:00:00+02:00') })); await fin(o.p, d);
-    pb.push(egal([5, true, ''], [d.appels.length - n0, ids(d) !== avant, await msg(o.p)], 'visite suivante : la mise à jour est refaite (5 blocs) et écrite'));
+    pb.push(egal([5, true, ''], [d.appels.length - n0, ids(d) !== avant, await msg(o.p)], 'visite suivante : la mise à jour encore proposée, demandée (5 blocs) et écrite'));
     await o.ctx.close();
 
     // Écriture impossible (panne de la base) : les nouvelles séances ne s'écrivent pas, les anciennes restent (jamais de semaines vides).
@@ -400,13 +333,12 @@ module.exports = {
     d.propositions.push({ id: 'ailleurs', utilisateur: moi, cree: '2026-10-21T07:59:30.000Z', bloc: '2026-10-19', essai: 1, statut: 'echec', motif: 'readaptation', reponse: { recommandation: 'x', seances: [] } });
     n0 = d.appels.length;
     o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE21);
-    await o.p.waitForSelector('.ps-ia-msg');
-    const m1 = await msg(o.p), n1 = d.appels.length - n0;
+    await o.p.click('.ps-propose [data-plan-ia]'); await o.p.waitForSelector('.ps-ia-msg');
+    const m1 = await msg(o.p), n1 = d.appels.length - n0, b1 = await o.p.locator('[data-plan-ia]').count();
     await o.p.clock.runFor(61000);
-    await o.p.waitForFunction(() => !/déjà en cours/.test((document.querySelector('.ps-ia-msg') || {}).textContent || '') && !document.querySelector('.ps-ia-attente, .mrt-attente-trait'), null, { timeout: 60000 }).catch(() => null);
-    for (let k = 0; k < 30; k++) { const n = d.appels.length; await pause(); await pause(); if (n === d.appels.length && d.appels.length - n0 >= 5) break; }
-    pb.push(egal([0, 'Ton plan est déjà en cours de mise à jour (autre onglet ou autre appareil) : nouvel essai dans une minute.', 5], [n1, m1, d.appels.length - n0],
-      'calcul en cours ailleurs : aucun appel, le message ; une minute plus tard, la mise à jour se fait (5 blocs)'));
+    const t1 = await demanderPlan(o.p, true);
+    pb.push(egal([0, 0, 'Ton plan est déjà en cours de mise à jour (autre onglet ou autre appareil) : reviens dans une minute.', 'maj', 5], [n1, b1, m1, t1, d.appels.length - n0],
+      'calcul en cours ailleurs : au toucher, aucun appel, le message sans bouton ; une minute plus tard, la page se relit, la mise à jour se propose et se fait (5 blocs)'));
     await o.ctx.close();
 
     // Mise à jour interrompue (page quittée après le 1er bloc) : sa proposition en attente n'est jamais écrite seule ; la mise à jour est refaite.
@@ -451,7 +383,7 @@ module.exports = {
     // l'IA reçoit la semaine gardée sans jour possible. Avec `maj_semaine` (jours changés), la semaine en cours est refaite aussi.
     const visite = async (d, maintenant) => {
       const o = await ouvrir(nav, 'preparation.html', 1200, d, {}, Object.assign({}, PARIS, { maintenant: new Date(maintenant) }));
-      await o.p.waitForFunction(() => document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b'), null, { timeout: 60000 });
+      await demanderPlan(o.p);
       for (let k = 0; k < 10; k++) { const n = d.appels.length; await pause(); if (n === d.appels.length) break; }
       await o.ctx.close(); return o.erreurs;
     };
@@ -500,7 +432,8 @@ module.exports = {
       // Deux visites qui se chevauchent : deux pages ouvertes en même temps (onglets rouverts, deux appareils ; chaque appel prend 0,4 s).
       d.lent = deux ? 400 : 0;
       const pages = await Promise.all((deux ? [0, 0] : [0]).map(async t => { await new Promise(r => setTimeout(r, t)); return ouvrir(nav, 'preparation.html', 1200, d, {}, o); }));
-      for (const { p } of pages) await p.waitForFunction(() => document.querySelector('.ps-ia-msg, .ps-ia-aide, .ps-reco b'), null, { timeout: 90000 });
+      // Ce que Mon plan propose est demandé à chaque visite (deux pages : les deux en même temps).
+      const types = await Promise.all(pages.map(({ p }) => demanderPlan(p))); quoi += ' [' + types.join(', ') + ']';
       for (let k = 0; k < 10; k++) { const n = d.appels.length; await pause(); if (n === d.appels.length) break; }
       // Anomalies regroupées par lettre du bilan : le nombre et la première.
       const tout = invariants(d, auj, avant, moi), err = [...new Set(tout.map(x => x[0]))].map(k => { const l = tout.filter(x => x[0] === k); return l[0] + (l.length > 1 ? ' (et ' + (l.length - 1) + ' autres)' : ''); });

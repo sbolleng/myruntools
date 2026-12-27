@@ -4,8 +4,8 @@
 // visé, sa place dans la préparation, ✎ (phases) et ⋯ (Changer d'Objectif, Exporter) ; le bandeau de MyRunTools (le fil du plan,
 // les alertes, la recommandation) ; le graphique de la sortie longue (faite, prévue) et le détail d'une semaine (§ 5.1 bis, audit, lot 6b).
 // Après la course : son résultat et la récupération (« Course courue »). Sans Objectif à venir : le parcours
-// « Construire mon plan » (plan-parcours.js, § 5.0). Les séances proposées par l'IA s'écrivent d'office (§ 6) : il n'y a
-// rien à accepter ; chacune reste modifiable.
+// « Construire mon plan » (plan-parcours.js, § 5.0). L'IA ne part jamais seule (§ 6) : ce qu'elle peut refaire se propose en tête du bandeau
+// (43), « … avec l'IA » ; une fois demandées, ses séances vérifiées s'écrivent, chacune reste modifiable.
 // Le calcul (saisons, repères, alertes, phases) est dans preparation.js, partagé avec le Calendrier ; les séances aussi.
 //   ctx.courses, ctx.seances, ctx.semaines, ctx.lectureSeule, ctx.relire() : voir preparation.js.
 (function () {
@@ -25,8 +25,8 @@
     return 'du ' + F.jour(ja) + (ma === mb ? '' : ' ' + F.MOIS[ma - 1]) + ' au ' + F.jour(jb) + ' ' + F.MOIS[mb - 1]; };
   // La recommandation en deux phrases au plus (§ 5.1, n° 9).
   const deuxPhrases = t => String(t || '').split(/(?<=[.!?])\s+/).slice(0, 2).join(' ');
-  // La proposition qui couvre une semaine : la plus récente en attente ou acceptée dont le bloc de 4 semaines la contient.
-  const couvrante = (ctx, lundi) => (ctx.propositions || []).filter(x => (x.statut === 'brute' || x.statut === 'acceptee') && x.bloc <= lundi && lundi < addDays(x.bloc, 7 * BLOC))
+  // La proposition qui couvre une semaine : la plus récente en attente (sauf ecrite : écrites seulement) ou acceptée dont le bloc de 4 semaines la contient.
+  const couvrante = (ctx, lundi, ecrite) => (ctx.propositions || []).filter(x => ((!ecrite && x.statut === 'brute') || x.statut === 'acceptee') && x.bloc <= lundi && lundi < addDays(x.bloc, 7 * BLOC))
     .sort((a, b) => (a.cree < b.cree ? 1 : -1))[0] || null;
   const PICTO = { exporter: '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7.5M4.8 7L8 10.2 11.2 7M3 13h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     profil: '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.2" r="2.7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.8 14c.6-2.9 2.6-4.4 5.2-4.4s4.6 1.5 5.2 4.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
@@ -147,6 +147,15 @@
   }
 
   // (9) Le bandeau de MyRunTools, toujours ouvert : les alertes, la préparatoire conseillée, la recommandation de l'IA.
+  // (43) En tête : ce que l'IA peut refaire (titre, raison, bouton, « Plus tard »), son attente quand on l'a demandé, ou ce qui l'a empêchée.
+  function propositionHtml(ctx) {
+    const etat = ctx.ia || {}, x = ctx.aProposer, msg = etat.message ? '<p class="ps-ia-msg" role="alert">' + etat.message + '</p>' : '';
+    const suite = etat.blocs > 1 ? ' (bloc ' + etat.bloc + ' sur ' + etat.blocs + ')' : '';
+    if (etat.encours) return '<div class="ps-propose">' + window.mrtPatience(etat.revue ? 'MyRunTools révise tes prochaines semaines avec l\'IA…' : etat.maj ? 'MyRunTools met à jour ton plan avec l\'IA…' + suite : 'MyRunTools prépare tes séances avec l\'IA…' + suite, 'ligne') + '</div>';
+    if (!x || x.tard) return msg ? '<div class="ps-propose">' + msg + '</div>' : '';
+    return '<div class="ps-propose"><p class="ps-propose-t' + (x.alerte ? ' is-alerte' : '') + '">' + esc(x.titre) + '</p><p>' + esc(x.texte) + '</p>' +
+      '<div class="ps-propose-act">' + window.mrtBoutonIA(x.verbe, 'data-plan-ia="' + x.type + '"') + (x.alerte ? '' : '<button type="button" class="mrt-lien" data-plan-tard>Plus tard</button>') + '</div>' + msg + '</div>';
+  }
   function bandeauHtml(ctx, lundi, alertes, o, fil, recup) {
     const al = alertes.map(a => '<li class="ps-alerte" data-alerte="' + a.type + '">' + texteAlerte(a) + '</li>').join('');
     const lignes = fil ? ['<p class="ps-fil">' + esc(fil) + '</p>'] : [];
@@ -154,19 +163,14 @@
     const sg = !ctx.lectureSeule && o ? P.suggestion(ctx, o) : null;
     if (sg) lignes.push('<p class="ps-sg-ligne"><b>Préparatoire conseillée</b> : ' + sg.fenetre.texte + ', du ' + P.longue(sg.debut) + ' au ' + P.longue(sg.fin) + '. <button type="button" class="mrt-lien" data-prepa="fenetre">Ajouter une course</button></p>');
     if (!ctx.lectureSeule && IA() && ctx.profil !== undefined) {
-      const etat = ctx.ia || {}, manque = manquants(ctx.profil), prop = couvrante(ctx, lundi);
-      const suite = etat.blocs > 1 ? ' (bloc ' + etat.bloc + ' sur ' + etat.blocs + ')' : '';
+      const manque = manquants(ctx.profil), prop = couvrante(ctx, lundi), reco = prop && !manque.length && !(ctx.ia || {}).encours ? deuxPhrases(IA().recommandationDe(prop.reponse)) : '';
       if (manque.length) lignes.push('<p class="ps-ia-aide">Pour que MyRunTools propose tes séances : <button type="button" class="mrt-lien" data-profil>Compléter mon profil</button></p>');
-      else if (etat.encours) lignes.push('<p class="ps-reco">' + window.mrtPatience(etat.revue ? 'MyRunTools révise tes prochaines semaines avec l\'IA…' : etat.maj ? 'MyRunTools met à jour ton plan avec l\'IA…' + suite : etat.readaptation ? 'MyRunTools réadapte tes séances avec l\'IA…' : 'MyRunTools prépare tes séances avec l\'IA…' + suite, 'ligne') + '</p>');
-      else {
-        const reco = prop ? deuxPhrases(IA().recommandationDe(prop.reponse)) : '';
-        if (reco) lignes.push('<p class="ps-reco"><b>MyRunTools</b> : ' + esc(reco) + '</p>');
-      }
-      if (etat.message) lignes.push('<p class="ps-ia-msg" role="alert">' + etat.message + '</p>');
+      if (reco) lignes.push('<p class="ps-reco"><b>MyRunTools</b> : ' + esc(reco) + '</p>');
     }
-    if (!al && !lignes.length && !recup) return '';
+    const propose = ctx.lectureSeule ? '' : propositionHtml(ctx);
+    if (!al && !lignes.length && !recup && !propose) return '';
     // (41) La récupération en cours d'abord : c'est la consigne du jour.
-    return '<section class="ps-bandeau">' + (recup || '') + (lignes[0] && fil ? lignes.shift() : '') + (al ? '<ul class="ps-alertes">' + al + '</ul>' : '') + lignes.join('') + '</section>';
+    return '<section class="ps-bandeau">' + propose + (recup || '') + (lignes[0] && fil ? lignes.shift() : '') + (al ? '<ul class="ps-alertes">' + al + '</ul>' : '') + lignes.join('') + '</section>';
   }
 
   window.renderSaison = function (root, ctx) {
@@ -203,16 +207,25 @@
       voile.querySelector('.mc-panneau').focus({ preventScroll: true });
     }
 
-    ctx.actualiser = async () => { Object.assign(ctx, await ctx.relire()); dessiner(); };
+    // `plan_maj` est relu aussi : la base le pose elle-même quand une course change (§ 6).
+    ctx.actualiser = async () => {
+      const [r, { data }] = await Promise.all([ctx.relire(), ctx.lectureSeule ? {} : window.mrtSupabase.from('preferences').select('plan_maj')]);
+      Object.assign(ctx, r);
+      if (data && data[0] && String(data[0].plan_maj || '') > String((ctx.prefs || {}).plan_maj || '')) ctx.prefs = Object.assign({}, ctx.prefs, { plan_maj: data[0].plan_maj });
+      dessiner();
+    };
 
     // Me maintenir en forme (§ 2.1) : la carte du maintien (distance d'entretien, ✎ pour la changer, ⋯ Préparer une course et Exporter),
     // le bandeau, le graphique de la sortie longue sur 8 semaines et le détail d'une semaine.
+    // Proposition remise à « Plus tard » : elle reste dans le menu « ⋯ ».
+    const itemIA = item => (ctx.aProposer && ctx.aProposer.tard ? item('data-plan-ia="' + ctx.aProposer.type + '"', window.mrtIcone.refaire, ctx.aProposer.verbe + ' avec l\'<span class="mrt-ia-mot">IA</span>') : '');
     function dessinerMaintien(ps, lundi) {
+      ctx.aProposer = proposition(lundi);
       const m = ps.maintien, M = window.mrtCartes;
       const vue = Object.assign({}, m, { semaines: m.semaines.filter(w => w.lundi <= addDays(lundi, 49)) });
       const w0 = m.semaines.find(w => w.lundi === lundi);
       const item = (attr, picto, texte) => '<button type="button" class="mrt-menu-l" role="menuitem" ' + attr + '>' + picto + texte + '</button>';
-      const items = item('data-parcours', PICTO.objectif, 'Préparer une course') + (window.mrtExport ? item('data-exporter', PICTO.exporter, 'Exporter') : '');
+      const items = itemIA(item) + item('data-parcours', PICTO.objectif, 'Préparer une course') + (window.mrtExport ? item('data-exporter', PICTO.exporter, 'Exporter') : '');
       const reglages = '<button type="button" class="mrt-rond" data-distance aria-label="Changer de distance" title="Changer de distance">' + window.mrtIcone.crayon + '</button>' +
         '<div class="ps-reglages"><button type="button" class="mrt-rond" data-reglages aria-expanded="false" aria-controls="ps-reglages-menu" aria-label="Autres actions" title="Autres actions">' + window.mrtIcone.points + '</button>' +
         '<div class="mrt-menu" id="ps-reglages-menu" role="menu" hidden>' + items + '</div></div>';
@@ -227,7 +240,7 @@
       root.innerHTML = '<div class="ps-vue"><div class="ps-cadre ps-volet ps-volet-objectif">' + h + '</div><div class="ps-cadre ps-volet ps-volet-graphe">' + grapheHtml(plan, lundi, ctx.semaineVue, jourMois(addDays(vue.semaines[vue.semaines.length - 1].lundi, 6)), ctx.legende) + detailHtml(plan, ctx.semaineVue, lundi) + '</div>' +
         '<p class="mrt-guide ps-guide-bas"><a class="mrt-lien" href="guide.html#saison">Comment MyRunTools construit ton plan</a></p></div>';
       if (M.couperNoms) M.couperNoms();
-      automatique(lundi);
+      verifierPlan(lundi);
     }
 
     // L'Objectif dont seul le mois est connu, ce mois-ci (audit n° 2, lot 9) : pas encore couru ; sa date précise recale le plan.
@@ -274,13 +287,14 @@
       }
       if (!prochaine) { root.innerHTML = '<div class="ps-cadre"><p class="ps-vide">Aucun Objectif à venir.</p></div>'; return; }
       const o = prochaine.course, M = window.mrtCartes;
+      ctx.aProposer = proposition(lundi);
       // (1) La carte de l'Objectif : nom et parcours, date complète, distance et D+, J-138 ; un plan plus court que le minimum du format.
       const n = prochaine.semaines.length, mini = P.minimumDe(o);
       const infos = [window.mrtFormat.date(o.date, { semaine: true }), M.distance(o)].filter(Boolean).join(' · ');
       // (35) ✎ Régler les phases ; (36) ⋯ Changer d'Objectif et Exporter (audit, lot 6b : le menu « Réglages du plan » est éclaté ;
       // « Mon profil » s'ouvre par la pastille). Sur le site partagé : Exporter seul.
       const item = (attr, picto, texte) => '<button type="button" class="mrt-menu-l" role="menuitem" ' + attr + '>' + picto + texte + '</button>';
-      const items = (ctx.lectureSeule ? '' : item('data-parcours', PICTO.objectif, 'Changer d\'Objectif')) + (window.mrtExport ? item('data-exporter', PICTO.exporter, 'Exporter') : '');
+      const items = (ctx.lectureSeule ? '' : itemIA(item) + item('data-parcours', PICTO.objectif, 'Changer d\'Objectif')) + (window.mrtExport ? item('data-exporter', PICTO.exporter, 'Exporter') : '');
       const reglages = (ctx.lectureSeule ? '' : '<button type="button" class="mrt-rond" data-preparer="' + esc(o.id) + '" aria-label="Régler les phases" title="Régler les phases">' + window.mrtIcone.crayon + '</button>') +
         (items ? '<div class="ps-reglages"><button type="button" class="mrt-rond" data-reglages aria-expanded="false" aria-controls="ps-reglages-menu" aria-label="Autres actions" title="Autres actions">' + window.mrtIcone.points + '</button>' +
         '<div class="mrt-menu" id="ps-reglages-menu" role="menu" hidden>' + items + '</div></div>' : '');
@@ -312,62 +326,132 @@
       root.innerHTML = '<div class="ps-vue">' + blocs + (ctx.lectureSeule ? '' : '<p class="mrt-guide ps-guide-bas"><a class="mrt-lien" href="guide.html#saison">Comment MyRunTools construit ton plan</a></p>') + '</div>';
       M.lancerCompteurs(); // compte à rebours commun à Ma saison (jours pleins jusqu'au départ)
       if (M.couperNoms) M.couperNoms();
-      automatique(lundi);
+      verifierPlan(lundi);
     }
 
 
-    // Les séances de l'IA s'écrivent d'office (§ 6) : à la construction du plan, au début de chaque bloc (aucune proposition
-    // ne couvre la semaine en cours), et une proposition restée en attente s'applique. Une fois par visite.
-    // Ce qui déclenche une mise à jour : la saison (rôle donné, course ajoutée ou retirée) ou le profil a changé depuis la dernière proposition.
-    const cleAuto = () => [(ctx.prefs || {}).plan_maj || '', (ctx.profil || {}).maj || ''].join('|');
+    // ----- Ce que l'IA peut refaire (§ 6) : toujours proposé, jamais d'office (27 décembre 2026) -----
     // Rend null (rien à refaire), ou { semaine } : vrai si la semaine en cours est refaite aussi (jours possibles, nombre de séances ou
-    // blessure changés : maj_semaine) ; sinon elle reste telle quelle et seules les suivantes sont refaites (§ 6 ; audit du plan, lot 1).
+    // blessure changés : maj_semaine) ; sinon elle reste telle quelle et seules les suivantes sont refaites (audit du plan, lot 1).
+    // La saison (rôle donné, course ajoutée ou retirée) ou le profil a changé depuis la dernière proposition écrite.
     function aMettreAJour() {
-      // Dernière proposition écrite (une en attente d'une mise à jour interrompue ne compte pas : la mise à jour est refaite).
-      const d = IA().historique(ctx).find(x => x.statut === 'acceptee'), pm = (ctx.prefs || {}).plan_maj, pr = ctx.profil || {};
-      if (!d || !((pr.maj && String(pr.maj) > String(d.cree)) || (pm && String(pm) > String(d.cree)))) return null;
-      return { semaine: !!(pr.maj_semaine && String(pr.maj_semaine) > String(d.cree)) };
+      // Une proposition en attente d'une mise à jour interrompue ne compte pas : la mise à jour est à refaire.
+      const d = derniere(), pm = (ctx.prefs || {}).plan_maj, pr = ctx.profil || {};
+      const apres = x => !!(d && x && String(x) > String(d.cree));
+      if (!apres(pr.maj) && !apres(pm)) return null;
+      return { semaine: apres(pr.maj_semaine), saison: apres(pm), profil: apres(pr.maj), quand: depuis(), derniere: d };
     }
-    // Une seule tentative par état (saison, profil) : un échec ne se rejoue pas en boucle.
-    async function automatique(lundi) {
-      if (ctx.lectureSeule || !IA() || ctx.profil === undefined || ctx.propositions === undefined || ctx.ia.encours || ctx.profilOuvert) return;
+    const derniere = () => IA().historique(ctx).find(x => x.statut === 'acceptee');
+    const depuis = () => [String((ctx.prefs || {}).plan_maj || ''), String((ctx.profil || {}).maj || '')].sort().pop();
+    // Couvert : une proposition acceptée depuis le dernier changement de saison ou de profil (un bloc resté à l'ancien plan est à refaire).
+    const accepteePour = (l, apres) => (ctx.propositions || []).some(x => x.statut === 'acceptee' && x.bloc <= l && l < addDays(x.bloc, 7 * BLOC) && String(x.cree) > apres);
+    const couvert = l => accepteePour(l, depuis());
+    // Propositions déjà faites et restées en attente (page quittée en route) : écrites sans nouvel appel, sauf celles d'avant le dernier changement.
+    const enAttente = lundi => { const { fin } = blocsDuPlan(lundi), vus = new Set();
+      return (ctx.propositions || []).filter(x => x.statut === 'brute' && addDays(x.bloc, 7 * BLOC) > lundi && x.bloc <= fin && String(x.cree) > depuis() && !couvert(x.bloc < lundi ? lundi : x.bloc))
+        .sort((a, b) => (a.cree < b.cree ? 1 : -1)).filter(x => !vus.has(x.bloc) && vus.add(x.bloc)).sort((a, b) => (a.bloc < b.bloc ? -1 : 1)); };
+    const TARD = 'mrt-plan-tard';
+    const lireTard = () => { try { return localStorage.getItem(TARD); } catch (e) { return null; } };
+    // « du 19 oct. au 15 nov. et du 14 déc. au 10 janv. » : les semaines de ces blocs, celles qui se suivent réunies.
+    const plages = (blocs, fin) => blocs.reduce((r, l) => {
+      const f = addDays([addDays(l, 7 * (BLOC - 1)), fin].sort()[0], 6), p = r[r.length - 1];
+      if (p && addDays(p[1], 1) === l) p[1] = f; else r.push([l, f]);
+      return r; }, []).map(p => periode(p[0], p[1])).join(' et ');
+    const RESTENT = ' Tes séances faites, saisies ou déplacées restent.';
+    // La proposition du bandeau (43) : { type, cle (ce qui l'a fait naître), titre, texte, verbe, alerte?, semaine?, suite?, tard } ou null.
+    function proposition(lundi) {
+      if (ctx.lectureSeule || !IA() || ctx.profil === undefined || ctx.propositions === undefined || manquants(ctx.profil).length || ctx.ecriture || (ctx.ia || {}).ailleurs) return null;
+      const x = trouver(lundi);
+      return x && Object.assign(x, { tard: !x.alerte && lireTard() === x.cle });
+    }
+    function trouver(lundi) {
+      const { lundis, fin } = blocsDuPlan(lundi), maj = aMettreAJour(), pr = ctx.profil;
+      // La dernière semaine de l'Objectif, ou la dernière des blocs proposés (6 blocs au plus).
+      const bout = [fin, addDays(lundis[lundis.length - 1], 7 * (BLOC - 1))].sort()[0], semaines = l => Math.round((parse(bout) - parse(l)) / (7 * 864e5)) + 1;
+      if (maj) {
+        const n = semaines(addDays(lundi, 7)), cle = 'maj|' + maj.quand;
+        if (maj.semaine && String(pr.blessure || '').trim()) {
+          const notee = !!pr.blessure_debut && pr.blessure_debut > iso(new Date(maj.derniere.cree));
+          return { type: 'blessure', cle, semaine: true, alerte: true, verbe: notee ? 'Alléger mon plan' : 'Mettre à jour mon plan',
+            titre: notee ? 'Blessure notée : ton plan n\'est pas allégé' : 'Blessure en cours : ton plan n\'est pas à jour',
+            texte: 'À refaire dès cette semaine, ' + (notee ? 'en plus léger.' : 'en tenant compte de ta blessure.') + RESTENT };
+        }
+        if (!maj.semaine && n < 1) return null; // la semaine en cours est la dernière, et elle reste telle quelle
+        const jour = iso(new Date(maj.quand)), qui = maj.saison && maj.profil ? 'Ta saison et ton profil ont' : maj.saison ? 'Ta saison a' : 'Ton profil a';
+        return { type: 'maj', cle, semaine: maj.semaine, titre: 'Ton plan n\'est plus à jour', verbe: 'Mettre à jour mon plan',
+          texte: qui + ' changé ' + (jour === iso(new Date()) ? 'aujourd\'hui.' : 'le ' + F.date(jour, { annee: false }).replace(/\.$/, '') + '.') +
+            (maj.semaine ? ' À refaire dès cette semaine.' : n === 1 ? ' À refaire : la semaine prochaine.' : ' À refaire : les ' + n + ' semaines à venir.') + RESTENT };
+      }
+      const manque = lundis.filter(l => !couvert(l)), prop = couvrante(ctx, lundi, true), age = prop ? Math.floor((Date.now() - new Date(prop.cree).getTime()) / 864e5) : 0;
+      if (enAttente(lundi).length && ctx.autoCle !== cleAttente(lundi)) return null; // écrites dans l'instant, sans appel
+      // Revue : la proposition qui couvre cette semaine date de 4 semaines ou plus ; les 4 prochaines tiennent compte de ce qui a été fait.
+      if (prop && age >= 28 && !manque.includes(lundi)) {
+        const n = Math.min(BLOC, semaines(lundi)), debut = iso(new Date(prop.cree)), auj = iso(new Date());
+        const vues = (window.mrtAssociation ? window.mrtAssociation.pourPlan(ctx.seances) : ctx.seances).filter(s => s.origine !== 'import' && s.date >= debut && s.date < auj), faites = vues.filter(s => s.faite).length;
+        return { type: 'revue', cle: ['revue', prop.id, Math.floor(age / 28)].join('|'), suite: manque.length > 0, titre: 'Ton plan a ' + Math.floor(age / 7) + ' semaines',
+          texte: (vues.length ? 'Tu as fait ' + faites + ' séance' + (faites > 1 ? 's' : '') + ' sur ' + vues.length + ' : ' + (n > 1 ? 'les ' + n + ' prochaines semaines peuvent' : 'cette semaine peut') + ' en tenir compte.'
+            : (n > 1 ? 'Les ' + n + ' prochaines semaines peuvent' : 'Cette semaine peut') + ' tenir compte de ce que tu as fait.') + (manque.length ? ' Pas encore de séances proposées ' + plages(manque, bout) + '.' : ''),
+          verbe: manque.length ? 'Réviser et compléter' : n > 1 ? 'Réviser ' + n + ' semaines' : 'Réviser cette semaine' };
+      }
+      if (!manque.length) return null;
+      const d = derniere(), cle = ['manque', depuis(), d ? d.cree : '', manque[0] === lundi ? 'ici' : ''].join('|'), quand = plages(manque, bout);
+      return manque.some(l => accepteePour(l, '')) ? { type: 'manque', cle, maj: true, titre: 'Ton plan n\'est plus à jour', texte: 'À refaire : les semaines ' + quand + '.' + RESTENT, verbe: 'Mettre à jour mon plan' }
+        : { type: 'manque', cle, titre: 'Ton plan n\'est pas complet', texte: 'Pas encore de séances proposées ' + quand + '.', verbe: 'Compléter mon plan' };
+    }
+    // « … avec l'IA » (43), touché : rien d'autre ne lance l'IA sur cette page, hors « Construire mon plan ».
+    async function demander() {
+      const lundi = lundiDe(iso(new Date())), x = proposition(lundi);
+      if (!x || ctx.ia.encours) return;
+      const attendre = () => { ctx.ia = { encours: true, revue: x.type === 'revue', maj: x.type !== 'manque' || !!x.maj }; dessiner(); };
+      attendre();
+      if (await IA().autreCalcul()) return ailleurs();
+      // Une autre page l'a peut-être fait entre-temps : relu juste avant, sans appel pour rien.
+      await IA().lirePropositions(ctx);
+      const y = proposition(lundi);
+      if (!y || y.cle !== x.cle) { ctx.ia = {}; return recharger(); }
+      if (x.type === 'maj' || x.type === 'blessure') return proposerPlan(lundi, { tout: true, semaine: x.semaine });
+      if (x.type === 'revue') {
+        const r = await IA().readapter(ctx), message = r.reserve ? 'Réservé aux comptes pilotes pour l\'instant.' : r.message;
+        if (message || !x.suite) { ctx.ia = { message }; return recharger(); }
+        await IA().lirePropositions(ctx); Object.assign(ctx, await ctx.relire());
+      }
+      return proposerPlan(lundi, { maj: !!x.maj });
+    }
+    // Un calcul déjà en cours ailleurs (audit du plan, lot 4) : pas d'appel ici ; la page se relit dans une minute.
+    function ailleurs() {
+      ctx.ia = { ailleurs: true, message: 'Ton plan est déjà en cours de mise à jour (autre onglet ou autre appareil) : reviens dans une minute.' };
+      dessiner();
+      setTimeout(() => { if (ctx.ia.ailleurs) { ctx.ia = {}; ctx.autoCle = null; recharger(); } }, 60000);
+    }
+    const cleAttente = lundi => enAttente(lundi).map(x => x.id).join('|');
+    // À chaque dessin, sans l'IA : l'association d'une course reçue de Strava se propose, les séances tombées sur un jour de course partent,
+    // une proposition déjà faite et restée en attente s'écrit.
+    async function verifierPlan(lundi) {
+      if (ctx.lectureSeule || !IA() || ctx.profil === undefined || ctx.propositions === undefined || ctx.ia.encours || ctx.ecriture || ctx.profilOuvert) return;
       // Course reçue de Strava le jour d'une seule séance de course prévue : l'association se propose ; sans réponse, le plan ne la croit pas manquée.
       if (window.mrtAssociation && !ctx.parcours) window.mrtAssociation.proposer(ctx);
       // Séances de l'IA tombées sur un jour de course, un lendemain ou un jour de repos (course changée après coup ; audit du plan, lot 3) :
-      // retirées, sans appel à l'IA ; la mise à jour qui suit refait ces semaines.
+      // retirées ; la mise à jour, si on la demande, refait ces semaines.
       const fautives = IA().horsJour(ctx).map(s => s.id);
       if (fautives.length) {
         const { error } = await window.mrtSupabase.from('seances').delete().in('id', fautives);
         if (error) console.warn(error); else await ctx.actualiser();
       }
-      if (manquants(ctx.profil).length) return;
-      const cle = cleAuto();
-      if (ctx.autoCle === cle) return;
-      ctx.autoCle = cle;
-      // Un calcul déjà en cours ailleurs (§ 6 ; audit du plan, lot 4) : rien ici ; nouvel essai dans une minute, si l'état n'a pas changé.
-      if (await IA().autreCalcul()) {
-        ctx.ia = { message: 'Ton plan est déjà en cours de mise à jour (autre onglet ou autre appareil) : nouvel essai dans une minute.' }; dessiner();
-        setTimeout(() => { if (ctx.autoCle === cle && !ctx.ia.encours) { ctx.autoCle = null; ctx.ia = {}; automatique(lundiDe(iso(new Date()))); } }, 60000);
-        return;
-      }
-      // Mise à jour (§ 6) : la saison ou le profil a changé, tout le plan est refait de la semaine en cours à l'Objectif ;
-      // elle passe avant une proposition en attente (celle d'une mise à jour interrompue n'est jamais écrite seule).
-      const maj = aMettreAJour();
-      if (maj) return proposerPlan(lundi, { tout: true, semaine: maj.semaine });
-      let prop = couvrante(ctx, lundi);
-      // Une proposition en attente repasse les garde-fous (§ 6) : refusée, la suite la repropose.
-      if (prop && prop.statut === 'brute') {
-        if (await IA().verifier(ctx, prop, prop.bloc)) { await appliquer({ id: prop.id, reponse: prop.reponse }, prop.bloc); await recharger(); return; }
-        await recharger(); prop = couvrante(ctx, lundi);
-      }
-      // Revue (§ 6) : la proposition qui couvre cette semaine date de 4 semaines ou plus : les 4 prochaines semaines sont refaites avec ce qui a été fait.
-      if (prop && Date.now() - new Date(prop.cree).getTime() >= 28 * 864e5) {
-        ctx.ia = { encours: true, readaptation: true, revue: true }; dessiner();
-        const r = await IA().readapter(ctx);
-        ctx.ia = { message: r.reserve ? null : r.message || null };
-        return recharger();
-      }
-      await proposerPlan(lundi);
+      if (manquants(ctx.profil).length || ctx.ia.encours || ctx.ecriture || aMettreAJour()) return;
+      const cle = cleAttente(lundi);
+      if (!cle || ctx.autoCle === cle) return;
+      ctx.autoCle = cle; ctx.ecriture = true;
+      if (await IA().autreCalcul()) { ctx.ecriture = false; return ailleurs(); }
+      // Elles repassent les garde-fous : refusées, leurs semaines sont à compléter.
+      const { fin } = blocsDuPlan(lundi);
+      try {
+        for (const x of enAttente(lundi)) {
+          if (!(await IA().verifier(ctx, x, x.bloc))) continue;
+          const err = await IA().accepter(ctx, x, lundisDu(x.bloc).filter(l => l <= fin));
+          if (err) console.warn(err); else Object.assign(ctx, await ctx.relire());
+        }
+      } finally { ctx.ecriture = false; }
+      await recharger();
     }
     // Les blocs du plan : de la semaine en cours à la semaine de l'Objectif visé, 6 blocs de 4 semaines au plus (la revue ajoute la suite).
     function blocsDuPlan(lundi) {
@@ -385,18 +469,15 @@
       // Mise à jour (§ 6) : la semaine en cours reste telle quelle, sauf si les jours, le nombre de séances ou la blessure ont changé.
       const garder = tout && !opts.semaine ? lundiDe(iso(new Date())) : null;
       const { lundis, fin } = blocsDuPlan(lundi), ecrire = l => lundisDu(l).filter(x => x <= fin);
-      // Couvert : une proposition acceptée depuis le dernier changement de saison ou de profil (un bloc resté à l'ancien plan est reproposé).
-      const depuis = [String((ctx.prefs || {}).plan_maj || ''), String((ctx.profil || {}).maj || '')].sort().pop();
-      const couvert = l => (ctx.propositions || []).some(x => x.statut === 'acceptee' && x.bloc <= l && l < addDays(x.bloc, 7 * BLOC) && String(x.cree) > depuis);
       const enAttenteDe = l => (ctx.propositions || []).filter(x => x.statut === 'brute' && x.bloc === l).sort((a, b) => (a.cree < b.cree ? 1 : -1))[0];
       const aFaire = tout ? lundis : lundis.filter(l => !couvert(l)), manques = [];
       if (tout) return miseAJour(aFaire, ecrire, garder);
       for (let i = 0; i < aFaire.length; i++) {
-        ctx.ia = { encours: true, bloc: i + 1, blocs: aFaire.length, maj: tout }; dessiner();
+        ctx.ia = { encours: true, bloc: i + 1, blocs: aFaire.length, maj: !!(opts && opts.maj) }; dessiner();
         let att = enAttenteDe(aFaire[i]);
         if (att && !(await IA().verifier(ctx, att, aFaire[i]))) att = null; // refusée par les garde-fous : reproposée
         const r = att ? { id: att.id, reponse: att.reponse } : await IA().proposer(ctx, aFaire[i], i === 0 ? 'proposer' : 'readaptation', i ? { suite: true } : undefined);
-        // Bloc refusé par les garde-fous : on passe au suivant ; il sera reproposé à la prochaine visite. Toute autre erreur arrête le plan.
+        // Bloc refusé par les garde-fous : on passe au suivant ; ses semaines restent à compléter (43). Toute autre erreur arrête le plan.
         if (r.message && r.garde) { manques.push(ecrire(aFaire[i])); continue; }
         if (r.message) { ctx.ia = { message: r.message }; break; }
         if (r.id) {
@@ -408,19 +489,19 @@
       if (ctx.ia.encours) ctx.ia = {};
       // Aucun bloc écrit : le message général ; sinon les semaines restées à l'ancien plan ou sans séances.
       if (manques.length && manques.length === aFaire.length && !ctx.ia.message) ctx.ia = { message: 'Proposition impossible à vérifier, réessaie plus tard.' };
-      else if (manques.length && !ctx.ia.message) ctx.ia = { message: 'Semaines ' + manques.map(ls => periode(ls[0], addDays(ls[ls.length - 1], 6))).join(' et ') + ' : séances pas encore à jour, nouvel essai à ta prochaine visite.' };
+      else if (manques.length && !ctx.ia.message) ctx.ia = { message: 'Semaines ' + manques.map(ls => periode(ls[0], addDays(ls[ls.length - 1], 6))).join(' et ') + ' : séances refusées par les vérifications, réessaie plus tard.' };
       await recharger();
     }
     // Mise à jour (§ 6 ; audit du plan, lot 4) : tous les blocs sont proposés l'un après l'autre sur le plan à venir (aperçu, rien d'écrit),
     // chacun servant d'historique au suivant ; ils ne s'écrivent que si tous passent. Un bloc refusé deux fois, ou une erreur, arrête tout :
-    // les propositions déjà retenues sont abandonnées, l'ancien plan reste entier, et le message le dit ; nouvel essai à la prochaine visite.
+    // les propositions déjà retenues sont abandonnées, l'ancien plan reste entier, et le message le dit ; la proposition (43) reste.
     async function miseAJour(aFaire, ecrire, garder) {
       const vu = Object.assign({}, ctx, { seances: ctx.seances.slice() }), retenues = [];
       let refus = null;
       for (let i = 0; i < aFaire.length; i++) {
         ctx.ia = { encours: true, bloc: i + 1, blocs: aFaire.length, maj: true }; dessiner();
         const r = await IA().proposer(vu, aFaire[i], 'readaptation', Object.assign(aFaire[i] === garder ? { garder } : {}, i ? { suite: true } : {}));
-        if (r.message) { refus = r.epuise ? 'Ton IA du mois est épuisée : ton plan reste tel quel jusqu\'au ' + r.epuise : r.garde ? 'Mise à jour pas encore possible (semaines ' + periode(aFaire[i], addDays(ecrire(aFaire[i]).slice(-1)[0], 6)) + ' refusées par les vérifications) : ton plan reste tel quel, nouvel essai à ta prochaine visite.' : r.message; break; }
+        if (r.message) { refus = r.epuise ? 'Ton IA du mois est épuisée : ton plan reste tel quel jusqu\'au ' + r.epuise : r.garde ? 'Mise à jour pas encore possible (semaines ' + periode(aFaire[i], addDays(ecrire(aFaire[i]).slice(-1)[0], 6)) + ' refusées par les vérifications) : ton plan reste tel quel, réessaie plus tard.' : r.message; break; }
         const semaines = ecrire(aFaire[i]).filter(x => x !== garder);
         retenues.push({ r, semaines });
         vu.seances = IA().apercu(vu.seances, r, semaines);
@@ -439,20 +520,15 @@
       ctx.ia = {};
       return recharger();
     }
-    async function appliquer(r, bloc) {
-      const err = await IA().accepter(ctx, r, lundisDu(bloc));
-      if (err) console.warn(err);
-      return err;
-    }
     const recharger = async () => { await IA().lirePropositions(ctx); await ctx.actualiser(); };
+    // « Construire mon plan avec l'IA » (plan-parcours.js), et ses phases réglées à la main si on les a personnalisées.
     ctx.proposer = async () => {
-      if (ctx.lectureSeule || !IA() || ctx.profil === undefined || manquants(ctx.profil).length || ctx.ia.encours || ctx.autoFait) return;
-      ctx.autoFait = true; ctx.autoCle = cleAuto();
+      if (ctx.lectureSeule || !IA() || ctx.profil === undefined || manquants(ctx.profil).length || ctx.ia.encours) return;
       await proposerPlan(lundiDe(iso(new Date())));
     };
 
     ctx.redessiner = dessiner;
-    ctx.majPlan = () => automatique(lundiDe(iso(new Date())));
+    ctx.majPlan = () => dessiner(); // la feuille Mon profil se ferme : la proposition suit
     ctx.ia = {};
     // La saison a changé (un rôle donné, une course ajoutée ou retirée) : la date est retenue dans les préférences (§ 5.1, n° 9).
     ctx.saisonChangee = async () => {
@@ -467,6 +543,8 @@
       const bouton = e.target.closest('[data-reglages]'), menu = root.querySelector('#ps-reglages-menu');
       if (bouton && menu) { const ouvert = menu.hidden; menu.hidden = !ouvert; bouton.setAttribute('aria-expanded', String(ouvert)); return; }
       if (menu && !menu.hidden && e.target.closest('.mrt-menu-l')) { menu.hidden = true; root.querySelector('[data-reglages]').setAttribute('aria-expanded', 'false'); }
+      if (e.target.closest('[data-plan-ia]')) return demander();
+      if (e.target.closest('[data-plan-tard]')) { try { localStorage.setItem(TARD, ctx.aProposer.cle); } catch (err) { /* cachée jusqu'au prochain dessin seulement */ } ctx.ia = {}; dessiner(); const m = root.querySelector('[data-reglages]'); if (m) m.focus({ preventScroll: true }); return; } // elle reste dans « ⋯ »
       if (e.target.closest('[data-profil]')) return ouvrirProfil(ctx);
       // « Saisir ton résultat » : la fiche du résultat, comme à l'accueil ; le « i » du graphique : la légende, dessous.
       const res = e.target.closest('[data-resultat]');
