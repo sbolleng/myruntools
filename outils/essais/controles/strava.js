@@ -124,16 +124,18 @@ module.exports = {
     pb.push(egal([], o.erreurs, 'retour de Strava : erreurs JavaScript'));
     await o.ctx.close();
 
-    // Rattachement d'office (audit du plan, lot 8) : seule séance de course prévue le 15 octobre, seule activité de course ce jour-là :
-    // à l'ouverture du Calendrier, l'activité reçue lui est associée sans question.
+    // Cas évident (Mes stats, § 6.1) : seule séance de course prévue le 15 octobre, seule activité de course ce jour-là. À l'ouverture du
+    // Calendrier, la question se pose, rien n'est associé d'office ; « Enregistrer » associe.
     const seule = Object.assign(JSON.parse(JSON.stringify(db)), { relais: db.relais });
     o = await ouvrir(nav, 'calendrier.html#semaines=2026-10-12', 1200, seule, CALME, PARIS);
-    for (let k = 0; k < 20 && seule.seances.some(x => x.origine === 'import' && x.date === '2026-10-15'); k++) await new Promise(r => setTimeout(r, 200));
-    const so = seule.seances.find(x => x.id === 's-plan');
-    pb.push(egal([true, 10.2, 'connexion', false], [so.faite, so.distance_reelle_km, so.realise_provenance, seule.seances.some(x => x.origine === 'import' && x.date === '2026-10-15')], 'rattachement d\'office : la séance du 15 octobre faite avec le réalisé reçu, la séance hors plan retirée'));
+    await o.p.waitForSelector('.cal-feuille-retour .cal-strava:not([hidden]) .ps-choix.is-on');
+    const lie = () => { const so = seule.seances.find(x => x.id === 's-plan'); return [so.faite, so.distance_reelle_km == null ? null : so.distance_reelle_km, so.realise_provenance, seule.seances.some(x => x.origine === 'import' && x.date === '2026-10-15')]; };
+    pb.push(egal(['Est-ce cette séance Strava ?', [false, null, 'saisie', true]], [await o.p.textContent('.cal-strava .fc-libelle'), lie()], 'cas évident : la question, rien d\'associé d\'office'));
+    await o.p.fill('.cal-feuille-retour .cal-curseur', '4'); await o.p.click('.cal-feuille-retour [type="submit"]'); await o.p.waitForSelector('[data-analyser]');
+    pb.push(egal([true, 10.2, 'connexion', false], lie(), '« Enregistrer » : la séance du 15 octobre faite avec le réalisé reçu, la séance hors plan retirée'));
     await o.ctx.close();
 
-    // Deux séances de course prévues le 15 octobre : pas de rattachement d'office ; la séance du plan propose la séance reçue ; « Associer ».
+    // Deux séances de course prévues le 15 octobre : pas de question d'elle-même ; la séance du plan propose la séance reçue ; « Associer ».
     db.seances.push({ id: 's-plan-b', utilisateur: U, date: '2026-10-15', type: 'run', libelle: 'Décrassage', faite: false, distance_km: 3, duree_s: 1200, origine: 'saisie' });
     o = await ouvrir(nav, 'calendrier.html#semaines=2026-10-12', 1200, db, CALME, PARIS);
     // Cocher la séance du plan du 15 octobre : la course reçue proposée (pas la randonnée : autre groupe, § 4 bis), puis « Saisir à la main » ; effort, Enregistrer.
@@ -270,7 +272,7 @@ module.exports = {
     await o.ctx.close();
     // Cocher le Vélo du 19 : seul le vélo du 18 est proposé (même groupe) ; Enregistrer l'associe, sans analyse de l'IA ni proposition.
     o = await ouvrir(nav, 'calendrier.html#semaines=2026-10-12', 1200, db, CALME, PARIS);
-    await o.p.waitForSelector('.cal-strava.is-associee'); await o.p.click('.cal-feuille-retour [data-fermer]'); // l'Endurance du 15, rattachée d'office
+    await o.p.waitForSelector('.cal-feuille-retour .cal-strava:not([hidden])'); await o.p.click('.cal-feuille-retour [data-fermer]'); // l'Endurance du 15 : la question, laissée
     await o.p.waitForSelector('[data-carte="s-velo"] input[data-fait]');
     await o.p.click('[data-carte="s-velo"] input[data-fait]');
     await o.p.waitForSelector('.cal-feuille-retour .cal-strava:not([hidden]) .ps-choix.is-on');

@@ -1,6 +1,6 @@
 # Mes stats · spécification fonctionnelle
 
-Version 0.28 · 27 décembre 2026 · [Retour au sommaire](README.md) · Rattachement d'office : la feuille « Effort et sensations » s'ouvre aussitôt, y compris quand la synchronisation finit page ouverte (§ 6.1).
+Version 0.29 · 27 décembre 2026 · [Retour au sommaire](README.md) · Plus d'association d'office : le site demande « Est-ce cette séance Strava ? » dans la feuille de l'effort (§ 6.1, n° 67 à 69).
 
 ## 1. Rôle
 
@@ -283,7 +283,27 @@ Ni FC de repos ni FC max (elles servent aux zones et restent dans Mon profil) ; 
 
 L'association se fait **en cochant la séance du plan** : la feuille « Effort et sensations » propose d'abord les séances reçues de Strava, puis la saisie à la main.
 
-**Rattachement d'office** (24 décembre 2026 ; audit du plan, lot 8) : à l'ouverture de Mon plan et du Calendrier, une activité de course à pied importée, pas gardée hors plan, seule activité de course de son jour, le jour d'une **seule** séance de course du plan pas faite, y est associée sans question (comme « Associer »). Le plan la voit faite : plus de séance manquée à tort ni de double brique. La feuille « Effort et sensations » s'ouvre aussitôt, avec « Associée à ta séance Strava » (Préparation, § 5.5, E19), une seule fois, pour la plus récente si plusieurs séances sont rattachées ; fermée sans noter, la séance reste faite. Même chose quand une synchronisation finit pendant que Mon plan ou le Calendrier est ouvert ; si une fenêtre est ouverte à ce moment-là, rien ne s'ouvre par-dessus : le rattachement attend la visite suivante. Sinon (deux séances prévues ou deux activités ce jour-là, activité un autre jour), la question reste. « Dissocier » l'annule : la séance hors plan revient **gardée hors plan**, plus rattachée d'office (« Associer une séance » reste possible).
+**« Est-ce cette séance Strava ? »** (27 décembre 2026) : rien n'est associé d'office. **Cas évident** : une activité de course à pied importée, pas gardée hors plan, seule activité de course de son jour, le jour d'une **seule** séance de course du plan pas faite. À l'ouverture de Mon plan ou du Calendrier, ou quand une synchronisation finit pendant que l'une de ces pages est ouverte, la feuille « Effort et sensations » de la séance prévue s'ouvre avec la question :
+
+```
+(67) Est-ce cette séance Strava ?
+(68) (•) mar. 20 oct. · Course en extérieur
+         25,9 km · 02:37:37
+(69) ( ) Non, la garder hors plan
+─────────────────────────────────────────
+     Ressenti, Réalisé, Commentaire
+     [ Enregistrer ]
+```
+
+| N° | Élément | Règle |
+| --- | --- | --- |
+| 67 | Question | À la place de « Ta séance sur Strava » (52), même encart à contour Accent |
+| 68 | La séance reçue | Choisie ; son réalisé en lecture dans la feuille ; un retour déjà noté sur elle s'y retrouve. « Enregistrer » l'associe et note l'effort en une fois, puis l'analyse est proposée |
+| 69 | Non, la garder hors plan | L'effort, le réalisé et le commentaire disparaissent ; « Enregistrer » la garde hors plan, la séance prévue reste à faire, la question ne revient plus |
+
+- **Fermée sans répondre** : rien ne change, et la question ne se repose pas d'elle-même (retenu sur l'appareil) ; la fenêtre de la séance prévue propose toujours « Associer et noter ».
+- **Quand** : la plus récente des 7 derniers jours, une question par visite ; jamais par-dessus une fenêtre ouverte (ce sera à la visite suivante). Deux séances prévues ou deux activités ce jour-là, une activité un autre jour : pas de question d'elle-même, on associe en cochant.
+- **Tant qu'il n'y a pas de réponse**, le plan ne compte la course qu'une fois : dans le graphique et dans ce qui part à l'IA, la course reçue est là et la séance prévue n'y est ni faite ni manquée ; un plan refait ne remplace pas cette séance prévue.
 
 ```
 VUE SEMAINE (Calendrier) ET « CETTE SEMAINE » (Mon plan)
@@ -340,7 +360,7 @@ PETITE FEUILLE « ASSOCIER UNE SÉANCE »
 
 **Voir sur Strava ↗** : lien de la fenêtre d'une séance hors plan importée, vers l'activité sur strava.com.
 
-**Dissocier** : lien de la fenêtre d'une séance associée ; confirmation « Dissocier cette séance ? » ; les trois traits de l'attente à droite du lien ; la séance hors plan revient (valeurs de l'activité, retour compris), gardée hors plan (plus de rattachement d'office), la séance du plan perd le réalisé venu de l'activité et n'est plus faite.
+**Dissocier** : lien de la fenêtre d'une séance associée ; confirmation « Dissocier cette séance ? » ; les trois traits de l'attente à droite du lien ; la séance hors plan revient (valeurs de l'activité, retour compris), gardée hors plan (la question ne se repose pas), la séance du plan perd le réalisé venu de l'activité et n'est plus faite.
 
 **Erreurs** : fichier qui n'est pas un ZIP, ou ZIP sans `activities.csv` : « Ce fichier n'est pas un export Strava. » ; panne d'enregistrement : « Import impossible pour l'instant. », rien n'est enregistré.
 
@@ -371,8 +391,8 @@ Résultats attendus :
 
 - **Import** : bilan « 6 activités : 6 nouvelles » ; après « Importer » : « 6 séances hors plan ajoutées : associe-les à ton plan depuis le Calendrier. » ; la séance du plan du 15 octobre n'est pas faite et n'est pas faite ; la séance hors plan porte « Strava » en tête et « Hors plan » ; cadences enregistrées 168, 164, 172, 170 ; A4 devient une séance hors plan Vélo (pratique « autre »), A5 une séance Randonnée ; volume, allures et meilleurs tronçons sont ceux d'avant cette version (A4 n'y compte pas).
 - **Associer** (en cochant) : la séance du 15 octobre est faite, réalisé 12,0 km, 1:00:00, 60 m, FC 152 ; la séance hors plan du 15 octobre a disparu ; « Associer une séance » de la fenêtre d'une autre séance du plan (saisie à la main, 20 octobre) liste les séances hors plan des 7 jours autour, du même groupe seulement (ni la randonnée du 10 octobre, ni le vélo du 3). **Dissocier** : la séance hors plan revient, la séance du 15 octobre n'est plus faite. Second import du même fichier : « 6 activités : 0 nouvelle, 6 déjà importées », « Importer » grisé, rien d'écrit. Un fichier texte : « Ce fichier n'est pas un export Strava. »
-- **Rattachement d'office** (lot 8) : plan écrit le 20 octobre, activité de 8 km importée le mar. 20 (jour d'une séance prévue), Mon plan ouvert le 22 : la séance du 20 est faite (8 km), la séance hors plan a disparu, l'activité lui est rattachée ; « Dissocier » : la séance hors plan revient gardée hors plan, la visite suivante ne la rattache plus ; deux activités le 20 : rien d'office ; Calendrier : même rattachement à l'ouverture. Chaque fois, la feuille de l'effort s'ouvre sur « Associée à ta séance Strava ».
-- **Cocher** : séance du plan « Endurance » le 15 octobre et séance hors plan importée de 12 km la veille (pas un cas évident, rien d'office) : aucune question sous les cartes ; cocher la séance du plan ouvre la feuille avec « Ta séance sur Strava » (la séance du 15 choisie, « Saisir à la main » en dernier), distance réalisée 12 en lecture ; effort 4, Enregistrer : associée. Avec « Saisir à la main » : champs vides et modifiables, la séance Strava reste hors plan.
+- **« Est-ce cette séance Strava ? »** (groupes `preparationRattachement` et `propositionAnalyse`) : plan écrit le 20 octobre, activité de 8 km importée le mar. 20 (jour d'une séance prévue), Mon plan ouvert le 22 : la question, la séance reçue choisie, rien d'associé ; ce qui part à l'IA contient la course, pas la séance prévue ; le graphique n'a qu'une brique ce jour-là. Fermée : rien ne change ; visite suivante : pas de question, « Associer et noter » dans la fenêtre ; Mon profil change de jours, le plan est refait : la séance prévue est toujours là. Calendrier : même question ; « Enregistrer » sans effort est refusé ; effort 4 : séance faite (8 km), séance hors plan retirée, analyse proposée. « Dissocier » : elle revient gardée hors plan, sans question ensuite. « Non » : l'effort disparaît, la course reste hors plan, la question ne revient pas. Deux activités le 20, ou une activité de plus de 7 jours : pas de question.
+- **Cocher** : séance du plan « Endurance » le 15 octobre et séance hors plan importée de 12 km la veille (pas un cas évident, pas de question d'elle-même) : aucune question sous les cartes ; cocher la séance du plan ouvre la feuille avec « Ta séance sur Strava » (la séance du 15 choisie, « Saisir à la main » en dernier), distance réalisée 12 en lecture ; effort 4, Enregistrer : associée. Avec « Saisir à la main » : champs vides et modifiables, la séance Strava reste hors plan.
 - **Carte faite** : après Associer, la case cochée, « 01:01:00 · 10,2 km · 60 m D+ », puis « prévu 01:00:00 · 10 km » sur sa ligne ; aucun texte barré.
 - **Association sans écraser** : avec un réalisé saisi (11,0 km) sur la séance du 15 octobre avant l'import, puis Associer : il reste à 11,0 km, modifiable dans la feuille de l'effort qui s'ouvre ; la cadence 170 lui est rattachée.
 - **Volume** : août 10,0 ; sept. 28,0 ; oct. 32,0 km. **D+** : 100 ; 600 ; 900 m (le vélo n'y est pas).

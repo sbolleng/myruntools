@@ -172,6 +172,7 @@
 /* Feuille : les mêmes zones que la fenêtre (Ressenti, Réalisé, Commentaire) ; Ta séance sur Strava (Mes stats, § 6.1, 52 à 54) à contour Accent ; réalisé sur deux colonnes ; FC repliée. */
 .cal-feuille-retour .cal-strava { margin: 0 0 0.9rem; padding: 0.85rem 1rem 0.4rem; background: var(--bg); border: 1.5px solid var(--accent); border-radius: 10px; }
 .cal-feuille-retour .cal-strava .fc-libelle { margin: 0 0 0.5rem; color: var(--accent); }
+.cal-feuille-retour form.is-non > :not(.cal-strava):not(.mc-pied) { display: none; } /* « Non, la garder hors plan » : plus rien à noter */
 .cal-feuille-retour .cal-strava.is-associee { padding-bottom: 0.85rem; }
 .cal-strava.is-associee .as-encart-l1 { margin-top: 0; }
 .cal-strava[hidden] { display: none; }

@@ -183,6 +183,9 @@ function simulerBase(ctx, db) {
     const limite = Number(u.searchParams.get('limit')) || 0, [col, sens] = String(u.searchParams.get('order') || '').split(',')[0].split('.');
     if (limite && col) lignes = lignes.slice().sort((a, b) => (a[col] == null) - (b[col] == null) || (a[col] < b[col] ? -1 : a[col] > b[col] ? 1 : 0) * (sens === 'desc' ? -1 : 1));
     if (limite) lignes = lignes.slice(0, limite);
+    // Comme Supabase, seulement les colonnes demandées (une simple liste) : une colonne oubliée dans select() se voit ici.
+    const colonnes = String(u.searchParams.get('select') || '*').split(',');
+    if (colonnes.every(c => /^\w+$/.test(c))) lignes = lignes.map(x => Object.fromEntries(colonnes.filter(c => c in x).map(c => [c, x[c]])));
     const une = (req.headers()['accept'] || '').includes('vnd.pgrst.object');
     return route.fulfill({ contentType: 'application/json', body: JSON.stringify(une ? lignes[0] || null : lignes) });
   });
