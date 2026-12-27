@@ -83,13 +83,8 @@ Chaque module suit le même cycle : spécification, validation, modèle de donn�
 
 En bref, dans l'ordre (« En ce moment » de la [todo](todo.md), même numéro ; le reste y est rangé par module, avec qui doit agir) :
 
-46. **Audit du plan** ([audit](audit/plan-preparation.md)) : carte des écritures, tableau des règles, 12 constats, 8 lots ; bilan réel des deux comptes pilotes fait, lot 6 fait (Préparation 3.61) ; la suite dans l'ordre : lots 1, 4, 7, 3, 2, 8, 5.
-41. **Mon plan : semaine bâtie à partir des séances, but, engagement, temps disponible, test** : construit (Préparation 3.48) ; évolution 069 et fonction `proposer-seances` collées ; à toi : essayer en réel.
-2. **Parcours d'une course** : points clés, tableau des ravitaillements, profil selon la pente, saisie sur la page, arrêts, barrières, météo du passage, glucides et eau à prévoir, construits (Objectif 1.23), évolution 071 collée ; « Proposer un objectif » construit (Objectif 1.21) ; à toi : essayer sur une vraie course.
-39. **Mon plan : construction des séances et Me maintenir en forme** : construit ; évolution 064 et fonction collées ; à toi : essayer en réel.
-37. **Strava, tous les sports** : construit (Strava 0.15), MET des nouveaux types en place (Nutrition 1.67) ; synchronisation essayée en réel ; codes vérifiés, sauf Hybrid Racing.
-22. **Priorité : Mon plan et la fréquence cardiaque** : lier l'intensité du plan aux zones cardiaques (FC max, FC de repos).
-33. **Vidéo de présentation** : à décider (à toi) ; la version bêta (n° 35) est en ligne.
-36. **Audit d'ergonomie** ([propositions](audit/propositions.md), [prompt pour le refaire](audit/prompt-audit.md), D1 à D10 validées) : lot 1 (retouches sûres) et trois noms tranchés, en ligne le 18 déc. ; lot 2 (composants communs, fenêtres, retour du navigateur, barres d'outils), en ligne le 19 déc. ; lot 3 (fiche d'une course, Inscription, tableaux qui défilent, états vides), en ligne le 19 déc. ; lot 4 (Mon plan allégé, Ma saison absorbe Les courses, Mon profil et Réglages réunis, menu), en ligne le 19 déc ; lots 5 et 6 (navigation, Réglages, fenêtre d'une séance, Ma saison, Mon plan) et cadres harmonisés, en ligne le 20 déc. Relancé le 22 déc. : [inventaire n° 2](audit/inventaire-2.md), 46 constats tranchés, les dix lots en ligne le 23 déc.
-12. **Logistique** : à travailler et à tester (à toi).
-1. **Mon plan** : ajouter le renforcement.
+- **À essayer** (à toi) : tous les essais réels sont réunis dans la [todo](todo.md#à-essayer) ; d'abord un nouveau bilan du plan (n° 46 : les huit lots de l'[audit](audit/plan-preparation.md) sont faits, les mises à jour débloquées le 27 décembre), Mon plan (n° 41 et 39), la stratégie et le parcours d'une course (n° 2), les e-mails au logo (n° 48).
+- **n° 22 · Priorité : Mon plan et la fréquence cardiaque** : lier l'intensité du plan aux zones cardiaques (FC max, FC de repos).
+- **n° 33 · Vidéo de présentation** : à décider (à toi).
+- **n° 12 · Logistique** : à travailler (à toi).
+- **n° 1 · Mon plan** : ajouter le renforcement.
