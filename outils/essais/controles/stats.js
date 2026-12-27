@@ -147,7 +147,7 @@ module.exports = {
     await o.ctx.close();
 
     // Association (§ 6.1) : proposition dans le Calendrier, un toucher ; feuille ; dissocier ; sans écraser un réalisé saisi.
-    // L'activité est la veille de la séance du plan (14 octobre) : pas un cas évident, rien n'est rattaché d'office (audit du plan, lot 8).
+    // L'activité est la veille de la séance du plan (14 octobre) : pas un cas évident, pas de question d'elle-même (§ 6.1).
     const hors = d => {
       d.seances.push({ id: 's-imp', utilisateur: U, date: '2026-10-14', type: 'run', libelle: 'Endurance du soir', faite: true, origine: 'import', distance_km: 12, duree_s: 3600,
         distance_reelle_km: 12, duree_reelle_s: 3600, denivele_reel_m: 60, fc_moyenne: 152, commentaire: 'Bonnes jambes' });

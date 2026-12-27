@@ -60,7 +60,7 @@
     // Trail : la sortie longue prévue et faite en minutes (une course à sa durée estimée, son km-effort à la vitesse d'endurance).
     const kmDe = duree ? (s => (s && s.type === 'run' ? (Number(P.reel(s).duree_s) || 0) / 60 : 0)) : (s => (s && s.type === 'run' ? Number(P.reel(s).distance_km) || 0 : 0));
     const courseDe = c => (duree ? P.dureeEffort(c, pr) : Number(c.distance) || 0);
-    const ps = P.planSaison(ctx);
+    const ps = P.planSaison(ctx), vues = window.mrtAssociation ? window.mrtAssociation.pourPlan(ctx.seances || []) : ctx.seances || []; // une course reçue, pas encore confirmée : une seule brique
     return { depart: debut, duree, semaines: sx.semaines.map((w, i) => {
       const t = (w.lundi >= lundi ? maintenant : debut).semaines.get(w.lundi) || {};
       const fin = addDays(w.lundi, 6), dansSem = d => d && d >= w.lundi && d <= fin;
@@ -73,7 +73,7 @@
       const faite = w.lundi === lundi && !courues.length && !(prevue > 0 && plusLongue >= SL_FAITE * prevue) ? null : plusLongue;
       // Les briques (3) : une par séance de course à pied de la semaine (du plan ou hors plan), à la couleur de son type (celle du Calendrier),
       // la sortie longue en bas ; faite en plein, prévue en contour. Une semaine à venir sans séance : la trajectoire (sortie longue, reste du volume).
-      const runs = (ctx.seances || []).filter(s => s.type === 'run' && dansSem(s.date) && keDe(s) > 0).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+      const runs = vues.filter(s => s.type === 'run' && dansSem(s.date) && keDe(s) > 0).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
       const slT = (t.sortieLongue || 0) + (t.dplus || 0) / 100, reste = Math.max(0, (t.volume || 0) - (t.sortieLongue || 0));
       const briques = runs.length ? runs.map(s => ({ l: P.lisere(s), v: keDe(s), faite: !!s.faite, sl: P.lireLibelle(s.libelle).nom === 'Sortie longue' })).sort((a, b) => b.sl - a.sl)
         : w.lundi < lundi ? [] : [slT > 0 ? { l: 'l-sl', v: slT, faite: false, sl: true } : null, reste > 0 ? { l: 'l-neutre', v: reste, faite: false } : null].filter(Boolean);
@@ -331,8 +331,8 @@
     // Une seule tentative par état (saison, profil) : un échec ne se rejoue pas en boucle.
     async function automatique(lundi) {
       if (ctx.lectureSeule || !IA() || ctx.profil === undefined || ctx.propositions === undefined || ctx.ia.encours || ctx.profilOuvert) return;
-      // Activités Strava rattachées d'office à la seule séance de course prévue du même jour (audit du plan, lot 8) : le plan les voit faites.
-      if (window.mrtAssociation) await window.mrtAssociation.rattacherDOffice(ctx);
+      // Course reçue de Strava le jour d'une seule séance de course prévue : l'association se propose ; sans réponse, le plan ne la croit pas manquée.
+      if (window.mrtAssociation && !ctx.parcours) window.mrtAssociation.proposer(ctx);
       // Séances de l'IA tombées sur un jour de course, un lendemain ou un jour de repos (course changée après coup ; audit du plan, lot 3) :
       // retirées, sans appel à l'IA ; la mise à jour qui suit refait ces semaines.
       const fautives = IA().horsJour(ctx).map(s => s.id);

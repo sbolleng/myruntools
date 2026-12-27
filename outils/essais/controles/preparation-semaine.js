@@ -126,6 +126,12 @@ module.exports = {
     pb.push(egal([['l-sl', 'l-neutre', 'l-cotes is-faite'], 'Volume : 29 km-effort, dont 6 faits'], [r.briques, r.detail], 'graphique : une brique par séance, sortie longue en bas, Endurance pas faite en contour, Côtes faites en plein (couleur du Calendrier) ; détail du volume'));
     pb.push(egal([], erreurs, 'jours passés, erreurs JavaScript'));
     await ctx.close();
+    // Course de 9 km reçue de Strava lundi, jour de l'Endurance prévue, question sans réponse (Mes stats, § 6.1) : une seule brique ce jour-là, faite.
+    d.seances.push(se('34', '2026-11-16', 'Course en extérieur', 9, 0, { faite: true, origine: 'import', realise_provenance: 'connexion' }));
+    const o = await ouvrir(nav, 'preparation.html', 390, d, {}, PARIS18); await o.p.waitForSelector('.ps-graphe');
+    pb.push(egal([['l-sl', 'l-neutre is-faite', 'l-cotes is-faite'], 'Volume : 30 km-effort, dont 15 faits', false, []], await o.p.evaluate(() => [[...document.querySelectorAll('.ps-g-col.is-courante .ps-g-b')].map(b => [...b.classList].filter(c => c !== 'ps-g-b').join(' ')), document.querySelector('.ps-detail-v').textContent]).then(l => l.concat(d.seances.find(s => /33$/.test(s.id)).faite || false, [o.erreurs])),
+      'graphique, course reçue en attente de réponse : une seule brique ce jour-là, l\'Endurance prévue ne compte pas en plus'));
+    await o.ctx.close();
     return pb;
   },
 };

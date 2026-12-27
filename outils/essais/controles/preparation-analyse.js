@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : l'analyse d'une séance se propose, jamais d'office (spécification Préparation, § 5.5, E16 à E18
-// et 70, et § 6), et une séance rattachée d'office demande aussitôt son effort, page ouverte comprise (Mes stats, § 6.1).
+// et 70, et § 6), et une course reçue de Strava propose son association et son effort, page ouverte comprise (Mes stats, § 6.1).
 const { PARIS, jeuObjectif, ouvrir, modifier, pause, egal } = require('../commun');
 
 const TEL = Object.assign({ mobile: true }, PARIS);
@@ -27,23 +27,24 @@ module.exports = {
     const proposition = p => p.evaluate(() => { const z = document.querySelector('.cal-analyse'), t = e => e.textContent.replace(/[\u00a0\u202f]/g, ' ').trim(); return { textes: [...z.querySelectorAll(':scope > p')].map(t), boutons: [...z.querySelectorAll('.mc-pied .mrt-btn')].map(t) }; });
     const PROPOSEE = { textes: ['Séance enregistrée.', 'Veux-tu l\'analyse de ta séance ? Tu peux aussi la demander plus tard, en rouvrant la séance.'], boutons: ['Analyser avec l\'IA', 'Fermer'] };
 
-    // 1. Calendrier ouvert quand la synchronisation finit : la séance reçue s'y affiche, rattachée, et l'effort se note aussitôt.
+    // 1. Calendrier ouvert quand la synchronisation finit : la séance reçue s'y affiche, et la question se pose aussitôt.
     let d = jeu(), { p, ctx, erreurs } = await ouvrir(nav, 'calendrier.html', 390, d, {}, TEL);
-    await p.waitForSelector('[data-carte="se-l"]'); await synchro(p, d); await p.waitForSelector('.cal-strava.is-associee');
-    pb.push(egal([['Associée à ta séance Strava', 'mar. 20 oct. · Course en extérieur', '25,9 km · 02:37:37 · 351 m D+'], 'Sortie longue', ['02:37:37', '25,9', '351', '148'], true, 0, true, 0], await p.evaluate(() => {
+    await p.waitForSelector('[data-carte="se-l"]'); await synchro(p, d); await p.waitForSelector('.cal-feuille-retour .cal-strava:not([hidden])');
+    pb.push(egal([['Est-ce cette séance Strava ?', 'mar. 20 oct. · Course en extérieur25,9 km · 02:37:37', 'Non, la garder hors plan'], 'Sortie longue', ['02:37:37', '25,9', '351', '148'], true, true, false, 1, 0], await p.evaluate(() => {
       const f = document.querySelector('.cal-feuille-retour'), t = e => e.textContent.replace(/[\u00a0\u202f]/g, ' ').trim(), v = n => f.querySelector('[name="' + n + '"]');
-      return [[...f.querySelectorAll('.cal-strava p')].map(t), t(f.querySelector('.cal-retour-nom')), ['duree_reelle', 'distance_reelle', 'denivele_reel', 'fc_moyenne'].map(n => v(n).value), v('distance_reelle').readOnly, f.querySelectorAll('.ps-choix').length,
-        document.querySelector('[data-carte="se-l"] [data-fait]').checked]; }).then(l => l.concat(d.analyses.length)), 'synchronisation finie, Calendrier ouvert : séance rattachée et cochée, la feuille de l\'effort s\'ouvre avec le réalisé reçu, en lecture'));
-    // Fermée sans noter : la séance reste faite ; à la visite suivante, la feuille ne revient pas, « Noter l'effort » est dans la fenêtre.
+      return [[...f.querySelectorAll('.cal-strava p, .ps-choix-t')].map(t), t(f.querySelector('.cal-retour-nom')), ['duree_reelle', 'distance_reelle', 'denivele_reel', 'fc_moyenne'].map(n => v(n).value), v('distance_reelle').readOnly, f.querySelector('.ps-choix').classList.contains('is-on'),
+        document.querySelector('[data-carte="se-l"] [data-fait]').checked, document.querySelectorAll('.is-hors-plan').length]; }).then(l => l.concat(d.analyses.length)), 'synchronisation finie, Calendrier ouvert : la course reçue s\'affiche, la question s\'ouvre avec le réalisé reçu, en lecture ; rien d\'associé'));
+    // Fermée sans répondre : rien n'est associé ; à la visite suivante, la question ne revient pas, « Associer et noter » est dans la fenêtre.
     await p.click('.cal-feuille-retour [data-fermer]'); await p.waitForSelector('.cal-feuille-retour', { state: 'detached' }); await pause();
-    pb.push(egal([true, 25.9, []], [d.seances[0].faite, d.seances[0].distance_reelle_km, erreurs], 'feuille fermée sans noter : la séance reste faite, son réalisé aussi'));
-    await ctx.close();
-    ({ p, ctx, erreurs } = await ouvrir(nav, 'calendrier.html', 390, d, { 'mrt-strava-vu': String(PARIS.maintenant.getTime()) }, TEL));
+    pb.push(egal([false, null, 2, []], [d.seances[0].faite, d.seances[0].distance_reelle_km || null, d.seances.length, erreurs], 'feuille fermée sans répondre : rien n\'est associé'));
+    const vue = await p.evaluate(() => localStorage.getItem('mrt-strava-demandees')); await ctx.close();
+    ({ p, ctx, erreurs } = await ouvrir(nav, 'calendrier.html', 390, d, { 'mrt-strava-vu': String(PARIS.maintenant.getTime()), 'mrt-strava-demandees': vue }, TEL));
     await p.waitForSelector('[data-carte="se-l"]'); await pause(); await pause();
-    pb.push(egal(0, await p.locator('.cal-feuille-retour').count(), 'visite suivante : la feuille ne revient pas'));
-    await p.click('[data-edit="se-l"]'); await p.waitForSelector('.cal-seance'); await effort(p, 6); await p.click('.cal-seance button[type="submit"]'); await p.waitForSelector('[data-analyser]');
+    pb.push(egal(0, await p.locator('.cal-feuille-retour').count(), 'visite suivante : la question ne revient pas'));
+    await p.click('[data-edit="se-l"]'); await p.waitForSelector('.as-encart'); await p.click('[data-act="marquer"]'); await p.waitForSelector('.cal-feuille-retour .ps-choix.is-on'); await effort(p, 6); await p.click('.cal-feuille-retour [type="submit"]'); await p.waitForSelector('[data-analyser]');
     // 2. L'effort noté : l'analyse est proposée ; « Fermer » n'appelle pas l'IA ; rouverte, la séance la propose à la place de l'analyse.
-    pb.push(egal([PROPOSEE, 0, 1], [await proposition(p), d.analyses.length, await p.locator('.is-principal:visible').count()], 'effort noté : l\'analyse proposée, rien n\'est parti à l\'IA'));
+    pb.push(egal([PROPOSEE, 0, 0, 'IA', true], [await proposition(p), d.analyses.length, await p.locator('.cal-analyse .is-principal').count(), await p.textContent('[data-analyser] .mrt-ia-mot'),
+      await p.evaluate(() => getComputedStyle(document.querySelector('[data-analyser] .mrt-ia-mot')).color !== getComputedStyle(document.querySelector('[data-analyser]')).color)], 'effort noté : l\'analyse proposée, rien n\'est parti à l\'IA ; le bouton IA commun, « IA » en Accent'));
     await p.click('.cal-analyse [data-fermer]'); await p.waitForSelector('.cal-feuille-retour', { state: 'detached' });
     await p.click('[data-edit="se-l"]'); await p.waitForSelector('.cal-seance .cal-lire');
     pb.push(egal([0, ['Ressenti', 'Analyse de MyRunTools'], 'Analyser avec l\'IA', true], [d.analyses.length, await p.locator('.cal-lire .cal-lire-titre').allTextContents(), net(await p.textContent('[data-act="analyser"]')), !(await p.getAttribute('[data-act="analyser"]', 'class')).includes('is-principal')], '« Fermer » : aucun appel ; séance rouverte : « Analyser avec l\'IA », secondaire'));
@@ -58,7 +59,7 @@ module.exports = {
     d = jeu(); ({ p, ctx, erreurs } = await ouvrir(nav, 'calendrier.html', 390, d, { 'mrt-strava-vu': String(PARIS.maintenant.getTime()) }, TEL));
     await p.click('[data-edit="se-l"]'); await p.waitForSelector('.cal-seance'); await p.evaluate(() => { localStorage.removeItem('mrt-strava-vu'); window.mrtStrava.auto(); });
     await synchro(p, d); await p.waitForSelector('.is-hors-plan', { state: 'attached' }); await pause();
-    pb.push(egal([1, 0, false, []], [await p.locator('.cal-seance').count(), await p.locator('.cal-feuille-retour').count(), d.seances.find(s => s.id === 'se-l').faite, erreurs], 'fenêtre ouverte pendant la synchronisation : elle reste, la séance reçue s\'affiche dessous, hors plan'));
+    pb.push(egal([1, 0, false, []], [await p.locator('.cal-seance').count(), await p.locator('.cal-feuille-retour').count(), d.seances.find(s => s.id === 'se-l').faite, erreurs], 'fenêtre ouverte pendant la synchronisation : elle reste, la course reçue s\'affiche dessous, sans question par-dessus'));
     await ctx.close();
     // Une séance reçue un autre jour : affichée hors plan, sans question.
     d = jeu({ recue: { date: '2026-10-19', debut: '2026-10-19T07:00:00Z' } }); ({ p, ctx, erreurs } = await ouvrir(nav, 'calendrier.html', 390, d, {}, TEL));

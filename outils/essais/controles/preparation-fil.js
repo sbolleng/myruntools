@@ -200,35 +200,66 @@ module.exports = {
       });
       return d;
     };
+    const etat = (d, id) => { const x = d.seances.find(s => s.id === id) || {}, h = d.seances.find(s => s.id === 'imp0'); return [!!x.faite, x.distance_reelle_km == null ? null : Number(x.distance_reelle_km), h ? !!h.hors_plan_garde : 'associée']; };
+    const question = p => p.evaluate(() => { const z = document.querySelector('.cal-feuille-retour .cal-strava'); return z && [z.querySelector('.fc-libelle').textContent, [...z.querySelectorAll('.ps-choix-t')].map(b => b.firstChild.textContent), z.querySelector('.is-on') ? z.querySelector('.is-on').dataset.id : null]; });
+    const QUESTION = ['Est-ce cette séance Strava ?', ['mar. 20 oct. · Course en extérieur', 'Non, la garder hors plan'], 'imp0'];
+    const LUE = 'mrt-strava-demandees';
+    // 1. Mon plan : rien n'est associé d'office, la question s'ouvre. Sans réponse, la course compte une fois (ici ce qui part à l'IA ; le graphique : « preparationJours »).
     let d = await jeu([8]);
-    const prevue = d.seances.find(s => s.date === '2026-10-20' && s.origine === 'ia' && s.type === 'run');
-    let o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE22); await fin(o.p, d);
-    let x = d.seances.find(s => s.id === (prevue || {}).id) || {};
-    pb.push(egal([true, true, 8, false, x.id], [!!prevue, !!x.faite, Number(x.distance_reelle_km), d.seances.some(s => s.id === 'imp0'), d.activites[0].seance],
-      'Mon plan : l\'activité Strava du 20 octobre rattachée d\'office à la séance prévue ce jour-là (faite, 8 km), la séance hors plan retirée, l\'activité suivie'));
-    await o.p.waitForSelector('.cal-strava.is-associee').catch(() => {});
-    pb.push(egal(1, await o.p.locator('.cal-strava.is-associee').count(), 'Mon plan : l\'effort de la séance rattachée se note aussitôt'));
-    pb.push(egal([], o.erreurs, 'rattachement d\'office : erreurs JavaScript'));
-    // « Dissocier » : la séance hors plan revient, gardée hors plan ; à la visite suivante, plus de rattachement.
-    await o.p.evaluate(id => window.mrtAssociation.dissocier(document.getElementById('saison').__ctx.seances.find(s => s.id === id)), x.id);
+    const prevue = d.seances.find(s => s.date === '2026-10-20' && s.origine === 'ia' && s.type === 'run') || {};
+    let o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE22); await fin(o.p, d); await o.p.waitForSelector('.cal-feuille-retour .cal-strava:not([hidden])');
+    pb.push(egal([QUESTION, [false, null, false]], [await question(o.p), etat(d, prevue.id)], 'Mon plan : « Est-ce cette séance Strava ? », la séance reçue choisie, rien d\'associé'));
+    pb.push(egal([['Course en extérieur', true]], await o.p.evaluate(() => window.mrtSeancesIA.contexte(document.getElementById('saison').__ctx, '2026-10-26').historique.filter(s => s.date === '2026-10-20' && s.type === 'run').map(s => [s.libelle, s.faite])),
+      'question sans réponse : l\'IA reçoit la course, pas la séance prévue comme manquée'));
+    // Fermée sans répondre : rien ne change, la question ne revient pas d'elle-même ; la séance prévue garde son encart.
+    await o.p.click('.cal-feuille-retour [data-fermer]'); await o.p.waitForSelector('.cal-feuille-retour', { state: 'detached' }); await pause();
+    const lue = await o.p.evaluate(k => localStorage.getItem(k), LUE);
+    pb.push(egal([[false, null, false], '["imp0"]', []], [etat(d, prevue.id), lue, o.erreurs], 'fermée sans répondre : rien d\'écrit, retenue sur l\'appareil'));
     await o.ctx.close();
-    const revenue = d.seances.find(s => s.origine === 'import' && s.date === '2026-10-20');
-    o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE22); await fin(o.p, d);
-    pb.push(egal([true, true, false], [!!revenue, !!(revenue && revenue.hors_plan_garde), !!(d.seances.find(s => s.id === x.id) || {}).faite],
-      'Dissocier : la séance hors plan revient, gardée hors plan ; la visite suivante ne la rattache plus'));
+    o = await ouvrir(nav, 'calendrier.html#mois', 1200, d, { [LUE]: lue }, LE22); await o.p.waitForSelector('[data-edit="' + prevue.id + '"]'); await pause(); await pause();
+    const revenue = await o.p.locator('.cal-feuille-retour').count();
+    await o.p.evaluate(k => document.querySelector('[data-edit="' + k + '"]').click(), prevue.id); await o.p.waitForSelector('.as-encart');
+    pb.push(egal([0, 'Ta séance sur Strava', 'Associer et noter'], [revenue, await o.p.textContent('.as-encart .fc-libelle'), (await o.p.textContent('.cal-pied .is-principal')).trim()], 'visite suivante : pas de question, la séance prévue propose « Associer et noter »'));
     await o.ctx.close();
-    // Deux activités de course le même jour : rien d'office (la question reste).
+    // 2. Le plan refait (jours changés dans Mon profil), question sans réponse : la séance prévue reste.
+    Object.assign(d.profil_entrainement[0], { jours_course: [2, 4, 5, 6], maj: '2026-10-22T06:00:00.000Z', maj_semaine: '2026-10-22T06:00:00.000Z' }); d.horloge = '2026-10-22T08:00:00.000Z';
+    const n0 = d.appels.length;
+    o = await ouvrir(nav, 'preparation.html', 1200, d, { [LUE]: lue }, LE22); await fin(o.p, d);
+    pb.push(egal([true, [false, null, false], 1], [d.appels.length > n0, etat(d, prevue.id), d.seances.filter(s => s.id === prevue.id).length], 'plan refait sans réponse : la séance prévue n\'est pas remplacée'));
+    await o.ctx.close();
+    // 3. Calendrier : la même question ; « Enregistrer » associe et note l'effort en une fois, puis propose l'analyse.
+    d = await jeu([8]); const pr3 = d.seances.find(s => s.date === '2026-10-20' && s.origine === 'ia' && s.type === 'run').id;
+    o = await ouvrir(nav, 'calendrier.html', 1200, d, {}, LE22); await o.p.waitForSelector('.cal-feuille-retour .cal-strava:not([hidden])');
+    pb.push(egal(QUESTION, await question(o.p), 'Calendrier : la question à l\'ouverture'));
+    await o.p.click('.cal-feuille-retour [type="submit"]');
+    pb.push(egal(['Note ton effort perçu pour enregistrer la séance faite.', [false, null, false]], [await o.p.textContent('.cal-feuille-retour .cal-msg'), etat(d, pr3)], '« Enregistrer » sans effort : refusé, rien d\'associé'));
+    await o.p.fill('.cal-feuille-retour .cal-curseur', '4'); await o.p.click('.cal-feuille-retour [type="submit"]'); await o.p.waitForSelector('[data-analyser]');
+    pb.push(egal([[true, 8, 'associée'], 4, pr3], [etat(d, pr3), d.seances.find(s => s.id === pr3).ressenti, d.activites[0].seance], '« Enregistrer » : séance associée (8 km), effort noté, activité suivie, analyse proposée'));
+    await o.p.click('.cal-analyse [data-fermer]'); await o.p.waitForSelector('.cal-feuille-retour', { state: 'detached' });
+    // « Dissocier » : la séance hors plan revient, gardée hors plan ; à la visite suivante, plus de question.
+    d.seances.find(s => s.id === pr3).ressenti = null;
+    await o.p.evaluate(async id => { const { data } = await window.mrtSupabase.from('seances').select('*').eq('id', id); await window.mrtAssociation.dissocier(data[0]); }, pr3);
+    pb.push(egal([], o.erreurs, 'question : erreurs JavaScript')); await o.ctx.close();
+    const horsPlan = d.seances.find(s => s.origine === 'import' && s.date === '2026-10-20');
+    o = await ouvrir(nav, 'calendrier.html', 1200, d, {}, LE22); await o.p.waitForSelector('[data-carte="' + pr3 + '"]'); await pause(); await pause();
+    pb.push(egal([true, false, 0], [!!(horsPlan && horsPlan.hors_plan_garde), !!d.seances.find(s => s.id === pr3).faite, await o.p.locator('.cal-feuille-retour').count()], 'Dissocier : la séance revient gardée hors plan ; la question ne se repose pas'));
+    await o.ctx.close();
+    // 4. « Non, la garder hors plan » : plus rien à noter, « Enregistrer » la garde hors plan ; plus de question, même sur un autre appareil.
+    d = await jeu([5]); const pr4 = d.seances.find(s => s.date === '2026-10-20' && s.origine === 'ia' && s.type === 'run').id;
+    o = await ouvrir(nav, 'calendrier.html', 1200, d, {}, LE22); await o.p.waitForSelector('.cal-feuille-retour .cal-strava:not([hidden])');
+    await o.p.click('.cal-strava .ps-choix:last-child');
+    pb.push(egal([false, false, true], [await o.p.isVisible('.cal-curseur'), await o.p.isVisible('.cal-feuille-retour [name="distance_reelle"]'), await o.p.isVisible('.cal-feuille-retour [type="submit"]')], '« Non » : l\'effort et le réalisé disparaissent, « Enregistrer » reste'));
+    await o.p.click('.cal-feuille-retour [type="submit"]'); await o.p.waitForSelector('.cal-feuille-retour', { state: 'detached' });
+    pb.push(egal([[false, null, true], []], [etat(d, pr4), o.erreurs], '« Non » : la course gardée hors plan, la séance prévue toujours à faire')); await o.ctx.close();
+    o = await ouvrir(nav, 'calendrier.html', 1200, d, {}, LE22); await o.p.waitForSelector('[data-carte="' + pr4 + '"]'); await pause(); await pause();
+    pb.push(egal(0, await o.p.locator('.cal-feuille-retour').count(), 'après « Non » : la question ne revient pas')); await o.ctx.close();
+    // 5. Deux courses le même jour, ou une course de plus de 7 jours : pas de question.
     d = await jeu([5, 8]);
-    o = await ouvrir(nav, 'preparation.html', 1200, d, {}, LE22); await fin(o.p, d);
-    pb.push(egal([2, false], [d.seances.filter(s => s.origine === 'import').length, d.seances.some(s => s.origine === 'ia' && s.date === '2026-10-20' && s.faite)],
-      'deux activités le même jour : aucun rattachement d\'office'));
-    await o.ctx.close();
-    // Calendrier : le même rattachement à l'ouverture.
+    o = await ouvrir(nav, 'calendrier.html', 1200, d, {}, LE22); await o.p.waitForSelector('.is-hors-plan'); await pause(); await pause();
+    pb.push(egal([0, 2], [await o.p.locator('.cal-feuille-retour').count(), d.seances.filter(s => s.origine === 'import').length], 'deux courses le même jour : pas de question')); await o.ctx.close();
     d = await jeu([8]);
-    o = await ouvrir(nav, 'calendrier.html', 1200, d, {}, LE22);
-    for (let k = 0; k < 20 && d.seances.some(s => s.id === 'imp0'); k++) await pause();
-    pb.push(egal([false, true], [d.seances.some(s => s.id === 'imp0'), d.seances.some(s => s.origine === 'ia' && s.date === '2026-10-20' && s.faite)], 'Calendrier : rattachement d\'office à l\'ouverture'));
-    await o.ctx.close();
+    o = await ouvrir(nav, 'calendrier.html', 1200, d, {}, Object.assign({}, PARIS, { maintenant: new Date('2026-10-28T10:00:00+02:00') })); await o.p.waitForSelector('.cal-carte'); await pause(); await pause();
+    pb.push(egal(0, await o.p.locator('.cal-feuille-retour').count(), 'course de plus de 7 jours : pas de question')); await o.ctx.close();
     return pb;
   },
 

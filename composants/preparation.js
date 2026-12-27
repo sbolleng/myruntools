@@ -924,14 +924,18 @@
         douleur_ou: ['legere', 'forte'].includes(dou) ? (f.douleur_ou.value.trim() || null) : null, commentaire: f.commentaire.value.trim() || null };
     };
   }
+  // Le retour déjà noté sur la séance Strava proposée se retrouve dans la feuille.
+  const avecRetour = (s, h) => Object.assign({}, s, Object.fromEntries(window.mrtAssociation.RETOUR.filter(k => s[k] == null && h[k] != null).map(k => [k, h[k]])));
   // Feuille « Effort et sensations » : s'ouvre quand une séance est cochée « faite » (vues du Calendrier, grille de Mon plan,
   // En un coup d'œil, Nutrition). La petite feuille du site (hauteur du contenu ; feuille du bas sur téléphone) ; en tête, le type
   // et le jour en libellé, puis le nom de la séance (avant « : ») et son détail (après) ; « Enregistrer » en bas, l'effort obligatoire.
   // Pas de séance faite sans effort noté : fermer sans enregistrer décoche la séance (sauf si son effort était déjà noté) ;
-  // annule() redessine la page appelante, ctx.actualiser à défaut. opts.strava : la séance Strava qui vient de lui être associée (d'office ou
-  // par « Associer une séance ») ; son réalisé se lit, rien d'autre n'est proposé, et fermer sans noter laisse la séance faite.
+  // annule() redessine la page appelante, ctx.actualiser à défaut. opts.strava : la séance Strava qui vient de lui être associée (« Associer
+  // une séance ») ; son réalisé se lit, rien d'autre n'est proposé, et fermer sans noter laisse la séance faite. opts.proposee : la course reçue
+  // de Strava ce jour-là (E19), la séance n'est pas encore faite : « Est-ce cette séance Strava ? » ; « Enregistrer » l'associe et note l'effort,
+  // « Non » la garde hors plan, fermer ne change rien (annule() retient que la question a été posée).
   function feuilleRetour(ctx, s, annule, opts) {
-    const strava = (opts && opts.strava) || null;
+    const strava = (opts && opts.strava) || null, proposee = (opts && opts.proposee) || null;
     const lib = String(s.libelle || ''), k = lib.indexOf(' : ') >= 0 ? lib.indexOf(' : ') : lib.indexOf(': ');
     const nom = k > 0 ? lib.slice(0, k).trim() : lib, detail = k > 0 ? lib.slice(k + (lib[k] === ' ' ? 3 : 2)).trim() : '';
     // Séance à venir cochée « faite » (prise d'avance) : « Faite » (Aujourd'hui) (son jour), « Aujourd'hui » d'office ; elle se déplace, son jour prévu gardé.
@@ -945,13 +949,14 @@
       (detail ? '<p class="cal-retour-detail">' + esc(detail.charAt(0).toUpperCase() + detail.slice(1)) + '</p>' : '') +
       '<form class="cal-ecran" novalidate>' + (strava ? '<div class="cal-strava is-associee">' + window.mrtAssociation.lignes('Associée à ta séance Strava', strava) + '</div>' : '<div class="cal-strava" hidden></div>') + (aVenir ? '<div class="cal-champ cal-jour-fait"><span>Faite</span>' +
         pastilles('jour_fait', [[aujourdhui, 'Aujourd\'hui'], [s.date, jourPrevu.charAt(0).toUpperCase() + jourPrevu.slice(1)]], aujourdhui).replace('data-groupe="jour_fait"', 'data-groupe="jour_fait" data-requis') + '</div>' : '') +
-        zonesRetour(s, true) +
+        zonesRetour(proposee ? avecRetour(s, proposee) : s, true) +
       '<div class="mc-pied">' + MESSAGE + '<button type="submit" class="mrt-btn is-principal">Enregistrer</button></div></form></div></div>';
     document.body.appendChild(voile);
     document.documentElement.classList.add('mc-ouvert');
     let range = false;
     const fermer = async () => {
       voile.remove(); document.documentElement.classList.remove('mc-ouvert'); document.removeEventListener('keydown', echap);
+      if (proposee) { if (!range) annule(); return; }
       if (range || s.ressenti || strava) return;
       const { error } = await window.mrtSupabase.from('seances').update({ faite: false }).eq('id', s.id);
       if (error) console.warn(error);
@@ -976,27 +981,28 @@
     voile.querySelector('.mc-panneau').focus({ preventScroll: true });
     // Ta séance sur Strava (Mes stats, § 6.1, 52 à 54) : les séances hors plan importées à 3 jours au plus, la plus probable choisie ;
     // le réalisé vient alors d'elle (en lecture) ; « Saisir à la main » rend les champs. Rien à proposer : la feuille d'avant.
-    let liste = [], choisie = null;
+    let liste = [], choisie = null, non = false; // non : « Non, la garder hors plan »
     const CHAMPS = { duree_reelle: x => (x.duree_reelle_s ? window.mrtFormat.duree(x.duree_reelle_s) : ''), distance_reelle: x => (x.distance_reelle_km != null ? String(x.distance_reelle_km).replace('.', ',') : ''),
       denivele_reel: x => (x.denivele_reel_m != null ? String(x.denivele_reel_m) : ''), fc_moyenne: x => (x.fc_moyenne != null ? String(x.fc_moyenne) : ''), fc_max: x => (x.fc_max != null ? String(x.fc_max) : '') };
     const avant = {}; Object.keys(CHAMPS).forEach(k => { avant[k] = f[k].value; });
     const appliquer = id => {
-      choisie = liste.find(h => h.id === id) || null;
+      choisie = liste.find(h => h.id === id) || null; non = !!proposee && !choisie;
+      f.classList.toggle('is-non', non); // plus rien à noter
       f.querySelectorAll('.cal-strava .ps-choix').forEach(b => { const on = b.dataset.id === (choisie ? choisie.id : ''); b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
       Object.keys(CHAMPS).forEach(k => { f[k].value = choisie ? CHAMPS[k](choisie) : avant[k]; f[k].readOnly = !!choisie; });
       if (choisie && (choisie.fc_moyenne != null || choisie.fc_max != null)) { f.querySelector('[data-fc]').hidden = true; f.querySelector('.cal-fc').hidden = false; }
       majAllure();
     };
     if (strava) { if (s.realise_provenance && s.realise_provenance !== 'saisie') Object.keys(CHAMPS).forEach(k => { f[k].readOnly = true; }); } // un réalisé saisi avant l'association reste à la main
-    else if (window.mrtAssociation && s.origine !== 'import') window.mrtAssociation.aCocher(ctx, s).then(l => {
+    else if (window.mrtAssociation && s.origine !== 'import') (proposee ? Promise.resolve([proposee]) : window.mrtAssociation.aCocher(ctx, s)).then(l => {
       liste = l;
       if (!liste.length || !voile.isConnected) return;
       const A = window.mrtAssociation, z = f.querySelector('.cal-strava');
-      z.innerHTML = '<p class="fc-libelle">Ta séance sur Strava</p><div class="ps-groupe-l" role="radiogroup">' + liste.map(h => {
+      z.innerHTML = '<p class="fc-libelle" id="cal-strava-t">' + (proposee ? 'Est-ce cette séance Strava ?' : 'Ta séance sur Strava') + '</p><div class="ps-groupe-l" role="radiogroup" aria-labelledby="cal-strava-t">' + liste.map(h => {
         const det = [A.km(h), A.duree(h)].filter(Boolean).join(' · ');
         return '<button type="button" class="ps-choix" role="radio" aria-checked="false" data-id="' + esc(h.id) + '"><span class="ps-choix-t">' + esc(A.DATE(h.date) + ' · ' + h.libelle) +
           (det ? '<small>' + esc(det) + '</small>' : '') + '</span><i aria-hidden="true">✓</i></button>';
-      }).join('') + '<button type="button" class="ps-choix" role="radio" aria-checked="false" data-id=""><span class="ps-choix-t">Saisir à la main</span><i aria-hidden="true">✓</i></button></div>';
+      }).join('') + '<button type="button" class="ps-choix" role="radio" aria-checked="false" data-id=""><span class="ps-choix-t">' + (proposee ? 'Non, la garder hors plan' : 'Saisir à la main') + '</span><i aria-hidden="true">✓</i></button></div>';
       z.hidden = false;
       z.querySelectorAll('.ps-choix').forEach(b => b.addEventListener('click', () => appliquer(b.dataset.id)));
       appliquer(liste[0].id);
@@ -1004,6 +1010,13 @@
     f.addEventListener('submit', async e => {
       e.preventDefault();
       const m = voile.querySelector('.cal-msg');
+      if (non) {
+        const b = f.querySelector('[type="submit"]'); b.disabled = true;
+        if (!await window.mrtAssociation.garderHorsPlan(proposee)) { b.disabled = false; m.textContent = 'Enregistrement impossible pour l\'instant.'; return; }
+        range = true;
+        if (ctx.actualiser) await ctx.actualiser();
+        return void fermer();
+      }
       // Séance Strava choisie : elle est associée (réalisé, activité), puis le retour s'enregistre ; son réalisé ne part pas à l'IA.
       if (choisie) {
         const champs = lire();
@@ -1067,10 +1080,10 @@
   }
   // La proposition (E16 à E18) : la séance est déjà enregistrée, « Fermer » n'appelle pas l'IA ; séance déjà analysée dont le retour a changé : la refaire.
   function proposerAnalyse(voile, ctx, s, fermer) {
-    const zone = zoneAnalyse(voile), refaire = !!s.analyse_ia, options = { principal: true, refaire };
+    const zone = zoneAnalyse(voile), refaire = !!s.analyse_ia;
     zone.innerHTML = '<p class="cal-analyse-ok">Séance enregistrée.</p><p class="cal-analyse-invite">' + (refaire ? 'Ton retour a changé : veux-tu refaire l\'analyse ?'
       : 'Veux-tu l\'analyse de ta séance ? Tu peux aussi la demander plus tard, en rouvrant la séance.') + '</p>' +
-      '<div class="mc-pied">' + (refaire ? window.mrtBoutonIA('Refaire', 'data-analyser', options) : window.mrtBoutonIA('Analyser', 'data-analyser', options)) +
+      '<div class="mc-pied">' + (refaire ? window.mrtBoutonIA('Refaire', 'data-analyser', { refaire }) : window.mrtBoutonIA('Analyser', 'data-analyser')) +
       '<button type="button" class="mrt-btn" data-fermer>Fermer</button></div>';
     zone.querySelector('[data-analyser]').addEventListener('click', () => analyseDans(zone, ctx, s, fermer));
     voile.querySelector('.mc-panneau').focus({ preventScroll: true }); // « Enregistrer » a disparu : la feuille garde la main
