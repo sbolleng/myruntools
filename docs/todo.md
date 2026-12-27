@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.20 · 27 décembre 2026 · [Retour au sommaire](README.md) · n° 50 : où proposer l'IA.
+Version 3.21 · 27 décembre 2026 · [Retour au sommaire](README.md) · page d'une course : ce qui reste à construire, dans l'ordre retenu.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 51). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -83,16 +83,14 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 
 ### Objectif (page d'une course)
 
-- [ ] **n° 2 · Objectif, à construire** · **À moi** · [Objectif](module-objectif-specification.md)
-  - **Une stratégie mieux informée** : l'IA connaît la course, le tracé, Mon profil, les courses comparables, les 12 dernières semaines et les aliments favoris. Lui envoyer aussi la météo prévue, les temps estimés de Mes stats, et ce qui est saisi sur les ravitaillements (services, arrêts, barrières, glucides et eau par heure).
+- [ ] **n° 2 · Objectif, à construire** · **À moi** · [Objectif](module-objectif-specification.md) · dans l'ordre :
+  - **Une stratégie mieux informée** (n° 50, H) : l'IA connaît la course, le tracé, Mon profil, les courses comparables, les 12 dernières semaines et les aliments favoris. Lui envoyer aussi la météo prévue, les temps estimés de Mes stats, et ce qui est saisi sur les ravitaillements (services, arrêts, barrières, glucides et eau par heure).
+  - **Retrait des dossards** : lieu, jours et horaires, pièces à présenter, en champs propres (aujourd'hui dans les Notes de la Logistique).
   - **Météo dès la ville saisie** : sans tracé, la position de la ville n'est cherchée qu'à l'ouverture de la page d'une course ; la météo ne s'affiche donc qu'à la visite suivante.
   - **« Cap sur… » depuis la page d'une course** : choisir là la course affichée en haut du site (aujourd'hui dans les Réglages seulement).
-  - **Allure par tronçon, calculée sans IA** : les heures de passage, les glucides et l'eau par ravitaillement le sont déjà ; il manque l'allure à tenir entre deux ravitaillements.
-  - **Règlement de la course** : ranger son fichier avec la course et le relire depuis la page.
-  - **Retrait des dossards** : lieu, jours et horaires, pièces à présenter, en champs propres (aujourd'hui dans les Notes de la Logistique).
+  - **Règlement de la course** (lecture par l'IA : n° 50, E) : ranger son fichier avec la course et le relire depuis la page.
   - Plus tard, chacun décidé à son tour : badges UTMB, suivi en course.
 - [ ] **n° 2 · Outil de stratégie de RunMotion** · **À toi** : dire ce qu'il calcule, comment l'obtenir, où le placer (page de la course ou Calculatrice, n° 14). Pas de recopie du code ni des données d'un tiers sans son accord.
-- [ ] **n° 24 · Une ligne « À régler » en haut de la page d'une course ?** · **À toi** (décider) : dire d'un coup d'œil ce qui manque (inscription ouverte, objectif vide, heure de départ absente). En un coup d'œil a déjà la sienne, pour les inscriptions et les résultats à saisir. La question d'origine, atteindre vite une rubrique au téléphone, est réglée par les trois onglets (24 déc.).
 - [ ] **n° 28 · Stratégie en fond d'écran** · **À toi** (préciser « + pages ») : un fond d'écran de téléphone qui porte la stratégie, pour le jour J ; lien avec le mode course ; plan de page d'abord, demander avant toute image.
 
 ### Mon palmarès
