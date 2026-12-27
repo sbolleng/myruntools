@@ -68,6 +68,24 @@
     } catch (e) { return e.name === 'AbortError' ? undefined : null; }
   }
 
+  // Départ d'une course sans coordonnées : cherché d'après son lieu, une seule fois par lieu, quel que soit celui qui le demande
+  // (ce bloc, la météo) ; rangé avec la course si son lieu n'a pas changé entre-temps. Rend vrai si la course est située.
+  const departs = new Map();
+  async function situer(c) {
+    if (c.latitude != null) return true;
+    if (!c.id || !String(c.lieu || '').trim()) return false;
+    const cle = c.id + '|' + c.lieu;
+    if (!departs.has(cle)) departs.set(cle, suggerer(c.lieu, null).then(s => {
+      if (!s) { departs.delete(cle); return null; } // service indisponible : redemandé la prochaine fois
+      if (s[0]) ecrire(sb().from('courses').update({ latitude: s[0].latitude, longitude: s[0].longitude }).eq('id', c.id).eq('lieu', c.lieu));
+      return s[0] || null;
+    }));
+    const lieu = await departs.get(cle);
+    if (!lieu) return false;
+    c.latitude = lieu.latitude; c.longitude = lieu.longitude;
+    return true;
+  }
+
   // ----- Lecture / écriture -----
   async function lire(table, filtre, ordre) {
     let q = sb().from(table).select('*');
@@ -532,17 +550,12 @@
       E.charge = true;
       if (page) cache[c.id] = d;
       tout();
-      // Départ sans coordonnées : cherchées d'après le lieu (Photon), après l'affichage ; rangées avec la course (page seulement).
-      if (c.latitude == null && vide(c.lieu) && !c._situee) {
-        c._situee = true;
-        suggerer(c.lieu, null).then(s => {
-          if (!s || !s[0]) return;
-          c.latitude = s[0].latitude; c.longitude = s[0].longitude;
-          if (carte) carte.maj();
-          zone.querySelectorAll('.lg-cartes').forEach(b => rubrique(b.dataset.r)); // distances au départ
-          if (page) ecrire(sb().from('courses').update({ latitude: c.latitude, longitude: c.longitude }).eq('id', c.id));
-        });
-      }
+      // Départ sans coordonnées : cherchées d'après le lieu, après l'affichage.
+      if (c.latitude == null) situer(c).then(ok => {
+        if (!ok) return;
+        if (carte) carte.maj();
+        zone.querySelectorAll('.lg-cartes').forEach(b => rubrique(b.dataset.r)); // distances au départ
+      });
       return d;
     }
 
@@ -857,5 +870,5 @@
     recharger();
   }
 
-  window.mrtLogistique = { html, brancher, edition, approche, materiel, totalDe, feuille, GROUPES };
+  window.mrtLogistique = { html, brancher, edition, approche, materiel, totalDe, feuille, situer, GROUPES };
 })();

@@ -239,6 +239,8 @@ async function ouvrir(navigateur, page, largeur, db, stockage = {}, opts = {}) {
   await ctx.route(/tile\.opentopomap\.org/, r => r.fulfill({ body: TUILE, contentType: 'image/png' }));
   // Météo (Open-Meteo) simulée, sans réseau : db.meteo = { erreur, appels } (meteoSimulee).
   await ctx.route(/open-meteo\.com/, r => r.fulfill(meteoSimulee(r.request().url(), db)));
+  // Position d'une ville (Photon) : introuvable d'office, sans réseau ; un groupe qui en a besoin pose sa propre réponse par-dessus.
+  await ctx.route(/photon\.komoot\.io/, r => r.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"features":[]}' }));
   // Réglages du site remplacés (donnees/supabase.js), le temps d'un essai : db.reglages (ex. { inscription: false }).
   if (db && db.reglages) await ctx.addInitScript(`(() => { let v; Object.defineProperty(window, 'MRT_SUPABASE', { configurable: true, get: () => v, set: x => { v = Object.assign(x, ${JSON.stringify(db.reglages)}); } }); })()`);
   await simulerBase(ctx, db);
@@ -429,8 +431,9 @@ async function ouvrirParcours(...a) {
   return r;
 }
 // Ses cases, dans l'ordre : « Distance | 45 km | Trail long » (libellé, valeur, détails).
-const casesCourse = (p, sel = '#course') => p.evaluate(s => { const t = e => e.textContent.replace(/\s+/g, ' ').trim();
-  return [...document.querySelectorAll(s + ' .pc-lib')].map(l => [l, ...[...l.parentNode.children].filter(e => e.matches('.pc-val, .pc-det'))].map(t).join(' | ')); }, sel);
+// Lues une fois la ville cherchée (météo, Objectif § 5.4) : la case Météo d'une ville introuvable est partie.
+const casesCourse = (p, sel = '#course') => p.waitForFunction(() => !document.querySelector('.pc-case .mt-meteo > .mrt-patience')).then(() => p.evaluate(s => { const t = e => e.textContent.replace(/\s+/g, ' ').trim();
+  return [...document.querySelectorAll(s + ' .pc-lib')].map(l => [l, ...[...l.parentNode.children].filter(e => e.matches('.pc-val, .pc-det'))].map(t).join(' | ')); }, sel));
 // « Modifier la course » (n° 113) s'il le faut, puis le crayon d'une zone.
 async function ouvrirZone(p, z) {
   const crayon = p.locator('.pc-crayon[data-z="' + z + '"]');

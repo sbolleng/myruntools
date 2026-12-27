@@ -3,7 +3,8 @@
 // Un seul composant, à deux places : la carte Prochaine course d'En un coup d'œil (spécification générale, § 5 bis,
 // n° 21 à 25) et la fiche de la course, sous « Départ dans » (sans titre ; « Heure par heure » à déplier). Source : Open-Meteo, gratuit, sans clé.
 //   mrtMeteo.possible(c)      vrai pour une course à venir, datée au jour, avec ses coordonnées
-//   mrtMeteo.html(c)          la place de la météo (vide si elle n'est pas possible)
+//   mrtMeteo.html(c, { situer })   la place de la météo (vide si elle n'est pas possible) ; situer : une course sans coordonnées, mais avec un lieu,
+//                             a sa place aussi, le temps de les chercher (jamais sur un espace partagé)
 //   mrtMeteo.remplir(el, c, { fiche })   lit et dessine : « Prévue » à partir de J-15, sinon « D'habitude » (10 années passées) ; « Au sommet » ;
 //                                         rond vers les prévisions détaillées (meteoblue)
 //   mrtMeteo.prevue(c)        vrai pour une course à venir, datée au jour, à partir de J-15 (sans ses coordonnées : le tracé donne les lieux)
@@ -52,7 +53,9 @@
   const FLECHE = '<svg class="mt-fleche" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const rond = c => '<a class="mrt-rond mt-rond" href="' + esc(lienDetail(c)) + '" target="_blank" rel="noopener" aria-label="Prévisions détaillées (meteoblue)" title="Prévisions détaillées (meteoblue)">' + NUAGE_ROND + '</a>';
 
-  const possible = c => !!c && c.etat === 'a_venir' && !!c.date && !c.date_approx && c.latitude != null && c.longitude != null && c.date >= aujourdhui();
+  const aVenir = c => !!c && c.etat === 'a_venir' && !!c.date && !c.date_approx && c.date >= aujourdhui();
+  const possible = c => aVenir(c) && c.latitude != null && c.longitude != null;
+  const aSituer = c => aVenir(c) && c.latitude == null && !!String(c.lieu || '').trim() && !!window.mrtLogistique;
 
   // Heures de la course : de l'heure de départ à la fin de la durée prévue (l'objectif quand c'est un temps) ; sans heure : la journée.
   function heures(c) {
@@ -198,11 +201,17 @@
 
   const derniers = new Map(); // dernier dessin par course et par place : une page redessinée ne repart pas de rien
   async function remplir(el, c, opts) {
-    if (!el || !possible(c)) { if (el) el.remove(); return; }
-    const fiche = !!(opts && opts.fiche), cleDessin = c.id + (fiche ? '|fiche' : '');
+    if (!el) return;
+    const fiche = !!(opts && opts.fiche);
+    const retirer = () => ((fiche && el.closest('.pc-case')) || el).remove();
+    if (!possible(c) && !aSituer(c)) { retirer(); return; }
+    // Le lieu fait partie de la clé : un lieu changé ne montre pas la météo de l'ancien, même un instant.
+    const cleDessin = c.id + '|' + (c.lieu || '') + (fiche ? '|fiche' : '');
     // Rien à montrer encore : l'attente, à droite du libellé « Météo » (fiche de la course), ou dans le cadre de la tuile (En un coup d'œil).
     if (derniers.has(cleDessin)) el.innerHTML = derniers.get(cleDessin);
     else el.innerHTML = fiche ? window.mrtPatience('Chargement de la météo…') : '<div class="mt-tuile">' + window.mrtPatience('Chargement de la météo…', 'ligne') + '</div>';
+    // Lieu sans coordonnées : cherchées d'abord ; introuvables, la place disparaît (pas de trou).
+    if (!possible(c) && !(await window.mrtLogistique.situer(c))) { retirer(); return; }
     const h = heures(c), depart = { lat: Number(c.latitude), lon: Number(c.longitude), alt: null };
     el.dataset.course = c.id;
     const avecPrev = joursAvant(c.date) <= HORIZON;
@@ -240,9 +249,9 @@
 
   window.mrtMeteo = {
     possible,
-    prevue: c => !!c && c.etat === 'a_venir' && !!c.date && !c.date_approx && c.date >= aujourdhui() && joursAvant(c.date) <= HORIZON,
+    prevue: c => aVenir(c) && joursAvant(c.date) <= HORIZON,
     passages,
-    html: c => (possible(c) ? '<div class="mt-meteo" data-course="' + esc(c.id) + '"></div>' : ''),
+    html: (c, opts) => (possible(c) || (opts && opts.situer && aSituer(c)) ? '<div class="mt-meteo" data-course="' + esc(c.id) + '"></div>' : ''),
     remplir
   };
 })();
