@@ -1017,7 +1017,7 @@ L'aperçu                                            (×)
 | Engagement, temps disponible, plus gros volume, test (§ 4.3, § 4.4, § 5.0 bis ; le but reste `courses.temps_vise_s`) | `profil_entrainement.engagement` (`douceur`, `equilibre`, `engage` ; vide : Équilibré), `volume_max_tranche` (tranches de `volume_tranche`, ou `idem`), `duree_max_semaine_min`, `duree_max_longue_min` (vides : Selon le plan) ; `seances.test_m` (distance des 6 min, m) | Évolution 069, à écrire |
 | Usage de l'IA : compte, date, usage (stratégie, lecture, analyse) | Table `usage_ia`, une ligne par appel accepté ; le compte la lit et y ajoute, sans modifier ni supprimer | Créée (évolution 059) |
 | Questions sur l'analyse d'une séance | `seances.questions_suggerees` (trois textes au plus, écrits par le site), `seances.questions_ia` (`[{ question, reponse, le }]`, trois au plus, écrites par la fonction) ; sans ces colonnes, le bloc ne s'affiche pas | Créées (évolution 077) |
-| Semaine adaptée à la demande du coureur (§ 5.6) | `semaines_adaptees`, une ligne par semaine : `lundi`, `demande` (200 caractères), `jours_ouverts` | Évolution 078, à coller |
+| Semaine adaptée à la demande du coureur (§ 5.6) | `semaines_adaptees`, une ligne par semaine : `lundi`, `demande` (200 caractères), `jours_ouverts` | Créée (évolution 078) |
 
 Ce qui se calcule n'est jamais rangé : préparations, phases non modifiées, jours de récupération, alertes, trajectoire (§ 4.1).
 

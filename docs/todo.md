@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.27 · 28 décembre 2026 · [Retour au sommaire](README.md) · Bilan d'une course et « Adapter ma semaine » construits (n° 49, et 50, C et D) ; évolution 078 et `proposer-seances` à coller (n° 52).
+Version 3.28 · 28 décembre 2026 · [Retour au sommaire](README.md) · Bilan d'une course et « Adapter ma semaine » construits (n° 49, et 50, C et D) ; évolution 078, `proposer-seances` et `proposer-strategie` collées, à essayer (n° 51 et 52).
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 53). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -12,7 +12,7 @@ Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans l
 
 Dans l'ordre :
 
-1. Les essais, réunis dans [À essayer](#à-essayer) (n° 51, 46, 41, 39, 2 et 48 d'abord) · **À toi**
+1. Les essais, réunis dans [À essayer](#à-essayer) (n° 52, 51, 46, 41, 39, 2 et 48 d'abord) · **À toi**
 2. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
 3. n° 33 · Vidéo de présentation · **À toi** (décider)
 4. n° 12 · Logistique : à travailler · **À toi**
@@ -33,9 +33,9 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 
 **Objectif (page d'une course)**
 
-- [ ] **n° 52 · Bilan d'une course et « Adapter ma semaine »** : coller, dans cet ordre, l'évolution `078-semaine-adaptee-et-bilan.sql` (éditeur SQL) puis la fonction `proposer-seances` (Edge Functions). Essayer ensuite « Faire le bilan avec l'IA » sur une course courue, une question, puis « Adapter ma semaine » (vue Semaine ou Mon plan), « Garder l'actuelle » et « Remplacer » (Objectif 1.49, § 3.8 ; Préparation 3.76, § 5.6). Sans l'évolution, le bloc du bilan ne s'affiche pas ; sans la fonction, l'adaptation échoue avec un message.
+- [ ] **n° 52 · Bilan d'une course et « Adapter ma semaine »** : « Faire le bilan avec l'IA » sur une course courue, une question, puis « Adapter ma semaine » (vue Semaine ou Mon plan), « Garder l'actuelle » et « Remplacer » (Objectif 1.49, § 3.8 ; Préparation 3.76, § 5.6). Évolution 078 et fonction `proposer-seances` collées le 28 décembre.
 - [ ] **n° 52 · Passages du mode course** : à la prochaine course, toucher chaque tronçon fini, puis vérifier que le bilan en parle (Objectif 1.49, § 3.11).
-- [ ] **n° 51 · Fonction `proposer-strategie` à recoller** dans Supabase (Edge Functions), puis une stratégie proposée et « Remplacer » : le mode course doit s'ouvrir complet, sans ligne de mise à jour (Objectif 1.48, § 3.11). Sans elle, il s'ouvre avec les tronçons du texte et propose « Compléter avec l'IA ».
+- [ ] **n° 51 · Une stratégie et son mode course** : une stratégie proposée et « Remplacer » : le mode course doit s'ouvrir complet, sans ligne de mise à jour (Objectif 1.48, § 3.11). Fonction `proposer-strategie` collée le 28 décembre.
 - [ ] **n° 2 · Stratégie, de la génération au mode course** : la proposer avec l'IA, la garder ou la retoucher, ouvrir le mode course, puis s'en servir le jour J ([Objectif](module-objectif-specification.md), § 3.10 et 3.11).
 - [ ] **n° 2 · Parcours** : D+, points clés, heures de passage, marges sur les barrières, glucides et eau à prévoir, comparés à une vraie course (§ 3.4, n° 78 à 101).
 - [ ] **n° 2 · GPX sur la montre** : les ravitaillements s'y voient (n° 94).
