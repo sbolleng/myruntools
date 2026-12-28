@@ -858,6 +858,10 @@ module.exports = {
     d = neuve({ maintenant: null });
     ({ p, ctx } = await inscrit('creer-compte.html', d, { inscription: true, confidentialite: 'confidentialite.html' }));
     await p.waitForSelector('#form-compte:not([hidden])');
+    // Safari laisse une case rétrécir à côté d'un texte long ; Chromium non : « min-width: 0 » l'imite.
+    pb.push(egal([[16, 16], [16, 16]], await p.evaluate(() => [...document.querySelectorAll('.cc-accord input')].map(i => {
+      i.style.minWidth = '0'; const r = i.getBoundingClientRect(); i.style.minWidth = ''; return [Math.round(r.width), Math.round(r.height)]; })),
+      'créer un compte : les deux cases à la même taille (16 px), même à côté d\'un texte long'));
     const refus = await creer(base);
     await p.check('#accepte');
     await p.click('#form-compte button[type="submit"]');
