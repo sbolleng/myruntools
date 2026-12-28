@@ -401,7 +401,7 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
 .connexion .cc-ligne { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; } /* prénom et nom côte à côte, téléphone compris */
 .connexion .cc-oblig { color: var(--accent); font-weight: 700; margin-left: 0.15em; } /* champ obligatoire : l'étoile en Accent */
 .connexion .cc-accord { display: flex; gap: 0.5rem; align-items: flex-start; margin-top: 1rem; font-size: var(--t-petit); color: var(--text); }
-.connexion .cc-accord input { width: auto; margin-top: 0.15rem; accent-color: var(--accent); }
+.connexion .cc-accord input { flex: none; width: 1rem; height: 1rem; margin: 0.15rem 0 0; accent-color: var(--accent); } /* flex: none : Safari écrase sinon la case à côté d'un texte long */
 .connexion .cc-legende { margin-top: 0.5rem; font-size: var(--t-libelle); color: var(--muted); text-align: right; }
 /* « Créer un compte » : bouton secondaire, sous « Se connecter », de la même largeur. */
 .connexion .inscription { display: flex; justify-content: center; margin-top: 0.8rem; padding: 0.6rem; }
