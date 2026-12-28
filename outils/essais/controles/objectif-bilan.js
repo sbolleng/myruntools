@@ -143,6 +143,12 @@ module.exports = {
     const aussitot = bilans(d).length; await p.waitForTimeout(2200);
     const l = bilans(d)[0] || { passages: [{}] };
     pb.push(egal([0, 6, 2160, true], [aussitot, l.passages[0].km, l.passages[0].vise, Math.abs(l.passages[0].s - 2100) < 30], 'tronçon touché : son temps depuis le départ (9 h), rangé deux secondes après'));
+    // Top départ, premier tronçon, puis « Refaire le top départ » : les passages rangés repartent avec le chrono.
+    await p.click('[data-mco="top"]'); await p.waitForSelector('.mco-top span'); await p.clock.setFixedTime(new Date('2026-10-20T10:05:00+02:00')); await p.click('[data-mco-troncon="0"]'); await p.waitForTimeout(2300);
+    const depuisTop = (bilans(d)[0].passages || [{}])[0].s;
+    await p.click('[data-mco="top"]'); await p.click('.mrt-dialogue .is-principal, .mrt-dialogue .is-danger'); await p.waitForTimeout(2300);
+    pb.push(egal([true, null], [Math.abs(depuisTop - 1800) < 60, bilans(d)[0].passages], '« Refaire le top départ » : passages comptés depuis le top, puis effacés'));
+    await p.click('[data-mco-troncon="0"]'); await p.waitForTimeout(2300);
     await p.click('[data-mco-troncon="0"]'); await p.click('[data-mco="fermer"]'); await pause();
     pb.push(egal([null, 1, []], [bilans(d)[0].passages, bilans(d).length, erreurs], 'touché par erreur puis repris : plus de passage ; rangé à la fermeture de l\'écran')); await ctx.close();
     // La veille, pour essayer l'écran : rien n'est gardé.
