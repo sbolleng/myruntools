@@ -1,6 +1,6 @@
 # Modèle de données
 
-Version 0.38 · 28 décembre 2026 · Listes de matériel (`materiel_listes`, `materiel_liste_articles`) : évolution 079, à coller · [Retour au sommaire](README.md)
+Version 0.38 · 28 décembre 2026 · Listes de matériel (`materiel_listes`, `materiel_liste_articles`) : évolution 079, collée · [Retour au sommaire](README.md)
 
 Ce document décrit les données que l'application range dans Supabase : les tables, leurs champs, leurs liens, et les règles qui protègent les données de chacun. Il couvre les modules déjà spécifiés (socle, Objectif, Palmarès) et l'équipement ; les autres modules (nutrition, séances Strava…) ajouteront leurs tables quand ils seront spécifiés.
 

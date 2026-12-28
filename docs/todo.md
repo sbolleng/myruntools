@@ -48,7 +48,7 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 - [ ] **n° 4 · Calendrier** : ajout d'une séance, case « faite », « Régler les phases ».
 - [ ] **n° 4 · Fonds de phase** (Mois, Semaine) : lisibles à l'usage, surtout sur fond blanc ?
 - [ ] **n° 12 · Logistique** : la remplir pour une vraie course.
-- [ ] **n° 26 · Listes de matériel** : en créer deux ou trois dans Mon profil (« Mon matériel »), ou depuis une course déjà remplie, puis les combiner sur une autre avec « Listes » ([Logistique](module-logistique-specification.md), § 3.5). Évolution 079 à coller avant.
+- [ ] **n° 26 · Listes de matériel** : en créer deux ou trois dans Mon profil (« Mon matériel »), ou depuis une course déjà remplie, puis les combiner sur une autre avec « Listes » ([Logistique](module-logistique-specification.md), § 3.5). Évolution 079 collée le 28 décembre.
 
 **Strava**
 
