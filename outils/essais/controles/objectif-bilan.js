@@ -1,4 +1,4 @@
-// Contrôles du banc d'essai (voir ../essais.js) : le ressenti et le bilan d'une course courue (spécification Objectif, § 3.8, C37 à C41), et ses
+// Contrôles du banc d'essai (voir ../essais.js) : le ressenti et le bilan d'une course courue (spécification Objectif, § 3.8, C37 à C42), et ses
 // passages gardés depuis le mode course (§ 3.11).
 const { path, CAPTURES, DOSSIER, PARIS, jeuObjectif, ouvrir, pause, egal } = require('../commun');
 const { relais } = require('../ia-simulee');
@@ -130,6 +130,34 @@ module.exports = {
     pb.push(egal([0, []], [await p.locator('.bc-page').count(), erreurs], 'site partagé : ni ressenti ni bilan')); await ctx.close();
     ({ d, c } = jeu(db0, courir)); d.panne078 = true; ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + c.id, 390, d, {}, TEL)); await p.waitForSelector('.pc-titre'); await pause();
     pb.push(egal([0, []], [await p.locator('.bc-page > *').count(), erreurs], 'sans l\'évolution 078 : pas de bloc')); await ctx.close();
+    return pb;
+  },
+
+  // « L'avis du coach » (C42) : avant le bilan ; un bilan d'avant propose de se refaire pour l'avoir ; l'allure visée envoyée par le site.
+  async bilanAvis(nav, db0) {
+    const pb = [], AVIS = 'Belle course ! L\'objectif était à portée, et ta place le dit bien.', page = async (d, c) => { const o = await ouvrir(nav, 'course.html?id=' + c.id, 390, d, {}, TEL); await o.p.waitForSelector('.bc-page > *'); return o; };
+    const avec = d => { d.repondre = corps => (corps.mode === 'bilan' ? { status: 200, body: { bilan: BILAN, avis: AVIS, adapter: false, questions: SUGG } } : null) || { status: 404, body: {} }; };
+    const lu = p => p.evaluate(() => [...document.querySelectorAll('.bc-bilan .mrt-rub-titre, .bc-bilan .cal-avis, .bc-bilan .bc-texte, .bc-bilan .bc-sans-avis, .bc-bilan [data-bc="bilan"]')].map(x => x.textContent.replace(/[\s\u00a0\u202f]+/g, ' ').trim()));
+    const TITRES = ['L\'avis du coach', AVIS, 'Bilan de MyRunTools', net(BILAN)], REFAIRE = ['Bilan de MyRunTools', 'Vieux bilan.', 'Ce bilan date d\'avant « L\'avis du coach » : refais-le pour l\'avoir.', 'Refaire avec l\'IA'];
+    // Un bilan d'avant : « Refaire avec l'IA » ; aucun appel sans toucher ; une panne garde le bilan ; refait, l'avis vient en tête.
+    let { d, c } = jeu(db0, (x, y) => { courir(x, y, { distance: 24 }); x.bilans_course = [{ course: y.id, utilisateur: x.profils[0].id, bilan: 'Vieux bilan.', avis: null, questions_suggerees: null, questions_ia: null }]; });
+    let { p, ctx, erreurs } = await page(d, c);
+    pb.push(egal([REFAIRE, 0], [await lu(p), d.demandes.length], 'bilan sans avis : « Refaire avec l\'IA » dessous, aucun appel'));
+    if (CAPTURES) await p.locator('.bc-page').screenshot({ path: path.join(DOSSIER, 'captures', 'avis-refaire.png') });
+    d.repondre = () => ({ status: 502, body: { code: 'ia' } }); await p.click('.bc-bilan [data-bc="bilan"]'); await p.waitForFunction(() => (document.querySelector('.bc-page .cal-msg') || {}).textContent);
+    pb.push(egal([REFAIRE, 'Bilan impossible pour l\'instant, réessaie plus tard.'], [await lu(p), net(await p.textContent('.bc-page .cal-msg'))], 'panne : le bilan reste, la raison dessous'));
+    avec(d); await p.click('.bc-bilan [data-bc="bilan"]'); await p.waitForSelector('.bc-page .cal-avis');
+    pb.push(egal([TITRES, AVIS, BILAN], [await lu(p), bilans(d)[0].avis, bilans(d)[0].bilan], 'refait : l\'avis avant le bilan, les deux rangés, plus de bouton'));
+    const x = d.demandes[1].contexte.resultat;
+    pb.push(egal(['6:19', '6:15', 100], [String(x.allure_au_km).slice(0, 4), String(x.allure_visee_au_km).slice(0, 4), x.ecart_a_l_objectif_s], 'envoi : l\'allure courue et l\'allure visée, calculées par le site'));
+    pb.push(egal([true, []], [await p.evaluate(() => document.querySelector('.mc-panneau').scrollWidth <= document.querySelector('.mc-panneau').clientWidth), erreurs], 'téléphone : rien ne dépasse'));
+    if (CAPTURES) await p.locator('.bc-page').screenshot({ path: path.join(DOSSIER, 'captures', 'avis-bilan.png') });
+    pb.push(egal([7200, 5400, 2700, 9000, 9000, null, null, null], await p.evaluate(() => ['Sub 2h', 'Sub 1h30', 'Sub 45 min', 'Sub 02:30:00', '02:30:00', 'Finisher', '', null].map(window.mrtLectureParcours.tempsVise)), 'temps visé : les anciennes écritures aussi'));
+    await ctx.close();
+    // Évolution 080 pas passée : pas de « Refaire », le bilan se range, l'avis se lit une fois.
+    ({ d, c } = jeu(db0, (y, z) => { courir(y, z); y.panne080 = true; y.bilans_course = [{ course: z.id, utilisateur: y.profils[0].id, bilan: null }]; })); avec(d); ({ p, ctx, erreurs } = await page(d, c));
+    await p.click('.bc-bilan [data-bc="bilan"]'); await p.waitForSelector('.bc-page .cal-avis'); pb.push(egal([TITRES, BILAN, undefined], [await lu(p), bilans(d)[0].bilan, bilans(d)[0].avis], 'sans l\'évolution 080 : le bilan rangé, l\'avis lu')); await ctx.close();
+    d.bilans_course[0].questions_ia = null; ({ p, ctx } = await page(d, c)); pb.push(egal([TITRES.slice(2), []], [await lu(p), erreurs], 'rouverte sans la colonne : le bilan seul, sans « Refaire »')); await ctx.close();
     return pb;
   },
 

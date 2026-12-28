@@ -26,8 +26,11 @@
     return nom || services.length ? { nom, services } : null;
   }
 
-  // Temps visé, en secondes : « 06:30:00 » ou « Sub 06:30:00 » ; « Finisher » ou autre : null.
-  const tempsVise = o => { const m = /^(?:sub\s+)?(\d{1,2}):(\d{2}):(\d{2})$/i.exec(String(o || '').trim()); return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : null; };
+  // Temps visé, en secondes : « 06:30:00 », « Sub 06:30:00 », et les anciens « Sub 2h », « Sub 1h30 », « Sub 45 min » (fiche-course.js) ; « Finisher » ou autre : null.
+  const tempsVise = o => {
+    const t = String(o || '').trim().replace(/^sub\s*/i, ''), m = /^(\d{1,2}):(\d{2}):(\d{2})$/.exec(t), h = /^(\d{1,2})\s*h\s*([0-5]\d)?$/i.exec(t), n = /^(\d{1,3})\s*(?:min|mn|')$/i.exec(t);
+    return (m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : h ? +h[1] * 3600 + +(h[2] || 0) * 60 : n ? +n[1] * 60 : 0) || null;
+  };
   const distance = (c, t) => (Number(c.distance) > 0 ? Number(c.distance) : t ? t.km : null);
   // Le tracé décrit bien la course : même longueur que la distance saisie, à 5 % près (500 m au moins).
   const fidele = (c, t) => { const d = distance(c, t); return !!t && Math.abs(t.km - d) <= Math.max(0.5, d * 0.05); };

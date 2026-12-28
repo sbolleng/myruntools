@@ -10,9 +10,10 @@
 //     → 200 { budget: false } (pas de jauge) ou { budget: true, part: 0.42, detail: [{ usage, part }], pilote, prochaine, epuise, plan } ;
 //       epuise : l'IA est arrêtée jusqu'à « prochaine » ; plan : le plan peut encore être refait (blessure en cours).
 //   POST { mode: 'analyse', contexte: {…} } : l'analyse d'une séance faite (fiche complète, retour de l'utilisateur, 4 dernières semaines) ;
-//     → 200 { analyse: 'texte de 1 000 caractères au plus', adapter: true | false, questions: ['…', '…', '…'] } ; rien n'est rangé dans « propositions ».
+//     → 200 { analyse: 'texte de 1 000 caractères au plus', avis: 'l'avis du coach, 300 au plus', adapter: true | false, questions: ['…', '…', '…'] } ;
+//       rien n'est rangé dans « propositions ».
 //   POST { mode: 'bilan', contexte: {…} } : le bilan d'une course courue (résultat, objectif, stratégie, passages, ressenti, entraînement) ;
-//     → 200 { bilan: 'texte de 1 000 caractères au plus', adapter, questions } ; rien n'est rangé ici.
+//     → 200 { bilan: 'texte de 1 000 caractères au plus', avis, adapter, questions } ; rien n'est rangé ici.
 //   POST { mode: 'question', seance: id | course: id, question: '…', contexte: {…} } : une question du coureur sur l'analyse de cette séance ou le bilan
 //     de cette course, trois au plus pour chacune ;
 //     → 200 { questions: [{ question, reponse, le }], adapter: true | false } ; la réponse est rangée ici, sur la séance (questions_ia, évolution 077)
@@ -39,22 +40,30 @@ const ENTETES = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Content-Type': 'application/json'
 };
-// Analyse d'une séance faite (voir CONSIGNES_ANALYSE) : un texte et l'avis « adapter le plan ou non » ; l'adaptation se fait ensuite, à la demande de l'utilisateur.
-const MAX_ANALYSE = 1000;
+// Analyse d'une séance faite (voir CONSIGNES_ANALYSE) : un texte, « L'avis du coach » et « adapter » (vrai ou faux) ; l'adaptation se fait ensuite, à la demande de l'utilisateur.
+const MAX_ANALYSE = 1000, MAX_AVIS = 300;
+const PROP_AVIS = { type: 'string', description: 'L\'avis du coach, lu avant le texte : deux ou trois phrases, 300 caractères au plus' };
+// « L'avis du coach » (Préparation, § 5.5, n° 71 ; Objectif, § 3.8, C42) : un jugement sincère, à part du texte qui, lui, explique.
+const consigneAvis = (quoi, texte) => `- avis : ce que tu penses de ${quoi}, lu avant ton ${texte}. Deux ou trois phrases, ${MAX_AVIS} caractères au plus. C'est un jugement, pas un résumé : dis d'abord ce que ça vaut, du très bon au raté, puis pourquoi, en une idée. Un chiffre au plus, celui qui justifie ton jugement ; ni conseil ni programme, ils sont dans ton ${texte}.
+- Cet avis est sincère et bienveillant. Il s'appuie sur les données : l'objectif, le classement, les courses ou séances comparables, l'état du moment. Garde « incroyable », « exceptionnel » et leurs équivalents pour ce que les données montrent nettement (objectif largement battu, bien mieux que tout ce qui est comparable). Moyen ou raté : dis-le simplement, sans reproche ni excuse inventée, et dis ce qui reste bon si les données le montrent. Juge ce qui a été couru, jamais la personne, son corps ni sa volonté ; n'affirme pas ce qu'elle ressent si elle ne l'a pas écrit. Une douleur forte ou une blessure passe avant tout : pas de félicitations pour avoir couru avec.
+- C'est dans l'avis que ton ton s'entend le plus. Proche : chaleureux et complice, comme un ami qui s'y connaît. Neutre : posé, un verdict net, sans effusion. Exigeant : franc, sans détour, qui pousse. Parle comme on parle, sans formule toute faite. Ton ${texte} ne redit pas l'avis.
+- Ne calcule aucune allure ni aucun pourcentage : reprends ceux du contexte, tels quels ; sans eux, n'en cite pas.`;
 const SCHEMA_ANALYSE = {
-  type: 'object', additionalProperties: false, required: ['analyse', 'adapter', 'questions'],
+  type: 'object', additionalProperties: false, required: ['analyse', 'avis', 'adapter', 'questions'],
   properties: {
     analyse: { type: 'string', description: 'L\'analyse de la séance en français, 1 000 caractères au plus, sans titre ni liste à puces' },
+    avis: PROP_AVIS,
     adapter: { type: 'boolean', description: 'Vrai seulement si le retour justifie d\'adapter les séances à venir' },
     questions: { type: 'array', items: { type: 'string' }, description: 'Trois questions courtes que le coureur pourrait poser ensuite' }
   }
 };
 // Ce que contient le contexte d'une séance faite (analyse, et question sur cette analyse).
-const CONTEXTE_SEANCE = `la fiche de la séance (nom, description du déroulé, durée, distance et dénivelé prévus, intensité prévue), son réalisé quand il est saisi (durée, distance, dénivelé, fréquence cardiaque moyenne et maximale, allure moyenne), le retour du coureur (effort perçu de 1 à 10 selon l'échelle de Borg modifiée, charge, sensations, douleur et où, commentaire, jour d'origine si la séance a été déplacée), la phase du plan, la prochaine course (rôle, format, distance, jours restants), le profil du coureur et ses séances des 4 dernières semaines avec leur retour`;
+const CONTEXTE_SEANCE = `la fiche de la séance (nom, description du déroulé, durée, distance et dénivelé prévus, intensité prévue), son réalisé quand il est saisi (durée, distance, dénivelé, fréquence cardiaque moyenne et maximale, allure moyenne ; allure_moyenne_prevue : celle de la séance prévue), le retour du coureur (effort perçu de 1 à 10 selon l'échelle de Borg modifiée, charge, sensations, douleur et où, commentaire, jour d'origine si la séance a été déplacée), la phase du plan, la prochaine course (rôle, format, distance, jours restants), le profil du coureur et ses séances des 4 dernières semaines avec leur retour`;
 const CONSIGNES_ANALYSE = `Tu es un entraîneur de course à pied et de trail. Tu analyses une séance que le coureur vient de faire, en français, en le tutoyant.
 Le contexte (JSON) donne : ${CONTEXTE_SEANCE}.
 Consignes :
 - Écris un seul texte de ${MAX_ANALYSE} caractères au plus (espaces compris), factuel, sans titre ni liste à puces : ce que la séance dit de sa forme, l'écart entre le prévu et le réalisé (durée, distance, allure, fréquence cardiaque) et entre l'intensité prévue et l'effort ressenti, les sensations, la douleur éventuelle et le commentaire, puis la suite à donner.
+${consigneAvis('cette séance', 'analyse')}
 - Appuie-toi seulement sur les données du contexte ; n'invente aucun chiffre ni aucun fait.
 - En cas de douleur forte ou de blessure en cours : conseille de lever le pied et de consulter un professionnel de santé, sans poser de diagnostic ni donner d'avis médical.
 - adapter : vrai seulement si le retour justifie de modifier les séances à venir (douleur, fatigue marquée, effort très au-dessus ou très en dessous du prévu, contrainte exprimée) ; faux si le plan tient. Quand adapter est vrai, termine le texte par la proposition d'adapter le plan ; l'utilisateur décide.
@@ -78,28 +87,30 @@ Consignes :
 - Tu ne changes pas le plan et tu ne dis jamais l'avoir changé. adapter : vrai seulement si les données reçues justifient de modifier les séances à venir (douleur, fatigue marquée, effort très au-dessus ou très en dessous du prévu) ; le coureur aura alors un bouton pour adapter son plan. Une contrainte donnée seulement dans la question (un jour pris, un voyage) n'arrive pas jusqu'au plan : ${x.noter}.`;
 // Bilan d'une course courue (Objectif, § 3.8) : un texte, l'avis « adapter le plan ou non » et trois questions possibles, comme l'analyse d'une séance.
 const SCHEMA_BILAN = {
-  type: 'object', additionalProperties: false, required: ['bilan', 'adapter', 'questions'],
+  type: 'object', additionalProperties: false, required: ['bilan', 'avis', 'adapter', 'questions'],
   properties: {
     bilan: { type: 'string', description: 'Le bilan de la course en français, 1 000 caractères au plus, en courts paragraphes, sans titre ni liste à puces' },
+    avis: PROP_AVIS,
     adapter: { type: 'boolean', description: 'Vrai seulement si la course justifie d\'adapter les séances à venir' },
     questions: { type: 'array', items: { type: 'string' }, description: 'Trois questions courtes que le coureur pourrait poser ensuite' }
   }
 };
-const CONTEXTE_COURSE = `la course (rôle, format, distance, dénivelé), l'objectif du coureur et la stratégie qu'il avait prévue, son résultat officiel (temps ou abandon, écart à l'objectif, places, allure) et celui de sa montre, ses passages quand il les a notés (km, temps visé, temps réel, écart en secondes : positif, en retard), son ressenti (effort perçu de 1 à 10 selon l'échelle de Borg modifiée, sensations, douleur et où, commentaire), les 12 semaines d'entraînement d'avant (volume, dénivelé, séances faites et prévues, plus longue sortie), ses courses comparables, sa prochaine course et son profil`;
+const CONTEXTE_COURSE = `la course (rôle, format, distance, dénivelé), l'objectif du coureur et la stratégie qu'il avait prévue, son résultat officiel (temps ou abandon, écart à l'objectif en secondes : positif, plus lent ; places, allure, allure_visee_au_km : celle que demandait l'objectif) et celui de sa montre, ses passages quand il les a notés (km, temps visé, temps réel, écart en secondes : positif, en retard), son ressenti (effort perçu de 1 à 10 selon l'échelle de Borg modifiée, sensations, douleur et où, commentaire), les 12 semaines d'entraînement d'avant (volume, dénivelé, séances faites et prévues, plus longue sortie), ses courses comparables, sa prochaine course et son profil`;
 const CONSIGNES_BILAN = `Tu es un entraîneur de course à pied et de trail. Tu fais avec le coureur le bilan d'une course qu'il a courue, en français, en le tutoyant.
 Le contexte (JSON) donne, quand c'est connu : ${CONTEXTE_COURSE}.
 Consignes :
 - Écris un texte de ${MAX_ANALYSE} caractères au plus (espaces compris), factuel, en courts paragraphes, sans titre ni liste à puces : le résultat face à l'objectif, la façon dont la course s'est passée, ce que l'entraînement explique, puis ce qu'il faut garder et ce qu'il faut changer pour la prochaine, récupération comprise.
-- Appuie-toi seulement sur les données du contexte ; n'invente aucun chiffre ni aucun fait. Sans passages, ne dis pas où le temps s'est gagné ou perdu : tu ne le sais pas. Sans ressenti, ne suppose ni fatigue ni douleur. Ne cite pas ce qui manque.
+${consigneAvis('cette course', 'bilan')}
+- Appuie-toi seulement sur les données du contexte ; n'invente aucun chiffre ni aucun fait. Une montre mesure à quelques pour cent près : si elle affiche plus de distance ou de dénivelé que l'annonce, dis ce qu'elle affiche, sans en faire une cause certaine. Sans passages, ne dis pas où le temps s'est gagné ou perdu : tu ne le sais pas. Sans ressenti, ne suppose ni fatigue ni douleur. Ne cite pas ce qui manque.
 - Un objectif manqué ou un abandon : le constat, ses causes probables d'après les données, la suite ; jamais de reproche.
 - En cas de douleur forte ou de blessure en cours : conseille de lever le pied et de consulter un professionnel de santé, sans poser de diagnostic ni donner d'avis médical.
 - adapter : vrai seulement si la course est récente et justifie de modifier les séances à venir (douleur, fatigue marquée, niveau très différent de celui visé) ; faux si le plan tient ou si la course est ancienne (jours_depuis_la_course). La récupération habituelle après une course est déjà dans le plan.
 - questions : trois questions que le coureur pourrait te poser ensuite sur cette course, écrites à la première personne (« Suis-je parti trop vite ? »), 40 caractères au plus chacune, différentes entre elles, auxquelles le contexte permet de répondre et que ton texte ne règle pas déjà.`;
 // Ce que la fonction lit et range pour une question, selon qu'elle porte sur une séance ou sur une course.
 const SUJETS = {
-  seance: { table: 'seances', cle: 'id', texte: 'analyse_ia', nom: 'une séance que le coureur a faite', court: 'cette séance', long: 'sa séance', contexte: CONTEXTE_SEANCE, ecrit: 'analyse',
+  seance: { table: 'seances', cle: 'id', texte: 'analyse_ia', avis: 'avis_ia', nom: 'une séance que le coureur a faite', court: 'cette séance', long: 'sa séance', contexte: CONTEXTE_SEANCE, ecrit: 'analyse',
     noter: 'dis-lui de la noter dans le commentaire de la séance' },
-  course: { table: 'bilans_course', cle: 'course', texte: 'bilan', nom: 'une course que le coureur a courue', court: 'cette course', long: 'sa course', contexte: CONTEXTE_COURSE, ecrit: 'bilan',
+  course: { table: 'bilans_course', cle: 'course', texte: 'bilan', avis: 'avis', nom: 'une course que le coureur a courue', court: 'cette course', long: 'sa course', contexte: CONTEXTE_COURSE, ecrit: 'bilan',
     noter: 'dis-lui d\'utiliser « Adapter ma semaine » dans Mon calendrier' }
 };
 // ----- « Adapter ma semaine » (Préparation, § 5.6) : une décision par séance à venir de la semaine, jamais une séance de plus. -----
@@ -299,7 +310,7 @@ Deno.serve(async req => {
     const x = await interroger(SCHEMA_BILAN, CONSIGNES_BILAN, 'Contexte :\n' + JSON.stringify(corps.contexte));
     if (x.arret) return x.arret;
     await noter(sb, 'analyse', x.rep, modeleIA);
-    return repondre(200, { bilan: borner(x.r.bilan), adapter: x.r.adapter === true, questions: suggerees(x.r.questions) });
+    return repondre(200, { bilan: borner(x.r.bilan), avis: borner(x.r.avis, MAX_AVIS), adapter: x.r.adapter === true, questions: suggerees(x.r.questions) });
   }
   // « Adapter ma semaine » : la décision revient au site, qui la vérifie (garde-fous) et la montre ; rien n'est rangé ici.
   if (corps.mode === 'semaine') {
@@ -320,14 +331,14 @@ Deno.serve(async req => {
     const x = await interroger(SCHEMA_ANALYSE, CONSIGNES_ANALYSE, 'Contexte :\n' + JSON.stringify(corps.contexte));
     if (x.arret) return x.arret;
     await noter(sb, 'analyse', x.rep, modeleIA);
-    return repondre(200, { analyse: borner(x.r.analyse), adapter: x.r.adapter === true, questions: suggerees(x.r.questions) });
+    return repondre(200, { analyse: borner(x.r.analyse), avis: borner(x.r.avis, MAX_AVIS), adapter: x.r.adapter === true, questions: suggerees(x.r.questions) });
   }
   // Question sur l'analyse d'une séance ou le bilan d'une course : le texte et les échanges sont lus dans la base (règle par ligne), jamais reçus du
   // site ; la réponse s'y range ici, même si la page est fermée entre-temps. Une panne ne prend aucune des trois questions.
   if (corps.mode === 'question') {
     const question = String(corps.question || '').replace(/\s+/g, ' ').trim().slice(0, MAX_QUESTION), sujet = SUJETS[corps.course ? 'course' : 'seance'], id = corps.course || corps.seance;
     if (!corps.contexte || !id || !question) return repondre(400, { message: 'question, séance ou contexte manquant' });
-    const lire = () => sb.from(sujet.table).select(sujet.texte + ', questions_ia').eq(sujet.cle, id).maybeSingle();
+    const lire = () => sb.from(sujet.table).select('*').eq(sujet.cle, id).maybeSingle(); // tout : l'avis n'existe qu'avec l'évolution 080
     const echanges = x => (x && Array.isArray(x.questions_ia) ? x.questions_ia : []);
     const { data: ligne, error: eQ } = await lire();
     if (eQ) return repondre(500, { message: eQ.message });
@@ -335,7 +346,7 @@ Deno.serve(async req => {
     if (echanges(ligne).length >= MAX_QUESTIONS) return repondre(429, { code: 'questions', questions: echanges(ligne) });
     const arretQ = await autoriser(sb, user.id, 'analyse'); // dans la jauge, une question compte avec les analyses
     if (arretQ) return arretQ;
-    const x = await interroger(SCHEMA_QUESTION, consignesQuestion(sujet), 'Contexte :\n' + JSON.stringify(corps.contexte) + '\n\nTon ' + sujet.ecrit + ' :\n' + ligne[sujet.texte] +
+    const x = await interroger(SCHEMA_QUESTION, consignesQuestion(sujet), 'Contexte :\n' + JSON.stringify(corps.contexte) + (ligne[sujet.avis] ? '\n\nTon avis :\n' + ligne[sujet.avis] : '') + '\n\nTon ' + sujet.ecrit + ' :\n' + ligne[sujet.texte] +
       '\n\nQuestions déjà posées :\n' + JSON.stringify(echanges(ligne).map(y => ({ question: y.question, reponse: y.reponse }))) + '\n\nNouvelle question :\n' + JSON.stringify(question));
     if (x.arret) return x.arret;
     const reponse = borner(x.r.reponse, MAX_REPONSE);
