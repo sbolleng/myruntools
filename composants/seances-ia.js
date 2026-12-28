@@ -645,13 +645,23 @@
   // Les durées sont en secondes dans la base ; la fonction IA parle en minutes (champ « duree_min » de ses échanges).
   const enMin = sec => (sec == null ? null : Math.round(sec / 60));
   // ----- Analyse d'une séance faite (fonction « proposer-seances », mode « analyse ») -----
+  // La prochaine course confirmée à partir d'un jour, sans son nom ; le profil utile et la blessure en cours : pour une analyse comme pour un bilan.
+  function prochaineCourse(ctx, jour) {
+    const c = ctx.courses.filter(x => x.statut === 'confirmee' && x.etat === 'a_venir' && x.date >= jour).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+    return c ? { role: ROLES[P.roleDe(c)] || c.role, format: c.formatLibelle || c.format, distance_km: c.distance != null ? Number(c.distance) : null,
+      dplus_m: c.dplus != null ? Number(c.dplus) : null, jours_restants: Math.round((parse(c.date) - parse(jour)) / 864e5) } : null;
+  }
+  const profilUtile = pr => ({
+    profil: pr ? { niveau: (window.mrtProfil && window.mrtProfil.libelleDe('niveau', pr.niveau)) || null,
+      points_fragiles: pr.fragiles || null, fc_max: pr.fc_max == null ? null : pr.fc_max } : null,
+    blessure_en_cours: pr && pr.blessure ? { description: pr.blessure, depuis: pr.blessure_debut || null } : null
+  });
   // Contexte : la fiche de la séance et le retour de l'utilisateur (effort, sensations, douleur, commentaire), la phase du plan, la prochaine
   // course (sans son nom), le profil utile et les séances des 4 semaines d'avant avec leur retour. Rien n'est rangé dans « propositions ».
   function contexteAnalyse(ctx, s, pr) {
     ctx = sansStrava(ctx);
     if (window.mrtPourIA) s = window.mrtPourIA.seances([s])[0] || Object.assign({}, s, { duree_s: null, distance_km: null, denivele_m: null });
     const ps = P.planSaison(ctx), x = P.phaseDe(ps, lundiDe(s.date)), l = P.lireLibelle(s.libelle);
-    const prochaine = ctx.courses.filter(c => c.statut === 'confirmee' && c.etat === 'a_venir' && c.date >= s.date).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
     const fiche = Object.assign({ date: s.date, jour: NOMS_JOURS[parse(s.date).getDay()], type: TYPES[s.type] || s.type, nom: l.nom, detail: l.detail || null,
       duree_min: enMin(s.duree_s), distance_km: s.distance_km == null ? null : Number(s.distance_km), denivele_m: s.denivele_m == null ? null : Number(s.denivele_m),
       intensite_prevue: s.intensite ? P.INTENSITES[s.intensite] : null, description: s.description || null }, realise(s), retour(Object.assign({}, s, { commentaire: s.commentaire })));
@@ -661,11 +671,8 @@
     return {
       aujourd_hui: iso(new Date()), seance: fiche,
       phase_du_plan: x ? NOM_PHASE[x.phase] : 'Entretien',
-      prochaine_course: prochaine ? { role: ROLES[P.roleDe(prochaine)] || prochaine.role, format: prochaine.formatLibelle || prochaine.format, distance_km: prochaine.distance != null ? Number(prochaine.distance) : null,
-        dplus_m: prochaine.dplus != null ? Number(prochaine.dplus) : null, jours_restants: Math.round((parse(prochaine.date) - parse(s.date)) / 864e5) } : null,
-      profil: pr ? { niveau: (window.mrtProfil && window.mrtProfil.libelleDe('niveau', pr.niveau)) || null,
-        points_fragiles: pr.fragiles || null, fc_max: pr.fc_max == null ? null : pr.fc_max } : null,
-      blessure_en_cours: pr && pr.blessure ? { description: pr.blessure, depuis: pr.blessure_debut || null } : null,
+      prochaine_course: prochaineCourse(ctx, s.date),
+      ...profilUtile(pr),
       historique
     };
   }
@@ -818,5 +825,6 @@
   const STATUTS = { brute: 'En attente', acceptee: 'Acceptée', abandonnee: 'Abandonnée', echec: 'Impossible à vérifier' };
   const historique = ctx => (ctx.propositions || []).filter(x => x.statut !== 'invalide' && !(x.statut === 'echec' && x.essai === 2)).sort((a, b) => (a.cree < b.cree ? 1 : -1));
 
-  window.mrtSeancesIA = { aAdapter, proposerSemaine, ecrireSemaine, lireSemaine, gardeFousSemaine, verifier, ajuster, horsJour, apercu, autreCalcul, qualiteMax, semaineDuTest, estTest, TEST, semaineType, doses, plafondTravail, construction, normaliser, analyser, demander, readapter, historique, MOTIFS, STATUTS, seancesDe, recommandationDe, contexte, gardeFous, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
+  // Pour le bilan d'une course courue (bilan-course.js) : l'appel de la fonction, le profil lu s'il manque, le retour du coureur en mots, la prochaine course.
+  window.mrtSeancesIA = { appel, complet, retour, prochaineCourse, profilUtile, aAdapter, proposerSemaine, ecrireSemaine, lireSemaine, gardeFousSemaine, verifier, ajuster, horsJour, apercu, autreCalcul, qualiteMax, semaineDuTest, estTest, TEST, semaineType, doses, plafondTravail, construction, normaliser, analyser, demander, readapter, historique, MOTIFS, STATUTS, seancesDe, recommandationDe, contexte, gardeFous, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
 })();

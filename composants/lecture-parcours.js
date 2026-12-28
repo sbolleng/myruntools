@@ -294,5 +294,5 @@
     el.__lpSuivre();
   }
 
-  window.mrtLectureParcours = { html, remplir, lignes, pointsCles, detail, SERVICES };
+  window.mrtLectureParcours = { tempsVise, html, remplir, lignes, pointsCles, detail, SERVICES };
 })();

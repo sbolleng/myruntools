@@ -7,7 +7,7 @@
   const sb = () => window.mrtSupabase;
   const ROLES = { objectif: 'Objectif', objectif_intermediaire: 'Objectif', preparatoire: 'Préparatoire', plaisir: 'Plaisir' };
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  const ilYa = jours => { const d = new Date(); d.setDate(d.getDate() - jours); return iso(d); };
+  const ilYa = (jours, jour) => { const d = jour ? new Date(jour + 'T12:00:00') : new Date(); d.setDate(d.getDate() - jours); return iso(d); };
   const num = v => (v == null || v === '' ? null : Number(v));
   const arrondi = (v, n) => Math.round(v * 10 ** n) / 10 ** n;
   const MSG = {
@@ -60,20 +60,23 @@
   }
 
   // Palmarès : courses courues comparables (même format, ou même type et distance à ± 30 %), des 24 derniers mois, 5 au plus.
-  function comparables(c, courses) {
+  // jour : pour le bilan d'une course courue, celles d'avant ce jour, sans elle.
+  function comparables(c, courses, jour) {
     const d = num(c.distance);
-    return (courses || []).filter(x => x.etat === 'courue' && !x.dnf && Number(x.temps) > 0 && x.date && x.date >= ilYa(730) &&
+    return (courses || []).filter(x => x.etat === 'courue' && !x.dnf && Number(x.temps) > 0 && x.date && x.date >= ilYa(730, jour) && (!jour || (x.date < jour && x.id !== c.id)) &&
       (x.format === c.format || (x.type && x.type === c.type && d > 0 && Math.abs(num(x.distance) - d) <= 0.3 * d)))
       .sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 5)
       .map(x => ({ date: x.date, format: x.formatLibelle || x.format, distance_km: num(x.distance), dplus_m: num(x.dplus), temps_s: Number(x.temps),
         allure_min_km: num(x.distance) > 0 ? arrondi(Number(x.temps) / 60 / num(x.distance), 2) : null, fc_moyenne: num(x.fc_moyenne) }));
   }
   // Entraînement des 12 dernières semaines (séances de course faites) : volume, D+, plus longue sortie, par mois.
-  function entrainement(seances) {
+  // jour : pour le bilan d'une course courue, les 12 semaines d'avant ce jour, avec ce qui était prévu et pas fait.
+  function entrainement(seances, jour) {
     const P = window.mrtPreparation;
     // Sans ce qui vient de la connexion Strava (docs/module-strava-specification.md, § 7).
     if (window.mrtPourIA) seances = window.mrtPourIA.seances(seances);
-    const faites = (seances || []).filter(s => s.faite && s.type === 'run' && s.date >= ilYa(84) && s.date <= iso(new Date())).map(s => (P ? P.reel(s) : s));
+    const periode = (seances || []).filter(s => s.type === 'run' && s.date >= ilYa(84, jour) && (jour ? s.date < jour : s.date <= iso(new Date())));
+    const faites = periode.filter(s => s.faite).map(s => (P ? P.reel(s) : s));
     if (!faites.length) return null;
     const mois = {};
     let longue = null;
@@ -83,7 +86,7 @@
       mois[m].seances++; mois[m].km += km; mois[m].dplus_m += num(s.denivele_m) || 0; mois[m].duree_min += Math.round((num(s.duree_s) || 0) / 60);
       if (!longue || km > longue.distance_km) longue = { date: s.date, distance_km: km, dplus_m: num(s.denivele_m), duree_min: s.duree_s == null ? null : Math.round(num(s.duree_s) / 60) };
     });
-    return { par_mois: Object.values(mois).sort((a, b) => (a.mois < b.mois ? -1 : 1)).map(m => Object.assign(m, { km: arrondi(m.km, 1) })), plus_longue_sortie: longue };
+    return Object.assign({ par_mois: Object.values(mois).sort((a, b) => (a.mois < b.mois ? -1 : 1)).map(m => Object.assign(m, { km: arrondi(m.km, 1) })), plus_longue_sortie: longue }, jour ? { seances_prevues_pas_faites: periode.length - faites.length } : {});
   }
 
   async function lire(table) {
@@ -254,5 +257,5 @@
     mc.addEventListener('click', () => window.mrtModeCourse.ouvrir(c, resumeAJour(c) ? null : { etat: c.strategie_course && c.strategie_course.source !== empreinte(c.strategie) ? 'change' : 'completer', preparer, modifier }));
   }
 
-  window.mrtStrategie = { html, actions, brancher: (el, c, ctx, apres) => { brancher(el, c, ctx, apres); brancherResume(el, c); }, contexte, troncons, comparables, MSG, empreinte };
+  window.mrtStrategie = { html, actions, brancher: (el, c, ctx, apres) => { brancher(el, c, ctx, apres); brancherResume(el, c); }, contexte, troncons, comparables, entrainement, MSG, empreinte };
 })();
