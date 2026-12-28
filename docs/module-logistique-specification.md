@@ -1,6 +1,6 @@
 # Logistique d'une course · spécification fonctionnelle
 
-Version 0.22 · 28 décembre 2026 · [Retour au sommaire](README.md) · Listes de matériel réutilisables d'une course à l'autre (§ 3.5) : à valider, puis à construire.
+Version 0.23 · 28 décembre 2026 · [Retour au sommaire](README.md) · Listes de matériel réutilisables d'une course à l'autre (§ 3.5), construites.
 
 ## 1. Rôle
 
@@ -22,7 +22,7 @@ Hors périmètre (décidé le 27 nov. 2026) : message de recommandation nutritio
 | Article | Un élément du **catalogue du matos** de l'utilisateur (« Frontale »), avec son **groupe** : En course, Avant-après course ou Autres (par défaut). Mémorisé une fois, proposé ensuite. |
 | Matériel d'une course | Les articles retenus pour une course, chacun avec **Imposé** (exigé par le règlement), **Pris** (case cochée) et, s'il y a lieu, l'équipement choisi. |
 | Total de la course | Prix du dossard + logements confirmés + transports confirmés. Les options sont rappelées à part. |
-| Liste de matériel | Un nom et des articles du catalogue, à ajouter à une course ; plusieurs se combinent (§ 3.5, à construire). |
+| Liste de matériel | Un nom et des articles du catalogue, à ajouter à une course ; plusieurs se combinent (§ 3.5). |
 | Mon matériel | Les équipements durables, dans Mon profil : chaussures, bâtons, sac, frontale, montre (kilomètres pour les chaussures seulement). |
 
 ## 3. Plan de page
@@ -55,7 +55,7 @@ Transport
 (41) [+ Transport]
 ────────────────────────────────────────────
 Matériel  1 sur 2 pris                          [Jour J] (19, page)
-(42) [Ajouter un article : frontale, veste…   ]
+(42) [Ajouter un article          ] (64) [Listes]
 Ranger dans (En course)(Avant-après)(Autres)  [ ] Imposé    (61)   au toucher du champ
 EN COURSE
  [x] Frontale  IMPOSÉ  Petzl Actik                     ›   (59) toucher le nom : la petite feuille (62)
@@ -112,7 +112,7 @@ De J-5 à la veille, le bloc « Prochaine course » s'intitule **Ta course appro
 
 La dernière section de la page Mon profil, repliable, repliée d'office, « 2 équipements » à droite du titre (« 1 équipement », « Aucun équipement ») ; `profil.html#materiel` l'ouvre ([Mon profil](module-profil-specification.md), § 2) : chaussures, bâtons, sac, frontale, montre ; une ligne par équipement (marque, modèle, surnom, en service ou retiré). Toucher une ligne (chevron ›) ouvre la même petite feuille que le matos, « Modifier l'équipement » : type, marque, modèle, surnom, kilomètres, en service, « Supprimer » seul en fin de contenu (avec confirmation), « Enregistrer » en bas ; sous la liste, hors de son fond, à gauche, « + Équipement » (bouton secondaire, « + » dessiné, infobulle « Ajouter un équipement ») ouvre la feuille « Ajouter un équipement ». Kilomètres seulement pour les chaussures (`km_depart`, `km_limite`) ; le cumul depuis le Palmarès et Strava viendra plus tard.
 
-### 3.5 Listes de matériel (à construire)
+### 3.5 Listes de matériel
 
 Maquettes : [sur une course](maquettes/logistique-listes-course.png), [dans Mon profil](maquettes/logistique-listes-profil.png).
 
@@ -160,14 +160,14 @@ Matériel  1 sur 4 pris          [Jour J]
 
 | N° | Élément | Rôle |
 | --- | --- | --- |
-| 64 | « Listes » | Bouton secondaire, à droite du champ d'ajout (42), raccourci en « Ajouter un article » ; ouvre la feuille 65. |
+| 64 | « Listes » | Bouton secondaire, à droite du champ d'ajout (42) ; ouvre la feuille 65. |
 | 65 | Feuille « Ajouter des listes » | Petite feuille commune. Aucune liste choisie à l'ouverture, sauf s'il n'y en a qu'une. Rien de choisi : « Choisis une ou plusieurs listes. », bouton 68 inactif. |
 | 66 | Listes | Une pastille par liste, dans l'ordre de création ; plusieurs à la fois. |
 | 67 | Articles réunis | Les articles des listes choisies, rangés par groupe (En course, Avant-après course, Autres), **une seule fois chacun**, tous cochés. Un article décoché le reste si l'on choisit une autre liste. Ceux que la course a déjà ne sont pas à cocher : « Déjà sur la course : … ». |
 | 68 | « Ajouter 10 articles » | Bouton principal, collé en bas ; compte les cases cochées. Les articles arrivent non pris, **non imposés**, sans équipement : « Imposé » dépend du règlement de chaque course. Rien n'est retiré ni décoché sur la course. Tous déjà là : « Tout est déjà sur la course. », bouton inactif. |
 | 69 | Listes | Une ligne par liste (nom, nombre d'articles, chevron), puis « + Liste ». Le titre de la section compte les deux : « 2 équipements · 4 listes ». |
 | 70 | Feuille « Modifier la liste » | Nom, recherche, articles ; la même pour « + Liste », titrée « Nouvelle liste », sans 75 ni 76. Rien n'est écrit avant « Enregistrer ». |
-| 71 | Articles de la liste | Tout le catalogue à cocher : ceux de la liste d'abord, puis les autres. La recherche filtre ; un nom inconnu propose « Ajouter « … » comme nouvel article ». Le chevron ouvre la petite feuille de l'article (nom, Ranger dans, 77). |
+| 71 | Articles de la liste | Tout le catalogue à cocher : ceux de la liste d'abord, puis les autres. La recherche filtre ; un nom inconnu propose « Ajouter « … » comme nouvel article » ; Entrée coche le premier article trouvé, ou crée celui qui manque. Le chevron ouvre la petite feuille de l'article (nom, Ranger dans, 77). |
 | 72 | Enregistrer ce matériel comme liste | Feuille « Enregistrer comme liste » : un nom et les articles de la course, tous cochés. Absent si la course n'a aucun matériel. Un nom déjà pris propose de remplacer la liste : « Remplacer la liste « Montagne » ? ». |
 | 73 | « 10 articles ajoutés · Annuler » | Sous le champ d'ajout, après 68 ; « Annuler » retire ces articles seulement. Disparaît au changement suivant du matériel, ou en quittant l'onglet. |
 | 74 | Gérer mes listes | Lien vers `profil.html#materiel`. Absent de la fiche : il ferait perdre la saisie. |
@@ -189,7 +189,7 @@ Règles :
 
 ## 5. Données
 
-Évolutions 049 (tables), 051 (prix d'un aller-retour) et 054 (états, coordonnées, retour sur la même ligne, groupes) ; détail dans le [modèle de données](modele-donnees.md), § 4 ter.
+Évolutions 049 (tables), 051 (prix d'un aller-retour), 054 (états, coordonnées, retour sur la même ligne, groupes) et 079 (listes de matériel) ; détail dans le [modèle de données](modele-donnees.md), § 4 ter.
 
 | Table | Contenu |
 | --- | --- |
@@ -197,8 +197,8 @@ Règles :
 | `trajets` | course, type (mode), sens, aller-retour (`prix_aller_retour`), lieux, jours et heures de l'aller et du retour (`retour_*`), url, prix, état |
 | `materiel_catalogue` | utilisateur, nom (unique), groupe, ordre (la colonne `categorie` n'est plus utilisée) |
 | `course_materiel` | course, article, imposé, pris, équipement choisi |
-| `materiel_listes` (à créer, évolution 079) | utilisateur, nom (unique), date de création |
-| `materiel_liste_articles` (à créer, évolution 079) | liste, article ; suivent la suppression de l'une ou de l'autre |
+| `materiel_listes` (évolution 079) | utilisateur, nom (unique), date de création |
+| `materiel_liste_articles` (évolution 079) | liste, article ; suivent la suppression de l'une ou de l'autre |
 
 Règles d'accès : chaque ligne appartient à l'utilisateur. **Le partage en lecture seule ne montre jamais la Logistique.** Les lignes enregistrées avant l'évolution 054 sont confirmées ; un ancien aller-retour en deux lignes s'affiche en deux transports.
 
@@ -224,7 +224,7 @@ Banc d'essai, groupe `logistique` : course « Trail des Gorges » (dossard 58 �
 15. Espace partagé : la page de la course s'affiche sans Logistique.
 16. Un autre compte ne voit rien de ces tables (règles par ligne : à vérifier dans Supabase).
 
-### 6 bis. Listes de matériel (à construire)
+### 6 bis. Listes de matériel
 
 Catalogue fictif de vingt articles ; course « Trail des Gorges » avec Flasques (pris), Téléphone chargé, Couverture de survie (imposé) et Frontale (imposé, Petzl Actik) ; listes Base (9 articles), Montagne (6), Froid (4), Nuit (2). « Gobelet pliable » est dans Base et dans Montagne.
 

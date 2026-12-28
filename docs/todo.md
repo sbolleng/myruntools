@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.29 · 28 décembre 2026 · [Retour au sommaire](README.md) · Listes de matériel réutilisables (n° 26) : spécification écrite, à valider.
+Version 3.30 · 28 décembre 2026 · [Retour au sommaire](README.md) · Listes de matériel réutilisables (n° 26) : construites, à essayer.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 53). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -15,7 +15,7 @@ Dans l'ordre :
 1. Les essais, réunis dans [À essayer](#à-essayer) (n° 52, 51, 46, 41, 39, 2 et 48 d'abord) · **À toi**
 2. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
 3. n° 33 · Vidéo de présentation · **À toi** (décider)
-4. n° 12 et 26 · Logistique : valider les listes de matériel · **À toi**
+4. n° 12 · Logistique : la remplir pour une vraie course, avec les listes de matériel · **À toi**
 5. n° 1 · Mon plan : ajouter le renforcement · **À moi**
 
 ## À essayer
@@ -48,6 +48,7 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 - [ ] **n° 4 · Calendrier** : ajout d'une séance, case « faite », « Régler les phases ».
 - [ ] **n° 4 · Fonds de phase** (Mois, Semaine) : lisibles à l'usage, surtout sur fond blanc ?
 - [ ] **n° 12 · Logistique** : la remplir pour une vraie course.
+- [ ] **n° 26 · Listes de matériel** : en créer deux ou trois dans Mon profil (« Mon matériel »), ou depuis une course déjà remplie, puis les combiner sur une autre avec « Listes » ([Logistique](module-logistique-specification.md), § 3.5). Évolution 079 à coller avant.
 
 **Strava**
 
@@ -127,7 +128,6 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 - [ ] **n° 12 · Logistique** · **À toi** (à travailler) · [Logistique](module-logistique-specification.md)
   - Ensuite · **À moi** : message nutrition, liste du règlement lue par l'IA.
 - [ ] **n° 11 · Matériel** : usure des chaussures (kilomètres) par le Palmarès et Strava · **À moi**.
-- [ ] **n° 26 · Listes de matériel réutilisables** · **À toi** (valider la spécification : [Logistique](module-logistique-specification.md), § 3.5), puis **à moi** (construire ; évolution 079 à coller).
 
 ### Connexion Strava
 

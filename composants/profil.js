@@ -564,7 +564,7 @@
   // ses seules lignes (le site partagé rend lisibles celles d'autres coureurs), lues par paquets de 1 000. Les jetons Strava ne sont
   // jamais lisibles dans le navigateur : la connexion part sans eux. Tables de référence (types, formats) exclues.
   const EXPORT = [['profils', 'id'], ['preferences', 'utilisateur'], ['profil_entrainement', 'utilisateur'], ['courses', 'utilisateur'], ['courses_circuits', 'utilisateur'], ['logements', 'utilisateur'],
-    ['trajets', 'utilisateur'], ['course_materiel', 'utilisateur'], ['materiel_catalogue', 'utilisateur'], ['equipements', 'utilisateur'], ['plan_semaines', 'utilisateur'],
+    ['trajets', 'utilisateur'], ['course_materiel', 'utilisateur'], ['materiel_catalogue', 'utilisateur'], ['materiel_listes', 'utilisateur'], ['materiel_liste_articles', 'utilisateur'], ['equipements', 'utilisateur'], ['plan_semaines', 'utilisateur'],
     ['seances', 'utilisateur'], ['propositions', 'utilisateur'], ['semaines_adaptees', 'utilisateur'], ['bilans_course', 'utilisateur'], ['activites', 'utilisateur'], ['analyses_stats', 'utilisateur'], ['aliments', 'utilisateur'],
     ['repas_lignes', 'utilisateur'], ['sport_jour', 'utilisateur'], ['partages', 'proprietaire'], ['usage_ia', 'utilisateur'],
     ['connexions_strava', 'utilisateur', 'utilisateur, athlete_id, permissions, etat, derniere_synchro, cree']];
@@ -614,8 +614,8 @@
       // Un cadre par bloc, jamais un cadre dans un cadre (design.md, § 1) : Strava, puis les rubriques du coureur.
       const st = stravaHtml();
       el.innerHTML = (st ? '<div class="mp-cadre mp-bloc-strava">' + st + '</div>' : '') + '<div class="mp-cadre">' + listeHtml(etat, ouvert) + materielHtml() + donneesHtml() + '</div>';
-      if (window.mrtLogistique) window.mrtLogistique.materiel(el.querySelector('.mp-materiel'), n => {
-        compteMateriel = !n ? 'Aucun équipement' : n + (n > 1 ? ' équipements' : ' équipement');
+      if (window.mrtLogistique) window.mrtLogistique.materiel(el.querySelector('.mp-materiel'), (n, listes) => {
+        compteMateriel = (!n ? 'Aucun équipement' : n + (n > 1 ? ' équipements' : ' équipement')) + (listes ? ' · ' + listes + (listes > 1 ? ' listes' : ' liste') : '');
         const z = el.querySelector('[data-mm-compte]'); if (z) z.textContent = compteMateriel;
       });
     };

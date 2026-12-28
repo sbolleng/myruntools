@@ -455,7 +455,11 @@
       };
       box.innerHTML = '<div class="lg-ranger"' + (E.ajout ? '' : ' hidden') + '><span class="lg-reglage"><span>Ranger dans</span>' + pastilles('ranger', Object.entries(GROUPES_COURTS), E.ranger) + '</span>' +
         '<label class="lg-reglage lg-bascule"><span class="mrt-coche"><input type="checkbox" data-ed-coche="impose-ajout"' + (E.imposeAjout ? ' checked' : '') + '></span>Imposé</label></div>' +
-        '<div class="lg-auto lg-auto-matos"><input class="mrt-champ" type="text" maxlength="80" placeholder="Ajouter un article : frontale, veste…" aria-label="Ajouter un article"></div>' + parGroupe(articles, ligne);
+        '<div class="lg-ajout"><div class="lg-auto lg-auto-matos"><input class="mrt-champ" type="text" maxlength="80" placeholder="Ajouter un article" aria-label="Ajouter un article"></div>' +
+        (window.mrtListes ? '<button type="button" class="mrt-btn" data-ed="listes" title="Ajouter des listes de matériel">Listes</button>' : '') + '</div>' +
+        // (73) Après « Ajouter n articles » : le compte et « Annuler », jusqu'au changement suivant du matériel.
+        (E.annonce ? '<p class="lg-ajoutes" role="status">' + E.annonce.length + (E.annonce.length > 1 ? ' articles ajoutés' : ' article ajouté') + '<button type="button" class="mrt-lien" data-ed="annuler-ajout">Annuler</button></p>' : '') + parGroupe(articles, ligne);
+      E.ajoutes = E.annonce; E.annonce = null;
       // « Ranger dans » et « Imposé » (61) : au premier toucher du champ d'ajout, au-dessus de lui ; la page défile d'autant, il reste sous le doigt.
       if (!E.ajout) box.querySelector('.lg-auto-matos input').addEventListener('focus', e => {
         const y = e.target.getBoundingClientRect().top;
@@ -487,6 +491,27 @@
         const champ = zone.querySelector('.lg-auto-matos input'); if (champ) champ.focus();
       });
     }
+    // Listes de matériel (64 à 68, listes-materiel.js) : leurs articles arrivent non pris, non imposés, sans équipement (page : aussitôt en base ;
+    // fiche : avec la fiche) ; « Annuler » (73) retire ceux-là seulement.
+    async function ajouterArticles(ids) {
+      const neufs = ids.filter(a => !E.matos.some(m => m.article === a)).map(a => ({ article: a, impose: false, pris: false, equipement: null, _nouveau: !E.matosAvant.has(a) }));
+      if (page) {
+        if (!await ecrire(sb().from('course_materiel').insert(neufs.map(m => ({ course: c.id, article: m.article, impose: false, pris: false, equipement: null }))))) return false;
+        neufs.forEach(m => { m._nouveau = false; E.matosAvant.add(m.article); });
+      } else neufs.forEach(m => E.retires.delete(m.article));
+      E.matos.push(...neufs); E.annonce = neufs.map(m => m.article);
+      message(); matos();
+      return true;
+    }
+    async function annulerAjout() {
+      const ids = E.ajoutes || [];
+      if (page) { if (!message(await ecrire(sb().from('course_materiel').delete().eq('course', c.id).in('article', ids)))) return; ids.forEach(a => E.matosAvant.delete(a)); }
+      else ids.filter(a => E.matosAvant.has(a)).forEach(a => E.retires.add(a));
+      E.matos = E.matos.filter(m => !ids.includes(m.article));
+      matos();
+    }
+    const volet = page && zone.closest('.pc-volet'); // l'annonce s'en va aussi quand on quitte l'onglet
+    if (volet) new MutationObserver(() => { const z = volet.hidden && zone.querySelector('.lg-ajoutes'); if (z) z.remove(); }).observe(volet, { attributes: true, attributeFilter: ['hidden'] });
     // Petite feuille d'un article (59, 60, 62, 63) : nom, Ranger dans, Imposé, équipement ; « Enregistrer » (page : aussitôt en base ;
     // fiche : avec la fiche) ; « Retirer de la course » seul en bas, avec confirmation (l'article reste au catalogue).
     async function retirerArticle(m) {
@@ -604,6 +629,8 @@
       // Matos
       if (act === 'ranger') { E.ranger = b.dataset.v; matos(); const champ = zone.querySelector('.lg-auto-matos input'); if (champ) champ.focus(); return; }
       if (act === 'groupe') { const m = articleDe(b), a = m && E.catalogue.find(x => x.id === m.article); if (a) { a.groupe = b.dataset.v; a._groupe = true; majArticle(a, { groupe: a.groupe }); matos(); } return; }
+      if (act === 'listes') { window.mrtListes.surCourse({ page, articles: () => articlesDe(E), catalogue: () => E.catalogue, ajouter: ajouterArticles }); return; }
+      if (act === 'annuler-ajout') { b.disabled = true; await annulerAjout(); return; }
       if (act === 'regler') { const m = articleDe(b); if (m) feuilleArticle(m); return; }
       const r = b.closest('.lg-cartes') ? rubriqueDe(b) : null;
       if (act === 'ajouter') {
@@ -746,8 +773,12 @@
   // ----- Petite feuille (29 nov. 2026) : glisse du bas sur téléphone, centrée sur ordinateur ; croix, Échap, toucher à côté ou retour la ferment -----
   // Sert à modifier un article du matos et un équipement de Mon matériel, par-dessus la liste (qui garde sa place).
   // opts.bouton : le bouton du bas à la place d'« Enregistrer » ; opts.surFermer : prévenu, quelle que soit la façon (« Proposer un objectif »).
+  // opts.formulaire : l'identifiant du formulaire que valide « Enregistrer » ; opts.modifie() : y a-t-il une saisie à perdre (sinon : un champ a changé) ;
+  // opts.sansQuestion : se ferme sans demander. Une feuille peut s'ouvrir par-dessus une autre : seule celle du dessus répond à Échap et au retour.
+  const PILE = [];
   function feuille(titre, corps, opts) {
     opts = opts || {};
+    const moi = { avaler: false }; // avaler : le prochain retour vient de la feuille du dessus, qui se ferme
     const voile = document.createElement('div');
     voile.className = 'mc-voile lg-voile';
     voile.innerHTML = '<div class="mc-panneau mc-etroit mc-court lg-feuille" role="dialog" aria-modal="true" aria-label="' + esc(titre) + '" tabindex="-1"><div class="mc-corps">' +
@@ -755,24 +786,29 @@
       '<div class="pc-barre"><h2 class="lg-feuille-t">' + esc(titre) + '</h2>' +
       '<button type="button" class="mrt-rond is-fermer" data-feuille-fermer aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>' +
       '<div class="lg-feuille-c">' + corps + '</div>' +
-      '<div class="mc-pied">' + (opts.bouton || '<button type="submit" form="lg-feuille-form" class="mrt-btn is-principal">Enregistrer</button>') + '</div></div></div>';
+      '<div class="mc-pied">' + (opts.bouton || '<button type="submit" form="' + (opts.formulaire || 'lg-feuille-form') + '" class="mrt-btn is-principal">Enregistrer</button>') + '</div></div></div>';
     document.body.appendChild(voile);
+    moi.el = voile; PILE.push(moi);
     window.mrtFeuilleOuverte = true;
     const avant = document.documentElement.classList.contains('mc-ouvert');
     document.documentElement.classList.add('mc-ouvert');
     let ouverte = true;
     // Échap ferme la feuille seule (pas la page de la course dessous) ; le retour du téléphone aussi.
-    const echap = e => { if (e.key === 'Escape' && !document.querySelector('.mrt-dialogue')) { e.stopImmediatePropagation(); e.preventDefault(); demander(); } };
+    const dessus = () => PILE[PILE.length - 1] === moi;
+    const echap = e => { if (e.key === 'Escape' && dessus() && !document.querySelector('.mrt-dialogue')) { e.stopImmediatePropagation(); e.preventDefault(); demander(); } };
     // Fermer sans enregistrer (croix, Échap, clic à côté, retour) après une saisie : on demande d'abord.
     const etat = () => [...voile.querySelectorAll('input, select, textarea')].map(x => (x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value)).join('\u0001');
     const depart = etat();
-    const demander = async () => { if (etat() !== depart && !(await window.mrtConfirmer(window.mrtAbandon))) return; fermer(); };
+    const change = () => !opts.sansQuestion && (opts.modifie ? opts.modifie() : etat() !== depart);
+    const demander = async () => { if (change() && !(await window.mrtConfirmer(window.mrtAbandon))) return; fermer(); };
     // Le retour du téléphone ne ferme que la feuille (la page de la course dessous l'ignore tant que la feuille est ouverte) ;
     // après une saisie, la feuille reste le temps de la question, son entrée d'historique remise.
     // Ce retour est celui de la feuille : ni la page de la course ni la fiche ouvertes dessous ne le voient (elles se fermeraient).
     const retour = async e => {
+      if (!dessus()) return;
       e.stopImmediatePropagation();
-      if (etat() !== depart) {
+      if (moi.avaler) { moi.avaler = false; return; }
+      if (change()) {
         try { history.pushState(Object.assign({}, history.state, { lgFeuille: true }), ''); } catch (e) { /* sans historique */ }
         if (!(await window.mrtConfirmer(window.mrtAbandon))) return;
         fermer(); return;
@@ -780,8 +816,12 @@
       fermer(true);
     };
     const fermer = parRetour => {
-      if (!ouverte) return; ouverte = false; window.mrtFeuilleOuverte = false;
+      if (!ouverte) return; ouverte = false;
+      PILE.splice(PILE.indexOf(moi), 1);
+      const dessous = PILE[PILE.length - 1];
+      window.mrtFeuilleOuverte = !!dessous;
       voile.remove();
+      if (dessous) dessous.el.querySelector('.mc-panneau').focus({ preventScroll: true });
       if (opts.surFermer) opts.surFermer();
       if (!avant) document.documentElement.classList.remove('mc-ouvert');
       window.removeEventListener('keydown', echap, true); window.removeEventListener('popstate', retour, true);
@@ -789,7 +829,7 @@
       if (!parRetour) {
         try {
           if (history.state && history.state.lgFeuille) {
-            window.mrtRetourAvale = true; // la page de la course (modale-course.js) ne réagit pas à ce retour
+            if (dessous) dessous.avaler = true; else window.mrtRetourAvale = true; // ni la feuille du dessous, ni la page de la course (modale-course.js) ne réagissent à ce retour
             history.back();
           }
         } catch (e) { /* adresse inchangée */ }
@@ -829,13 +869,16 @@
   }
 
   // Section de la page Mon profil : « zone » est le contenu de la section repliable (Mon profil fait le titre) ; redessinée sans attendre
-  // depuis le cache. La liste dans son groupe, « + Équipement » dessous ; surCompte(n) : le nombre d'équipements, pour le titre.
+  // depuis le cache. Les équipements, « + Équipement » dessous, puis les listes (69, listes-materiel.js) ; surCompte(n, listes) : leurs nombres, pour le titre.
   function materiel(zone, surCompte) {
     if (!zone) return;
+    zone.innerHTML = '<div class="lg-eq-zone"></div><div class="lm-zone"></div>';
+    let listes = 0;
+    const compter = () => { if (surCompte) surCompte(equipements.length, listes); };
     const dessiner = () => {
-      zone.innerHTML = (equipements.length ? '<div class="ps-groupe-l">' + equipements.map(e => equipHtml(e)).join('') + '</div>' : '<p class="pc-vide lg-vide-eq">Aucun équipement.</p>') +
+      zone.querySelector('.lg-eq-zone').innerHTML = (window.mrtListes ? '<h3 class="mrt-rub-titre lm-titre">Équipements</h3>' : '') + (equipements.length ? '<div class="ps-groupe-l">' + equipements.map(e => equipHtml(e)).join('') + '</div>' : '<p class="pc-vide lg-vide-eq">Aucun équipement.</p>') +
         '<div class="lg-eq-ajout"><button type="button" class="mrt-btn" data-mm-act="ajouter" title="Ajouter un équipement" aria-label="Ajouter un équipement">' + window.mrtIcone.plus + 'Équipement</button></div>';
-      if (surCompte) surCompte(equipements.length);
+      compter();
     };
     const recharger = async () => { equipements = await lire('equipements', null, 'marque'); dessiner(); };
     // Ajouter ou modifier : la petite feuille, par-dessus la liste.
@@ -868,7 +911,9 @@
     zone.addEventListener('keydown', ev => { const l = ev.target.closest('.lg-eq-l'); if (l && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); l.click(); } });
     dessiner();
     recharger();
+    if (window.mrtListes) window.mrtListes.section(zone.querySelector('.lm-zone'), n => { listes = n; compter(); });
   }
 
-  window.mrtLogistique = { html, brancher, edition, approche, materiel, totalDe, feuille, situer, GROUPES };
+  const outils = { esc, sans, uuid, ecrire, feuille, groupeDe, parGroupe, pastilles, GROUPES, GROUPES_COURTS, POUBELLE }; // partagés avec listes-materiel.js
+  window.mrtLogistique = { html, brancher, edition, approche, materiel, totalDe, feuille, situer, GROUPES, outils };
 })();
