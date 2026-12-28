@@ -1,6 +1,6 @@
 # Modèle de données
 
-Version 0.38 · 28 décembre 2026 · « L'avis du coach » (`seances.avis_ia`, `bilans_course.avis`) : évolution 080, à coller · [Retour au sommaire](README.md)
+Version 0.39 · 28 décembre 2026 · « L'avis du coach » (`seances.avis_ia`, `bilans_course.avis`) : évolution 080, à coller · [Retour au sommaire](README.md)
 
 Ce document décrit les données que l'application range dans Supabase : les tables, leurs champs, leurs liens, et les règles qui protègent les données de chacun. Il couvre les modules déjà spécifiés (socle, Objectif, Palmarès) et l'équipement ; les autres modules (nutrition, séances Strava…) ajouteront leurs tables quand ils seront spécifiés.
 
@@ -169,9 +169,9 @@ Le plan d'une course est calculé à l'affichage ([spécification du Calendrier]
 
 Le module Matériel détaillera l'usage ; plus tard, les séances calculeront l'usure des chaussures.
 
-## 4 ter. Logistique (évolutions 049, 051, 054)
+## 4 ter. Logistique (évolutions 049, 051, 054, 079)
 
-Voir la [spécification Logistique](module-logistique-specification.md), § 5. Tables `logements` (avec état `option`, `confirme`, `non_retenu`, latitude et longitude), `trajets` (état, aller-retour sur une ligne : `prix_aller_retour` et colonnes `retour_*`), `materiel_catalogue` (groupe `en_course`, `avant_apres`, `autres`) et `course_materiel` : chaque ligne appartient à l'utilisateur, jamais lisible par le partage en lecture seule. `equipements` : types Chaussures, Bâtons, Sac, Frontale, Montre ; kilomètres seulement pour les chaussures.
+Voir la [spécification Logistique](module-logistique-specification.md), § 5. Tables `logements` (avec état `option`, `confirme`, `non_retenu`, latitude et longitude), `trajets` (état, aller-retour sur une ligne : `prix_aller_retour` et colonnes `retour_*`), `materiel_catalogue` (groupe `en_course`, `avant_apres`, `autres`) et `course_materiel` : chaque ligne appartient à l'utilisateur, jamais lisible par le partage en lecture seule. `equipements` : types Chaussures, Bâtons, Sac, Frontale, Montre ; kilomètres seulement pour les chaussures. Listes de matériel : `materiel_listes` (nom unique par compte, 40 caractères au plus) et `materiel_liste_articles` (liste, article ; suivent la suppression de l'une ou de l'autre) ; ajoutée à une course, une liste est copiée dans `course_materiel`, sans lien.
 
 ## 5 bis. Nutrition
 

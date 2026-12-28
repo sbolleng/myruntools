@@ -137,7 +137,26 @@ function simulerBase(ctx, db) {
           tab === 'activites' ? { importe_le: AUJOURDHUI.toISOString() } : {}, l)); db[tab].push(...ecrites);
           if (u.searchParams.has('select')) return route.fulfill({ contentType: 'application/json', body: JSON.stringify(ecrites) }); }
         else if (req.method() === 'PATCH') db[tab].filter(correspond).forEach(x => Object.assign(x, req.postDataJSON()));
-        else if (req.method() === 'DELETE') db[tab] = db[tab].filter(x => !correspond(x));
+        else if (req.method() === 'DELETE') {
+          if (tab === 'materiel_catalogue') { const parti = l => db.materiel_catalogue.some(a => a.id === l.article && correspond(a)); // « on delete cascade »
+            for (const t of ['course_materiel', 'materiel_liste_articles']) db[t] = (db[t] || []).filter(l => !parti(l)); }
+          db[tab] = db[tab].filter(x => !correspond(x));
+        }
+        return route.fulfill({ contentType: 'application/json', body: '[]' });
+      }
+      // Listes de matériel (évolution 079) : upsert sur leur clé ; un article supprimé du catalogue emporte ses lignes, comme en base ; db.panne079 : la table manque.
+      if (['materiel_listes', 'materiel_liste_articles'].includes(tab)) {
+        if (db.panne079) return route.fulfill({ status: 404, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"code":"PGRST205","message":"Could not find the table in the schema cache"}' });
+        db[tab] = db[tab] || [];
+        const cles = tab === 'materiel_listes' ? ['id'] : ['liste', 'article'];
+        if (req.method() === 'POST') [].concat(req.postDataJSON()).forEach(l => {
+          const y = db[tab].find(z => cles.every(k => z[k] === l[k]));
+          if (y) Object.assign(y, l); else db[tab].push(Object.assign({ utilisateur: db.profils[0].id }, tab === 'materiel_listes' ? { cree_le: new Date(AUJOURDHUI.getTime() + db[tab].length * 1000).toISOString() } : {}, l));
+        });
+        else if (req.method() === 'DELETE') {
+          if (tab === 'materiel_listes') db.materiel_liste_articles = (db.materiel_liste_articles || []).filter(a => !db.materiel_listes.some(l => l.id === a.liste && correspond(l)));
+          db[tab] = db[tab].filter(x => !correspond(x));
+        }
         return route.fulfill({ contentType: 'application/json', body: '[]' });
       }
       // Semaines adaptées et bilans de course (évolution 078) : upsert sur leur clé, comme Supabase (colonnes envoyées seulement) ; db.panne078 : la table manque ;
@@ -192,7 +211,7 @@ function simulerBase(ctx, db) {
       return route.fulfill({ contentType: 'application/json', body: '[]' });
     }
     const table = u.pathname.split('/').pop();
-    if (db.panne078 && ['semaines_adaptees', 'bilans_course'].includes(table)) return route.fulfill({ status: 404, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"code":"PGRST205"}' });
+    if ((db.panne078 && ['semaines_adaptees', 'bilans_course'].includes(table)) || (db.panne079 && ['materiel_listes', 'materiel_liste_articles'].includes(table))) return route.fulfill({ status: 404, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"code":"PGRST205"}' });
     const filtres = [...u.searchParams].filter(([k]) => !['select', 'order', 'limit', 'offset'].includes(k));
     // Filtres : eq. (et valeur nue), neq., gte., in.(…) ; avec une limite, l'ordre (première colonne) puis la limite.
     const garde = (x, k, v) => (/^in\.\(/.test(v) ? v.slice(4, -1).split(',').includes(String(x[k])) : /^neq\./.test(v) ? String(x[k]) !== v.slice(4) : /^gte\./.test(v) ? x[k] != null && String(x[k]) >= v.slice(4) : String(x[k]) === v.replace(/^eq\./, ''));

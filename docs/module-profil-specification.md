@@ -1,6 +1,6 @@
 # Mon profil · spécification fonctionnelle
 
-Version 0.26 · 28 décembre 2026 · [Retour au sommaire](README.md) · Mes données : l'export prend aussi les semaines adaptées, les bilans de course et les circuits (§ 2, n° 15).
+Version 0.27 · 28 décembre 2026 · [Retour au sommaire](README.md) · Mon matériel : les listes de matériel sous les équipements (§ 2, n° 9), dans l'export aussi (n° 15).
 
 ## 1. Rôle
 
@@ -37,7 +37,7 @@ Jeu d'essai, au 20 octobre 2026 (§ 5). La même disposition sur téléphone et 
 (8) › Santé                              Aucune blessure en cours
 (17) ⌄ Licence ou PPS                             PPS n° P1234567
     │ (16) Type et numéro   (18) PPS n° P1234567 · jusqu'au 30 sept. 2027 › │
-(9) › Mon matériel                                 2 équipements
+(9) › Mon matériel                      2 équipements · 4 listes
 (15) › Mes données
     │ Toutes tes données dans un fichier, à garder ou à emporter ailleurs. │
     │ [Exporter]                                                          │
@@ -49,7 +49,7 @@ Jeu d'essai, au 20 octobre 2026 (§ 5). La même disposition sur téléphone et 
 | 3, 5, 7, 8, 17 | Sections | Moi, Mon niveau, Ma semaine, Santé, Licence ou PPS : une ligne par question (question à gauche, réponse à droite, « À renseigner » pour une obligatoire vide, « — » pour une facultative, chevron commun ›) |
 | 4 | Compte | Les obligatoires remplies de la section, « 1 sur 5 », en Accent tant qu'il en manque, en Texte discret ensuite ; Santé n'en a pas : « Aucune blessure en cours » ou « Blessure en cours », en Texte discret ; Licence ou PPS non plus : son résumé (17) |
 | 6 | Repère du Palmarès | La dernière course **courue** sur 10 km, semi-marathon ou marathon (route), de moins de 12 mois, avec un temps (pas d'abandon) ; affiché tant qu'il diffère du repère d'allure saisi ; « Reprendre » en fait le repère d'allure |
-| 9 | Mon matériel | Une ligne par équipement (nom, puis type en Texte discret, chevron commun), « + Équipement » sous la liste (infobulle « Ajouter un équipement ») ; à droite du titre, « 2 équipements » (« 1 équipement », « Aucun équipement ») ; [Logistique](module-logistique-specification.md), § 3.4 |
+| 9 | Mon matériel | Une ligne par équipement (nom, puis type en Texte discret, chevron commun), « + Équipement » sous la liste (infobulle « Ajouter un équipement ») ; dessous, une ligne par liste de matériel et « + Liste » ; à droite du titre, « 2 équipements · 4 listes » (« 1 équipement », « Aucun équipement » ; rien pour les listes s'il n'y en a pas) ; [Logistique](module-logistique-specification.md), § 3.4 et 3.5 |
 | 15 | Mes données | Dernière section, repliée d'office : une phrase en Texte discret et le bouton secondaire « Exporter » (bouton commun, audit, lot 4c) ; dessous, « Préparation du fichier… » et les trois traits de l'attente ([design](design.md), § 1), puis le résultat ; il télécharge `myruntools-mes-donnees-AAAA-MM-JJ.json` : une liste par table, les seules lignes du coureur (y compris séances, repas, courses, logistique, activités, analyses, partages), la connexion Strava sans ses jetons ; puis « Fichier téléchargé : N lignes. » ou « Export impossible pour l'instant, réessaie plus tard. ». Droit à la portabilité du RGPD (spécification générale, P9) ; sert aussi de sauvegarde personnelle |
 | 17 | Licence ou PPS | Section à part, entre Santé et Mon matériel (décidé le 20 déc. 2026 après essai : la question se perdait dans Santé) ; à droite, le résumé de 16 en Texte discret (« — » sans rien) ; sans obligatoire, repliée d'office ; `profil.html#licence` l'ouvre |
 | 16 | Type et numéro | Seule ligne de la section 17 ; à droite « PPS n° P1234567 », « Licence n° 1234567 » ou « — » (« Aucun » ou rien de saisi) ; question facultative. Le numéro est relu dans l'Inscription de la page d'une course pas encore inscrite ([Objectif](module-objectif-specification.md), § 3.4, n° 76) : on l'a sous la main au moment de s'inscrire |

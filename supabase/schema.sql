@@ -520,6 +520,25 @@ create table course_materiel (
   foreign key (utilisateur, equipement) references equipements (utilisateur, id) on delete set null (equipement)
 );
 
+-- Listes de matériel (évolution 079) : un nom et des articles du catalogue ; ajoutée à une course, une liste est copiée dans course_materiel
+create table materiel_listes (
+  id          uuid primary key default gen_random_uuid(),
+  utilisateur uuid not null default auth.uid() references profils (id) on delete cascade,
+  nom         text not null check (char_length(nom) between 1 and 40),
+  cree_le     timestamptz not null default now(),
+  unique (utilisateur, id),
+  unique (utilisateur, nom)
+);
+
+create table materiel_liste_articles (
+  utilisateur uuid not null default auth.uid() references profils (id) on delete cascade,
+  liste       uuid not null,
+  article     uuid not null,
+  primary key (liste, article),
+  foreign key (utilisateur, liste)   references materiel_listes (utilisateur, id) on delete cascade,
+  foreign key (utilisateur, article) references materiel_catalogue (utilisateur, id) on delete cascade
+);
+
 -- ----- Préférences : une ligne par utilisateur
 create table preferences (
   utilisateur       uuid primary key default auth.uid() references profils (id) on delete cascade,
@@ -571,6 +590,8 @@ alter table logements          enable row level security;
 alter table trajets            enable row level security;
 alter table materiel_catalogue enable row level security;
 alter table course_materiel    enable row level security;
+alter table materiel_listes    enable row level security;
+alter table materiel_liste_articles enable row level security;
 alter table types_course     enable row level security;
 alter table formats          enable row level security;
 alter table types_equipement enable row level security;
@@ -640,6 +661,10 @@ create policy "ses trajets" on trajets for all to authenticated
 create policy "son catalogue" on materiel_catalogue for all to authenticated
   using (utilisateur = (select auth.uid())) with check (utilisateur = (select auth.uid()));
 create policy "son matos" on course_materiel for all to authenticated
+  using (utilisateur = (select auth.uid())) with check (utilisateur = (select auth.uid()));
+create policy "ses listes de matériel" on materiel_listes for all to authenticated
+  using (utilisateur = (select auth.uid())) with check (utilisateur = (select auth.uid()));
+create policy "les articles de ses listes" on materiel_liste_articles for all to authenticated
   using (utilisateur = (select auth.uid())) with check (utilisateur = (select auth.uid()));
 
 -- Listes de référence : lecture pour tout utilisateur connecté, aucune écriture
