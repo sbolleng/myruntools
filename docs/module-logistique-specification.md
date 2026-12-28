@@ -1,6 +1,6 @@
 # Logistique d'une course · spécification fonctionnelle
 
-Version 0.21 · 24 décembre 2026 · [Retour au sommaire](README.md) · Sur la page d'une course, un onglet à elle, tout visible (§ 3).
+Version 0.22 · 28 décembre 2026 · [Retour au sommaire](README.md) · Listes de matériel réutilisables d'une course à l'autre (§ 3.5) : à valider, puis à construire.
 
 ## 1. Rôle
 
@@ -22,6 +22,7 @@ Hors périmètre (décidé le 27 nov. 2026) : message de recommandation nutritio
 | Article | Un élément du **catalogue du matos** de l'utilisateur (« Frontale »), avec son **groupe** : En course, Avant-après course ou Autres (par défaut). Mémorisé une fois, proposé ensuite. |
 | Matériel d'une course | Les articles retenus pour une course, chacun avec **Imposé** (exigé par le règlement), **Pris** (case cochée) et, s'il y a lieu, l'équipement choisi. |
 | Total de la course | Prix du dossard + logements confirmés + transports confirmés. Les options sont rappelées à part. |
+| Liste de matériel | Un nom et des articles du catalogue, à ajouter à une course ; plusieurs se combinent (§ 3.5, à construire). |
 | Mon matériel | Les équipements durables, dans Mon profil : chaussures, bâtons, sac, frontale, montre (kilomètres pour les chaussures seulement). |
 
 ## 3. Plan de page
@@ -111,6 +112,77 @@ De J-5 à la veille, le bloc « Prochaine course » s'intitule **Ta course appro
 
 La dernière section de la page Mon profil, repliable, repliée d'office, « 2 équipements » à droite du titre (« 1 équipement », « Aucun équipement ») ; `profil.html#materiel` l'ouvre ([Mon profil](module-profil-specification.md), § 2) : chaussures, bâtons, sac, frontale, montre ; une ligne par équipement (marque, modèle, surnom, en service ou retiré). Toucher une ligne (chevron ›) ouvre la même petite feuille que le matos, « Modifier l'équipement » : type, marque, modèle, surnom, kilomètres, en service, « Supprimer » seul en fin de contenu (avec confirmation), « Enregistrer » en bas ; sous la liste, hors de son fond, à gauche, « + Équipement » (bouton secondaire, « + » dessiné, infobulle « Ajouter un équipement ») ouvre la feuille « Ajouter un équipement ». Kilomètres seulement pour les chaussures (`km_depart`, `km_limite`) ; le cumul depuis le Palmarès et Strava viendra plus tard.
 
+### 3.5 Listes de matériel (à construire)
+
+Maquettes : [sur une course](maquettes/logistique-listes-course.png), [dans Mon profil](maquettes/logistique-listes-profil.png).
+
+Une **liste de matériel** est un nom et des articles du catalogue (« Montagne » : bâtons, couverture de survie…). On garde plusieurs petites listes et on les **combine** sur une course. Matériel seulement : logements et transports changent à chaque course.
+
+**Sur une course**, page et fiche :
+
+```
+Matériel  1 sur 4 pris          [Jour J]
+[Ajouter un article      ] (64)[Listes]
+(73) 10 articles ajoutés · Annuler
+
+(65) Ajouter des listes              (×)
+(66) (●Base)(●Montagne)(Froid)(Nuit)
+     En course
+(67) [x] Sac de trail
+     [ ] Bâtons
+     Déjà sur la course : Flasques…
+(72) Enregistrer ce matériel comme liste
+(74) Gérer mes listes ›
+(68) [       Ajouter 10 articles       ]
+```
+
+**Dans Mon profil**, section « Mon matériel », sous les équipements :
+
+```
+Équipements …
+[+ Équipement]
+(69) Listes
+     Base          9 articles          ›
+     Montagne      6 articles          ›
+     [+ Liste]
+
+(70) Modifier la liste               (×)
+     Nom [ Montagne ]
+     [Chercher ou créer un article]
+(71) Dans la liste · 6
+     [x] Bâtons                        ›
+     Autres articles du catalogue
+     [ ] Flasques                      ›
+(75) Dupliquer la liste
+(76) [Supprimer la liste]
+     [          Enregistrer          ]
+```
+
+| N° | Élément | Rôle |
+| --- | --- | --- |
+| 64 | « Listes » | Bouton secondaire, à droite du champ d'ajout (42), raccourci en « Ajouter un article » ; ouvre la feuille 65. |
+| 65 | Feuille « Ajouter des listes » | Petite feuille commune. Aucune liste choisie à l'ouverture, sauf s'il n'y en a qu'une. Rien de choisi : « Choisis une ou plusieurs listes. », bouton 68 inactif. |
+| 66 | Listes | Une pastille par liste, dans l'ordre de création ; plusieurs à la fois. |
+| 67 | Articles réunis | Les articles des listes choisies, rangés par groupe (En course, Avant-après course, Autres), **une seule fois chacun**, tous cochés. Un article décoché le reste si l'on choisit une autre liste. Ceux que la course a déjà ne sont pas à cocher : « Déjà sur la course : … ». |
+| 68 | « Ajouter 10 articles » | Bouton principal, collé en bas ; compte les cases cochées. Les articles arrivent non pris, **non imposés**, sans équipement : « Imposé » dépend du règlement de chaque course. Rien n'est retiré ni décoché sur la course. Tous déjà là : « Tout est déjà sur la course. », bouton inactif. |
+| 69 | Listes | Une ligne par liste (nom, nombre d'articles, chevron), puis « + Liste ». Le titre de la section compte les deux : « 2 équipements · 4 listes ». |
+| 70 | Feuille « Modifier la liste » | Nom, recherche, articles ; la même pour « + Liste », titrée « Nouvelle liste », sans 75 ni 76. Rien n'est écrit avant « Enregistrer ». |
+| 71 | Articles de la liste | Tout le catalogue à cocher : ceux de la liste d'abord, puis les autres. La recherche filtre ; un nom inconnu propose « Ajouter « … » comme nouvel article ». Le chevron ouvre la petite feuille de l'article (nom, Ranger dans, 77). |
+| 72 | Enregistrer ce matériel comme liste | Feuille « Enregistrer comme liste » : un nom et les articles de la course, tous cochés. Absent si la course n'a aucun matériel. Un nom déjà pris propose de remplacer la liste : « Remplacer la liste « Montagne » ? ». |
+| 73 | « 10 articles ajoutés · Annuler » | Sous le champ d'ajout, après 68 ; « Annuler » retire ces articles seulement. Disparaît au changement suivant du matériel, ou en quittant l'onglet. |
+| 74 | Gérer mes listes | Lien vers `profil.html#materiel`. Absent de la fiche : il ferait perdre la saisie. |
+| 75 | Dupliquer la liste | Ouvre « Nouvelle liste » avec les mêmes articles et le nom « Montagne (copie) ». |
+| 76 | Supprimer la liste | Bouton Danger, seul en fin de contenu, avec confirmation : « Supprimer la liste « Montagne » ? Tes courses gardent leur matériel. ». |
+| 77 | Supprimer du catalogue | Dans la feuille d'un article ouverte depuis une liste, bouton Danger, avec confirmation : « Supprimer « Couverture de survie » du catalogue ? L'article disparaît aussi de tes listes et de tes courses, passées comprises. ». |
+
+Règles :
+
+- **Une copie, pas un lien** : changer ou supprimer une liste ne change aucune course.
+- **Un article, un nom** : le renommer ou le ranger dans un autre groupe vaut partout, comme aujourd'hui (60).
+- **Nom** : obligatoire, 40 caractères au plus, unique, sans tenir compte des majuscules ni des accents ; au moins un article coché (« Coche au moins un article. »).
+- **Aucune liste** : la feuille 65 dit « Aucune liste pour l'instant. », avec 72 en bouton principal si la course a du matériel, et 74.
+- **Fiche** : les articles ajoutés partent avec « Enregistrer » de la fiche ; 72 enregistre la liste aussitôt.
+
 ## 4. Catalogue de départ
 
 À la mise en service, le catalogue du compte a été chargé avec la première liste de l'utilisateur (19 articles), par une requête donnée dans la discussion, jamais enregistrée dans le dépôt. Les articles sont dans le groupe Autres : chacun les range comme il veut.
@@ -125,6 +197,8 @@ La dernière section de la page Mon profil, repliable, repliée d'office, « 2 �
 | `trajets` | course, type (mode), sens, aller-retour (`prix_aller_retour`), lieux, jours et heures de l'aller et du retour (`retour_*`), url, prix, état |
 | `materiel_catalogue` | utilisateur, nom (unique), groupe, ordre (la colonne `categorie` n'est plus utilisée) |
 | `course_materiel` | course, article, imposé, pris, équipement choisi |
+| `materiel_listes` (à créer, évolution 079) | utilisateur, nom (unique), date de création |
+| `materiel_liste_articles` (à créer, évolution 079) | liste, article ; suivent la suppression de l'une ou de l'autre |
 
 Règles d'accès : chaque ligne appartient à l'utilisateur. **Le partage en lecture seule ne montre jamais la Logistique.** Les lignes enregistrées avant l'évolution 054 sont confirmées ; un ancien aller-retour en deux lignes s'affiche en deux transports.
 
@@ -149,6 +223,22 @@ Banc d'essai, groupe `logistique` : course « Trail des Gorges » (dossard 58 �
 14. Mon profil, Mon matériel : en dernier, repliée d'office, « 2 équipements » au titre ; ouverte par `#materiel` : kilomètres sur les chaussures seulement ; ajout de bâtons, « 3 équipements ».
 15. Espace partagé : la page de la course s'affiche sans Logistique.
 16. Un autre compte ne voit rien de ces tables (règles par ligne : à vérifier dans Supabase).
+
+### 6 bis. Listes de matériel (à construire)
+
+Catalogue fictif de vingt articles ; course « Trail des Gorges » avec Flasques (pris), Téléphone chargé, Couverture de survie (imposé) et Frontale (imposé, Petzl Actik) ; listes Base (9 articles), Montagne (6), Froid (4), Nuit (2). « Gobelet pliable » est dans Base et dans Montagne.
+
+17. « Listes » : quatre pastilles, aucune choisie, bouton inactif. Base : sept articles cochés, « Déjà sur la course : Flasques, Téléphone chargé », « Ajouter 7 articles ».
+18. Montagne en plus : onze articles, un seul « Gobelet pliable » ; Bâtons décoché : « Ajouter 10 articles » ; Froid choisi puis retiré : Bâtons reste décoché.
+19. « Ajouter 10 articles » : « 1 sur 14 pris » ; Flasques reste pris, Couverture de survie et Frontale restent imposés, Petzl Actik reste choisi ; aucun des dix n'est imposé ni pris. « Annuler » : retour à « 1 sur 4 pris ».
+20. Base et Montagne ajoutées de nouveau, Bâtons compris : « Tout est déjà sur la course. », bouton inactif.
+21. « Enregistrer ce matériel comme liste », « Montagne » : « Remplacer la liste « Montagne » ? » ; un autre nom : une cinquième liste de quatre articles, sans « Imposé » ni « Pris ».
+22. Mon profil : « 2 équipements · 4 listes » ; Montagne : six articles cochés d'abord, quatorze ensuite ; Bâtons décoché, « Enregistrer » : cinq articles, le matériel du Trail des Gorges est inchangé.
+23. Nom vide, déjà pris (« montagne »), aucun article coché : un message, rien d'écrit. Croix après un changement : « Tes modifications ne sont pas enregistrées. ».
+24. Dupliquer : « Montagne (copie) », rien d'écrit avant « Enregistrer ». Supprimer la liste, après confirmation : trois listes, les courses gardent leur matériel.
+25. « Supprimer du catalogue » sur Couverture de survie, après confirmation : absente du catalogue, de Montagne et de la course.
+26. Compte sans liste : « Aucune liste pour l'instant. » ; course sans matériel : pas de lien 72. Fiche : les articles ajoutés sont écrits par « Enregistrer » de la fiche seulement.
+27. Téléphone : feuilles 65 et 70 sans débordement, bouton principal visible sans défiler. Espace partagé : aucune liste. Export « Mes données » : les deux tables y sont.
 
 ## 7. Questions ouvertes
 
