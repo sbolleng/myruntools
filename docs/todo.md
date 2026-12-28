@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.25 · 27 décembre 2026 · [Retour au sommaire](README.md) · n° 23 : Premiers pas construits, à essayer ; `proposer-strategie` à recoller (n° 51).
+Version 3.26 · 28 décembre 2026 · [Retour au sommaire](README.md) · Premiers pas essayés en vrai, concluants (n° 23, fini) ; `proposer-strategie` à recoller (n° 51).
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 52). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -55,7 +55,6 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 
 **Comptes et e-mails**
 
-- [ ] **n° 23 · Premiers pas** : la visite d'un compte neuf, en vrai : Mon profil → Réglages → Modules → « Refaire les Premiers pas » la rejoue sur ton compte sans rien effacer ; puis avec un compte neuf, sur téléphone, Strava compris.
 - [ ] **n° 48 · E-mails au logo** : recoller dans Supabase (Authentication → Emails) les deux modèles de `supabase/emails/` (Confirm signup, Reset password), puis s'envoyer un « Mot de passe oublié ? ».
 - [ ] **n° 6 · Compte non pilote** : le message « Réservé aux comptes pilotes pour l'instant. » (Mon plan).
 - [ ] **n° 36 · Ergonomie** : les deux [audits](audit/inventaire-2.md) sont terminés, leurs lots en ligne ; me dire ce qui coince encore à l'usage.
