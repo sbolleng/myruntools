@@ -915,7 +915,7 @@ Ces écarts sont un choix du projet, à ajuster à l'usage. Le temps vaut pour l
 | Ravitaillements | Kilomètres des ravitaillements ; lieu, services (Eau, Solide), arrêt et barrière de chacun ; barrière de l'arrivée, glucides et eau par heure | Page (56, 78 à 101) ; les kilomètres seuls : stratégie proposée (§ 3.10) |
 | Stratégie de course | Points de passage (distance, temps visé), objectifs chiffrés, lien des résultats en direct | Suivi en course |
 | Résultat | Temps réalisé | Comparaison à l'objectif ; plus tard, Palmarès |
-| Après la course (`bilans_course`, à part, jamais partagé ; évolution 078, à coller) | Ressenti, passages du mode course, bilan, questions et réponses | Ton ressenti et le bilan (§ 3.8) |
+| Après la course (`bilans_course`, à part, jamais partagé ; évolution 078) | Ressenti, passages du mode course, bilan, questions et réponses | Ton ressenti et le bilan (§ 3.8) |
 
 Cette liste vit dans Supabase, une par utilisateur ; elle ne contient ni réservation ni donnée personnelle de tiers.
 

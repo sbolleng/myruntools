@@ -83,7 +83,7 @@ Chaque module suit le même cycle : spécification, validation, modèle de donn�
 
 En bref, dans l'ordre (« En ce moment » de la [todo](todo.md), même numéro ; le reste y est rangé par module, avec qui doit agir) :
 
-- **À essayer** (à toi) : tous les essais réels sont réunis dans la [todo](todo.md#à-essayer) ; d'abord l'évolution 078 et la fonction `proposer-seances` à coller (n° 52), la fonction `proposer-strategie` à recoller (n° 51), un nouveau bilan du plan (n° 46 : les huit lots de l'[audit](audit/plan-preparation.md) sont faits, les mises à jour débloquées le 27 décembre), Mon plan (n° 41 et 39), la stratégie et le parcours d'une course (n° 2), les e-mails au logo (n° 48).
+- **À essayer** (à toi) : tous les essais réels sont réunis dans la [todo](todo.md#à-essayer) ; d'abord le bilan d'une course et « Adapter ma semaine » (n° 52), une stratégie et son mode course (n° 51), un nouveau bilan du plan (n° 46 : les huit lots de l'[audit](audit/plan-preparation.md) sont faits, les mises à jour débloquées le 27 décembre), Mon plan (n° 41 et 39), la stratégie et le parcours d'une course (n° 2), les e-mails au logo (n° 48).
 - **n° 22 · Priorité : Mon plan et la fréquence cardiaque** : lier l'intensité du plan aux zones cardiaques (FC max, FC de repos).
 - **n° 33 · Vidéo de présentation** : à décider (à toi).
 - **n° 12 · Logistique** : à travailler (à toi).
