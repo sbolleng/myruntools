@@ -563,9 +563,9 @@
   // Export de toutes ses données (droit à la portabilité, RGPD ; Profil, § 2, élément 15) : un fichier JSON, une liste par table,
   // ses seules lignes (le site partagé rend lisibles celles d'autres coureurs), lues par paquets de 1 000. Les jetons Strava ne sont
   // jamais lisibles dans le navigateur : la connexion part sans eux. Tables de référence (types, formats) exclues.
-  const EXPORT = [['profils', 'id'], ['preferences', 'utilisateur'], ['profil_entrainement', 'utilisateur'], ['courses', 'utilisateur'], ['logements', 'utilisateur'],
+  const EXPORT = [['profils', 'id'], ['preferences', 'utilisateur'], ['profil_entrainement', 'utilisateur'], ['courses', 'utilisateur'], ['courses_circuits', 'utilisateur'], ['logements', 'utilisateur'],
     ['trajets', 'utilisateur'], ['course_materiel', 'utilisateur'], ['materiel_catalogue', 'utilisateur'], ['equipements', 'utilisateur'], ['plan_semaines', 'utilisateur'],
-    ['seances', 'utilisateur'], ['propositions', 'utilisateur'], ['activites', 'utilisateur'], ['analyses_stats', 'utilisateur'], ['aliments', 'utilisateur'],
+    ['seances', 'utilisateur'], ['propositions', 'utilisateur'], ['semaines_adaptees', 'utilisateur'], ['bilans_course', 'utilisateur'], ['activites', 'utilisateur'], ['analyses_stats', 'utilisateur'], ['aliments', 'utilisateur'],
     ['repas_lignes', 'utilisateur'], ['sport_jour', 'utilisateur'], ['partages', 'proprietaire'], ['usage_ia', 'utilisateur'],
     ['connexions_strava', 'utilisateur', 'utilisateur, athlete_id, permissions, etat, derniere_synchro, cree']];
   async function exporter(id) {

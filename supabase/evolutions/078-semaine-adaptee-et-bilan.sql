@@ -1,4 +1,4 @@
--- Évolution 078 · 27 décembre 2026 · Préparation 3.75 (« Adapter ma semaine », § 5.6) et Objectif 1.49 (bilan d'une course courue, § 3.8)
+-- Évolution 078 · 28 décembre 2026 · Préparation 3.76 (« Adapter ma semaine », § 5.6) et Objectif 1.49 (bilan d'une course courue, § 3.8)
 -- Deux tables, lues et écrites par leur propriétaire seulement (jamais sur un site partagé : contraintes personnelles, douleur, ressenti) :
 --   semaines_adaptees  la demande du coureur pour une semaine (« Pas dispo jeudi ») et les jours ouverts pour elle : un plan refait plus tard
 --                      en tient compte ;
