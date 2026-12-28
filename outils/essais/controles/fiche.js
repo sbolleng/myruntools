@@ -151,7 +151,7 @@ module.exports = {
     const contenu = {};
     for (const v of ['parcours', 'logistique']) { await p.click('[data-volet="' + v + '"]'); contenu[v] = (await p.locator('#' + v).innerText()).trim().replace(/\s+/g, ' ').replace(/^Importer un GPX ?/, ''); }
     await p.click('[data-volet="course"]');
-    pb.push(egal({ parcours: 'Stratégie de course Partir prudemment.', logistique: 'Total 58 € Logement Logement Transport Transport Matériel Notes complémentaires Train.' }, contenu, 'consultation : Parcours et Logistique, chacun son volet, avec tout ce qui a été saisi'));
+    pb.push(egal({ parcours: 'Stratégie de course Partir prudemment.', logistique: 'Total 58 € Logement Logement Transport Transport Matériel Listes Notes complémentaires Train.' }, contenu, 'consultation : Parcours et Logistique, chacun son volet, avec tout ce qui a été saisi'));
     pb.push(egal([true, true], await p.evaluate(() => { const [r, m] = ['resultat', 'montre'].map(z => document.querySelector('[data-zone="' + z + '"]')), coul = e => getComputedStyle(e).color, tous = z => [...z.querySelectorAll('.pc-val')];
       return [m.getBoundingClientRect().top >= r.getBoundingClientRect().bottom, coul(tous(m)[0]) !== coul(tous(r)[1])]; }), 'ordinateur : la Montre sous le résultat, plus discrète'));
     await ctx.close();

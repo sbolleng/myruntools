@@ -1,6 +1,6 @@
 # Design
 
-Version 1.25 · 28 décembre 2026 · [Retour au sommaire](README.md) · Adapter ma semaine et le bilan d'une course : leurs boutons (§ 11) et leurs mots (§ 12).
+Version 1.26 · 28 décembre 2026 · [Retour au sommaire](README.md) · Listes de matériel : leurs boutons (§ 11) et leur mot (§ 12).
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -294,7 +294,7 @@ Mêmes couleurs dans tous les thèmes (tons moyens, contraste ≥ 3:1 sur blanc 
 | Bouton | Classe | Apparence | Sens, et lui seul | Exemples |
 | --- | --- | --- | --- | --- |
 | Principal | `mrt-btn is-principal` | Pilule Accent pleine, texte Fond, 0,8 rem, 600 | L'action qui conclut l'écran ; **un seul par écran** | Enregistrer, + Course, + Repas, Se connecter, Partager, Compléter |
-| Secondaire | `mrt-btn` | Pilule à contour fin (Bordure), texte en Texte ; icône facultative à gauche | Toute autre action | Personnaliser, Changer d'Objectif, Écrire moi-même, Proposer un objectif, Importer un tracé, Aujourd'hui, + Préparatoire, + Séance, Pas besoin (Premiers pas), + Course (aucune course) |
+| Secondaire | `mrt-btn` | Pilule à contour fin (Bordure), texte en Texte ; icône facultative à gauche | Toute autre action | Personnaliser, Changer d'Objectif, Écrire moi-même, Proposer un objectif, Importer un tracé, Aujourd'hui, + Préparatoire, + Séance, Pas besoin (Premiers pas), + Course (aucune course), Listes (matériel d'une course), + Liste |
 | Bouton IA | `mrt-btn mrt-ia` (`mrtBoutonIA(verbe, attributs, { principal, refaire })`) | Le secondaire, « … avec l'IA », **« IA » seul en Accent, 700** ; deux flèches en cercle à gauche quand on refait un contenu ; en principal, « IA » en 700, de la couleur du texte (le bouton est déjà en Accent) | Lancer l'IA (repère de l'IA, § 1) | Proposer une stratégie avec l'IA, Remplir avec l'IA (fiche d'une course), Refaire avec l'IA (stratégie), Mettre à jour avec l'IA (Mes stats, mode course), Préparer et Compléter avec l'IA (mode course), Mettre à jour, Compléter ou Alléger mon plan, Réviser 4 semaines avec l'IA (Mon plan), Demander avec l'IA (question sur une analyse ou un bilan), Faire le bilan et Refaire avec l'IA (course courue), Analyser avec l'IA (Mes stats, séance notée ou rouverte), Refaire avec l'IA (séance rouverte) ; en principal : Construire mon plan avec l'IA, Adapter mon plan avec l'IA, Adapter ma semaine avec l'IA |
 | Menu | `mrt-btn` + chevron (`mrtIcone.chevronBas`) à droite ; la liste : `mrt-menu`, une ligne par choix `mrt-menu-l` | Le secondaire, chevron vers le bas (il tourne à l'ouverture). Une exception, le menu du site sur téléphone : trois traits à gauche, pas de chevron (§ 8) | Ouvre une liste de choix ou d'actions rarement utiles, pour ne pas charger l'écran | Vue (Calendrier), Réglages du plan (Mon plan), Plus (Strava, Mon profil : Importer un export, Déconnecter) |
 | Danger | `mrt-btn is-danger` | Pilule à contour Alerte, poubelle **et texte** « Supprimer … » ; plein Alerte au survol | Supprimer ; **toujours seul, en fin de contenu** de la fenêtre, loin d'« Enregistrer » (seul le bouton principal collé en bas vient après) | Supprimer la course, Supprimer la séance |
@@ -384,6 +384,7 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Supprimer | **Supprimer** une donnée (course, séance, aliment) ; **Retirer** une personne ou un élément d'une liste | Effacer |
 | Remettre à zéro | **Réinitialiser** (filtres, ordre) ; **Revenir aux règles générales** (plan) | Effacer les filtres, Rétablir, Recalculer |
 | Ajouter | **Ajouter** (course, séance, aliment) | Créer |
+| Articles gardés sous un nom, à ajouter à une course | **Liste de matériel**, « **Listes** » sur un bouton ou un titre ; ses éléments sont des **articles**, pris dans le **catalogue** | Modèle, Kit, Pack |
 | Modifier une course | **Modifier la course** (crayon d'une ligne, fiche entière ; bouton de sa page, qui montre les crayons, puis **Terminé**) ; **Tout modifier** (menu « ⋯ » de sa page) ; crayon d'une zone : **Modifier : Objectif** (infobulle) | « Modifier » seul |
 | L'organisation, et la course choisie chez elle | **Événement** (Trail du Lac), **Épreuve** (Le Tour du Lac) : fiche, tableau des courses ; **course** reste le mot pour l'ensemble | Course et Parcours comme noms de ces deux champs ; Parcours est la rubrique du tracé |
 | Objectif d'une course, dans la saisie | **Ce que tu vises** (**Ce que tu visais** une fois courue) et son **Temps** ; à la lecture, **Objectif** | Objectif comme nom du champ |
