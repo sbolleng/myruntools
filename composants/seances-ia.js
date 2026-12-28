@@ -4,6 +4,7 @@
 // personne), appelle la fonction Supabase « proposer-seances », vérifie la proposition par les garde-fous (des règles, jamais
 // l'IA) et la refait une fois si besoin (cette reprise ne compte pas dans la jauge de l'IA). L'affichage est dans plan-saison.js.
 //   mrtSeancesIA.contexte(ctx, lundi), .gardeFous(reponse, ctx, lundi), .proposer(ctx, lundi), .enAttente(ctx, lundi)
+//   « Adapter ma semaine » (§ 5.6, l'écran est dans semaine-ia.js) : .aAdapter(ctx, lundi), .proposerSemaine(ctx, lundi, demande), .ecrireSemaine(ctx, p)
 (function () {
   const P = window.mrtPreparation;
   const { iso, parse, addDays, lundiDe, longue, TYPES, NOM_PHASE } = P;
@@ -130,6 +131,17 @@
   const remplacable = (s, ctx) => s.origine === 'ia' && !s.faite && !s.date_prevue && !enQuestion(ctx, s);
   const enQuestion = (ctx, s) => !!window.mrtAssociation && window.mrtAssociation.enAttente(ctx.seances).some(p => p[0].id === s.id);
   const vuesDuPlan = ctx => (window.mrtAssociation ? window.mrtAssociation.pourPlan(ctx.seances) : ctx.seances);
+  // Semaine adaptée à la demande du coureur (« Adapter ma semaine », § 5.6 ; ctx.adaptees) : un plan refait plus tard garde sa demande et les jours
+  // ouverts pour elle ; comme une semaine entamée, elle n'a ni cible de volume ni minimum, seulement des plafonds.
+  const adaptee = (ctx, l) => (ctx.adaptees || []).find(x => x.lundi === l) || null;
+  const possiblesDe = (ctx, j) => { const a = adaptee(ctx, lundiDe(j)); return a && (a.jours_ouverts || []).includes(j) ? ['course', 'renforcement'] : possibles(ctx.profil || {}, j); };
+  const sansCible = (ctx, l) => entameeDe(l) || !!adaptee(ctx, l);
+  // Ce que la page n'a pas lu et que l'IA doit savoir (évolution 078) : les semaines adaptées et les retours sur les courses courues. Illisibles : rien.
+  async function completer(ctx) {
+    const lire = async (cle, table) => { if (ctx[cle] === undefined) { const { data, error } = await sb().from(table).select('*'); if (error) console.warn(error); ctx[cle] = data || []; } };
+    await Promise.all([lire('adaptees', 'semaines_adaptees'), lire('bilans', 'bilans_course')]);
+    return ctx;
+  }
   const entameeDe = l => { const a = iso(new Date()); return l < a && lundiDe(a) === l; };
   function semaineDuTest(ctx, lundi, ps) {
     const pr = ctx.profil || {}, auj = iso(new Date()), fin = addDays(lundi, 7 * BLOC - 1);
@@ -164,26 +176,26 @@
         // Séances qui restent ce jour-là (saisies ou déplacées par le coureur ; lot 2) : l'IA les compte et bâtit autour.
         const gardees = j >= auj && l !== garder ? ctx.seances.filter(s => s.date === j && !remplacable(s, ctx) && !s.faite).map(s => Object.assign({ type: s.type, libelle: s.libelle, duree_min: enMin(s.duree_s), distance_km: s.distance_km == null ? null : Number(s.distance_km), intensite: s.intensite || null },
           { garde: (enQuestion(ctx, s) ? 'sans doute déjà courue' : s.origine === 'ia' ? 'déplacée ici par le coureur' : 'saisie par le coureur') + ' : elle reste telle quelle ; compte-la dans la semaine (volume, nombre de séances), ne propose pas d\'autre séance du même type ce jour-là' })) : [];
-        jours.push(Object.assign({ date: j, jour: NOMS_JOURS[parse(j).getDay()], possible: j < auj || l === garder ? [] : possibles(pr, j) }, j < auj ? { passe: 'jour passé : aucune séance' } : l === garder ? { garde: 'semaine en cours gardée : aucune séance' } : {}, rep.length ? { reperes: rep } : {}, cs.length ? { course: cs } : {}, gardees.length ? { seances_gardees: gardees } : {}));
+        jours.push(Object.assign({ date: j, jour: NOMS_JOURS[parse(j).getDay()], possible: j < auj || l === garder ? [] : possiblesDe(ctx, j) }, j < auj ? { passe: 'jour passé : aucune séance' } : l === garder ? { garde: 'semaine en cours gardée : aucune séance' } : {}, rep.length ? { reperes: rep } : {}, cs.length ? { course: cs } : {}, gardees.length ? { seances_gardees: gardees } : {}));
       }
       // Trajectoire de la semaine (§ 4.1) : les chiffres à suivre, vérifiés par les garde-fous.
       const sxw = x && (x.saison || x.maintien), t = sxw ? P.trajectoire(ctx, sxw) : null, w = t && t.semaines.get(l);
       // Semaine entamée (§ 6) : seulement les jours restants, chaque séance à sa durée habituelle ; aucune cible de volume.
-      const entamee = entameeDe(l);
-      const traj = w && l !== garder ? Object.assign(entamee ? { semaine_entamee: 'seulement les jours restants, chaque séance à sa durée habituelle ; aucune cible de volume, rien à rattraper' } : { volume_km: kmTxt(w.volume) }, { sortie_longue_km: kmTxt(w.sortieLongue) },
+      const entamee = entameeDe(l), ad = l !== garder ? adaptee(ctx, l) : null;
+      const traj = w && l !== garder ? Object.assign(entamee ? { semaine_entamee: 'seulement les jours restants, chaque séance à sa durée habituelle ; aucune cible de volume, rien à rattraper' } : { volume_km: kmTxt(w.volume) }, ad ? { semaine_adaptee: 'chiffres au plus, jamais au moins : la demande du coureur prime, rien à rattraper' } : {}, { sortie_longue_km: kmTxt(w.sortieLongue) },
         w.slMin ? { sortie_longue_min: w.slMin, sortie_longue_en_duree: 'trail : la sortie longue se juge à sa durée (- 15 % à + 5 %), sa distance n\'est qu\'une estimation' } : {},
         w.sortieLongue > 0 ? { sortie_longue_dplus_m: w.dplus } : { sortie_longue: 'aucune' },
         (st => (st ? { semaine_type: st } : {}))(semaineType(w, pr)),
         w.phase === 'recuperation' ? { note: 'semaine de récupération après une course : séances faciles seulement, aucune sortie longue' } : {},
         w.course ? { note: 'la course de la semaine tient lieu de sortie longue : aucune autre sortie longue' } : {},
         // Une semaine avec des jours repères (récupération, allégés, repos) ne réclame pas de séance de qualité.
-        w.qualite && !jours.some(j => j.reperes) ? { seances_de_qualite: w.phase === 'base' ? 'une, courte, d\'intensité modérée (côtes courtes ou fartlek)' : 'au moins une (intensité modérée ou intense)' + (w.phase === 'affutage' ? ', courte' : '') + (w.cotes ? ' ; une sur deux en côtes' : '') } : {},
+        w.qualite && !ad && !jours.some(j => j.reperes) ? { seances_de_qualite: w.phase === 'base' ? 'une, courte, d\'intensité modérée (côtes courtes ou fartlek)' : 'au moins une (intensité modérée ou intense)' + (w.phase === 'affutage' ? ', courte' : '') + (w.cotes ? ' ; une sur deux en côtes' : '') } : {},
         w.phase === 'deload' && x.phase === 'affutage' ? { note: 'affûtage réglé hors fin de préparation : semaine allégée' } : {},
         // Construction des séances (§ 4.2) : la séance attendue, la dose, les plafonds.
         (c => (c ? { construction: c } : {}))(construction(w, sxw, pr))) : null;
       // Test d'évaluation (§ 4.4), porté par la semaine (avec ou sans trajectoire).
       const test = l === lTest ? { seance: TEST, consigne: '15 à 20 min d\'endurance et quelques lignes droites, 6 min à l\'allure la plus rapide tenable d\'un bout à l\'autre, 10 min de retour au calme ; terrain plat (piste ou route) ; intensité intense ; il tient lieu de la séance de qualité de la semaine ; aucune séance modérée ou intense la veille ; libellé exact : « ' + TEST + ' »' } : null;
-      semaines.push(Object.assign({ lundi: l, phase: x ? NOM_PHASE[x.phase] : 'Entretien', semaine_de_maintien: x && x.maintien ? x.n : undefined, semaine_de_saison: x && x.saison ? (x.saison.semaines.findIndex(w => w.lundi === l) + 1) + ' sur ' + x.saison.semaines.length : null, jours }, traj ? { trajectoire: traj } : {}, test ? { test } : {}));
+      semaines.push(Object.assign({ lundi: l, phase: x ? NOM_PHASE[x.phase] : 'Entretien', semaine_de_maintien: x && x.maintien ? x.n : undefined, semaine_de_saison: x && x.saison ? (x.saison.semaines.findIndex(w => w.lundi === l) + 1) + ' sur ' + x.saison.semaines.length : null, jours }, ad ? { demande_du_coureur: ad.demande } : {}, traj ? { trajectoire: traj } : {}, test ? { test } : {}));
     }
     const sx = ps.saisons.find(s => s.jourJ >= lundi);
     const historique = vuesDuPlan(ctx).filter(s => s.date >= addDays(lundi, -28) && s.date < lundi).sort((a, b) => (a.date < b.date ? -1 : 1))
@@ -191,6 +203,9 @@
     // Séances à venir qui portent un commentaire (une contrainte, une envie : « pas disponible jeudi »).
     const commentaires_a_venir = ctx.seances.filter(s => s.date >= lundi && s.date <= fin && s.commentaire && !s.faite).sort((a, b) => (a.date < b.date ? -1 : 1))
       .map(s => ({ date: s.date, type: s.type, libelle: s.libelle, commentaire: s.commentaire }));
+    // Courses courues ces 4 dernières semaines, avec le retour du coureur (bilan d'une course ; Objectif, § 3.8).
+    const courues = (ctx.courses || []).filter(c => c.etat === 'courue' && c.date >= addDays(lundi, -28) && c.date <= auj).sort((a, b) => (a.date < b.date ? -1 : 1))
+      .map(c => Object.assign({ date: c.date, format: c.formatLibelle || c.format || null, distance_km: Number(c.distance) || null }, c.dnf ? { abandon: true } : {}, retour((ctx.bilans || []).find(b => b.course === c.id) || {})));
     return {
       aujourd_hui: iso(new Date()), bloc: { debut: lundi, fin },
       objectif_de_saison: sx ? Object.assign({ date: sx.jourJ, format: sx.course.formatLibelle || sx.course.format, distance_km: Number(sx.course.distance) || null, dplus_m: Number(sx.course.dplus) || null },
@@ -216,6 +231,7 @@
         terrains: LIBELLES.terrain[pr.terrain] || null, niveau_renforcement: pr.renfo_niveau || null, fc_max: pr.fc_max == null ? null : pr.fc_max, points_fragiles: pr.fragiles || null
       },
       historique,
+      ...(courues.length ? { courses_courues: courues } : {}),
       commentaires_a_venir,
       blessure_en_cours: pr.blessure ? { description: pr.blessure, depuis: pr.blessure_debut || null } : null
     };
@@ -278,14 +294,14 @@
     runs.filter(x => lundiDe(x.date) !== garder && Number.isInteger(x.duree_min) && x.duree_min > 0).forEach(x => {
       const nom = P.lireLibelle(x.libelle).nom;
       if (nom === 'Décrassage') return;
-      const mini = Math.min(dS, ['Seuil', 'Fractionné', 'Côtes'].includes(nom) ? D.qualite : D.min), maxi = nom === 'Sortie longue' ? dL : dS;
+      const mini = adaptee(ctx, lundiDe(x.date)) ? 1 : Math.min(dS, ['Seuil', 'Fractionné', 'Côtes'].includes(nom) ? D.qualite : D.min), maxi = nom === 'Sortie longue' ? dL : dS;
       // Jour allégé (lot 5) : une séance facile ramenée à la durée minimale du niveau.
       const allege = x.intensite === 'facile' && nom !== 'Sortie longue' && P.reperesDuJour(ps, x.date).some(r => r.type === 'allege') ? D.min : Infinity;
       const n = x.duree_min < mini ? mini : x.duree_min > Math.min(allege, maxi + (nom === 'Sortie longue' ? 5 : 0)) ? Math.min(allege, maxi) : null;
       if (n != null && n !== Infinity) { faits.push(longue(x.date) + ' : ' + nom + ' ' + x.duree_min + ' → ' + n + ' min'); enMin(x, n); }
     });
     [...new Set(runs.map(x => lundiDe(x.date)))].sort().forEach(l => {
-      const c = l !== garder && !entameeDe(l) && semaineComparee(ctx, ps, l);
+      const c = l !== garder && !sansCible(ctx, l) && semaineComparee(ctx, ps, l);
       if (!c) return;
       const { t, w } = c, quand = 'semaine du ' + longue(l);
       const propo = runs.filter(x => lundiDe(x.date) === l), sem = propo.concat(restent.filter(x => x.type === 'run' && lundiDe(x.date) === l));
@@ -340,6 +356,30 @@
     return faits;
   }
 
+  // Règles du jour d'une séance : jour possible, course, lendemain, semaine de course, jours repères. quand : le jour en toutes lettres ; ouverts : jours
+  // ouverts par la demande du coureur (« Adapter ma semaine »).
+  function fautesDuJour(ctx, ps, s, quand, ouverts) {
+    const err = [], pr = ctx.profil || {}, j = s.date, nomOk = P.lireLibelle(s.libelle);
+    const ok = ouverts && ouverts.includes(j) ? ['course', 'renforcement'] : possiblesDe(ctx, j);
+    if (s.type === 'run' && !ok.includes('course')) err.push(quand + ' : jour non prévu pour courir');
+    if (s.type === 'renfo' && !ok.includes('renforcement')) err.push(quand + ' : jour non prévu pour le renforcement');
+    if (coursesDuJour(ctx, j).length) err.push(quand + ' : jour de course, aucune séance');
+    // Lendemain d'une course : aucune séance, ou un décrassage seulement.
+    if (coursesDuJour(ctx, addDays(j, -1)).length && !(s.type === 'run' && nomOk.nom === 'Décrassage')) err.push(quand + ' : lendemain de course, aucune séance ou un décrassage seulement');
+    // Semaine d'une course (autre que l'Objectif de la saison) : la course tient lieu de sortie longue.
+    const sxj = (P.phaseDe(ps, lundiDe(j)) || {}).saison;
+    if (s.type === 'run' && nomOk.nom === 'Sortie longue' && [0, 1, 2, 3, 4, 5, 6].some(k => coursesDuJour(ctx, addDays(lundiDe(j), k)).some(c => !sxj || c.id !== sxj.course.id)))
+      err.push(quand + ' : semaine de course, la course tient lieu de sortie longue');
+    const reps = P.reperesDuJour(ps, j);
+    if (reps.some(r => r.type === 'repos')) err.push(quand + ' : jour de repos (veille de course), aucune séance');
+    if (reps.some(r => r.type === 'recup') && s.intensite !== 'facile') err.push(quand + ' : jour de récupération, séance facile seulement');
+    if (reps.some(r => r.type === 'recup') && s.type === 'run' && nomOk.nom === 'Sortie longue') err.push(quand + ' : jour de récupération, pas de sortie longue');
+    // Jour allégé (avant une Préparatoire ; audit du plan, lot 5) : une séance courte et facile au plus.
+    if (reps.some(r => r.type === 'allege') && s.type === 'run' && (s.intensite !== 'facile' || nomOk.nom === 'Sortie longue' || s.duree_min > P.dureesDe(pr).min))
+      err.push(quand + ' : jour allégé, une séance courte et facile au plus (' + P.dureesDe(pr).min + ' min)');
+    return err;
+  }
+
   // Garde-fous (spécification, § 6) : rend la liste des règles non respectées, en phrases courtes (renvoyées à l'IA pour corriger).
   function gardeFous(reponse, ctx, lundi, opts) {
     const garder = (opts && opts.garder) || null, err = [], pr = ctx.profil || {}, ps = P.planSaison(ctx), fin = addDays(lundi, 7 * BLOC - 1);
@@ -362,27 +402,11 @@
       // § 4.3 : durées minimales du niveau (sauf un Décrassage), et temps disponible du profil.
       else if (s.type === 'run' && nomOk.nom !== 'Décrassage') {
         const D = P.dureesDe(pr), dS = Number(pr.duree_max_semaine_min) || Infinity, dL = Number(pr.duree_max_longue_min) || Infinity;
-        const qual = ['Seuil', 'Fractionné', 'Côtes'].includes(nomOk.nom), mini = Math.min(dS, qual ? D.qualite : D.min);
+        const qual = ['Seuil', 'Fractionné', 'Côtes'].includes(nomOk.nom), mini = adaptee(ctx, lundiDe(j)) ? 1 : Math.min(dS, qual ? D.qualite : D.min);
         if (s.duree_min < mini) err.push(quand + ' : ' + (qual ? 'séance de qualité' : nomOk.nom) + ' de ' + s.duree_min + ' min, ' + mini + ' min au moins (sauf un Décrassage)');
         if (nomOk.nom === 'Sortie longue' ? s.duree_min > dL + 5 : s.duree_min > dS) err.push(quand + ' : séance de ' + s.duree_min + ' min, ' + (nomOk.nom === 'Sortie longue' ? dL : dS) + ' min au plus (temps disponible)');
       }
-      const ok = possibles(pr, j);
-      if (s.type === 'run' && !ok.includes('course')) err.push(quand + ' : jour non prévu pour courir');
-      if (s.type === 'renfo' && !ok.includes('renforcement')) err.push(quand + ' : jour non prévu pour le renforcement');
-      if (coursesDuJour(ctx, j).length) err.push(quand + ' : jour de course, aucune séance');
-      // Lendemain d'une course : aucune séance, ou un décrassage seulement.
-      if (coursesDuJour(ctx, addDays(j, -1)).length && !(s.type === 'run' && nomOk.nom === 'Décrassage')) err.push(quand + ' : lendemain de course, aucune séance ou un décrassage seulement');
-      // Semaine d'une course (autre que l'Objectif de la saison) : la course tient lieu de sortie longue.
-      const sxj = (P.phaseDe(ps, lundiDe(j)) || {}).saison;
-      if (s.type === 'run' && nomOk.nom === 'Sortie longue' && [0, 1, 2, 3, 4, 5, 6].some(k => coursesDuJour(ctx, addDays(lundiDe(j), k)).some(c => !sxj || c.id !== sxj.course.id)))
-        err.push(quand + ' : semaine de course, la course tient lieu de sortie longue');
-      const reps = P.reperesDuJour(ps, j);
-      if (reps.some(r => r.type === 'repos')) err.push(quand + ' : jour de repos (veille de course), aucune séance');
-      if (reps.some(r => r.type === 'recup') && s.intensite !== 'facile') err.push(quand + ' : jour de récupération, séance facile seulement');
-      if (reps.some(r => r.type === 'recup') && s.type === 'run' && nomOk.nom === 'Sortie longue') err.push(quand + ' : jour de récupération, pas de sortie longue');
-      // Jour allégé (avant une Préparatoire ; audit du plan, lot 5) : une séance courte et facile au plus.
-      if (reps.some(r => r.type === 'allege') && s.type === 'run' && (s.intensite !== 'facile' || nomOk.nom === 'Sortie longue' || s.duree_min > P.dureesDe(pr).min))
-        err.push(quand + ' : jour allégé, une séance courte et facile au plus (' + P.dureesDe(pr).min + ' min)');
+      fautesDuJour(ctx, ps, s, quand).forEach(x => err.push(x));
       const l = lundiDe(j); vol[l] = (vol[l] || 0) + (Number(s.duree_min) || 0);
       nb[l] = nb[l] || { run: 0, renfo: 0 }; if (nb[l][s.type] != null) nb[l][s.type]++;
     });
@@ -394,7 +418,7 @@
     // (passé, semaine gardée, jour non prévu, course ou lendemain de course, jour repère, séance gardée).
     if (pr.jour_long) seances.filter(x => x.type === 'run' && P.lireLibelle(x.libelle).nom === 'Sortie longue' && /^\d{4}-\d\d-\d\d$/.test(String(x.date))).forEach(x => {
       const l = lundiDe(x.date), jl = [0, 1, 2, 3, 4, 5, 6].map(k => addDays(l, k)).find(j => numJour(j) === Number(pr.jour_long));
-      if (!jl || jl < iso(new Date()) || l === garder || !possibles(pr, jl).includes('course') || coursesDuJour(ctx, jl).length || coursesDuJour(ctx, addDays(jl, -1)).length
+      if (!jl || jl < iso(new Date()) || l === garder || adaptee(ctx, l) || !possibles(pr, jl).includes('course') || coursesDuJour(ctx, jl).length || coursesDuJour(ctx, addDays(jl, -1)).length
         || P.reperesDuJour(ps, jl).length || ctx.seances.some(y => y.date === jl && y.type === 'run' && !y.faite && !remplacable(y, ctx))) return;
       const ecart = Math.abs((parse(x.date) - parse(jl)) / 864e5);
       if (ecart > 1.5) err.push(longue(x.date) + ' : sortie longue loin de son jour (' + longue(jl) + ', un jour d\'écart au plus)');
@@ -420,8 +444,8 @@
       const sx = (P.phaseDe(ps, l) || {}).saison;
       if (jours.some(j => coursesDuJour(ctx, j).some(c => !sx || c.id !== sx.course.id) || P.reperesDuJour(ps, j).length)) return;
       const sem = seances.filter(x => lundiDe(String(x.date)) === l).concat(restent.filter(x => lundiDe(x.date) === l));
-      const quand = 'semaine du ' + longue(l), vol = sem.reduce((a, x) => a + km(x), 0), entamee = entameeDe(l);
-      // Semaine entamée (§ 6) : ni cible de volume, ni minimum ; la sortie longue reste sous ses plafonds.
+      const quand = 'semaine du ' + longue(l), vol = sem.reduce((a, x) => a + km(x), 0), entamee = sansCible(ctx, l);
+      // Semaine entamée ou adaptée (§ 6) : ni cible de volume, ni minimum ; la sortie longue reste sous ses plafonds.
       if (entamee) {} else if (w.phase === 'affutage') {
         if (t.reference > 0) { const r = vol / t.reference; if (r < 0.40 || r > 0.59) err.push(quand + ' (affûtage) : ' + kmTxt(vol) + ' km, il faut entre 40 et 59 % de ' + kmTxt(t.reference) + ' km (moyenne des 3 semaines avant l\'affûtage)'); }
       } else if (w.volume > 0 && Math.abs(vol - w.volume) > 0.1 * w.volume) err.push(quand + ' : ' + kmTxt(vol) + ' km, il faut ' + kmTxt(w.volume) + ' km à 10 % près');
@@ -503,6 +527,7 @@
   // Une proposition : essai 1, garde-fous, essai 2 avec les corrections si besoin. opts.suite : bloc suivant d'un plan commencé, qui se termine même si
   // l'IA du mois s'épuise en route.
   async function proposer(ctx, lundi, motif, opts) {
+    await completer(ctx);
     const cx = contexte(ctx, lundi, opts), m = motif || 'proposer', suite = opts && opts.suite ? { suite: true } : {};
     const r1 = await appel(Object.assign({ bloc: lundi, essai: 1, motif: m, contexte: cx }, suite));
     if (r1.erreur) return { message: r1.erreur, epuise: r1.epuise };
@@ -523,6 +548,7 @@
   // Une proposition restée en attente (page quittée en route, essai 1 en cours de correction…) repasse les garde-fous avant d'être écrite
   // (Préparation 3.60, § 6) : refusée, elle passe en « échec » avec ses corrections, et le bloc est reproposé.
   async function verifier(ctx, prop, lundi) {
+    await completer(ctx);
     normaliser(prop.reponse, lundi); ajuster(prop.reponse, ctx, lundi);
     const e = gardeFous(prop.reponse, ctx, lundi);
     if (!e.length) return true;
@@ -677,10 +703,120 @@
     if (r.epuise || /^Réservé/.test(r.erreur || '')) return { message: r.erreur };
     return { message: 'Réponse impossible pour l\'instant, réessaie plus tard.' };
   }
+  // ----- « Adapter ma semaine » (§ 5.6) -----
+  // Les séances de l'IA à venir d'une semaine, que sa demande peut changer : ni faites, ni saisies, ni déplacées par le coureur.
+  const aAdapter = (ctx, lundi) => { const auj = iso(new Date()); return (ctx.seances || []).filter(s => s.date >= auj && lundiDe(s.date) === lundi && remplacable(s, ctx)).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)); };
+  const INTENSITE = { facile: 1, moderee: 2, intense: 3 };
+  const DUREE_MINI = 15; // une séance adaptée dure 15 min au moins
+  // Ce que l'IA reçoit : la demande, la semaine, ses séances à venir numérotées, celles déjà faites, les 14 derniers jours, le profil.
+  function contexteSemaine(ctx, lundi, demande) {
+    const c = contexte(ctx, lundi), w = c.semaines[0], avant = adaptee(ctx, lundi);
+    const fiche = s => ({ date: s.date, jour: NOMS_JOURS[parse(s.date).getDay()], type: s.type, libelle: s.libelle, duree_min: enMin(s.duree_s), distance_km: s.distance_km == null ? 0 : Number(s.distance_km), denivele_m: Number(s.denivele_m) || 0, intensite: s.intensite || 'facile' });
+    return Object.assign({ aujourd_hui: c.aujourd_hui, demande }, avant ? { demande_precedente_pour_cette_semaine: avant.demande } : {}, {
+      semaine: { lundi, phase: w.phase, jours: w.jours },
+      seances_a_adapter: aAdapter(ctx, lundi).map((s, k) => Object.assign({ numero: k + 1 }, fiche(s), { description: s.description || null }, s.commentaire ? { commentaire: s.commentaire } : {})),
+      deja_passees: vuesDuPlan(sansStrava(ctx)).filter(s => lundiDe(s.date) === lundi && (s.faite || s.date < c.aujourd_hui)).map(s => Object.assign(fiche(s), { faite: !!s.faite }, realise(s), retour(s))),
+      quatorze_derniers_jours: c.historique.filter(s => s.date >= addDays(lundi, -14)),
+      objectif_de_saison: c.objectif_de_saison && { date: c.objectif_de_saison.date, format: c.objectif_de_saison.format, distance_km: c.objectif_de_saison.distance_km },
+      allures: c.allures, temps_disponible: c.temps_disponible, blessure_en_cours: c.blessure_en_cours, courses_courues: c.courses_courues,
+      profil: { niveau: c.profil.niveau, jours_possibles_course: c.profil.jours_possibles_course, jours_possibles_renforcement: c.profil.jours_possibles_renforcement, repere_allure: c.profil.repere_allure, fc_max: c.profil.fc_max, points_fragiles: c.profil.points_fragiles }
+    });
+  }
+  // La réponse, séance par séance : [{ s, action, apres }] (apres : la séance changée, telle qu'elle s'écrira), les jours ouverts et l'explication. Le site
+  // tient lui-même les plafonds : une séance changée n'est ni plus longue ni avec plus de D+ que celle qu'elle remplace ; sans différence, elle est gardée.
+  function lireSemaine(ctx, lundi, r) {
+    normaliser(r, lundi);
+    const l = aAdapter(ctx, lundi), auj = iso(new Date()), fin = addDays(lundi, 6), parNumero = n => (Array.isArray(r.seances) ? r.seances : []).filter(x => Number(x.numero) === n);
+    const ouverts = [...new Set((Array.isArray(r.jours_ouverts) ? r.jours_ouverts : []).map(String))].filter(j => /^\d{4}-\d\d-\d\d$/.test(j) && j >= auj && j >= lundi && j <= fin && possiblesDe(ctx, j).length < 2);
+    const lignes = l.map((s, k) => {
+      const d = parNumero(k + 1), x = d[0];
+      if (d.length !== 1 || !['garder', 'changer', 'retirer'].includes(x.action)) return { s, action: null };
+      if (x.action !== 'changer') return { s, action: x.action };
+      const D = Math.round(s.duree_s / 60) || Infinity, km0 = Number(s.distance_km) || 0, demandee = Number(x.duree_min) || 0, duree = Math.min(D, Math.round(demandee));
+      const km = km0 ? Math.round(Math.min(km0, (Number(x.distance_km) || 0) * (demandee > duree ? duree / demandee : 1)) * 10) / 10 : 0;
+      const apres = { date: String(x.date || ''), type: s.type, libelle: String(x.libelle || '').trim(), duree_s: duree * 60, distance_km: km > 0 ? km : null, denivele_m: Math.min(Number(s.denivele_m) || 0, Math.round(Number(x.denivele_m) || 0)) || null,
+        intensite: x.intensite, description: String(x.description || '').trim() || null };
+      const meme = apres.date === s.date && apres.libelle === s.libelle && apres.duree_s === s.duree_s && (apres.distance_km || 0) === km0 && (apres.denivele_m || 0) === (Number(s.denivele_m) || 0) && apres.intensite === s.intensite;
+      return meme ? { s, action: 'garder' } : { s, action: 'changer', apres };
+    });
+    return { lundi, lignes, ouverts, explication: String(r.explication || '').trim() };
+  }
+  // Garde-fous d'une semaine adaptée : une décision par séance ; chaque séance changée garde les règles du jour (§ 6), reste de même nature et pas plus
+  // intense ; une séance de course par jour, jamais deux jours durs de suite de son fait. Restée à son jour, elle n'est pas jugée sur une règle que la séance
+  // d'avant ne tenait déjà pas : la raccourcir ne fait rien de pire. Rend les règles non respectées.
+  function gardeFousSemaine(ctx, p) {
+    const err = [], ps = P.planSaison(ctx), auj = iso(new Date()), fin = addDays(p.lundi, 6), dS = Number((ctx.profil || {}).duree_max_semaine_min) || Infinity, changees = new Set();
+    p.lignes.forEach(({ s, action, apres: x }, k) => {
+      const qui = 'séance n° ' + (k + 1) + ' (' + s.libelle + ')';
+      if (!action) return err.push(qui + ' : une décision, et une seule (garder, changer ou retirer)');
+      if (action !== 'changer') return;
+      changees.add(x);
+      if (!/^\d{4}-\d\d-\d\d$/.test(x.date) || x.date < p.lundi || x.date > fin) return err.push(qui + ' : date hors de la semaine (' + p.lundi + ' au ' + fin + ')');
+      const quand = longue(x.date), nom = P.lireLibelle(x.libelle).nom, avant = P.lireLibelle(s.libelle).nom, noms = P.nomsDuType(s.type).map(y => y.nom);
+      if (x.date < auj) err.push(quand + ' : jour passé, aucune séance');
+      if (!x.libelle || x.libelle.length > 100 || !noms.includes(nom)) err.push(quand + ' : le libellé doit commencer par un nom de la liste (' + noms.join(', ') + '), 100 caractères au plus');
+      if (!x.description || x.description.length > 800) err.push(quand + ' : description vide ou de plus de 800 caractères');
+      if (!(x.duree_s >= DUREE_MINI * 60)) err.push(quand + ' : séance de moins de ' + DUREE_MINI + ' min, retire-la plutôt');
+      if (!INTENSITE[x.intensite] || INTENSITE[x.intensite] > (INTENSITE[s.intensite] || 1)) err.push(quand + ' : plus intense que la séance qu\'elle remplace (' + s.libelle + ')');
+      if (nom === 'Sortie longue' && avant !== 'Sortie longue') err.push(quand + ' : une autre séance ne devient pas une sortie longue');
+      if (s.type === 'run' && nom !== 'Sortie longue' && avant === 'Sortie longue' && x.duree_s > dS * 60) err.push(quand + ' : séance de ' + x.duree_s / 60 + ' min, ' + dS + ' min au plus (temps disponible)');
+      const duJour = y => fautesDuJour(ctx, ps, Object.assign({}, y, { duree_min: y.duree_s / 60 }), quand, p.ouverts.concat(s.date)), deja = x.date === s.date ? duJour(s) : [];
+      duJour(x).filter(y => !deja.includes(y)).forEach(y => err.push(y));
+    });
+    const adaptees = new Set(p.lignes.map(x => x.s.id)), sem = p.lignes.filter(x => x.action === 'garder' || x.action === 'changer').map(x => x.apres || x.s)
+      .concat(ctx.seances.filter(s => !adaptees.has(s.id) && (s.faite || s.date >= auj) && s.date >= addDays(p.lundi, -1) && s.date <= addDays(fin, 1)));
+    [...changees].filter(x => x.type === 'run' && sem.some(y => y !== x && y.type === 'run' && y.date === x.date)).forEach(x => err.push(longue(x.date) + ' : une autre séance de course ce jour-là, une au plus'));
+    const dure = x => x.type === 'run' && ['moderee', 'intense'].includes((x.faite ? P.reel(x).intensite : null) || x.intensite);
+    const etaitDure = x => p.lignes.some(l => l.apres === x && l.s.date === x.date && dure(l.s));
+    [...changees].filter(x => dure(x) && !etaitDure(x)).forEach(x => { const v = sem.find(y => y !== x && dure(y) && (y.date === addDays(x.date, -1) || y.date === addDays(x.date, 1))); if (v) err.push([x.date, v.date].sort().map(longue).join(' et ') + ' : deux séances modérées ou intenses de suite'); });
+    return [...new Set(err)];
+  }
+  // Demande l'adaptation, la vérifie, la refait une fois si besoin ; rien n'est écrit. Rend { lundi, demande, lignes, ouverts, explication } ou { message }.
+  async function proposerSemaine(ctx, lundi, demande) {
+    if (ctx.profil === undefined) { const { data } = await sb().from('profil_entrainement').select('*'); ctx.profil = (data && data[0]) || null; }
+    await completer(ctx);
+    if (await autreCalcul()) return { message: 'Ton plan est en cours de mise à jour (autre onglet ou autre appareil) : reviens dans une minute.' };
+    const cx = contexteSemaine(ctx, lundi, demande);
+    let corrections = null;
+    for (const essai of [1, 2]) {
+      const r = await appel(Object.assign({ mode: 'semaine', essai, contexte: cx }, corrections ? { corrections } : {}));
+      if (r.epuise || /^Réservé/.test(r.erreur || '')) return { message: r.erreur };
+      if (r.erreur || !(r.data || {}).reponse) return { message: 'Adaptation impossible pour l\'instant, réessaie plus tard.' };
+      const p = Object.assign(lireSemaine(ctx, lundi, r.data.reponse), { demande });
+      corrections = gardeFousSemaine(ctx, p);
+      if (!corrections.length) return p;
+      console.warn('garde-fous', corrections);
+    }
+    return { message: 'Adaptation impossible à vérifier : ta semaine reste telle quelle. Réessaie en précisant ce qui change.' };
+  }
+  // « Remplacer » : les séances changées s'écrivent, puis celles d'avant et les retirées partent (comme « accepter »). Relues juste avant : une séance faite,
+  // déplacée ou refaite entre-temps arrête tout. La demande est gardée avec la semaine, pour un plan refait plus tard. Rend {} ou { message }.
+  async function ecrireSemaine(ctx, p) {
+    const touchees = p.lignes.filter(x => x.action !== 'garder'), ids = touchees.map(x => x.s.id), PANNE = { message: 'Enregistrement impossible pour l\'instant.' };
+    if (!ids.length) return {};
+    const lues = await sb().from('seances').select('id, date, faite, date_prevue').in('id', ids);
+    if (lues.error) { console.warn(lues.error); return PANNE; }
+    if (touchees.some(({ s }) => { const x = (lues.data || []).find(y => y.id === s.id); return !x || x.faite || x.date_prevue || x.date !== s.date; })) return { message: 'Ta semaine a changé entre-temps : recommence depuis la page à jour.' };
+    const lignes = touchees.filter(x => x.apres).map(({ s, apres }) => Object.assign({}, apres, { commentaire: s.commentaire || null, origine: 'ia', etat: 'acceptee', course: null }));
+    const ecrites = lignes.length ? await sb().from('seances').insert(lignes).select('id') : { data: [] };
+    if (ecrites.error) { console.warn(ecrites.error); return PANNE; }
+    const { error } = await sb().from('seances').delete().in('id', ids);
+    if (error) { // les anciennes sont restées : les nouvelles repartent, la semaine reste telle quelle
+      console.warn(error);
+      if (ecrites.data.length) await sb().from('seances').delete().in('id', ecrites.data.map(x => x.id));
+      return PANNE;
+    }
+    const avant = adaptee(ctx, p.lundi), deux = avant ? avant.demande + ' ; ' + p.demande : '', jours = new Set(touchees.filter(x => x.apres).map(x => x.apres.date));
+    const ligne = { lundi: p.lundi, demande: deux && deux.length <= 200 ? deux : p.demande, jours_ouverts: [...new Set(((avant && avant.jours_ouverts) || []).concat(p.ouverts.filter(j => jours.has(j))))] };
+    const memoire = await sb().from('semaines_adaptees').upsert(ligne, { onConflict: 'utilisateur,lundi' });
+    if (memoire.error) console.warn('demande non gardée (évolution 078 passée ?)', memoire.error);
+    ctx.adaptees = (ctx.adaptees || []).filter(x => x.lundi !== p.lundi).concat([ligne]);
+    return {};
+  }
   // Historique (élément 10) : une ligne par proposition (la reprise d'une proposition refusée par les garde-fous n'en fait qu'une).
   const MOTIFS = { proposer: 'Proposer', refaire: 'Refaire', readaptation: 'Réadaptation' };
   const STATUTS = { brute: 'En attente', acceptee: 'Acceptée', abandonnee: 'Abandonnée', echec: 'Impossible à vérifier' };
   const historique = ctx => (ctx.propositions || []).filter(x => x.statut !== 'invalide' && !(x.statut === 'echec' && x.essai === 2)).sort((a, b) => (a.cree < b.cree ? 1 : -1));
 
-  window.mrtSeancesIA = { verifier, ajuster, horsJour, apercu, autreCalcul, qualiteMax, semaineDuTest, estTest, TEST, semaineType, doses, plafondTravail, construction, normaliser, analyser, demander, readapter, historique, MOTIFS, STATUTS, seancesDe, recommandationDe, contexte, gardeFous, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
+  window.mrtSeancesIA = { aAdapter, proposerSemaine, ecrireSemaine, lireSemaine, gardeFousSemaine, verifier, ajuster, horsJour, apercu, autreCalcul, qualiteMax, semaineDuTest, estTest, TEST, semaineType, doses, plafondTravail, construction, normaliser, analyser, demander, readapter, historique, MOTIFS, STATUTS, seancesDe, recommandationDe, contexte, gardeFous, enAttente, proposer, accepter, aRemplacer, abandonner: prop => statut(prop.id, 'abandonnee'), lirePropositions };
 })();

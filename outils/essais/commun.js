@@ -139,6 +139,19 @@ function simulerBase(ctx, db) {
         else if (req.method() === 'DELETE') db[tab] = db[tab].filter(x => !correspond(x));
         return route.fulfill({ contentType: 'application/json', body: '[]' });
       }
+      // Semaines adaptées et bilans de course (évolution 078) : upsert sur leur clé, comme Supabase (colonnes envoyées seulement) ; db.panne078 : la table manque.
+      if (['semaines_adaptees', 'bilans_course'].includes(tab)) {
+        if (db.panne078) return route.fulfill({ status: 404, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"code":"PGRST205","message":"Could not find the table in the schema cache"}' });
+        db[tab] = db[tab] || [];
+        const cles = tab === 'bilans_course' ? ['course'] : ['utilisateur', 'lundi'];
+        if (req.method() === 'POST') [].concat(req.postDataJSON()).forEach(l => {
+          const x = Object.assign({ utilisateur: db.profils[0].id }, l), y = db[tab].find(z => cles.every(k => z[k] === x[k]));
+          if (y) Object.assign(y, l); else db[tab].push(x);
+        });
+        else if (req.method() === 'PATCH') db[tab].filter(correspond).forEach(x => Object.assign(x, req.postDataJSON()));
+        else if (req.method() === 'DELETE') db[tab] = db[tab].filter(x => !correspond(x));
+        return route.fulfill({ contentType: 'application/json', body: '[]' });
+      }
       // Profil d'entraînement (Préparation) : une ligne par utilisateur, remplacée à chaque enregistrement (upsert).
       if (tab === 'profil_entrainement' && req.method() === 'POST') {
         // Évolution SQL pas encore passée (db.colonnesAbsentes) : Supabase refuse la ligne entière.
@@ -176,6 +189,7 @@ function simulerBase(ctx, db) {
       return route.fulfill({ contentType: 'application/json', body: '[]' });
     }
     const table = u.pathname.split('/').pop();
+    if (db.panne078 && ['semaines_adaptees', 'bilans_course'].includes(table)) return route.fulfill({ status: 404, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"code":"PGRST205"}' });
     const filtres = [...u.searchParams].filter(([k]) => !['select', 'order', 'limit', 'offset'].includes(k));
     // Filtres : eq. (et valeur nue), neq., gte., in.(…) ; avec une limite, l'ordre (première colonne) puis la limite.
     const garde = (x, k, v) => (/^in\.\(/.test(v) ? v.slice(4, -1).split(',').includes(String(x[k])) : /^neq\./.test(v) ? String(x[k]) !== v.slice(4) : /^gte\./.test(v) ? x[k] != null && String(x[k]) >= v.slice(4) : String(x[k]) === v.replace(/^eq\./, ''));

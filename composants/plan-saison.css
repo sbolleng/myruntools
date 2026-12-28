@@ -317,4 +317,5 @@
 .ps-detail-ph.ph-deload { color: var(--ph-deload); }
 .ps-detail-r { margin: 0.35rem 0 0; font-size: var(--t-second); line-height: 1.5; color: var(--muted); }
 .ps-detail-v { margin: 0.35rem 0 0; font-size: var(--t-second); color: var(--text); }
+.ps-detail-liens { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; margin: 0; }
 .ps-detail-sl { margin: 0.35rem 0 0.6rem; font-size: var(--t-second); color: var(--text); }

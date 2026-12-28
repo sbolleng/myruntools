@@ -319,7 +319,7 @@
       // Repères du plan sur la ligne du jour : allégé, repos (audit, lot 4a) ; la récupération, une fois par semaine, sous le titre (n° 35 ; audit n° 2, C22).
       const reperes = j => [...new Set(P.reperesDuJour(ps, j).filter(r => r.type !== 'recup').map(r => (r.type === 'allege' ? 'Allégé' : 'Repos')))].map(t => '<span class="cal-v-rep">' + t + '</span>').join('');
       let h = '<section class="cal-s-semaine' + (l === lundiDe(auj) ? ' is-courante' : '') + '" data-semaine="' + l + '"><div class="cal-s-tete"><h3 class="cal-s-titre cal-libelle">' + (place ? place + '<small class="cal-s-dates">' + window.mrtFormat.semaine(l, { annee: true }).replace(/^du/, 'Du') + '</small>' : titreSemaine(l)) + '</h3>' +
-        (total ? '<span class="cal-total">' + total + '</span>' : '') + '</div>' + P.recupsDeSemaine(ps, l).map(r => '<p class="cal-s-recup">' + esc(P.phraseRecup(r)) + '</p>').join('') + '<div class="cal-s-jours">';
+        '<div class="cal-s-droite">' + (total ? '<span class="cal-total">' + total + '</span>' : '') + (window.mrtSemaineIA ? window.mrtSemaineIA.lien(ctx, l) : '') + '</div></div>' + P.recupsDeSemaine(ps, l).map(r => '<p class="cal-s-recup">' + esc(P.phraseRecup(r)) + '</p>').join('') + '<div class="cal-s-jours">';
       for (let i = 0; i < 7; i++) {
         const j = addDays(l, i), d = parse(j), cls = ['cal-s-ligne'], ph = fondDuJour(plans, j);
         if (j < auj) cls.push('passe');
@@ -455,6 +455,7 @@
     });
     root.setAttribute('data-plein-cible', ''); // plein écran (ordinateur) : tout le Calendrier
     P.brancher(root, ctx);
+    if (window.mrtSemaineIA) window.mrtSemaineIA.brancher(root, ctx); // « Adapter ma semaine » (Préparation, § 5.6)
     window.addEventListener('hashchange', () => { if (dessiner()) window.scrollTo(0, 0); });
     if (mobile.addEventListener) mobile.addEventListener('change', () => { if (lireHash().v !== 'semaines') dessiner(); });
     dessiner();
