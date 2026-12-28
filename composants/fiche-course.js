@@ -209,10 +209,11 @@
   //   groupes  noms des groupes d'options existants (mode à venir)
   //   marquer  vrai : la course existante passe à l'état Courue à l'enregistrement
   //   defauts  valeurs préremplies d'une nouvelle course (ex. { statut: 'a_surveiller' })
+  //   rester   une fois ajoutée, la page de la course ne s'ouvre pas (Premiers pas)
   //   zone     une seule zone de la page (ZONES) : ses champs, un titre, « Annuler » et « Enregistrer », dans l'élément `dans` ; les autres
   //            champs sont là, cachés, pour les calculs (format, objectif, phases), et ne sont pas enregistrés
   //   preparation  { semaines } (mode à venir) : phases réglées à la main dans Mon plan ; elles suivent la date de la course
-  window.mrtFicheCourse = function ({ course, references, apres, mode, groupes, marquer, preparation, dans, fin, defauts, champ: champVise, zone }) {
+  window.mrtFicheCourse = function ({ course, references, apres, mode, groupes, marquer, preparation, dans, fin, defauts, champ: champVise, zone, rester }) {
     const existe = !!(course && course.id);
     const c = Object.assign({}, defauts, course || {}); // defauts : valeurs d'une nouvelle course (ex. statut Repérée)
     mode = mode || 'courue';
@@ -851,7 +852,7 @@
       terminer('enregistre', id);
       if (apres) await apres();
       // Nouvelle course à venir, ajoutée depuis sa propre feuille : sa consultation, si elle est sur la feuille de route.
-      if (seule && !existe && venir && window.mrtOuvrirCourse) { await sortie; window.mrtOuvrirCourse(id, '', { siPresente: true }); }
+      if (seule && !existe && venir && !rester && window.mrtOuvrirCourse) { await sortie; window.mrtOuvrirCourse(id, '', { siPresente: true }); }
     });
     // ----- Remplir depuis la page de la course (§ 3.9) -----
     const rp = $('.fc-remplir');

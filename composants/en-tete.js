@@ -235,6 +235,7 @@
     '<circle cx="15.5" cy="3.6" r="2.1" fill="currentColor" stroke="none"/><path d="M13.6 7.4l-2.8 6.1"/><path d="M13.6 7.4l3.3 3.1 2.6-1.2"/>' +
     '<path d="M13.6 7.4l-4 .7-2.1 3"/><path d="M10.8 13.5l3.6 2.7-1.2 5"/><path d="M10.8 13.5l-2.9 4.1-3.9.2"/></svg>';
   const DRAPEAU = '<svg viewBox="0 0 20 26" aria-hidden="true"><path d="M3 25V2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 2.5h13l-3 4.5 3 4.5H3z" fill="currentColor"/></svg>';
+  window.mrtProfilSaison = { coureur: COUREUR, drapeau: DRAPEAU }; // repris par le relief des Premiers pas (premiers-pas.js)
   const jourNum = iso => { const p = String(iso).split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2] || 1) / DAY; };
   const isoDe = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   function profilSaison(cfg, o, maintenant, lien) {

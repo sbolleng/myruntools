@@ -165,7 +165,7 @@ module.exports = {
         dire(1, await p.evaluate(() => document.querySelectorAll('.mrt-header, .mrt-barre').length), 'l\'en-tête quitté est parti');
         await cliquer('index.html'); await affichee(); await posee();
         dire(true, (await depart()).includes('mrt-nav ' + (fin - grand) + ' 400'), 'au retour, l\'inverse');
-        await p.evaluate(() => scrollTo(0, 700)); await cliquer('palmares.html'); await affichee();
+        await p.evaluate(() => { document.querySelector('main').style.minHeight = '2000px'; scrollTo(0, 700); }); await cliquer('palmares.html'); await affichee();
         dire([], await depart(), 'page quittée plus bas, en-tête déjà hors de vue : rien ne glisse');
         await cliquer('objectif.html'); await affichee(); dire([], await depart(), 'entre deux pages à barre fine : rien ne glisse');
       }]

@@ -265,13 +265,10 @@
       prefs.modules = liste; resumer();
       enregistrer(blocMod, { modules: liste }, () => { prefs.modules = avant; e.target.checked = !e.target.checked; resumer(); });
     });
-    // « Revoir la découverte » : le bloc Découvrir MyRunTools revient sur En un coup d'œil (après « J'ai compris »).
-    if (prefs.decouverte_vue === true) {
-      const revoir = document.createElement('button');
-      revoir.type = 'button'; revoir.className = 'mrt-btn pref-revoir'; revoir.textContent = 'Revoir la découverte';
-      blocMod.querySelector('.pref-msg').before(revoir);
-      revoir.addEventListener('click', () => { revoir.hidden = true; enregistrer(blocMod, { decouverte_vue: false }, () => { revoir.hidden = false; }); });
-    }
+    // « Refaire les Premiers pas » : la visite (premiers-pas.js), avec les pages et les réponses d'aujourd'hui ; rien n'est remis à zéro.
+    const refaire = document.createElement('a');
+    refaire.className = 'mrt-btn pref-revoir'; refaire.href = 'index.html?premiers-pas'; refaire.textContent = 'Refaire les Premiers pas';
+    blocMod.querySelector('.pref-msg').before(refaire);
 
     // ----- Cap : course du titre de l'en-tête et course principale de Saison ; toute course à venir (Saison s'utilise sans Mon plan) ;
     // par défaut, le dernier Objectif s'il y a un plan, sinon la course à venir la plus lointaine.

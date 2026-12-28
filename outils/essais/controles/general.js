@@ -129,128 +129,43 @@ module.exports = {
 
   // Préférences : thème, menu, cap, lecture seule (module-preferences-specification.md).
   // Accueil, page de démarrage et passage entre le grand en-tête et la barre fine (spécification générale, § 6).
-  // Premiers pas d'un compte neuf (spécification générale, § 5 bis) : en-tête « Bienvenue », blocs sans course masqués,
-  // profil express (une question après l'autre), fiche d'ajout d'une course ; le bloc disparaît quand les deux étapes sont faites.
+  // En un coup d'œil d'un compte neuf, une fois les Premiers pas finis (spécification générale, § 5 bis ; la visite elle-même : visite.js) :
+  // en-tête « Bienvenue », la page complète, et une carte Prochaine course qui invite à ajouter la première.
   async premiers(nav, db0) {
     const pb = [];
     const neuf = () => {
       const d = JSON.parse(JSON.stringify(db0)), moi = d.profils[0];
       d.profils = [{ id: moi.id, prenom: 'Essai', nom: 'Fictif', sexe: null, naissance: null, poids: null, taille: null, activite: null }];
-      d.preferences = [{ utilisateur: moi.id, theme: null, modules: null, course_cap: null, palmares_colonnes: null, palmares_groupe: true, page_demarrage: null, accueil_blocs: null }];
-      d.courses = []; d.courses_circuits = []; d.profil_entrainement = []; d.ecritures = [];
+      d.preferences = [{ utilisateur: moi.id, theme: null, modules: null, course_cap: null, palmares_colonnes: null, palmares_groupe: true, page_demarrage: null, accueil_blocs: null, decouverte_vue: true }];
+      d.courses = []; d.courses_circuits = []; d.profil_entrainement = []; d.persister = true; d.ecritures = [];
       return d;
     };
     const blocs = p => p.evaluate(() => [...document.querySelectorAll('.ac-bloc')].map(b => b.dataset.bloc));
-    const pas = p => p.evaluate(() => [...document.querySelectorAll('.ac-pas')].map(l => l.dataset.pas + (l.classList.contains('is-fait') ? ' fait' : ' ' + l.querySelector('button, a').textContent)));
-    const titreFeuille = p => p.evaluate(() => document.getElementById('ps-titre').textContent);
-    // Compte neuf : « Bienvenue, prénom », sans indicateurs ni compte à rebours ; Premiers pas en tête ; pas de bloc qui montre une course.
+    const principaux = p => p.evaluate(() => [...document.querySelectorAll('main .is-principal')].map(b => b.dataset.rapide || b.textContent.trim()));
+    // Compte neuf : « Bienvenue, prénom », sans indicateurs ni compte à rebours ; la page entière, un seul bouton principal.
     let d = neuf();
     let { p, ctx, erreurs } = await ouvrir(nav, 'index.html', 390, d, {}, PARIS);
-    await p.waitForSelector('.ac-premiers');
-    pb.push(egal({ titre: 'Bienvenue,Essai', phrase: 'Ajoute une course pour fixer ton cap.', stats: 0, compte: 0, blocs: ['premiers'], pas: ['profil Compléter', 'course Course', 'strava Connecter Strava'] },
-      { titre: await p.textContent('.mrt-header h1'), phrase: await p.textContent('.mrt-bienvenue'), stats: await p.locator('.mrt-stats').count(), compte: await p.locator('.mrt-profil').count() + (await p.locator('.mrt-header .mrt-bar').count() ? 0 : 1), blocs: await blocs(p), pas: await pas(p) },
-      'compte neuf : « Bienvenue, prénom », les Premiers pas seuls'));
-    // Profil express : quatre questions, l'une après l'autre ; enregistrées, la feuille se ferme et l'étape est cochée
-    // (le repère d'allure se demande dans le parcours de Mon plan depuis le 17 nov. 2026).
-    await p.click('[data-premier="profil"]');
-    await p.waitForSelector('.ps-profil');
-    const titres = [await titreFeuille(p)];
-    await p.click('.ps-choix[data-val="femme"]');
-    await p.waitForFunction(() => /2 sur 4/.test(document.getElementById('ps-titre').textContent)); titres.push(await titreFeuille(p));
-    pb.push(egal([3, 0], await p.evaluate(() => [document.querySelectorAll('.ps-valeur .mrt-date3 .mrt-champ').length, document.querySelectorAll('.ps-valeur [type="date"]').length]), 'profil express : date de naissance en trois champs (Jour, Mois, Année), sans calendrier'));
-    pb.push(egal(['Continuer', 'flex-end'], await p.evaluate(() => { const b = document.querySelector('.ps-valeur button[type="submit"]'); const r = b.getBoundingClientRect(), pr = b.parentElement.getBoundingClientRect(); return [b.textContent, Math.abs(pr.right - r.right) <= 1 ? 'flex-end' : 'ailleurs']; }), 'profil express : « Continuer » en bas à droite (pas « Enregistrer »)'));
-    await dateTrois(p, '.ps-valeur', 'valeur', '1990-05-12'); await p.click('.ps-valeur button[type="submit"]');
-    await p.waitForFunction(() => /3 sur 4/.test(document.getElementById('ps-titre').textContent)); titres.push(await titreFeuille(p));
-    await p.fill('.ps-valeur [name="valeur"]', '62'); await p.click('.ps-valeur button[type="submit"]');
-    await p.waitForFunction(() => /4 sur 4/.test(document.getElementById('ps-titre').textContent)); titres.push(await titreFeuille(p));
-    const retour = await p.locator('.ps-profil [data-q="liste"]').count();
-    await p.fill('.ps-valeur [name="valeur"]', '168'); await p.click('.ps-valeur button[type="submit"]');
-    await p.waitForFunction(() => !document.querySelector('.ps-profil'));
-    pb.push(egal([['Sexe · 1 sur 4', 'Date de naissance · 2 sur 4', 'Poids · 3 sur 4', 'Taille · 4 sur 4'], 0, ['profil fait', 'course Course', 'strava Connecter Strava']],
-      [titres, retour, await pas(p)], 'profil express : quatre questions dans l\'ordre, sans retour à la liste ; la feuille se ferme, l\'étape est cochée'));
-    const ecr = d.ecritures.filter(x => ['profils', 'profil_entrainement'].includes(x.table)).map(x => x.table + ' ' + Object.keys(x.corps || {}).filter(k => !['maj', 'utilisateur', 'id'].includes(k)).join(','));
-    pb.push(egal(['profils sexe', 'profils naissance', 'profils poids', 'profils taille'], ecr, 'profil express : chaque réponse enregistrée à sa place'));
-    // Ma première course : la fiche d'ajout s'ouvre.
-    await p.click('[data-premier="course"]');
-    await p.waitForSelector('.fc-barre');
-    pb.push(egal(true, await p.locator('.fc-barre').isVisible(), 'ma première course : la fiche d\'ajout s\'ouvre'));
-    pb.push(egal([], erreurs, 'Premiers pas, erreurs JavaScript'));
-    await ctx.close();
-    // Essai réel du 13 nov. : prénom vide, sexe seul connu ; « Compléter » s'ouvre, enchaîne, se rouvre après la croix.
-    d = neuf(); Object.assign(d.profils[0], { prenom: '', nom: '', sexe: 'homme' });
-    ({ p, ctx, erreurs } = await ouvrir(nav, 'index.html', 1200, d, {}, PARIS));
-    await p.click('[data-premier="profil"]'); await p.waitForSelector('.ps-profil');
-    const reel1 = await titreFeuille(p);
-    if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'premiers-naissance.png') });
-    await dateTrois(p, '.ps-valeur', 'valeur', '1980-01-02'); await p.click('.ps-valeur button[type="submit"]');
-    await p.waitForFunction(() => /3 sur 4/.test(document.getElementById('ps-titre').textContent));
-    await p.click('.ps-profil [data-fermer]');
-    await p.click('[data-premier="profil"]'); await p.waitForSelector('.ps-profil');
-    pb.push(egal(['Date de naissance · 2 sur 4', 'Poids · 3 sur 4', []], [reel1, await titreFeuille(p), erreurs], 'prénom vide, sexe connu : naissance, puis poids ; la croix ferme, « Compléter » rouvre'));
-    await ctx.close();
-    // Découvrir MyRunTools (compte neuf, decouverte_vue faux) : sous les Premiers pas ; un module par ligne, dans l'ordre où il sert ;
-    // « Au menu » ajoute ou retire le module ; « J'ai compris » range le bloc.
-    d = neuf(); d.preferences[0].decouverte_vue = false;
-    ({ p, ctx, erreurs } = await ouvrir(nav, 'index.html', 390, d, {}, PARIS));
-    await p.waitForSelector('.ac-decouverte');
-    const lignesDec = () => p.evaluate(() => [...document.querySelectorAll('.ac-decouverte li')].map(l => l.querySelector('b').textContent + (!l.querySelector('input') ? '' : l.querySelector('input').checked ? ' ✓' : ' ☐')));
-    pb.push(egal([['premiers', 'decouverte'], ['Ma saison', 'Mon calendrier', 'Mon palmarès', 'Mon plan ☐', 'Ma nutrition ☐', 'Mes stats ☐'], 'Options'],
-      [await blocs(p), await lignesDec(), await p.textContent('.ac-options')], 'découverte : sous les Premiers pas, le socle sans case, puis les options et leur case « Au menu » (audit, lot 5b)'));
-    const onglets = () => p.evaluate(() => [...document.querySelectorAll('.mrt-tab')].map(t => (t.getAttribute('aria-label') || t.textContent).trim()));
-    await p.check('[data-menu="Nutrition"]');
-    await p.waitForFunction(() => [...document.querySelectorAll('.mrt-tab')].some(t => t.textContent.trim() === 'Ma nutrition'));
-    pb.push(egal([['En un coup d\'œil', 'Ma saison', 'Mon calendrier', 'Ma nutrition', 'Mon palmarès'], ['Ma saison', 'Mon calendrier', 'Mon palmarès', 'Mon plan ☐', 'Ma nutrition ✓', 'Mes stats ☐']],
-      [await onglets(), await lignesDec()], 'découverte : Ma nutrition activée, au menu à sa place'));
-    await p.click('[data-compris]');
-    await p.waitForFunction(() => !document.querySelector('.ac-decouverte'));
-    pb.push(egal([true, ['premiers']], [d.preferences[0].decouverte_vue, await blocs(p)], '« J\'ai compris » : enregistré, le bloc disparaît'));
-    pb.push(egal([], erreurs, 'découverte, erreurs JavaScript'));
-    // Réglages, rubrique Modules : « Revoir la découverte » le ramène.
-    await p.goto(RACINE + 'profil.html#bloc-modules'); await p.waitForSelector('.pref-revoir', { state: 'visible' });
-    await p.click('.pref-revoir');
-    await p.waitForFunction(() => /Enregistré/.test(document.querySelector('#bloc-modules .pref-msg').textContent));
-    pb.push(egal(false, d.preferences[0].decouverte_vue, 'Préférences : « Revoir la découverte » le ramène'));
-    await ctx.close();
-    // Profil commencé (sexe, naissance) : le profil express reprend à la première question qui manque ; la croix le ferme, l'étape reste à faire.
-    d = neuf(); Object.assign(d.profils[0], { sexe: 'homme', naissance: '1985-03-15' });
-    ({ p, ctx } = await ouvrir(nav, 'index.html', 1200, d, {}, PARIS));
-    await p.click('[data-premier="profil"]');
-    await p.waitForSelector('.ps-profil');
-    const debut = await titreFeuille(p);
-    await p.click('.ps-profil [data-fermer]');
-    pb.push(egal(['Poids · 3 sur 4', ['profil Compléter', 'course Course', 'strava Connecter Strava']], [debut, await pas(p)], 'profil commencé : reprise à la première question qui manque ; la croix ferme, l\'étape reste à faire'));
-    // Profil absent de la base (aucune ligne touchée) : l'échec se dit, la question reste ouverte.
-    d.profilAbsent = true;
-    await p.click('[data-premier="profil"]'); await p.waitForSelector('.ps-profil [name="valeur"]');
-    await p.fill('.ps-profil [name="valeur"]', '70'); await p.click('.ps-profil .ps-valeur [type="submit"]');
-    await p.waitForFunction(() => /impossible/.test((document.querySelector('.ps-profil .ps-msg') || {}).textContent || ''));
-    pb.push(egal(['Enregistrement impossible pour l\'instant.', 'Poids · 3 sur 4'], [await p.textContent('.ps-profil .ps-msg'), await titreFeuille(p)], 'profil absent de la base : « Enregistrement impossible », la question reste'));
-    await p.click('.ps-profil [data-fermer]');
+    await p.waitForSelector('[data-ajout-course]');
+    pb.push(egal({ titre: 'Bienvenue,Essai', phrase: 'Ajoute une course pour fixer ton cap.', stats: 0, compte: 0, blocs: ['aujourdhui', 'prochaine'], principal: ['activite'] },
+      { titre: await p.textContent('.mrt-header h1'), phrase: await p.textContent('.mrt-bienvenue'), stats: await p.locator('.mrt-stats').count(), compte: await p.locator('.mrt-profil').count() + (await p.locator('.mrt-header .mrt-bar').count() ? 0 : 1), blocs: await blocs(p), principal: await principaux(p) },
+      'compte neuf : « Bienvenue, prénom », Aujourd\'hui et Prochaine course, un seul bouton principal'));
+    pb.push(egal(['Prochaine course', 'Ajoute ta prochaine course : son compte à rebours s\'affichera ici.', 'Course', false], await p.evaluate(() => { const b = document.querySelector('[data-bloc="prochaine"]'), t = e => e.textContent.replace(/[\s\u00a0\u202f]+/g, ' ').replace(/’/g, '\'').trim();
+      return [t(b.querySelector('.ac-titre')), t(b.querySelector('.ac-vide')), t(b.querySelector('button')), b.querySelector('button').classList.contains('is-principal')]; }), 'aucune course : la carte invite à ajouter la première, en bouton secondaire'));
+    // La course ajoutée d'ici : la fiche se ferme, la carte la montre, « Cap sur » en tête.
+    await p.click('[data-ajout-course]'); await p.waitForSelector('.mc-voile [data-k="course"]');
+    pb.push(egal(true, await p.locator('.fc-barre').isVisible(), '« + Course » : la fiche d\'ajout s\'ouvre'));
+    pb.push(egal([], erreurs, 'compte neuf, erreurs JavaScript'));
     // Barre fine d'une autre page : « Bienvenue, prénom ».
+    await p.setViewportSize({ width: 1200, height: 900 });
     await p.goto(RACINE + 'palmares.html'); await p.waitForSelector('.mrt-barre-cap');
     pb.push(egal('Bienvenue, Essai', (await p.textContent('.mrt-barre-cap')).replace(/\s+/g, ' ').trim(), 'compte neuf, barre fine : « Bienvenue » et le prénom'));
     await ctx.close();
-    // Une course, profil express rempli : plus de Premiers pas ; les blocs des courses reviennent ; « Cap sur » si la course est à venir.
+    // Des courses : la carte de la prochaine, « Cap sur » ; un profil incomplet ne change rien à la page (chaque page demande ce qui lui manque).
     const { db } = jeuObjectif(db0);
-    d = JSON.parse(JSON.stringify(db)); Object.assign(d.profils[0], { sexe: 'homme', naissance: '1985-03-15', poids: 70, taille: 175 });
-    d.profil_entrainement = [{ utilisateur: d.profils[0].id, allure_type: 'inconnu' }];
-    ({ p, ctx } = await ouvrir(nav, 'index.html', 1200, d, {}, PARIS));
-    pb.push(egal([0, true, true], [await p.locator('.ac-premiers').count(), await p.locator('[data-bloc="prochaine"]').count() === 1, /^Cap sur/.test(await p.textContent('.mrt-header h1'))],
-      'des courses et le profil express rempli : plus de Premiers pas, blocs des courses, « Cap sur »'));
-    pb.push(egal(['activite'], await p.evaluate(() => [...document.querySelectorAll('.ac-barre .is-principal')].map(b => b.dataset.rapide)), 'plus de Premiers pas : « + Séance » en principal (Nutrition absent du menu)'));
-    await ctx.close();
-    // Des courses, profil incomplet, Strava connecté : les étapes de la course et de Strava sont cochées, celle du profil reste ;
-    // le lien de l'étape Strava (non connecté) mène à la section Strava de Mon profil.
     d = JSON.parse(JSON.stringify(db));
-    d.connexions_strava = [{ utilisateur: d.profils[0].id, etat: 'connecte', derniere_synchro: '2026-10-20T05:00:00Z', permissions: 'read,activity:read_all' }];
     ({ p, ctx } = await ouvrir(nav, 'index.html', 1200, d, {}, PARIS));
-    await p.waitForSelector('.ac-premiers');
-    pb.push(egal(['profil Compléter', 'course fait', 'strava fait'], await pas(p), 'des courses, profil incomplet, Strava connecté : seule l\'étape du profil reste'));
-    await ctx.close();
-    d = neuf();
-    ({ p, ctx } = await ouvrir(nav, 'index.html', 390, d, {}, PARIS));
-    await p.waitForSelector('.ac-premiers [data-pas="strava"] a');
-    pb.push(egal('profil.html#connexions', await p.getAttribute('.ac-premiers [data-pas="strava"] a', 'href'), 'étape Strava : un lien vers la section Strava de Mon profil'));
+    pb.push(egal([0, 1, true, ['activite']], [await p.locator('[data-ajout-course]').count(), await p.locator('[data-bloc="prochaine"] .ac-course-nom').count(), /^Cap sur/.test(await p.textContent('.mrt-header h1')), await principaux(p)],
+      'des courses, profil incomplet : la carte de la prochaine, « Cap sur », « + Séance » en principal'));
     await ctx.close();
     return pb;
   },
@@ -258,8 +173,7 @@ module.exports = {
   async accueil(nav, db0) {
     const { db, id } = jeuObjectif(db0);
     const pb = [];
-    // Premiers pas (profil express du compte fictif incomplet) : contrôlés à part, groupe « premiers ».
-    const blocs = p => p.evaluate(() => [...document.querySelectorAll('.ac-bloc:not([data-bloc="premiers"])')].map(b => b.dataset.bloc + (b.classList.contains('is-bientot') ? ' (bientôt)' : '')));
+    const blocs = p => p.evaluate(() => [...document.querySelectorAll('.ac-bloc')].map(b => b.dataset.bloc + (b.classList.contains('is-bientot') ? ' (bientôt)' : '')));
     // Par défaut : l'Accueil est la page de démarrage, avec le grand en-tête ; blocs par défaut.
     let { p, ctx, erreurs } = await ouvrir(nav, 'index.html', 1200, db, {}, PARIS);
     pb.push(egal([true, 'En un coup d\'œil'], [await p.evaluate(() => !!document.querySelector('.mrt-header')), await p.getAttribute('.mrt-tab.is-on', 'aria-label')], 'En un coup d\'œil : grand en-tête, onglet actif'));
@@ -272,7 +186,7 @@ module.exports = {
     }), 'ordinateur : Aujourd\'hui sur toute la largeur, Prochaine course dessous (seule carte : toute la largeur) ; rien ni aujourd\'hui ni demain : une seule ligne ; ni compteur ni « 7 jours », un seul lien vers le calendrier'));
     pb.push(egal([['activite'], 'Aujourd\'hui · mar. 20 oct.'], [await p.evaluate(() => [...document.querySelectorAll('.ac-barre [data-rapide]')].map(b => b.dataset.rapide)),
       (await p.textContent('.ac-titre-t')).replace(/[\u00a0\u202f]/g, ' ')], 'barre d\'ajout : sans Nutrition, « Ajouter une séance » seul ; date du jour dans le titre'));
-    pb.push(egal([], await p.evaluate(() => [...document.querySelectorAll('.ac-barre .is-principal')].map(b => b.dataset.rapide)), 'Premiers pas là (profil incomplet) : les boutons de la barre en secondaire'));
+    pb.push(egal(['activite'], await p.evaluate(() => [...document.querySelectorAll('.ac-barre .is-principal')].map(b => b.dataset.rapide)), 'barre d\'ajout sans Nutrition : « + Séance » en principal'));
     pb.push(egal(['Ajouter des modules', 'profil.html#bloc-modules', 'Mon calendrier', 0], [(await p.innerText('.ac-liens')).replace(/\s+/g, ' ').trim(), await p.getAttribute('.ac-plus-modules', 'href'),
       (await p.textContent('.ac-aujourdhui .ac-titre a')).trim(), await p.locator('[data-bloc="dicila"], [data-bloc="decouvrir"]').count()],
       'bas de page : « Ajouter des modules › » seul (section Menu des Préférences) ; « Mon calendrier › » dans le titre d\'Aujourd\'hui ; ni D\'ici là ni « Pour aller plus loin »'));
@@ -312,8 +226,7 @@ module.exports = {
       await p.evaluate(() => [...document.querySelectorAll('.ac-barre [data-rapide]')].map(b => b.dataset.rapide)), (await blocs(p))[0]],
       'Aujourd\'hui : la séance du jour seulement, bloc en tête ; barre : « + Repas » et « + Séance »'));
     // Audit, lot 2a puis 2b : les boutons de Ma nutrition (« + Repas » à gauche, « + Séance » à droite, picto), le nom complet en infobulle.
-    // (Ici, les Premiers pas sont affichés : les deux passent en secondaire, le seul principal est celui des Premiers pas.)
-    pb.push(egal([['Repas', false, 'Ajouter un repas', 2, true], ['Séance', false, 'Ajouter une séance', 2, true]], await p.evaluate(() => [...document.querySelectorAll('.ac-barre [data-rapide]')]
+    pb.push(egal([['Repas', true, 'Ajouter un repas', 2, true], ['Séance', false, 'Ajouter une séance', 2, true]], await p.evaluate(() => [...document.querySelectorAll('.ac-barre [data-rapide]')]
       .map(b => [b.textContent.trim(), b.classList.contains('is-principal'), b.getAttribute('aria-label'), b.querySelectorAll('svg').length, b.classList.contains('nu-tuile')])), 'barre d\'ajout : les boutons de Ma nutrition, « + Repas » puis « + Séance », « + » et picto, nom complet pour les lecteurs d\'écran'));
     pb.push(egal([['aujourdhui', 'prochaine', 'nutrition'], 'Footing 45 min', true], [(await blocs(p)).slice(0, 3), (await p.textContent('.ac-demain-v')).trim(), await p.evaluate(() => { const h = s => document.querySelector(s).getBoundingClientRect().top; return h('[data-faite]') < h('.ac-demain') && h('.ac-demain') < h('.ac-regler'); })],
       'Nutrition au menu : son bloc après Prochaine course ; séance du jour, puis Demain (la séance du lendemain), puis À régler'));
