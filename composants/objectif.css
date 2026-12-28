@@ -272,3 +272,23 @@
 /* Téléphone : lien d'inscription à 2 rem touchables (audit du 1er déc. 2026). */
 @media (max-width: 600px) { .ob-ins { padding-block: 0.45rem; margin-block: -0.45rem; } }
 .pc-licence-tard { color: var(--red); } /* licence ou PPS qui expire avant la course (n° 76) */
+
+/* ----- Ton ressenti et le bilan d'une course courue (§ 3.8, C37 à C41 ; bilan-course.js) ----- */
+.bc-page { grid-column: 1 / -1; }
+.bc-page:empty { display: none; }
+.bc-bloc { padding: 1.1rem 0; border-top: 1px solid var(--border); }
+.cal-analyse > .bc-bloc { padding: 0.9rem 0 0.4rem; border-top: 0; } /* dans la feuille, sous le nom de la course */
+.bc-page > .bc-bloc:last-child { border-bottom: 1px solid var(--border); }
+.bc-ressenti { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; margin: 0; font-size: var(--t-texte); }
+.bc-ressenti > div { display: flex; gap: 0.35rem; align-items: baseline; }
+.bc-ressenti dt { font-size: var(--t-second); color: var(--muted); }
+.bc-ressenti dd { margin: 0; }
+.bc-commentaire { margin: 0.5rem 0 0; font-size: var(--t-texte); line-height: 1.5; }
+.bc-texte { margin: 0; font-size: var(--t-texte); line-height: 1.55; white-space: pre-line; color: var(--text); }
+.bc-act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.2rem; }
+.bc-act .mrt-ia-rappel { flex-basis: 100%; }
+.bc-bloc .cal-questions { margin-top: 1.1rem; padding: 1.1rem 0 0; border-top: 1px solid var(--border); border-bottom: 0; }
+.bc-adapter:not(:empty) { margin-top: 1.2rem; }
+.bc-adapter .mrt-btn { min-height: 2.75rem; }
+.bc-tard { display: block; margin: 0.8rem auto 0; }
+@media (max-width: 600px) { .bc-adapter .mrt-btn { width: 100%; } }

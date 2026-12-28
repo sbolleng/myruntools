@@ -1,6 +1,6 @@
 # Calendrier · spécification fonctionnelle
 
-Version 0.56 · 24 décembre 2026 · [Retour au sommaire](README.md) · Vue Semaine : une course a la taille et la forme d'une carte de séance, à sa couleur (§ 4.3, n° 17).
+Version 0.57 · 28 décembre 2026 · [Retour au sommaire](README.md) · Vue Semaine : « Adapter ma semaine » sous le total de la semaine en cours et de la suivante (§ 4.3, n° 28).
 
 ## 1. Rôle
 
@@ -167,7 +167,7 @@ Téléphone : même ordre ; la barre du haut sur une ligne.
 | 6 | Nom, en gras (le libellé jusqu'aux deux-points), toujours **entier**, sur plusieurs lignes au besoin ; devant, les trois traits de l'intensité | « Fractionné » | Haut de la carte |
 | 7 | Mesures : durée, distance, D+ (Texte discret) et le picto du commentaire. Un nombre et son unité ne se séparent jamais ; la ligne se coupe après un « · ». Le type ne s'écrit devant que s'il apprend quelque chose : ni pour un nom de la liste, ni quand le nom le dit déjà | « 01:00:00 · 11 km · 49 m D+ » ; « Course à pied · 00:40:00 » pour un nom libre | Sous le nom |
 | 38 | Seconde ligne : le prévu, quand le réalisé en diffère ; « Strava · hors plan » pour une séance hors plan importée | « prévu 00:30:00 » | Sous les mesures |
-| 28 | Total de la semaine | « 1/4 séances · 8/32 km · 1 h 45/3 h 10 » : fait sur prévu pour la semaine en cours et les passées, le prévu seul pour les suivantes ; séances proposées en attente non comptées ; rien sans séance | À droite du titre 4 |
+| 28 | Total de la semaine | « 1/4 séances · 8/32 km · 1 h 45/3 h 10 » : fait sur prévu pour la semaine en cours et les passées, le prévu seul pour les suivantes ; séances proposées en attente non comptées ; rien sans séance. Dessous, le lien « Adapter ma semaine » ([Préparation](module-preparation-specification.md), § 5.6), pour la semaine en cours et la suivante | À droite du titre 4 |
 | 29 | Place dans la préparation | « Semaine 3 sur 16 · Base » (la phase dans sa couleur), dates dessous ; seulement dans une préparation | À la place du titre 4 |
 | 35 | Récupération : une fois par semaine concernée, en Texte discret | « Récupération jusqu'au mar. 22 déc. : séances faciles seulement. » | Sous le titre et le total |
 | 10 | « + » : ajouter une séance ce jour-là ; petit rond commun en Texte discret, Accent au survol | (+) | Bout de la ligne |

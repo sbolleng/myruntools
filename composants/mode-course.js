@@ -8,8 +8,10 @@
 //   mrtModeCourse.ouvrir(c, { etat, preparer, modifier })   le résumé n'est pas à jour. etat : « change » (la stratégie a changé depuis) ou « completer » ;
 //                                   preparer() (async, au toucher) range le résumé dans c.strategie_course et rend {} ou { message } ; modifier() ouvre la stratégie à l'écriture
 //   mrtModeCourse.passages(c)       passages visés de la stratégie : [{ km, s }] (tableau des ravitaillements, lecture-parcours.js)
+//   mrtModeCourse.reels(c)          passages touchés le jour de la course : [{ km, s, vise }] (secondes depuis le départ) ; .garder(c) les range avec la course
 //   mrtModeCourse.integrer(el, c)   le même contenu dans une carte de la page (le jour de la course, En un coup d'œil)
-// Sur l'appareil : « mrt-top-<course> » (heure du top départ) et « mrt-troncons-<course> » (heure de fin de chaque tronçon touché).
+// Sur l'appareil : « mrt-top-<course> » (heure du top départ) et « mrt-troncons-<course> » (heure de fin de chaque tronçon touché) ; les passages
+// sont aussi rangés dans la base (bilans_course.passages, évolution 078), pour le bilan de la course.
 // Style : composants/mode-course.css.
 (function () {
   const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -79,6 +81,20 @@
     const l = (r && S && r.source === S.empreinte(c.strategie) ? tronconsDe(c).map(x => ({ km: Number(x.au_km), s: x.temps_s })) : blocs(c.strategie).map(x => ({ km: x.au, s: x.temps_s })));
     return l.filter(x => x.km > 0 && x.s > 0).sort((a, b) => a.km - b.km).filter((x, i, t) => !i || x.s > t[i - 1].s);
   };
+  // Passages réels (§ 3.11, § 3.8) : les tronçons touchés « finis » le jour de la course (un essai de l'écran un autre jour ne compte pas), depuis le top
+  // départ, à défaut l'heure de la course. Un passage touché en retard (le suivant serait couru à moins de 2 min au km) est écarté.
+  function reels(c) {
+    const faits = (c && lire('mrt-troncons-' + c.id)) || {}, t0 = c && (lire('mrt-top-' + c.id) || departPrevu(c)), d = t0 && new Date(t0);
+    if (!d || d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) !== c.date) return [];
+    const t = tronconsDe(c), l = Object.keys(faits).map(Number).filter(k => t[k]).sort((a, b) => a - b).map(k => ({ km: Number(t[k].au_km), s: Math.round((faits[k] - t0) / 1000), vise: t[k].temps_s == null ? null : t[k].temps_s }));
+    return l.filter((x, k) => x.km > 0 && x.s >= 120 * x.km && (!l[k + 1] || l[k + 1].s - x.s >= 120 * (l[k + 1].km - x.km)));
+  }
+  // Rangés avec la course (sans bloquer l'écran ; hors réseau, ils restent sur l'appareil et la page de la course les rattrape).
+  async function garder(c) {
+    const l = reels(c), { error } = await window.mrtSupabase.from('bilans_course').upsert({ course: c.id, passages: l.length ? l : null }, { onConflict: 'course' });
+    if (error) console.warn('passages non rangés (hors réseau, ou évolution 078 à passer)', error);
+    return error ? null : l;
+  }
   // Les tronçons sont là (résumé ou texte) : l'écran peut s'ouvrir.
   const avecResume = c => tronconsDe(c).length > 0;
   // Un ravitaillement tombe en fin de tronçon (à 300 m près) : la goutte.
@@ -99,6 +115,9 @@
       document.body.appendChild(voile);
       document.documentElement.classList.add('mc-ouvert');
     }
+    // Deux secondes après le dernier toucher (un tronçon touché par erreur se corrige) ; à la fermeture de l'écran, tout de suite.
+    let envoi = null;
+    const ranger = tout => { clearTimeout(envoi); if (tout) { if (envoi) garder(c).catch(e => console.warn(e)); envoi = null; } else envoi = setTimeout(() => ranger(true), 2000); };
     let verrou = null, minuteur = null, ferme = false, travail = false, message = '';
     // L'écran reste allumé tant que le mode course est ouvert (repris au retour sur l'onglet) ; pas dans la carte d'une page.
     const garderAllume = async () => { try { if (!integre && 'wakeLock' in navigator && document.visibilityState === 'visible') verrou = await navigator.wakeLock.request('screen'); } catch (e) { /* refusé : l'écran suit ses réglages */ } };
@@ -164,6 +183,7 @@
 
     const fermer = () => {
       ferme = true;
+      if (envoi) ranger(true);
       clearInterval(minuteur);
       document.removeEventListener('visibilitychange', visible);
       document.removeEventListener('keydown', echap, true);
@@ -183,10 +203,11 @@
       if (b && b.dataset.mco === 'modifier') { const m = opts.modifier; fermer(); m(); return; }
       if (b && b.dataset.mco === 'top') {
         if (lire(cleTop) && !(await window.mrtConfirmer({ texte: 'Refaire le top départ ? Le chrono repart de maintenant.', action: 'Refaire' }))) return;
-        ecrire(cleTop, Date.now()); ecrire(clePass, null); dessiner(); return;
+        const avait = lire(clePass);
+        ecrire(cleTop, Date.now()); ecrire(clePass, null); dessiner(); if (avait) ranger(); return;
       }
       // Toucher un tronçon : « fini » (son heure est retenue) ; le retoucher l'annule.
-      if (p) { const k = p.dataset.mcoTroncon, passes = lire(clePass) || {}; if (passes[k]) delete passes[k]; else passes[k] = Date.now(); ecrire(clePass, passes); dessiner(); }
+      if (p) { const k = p.dataset.mcoTroncon, passes = lire(clePass) || {}; if (passes[k]) delete passes[k]; else passes[k] = Date.now(); ecrire(clePass, passes); dessiner(); ranger(); }
     });
     voile.addEventListener('keydown', e => { const p = e.target.closest('[data-mco-troncon]'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); p.click(); } });
     dessiner();
@@ -197,5 +218,5 @@
   const ouvrir = (c, opts) => lancer(c, null, opts);
   const integrer = (el, c) => lancer(c, el);
 
-  window.mrtModeCourse = { ouvrir, integrer, avecResume, passages };
+  window.mrtModeCourse = { ouvrir, integrer, avecResume, passages, reels, garder };
 })();

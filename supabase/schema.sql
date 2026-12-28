@@ -242,6 +242,31 @@ create table propositions (
 );
 create index propositions_utilisateur_cree on propositions (utilisateur, cree);
 
+-- ----- « Adapter ma semaine » : la demande du coureur pour une semaine et les jours ouverts pour elle (évolution 078) ; à lui seul, jamais partagée
+create table semaines_adaptees (
+  utilisateur   uuid not null default auth.uid() references profils (id) on delete cascade,
+  lundi         date not null check (extract(isodow from lundi) = 1),
+  demande       text not null check (char_length(demande) between 1 and 200),
+  jours_ouverts date[] not null default '{}' check (cardinality(jours_ouverts) <= 7),
+  primary key (utilisateur, lundi)
+);
+
+-- ----- Bilan d'une course courue : ressenti, temps de passage du mode course, bilan de l'IA et questions (évolution 078) ; à lui seul, jamais partagé
+create table bilans_course (
+  course      uuid primary key,
+  utilisateur uuid not null default auth.uid() references profils (id) on delete cascade,
+  ressenti    smallint check (ressenti between 1 and 10),
+  sensations  smallint check (sensations between 1 and 5),
+  douleur     text check (douleur in ('aucune', 'legere', 'forte')),
+  douleur_ou  text check (char_length(douleur_ou) <= 100),
+  commentaire text check (char_length(commentaire) <= 300),
+  passages    jsonb check (passages is null or (jsonb_typeof(passages) = 'array' and octet_length(passages::text) <= 5000)),
+  bilan       text check (char_length(bilan) <= 1500),
+  questions_suggerees text[] check (cardinality(questions_suggerees) <= 3),
+  questions_ia jsonb check (questions_ia is null or case when jsonb_typeof(questions_ia) = 'array' then jsonb_array_length(questions_ia) <= 3 else false end),
+  foreign key (utilisateur, course) references courses (utilisateur, id) on delete cascade
+);
+
 -- ----- Mes stats : activités importées et analyses de l'IA (évolution 045)
 create table activites (
   id          uuid primary key default gen_random_uuid(),
@@ -553,6 +578,8 @@ alter table plan_semaines    enable row level security;
 alter table seances          enable row level security;
 alter table profil_entrainement enable row level security;
 alter table propositions enable row level security;
+alter table semaines_adaptees enable row level security;
+alter table bilans_course    enable row level security;
 alter table aliments         enable row level security;
 alter table repas_lignes     enable row level security;
 alter table sport_jour       enable row level security;
@@ -576,6 +603,10 @@ create policy "ses séances" on seances for all to authenticated
 create policy "son profil d'entraînement" on profil_entrainement for all to authenticated
   using (utilisateur = (select auth.uid())) with check (utilisateur = (select auth.uid()));
 create policy "ses propositions" on propositions for all to authenticated
+  using (utilisateur = (select auth.uid())) with check (utilisateur = (select auth.uid()));
+create policy "ses semaines adaptées" on semaines_adaptees for all to authenticated
+  using (utilisateur = (select auth.uid())) with check (utilisateur = (select auth.uid()));
+create policy "ses bilans" on bilans_course for all to authenticated
   using (utilisateur = (select auth.uid())) with check (utilisateur = (select auth.uid()));
 create policy "ses aliments" on aliments for all to authenticated
   using (utilisateur = (select auth.uid())) with check (utilisateur = (select auth.uid()));

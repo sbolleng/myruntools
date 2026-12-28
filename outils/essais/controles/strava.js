@@ -423,6 +423,9 @@ module.exports = {
     const [dl] = await Promise.all([o.p.waitForEvent('download'), o.p.click('[data-exporter]')]);
     const fx = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
     await o.p.waitForFunction(() => /Fichier téléchargé/.test(document.querySelector('.mp-donnees-msg').textContent));
+    // Toute table du schéma qui porte un compte est dans le fichier (une nouvelle table s'ajoute à EXPORT, profil.js).
+    const tables = [...fs.readFileSync(path.resolve(DOSSIER, '../../supabase/schema.sql'), 'utf8').matchAll(/^create table (?:if not exists )?(\w+) \(([\s\S]*?)^\);/gm)].filter(m => /^\s+(utilisateur|proprietaire)\s+uuid/m.test(m[2])).map(m => m[1]);
+    pb.push(egal([true, []], [tables.length > 20, tables.filter(t => !(t in fx.tables))], 'Mes données : aucune table du compte oubliée'));
     pb.push(egal([true, 'MyRunTools', true, false, 1, true], [/^myruntools-mes-donnees-2026-10-20\.json$/.test(dl.suggestedFilename()), fx.site, fx.tables.seances.length > 0,
       fx.tables.seances.some(x => x.id === 's-autre'), (fx.tables.connexions_strava || []).length, Array.isArray(fx.tables.profils) && fx.tables.profils.length === 1], 'Mes données : export JSON, ses seules lignes'));
     await o.ctx.close();

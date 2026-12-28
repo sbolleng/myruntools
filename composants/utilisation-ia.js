@@ -9,7 +9,7 @@
 //   mrtUtilisationIA.carte(el)       la carte d'En un coup d'œil, à la place de el
 //   surBouton(), apres(nom, corps)   appelés par mrtBoutonIA (en-tete.js) et par chaque appel à une fonction (session.js) : les rappels sous les boutons
 (function () {
-  const NOMS = { plan: 'Mon plan', strategie: 'Stratégies de course', analyse: 'Analyses de séance', stats: 'Mes stats', lecture: 'Fiches remplies' };
+  const NOMS = { plan: 'Mon plan', strategie: 'Stratégies de course', analyse: 'Analyses et bilans', stats: 'Mes stats', lecture: 'Fiches remplies' };
   const FONCTIONS = ['proposer-seances', 'proposer-strategie', 'lire-page-course', 'analyser-stats'];
   const RAPPEL = 80; // à partir de 80 % : la barre en Alerte, le rappel sous les boutons
   const F = () => window.mrtFormat;
@@ -44,12 +44,12 @@
   const barre = e => '<span class="mrt-jauge" aria-hidden="true"><span' + (e.total >= RAPPEL ? ' class="is-alerte"' : '') + ' style="width:' + Math.min(100, e.total) + '%"></span></span>';
 
   // Rappel sous un bouton de l'IA : la part utilisée dès 80 % ; épuisée, le bouton est grisé et le rappel dit quand elle revient (jamais pour un pilote).
-  // « Construire mon plan », « Adapter mon plan » et les propositions de Mon plan restent ouverts avec une blessure en cours.
-  const RANGEES = '.st-act, .fc-rp-actions, .mc-pied, .pp-pied, .st-analyse-bas, .ps-propose-act';
+  // « Construire mon plan », « Adapter mon plan », « Adapter ma semaine » et les propositions de Mon plan restent ouverts avec une blessure en cours.
+  const RANGEES = '.st-act, .fc-rp-actions, .mc-pied, .bc-act, .pp-pied, .st-analyse-bas, .ps-propose-act';
   function rappels() {
     document.querySelectorAll('.mrt-ia-rappel').forEach(x => x.remove());
     document.querySelectorAll('.mrt-btn.mrt-ia').forEach(b => {
-      const arret = !!etat && etat.epuise && !(etat.plan && b.matches('[data-pp="construire"], [data-adapter], [data-plan-ia]'));
+      const arret = !!etat && etat.epuise && !(etat.plan && b.matches('[data-pp="construire"], [data-adapter], [data-plan-ia], [data-semaine-ia]'));
       if (arret) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
       b.dataset.rappel = '';
       if (!etat || etat.total < RAPPEL) return;

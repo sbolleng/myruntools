@@ -298,7 +298,7 @@
       if (error) { console.warn(error); c.checked = !c.checked; return; }
       const x = (nutrition.seances || []).find(y => y.id === c.dataset.faite); if (x) x.faite = c.checked;
       // Cochée « faite » : la feuille « Effort et sensations », la même que dans le Calendrier.
-      if (x && c.checked && window.mrtPreparation && window.mrtPreparation.feuilleRetour) window.mrtPreparation.feuilleRetour({ courses, seances: nutrition.seances || [], actualiser: async () => {} }, Object.assign({}, x, { faite: true }),
+      if (x && c.checked && window.mrtPreparation && window.mrtPreparation.feuilleRetour) window.mrtPreparation.feuilleRetour({ courses, seances: nutrition.seances || [], semaines: nutrition.semaines || [], actualiser: async () => {} }, Object.assign({}, x, { faite: true }),
         () => { c.checked = false; x.faite = false; });
     }));
     // Carte Prochaine course : un toucher hors d'un lien ou d'un bouton ouvre la course (son nom est le lien).

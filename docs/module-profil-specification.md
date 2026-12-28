@@ -1,6 +1,6 @@
 # Mon profil · spécification fonctionnelle
 
-Version 0.25 · 27 décembre 2026 · [Retour au sommaire](README.md) · Les questions de Ma nutrition se posent aussi dans les Premiers pas ; plus de « profil express » (§ 1).
+Version 0.26 · 28 décembre 2026 · [Retour au sommaire](README.md) · Mes données : l'export prend aussi les semaines adaptées, les bilans de course et les circuits (§ 2, n° 15).
 
 ## 1. Rôle
 
@@ -147,5 +147,5 @@ Jeu d'essai : données fictives du banc d'essai au mardi 20 octobre 2026 ; profi
 - Mon PPS : numéro et « Valable jusqu'au 19 oct. 2027 » en lecture, copié dans le presse-papiers ; crayon puis « ‹ » : retour à la lecture ; 25 octobre 2026 : « Expire le 25 oct. 2026 » en Alerte ; Aucun : fermée ; base sans l'évolution 072 : le numéro seul, « Numéro enregistré, mais pas la date de validité… ».
 - Carte en image (contrôle « carteLicence ») : capture de 1179 × 2556 ajoutée : rangée en 738 × 1600 dans `licences/<utilisateur>/`, montrée sur toute la largeur ; `notes.txt` refusé ; plein écran sur fond blanc, Échap ou retour ne ferment que lui ; Remplacer et « Enregistrer » : une seule image rangée ; numéro changé : « Garder » la laisse, « Retirer » l'efface ; rien de changé : pas de question ; suppression refusée par le stockage : dite, la carte reste ; « Aucun » : tout effacé après confirmation ; base sans l'évolution 073 : le numéro rangé, pas la carte. À refaire à la main sur une vraie carte : le QR code se lit en plein écran.
 - Questions des Premiers pas : voir le jeu d'essai de la [spécification générale](specification-generale.md), § 13.
-- Mes données : le fichier `myruntools-mes-donnees-2026-10-20.json` contient les séances du coureur, pas celles d'un autre coureur, et sa connexion Strava.
+- Mes données : le fichier `myruntools-mes-donnees-2026-10-20.json` contient les séances du coureur, pas celles d'un autre coureur, et sa connexion Strava ; toute table de la base qui porte un compte y est (contrôlé d'après `supabase/schema.sql`).
 - Menu par défaut : six onglets, Mon profil en dernier ; téléphone sans débordement ; site partagé : « Le profil n'est pas partagé. ».
