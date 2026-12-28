@@ -200,6 +200,13 @@ module.exports = {
     pb.push(egal([400, 0], [x.r[0], x.envois.length], 'semaine sans séance à venir : refusée sans appel'));
     t = jeu(); x = await demander({ mode: 'bilan', contexte: {} }, t, { bilan: 'Bien. '.repeat(200), adapter: true, questions: ['Suis-je parti trop vite ?', '', 'x'.repeat(90)] });
     pb.push(egal([200, true, true, ['Suis-je parti trop vite ?'], ['analyse', true], true], [x.r[0], x.r[1].bilan.length <= 1000, x.r[1].adapter, x.r[1].questions, [t.usage_ia[0].usage, t.usage_ia[0].compte], /coach proche/.test(x.envois[0].system)], 'bilan : 1 000 caractères au plus, une question gardée, compté avec les analyses, le ton choisi'));
+    // « L'avis du coach » : dans le même appel, borné, ses règles et celle des calculs dans la consigne ; relu avec le bilan pour une question.
+    x = await demander({ mode: 'bilan', contexte: {} }, jeu(), { bilan: 'Bien.', avis: 'Belle course. '.repeat(40), adapter: false, questions: [] });
+    pb.push(egal([1, true, 'course.', [true, true, true], true], [x.envois.length, x.r[1].avis.length <= 300 && x.r[1].avis.length > 200, x.r[1].avis.slice(-7), [/avis : ce que tu penses de cette course/, /Ne calcule aucune allure/, /jamais la personne/].map(m => m.test(x.envois[0].system)), x.envois[0].output_config.format.schema.required.includes('avis')], 'avis du coach : un seul appel, 300 caractères au plus, coupé à la phrase'));
+    x = await demander({ mode: 'analyse', contexte: {} }, jeu(), { analyse: 'Bien.', avis: 'Solide.', adapter: false, questions: [] });
+    pb.push(egal([1, 'Solide.', true], [x.envois.length, x.r[1].avis, /avis : ce que tu penses de cette séance/.test(x.envois[0].system)], 'avis du coach sur une séance : le même appel'));
+    { const y = jeu(); y.bilans_course[0].avis = 'Un peu juste.'; x = await demander({ mode: 'question', course: 'c1', question: 'Pourquoi juste ?', contexte: {} }, y, { reponse: 'Le départ.', adapter: false });
+      pb.push(egal([200, true], [x.r[0], /Ton avis :\nUn peu juste\./.test(x.envois[0].messages[0].content)], 'question : l\'avis part avec le bilan')); }
     x = await demander({ mode: 'question', course: 'c1', question: 'Suis-je parti trop vite ?', contexte: {} }, t, { reponse: 'Oui, au début.', adapter: false });
     pb.push(egal([200, [['Suis-je parti trop vite ?', 'Oui, au début.']], 1, true, true], [x.r[0], x.r[1].questions.map(q => [q.question, q.reponse]), (t.bilans_course[0].questions_ia || []).length, /Un départ trop rapide/.test(x.envois[0].messages[0].content), /sur cette course/.test(x.envois[0].system)], 'question sur un bilan : le bilan lu dans la base, l\'échange rangé avec lui'));
     x = await demander({ mode: 'question', course: 'c2', question: 'Et ?', contexte: {} }, t, {});

@@ -887,13 +887,15 @@
   }
   // Zones d'une séance faite (spécification Préparation, § 5.5 : 28, 56, 9, 31) : une carte titrée chacune ; le gris reste à la lecture.
   const zone = (titre, corps, classe) => '<section class="cal-zone' + (classe ? ' ' + classe : '') + '"><h3 class="cal-zone-t">' + titre + '</h3>' + corps + '</section>';
+  // « L'avis du coach » (71 ; C42 pour une course) : deux ou trois phrases de l'IA, dans un cadre à filet d'Accent, avant son analyse.
+  const avisCoach = t => '<p class="cal-avis">' + esc(t) + '</p>', TITRE_AVIS = 'L\'avis du coach';
   const zonesRetour = (x, replier) => zone('Ressenti', champsRetour(x)) + zone('Réalisé', realiseHtml(x, replier), 'cal-zone-realise') + zone('Commentaire', champCommentaire(x), 'cal-zone-commentaire');
   // Les zones de la fenêtre d'une séance ; la case « Faite » reste cachée : la bascule « Faite / À faire » en tête la règle (audit, lot 2b).
   function retourHtml(s) {
     const x = s || {}, faite = !!x.faite;
     const kase = '<input type="checkbox" name="faite" hidden' + (faite ? ' checked' : '') + '>';
     return '<div class="cal-retour">' + kase + '<div class="cal-si-faite"' + (faite ? '' : ' hidden') + '>' + zonesRetour(x) + '</div>' +
-      (x.analyse_ia ? zone('Analyse de MyRunTools', '<p class="cal-analyse-texte">' + esc(x.analyse_ia) + '</p>', 'cal-analyse-lue') : '') + '</div>';
+      (x.analyse_ia && x.avis_ia ? zone(TITRE_AVIS, avisCoach(x.avis_ia), 'cal-analyse-lue') : '') + (x.analyse_ia ? zone('Analyse de MyRunTools', '<p class="cal-analyse-texte">' + esc(x.analyse_ia) + '</p>', 'cal-analyse-lue') : '') + '</div>';
   }
   // Branche le retour : curseur de l'effort (sans note tant qu'il n'a pas bougé), visages et pastilles (une seule choisie par groupe,
   // un second toucher la retire), « i », « + Signaler une douleur », case « faite » (absente de la feuille : la séance y est faite),
@@ -1093,8 +1095,8 @@
     const r = await window.mrtSeancesIA.analyser(ctx, s);
     if (r.reserve) return fermer();
     if (r.message) { zone.innerHTML = '<p class="cal-msg" role="alert">' + esc(r.message) + '</p>'; return; }
-    // L'analyse, les questions, puis « Adapter mon plan » collé en bas.
-    zone.innerHTML = '<h3 class="fc-libelle">Analyse de MyRunTools</h3><p class="cal-analyse-texte">' + esc(r.analyse) + '</p>' + (r.adapter ? '<div class="mc-pied"></div>' : '');
+    // L'avis du coach, l'analyse, les questions, puis « Adapter mon plan » collé en bas.
+    zone.innerHTML = (r.avis ? '<h3 class="fc-libelle">' + TITRE_AVIS + '</h3>' + avisCoach(r.avis) : '') + '<h3 class="fc-libelle">Analyse de MyRunTools</h3><p class="cal-analyse-texte">' + esc(r.analyse) + '</p>' + (r.adapter ? '<div class="mc-pied"></div>' : '');
     const lue = Object.assign({}, s, { analyse_ia: r.analyse, questions_suggerees: r.questions });
     if (aQuestions(lue)) {
       const q = document.createElement('section');
@@ -1307,7 +1309,8 @@
         '<div class="cal-lire-corps">' + (chiffres ? '<dl class="cal-lire-chiffres">' + chiffres + '</dl>' : '') + (prevu ? prevuReplie() : '') +
         (s.description && !prevu ? bloc('Description', /\n/.test(s.description.trim()) ? etapes(s.description) : '<p class="cal-lire-txt">' + esc(s.description.trim()) + '</p>') : '') + (ressenti ? bloc('Ressenti', ressenti) : '') +
         (s.commentaire ? bloc('Commentaire', '<p class="cal-lire-txt">' + esc(s.commentaire) + '</p>') : '') +
-        // L'analyse (31) ; pas encore demandée, le bouton qui la lance (70).
+        // L'avis du coach (71) et l'analyse (31) ; pas encore demandée, le bouton qui la lance (70).
+        (s.analyse_ia && s.avis_ia ? bloc(TITRE_AVIS, avisCoach(s.avis_ia)) : '') +
         (s.analyse_ia ? bloc('Analyse de MyRunTools', '<p class="cal-lire-txt">' + esc(s.analyse_ia) + '</p>')
           : s.faite && s.ressenti && pourIA(s) && !ctx.lectureSeule ? bloc('Analyse de MyRunTools', window.mrtBoutonIA('Analyser', 'data-act="analyser"')) : '') + (aQuestions(s) ? '<section class="cal-questions"></section>' : '') + '</div>';
     };
@@ -1634,6 +1637,6 @@
   }
 
   window.mrtPreparation = { traits, lisere, reel, allure, deplacable, NOMS, NOM_RENFO, AUTRES, sansDistance, sansDenivele, avecIntensite, nomsDuType, lireLibelle, MOIS, JOURS, PHASES, NOM_PHASE, TYPES, INTENSITES, nombre, fenetre, croix, pied, titreFenetre, iso, parse, addDays, lundiDe, jourCourt, dateCourte, longue, courte, esc, famille, lienCourse,
-    ouvrirSeance, deplacer, conseils, champsRetour, champCommentaire, brancherRetour, zone, questionsDans, boutonAdapter, feuilleRetour, feuilleAnalyse, analysable, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, sortieMin, DUREES, dureesDe, ENGAGEMENTS, engagementDe, regleEngagement, qualitesDe, borne, limiteDispo, estTrail, dureeEffort, V0_TRANCHE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, brancher, ouvrirPreparer, REGLAGES,
+    ouvrirSeance, deplacer, conseils, champsRetour, champCommentaire, brancherRetour, zone, avisCoach, TITRE_AVIS, questionsDans, boutonAdapter, feuilleRetour, feuilleAnalyse, analysable, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, sortieMin, DUREES, dureesDe, ENGAGEMENTS, engagementDe, regleEngagement, qualitesDe, borne, limiteDispo, estTrail, dureeEffort, V0_TRANCHE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, brancher, ouvrirPreparer, REGLAGES,
     fenetreConseillee, minimumDe, derniereCourue, objectifDuMois, recupEnCours, recupsDeSemaine, phraseRecup, phaseDuJour, texteAlerte, avisCourse, avisHtml, commentaireAvis, raisonAvis, sourcesHtml, suggestion, NIVEAUX };
 })();

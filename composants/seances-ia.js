@@ -664,7 +664,8 @@
     const ps = P.planSaison(ctx), x = P.phaseDe(ps, lundiDe(s.date)), l = P.lireLibelle(s.libelle);
     const fiche = Object.assign({ date: s.date, jour: NOMS_JOURS[parse(s.date).getDay()], type: TYPES[s.type] || s.type, nom: l.nom, detail: l.detail || null,
       duree_min: enMin(s.duree_s), distance_km: s.distance_km == null ? null : Number(s.distance_km), denivele_m: s.denivele_m == null ? null : Number(s.denivele_m),
-      intensite_prevue: s.intensite ? P.INTENSITES[s.intensite] : null, description: s.description || null }, realise(s), retour(Object.assign({}, s, { commentaire: s.commentaire })));
+      intensite_prevue: s.intensite ? P.INTENSITES[s.intensite] : null, description: s.description || null },
+      s.type === 'run' && s.origine === 'ia' && P.allure(s.duree_s, Number(s.distance_km)) ? { allure_moyenne_prevue: P.allure(s.duree_s, Number(s.distance_km)) } : {}, realise(s), retour(Object.assign({}, s, { commentaire: s.commentaire })));
     const historique = vuesDuPlan(ctx).filter(y => y.id !== s.id && y.date >= addDays(s.date, -28) && y.date < s.date).sort((a, b) => (a.date < b.date ? -1 : 1))
       .map(y => Object.assign({ date: y.date, type: y.type, libelle: y.libelle, duree_min: enMin(y.duree_s), distance_km: y.distance_km == null ? null : Number(y.distance_km),
         intensite: y.intensite || null, faite: !!y.faite }, y.faite ? Object.assign(realise(y), retour(y)) : {}));
@@ -682,7 +683,7 @@
     if (c.profil === undefined) { const { data } = await sb().from('profil_entrainement').select('*'); c.profil = (data && data[0]) || null; }
     return c;
   }
-  // Rend { analyse, adapter, questions } (le texte et les questions suggérées sont rangés sur la séance), { reserve } (sport qui ne part pas à l'IA : rien à dire) ou { message }.
+  // Rend { analyse, avis, adapter, questions } (les textes et les questions suggérées sont rangés sur la séance), { reserve } (sport qui ne part pas à l'IA : rien à dire) ou { message }.
   async function analyser(ctx, s) {
     // Autre sport reçu de Strava (vélo, renforcement…) : il ne part pas à l'IA (Connexion Strava, § 7) ; l'analyse n'est pas proposée non plus.
     if (window.mrtPourIA && window.mrtPourIA.horsIA && window.mrtPourIA.horsIA(s)) return { reserve: true };
@@ -694,10 +695,13 @@
     if (!texte) { console.warn('analyse : réponse sans texte', r.data); return { message: 'Analyse impossible pour l\'instant, réessaie plus tard.' }; }
     const { error } = await sb().from('seances').update({ analyse_ia: texte }).eq('id', s.id);
     if (error) console.warn('analyse non rangée (évolution 041 passée ?)', error);
+    // « L'avis du coach » (71), écrit à part : sans sa colonne (évolution 080), l'analyse se range quand même ; une analyse refaite sans avis efface l'ancien.
+    const avis = String(r.data.avis || '').trim();
+    if (avis || s.avis_ia) { const x = await sb().from('seances').update({ avis_ia: avis || null }).eq('id', s.id); if (x.error) console.warn('avis non rangé (évolution 080 passée ?)', x.error); }
     // Les questions suggérées s'écrivent à part : sans leur colonne (évolution 077), l'analyse se range quand même.
     const questions = (Array.isArray(r.data.questions) ? r.data.questions : []).map(String).slice(0, 3);
     if (s.questions_ia !== undefined) { const x = await sb().from('seances').update({ questions_suggerees: questions }).eq('id', s.id); if (x.error) console.warn(x.error); }
-    return { analyse: texte, adapter: r.data.adapter === true, questions };
+    return { analyse: texte, avis, adapter: r.data.adapter === true, questions };
   }
   // ----- Question sur l'analyse d'une séance (mode « question » ; spécification Préparation, § 5.5, 63 à 69) -----
   // La fonction lit l'analyse et les échanges dans la base et y range la réponse. Rend { questions, adapter } ou { message }.

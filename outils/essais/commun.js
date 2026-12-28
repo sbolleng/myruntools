@@ -128,6 +128,7 @@ function simulerBase(ctx, db) {
       const filtresIn = [...u.searchParams].filter(([k, v]) => /^in\.\(/.test(v));
       const correspond = x => filtresEq.every(([k, v]) => String(x[k]) === v.slice(3)) && filtresIn.every(([k, v]) => v.slice(4, -1).split(',').includes(String(x[k])));
       if (['seances', 'plan_semaines', 'aliments', 'repas_lignes', 'sport_jour', 'propositions', 'activites', 'analyses_stats', 'logements', 'trajets', 'materiel_catalogue', 'course_materiel', 'equipements', 'connexions_strava'].includes(tab) || (tab === 'courses' && req.method() === 'PATCH' && Object.keys(req.postDataJSON()).every(k => ['prepa_semaines', 'statut', 'role', 'groupe_options', 'temps_vise_s'].includes(k)))) {
+        if (db.panne080 && tab === 'seances' && req.method() === 'PATCH' && 'avis_ia' in req.postDataJSON()) return route.fulfill({ status: 400, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"code":"PGRST204","message":"Could not find the column in the schema cache"}' });
         if (!db[tab]) db[tab] = [];
         // Valeurs par défaut de la base : identifiant, utilisateur ; `activites.importe_le` (default now()) à l'heure figée du jeu.
         // Écriture suivie d'une lecture (insert(…).select(…)) : les lignes écrites, comme Supabase.
@@ -139,9 +140,11 @@ function simulerBase(ctx, db) {
         else if (req.method() === 'DELETE') db[tab] = db[tab].filter(x => !correspond(x));
         return route.fulfill({ contentType: 'application/json', body: '[]' });
       }
-      // Semaines adaptées et bilans de course (évolution 078) : upsert sur leur clé, comme Supabase (colonnes envoyées seulement) ; db.panne078 : la table manque.
+      // Semaines adaptées et bilans de course (évolution 078) : upsert sur leur clé, comme Supabase (colonnes envoyées seulement) ; db.panne078 : la table manque ;
+      // db.panne080 : la colonne « avis » manque (évolution 080), aussi avis_ia des séances, plus haut.
       if (['semaines_adaptees', 'bilans_course'].includes(tab)) {
         if (db.panne078) return route.fulfill({ status: 404, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"code":"PGRST205","message":"Could not find the table in the schema cache"}' });
+        if (db.panne080 && req.method() === 'POST' && [].concat(req.postDataJSON()).some(l => 'avis' in l)) return route.fulfill({ status: 400, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"code":"PGRST204","message":"Could not find the column in the schema cache"}' });
         db[tab] = db[tab] || [];
         const cles = tab === 'bilans_course' ? ['course'] : ['utilisateur', 'lundi'];
         if (req.method() === 'POST') [].concat(req.postDataJSON()).forEach(l => {

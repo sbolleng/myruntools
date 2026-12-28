@@ -1,4 +1,4 @@
-// ===== Bilan d'une course courue (Objectif, § 3.8, C37 à C41) =====
+// ===== Bilan d'une course courue (Objectif, § 3.8, C37 à C42) =====
 //
 // Le ressenti du coureur (effort, sensations, douleur, commentaire ; facultatif) et le bilan que l'IA en fait à sa demande, avec trois questions
 // et, si la course le justifie, « Adapter mon plan ». Tout est rangé dans bilans_course (évolution 078), à part de la course : un site partagé
@@ -38,7 +38,9 @@
   }
   const note = l => !!(l.ressenti || l.sensations || l.commentaire || ['legere', 'forte'].includes(l.douleur));
 
-  // ----- Ce que l'IA reçoit : jamais le nom de la course ; seulement ce qui est connu -----
+  // ----- Ce que l'IA reçoit : jamais le nom de la course ; seulement ce qui est connu. Allures et écart calculés ici : l'IA les reprend, elle ne
+  // calcule pas. -----
+  const allure = (s, km) => F.allure(Math.round(s / km));
   function contexte(c, l, plan) {
     const S = window.mrtStrategie, IA = window.mrtSeancesIA, vise = window.mrtLectureParcours.tempsVise(c.objectif), temps = c.dnf ? null : num(c.temps), km = num(c.distance);
     const seances = window.mrtPourIA ? window.mrtPourIA.seances(plan.seances) : plan.seances;
@@ -46,9 +48,9 @@
       aujourd_hui: iso(new Date()), jours_depuis_la_course: Math.round((parse(iso(new Date())) - parse(c.date)) / 864e5),
       course: nettoie({ date: c.date, role: ROLES[c.role], type: c.typeLibelle || c.type, format: c.formatLibelle || c.format, distance_km: km, dplus_m: num(c.dplus), dmoins_m: num(c.dmoins), ravitaillements_km: c.ravitaillements_km }),
       objectif: c.objectif || null, precisions_objectif: c.objectif_precisions || null, strategie_prevue: c.strategie ? String(c.strategie).slice(0, 4000) : null,
-      resultat: nettoie({ abandon: c.dnf ? true : null, temps: temps ? F.duree(temps) : null, ecart_a_l_objectif_s: temps && vise ? temps - vise : null, allure_au_km: temps && km ? P.allure(temps, km) : null,
+      resultat: nettoie({ abandon: c.dnf ? true : null, temps: temps ? F.duree(temps) : null, ecart_a_l_objectif_s: temps && vise ? temps - vise : null, allure_au_km: temps && km ? allure(temps, km) : null, allure_visee_au_km: vise && km ? allure(vise, km) : null,
         place: num(c.place), effectif: num(c.effectif), place_categorie: num(c.place_categorie), effectif_categorie: num(c.effectif_categorie), place_sexe: num(c.place_sexe), effectif_sexe: num(c.effectif_sexe) }),
-      montre: nettoie({ temps: num(c.montre_temps) ? F.duree(num(c.montre_temps)) : null, distance_km: num(c.montre_distance), dplus_m: num(c.montre_dplus), fc_moyenne: num(c.fc_moyenne) }),
+      montre: nettoie({ temps: num(c.montre_temps) ? F.duree(num(c.montre_temps)) : null, allure_au_km: num(c.montre_temps) && num(c.montre_distance) ? allure(num(c.montre_temps), num(c.montre_distance)) : null, distance_km: num(c.montre_distance), dplus_m: num(c.montre_dplus), fc_moyenne: num(c.fc_moyenne) }),
       passages: (l.passages || []).map(x => nettoie({ km: x.km, temps_vise: x.vise == null ? null : F.duree(x.vise), temps_reel: F.duree(x.s), ecart_s: x.vise == null ? null : x.s - x.vise })),
       ressenti: IA.retour(Object.assign({}, l, { type: 'run' })),
       entrainement_12_semaines_avant: S.entrainement(seances, c.date), courses_comparables_avant: S.comparables(c, plan.courses, c.date),
@@ -64,6 +66,9 @@
     if (r.erreur || !texte) return { message: PANNE };
     const champs = { bilan: texte, questions_suggerees: (Array.isArray(r.data.questions) ? r.data.questions : []).map(String).slice(0, 3) };
     if (!(await ranger(l, champs))) Object.assign(l, champs); // payé : il se lit, même s'il n'a pas pu être rangé
+    // (C42) L'avis, écrit à part : sans sa colonne (évolution 080), le bilan se range quand même ; un bilan refait sans avis efface l'ancien.
+    const avis = String(r.data.avis || '').trim() || null;
+    if ((avis || l.avis) && !(await ranger(l, { avis }))) l.avis = avis;
     return { adapter: r.data.adapter === true };
   }
   async function demander(ctx, c, l, question) {
@@ -75,9 +80,9 @@
   // Le plan s'adapte sans redessiner la course : le message reste sous le bouton, la page derrière suit.
   const pourAdapter = ctx => Object.assign({}, ctx, { surCommentaire: null, actualiser: ctx.actualiserPage || null });
 
-  // (C39 à C41) Le bilan, ses questions, puis « Adapter mon plan » dans zoneAdapter, si la course le justifie.
+  // (C40 à C42) L'avis du coach, le bilan, ses questions, puis « Adapter mon plan » dans zoneAdapter, si la course le justifie.
   function lireBilan(zone, ctx, c, l, zoneAdapter, adapter) {
-    zone.innerHTML = '<h3 class="mrt-rub-titre">Bilan de MyRunTools</h3><p class="bc-texte">' + esc(l.bilan) + '</p>';
+    zone.innerHTML = (l.avis ? '<h3 class="mrt-rub-titre">' + P.TITRE_AVIS + '</h3>' + P.avisCoach(l.avis) : '') + '<h3 class="mrt-rub-titre">Bilan de MyRunTools</h3><p class="bc-texte">' + esc(l.bilan) + '</p>';
     const q = document.createElement('section');
     zone.appendChild(q);
     P.questionsDans(q, pourAdapter(ctx), l, x => demander(ctx, c, l, x));
@@ -105,6 +110,9 @@
       if (l.bilan) {
         zone.innerHTML = '<div></div><div class="bc-adapter"></div>';
         lireBilan(zone.firstChild, ctx, c, l, zone.lastChild, adapter);
+        // Un bilan d'avant « L'avis du coach » (la colonne existe, vide) : le refaire l'ajoute.
+        if (l.avis === null) zone.querySelector('.bc-texte').insertAdjacentHTML('afterend', '<p class="bc-sans-avis">Ce bilan date d\'avant « L\'avis du coach » : refais-le pour l\'avoir.</p><div class="bc-act">' +
+          window.mrtBoutonIA('Refaire', 'data-bc="bilan"', { refaire: true }) + '</div><p class="cal-msg" role="alert">' + esc(message || '') + '</p>');
       } else {
         zone.innerHTML = '<div class="bc-act">' + window.mrtBoutonIA('Faire le bilan', 'data-bc="bilan"') + (note(l) ? '' : '<button type="button" class="mrt-lien" data-bc="ressenti">Ajouter mon ressenti</button>') + '</div>' +
           '<p class="cal-msg" role="alert">' + esc(message || '') + '</p>';

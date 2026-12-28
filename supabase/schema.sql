@@ -216,6 +216,7 @@ create table seances (
   fc_moyenne          smallint check (fc_moyenne between 30 and 250),
   fc_max              smallint check (fc_max between 30 and 250),
   analyse_ia  text check (char_length(analyse_ia) <= 1500),                        -- analyse de la séance faite par l'IA (évolution 041)
+  avis_ia     text check (char_length(avis_ia) <= 500),                            -- « L'avis du coach », écrit avec l'analyse (évolution 080)
   questions_suggerees text[] check (cardinality(questions_suggerees) <= 3),        -- questions proposées avec l'analyse (évolution 077)
   questions_ia jsonb check (questions_ia is null or case when jsonb_typeof(questions_ia) = 'array' then jsonb_array_length(questions_ia) <= 3 else false end),  -- questions posées et réponses : [{ question, reponse, le }] (évolution 077)
   date_prevue date,                                                -- jour d'origine d'une séance déplacée
@@ -262,6 +263,7 @@ create table bilans_course (
   commentaire text check (char_length(commentaire) <= 300),
   passages    jsonb check (passages is null or (jsonb_typeof(passages) = 'array' and octet_length(passages::text) <= 5000)),
   bilan       text check (char_length(bilan) <= 1500),
+  avis        text check (char_length(avis) <= 500),                               -- « L'avis du coach », écrit avec le bilan (évolution 080)
   questions_suggerees text[] check (cardinality(questions_suggerees) <= 3),
   questions_ia jsonb check (questions_ia is null or case when jsonb_typeof(questions_ia) = 'array' then jsonb_array_length(questions_ia) <= 3 else false end),
   foreign key (utilisateur, course) references courses (utilisateur, id) on delete cascade

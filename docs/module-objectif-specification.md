@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.49 · 28 décembre 2026 · [Retour au sommaire](README.md) · Course courue : ton ressenti, le bilan avec l'IA et trois questions (§ 3.8, C37 à C41) ; les passages du mode course gardés avec la course (§ 3.11).
+Version 1.50 · 28 décembre 2026 · [Retour au sommaire](README.md) · Course courue : « L'avis du coach » en tête du bilan (§ 3.8, C42).
 
 ## 1. Rôle
 
@@ -488,7 +488,7 @@ Ouverte en touchant une ligne du Palmarès, et partout ailleurs où une course c
 
 #### Ton ressenti et le bilan d'une course (28 décembre 2026, construit)
 
-Après une course, le coureur note comment ça s'est passé, puis demande, s'il le veut, un bilan à l'IA : ce qui a marché, ce qui a coûté du temps, quoi en faire pour la suite. Comme pour une séance faite ([Préparation](module-preparation-specification.md), § 5.5), mais sur la course entière. **Le ressenti est facultatif, le bilan se propose.**
+Après une course, le coureur note comment ça s'est passé, puis demande, s'il le veut, un bilan à l'IA : d'abord un avis franc, puis ce qui a marché, ce qui a coûté du temps, quoi en faire pour la suite. Comme pour une séance faite ([Préparation](module-preparation-specification.md), § 5.5), mais sur la course entière. **Le ressenti est facultatif, le bilan se propose.**
 
 ```
 Après « Marquer comme courue »                     (×)
@@ -514,6 +514,9 @@ Sur la page de la course, onglet Course, entre le Résultat et Montre
        Douleur Légère, genou droit
        « Parti trop vite »
  ─────────────────────────────────────────────────
+ (C42) L'avis du coach
+       │ Belle course ! L'objectif était à portée,
+       │ et ta place le dit bien.
  (C40) Bilan de MyRunTools
        Il t'a manqué 1 min 40 s…
  ─────────────────────────────────────────────────
@@ -530,6 +533,10 @@ Sur la page de la course, onglet Course, entre le Résultat et Montre
 | C39 | Ton ressenti | Ce qui est noté seulement, en cases ; le commentaire entre guillemets. Le crayon (107) paraît avec « Modifier la course ». Rien de noté : lien « Ajouter mon ressenti » à côté du bouton |
 | C40 | Bilan | « Faire le bilan avec l'IA » (secondaire) tant qu'il n'existe pas, même pour une ancienne course ; puis son texte. Attente : « Bilan de ta course avec l'IA… » |
 | C41 | Tes questions | Le bloc de l'analyse d'une séance (Préparation, § 5.5, 63 à 69) : trois questions au plus par course, pour de bon, même si le bilan est refait |
+| C42 | L'avis du coach | Avant le bilan, dans la feuille comme sur la page : deux ou trois phrases, 300 caractères au plus ; cadre discret, filet d'Accent à gauche (l'exemple du ton, [Préférences](module-preferences-specification.md), § 3 bis), corps du texte. Un bilan écrit avant n'en a pas : « Ce bilan date d'avant « L'avis du coach » : refais-le pour l'avoir. » et « Refaire avec l'IA » dessous ; en panne, le bilan reste |
+
+- **L'avis du coach juge, le bilan explique** : un vrai verdict, du très bon au raté, avec un chiffre fort au plus, au ton choisi dans les Réglages. **Sincère** : « incroyable » est réservé à ce que les données montrent (objectif largement battu, bien mieux que les courses comparables) ; une course moyenne est dite moyenne, sans reproche ni excuse inventée. Il juge la course, jamais la personne ; une douleur forte passe avant toute félicitation. Écrit dans le même appel que le bilan, relu avec lui pour répondre à une question.
+- **Les allures et l'écart à l'objectif sont calculés par le site** (allure courue, allure visée, allure de la montre) : l'IA les reprend et n'en calcule pas. Une distance de montre un peu différente de l'annonce est dite, sans en faire une cause.
 
 - **« Adapter mon plan avec l'IA »** : sous le bilan ou une réponse, seulement si la course le justifie (douleur, grosse fatigue, écart net) ; même effet qu'après une séance.
 - **Ce que reçoit l'IA**, seulement ce qui est connu : la course (date, rôle, format, distance, D+), l'objectif et la stratégie prévue, le résultat et l'écart à l'objectif, la montre, les passages prévus et réels (§ 3.11), le ressenti, les 12 semaines d'avant (volumes, plus longue sortie, séances prévues pas faites), les courses comparables d'avant, la prochaine course, le profil utile. **Jamais le nom ni le lieu de la course.** Une donnée absente n'est pas inventée : le bilan le dit s'il en a besoin.
@@ -1304,4 +1311,5 @@ Résultats attendus, ressenti et bilan d'une course (§ 3.8 et 3.11) :
 - Page d'une course de mars : « Faire le bilan avec l'IA » et « Ajouter mon ressenti » ; ressenti noté, il s'affiche et la page reste ouverte ; le bilan demandé s'écrit à sa place ; rouverte ou vue du Palmarès, tout est là, sans nouvel appel.
 - Ressenti rouvert sans rien changer : la feuille se referme. Changé : « Refaire avec l'IA », aucun appel sans toucher.
 - Panne, compte non pilote, IA du mois épuisée : la raison, le bouton reste. Site partagé, base sans l'évolution 078 : pas de bloc, et la course se marque courue comme avant.
+- L'avis du coach (24 km, « Sub 02:30:00 », courus en 2:31:40) : l'IA reçoit 6:19 et 6:15 /km ; l'avis s'écrit avant le bilan, les deux rangés. Bilan d'avant, sans avis : « Refaire avec l'IA », aucun appel sans toucher ; panne : le bilan reste. Base sans l'évolution 080 : le bilan se range, l'avis se lit une fois, pas de « Refaire ». Temps visé « Sub 2h », « Sub 1h30 », « Sub 45 min » : lus.
 - Mode course, le jour J à 9 h 35 : premier tronçon touché, 35 min rangées pour 36 visées ; retouché, effacées. La veille : rien. Troisième tronçon touché 10 s avant le quatrième : écarté.

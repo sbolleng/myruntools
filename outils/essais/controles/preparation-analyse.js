@@ -1,6 +1,6 @@
 // Contrôles du banc d'essai (voir ../essais.js) : l'analyse d'une séance se propose, jamais d'office (spécification Préparation, § 5.5, E16 à E18
-// et 70, et § 6), et une course reçue de Strava propose son association et son effort, page ouverte comprise (Mes stats, § 6.1).
-const { PARIS, jeuObjectif, ouvrir, modifier, pause, egal } = require('../commun');
+// et 70, et § 6), « L'avis du coach » avant elle (71), et une course reçue de Strava propose son association et son effort, page ouverte comprise (Mes stats, § 6.1).
+const { path, CAPTURES, DOSSIER, PARIS, jeuObjectif, ouvrir, modifier, pause, egal } = require('../commun');
 
 const TEL = Object.assign({ mobile: true }, PARIS);
 const RECUE = { strava_id: '951', debut: '2026-10-20T07:00:00Z', date: '2026-10-20', nom: 'Course en extérieur', sport: 'Run', pratique: 'course', duree_s: 9457, distance_m: 25866, denivele_m: 351, fc_moyenne: 148, fc_max: 170, cadence: 84, meilleurs: null };
@@ -87,6 +87,39 @@ module.exports = {
     pb.push(egal(['true', 'Ton IA du mois est épuisée, elle revient le 1er nov.', 0], [await p.getAttribute('[data-analyser]', 'aria-disabled'), net(await p.textContent('.cal-analyse .mrt-ia-rappel')), d.analyses.length], 'jauge à 100 % : « Analyser » grisé, sans appel, et le rappel'));
     await p.click('.cal-analyse [data-fermer]'); await p.waitForSelector('.cal-feuille-retour', { state: 'detached' });
     pb.push(egal([7, []], [d.seances[0].ressenti, erreurs], 'jauge à 100 % : l\'effort est enregistré quand même')); await ctx.close();
+    return pb;
+  },
+
+  // « L'avis du coach » (71) : écrit avec l'analyse, lu avant elle, partout où elle se lit ; rien de cassé sans l'évolution 080 ni avec un texte d'avant.
+  async avisSeance(nav, db0) {
+    const pb = [], { db } = jeuObjectif(db0), moi = db.profils[0].id, AVIS = 'Franchement, solide ! Tu as tenu l\'allure <b>prévue</b> jusqu\'au bout.';
+    const jeu = (o, rendu, quoi) => {
+      const d = JSON.parse(JSON.stringify(db)); Object.assign(d, { ecritures: [], analyses: [], activites: [], propositions: [] }, quoi);
+      d.profil_entrainement = [{ utilisateur: moi, niveau: 'intermediaire', jours_course: [2, 4, 6], nb_sorties: 3, jour_long: 6 }];
+      d.seances = [Object.assign({ id: 'se-a', utilisateur: moi, date: '2026-10-19', type: 'run', libelle: 'Endurance', faite: true, ressenti: 4, origine: 'ia', etat: 'acceptee', course: null, duree_s: 3000, distance_km: 8, denivele_m: 50, intensite: 'facile', realise_provenance: 'saisie', duree_reelle_s: 2880, distance_reelle_km: 8, analyse_ia: null, avis_ia: null }, o)];
+      d.relais = corps => { if (corps.mode !== 'analyse') return { status: 404, body: {} }; d.analyses.push(corps); return { status: 200, body: Object.assign({ analyse: 'Séance bien menée.', adapter: false, questions: [] }, rendu) }; };
+      return d;
+    };
+    const ouvre = async d => { const o = await ouvrir(nav, 'calendrier.html', 390, d, {}, TEL); await o.p.click('[data-edit="se-a"]'); await o.p.waitForSelector('.cal-seance .cal-lire'); return o; };
+    const titres = p => p.locator('.cal-lire .cal-lire-titre').allTextContents();
+    let d = jeu({}, { avis: AVIS }), { p, ctx, erreurs } = await ouvre(d);
+    await p.click('[data-act="analyser"]'); await p.waitForSelector('.cal-feuille-retour .cal-analyse-texte'); for (let k = 0; k < 20 && !d.seances[0].avis_ia; k++) await pause();
+    pb.push(egal([['H3 L\'avis du coach', 'P ' + AVIS, 'H3 Analyse de MyRunTools', 'P Séance bien menée.'], AVIS, 'Séance bien menée.'],
+      [await p.evaluate(() => [...document.querySelector('.cal-analyse').children].map(x => x.tagName + ' ' + x.textContent)), d.seances[0].avis_ia, d.seances[0].analyse_ia], 'l\'avis avant l\'analyse, écrit tel quel ; les deux rangés sur la séance'));
+    pb.push(egal([['6\'15"/km', '6\'00"/km'], true], [[d.analyses[0].contexte.seance.allure_moyenne_prevue, d.analyses[0].contexte.seance.realise.allure], await p.evaluate(() => { const x = getComputedStyle(document.querySelector('.cal-avis')), a = document.createElement('i'); a.style.color = 'var(--accent)'; document.body.append(a); return x.borderLeftColor === getComputedStyle(a).color && x.borderLeftWidth === '3px'; })], 'envoi : l\'allure prévue et la réalisée, calculées par le site ; le filet d\'Accent'));
+    if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'avis-seance.png') });
+    await p.click('.cal-feuille-retour [data-fermer]'); await p.waitForSelector('.cal-feuille-retour', { state: 'detached' }); await p.click('[data-edit="se-a"]'); await p.waitForSelector('.cal-seance .cal-lire');
+    pb.push(egal([['Ressenti', 'L\'avis du coach', 'Analyse de MyRunTools'], AVIS], [await titres(p), await p.textContent('.cal-lire .cal-avis')], 'séance rouverte : l\'avis, puis l\'analyse'));
+    await modifier(p);
+    pb.push(egal([['L\'avis du coach', 'Analyse de MyRunTools'], []], [await p.locator('.cal-analyse-lue .cal-zone-t').allTextContents(), erreurs], 'séance modifiée : les deux, à la lecture')); await ctx.close();
+    // Un texte d'avant : l'analyse seule. Refaite par une fonction pas encore recollée : l'ancien avis ne reste pas à côté d'une nouvelle analyse.
+    d = jeu({ analyse_ia: 'Avant.' }); ({ p, ctx } = await ouvre(d)); pb.push(egal([['Ressenti', 'Analyse de MyRunTools'], 0], [await titres(p), await p.locator('.cal-avis').count()], 'analyse sans avis : rien de plus')); await ctx.close();
+    d = jeu({ analyse_ia: 'Avant.', avis_ia: 'Vieil avis.' }); ({ p, ctx } = await ouvre(d)); await modifier(p);
+    await p.evaluate(() => { const r = [...document.querySelectorAll('[name="ressenti"]')].pop(); r.value = 7; r.dispatchEvent(new Event('input', { bubbles: true })); }); await p.click('.cal-seance button[type="submit"]'); await p.click('.cal-analyse [data-analyser]'); await p.waitForSelector('.cal-analyse-texte'); await pause();
+    pb.push(egal([null, 'Séance bien menée.', 0], [d.seances[0].avis_ia, d.seances[0].analyse_ia, await p.locator('.cal-avis').count()], 'refaite sans avis : l\'ancien s\'efface')); await ctx.close();
+    // Évolution 080 pas passée : l'analyse se range, l'avis se lit une fois.
+    d = jeu({ avis_ia: undefined }, { avis: AVIS }, { panne080: true }); ({ p, ctx, erreurs } = await ouvre(d)); await p.click('[data-act="analyser"]'); await p.waitForSelector('.cal-feuille-retour .cal-analyse-texte');
+    pb.push(egal(['Séance bien menée.', undefined, AVIS, []], [d.seances[0].analyse_ia, d.seances[0].avis_ia, await p.textContent('.cal-avis'), erreurs], 'sans l\'évolution 080 : l\'analyse rangée, l\'avis lu')); await ctx.close();
     return pb;
   }
 };

@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.76 · 28 décembre 2026 · [Retour au sommaire](README.md) · Adapter ma semaine : une phrase dit ce qui change, l'IA propose, le coureur voit le résultat avant de remplacer (§ 5.6).
+Version 3.77 · 28 décembre 2026 · [Retour au sommaire](README.md) · « L'avis du coach » en tête de l'analyse d'une séance (§ 5.5, n° 71).
 
 ## 1. Rôle
 
@@ -757,7 +757,7 @@ EFFORT PERÇU   ━━━━━━━━━━━━━──  9/10 · Très dif
 SENSATIONS     😐 Moyennes
 DOULEUR        Aucune
 ─────────────────────────────────────────────────────────────
-Commentaire · (31) Analyse de MyRunTools · pas encore d'analyse : (70) [Analyser avec l'IA]
+Commentaire · (71) L'avis du coach · (31) Analyse de MyRunTools · pas encore d'analyse : (70) [Analyser avec l'IA]
 ─────────────────────────────────────────────────────────────
 (63) Tes questions                                 (64) Encore 1
 (65) Ai-je couru trop vite ?                                    ⌄
@@ -807,6 +807,7 @@ Chaque bloc n'apparaît que s'il a un contenu ; un filet au-dessus de chacun, le
 | 56, 30 | Réalisé, allure moyenne | Durée, distance, D+ (le prévu en repère), FC moyenne et max ; l'allure est calculée du réalisé |
 | 31 | Analyse de MyRunTools | En lecture, quand l'IA l'a écrite ; sinon le bouton 70 à sa place |
 | 70 | Analyser | Bouton IA, secondaire, sous le titre « Analyse de MyRunTools » : séance faite, effort noté, pas encore d'analyse. Touché, la fenêtre se ferme et l'analyse s'écrit aussitôt, dans sa feuille (E17). Jamais pour un sport reçu de Strava autre que la course, la marche et la randonnée |
+| 71 | L'avis du coach | Avant l'analyse (31), partout où elle se lit : deux ou trois phrases, 300 caractères au plus, le jugement de l'IA sur la séance, au ton choisi ; cadre discret, filet d'Accent à gauche. Mêmes règles que pour une course ([Objectif](module-objectif-specification.md), § 3.8, C42) : sincère et bienveillant, une séance moyenne est dite moyenne. Écrit dans le même appel que l'analyse, remplacé avec elle ; une analyse d'avant n'en a pas |
 | 63 | Tes questions | Sous l'analyse (31) d'une séance faite, après un filet : en lecture dans cette fenêtre, et dans la feuille où l'analyse vient de s'écrire (au-dessus d'« Adapter mon plan avec l'IA », collé en bas) ; jamais en saisie. Titre de bloc, corps du texte, 600 |
 | 64 | Questions restantes | À droite du titre, Petit, Texte discret : « 3 questions possibles », « Encore 2 », « Encore 1 », puis plus rien |
 | 65 | Question posée | Dans l'ordre, corps du texte, 600, chevron à droite ; la toucher déplie ou replie sa réponse ; seule la dernière est ouverte |
@@ -1016,6 +1017,7 @@ L'aperçu                                            (×)
 | Mode du plan (course ou maintien), distance d'entretien, temps visé | `profil_entrainement.plan_mode` (`course`, `forme` ; `course` par défaut), `forme_distance` (`courte`, `moyenne`, `longue`) ; `courses.temps_vise_s` (secondes, vide pour Finir) ; `allure_type` accepte `5km` | Évolution 064, passée |
 | Engagement, temps disponible, plus gros volume, test (§ 4.3, § 4.4, § 5.0 bis ; le but reste `courses.temps_vise_s`) | `profil_entrainement.engagement` (`douceur`, `equilibre`, `engage` ; vide : Équilibré), `volume_max_tranche` (tranches de `volume_tranche`, ou `idem`), `duree_max_semaine_min`, `duree_max_longue_min` (vides : Selon le plan) ; `seances.test_m` (distance des 6 min, m) | Évolution 069, à écrire |
 | Usage de l'IA : compte, date, usage (stratégie, lecture, analyse) | Table `usage_ia`, une ligne par appel accepté ; le compte la lit et y ajoute, sans modifier ni supprimer | Créée (évolution 059) |
+| L'avis du coach | `seances.avis_ia` (500 caractères au plus, évolution 080) |
 | Questions sur l'analyse d'une séance | `seances.questions_suggerees` (trois textes au plus, écrits par le site), `seances.questions_ia` (`[{ question, reponse, le }]`, trois au plus, écrites par la fonction) ; sans ces colonnes, le bloc ne s'affiche pas | Créées (évolution 077) |
 | Semaine adaptée à la demande du coureur (§ 5.6) | `semaines_adaptees`, une ligne par semaine : `lundi`, `demande` (200 caractères), `jours_ouverts` | Créée (évolution 078) |
 
@@ -1310,6 +1312,12 @@ Résultats attendus, construction des séances et maintien (§ 2.1, § 4.2 ; gro
 - Fenêtre d'une séance ouverte pendant la synchronisation : elle reste, la course reçue s'affiche dessous, sans question. Séance reçue un autre jour : affichée hors plan, sans question.
 - Séance faite ajoutée à la main : même proposition, l'analyse se range sur elle ; ajoutée « À faire » : rien. Vélo venu de Strava : la feuille se ferme, sans proposition.
 - IA du mois épuisée : « Analyser avec l'IA » grisé, le rappel dessous ; l'effort est enregistré quand même. Compte non pilote : « Réservé aux comptes pilotes pour l'instant. ».
+
+**L'avis du coach** (groupe `avisSeance`) : une Endurance de l'IA, 8 km prévus en 50 min, courus en 48.
+
+- « Analyser avec l'IA » : l'IA reçoit 6'15"/km prévus et 6'00"/km courus ; « L'avis du coach » s'écrit avant « Analyse de MyRunTools », les deux rangés ; séance rouverte ou en saisie, les deux dans cet ordre.
+- Analyse d'avant : rien de plus. Analyse refaite sans avis : l'ancien avis s'efface. Base sans l'évolution 080 : l'analyse se range, l'avis se lit une fois.
+- La fonction (`semaineFonction`) : un seul appel, l'avis coupé à 300 caractères en fin de phrase, joint au bilan pour une question.
 
 **Questions sur l'analyse** (groupes `questionsSeance` et `questionsFonction`) : une Endurance de 8 km faite le 20 octobre, effort 7/10, analysée, trois questions suggérées.
 

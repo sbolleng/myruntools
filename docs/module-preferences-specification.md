@@ -1,6 +1,6 @@
 # Préférences · spécification fonctionnelle
 
-Version 1.29 · 28 décembre 2026 · [Retour au sommaire](README.md) · Utilisation de l'IA : « Analyses et bilans » réunit séances et courses, « Adapter ma semaine » compte avec Mon plan (§ 6 bis).
+Version 1.30 · 28 décembre 2026 · [Retour au sommaire](README.md) · Ton des textes : « L'avis du coach », là où le ton s'entend le plus (§ 3 bis).
 
 ## 1. Objet
 
@@ -46,8 +46,16 @@ Ton des textes (1)
 | 3 | Exemple du ton choisi | Deux phrases : le constat, puis ce que MyRunTools en tire (analyse, conseil) | Sous le choix | Cadre discret, filet d'Accent à gauche, `--t-second` |
 
 - **Par défaut : neutre** (rien d'enregistré). Enregistrement immédiat, comme les autres réglages (§ 2) ; l'exemple change au clic, textes écrits en dur (rien n'est généré).
-- **Ce que le ton touche** : les consignes des fonctions IA (séances proposées et analyse d'une séance, stratégie de course, analyse de Mes stats) ; les fonctions lisent le réglage dans la base, pour l'utilisateur connecté. Un ton inconnu vaut neutre. Les textes fixes de l'application ne changent pas.
+- **Ce que le ton touche** : les consignes des fonctions IA (séances proposées, analyse d'une séance, bilan d'une course, stratégie de course, analyse de Mes stats) ; les fonctions lisent le réglage dans la base, pour l'utilisateur connecté. Un ton inconnu vaut neutre. Les textes fixes de l'application ne changent pas.
 - Les trois tons : **proche** (commence par ce qui va bien, points faibles en pistes de progrès, sans flatterie) ; **neutre** (constats chiffrés, sobres, chaque chiffre suivi de sa signification) ; **exigeant** (droit au constat, écarts nommés sans détour, conseils à l'impératif, sans dureté ni imprudence).
+- **« L'avis du coach »** (en tête de l'analyse d'une séance et du bilan d'une course) est l'endroit où le ton s'entend le plus : proche, chaleureux et complice ; neutre, un verdict net, sans effusion ; exigeant, franc et qui pousse. Le jugement, lui, ne change pas avec le ton. Pour une même course, objectif manqué de peu, belle place :
+
+| Ton | Exemple |
+| --- | --- |
+| Proche | « Franchement, belle course ! L'objectif t'échappe de peu, mais ta place montre que tu étais dans le coup. » |
+| Neutre | « Une course solide, objectif manqué de peu. Ta place en dit plus long que ton chrono. » |
+| Exigeant | « Bien placé, mais l'objectif n'y est pas. Tu avais le niveau, il a manqué la fin. » |
+
 - Site partagé en lecture seule : comme le Thème (§ 7).
 
 ## 4. Modules

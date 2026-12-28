@@ -1,6 +1,6 @@
 # Design
 
-Version 1.25 · 28 décembre 2026 · [Retour au sommaire](README.md) · Adapter ma semaine et le bilan d'une course : leurs boutons (§ 11) et leurs mots (§ 12).
+Version 1.26 · 28 décembre 2026 · [Retour au sommaire](README.md) · « L'avis du coach » : son cadre à filet d'Accent (`cal-avis`) et son mot (§ 12).
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -331,6 +331,7 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Course choisie pour l'en-tête et mise en avant dans Ma saison | **Objectif principal** (Préférences : toute course à venir ; par défaut le dernier Objectif de Mon plan, sinon la plus lointaine) ; l'en-tête garde la formule « Cap sur … » ; à ne pas confondre avec le **rôle** Objectif (Mon plan) | « Cap » seul, comme étiquette ; course principale |
 | Rôle d'une course | **Objectif**, Préparatoire, Plaisir | |
 | Ce que l'IA dit d'une course courue | **Bilan** (« Faire le bilan avec l'IA », « Bilan de MyRunTools ») ; pour une séance : **Analyse** | Analyse de la course |
+| Jugement de l'IA sur une séance ou une course courue, avant son analyse ou son bilan | **L'avis du coach** ; cadre discret, filet d'Accent à gauche, comme l'exemple du ton (`cal-avis`) | Mon avis (« Donner mon avis », au pied de page, est l'avis du coureur sur le site) |
 | Changer les séances d'une semaine d'après une phrase | **Adapter ma semaine**, **Garder l'actuelle**, **Remplacer** ; pour tout le plan : **Adapter mon plan** | |
 | Module qui construit le plan | Page **Mon plan** (menu, titre, lien d'En un coup d'œil ; clé « Préparation ») ; les phases se règlent **dans Mon plan seulement** (bouton **Personnaliser** de la carte de l'Objectif, qui ouvre la fenêtre **Régler les phases**) ; « plan » dans « Paramétrer le plan », « Courses du plan » ; la frise montre tout le plan | plan de saison, prépa, Saison (pour la frise), Plans des courses, page Préparation, Paramétrer le plan, rond « Régler les phases » |
 | Parcours de Mon plan | **Construire mon plan avec l'IA** (bouton final) ; **Changer d'Objectif** (le relancer, carte de l'Objectif) ; **Niveau** (Débutant, Intermédiaire, Confirmé, Expert) | Je cours depuis, Générer mon plan, programme |
