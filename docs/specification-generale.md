@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.85 · 27 décembre 2026 · [Retour au sommaire](README.md) · Premiers pas : la visite guidée d'un compte neuf, en plein écran, à la place des blocs « Premiers pas » et « Découvrir MyRunTools » (§ 5 bis).
+Version 0.86 · 28 décembre 2026 · [Retour au sommaire](README.md) · Créer un compte : les deux cases des accords à la même taille, Safari compris (C10).
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -95,7 +95,7 @@ L'en-tête et le menu forment un bloc commun, écrit une seule fois et repris pa
 | C6 | Adresse e-mail | Obligatoire ; elle sert à se connecter |
 | C7 (C8) | Mot de passe | Règles du mot de passe ci-dessus ; « 14 caractères au moins » (C8) écrit dans le champ ; œil |
 | C9 | Confirmation | Identique au mot de passe (« Les deux saisies sont différentes. ») ; œil |
-| C10 | Accords | Deux cases, obligatoires : « J'accepte la politique de confidentialité » (lien vers la page, § 11 ter) et « J'accepte que mes données de santé (poids, fréquences cardiaques, blessures, effort, repas) soient enregistrées pour calculer mon plan et ma nutrition » ; non cochées : « Accepte la politique de confidentialité. » ou « Accepte l'enregistrement de tes données de santé : le plan et la nutrition en dépendent. » ; la date des deux accords est gardée avec le compte |
+| C10 | Accords | Deux cases de même taille (1 rem), obligatoires : « J'accepte la politique de confidentialité » (lien vers la page, § 11 ter) et « J'accepte que mes données de santé (poids, fréquences cardiaques, blessures, effort, repas) soient enregistrées pour calculer mon plan et ma nutrition » ; non cochées : « Accepte la politique de confidentialité. » ou « Accepte l'enregistrement de tes données de santé : le plan et la nutrition en dépendent. » ; la date des deux accords est gardée avec le compte |
 | C11 | Anti-robot | Le même que sur la connexion ; invisible tant qu'il n'est pas actif |
 | C12 | « Créer mon compte » | Désactivé pendant l'envoi ; un champ obligatoire vide : « Remplis les champs obligatoires. » ; rien n'est envoyé tant qu'une erreur demeure |
 | C13 | Message | Toujours le même après l'envoi, que l'adresse ait déjà un compte ou non : « Si l'adresse est valide, un e-mail de confirmation vient d'être envoyé. Ouvre le lien pour accéder à ton espace. » ; le formulaire disparaît. Inscription pas encore ouverte : « Les inscriptions ne sont pas encore ouvertes. », sans formulaire |
@@ -612,7 +612,7 @@ Résultats attendus :
 - Inscription fermée : pas de « Créer un compte » sur la connexion ; la page « Créer un compte » dit « Les inscriptions ne sont pas encore ouvertes. », sans formulaire.
 - Inscription ouverte : le lien mène à la page ; cinq champs obligatoires, prénom et nom côte à côte à 390 px, deux yeux, pas de case de confidentialité sans politique.
 - Créer un compte : un champ vide, 13 caractères, deux saisies différentes, un mot de passe égal à l'adresse sont refusés, sans rien envoyer ; accepté, le prénom et le nom partent avec la demande, le lien de retour mène à la connexion, le message est neutre et le formulaire disparaît.
-- Politique renseignée : deux cases ; politique non cochée : « Accepte la politique de confidentialité. » ; santé non cochée : « Accepte l'enregistrement de tes données de santé… » ; les deux cochées : envoyé, avec la date des deux accords.
+- Politique renseignée : deux cases de 16 px, sans rétrécir à côté du texte long (Safari) ; politique non cochée : « Accepte la politique de confidentialité. » ; santé non cochée : « Accepte l'enregistrement de tes données de santé… » ; les deux cochées : envoyé, avec la date des deux accords.
 - Confidentialité : page publique, rubriques P2 à P10, contact assemblé par le script (jamais en clair), douze prestataires, retour vers la connexion sans session ; pied « Version bêta · Donner mon avis · Mentions légales · Confidentialité » sur chaque page ; M9 mène à la politique.
 - Création de comptes désactivée dans Supabase : « Les inscriptions ne sont pas encore ouvertes. ».
 - Lien de confirmation : la session ouverte est refermée, l'adresse préremplie, « Adresse confirmée, tu peux te connecter. » ; lien périmé : « Lien expiré : crée de nouveau ton compte… ».
