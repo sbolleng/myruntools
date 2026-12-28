@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.48 · 27 décembre 2026 · [Retour au sommaire](README.md) · Mode course : l'écran vient avec la stratégie de l'IA ; pour une stratégie écrite ou modifiée à la main, il se propose, sans départ d'office (§ 3.11, n° 116 et 117).
+Version 1.49 · 28 décembre 2026 · [Retour au sommaire](README.md) · Course courue : ton ressenti, le bilan avec l'IA et trois questions (§ 3.8, C37 à C41) ; les passages du mode course gardés avec la course (§ 3.11).
 
 ## 1. Rôle
 
@@ -486,6 +486,57 @@ Ouverte en touchant une ligne du Palmarès, et partout ailleurs où une course c
 - **Site partagé en lecture seule** : la feuille s'ouvre, sans crayon, sans « Modifier la course » ni menu ; une zone vide n'est pas affichée.
 - **Téléphone** : deux colonnes, plein écran ; rien ne dépasse.
 
+#### Ton ressenti et le bilan d'une course (28 décembre 2026, construit)
+
+Après une course, le coureur note comment ça s'est passé, puis demande, s'il le veut, un bilan à l'IA : ce qui a marché, ce qui a coûté du temps, quoi en faire pour la suite. Comme pour une séance faite ([Préparation](module-preparation-specification.md), § 5.5), mais sur la course entière. **Le ressenti est facultatif, le bilan se propose.**
+
+```
+Après « Marquer comme courue »                     (×)
+ (C37) Course enregistrée · 02:31:40
+       Trail du Lac · Le Tour du Lac
+ ─────────────────────────────────────────────────
+       Ressenti       Effort perçu · Sensations · Douleur
+       Commentaire    [ ex. parti trop vite…         ]
+ [ Enregistrer ]
+       Plus tard
+
+Puis, dans la même feuille
+ (C38) Ressenti enregistré.
+       Veux-tu le bilan de ta course ? Tu peux aussi le
+       demander plus tard, sur sa page.
+ ( Faire le bilan avec l'IA )
+ ( Fermer )
+
+Sur la page de la course, onglet Course, entre le Résultat et Montre
+ ─────────────────────────────────────────────────
+ (C39) Ton ressenti                          (107) ✎
+       Effort 8 · Difficile    Sensations Bonnes
+       Douleur Légère, genou droit
+       « Parti trop vite »
+ ─────────────────────────────────────────────────
+ (C40) Bilan de MyRunTools
+       Il t'a manqué 1 min 40 s…
+ ─────────────────────────────────────────────────
+ (C41) Tes questions              3 questions possibles
+       ( Suis-je parti trop vite ? ) …
+       [ Pose ta question…                          ]
+       ( Demander avec l'IA )
+```
+
+| N° | Élément | Règle et style |
+| --- | --- | --- |
+| C37 | Feuille du ressenti | S'ouvre après « Marquer comme courue » ; les champs du retour d'une séance (effort perçu, sensations, douleur, commentaire), tous facultatifs, sans réalisé. « Plus tard » (lien) referme sans rien écrire. Depuis la page : « Course du 8 mars 2026 · 02:31:40 », sans « Plus tard » |
+| C38 | Proposition | À la place du formulaire : bouton IA et « Fermer », secondaires ; rien de noté, la première ligne manque. Ressenti changé alors qu'un bilan existe : « Ton ressenti a changé : veux-tu refaire le bilan ? », « Refaire avec l'IA » ; inchangé : la feuille se referme |
+| C39 | Ton ressenti | Ce qui est noté seulement, en cases ; le commentaire entre guillemets. Le crayon (107) paraît avec « Modifier la course ». Rien de noté : lien « Ajouter mon ressenti » à côté du bouton |
+| C40 | Bilan | « Faire le bilan avec l'IA » (secondaire) tant qu'il n'existe pas, même pour une ancienne course ; puis son texte. Attente : « Bilan de ta course avec l'IA… » |
+| C41 | Tes questions | Le bloc de l'analyse d'une séance (Préparation, § 5.5, 63 à 69) : trois questions au plus par course, pour de bon, même si le bilan est refait |
+
+- **« Adapter mon plan avec l'IA »** : sous le bilan ou une réponse, seulement si la course le justifie (douleur, grosse fatigue, écart net) ; même effet qu'après une séance.
+- **Ce que reçoit l'IA**, seulement ce qui est connu : la course (date, rôle, format, distance, D+), l'objectif et la stratégie prévue, le résultat et l'écart à l'objectif, la montre, les passages prévus et réels (§ 3.11), le ressenti, les 12 semaines d'avant (volumes, plus longue sortie, séances prévues pas faites), les courses comparables d'avant, la prochaine course, le profil utile. **Jamais le nom ni le lieu de la course.** Une donnée absente n'est pas inventée : le bilan le dit s'il en a besoin.
+- **Le retour sur la course compte dans le plan** : ressenti et douleur partent aussi quand l'IA propose ou refait des séances.
+- **Rangé à part de la course** (`bilans_course`) : la course se partage, son ressenti et son bilan jamais. Un site partagé ne montre pas le bloc.
+- **Refus** : la raison sous le bouton, qui reste (« Bilan impossible pour l'instant, réessaie plus tard. », IA du mois épuisée) ; dans la feuille, la raison seule : le bilan se redemande sur la page. Un bilan et ses questions comptent dans la jauge avec les analyses ([Préférences](module-preferences-specification.md), § 6 bis).
+
 #### Une seule fiche de champs
 
 Les mêmes blocs, **dans le même ordre**, pour une course à venir et une course courue, d'où que la fiche s'ouvre (Objectif, Courses, Palmarès, page d'une course) ; chaque champ a toujours la même place. **Un champ n'est retiré que s'il n'a plus de sens pour une course passée** (décidé le 6 nov. 2026) : statut, groupe d'options, inscription à venir, date approximative. L'état de la course choisit seulement les blocs montrés et ceux qui sont ouverts : à venir, Course ; courue, Course et Résultat ; les autres sont repliés mais modifiables.
@@ -781,6 +832,8 @@ Course courue : le texte de la stratégie comme avant, sans action. Site partag�
 | 67 | Top départ | Bouton principal ; touché, le chrono part de maintenant et les tronçons finis sont remis à zéro ; ensuite « Parti à 9 h 02 » et le lien « Refaire le top départ » (avec confirmation) |
 | 68 | Hors ligne | Tout est déjà sur l'appareil : chrono, tronçons finis et top départ marchent sans réseau (`mrt-top-<course>`, `mrt-troncons-<course>`) |
 
+**Tes passages sont gardés avec la course** (28 décembre 2026) : le jour de la course, chaque tronçon touché range son temps de passage (kilomètre, temps depuis le départ, temps visé) dans `bilans_course`, deux secondes après le dernier toucher ou à la fermeture de l'écran ; retoucher l'annule là aussi. Hors réseau, ils attendent sur l'appareil et partent à l'ouverture de la page de la course. Seuls comptent ceux touchés le jour de la course : un essai la veille ne laisse rien. Un tronçon touché en retard (moins de 2 min au km jusqu'au suivant) est écarté, pas corrigé. Ils servent au bilan (§ 3.8) ; la page ne les affiche pas.
+
 Retirés le 20 déc. 2026 : l'encadré du prochain passage (62), l'écart dans cet encadré (63) et la liste des passages (64), remplacés par 75 et 77.
 
 ### 3.12 Proposer un objectif
@@ -862,6 +915,7 @@ Ces écarts sont un choix du projet, à ajuster à l'usage. Le temps vaut pour l
 | Ravitaillements | Kilomètres des ravitaillements ; lieu, services (Eau, Solide), arrêt et barrière de chacun ; barrière de l'arrivée, glucides et eau par heure | Page (56, 78 à 101) ; les kilomètres seuls : stratégie proposée (§ 3.10) |
 | Stratégie de course | Points de passage (distance, temps visé), objectifs chiffrés, lien des résultats en direct | Suivi en course |
 | Résultat | Temps réalisé | Comparaison à l'objectif ; plus tard, Palmarès |
+| Après la course (`bilans_course`, à part, jamais partagé ; évolution 078) | Ressenti, passages du mode course, bilan, questions et réponses | Ton ressenti et le bilan (§ 3.8) |
 
 Cette liste vit dans Supabase, une par utilisateur ; elle ne contient ni réservation ni donnée personnelle de tiers.
 
@@ -1242,3 +1296,12 @@ Résultats attendus, remplir depuis la page de la course (§ 3.9) ; réponse de 
 - D+ vide : 04:30:00, 04:05:00, 03:55:00, « (D+ non renseigné) ». VMA 15,0 km/h seule, semi : 01:44:00, 01:39:00, 01:36:00.
 - Distance vide : bouton grisé. Ni effort ni repère : « Renseigne ta VMA dans Mon profil. », sans bouton. Panne de lecture : le message. Course courue : pas de bouton.
 - Téléphone (390 px) : liste, durée, bouton l'un sous l'autre ; fenêtre entière à l'écran.
+
+Résultats attendus, ressenti et bilan d'une course (§ 3.8 et 3.11) :
+
+- « Marquer comme courue » en 2:31:40 : la feuille « Course enregistrée · 02:31:40 », « Plus tard » visible sans défiler à 390 px. Effort 8, bonnes sensations, douleur légère au genou droit, « Parti trop vite » : « Ressenti enregistré. », aucun appel. « Plus tard » : rien d'écrit. Rien de noté puis « Enregistrer » : la proposition, sans « Ressenti enregistré. ».
+- « Faire le bilan avec l'IA » : un appel, avec l'écart de 100 s à « Sub 02:30:00 », les passages, le ressenti, sans nom ni lieu ; le bilan, trois questions possibles, « Adapter mon plan avec l'IA » si l'IA le juge utile. Une question : « Encore 2 ».
+- Page d'une course de mars : « Faire le bilan avec l'IA » et « Ajouter mon ressenti » ; ressenti noté, il s'affiche et la page reste ouverte ; le bilan demandé s'écrit à sa place ; rouverte ou vue du Palmarès, tout est là, sans nouvel appel.
+- Ressenti rouvert sans rien changer : la feuille se referme. Changé : « Refaire avec l'IA », aucun appel sans toucher.
+- Panne, compte non pilote, IA du mois épuisée : la raison, le bouton reste. Site partagé, base sans l'évolution 078 : pas de bloc, et la course se marque courue comme avant.
+- Mode course, le jour J à 9 h 35 : premier tronçon touché, 35 min rangées pour 36 visées ; retouché, effacées. La veille : rien. Troisième tronçon touché 10 s avant le quatrième : écarté.

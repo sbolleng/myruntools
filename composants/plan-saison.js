@@ -133,7 +133,7 @@
       '<p class="ps-g-legende"><span class="ps-g-l-faite"></span>faite <span class="ps-g-l-prevue"></span>prévue</p></section>';
   }
   // (34) Le détail d'une semaine : sa phase et sa raison, la sortie longue prévue et faite, la course qui en tient lieu ; le lien vers Mon calendrier.
-  function detailHtml(plan, l, lundi) {
+  function detailHtml(plan, l, lundi, ctx) {
     const w = plan.semaines.find(x => x.lundi === l) || plan.semaines[0];
     const autre = w.courses.find(c => roleDe(c) === 'preparatoire' || roleDe(c) === 'plaisir');
     const jourJ = w.courses.some(c => roleDe(c) === 'objectif'), sl = plan.duree ? 'prévue ' + chrono(w.prevue) + ' (environ ' + km(w.km) + (w.dplus ? ', ' + F.nombre(w.dplus) + '\u00a0m\u00a0D+' : '') + ')'
@@ -143,7 +143,7 @@
       (raisonDe(w.phase, plan.duree) ? '<p class="ps-detail-r">' + raisonDe(w.phase, plan.duree) + '</p>' : '') +
       (w.volume ? '<p class="ps-detail-v">Volume : ' + keTxt(w.volume) + (w.lundi > lundi ? ' prévus' : ', dont ' + F.nombre(Math.round(w.volFait)) + ' faits') + '</p>' : '') +
       '<p class="ps-detail-sl">' + (w.prevue ? 'Sortie longue : ' + sl : w.phase === 'recuperation' ? 'Pas de sortie longue' : jourJ ? 'Pas de sortie longue : c\'est la semaine de ta course' : 'Pas de sortie longue prévue') + (w.faite ? (w.phase === 'recuperation' ? ' · plus longue séance : ' : ' · faite ') + mesure(plan, w.faite) : w.faite === 0 && w.prevue ? ' · pas faite' : '') + (autre ? ' · ' + esc(autre.course) + ' en tient lieu' : '') + '</p>' +
-      '<a class="mrt-lien" href="calendrier.html#semaines=' + w.lundi + '">Voir la semaine' + window.mrtIcone.droite + '</a></div>';
+      '<p class="ps-detail-liens">' + (window.mrtSemaineIA ? window.mrtSemaineIA.lien(ctx, w.lundi) : '') + '<a class="mrt-lien" href="calendrier.html#semaines=' + w.lundi + '">Voir la semaine' + window.mrtIcone.droite + '</a></p></div>';
   }
 
   // (9) Le bandeau de MyRunTools, toujours ouvert : les alertes, la préparatoire conseillée, la recommandation de l'IA.
@@ -237,7 +237,7 @@
         '<p class="ps-place">' + (w0 ? 'Semaine ' + w0.n + ' · ' + NOM_PHASE[P.phaseDe(ps, lundi).phase] : 'Début le ' + esc(P.longue(m.premier))) + '</p>' +
         '<div class="ps-saison"><div class="ps-outils"><span class="ps-ronds">' + reglages + '</span></div></div></section>';
       h += bandeauHtml(ctx, lundi, ps.alertes, null, fil, recupHtml(ctx, P.derniereCourue(ps) || P.recupEnCours(ps)));
-      root.innerHTML = '<div class="ps-vue"><div class="ps-cadre ps-volet ps-volet-objectif">' + h + '</div><div class="ps-cadre ps-volet ps-volet-graphe">' + grapheHtml(plan, lundi, ctx.semaineVue, jourMois(addDays(vue.semaines[vue.semaines.length - 1].lundi, 6)), ctx.legende) + detailHtml(plan, ctx.semaineVue, lundi) + '</div>' +
+      root.innerHTML = '<div class="ps-vue"><div class="ps-cadre ps-volet ps-volet-objectif">' + h + '</div><div class="ps-cadre ps-volet ps-volet-graphe">' + grapheHtml(plan, lundi, ctx.semaineVue, jourMois(addDays(vue.semaines[vue.semaines.length - 1].lundi, 6)), ctx.legende) + detailHtml(plan, ctx.semaineVue, lundi, ctx) + '</div>' +
         '<p class="mrt-guide ps-guide-bas"><a class="mrt-lien" href="guide.html#saison">Comment MyRunTools construit ton plan</a></p></div>';
       if (M.couperNoms) M.couperNoms();
       verifierPlan(lundi);
@@ -321,7 +321,7 @@
       if (!ctx.semaineVue || !plan.semaines.some(w => w.lundi === ctx.semaineVue)) ctx.semaineVue = plan.semaines.some(w => w.lundi === lundi) ? lundi : plan.semaines[0].lundi;
       h += bandeauHtml(ctx, lundi, ps.alertes, o, filDuPlan(prochaine, plan, lundi, auj), recupHtml(ctx, P.derniereCourue(ps) || P.recupEnCours(ps)));
       // Deux blocs (design.md, § 1 : un cadre par bloc) : l'Objectif et son fil, avec ses actions (✎, ⋯, + Préparatoire) ; puis le graphique et la semaine choisie.
-      const blocs = '<div class="ps-cadre ps-volet ps-volet-objectif">' + h + '</div><div class="ps-cadre ps-volet ps-volet-graphe">' + grapheHtml(plan, lundi, ctx.semaineVue, null, ctx.legende) + detailHtml(plan, ctx.semaineVue, lundi) + '</div>';
+      const blocs = '<div class="ps-cadre ps-volet ps-volet-objectif">' + h + '</div><div class="ps-cadre ps-volet ps-volet-graphe">' + grapheHtml(plan, lundi, ctx.semaineVue, null, ctx.legende) + detailHtml(plan, ctx.semaineVue, lundi, ctx) + '</div>';
       ctx.objectifVise = o;
       root.innerHTML = '<div class="ps-vue">' + blocs + (ctx.lectureSeule ? '' : '<p class="mrt-guide ps-guide-bas"><a class="mrt-lien" href="guide.html#saison">Comment MyRunTools construit ton plan</a></p>') + '</div>';
       M.lancerCompteurs(); // compte à rebours commun à Ma saison (jours pleins jusqu'au départ)
@@ -538,6 +538,7 @@
       if (error) console.warn(error);
     };
     root.__ctx = ctx; // pour le banc d'essai
+    if (window.mrtSemaineIA) window.mrtSemaineIA.brancher(root, ctx); // « Adapter ma semaine » (§ 5.6)
     root.addEventListener('click', async e => {
       // (10) Menu « Réglages du plan » : il s'ouvre et se ferme d'un toucher ; un choix le referme.
       const bouton = e.target.closest('[data-reglages]'), menu = root.querySelector('#ps-reglages-menu');
@@ -573,7 +574,7 @@
     function choisirSemaine(col) {
       ctx.semaineVue = col.dataset.semaine;
       root.querySelectorAll('.ps-g-col').forEach(x => x.classList.toggle('is-choisie', x === col));
-      const d = root.querySelector('.ps-detail'); if (d) d.outerHTML = detailHtml(ctx.planVu, ctx.semaineVue, P.lundiDe(iso(new Date())));
+      const d = root.querySelector('.ps-detail'); if (d) d.outerHTML = detailHtml(ctx.planVu, ctx.semaineVue, P.lundiDe(iso(new Date())), ctx);
     }
     // Graphique de la sortie longue (audit n° 2, lot 9) : glisser le doigt choisit la semaine, sans viser une barre de 19 px ;
     // le défilement de la page reste libre dans l'autre sens (touch-action, plan-saison.css).

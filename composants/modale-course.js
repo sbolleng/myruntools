@@ -120,8 +120,11 @@
         fin: async r => {
           saisie = null;
           if (!ctx) return;
+          const garde = ctx; // une course courue quitte la feuille de route et ferme la feuille : la suite garde son contexte
           afficher(id, '', volet);
           if (r !== 'annule') await ctx.actualiser();
+          // « Marquer comme courue » : le ressenti, puis le bilan proposé (§ 3.8, C37 et C38).
+          if (r === 'enregistre' && extra.marquer && window.mrtBilanCourse) window.mrtBilanCourse.apres(garde, garde.courses.find(x => x.id === c.id));
         } }, extra));
     }
 
@@ -180,6 +183,8 @@
         const [courses, p] = await Promise.all([page.relire(), page.relirePlan()]);
         return { courses, seances: p.seances, semaines: p.semaines };
       };
+      // La page d'origine seule, sans redessiner la course (le plan adapté depuis son bilan).
+      const origine = ctx; ctx.actualiserPage = async () => opts.surMaj(origine.courses);
       // Après un enregistrement : relire, redessiner la page d'origine puis la course.
       ctx.actualiser = async () => {
         if (!ctx) return;

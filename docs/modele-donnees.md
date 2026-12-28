@@ -1,6 +1,6 @@
 # Modèle de données
 
-Version 0.36 · 24 décembre 2026 · Questions sur l'analyse d'une séance (`seances`) : évolutions 076 (`usage_ia`) et 077 collées · [Retour au sommaire](README.md)
+Version 0.37 · 28 décembre 2026 · Semaine adaptée (`semaines_adaptees`), ressenti et bilan d'une course (`bilans_course`) : évolution 078, collée · [Retour au sommaire](README.md)
 
 Ce document décrit les données que l'application range dans Supabase : les tables, leurs champs, leurs liens, et les règles qui protègent les données de chacun. Il couvre les modules déjà spécifiés (socle, Objectif, Palmarès) et l'équipement ; les autres modules (nutrition, séances Strava…) ajouteront leurs tables quand ils seront spécifiés.
 
@@ -239,7 +239,15 @@ Une ligne par activité importée de l'export Strava ; la trace elle-même n'est
 
 ### `usage_ia`
 
-Une ligne par réponse de l'IA, écrite par les quatre fonctions : `utilisateur`, `cree`, `usage` (`plan`, `strategie`, `lecture`, `analyse`, `stats` ; le résumé du mode course compte comme `strategie`, une question sur une analyse comme `analyse`), `modele`, `jetons_entree`, `jetons_sortie`, `cout` (dollars, jamais négatif), `compte` (faux : reprise automatique d'une proposition, notée sans compter). Le compte la lit et y ajoute ; il ne peut ni la modifier ni la supprimer (sinon la jauge se contournerait). La fonction SQL `utilisation_ia()` rend, pour le compte connecté et le mois civil en cours (temps universel), le coût, les réponses et les reprises par usage : la jauge de l'IA ([Préférences](module-preferences-specification.md), § 6 bis). Évolutions 059 et 076.
+Une ligne par réponse de l'IA, écrite par les quatre fonctions : `utilisateur`, `cree`, `usage` (`plan`, `strategie`, `lecture`, `analyse`, `stats` ; le résumé du mode course compte comme `strategie`, « Adapter ma semaine » comme `plan`, le bilan d'une course et une question comme `analyse`), `modele`, `jetons_entree`, `jetons_sortie`, `cout` (dollars, jamais négatif), `compte` (faux : reprise automatique d'une proposition, notée sans compter). Le compte la lit et y ajoute ; il ne peut ni la modifier ni la supprimer (sinon la jauge se contournerait). La fonction SQL `utilisation_ia()` rend, pour le compte connecté et le mois civil en cours (temps universel), le coût, les réponses et les reprises par usage : la jauge de l'IA ([Préférences](module-preferences-specification.md), § 6 bis). Évolutions 059 et 076.
+
+### `semaines_adaptees`
+
+Évolution 078 ([Préparation](module-preparation-specification.md), § 5.6). Une ligne par semaine adaptée à la demande du coureur : `utilisateur`, `lundi`, `demande` (200 caractères au plus), `jours_ouverts` (les jours non cochés dans Mon profil, ouverts pour cette semaine). Lue seulement par son propriétaire.
+
+### `bilans_course`
+
+Évolution 078 ([Objectif](module-objectif-specification.md), § 3.8 et 3.11). Une ligne au plus par course, à part de `courses` parce qu'une course se partage et pas son ressenti : `course`, `utilisateur`, `ressenti` (1 à 10), `sensations` (1 à 5), `douleur`, `douleur_ou`, `commentaire` (300 caractères), `passages` (`[{ km, s, vise }]`, du mode course), `bilan` (texte de l'IA), `questions_suggerees`, `questions_ia` (`[{ question, reponse, le }]`, trois au plus, écrites par la fonction). Lue seulement par son propriétaire ; supprimée avec la course.
 
 ### `analyses_stats`
 

@@ -1123,7 +1123,10 @@
   const echanges = s => (Array.isArray(s.questions_ia) ? s.questions_ia : []);
   const peutDemander = s => pourIA(s) && echanges(s).length < QUESTIONS;
   const aQuestions = s => !!(s.faite && s.analyse_ia && s.questions_ia !== undefined && (echanges(s).length || peutDemander(s)));
-  function questionsDans(zone, ctx, s) {
+  // surAutre : les mêmes questions sur autre chose qu'une séance (le bilan d'une course, bilan-course.js) ; s porte alors questions_ia et
+  // questions_suggerees, surAutre(question) rend la même chose que mrtSeancesIA.demander.
+  function questionsDans(zone, ctx, s, surAutre) {
+    const envoyer = surAutre || (q => window.mrtSeancesIA.demander(ctx, s, q));
     zone.className = 'cal-lire-bloc cal-questions';
     let saisie = '', enCours = '';
     const dessiner = message => {
@@ -1150,7 +1153,7 @@
     const demander = async () => {
       enCours = saisie.trim(); if (!enCours) return;
       dessiner();
-      const r = await window.mrtSeancesIA.demander(ctx, s, enCours);
+      const r = await envoyer(enCours);
       if (r.questions) {
         // La séance de la page suit : rouverte, elle montre l'échange sans relire la base.
         [s].concat((ctx.seances || []).filter(x => x.id === s.id)).forEach(x => { x.questions_ia = r.questions; });
@@ -1631,6 +1634,6 @@
   }
 
   window.mrtPreparation = { traits, lisere, reel, allure, deplacable, NOMS, NOM_RENFO, AUTRES, sansDistance, sansDenivele, avecIntensite, nomsDuType, lireLibelle, MOIS, JOURS, PHASES, NOM_PHASE, TYPES, INTENSITES, nombre, fenetre, croix, pied, titreFenetre, iso, parse, addDays, lundiDe, jourCourt, dateCourte, longue, courte, esc, famille, lienCourse,
-    ouvrirSeance, deplacer, conseils, feuilleRetour, feuilleAnalyse, analysable, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, sortieMin, DUREES, dureesDe, ENGAGEMENTS, engagementDe, regleEngagement, qualitesDe, borne, limiteDispo, estTrail, dureeEffort, V0_TRANCHE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, brancher, ouvrirPreparer, REGLAGES,
+    ouvrirSeance, deplacer, conseils, champsRetour, champCommentaire, brancherRetour, zone, questionsDans, boutonAdapter, feuilleRetour, feuilleAnalyse, analysable, SENSATIONS, DOULEURS, NIVEAUX_RESSENTI, niveauRessenti, charge, phasesRegle, planDe, modifsDe, trajectoire, affutageHorsFin, vitesseEndurance, vmaDe, tempsEstime, MAINTIEN, enMaintien, maintienDe, HAUSSE, sortieMin, DUREES, dureesDe, ENGAGEMENTS, engagementDe, regleEngagement, qualitesDe, borne, limiteDispo, estTrail, dureeEffort, V0_TRANCHE, confirmee, aPlan, tousLesPlans, visibles, phaseSemaine, roleDe, kmEffort, joursRecup, planSaison, phaseDe, reperesDuJour, plansDeLaSemaine, semaineHtml, frise, brancher, ouvrirPreparer, REGLAGES,
     fenetreConseillee, minimumDe, derniereCourue, objectifDuMois, recupEnCours, recupsDeSemaine, phraseRecup, phaseDuJour, texteAlerte, avisCourse, avisHtml, commentaireAvis, raisonAvis, sourcesHtml, suggestion, NIVEAUX };
 })();

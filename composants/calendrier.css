@@ -202,6 +202,8 @@
 .cal-ph-nom.ph-base { color: var(--ph-base); } .cal-ph-nom.ph-developpement { color: var(--ph-developpement); } .cal-ph-nom.ph-affutage { color: var(--ph-affutage); }
 .cal-ph-nom.ph-deload { color: var(--ph-deload); } .cal-ph-nom.ph-recuperation { color: var(--ph-recuperation); } .cal-ph-nom.ph-entretien { color: var(--muted); }
 .cal-total { font-size: var(--t-second); color: var(--muted); white-space: nowrap; }
+/* À droite du titre : le total de la semaine, puis « Adapter ma semaine » (Préparation, § 5.6). */
+.cal-s-droite { display: flex; flex-direction: column; align-items: flex-end; gap: 0.15rem; margin: 0 0 0.3rem auto; font-size: var(--t-second); }
 .cal-carte { display: flex; align-items: center; gap: 0.6rem; width: 100%; margin: 0.15rem 0; padding: 0.45rem 0.7rem; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--l); border-radius: 8px; }
 .cal-carte .mrt-coche { margin-left: auto; }
 .cal-carte input { flex: none; width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--accent); cursor: pointer; }

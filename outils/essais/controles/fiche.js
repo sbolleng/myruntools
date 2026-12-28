@@ -203,7 +203,8 @@ module.exports = {
       debordement: document.documentElement.scrollWidth > innerWidth || document.querySelector('.mc-panneau').scrollWidth > document.querySelector('.mc-panneau').clientWidth, onglets: document.querySelectorAll('.pc-onglet').length })), 'téléphone : consultation en plein écran, rien ne dépasse'));
     await ctx.close();
 
-    // Marquer comme courue : bascule en édition, état Courue ; enregistrée, la feuille se ferme.
+    // Marquer comme courue : bascule en édition, état Courue ; enregistrée, la page se ferme et la feuille du ressenti prend sa place (bilanMarquer) ;
+    // « Plus tard » : plus aucune fenêtre.
     d = copie();
     d.courses.find(c => c.id === id(1)).date = '2026-10-20';
     ({ p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(1), 1200, d, {}, PARIS));
@@ -212,8 +213,11 @@ module.exports = {
     pb.push(egal([['Fermer', 'Enregistrer', 'Marquer comme courue'], 0, true], [await barre(p), await p.locator('[data-fc="supprimer"]').count(), (await titres(p)).includes('Résultat')], 'marquer : édition, état Courue, sans Supprimer'));
     await p.fill('#fc-temps', '2:40:00');
     await p.click('.fc-plein');
+    await p.waitForSelector('.cal-feuille-retour form');
+    pb.push(egal([1, 0, 0], [await p.locator('.mc-voile').count(), await p.locator('.fc-fiche').count(), await p.locator('.pc-titre').count()], 'marquer : la page de la course se ferme, la feuille du ressenti seule'));
+    await p.click('.bc-tard');
     await p.waitForSelector('.mc-voile', { state: 'detached' });
-    pb.push(egal(['courue', 9600], [d.ecritures[0].corps.etat, d.ecritures[0].corps.temps], 'marquer : rangée courue, la feuille se ferme'));
+    pb.push(egal(['courue', 9600], [d.ecritures[0].corps.etat, d.ecritures[0].corps.temps], 'marquer : rangée courue ; « Plus tard », plus de fenêtre'));
     await ctx.close();
 
     // Téléphone : édition dans la même feuille au bord transparent ; « Enregistrer » visible sans défiler ; rien ne dépasse.

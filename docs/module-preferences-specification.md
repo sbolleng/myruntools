@@ -1,6 +1,6 @@
 # Préférences · spécification fonctionnelle
 
-Version 1.28 · 27 décembre 2026 · [Retour au sommaire](README.md) · « Refaire les Premiers pas » remplace « Revoir la découverte » (rubrique Modules).
+Version 1.29 · 28 décembre 2026 · [Retour au sommaire](README.md) · Utilisation de l'IA : « Analyses et bilans » réunit séances et courses, « Adapter ma semaine » compte avec Mon plan (§ 6 bis).
 
 ## 1. Objet
 
@@ -86,7 +86,7 @@ Une seule jauge pour tout ce que fait l'IA : chacun s'en sert autant qu'il veut,
  ┌──────────────────────────────────────────────────┐
  │ (6) ███████▓▓▒▒░░░░░░░░░░░░░  une couleur chacun │
  │ (4) ● Mon plan (5) 28 %  ● Stratégies de course  │
- │     8 %  ● Analyses de séance 5 %  ● Mes stats   │
+ │     8 %  ● Analyses et bilans 5 %  ● Mes stats   │
  │     1 %  ● Fiches remplies < 1 %                 │
  │ (3) 42 % en octobre · remise à zéro le 1er nov.  │
  └──────────────────────────────────────────────────┘
@@ -108,14 +108,14 @@ Sous un bouton de l'IA
 | 6 | Barre | | Toute la largeur, une seule | `mrt-jauge` sur Bordure, un segment par usage à sa couleur ([design](design.md), § 2), 2 px entre deux, dans l'ordre de la légende ; un usage garde toujours sa couleur, et 4 px au moins |
 | 8, 10 | Rappel | Voir le schéma | Sous le bouton | `mrt-ia-rappel` : 0,8 rem, Texte discret |
 
-**Ce qui compte** : chaque réponse de l'IA, pour son coût réel (jetons lus et écrits, au prix du modèle qui a répondu), les mises à jour du plan comprises. Une proposition refusée ensuite par les garde-fous compte ; sa reprise automatique (essai 2), non ; une panne ou un refus de l'IA, non plus. Le résumé du mode course compte avec les stratégies (compris dans leur appel quand l'IA écrit la stratégie), une question sur l'analyse d'une séance avec les analyses. Le site n'affiche que des parts, jamais un montant.
+**Ce qui compte** : chaque réponse de l'IA, pour son coût réel (jetons lus et écrits, au prix du modèle qui a répondu), les mises à jour du plan comprises. Une proposition refusée ensuite par les garde-fous compte ; sa reprise automatique (essai 2), non ; une panne ou un refus de l'IA, non plus. Le résumé du mode course compte avec les stratégies (compris dans leur appel quand l'IA écrit la stratégie), « Adapter ma semaine » avec Mon plan ; le bilan d'une course et une question sur une analyse ou un bilan avec « Analyses et bilans ». Le site n'affiche que des parts, jamais un montant.
 
 **Le mois** est civil, en temps universel : la jauge repart de zéro le 1er.
 
-**À 100 %**, l'IA s'arrête jusqu'au 1er. Le plan reste tel quel (« Ton IA du mois est épuisée : ton plan reste tel quel jusqu'au 1er nov. »), les saisies à la main restent possibles. Deux exceptions, pour le plan seulement :
+**À 100 %**, l'IA s'arrête jusqu'au 1er. Le plan reste tel quel (« Ton IA du mois est épuisée : ton plan reste tel quel jusqu'au 1er nov. »), les saisies à la main restent possibles. Deux exceptions, pour Mon plan seulement :
 
 - un plan commencé se termine (ses blocs suivants), jusqu'à 125 % ;
-- une blessure en cours l'allège encore, jusqu'à 200 %.
+- une blessure en cours l'allège encore, jusqu'à 200 % (« Adapter ma semaine » compris).
 
 **Les pilotes** ont la même jauge et ne sont jamais arrêtés : elle dépasse 100 % (« 187 % »), la barre reste pleine.
 
@@ -162,7 +162,7 @@ Résultats attendus :
 - Échec d'enregistrement (base injoignable) : « Enregistrement impossible pour l'instant », le réglage revient à sa valeur précédente.
 - Changer le mot de passe : actuel erroné → « Mot de passe actuel incorrect. » ; nouveau de 13 caractères refusé ; confirmation différente refusée ; 14 caractères identiques acceptés → « Mot de passe modifié. ».
 - Site partagé en lecture seule : Thème, Ton des textes, Objectif principal et Modules affichent « Reviens à ton espace pour modifier tes réglages. » ; Partage et Compte restent utilisables.
-- Utilisation de l'IA, 0,84 $ sur 2 $ (plan 0,556, stratégies 0,16, analyses 0,092, Mes stats 0,024, fiches 0,008) : « 42 % », « 42 % en octobre · remise à zéro le 1er nov. », Mon plan 28 %, Stratégies de course 8 %, Analyses de séance 5 %, Mes stats 1 %, Fiches remplies < 1 % ; pilote à 3,74 $ : « 187 % » en Alerte, barre pleine, jamais arrêté ; autre compte à 2,10 $ : « 100 % », « Ton IA du mois est épuisée, elle revient le 1er nov. » ; `profil.html#bloc-ia` ouvre la rubrique ; sans budget : ni rubrique, ni carte, ni rappel.
+- Utilisation de l'IA, 0,84 $ sur 2 $ (plan 0,556, stratégies 0,16, analyses 0,092, Mes stats 0,024, fiches 0,008) : « 42 % », « 42 % en octobre · remise à zéro le 1er nov. », Mon plan 28 %, Stratégies de course 8 %, Analyses et bilans 5 %, Mes stats 1 %, Fiches remplies < 1 % ; pilote à 3,74 $ : « 187 % » en Alerte, barre pleine, jamais arrêté ; autre compte à 2,10 $ : « 100 % », « Ton IA du mois est épuisée, elle revient le 1er nov. » ; `profil.html#bloc-ia` ouvre la rubrique ; sans budget : ni rubrique, ni carte, ni rappel.
 - Rappels : rien à 79 % ; à 80 %, « 80 % de ton IA du mois utilisés » sous le bouton, qui marche ; épuisée : bouton grisé, sans appel, la saisie à la main reste ; avec une blessure en cours, « Construire mon plan », « Adapter mon plan » et la proposition de Mon plan restent ouverts.
 - Fonctions, un autre compte : à 100 %, 429 sans appel à l'IA ; bloc suivant d'un plan commencé permis jusqu'à 125 %, plan d'un blessé jusqu'à 200 % ; second essai noté sans compter ; panne ou refus : rien de noté ; sans budget : 403, sauf pour un pilote.
 - Téléphone : la page tient dans la largeur de l'écran, sans défilement horizontal.

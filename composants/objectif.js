@@ -676,11 +676,13 @@
         course: '<div class="pc-grille">' +
           (temps || places || page || edition ? caseZone('resultat', '<div class="pc-grille">' + caseHtml('Temps', temps ? '<b class="pc-obj">' + esc(temps) + '</b>' : VIDE, page, 'is-large') + places + '</div>', edition, 'is-large') : '') +
           chiffresHtml(c) + (c.dossard ? caseHtml('Dossard', esc(c.dossard)) : '') +
+          (edition && window.mrtBilanCourse ? window.mrtBilanCourse.html() : '') + // ton ressenti et le bilan (C37 à C41), jamais sur un site partagé
           (montre || edition ? caseZone('montre', '<h3 class="mrt-rub-titre">Montre</h3>' + (montre ? '<div class="pc-grille">' + montre + '</div>' : VIDE), edition, 'is-large') : '') +
           zoneApropos(c, edition) + '</div>',
         parcours: parcoursHtml(c, edition), logistique: logistiqueHtml(c, edition) }) +
       voisinesHtml(prec, suiv);
     brancher(el, actionsPage(el, c, ctx, edition));
+    if (edition && window.mrtBilanCourse) window.mrtBilanCourse.brancher(el, c, ctx);
     brancherParcours(el, c, ctx, edition);
     if (edition && window.mrtLogistique) window.mrtLogistique.brancher(el, c);
     brancherVolets(el);

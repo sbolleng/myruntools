@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.75 · 27 décembre 2026 · [Retour au sommaire](README.md) · Le parcours commencé dans les Premiers pas s'ouvre sur son récapitulatif ; Entrée dans un champ vaut « Continuer » (§ 5.0).
+Version 3.76 · 28 décembre 2026 · [Retour au sommaire](README.md) · Adapter ma semaine : une phrase dit ce qui change, l'IA propose, le coureur voit le résultat avant de remplacer (§ 5.6).
 
 ## 1. Rôle
 
@@ -863,7 +863,7 @@ UNE FOIS ENREGISTRÉE, DANS LA MÊME FEUILLE       (E1) ✕
 | E10 à E12 | Réalisé | deux champs par ligne ; l'allure calculée |
 | E13 | Fréquence cardiaque | lien d'action, « + » dessiné, qui déplie FC moyenne et FC max |
 | E14, E15 | Commentaire, Enregistrer | inchangés |
-| E16 | Proposition | à la place du formulaire, une fois la séance enregistrée ; retour changé sur une séance déjà analysée : « Ton retour a changé : veux-tu refaire l'analyse ? » |
+| E16 | Proposition | à la place du formulaire, une fois la séance enregistrée ; retour changé sur une séance déjà analysée : « Ton retour a changé : veux-tu refaire l'analyse ? ». Partout où l'effort se note, En un coup d'œil compris (28 déc. 2026) |
 | E17 | Analyser | bouton IA habituel, secondaire, « IA » en Accent (« Refaire avec l'IA » pour une séance déjà analysée) : l'attente, puis l'analyse dans la feuille ; avec le bouton 70, le seul geste qui la lance |
 | E18 | Fermer | bouton secondaire ; comme la croix, Échap ou un toucher à côté : la séance reste enregistrée, l'IA n'est pas appelée, l'analyse d'avant reste |
 | E19 | Associée à ta séance Strava | entre E4 et E6, l'encart de « Ta séance sur Strava » sans choix, quand la séance vient d'être associée par « Associer une séance » : le réalisé reçu, en lecture ; fermer sans noter l'effort laisse la séance faite. Course reçue de Strava le jour de la séance prévue, pas encore associée : la question « Est-ce cette séance Strava ? » à la même place ([Mes stats](module-stats-specification.md), § 6.1) |
@@ -887,6 +887,63 @@ Trois zones titrées (Ressenti, Réalisé, Commentaire), en cartes, comme la fen
 - **Conseil** (10) : après un déplacement qui enfreint une règle des garde-fous (§ 6 : jour de course ; veille d'une Plaisir ; jour de récupération, séance facile seulement ; jour non prévu dans Mon profil ; plus de séances dans la semaine que prévu), la confirmation du site : « Conseil : c'est la veille d'une course Plaisir : repos conseillé. », « Garder ce jour » ou « Revenir au jour d'avant ». Le déplacement est fait d'abord : rien n'est bloqué.
 - **Vues** : sous le libellé, durée et distance (« 1 h · 11 km ») ; devant le type, un point à la couleur de l'intensité (facile, modérée, intense) ; un picto quand la séance a un commentaire. Le retour sur une séance n'est jamais montré sur le site partagé.
 - **Données de santé** : ressenti, douleur, fatigue, commentaire et blessure en cours ([Mon profil](module-profil-specification.md)) ; la page des mentions dit ce qui est recueilli, pourquoi, qui y accède et ce qui est envoyé à l'IA.
+
+### 5.6 Adapter ma semaine (28 décembre 2026, construit)
+
+Un imprévu (un jour pris, un déplacement, une grosse fatigue) : le coureur l'écrit en une phrase, l'IA réorganise les séances de cette semaine, le site vérifie. **Rien ne s'écrit avant « Remplacer »**.
+
+```
+Mon calendrier, vue Semaine ; Mon plan, semaine choisie
+ Semaine du 19 au 25 oct.       2/5 séances · 14/38 km
+                                (44) Adapter ma semaine
+
+La fenêtre                                          (×)
+ Adapter ma semaine
+ (44) (Cette semaine)  ( Semaine prochaine )
+      Semaine du 19 au 25 oct.
+ Qu'est-ce qui change ?
+ (45) ┌───────────────────────────────────────────┐
+      │ Pas dispo jeudi, je peux courir samedi    │
+      └───────────────────────────────────────────┘
+                                              38/200
+ (46) ( Un jour pris ) ( Fatigue ) ( En déplacement )
+      ( Moins de temps )
+ Tes séances faites, saisies ou déplacées restent.
+ Tu verras le résultat avant de choisir.
+ (47) [ Adapter ma semaine avec l'IA ]
+
+L'aperçu                                            (×)
+ (48) Ta semaine adaptée
+      « Pas dispo jeudi… »                 Modifier
+      Je déplace ton Seuil à samedi…
+   20 mar. │ Endurance · 00:45:00 · 7 km     Inchangée
+   24 sam. │ Seuil · 00:50:00 · 9 km         Déplacée
+           │ prévue jeu. 22 oct. · jour ouvert
+           │ pour cette semaine
+   25 dim. │ Endurance · (01:30:00) → 01:00:00 Allégée
+      34 km au lieu de 38
+ (49) ( Garder l'actuelle )        [ Remplacer ]
+```
+
+| N° | Nom | Exemple | Place | Style |
+|---|---|---|---|---|
+| 44 | Le lien, puis la semaine | « Adapter ma semaine » ; dans la fenêtre « Cette semaine », « Semaine prochaine » | Sous le total de la semaine (vue Semaine du Calendrier), dans le détail de la semaine choisie (Mon plan) | `mrt-lien` ; pastilles, seulement si les deux semaines peuvent s'adapter |
+| 45 | Ce qui change | « Pas dispo jeudi, je peux courir samedi » | Champ, 200 caractères, compteur | Champ commun |
+| 46 | Pour commencer | Un jour pris, Fatigue, En déplacement, Moins de temps | Sous le champ | Pastilles : le début de phrase s'ajoute au champ, le curseur au bout |
+| 47 | Adapter | « Adapter ma semaine avec l'IA » | Bas de la fenêtre | Bouton IA, en principal ; inactif sans phrase, ou avec un début seul (« Pas dispo ») |
+| 48 | L'aperçu | Les séances de la semaine, avant et après | À la place de la saisie | Cartes de la vue Semaine ; à droite Inchangée, Faite, Déplacée, Allégée, Raccourcie, Modifiée ou Retirée (nom barré) ; dessous « prévue jeu. 22 oct. », « au lieu de Seuil », « jour ouvert pour cette semaine » ; puis les kilomètres de course, avant et après |
+| 49 | Choisir | « Garder l'actuelle » · « Remplacer » | Collé en bas | Secondaire et principal ; rien à changer : « Fermer » seul |
+
+- **Où** : la semaine en cours et la suivante, quand il y reste une séance de l'IA à venir ; sinon pas de lien. Jamais sur un site partagé.
+- **Ce qui peut changer** : les séances de l'IA à venir. Une séance faite, saisie ou déplacée par le coureur reste, l'IA fait avec.
+- **Une décision par séance** : garder, changer (jour, durée, distance, contenu) ou retirer ; jamais une séance ajoutée. Une séance changée n'est ni plus longue, ni plus intense que celle qu'elle remplace ; 15 min au moins ; une autre séance ne devient pas une sortie longue. Le site ramène lui-même durée, distance et D+ à ceux d'avant.
+- **Un jour non coché dans Mon profil** s'ouvre si la phrase le dit, pour cette semaine seulement ; Mon profil ne change pas.
+- **Garde-fous** (§ 6) : ceux du jour (course, veille, repos, récupération, jour allégé), une séance de course par jour, deux séances dures jamais de suite. Une séance restée à son jour n'est pas refusée pour une règle qu'elle ne tenait déjà pas avant. Le volume de la semaine n'est pas visé. Un refus : une reprise, sans rien décompter ; un second : « Adaptation impossible à vérifier : ta semaine reste telle quelle. Réessaie en précisant ce qui change. »
+- **« Modifier »** revient à la phrase. Fenêtre fermée sans choisir : la proposition, déjà payée, se retrouve en rouvrant, tant que la page reste ouverte et que la semaine n'a pas changé.
+- **« Remplacer »** : les nouvelles séances s'écrivent, puis les anciennes partent ; un commentaire du coureur suit sa séance. Si une séance a été faite, déplacée ou refaite entre-temps, rien ne s'écrit : « Ta semaine a changé entre-temps : recommence depuis la page à jour. »
+- **La demande reste** avec la semaine (`semaines_adaptees`) : rappelée dans la fenêtre (« déjà adaptée : « Pas dispo jeudi » ») et envoyée à l'IA si le plan est refait, sans objectif de volume pour cette semaine.
+- **Dans la jauge**, avec Mon plan ; possible jusqu'à 200 % avec une blessure en cours ([Préférences](module-preferences-specification.md), § 6 bis).
+- **Envoyé à l'IA** : la phrase, les séances à venir de la semaine, celles déjà passées, les 14 derniers jours, les règles de chaque jour, le profil utile ; jamais le nom d'une course.
 
 ## 6. Séances proposées par l'IA
 
@@ -960,6 +1017,7 @@ Trois zones titrées (Ressenti, Réalisé, Commentaire), en cartes, comme la fen
 | Engagement, temps disponible, plus gros volume, test (§ 4.3, § 4.4, § 5.0 bis ; le but reste `courses.temps_vise_s`) | `profil_entrainement.engagement` (`douceur`, `equilibre`, `engage` ; vide : Équilibré), `volume_max_tranche` (tranches de `volume_tranche`, ou `idem`), `duree_max_semaine_min`, `duree_max_longue_min` (vides : Selon le plan) ; `seances.test_m` (distance des 6 min, m) | Évolution 069, à écrire |
 | Usage de l'IA : compte, date, usage (stratégie, lecture, analyse) | Table `usage_ia`, une ligne par appel accepté ; le compte la lit et y ajoute, sans modifier ni supprimer | Créée (évolution 059) |
 | Questions sur l'analyse d'une séance | `seances.questions_suggerees` (trois textes au plus, écrits par le site), `seances.questions_ia` (`[{ question, reponse, le }]`, trois au plus, écrites par la fonction) ; sans ces colonnes, le bloc ne s'affiche pas | Créées (évolution 077) |
+| Semaine adaptée à la demande du coureur (§ 5.6) | `semaines_adaptees`, une ligne par semaine : `lundi`, `demande` (200 caractères), `jours_ouverts` | Créée (évolution 078) |
 
 Ce qui se calcule n'est jamais rangé : préparations, phases non modifiées, jours de récupération, alertes, trajectoire (§ 4.1).
 
@@ -981,6 +1039,7 @@ begin
   where utilisateur = u;
   -- Le plan : propositions de l'IA, phases réglées à la main, séances de l'IA pas encore faites
   delete from propositions where utilisateur = u;
+  delete from semaines_adaptees where utilisateur = u;
   delete from plan_semaines where utilisateur = u;
   delete from seances where utilisateur = u and origine = 'ia' and not faite;
   -- Courses sans rôle, ni durée de préparation, ni temps visé
@@ -1003,10 +1062,13 @@ begin
   delete from profil_entrainement where utilisateur = u;
   -- Plan : propositions de l'IA, phases réglées à la main, toutes les séances (saisies, de l'IA, faites)
   delete from propositions where utilisateur = u;
+  delete from semaines_adaptees where utilisateur = u;
   delete from plan_semaines where utilisateur = u;
   delete from seances where utilisateur = u;
   -- Activités importées de Strava (sans cela, un nouvel import les voit « déjà importées »)
   delete from activites where utilisateur = u;
+  -- Ressentis, passages et bilans des courses courues
+  delete from bilans_course where utilisateur = u;
   -- Connexion Strava (l'accès reste accordé chez Strava : « Connecter » le retrouve)
   delete from connexions_strava where utilisateur = u;
   -- Courses sans rôle, ni durée de préparation, ni temps visé (le but) ; date du dernier changement de saison et cap par défaut
@@ -1015,7 +1077,7 @@ begin
 end $$;
 ```
 
-Irréversible : l'effort, les sensations, le réalisé et les analyses de l'IA partent avec les séances ; les activités importées de Strava aussi (un nouvel import les recrée).
+Irréversible : l'effort, les sensations, le réalisé et les analyses de l'IA partent avec les séances, le ressenti et le bilan des courses courues aussi ; les activités importées de Strava aussi (un nouvel import les recrée).
 
 ## 8. Lots de construction
 
@@ -1256,3 +1318,13 @@ Résultats attendus, construction des séances et maintien (§ 2.1, § 4.2 ; gro
 - Panne : la question reste dans le champ, « 3 questions possibles ». IA du mois épuisée : « Demander avec l'IA » grisé, « Ton IA du mois est épuisée, elle revient le 1er nov. » ; même message si elle s'épuise entre-temps. Réponse qui justifie d'adapter : « Adapter mon plan avec l'IA » dessous.
 - Analyse qui vient d'être écrite : le bloc est entre le texte et « Adapter mon plan avec l'IA », seul bouton principal. Séance à faire, séance sans analyse, base sans l'évolution 077 : pas de bloc. Vélo venu de Strava : la réponse se relit, sans champ.
 - Fonction : quatrième question refusée sans appel à l'IA ; séance sans analyse ou d'un autre compte refusée ; panne de l'IA, rien de rangé ; réponse trop longue coupée à la dernière phrase ; une question compte dans la jauge à son coût réel, avec les analyses de séance ; à 100 %, refusée sans appel à l'IA, sauf pour un pilote.
+
+Résultats attendus, adapter ma semaine (§ 5.6) :
+
+- Mon calendrier, vue Semaine, 20 octobre : « Adapter ma semaine » sous le total de la semaine en cours et de la suivante, pas au-delà, ni sur une semaine sans séance de l'IA à venir ; Mon plan : le même lien dans le détail de ces semaines. Site partagé : rien.
+- La fenêtre : « Pas dispo jeudi, je peux courir samedi », « 38/200 », bouton actif ; « Un jour pris » seul : « Pas dispo », bouton inactif. Aucun appel avant le bouton.
+- L'aperçu : la séance de jeudi « Déplacée », « prévue jeu. 22 oct. », « jour ouvert pour cette semaine » (samedi n'est pas coché dans Mon profil) ; les autres « Inchangée » ; les kilomètres avant et après. Rien d'écrit. « Garder l'actuelle » : rien ne change ; « Modifier » : la phrase revient.
+- « Remplacer » : la séance est à samedi, son commentaire avec elle ; rouverte, la fenêtre dit « déjà adaptée ». Plan refait ensuite : l'IA reçoit la demande, et samedi reste ouvert.
+- Refus : séance plus longue ramenée à sa durée ; plus intense, deux séances dures de suite, deux courses le même jour, jour passé : une reprise, puis « Adaptation impossible à vérifier : ta semaine reste telle quelle. »
+- Séance faite pendant que l'aperçu est ouvert : « Ta semaine a changé entre-temps », rien d'écrit. Suppression en panne : les nouvelles séances repartent, la semaine reste.
+- IA du mois épuisée : la raison, la phrase gardée. Base sans l'évolution 078 : la semaine s'adapte, la demande n'est pas gardée.
