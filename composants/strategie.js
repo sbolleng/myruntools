@@ -1,8 +1,9 @@
 // ===== Proposer une stratégie (Objectif, § 3.10) =====
 // Sur la page d'une course à venir : une IA propose la stratégie de course, puis quoi boire et manger, d'après la course (tracé en
-// tronçons, ravitaillements), Mon profil, le Palmarès, l'entraînement récent et les aliments favoris. « Remplacer » range la proposition à
+// tronçons, ravitaillements), sa météo, les temps estimés de Mes stats, Mon profil, le Palmarès, l'entraînement récent et les aliments favoris.
+// À l'approche du jour J, la prévision arrivée ou changée depuis se signale (118, 119) : refaire reste au choix du coureur. « Remplacer » range la proposition à
 // la place du texte de la stratégie, « Garder l'actuelle » l'abandonne. Fonction Supabase « proposer-strategie » (pilotes seulement au début).
-// Jamais envoyés : le nom de la course, son parcours, son lieu, ses coordonnées, ni le nom ou l'adresse du coureur.
+// Jamais envoyés : le nom de la course, son parcours, son lieu, ses coordonnées, le nom d'un ravitaillement, ni le nom ou l'adresse du coureur.
 (function () {
   const sb = () => window.mrtSupabase;
   const ROLES = { objectif: 'Objectif', objectif_intermediaire: 'Objectif', preparatoire: 'Préparatoire', plaisir: 'Plaisir' };
@@ -89,23 +90,60 @@
     return Object.assign({ par_mois: Object.values(mois).sort((a, b) => (a.mois < b.mois ? -1 : 1)).map(m => Object.assign(m, { km: arrondi(m.km, 1) })), plus_longue_sortie: longue }, jour ? { seances_prevues_pas_faites: periode.length - faites.length } : {});
   }
 
-  async function lire(table) {
-    try { const { data, error } = await sb().from(table).select('*'); if (error) console.warn(error); return data || []; } catch (e) { return []; }
+  // Temps estimés de Mes stats et temps pour cette course (Assuré, Réaliste, Ambitieux) : les calculs de « Proposer un objectif » (§ 3.12), sans le nom
+  // de la course de référence. Chaleur prévue : le temps réaliste ralenti d'autant, borne prudente. Tout est calculé ici, l'IA n'a qu'à reprendre.
+  const hms = s => window.mrtFormat.duree(Math.round(s));
+  const D_APRES = { efforts: 'ses meilleurs efforts des 6 derniers mois', repere: 'son repère d\'allure de Mon profil', vma: 'sa VMA de Mon profil' };
+  function tempsPour(c, ctx, activites, entrainement, chaud) {
+    const P = window.mrtProposerObjectif, seances = (ctx && ctx.seances) || [];
+    const r = P && P.calculer({ course: c, courses: (ctx && ctx.courses) || [], seances: window.mrtPourIA ? window.mrtPourIA.seances(seances) : seances,
+      activites: window.mrtPourIA ? window.mrtPourIA.activites(activites) : activites, entrainement });
+    if (!r) return null;
+    const allure = s => window.mrtFormat.allure(Math.round(s / r.km)), donne = s => ({ temps: hms(s), allure: allure(s) }), t = Object.fromEntries(r.tuiles.map(x => [x.cle, x]));
+    const vitesse = x => arrondi(x.valeur, 1);
+    return { realiste: r.temps.realiste, contexte: {
+      estimes: { d_apres: D_APRES[r.source] || null, vma_km_h: vitesse(t.vma), seuil_km_h: vitesse(t.seuil), '5 km': hms(t['5km'].valeur), '10 km': hms(t['10km'].valeur), semi: hms(t.semi.valeur), marathon: hms(t.marathon.valeur) },
+      cette_course: Object.assign({ assure: donne(r.temps.assure), realiste: donne(r.temps.realiste), ambitieux: donne(r.temps.ambitieux) },
+        chaud ? { realiste_avec_la_chaleur: donne(r.temps.realiste * (1 + chaud / 100)) } : {}, r.comparables ? { corriges_d_apres_trails_comparables: r.comparables } : {})
+    } };
   }
+  // Arrivée visée : 4 à 6 % sous l'objectif quand le temps réaliste (chaleur comprise) le permet, sinon l'objectif. Allure moyenne hors arrêts prévus.
+  function arrivee(c, realiste, chaud) {
+    const L = window.mrtLectureParcours, but = L && L.tempsVise(c.objectif), d = num(c.distance);
+    if (!but || !(d > 0)) return null;
+    const avec = realiste && realiste * (1 + (chaud || 0) / 100), marge = !!avec && avec <= but * 0.96, arrets = L.arrets(c);
+    const minute = s => Math.round(s / 60) * 60, l = marge ? [minute(but * 0.94), minute(but * 0.96)] : [but];
+    return Object.assign(l.length > 1 ? { de: hms(l[0]), a: hms(l[1]) } : { temps: hms(but) }, { allure_moyenne: l.map(s => window.mrtFormat.allure(Math.round((s - arrets) / d))).join(' à ') },
+      arrets ? { arrets_prevus_min: arrets / 60 } : {},
+      { marge: marge ? '4 à 6 % sous l\'objectif : le temps réaliste la permet' : !avec ? 'aucune : pas de temps estimé pour en juger'
+        : realiste > but ? 'aucune : l\'objectif est plus rapide que le temps réaliste' : avec > but ? 'aucune : avec la chaleur prévue, l\'objectif est plus rapide que le temps réaliste' : 'aucune : l\'objectif est proche du temps réaliste' });
+  }
+
+  async function lire(table, colonnes) {
+    try { const { data, error } = await sb().from(table).select(colonnes || '*'); if (error) console.warn(error); return data || []; } catch (e) { return []; }
+  }
+  // Rend { contexte, meteo } : ce qui part à l'IA, et la prévision en bref, rangée avec la stratégie (118).
   async function contexte(c, ctx) {
-    const [pe, aliments, session, parcours, fc] = await Promise.all([lire('profil_entrainement'), lire('aliments'), window.mrtSession ? window.mrtSession() : null, trace(c), window.mrtFC ? window.mrtFC.lire() : null]);
+    const [pe, aliments, activites, session, parcours, fc, ciel] = await Promise.all([lire('profil_entrainement'), lire('aliments'),
+      lire('activites', 'id, seance, pratique, cadence, meilleurs, date, provenance'), window.mrtSession ? window.mrtSession() : null, trace(c), window.mrtFC ? window.mrtFC.lire() : null,
+      // La météo ne retient jamais la stratégie : en panne ou trop lente (8 s), elle part sans.
+      window.mrtMeteo ? Promise.race([window.mrtMeteo.pourIA(c).catch(e => { console.warn(e); return null; }), new Promise(ok => { setTimeout(ok, 8000, null); })]) : null]);
     const pr = pe[0] || {}, id = (session && session.profil) || {};
     const age = id.naissance ? Math.floor((Date.now() - Date.parse(id.naissance)) / 31557600000) : null;
     const lib = (cle, v) => (v == null ? null : (window.mrtProfil && window.mrtProfil.libelleDe(cle, v)) || v);
     const nettoie = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== '' && !(Array.isArray(v) && !v.length)));
-    return {
+    const chaud = ciel && ciel.contexte.chaleur ? ciel.contexte.chaleur.ralentissement_pct.a : 0;
+    let temps = null;
+    try { temps = tempsPour(c, ctx, activites, pr, chaud); } catch (e) { console.warn(e); } // un calcul impossible n'empêche pas la stratégie
+    const saisi = window.mrtLectureParcours ? window.mrtLectureParcours.pourIA(c) : {};
+    return { meteo: ciel && ciel.releve, contexte: Object.assign({
       aujourd_hui: iso(new Date()),
-      course: nettoie({
+      course: nettoie(Object.assign({
         date: c.date_approx ? c.date.slice(0, 7) : c.date, heure_depart: c.heure ? String(c.heure).slice(0, 5) : null,
         type: c.typeLibelle || c.type, format: c.formatLibelle || c.format, distance_km: num(c.distance), dplus_m: num(c.dplus), dmoins_m: num(c.dmoins),
         objectif: c.objectif || null, precisions_objectif: c.objectif_precisions || null, role: ROLES[c.role] || null,
-        ravitaillements_km: c.ravitaillements_km || null, parcours: parcours
-      }),
+        ravitaillements_km: c.ravitaillements_km || null, parcours: parcours, arrivee_visee: arrivee(c, temps && temps.realiste, chaud)
+      }, saisi)),
       profil: nettoie({
         sexe: id.sexe || null, age, poids_kg: num(id.poids),
         niveau: lib('niveau', pr.niveau), anciennete: lib('anciennete', pr.anciennete), volume_par_semaine: lib('volume_tranche', pr.volume_tranche),
@@ -115,14 +153,14 @@
       palmares_comparable: comparables(c, ctx && ctx.courses),
       entrainement_12_semaines: entrainement(ctx && ctx.seances),
       aliments_favoris: aliments.filter(a => a.favori).map(a => nettoie({ nom: a.nom, portion: a.portion, kcal: num(a.kcal), glucides_g: num(a.glucides) }))
-    };
+    }, temps ? { temps_estimes: temps.contexte } : {}, ciel ? { meteo: ciel.contexte } : {}) };
   }
 
   // Rend { texte } (les deux parties assemblées) ou { message }.
   async function proposer(c, ctx) {
     let cx;
     try { cx = await contexte(c, ctx); } catch (e) { console.warn(e); return { message: MSG.panne }; }
-    const { data, error } = await sb().functions.invoke('proposer-strategie', { body: { contexte: cx } });
+    const { data, error } = await sb().functions.invoke('proposer-strategie', { body: { contexte: cx.contexte } });
     if (error) {
       let code = null, prochaine = null;
       try { ({ code, prochaine } = await error.context.json()); } catch (e) { /* réponse sans corps lisible */ }
@@ -132,7 +170,8 @@
     const s = String((data && data.strategie) || '').trim(), b = String((data && data.boire_manger) || '').trim();
     if (!s) return { message: MSG.panne };
     const texte = 'Stratégie\n' + s + (b ? '\n\nBoire et manger\n' + b : '');
-    return { texte, resume: resumeDe(data, texte) };
+    const resume = resumeDe(data, texte);
+    return { texte, resume: resume && cx.meteo ? Object.assign(resume, { meteo: cx.meteo }) : resume };
   }
 
   // Bouton (53), proposition (54), « Nouvelle · Actuelle » (114), « Garder l'actuelle » (115) et « Remplacer » (55), dans Parcours.
@@ -154,6 +193,7 @@
     };
     const choix = ouvert => {
       bouton.hidden = crayon.hidden = ouvert;
+      bloc.classList.toggle('is-choix', ouvert); // la phrase sur la prévision (118) parle du texte en place : elle s'efface le temps du choix
       vues.hidden = !ouvert || !actuel;
       pied.hidden = !ouvert;
       montrer(ouvert ? 'nouvelle' : 'actuelle');
@@ -203,6 +243,32 @@
   // À jour : fait d'après ce texte, et en tronçons (un résumé d'avant le 20 déc. 2026, en ravitaillements seuls, ne l'est pas).
   const resumeAJour = c => !!(c.strategie_course && c.strategie_course.source === empreinte(c.strategie) && Array.isArray(c.strategie_course.troncons));
 
+  // Écrite par l'IA et pas retouchée depuis : la prévision du jour J peut proposer de la refaire. « main » : un résumé fait d'après un texte écrit ou retouché à la main.
+  const parIA = c => { const r = c.strategie_course; return !!(r && !r.main && r.source === empreinte(c.strategie) && /^Stratégie\n/.test(String(c.strategie || ''))); };
+  // De J-7 à la course (118, 119) : la prévision que la stratégie ne connaît pas, ou qui a nettement changé depuis ; sinon, de quand date celle dont elle
+  // tient compte. Une phrase sous le titre, et un lien sous la météo de la page, qui mène ici : l'IA ne part qu'au toucher de « Refaire avec l'IA » (74).
+  async function suivreMeteo(el, c) {
+    const zone = el.querySelector('.st-meteo'), M = window.mrtMeteo, ancien = el.querySelector('.st-adapter');
+    if (ancien) ancien.remove();
+    if (!zone || !M || c.etat !== 'a_venir' || !parIA(c)) return;
+    const P = await M.releve(c);
+    if (!P || !zone.isConnected) return;
+    const avant = c.strategie_course.meteo, change = avant ? M.changement(avant, P) : '', alerte = !avant || !!change;
+    zone.textContent = !avant ? 'Prévision du jour J\u00a0: ' + (P.depart != null ? M.degres(P.depart) + ' au départ' : M.degres(P.max) + ' au plus chaud') + '. Ta stratégie ne la connaît pas encore.'
+      : change ? 'La prévision a changé\u00a0: ' + change + '.' : 'Écrite avec la prévision du ' + window.mrtFormat.date(avant.le) + '.';
+    zone.classList.toggle('is-discret', !alerte);
+    zone.hidden = false;
+    const meteo = el.querySelector('.pc-case .mt-meteo');
+    if (!alerte || !meteo) return;
+    meteo.insertAdjacentHTML('afterend', '<button type="button" class="mrt-lien st-adapter">Adapter ma stratégie' + window.mrtIcone.droite + '</button>');
+    meteo.nextElementSibling.addEventListener('click', () => {
+      window.mrtVoletCourse(el, 'parcours');
+      el.querySelector('.pc-st-tete').scrollIntoView({ block: 'start' });
+      const b = el.querySelector('[data-st="proposer"]');
+      if (b) b.focus({ preventScroll: true });
+    });
+  }
+
   // Pour une course à venir hors lecture seule. actions() : à droite du titre « Stratégie de course » (§ 3.11) ; sans stratégie, dessous et à gauche,
   // « Proposer une stratégie avec l'IA » (53) et « Écrire moi-même » (92) ; avec une stratégie, « Refaire avec l'IA » (74, mrtBoutonIA), le crayon et « Mode course » (59).
   // Proposer et refaire sont grisés sans distance ou sans format. html(c, texte) : sous le titre, le message ; les pastilles
@@ -219,7 +285,7 @@
       '<button type="button" class="mrt-btn" data-st="mode-course">' + window.mrtIcone.chrono + 'Mode course</button>') + '</div>');
   function html(c, texte) {
     const vue = (cle, lib, on) => '<button type="button" class="mrt-pastille is-vue" data-st-vue="' + cle + '" aria-pressed="' + on + '">' + lib + '</button>', b = avecTexte(c);
-    return '<div class="st-zone"><p class="st-msg" aria-live="polite">' + (manque(c) ? MSG.manque : '') + '</p></div>' +
+    return '<div class="st-zone"><p class="st-msg" aria-live="polite">' + (manque(c) ? MSG.manque : '') + '</p><p class="st-meteo" hidden></p></div>' +
       '<div class="st-vues" role="group" aria-label="Stratégie affichée" hidden>' + vue('nouvelle', 'Nouvelle', true) + vue('actuelle', 'Actuelle', false) + '</div>' +
       '<div class="st-proposition" hidden><div class="st-texte"></div></div>' + (texte || '') +
       '<div class="st-ok mrt-pied-panneau" hidden><p class="st-erreur" aria-live="polite"></p><button type="button" class="mrt-btn" data-st="garder">' + (b ? 'Garder l\'actuelle' : 'Annuler') + '</button>' +
@@ -246,8 +312,9 @@
     const mc = el.querySelector('[data-st="mode-course"]');
     if (!mc || !window.mrtModeCourse) return;
     const preparer = async () => {
-      const r = await resumer(c);
+      const r = await resumer(c), ia = parIA(c);
       if (!r.resume) return { message: r.message };
+      Object.assign(r.resume, ia ? (c.strategie_course.meteo ? { meteo: c.strategie_course.meteo } : {}) : { main: true });
       const { error } = await sb().from('courses').update({ strategie_course: r.resume }).eq('id', c.id);
       if (error) console.warn(error);
       c.strategie_course = r.resume;
@@ -257,5 +324,5 @@
     mc.addEventListener('click', () => window.mrtModeCourse.ouvrir(c, resumeAJour(c) ? null : { etat: c.strategie_course && c.strategie_course.source !== empreinte(c.strategie) ? 'change' : 'completer', preparer, modifier }));
   }
 
-  window.mrtStrategie = { html, actions, brancher: (el, c, ctx, apres) => { brancher(el, c, ctx, apres); brancherResume(el, c); }, contexte, troncons, comparables, entrainement, MSG, empreinte };
+  window.mrtStrategie = { html, actions, brancher: (el, c, ctx, apres) => { brancher(el, c, ctx, apres); brancherResume(el, c); suivreMeteo(el, c).catch(e => console.warn(e)); }, contexte, arrivee, troncons, comparables, entrainement, MSG, empreinte };
 })();

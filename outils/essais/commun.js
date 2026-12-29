@@ -244,7 +244,7 @@ function meteoSimulee(url, db) {
   if (m.erreur) return { status: 503, body: '' };
   // Mes outils : aujourd'hui et demain (20 et 21 oct. 2026, ou db.meteo.jour), température et point de rosée ; db.meteo.air = { heure: [température, rosée] } ;
   // db.meteo.decalage : l'écart de la ville à l'heure universelle, en secondes (Paris, l'été, d'office).
-  if (/dew_point_2m/.test(url)) {
+  if (/forecast_days/.test(url)) {
     const j0 = m.jour || '2026-10-20', j1 = new Date(Date.parse(j0 + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10), h = [j0, j1].flatMap(j => Array.from({ length: 24 }, (_, x) => [j, x]));
     const air = x => (m.air || {})[x] || [15, 10];
     return { status: 200, contentType: 'application/json', body: JSON.stringify({ utc_offset_seconds: m.decalage == null ? 7200 : m.decalage,
@@ -267,8 +267,10 @@ function meteoSimulee(url, db) {
       if (/archive/.test(u.host)) {
         ajout('temperature_2m', 1 + (n % 9) - (haut ? 6 : 0)); ajout('precipitation', n % 10 < 3 ? 2 : 0); ajout('wind_speed_10m', 15);
       } else {
-        ajout('temperature_2m', haut ? -3 : 4); ajout('apparent_temperature', haut ? -8 : 0); ajout('precipitation_probability', h === 10 ? 40 : h === 12 ? 90 : 10);
-        ajout('weather_code', 3); ajout('wind_speed_10m', haut ? 45 : 20); ajout('wind_gusts_10m', 45);
+        const f = m.prevu || {}; // db.meteo.prevu = { temp, ressenti, rosee, pluie, vent } : une autre prévision, la même à chaque heure
+        ajout('temperature_2m', f.temp != null ? f.temp - (haut ? 7 : 0) : haut ? -3 : 4); ajout('apparent_temperature', f.ressenti != null ? f.ressenti : haut ? -8 : 0); ajout('dew_point_2m', f.rosee != null ? f.rosee : 2);
+        ajout('precipitation_probability', f.pluie != null ? f.pluie : h === 10 ? 40 : h === 12 ? 90 : 10);
+        ajout('weather_code', 3); ajout('wind_speed_10m', f.vent != null ? f.vent : haut ? 45 : 20); ajout('wind_gusts_10m', 45);
       }
     }
   }

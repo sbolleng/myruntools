@@ -95,6 +95,8 @@ Les deux autres, dépliées :
 3. **Plage** : l'allure ralentit de **0,3 %** (borne rapide) à **0,6 %** (borne lente) par degré de trop, à la seconde. L'écart (4) se compte sur les allures arrondies.
 4. **Chaleur extrême** (18) : WBGT au-dessus de 28.
 
+Le même calcul sert à la stratégie d'une course ([Objectif](module-objectif-specification.md), § 3.10).
+
 Le mot « WBGT » ne s'affiche jamais : inconnu du coureur (design, § 1).
 
 | Valeur | Source |

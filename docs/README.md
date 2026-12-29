@@ -35,9 +35,9 @@ Une discussion par lot ; en ouvrir une nouvelle plutôt que de compacter une lon
 | Document | Contenu | État |
 | --- | --- | --- |
 | [Spécification générale](specification-generale.md) | Structure commune, en-tête, menu, page de connexion, thèmes, modules, préférences utilisateur, partage en lecture seule, données, e-mail de connexion, mesures communes (km-effort, allure-effort) | Version 0.88 |
-| [Design](design.md) | Règles communes (un seul accent, libellés, cadres, boutons, pastilles, champ, fenêtres, titres repliables, confirmations, zones de toucher, attente, formats), échelle de sept tailles, couleurs des thèmes, typographies, tailles et disposition de l'en-tête, de la page de connexion et du menu, formulaires, bandeau, barre du Palmarès, panneau des boutons | Version 1.29 |
-| [Modèle de données](modele-donnees.md) | Tables Supabase, champs, liens, règles d'accès, partage, ce qui est calculé | Version 0.39 |
-| [Module Objectif](module-objectif-specification.md) | Premier module : la saison (feuille de route des courses), page d'une course, comptes à rebours, difficulté, lecture du parcours, suivi en course, météo, ressenti et bilan d'une course courue | Version 1.50 |
+| [Design](design.md) | Règles communes (un seul accent, libellés, cadres, boutons, pastilles, champ, fenêtres, titres repliables, confirmations, zones de toucher, attente, formats), échelle de sept tailles, couleurs des thèmes, typographies, tailles et disposition de l'en-tête, de la page de connexion et du menu, formulaires, bandeau, barre du Palmarès, panneau des boutons | Version 1.30 |
+| [Modèle de données](modele-donnees.md) | Tables Supabase, champs, liens, règles d'accès, partage, ce qui est calculé | Version 0.40 |
+| [Module Objectif](module-objectif-specification.md) | Premier module : la saison (feuille de route des courses), page d'une course, comptes à rebours, difficulté, lecture du parcours, suivi en course, météo, ressenti et bilan d'une course courue | Version 1.52 |
 | [Préférences](module-preferences-specification.md) | Thème, ton des textes, modules du menu et leur ordre, cap de l'en-tête, partage, compte, utilisation de l'IA | Version 1.31 |
 | [Module Palmarès](module-palmares-specification.md) | Courses courues : colonnes, types et formats, records, tri, filtres, regroupement par type, édition, téléphone, graphique de progression | Version 1.43 |
 | [Réglages Supabase de la connexion](reglages-supabase-connexion.md) | Liste des réglages à faire dans le tableau de bord pour la connexion par mot de passe | Version 1.1 |
@@ -84,7 +84,7 @@ Chaque module suit le même cycle : spécification, validation, modèle de donn�
 
 En bref, dans l'ordre (« En ce moment » de la [todo](todo.md), même numéro ; le reste y est rangé par module, avec qui doit agir) :
 
-- **À essayer** (à toi) : tous les essais réels sont réunis dans la [todo](todo.md#à-essayer) ; d'abord Mon plan et la fréquence cardiaque (n° 22), puis « L'avis du coach » (n° 53), puis « Adapter ma semaine » (n° 52), une stratégie et son mode course (n° 51), un nouveau bilan du plan (n° 46 : les huit lots de l'[audit](audit/plan-preparation.md) sont faits, les mises à jour débloquées le 27 décembre), Mon plan (n° 41 et 39), la stratégie et le parcours d'une course (n° 2), les e-mails au logo (n° 48).
+- **À essayer** (à toi) : tous les essais réels sont réunis dans la [todo](todo.md#à-essayer) ; d'abord Mon plan et la fréquence cardiaque (n° 22), « L'avis du coach » (n° 53), une stratégie mieux informée (n° 54), puis « Adapter ma semaine » (n° 52), une stratégie et son mode course (n° 51), un nouveau bilan du plan (n° 46 : les huit lots de l'[audit](audit/plan-preparation.md) sont faits, les mises à jour débloquées le 27 décembre), Mon plan (n° 41 et 39), la stratégie et le parcours d'une course (n° 2), les e-mails au logo (n° 48).
 - **n° 33 · Vidéo de présentation** : à décider (à toi).
 - **n° 12 · Logistique** : la remplir pour une vraie course, avec les listes de matériel (à toi).
 - **n° 1 · Mon plan** : ajouter le renforcement.

@@ -9,20 +9,17 @@
 // À charger après temps-estimes.js (efforts, VMA, zones), logistique.js (liste de propositions), meteo.js (villes, moments) et profil.js.
 (function () {
   const { esc, autocompletion } = window.mrtLogistique.outils;
-  const { estimer, valeurs, vmaProfil, zones } = window.mrtTempsEstimes;
+  const { estimer, valeurs, vmaProfil, zones, chaleur, vapeur } = window.mrtTempsEstimes;
   const F = () => window.mrtFormat;
   const pad = n => String(n).padStart(2, '0');
   const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   const allure = s => Math.floor(s / 60) + ':' + pad(s % 60);
   const signe = n => String(n).replace('-', '−').replace('.', ',');
 
-  // ----- Allure selon la chaleur (§ 3.1) : WBGT simplifié (température et vapeur d'eau), puis 0,3 à 0,6 % par degré au-dessus de 15.
-  const vapeur = t => 6.105 * Math.exp(17.27 * t / (237.7 + t)); // hPa : pression de vapeur au point de rosée (à la température : la saturante)
-  const SEUIL = 15, EXTREME = 28, RAPIDE = 0.003, LENTE = 0.006;
+  // ----- Allure selon la chaleur (§ 3.1) : le calcul est partagé avec la stratégie d'une course (temps-estimes.js).
   function corriger(base, air) {
-    const e = air.rosee != null ? vapeur(air.rosee) : air.humidite / 100 * vapeur(air.temp);
-    const indice = 0.567 * air.temp + 0.393 * e + 3.94, trop = Math.max(0, indice - SEUIL);
-    return { indice, vite: Math.round(base * (1 + RAPIDE * trop)), lente: Math.round(base * (1 + LENTE * trop)), extreme: indice > EXTREME };
+    const c = chaleur(air);
+    return { indice: c.indice, vite: Math.round(base * (1 + c.de)), lente: Math.round(base * (1 + c.a)), extreme: c.extreme };
   }
 
   // ----- VO2 max (§ 3.3) : coût en oxygène d'une allure (Daniels et Gilbert, v en m/min), rapporté à la part tenue.
