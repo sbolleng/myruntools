@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.32 · 29 décembre 2026 · [Retour au sommaire](README.md) · « Mes outils » (n° 14, ancienne Calculatrice) : spécification écrite, à valider.
+Version 3.33 · 29 décembre 2026 · [Retour au sommaire](README.md) · « Mes outils » (n° 14) : construite, essai réel à faire.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 54). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -12,12 +12,11 @@ Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans l
 
 Dans l'ordre :
 
-1. Les essais, réunis dans [À essayer](#à-essayer) (n° 53, 52, 51, 46, 41, 39, 2 et 48 d'abord) · **À toi**
+1. Les essais, réunis dans [À essayer](#à-essayer) (n° 53, 52, 51, 46, 14, 41, 39, 2 et 48 d'abord) · **À toi**
 2. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
 3. n° 33 · Vidéo de présentation · **À toi** (décider)
 4. n° 12 · Logistique : la remplir pour une vraie course, avec les listes de matériel · **À toi**
 5. n° 1 · Mon plan : ajouter le renforcement · **À moi**
-6. n° 14 · Mes outils : valider la spécification · **À toi**
 
 ## À essayer
 
@@ -44,6 +43,10 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 - [ ] **n° 2 · Proposer un objectif** : comparer les trois temps à une vraie course ; j'ajuste ensuite les écarts (+ 10 % et − 5 % en trail, + 5 % et − 3 % sur route, § 3.12).
 - [ ] **n° 2 · Météo dès la ville saisie** : créer une course avec une ville, sa météo est là aussitôt ; toucher le nuage : meteoblue s'ouvre sur la ville, plus sur des coordonnées (§ 5.4).
 - [ ] **n° 2 · GPX à plusieurs tracés** (toutes les distances d'une épreuve) · **En attente** d'un fichier.
+
+**Mes outils**
+
+- [ ] **n° 14 · Mes outils** : l'ajouter (Mon profil et réglages, Modules), choisir ta ville, comparer l'allure proposée à une vraie sortie par temps chaud ; les zones et la VO2 max, face à ta montre ([spécification](module-outils-specification.md)).
 
 **Calendrier et Logistique**
 
@@ -159,7 +162,7 @@ Au-delà de 10 coureurs connectés, faire valider l'application par Strava (n° 
 
 Sans jalon, à décider le moment venu.
 
-- [ ] **n° 14 · Mes outils** (ancienne « Calculatrice ») : allure selon la chaleur, zones cardiaques, VO2 max ; [spécification](module-outils-specification.md) 0.1 écrite. Valider les cinq points du § 7 · **À toi** ; puis la construire · **À moi**. Les autres calculs (allure, temps de passage, VMA, km-effort, pente) : plus tard, § 6.
+- [ ] **n° 14 · Mes outils, la suite** (ancienne « Calculatrice ») : les autres calculs (allure, temps de passage, VMA, km-effort, pente, ravitaillement) et la chaleur sur la page d'un marathon ; [spécification](module-outils-specification.md), § 6. Un à la fois, selon l'usage · **À toi** (choisir)
 - [ ] **n° 18 · Un profil piste ?** · **À toi** (décider).
 
 ## Veille

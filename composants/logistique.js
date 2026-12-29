@@ -914,6 +914,6 @@
     if (window.mrtListes) window.mrtListes.section(zone.querySelector('.lm-zone'), n => { listes = n; compter(); });
   }
 
-  const outils = { esc, sans, uuid, ecrire, feuille, groupeDe, parGroupe, pastilles, GROUPES, GROUPES_COURTS, POUBELLE }; // partagés avec listes-materiel.js
+  const outils = { esc, sans, uuid, ecrire, feuille, groupeDe, parGroupe, pastilles, GROUPES, GROUPES_COURTS, POUBELLE, autocompletion }; // partagés avec listes-materiel.js et outils.js
   window.mrtLogistique = { html, brancher, edition, approche, materiel, totalDe, feuille, situer, GROUPES, outils };
 })();

@@ -1,6 +1,6 @@
 # Design
 
-Version 1.27 · 28 décembre 2026 · [Retour au sommaire](README.md) · « L'avis du coach » : son cadre à filet d'Accent (`cal-avis`) et son mot (§ 12).
+Version 1.28 · 29 décembre 2026 · [Retour au sommaire](README.md) · Mes outils : ses mots (§ 12) ; aucun élément nouveau, ceux de Mes stats.
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -380,6 +380,8 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Indicateurs de Mes stats, un par ligne | **Mois par mois** ; **Progression** reste le graphique de Mon palmarès | Bilan de la période, Progression (pour Mes stats) |
 | Allures et zones cardiaques, dans Mes stats | **Repères d'entraînement** | |
 | Page des statistiques | **Mes stats** (menu, titre ; clé « Stats ») ; **activité** seulement pour ce qu'on importe (feuille « Importer mes activités ») : une fois importée, c'est une séance | Mes statistiques, Stats seul |
+| Page des calculs de coureur | **Mes outils** (menu, titre ; clé « Outils ») ; un **outil**, une ligne : **Allure selon la chaleur**, **Zones cardiaques**, **VO2 max** | Calculatrice, WBGT (à l'écran), VO2max |
+| Ce qui sert à une estimation de VO2 max | **Meilleur effort**, **Une séance** | |
 | Compte d'un autre utilisateur | **espace** (« Voir son espace », « Revenir à mon espace », « Espaces partagés avec moi ») | site de, mon site, son site, Sites partagés |
 | Enregistrer une saisie en base | **Enregistrer** ; **Valider** seulement pour un brouillon pas encore rangé (aujourd'hui aucun écran : le formulaire d'une course neuve n'ouvre plus la fenêtre du plan) | Sauvegarder, Valider pour une saisie rangée |
 | Supprimer | **Supprimer** une donnée (course, séance, aliment) ; **Retirer** une personne ou un élément d'une liste | Effacer |

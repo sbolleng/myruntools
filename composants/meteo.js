@@ -10,6 +10,8 @@
 //   mrtMeteo.prevue(c)        vrai pour une course à venir, datée au jour, à partir de J-15 (sans ses coordonnées : le tracé donne les lieux)
 //   mrtMeteo.passages(points) tableau des ravitaillements (n° 98) : points [{ lat, lon, alt, quand: 'AAAA-MM-JJTHH' } ou null], un seul appel ;
 //                             rend pour chacun son HTML (ciel, température, pluie), '' au-delà de l'horizon de la prévision
+//   mrtMeteo.villes(q, signal)  Mes outils : cinq villes au plus d'après le début d'un nom : [{ nom: 'Lyon, Rhône, France', lat, lon }]
+//   mrtMeteo.moments(v)       Mes outils : [{ cle: 'AAAA-MM-JJTHH', h, demain, temp, rosee }], heure par heure, de l'heure en cours à demain soir, à l'heure de la ville
 // Style : composants/meteo.css.
 (function () {
   const PREVISION = 'https://api.open-meteo.com/v1/forecast', ARCHIVES = 'https://archive-api.open-meteo.com/v1/archive', VILLES = 'https://geocoding-api.open-meteo.com/v1/search';
@@ -71,7 +73,7 @@
   // Stockage sur l'appareil : jamais indispensable (navigation privée, stockage plein).
   const lireStock = cle => { try { return JSON.parse(localStorage.getItem(cle) || '{}'); } catch (e) { return {}; } };
   const ecrireStock = (cle, v) => { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) { /* tant pis : relu la prochaine fois */ } };
-  const lireJson = url => fetch(url).then(r => (r.ok ? r.json() : Promise.reject(new Error('Open-Meteo : ' + r.status))));
+  const lireJson = (url, signal) => fetch(url, signal ? { signal } : undefined).then(r => (r.ok ? r.json() : Promise.reject(new Error('Open-Meteo : ' + r.status))));
   const lieu = p => 'latitude=' + p.lat + '&longitude=' + p.lon + (p.alt != null ? '&elevation=' + Math.round(p.alt) : '');
 
   // ----- La ville du départ chez meteoblue (« le-touquet-paris-plage_france_2999139 »), gardée sur l'appareil -----
@@ -180,6 +182,28 @@
     }));
   }
 
+  // ----- Mes outils (allure selon la chaleur) : une ville d'après son nom ; température et point de rosée d'aujourd'hui et de demain -----
+  function villes(q, signal) {
+    return lireJson(VILLES + '?name=' + encodeURIComponent(q) + '&count=20&language=fr&format=json', signal).then(r => {
+      const vus = new Set();
+      return (r.results || []).filter(x => /^PPL/.test(x.feature_code || '')).map(x => {
+        // Le département distingue deux villes du même nom ; quand il ne dit que le nom de la ville (« Département de Paris »), la région.
+        const ou = x.admin2 && !('-' + mots(x.admin2) + '-').includes('-' + mots(x.name) + '-') ? x.admin2 : x.admin1;
+        return { nom: [x.name, ou, x.country].filter(Boolean).join(', '), lat: x.latitude, lon: x.longitude };
+      }).filter(x => !vus.has(x.nom) && vus.add(x.nom)).slice(0, 5);
+    });
+  }
+  function moments(v) {
+    const url = PREVISION + '?latitude=' + v.lat + '&longitude=' + v.lon + '&hourly=temperature_2m,dew_point_2m&forecast_days=2&timezone=auto';
+    const g = prevues.get(url), promesse = g && Date.now() - g.quand < QUART ? g.promesse : lireJson(url);
+    if (!g || g.promesse !== promesse) { prevues.set(url, { quand: Date.now(), promesse }); promesse.catch(() => prevues.delete(url)); }
+    return promesse.then(r => {
+      const H = r.hourly || {}, ici = new Date(Date.now() + (r.utc_offset_seconds || 0) * 1000).toISOString(); // l'heure de la ville, pas celle de l'appareil
+      return (H.time || []).map((t, i) => ({ cle: t.slice(0, 13), h: Number(t.slice(11, 13)), demain: t.slice(0, 10) > ici.slice(0, 10), temp: H.temperature_2m[i], rosee: H.dew_point_2m[i] }))
+        .filter(x => x.cle >= ici.slice(0, 13) && x.temp != null && x.rosee != null);
+    });
+  }
+
   // ----- Le point le plus haut du tracé (s'il dépasse le départ de 300 m ou plus), lu une fois et gardé sur l'appareil -----
   async function sommet(c) {
     if (!c.gpx || !window.mrtTrace) return null;
@@ -270,7 +294,7 @@
   window.mrtMeteo = {
     possible,
     prevue: c => aVenir(c) && joursAvant(c.date) <= HORIZON,
-    passages,
+    passages, villes, moments,
     html: (c, opts) => (possible(c) || (opts && opts.situer && aSituer(c)) ? '<div class="mt-meteo" data-course="' + esc(c.id) + '"></div>' : ''),
     remplir
   };

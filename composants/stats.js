@@ -26,10 +26,9 @@
   const milieu = c => { const [a, m] = c.split('-').map(Number); return new Date(a, m - 1, 15).getTime(); };
   const nomMois = c => { const [a, m] = c.split('-').map(Number); return F().MOIS[m - 1] + ' ' + a; };
 
-  // Temps estimés (§ 3.2) : le calcul est partagé avec la fiche d'une course (temps-estimes.js).
-  const { MEILLEURS, REPERES, TUILES, valeurs, estimer, vitesseSur } = window.mrtTempsEstimes;
+  // Temps estimés (§ 3.2), VMA et zones cardiaques : calculs partagés avec la fiche d'une course et Mes outils (temps-estimes.js).
+  const { MEILLEURS, TUILES, valeurs, estimer, vitesseSur, vmaProfil, zones: zonesDe } = window.mrtTempsEstimes;
   const ALLURES = [['1', 'Endurance', null, 0.75], ['2', 'Marathon', 0.75, 0.85], ['3', 'Seuil', 0.85, 0.92], ['4', 'VMA', 0.95, 1.05], ['5', 'Sprint', 1.05, null]];
-  const ZONES = [['Z1', 'Récupération', 0.5, 0.6], ['Z2', 'Endurance fondamentale', 0.6, 0.7], ['Z3', 'Endurance active', 0.7, 0.8], ['Z4', 'Seuil', 0.8, 0.9], ['Z5', 'VMA', 0.9, 1]];
   const AIDES = {
     allure: 'La courbe monte = tu progresses. 100 m de D+ comptent comme 1 km à plat.',
     cadence: 'Pas par minute, moyenne du mois. La zone efficiente se situe autour de 170 à 180.',
@@ -99,9 +98,7 @@
       if (l.length) { const m = l.reduce((a, b) => (b.s < a.s ? b : a)); meilleurs.push({ nom, temps: m.s, allure: m.s / km, date: m.date, seance: m.libelle, dist: m.dist, dplus: m.dplus, trail: m.origine === 'trail' }); }
     });
     const en = e.entrainement || {};
-    // VMA (§ 3.3) : celle de Mon profil, sinon celle du repère d'allure en temps.
-    let vma = Number(en.vma) > 0 ? Number(en.vma) : null;
-    if (!vma && REPERES[en.allure_type] && Number(en[REPERES[en.allure_type][2]]) > 0) { const r = REPERES[en.allure_type]; vma = r[1] / (Number(en[r[2]]) / 3600) / r[3]; }
+    const vma = vmaProfil(en); // § 3.3 : celle de Mon profil, sinon celle du repère d'allure en temps
     const allures = vma ? ALLURES.map(([n, type, a, z]) => ({ n, type, lente: a == null ? null : 3600 / (vma * a), rapide: z == null ? null : 3600 / (vma * z) })) : null;
 
     // Totaux et évolution de la période (résumés, § 3.4 ; aides, § 3.6).
@@ -114,7 +111,7 @@
 
     // Zones cardiaques (§ 3.5).
     const fcMax = Number(en.fc_max) || null, fcRepos = Number((e.mesures || {}).fc_repos) || null;
-    const zones = fcMax && fcRepos && fcMax > fcRepos ? ZONES.map(([z, nom, a, c]) => ({ z, nom, de: Math.round(fcRepos + a * (fcMax - fcRepos)), a: Math.round(fcRepos + c * (fcMax - fcRepos)) })) : null;
+    const zones = fcMax && fcRepos && fcMax > fcRepos ? zonesDe(fcRepos, fcMax) : null;
 
     // Écart de spécificité (§ 3.7) : cible en ligne droite, du premier mois réel jusqu'à chaque Objectif.
     const objectifs = (window.mrtObjectifsCap ? window.mrtObjectifsCap(e.courses || []) : []).filter(c => c.date > aujIso && Number(c.distance) > 0)

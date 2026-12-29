@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<meta name="site-version" content="__VERSION__">
+<script>
+  // Masquée jusqu'à ce qu'elle soit prête (voir objectif.html).
+  (function () { var c = null, t = null, h = document.documentElement; try { c = sessionStorage.getItem('mrt-entete'); t = localStorage.getItem('mrt-theme'); } catch (e) {}
+    if (t === 'auto') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'noir-orange' : 'blanc-orange';
+    if (t) h.classList.add('t-' + t);
+    h.classList.add(c ? 'mrt-attente-contenu' : 'mrt-attente'); })();
+</script>
+<title>Mes outils · MyRunTools</title>
+<!-- Icône du site : onglet (favicon.ico, 16 à 48 px), écran d'accueil d'Android (192 px) et de l'iPhone (180 px). -->
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="composants/images/icone-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="composants/images/icone-180.png">
+<meta name="apple-mobile-web-app-title" content="MyRunTools">
+<!-- Aperçu du lien partagé dans une messagerie : le même sur toutes les pages, sans rien dire du contenu (il demande une connexion). -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MyRunTools">
+<meta property="og:title" content="MyRunTools">
+<meta property="og:description" content="Ajoute ta course : MyRunTools construit ton plan semaine par semaine et calcule tes besoins en nutrition.">
+<meta property="og:image" content="https://myruntools.fr/composants/images/apercu-lien.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Polices du site (composants/polices/) : préchargées ici, pour arriver en même temps que la feuille de style. -->
+<link rel="preload" href="composants/polices/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="composants/polices/space-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="composants/polices/space-mono-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="composants/en-tete.css?v=__VERSION__">
+<link rel="stylesheet" href="composants/fiche-course.css?v=__VERSION__">
+<link rel="stylesheet" href="composants/modale-course.css?v=__VERSION__">
+<link rel="stylesheet" href="composants/preparation.css?v=__VERSION__">
+<link rel="stylesheet" href="composants/profil.css?v=__VERSION__">
+<link rel="stylesheet" href="composants/logistique.css?v=__VERSION__">
+<link rel="stylesheet" href="composants/stats.css?v=__VERSION__">
+<link rel="stylesheet" href="composants/outils.css?v=__VERSION__">
+</head>
+<body>
+<main>
+  <h1 class="mrt-sr">Mes outils</h1>
+  <div id="outils"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="donnees/supabase.js?v=__VERSION__"></script>
+<script src="composants/en-tete.js?v=__VERSION__"></script>
+<script src="composants/session.js?v=__VERSION__"></script>
+<script src="composants/donnees.js?v=__VERSION__"></script>
+<script src="composants/utilisation-ia.js?v=__VERSION__"></script>
+<script src="composants/sports.js?v=__VERSION__"></script>
+<script src="composants/besoin.js?v=__VERSION__"></script>
+<script src="composants/carte-licence.js?v=__VERSION__"></script>
+<script src="composants/profil.js?v=__VERSION__"></script>
+<script src="composants/temps-estimes.js?v=__VERSION__"></script>
+<script src="composants/logistique.js?v=__VERSION__"></script>
+<script src="composants/meteo.js?v=__VERSION__"></script>
+<script src="composants/outils.js?v=__VERSION__"></script>
+<script>
+  // Mes outils : allure selon la chaleur, zones cardiaques, VO2 max (spécification Mes outils). Espace partagé : les outils ne sont pas partagés.
+  mrtPage({ courant: 'mes-outils.html' }).then(page => {
+    mrtAttendre(mrtOutils.page(document.getElementById('outils'), { id: page.session.id, mesures: page.session.profil || {}, courses: page.courses, lectureSeule: page.lectureSeule }));
+  });
+</script>
+</body>
+</html>

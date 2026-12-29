@@ -1,12 +1,14 @@
 // ===== Temps estimés : la courbe vitesse-durée du coureur (Mes stats, § 3.2) =====
 //
-// Un seul calcul, partagé par Mes stats (les six tuiles, la feuille du calcul) et par la fiche d'une course (« Proposer un
-// objectif », Objectif, § 3.12). Aucune lecture en base, aucun affichage.
+// Un seul calcul, partagé par Mes stats (les six tuiles, la feuille du calcul), par la fiche d'une course (« Proposer un
+// objectif », Objectif, § 3.12) et par Mes outils. Aucune lecture en base, aucun affichage.
 //   mrtTempsEstimes.valeurs(seance, activite)       réalisé, sinon prévu ; pratique, cadence et meilleurs temps de l'activité
 //   mrtTempsEstimes.estimer(entree, jour, valeurs)  entree : { courses, entrainement } ; rend { source, texte, origine, km, expo, efforts, ref,
 //                                                   tuiles, depuis }, ou null (ni effort ni repère). ref : l'équivalent 10 km, en secondes
 //   mrtTempsEstimes.efforts(entree, jour, valeurs)  les efforts des 6 mois qui finissent ce jour-là, sans le repli sur Mon profil
 //   mrtTempsEstimes.tempsSur(ref, km, exposant), vitesseSur(ref, secondes, exposant)
+//   mrtTempsEstimes.vmaProfil(entrainement)         la VMA de Mon profil, sinon celle de son repère d'allure (Mes stats, § 3.3) ; null sans l'une ni l'autre
+//   mrtTempsEstimes.zones(bas, haut)                les cinq zones cardiaques (§ 3.5) : (FC de repos, FC max) pour Karvonen, (0, FC max) pour % de FC max
 (function () {
   const pad = n => String(n).padStart(2, '0');
   const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -139,5 +141,14 @@
     return { source, texte, origine, km, expo: cur.expo, efforts: source === 'efforts' ? cur.liste : [], ref, tuiles, depuis: depuis ? iso(depuis) : null };
   }
 
-  window.mrtTempsEstimes = { MEILLEURS, REPERES, TUILES, valeurs, efforts, estimer, tempsSur, vitesseSur };
+  // ----- Repères d'entraînement (Mes stats, § 3.3 et 3.5 ; Mes outils, § 3) -----
+  function vmaProfil(en) {
+    if (Number((en || {}).vma) > 0) return Number(en.vma);
+    const r = REPERES[(en || {}).allure_type], s = r ? Number(en[r[2]]) : 0;
+    return s > 0 ? r[1] / (s / 3600) / r[3] : null;
+  }
+  const ZONES = [['Z1', 'Récupération', 0.5, 0.6], ['Z2', 'Endurance fondamentale', 0.6, 0.7], ['Z3', 'Endurance active', 0.7, 0.8], ['Z4', 'Seuil', 0.8, 0.9], ['Z5', 'VMA', 0.9, 1]];
+  const zones = (bas, haut) => ZONES.map(([z, nom, a, b]) => ({ z, nom, de: Math.round(bas + a * (haut - bas)), a: Math.round(bas + b * (haut - bas)) }));
+
+  window.mrtTempsEstimes = { MEILLEURS, REPERES, TUILES, valeurs, efforts, estimer, tempsSur, vitesseSur, vmaProfil, zones };
 })();

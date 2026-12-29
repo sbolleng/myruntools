@@ -1,6 +1,6 @@
 # Outils et services
 
-Version 0.3 · 23 décembre 2026 · [Retour au sommaire](README.md) · Strava rangé dans les outils utilisés ; chaque service appelé figure aussi dans la politique de confidentialité (§ 5).
+Version 0.4 · 29 décembre 2026 · [Retour au sommaire](README.md) · Open-Meteo sert aussi Mes outils ; chaque service appelé figure aussi dans la politique de confidentialité (§ 5).
 
 La liste de tous les outils et services de MyRunTools : à quoi chacun sert, où le trouver, et ce qu'il faut y régler. Aucun secret ici : les clés se saisissent dans les tableaux de bord, jamais dans le dépôt (public). Seule la clé publique de Supabase et la clé du site Turnstile figurent dans le code (`donnees/supabase.js`).
 
@@ -31,7 +31,7 @@ La liste de tous les outils et services de MyRunTools : à quoi chacun sert, où
 | Google Maps, Waze, Plans | `google.com/maps`, `waze.com`, `maps.apple.com` | Menu d'itinéraires de l'adresse d'un logement (Logistique) ; Plans seulement sur iPhone et iPad ; rien n'est envoyé avant le toucher | Utilisé |
 | jsDelivr | `cdn.jsdelivr.net` | Bibliothèque `supabase-js` (version 2.45.4) | Utilisé |
 | cdnjs | `cdnjs.cloudflare.com` | Leaflet 1.9.4 (carte) | Utilisé |
-| Open-Meteo | `open-meteo.com` | Météo d'une course : prévision à J-15 (`api.open-meteo.com`), archives sur 10 ans (`archive-api.open-meteo.com`) ; ville du départ d'après son nom (`geocoding-api.open-meteo.com`), pour le lien meteoblue ; gratuit, sans clé | En service (En un coup d'œil) |
+| Open-Meteo | `open-meteo.com` | Météo d'une course : prévision à J-15 (`api.open-meteo.com`), archives sur 10 ans (`archive-api.open-meteo.com`) ; ville du départ d'après son nom (`geocoding-api.open-meteo.com`), pour le lien meteoblue ; Mes outils : villes proposées pendant la frappe, puis température et point de rosée d'aujourd'hui et de demain ; gratuit, sans clé | En service (En un coup d'œil) |
 | meteoblue | `meteoblue.com` | Lien « Prévisions détaillées » (rond de la météo) : la semaine de la ville (sinon au point du départ), dans un nouvel onglet ; aucun appel du site | En service (lien seulement) |
 | PPS (Fédération française d'athlétisme) | `pps.athle.fr` | Lien « Renouveler ton PPS » (En un coup d'œil, À régler), dans un nouvel onglet ; aucun appel du site | En service (lien seulement) |
 

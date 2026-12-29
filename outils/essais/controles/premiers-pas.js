@@ -106,24 +106,26 @@ module.exports = {
   // Écran tactile : tout ce qui se touche fait 44 px au moins (dessin et marge invisible).
   async zonesTactiles(nav, db0) {
     const pb = [], { db: jeu, id } = jeuObjectif(db0), db = copie(jeu);
-    db.preferences[0].modules = ['En un coup d\'œil', 'Objectif', 'Préparation', 'Calendrier', 'Nutrition', 'Palmarès', 'Stats', 'Profil', 'Guide'];
+    db.preferences[0].modules = ['En un coup d\'œil', 'Objectif', 'Préparation', 'Calendrier', 'Nutrition', 'Palmarès', 'Stats', 'Outils', 'Profil', 'Guide'];
     Object.assign(db.profils[0], { sexe: 'homme', naissance: '1986-03-15', poids: 70, taille: 175, activite: 'peu' });
     db.profil_entrainement = [Object.assign({ utilisateur: db.profils[0].id }, (db.profil_entrainement || [])[0], { licence_type: 'pps', licence_numero: 'P1234567', licence_fin: '2027-09-30', licence_carte: db.profils[0].id + '/1.jpg' })]; // la carte Mon PPS et son QR code
     // Exceptions (design.md, § 1) : la languette BÊTA ; les points et les barres des graphiques (le doigt qui glisse choisit) ; les séances de la vue Mois
     // (une case de 50 px) ; un lien dans une carte ou une ligne qui se touche tout entière ; les liens au milieu d'un texte du Guide ; la case d'une ligne (mrt-coche).
     const SAUF = '.mrt-beta *, .mg-pt, .ps-g-col, .cal-m2-txt, .cal-m2-course, .ob-carte a, .cs-ligne a, .gd-pli-corps a, .mrt-coche input, label input, .mrt-entete *, header *';
-    const PAGES = ['index.html', 'objectif.html', 'objectif.html?vue=toutes', 'objectif.html?vue=tableau', 'calendrier.html', 'calendrier.html#mois', 'calendrier.html#annee', 'preparation.html', 'nutrition.html', 'palmares.html', 'profil.html', 'guide.html', 'stats.html', 'course.html?id=' + id(3)];
+    const PAGES = ['index.html', 'objectif.html', 'objectif.html?vue=toutes', 'objectif.html?vue=tableau', 'calendrier.html', 'calendrier.html#mois', 'calendrier.html#annee', 'preparation.html', 'nutrition.html', 'palmares.html', 'profil.html', 'guide.html', 'stats.html', 'mes-outils.html', 'course.html?id=' + id(3)];
     // Mes stats : trois mois de séances et une analyse dépassée, pour que tout ce qui se touche soit là.
     const stats = copie(db);
     stats.seances = ['2026-08-10', '2026-09-10', '2026-10-10'].map((date, i) => ({ id: 's-st' + i, utilisateur: db.profils[0].id, date, type: 'run', libelle: 'Endurance', faite: true, distance_km: 10, duree_s: 3300 - 60 * i, distance_reelle_km: 10, duree_reelle_s: 3300 - 60 * i, origine: 'saisie' }));
     stats.analyses_stats = [{ id: 'a1', utilisateur: db.profils[0].id, cree: '2026-10-01T07:00:00Z', motif: 'premiere', texte: 'L\'essentiel.\n\nLa suite.' }];
+    const OUTILS = u => (/outils/.test(u) ? { 'mrt-outils': JSON.stringify({ compte: db.profils[0].id, ville: { nom: 'Mont-Clair, Rhône, France', lat: 45.7, lon: 4.8 } }) } : {}); // Mes outils : une ville, pour le tableau des moments
     for (const u of PAGES) {
-      const o = await ouvrir(nav, u, 390, copie(/stats/.test(u) ? stats : db), {}, TEL); await pause();
+      const o = await ouvrir(nav, u, 390, copie(/stats/.test(u) ? stats : db), OUTILS(u), TEL); await pause();
       if (/course/.test(u)) await o.p.waitForSelector('.pc-titre');
       if (/stats/.test(u)) {
         await o.p.waitForSelector('[data-maj]'); await o.p.evaluate(() => document.querySelectorAll('.st-ligne').forEach(d => { d.open = true; })); await pause();
         pb.push(egal([7, 1, 2], await o.p.evaluate(() => ['.st-ligne[open]', '[data-suite]', '.st-rappel .mrt-lien'].map(s => document.querySelectorAll(s).length)), 'Mes stats : tout est là pour la mesure'));
       }
+      if (/outils/.test(u)) { await o.p.waitForSelector('.ou-moments'); await o.p.evaluate(() => document.querySelectorAll('.st-ligne').forEach(d => { d.open = true; })); await o.p.click('[data-source="seance"]'); await pause(); }
       const PETITS = SAUF => {
         const px = v => (v === 'auto' ? 0 : -parseFloat(v) || 0);
         const taille = e => { const r = e.getBoundingClientRect(); let l = r.width, h = r.height;
