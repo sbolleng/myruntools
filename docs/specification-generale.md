@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.86 · 28 décembre 2026 · [Retour au sommaire](README.md) · Créer un compte : les deux cases des accords à la même taille, Safari compris (C10).
+Version 0.87 · 29 décembre 2026 · [Retour au sommaire](README.md) · Catalogue : « Mes outils » remplace la « Calculatrice » prévue (§ 7).
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -413,7 +413,7 @@ Les écrans, dans l'ordre : Bienvenue (« Toutes tes courses. Un seul endroit. �
 | Mon profil | Données du coureur : état civil, poids, taille, pointure, zones d'entraînement, records | 2 |
 | Mon palmarès | Historique des courses et des performances ([spécification](module-palmares-specification.md)) | 2 |
 | En un coup d'œil | Page de démarrage par défaut ; reprend la synthèse des sept prochains jours (ancien module « Cette semaine », fondu ici le 23 nov. 2026) | 2 |
-| Calculatrice | Allure, vitesse, temps de passage, VMA, km-effort, pente, ravitaillement | À positionner |
+| Mes outils | Allure selon la chaleur, zones cardiaques, VO2 max ([spécification](module-outils-specification.md)) ; plus tard, les calculs prévus pour l'ancienne « Calculatrice » : allure, vitesse, temps de passage, VMA, km-effort, pente, ravitaillement | À positionner |
 | Logistique | Transport, hébergement, retrait des dossards, horaires | À positionner |
 | Matériel | Chaussures et leur usure, inventaire, matériel obligatoire, listes de sac | À positionner |
 
@@ -564,7 +564,7 @@ Le site se dit en version bêta, sans bandeau ni fenêtre à fermer :
 
 ## 12 bis. Mesures communes
 
-Mesures normées, les mêmes partout dans l'application (graphique de difficulté d'Objectif, progression du Palmarès, et plus tard Calculatrice). On s'en tient à la norme publiée, sans correction maison.
+Mesures normées, les mêmes partout dans l'application (graphique de difficulté d'Objectif, progression du Palmarès, et plus tard Mes outils). On s'en tient à la norme publiée, sans correction maison.
 
 | Mesure | Définition | Unité, affichage | Sert à |
 | --- | --- | --- | --- |

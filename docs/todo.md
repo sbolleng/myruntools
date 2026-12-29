@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.31 · 28 décembre 2026 · [Retour au sommaire](README.md) · « L'avis du coach » construit (n° 53) : évolution 080 et `proposer-seances` à coller, puis à essayer.
+Version 3.32 · 29 décembre 2026 · [Retour au sommaire](README.md) · « Mes outils » (n° 14, ancienne Calculatrice) : spécification écrite, à valider.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 54). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -17,6 +17,7 @@ Dans l'ordre :
 3. n° 33 · Vidéo de présentation · **À toi** (décider)
 4. n° 12 · Logistique : la remplir pour une vraie course, avec les listes de matériel · **À toi**
 5. n° 1 · Mon plan : ajouter le renforcement · **À moi**
+6. n° 14 · Mes outils : valider la spécification · **À toi**
 
 ## À essayer
 
@@ -95,7 +96,7 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
   - **« Cap sur… » depuis la page d'une course** : choisir là la course affichée en haut du site (aujourd'hui dans les Réglages seulement).
   - **Règlement de la course** (lecture par l'IA : n° 50, E) : ranger son fichier avec la course et le relire depuis la page.
   - Plus tard, chacun décidé à son tour : badges UTMB, suivi en course.
-- [ ] **n° 2 · Outil de stratégie de RunMotion** · **À toi** : dire ce qu'il calcule, comment l'obtenir, où le placer (page de la course ou Calculatrice, n° 14). Pas de recopie du code ni des données d'un tiers sans son accord.
+- [ ] **n° 2 · Outil de stratégie de RunMotion** · **À toi** : dire ce qu'il calcule, comment l'obtenir, où le placer (page de la course ou Mes outils, n° 14). Pas de recopie du code ni des données d'un tiers sans son accord.
 - [ ] **n° 28 · Stratégie en fond d'écran** · **À toi** (préciser « + pages ») : un fond d'écran de téléphone qui porte la stratégie, pour le jour J ; lien avec le mode course ; plan de page d'abord, demander avant toute image.
 
 ### Mon palmarès
@@ -158,7 +159,7 @@ Au-delà de 10 coureurs connectés, faire valider l'application par Strava (n° 
 
 Sans jalon, à décider le moment venu.
 
-- [ ] **n° 14 · Calculatrice** : allure, vitesse, temps de passage, VMA, km-effort, pente ; liste des calculs à valider · **À toi** ; peut sortir tôt, elle ne dépend d'aucune donnée.
+- [ ] **n° 14 · Mes outils** (ancienne « Calculatrice ») : allure selon la chaleur, zones cardiaques, VO2 max ; [spécification](module-outils-specification.md) 0.1 écrite. Valider les cinq points du § 7 · **À toi** ; puis la construire · **À moi**. Les autres calculs (allure, temps de passage, VMA, km-effort, pente) : plus tard, § 6.
 - [ ] **n° 18 · Un profil piste ?** · **À toi** (décider).
 
 ## Veille

@@ -34,7 +34,7 @@ Une discussion par lot ; en ouvrir une nouvelle plutôt que de compacter une lon
 
 | Document | Contenu | État |
 | --- | --- | --- |
-| [Spécification générale](specification-generale.md) | Structure commune, en-tête, menu, page de connexion, thèmes, modules, préférences utilisateur, partage en lecture seule, données, e-mail de connexion, mesures communes (km-effort, allure-effort) | Version 0.86 |
+| [Spécification générale](specification-generale.md) | Structure commune, en-tête, menu, page de connexion, thèmes, modules, préférences utilisateur, partage en lecture seule, données, e-mail de connexion, mesures communes (km-effort, allure-effort) | Version 0.87 |
 | [Design](design.md) | Règles communes (un seul accent, libellés, cadres, boutons, pastilles, champ, fenêtres, titres repliables, confirmations, zones de toucher, attente, formats), échelle de sept tailles, couleurs des thèmes, typographies, tailles et disposition de l'en-tête, de la page de connexion et du menu, formulaires, bandeau, barre du Palmarès, panneau des boutons | Version 1.27 |
 | [Modèle de données](modele-donnees.md) | Tables Supabase, champs, liens, règles d'accès, partage, ce qui est calculé | Version 0.39 |
 | [Module Objectif](module-objectif-specification.md) | Premier module : la saison (feuille de route des courses), page d'une course, comptes à rebours, difficulté, lecture du parcours, suivi en course, météo, ressenti et bilan d'une course courue | Version 1.50 |
@@ -50,6 +50,7 @@ Une discussion par lot ; en ouvrir une nouvelle plutôt que de compacter une lon
 | [Guide](module-guide-specification.md) | Article de lecture, module facultatif en fin de menu : comment MyRunTools construit un plan de préparation et calcule la nutrition ; sources et limites | Version 0.13, construit |
 | [Module Préparation](module-preparation-specification.md) | Un plan de préparation qui combine toutes les courses selon leur rôle (Objectif, Préparatoire, Plaisir), ou un plan pour se maintenir en forme ; construction des séances sourcée (intensités, doses, progression) ; règles d'affûtage et de récupération sourcées ; séances proposées par une IA, validées par l'utilisateur | Version 3.77, construit jusqu'au § 5.0 bis, et § 5.6 (construction des séances, Me maintenir en forme, semaine bâtie à partir des séances, but, engagement, temps disponible, test de 6 min, sortie longue en durée en trail) |
 | [Mes stats](module-stats-specification.md) | « Est-ce que je progresse ? » en une phrase ; analyse de l'IA, au toucher seulement ; temps estimés (courbe vitesse-durée, VMA et seuil estimés, évolution) ; mois par mois (volume, D+, allure-effort, efficience cardiaque, cadence, D+ par km face à l'Objectif) ; allures et zones cardiaques ; import de l'export Strava | Version 0.30, construit (page refaite en quatre cadres) |
+| [Mes outils](module-outils-specification.md) | Des calculs de coureur préremplis par Mon profil, une ligne repliable chacun : allure selon la chaleur, zones cardiaques, VO2 max ; sans IA | Version 0.1, à valider, pas construit |
 | [Connexion Strava](module-strava-specification.md) | Compte Strava relié une fois, 12 mois repris à la première connexion, puis activités de tous les sports reçues d'elles-mêmes (types et groupes de Strava) (à l'ouverture, au plus une fois par heure, ou « Synchroniser ») avec les règles de l'import de l'export ; jetons jamais lisibles dans le navigateur ; séances et meilleurs temps manquants complétés ; règles de l'accord de l'API Strava | Version 0.22, construit (tous les sports, comptés dans Nutrition ; ses données partent à l'IA, sauf les autres sports : risque accepté) |
 | [Logistique d'une course](module-logistique-specification.md) | Saisie dans la fiche « Modifier la course » : logements et transports en Option, Confirmé ou Non retenu, autocomplétion des adresses (Photon) et du matos, carte des logements ; page de la course en lecture (total des confirmés, matos à cocher, « Jour J ») ; « Ta course approche » à J-5 ; Mon matériel dans Mon profil | Version 0.23, construit ; listes de matériel réutilisables (§ 3.5, évolution 079 collée) |
 
@@ -75,7 +76,7 @@ Une application web modulaire pour les coureurs sur piste, sur route et en trail
 | 6 | Calendrier |
 | 7 | Objectif |
 | Ensuite | Nutrition, Guide, Profil, Cette semaine ; import Strava, bilan hebdomadaire |
-| À positionner | Calculatrice, Logistique, Matériel |
+| À positionner | Mes outils (ancienne « Calculatrice »), Logistique, Matériel |
 
 Chaque module suit le même cycle : spécification, validation, modèle de données si besoin, construction, contrôles, mise en ligne. Maquette seulement à la demande.
 
@@ -88,3 +89,4 @@ En bref, dans l'ordre (« En ce moment » de la [todo](todo.md), même numéro ;
 - **n° 33 · Vidéo de présentation** : à décider (à toi).
 - **n° 12 · Logistique** : la remplir pour une vraie course, avec les listes de matériel (à toi).
 - **n° 1 · Mon plan** : ajouter le renforcement.
+- **n° 14 · Mes outils** : valider la [spécification](module-outils-specification.md), § 7 (à toi), puis la construire.
