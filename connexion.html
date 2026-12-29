@@ -70,8 +70,11 @@
       mdp.focus();
     });
   } else {
+    // Retour de « Supprimer mon compte » (?supprime=1) : le compte n'existe plus, une phrase le dit.
+    const supprime = new URLSearchParams(location.search).has('supprime');
+    if (supprime) history.replaceState(null, '', 'connexion.html');
     // Déjà connecté : direction l'accueil.
-    mrtSession().then(s => { if (s) location.replace('index.html' + location.search); });
+    mrtSession().then(s => { if (s) location.replace('index.html' + location.search); else if (supprime) dire('Ton compte est supprimé.'); });
   }
   const limite = 'Trop de tentatives, réessaie dans quelques minutes.';
   form.addEventListener('submit', async e => {

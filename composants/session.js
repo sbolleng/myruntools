@@ -212,6 +212,16 @@
     await window.mrtNouveauMotDePasse(nouveau);
   };
 
+  // Réglages, « Supprimer mon compte » (Préférences, § 6) : le mot de passe est vérifié d'abord (« identifiants » : incorrect), puis la fonction
+  // « supprimer-compte » efface tout ; elle lit dans la session, neuve, la date de cette saisie. Rien ne reste sur l'appareil.
+  window.mrtSupprimerCompte = async function (email, motDePasse, captchaToken) {
+    await window.mrtConnecter(email, motDePasse, captchaToken);
+    const { error } = await client.functions.invoke('supprimer-compte', { body: {} });
+    if (error) throw error;
+    try { await client.auth.signOut({ scope: 'local' }); } catch (e) { /* le compte n'existe plus : la session non plus */ }
+    try { localStorage.clear(); sessionStorage.clear(); } catch (e) { /* stockage indisponible */ }
+  };
+
   // Contrôle anti-robot (Cloudflare Turnstile), seulement si MRT_SUPABASE.captcha (clé du site, publique) est renseignée.
   // mrtCaptcha(élément) rend { jeton(), reinitialiser() } ; jeton() rend undefined sans clé, sinon le jeton du contrôle réussi.
   window.mrtCaptcha = function (conteneur) {

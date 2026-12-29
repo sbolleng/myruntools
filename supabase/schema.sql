@@ -556,7 +556,8 @@ create table preferences (
 );
 
 -- Toute course à venir qui change pose preferences.plan_maj : Mon plan se refait à l'ouverture (évolution 075)
-create or replace function public.course_change_plan() returns trigger language plpgsql set search_path = '' as $$
+-- « security definer » (évolution 081) : supprimer un compte efface ses courses avec le rôle du service de comptes, qui n'a aucun droit ici.
+create or replace function public.course_change_plan() returns trigger language plpgsql security definer set search_path = '' as $$
 declare
   avant boolean := tg_op <> 'INSERT' and old.statut = 'confirmee' and old.etat = 'a_venir' and old.date >= current_date;
   apres boolean := tg_op <> 'DELETE' and new.statut = 'confirmee' and new.etat = 'a_venir' and new.date >= current_date;
@@ -575,6 +576,7 @@ begin
   return null;
 end $$;
 
+revoke execute on function public.course_change_plan() from public, anon, authenticated;
 create trigger courses_plan_maj after insert or update or delete on public.courses
   for each row execute function public.course_change_plan();
 
