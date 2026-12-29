@@ -9,6 +9,7 @@
 //   mrtTempsEstimes.tempsSur(ref, km, exposant), vitesseSur(ref, secondes, exposant)
 //   mrtTempsEstimes.vmaProfil(entrainement)         la VMA de Mon profil, sinon celle de son repère d'allure (Mes stats, § 3.3) ; null sans l'une ni l'autre
 //   mrtTempsEstimes.zones(bas, haut)                les cinq zones cardiaques (§ 3.5) : (FC de repos, FC max) pour Karvonen, (0, FC max) pour % de FC max
+//   mrtTempsEstimes.chaleur({ temp, rosee | humidite })  l'effet de la chaleur sur l'allure (Mes outils, § 3.1), en part de l'allure : { indice, de, a, extreme } ; vapeur(rosee) : la pression de vapeur (hPa)
 (function () {
   const pad = n => String(n).padStart(2, '0');
   const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -150,5 +151,14 @@
   const ZONES = [['Z1', 'Récupération', 0.5, 0.6], ['Z2', 'Endurance fondamentale', 0.6, 0.7], ['Z3', 'Endurance active', 0.7, 0.8], ['Z4', 'Seuil', 0.8, 0.9], ['Z5', 'VMA', 0.9, 1]];
   const zones = (bas, haut) => ZONES.map(([z, nom, a, b]) => ({ z, nom, de: Math.round(bas + a * (haut - bas)), a: Math.round(bas + b * (haut - bas)) }));
 
-  window.mrtTempsEstimes = { MEILLEURS, REPERES, TUILES, valeurs, efforts, estimer, tempsSur, vitesseSur, vmaProfil, zones };
+  // ----- Allure selon la chaleur (Mes outils, § 3.1) : WBGT simplifié (température et vapeur d'eau), puis 0,3 à 0,6 % par degré au-dessus de 15.
+  const vapeur = t => 6.105 * Math.exp(17.27 * t / (237.7 + t)); // hPa : pression de vapeur au point de rosée (à la température : la saturante)
+  const SEUIL_CHALEUR = 15, EXTREME = 28, RAPIDE = 0.003, LENTE = 0.006;
+  function chaleur(air) {
+    const e = air.rosee != null ? vapeur(air.rosee) : air.humidite / 100 * vapeur(air.temp);
+    const indice = 0.567 * air.temp + 0.393 * e + 3.94, trop = Math.max(0, indice - SEUIL_CHALEUR);
+    return { indice, de: RAPIDE * trop, a: LENTE * trop, extreme: indice > EXTREME };
+  }
+
+  window.mrtTempsEstimes = { MEILLEURS, REPERES, TUILES, valeurs, efforts, estimer, tempsSur, vitesseSur, vmaProfil, zones, chaleur, vapeur };
 })();

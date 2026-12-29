@@ -7,6 +7,7 @@
 //                                            editer : crayon et saisie sur place (saisie-parcours.js), absent en lecture seule
 //   mrtLectureParcours.pointsCles(c, trace)  les points clés, sans mise en page
 //   mrtLectureParcours.detail(c, km)         { nom, services } d'un ravitaillement, null si rien n'est saisi
+//   mrtLectureParcours.pourIA(c)             ce qui est saisi sur les ravitaillements, pour la stratégie (§ 3.10) : jamais leur nom ; {} sans rien
 //   mrtLectureParcours.lignes(c, trace)      les lignes du tableau, sans mise en page (banc d'essai)
 // Style : composants/lecture-parcours.css.
 (function () {
@@ -106,6 +107,19 @@
         arret: stop, duree, barriere: l ? l.texte : null, marge: l && l.s != null && passage ? l.s - part : null, prevoir: duree == null ? null : prevoir(c, duree) };
     });
   }
+
+  // Pour la stratégie proposée par l'IA (§ 3.10) : services, arrêt et barrière (heure, et temps de course) de chaque ravitaillement, barrière de
+  // l'arrivée, repères par heure. Jamais le nom d'un ravitaillement : c'est un lieu. Rien que des km : {} (ils partent déjà avec la course).
+  function pourIA(c) {
+    const D = Number(c.distance) || 0, kms = kmsDe(c).filter(k => !D || k < D), dits = kms.map(k => dit(c, k) || {});
+    const limites = barrieres(c, dits.map(d => d.barriere).concat(c.barriere_arrivee)), g = Number(c.glucides_h) || 0, e = Number(c.eau_h) || 0;
+    const barriere = l => (l ? Object.assign({ barriere: l.texte }, l.s == null ? {} : { barriere_temps_de_course: F.duree(l.s) }) : {});
+    const l = kms.map((k, i) => Object.assign({ km: k }, SERVICES.some(s => dits[i][s[0]]) ? { services: SERVICES.filter(s => dits[i][s[0]] === true).map(s => s[1].toLowerCase()) } : {},
+      arret(c, k) ? { arret_min: arret(c, k) / 60 } : {}, barriere(limites[i])));
+    return Object.assign({}, l.some(x => Object.keys(x).length > 1) ? { ravitaillements: l } : {}, limites[kms.length] ? { arrivee: barriere(limites[kms.length]) } : {},
+      g || e ? { reperes_par_heure: Object.assign({}, g ? { glucides_g: g } : {}, e ? { eau_ml: e } : {}) } : {});
+  }
+  const arrets = c => { const D = Number(c.distance) || 0; return kmsDe(c).filter(k => !D || k < D).reduce((s, k) => s + arret(c, k), 0); }; // secondes
 
   // Heure de passage : « 9 h 12 », « lun. 1 h 12 » le lendemain ; null sans heure de départ.
   function heure(c, s) {
@@ -297,5 +311,5 @@
     el.__lpSuivre();
   }
 
-  window.mrtLectureParcours = { tempsVise, html, remplir, lignes, pointsCles, detail, SERVICES };
+  window.mrtLectureParcours = { tempsVise, pourIA, arrets, html, remplir, lignes, pointsCles, detail, SERVICES };
 })();
