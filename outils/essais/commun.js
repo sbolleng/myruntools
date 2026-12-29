@@ -529,7 +529,8 @@ async function toutModifier(p) { await p.click('[data-ob="plus"]'); await p.clic
 const choisirStatut = (p, v) => p.click('.fc-pastilles label:has([value="' + v + '"])');
 // Une fonction Supabase rejouée dans Node : son code, avec une base (tables : listes de lignes) et un réseau (fetch) simulés.
 // Rend appel(corps) → [statut, réponse], pour l'utilisateur « u1 ». ia(demande) : la réponse de l'IA (messages.create) ; env : les secrets (« x » à défaut).
-function rejouer(nom, tables, reseau, ia, env) {
+// plus (facultatif) : { jeton (de la session, envoyé dans Authorization), inconnu (vrai : session refusée), admin (auth.admin), stockage (storage) }, pour « supprimer-compte ».
+function rejouer(nom, tables, reseau, ia, env, plus = {}) {
   const code = fs.readFileSync(path.resolve(DOSSIER, '../../supabase/functions/' + nom + '/index.ts'), 'utf8').replace(/^import .*$/gm, '');
   const requete = table => {
     const f = []; let maj = null, neuf = null, efface = false, tri = null, max = Infinity, une = false;
@@ -544,8 +545,8 @@ function rejouer(nom, tables, reseau, ia, env) {
   const rpc = async () => ({ data: [...new Set(tables.usage_ia.map(l => l.usage))].map(usage => { const l = tables.usage_ia.filter(x => x.usage === usage && x.compte !== false);
     return { usage, cout: String(l.reduce((t, x) => t + x.cout, 0)), appels: l.length, reprises: 0 }; }), error: null });
   let traiter = null;
-  new Function('createClient', 'Deno', 'fetch', 'Anthropic', code)(() => ({ auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) }, from: requete, rpc }), { env: { get: k => (env ? env[k] : 'x') }, serve: f => { traiter = f; } }, reseau, function () { this.beta = { messages: { create: async d => ia(d) } }; });
-  return async (corps = {}) => { const r = await traiter(new Request('https://x/', { method: 'POST', body: JSON.stringify(corps) })); return [r.status, await r.json()]; };
+  new Function('createClient', 'Deno', 'fetch', 'Anthropic', code)(() => ({ auth: { getUser: async () => ({ data: { user: plus.inconnu ? null : { id: 'u1' } } }), admin: plus.admin }, storage: plus.stockage, from: requete, rpc }), { env: { get: k => (env ? env[k] : 'x') }, serve: f => { traiter = f; } }, reseau, function () { this.beta = { messages: { create: async d => ia(d) } }; });
+  return async (corps = {}) => { const r = await traiter(new Request('https://x/', { method: 'POST', headers: plus.jeton ? { Authorization: 'Bearer ' + plus.jeton } : {}, body: JSON.stringify(corps) })); return [r.status, await r.json()]; };
 }
 
 module.exports = { demanderPlan, rejouer, toutModifier, choisirStatut, zlib, zip, TRACE, jeuParcours, modifier, ouvrirParcours, volet, ouvrirZone, casesCourse, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, actionCalendrier, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };

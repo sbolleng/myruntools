@@ -1,6 +1,6 @@
 # Modèle de données
 
-Version 0.40 · 29 décembre 2026 · `courses.strategie_course` décrit, avec la prévision connue de la stratégie (sans évolution) · [Retour au sommaire](README.md)
+Version 0.41 · 29 décembre 2026 · Suppression d'un compte (§ 8) : évolution 081, à coller · [Retour au sommaire](README.md)
 
 Ce document décrit les données que l'application range dans Supabase : les tables, leurs champs, leurs liens, et les règles qui protègent les données de chacun. Il couvre les modules déjà spécifiés (socle, Objectif, Palmarès) et l'équipement ; les autres modules (nutrition, séances Strava…) ajouteront leurs tables quand ils seront spécifiés.
 
@@ -292,6 +292,7 @@ Statut, rôle, état, thème, phase d'un plan (base, développement, affûtage, 
 - Exception, en lecture seulement : courses, circuits, phases modifiées, séances et préférences d'un propriétaire qui a partagé son site avec l'utilisateur connecté (`partages`).
 - Fichiers GPX (stockage `traces`, privé) : mêmes règles que les courses, par dossier d'utilisateur ; lecture aussi pour ceux avec qui le site est partagé.
 - Cartes de licence ou de PPS (stockage `licences`, privé ; évolution 073) : images JPEG de 2 Mo au plus, une par coureur, dossier `licences/<utilisateur>/` ; lues et écrites par lui seul, **sans** exception de partage.
+- **Suppression d'un compte** (fonction `supprimer-compte`, [Préférences](module-preferences-specification.md), § 6) : toutes ses lignes partent avec lui, en une fois. Toute table qui porte un compte renvoie donc à `profils` avec `on delete cascade` ; les fichiers ne suivent pas, la fonction vide chaque espace de stockage (un nouvel espace s'ajoute à sa liste). Les courses partent avec les droits du service de comptes : un déclencheur sur une table du coureur s'exécute avec ceux de son propriétaire (`security definer`, évolution 081), sinon la suppression entière est refusée.
 - Listes de référence : lecture pour tout utilisateur connecté, écriture pour l'administrateur seulement.
 - Seule la clé publique de Supabase figure dans le code ; les scripts d'import des données des anciens sites ne sont jamais versionnés.
 

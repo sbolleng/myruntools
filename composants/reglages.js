@@ -82,6 +82,21 @@
         </div>
       </form>
       <p class="pref-msg" id="mdp-msg" aria-live="polite"></p>
+    </div>
+    <div id="suppr-zone" class="pref-suppr" hidden>
+      <button type="button" class="mrt-btn is-danger" id="suppr-ouvrir" aria-expanded="false" aria-controls="form-suppr">${mrtIcone.poubelle}Supprimer mon compte</button>
+      <form id="form-suppr" class="pref-mdp" hidden>
+        <p id="suppr-texte" tabindex="-1">Tout est effacé, tout de suite et pour de bon : courses, plan, séances, repas, tracés, carte de licence. Strava est déconnecté.</p>
+        <a href="#donnees" class="mrt-lien" id="suppr-export">Exporter mes données d'abord${mrtIcone.droite}</a>
+        <label for="suppr-mdp">Mot de passe</label>
+        <input class="mrt-champ" type="password" id="suppr-mdp" required autocomplete="current-password">
+        <div id="suppr-captcha"></div>
+        <div class="pref-ligne pref-actions">
+          <button type="button" class="mrt-btn" id="suppr-annuler">Annuler</button>
+          <button type="submit" class="mrt-btn is-danger" disabled>${mrtIcone.poubelle}Supprimer mon compte</button>
+        </div>
+      </form>
+      <p class="pref-msg" id="suppr-msg" aria-live="polite"></p>
     </div>`) +
     rubrique('partage', 'Partage', `
     <p class="pref-intro">Donne à un autre compte l'accès en lecture seule à ton espace (courses et réglages, jamais les données de santé), retirable à tout moment.</p>
@@ -107,8 +122,51 @@
     });
   }
 
-  // Compte (déconnexion, mot de passe) et formulaire du partage.
-  function brancherCompte() {
+  // Supprimer mon compte (§ 6) : le bouton laisse la place à ce qui part et au mot de passe, seule confirmation demandée ; c'est toujours le
+  // compte de l'utilisateur connecté, même sur un espace partagé (sans le lien vers l'export : Le coureur n'y est pas).
+  function brancherSuppression(email, lectureSeule) {
+    const el = id => document.getElementById(id), form = el('form-suppr'), ouvrir = el('suppr-ouvrir'), mdp = el('suppr-mdp'), msg = el('suppr-msg');
+    const bouton = form.querySelector('button[type="submit"]'), annuler = el('suppr-annuler'), lien = el('suppr-export');
+    let captcha = null;
+    const dire = (texte, erreur) => { msg.className = 'pref-msg' + (erreur ? ' erreur' : ''); msg.textContent = texte; };
+    // Un mot de passe rempli d'avance par le navigateur ne compte pas : il se saisit une fois la zone ouverte.
+    const basculer = on => { form.reset(); bouton.disabled = true; form.hidden = !on; ouvrir.hidden = on; ouvrir.setAttribute('aria-expanded', String(on)); dire(''); };
+    mrtOeil(mdp);
+    lien.hidden = !!lectureSeule;
+    el('suppr-zone').hidden = false;
+    ouvrir.addEventListener('click', () => { basculer(true); if (!captcha) captcha = mrtCaptcha(el('suppr-captcha')); el('suppr-texte').focus(); });
+    annuler.addEventListener('click', () => { basculer(false); ouvrir.focus(); });
+    mdp.addEventListener('input', () => { bouton.disabled = !mdp.value; });
+    lien.addEventListener('click', e => {
+      const d = document.querySelector('#donnees details');
+      if (!d) return;
+      e.preventDefault();
+      d.open = true;
+      d.scrollIntoView();
+      d.querySelector('[data-exporter]').focus({ preventScroll: true });
+    });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      bouton.disabled = annuler.disabled = true;
+      msg.className = 'pref-msg';
+      msg.innerHTML = window.mrtPatience('Suppression en cours…', 'ligne');
+      try {
+        await mrtSupprimerCompte(email, mdp.value, await captcha.jeton());
+        location.replace('connexion.html?supprime=1');
+        return;
+      } catch (err) {
+        console.warn(err);
+        const nature = mrtNatureErreur(err);
+        dire(nature === 'identifiants' ? 'Mot de passe incorrect.' : nature === 'captcha' ? mrtMessageCaptcha
+          : nature === 'limite' ? 'Trop de tentatives, réessaie dans quelques minutes.' : 'Suppression impossible pour l\'instant, réessaie plus tard.', true);
+      }
+      captcha.reinitialiser();
+      bouton.disabled = annuler.disabled = false;
+    });
+  }
+
+  // Compte (déconnexion, mot de passe, suppression) et formulaire du partage.
+  function brancherCompte(page) {
     document.getElementById('form-partage').addEventListener('submit', async e => {
       e.preventDefault();
       const msg = document.getElementById('partage-msg'), champ = document.getElementById('partage-email');
@@ -141,6 +199,7 @@
         await mrtDeconnecter();
         location.href = 'connexion.html';
       });
+      brancherSuppression(s.email, page && page.lectureSeule);
       // Changer le mot de passe : l'actuel est vérifié d'abord ; le compte est celui de l'utilisateur connecté, même sur un site partagé.
       const zone = document.getElementById('mdp-zone'), formMdp = document.getElementById('form-mdp'), ouvrir = document.getElementById('mdp-ouvrir');
       const mdpMsg = document.getElementById('mdp-msg');
@@ -304,7 +363,7 @@
       const t = e.target.closest('.pref-tete');
       if (t) ouvrir(t.getAttribute('aria-expanded') === 'true' ? null : t.parentNode.id);
     });
-    brancherCompte();
+    brancherCompte(page);
     brancherReglages(page);
     // La jauge du compte connecté, même en regardant l'espace d'un autre ; arrivé par son adresse, la page y descend une fois la rubrique là.
     const ia = document.getElementById('bloc-ia');
