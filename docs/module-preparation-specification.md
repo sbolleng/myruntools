@@ -1,6 +1,6 @@
 # Préparation · spécification fonctionnelle
 
-Version 3.78 · 29 décembre 2026 · [Retour au sommaire](README.md) · La fréquence cardiaque dans une séance (§ 5.7), à valider, pas encore construite.
+Version 3.79 · 29 décembre 2026 · [Retour au sommaire](README.md) · La fréquence cardiaque dans une séance (§ 5.7) : construite, stratégie d'une course et FC max vue par Strava comprises.
 
 ## 1. Rôle
 
@@ -646,7 +646,7 @@ Retirés le 19 novembre 2026 : 2 et 12 (bouton Mon profil et état du profil : d
 
 Depuis le 12 novembre 2026, ces questions font partie de [Mon profil](module-profil-specification.md) (sections Mon niveau, Ma semaine, Santé) : le bouton « Mon profil » ouvre la feuille commune, avec aussi les mesures. Ce qui suit reste la règle de chaque question.
 
-Dans la feuille d'une course (§ 5.3). Une liste de questions courtes, une par ligne ; chaque ligne ouvre un écran avec une seule question. Un choix s'enregistre aussitôt et ramène à la liste : pas de bouton « Enregistrer ». Des tranches plutôt que des nombres, sauf pour le repère d'allure, qui doit rester précis. Aucune phrase d'aide, sauf sous la FC max et la FC de repos (§ 5.7, à construire).
+Dans la feuille d'une course (§ 5.3). Une liste de questions courtes, une par ligne ; chaque ligne ouvre un écran avec une seule question. Un choix s'enregistre aussitôt et ramène à la liste : pas de bouton « Enregistrer ». Des tranches plutôt que des nombres, sauf pour le repère d'allure, qui doit rester précis. Aucune phrase d'aide, sauf sous la FC max et la FC de repos (§ 5.7).
 
 ```
 (M1) MON PROFIL D'ENTRAÎNEMENT                                       (×)
@@ -946,7 +946,7 @@ L'aperçu                                            (×)
 - **Dans la jauge**, avec Mon plan ; possible jusqu'à 200 % avec une blessure en cours ([Préférences](module-preferences-specification.md), § 6 bis).
 - **Envoyé à l'IA** : la phrase, les séances à venir de la semaine, celles déjà passées, les 14 derniers jours, les règles de chaque jour, le profil utile ; jamais le nom d'une course.
 
-### 5.7 La fréquence cardiaque dans une séance (29 décembre 2026, à valider)
+### 5.7 La fréquence cardiaque dans une séance (29 décembre 2026)
 
 **Pourquoi.** « Facile » ne dit pas à quel rythme courir ; en côte, l'allure ne le dit pas non plus. Le cœur le dit. **Le site calcule les battements et les montre à côté de la séance ; l'IA n'en écrit plus aucun.** La FC du profil change : les séances affichent les nouveaux chiffres, sans refaire le plan ni toucher à la jauge.
 
@@ -1000,7 +1000,7 @@ DURÉE      DISTANCE   D+      ALLURE      FC MOYENNE
 
 - **Fractionné et Côtes sans battements** : le cœur suit l'effort avec retard. Une [étude sur tapis de 2021](https://link.springer.com/article/10.1186/s12938-021-00875-7) (11 coureurs) mesure une constante de temps d'environ 70 s : les deux tiers de la hausse après un peu plus d'une minute, presque tout après trois minutes et demie. Une répétition courte est finie avant. Même une côte de 4 min n'y arrive qu'à la fin.
 - **Z3 acceptée en montée** : choix du module, sans source. Rester en Z2 ferait marcher presque toutes les côtes.
-- **Bilan** (75) : Endurance, Sortie longue sans bloc et Décrassage, avec une FC moyenne. À 3 bpm près, l'erreur moyenne d'une montre au poignet ([étude de 2018](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5984393/)). Avec plus de 10 m de D+ par km courus, le haut de Z3 sert de limite.
+- **Bilan** (75) : Endurance, Sortie longue sans bloc et Décrassage, avec une FC moyenne. À 3 bpm près, l'erreur moyenne d'une montre au poignet ([étude de 2018](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5984393/)). Avec plus de 10 m de D+ par km courus, le haut de Z3 sert de limite, sauf pour un Décrassage.
   - Dedans : « Dans ta zone (132 à 146 bpm). » ; avec du D+, « Dans ta zone, montées comprises (132 à 146 bpm, 159 en montée). »
   - Au-dessus : « Au-dessus de ta zone (132 à 146 bpm) : la prochaine fois, ralentis un peu. »
   - En dessous : « En dessous de ta zone (132 à 146 bpm) : une séance très tranquille. » (jamais pour un Décrassage)
@@ -1014,21 +1014,20 @@ DURÉE      DISTANCE   D+      ALLURE      FC MOYENNE
 - **« Renseigner »** : la petite feuille de Mon profil, par-dessus la séance, avec la ou les seules questions qui manquent ; puis la séance, avec ses battements.
 - Aucune question en plus dans « Construire mon plan » (§ 5.0) ni dans les Premiers pas : beaucoup ne connaissent pas ces nombres, et le plan marche sans.
 
-**L'IA** (une fois construit, ces règles remplacent celles du § 6 sur la FC) :
+**L'IA** ne reçoit plus jamais ni la FC max ni la FC de repos :
 
 - **Séances proposées, semaine adaptée** : la FC max ne part plus. Consigne : aucune fréquence cardiaque dans une description, le site l'affiche.
-- **Analyse d'une séance, questions, bilan d'une course** : à la place de la FC max, l'IA reçoit la zone visée et le résultat du bilan (75), tels que le site les affiche. Elle les reprend et ne calcule ni zone ni pourcentage ; sans eux, elle peut citer la FC moyenne, sans dire si elle est haute ou basse.
+- **Analyse d'une séance et ses questions** : elle reçoit la zone visée et le résultat du bilan (75), tels que le site les affiche. Elle les reprend et ne calcule ni zone ni pourcentage ; sans eux, elle peut citer la FC moyenne, sans dire si elle est haute ou basse.
+- **Stratégie et bilan d'une course** : elle reçoit les cinq zones, avec leurs battements (« Z2 Endurance fondamentale : 132 à 146 bpm »), et les reprend telles quelles. Dans une stratégie, jamais pour le départ ni pour une montée de moins de cinq minutes. L'une des deux FC manque : aucune zone, donc aucun battement dans le texte.
 - **Séances déjà écrites** : les battements que l'IA y a mis restent dans leur description jusqu'à la prochaine mise à jour du plan.
 
-**Mon profil** : changer la FC max ne périme plus le plan (`maj` inchangé, § 6), comme la FC de repos aujourd'hui. Une phrase d'aide sous chacun des deux champs ([Mon profil](module-profil-specification.md), § 3).
+**Mon profil** : changer la FC max ne périme plus le plan (`maj` inchangé, § 6), comme la FC de repos aujourd'hui. Une phrase d'aide sous chacun des deux champs ; une FC max plus haute vue par Strava y est proposée, jamais reprise d'office ([Mon profil](module-profil-specification.md), § 3).
 
 **Espace partagé** : ni 72, ni 73, ni 74, ni 75. Les battements visés révéleraient la FC max et la FC de repos, qui ne sont pas partagées.
 
-**Guide** : un paragraphe à la construction : les zones, d'où viennent les deux nombres, et ce qui les fausse. La chaleur et une sortie longue font monter le cœur à allure égale ([Wingo et al., 2012](https://pubmed.ncbi.nlm.nih.gov/22410803/)) ; une montre au poignet se trompe de quelques battements.
+**Guide** : un paragraphe dans « Les séances de qualité » : les zones, d'où viennent les deux nombres, et ce qui les fausse. La chaleur et une sortie longue font monter le cœur à allure égale ([Wingo et al., 2012](https://pubmed.ncbi.nlm.nih.gov/22410803/)) ; une montre au poignet se trompe de quelques battements.
 
-**Technique** : aucune évolution de la base ; `proposer-seances` à recoller. La FC max et la FC de repos se lisent à l'ouverture de la première séance, sans ralentir l'arrivée sur une page.
-
-**Second lot** : une FC max plus haute vue par Strava, proposée dans Mon profil (« Reprendre »), jamais appliquée d'office ; la stratégie d'une course, qui reçoit encore la FC max et la FC de repos telles quelles.
+**Technique** : `composants/fc-seance.js`, un seul endroit pour le calcul, l'affichage et ce que l'IA reçoit ; aucune évolution de la base ; `proposer-seances` et `proposer-strategie` à recoller. La FC max et la FC de repos se lisent à l'ouverture de la première séance, sans ralentir l'arrivée sur une page. Une réponse de Mon profil n'écrit plus que son champ : une page ouverte avant ne réécrit pas les autres.
 
 ## 6. Séances proposées par l'IA
 
@@ -1206,7 +1205,7 @@ Irréversible : l'effort, les sensations, le réalisé et les analyses de l'IA p
   - au glossaire, à la construction : **But** (Finir, Viser un temps), **Engagement** (En douceur, Équilibré, Engagé), **Temps visé**, **test de 6 min**, **Selon le plan**.
 - [x] **Autres sports** : pas de question dans le parcours ; aucune séance d'un autre sport (vélo compris) tant que le coureur ne l'a pas demandée (retenu le 21 décembre 2026).
 - [ ] **Sources de la construction** : Koop, *Training Essentials for Ultrarunning*, et Daniels, *Daniels' Running Formula*, en priorité ; puis Pfitzinger (*Faster Road Racing*, *Advanced Marathoning*) et *Training for the Uphill Athlete*. Seules des règles d'une ligne, avec leur référence, entrent dans la spécification ; aucune page de livre dans le dépôt. Sans source, une règle reste marquée « choix du module ».
-- [ ] **Fréquence cardiaque dans une séance** (§ 5.7) : plan de page retenu le 29 décembre 2026 (sans FC de repos, aucun battement ; pas de question dans le parcours ; Z3 acceptée en montée ; invitation un jour par mois au plus, trois fois). À valider : la phrase du Seuil (73), la marge de 3 bpm (75), le second lot.
+- [x] **Fréquence cardiaque dans une séance** (§ 5.7) : construite le 29 décembre 2026 ; sans FC de repos, aucun battement ; pas de question dans le parcours ; Z3 acceptée en montée ; invitation un jour par mois au plus, trois fois ; stratégie d'une course et FC max vue par Strava dans le même lot.
 
 ## 10. Contrôles
 
@@ -1430,6 +1429,6 @@ Résultats attendus, fréquence cardiaque (§ 5.7), au mardi 20 octobre 2026, FC
 - FC max passée à 190 dans Mon profil : la séance affiche 135 à 149 bpm ; Mon plan ne dit pas « Ton plan n'est plus à jour » ; aucun appel à l'IA.
 - Sans FC de repos : aucune case ; l'invitation « … Il manque juste ta FC de repos. », sur chaque séance facile ouverte le 20 octobre ; rien le 21 ; de nouveau le 19 novembre ; trois jours vus, puis plus jamais. Jamais sur un Seuil ni une séance faite. Sans FC max non plus : « … ta FC max et ta FC de repos. », deux questions à la suite.
 - « Renseigner », 52, « Enregistrer » : la séance réapparaît avec « 132 à 146 bpm ». Fermée sans répondre : la séance, sans changement.
-- IA : aucune FC max envoyée pour proposer des séances ou adapter une semaine ; l'analyse de la séance à 163 bpm reçoit « 132 à 146 bpm, 159 en montée » et « au-dessus » ; sans FC de repos, elle ne reçoit aucune zone.
+- IA : aucune FC max envoyée pour proposer des séances ou adapter une semaine ; l'analyse de la séance à 163 bpm reçoit « 132 à 146 bpm, 159 en montée » et « au-dessus » ; sans FC de repos, elle ne reçoit aucune zone. Stratégie et bilan d'une course : les cinq zones, « Z2 Endurance fondamentale : 132 à 146 bpm », ni FC max ni FC de repos.
 - Espace partagé : une séance s'ouvre sans case, sans précision, sans invitation, sans bilan. Panne de lecture du profil : la séance s'ouvre, sans case ni invitation.
 - 390 px : la case passe à la ligne dans les deux colonnes, sans débordement.

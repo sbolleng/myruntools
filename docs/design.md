@@ -1,6 +1,6 @@
 # Design
 
-Version 1.29 · 29 décembre 2026 · [Retour au sommaire](README.md) · La fréquence cardiaque dans une séance : ses mots (§ 12) ; aucun élément nouveau, ceux de la fenêtre d'une séance.
+Version 1.30 · 29 décembre 2026 · [Retour au sommaire](README.md) · La fréquence cardiaque dans une séance : ses mots (§ 12) ; aucun élément nouveau, ceux de la fenêtre d'une séance et, dans Mon profil, le cadre du repère du Palmarès.
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 

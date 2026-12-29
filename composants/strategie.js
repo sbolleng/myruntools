@@ -93,7 +93,7 @@
     try { const { data, error } = await sb().from(table).select('*'); if (error) console.warn(error); return data || []; } catch (e) { return []; }
   }
   async function contexte(c, ctx) {
-    const [pe, aliments, session, parcours] = await Promise.all([lire('profil_entrainement'), lire('aliments'), window.mrtSession ? window.mrtSession() : null, trace(c)]);
+    const [pe, aliments, session, parcours, fc] = await Promise.all([lire('profil_entrainement'), lire('aliments'), window.mrtSession ? window.mrtSession() : null, trace(c), window.mrtFC ? window.mrtFC.lire() : null]);
     const pr = pe[0] || {}, id = (session && session.profil) || {};
     const age = id.naissance ? Math.floor((Date.now() - Date.parse(id.naissance)) / 31557600000) : null;
     const lib = (cle, v) => (v == null ? null : (window.mrtProfil && window.mrtProfil.libelleDe(cle, v)) || v);
@@ -107,10 +107,10 @@
         ravitaillements_km: c.ravitaillements_km || null, parcours: parcours
       }),
       profil: nettoie({
-        sexe: id.sexe || null, age, poids_kg: num(id.poids), fc_repos: num(id.fc_repos),
+        sexe: id.sexe || null, age, poids_kg: num(id.poids),
         niveau: lib('niveau', pr.niveau), anciennete: lib('anciennete', pr.anciennete), volume_par_semaine: lib('volume_tranche', pr.volume_tranche),
         plus_longue_sortie_recente: lib('sortie_tranche', pr.sortie_tranche), vma_kmh: num(pr.vma), temps_10km_s: num(pr.temps_10km_s), temps_semi_s: num(pr.temps_semi_s),
-        fc_max: num(pr.fc_max), terrain: lib('terrain', pr.terrain), points_fragiles: pr.fragiles || null, blessure_en_cours: pr.blessure || null
+        zones_cardiaques: window.mrtFC ? window.mrtFC.pourCourse(fc) : null, /* calculées ici : l'IA les reprend (Préparation, § 5.7) */ terrain: lib('terrain', pr.terrain), points_fragiles: pr.fragiles || null, blessure_en_cours: pr.blessure || null
       }),
       palmares_comparable: comparables(c, ctx && ctx.courses),
       entrainement_12_semaines: entrainement(ctx && ctx.seances),

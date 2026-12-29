@@ -16,7 +16,8 @@ function jeu(db0, f) {
   const { db, id } = jeuObjectif(db0), d = JSON.parse(JSON.stringify(db)), moi = d.profils[0].id, c = d.courses.find(x => x.id === id(1));
   Object.assign(d, { persister: true, ecritures: [], demandes: [], propositions: [], seances: [] });
   Object.assign(c, { date: '2026-10-20', objectif: 'Sub 02:30:00', strategie: STRATEGIE });
-  d.profil_entrainement = [{ utilisateur: moi, niveau: 'intermediaire', volume_tranche: '20-40', sortie_tranche: '1h30-2h', jours_course: [2, 4, 6], jours_renfo: [4], nb_sorties: 3, nb_renfo: 1, jour_long: 6, allure_type: '10km', temps_10km_s: 2730, fragiles: 'genou droit' }];
+  d.profils[0].fc_repos = 52;
+  d.profil_entrainement = [{ utilisateur: moi, niveau: 'intermediaire', fc_max: 186, volume_tranche: '20-40', sortie_tranche: '1h30-2h', jours_course: [2, 4, 6], jours_renfo: [4], nb_sorties: 3, nb_renfo: 1, jour_long: 6, allure_type: '10km', temps_10km_s: 2730, fragiles: 'genou droit' }];
   d.seances = [['2026-09-12', true, 16], ['2026-10-10', true, 12], ['2026-10-15', false, 8], ['2026-06-01', true, 30]].map(([date, faite, km], k) => ({ id: 'se-' + k, utilisateur: moi, date, type: 'run', libelle: 'Endurance', duree_s: km * 360, distance_km: km, denivele_m: 100, intensite: 'facile', faite, origine: 'saisie', etat: 'acceptee' }));
   const plan = relais(d, moi);
   d.relais = corps => {
@@ -68,6 +69,7 @@ module.exports = {
     pb.push(egal(['bilan', false, 0, '02:31:40', 100, 'Sub 02:30:00', true], [d.demandes[0].mode, /Trail du Lac|Tour du Lac|Mont-Clair/.test(brut), x.jours_depuis_la_course, x.resultat.temps, x.resultat.ecart_a_l_objectif_s, x.objectif, /passage visé/.test(x.strategie_prevue)], 'envoi : résultat, écart, objectif, stratégie ; jamais le nom ni le lieu'));
     pb.push(egal([{ km: 6, temps_vise: '00:36:00', temps_reel: '00:33:00', ecart_s: -180 }, 'légère (genou droit)', 8, 'bonnes', 'Parti trop vite', { distance_km: 16, date: '2026-09-12' }, 1, 'genou droit'],
       [x.passages[0], x.ressenti.douleur, x.ressenti.ressenti_sur_10, x.ressenti.sensations, x.ressenti.commentaire, (({ distance_km, date }) => ({ distance_km, date }))(x.entrainement_12_semaines_avant.plus_longue_sortie), x.entrainement_12_semaines_avant.seances_prevues_pas_faites, x.profil.points_fragiles], 'envoi : passages, ressenti, les 12 semaines d\'avant seulement, profil'));
+    pb.push(egal([5, 'Z4 Seuil : 159 à 173 bpm', false], [(x.zones_cardiaques || []).length, (x.zones_cardiaques || [])[3], /"fc_max":186|fc_repos/.test(brut)], 'envoi : les zones cardiaques du site, ni FC max ni FC de repos'));
     pb.push(egal([true, true], [x.courses_comparables_avant.every(y => y.date < '2026-10-20') && x.courses_comparables_avant.length > 0, !!x.prochaine_course], 'envoi : courses comparables d\'avant, prochaine course'));
     pb.push(egal(['Il t\'a manqué 1 min 40 s. Le début était trop rapide.', ['Adapter mon plan avec l\'IA'], SUGG, BILAN], [(await feuille(p)).bilan, (await feuille(p)).pied, await p.locator('[data-suggestion]').allTextContents(), bilans(d)[0].bilan], 'le bilan, ses questions, « Adapter mon plan » ; tout est rangé'));
     if (CAPTURES) await p.screenshot({ path: path.join(DOSSIER, 'captures', 'bilan-2.png') });

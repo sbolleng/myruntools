@@ -54,7 +54,8 @@
       passages: (l.passages || []).map(x => nettoie({ km: x.km, temps_vise: x.vise == null ? null : F.duree(x.vise), temps_reel: F.duree(x.s), ecart_s: x.vise == null ? null : x.s - x.vise })),
       ressenti: IA.retour(Object.assign({}, l, { type: 'run' })),
       entrainement_12_semaines_avant: S.entrainement(seances, c.date), courses_comparables_avant: S.comparables(c, plan.courses, c.date),
-      prochaine_course: IA.prochaineCourse(plan, iso(new Date())), ...IA.profilUtile(plan.profil)
+      prochaine_course: IA.prochaineCourse(plan, iso(new Date())), ...IA.profilUtile(plan.profil),
+      zones_cardiaques: window.mrtFC ? window.mrtFC.pourCourse(plan.fc) : null
     });
   }
   const PANNE = 'Bilan impossible pour l\'instant, réessaie plus tard.';

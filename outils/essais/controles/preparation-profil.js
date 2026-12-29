@@ -17,7 +17,7 @@ module.exports = {
       aFaire: document.querySelectorAll('.ps-profil .ps-rep.is-a-faire').length,
       texte: document.querySelector('.ps-profil').textContent
     }));
-    const derniere = d => { const e = d.ecritures.filter(x => x.table === 'profil_entrainement').pop(); return e && e.corps; };
+    const derniere = d => (d.profil_entrainement || []).find(x => x.utilisateur === d.profils[0].id); // la ligne rangée : chaque enregistrement n'écrit que ses champs
     const sections = p => p.evaluate(() => [...document.querySelectorAll('.ps-profil .ps-section-t, .mp-cadre .ps-section-t')].map(e => e.childNodes[0].textContent.trim() + (e.querySelector('.ps-compte') ? ' ' + e.querySelector('.ps-compte').textContent : '')));
     const ligne = (r, debut) => r.lignes.find(l => l.startsWith(debut + ' |'));
     const mesures = d => Object.assign({}, ...d.ecritures.filter(x => x.table === 'profils' && x.methode === 'PATCH').map(x => x.corps));

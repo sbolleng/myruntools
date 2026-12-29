@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.50 · 28 décembre 2026 · [Retour au sommaire](README.md) · Course courue : « L'avis du coach » en tête du bilan (§ 3.8, C42).
+Version 1.51 · 29 décembre 2026 · [Retour au sommaire](README.md) · Stratégie et bilan : l'IA reçoit les zones cardiaques calculées par le site, plus la FC max ni la FC de repos (§ 3.10).
 
 ## 1. Rôle
 
@@ -700,7 +700,7 @@ Rien n'est écrit avant « Remplacer » ; quitter la page abandonne la propositi
 | Source | Données |
 |---|---|
 | Course | Date, format, route ou trail, distance, D+, D−, heure de départ, objectif et ses précisions, rôle (Objectif, Préparatoire, Plaisir), ravitaillements (F57) ; avec un GPX, l'altitude de départ et la plus haute, chaque kilomètre (D+, D−, pente moyenne, altitude lissée sur 50 m), les montées et descentes de plus de 100 m (extrêmes successifs à 30 m près) |
-| Mon profil | Sexe, âge, poids, FC de repos, niveau, ancienneté, volume par semaine, plus longue séance récente, VMA ou temps sur 10 km ou semi, FC max, terrain, points fragiles, blessure en cours |
+| Mon profil | Sexe, âge, poids, niveau, ancienneté, volume par semaine, plus longue séance récente, VMA ou temps sur 10 km ou semi, zones cardiaques (Z1 à Z5 en bpm, calculées par le site ; absentes sans FC max ou sans FC de repos ; [Préparation](module-preparation-specification.md), § 5.7), terrain, points fragiles, blessure en cours |
 | Palmarès | Les courses courues comparables (même format, ou même type et distance à ± 30 %), sans abandon, des 24 derniers mois, au plus 5 : date, format, distance, D+, temps, allure, FC moyenne |
 | Entraînement | Les séances de course faites des 12 dernières semaines (réalisé, sinon prévu) : par mois, nombre, km, D+ et durée ; la plus longue sortie |
 | Nutrition | Les aliments favoris : nom, portion, calories, glucides |
@@ -1281,7 +1281,7 @@ Résultats attendus, remplir depuis la page de la course (§ 3.9) ; réponse de 
 
 - Fiche d'édition, Parcours : trois lignes sous « Ravitaillements », 12, 25 et 38 ; 25 corrigé en « 20,5 » : rangé [12, 20.5, 38], la page montre 12, 20,5, 38, puis l'arrivée à 45.
 - Page (1200 px) : le tableau des ravitaillements (12, 25, 38, puis l'arrivée à 45) au-dessus de la stratégie ; à droite du titre, sur sa ligne, « Refaire avec l'IA », le rond « Modifier la stratégie », puis « Mode course » ; dessous, le texte, affiché directement (« Partir prudemment jusqu'au premier ravitaillement. »).
-- Contexte envoyé : un appel ; format Trail long, distance 45 km, D+ 2 100 m, objectif 06:30:00, départ 07:30, ravitaillements ; profil (FC max 182, points fragiles « genou ») ; un seul aliment, le favori « Gel coco » (1 pièce, 90 kcal, 22 g de glucides) ; ni « Trail des Gorges », ni « Mont-Clair », ni le nom du coureur.
+- Contexte envoyé : un appel ; format Trail long, distance 45 km, D+ 2 100 m, objectif 06:30:00, départ 07:30, ravitaillements ; profil (cinq zones cardiaques, « Z2 Endurance fondamentale : 132 à 146 bpm », ni FC max ni FC de repos ; points fragiles « genou ») ; un seul aliment, le favori « Gel coco » (1 pièce, 90 kcal, 22 g de glucides) ; ni « Trail des Gorges », ni « Mont-Clair », ni le nom du coureur.
 - Réponse simulée (74 touché) : les trois traits à droite du titre, sur la même ligne, sans phrase affichée, avec ou sans stratégie ; retirés à la réponse, puis « Nouvelle » (choisie) et « Actuelle », le texte proposé seul, « Garder l'actuelle » et « Remplacer » côte à côte, à l'écran ; 74 et le crayon masqués. « Actuelle » : le texte en place, seul. « Garder l'actuelle » : rien d'écrit, le texte en place, 74 et le crayon revenus.
 - Proposition longue (1200 et 390 px), au milieu de la lecture : les pastilles sous la barre du haut, le pied au bas de la feuille ; « Actuelle », plus courte : son texte à l'écran.
 - Première stratégie : pas de pastilles, « Annuler » et « Enregistrer » ; « Annuler » : rien d'écrit, « Proposer une stratégie avec l'IA » revenu.

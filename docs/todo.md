@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.34 · 29 décembre 2026 · [Retour au sommaire](README.md) · Mon plan et la fréquence cardiaque (n° 22) : spécification écrite, à valider.
+Version 3.35 · 29 décembre 2026 · [Retour au sommaire](README.md) · Mon plan et la fréquence cardiaque (n° 22) : construit, deux fonctions à recoller, puis à essayer.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 54). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -12,11 +12,10 @@ Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans l
 
 Dans l'ordre :
 
-1. Les essais, réunis dans [À essayer](#à-essayer) (n° 53, 52, 51, 46, 14, 41, 39, 2 et 48 d'abord) · **À toi**
-2. n° 22 · Mon plan et la fréquence cardiaque : valider la spécification · **À toi** · priorité
-3. n° 33 · Vidéo de présentation · **À toi** (décider)
-4. n° 12 · Logistique : la remplir pour une vraie course, avec les listes de matériel · **À toi**
-5. n° 1 · Mon plan : ajouter le renforcement · **À moi**
+1. Les essais, réunis dans [À essayer](#à-essayer) (n° 22, 53, 52, 51, 46, 14, 41, 39, 2 et 48 d'abord) · **À toi**
+2. n° 33 · Vidéo de présentation · **À toi** (décider)
+3. n° 12 · Logistique : la remplir pour une vraie course, avec les listes de matériel · **À toi**
+4. n° 1 · Mon plan : ajouter le renforcement · **À moi**
 
 ## À essayer
 
@@ -24,6 +23,7 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 
 **Mon plan**
 
+- [ ] **n° 22 · Mon plan et la fréquence cardiaque** · **À toi** : recoller `proposer-seances` et `proposer-strategie` ; ensuite ouvrir une séance facile, un Seuil et une séance faite, et regarder si les battements et la phrase te parlent ; voir si Mon profil (Santé) propose une FC max vue par Strava ([Préparation](module-preparation-specification.md), § 5.7). Les battements déjà écrits par l'IA dans une description y restent jusqu'à la prochaine mise à jour du plan.
 - [ ] **n° 46 · Le plan se met-il à jour ?** Les huit lots de l'[audit du plan](audit/plan-preparation.md) sont faits ; le bilan du 27 décembre a montré toutes les mises à jour refusées depuis le 25, corrigé (Préparation 3.73). Après quelques jours d'usage, relancer le bilan (`supabase/bilan-plan.sql`) et me donner les résultats.
 - [ ] **n° 50 · Mon plan propose l'IA** : l'encadré « Ton plan n'est plus à jour » après un changement de Mon profil ou d'une course, « Plus tard » puis le menu ⋯, « Réviser 4 semaines » (Préparation 3.74, § 5.1 bis, n° 43).
 - [ ] **n° 46 · Une course reçue de Strava le jour d'une séance prévue** : « Est-ce cette séance Strava ? », puis l'effort noté et « Analyser avec l'IA » au toucher (Préparation 3.71 et 3.72).
@@ -85,11 +85,6 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
   - Idées : **Construire mon plan pas à pas** (d'après Kiprun : l'Objectif, le chrono visé, le coureur, la semaine, puis une synthèse « Plan de 16 semaines · J-112 », « C'est parti ») ; **visite guidée** à la première ouverture (bulles « Précédent », « Suivant », « C'est parti ! ») ; recommandation dans une voix de coach qui accompagne son équipe.
 - [ ] **n° 41 et 39 · Sources à relire** · **À toi** (me donner les pages, jamais versionnées) : Koop et Daniels d'abord, puis Mujika et l'essai de 2022 ; lus jusqu'ici par les résultats de recherche seulement. Construit : [Préparation](module-preparation-specification.md), § 2.1, § 4.2 à 4.4, § 5.0 bis.
   - Plus tard · **À moi** : le Calendrier ne colore pas les semaines d'Allègement du maintien (il ne lit pas Mon profil).
-- [ ] **n° 22 · Mon plan et la fréquence cardiaque** · **À toi** (valider la spécification : [Préparation](module-preparation-specification.md), § 5.7) · priorité
-  - Aujourd'hui : la FC max part à l'IA, qui peut écrire dans une séance des battements différents des zones de Mes stats ; la changer propose de refaire le plan pour rien.
-  - Ensuite · **À moi** : construire les battements calculés par le site dans la fenêtre d'une séance, l'invitation, les phrases d'aide de Mon profil, le paragraphe du Guide ; puis `proposer-seances` à recoller (**À toi**).
-  - Second lot · **À moi** : la FC max plus haute vue par Strava, proposée dans Mon profil ; la stratégie d'une course, qui reçoit encore FC max et FC de repos.
-  - Donnée de santé : couverte par le lot RGPD (n° 6).
 - [ ] **n° 13 · Renforcement musculaire** · **À toi** (décider) : un module dédié, ou intégré à Mon profil ou à Mon plan ?
 
 ### Objectif (page d'une course)

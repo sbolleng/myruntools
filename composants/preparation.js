@@ -1426,6 +1426,7 @@
     if (lire && boutonModifier) boutonModifier.addEventListener('click', saisir);
     const zoneQ = f.querySelector('.cal-questions');
     if (zoneQ) questionsDans(zoneQ, ctx, s);
+    if (lire && window.mrtFC) window.mrtFC.montrer(f.querySelector('.cal-lire-corps'), ctx, s); // les battements à viser ou le bilan (72 à 75, § 5.7)
     const demande = f.querySelector('[data-act="analyser"]');
     if (demande) demande.addEventListener('click', () => { v.fermer(); feuilleAnalyse(ctx, s, true); });
     const noter = f.querySelector('[data-act="noter"]');
