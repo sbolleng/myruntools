@@ -1,0 +1,29 @@
+/* ===== Mes outils (outils.js) =====
+   docs/module-outils-specification.md. Lignes repliables, grand chiffre, tableaux et textes d'aide : ceux de Mes stats (stats.css) ;
+   champs : preparation.css (cal-champ) ; propositions de villes : logistique.css (lg-auto). Ici, seulement la mise en place. */
+.ou-cadre .st-ligne { scroll-margin-top: calc(var(--mrt-nav-h, 0px) + 1rem); }
+.ou-cadre .st-ligne:first-child { margin-top: -0.5rem; border-top: 0; }
+@media (max-width: 600px) { .ou-cadre .st-ligne { scroll-margin-top: 4rem; } } /* sous la barre du menu, collante */
+.ou-corps { max-width: 34rem; padding: 0.2rem 0 1rem; } /* une seule colonne, même sur un grand écran */
+/* La réponse d'abord (3, 4, 15, 18) : sa place est gardée le temps de la météo, le reste ne saute pas */
+.ou-rep:empty { min-height: 3.4rem; }
+.ou-grand { margin: 0; font-size: 1.5rem; }
+.ou-ecart { margin: 0.2rem 0 0; font-size: var(--t-second); color: var(--muted); }
+.ou-extreme { margin: 0.5rem 0 0; font-size: var(--t-texte); color: var(--red); }
+.ou-champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 0 0.8rem; margin-top: 0.8rem; }
+.ou-champs[hidden] { display: none; }
+.ou-champs .st-msg { margin: 0.3rem 0 0; }
+.ou-pastilles { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.3rem 0 0.9rem; }
+.ou-lien { margin: 0.7rem 0 0; }
+.ou-lien[hidden] { display: none; }
+.ou-menu { position: relative; }
+.ou-menu .mrt-menu { left: 0; }
+.cal-champ .ou-menu .mrt-btn { color: var(--text); }
+/* Tableaux : toute la largeur, la valeur à droite ; une ligne de moment se touche tout entière */
+.ou-table :is(td, th):last-child { padding-right: 0; text-align: right; }
+.ou-corps .table-scroll { width: calc(100% + 8px); margin-inline: -4px; padding-inline: 4px; } /* le contour du clavier, autour de la case ronde, n'est pas coupé */
+.ou-moments tbody tr { cursor: pointer; }
+.ou-moments label { display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+.ou-moments input { flex: none; margin: 0; accent-color: var(--accent); }
+@media (pointer: coarse) { .ou-moments td { padding-block: 0.8rem; } }
+@media (max-width: 380px) { .ou-moments :is(td, th) { padding-inline: 0.25rem; } }

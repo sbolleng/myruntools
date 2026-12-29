@@ -241,6 +241,14 @@ function meteoSimulee(url, db) {
   }
   if (db) { db.meteo = m; (m.appels = m.appels || []).push(url); }
   if (m.erreur) return { status: 503, body: '' };
+  // Mes outils : aujourd'hui et demain (20 et 21 oct. 2026, ou db.meteo.jour), température et point de rosée ; db.meteo.air = { heure: [température, rosée] } ;
+  // db.meteo.decalage : l'écart de la ville à l'heure universelle, en secondes (Paris, l'été, d'office).
+  if (/dew_point_2m/.test(url)) {
+    const j0 = m.jour || '2026-10-20', j1 = new Date(Date.parse(j0 + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10), h = [j0, j1].flatMap(j => Array.from({ length: 24 }, (_, x) => [j, x]));
+    const air = x => (m.air || {})[x] || [15, 10];
+    return { status: 200, contentType: 'application/json', body: JSON.stringify({ utc_offset_seconds: m.decalage == null ? 7200 : m.decalage,
+      hourly: { time: h.map(([j, x]) => j + 'T' + String(x).padStart(2, '0') + ':00'), temperature_2m: h.map(x => air(x[1])[0]), dew_point_2m: h.map(x => air(x[1])[1]) } }) };
+  }
   const haut = u.searchParams.has('elevation'), debut = u.searchParams.get('start_date'), fin = u.searchParams.get('end_date');
   const lats = String(u.searchParams.get('latitude')).split(',');
   if (lats.length > 1) {

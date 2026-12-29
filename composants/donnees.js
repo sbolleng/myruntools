@@ -16,7 +16,8 @@
     { nom: 'Préparation', libelle: 'Mon plan', page: 'preparation.html', defaut: false, aide: 'Ta préparation, ses phases, tes courses et les séances proposées.' }, // facultatif : à cocher dans les Préférences ou au pas à pas d'En un coup d'œil
     { nom: 'Nutrition', libelle: 'Ma nutrition', page: 'nutrition.html', defaut: false, aide: 'Ton besoin du jour et ton journal des repas.' }, // facultatif
     { nom: 'Palmarès', libelle: 'Mon palmarès', page: 'palmares.html' },
-    { nom: 'Stats', libelle: 'Mes stats', page: 'stats.html', defaut: false, aide: 'Ta progression mois par mois, tes meilleurs temps et une analyse.' } // facultatif
+    { nom: 'Stats', libelle: 'Mes stats', page: 'stats.html', defaut: false, aide: 'Ta progression mois par mois, tes meilleurs temps et une analyse.' }, // facultatif
+    { nom: 'Outils', libelle: 'Mes outils', page: 'mes-outils.html', defaut: false, aide: 'Allure selon la chaleur, zones cardiaques et VO2 max.' } // facultatif
   ];
   // Hors des onglets (audit, lot 4c) : Mon profil (la pastille aux initiales, lot 5b ; une ligne de la liste du téléphone) et le Guide (liens « Comment MyRunTools… »,
   // pied de page, liste du téléphone). Une clé « Profil » ou « Guide » encore rangée dans un menu enregistré est ignorée.
@@ -36,7 +37,7 @@
   // Nutrition seulement si le module est activé. Un choix encore enregistré (preferences.accueil_blocs) est ignoré.
   window.mrtBlocsAffiches = prefs => window.mrtBlocsAccueil.filter(b => !b.bientot && (!b.module || modulesAffiches(prefs).some(m => m.nom === b.module)));
   // Modules du menu (audit, lot 5b) : l'ordre du catalogue, toujours ; le socle (sans « defaut: false ») est toujours là,
-  // les options (Mon plan, Ma nutrition, Mes stats) seulement si elles sont activées (leur clé dans preferences.modules).
+  // les options (Mon plan, Ma nutrition, Mes stats, Mes outils) seulement si elles sont activées (leur clé dans preferences.modules).
   // L'ordre enregistré et les modules du socle retirés d'un ancien menu ne comptent plus.
   const OPTIONS = MODULES.filter(m => m.defaut === false).map(m => m.nom);
   window.mrtOptions = OPTIONS;

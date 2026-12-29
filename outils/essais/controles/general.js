@@ -106,7 +106,7 @@ module.exports = {
   // « Cap sur … » se coupe à sa place ; compte neuf compris.
   async nomPage(nav, db0) {
     const pb = [], long = JSON.parse(JSON.stringify(db0));
-    long.preferences[0].modules = ['Préparation', 'Nutrition', 'Stats'];
+    long.preferences[0].modules = ['Préparation', 'Nutrition', 'Stats', 'Outils'];
     const cap = long.courses.find(c => c.course === 'Trail des Crêtes'); cap.course = 'Grand Trail des Crêtes et des Volcans d\'Auvergne'; cap.parcours = null;
     const neuf = JSON.parse(JSON.stringify(db0)); neuf.courses = [];
     const lire = q => q.evaluate(() => {
@@ -115,7 +115,7 @@ module.exports = {
         cap: !c || (c.getBoundingClientRect().width > 90 && c.getBoundingClientRect().left >= r.right && c.getBoundingClientRect().right <= g.left), deborde: document.documentElement.scrollWidth > innerWidth };
     });
     const PAGES = [['index.html', 'En un coup d\'œil'], ['objectif.html', 'Ma saison'], ['course.html?id=00000000-0000-0000-0001-000000000020', 'Ma saison'], ['calendrier.html', 'Mon calendrier'], ['preparation.html', 'Mon plan'], ['nutrition.html', 'Ma nutrition'],
-      ['palmares.html', 'Mon palmarès'], ['stats.html', 'Mes stats'], ['profil.html', 'Mon profil'], ['guide.html', 'Guide']];
+      ['palmares.html', 'Mon palmarès'], ['stats.html', 'Mes stats'], ['mes-outils.html', 'Mes outils'], ['profil.html', 'Mon profil'], ['guide.html', 'Guide']];
     for (const w of [390, 360]) for (const [page, nom] of PAGES) {
       const o = await ouvrir(nav, page, w, long, {}, PARIS);
       pb.push(egal({ nom, lu: nom + ', ouvrir le menu', chevron: 0, icones: 1, coupe: false, cap: true, deborde: false }, await lire(o.p), page.replace(/\?.*/, '') + ' à ' + w + ' px : le bouton du menu dit « ' + nom + ' »'));
@@ -319,7 +319,7 @@ module.exports = {
     pb.push(egal([['En un coup d\'œil', 'Ma saison', 'Mon calendrier', 'Mon plan', 'Mon palmarès'], true, true], [await p.evaluate(() => [...document.querySelectorAll('.mrt-tab')].map(t => (t.getAttribute('aria-label') || t.textContent).trim())),
       /index\.html$/.test(p.url()), await p.evaluate(() => !!document.querySelector('.mrt-header'))], 'ancien menu enregistré : le socle, dans l\'ordre, et Mon plan activé ; on arrive sur En un coup d\'œil, grand en-tête'));
     await ctx.close();
-    // Réglages : trois groupes, une ligne par rubrique (nom, valeur), une seule dépliée à la fois ; Modules active Mon plan, Ma nutrition, Mes stats.
+    // Réglages : trois groupes, une ligne par rubrique (nom, valeur), une seule dépliée à la fois ; Modules active Mon plan, Ma nutrition, Mes stats, Mes outils.
     ({ p, ctx } = await ouvrir(nav, 'profil.html#reglages', 1200, db, {}, PARIS));
     await p.waitForFunction(() => (document.querySelector('#partage .pref-valeur') || {}).textContent);
     const lignes = () => p.evaluate(() => [...document.querySelectorAll('.pref-groupe, .pref-tete')].filter(e => !e.closest('[hidden]')).map(e => e.classList.contains('pref-groupe') ? e.textContent.toUpperCase()
@@ -329,7 +329,7 @@ module.exports = {
     pb.push(egal([0, 0, 0], [await p.locator('#bloc-menu, #bloc-accueil').count(), await p.locator('.pref-reorg, [data-monter]').count(), await p.locator('.pref-ouvert:not([hidden])').count()],
       'plus de rubriques Menu ni En un coup d\'œil, plus de « Réorganiser »'));
     await p.click('#bloc-theme .pref-tete'); await p.click('#bloc-modules .pref-tete');
-    pb.push(egal([['bloc-modules'], ['Mon plan', 'Ma nutrition', 'Mes stats'], 'Toujours au menu : En un coup d\'œil, Ma saison, Mon calendrier, Mon palmarès.'],
+    pb.push(egal([['bloc-modules'], ['Mon plan', 'Ma nutrition', 'Mes stats', 'Mes outils'], 'Toujours au menu : En un coup d\'œil, Ma saison, Mon calendrier, Mon palmarès.'],
       [await p.evaluate(() => [...document.querySelectorAll('.pref-ouvert:not([hidden])')].map(e => e.parentNode.id)), await p.evaluate(() => [...document.querySelectorAll('.pref-mod b')].map(b => b.textContent)),
         (await p.textContent('.pref-socle')).trim()], 'une seule rubrique dépliée ; Modules : les trois options, le socle rappelé'));
     await p.check('.pref-modules [data-nom="Préparation"]');
@@ -359,7 +359,7 @@ module.exports = {
       await o.ctx.close();
       // Tous les modules à cocher au menu : ni ligne ni lien.
       const plein = jeuObjectif(db0).db;
-      plein.preferences[0].modules = ['En un coup d\'œil', 'Courses à surveiller', 'Objectif', 'Préparation', 'Calendrier', 'Nutrition', 'Palmarès', 'Stats', 'Profil', 'Guide'];
+      plein.preferences[0].modules = ['En un coup d\'œil', 'Courses à surveiller', 'Objectif', 'Préparation', 'Calendrier', 'Nutrition', 'Palmarès', 'Stats', 'Outils', 'Profil', 'Guide'];
       for (const w of [390, 1200]) {
         const q = await ouvrir(nav, 'index.html', w, plein, {}, PARIS);
         pb.push(egal(0, await q.p.locator('.mrt-menu-plus, .ac-plus-modules').count(), w + ' px, tous les modules au menu : pas d\'« Ajouter des modules »'));
@@ -653,7 +653,7 @@ module.exports = {
     // Menu par défaut : le socle ; Modules : les options, décochées.
     const construits = ['En un coup d\'œil', 'Ma saison', 'Mon calendrier', 'Mon palmarès'];
     pb.push(egal(construits, await menu(), 'menu par défaut : le socle'));
-    pb.push(egal(0, await p.locator('.pref-modules input[type="checkbox"]:checked').count(), 'Modules : Mon plan, Ma nutrition, Mes stats décochés par défaut'));
+    pb.push(egal(0, await p.locator('.pref-modules input[type="checkbox"]:checked').count(), 'Modules : Mon plan, Ma nutrition, Mes stats, Mes outils décochés par défaut'));
     await p.check('.pref-modules [data-nom="Stats"]'); await attendre();
     await recharger();
     pb.push(egal([construits.concat('Mes stats'), true], [await menu(), await p.isChecked('.pref-modules [data-nom="Stats"]')], 'Mes stats activée : au bout du menu, gardée après rechargement'));

@@ -245,7 +245,7 @@
       enregistrer(blocTon, { ton_textes: e.target.value }, () => { blocTon.querySelector('input[value="' + avant + '"]').checked = true; exemple.innerHTML = exempleTon(avant); marquer(blocTon); valeur('bloc-ton', nomTon(avant)); });
     });
 
-    // ----- Modules (audit, lot 5b) : les options à activer (Mon plan, Ma nutrition, Mes stats) ; le socle est toujours au menu,
+    // ----- Modules (audit, lot 5b) : les options à activer (Mon plan, Ma nutrition, Mes stats, Mes outils) ; le socle est toujours au menu,
     // dans l'ordre du catalogue ; plus de choix de l'ordre, ni des blocs d'En un coup d'œil.
     const blocMod = blocs[1];
     const options = mrtModules.filter(m => m.page && m.defaut === false), socle = mrtModules.filter(m => m.page && m.defaut !== false);

@@ -20,7 +20,7 @@ Le module Nutrition dit au coureur **combien il doit manger aujourd'hui** (calor
 
 ## 3. La calculatrice du besoin du jour
 
-Fonction pure, sans accès à la base : profil + jour → besoin. Elle est dans un composant partagé (`composants/besoin.js`), réutilisable par la future Calculatrice, et testée par le banc d'essai.
+Fonction pure, sans accès à la base : profil + jour → besoin. Elle est dans un composant partagé (`composants/besoin.js`), réutilisable par Mes outils, et testée par le banc d'essai.
 
 | Étape | Règle |
 | --- | --- |

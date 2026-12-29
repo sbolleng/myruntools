@@ -1,6 +1,6 @@
 # Vocabulaire pour les prompts
 
-Version 0.2 · 24 décembre 2026 · [Retour au sommaire](README.md) · Lexique de référence pour parler des éléments du site ; le glossaire des libellés reste le [design § 12](design.md).
+Version 0.3 · 29 décembre 2026 · [Retour au sommaire](README.md) · Lexique de référence pour parler des éléments du site ; le glossaire des libellés reste le [design § 12](design.md).
 
 Pour décrire un élément : **page › zone › élément (n° du plan de page) › ce qu'on change**, avec « téléphone » ou « ordinateur » (bascule à 600 px). Exemple : « Mon plan › carte de l'Objectif › (26) : nom en Texte discret ».
 
@@ -27,6 +27,7 @@ Pour décrire un élément : **page › zone › élément (n° du plan de page)
 | Ma nutrition | `nutrition.html` |
 | Mon palmarès | `palmares.html` |
 | Mes stats | `stats.html` |
+| Mes outils | `mes-outils.html` (`#chaleur`, `#zones`, `#vo2max` ouvrent un outil) |
 | Guide | `guide.html` |
 | Mon profil et réglages (engrenage, sans onglet) | `profil.html#reglages` (`preferences.html` y renvoie) |
 | Page d'une course (par-dessus la page d'origine) | `course.html` |

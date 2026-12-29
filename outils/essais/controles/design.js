@@ -1,6 +1,9 @@
 // Contrôles du banc d'essai (voir ../essais.js) : un groupe par fonction, tiré du jeu d'essai de la spécification.
 const { chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, actionCalendrier, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER, toutModifier, choisirStatut } = require('../commun');
 
+// Mes outils, tout déplié : les trois outils, la source « Une séance » et son menu.
+const outilsOuverts = async p => { for (const o of ['zones', 'vo2max']) await p.click('#' + o + ' > summary'); await p.click('[data-source="seance"]'); if (await p.locator('[data-seances]').count()) await p.click('[data-seances]'); };
+
 module.exports = {
   // Repasse de navigation et de design (30 oct. 2026) : croix de « Course introuvable », course courue ouverte de partout,
   // menu sans modules « bientôt », retour = Annuler pour la fiche seule, pastilles et « Aujourd'hui » du Calendrier,
@@ -218,7 +221,7 @@ module.exports = {
       return [...vu].sort();
     });
     for (const [page, quoi] of [['index.html', 'Accueil'], ['objectif.html', 'Objectif'], ['course.html?id=' + id(3), 'page d\'une course'], ['palmares.html', 'Palmarès'],
-      ['calendrier.html', 'Calendrier'], ['calendrier.html#mois', 'Calendrier, Mois'], ['calendrier.html#annee', 'Calendrier, Année'], ['objectif.html?vue=tout', 'Courses'], ['profil.html#reglages', 'Préférences'], ['nutrition.html', 'Ma nutrition'], ['guide.html', 'Guide'], ['stats.html', 'Mes stats']]) {
+      ['calendrier.html', 'Calendrier'], ['calendrier.html#mois', 'Calendrier, Mois'], ['calendrier.html#annee', 'Calendrier, Année'], ['objectif.html?vue=tout', 'Courses'], ['profil.html#reglages', 'Préférences'], ['nutrition.html', 'Ma nutrition'], ['guide.html', 'Guide'], ['stats.html', 'Mes stats'], ['mes-outils.html', 'Mes outils']]) {
       for (const w of [1200, 390]) {
         const o = await ouvrir(nav, page, w, db, {}, PARIS);
         if (page.startsWith('course.html')) await o.p.waitForSelector('.mc-panneau .pc-titre');
@@ -393,7 +396,7 @@ module.exports = {
     };
     const PAGES = [['index.html', 'En un coup d\'œil'], ['objectif.html', 'Ma saison'], ['calendrier.html', 'Calendrier'], ['calendrier.html#mois', 'Calendrier, Mois'],
       ['objectif.html?vue=tout', 'Ma saison, Toutes'], ['palmares.html', 'Mon palmarès'], ['profil.html#reglages', 'Préférences'], ['preparation.html', 'Mon plan'], ['profil.html', 'Mon profil'],
-      ['nutrition.html', 'Ma nutrition'], ['guide.html', 'Guide'], ['stats.html', 'Mes stats'], ['course.html?id=' + id(3), 'page d\'une course']];
+      ['nutrition.html', 'Ma nutrition'], ['guide.html', 'Guide'], ['stats.html', 'Mes stats'], ['mes-outils.html', 'Mes outils'], ['course.html?id=' + id(3), 'page d\'une course']];
     for (const [page, quoi] of PAGES) {
       for (const w of [1200, 390]) {
         const o = await ouvrir(nav, page, w, db, {}, PARIS);
@@ -505,7 +508,7 @@ module.exports = {
         { id: 'se-f2', utilisateur: moi, date: '2026-10-15', type: 'run', libelle: 'Endurance', faite: true, distance_reelle_km: 12, duree_reelle_s: 3600, denivele_reel_m: 60, fc_moyenne: 152 });
       d.activites = [{ id: 'ac-1', utilisateur: moi, seance: 'se-f2', pratique: 'course', cadence: 170, meilleurs: { 1000: 300, 5000: 1500, 10000: 3000 }, date: '2026-10-15' }];
       d.analyses_stats = [{ id: 'an-1', utilisateur: moi, cree: '2026-10-19T08:00:00Z', motif: 'import', texte: 'Analyse enregistrée.' }];
-      d.preferences[0].modules = d.preferences[0].modules.concat(['Stats']); return d; };
+      d.preferences[0].modules = d.preferences[0].modules.concat(['Stats', 'Outils']); return d; };
     const PETIT_JPEG = '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABsSFBcUERsXFhceHBsgKEIrKCUlKFE6PTBCYFVlZF9VXVtqeJmBanGQc1tdhbWGkJ6jq62rZ4C8ybqmx5moq6T/2wBDARweHigjKE4rK06kbl1upKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKT/wAARCAAqAB4DASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDLooortMAooooAKKKKACiiigAooooAKKKKAP/Z'; // un rectangle bleu, 30 × 42
     const avecPps = d => { d.profil_entrainement = [{ utilisateur: d.profils[0].id, licence_type: 'pps', licence_numero: 'P1234567', licence_fin: '2026-10-30' }]; return d; };
     const ECRANS = [['index.html'], ['index.html', p => p.click('.ac-licence'), 'Mon PPS', avecPps],
@@ -513,7 +516,8 @@ module.exports = {
       ['course.html?id=' + id(3), p => toutModifier(p), 'fiche, modification'], ['calendrier.html'], ['calendrier.html#mois'], ['calendrier.html#annee'],
       ['calendrier.html', p => p.click('[data-edit="se-b"]'), 'séance'], ['objectif.html?vue=toutes'], ['palmares.html'], ['profil.html#reglages'], ['preparation.html'],
       ['preparation.html', p => reglage(p, '[data-preparer]'), 'phases'], ['profil.html'], ['nutrition.html'], ['guide.html'],
-      ['stats.html', null, 'vide'], ['stats.html', null, 'avec séances', statsPleine], ['stats.html', p => p.click('.st-rappel [data-importer]'), 'import', statsPleine]];
+      ['stats.html', null, 'vide'], ['stats.html', null, 'avec séances', statsPleine], ['stats.html', p => p.click('.st-rappel [data-importer]'), 'import', statsPleine],
+      ['mes-outils.html', p => outilsOuverts(p), 'tout déplié', statsPleine]];
     for (const [page, action, quoi, prep] of ECRANS) for (const w of [1200, 390]) {
       const o = await ouvrir(nav, page, w, prep ? prep(avec(db)) : avec(db), {}, Object.assign({}, PARIS, { mobile: w < 500 }));
       if (/^course\.html/.test(page)) await o.p.waitForSelector('.mc-panneau .pc-titre');
@@ -533,7 +537,7 @@ module.exports = {
   async harmonisation(nav, db0) {
     const pb = [];
     const { db } = jeuObjectif(db0);
-    const TOUS = ['En un coup d\'œil', 'Objectif', 'Préparation', 'Calendrier', 'Nutrition', 'Courses à surveiller', 'Palmarès', 'Profil', 'Stats', 'Guide'];
+    const TOUS = ['En un coup d\'œil', 'Objectif', 'Préparation', 'Calendrier', 'Nutrition', 'Courses à surveiller', 'Palmarès', 'Profil', 'Stats', 'Outils', 'Guide'];
     // Tous les modules au menu, un profil complet (Ma nutrition calcule).
     const base = () => { const d = JSON.parse(JSON.stringify(db)); d.preferences[0].modules = TOUS;
       Object.assign(d.profils[0], { sexe: 'homme', naissance: '1986-03-15', poids: 70, taille: 175, activite: 'peu' }); return d; };
@@ -579,7 +583,7 @@ module.exports = {
     }
     // 4. Écran tactile : boutons, liens d'action et liens du pied de page à 44 px de haut touchables au moins (dessin + marge invisible) ;
     //    aucun « + » tapé au clavier dans un bouton.
-    for (const page of ['index.html', 'preparation.html', 'stats.html', 'profil.html', 'profil.html#reglages', 'nutrition.html']) {
+    for (const page of ['index.html', 'preparation.html', 'stats.html', 'mes-outils.html', 'profil.html', 'profil.html#reglages', 'nutrition.html']) {
       o = await ouvrir(nav, page, 390, base(), {}, TEL);
       await o.p.waitForSelector('main .mrt-btn, main .mrt-lien'); await o.p.waitForTimeout(500);
       pb.push(egal([[], []], await o.p.evaluate(() => {
@@ -594,7 +598,7 @@ module.exports = {
     // 5. Cadres (design.md, § 1) : jamais un cadre dans un cadre ; la barre de la page (Calendrier, choix du jour de Ma nutrition)
     //    hors cadre ; sur téléphone, les cadres de bloc bord à bord (toute la largeur, sans arrondi) ; sur ordinateur, ils gardent leur arrondi.
     const CADRES = '.card, .ac-bloc, .cal-cadre, .ps-cadre, .mp-cadre, .mrt-cadre';
-    for (const page of ['index.html', 'objectif.html', 'objectif.html?vue=tableau', 'palmares.html', 'calendrier.html', 'preparation.html', 'nutrition.html', 'stats.html', 'profil.html']) {
+    for (const page of ['index.html', 'objectif.html', 'objectif.html?vue=tableau', 'palmares.html', 'calendrier.html', 'preparation.html', 'nutrition.html', 'stats.html', 'mes-outils.html', 'profil.html']) {
       for (const l of [390, 1200]) {
         o = await ouvrir(nav, page, l, base(), {}, l === 390 ? TEL : PARIS);
         await o.p.waitForSelector('main :is(' + CADRES + '):visible'); await o.p.waitForTimeout(400);
@@ -614,7 +618,7 @@ module.exports = {
   async affichage(nav, db) {
     const pb = [];
     for (const [nom, w] of Object.entries(LARGEURS))
-      for (const page of ['index.html', 'palmares.html', 'objectif.html', 'calendrier.html', 'course.html?id=00000000-0000-0000-0001-000000000020', 'objectif.html?vue=toutes', 'nutrition.html', 'profil.html', 'guide.html', 'stats.html'])
+      for (const page of ['index.html', 'palmares.html', 'objectif.html', 'calendrier.html', 'course.html?id=00000000-0000-0000-0001-000000000020', 'objectif.html?vue=toutes', 'nutrition.html', 'profil.html', 'guide.html', 'stats.html', 'mes-outils.html'])
         pb.push(...await sansSaut(nav, db, page, w, page.replace(/\.html.*/, '') + ' ' + nom));
     return pb;
   },

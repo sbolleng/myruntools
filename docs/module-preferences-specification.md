@@ -1,6 +1,6 @@
 # Préférences · spécification fonctionnelle
 
-Version 1.30 · 28 décembre 2026 · [Retour au sommaire](README.md) · Ton des textes : « L'avis du coach », là où le ton s'entend le plus (§ 3 bis).
+Version 1.31 · 29 décembre 2026 · [Retour au sommaire](README.md) · Modules : une option de plus, Mes outils (§ 4).
 
 ## 1. Objet
 
@@ -60,7 +60,7 @@ Ton des textes (1)
 
 ## 4. Modules
 
-- Les options à activer, chacune avec la case commune, son nom et sa phrase : **Mon plan**, **Ma nutrition**, **Mes stats**. Une option cochée entre au menu, à sa place dans l'ordre du catalogue (spécification générale, § 7) ; décochée, elle en sort.
+- Les options à activer, chacune avec la case commune, son nom et sa phrase : **Mon plan**, **Ma nutrition**, **Mes stats**, **Mes outils**. Une option cochée entre au menu, à sa place dans l'ordre du catalogue (spécification générale, § 7) ; décochée, elle en sort.
 - Sous la liste : « Toujours au menu : En un coup d'œil, Ma saison, Mon calendrier, Mon palmarès. » Le socle ne se décoche pas et l'ordre du menu ne se choisit pas (audit, lot 5b) : En un coup d'œil est toujours la page de démarrage. Un menu enregistré avant (ordre, modules du socle retirés) ne compte plus.
 - **En un coup d'œil** n'a plus de réglage : ses blocs suivent l'ordre proposé (Aujourd'hui, Prochaine course, Nutrition si Ma nutrition est activée).
 - « Refaire les Premiers pas » (bouton à contour, sous la liste) : la visite guidée d'un compte neuf ([spécification générale](specification-generale.md), § 5 bis), avec les modules et les réponses du moment ; rien n'est remis à zéro.
@@ -160,7 +160,7 @@ Résultats attendus :
 - Thème : Bleu et orange est coché. Choisir Vert et rose : la page change de couleurs aussitôt, « Enregistré » apparaît ; recharger : Vert et rose est toujours coché, et l'accueil s'ouvre en vert et rose.
 - Page ouverte avec `?t=violet-turquoise` : sans effet, la page reste en vert et rose.
 - Ton des textes : Coach neutre est coché à l'ouverture, avec l'exemple « 12 km à 5:10/km, contre 8 km d'habitude. … » ; choisir Coach proche : l'exemple devient « Belle séance ! … », « Enregistré. » apparaît, la base garde `proche` ; recharger : Coach proche est toujours coché ; Coach exigeant : l'exemple finit par « pas d'exception. » ; aucun exemple ne vouvoie.
-- Modules : Mon plan, Ma nutrition, Mes stats, décochés ; « Toujours au menu : En un coup d'œil, Ma saison, Mon calendrier, Mon palmarès. » ; le menu de la page : En un coup d'œil, Ma saison, Mon calendrier, Mon palmarès. Cocher Mes stats : elle entre au bout du menu, « Enregistré » ; recharger : toujours cochée ; la décocher : elle sort du menu. Cocher Mon plan : il entre après Mon calendrier.
+- Modules : Mon plan, Ma nutrition, Mes stats, Mes outils, décochés ; « Toujours au menu : En un coup d'œil, Ma saison, Mon calendrier, Mon palmarès. » ; le menu de la page : En un coup d'œil, Ma saison, Mon calendrier, Mon palmarès. Cocher Mes stats : elle entre au bout du menu, « Enregistré » ; recharger : toujours cochée ; la décocher : elle sort du menu. Cocher Mon plan : il entre après Mon calendrier.
 - Plus de rubriques Menu ni En un coup d'œil, plus de « Réorganiser ».
 - La pastille a sa bordure en Accent sur Mon profil, discrète ailleurs.
 - Objectif principal : la liste propose « Par défaut : la plus lointaine (Trail des Crêtes) », puis Trail du Lac, Course A, Trail des Crêtes, dans cet ordre ; ni Course B (à surveiller) ni Course C (courue).
