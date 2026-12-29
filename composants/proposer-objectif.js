@@ -4,7 +4,7 @@
 // du coureur (temps-estimes.js, le même calcul que Mes stats) et de la course saisie : distance, D+ et, en trail, ses trails
 // comparables du Palmarès. Un calcul dans la page : ni IA, ni fonction Supabase, rien d'enregistré.
 //   mrtProposerObjectif.calculer(e)   e : { course: { id, type, format, distance, dplus }, courses, seances, activites, entrainement, aujourdhui } ;
-//                                     rend { origine, km, kmEffort, comparables, coef, brut, temps: { assure, realiste, ambitieux } } (secondes), ou null
+//                                     rend { origine, km, kmEffort, comparables, coef, brut, temps: { assure, realiste, ambitieux }, tuiles } (secondes), ou null
 //   mrtProposerObjectif.ouvrir(o)     la fenêtre ; o : { utilisateur, typeDe(format), course(), saisie(), importer(rappels), retenir(temps) }
 //                                     saisie() : la fiche a changé ; importer : choisir un tracé ; rappels : { erreur(texte), choix(), fini() }
 // La petite feuille est celle de logistique.js (croix, Échap, toucher à côté, retour du téléphone).
@@ -41,7 +41,7 @@
     }
     const brut = T.tempsSur(es.ref, km, es.expo.e) * coef, m = trail ? TRAIL : ROUTE, temps = {};
     NIVEAUX.forEach(([k]) => { temps[k] = Math.max(m.pas, Math.round(brut * m[k] / m.pas) * m.pas); });
-    return { trail, source: es.source, origine: es.origine, refKm: es.km, km: Number(c.distance), dplus: c.dplus, kmEffort: km, comparables: n, coef, brut, temps };
+    return { trail, source: es.source, origine: es.origine, refKm: es.km, km: Number(c.distance), dplus: c.dplus, kmEffort: km, comparables: n, coef, brut, temps, tuiles: es.tuiles };
   }
 
   // Textes de la fenêtre : l'allure (F62) et l'explication (F63), deux phrases.

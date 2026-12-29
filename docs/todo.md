@@ -1,8 +1,8 @@
 # À faire
 
-Version 3.34 · 29 décembre 2026 · [Retour au sommaire](README.md) · « Supprimer mon compte » (n° 6) : construite, à coller puis à essayer sur un compte jetable.
+Version 3.35 · 29 décembre 2026 · [Retour au sommaire](README.md) · « Supprimer mon compte » (n° 6) : construite, à coller puis à essayer sur un compte jetable.
 
-Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 54). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
+Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 55). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
 **Un essai** se range dans « À essayer », jamais dans un chantier ; concluant, sa ligne disparaît.
 
@@ -12,7 +12,7 @@ Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans l
 
 Dans l'ordre :
 
-1. Les essais, réunis dans [À essayer](#à-essayer) (n° 53, 52, 51, 46, 14, 41, 39, 2 et 48 d'abord) · **À toi**
+1. Les essais, réunis dans [À essayer](#à-essayer) (n° 53, 54, 52, 51, 46, 14, 41, 39, 2 et 48 d'abord) · **À toi**
 2. n° 22 · Mon plan et la fréquence cardiaque · **À moi** · priorité
 3. n° 33 · Vidéo de présentation · **À toi** (décider)
 4. n° 12 · Logistique : la remplir pour une vraie course, avec les listes de matériel · **À toi**
@@ -35,6 +35,7 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 
 - [ ] **n° 53 · L'avis du coach** · **À toi** : coller l'évolution 080 (éditeur SQL), puis la fonction `proposer-seances` ; ensuite « Refaire avec l'IA » sous un bilan déjà écrit, et « Analyser avec l'IA » sur une séance ; essayer un autre ton (Objectif 1.50, § 3.8, C42 ; Préparation 3.77, § 5.5, n° 71). S'il te plaît, le même avis pourra venir dans Mes stats.
 - [ ] **n° 52 · Adapter ma semaine** : « Adapter ma semaine » (vue Semaine ou Mon plan), « Garder l'actuelle » et « Remplacer » (Préparation 3.76, § 5.6).
+- [ ] **n° 54 · Une stratégie mieux informée** · **À toi** : coller la fonction `proposer-strategie` ; puis, sur une course à venir, « Refaire avec l'IA » : le bilan compare-t-il l'objectif au temps réaliste, les barrières et tes quantités par heure sont-elles reprises, le bloc « Météo » n'est-il là que s'il sert ? À une semaine d'une course : la phrase sous le titre de la stratégie et « Adapter ma stratégie » sous la météo (Objectif 1.51, § 3.10 et 3.11, n° 118 et 119).
 - [ ] **n° 52 · Passages du mode course** : à la prochaine course, toucher chaque tronçon fini, puis vérifier que le bilan en parle (Objectif 1.49, § 3.11).
 - [ ] **n° 51 · Une stratégie et son mode course** : une stratégie proposée et « Remplacer » : le mode course doit s'ouvrir complet, sans ligne de mise à jour (Objectif 1.48, § 3.11). Fonction `proposer-strategie` collée le 28 décembre.
 - [ ] **n° 2 · Stratégie, de la génération au mode course** : la proposer avec l'IA, la garder ou la retoucher, ouvrir le mode course, puis s'en servir le jour J ([Objectif](module-objectif-specification.md), § 3.10 et 3.11).
@@ -72,8 +73,8 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 
 ### L'IA, partout
 
-- [ ] **n° 50 · Où proposer l'IA** · **À toi** (choisir les lettres à construire, A à D sont faites) · règle du 27 déc. : toujours une proposition, tout compte dans la jauge ([Préférences](module-preferences-specification.md), § 6 bis)
-  - **Nouveaux usages** : (E) matériel obligatoire lu dans le règlement, à cocher dans la Logistique (n° 12) ; (F) nutrition, « Décris ton repas » : les aliments et les quantités proposés, validés par le coureur ; (G) nutrition, idées de repas d'après ce qui reste du jour, la séance du lendemain et les favoris ; (H) stratégie, la météo et Mes stats dans ce qui part à l'IA, et « Refaire » proposé quand la prévision du jour J arrive ; (I) questions sur la stratégie et sur l'analyse de Mes stats ; (J) bilan de la semaine dans En un coup d'œil.
+- [ ] **n° 50 · Où proposer l'IA** · **À toi** (choisir les lettres à construire, A à D et H sont faites) · règle du 27 déc. : toujours une proposition, tout compte dans la jauge ([Préférences](module-preferences-specification.md), § 6 bis)
+  - **Nouveaux usages** : (E) matériel obligatoire lu dans le règlement, à cocher dans la Logistique (n° 12) ; (F) nutrition, « Décris ton repas » : les aliments et les quantités proposés, validés par le coureur ; (G) nutrition, idées de repas d'après ce qui reste du jour, la séance du lendemain et les favoris ; (I) questions sur la stratégie et sur l'analyse de Mes stats ; (J) bilan de la semaine dans En un coup d'œil.
   - **Sans IA, le calcul suffit** : besoin du jour, « Proposer un objectif », temps estimés, avis sur une course ; et pas de course « trouvée » par l'IA, elle pourrait en inventer.
 
 ### Mon plan (Préparation)
@@ -95,7 +96,6 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 ### Objectif (page d'une course)
 
 - [ ] **n° 2 · Objectif, à construire** · **À moi** · [Objectif](module-objectif-specification.md) · dans l'ordre :
-  - **Une stratégie mieux informée** (n° 50, H) : l'IA connaît la course, le tracé, Mon profil, les courses comparables, les 12 dernières semaines et les aliments favoris. Lui envoyer aussi la météo prévue, les temps estimés de Mes stats, et ce qui est saisi sur les ravitaillements (services, arrêts, barrières, glucides et eau par heure).
   - **Retrait des dossards** : lieu, jours et horaires, pièces à présenter, en champs propres (aujourd'hui dans les Notes de la Logistique).
   - **« Cap sur… » depuis la page d'une course** : choisir là la course affichée en haut du site (aujourd'hui dans les Réglages seulement).
   - **Règlement de la course** (lecture par l'IA : n° 50, E) : ranger son fichier avec la course et le relire depuis la page.

@@ -255,6 +255,11 @@
 .st-msg, .st-erreur { font-size: var(--t-second); color: var(--muted); }
 .st-msg { margin-top: 0.4rem; }
 .st-msg:empty, .st-erreur:empty { display: none; }
+/* La prévision du jour J et la stratégie (118) ; sous la météo, le lien qui y mène (119). */
+.st-meteo { margin-top: 0.4rem; font-size: var(--t-second); }
+.st-meteo.is-discret { color: var(--muted); }
+.is-choix .st-meteo { display: none; }
+.st-adapter { align-self: flex-start; margin-top: 0.4rem; font-size: var(--t-second); }
 .st-vues { position: sticky; top: 3.2rem; z-index: 2; display: flex; gap: 0.5rem; padding: 0.4rem 0; background: var(--surface); }
 .st-ok.mrt-pied-panneau { flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; margin: 1.2rem -2rem 0; padding-inline: 2rem; border-radius: 0; }
 .st-ok .mrt-btn { margin-left: 0; } /* côte à côte : deux réponses à la même question */
