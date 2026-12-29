@@ -228,7 +228,7 @@
         consigne_semaine: 'Au plus ' + (pr.nb_sorties || 0) + ' sorties de course par semaine, seulement les jours possibles pour courir ; au plus ' + (pr.nb_renfo || 0) +
           ' renforcements, seulement les jours possibles pour le renforcement ; course et renforcement peuvent tomber le même jour : adapte alors le volume.',
         repere_allure: pr.allure_type === 'vma' ? 'VMA ' + pr.vma + ' km/h' : pr.allure_type === '5km' ? '5 km en ' + temps(pr.temps_5km_s) : pr.allure_type === '10km' ? '10 km en ' + temps(pr.temps_10km_s) : pr.allure_type === 'semi' ? 'semi-marathon en ' + temps(pr.temps_semi_s) : pr.allure_type === 'marathon' ? 'marathon en ' + temps(pr.temps_marathon_s) : 'inconnu (rester prudent)',
-        terrains: LIBELLES.terrain[pr.terrain] || null, niveau_renforcement: pr.renfo_niveau || null, fc_max: pr.fc_max == null ? null : pr.fc_max, points_fragiles: pr.fragiles || null
+        terrains: LIBELLES.terrain[pr.terrain] || null, niveau_renforcement: pr.renfo_niveau || null, points_fragiles: pr.fragiles || null
       },
       historique,
       ...(courues.length ? { courses_courues: courues } : {}),
@@ -653,11 +653,12 @@
   }
   const profilUtile = pr => ({
     profil: pr ? { niveau: (window.mrtProfil && window.mrtProfil.libelleDe('niveau', pr.niveau)) || null,
-      points_fragiles: pr.fragiles || null, fc_max: pr.fc_max == null ? null : pr.fc_max } : null,
+      points_fragiles: pr.fragiles || null } : null,
     blessure_en_cours: pr && pr.blessure ? { description: pr.blessure, depuis: pr.blessure_debut || null } : null
   });
   // Contexte : la fiche de la séance et le retour de l'utilisateur (effort, sensations, douleur, commentaire), la phase du plan, la prochaine
   // course (sans son nom), le profil utile et les séances des 4 semaines d'avant avec leur retour. Rien n'est rangé dans « propositions ».
+  // La fréquence cardiaque : ce que la fenêtre de la séance affiche (zone visée, résultat ; § 5.7), jamais la FC max ni la FC de repos.
   function contexteAnalyse(ctx, s, pr) {
     ctx = sansStrava(ctx);
     if (window.mrtPourIA) s = window.mrtPourIA.seances([s])[0] || Object.assign({}, s, { duree_s: null, distance_km: null, denivele_m: null });
@@ -669,18 +670,20 @@
     const historique = vuesDuPlan(ctx).filter(y => y.id !== s.id && y.date >= addDays(s.date, -28) && y.date < s.date).sort((a, b) => (a.date < b.date ? -1 : 1))
       .map(y => Object.assign({ date: y.date, type: y.type, libelle: y.libelle, duree_min: enMin(y.duree_s), distance_km: y.distance_km == null ? null : Number(y.distance_km),
         intensite: y.intensite || null, faite: !!y.faite }, y.faite ? Object.assign(realise(y), retour(y)) : {}));
+    const fc = window.mrtFC ? window.mrtFC.pourSeance(s, ctx.fc) : null;
     return {
-      aujourd_hui: iso(new Date()), seance: fiche,
+      aujourd_hui: iso(new Date()), seance: fiche, ...(fc ? { frequence_cardiaque: fc } : {}),
       phase_du_plan: x ? NOM_PHASE[x.phase] : 'Entretien',
       prochaine_course: prochaineCourse(ctx, s.date),
       ...profilUtile(pr),
       historique
     };
   }
-  // Le plan de la page, avec le profil d'entraînement lu s'il manque.
+  // Le plan de la page, avec le profil d'entraînement lu s'il manque, et la FC max et la FC de repos (fc-seance.js), d'où viennent les zones.
   async function complet(ctx) {
     const c = Object.assign({ courses: [], seances: [], semaines: [] }, ctx);
     if (c.profil === undefined) { const { data } = await sb().from('profil_entrainement').select('*'); c.profil = (data && data[0]) || null; }
+    c.fc = window.mrtFC ? await window.mrtFC.lire() : null;
     return c;
   }
   // Rend { analyse, avis, adapter, questions } (les textes et les questions suggérées sont rangés sur la séance), { reserve } (sport qui ne part pas à l'IA : rien à dire) ou { message }.
@@ -730,7 +733,7 @@
       quatorze_derniers_jours: c.historique.filter(s => s.date >= addDays(lundi, -14)),
       objectif_de_saison: c.objectif_de_saison && { date: c.objectif_de_saison.date, format: c.objectif_de_saison.format, distance_km: c.objectif_de_saison.distance_km },
       allures: c.allures, temps_disponible: c.temps_disponible, blessure_en_cours: c.blessure_en_cours, courses_courues: c.courses_courues,
-      profil: { niveau: c.profil.niveau, jours_possibles_course: c.profil.jours_possibles_course, jours_possibles_renforcement: c.profil.jours_possibles_renforcement, repere_allure: c.profil.repere_allure, fc_max: c.profil.fc_max, points_fragiles: c.profil.points_fragiles }
+      profil: { niveau: c.profil.niveau, jours_possibles_course: c.profil.jours_possibles_course, jours_possibles_renforcement: c.profil.jours_possibles_renforcement, repere_allure: c.profil.repere_allure, points_fragiles: c.profil.points_fragiles }
     });
   }
   // La réponse, séance par séance : [{ s, action, apres }] (apres : la séance changée, telle qu'elle s'écrira), les jours ouverts et l'explication. Le site

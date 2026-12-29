@@ -174,11 +174,12 @@ function simulerBase(ctx, db) {
         else if (req.method() === 'DELETE') db[tab] = db[tab].filter(x => !correspond(x));
         return route.fulfill({ contentType: 'application/json', body: '[]' });
       }
-      // Profil d'entraînement (Préparation) : une ligne par utilisateur, remplacée à chaque enregistrement (upsert).
+      // Profil d'entraînement (Préparation) : une ligne par utilisateur ; un enregistrement (upsert) n'écrit que les colonnes envoyées, comme Supabase.
       if (tab === 'profil_entrainement' && req.method() === 'POST') {
         // Évolution SQL pas encore passée (db.colonnesAbsentes) : Supabase refuse la ligne entière.
         if ((db.colonnesAbsentes || []).some(k => k in req.postDataJSON())) return route.fulfill({ status: 400, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"code":"PGRST204","message":"Could not find the column in the schema cache"}' });
-        db.profil_entrainement = (db.profil_entrainement || []).filter(x => x.utilisateur !== db.profils[0].id).concat([Object.assign({ utilisateur: db.profils[0].id }, req.postDataJSON())]);
+        const moi = (db.profil_entrainement = db.profil_entrainement || []).find(x => x.utilisateur === db.profils[0].id);
+        if (moi) Object.assign(moi, req.postDataJSON()); else db.profil_entrainement.push(Object.assign({ utilisateur: db.profils[0].id }, req.postDataJSON()));
         return route.fulfill({ contentType: 'application/json', body: '[]' });
       }
       // Profil (Nutrition) : les champs modifiés s'écrivent dans la base simulée.
@@ -213,8 +214,8 @@ function simulerBase(ctx, db) {
     const table = u.pathname.split('/').pop();
     if ((db.panne078 && ['semaines_adaptees', 'bilans_course'].includes(table)) || (db.panne079 && ['materiel_listes', 'materiel_liste_articles'].includes(table))) return route.fulfill({ status: 404, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"code":"PGRST205"}' });
     const filtres = [...u.searchParams].filter(([k]) => !['select', 'order', 'limit', 'offset'].includes(k));
-    // Filtres : eq. (et valeur nue), neq., gte., in.(…) ; avec une limite, l'ordre (première colonne) puis la limite.
-    const garde = (x, k, v) => (/^in\.\(/.test(v) ? v.slice(4, -1).split(',').includes(String(x[k])) : /^neq\./.test(v) ? String(x[k]) !== v.slice(4) : /^gte\./.test(v) ? x[k] != null && String(x[k]) >= v.slice(4) : String(x[k]) === v.replace(/^eq\./, ''));
+    // Filtres : eq. (et valeur nue), neq., gte., lte., in.(…), un nombre comparé comme un nombre ; avec une limite, l'ordre (première colonne) puis la limite.
+    const garde = (x, k, v) => (/^in\.\(/.test(v) ? v.slice(4, -1).split(',').includes(String(x[k])) : /^neq\./.test(v) ? String(x[k]) !== v.slice(4) : /^[gl]te\./.test(v) ? x[k] != null && (([a, b]) => (v[0] === 'g' ? a >= b : a <= b))(typeof x[k] === 'number' ? [x[k], Number(v.slice(4))] : [String(x[k]), v.slice(4)]) : String(x[k]) === v.replace(/^eq\./, ''));
     let lignes = (db[table] || []).filter(x => filtres.every(([k, v]) => garde(x, k, v)));
     const limite = Number(u.searchParams.get('limit')) || 0, [col, sens] = String(u.searchParams.get('order') || '').split(',')[0].split('.');
     if (limite && col) lignes = lignes.slice().sort((a, b) => (a[col] == null) - (b[col] == null) || (a[col] < b[col] ? -1 : a[col] > b[col] ? 1 : 0) * (sens === 'desc' ? -1 : 1));

@@ -1,6 +1,6 @@
 # Guide · spécification fonctionnelle
 
-Version 0.13 · 24 décembre 2026 · [Retour au sommaire](README.md) · Séances de l'IA : l'accord se donne une fois, à « Construire mon plan » ([Préparation](module-preparation-specification.md), § 6).
+Version 0.14 · 29 décembre 2026 · [Retour au sommaire](README.md) · « Les séances de qualité » : un paragraphe sur la fréquence cardiaque ([Préparation](module-preparation-specification.md), § 5.7).
 
 ## 1. Rôle
 
@@ -30,7 +30,7 @@ Un article de lecture qui explique comment MyRunTools construit un plan de prép
     │ Quelle course avant l'Objectif ? (avis ; ▸ Préparatoire conseillée) │
     │ Les alertes                                            │
     │ Quel temps viser ? (quatre temps du calcul ; tableau des niveaux ; (10) exemple ; limites) │
-    │ Les séances de qualité (tableau : séance, ce qu'elle travaille, dose) │
+    │ Les séances de qualité (tableau : séance, ce qu'elle travaille, dose ; battements à viser) │
     │ Me maintenir en forme (repère OMS en note) · Ce que fait l'IA │
     └───────────────────────────────────────────────────────┘
 (11) ┌ PARTIE 2 · Bien manger pour courir ──────────────────┐

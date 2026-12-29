@@ -118,18 +118,14 @@
       { marge: marge ? '4 à 6 % sous l\'objectif : le temps réaliste la permet' : !avec ? 'aucune : pas de temps estimé pour en juger'
         : realiste > but ? 'aucune : l\'objectif est plus rapide que le temps réaliste' : avec > but ? 'aucune : avec la chaleur prévue, l\'objectif est plus rapide que le temps réaliste' : 'aucune : l\'objectif est proche du temps réaliste' });
   }
-  function zones(repos, max) {
-    const T = window.mrtTempsEstimes;
-    return T && repos && max && max > repos ? Object.fromEntries(T.zones(repos, max).map(z => [z.z, z.de + ' à ' + z.a + ' bpm'])) : null;
-  }
 
   async function lire(table, colonnes) {
     try { const { data, error } = await sb().from(table).select(colonnes || '*'); if (error) console.warn(error); return data || []; } catch (e) { return []; }
   }
   // Rend { contexte, meteo } : ce qui part à l'IA, et la prévision en bref, rangée avec la stratégie (118).
   async function contexte(c, ctx) {
-    const [pe, aliments, activites, session, parcours, ciel] = await Promise.all([lire('profil_entrainement'), lire('aliments'),
-      lire('activites', 'id, seance, pratique, cadence, meilleurs, date, provenance'), window.mrtSession ? window.mrtSession() : null, trace(c),
+    const [pe, aliments, activites, session, parcours, fc, ciel] = await Promise.all([lire('profil_entrainement'), lire('aliments'),
+      lire('activites', 'id, seance, pratique, cadence, meilleurs, date, provenance'), window.mrtSession ? window.mrtSession() : null, trace(c), window.mrtFC ? window.mrtFC.lire() : null,
       // La météo ne retient jamais la stratégie : en panne ou trop lente (8 s), elle part sans.
       window.mrtMeteo ? Promise.race([window.mrtMeteo.pourIA(c).catch(e => { console.warn(e); return null; }), new Promise(ok => { setTimeout(ok, 8000, null); })]) : null]);
     const pr = pe[0] || {}, id = (session && session.profil) || {};
@@ -149,10 +145,10 @@
         ravitaillements_km: c.ravitaillements_km || null, parcours: parcours, arrivee_visee: arrivee(c, temps && temps.realiste, chaud)
       }, saisi)),
       profil: nettoie({
-        sexe: id.sexe || null, age, poids_kg: num(id.poids), fc_repos: num(id.fc_repos),
+        sexe: id.sexe || null, age, poids_kg: num(id.poids),
         niveau: lib('niveau', pr.niveau), anciennete: lib('anciennete', pr.anciennete), volume_par_semaine: lib('volume_tranche', pr.volume_tranche),
         plus_longue_sortie_recente: lib('sortie_tranche', pr.sortie_tranche), vma_kmh: num(pr.vma), temps_10km_s: num(pr.temps_10km_s), temps_semi_s: num(pr.temps_semi_s),
-        fc_max: num(pr.fc_max), zones_cardiaques: zones(num(id.fc_repos), num(pr.fc_max)), terrain: lib('terrain', pr.terrain), points_fragiles: pr.fragiles || null, blessure_en_cours: pr.blessure || null
+        zones_cardiaques: window.mrtFC ? window.mrtFC.pourCourse(fc) : null, /* calculées ici : l'IA les reprend (Préparation, § 5.7) */ terrain: lib('terrain', pr.terrain), points_fragiles: pr.fragiles || null, blessure_en_cours: pr.blessure || null
       }),
       palmares_comparable: comparables(c, ctx && ctx.courses),
       entrainement_12_semaines: entrainement(ctx && ctx.seances),

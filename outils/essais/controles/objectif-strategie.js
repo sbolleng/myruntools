@@ -85,7 +85,7 @@ module.exports = {
     db.courses.find(c => c.id === id(2)).format = null;
     db.aliments = [{ id: 'al-1', utilisateur: moi, nom: 'Gel coco', portion: '1 pièce', kcal: 90, proteines: 0, glucides: 22, lipides: 0, favori: true },
       { id: 'al-2', utilisateur: moi, nom: 'Pain', portion: '100 g', kcal: 250, proteines: 8, glucides: 50, lipides: 1, favori: false }];
-    db.profil_entrainement = [{ utilisateur: moi, niveau: 'intermediaire', fc_max: 182, fragiles: 'genou' }];
+    db.profil_entrainement = [{ utilisateur: moi, niveau: 'intermediaire', fc_max: 186, fragiles: 'genou' }]; db.profils[0].fc_repos = 52;
     // La fonction rend la stratégie et, dans la même réponse, son résumé pour le mode course (§ 3.11).
     const REPONSE = { strategie: 'Partir à l\'économie jusqu\'au km 12.\n- Marcher dès 15 % de pente.', boire_manger: '- 60 g de glucides par heure.',
       troncons: [{ du_km: 0, au_km: 12, temps_s: 5400, allure: '7:30' }, { du_km: 12, au_km: 45, temps_s: 23400, allure: '9:05' }], eau_ml_h: 500, glucides: '60 g par heure', consigne: 'Marche dès 15 %' };
@@ -139,7 +139,7 @@ module.exports = {
     pb.push(egal([1, false, false, false], [d.appels.length, /Trail des Gorges/.test(brut), /Mont-Clair/.test(brut), /Essai|@/.test(JSON.stringify(cx.profil || {}))], 'contexte : un appel, ni nom de course, ni lieu, ni nom du coureur'));
     pb.push(egal({ format: 'Trail long', distance_km: 45, dplus_m: 2100, objectif: '06:30:00', ravitaillements_km: [12, 25, 38], heure_depart: '07:30' },
       (({ format, distance_km, dplus_m, objectif, ravitaillements_km, heure_depart }) => ({ format, distance_km, dplus_m, objectif, ravitaillements_km, heure_depart }))(cx.course), 'contexte : la course'));
-    pb.push(egal([[{ nom: 'Gel coco', portion: '1 pièce', kcal: 90, glucides_g: 22 }], 182, 'genou'], [cx.aliments_favoris, cx.profil.fc_max, cx.profil.points_fragiles], 'contexte : favoris seulement, profil'));
+    pb.push(egal([[{ nom: 'Gel coco', portion: '1 pièce', kcal: 90, glucides_g: 22 }], 5, 'Z2 Endurance fondamentale : 132 à 146 bpm', false, 'genou'], [cx.aliments_favoris, (cx.profil.zones_cardiaques || []).length, (cx.profil.zones_cardiaques || [])[1], 'fc_max' in cx.profil || 'fc_repos' in cx.profil, cx.profil.points_fragiles], 'contexte : favoris seulement, profil'));
     await p.click('[data-st="ok"]');
     await p.waitForFunction(() => /Partir à l'économie/.test((document.querySelector('.pc-st-texte') || {}).textContent || ''));
     const texte = 'Stratégie\n' + REPONSE.strategie + '\n\nBoire et manger\n' + REPONSE.boire_manger;

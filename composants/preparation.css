@@ -292,6 +292,13 @@
 .cal-lire-chiffres dd { display: flex; align-items: center; margin: 0.3rem 0 0; font-size: var(--t-texte); color: var(--text); }
 .cal-lire-chiffres dd .cal-int { margin-right: 0.4rem; }
 .cal-lire-chiffres:has(+ .cal-prevu-replie) { padding-bottom: 1rem; border-bottom: 0; }
+/* La fréquence cardiaque (72 à 75, fc-seance.js) : la case parmi les chiffres, la phrase dessous, dans le même cadre de filets. */
+.cal-fc-case dd { white-space: nowrap; }
+.cal-lire-chiffres:has(+ .cal-fc) { padding-bottom: 0.6rem; border-bottom: 0; }
+.cal-fc { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 1rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--border); font-size: var(--t-second); line-height: 1.45; color: var(--muted); }
+.cal-fc p { flex: 1 1 14rem; margin: 0; }
+.cal-fc .mrt-lien { margin-left: auto; }
+.cal-fc:has(+ .cal-prevu-replie) { padding-bottom: 1rem; border-bottom: 0; }
 .cal-prevu-replie + .cal-lire-bloc { border-top: 1px solid var(--border); }
 .cal-lire-noter { margin: 0; }
 .cal-saisie > .cal-lire-nom { margin: 0.2rem 0 0.9rem; }

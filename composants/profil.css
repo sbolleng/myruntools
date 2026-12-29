@@ -19,6 +19,9 @@
 @media (hover: hover) { .mp-sec > details > summary:hover .mp-sec-t { color: var(--accent); } }
 /* Repère du Palmarès : sous le repère d'allure, cadre en pointillé Accent, « Reprendre » à droite. */
 .mp-palmares { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.8rem; margin: 0.3rem 0.6rem 0.6rem; padding: 0.55rem 0.8rem; font-size: var(--t-second); color: var(--text); border: 1px dashed var(--accent); border-radius: 8px; }
+.mp-palmares small { display: block; margin-top: 0.15rem; font-size: var(--t-petit); color: var(--muted); }
+/* Par-dessus la fenêtre d'une séance (cal-voile, 300). */
+.mc-voile.is-dessus { z-index: 310; }
 /* ----- Profil d'entraînement : bouton et état en tête de page ; fenêtre : une liste groupée, une question par écran ----- */
 /* La feuille est celle d'une course (modale-course.css) : barre du haut avec « ‹ » à gauche et la croix à droite, titre en libellé. */
 .ps-profil-barre { justify-content: space-between; }
@@ -54,6 +57,7 @@
 .ps-coches { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .ps-valeur { margin-top: 1rem; }
 .ps-valeur .mrt-btn { margin-top: 0.2rem; }
+.ps-aide { margin: -0.2rem 0 1rem; font-size: var(--t-second); line-height: 1.45; color: var(--muted); }
 .ps-pied { display: flex; justify-content: flex-end; }
 /* Licence ou PPS : le numéro et la validité sur deux lignes s'il le faut (téléphone), jamais coupés ; « Mon PPS » : le numéro en grand, la validité, « Copier ». */
 .ps-ligne-q[data-q="licence"] .ps-rep { white-space: normal; }

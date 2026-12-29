@@ -108,7 +108,7 @@ module.exports = {
     const t = x.temps_estimes;
     pb.push(egal([true, 15, true, true, true], [/VMA/.test(t.estimes.d_apres), t.estimes.vma_km_h, t.cette_course.ambitieux.temps < t.cette_course.realiste.temps && t.cette_course.realiste.temps < t.cette_course.assure.temps, t.cette_course.realiste.temps < t.cette_course.realiste_avec_la_chaleur.temps, /^\d+:\d\d \/km$/.test(t.cette_course.realiste.allure)],
       'temps estimés : d\'après la VMA de Mon profil ; Ambitieux, Réaliste, Assuré ; Réaliste ralenti par la chaleur'));
-    pb.push(egal([5, 'Z2', '134 à 148 bpm'], [x.course.arrivee_visee.arrets_prevus_min, Object.keys(x.profil.zones_cardiaques)[1], x.profil.zones_cardiaques.Z2], 'arrêts prévus additionnés ; zones cardiaques'));
+    pb.push(egal([5, 'Z2 Endurance fondamentale : 134 à 148 bpm'], [x.course.arrivee_visee.arrets_prevus_min, x.profil.zones_cardiaques[1]], 'arrêts prévus additionnés ; zones cardiaques'));
     pb.push(egal([false, false, false], [/Fictif/.test(JSON.stringify(x)), /Mont-Clair|Gorges/.test(JSON.stringify(x)), /"(lat|lon|latitude|longitude)"/.test(JSON.stringify(x))], 'ni nom de ravitaillement, ni course, ni lieu, ni coordonnées'));
 
     // 2. Arrivée visée (20 km, objectif 2 h) : la marge seulement si le temps réaliste la permet.

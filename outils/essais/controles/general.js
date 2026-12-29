@@ -1,6 +1,9 @@
 // Contrôles du banc d'essai (voir ../essais.js) : un groupe par fonction, tiré du jeu d'essai de la spécification.
 const { chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER } = require('../commun');
 
+// Le profil d'entraînement tel qu'il est rangé après les enregistrements (chacun n'écrit que ses champs) ; un champ jamais écrit : vide.
+const ligneProfil = d => { const x = (d.profil_entrainement || []).find(y => y.utilisateur === d.profils[0].id) || {}; return Object.assign({ licence_type: null, licence_numero: null, licence_fin: null, licence_carte: null }, x); };
+
 module.exports = {
   // Spécification générale, en-tête : contenu, profil de la saison et disposition (§ 4 ; jeu d'essai, 12 déc. 2026).
   async enTete(nav, db0) {
@@ -409,7 +412,7 @@ module.exports = {
       .then(b => ({ name: nom, mimeType: 'image/png', buffer: Buffer.from(b, 'base64') }));
     const [capture, petite] = [await image('capture.png', 1179, 2556, '#1b3f8f'), await image('petite.png', 300, 420, '#8f1b3f')];
     await atelier.close();
-    const champ = '.ps-profil input[type="file"]', fichiers = d => Object.keys(d.fichiers), profil = d => { const c = d.ecritures.filter(e => e.table === 'profil_entrainement').pop().corps; return [c.licence_type, c.licence_numero, c.licence_fin, c.licence_carte || null]; };
+    const champ = '.ps-profil input[type="file"]', fichiers = d => Object.keys(d.fichiers), profil = d => { const c = ligneProfil(d); return [c.licence_type, c.licence_numero, c.licence_fin, c.licence_carte || null]; };
     const ouvrirPps = async (d, w = 390) => { const o = await ouvrir(nav, 'index.html', w, d, {}, PARIS); await o.p.waitForSelector('.ac-licence'); await o.p.click('.ac-licence'); await o.p.waitForSelector('.ps-licence'); return o; };
     const crayon = async p => { await p.click('.ps-profil [data-q="licence"]'); await p.waitForSelector('.ps-carte-l [data-carte-choisir]'); };
     const repondre = async (p, r) => { await p.waitForSelector('.mrt-dialogue-cadre'); const q = t(await p.textContent('#mrt-dialogue-q')); await p.click('.mrt-dialogue [data-r="' + r + '"]'); return q; };
@@ -550,7 +553,7 @@ module.exports = {
     pb.push(egal([false, 'P1234567'], [await p.isChecked('[data-licence-refaite]'), await p.inputValue('.ps-profil [name="valeur"]')], 'cocher : la saisie s\'ouvre, la case reste vide'));
     await p.fill('.ps-profil [name="valeur"]', 'P7654321'); await dateTrois(p, '.ps-profil', 'fin', '2027-10-19'); await p.click('.ps-profil [type="submit"]');
     await p.waitForSelector('.ps-profil', { state: 'detached' });
-    pb.push(egal([[null, 'Mon PPS'], ['pps', 'P7654321', '2027-10-19']], [await releve(p), (c => [c.licence_type, c.licence_numero, c.licence_fin])(d.ecritures.filter(e => e.table === 'profil_entrainement').pop().corps)], 'nouvelle date rangée : plus d\'alerte'));
+    pb.push(egal([[null, 'Mon PPS'], ['pps', 'P7654321', '2027-10-19']], [await releve(p), (c => [c.licence_type, c.licence_numero, c.licence_fin])(ligneProfil(d))], 'nouvelle date rangée : plus d\'alerte'));
     // La carte Mon PPS : en lecture d'abord (numéro, validité, « Copier le numéro »), sans quitter la page ; le crayon ouvre la question, « ‹ » revient.
     const carte = () => p.evaluate(() => { const q = s => { const e = document.querySelector('.ps-profil ' + s); return e ? e.textContent : null; };
       return [q('.fc-libelle'), q('.ps-licence-n'), q('.ps-licence-v'), q('[data-copier]'), document.querySelectorAll('.ps-profil input:not([type="file"])').length, [...document.querySelectorAll('.ps-profil .pc-barre .mrt-rond')].map(b => b.title).join(' ')]; }).then(r => r.map(x => (typeof x === 'string' ? t(x) : x)));
