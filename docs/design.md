@@ -1,6 +1,6 @@
 # Design
 
-Version 1.28 · 29 décembre 2026 · [Retour au sommaire](README.md) · Mes outils : ses mots (§ 12) ; aucun élément nouveau, ceux de Mes stats.
+Version 1.29 · 29 décembre 2026 · [Retour au sommaire](README.md) · La fréquence cardiaque dans une séance : ses mots (§ 12) ; aucun élément nouveau, ceux de la fenêtre d'une séance.
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -376,6 +376,7 @@ Une notion, un mot : ces noms valent pour tout texte affiché (libellés, bouton
 | Menu des actions rares de la section Strava (Importer un export, Déconnecter) | bouton Menu **Plus** | Options, Autres actions, Connexions (ancien nom de la section) |
 | Ma nutrition (menu et titre ; clé « Nutrition ») | **Ma nutrition** | Nutrition seul dans le menu |
 | Zone cardiaque 3 (70 à 80 %) | **Endurance active** | Tempo |
+| Battements à tenir pendant une séance | **FC à viser** ; **FC au seuil** (Seuil) ; **FC hors blocs** (Sortie longue avec des blocs d'allure) ; « **ta zone** » dans une phrase | Zone cible, FC cible, fréquence visée |
 | D+ par km couru, comparé à celui des Objectifs | **Vers ton Objectif** (Mes stats) | Écart de spécificité |
 | Indicateurs de Mes stats, un par ligne | **Mois par mois** ; **Progression** reste le graphique de Mon palmarès | Bilan de la période, Progression (pour Mes stats) |
 | Allures et zones cardiaques, dans Mes stats | **Repères d'entraînement** | |
