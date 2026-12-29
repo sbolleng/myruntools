@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.33 · 29 décembre 2026 · [Retour au sommaire](README.md) · « Mes outils » (n° 14) : construite, essai réel à faire.
+Version 3.34 · 29 décembre 2026 · [Retour au sommaire](README.md) · « Supprimer mon compte » (n° 6) : construite, à coller puis à essayer sur un compte jetable.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 54). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -64,6 +64,7 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 **Comptes et e-mails**
 
 - [ ] **n° 48 · E-mails au logo** : recoller dans Supabase (Authentication → Emails) les deux modèles de `supabase/emails/` (Confirm signup, Reset password), puis s'envoyer un « Mot de passe oublié ? ».
+- [ ] **n° 6 · Supprimer mon compte** · **À toi**, dans cet ordre : 1. coller l'évolution 081 (éditeur SQL) ; 2. créer la fonction `supprimer-compte` (Edge Functions, aucun nouveau secret) et y coller son code ; 3. créer un **compte jetable** (jamais le tien), y ajouter une course confirmée à venir avec un GPX et une carte de licence, puis Mon profil, Réglages, Compte, « Supprimer mon compte ». Attendu : « Ton compte est supprimé. », le compte absent d'Authentication → Users, son dossier absent des stockages `traces` et `licences`, la reconnexion refusée ([Préférences](module-preferences-specification.md), § 6).
 - [ ] **n° 6 · Compte non pilote** : le message « Réservé aux comptes pilotes pour l'instant. » (Mon plan).
 - [ ] **n° 36 · Ergonomie** : les deux [audits](audit/inventaire-2.md) sont terminés, leurs lots en ligne ; me dire ce qui coince encore à l'usage.
 
@@ -152,10 +153,9 @@ Au-delà de 10 coureurs connectés, faire valider l'application par Strava (n° 
 ## Chantiers transverses
 
 - [ ] **n° 6 · Ouverture à tous, suites**
-  - **Supprimer mon compte** (fonction côté serveur) ; d'ici là, par e-mail au contact · **À moi**. Effacer aussi les fichiers du compte (stockage `traces` et `licences`) : ils ne partent pas avec lui. (« Exporter mes données » est fait.)
   - **Surveiller** les premiers comptes (Authentication → Users) et les limites d'envoi d'e-mails (Resend, Rate Limits) · **À toi**.
-  - Plus tard : alerte par e-mail à l'administrateur quand l'IA est en panne ; abonnement. L'IA s'ouvre à tous avec un budget par compte (secrets `BUDGET_IA` et `IA_OUVERTE`, [Préférences](module-preferences-specification.md), § 6 bis).
-- [ ] **n° 35 · Retirer la mention « version bêta »** · **À toi** (décider quand) · [spécification générale](specification-generale.md), § 11 quater ; proposé : une fois concluants les essais des n° 41, 39, 37 et 34, et la suppression du compte possible depuis le site (n° 6).
+  - Plus tard : alerte par e-mail à l'administrateur quand l'IA est en panne ; abonnement ; un compte supprimé puis recréé repart avec un budget d'IA neuf. L'IA s'ouvre à tous avec un budget par compte (secrets `BUDGET_IA` et `IA_OUVERTE`, [Préférences](module-preferences-specification.md), § 6 bis).
+- [ ] **n° 35 · Retirer la mention « version bêta »** · **À toi** (décider quand) · [spécification générale](specification-generale.md), § 11 quater ; proposé : une fois concluants les essais des n° 41, 39, 37 et 34, et la suppression du compte essayée (n° 6).
 - [ ] **n° 33 · Vidéo de présentation, puis diffusion** · **À toi** (décider) : la publier sur LinkedIn, le site et Strava ; faire connaître le site (lien dans chaque publication, page d'accueil publique ?). Avant toute production : durée, écrans montrés, sous-titres, à confirmer ; compte d'essai et données fictives seulement.
 
 ## Idées de modules
@@ -180,7 +180,7 @@ Les risques connus et acceptés, en clair : ce qui pourrait mal tourner, et ce q
 
 - **Strava et l'IA** (18 déc. 2026) : les règles de Strava demandent son accord écrit avant d'envoyer ses données à une IA. On les envoie quand même, pour que l'analyse d'une séance tienne compte de ce que tu as vraiment couru (durée, distance, dénivelé, fréquence cardiaque). Elles ne servent qu'à rédiger tes analyses, jamais à entraîner une IA. Si Strava le découvre, il peut couper l'accès du site : la connexion ne marcherait plus, ce qui en vient serait effacé, le reste du site continuerait. Pour se remettre en règle : une seule règle à remettre dans le code (Connexion Strava, § 7), ou obtenir l'accord écrit de Strava.
 - **Garder les séances reçues de Strava** (12 déc. 2026) : les règles de Strava limitent leur conservation à 7 jours ; on les garde, comme d'autres applications d'entraînement. Même conséquence possible : accès coupé, données reçues effacées (Connexion Strava, § 7).
-- **Données de santé envoyées à l'IA** (18 déc. 2026) : douleurs, blessure, fréquence cardiaque et effort perçu partent chez Anthropic (aux États-Unis) pour rédiger les analyses et les séances. Pour la loi européenne sur les données personnelles (RGPD), ce sont des données sensibles. Avec les deux comptes pilotes, c'est gérable ; avant d'ouvrir le site à d'autres : leur accord explicite, une politique de confidentialité à jour, et les droits RGPD (n° 6).
+- **Données de santé envoyées à l'IA** (18 déc. 2026) : douleurs, blessure, fréquence cardiaque et effort perçu partent chez Anthropic (aux États-Unis) pour rédiger les analyses et les séances. Pour la loi européenne sur les données personnelles (RGPD), ce sont des données sensibles. Avec les deux comptes pilotes, c'est gérable ; avant d'ouvrir le site à d'autres : leur accord explicite, une politique de confidentialité à jour, et les droits RGPD (export et suppression du compte depuis le site, construits ; n° 6).
 - **Strava limité à 10 coureurs** (18 déc. 2026) : l'application créée chez Strava n'accepte que 10 coureurs connectés. Au-delà, Strava doit l'examiner, et il regardera justement l'usage de l'IA et la conservation des séances (les deux points ci-dessus) : à préparer avant d'ouvrir à plus de monde.
 - **Adresse de l'API de Strava** (23 déc. 2026) : Strava la changera début 2027, à une date qu'il doit encore confirmer par e-mail : `https://v3.api.strava.com` au lieu de `https://www.strava.com/api/v3`. L'adresse annoncée en juin (`https://api-v3.strava.com`, au 4 janvier 2027) est abandonnée : ne pas l'utiliser. D'ici là, garder l'adresse actuelle. Le jour où l'ancienne sera coupée, sans ce changement, les séances n'arriveraient plus de Strava. À l'annonce : me transmettre l'e-mail ; changer la ligne `API` de `strava-synchro`, vérifier si les adresses de connexion (`https://www.strava.com/oauth/…`, dans `strava-synchro`, `strava-connexion` et `composants/strava.js`) changent aussi, puis recoller les fonctions.
 - **Dépôt public** (18 déc. 2026) : tout le code est visible de tous. Le risque est humain : publier par mégarde une donnée personnelle ou un secret (dans une capture, un fichier d'import, un journal). Les règles sont dans CLAUDE.md : aucune donnée personnelle, aucun secret, scripts d'import jamais versionnés.

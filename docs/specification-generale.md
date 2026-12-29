@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.88 · 29 décembre 2026 · [Retour au sommaire](README.md) · « Mes outils » construite : facultative, dernière du menu (§ 7).
+Version 0.89 · 29 décembre 2026 · [Retour au sommaire](README.md) · Confidentialité : l'export et la suppression du compte se font depuis le site (§ 11 ter, P8 et P9).
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -53,7 +53,7 @@ L'en-tête et le menu forment un bloc commun, écrit une seule fois et repris pa
 | L3 | Œil | Affiche ou masque le mot de passe |
 | L4 | « Mot de passe oublié ? » | Envoie le lien de réinitialisation à l'adresse saisie en L1 (message « Saisis ton adresse e-mail » si le champ est vide) ; la réponse est toujours « Si un compte existe pour cette adresse, un e-mail vient d'être envoyé. », que l'adresse existe ou non |
 | L5 | « Se connecter » | Désactivé pendant l'envoi ; connecté, direction En un coup d'œil |
-| L6 | Message | Une seule erreur pour tout échec : « Adresse ou mot de passe incorrect. » (on ne dit jamais lequel) ; « Trop de tentatives, réessaie dans quelques minutes. » en cas de limitation ; « Contrôle anti-robot non validé : réessaie. » quand le contrôle est refusé (connexion comme « Mot de passe oublié ? ») |
+| L6 | Message | Une seule erreur pour tout échec : « Adresse ou mot de passe incorrect. » (on ne dit jamais lequel) ; « Trop de tentatives, réessaie dans quelques minutes. » en cas de limitation ; « Contrôle anti-robot non validé : réessaie. » quand le contrôle est refusé (connexion comme « Mot de passe oublié ? ») ; « Ton compte est supprimé. » après « Supprimer mon compte » ([Préférences](module-preferences-specification.md), § 6) |
 | L7 | « Créer un compte » | Bouton secondaire, sous « Se connecter », vers la page de création d'un compte ; absent tant que l'inscription n'est pas ouverte |
 | L8 | Accroche | « Ajoute ta course : MyRunTools construit ton plan semaine par semaine et calcule tes besoins en nutrition. » La même sur « Créer un compte » (C2) |
 | L9 | Logo | Le logo complet (coureur, nom, « Running & Training Tools »), à la place du nom écrit ; le même sur « Créer un compte » (C1) et « Nouveau mot de passe ». Un lecteur d'écran, ou une image qui ne se charge pas, donne « MyRunTools ». Sur téléphone, « Se connecter » reste visible sans défiler, contrôle anti-robot compris |
@@ -431,7 +431,7 @@ Partie **Réglages** de Mon profil (audit, lot 4c), ouverte par la pastille de l
 | Objectif principal | Course affichée dans le titre de l'en-tête, choisie parmi celles de la page Objectif (choix aussi possible depuis la page Objectif) ; par défaut la plus lointaine |
 | Compte | Nom, adresse de connexion, déconnexion |
 
-Changement de mot de passe : dans le bloc Compte (spécification des Préférences, § 6).
+Changement de mot de passe et suppression du compte : dans le bloc Compte (spécification des Préférences, § 6).
 
 ## 9. Partage en lecture seule
 
@@ -470,7 +470,7 @@ Le propriétaire du projet Supabase garde, lui, l'accès à toute la base depuis
 - **Rapidité d'un changement de page** : les données d'une page sont demandées toutes ensemble (profil, préférences, courses, et le plan pour le Calendrier), dès que l'identifiant de l'utilisateur est connu, en un seul aller-retour ; les listes de référence (types et formats), qui ne changent presque jamais, sont lues une fois par visite et gardées dans l'onglet jusqu'à la version suivante du site ; les polices sont hébergées sur le site et arrivent en même temps que les feuilles de style.
 - **Clés** : seule la clé publique de Supabase figure dans le code ; la clé de service et le secret Strava restent côté serveur (fonctions Supabase), jamais dans le dépôt.
 - **Tiers** : aucun nom complet de tiers, aucune référence de réservation.
-- **Ouverture à d'autres coureurs** : poids, repas et séances sont des données de santé au sens du RGPD ; l'ouverture suppose une politique de confidentialité, l'export et la suppression des données sur demande, et la validation de l'application par Strava.
+- **Ouverture à d'autres coureurs** : poids, repas et séances sont des données de santé au sens du RGPD ; l'ouverture suppose une politique de confidentialité, l'export et la suppression de ses données par le coureur lui-même (faits), et la validation de l'application par Strava.
 
 ## 11 bis. Mentions légales
 
@@ -523,8 +523,8 @@ Page publique `confidentialite.html` (lot RGPD, 20 nov. 2026), au gabarit des me
 | P5 | Pourquoi | Faire fonctionner le site ; base : l'inscription, et l'accord explicite (retirable) pour la santé |
 | P6 | Qui y accède | L'utilisateur seul (règles par ligne) ; en lecture seule, ceux à qui il ouvre son espace : courses et calendrier (séances et retours compris), jamais le profil ni les repas ; les prestataires, pour leur service |
 | P7 | Prestataires | Tableau prestataire, rôle et **ce qu'il reçoit**, lieu ; douze lignes : Supabase (UE, Suède), GitHub Pages, Cloudflare Turnstile, Resend, Anthropic (l'IA), Strava (lecture seule, si le compte est relié), Photon (texte de l'adresse, lieu et départ de la course), Open-Meteo (date, ville et positions), OpenTopoMap et OpenStreetMap (zone affichée), Open Food Facts (mots cherchés), jsDelivr et cdnjs. Dessous : ce que reçoit l'IA, en liste (profil sportif et données de santé utiles, séances et retours, questions sur leur analyse, Strava compris, courses, texte collé ; jamais nom, prénom ni e-mail) ; les services appelés par le navigateur reçoivent aussi l'adresse IP ; un lien vers un autre site ne transmet rien avant d'être touché. Tout service appelé par le code y figure (contrôle « outilsServices ») |
-| P8 | Durée | Tant que le compte existe ; tout est effacé à sa suppression |
-| P9 | Droits | Consulter, corriger, exporter, supprimer, retirer l'accord santé : dans Mon profil et la fenêtre d'une séance, ou par e-mail au contact (réponse sous un mois) ; réclamation à la CNIL |
+| P8 | Durée | Tant que le compte existe ; à sa suppression, tout est effacé aussitôt, fichiers compris, et l'accès à Strava retiré |
+| P9 | Droits | Consulter, corriger, exporter (« Mes données »), supprimer son compte (Réglages, Compte) : depuis le site ; retirer l'accord santé en gardant son compte, ou toute question : par e-mail au contact (réponse sous un mois) ; réclamation à la CNIL |
 | P10 | Sur l'appareil | Ni cookie publicitaire ni mesure d'audience ; session, réglages d'affichage et, le temps de l'onglet, une copie des données déjà vues (§ 5 bis) |
 | P11 | Mise à jour | Date de la dernière modification |
 | P12 | Retour | Vers En un coup d'œil si connecté, sinon vers la connexion |

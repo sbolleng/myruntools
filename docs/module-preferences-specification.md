@@ -1,6 +1,6 @@
 # Préférences · spécification fonctionnelle
 
-Version 1.31 · 29 décembre 2026 · [Retour au sommaire](README.md) · Modules : une option de plus, Mes outils (§ 4).
+Version 1.32 · 29 décembre 2026 · [Retour au sommaire](README.md) · Compte : « Supprimer mon compte », confirmé par le mot de passe (§ 6).
 
 ## 1. Objet
 
@@ -11,7 +11,7 @@ La partie **Réglages** de Mon profil (`profil.html#reglages`, audit, lot 4c ; l
 
 ## 2. Organisation
 
-Trois groupes, titrés en libellé (audit, lot 5b) : **Apparence** (Thème, Ton des textes), **Mon espace** (Objectif principal, Modules), **Compte et partage** (Compte : le compte connecté, « Se déconnecter », « Changer le mot de passe » ; Partage ; Utilisation de l'IA, § 6 bis). Chaque rubrique tient sur une ligne : son nom, sa valeur actuelle (« Bleu et orange », « Avec personne »…) et le chevron des titres repliables ; un toucher la déplie sur place et replie celle qui était ouverte. Tout est replié en arrivant ; l'adresse d'une rubrique (`#bloc-theme`, `#bloc-modules`, `#partage`, `#bloc-ia`… ; `#bloc-menu` des anciens liens mène à Modules) l'ouvre. La déconnexion se trouve aussi dans le menu du téléphone.
+Trois groupes, titrés en libellé (audit, lot 5b) : **Apparence** (Thème, Ton des textes), **Mon espace** (Objectif principal, Modules), **Compte et partage** (Compte : le compte connecté, « Se déconnecter », « Changer le mot de passe », « Supprimer mon compte » ; Partage ; Utilisation de l'IA, § 6 bis). Chaque rubrique tient sur une ligne : son nom, sa valeur actuelle (« Bleu et orange », « Avec personne »…) et le chevron des titres repliables ; un toucher la déplie sur place et replie celle qui était ouverte. Tout est replié en arrivant ; l'adresse d'une rubrique (`#bloc-theme`, `#bloc-modules`, `#partage`, `#bloc-ia`… ; `#bloc-menu` des anciens liens mène à Modules) l'ouvre. La déconnexion se trouve aussi dans le menu du téléphone.
 
 - **Enregistrement immédiat** : chaque changement est enregistré dès qu'il est fait, sans bouton « Enregistrer ». Un court message « Enregistré » apparaît sous le bloc ; en cas d'échec, « Enregistrement impossible pour l'instant », et le réglage revient à sa valeur précédente.
 - **Effet immédiat** : le thème et le menu de la page se mettent à jour sans recharger ; le cap se voit dans l'en-tête de la page de démarrage et dans la barre fine.
@@ -80,8 +80,34 @@ Ton des textes (1)
 ## 6. Partage et Compte
 
 - **Partage** : décrit dans la spécification générale (§ 9).
-- **Compte** : prénom et nom, adresse de connexion, « Changer le mot de passe », lien « Se déconnecter ».
+- **Compte** : prénom et nom, adresse de connexion, lien « Se déconnecter », « Changer le mot de passe », « Supprimer mon compte ».
 - **Changer le mot de passe** : un bouton à contour déplie trois champs, « Mot de passe actuel », « Nouveau mot de passe » et « Confirmation », avec l'œil de la page de connexion et les mêmes règles (14 caractères au moins, deux saisies identiques). L'ancien mot de passe est vérifié avant tout changement ; un échec affiche « Mot de passe actuel incorrect. » sans rien modifier. Enregistré : « Mot de passe modifié. », les champs se referment, les autres appareils sont déconnectés et un e-mail d'alerte est envoyé. Utilisable aussi quand on regarde l'espace d'un autre : c'est toujours le compte de l'utilisateur connecté.
+- **Supprimer mon compte** : en fin de rubrique, le bouton laisse la place à ce qui suit.
+
+```
+ (1) [🗑 Supprimer mon compte]        touché, il devient :
+
+ (2) Tout est effacé, tout de suite et pour de bon : courses, plan,
+     séances, repas, tracés, carte de licence. Strava est déconnecté.
+ (3) Exporter mes données d'abord ›
+ (4) Mot de passe  [______________ 👁]
+ (5) [Annuler]   (6) [🗑 Supprimer mon compte]
+ (7) message
+```
+
+| N° | Élément | Règle |
+| --- | --- | --- |
+| 1 | Ouvrir | Bouton Danger, seul en fin de rubrique ; caché tant que la suite est ouverte, pour qu'un seul « Supprimer » soit à l'écran |
+| 2 | Ce qui part | Une phrase, lue en premier (le clavier ne s'ouvre pas dessus) |
+| 3 | Exporter d'abord | Ouvre « Mes données » ([Mon profil](module-profil-specification.md), n° 15) ; absent sur un espace partagé |
+| 4 | Mot de passe | Seule confirmation demandée, avec l'œil et le contrôle anti-robot ; jamais rempli d'avance |
+| 5 | Annuler | Referme et oublie la saisie |
+| 6 | Supprimer | Grisé sans mot de passe, puis pendant la suppression |
+| 7 | Message | « Suppression en cours… », « Mot de passe incorrect. », « Trop de tentatives, réessaie dans quelques minutes. », « Suppression impossible pour l'instant, réessaie plus tard. » |
+
+  Supprimé : l'appareil oublie tout du compte et la page de connexion dit « Ton compte est supprimé. ». Pas de délai pour changer d'avis, pas d'e-mail. Les personnes avec qui l'espace était partagé ne le voient plus.
+
+  **La fonction `supprimer-compte`** efface le compte connecté, jamais un autre : elle refuse si le mot de passe a été saisi il y a plus de cinq minutes, puis efface les fichiers (stockages `traces` et `licences`, que la base n'efface pas d'elle-même), le compte et toutes ses lignes en une fois, et retire enfin l'accès chez Strava. Un échec en route laisse le compte en place, on recommence ; Strava injoignable n'empêche rien.
 
 ## 6 bis. Utilisation de l'IA
 
@@ -169,6 +195,8 @@ Résultats attendus :
 - Choisir « Par défaut » : l'en-tête affiche Trail des Crêtes.
 - Échec d'enregistrement (base injoignable) : « Enregistrement impossible pour l'instant », le réglage revient à sa valeur précédente.
 - Changer le mot de passe : actuel erroné → « Mot de passe actuel incorrect. » ; nouveau de 13 caractères refusé ; confirmation différente refusée ; 14 caractères identiques acceptés → « Mot de passe modifié. ».
+- Supprimer mon compte : « Supprimer » grisé sans mot de passe ; « Annuler » referme et oublie la saisie ; « Exporter mes données d'abord » ouvre « Mes données » ; mot de passe faux → « Mot de passe incorrect. », rien d'effacé ; le bon → page de connexion, « Ton compte est supprimé. », plus rien sur l'appareil ; fonction en panne ou absente → « Suppression impossible pour l'instant, réessaie plus tard. », toujours connecté.
+- Fonction `supprimer-compte` : mot de passe saisi il y a plus de cinq minutes, ou session ouverte par un lien : refusé, rien d'effacé ; 250 tracés : tous effacés, ceux d'un autre compte gardés ; stockage ou base en panne : le compte et Strava restent ; Strava injoignable : le compte est supprimé ; chaque table qui porte un compte s'efface avec lui, chaque espace de stockage est vidé.
 - Site partagé en lecture seule : Thème, Ton des textes, Objectif principal et Modules affichent « Reviens à ton espace pour modifier tes réglages. » ; Partage et Compte restent utilisables.
 - Utilisation de l'IA, 0,84 $ sur 2 $ (plan 0,556, stratégies 0,16, analyses 0,092, Mes stats 0,024, fiches 0,008) : « 42 % », « 42 % en octobre · remise à zéro le 1er nov. », Mon plan 28 %, Stratégies de course 8 %, Analyses et bilans 5 %, Mes stats 1 %, Fiches remplies < 1 % ; pilote à 3,74 $ : « 187 % » en Alerte, barre pleine, jamais arrêté ; autre compte à 2,10 $ : « 100 % », « Ton IA du mois est épuisée, elle revient le 1er nov. » ; `profil.html#bloc-ia` ouvre la rubrique ; sans budget : ni rubrique, ni carte, ni rappel.
 - Rappels : rien à 79 % ; à 80 %, « 80 % de ton IA du mois utilisés » sous le bouton, qui marche ; épuisée : bouton grisé, sans appel, la saisie à la main reste ; avec une blessure en cours, « Construire mon plan », « Adapter mon plan » et la proposition de Mon plan restent ouverts.
