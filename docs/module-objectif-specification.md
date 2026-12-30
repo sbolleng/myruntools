@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.53 · 30 décembre 2026 · [Retour au sommaire](README.md) · Page d'une course : « Modifier la course » liste tout ce qui se modifie, une case vide se remplit d'un bouton, le tracé se voit dès le volet Course (§ 3.4, n° 113 et 120 à 122).
+Version 1.54 · 30 décembre 2026 · [Retour au sommaire](README.md) · Page d'une course : plus de menu « ⋯ », « Supprimer la course » en rouge tout en bas de « Modifier la course » ; le volet Course ne montre plus le parcours, qui a son onglet (§ 3.4, n° 113 et 121).
 
 ## 1. Rôle
 
@@ -137,12 +137,12 @@ Une modale, comme le formulaire d'une course : au-dessus de la page d'origine, q
 
 **Téléphone** : la modale prend tout l'écran, en montant du bas (animation courte, supprimée si l'appareil demande moins de mouvements) ; la croix la ferme. (Le bord transparent essayé d'abord a été abandonné : de la place perdue et des fermetures par erreur.)
 
-Plan de page (piste C, retenue le 24 déc. 2026 parmi trois maquettes ; numéros stables ; (113), (108) et (1) sont dans la barre du haut, fixe). En haut, la **tête** : le nom, la date, le lieu, le compte à rebours. Dessous, **trois onglets (111)** : Course, Parcours, Logistique, un volet chacun ; un seul volet à la fois, son contenu visible d'emblée, rien à déplier. Le volet Course est une **grille de cases (112)** : un libellé, une valeur, un détail. **Aucun cadre** ; un seul filet, sous les onglets ; les cartes (logement, transport) gardent le leur. **L'Accent** est réservé à ce qui compte : le nom, le compte à rebours, l'objectif, le point « Inscrit », l'onglet ouvert.
+Plan de page (piste C, retenue le 24 déc. 2026 parmi trois maquettes ; numéros stables ; (113) et (1) sont dans la barre du haut, fixe). En haut, la **tête** : le nom, la date, le lieu, le compte à rebours. Dessous, **trois onglets (111)** : Course, Parcours, Logistique, un volet chacun ; un seul volet à la fois, son contenu visible d'emblée, rien à déplier. Le volet Course est une **grille de cases (112)** : un libellé, une valeur, un détail. **Aucun cadre** ; un seul filet, sous les onglets ; les cartes (logement, transport) gardent le leur. **L'Accent** est réservé à ce qui compte : le nom, le compte à rebours, l'objectif, le point « Inscrit », l'onglet ouvert.
 
 La page se lit **sans crayon** : « Modifier la course » (113), dans la barre du haut, le même dans les trois volets, **liste tout ce qui se modifie** (121), une ligne chacun. Dans une course modifiable, une case ou une zone vide reste affichée, avec un bouton pour la remplir (122) ; en lecture seule, elle disparaît.
 
 ```
-                     (113) [Modifier la course ▾]  (108) ⋯  (1) ✕
+                              (113) [Modifier la course ▾]  (1) ✕
 (3)  Grand Trail des Crêtes · Le Tour du Grand Plateau
 (34) dim. 28 févr. 2027 · 8 h 30
 (33) Mont-Clair
@@ -163,10 +163,10 @@ La page se lit **sans crayon** : « Modifier la course » (113), dans la barre d
 (6)  Trail long         540 m D−        Objectif,         Dossard 58 €
                                         confirmée    (29) Site d'inscription ↗
 
-(120) Parcours                      (75) Météo
-      (le tracé en petit)                Prévue ☁ 4° · 40 %  (nuage)
-      Voir la carte ›                    Au sommet −3° · 45 km/h
-                                         › Heure par heure
+(75) Météo
+     Prévue ☁ 4° · 40 %  (nuage)
+     Au sommet −3° · 45 km/h
+     › Heure par heure
 
 (18) À propos                       (vide : (122) [+ Description])
      Boucle par les crêtes…
@@ -212,7 +212,7 @@ Téléphone : la même page ; les cases sur deux colonnes (Distance et Dénivel�
 | 29 | Site d'inscription | « S'inscrire ↗ », « Site d'inscription ↗ » une fois inscrit | Dans la case Inscription (12), sous l'état ; seulement si le site est connu ; « S'inscrire » en Alerte quand l'inscription est ouverte |
 | 8 | Actions | « Retenir cette course », « Marquer comme courue » | Boutons à contour (§ 3.7) |
 | 33 | Lieu | « Mont-Clair » | Sous la date (34), en Texte discret, souligné ; lien vers OpenStreetMap, nouvel onglet, sur les coordonnées si elles sont connues, sinon sur une recherche du nom ; il passe à la ligne comme un texte ; absent si le lieu est vide |
-| 34 | Date | « dim. 7 mars 2027 · 7 h 30 » | Juste sous le titre, en Texte ; heure vide (ou date au mois seul) : la date seule, sans tiret. Course à venir à la date exacte : **la toucher ajoute la course à l'agenda**, comme le menu (108) ; un rendez-vous (`.ics`) à l'heure du départ et au lieu, sur la journée sans heure ; soulignée comme le lieu, un petit calendrier à droite, « Ajouter à l'agenda » en infobulle ; aussi en lecture seule. Au mois seul, ou course courue : du texte |
+| 34 | Date | « dim. 7 mars 2027 · 7 h 30 » | Juste sous le titre, en Texte ; heure vide (ou date au mois seul) : la date seule, sans tiret. Course à venir à la date exacte : **la toucher ajoute la course à l'agenda** ; un rendez-vous (`.ics`) à l'heure du départ et au lieu, sur la journée sans heure ; soulignée comme le lieu, un petit calendrier à droite, « Ajouter à l'agenda » en infobulle ; aussi en lecture seule. Au mois seul, ou course courue : du texte |
 | 13 | Compte à rebours | « 137 j 22 h 30 min 00 s » (§ 5.1) | Dans la tête, sans libellé ni cadre, visible quel que soit l'onglet : chiffres en Accent, à la taille du titre, unités en Texte discret, sans les zéros du début ; départ passé : « Départ donné à 9 h » ; pas pour une option au mois seul |
 | 31 | Résultats en direct | « Résultats en direct ↗ » | Lien sous le compte à rebours, le jour de la course seulement, si l'adresse est connue ; ensuite, rien : le résultat est dans le Palmarès et sur la page de la course courue (§ 3.8) |
 | 9 | Distance, Dénivelé | « 45 km » ; « 2 100 m D+ », dessous « 2 100 m D− » | Deux cases (112), sur la même ligne au téléphone ; chacune seulement si elle est connue (sans trou) ; milliers séparés d'une espace fine. Elles se modifient par « Épreuve et date » (121) |
@@ -230,7 +230,7 @@ Téléphone : la même page ; les cases sur deux colonnes (Distance et Dénivel�
 | 50 | Repère sur la carte | Pastille | Sur le tracé, à la position lue en 49, en Accent à contour sombre comme départ et arrivée ; disparaît avec la lecture |
 | 51 | Chiffres du tracé | Distance, D+ et D− | Dès qu'un tracé est importé, la distance (un chiffre après la virgule), le D+ et le D− de la course sont remis à jour d'après lui, et écrasent les valeurs saisies. Dans la fiche d'édition, les trois champs se remplissent aussitôt et restent corrigeables avant « Enregistrer » (une correction à la main est gardée) ; importé depuis la page (25), c'est rangé tout de suite. Une variation d'altitude ne compte qu'au-delà de 3 m depuis le dernier sommet ou creux (le GPS bouge de quelques mètres sans que le sol change). Sans altitudes dans le GPX, seule la distance est mise à jour. Retirer le tracé ne change rien aux chiffres |
 | 27 | GPX | « ↓ GPX » | Bouton à contour, à droite, juste sous la ligne des distances du profil ; télécharge le fichier rangé, au nom de la course ; aussi en lecture seule |
-| 28 | Import du GPX | « Importer un tracé », « Supprimer le tracé » | Formulaire, bloc Parcours, ligne « Tracé GPX » : deux boutons communs, sans ligne d'état ; « Importer un tracé » toujours présent, il remplace le tracé existant ; « Supprimer le tracé » (`mrt-btn is-danger`) quand il y en a un ; rangé (ou effacé) à « Enregistrer », avec la course ; dans 25 et 120 quand il n'y a pas de tracé : rangé aussitôt. **Après un import, la page s'ouvre sur le volet Parcours, avec la carte**, d'où qu'on l'ait lancé (fiche, course ajoutée, case 120) ; fichier `.gpx` avec des points, 5 Mo au plus, sinon « Fichier .gpx attendu. », « Fichier trop lourd : 5 Mo au plus. » ou « Tracé illisible… » ; fichier à plusieurs tracés (toutes les distances d'une épreuve) : « Ce fichier contient N tracés : lequel garder ? », un bouton par tracé (nom · longueur), le plus proche de la distance de la course en premier, et « Annuler » ; seul le tracé choisi est rangé ; un fichier déjà rangé avec plusieurs tracés montre le plus proche de la distance ; pour corriger, « Importer un tracé » ; absent en lecture seule et pour une course courue |
+| 28 | Import du GPX | « Importer un tracé », « Supprimer le tracé » | Formulaire, bloc Parcours, ligne « Tracé GPX » : deux boutons communs, sans ligne d'état ; « Importer un tracé » toujours présent, il remplace le tracé existant ; « Supprimer le tracé » (`mrt-btn is-danger`) quand il y en a un ; rangé (ou effacé) à « Enregistrer », avec la course ; dans 25 quand il n'y a pas de tracé : rangé aussitôt. **Après un import, la page s'ouvre sur le volet Parcours, avec la carte**, d'où qu'on l'ait lancé (volet Parcours, fiche, course ajoutée) ; fichier `.gpx` avec des points, 5 Mo au plus, sinon « Fichier .gpx attendu. », « Fichier trop lourd : 5 Mo au plus. » ou « Tracé illisible… » ; fichier à plusieurs tracés (toutes les distances d'une épreuve) : « Ce fichier contient N tracés : lequel garder ? », un bouton par tracé (nom · longueur), le plus proche de la distance de la course en premier, et « Annuler » ; seul le tracé choisi est rangé ; un fichier déjà rangé avec plusieurs tracés montre le plus proche de la distance ; pour corriger, « Importer un tracé » ; absent en lecture seule et pour une course courue |
 | 56 | Ravitaillements sur le profil | Trait pointillé vertical à chaque km de F57, le km en haut (« 12 ») | Dans le profil (32), Texte discret, `--t-micro` ; un km au-delà du tracé n'est pas dessiné |
 | 84 | Pente | Sous la courbe, trois forces du même Accent : moins de 8 %, 8 à 15 %, plus de 15 %, en montée comme en descente | Dans le profil (32) ; pente lue sur un centième du parcours (200 à 500 m) ; les zones plus courtes sont réunies, à leur moyenne ; légende « Pente · moins de 8 % · 8 à 15 % · plus de 15 % » en `--t-micro`, à gauche du GPX (27) ; ni couleur ni légende sur un parcours sans pente de 8 % |
 | 78 | Ravitaillements sur la carte | Un point par km de F57, contour Accent, cœur sombre (l'inverse du départ et de l'arrivée) | Au survol ou au toucher : « Ravitaillement 1 · km 12 », ou le lieu (85) « La Ferme · km 12 » |
@@ -260,14 +260,12 @@ Téléphone : la même page ; les cases sur deux colonnes (Distance et Dénivel�
 | 17 | Logistique | Total, logement, transport, matériel, notes ([Logistique](module-logistique-specification.md), § 3) | Un volet (111), avec tout son contenu, à venir comme courue ; absent en lecture seule |
 | 20, 21 | Navigation | « Course précédente » et « Course suivante » (flèches dessinées) dans la saison | Libellé, puis le nom en Texte |
 | 107 | Zone | Épreuve et date (la tête), Objectif, Inscription, À propos (course courue : Épreuve et date, Résultat, Montre, À propos) | Ce qui se lit ensemble se modifie ensemble. Sa ligne dans la liste (121), ou son bouton quand elle est vide (122), ouvre les champs de cette zone seulement, **à sa place** (§ 3.8), dans le volet Course |
-| 108 | Autres actions | Rond « ⋯ » : « Ajouter à l'agenda », « Supprimer la course » | Barre du haut, à gauche de la croix ; menu commun, « Supprimer » en dernier, en rouge ; l'agenda pour une course à venir à la date exacte, aussi en lecture seule ; sans aucune action, pas de rond. Un toucher ailleurs ou Échap ferme le menu, pas la page |
 | 109 | Ligne d'aide | « Celui du départ : il sert à la météo et à la carte. » | Sous le champ, 0,8 rem, Texte discret, toujours visible (même le champ rempli), lue avec lui par un lecteur d'écran ; seulement quand le nom du champ ne suffit pas ; textes au § 3.7 |
 | 110 | Statut | Trois pastilles, Confirmée, Option, Repérée ; dessous, ce que veut dire celle qui est choisie | Remplace la liste ; l'explication (109) change avec le choix |
 | 111 | Onglets | « Course », « Parcours », « Logistique » | Un volet chacun, un seul montré ; Course à l'arrivée, d'où qu'on vienne, le jour J aussi. Ouvert : Accent, souligné d'un trait de 2 px en Accent ; les autres en Texte discret ; un filet dessous, sur toute la largeur. Au clavier : flèches, Début, Fin. Un seul volet (lecture seule sans Parcours) : pas d'onglets |
 | 112 | Case | Libellé, valeur, détail | Sans cadre ni filet. Libellé en Petit, Texte discret, comme tous les libellés ([design](design.md), § 1) ; valeur en Texte ; détail en Petit, Texte discret, une ligne par information. Quatre colonnes sur ordinateur, deux sur téléphone |
-| 113 | Modifier la course | « Modifier la course ▾ » | Bouton Menu dans la barre du haut, fixe, à gauche de « ⋯ » : à l'écran où qu'on soit dans la page, dans les trois volets ; ouvre la liste (121) ; masqué pendant une saisie, absent en lecture seule. Parcours et Logistique gardent aussi leurs boutons, sur la page |
-| 120 | Parcours (case) | Le tracé en petit, puis « Voir la carte › » ; sans tracé, « Importer un tracé » | Case de deux colonnes (toute la largeur au téléphone) du volet Course, après Inscription (course courue : après la Montre), pour que le tracé se voie dès l'arrivée ; tracé en Accent, 4,5 rem de haut, sans fond de carte. La toucher ouvre le volet Parcours, ses onglets à l'écran. En lecture seule : absente sans tracé |
-| 121 | Liste de « Modifier la course » | Épreuve et date, Objectif, Inscription, Parcours et tracé, Logistique, À propos ; un filet ; Tout modifier (5). Course courue : Épreuve et date, Résultat, Ton ressenti (C39), Montre, Parcours et tracé, Logistique, À propos | Menu commun, dans l'ordre de la page. Une zone (107) s'ouvre à sa place ; « Parcours et tracé » et « Logistique » ouvrent la fiche sur leur bloc, la croix ramène sur leur volet. Un seul des deux menus (108, 121) ouvert à la fois ; un toucher ailleurs ou Échap le ferme, pas la page |
+| 113 | Modifier la course | « Modifier la course ▾ » | Bouton Menu dans la barre du haut, fixe, à gauche de la croix : à l'écran où qu'on soit dans la page, dans les trois volets ; ouvre la liste (121) ; masqué pendant une saisie, absent en lecture seule. Parcours et Logistique gardent aussi leurs boutons, sur la page |
+| 121 | Liste de « Modifier la course » | Épreuve et date, Objectif, Inscription, Parcours et tracé, Logistique, À propos ; un filet ; Tout modifier (5) ; un filet ; Supprimer la course. Course courue : Épreuve et date, Résultat, Ton ressenti (C39), Montre, Parcours et tracé, Logistique, À propos | Menu commun, dans l'ordre de la page. Une zone (107) s'ouvre à sa place ; « Parcours et tracé » et « Logistique » ouvrent la fiche sur leur bloc, la croix ramène sur leur volet. « Supprimer la course », tout en bas, en rouge avec sa poubelle, après confirmation. Plus haute que l'écran, la liste défile ; un toucher ailleurs ou Échap la ferme, pas la page |
 | 122 | Case vide | « + Objectif », « + Description » ; course courue : « + Résultat », « + Valeurs de la montre » | Bouton secondaire à la place de la valeur, course modifiable seulement ; ouvre la saisie de la zone (107) ; le nom complet, « Ajouter un objectif », en infobulle |
 
 **Pas de plan sur la page d'une course** (décidé le 23 déc. 2026) : la place de la course dans le plan, les phases et l'avis se lisent dans Mon plan seulement ([Préparation](module-preparation-specification.md), § 5.4) ; seul le rôle est écrit, dans la case Ma saison (2). L'ancienne rubrique Préparation (24) est retirée, à venir comme courue, et « Pourquoi cette course » (15) avec elle : il faisait doublon avec la description ; un ancien lien en `#preparation` ouvre la page, sans plus.
@@ -320,7 +318,7 @@ Chacun ajoute, modifie et supprime ses courses à venir dans la page, sans autre
 | « Modifier la course » (113) | Page d'une course, barre du haut | Liste ce qui se modifie (121) : une zone, à sa place (§ 3.8) ; Parcours et tracé, Logistique, dans la fiche |
 | « + Objectif », « + Description »… (122) | Page d'une course, case vide | Ouvre les champs de la zone, à sa place (§ 3.8) |
 | « Tout modifier » (5) | Page d'une course, « Modifier la course » | Bascule la feuille en édition, fiche remplie, tous les champs (§ 3.8) |
-| « Supprimer la course » | Page d'une course, menu « ⋯ », et bas de la fiche | Après confirmation |
+| « Supprimer la course » | Page d'une course, tout en bas de « Modifier la course », et bas de la fiche | Après confirmation |
 | « Retenir cette course » | Page d'une option d'un groupe d'options | Après confirmation, l'option passe en Confirmée et quitte le groupe ; les autres options passent Repérée et quittent la saison, sans être supprimés |
 | « Marquer comme courue » | Page d'une course Confirmée, à partir du jour de la course | Bascule la feuille en édition, fiche d'une course courue, pré-remplie de ce que la course connaît ; à l'enregistrement, la course passe à l'état Courue, quitte la saison et rejoint le Palmarès |
 
@@ -335,7 +333,7 @@ Site partagé en lecture seule : aucun de ces boutons.
 | Inscription | Date d'ouverture des inscriptions, heure d'ouverture et case « Seul le mois est connu » **sur une seule ligne** (sur téléphone : la date seule, puis l'heure et la case ensemble) ; case « Inscrit » ; site d'inscription ; numéro de dossard et **prix du dossard**. Le numéro ne se saisit qu'une fois « Inscrit » coché (grisé sinon ; non rangé sans inscription) |
 | Résultat | Course courue seulement. Avant la course, « Page des résultats » (le direct le jour J, le classement ensuite) est dans le bloc Course. Voir § 3.8 |
 
-- **Boutons** : les boutons communs du site (design, § 1) ; « + Course » est un bouton principal, « ⋯ » un bouton rond, « Modifier la course » un bouton Menu ; « Retenir cette course », « Marquer comme courue » et « Régler les phases » des boutons à contour, comme « Annuler » ; « Enregistrer » est le bouton principal (plein), le seul de la fiche.
+- **Boutons** : les boutons communs du site (design, § 1) ; « + Course » est un bouton principal, « Modifier la course » un bouton Menu ; « Retenir cette course », « Marquer comme courue » et « Régler les phases » des boutons à contour, comme « Annuler » ; « Enregistrer » est le bouton principal (plein), le seul de la fiche.
 - **Obligatoires** marqués d'une étoile en Accent, en exposant (en haut à droite du libellé), sans légende : événement ; type et format ; date (ou mois) et **distance**, pour une course Confirmée ou Option (une course Repérée peut rester sans date ni distance : l'étoile disparaît) ; pour une course courue, le **temps**, sauf si « DNF » est cochée. Décidé le 10 nov. 2026.
 - **Noms** : un champ porte le mot du glossaire et dit à lui seul ce qu'on y met ([design](design.md), § 12). **Lignes d'aide (109)** pour les autres :
 
@@ -365,7 +363,7 @@ Site partagé en lecture seule : aucun de ces boutons.
   - nombres positifs ; liens commençant par `http://` ou `https://`.
 - Un champ en erreur est signalé sous le champ ; « Enregistrer » reste sans effet tant qu'une erreur demeure.
 - **Enregistrer** range la course et met à jour la page, en-tête compris ; **la croix** (F24) et, dans une zone, « Annuler » reviennent sans rien changer (§ 3.8).
-- **Supprimer** : dans le menu « ⋯ » de la page d'une course et au bas de la fiche d'une course existante, après confirmation dans l'encadré du site (design, § 1 : « Supprimer cette course ? Cette action est définitive. »). Depuis la page de la course supprimée, retour à la saison.
+- **Supprimer** : tout en bas de la liste « Modifier la course » de la page d'une course et au bas de la fiche d'une course existante, après confirmation dans l'encadré du site (design, § 1 : « Supprimer cette course ? Cette action est définitive. »). Depuis la page de la course supprimée, retour à la saison.
 
 ### 3.8 Fiche d'une course : consultation et édition
 
@@ -403,7 +401,7 @@ Ordinateur et téléphone · zone Objectif en saisie
 | Résultat (courue) | Temps, « DNF », allure moyenne ; ce que tu visais, précisions ; classements ; page des résultats |
 | Montre (courue) | Temps, distance, D+, D−, allure, FC moyenne |
 
-- Le formulaire remplace la zone, sur toute la largeur, titre en gras, curseur sur le premier champ ; le reste de la page pâlit et ne répond plus ; ni « Modifier la course », ni « ⋯ ». Une zone à la fois. Zone hors de vue : la feuille défile juste ce qu'il faut.
+- Le formulaire remplace la zone, sur toute la largeur, titre en gras, curseur sur le premier champ ; le reste de la page pâlit et ne répond plus ; « Modifier la course » disparaît. Une zone à la fois. Zone hors de vue : la feuille défile juste ce qu'il faut.
 - **« Enregistrer »** range les champs de la zone et eux seuls, avec les contrôles du § 3.7 ; la page se met à jour, « Modifier la course » reprend la main du clavier (le bouton de la case, si elle est toujours vide). **« Annuler »** rend la lecture, sans question. La croix, Échap, un toucher à côté et le retour du navigateur font de même, avec la question « Tes modifications ne sont pas enregistrées. » après une saisie ; la page reste ouverte.
 - Une course Repérée sans date ou sans distance ne devient pas Option ou Confirmée depuis Inscription : « Donne d'abord sa date et sa distance (« Épreuve et date ») : sans elles, la course reste Repérée. »
 - Parcours et Logistique gardent leur saisie propre, sur la page (28, 82, 87, 92 ; [Logistique](module-logistique-specification.md), § 3) ; leur ligne dans la liste (121) ouvre la fiche entière sur leur bloc.
@@ -415,7 +413,7 @@ La fiche entière : « Tout modifier », « + Course », « Marquer comme courue
 | | Consultation | Édition |
 | --- | --- | --- |
 | Contenu | La page d'une course (§ 3.4) | La fiche de champs (ci-dessous) |
-| Barre du haut, fixe | « Modifier la course » (113), « ⋯ » (108) puis croix (C1), à droite | La croix (F24), seule, à droite ; dessous, le mode (F1) en libellé |
+| Barre du haut, fixe | « Modifier la course » (113) puis croix (C1), à droite | La croix (F24), seule, à droite ; dessous, le mode (F1) en libellé |
 | Fermer | La croix, Échap, un toucher à côté, le retour du téléphone | La croix (F24) revient à la consultation (ou ferme, pour un ajout), sans rien enregistrer ; s'il y a eu une saisie, « Tes modifications ne sont pas enregistrées. » (« Continuer la saisie » / « Fermer sans enregistrer ») d'abord. Échap, un toucher à côté et le retour du navigateur ou du téléphone font comme la croix, aussi pour la fiche ouverte seule (« Ajouter une course », crayon d'une ligne du Palmarès) : on ne quitte jamais la page |
 | Forme | Ordinateur : fenêtre au gabarit des pages (896 px de contenu) ; téléphone : plein écran, qui monte du bas (§ 3.4) | La même : on bascule dans la même feuille, sans nouvelle couche |
 
@@ -430,7 +428,7 @@ La fiche entière : « Tout modifier », « + Course », « Marquer comme courue
 ```
 Téléphone · consultation (plein écran)  Téléphone · édition (même écran)
 ┌─────────────────────────────────┐     ┌─────────────────────────────────┐
-│(113) [Modifier…] (108) ⋯ (C1) × │     │                         (F24) × │
+│    (113) [Modifier…]     (C1) × │     │                         (F24) × │
 │ (C3) Trail des 2 Baies          │     │ (F1) Modifier la course         │
 │ (C6) date, lieu                 │     │ ⌄ (F3) Course                   │
 │ (C13) 25 j 23 h 00 min 00 s     │     │   Événement * [              ]  │
@@ -445,11 +443,11 @@ Ordinateur : mêmes deux modes, même barre du haut ; la fiche garde ses deux co
 
 #### Consultation d'une course courue
 
-Ouverte en touchant une ligne du Palmarès, et partout ailleurs où une course courue se touche (case du Calendrier, dernière course de l'accueil) ou par son adresse (la saison dessous). « Course précédente » et « suivante » : l'ordre du tableau depuis le Palmarès, ailleurs de la plus récente à la plus ancienne. Même feuille, même tête, mêmes onglets (111), mêmes cases sans cadre (112) que pour une course à venir ; le même menu (108), le même « Modifier la course » (113) et sa liste (121), quatre zones (107) : Épreuve et date, Résultat, Montre, À propos. **Rien de ce qui a été saisi n'est caché** (décidé le 6 nov. 2026) : une case sans valeur n'est pas affichée, mais une zone vide reste, avec un bouton pour la remplir (122 ; absente en lecture seule).
+Ouverte en touchant une ligne du Palmarès, et partout ailleurs où une course courue se touche (case du Calendrier, dernière course de l'accueil) ou par son adresse (la saison dessous). « Course précédente » et « suivante » : l'ordre du tableau depuis le Palmarès, ailleurs de la plus récente à la plus ancienne. Même feuille, même tête, mêmes onglets (111), mêmes cases sans cadre (112) que pour une course à venir ; le même « Modifier la course » (113) et sa liste (121), quatre zones (107) : Épreuve et date, Résultat, Montre, À propos. **Rien de ce qui a été saisi n'est caché** (décidé le 6 nov. 2026) : une case sans valeur n'est pas affichée, mais une zone vide reste, avec un bouton pour la remplir (122 ; absente en lecture seule).
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│                   (113) [Modifier la course ▾] (108) ⋯ (C1) ×   │
+│                           (113) [Modifier la course ▾] (C1) ×   │
 │ (C3)  Clam Trail · Le 10 K                                       │
 │ (C6)  dim. 18 oct. 2026                                          │
 │       Clamart (92)                                               │
@@ -473,8 +471,6 @@ Ouverte en touchant une ligne du Palmarès, et partout ailleurs où une course c
 │                                                                  │
 │ (C31) Montre                                                     │
 │       Temps · Distance · Dénivelé · Allure · FC moyenne          │
-│                                                                  │
-│ (120) Parcours : le tracé en petit, Voir la carte ›              │
 │                                                                  │
 │ (C18) À propos                                                   │
 │       La description    (C4) Site officiel ↗                     │
@@ -1200,7 +1196,7 @@ Résultats attendus, page d'une course :
 
 - Trail des Gorges, la tête : « Trail des Gorges », « dim. 7 mars 2027 · 7 h 30 », « Mont-Clair » (lien vers OpenStreetMap, nouvel onglet), `137 j` `22 h` `30 min` `00 s` ; ni Résultats en direct (pas le jour J). La date touchée : un fichier `.ics`, le 7 mars 2027 à 7 h 30, à Mont-Clair, et la page reste ouverte ; au doigt, la date et le lieu font 44 px chacun, sans se recouvrir. Trail de la Forêt (mois seul) et une course courue : la date n'est qu'un texte.
 - Trail des Gorges, trois onglets, Course ouvert ; ses cases, sans rien déplier : Objectif « 06:30:00 », « Sous 6 h 45 dans tous les cas. » ; Distance « 45 km », « Trail long » ; Dénivelé « 2 100 m D+ », « 2 100 m D− » ; Ma saison « Étape 3 sur 6 », « Objectif, confirmée » ; Inscription ● « Inscrit · n° 1287 », « Dossard 58 € », « Site d'inscription ↗ » ; À propos : la description, « Site officiel ↗ ». L'état du dossard n'est écrit qu'une fois sur la page ; ni rubrique Préparation, ni phases, ni avis, même ouverte par un ancien lien en `#preparation`.
-- Onglets, 390 et 1 200 px : aucun crayon ; « Modifier la course », à l'écran à toute hauteur de page dans les trois volets, liste Épreuve et date, Objectif, Inscription, Parcours et tracé, Logistique, À propos, Tout modifier ; « Objectif » choisi depuis Parcours s'ouvre dans le volet Course ; « Parcours et tracé » et « Logistique » : la fiche sur leur bloc, la croix ramène sur leur volet ; flèches du clavier : l'onglet suivant, un seul volet à la fois. Lecture seule : Course et Parcours seulement, ni « Modifier la course », ni bouton à remplir, ni « Non renseigné » ; sans Parcours : pas d'onglets.
+- Onglets, 390 et 1 200 px : aucun crayon ; « Modifier la course », à l'écran à toute hauteur de page dans les trois volets, liste Épreuve et date, Objectif, Inscription, Parcours et tracé, Logistique, À propos, Tout modifier, Supprimer la course ; « Objectif » choisi depuis Parcours s'ouvre dans le volet Course ; « Parcours et tracé » et « Logistique » : la fiche sur leur bloc, la croix ramène sur leur volet ; flèches du clavier : l'onglet suivant, un seul volet à la fois. Lecture seule : Course et Parcours seulement, ni « Modifier la course », ni bouton à remplir, ni « Non renseigné » ; sans Parcours : pas d'onglets.
 - Page d'une course (contrôle « pageCourse » du banc, 390 px) :
   - aucun cadre ; lieu long : il passe à la ligne ; nom de logement long : pas de flèche seule sur sa ligne ;
   - Parcours vide : « + Ravitaillement », puis « Proposer une stratégie avec l'IA » et « Écrire moi-même », deux boutons secondaires, sous le titre, à gauche, sans crayon ; un ravitaillement ajouté : le volet reste, le tableau le montre ;
@@ -1228,7 +1224,7 @@ Résultats attendus, page d'une course :
 - Même tracé : lignes d'altitude à 550 et 600 m (légende « 1 trait = 50 m »). Survol à 500 m du départ : « km 0,5 · 536 m · +7 % » et un repère sur la carte ; la souris sort : tout disparaît. Bouton plein écran : la carte s'agrandit, le bouton devient « Quitter le plein écran » ; Échap : retour à la page, la page de la course reste ouverte.
 - Importer la boucle fictive (5,4 km, 500 → 620 → 500 m) sur une course de 10 km : distance 5,4 km, D+ 120 m, D− 120 m, sur la page comme dans la fiche d'édition (où D+ corrigé à 125 puis « Enregistrer » garde 125). Altitudes 100, 102, 100, 101, 110, 108, 111, 105 : D+ 11 m, D− 6 m (le bruit de 3 m ou moins ne compte pas).
 - Corrida de Noël, fichier à deux tracés (« Le petit » 5,4 km, « Le grand » 10,7 km) : « Le grand · 10,7 km », « Le petit · 5,4 km », la petite croix ; « Le grand » : seul ce tracé est rangé. Tracé en deux segments éloignés : 5,3 km, le saut non compté.
-- Case Parcours (contrôle « caseParcours » du banc, 390 et 1 200 px), course sans tracé, sans objectif ni description : « + Objectif », « Importer un tracé », « + Description » ; « + Objectif » ouvre la saisie de l'objectif, annulée elle rend la main au bouton. Import depuis la case : le volet Parcours, avec la carte ; de retour sur Course, le tracé en petit ; « Voir la carte » ramène à Parcours, onglets à l'écran. Import dans la fiche ouverte depuis Course, ou à l'ajout d'une course : la page s'ouvre sur Parcours ; sans nouveau tracé, sur le volet quitté. Fichier injoignable : « Voir la carte » reste. Lecture seule : le tracé en petit s'il existe, sinon pas de case.
+- Cases vides et import d'un tracé (contrôle « casesEtImport » du banc, 390 et 1 200 px), course sans tracé, sans objectif ni description : « + Objectif », « + Description », rien du parcours dans le volet Course ; « + Objectif » ouvre la saisie de l'objectif, annulée elle rend la main au bouton. Import depuis le volet Parcours : un fichier refusé dit pourquoi ; accepté, la carte s'affiche. Import dans la fiche ouverte depuis Course, ou à l'ajout d'une course : la page s'ouvre sur Parcours, avec la carte ; sans nouveau tracé, sur le volet quitté.
 - Corrida de Noël, Parcours : « Importer un tracé » ; `notes.txt` : « Fichier .gpx attendu. » ; un GPX : rangé dans `traces/<utilisateur>/<course>.gpx`, chemin noté dans la course, le volet Parcours reste, avec la carte.
 - Trail du Lac, « Tout modifier » : bloc Course, « Tracé GPX · Aucun tracé » ; un GPX choisi : « Nouveau tracé : lac.gpx (rangé à l'enregistrement) », rien de rangé ; « Enregistrer » : le fichier et le chemin ; crayon, « Supprimer », « Enregistrer » : fichier et chemin effacés.
 - Ultra du Plateau · Le 55 (pas inscrit, site d'inscription connu, pas d'heure) : dans Inscription, « Inscription ouverte » sans lien, dessous « S'inscrire ↗ » en Alerte ; sous le titre, « sam. 26 juin 2027 » ; Objectif vide : « + Objectif ».
@@ -1242,7 +1238,7 @@ Résultats attendus, page d'une course :
 - Adresse d'une course inconnue, d'un autre utilisateur, ou absente de la saison : « Course introuvable. » et la croix seule dans la modale ; la croix la ferme, la saison dessous (téléphone compris).
 - Modale : toucher une étape l'ouvre au-dessus de la saison, qui reste en place et ne défile plus ; « course suivante » puis « course précédente » changent la course sans fermer ni ajouter d'entrée à l'historique ; la croix, Échap, un clic à côté et le retour du navigateur la ferment, la saison dessous. Adresse `course.html?id=…` ouverte directement : la saison dessous, la modale dessus ; fermer laisse la saison.
 - Modale, téléphone (390 px) : plein écran (aucune marge), la croix ferme ; rien ne dépasse.
-- Modale depuis le Calendrier et depuis En un coup d'œil. Barre du haut : « ⋯ » puis la croix, à droite, sans lien de retour.
+- Modale depuis le Calendrier et depuis En un coup d'œil. Barre du haut : « Modifier la course » puis la croix, à droite, sans lien de retour.
 - Site partagé en lecture seule : la saison et les pages de course du propriétaire s'affichent à l'identique.
 - Chargement de la saison et d'une page de course (ordinateur, téléphone) : à l'instant où la page devient visible, le menu (et l'en-tête, sur la saison) est en place et le contenu n'a plus à bouger.
 - Saison, thème Bleu et orange : nom de la course en Texte, date en Texte discret, chiffres du compteur et objectif en Accent (un seul accent, plus d'Accent 2) ; points du dossard « Inscrit » et « Ouvre bientôt » en Accent ; libellés à 0,7 rem ; indicateurs de l'en-tête en Texte.
@@ -1289,14 +1285,14 @@ Résultats attendus, formulaire en détail (écritures relues par le banc d'essa
 Résultats attendus, fiche d'une course (§ 3.8) :
 
 - Trail des Gorges, consultation puis « Tout modifier » : la même feuille passe en édition, barre : la croix seule, « Modifier la course » dessous, « Enregistrer » en bas de la fiche, aucune autre fenêtre ouverte. Blocs dans l'ordre : Course (statut et « Page des résultats » dedans), Inscription (n° 1287 dedans), Parcours, Logistique ; plus de bloc Résultat. « Tout modifier » depuis le volet Course : seul Course est ouvert, la description dedans ; depuis Parcours : la fiche sur Parcours, et le même volet au retour.
-- **Zones (107)**, Trail des Gorges, 390 et 1 200 px : « Modifier la course », « Épreuve et date » : onze champs à la place de la zone, curseur sur Événement, le reste pâli et inerte, ni « Modifier la course » ni « ⋯ » ; nom changé puis « Annuler » : la lecture, sans question, rien de rangé, « Modifier la course » a la main ; lieu changé puis Échap ou la croix : la question ; « Continuer la saisie » garde la zone, « Fermer sans enregistrer » rend la lecture, la page reste ouverte.
+- **Zones (107)**, Trail des Gorges, 390 et 1 200 px : « Modifier la course », « Épreuve et date » : onze champs à la place de la zone, curseur sur Événement, le reste pâli et inerte, sans « Modifier la course » ; nom changé puis « Annuler » : la lecture, sans question, rien de rangé, « Modifier la course » a la main ; lieu changé puis Échap ou la croix : la question ; « Continuer la saisie » garde la zone, « Fermer sans enregistrer » rend la lecture, la page reste ouverte.
 - Objectif : « Finisher » n'a pas de temps ; « Moins de… » et 61500 : « Sub 06:15:00 » s'affiche à sa place ; seuls l'objectif et ses précisions sont rangés.
 - Inscription : la saisie prend toute la largeur, les autres cases pâlissent ; inscrit, le numéro de dossard ; « Inscrit » décoché, l'ouverture à sa place ; Option : le groupe et « Tu hésites encore : elle est dans ta saison, en pointillé. » ; ouverture au 1er octobre 2026, enregistrée : « Inscription ouverte », « S'inscrire ↗ » en Alerte, PPS.
 - À propos : « gorges.fr » en site officiel : « Lien attendu : il commence par http:// ou https://. », « Corrige les champs signalés. », rien de rangé.
 - « Ouverture à renseigner » : la page s'ouvre, zone Inscription en saisie, curseur sur l'ouverture. Course Repérée sans date, passée Confirmée : le message renvoie à « Épreuve et date », rien de rangé.
 - Zones d'une course dont le tracé est déjà rangé, à venir puis courue : chacune des quatre s'ouvre, « Annuler » la referme et la page répond de nouveau ; zone Objectif : « Proposer un objectif » ouvre sa fenêtre, « Ajouter à l'objectif » puis « Enregistrer » rangent le temps, affiché « Sub … » dans la case Objectif.
-- Menu « ⋯ » (108) : Ajouter à l'agenda, Supprimer la course ; il ferme la liste de « Modifier la course », et inversement ; Échap ou un toucher ailleurs ferme le menu seul ; Supprimer : la question, puis la page se ferme. Lecture seule : l'agenda seul, aucun crayon.
-- Course courue, « Modifier la course » : Épreuve et date (avec le dossard), Résultat, Ton ressenti, Montre, Parcours et tracé, Logistique, À propos, Tout modifier ; allure 5:00 enregistrée dans Résultat : la vitesse, 12 km/h, suit.
+- Liste de « Modifier la course » (121) : « Supprimer la course » en dernier, sous un filet, en rouge ; atteignable sur un écran de 320 px de haut (la liste défile) ; Échap ou un toucher ailleurs ferme la liste seule ; Supprimer : la question, puis la page se ferme. Lecture seule : la croix seule dans la barre du haut, l'agenda sur la date, aucun crayon.
+- Course courue, « Modifier la course » : Épreuve et date (avec le dossard), Résultat, Ton ressenti, Montre, Parcours et tracé, Logistique, À propos, Tout modifier, Supprimer la course ; allure 5:00 enregistrée dans Résultat : la vitesse, 12 km/h, suit.
 - La croix sans saisie : retour à la consultation, sans question ; après une saisie : « Tes modifications ne sont pas enregistrées. », « Continuer la saisie » garde la fiche, « Fermer sans enregistrer » revient sans rien ranger. « Enregistrer » : retour à la consultation, mise à jour.
 - « + Course » (Objectif) : la feuille s'ouvre en édition, « Ajouter une course » ; Trail des Lacs enregistré (12 juin 2027, Confirmée) : la feuille montre sa consultation.
 - Palmarès, Semi de San Sebastián, « Tout modifier » : la même feuille en édition, blocs Course (sans statut), Résultat (temps et allure moyenne sur une ligne, classements, « Page des résultats »), Montre, Inscription (numéro, prix), Parcours (tracé GPX, stratégie, comme une course à venir), Logistique ; Course et Résultat ouverts ; « Seul le mois est connu » absente, sa place gardée vide : l'heure reste sous la date, le lieu à sa droite.

@@ -107,10 +107,10 @@ module.exports = {
     pb.push(egal({ titre: 'Semi de San Sebastián', modifier: 1, crayon: 1, croix: 1, actions: 0, compteur: 0, plan: 0, edition: 0 },
       { titre: await p.locator('.pc-titre').textContent(), modifier: await p.locator('[data-ob="ajuster"]').count(), crayon: await p.locator('[data-ob="modifier"]').count(), croix: await p.locator('.pc-fermer').count(),
         actions: await p.locator('.pc-actions').count(), compteur: await p.locator('.ob-cpt').count(), plan: await p.locator('#preparation').count(), edition: await p.locator('.fc-fiche').count() }, 'Palmarès : toucher une ligne ouvre la consultation d\'une course courue'));
-    pb.push(egal({ tete: ['dim. 4 oct. 2026'], resultat: ['Temps | 01:56:05', 'Place | 1 951e', 'Vitesse | 10,9 km/h', 'Allure | 5:30 /km'], epreuve: ['Distance | 21,1 km | Semi-marathon', 'Parcours | Importer un tracé'], montre: [] }, await fiche(p),
+    pb.push(egal({ tete: ['dim. 4 oct. 2026'], resultat: ['Temps | 01:56:05', 'Place | 1 951e', 'Vitesse | 10,9 km/h', 'Allure | 5:30 /km'], epreuve: ['Distance | 21,1 km | Semi-marathon'], montre: [] }, await fiche(p),
       'consultation : date sans heure, format, distance ; Résultat (temps, place, vitesse tirée de l\'allure, allure) ; Montre vide'));
-    pb.push(egal([['Course', 'Parcours', 'Logistique'], 'Montre Valeurs de la montre', 'À propos Description', 2, 0], [await p.locator('.pc-onglet').allTextContents(), await zoneTexte(p, 'montre'), await zoneTexte(p, 'a-propos'), await p.locator('[data-ob="importer"]').count(), await p.locator('.pc-lien-res').count()],
-      'consultation : sans rien de saisi, les zones restent, avec un bouton pour les remplir ; Course et Parcours proposent « Importer un tracé » ; pas de lien Résultats sans adresse'));
+    pb.push(egal([['Course', 'Parcours', 'Logistique'], 'Montre Valeurs de la montre', 'À propos Description', 1, 0], [await p.locator('.pc-onglet').allTextContents(), await zoneTexte(p, 'montre'), await zoneTexte(p, 'a-propos'), await p.locator('[data-ob="importer"]').count(), await p.locator('.pc-lien-res').count()],
+      'consultation : sans rien de saisi, les zones restent, avec un bouton pour les remplir ; Parcours propose « Importer un tracé » ; pas de lien Résultats sans adresse'));
     // Crayon : édition dans la même feuille ; Annuler sans saisie revient à la consultation, sans question.
     await toutModifier(p);
     await p.waitForSelector('.mc-panneau .fc-fiche');
@@ -143,7 +143,7 @@ module.exports = {
     await consultation(p);
     pb.push(egal({ tete: ['dim. 4 oct. 2026'],
       resultat: ['Temps | 01:56:05 | Page des résultats', 'Objectif | 01:50:00 | Sous 1 h 55 dans tous les cas.', 'Place | 112e / 640', 'Catégorie | 18e / 96 | Master 2 Homme', 'Sexe | 95e / 510', 'Vitesse | 10,9 km/h', 'Allure | 5:30 /km'],
-      epreuve: ['Distance | 21,1 km | Semi-marathon', 'Dénivelé | 40 m D+ | 38 m D−', 'Dossard | 1287', 'Parcours | Importer un tracé'], montre: ['Temps | 01:55:50', 'Distance | 21,3 km', 'Dénivelé | 40 m D+', 'FC moyenne | 151 bpm'] },
+      epreuve: ['Distance | 21,1 km | Semi-marathon', 'Dénivelé | 40 m D+ | 38 m D−', 'Dossard | 1287'], montre: ['Temps | 01:55:50', 'Distance | 21,3 km', 'Dénivelé | 40 m D+', 'FC moyenne | 151 bpm'] },
       await fiche(p), 'consultation : le temps, l\'objectif visé et ses précisions, les places, l\'allure ; distance, dénivelé et dossard ; la Montre ; pas le prix'));
     pb.push(egal(['https://example.org/resultats', 'À propos Semi. Site officiel', 0, 1], [await p.locator('.pc-lien-res').getAttribute('href'), await zoneTexte(p, 'a-propos'), await p.locator('.pc-titre a').count(), await p.locator('.pc-officiel svg').count()],
       'consultation : « Page des résultats » sous le temps, « Site officiel » sous la description, flèche dessinée (pas de caractère ↗, emoji sur iPhone), rien dans le titre'));
@@ -190,7 +190,7 @@ module.exports = {
     ({ p, ctx } = await ouvrir(nav, 'palmares.html', 1200, partage, { 'mrt-vue': autre }, PARIS));
     await ligneSeb(p);
     await consultation(p);
-    pb.push(egal([0, 1, 0], [await p.locator('[data-ob="modifier"]').count(), await p.locator('.pc-fermer').count(), await p.locator('[data-ob="importer"]').count()], 'lecture seule : la consultation s\'ouvre, sans crayon ni « Importer un GPX »'));
+    pb.push(egal([0, 1, 0], [await p.locator('[data-ob="modifier"]').count(), await p.locator('.pc-fermer').count(), await p.locator('[data-ob="importer"]').count()], 'lecture seule : la consultation s\'ouvre, sans crayon ni « Importer un tracé »'));
     await ctx.close();
 
     // Téléphone : plein écran, rien ne dépasse, crayon visible au bout des lignes.
