@@ -146,13 +146,19 @@
     memoire.delete(c.gpx);
     return null;
   }
-  async function texteDe(c) {
-    if (memoire.has(c.gpx)) return memoire.get(c.gpx);
+  // Lu une seule fois, même demandé par deux endroits à la fois (la miniature du volet Course, puis la carte).
+  const enLecture = new Map();
+  function texteDe(c) {
+    if (memoire.has(c.gpx)) return Promise.resolve(memoire.get(c.gpx));
+    if (!enLecture.has(c.gpx)) enLecture.set(c.gpx, telechargerTexte(c).finally(() => enLecture.delete(c.gpx)));
+    return enLecture.get(c.gpx);
+  }
+  async function telechargerTexte(c) {
     const r = await stockage().download(c.gpx);
     if (r.error || !r.data) { if (r.error) console.warn(r.error); return null; }
     const t = await r.data.text();
-    memoire.set(c.gpx, t);
-    return t;
+    if (!memoire.has(c.gpx)) memoire.set(c.gpx, t); // un tracé rangé entre-temps l'emporte
+    return memoire.get(c.gpx);
   }
   const nomFichier = c => (window.mrtNomCourse ? window.mrtNomCourse(c) : c.course).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() + '.gpx';
   // Le fichier avec un point d'intérêt (<wpt>) par ravitaillement, avant les tracés (ordre voulu par le format GPX) ; le reste du fichier n'est pas

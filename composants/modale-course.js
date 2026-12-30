@@ -1,8 +1,8 @@
 // ===== Page d'une course, en modale : consultation et édition dans la même feuille =====
 //
 // Décrite par docs/module-objectif-specification.md (§ 3.4 et 3.8) ; style : composants/modale-course.css.
-// « Modifier la course » montre les crayons ; celui d'une zone ouvre ses champs à sa place (Objectif, § 3.7, n° 107 et 113) ; « Tout modifier » (menu « ⋯ ») et « Marquer comme courue » font
-// basculer la feuille entière en édition ; les deux par fiche-course.js, sans nouvelle couche.
+// « Modifier la course » liste ce qui se modifie (Objectif, § 3.4, n° 113 et 121) : une zone ouvre ses champs à sa place (n° 107) ; Parcours, Logistique,
+// « Tout modifier » et « Marquer comme courue » font basculer la feuille entière en édition ; les deux par fiche-course.js, sans nouvelle couche.
 // La page d'une course s'ouvre au-dessus de la page d'origine (feuille de route, Calendrier, En un coup d'œil, Palmarès) :
 // fermer ramène exactement là où on était. Tout lien `course.html?id=…` de la page ouvre la modale ; la même
 // adresse, ouverte directement, affiche la feuille de route avec la modale par-dessus.
@@ -69,7 +69,7 @@
     const groupesConnus = () => [...new Set(ctx.courses.filter(x => x.statut === 'option' && x.groupe_options).map(x => x.groupe_options))];
 
     // Une zone de la page (n° 107) : ses champs prennent sa place ; le reste pâlit et ne répond plus. Annuler remet la lecture telle quelle ;
-    // Enregistrer relit la course, la page est redessinée au même endroit, et le crayon de la zone reprend la main.
+    // Enregistrer relit la course, la page est redessinée au même endroit, et « Modifier la course » reprend la main (ou le « + … » d'une case encore vide).
     async function editerZone(z, champ) {
       const c = ctx.courses.find(x => x.id === id);
       if (!c || saisie || !(await libre())) return;
@@ -82,7 +82,7 @@
       const lecture = [...hote.childNodes], autres = []; // tout ce qui n'est pas la zone, à chaque étage de la page
       for (let x = hote; x !== page; x = x.parentElement) autres.push(...[...x.parentElement.children].filter(y => y !== x && !y.classList.contains('pc-barre')));
       const pose = oui => { page.classList.toggle('is-saisie', oui); hote.classList.toggle('is-saisie', oui); autres.forEach(x => { x.inert = oui; }); };
-      const retour = () => { const b = page.querySelector(page.classList.contains('is-ajuste') ? '[data-zone="' + z + '"] .pc-crayon' : '[data-ob="ajuster"]'); if (b) b.focus({ preventScroll: true }); placer(page.querySelector('[data-zone="' + z + '"]')); };
+      const retour = () => { const b = page.querySelector('[data-zone="' + z + '"] [data-ob="zone"]') || page.querySelector('[data-ob="ajuster"]'); if (b) b.focus({ preventScroll: true }); placer(page.querySelector('[data-zone="' + z + '"]')); };
       pose(true);
       saisie = window.mrtFicheCourse({ course: c, references, groupes: groupesConnus(), dans: hote, zone: z, champ, mode: courue ? 'courue' : 'a_venir',
         preparation: courue ? null : { semaines: ctx.semaines },
@@ -105,23 +105,25 @@
     }
 
     // Édition : la fiche remplace la consultation dans la même feuille ; à la fin, retour à la consultation, relue
-    // après un enregistrement (une course qui quitte la feuille de route ferme la feuille).
+    // après un enregistrement (une course qui quitte la feuille de route ferme la feuille). extra.volet : le bloc où s'ouvre la fiche, et le volet du
+    // retour ; un tracé rangé ramène sur Parcours, où il se voit.
     async function editer(extra) {
       const c = ctx.courses.find(x => x.id === id);
       if (!c || saisie || !(await libre())) return;
       const references = await window.mrtReferences();
       if (!ctx) return;
-      const groupes = groupesConnus(), volet = el.dataset.pcVolet;
+      const groupes = groupesConnus(), volet = extra.volet || el.dataset.pcVolet;
       el = document.createElement('div');
       corps.replaceChildren(el);
       panneau.scrollTop = 0;
+      window.mrtBlocVise = extra.volet || null;
       saisie = window.mrtFicheCourse(Object.assign({ course: c, references, groupes, dans: el,
         preparation: extra.mode === 'a_venir' ? { semaines: ctx.semaines } : null,
-        fin: async r => {
+        fin: async (r, _, suite) => {
           saisie = null;
           if (!ctx) return;
           const garde = ctx; // une course courue quitte la feuille de route et ferme la feuille : la suite garde son contexte
-          afficher(id, '', volet);
+          afficher(id, '', suite && suite.trace ? 'parcours' : volet);
           if (r !== 'annule') await ctx.actualiser();
           // « Marquer comme courue » : le ressenti, puis le bilan proposé (§ 3.8, C37 et C38).
           if (r === 'enregistre' && extra.marquer && window.mrtBilanCourse) window.mrtBilanCourse.apres(garde, garde.courses.find(x => x.id === c.id));
@@ -200,7 +202,7 @@
       edition = saisieObjectif && { retenir: saisieObjectif.retenir, modifier: (_, extra) => editer(Object.assign({ mode: courue ? 'courue' : 'a_venir' }, extra)), marquer: () => editer({ mode: 'courue', marquer: true }), zone: editerZone,
         // Supprimée : la page d'origine se redessine et la feuille se ferme (dessiner).
         supprimer: async () => { if (await window.mrtSupprimerCourse(id)) await ctx.actualiser(); } };
-      afficher(i, ancre);
+      afficher(i, ancre, o.volet); // volet : Parcours, pour une course ajoutée avec son tracé
       // Ouverte depuis la case « Aujourd'hui » de l'accueil : directement la fiche du résultat.
       if (o.marquer && edition && edition.marquer) edition.marquer();
     }

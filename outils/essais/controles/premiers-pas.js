@@ -140,14 +140,17 @@ module.exports = {
         const bord = (i, cote) => [...l[i].querySelectorAll('a')].map(a => { const r = a.getBoundingClientRect(), z = getComputedStyle(a, '::after'); return cote === 'bas' ? r.bottom - px(z.bottom) : r.top + px(z.top); });
         const ecart = l[1].getBoundingClientRect().top - l[0].getBoundingClientRect().bottom;
         return [ecart > 0 && ecart <= 8, Math.max(...bord(0, 'bas')) <= Math.min(...bord(1, 'haut')) + 0.5]; }), u + ' : pied de page, deux lignes rapprochées sans que leurs zones à toucher se recouvrent'));
-      // Page d'une course : le menu « ⋯ » et la saisie d'une zone aussi ; la marge invisible répond vraiment : toucher juste au-dessus du crayon l'ouvre.
+      // Page d'une course : ses deux menus et la saisie d'une zone aussi ; la marge invisible répond vraiment : toucher juste au-dessus de « Modifier la course » l'ouvre.
       if (/course/.test(u)) {
         await o.p.click('[data-ob="plus"]');
         pb.push(egal([], await o.p.evaluate(PETITS, SAUF), 'menu « ⋯ » d\'une course : tout fait 44 px à toucher'));
         await o.p.click('[data-ob="plus"]');
-        await o.p.click('[data-ob="ajuster"]'); const s = o.p.locator('[data-z="inscription"]'); await s.scrollIntoViewIfNeeded(); const b = await s.boundingBox();
-        await o.p.touchscreen.tap(b.x + b.width / 2, b.y - 3); await o.p.waitForSelector('.fc-zone', { timeout: 3000 }).catch(() => {});
-        pb.push(egal([true, 'Inscription'], [b.height < 40, await o.p.evaluate(() => (document.querySelector('.fc-zone h3') || {}).textContent)], 'crayon d\'une zone : dessin inchangé, il répond au toucher juste au-dessus'),
+        const b = await o.p.locator('[data-ob="ajuster"]').boundingBox();
+        await o.p.touchscreen.tap(b.x + b.width / 2, b.y - 3); await o.p.waitForSelector('#pc-modifier', { timeout: 3000 }).catch(() => {});
+        pb.push(egal([true, true], [b.height < 40, await o.p.isVisible('#pc-modifier')], '« Modifier la course » : dessin inchangé, il répond au toucher juste au-dessus'),
+          egal([], await o.p.evaluate(PETITS, SAUF), 'menu « Modifier la course » : tout fait 44 px à toucher'));
+        await o.p.click('#pc-modifier [data-z="inscription"]'); await o.p.waitForSelector('.fc-zone');
+        pb.push(egal('Inscription', await o.p.evaluate(() => (document.querySelector('.fc-zone h3') || {}).textContent), 'menu « Modifier la course » : la zone s\'ouvre'),
           egal([], await o.p.evaluate(PETITS, SAUF), 'zone Inscription en saisie : tout fait 44 px à toucher'));
       }
       await o.ctx.close();

@@ -1,6 +1,6 @@
 # Logistique d'une course · spécification fonctionnelle
 
-Version 0.23 · 28 décembre 2026 · [Retour au sommaire](README.md) · Listes de matériel réutilisables d'une course à l'autre (§ 3.5), construites.
+Version 0.24 · 30 décembre 2026 · [Retour au sommaire](README.md) · La fiche s'ouvre sur Logistique depuis « Modifier la course », d'où qu'on soit dans la page.
 
 ## 1. Rôle
 
@@ -102,7 +102,7 @@ Carte dépliée (crayon) :
 
 **Confirmer** (État → Confirmé) quand d'autres cartes de la rubrique sont en Option : « Passer les autres logements en option en Non retenu ? ». « Passer en Non retenu » : elles disparaissent de la page (visibles dans la fiche, récupérables) ; « Les garder » (choisi d'office, Échap) : elles restent, en tirets. Plusieurs cartes confirmées sont possibles.
 
-**Crayon de la page (C5)** : « Tout modifier » ouvre la fiche sur le volet qu'on regardait (Course, Parcours, Logistique), bloc ouvert et placé à l'écran.
+**Depuis la page** : « Modifier la course », ligne « Logistique », ouvre la fiche sur ce bloc, ouvert et placé à l'écran ; « Tout modifier » (C5), sur le volet qu'on regardait (Course, Parcours, Logistique).
 
 ### 3.3 En un coup d'œil : « Ta course approche »
 

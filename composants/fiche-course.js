@@ -320,7 +320,7 @@
       '<p class="fc-aide" id="fc-distance-aide">' + (c.gpx ? 'Repris du tracé GPX ; tu peux les corriger.' : 'Un tracé GPX importé dans Parcours les remplit.') + '</p></div>';
     // Blocs ouverts : les mêmes pour une course nouvelle ou existante, les titres des autres restent visibles d'un coup d'œil :
     // à venir, Course ; courue, Course et Résultat. Un champ en erreur ouvre son bloc.
-    // Bloc visé (crayon de la page d'une course : la zone qu'on regardait) : ouvert, et la fiche s'y place.
+    // Bloc visé (« Modifier la course » : la ligne choisie, ou le volet regardé) : ouvert, et la fiche s'y place ; Course est déjà en tête.
     const vise = window.mrtBlocVise || (marquer ? 'resultat' : null); window.mrtBlocVise = null; // « Marquer comme courue » : la fiche s'ouvre sur le Résultat
     const ouvert = b => b === 'course' || (!venir && b === 'resultat') || b === vise;
     // Champs d'un bloc ; à l'ajout, le bloc Course garde les essentiels et range le reste sous « Plus de détails » (replié).
@@ -392,11 +392,11 @@
     }
     // Logistique (spécification Logistique) : logements, transports, matos, saisis ici et enregistrés avec la course.
     const lg = $('.fc-logistique') ? window.mrtLogistique.edition($('.fc-logistique'), c) : null;
-    if (vise) { const t = racine.querySelector('.fc-bloc-titre[data-bloc="' + vise + '"]'); if (t) requestAnimationFrame(() => t.scrollIntoView({ block: 'start' })); }
+    if (vise && vise !== 'course') { const t = racine.querySelector('.fc-bloc-titre[data-bloc="' + vise + '"]'); if (t) requestAnimationFrame(() => t.scrollIntoView({ block: 'start' })); }
 
     // Fin : la feuille à elle seule se ferme ; la feuille d'une course reprend la main (fin).
     let finie = false;
-    function terminer(r, id) {
+    function terminer(r, id, suite) {
       if (finie) return;
       finie = true;
       if (seule) {
@@ -407,7 +407,7 @@
         retirerEntree();
         if (avant && avant.focus) avant.focus();
       }
-      if (fin) fin(r, id);
+      if (fin) fin(r, id, suite);
     }
     // « Annuler » : rien n'est rangé ; une saisie en cours demande d'abord confirmation.
     let depart = '';
@@ -843,16 +843,18 @@
         if (!r.error && lignes.length) r = await sb.from('plan_semaines').insert(lignes);
         if (r.error) { console.warn(r.error); await window.mrtConfirmer({ texte: 'Course enregistrée, mais pas les phases du plan : réessaie depuis Mon plan.', action: 'Fermer', seul: true }); }
       }
+      let trace = false; // un tracé vient d'être rangé : la page de la course s'ouvre sur Parcours (n° 28)
       if ((gpx.fichier || (gpx.supprimer && c.gpx)) && window.mrtTrace) {
         const cc = Object.assign({}, c, { id });
         const err = gpx.fichier ? await window.mrtTrace.ranger(cc, gpx.texte, { chiffres: !!zone }) : await window.mrtTrace.retirer(cc);
         if (err) await window.mrtConfirmer({ texte: 'Course enregistrée, mais pas le tracé : ' + err, action: 'Fermer', seul: true });
+        else trace = !!gpx.fichier;
       }
       if (lg && !(await lg.enregistrer(id))) await window.mrtConfirmer({ texte: 'Course enregistrée, mais pas toute la logistique : réessaie dans un moment.', action: 'Fermer', seul: true });
-      terminer('enregistre', id);
+      terminer('enregistre', id, { trace });
       if (apres) await apres();
       // Nouvelle course à venir, ajoutée depuis sa propre feuille : sa consultation, si elle est sur la feuille de route.
-      if (seule && !existe && venir && !rester && window.mrtOuvrirCourse) { await sortie; window.mrtOuvrirCourse(id, '', { siPresente: true }); }
+      if (seule && !existe && venir && !rester && window.mrtOuvrirCourse) { await sortie; window.mrtOuvrirCourse(id, '', { siPresente: true, volet: trace ? 'parcours' : '' }); }
     });
     // ----- Remplir depuis la page de la course (§ 3.9) -----
     const rp = $('.fc-remplir');

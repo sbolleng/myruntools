@@ -37,7 +37,7 @@ function jeu(db0, f) {
 const courir = (d, c, o) => Object.assign(c, { etat: 'courue', temps: 9100, place: 42, effectif: 310 }, o);
 const bloc = p => p.evaluate(() => { const z = document.querySelector('.bc-page'), t = x => (x ? x.textContent.replace(/[\s\u00a0\u202f]+/g, ' ').trim() : null); if (!z) return null;
   return { ressenti: [...z.querySelectorAll('.bc-ressenti > div')].map(t), commentaire: t(z.querySelector('.bc-commentaire')), bilan: t(z.querySelector('.bc-texte')), questions: [...z.querySelectorAll('.cal-question summary')].map(t), reste: t(z.querySelector('.cal-questions-reste')),
-    boutons: [...z.querySelectorAll('button:not(.mrt-pastille):not(.pc-crayon)')].map(t), message: t(z.querySelector('.cal-msg')) || '' }; });
+    boutons: [...z.querySelectorAll('button:not(.mrt-pastille)')].map(t), message: t(z.querySelector('.cal-msg')) || '' }; });
 const feuille = p => p.evaluate(() => { const f = document.querySelector('.cal-feuille-retour'), t = x => (x ? x.textContent.replace(/[\s\u00a0\u202f]+/g, ' ').trim() : null); if (!f) return null;
   return { lib: t(f.querySelector('.fc-libelle')), nom: t(f.querySelector('h2')), zones: [...f.querySelectorAll('.cal-zone-t')].map(t), ok: t(f.querySelector('.cal-analyse-ok')), invite: t(f.querySelector('.cal-analyse-invite')), bilan: t(f.querySelector('.bc-texte')), pied: [...f.querySelectorAll('.mc-pied button')].map(t), message: t(f.querySelector('.cal-msg')) || '' }; });
 const effort = (p, n) => p.evaluate(v => { const c = document.querySelector('.cal-feuille-retour .cal-curseur'); c.value = v; c.dispatchEvent(new Event('input', { bubbles: true })); }, n);
@@ -108,10 +108,10 @@ module.exports = {
     pb.push(egal([{ ressenti: ['Effort9 · Très difficile', 'DouleurAucune'], commentaire: '« Dur <b>après</b> le km 15 »', bilan: 'Il t\'a manqué 1 min 40 s. Le début était trop rapide.', questions: [], reste: '3 questions possibles', boutons: ['Demander avec l\'IA'], message: '' }, 226, undefined], [await bloc(p), d.demandes[0].contexte.jours_depuis_la_course, d.demandes[0].contexte.passages], 'le bilan sur la page, trois questions possibles ; pas de passages : rien n\'en est dit'));
     pb.push(egal(true, await p.evaluate(() => document.documentElement.scrollWidth <= 390 && document.querySelector('.mc-panneau').scrollWidth <= document.querySelector('.mc-panneau').clientWidth), 'téléphone : rien ne dépasse'));
     if (CAPTURES) { await p.locator('.bc-page').screenshot({ path: path.join(DOSSIER, 'captures', 'bilan-4.png') }); }
-    // Le crayon du ressenti (« Modifier la course ») ; changé, refaire le bilan se propose ; pareil, rien.
-    pb.push(egal(false, await p.isVisible('.bc-page .pc-crayon'), 'le crayon du ressenti ne se montre qu\'avec « Modifier la course »'));
-    await p.click('[data-ob="ajuster"]'); await p.click('.bc-page .pc-crayon'); await p.click('.cal-feuille-retour [type="submit"]'); await p.waitForSelector('.cal-feuille-retour', { state: 'detached' });
-    await p.click('.bc-page .pc-crayon'); await effort(p, 7); await p.click('.cal-feuille-retour [type="submit"]'); await p.waitForSelector('.cal-analyse-invite');
+    // « Modifier la course », ligne « Ton ressenti » ; changé, refaire le bilan se propose ; pareil, rien.
+    const ressenti = async () => { await p.click('[data-ob="ajuster"]'); await p.click('[data-ob="ressenti"]'); await p.waitForSelector('.cal-feuille-retour form'); };
+    await ressenti(); await p.click('.cal-feuille-retour [type="submit"]'); await p.waitForSelector('.cal-feuille-retour', { state: 'detached' });
+    await ressenti(); await effort(p, 7); await p.click('.cal-feuille-retour [type="submit"]'); await p.waitForSelector('.cal-analyse-invite');
     pb.push(egal(['Ton ressenti a changé : veux-tu refaire le bilan ?', ['Refaire avec l\'IA', 'Fermer'], 1], [(await feuille(p)).invite, (await feuille(p)).pied, d.demandes.length], 'ressenti changé : « Refaire avec l\'IA », aucun appel sans toucher'));
     await p.keyboard.press('Escape');
     pb.push(egal([0, 1, 'Effort7 · Difficile'], [await p.locator('.cal-feuille-retour').count(), await p.locator('.pc-titre').count(), (await bloc(p)).ressenti[0]], 'Échap ferme la feuille, pas la page de la course'));

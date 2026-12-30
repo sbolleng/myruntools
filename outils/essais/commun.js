@@ -487,11 +487,9 @@ async function ouvrirParcours(...a) {
 // Lues une fois la ville cherchée (météo, Objectif § 5.4) : la case Météo d'une ville introuvable est partie.
 const casesCourse = (p, sel = '#course') => p.waitForFunction(() => !document.querySelector('.pc-case .mt-meteo > .mrt-patience')).then(() => p.evaluate(s => { const t = e => e.textContent.replace(/\s+/g, ' ').trim();
   return [...document.querySelectorAll(s + ' .pc-lib')].map(l => [l, ...[...l.parentNode.children].filter(e => e.matches('.pc-val, .pc-det'))].map(t).join(' | ')); }, sel));
-// « Modifier la course » (n° 113) s'il le faut, puis le crayon d'une zone.
+// « Modifier la course » (n° 113), puis la ligne d'une zone (n° 121).
 async function ouvrirZone(p, z) {
-  const crayon = p.locator('.pc-crayon[data-z="' + z + '"]');
-  if (!(await crayon.isVisible())) await p.click('[data-ob="ajuster"]');
-  await crayon.click(); await p.waitForSelector('.fc-zone');
+  await p.click('[data-ob="ajuster"]'); await p.click('#pc-modifier [data-z="' + z + '"]'); await p.waitForSelector('.fc-zone');
 }
 // Archive ZIP fictive : fichiers rangés tels quels (0) ou compressés (8).
 const zlib = require('zlib');
@@ -525,8 +523,8 @@ const jeuParcours = (db0, champs) => {
   return { db, page: 'course.html?id=' + c.id, c };
 };
 
-// Page d'une course : « Tout modifier », dans le menu « ⋯ » (la fiche entière) ; statut : une pastille de la fiche ou de la zone Inscription.
-async function toutModifier(p) { await p.click('[data-ob="plus"]'); await p.click('[data-ob="modifier"]'); }
+// Page d'une course : « Tout modifier », dans « Modifier la course » (la fiche entière) ; statut : une pastille de la fiche ou de la zone Inscription.
+async function toutModifier(p) { await p.click('[data-ob="ajuster"]'); await p.click('[data-ob="modifier"]'); }
 const choisirStatut = (p, v) => p.click('.fc-pastilles label:has([value="' + v + '"])');
 // Une fonction Supabase rejouée dans Node : son code, avec une base (tables : listes de lignes) et un réseau (fetch) simulés.
 // Rend appel(corps) → [statut, réponse], pour l'utilisateur « u1 ». ia(demande) : la réponse de l'IA (messages.create) ; env : les secrets (« x » à défaut).

@@ -11,7 +11,7 @@ module.exports = {
     let { p, ctx, erreurs } = await ouvrir(nav, 'objectif.html', 1200, db, {}, PARIS);
     await toucher(p, '.ob-et:nth-child(3) .ob-info');
     await p.waitForSelector('.mc-panneau .pc-titre');
-    pb.push(egal({ titre: 'Trail des Gorges', barre: ['ajuster', 'plus', 'agenda', 'modifier', 'supprimer', 'fermer'], retour: 0, cartes: 6, fond: true, defilement: 'hidden' }, await p.evaluate(() => ({
+    pb.push(egal({ titre: 'Trail des Gorges', barre: ['ajuster', 'zone', 'zone', 'zone', 'bloc', 'bloc', 'zone', 'modifier', 'plus', 'agenda', 'supprimer', 'fermer'], retour: 0, cartes: 6, fond: true, defilement: 'hidden' }, await p.evaluate(() => ({
       titre: document.querySelector('.pc-titre').firstChild.textContent.trim(), barre: [...document.querySelectorAll('.pc-barre [data-ob]')].map(b => b.dataset.ob), retour: document.querySelectorAll('.pc-retour').length,
       cartes: document.querySelectorAll('.ob-et').length, fond: getComputedStyle(document.querySelector('.mc-voile')).backgroundColor !== 'rgba(0, 0, 0, 0)',
       defilement: getComputedStyle(document.documentElement).overflow })), 'ordinateur : modale ouverte, feuille de route dessous'));

@@ -71,11 +71,11 @@ module.exports = {
       pb.push(egal([], o.erreurs, 'Ma nutrition, séance : erreurs JavaScript'));
       await o.ctx.close();
     }
-    // Page à plusieurs zones (design, § 1) : la page d'une course a un crayon par zone ; près de la croix, « ⋯ », à la même place que le crayon d'une fenêtre.
+    // Page à plusieurs zones (design, § 1) : la page d'une course se modifie par « Modifier la course », sans crayon ; près de la croix, « ⋯ », à la même place que le crayon d'une fenêtre.
     const o = await ouvrir(nav, 'course.html?id=' + id(3), 390, jeu(), {}, PARIS);
     await o.p.waitForSelector('.pc-titre');
-    pb.push(egal([true, 0, 4], await o.p.evaluate(() => { const a = document.querySelector('[data-ob="plus"]').getBoundingClientRect(), b = document.querySelector('.pc-fermer').getBoundingClientRect();
-      return [Math.abs(a.top - b.top) < 1 && b.left - a.right > 0 && b.left - a.right < 16, document.querySelectorAll('.pc-barre .pc-crayon').length, document.querySelectorAll('.pc-crayon').length]; }), 'page d\'une course : « ⋯ » juste à gauche de la croix, un crayon par zone'));
+    pb.push(egal([true, 1, 0], await o.p.evaluate(() => { const a = document.querySelector('[data-ob="plus"]').getBoundingClientRect(), b = document.querySelector('.pc-fermer').getBoundingClientRect();
+      return [Math.abs(a.top - b.top) < 1 && b.left - a.right > 0 && b.left - a.right < 16, document.querySelectorAll('.pc-barre [data-ob="ajuster"]').length, document.querySelectorAll('.pc-tete .mrt-rond, #course .mrt-rond').length]; }), 'page d\'une course : « ⋯ » juste à gauche de la croix, « Modifier la course », aucun crayon'));
     await o.ctx.close();
     return pb;
   }
