@@ -1,0 +1,72 @@
+// Sondage « Un nouveau nom » (sondage-nom.html) : spécification générale, § 11 quinquies et § 13.
+const { fs, path, RACINE, PROJET, DOSSIER, egal } = require('../commun');
+const SITE = path.resolve(DOSSIER, '../..'), lire = f => fs.readFileSync(path.join(SITE, f), 'utf8');
+const NOMS = ['Mon Lièvre', 'MyRunSuite', 'RunnerCopilot', 'RunningCockpit', 'TempoCockpit'];
+// La page, comme la voit un visiteur ; statut : la réponse de la base ; connecte : un compte est connecté sur l'appareil.
+async function visiter(nav, { largeur = 390, statut = 201, connecte = false } = {}) {
+  const ctx = await nav.newContext({ viewport: { width: largeur, height: 800 }, isMobile: largeur < 600, hasTouch: largeur < 600 }), appels = [], erreurs = [], base = { statut };
+  await ctx.route(/^https?:/, r => {
+    const q = r.request(), ouvert = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+    if (q.method() === 'OPTIONS') return r.fulfill({ status: 200, headers: ouvert });
+    appels.push({ adresse: q.url(), methode: q.method(), entetes: q.headers(), corps: q.postData() ? q.postDataJSON() : null });
+    return r.fulfill({ status: base.statut, headers: ouvert, body: '' });
+  });
+  const p = await ctx.newPage(); p.on('pageerror', e => erreurs.push(e.message));
+  if (connecte) { await p.goto(RACINE + 'robots.txt'); await p.evaluate(() => localStorage.setItem('sb-gifrpodrwesuhtgkxbuc-auth-token', '{"access_token":"jeton-du-compte"}')); }
+  await p.goto(RACINE + 'sondage-nom.html'); await p.waitForSelector('[data-carte]');
+  return { p, ctx, appels, erreurs, base };
+}
+const carte = (p, nom) => p.locator('[data-carte="' + nom + '"]');
+const noter = (p, nom, n) => carte(p, nom).locator('.mrt-pastille:has([value="' + n + '"])').click();
+const aimer = (p, nom) => carte(p, nom).locator('[data-coeur]').click();
+const trier = l => l.slice().sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+
+module.exports = {
+  async sondageNom(nav) {
+    const pb = [];
+    // Un compte est connecté sur l'appareil : la page ne s'en sert pas.
+    let o = await visiter(nav, { connecte: true }), p = o.p;
+    const depart = await p.evaluate(() => JSON.stringify([Object.keys(localStorage), Object.keys(sessionStorage)]));
+    pb.push(egal([NOMS, [2, 2], [5], 6, 'noindex', 0, 0, 'Mentions légales · Confidentialité'], await p.evaluate(() => { const c = [...document.querySelectorAll('[data-carte]')], n = s => [...new Set(c.map(x => x.querySelectorAll(s).length))];
+      return [c.map(x => x.dataset.carte).sort(), [...c[0].querySelectorAll('ul')].map(u => u.children.length), n('input[type="radio"]'), document.querySelectorAll('textarea').length, document.querySelector('meta[name="robots"]').content,
+        document.querySelectorAll('.mrt-beta, [data-avis]').length, document.querySelectorAll('.mrt-header, .mrt-nav').length, document.querySelector('.mrt-pied').textContent]; }),
+    'cinq noms, leurs plus et leurs moins, une note sur 5 et un commentaire chacun, une autre idée ; ni e-mail, ni menu'));
+    // Rien de rempli : un message, aucun envoi.
+    await p.click('[type="submit"]');
+    pb.push(egal(['Donne au moins une note, un coup de cœur ou un commentaire.', 0], [await p.textContent('.sn-msg'), o.appels.length], 'rien de rempli : aucun envoi'));
+    // Un seul coup de cœur ; retoucher une note ou le coup de cœur l'enlève.
+    await noter(p, 'RunningCockpit', 5); await noter(p, 'Mon Lièvre', 2); await noter(p, 'Mon Lièvre', 3); await noter(p, 'MyRunSuite', 4); await noter(p, 'MyRunSuite', 4);
+    await aimer(p, 'Mon Lièvre'); await aimer(p, 'RunnerCopilot'); await aimer(p, 'RunningCockpit');
+    pb.push(egal(['RunningCockpit'], await p.evaluate(() => [...document.querySelectorAll('[data-coeur][aria-pressed="true"]')].map(b => b.closest('[data-carte]').dataset.carte)), 'un seul coup de cœur'));
+    await carte(p, 'TempoCockpit').locator('textarea').fill('  Trop musical  '); await p.fill('[data-nom="Autre idée"]', 'Le Labo');
+    // La base ne répond pas : un message, les réponses restent.
+    o.base.statut = 500; await p.click('[type="submit"]'); await p.waitForSelector('.sn-msg.is-erreur');
+    pb.push(egal([true, false, '  Trop musical  '], [/n.a pas marché/.test(await p.textContent('.sn-msg')), await p.isDisabled('[type="submit"]'), await carte(p, 'TempoCockpit').locator('textarea').inputValue()], 'envoi en échec : le message, les réponses gardées'));
+    o.base.statut = 201; await p.click('[type="submit"]'); await p.waitForSelector('#sondage', { state: 'detached' });
+    const e = o.appels[1];
+    pb.push(egal(trier([{ nom: 'Autre idée', note: null, coup_de_coeur: false, commentaire: 'Le Labo' }, { nom: 'Mon Lièvre', note: 3, coup_de_coeur: false, commentaire: null },
+      { nom: 'RunningCockpit', note: 5, coup_de_coeur: true, commentaire: null }, { nom: 'TempoCockpit', note: null, coup_de_coeur: false, commentaire: 'Trop musical' }]), trier(e.corps), 'l\'envoi : une ligne par nom rempli, rien d\'autre'));
+    // Anonyme : la clé publique seulement, jamais la session ; rien n'est relu ni retenu sur l'appareil ; aucun nombre de réponses à l'écran.
+    pb.push(egal([PROJET + '/rest/v1/avis_noms', 'POST', undefined, undefined, true, 'return=minimal', 2], [e.adresse, e.methode, e.entetes.authorization, e.entetes.referer, /^sb_publishable_/.test(e.entetes.apikey), e.entetes.prefer, o.appels.length], 'anonyme : ni session ni page d\'origine, rien n\'est relu'));
+    pb.push(egal([true, 'Merci !', 'Tes réponses sont bien envoyées. Tu peux fermer cette page.'], [depart === await p.evaluate(() => JSON.stringify([Object.keys(localStorage), Object.keys(sessionStorage)])), await p.textContent('h1'), await p.textContent('main .card')], 'après l\'envoi : merci, rien n\'est retenu sur l\'appareil'));
+    pb.push(egal([], o.erreurs, 'erreurs JavaScript')); await o.ctx.close();
+    // Petits écrans : rien ne déborde, tout fait 44 px à toucher ; l'ordre des noms change d'une ouverture à l'autre.
+    const ordres = new Set();
+    for (const w of [320, 390, 1200]) {
+      o = await visiter(nav, { largeur: w }); p = o.p;
+      pb.push(egal([0, []], await p.evaluate(tel => [document.documentElement.scrollWidth - document.documentElement.clientWidth, !tel ? [] : [...document.querySelectorAll('.mrt-pastille, .mrt-btn')].filter(e => { const r = e.getBoundingClientRect(), a = getComputedStyle(e, '::after');
+        return r.width < 43.5 || r.height - parseFloat(a.top) - parseFloat(a.bottom) < 43.5 || r.right > innerWidth; }).map(e => e.textContent)], w < 600), 'sondage (' + w + ' px) : rien ne déborde, 44 px à toucher'));
+      for (let i = 0; i < 4; i++) { ordres.add(await p.evaluate(() => [...document.querySelectorAll('[data-carte]')].map(x => x.dataset.carte).join())); await p.reload(); await p.waitForSelector('[data-carte]'); }
+      await o.ctx.close();
+    }
+    pb.push(egal(true, ordres.size > 1, 'l\'ordre des noms change'));
+    // La base : les mêmes noms, on ajoute et rien d'autre ; aucun compte ni aucune date dans la table ; les résultats ne disent pas le nombre de réponses.
+    const sql = lire('supabase/evolutions/082-avis-noms.sql').replace(/--.*$/gm, ''), schema = lire('supabase/schema.sql');
+    pb.push(egal([[...NOMS, 'Autre idée'].sort(), true, ['insert (nom, note, coup_de_coeur, commentaire)'], ['for insert'], false], [[...sql.match(/nom in \(([^)]+)\)/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), sql.includes('revoke all on avis_noms from public, anon, authenticated;'),
+      [...sql.matchAll(/grant ([^;]+?) on avis_noms/g)].map(m => m[1]), [...sql.matchAll(/on avis_noms (for \w+)/g)].map(m => m[1]), /timestamp|now\(\)|\bdate\b|utilisateur|auth\.uid/.test(sql)], 'table avis_noms : dépôt seulement, sans compte ni date'));
+    pb.push(egal(true, sql.split('\n').map(l => l.trim()).filter(Boolean).every(l => schema.includes(l)), 'schema.sql reprend l\'évolution 082'));
+    // Page isolée : aucune autre page du site n'y mène.
+    pb.push(egal([], fs.readdirSync(SITE).filter(f => /\.html$/.test(f) && f !== 'sondage-nom.html' && lire(f).includes('sondage-nom')), 'aucune page du site ne mène au sondage'));
+    return pb;
+  }
+};

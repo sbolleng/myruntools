@@ -1108,7 +1108,7 @@ module.exports = {
     pb.push(egal('index.html', (await lire(p)).retour, 'mentions, connecté : retour vers l\'accueil'));
     await ctx.close();
     // Pied de page : sur toutes les pages, page de connexion comprise, un seul, avec le lien vers les mentions.
-    const pages = fs.readdirSync(path.resolve(DOSSIER, '../..')).filter(f => f.endsWith('.html') && !['mentions-legales.html', 'confidentialite.html'].includes(f));
+    const pages = fs.readdirSync(path.resolve(DOSSIER, '../..')).filter(f => f.endsWith('.html') && !['mentions-legales.html', 'confidentialite.html', 'sondage-nom.html'].includes(f)); // le sondage a son propre pied (sondage.js)
     const vus = [];
     for (const page of pages) {
       ({ p, ctx } = await contexte(!/connexion|creer-compte|mot-de-passe|confidentialite/.test(page)));

@@ -65,6 +65,7 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 
 **Comptes et e-mails**
 
+- [ ] **n° 72 · Sondage du nom** · **À toi** : coller l'évolution 082, répondre une fois pour essayer, lire les résultats (`supabase/resultats-sondage-nom.sql`), puis partager `sondage-nom.html` ([Spécification générale](specification-generale.md), § 11 quinquies). Nom choisi : retirer la page et la table.
 - [ ] **n° 48 · E-mails au logo** : recoller dans Supabase (Authentication → Emails) les deux modèles de `supabase/emails/` (Confirm signup, Reset password), puis s'envoyer un « Mot de passe oublié ? ».
 - [ ] **n° 6 · Supprimer mon compte** · **À toi**, dans cet ordre : 1. coller l'évolution 081 (éditeur SQL) ; 2. créer la fonction `supprimer-compte` (Edge Functions, aucun nouveau secret) et y coller son code ; 3. créer un **compte jetable** (jamais le tien), y ajouter une course confirmée à venir avec un GPX et une carte de licence, puis Mon profil, Réglages, Compte, « Supprimer mon compte ». Attendu : « Ton compte est supprimé. », le compte absent d'Authentication → Users, la reconnexion refusée, aucun fichier resté ([Préférences](module-preferences-specification.md), § 6). Pour les fichiers, dans l'éditeur SQL (lecture seule) : `fichiers_sans_compte` doit être à 0 sur les deux lignes.
 

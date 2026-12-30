@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<meta name="site-version" content="__VERSION__">
+<script>
+  // Page publique, comme les mentions légales : le thème retenu sur l'appareil si un compte y est connecté, sinon celui par défaut.
+  (function () { var t = null, connecte = false; try { t = localStorage.getItem('mrt-theme');
+    for (var i = 0; i < localStorage.length; i++) if (/^sb-.+-auth-token$/.test(localStorage.key(i))) connecte = true; } catch (e) {}
+    if (!connecte) t = null;
+    if (t === 'auto') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'noir-orange' : 'blanc-orange';
+    if (t) document.documentElement.classList.add('t-' + t); })();
+</script>
+<title>Un nouveau nom · MyRunTools</title>
+<!-- Icône du site : onglet (favicon.ico, 16 à 48 px), écran d'accueil d'Android (192 px) et de l'iPhone (180 px). -->
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="composants/images/icone-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="composants/images/icone-180.png">
+<meta name="apple-mobile-web-app-title" content="MyRunTools">
+<!-- Aperçu du lien partagé dans une messagerie : le même sur toutes les pages, sans rien dire du contenu (il demande une connexion). -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MyRunTools">
+<meta property="og:title" content="MyRunTools">
+<meta property="og:description" content="Ajoute ta course : MyRunTools construit ton plan semaine par semaine et calcule tes besoins en nutrition.">
+<meta property="og:image" content="https://myruntools.fr/composants/images/apercu-lien.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Polices du site (composants/polices/) : préchargées ici, pour arriver en même temps que la feuille de style. -->
+<link rel="preload" href="composants/polices/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="composants/polices/space-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="composants/polices/space-mono-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="composants/en-tete.css?v=__VERSION__">
+<style>
+  /* Sondage du nom : spécification générale § 11 quinquies. Page publique, sans en-tête ni menu, reliée à aucune autre. */
+  .sn { max-width: 44rem; }
+  .sn h1 { margin-bottom: 0.8rem; font-size: var(--t-titre); line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+  .sn-intro { margin-bottom: 1.4rem; }
+  .sn-intro p + p { margin-top: 0.5rem; }
+  .sn-nom { display: flex; align-items: center; gap: 0.5rem; font-size: var(--t-nom); font-weight: 600; line-height: 1.3; }
+  .sn-image { margin-top: 0.2rem; }
+  .sn-avis { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem 1.4rem; margin: 0.9rem 0 1rem; }
+  .sn-avis ul { padding-left: 1.1rem; }
+  .sn-avis li + li { margin-top: 0.2rem; }
+  .sn-avis li::marker { color: var(--muted); }
+  .sn-lib { display: block; padding: 0; margin-bottom: 0.4rem; font-size: var(--t-petit); color: var(--muted); }
+  .sn-choix { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.9rem 1.4rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .sn-choix fieldset { min-width: 0; border: 0; }
+  .sn-notes { display: flex; gap: 0.35rem; }
+  .sn-notes .mrt-pastille { justify-content: center; min-width: 2.75rem; cursor: pointer; }
+  .sn-mot { display: block; margin-top: 1rem; }
+  .sn-mot .mrt-champ { display: block; width: 100%; min-height: 4.2rem; }
+  .sn-envoi { margin-top: 1.4rem; }
+  .sn-msg { min-height: 1.6em; margin-top: 0.6rem; }
+  .sn-msg.is-erreur { color: var(--red); }
+  @media (max-width: 600px) { main.sn { --marge-page: 1rem; padding: 1.2rem var(--marge-page); } }
+  @media (max-width: 440px) { .sn-avis { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="sn">
+  <h1 tabindex="-1">Quel nouveau nom pour MyRunTools ?</h1>
+  <form id="sondage" novalidate>
+    <div class="sn-intro">
+      <p>MyRunTools réunit les outils du coureur au même endroit : calendrier, plan d'entraînement, nutrition, résultats, avec une IA pour aider. Son nom ressemble trop à d'autres : il lui en faut un nouveau.</p>
+      <p>Voici cinq idées. Donne une note à chacune, choisis ton coup de cœur, laisse un mot si tu veux. Rien n'est obligatoire.</p>
+      <p class="muted">C'est anonyme : ni nom, ni adresse e-mail, ni date ne sont gardés avec tes réponses. Évite juste d'écrire ton nom dans un commentaire.</p>
+    </div>
+    <div id="noms"></div>
+    <section class="card">
+      <h2 class="sn-nom">Une autre idée ?</h2>
+      <label class="sn-mot"><span class="sn-lib">Propose un nom, ou mélange ceux du dessus (facultatif)</span>
+        <textarea class="mrt-champ" name="mot" data-nom="Autre idée" maxlength="500"></textarea></label>
+    </section>
+    <div class="sn-envoi">
+      <button type="submit" class="mrt-btn is-principal">Envoyer</button>
+      <p class="sn-msg" role="status"></p>
+    </div>
+  </form>
+</main>
+<!-- Pied de page propre au sondage : sans « Donner mon avis » ni languette BÊTA, qui ouvrent un e-mail et ne seraient donc pas anonymes. -->
+<footer class="mrt-pied"><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></footer>
+<script src="donnees/supabase.js?v=__VERSION__"></script>
+<script src="composants/en-tete.js?v=__VERSION__"></script>
+<script>
+(function () {
+  // Les noms, tels qu'ils sont acceptés par la table avis_noms (évolution 082).
+  const NOMS = [
+    { nom: 'RunningCockpit', image: 'Comme dans un avion : tous tes instruments devant toi, et c\'est toi qui pilotes.',
+      plus: ['On comprend tout de suite : la course, et tout au même endroit', 'Se dit pareil en français et en anglais'],
+      moins: ['Un peu long', 'Un peu technique : on pense d\'abord à l\'avion'] },
+    { nom: 'RunnerCopilot', image: 'Le copilote du coureur : il te guide, tu gardes les commandes.',
+      plus: ['Chaleureux : on imagine quelqu\'un à ses côtés', 'Dit bien que l\'IA est là pour aider'],
+      moins: ['Fait penser à Copilot, l\'IA de Microsoft', 'Ne dit pas que tous les outils sont réunis'] },
+    { nom: 'TempoCockpit', image: 'Le tempo, c\'est ton allure ; le cockpit, l\'endroit d\'où tu la règles.',
+      plus: ['Élégant, il sonne bien', 'Se dit pareil en français et en anglais'],
+      moins: ['On peut penser à la musique plutôt qu\'à la course', 'Une appli de course s\'appelle déjà Tempo'] },
+    { nom: 'MyRunSuite', image: 'Une suite d\'outils, et la suite de ton entraînement.',
+      plus: ['Proche du nom actuel : on s\'y retrouve', 'Court et simple à écrire'],
+      moins: ['Beaucoup d\'applis s\'appellent déjà « My\u00a0Run… »', 'Ne dit rien de l\'IA'] },
+    { nom: 'Mon Lièvre', image: 'En course, le lièvre court devant pour donner la bonne allure et t\'emmener à ton objectif.',
+      plus: ['Français, court, il se retient bien', 'Un animal : de quoi faire un beau logo'],
+      moins: ['Il faut savoir ce qu\'est un lièvre en course à pied', 'Plus route que trail, et incompris à l\'étranger'] }
+  ];
+  // Un ordre au hasard à chaque ouverture : le premier de la liste n'est pas avantagé.
+  for (let i = NOMS.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [NOMS[i], NOMS[j]] = [NOMS[j], NOMS[i]]; }
+  const COEUR = '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.4 2.9 8.5a3.1 3.1 0 0 1 0-4.5 3.2 3.2 0 0 1 4.5 0L8 4.6l.6-.6a3.2 3.2 0 0 1 4.5 0 3.1 3.1 0 0 1 0 4.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  const liste = (titre, l) => '<div><span class="sn-lib">' + titre + '</span><ul>' + l.map(x => '<li>' + x + '</li>').join('') + '</ul></div>';
+  document.getElementById('noms').innerHTML = NOMS.map((n, i) => '<section class="card" data-carte="' + n.nom + '"><h2 class="sn-nom">' + window.mrtIcone.coureur + n.nom + '</h2><p class="sn-image">' + n.image + '</p>' +
+    '<div class="sn-avis">' + liste('Les plus', n.plus) + liste('Les moins', n.moins) + '</div>' +
+    '<div class="sn-choix"><fieldset><legend class="sn-lib">Ta note : 1, pas pour moi ; 5, j\'adore</legend><div class="sn-notes">' +
+    [1, 2, 3, 4, 5].map(v => '<label class="mrt-pastille"><input type="radio" name="note-' + i + '" value="' + v + '" aria-label="' + v + ' sur 5">' + v + '</label>').join('') + '</div></fieldset>' +
+    '<button type="button" class="mrt-pastille" data-coeur aria-pressed="false" aria-label="Coup de cœur : ' + n.nom + '">' + COEUR + 'Coup de cœur</button></div>' +
+    '<label class="sn-mot"><span class="sn-lib">Un commentaire, une variante ? (facultatif)</span><textarea class="mrt-champ" name="mot" data-nom="' + n.nom + '" maxlength="500"></textarea></label></section>').join('');
+
+  const form = document.getElementById('sondage'), msg = form.querySelector('.sn-msg'), envoi = form.querySelector('[type="submit"]');
+  const dire = (texte, erreur) => { msg.textContent = texte; msg.classList.toggle('is-erreur', !!erreur); };
+  // Un seul coup de cœur : en choisir un retire l'autre ; le retoucher l'enlève. Une note retouchée s'enlève aussi.
+  form.addEventListener('click', e => {
+    const c = e.target.closest('[data-coeur]');
+    if (c) { const pris = c.getAttribute('aria-pressed') === 'true'; form.querySelectorAll('[data-coeur]').forEach(b => b.setAttribute('aria-pressed', String(b === c && !pris))); }
+    if (e.target.matches('input[type="radio"]')) {
+      const r = e.target, avant = r.dataset.prise === '1';
+      form.querySelectorAll('[name="' + r.name + '"]').forEach(x => { x.dataset.prise = ''; });
+      if (avant && e.detail !== 0) r.checked = false; else r.dataset.prise = '1';
+    }
+  });
+  form.addEventListener('input', () => dire(''));
+  const mot = nom => form.querySelector('textarea[data-nom="' + nom + '"]').value.trim() || null;
+  const reponses = () => [...form.querySelectorAll('[data-carte]')].map(s => ({
+    nom: s.dataset.carte, note: Number((s.querySelector('input:checked') || {}).value) || null,
+    coup_de_coeur: s.querySelector('[data-coeur]').getAttribute('aria-pressed') === 'true', commentaire: mot(s.dataset.carte)
+  })).concat({ nom: 'Autre idée', note: null, coup_de_coeur: false, commentaire: mot('Autre idée') }).filter(r => r.note || r.coup_de_coeur || r.commentaire);
+
+  // L'envoi : la clé publique seulement, jamais la session d'un compte connecté sur l'appareil. Rien n'est retenu sur l'appareil, rien n'est relu.
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const lignes = reponses();
+    if (!lignes.length) return dire('Donne au moins une note, un coup de cœur ou un commentaire.', true);
+    envoi.disabled = true; msg.classList.remove('is-erreur'); msg.innerHTML = window.mrtPatience('Envoi en cours', 'ligne');
+    try {
+      const r = await fetch(window.MRT_SUPABASE.url + '/rest/v1/avis_noms', { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
+        headers: { apikey: window.MRT_SUPABASE.cle, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(lignes) });
+      if (!r.ok) throw new Error(r.status);
+      form.outerHTML = '<div class="card"><p>Tes réponses sont bien envoyées. Tu peux fermer cette page.</p></div>';
+      const h = document.querySelector('h1'); h.textContent = 'Merci !'; h.focus({ preventScroll: true }); window.scrollTo(0, 0);
+    } catch (err) {
+      envoi.disabled = false; dire('L\'envoi n\'a pas marché. Réessaie dans un instant : tes réponses sont toujours là.', true);
+    }
+  });
+})();
+</script>
+</body>
+</html>
