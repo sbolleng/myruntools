@@ -221,7 +221,7 @@ module.exports = {
   async poserProfil(nav, db0) {
     const pb = [];
     const kms = async p => (await rang(p)).map(x => x[0]), bulle = async p => simple(await p.evaluate(() => (document.querySelector('.tr-reperes').hidden ? '' : document.querySelector('.tr-bulle').textContent)));
-    const place = async (p, k) => { const z = p.locator('.tr-trace'); await z.evaluate(x => x.scrollIntoView({ block: 'center' })); const r = await z.boundingBox(); return [r.x + r.width * k / 20, r.y + r.height / 2]; };
+    const place = async (p, k) => { const z = p.locator('.tr-trace:visible'); await z.evaluate(x => x.scrollIntoView({ block: 'center' })); const r = await z.boundingBox(); return [r.x + r.width * k / 20, r.y + r.height / 2]; };
     // 1. Souris : la page, puis la fiche.
     {
       const { db, page, c } = jeu(db0, { ravitaillements_details: DETAILS });
