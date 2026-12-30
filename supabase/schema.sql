@@ -796,6 +796,20 @@ grant execute on function public.utilisation_ia() to authenticated;
 revoke execute on function partager(text), mes_partages(), partages_avec_moi() from public, anon;
 grant execute on function partager(text), mes_partages(), partages_avec_moi() to authenticated;
 
+-- ===== Sondage « Un nouveau nom » (évolution 082) : anonyme, on dépose sans pouvoir lire ni compter =====
+create table avis_noms (
+  id uuid primary key default gen_random_uuid(),  -- au hasard : ne dit ni l'ordre ni le nombre
+  nom text not null check (nom in ('RunningCockpit', 'RunnerCopilot', 'TempoCockpit', 'MyRunSuite', 'Mon Lièvre', 'Autre idée')),
+  note smallint check (note between 1 and 5),
+  coup_de_coeur boolean not null default false,
+  commentaire text check (char_length(commentaire) between 1 and 500),
+  check (note is not null or coup_de_coeur or commentaire is not null)
+);
+alter table avis_noms enable row level security;
+revoke all on avis_noms from public, anon, authenticated;
+grant insert (nom, note, coup_de_coeur, commentaire) on avis_noms to anon, authenticated;
+create policy "avis déposé" on avis_noms for insert to anon, authenticated with check (true);
+
 -- ===== Stockage : tracés GPX (évolution 016) =====
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('traces', 'traces', false, 5242880)

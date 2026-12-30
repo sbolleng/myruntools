@@ -1,6 +1,6 @@
 # Modèle de données
 
-Version 0.41 · 29 décembre 2026 · Suppression d'un compte (§ 8) : évolution 081, collée · [Retour au sommaire](README.md)
+Version 0.42 · 30 décembre 2026 · `avis_noms`, les réponses anonymes du sondage du nom (§ 5) : évolution 082, à coller · [Retour au sommaire](README.md)
 
 Ce document décrit les données que l'application range dans Supabase : les tables, leurs champs, leurs liens, et les règles qui protègent les données de chacun. Il couvre les modules déjà spécifiés (socle, Objectif, Palmarès) et l'équipement ; les autres modules (nutrition, séances Strava…) ajouteront leurs tables quand ils seront spécifiés.
 
@@ -252,6 +252,10 @@ Une ligne par réponse de l'IA, écrite par les quatre fonctions : `utilisateur`
 ### `analyses_stats`
 
 Une ligne par analyse de l'IA de la page Mes stats : `cree`, `motif` (`import`, `actualiser`, `premiere`), `periode`, `texte` (1 500 caractères au plus), `modele`, jetons. La plus récente s'affiche.
+
+### `avis_noms`
+
+Évolution 082 ([Spécification générale](specification-generale.md), § 11 quinquies), le temps du sondage. Une ligne par nom rempli : `nom` (les cinq proposés, ou « Autre idée »), `note` (1 à 5), `coup_de_coeur`, `commentaire` (500 caractères). Ni compte, ni date. Tout visiteur peut ajouter ; personne ne peut lire, compter, changer ni supprimer depuis le site.
 
 ## 6. Listes
 
