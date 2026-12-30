@@ -65,7 +65,7 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 
 **Comptes et e-mails**
 
-- [ ] **n° 72 · Sondage du nom** · **À toi** : coller l'évolution 082, répondre une fois pour essayer, lire les résultats (`supabase/resultats-sondage-nom.sql`), puis partager `sondage-nom.html` ([Spécification générale](specification-generale.md), § 11 quinquies). Nom choisi : retirer la page et la table.
+- [ ] **n° 72 · Sondage du nom** · **À toi** : coller l'évolution 083 (082 collée), répondre une fois pour essayer, lire les résultats (`supabase/resultats-sondage-nom.sql`), puis partager `sondage-nom.html` ([Spécification générale](specification-generale.md), § 11 quinquies). Nom choisi : retirer la page et la table.
 - [ ] **n° 48 · E-mails au logo** : recoller dans Supabase (Authentication → Emails) les deux modèles de `supabase/emails/` (Confirm signup, Reset password), puis s'envoyer un « Mot de passe oublié ? ».
 - [ ] **n° 6 · Compte non pilote** : le message « Réservé aux comptes pilotes pour l'instant. » (Mon plan).
 - [ ] **n° 36 · Ergonomie** : les deux [audits](audit/inventaire-2.md) sont terminés, leurs lots en ligne ; me dire ce qui coince encore à l'usage.

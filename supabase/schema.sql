@@ -796,10 +796,10 @@ grant execute on function public.utilisation_ia() to authenticated;
 revoke execute on function partager(text), mes_partages(), partages_avec_moi() from public, anon;
 grant execute on function partager(text), mes_partages(), partages_avec_moi() to authenticated;
 
--- ===== Sondage « Un nouveau nom » (évolution 082) : anonyme, on dépose sans pouvoir lire ni compter =====
+-- ===== Sondage « Un nouveau nom » (évolutions 082 et 083) : anonyme, on dépose sans pouvoir lire ni compter =====
 create table avis_noms (
   id uuid primary key default gen_random_uuid(),  -- au hasard : ne dit ni l'ordre ni le nombre
-  nom text not null check (nom in ('RunningCockpit', 'RunnerCopilot', 'TempoCockpit', 'MyRunSuite', 'Mon Lièvre', 'Autre idée')),
+  nom text not null check (char_length(nom) between 1 and 40),
   note smallint check (note between 1 and 5),
   coup_de_coeur boolean not null default false,
   commentaire text check (char_length(commentaire) between 1 and 500),

@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.93 · 30 décembre 2026 · [Retour au sommaire](README.md) · Sondage « Un nouveau nom », page à part et anonyme (§ 11 quinquies).
+Version 0.94 · 30 décembre 2026 · [Retour au sommaire](README.md) · Sondage « Un nouveau nom » : TYBOAR parmi les cinq noms, et les bleus de la présentation (§ 11 quinquies).
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -553,11 +553,12 @@ Le site se dit en version bêta, sans bandeau ni fenêtre à fermer :
 
 ## 11 quinquies. Sondage : un nouveau nom
 
-Page publique `sondage-nom.html`, le temps de choisir : visible sans compte, non indexée, **aucune page du site n'y mène**, on partage son adresse. Au gabarit des mentions légales. À retirer, table comprise, une fois le nom choisi.
+Page publique `sondage-nom.html`, le temps de choisir : visible sans compte, non indexée, **aucune page du site n'y mène**, on partage son adresse. Au gabarit des mentions légales, dans les bleus de la présentation du projet, les mêmes pour tous : le thème retenu sur l'appareil ne s'y applique pas. À retirer, table comprise, une fois le nom choisi.
 
 ```
 Quel nouveau nom pour MyRunTools ?          (1)
 Ce qu'est le site, quoi faire, anonyme      (2)
+▁▂▁▃▅⚑▃▁▂▁▃▁▂▁  un relief, un drapeau        (12)
 ┌─────────────────────────────────────────┐
 │ 🏃 Nom (3)                              │  × 5, dans un ordre
 │ L'image, en une phrase (4)              │  au hasard
@@ -573,6 +574,7 @@ Ce qu'est le site, quoi faire, anonyme      (2)
 
 | Règle | En pratique |
 | --- | --- |
+| Les noms | RunningCockpit, RunnerCopilot, TempoCockpit, MyRunSuite, TYBOAR (« Turn your brain off and run »). La liste ne vit que dans la page ; la base accepte tout nom de 1 à 40 caractères |
 | Rien n'est obligatoire | Une note, un coup de cœur ou un commentaire suffit pour envoyer. Un seul coup de cœur ; retoucher une note ou le coup de cœur l'enlève. 500 caractères par commentaire |
 | Anonyme | La base reçoit une ligne par nom rempli : nom, note, coup de cœur, commentaire. Ni compte, ni adresse, ni date, ni lien entre les lignes. L'envoi porte la clé publique seulement, même si un compte est connecté sur l'appareil. Le pied n'a ni « Donner mon avis » ni languette BÊTA, qui ouvrent un e-mail |
 | Personne ne sait que d'autres ont répondu | La page n'affiche ni résultat, ni nombre, ni « déjà répondu » ; rien n'est retenu sur l'appareil. La table `avis_noms` accepte un dépôt et refuse toute lecture, à tous. Contrepartie : rien n'empêche de répondre deux fois |
@@ -669,7 +671,7 @@ Résultats attendus :
 - Polices (390 px) : aucune page ni feuille de style ne cite un serveur de polices ; à l'ouverture, chacun des trois fichiers courants est demandé une seule fois, au site ; un nom en « Łódź » fait lire les fichiers étendus.
 - Passage de l'en-tête (390 et 1200 px) : la barre, le menu et le contenu partent de la place du menu de la page quittée et se posent en 0,4 s ; au retour, l'inverse ; rien ne glisse entre deux pages à barre fine, ni si la page est quittée plus bas, ni avec « moins d'animations ».
 - Mentions légales : la page s'ouvre sans être connecté ; aucun nom de personne ; contact, hébergeurs, crédits ; « Retour » mène à la connexion sans session, à l'accueil avec.
-- Sondage (320, 390 et 1200 px) : cinq noms dans un ordre qui change ; rien de rempli, aucun envoi ; un seul coup de cœur ; base en panne, les réponses restent ; l'envoi ne porte ni session ni page d'origine, rien n'est relu ni retenu sur l'appareil ; la table refuse la lecture ; aucune page n'y mène.
+- Sondage (320, 390 et 1200 px) : cinq noms dans un ordre qui change ; rien de rempli, aucun envoi ; un seul coup de cœur ; base en panne, les réponses restent ; l'envoi ne porte ni session ni page d'origine, rien n'est relu ni retenu sur l'appareil ; la table refuse la lecture ; aucune page n'y mène ; toujours en bleu, même avec le thème blanc retenu sur l'appareil.
 - Languette BÊTA (390 et 1200 px) : collée au bord droit, sans défilement en largeur ; menu de trois lignes, fermé par Échap ou un toucher ailleurs ; e-mail de bug avec la page, la version, l'écran et le navigateur ; cachée sous une fiche ; un seul fondu par visite.
 - Logo : présent, centré, sans déborder, sur les trois pages publiques (320, 390 et 1200 px) ; « Se connecter » visible sans défiler sur un téléphone de 390 × 664 px, anti-robot compris ; icône du site et aperçu d'un lien déclarés sur chaque page.
 - Coureur du logo, ordinateur : devant « MyRunTools » dans le grand en-tête, devant « Cap sur » dans la barre fine, qui garde sa hauteur ; lisible sur le thème blanc ; absent sur téléphone.
