@@ -197,7 +197,7 @@ module.exports = {
     await p.locator('.cs-carte').nth(0).click(); await p.waitForSelector('.mc-panneau .pc-titre');
     await toutModifier(p); await p.waitForSelector('.fc-fiche');
     pb.push(egal(['Marathon de la Baie', 'Modifier la course'], [await p.locator('#fc-course').inputValue(), await t(p, '#fc-titre')], 'crayon : la fiche de modification'));
-    await p.click('[data-fc="annuler"]'); await pause();
+    await p.click('.pc-fermer'); await p.waitForSelector('.fc-fiche', { state: 'detached' });
     await p.click('[data-ob="fermer"]'); await pause();
     pb.push(egal([], erreurs, 'erreurs JavaScript (fiche)'));
     await ctx.close();
@@ -216,7 +216,6 @@ module.exports = {
     // Fiche : heure d'ouverture et mois seul.
     o = await neuve(1200); await vue(o.p, 'surveiller');
     await o.p.locator('.cs-carte').nth(0).click(); await o.p.waitForSelector('.mc-panneau .pc-titre'); await toutModifier(o.p); await o.p.waitForSelector('.fc-fiche');
-    await o.p.evaluate(() => document.querySelectorAll('.fc-bloc-titre[aria-expanded="false"]').forEach(x => x.click()));
     pb.push(egal(['2026-11-03', '12:00', false, false], [await o.p.locator('#fc-ouverture_inscriptions').inputValue(), await o.p.locator('#fc-ouverture_heure').inputValue(),
       await o.p.locator('#fc-ouverture_approx').isChecked(), await o.p.locator('#fc-ouverture_heure').isDisabled()], 'fiche : date et heure d\'ouverture relues'));
     await ouvrirBloc(o.p, 'dossard');
@@ -230,7 +229,6 @@ module.exports = {
     await o.ctx.close();
     o = await neuve(1200); await vue(o.p, 'surveiller');
     await o.p.locator('.cs-carte').nth(0).click(); await o.p.waitForSelector('.mc-panneau .pc-titre'); await toutModifier(o.p); await o.p.waitForSelector('.fc-fiche');
-    await o.p.evaluate(() => document.querySelectorAll('.fc-bloc-titre[aria-expanded="false"]').forEach(x => x.click()));
     await o.p.fill('#fc-ouverture_inscriptions', ''); 
     await o.p.fill('#fc-ouverture_heure', '9h');
     await o.p.click('.fc-plein'); await o.p.waitForSelector('.fc-fiche', { state: 'detached' });

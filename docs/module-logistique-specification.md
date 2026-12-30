@@ -1,6 +1,6 @@
 # Logistique d'une course · spécification fonctionnelle
 
-Version 0.24 · 30 décembre 2026 · [Retour au sommaire](README.md) · La fiche s'ouvre sur Logistique depuis « Modifier la course », d'où qu'on soit dans la page.
+Version 0.25 · 30 décembre 2026 · [Retour au sommaire](README.md) · La Logistique se modifie dans son onglet, sans quitter la page ; le total s'affiche sous le nom de l'onglet.
 
 ## 1. Rôle
 
@@ -102,7 +102,7 @@ Carte dépliée (crayon) :
 
 **Confirmer** (État → Confirmé) quand d'autres cartes de la rubrique sont en Option : « Passer les autres logements en option en Non retenu ? ». « Passer en Non retenu » : elles disparaissent de la page (visibles dans la fiche, récupérables) ; « Les garder » (choisi d'office, Échap) : elles restent, en tirets. Plusieurs cartes confirmées sont possibles.
 
-**Depuis la page** : « Modifier la course », ligne « Logistique », ouvre la fiche sur ce bloc, ouvert et placé à l'écran ; « Tout modifier » (C5), sur le volet qu'on regardait (Course, Parcours, Logistique).
+**Depuis la page** : « Modifier la course », ligne « Logistique », ouvre l'onglet, tous ses champs à la place de la lecture, « Annuler · Enregistrer » collés en bas ; « Tout modifier » (C5) garde les trois onglets, ouvert sur celui qu'on regardait. Sous le nom de l'onglet, sur ordinateur : le total, sinon ce qui est noté, sinon « À remplir » ([Objectif](module-objectif-specification.md), § 3.4, n° 123).
 
 ### 3.3 En un coup d'œil : « Ta course approche »
 
@@ -213,7 +213,7 @@ Banc d'essai, groupe `logistique` : course « Trail des Gorges » (dossard 58 �
 5. Confirmer le premier : « Passer les autres logements en option en Non retenu ? » ; « Les garder » : confirmé + option ; « Total 238 € ».
 6. « Annuler » une carte modifiée : rien n'est enregistré.
 7. Matériel : « Ranger dans » et « Imposé » absents, puis affichés au toucher du champ, qui ne bouge pas ; En course et « Imposé » cochés avant la saisie : Frontale ajoutée en En course, imposée ; autocomplétion ; « Frontale » et « Gants » ajoutés aussitôt ; plus de crayon ni de poubelle par ligne ; toucher le nom ouvre la petite feuille : groupe, Imposé, équipement, nom (« Gants chauds ») enregistrés par « Enregistrer » ; Échap ferme la feuille seule ; « Retirer de la course », après confirmation : sorti de la course, gardé au catalogue ; case Pris enregistrée ; « Jour J ».
-8. « Tout modifier », onglet Logistique ouvert : la fiche s'ouvre sur Logistique ; mêmes titres ; « Notes complémentaires » ; un seul bouton principal.
+8. « Tout modifier », onglet Logistique ouvert : la saisie s'ouvre sur Logistique ; mêmes titres ; « Notes complémentaires » ; un seul bouton principal.
 9. Fiche : avion aller-retour (retour présaisi, un seul prix) et voiture (sans heures) en option ; confirmer l'avion, « Passer en Non retenu » ; « Enregistrer » : avion confirmé, voiture non retenue.
 10. Page : « Total 338 € », détail avec « En option : 95 € » ; la voiture n'apparaît pas ; aller et retour avec flèches dessinées ; adresse, distance, arrivée et départ ; menu d'itinéraires, refermé au toucher ailleurs.
 11. Fiche : « Non retenus (1) ».

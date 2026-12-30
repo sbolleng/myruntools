@@ -421,8 +421,9 @@ function jeuObjectif(db0) {
   return { db, id };
 }
 
-// Bloc de la fiche replié (seuls Course et, une fois courue, Résultat s'ouvrent d'office) : l'ouvrir.
+// Un bloc de la fiche. « Tout modifier » : l'onglet qui le contient. Fiche seule dans sa feuille : le bloc replié (seuls Course et, une fois courue, Résultat s'ouvrent d'office).
 async function ouvrirBloc(p, b) {
+  if (await p.locator('.fc-volet').count()) return p.click('.pc-onglet[data-volet="' + (['parcours', 'logistique'].includes(b) ? b : 'course') + '"]');
   const t = p.locator('.fc-bloc-titre[data-bloc="' + b + '"]');
   if (await t.getAttribute('aria-expanded') === 'false') await t.click();
 }

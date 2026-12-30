@@ -159,7 +159,7 @@ module.exports = {
     // 8. Crayon de la page (C5) : la fiche s'ouvre sur la zone regardée (Logistique), le même bloc.
     await o.p.locator(P + '.lg-rub-titre').first().scrollIntoViewIfNeeded();
     await toutModifier(o.p); await o.p.waitForSelector('.fc-fiche'); await o.p.waitForSelector(Z + '.lg-cartes .lg-carte');
-    pb.push(egal(['true', ['Logement', 'Transport', 'Matériel 1 sur 1 pris'], 'Notes complémentaires'], [await o.p.getAttribute('.fc-bloc-titre[data-bloc="logistique"]', 'aria-expanded'), await texte(o.p, Z + '.lg-rub-titre'),
+    pb.push(egal([true, ['Logement', 'Transport', 'Matériel 1 sur 1 pris'], 'Notes complémentaires'], [await o.p.locator('.fc-volet[data-volet="logistique"]').isVisible(), await texte(o.p, Z + '.lg-rub-titre'),
       (await o.p.textContent('.fc-champ:has([data-k="logistique"]) label')).trim()], 'crayon : la fiche s\'ouvre sur Logistique ; mêmes titres ; « Notes complémentaires »'));
     pb.push(egal(1, await o.p.locator('.fc-fiche .mrt-btn.is-principal').count(), 'fiche : un seul bouton principal (Enregistrer de la fiche)'));
     // 9. Fiche : deux transports en option, confirmer l'avion et passer l'autre en Non retenu ; voiture sans heures ; tout part avec la fiche.

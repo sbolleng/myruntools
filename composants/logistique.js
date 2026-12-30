@@ -352,7 +352,7 @@
   const POUBELLE_RONDE = '<svg class="mrt-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const cache = {};
 
-  function bloc(zone, c, mode) {
+  function bloc(zone, c, mode, info) {
     const page = mode === 'page';
     const E = { logements: [], trajets: [], catalogue: [], matos: [], equipements: [], suppr: { logement: new Set(), trajet: new Set() }, retires: new Set(), ouverts: new Set(), nonRetenus: { logement: false, trajet: false },
       matosOuvert: null, ajout: false, ranger: 'autres', imposeAjout: false, detail: false, avant: null, aRetirer: [], charge: false, matosAvant: new Set() };
@@ -429,11 +429,18 @@
       total();
     }
 
+    // Sous le nom de l'onglet Logistique (Objectif, n° 123) : le total ; à défaut, ce qui est noté.
+    function resumer() {
+      if (!info) return;
+      const t = totalDe(c, E), la = [[vus(E.logements), 'logement'], [vus(E.trajets), 'transport'], [articlesDe(E), 'matériel'], [vide(c.logistique) || '', 'notes']].filter(x => x[0].length).map(x => x[1]).join(', ');
+      info(t > 0 ? 'Total ' + euros(t) : la ? la[0].toUpperCase() + la.slice(1) : 'À remplir');
+    }
     // --- Total (dossard + confirmés), le même en page et en fiche ---
     function total() {
       const z = zone.querySelector('.lg-total');
       if (!z) return;
       const t = totalDe(c, E), opt = optionsDe(E);
+      resumer();
       const parties = [['Dossard', Number(c.prix) || 0], ['Logement', somme(E.logements, confirme)], ['Transport', somme(E.trajets, confirme)]].filter(p => p[1] > 0);
       z.innerHTML = t > 0 ? '<button type="button" class="mrt-lien" data-ed="detail" aria-expanded="' + E.detail + '">Total ' + euros(t) + '</button>' +
         (E.detail ? '<div class="lg-detail">' + parties.map(p => '<span>' + p[0] + ' ' + euros(p[1]) + '</span>').join('') + (opt ? '<span class="lg-opt">En option : ' + euros(opt) + '</span>' : '') + '</div>' : '') : '';
@@ -442,6 +449,7 @@
     function matos() {
       const box = zone.querySelector('.lg-matos');
       const articles = articlesDe(E);
+      resumer();
       const cpt = zone.querySelector('.lg-matos-t .lg-compte');
       if (cpt) cpt.textContent = articles.length ? comptePris(articles) : '';
       const jj = zone.querySelector('.lg-matos-t [data-ed="jour-j"]');
@@ -749,8 +757,8 @@
   // Le contenu du volet Logistique de la page (objectif.js), rempli une fois les données lues.
   const html = () => '<div class="lg-corps"></div>';
   function brancher(el, c) {
-    const zone = el.querySelector('#logistique > .lg-corps');
-    if (zone) bloc(zone, c, 'page');
+    const zone = el.querySelector('#logistique > .lg-corps'), sous = el.querySelector('#pc-onglet-logistique .pc-onglet-info'); // Objectif, n° 123
+    if (zone) bloc(zone, c, 'page', t => { if (sous) sous.textContent = t; });
   }
   function edition(zone, c) { return bloc(zone, c, 'fiche'); }
 

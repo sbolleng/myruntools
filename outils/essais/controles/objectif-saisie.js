@@ -138,12 +138,13 @@ module.exports = {
     // « Tout modifier » depuis le volet Course : la fiche s'ouvre sur Course, où se trouve la description ; depuis Parcours, sur Parcours.
     o = await neuve(1200, COURSE(3)); ({ p, ctx } = o);
     await p.evaluate(() => document.querySelector('[data-ob="modifier"]').click()); await p.waitForSelector('.fc-fiche');
-    pb.push(egal([['course'], 'Boucle par les crêtes et les gorges.'], [await p.evaluate(() => [...document.querySelectorAll('.fc-bloc-titre[aria-expanded="true"]')].map(b => b.dataset.bloc)), await lire(p, '#fc-description')], '« Tout modifier » depuis Course : Course ouvert, la description dedans'));
-    await p.click('[data-fc="annuler"]'); await p.waitForSelector('.pc-onglet'); await p.click('[data-volet="parcours"]');
+    const montres = () => p.evaluate(() => [...document.querySelectorAll('.fc-volet')].filter(v => v.getClientRects().length).map(v => v.dataset.volet));
+    pb.push(egal([['course'], 'Boucle par les crêtes et les gorges.'], [await montres(), await lire(p, '#fc-description')], '« Tout modifier » depuis Course : Course ouvert, la description dedans'));
+    await p.click('.pc-fermer'); await p.waitForSelector('.fc-fiche', { state: 'detached' }); await p.click('[data-volet="parcours"]');
     await p.evaluate(() => document.querySelector('[data-ob="modifier"]').click()); await p.waitForSelector('.fc-fiche');
-    const vise = await p.evaluate(() => [...document.querySelectorAll('.fc-bloc-titre[aria-expanded="true"]')].map(b => b.dataset.bloc));
-    await p.click('[data-fc="annuler"]'); await p.waitForSelector('.pc-onglet');
-    pb.push(egal([true, true], [vise.includes('parcours'), await p.locator('#parcours').isVisible()], '« Tout modifier » depuis Parcours : la fiche sur Parcours, et le même volet au retour'));
+    const vise = await montres();
+    await p.click('.pc-fermer'); await p.waitForSelector('.fc-fiche', { state: 'detached' });
+    pb.push(egal([['parcours'], true], [vise, await p.locator('#parcours').isVisible()], '« Tout modifier » depuis Parcours : la fiche sur Parcours, et le même volet au retour'));
     await ctx.close();
 
     // Téléphone : un bloc du bas, une fois ouvert, montre son contenu au-dessus d'« Enregistrer », son titre sous la barre du haut
@@ -211,7 +212,7 @@ module.exports = {
     o = await neuve(1200, COURSE(3)); ({ p, ctx } = o);
     await toutModifier(p); await p.waitForSelector('.fc-fiche');
     pb.push(egal('Modifier la course', await p.textContent('#fc-titre'), 'modifier : titre'));
-    pb.push(egal(['Inscription', 'Parcours', 'Logistique'], await p.evaluate(() => [...document.querySelectorAll('.fc-grille')].filter(g => g.hidden).map(g => g.previousElementSibling.textContent)), 'modifier : Course ouvert ; aucune zone regardée (tout est replié sur la page), les autres blocs repliés'));
+    pb.push(egal([0, ['Épreuve et date', 'Objectif', 'Inscription', 'À propos'], true], [await p.locator('.fc-grille[hidden]').count(), await p.locator('.fc-volet[data-volet="course"] > .fc-bloc > h3').allTextContents(), await p.locator('.fc-volet[data-volet="course"]').isVisible()], 'modifier : l\'onglet Course, ses quatre zones, aucun pli'));
     const rempli = await p.evaluate(() => Object.fromEntries(['date', 'heure', 'course', 'lieu', 'format', 'dplus', 'dmoins', 'statut', 'objectif', 'dossard', 'prix', 'logistique', 'lien', 'inscription', 'lien_resultats'].map(k => [k, document.getElementById('fc-' + k).value])));
     pb.push(egal({ date: '2027-03-07', heure: '07:30', course: 'Trail des Gorges', lieu: 'Mont-Clair', format: 'trail_long', dplus: '2100', dmoins: '2100', statut: 'confirmee', objectif: '06:30:00',
       dossard: '1287', prix: '58', logistique: 'Navette depuis le stade à 6 h 30.', lien: 'https://example.org/gorges', inscription: 'https://example.org/gorges/inscription', lien_resultats: 'https://example.org/gorges/resultats' }, rempli, 'modifier : valeurs de la course'));
@@ -258,8 +259,8 @@ module.exports = {
     o = await neuve(1200, COURSE(1), jour); ({ p, ctx } = o);
     pb.push(egal(1, await p.locator('[data-ob="marquer"]').count(), 'jour de la course : Marquer comme courue'));
     await p.click('[data-ob="marquer"]');
-    pb.push(egal(['Marquer comme courue', ['Course', 'Résultat', 'Montre', 'Inscription', 'Parcours', 'Logistique'], 0], [await p.textContent('#fc-titre'),
-      await p.locator('.fc-bloc-titre').allTextContents().then(t => t.map(x => x.trim())), await p.locator('[data-fc="supprimer"]').count()], 'marquer : fiche d\'une course courue, sans Supprimer'));
+    pb.push(egal(['Marquer comme courue', ['Résultat', 'Épreuve et date', 'Montre', 'À propos'], 0], [await p.textContent('#fc-titre'),
+      await p.locator('.fc-volet > .fc-bloc > h3').allTextContents(), await p.locator('[data-fc="supprimer"]').count()], 'marquer : les champs d\'une course courue, le résultat d\'abord, sans Supprimer'));
     pb.push(egal(['2026-10-20', 'Trail du Lac'], [await lire(p, '#fc-date'), await lire(p, '#fc-course')], 'marquer : pré-rempli'));
     await p.fill('#fc-temps', '2:40:00');
     await p.click('.fc-plein');

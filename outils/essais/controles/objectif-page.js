@@ -70,7 +70,7 @@ module.exports = {
         partage.preferences.push({ utilisateur: autre, theme: 'bleu-orange', course_cap: null, modules: null, palmares_groupe: false });
         for (const [n, onglets] of [[3, ['Course', 'Parcours']], [5, []]]) {
           const o = await ouvrir(nav, 'course.html?id=' + id(n), 390, partage, { 'mrt-vue': autre }, TEL), { p } = o; await p.waitForSelector('.pc-titre');
-          pb.push(egal([onglets, true, 0, 0], [await p.locator('.pc-onglet').allTextContents(), await p.locator('#course').isVisible(), await p.locator('[data-ob="ajuster"], .pc-ajout').count(), await p.locator('.pc-vide').count()], 'lecture seule, course ' + n));
+          pb.push(egal([onglets, true, 0, 0], [await p.locator('.pc-onglet-nom').allTextContents(), await p.locator('#course').isVisible(), await p.locator('[data-ob="ajuster"], .pc-ajout').count(), await p.locator('.pc-vide').count()], 'lecture seule, course ' + n));
           await fermer(o, 'lecture seule');
         }
       },

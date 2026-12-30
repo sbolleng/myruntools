@@ -118,7 +118,7 @@ module.exports = {
         return {
           barre: [...document.querySelectorAll('.pc-barre [data-ob]')].map(b => b.dataset.ob), titre: q('.pc-titre') ? t(q('.pc-titre').firstChild) : null, date: t(q('.pc-date')), groupe: t(q('.pc-groupe')), direct: t(q('.pc-direct a')),
           compteur: [...document.querySelectorAll('.pc-cpt .ob-cpt-case')].map(t).join(' '), dossards: document.querySelectorAll('.mc-panneau .ob-ins').length, modale: !!q('.mc-panneau .pc'),
-          onglets: [...document.querySelectorAll('.pc-onglet')].map(b => t(b) + (b.getAttribute('aria-selected') === 'true' ? ' *' : '')), zones: [...document.querySelectorAll('.pc-zone')].map(z => z.dataset.zone),
+          onglets: [...document.querySelectorAll('.pc-onglet')].map(b => t(b.querySelector('.pc-onglet-nom')) + (b.getAttribute('aria-selected') === 'true' ? ' *' : '')), zones: [...document.querySelectorAll('.pc-zone')].map(z => z.dataset.zone),
           liens: [...document.querySelectorAll('.pc-officiel')].map(t), nav: [...document.querySelectorAll('.pc-nav a')].map(a => a.classList[0] + ' | ' + t(a.querySelector('b'))),
           vide: t(q('.ob-vide')), titreDoc: document.title,
           fleches: [document.querySelectorAll('.pc-officiel .ob-fleche').length, /↗/.test((q('.pc') || document.body).textContent)],
@@ -132,7 +132,7 @@ module.exports = {
     };
     let [r, err] = await pageCourse(id(3));
     const uneCase = (r, lib) => r.cases.find(x => x.startsWith(lib + ' | ')) || null;
-    pb.push(egal({ modale: true, barre: ['ajuster', 'zone', 'zone', 'zone', 'bloc', 'bloc', 'zone', 'modifier', 'supprimer', 'fermer'], titre: 'Trail des Gorges', date: 'dim. 7 mars 2027 · 7 h 30', zones: ['epreuve', 'objectif', 'inscription', 'a-propos'],
+    pb.push(egal({ modale: true, barre: ['ajuster', 'zone', 'zone', 'zone', 'zone', 'zone', 'zone', 'modifier', 'supprimer', 'fermer'], titre: 'Trail des Gorges', date: 'dim. 7 mars 2027 · 7 h 30', zones: ['epreuve', 'objectif', 'inscription', 'a-propos'],
       compteur: '137j 22h 30min 00s', onglets: ['Course *', 'Parcours', 'Logistique'], dossards: 1 },
       { modale: r.modale, barre: r.barre, titre: r.titre, date: r.date, zones: r.zones, compteur: r.compteur, onglets: r.onglets, dossards: r.dossards },
       'page Trail des Gorges : la tête (nom, date, lieu, compteur), trois onglets, Course ouvert ; quatre zones, « Modifier la course » et ses lignes'));
@@ -321,14 +321,14 @@ module.exports = {
       await o.p.fill('[data-k="dplus"]', '125');
 
       await o.p.click('.fc-plein');
-      await o.p.waitForSelector('.mc-panneau .pc-titre');
+      await o.p.waitForSelector('.fc-fiche', { state: 'detached' });
       pb.push(egal([true, moi + '/' + id(1) + '.gpx'], [!!form.fichiers[chemin(id(1))], form.courses.find(c => c.id === id(1)).gpx], 'formulaire : « Enregistrer » range le GPX avec la course'));
       pb.push(egal([5.4, 125, 120], (({ distance, dplus, dmoins }) => [distance, dplus, dmoins])(form.courses.find(c => c.id === id(1))), 'formulaire : « Enregistrer » garde les chiffres du tracé, y compris une correction à la main (D+ 125)'));
       await toutModifier(o.p); await o.p.waitForSelector('.fc-fiche');
       await ouvrirBloc(o.p, 'parcours');
       await o.p.click('[data-fc="gpx-supprimer"]');
       await o.p.click('.fc-plein');
-      await o.p.waitForSelector('.mc-panneau .pc-titre');
+      await o.p.waitForSelector('.fc-fiche', { state: 'detached' });
       pb.push(egal([false, null], [!!form.fichiers[chemin(id(1))], form.courses.find(c => c.id === id(1)).gpx], 'formulaire : « Supprimer », puis « Enregistrer », efface le tracé'));
       pb.push(egal([], o.erreurs, 'formulaire GPX, erreurs JavaScript'));
       await o.ctx.close();
