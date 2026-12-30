@@ -96,8 +96,7 @@
     const sens = (P.SENSATIONS.find(x => x[0] === l.sensations) || [])[1], niveau = l.ressenti && P.niveauRessenti(l.ressenti), dou = { aucune: 'Aucune', legere: 'Légère', forte: 'Forte' }[l.douleur];
     const ligne = (t, v) => (v ? '<div><dt>' + t + '</dt><dd>' + esc(v) + '</dd></div>' : '');
     return '<section class="bc-bloc pc-zone"><div class="pc-zone-c"><h3 class="mrt-rub-titre">Ton ressenti</h3><dl class="bc-ressenti">' + ligne('Effort', l.ressenti ? l.ressenti + (niveau ? ' · ' + niveau[1] : '') : '') + ligne('Sensations', sens) +
-      ligne('Douleur', dou && dou + (l.douleur_ou ? ', ' + l.douleur_ou : '')) + '</dl>' + (l.commentaire ? '<p class="bc-commentaire">« ' + esc(l.commentaire) + ' »</p>' : '') + '</div>' +
-      '<button type="button" class="mrt-rond pc-crayon" data-bc="ressenti" aria-label="Modifier ton ressenti" title="Modifier ton ressenti">' + window.mrtIcone.crayon + '</button></section>';
+      ligne('Douleur', dou && dou + (l.douleur_ou ? ', ' + l.douleur_ou : '')) + '</dl>' + (l.commentaire ? '<p class="bc-commentaire">« ' + esc(l.commentaire) + ' »</p>' : '') + '</div></section>';
   }
   async function brancher(el, c, ctx) {
     const page = el.querySelector('.bc-page');
@@ -105,6 +104,10 @@
     const l = await ligneDe(ctx, c);
     if (!l || !page.isConnected) return;
     dessiner();
+    // Ligne « Ton ressenti » de « Modifier la course » (objectif.js, n° 121) : elle attend que le ressenti soit lu.
+    const saisir = () => feuille(ctx, c, l, { fin: () => { if (page.isConnected) dessiner(); } }), ligneMenu = el.querySelector('[data-ob="ressenti"]');
+    page.addEventListener('ressenti', saisir);
+    if (ligneMenu) ligneMenu.hidden = false;
     function dessiner(message, adapter) {
       page.innerHTML = (note(l) ? ressentiHtml(l) : '') + '<section class="bc-bloc bc-bilan"></section>';
       const zone = page.querySelector('.bc-bilan');
@@ -122,7 +125,7 @@
     page.addEventListener('click', async e => {
       const b = e.target.closest('[data-bc]');
       if (!b) return;
-      if (b.dataset.bc === 'ressenti') return feuille(ctx, c, l, { fin: () => { if (page.isConnected) dessiner(); } });
+      if (b.dataset.bc === 'ressenti') return saisir();
       page.querySelector('.bc-bilan').innerHTML = window.mrtPatience('Bilan de ta course avec l\'IA…', 'bloc');
       const r = await faire(ctx, c, l);
       if (page.isConnected) dessiner(r.message, r.adapter);
@@ -130,7 +133,7 @@
   }
 
   // ----- La feuille du ressenti (C37), puis la proposition du bilan (C38) -----
-  // marquee : la course vient d'être marquée courue ; « Plus tard » referme sans rien noter, tout se retrouve sur sa page. Depuis sa page : le crayon,
+  // marquee : la course vient d'être marquée courue ; « Plus tard » referme sans rien noter, tout se retrouve sur sa page. Depuis sa page : « Modifier la course »,
   // et la proposition de refaire un bilan écrit avant. fin() : la feuille se ferme.
   function feuille(ctx, c, l, { marquee, fin }) {
     const voile = document.createElement('div');

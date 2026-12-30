@@ -138,13 +138,8 @@
 .pc-cpt .ob-cpt-case { gap: 0.2rem; padding: 0; line-height: 1.2; border: 0; }
 .pc-cpt .ob-cpt-case b { font-family: 'Space Mono', monospace; font-size: var(--t-titre); font-weight: 700; letter-spacing: -0.03em; }
 .pc-cpt .ob-cpt.is-fini { font-size: var(--t-nom); color: var(--accent); }
-/* Zones (n° 107) : le crayon à droite, seulement après « Modifier » (n° 113). */
-.pc-zone { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.8rem; }
-.pc-zone-c { flex: 1; min-width: 0; }
-.pc-crayon { flex: none; }
-.pc:not(.is-ajuste) .pc-crayon { display: none; }
 /* Onglets (n° 111) : le volet ouvert en Accent, souligné, comme la page ouverte dans le menu du site. */
-.pc-onglets { display: flex; gap: 1.6rem; margin-top: 1rem; border-bottom: 1px solid var(--border); }
+.pc-onglets { scroll-margin-top: 3.5rem; display: flex; gap: 1.6rem; margin-top: 1rem; border-bottom: 1px solid var(--border); }
 .pc-onglet { min-height: 2.75rem; margin-bottom: -1px; padding: 0; font: inherit; font-weight: 600; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; }
 .pc-onglet[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 .pc-onglet:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -167,15 +162,21 @@
 .pc-texte { font-size: var(--t-texte); line-height: 1.5; text-wrap: pretty; }
 .pc-sur-n { font-size: var(--t-texte); color: var(--muted); }
 .pc-vide { color: var(--muted); }
-.pc:not([data-pc-volet="course"]) .pc-modifier { display: none; } /* les crayons sont dans la tête et le volet Course */
+.pc-ajout { margin-top: 0.35rem; } /* case vide (n° 122) : « + Objectif », « Importer un tracé » */
+/* Case Parcours (n° 120) : le tracé en petit, en Accent comme sur la carte, puis « Voir la carte » ; toute la case se touche. Sa place est gardée pendant la lecture. */
+.pc-mini { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; max-width: 100%; margin-top: 0.35rem; }
+.pc-mini-t { display: flex; align-items: center; max-width: 100%; height: 4.5rem; color: var(--accent); }
+.pc-mini .tr-mini { width: auto; max-width: 100%; }
+.pc-mini .mrt-ico { width: 0.85em; height: 0.85em; margin: 0 0.2em; vertical-align: -0.1em; } /* la flèche d'un lien (en-tete.css) */
 [data-zone="montre"] .pc-val { font-size: var(--t-texte); color: var(--muted); } /* plus discrète que le résultat */
 @media (max-width: 600px) { .pc-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* Pendant la saisie d'une zone, le reste pâlit et ne répond plus (inert) ; ni crayon ni menu. */
+/* Pendant la saisie d'une zone, le reste pâlit et ne répond plus (inert) ; ni « Modifier la course », ni « ⋯ ». */
 .pc.is-saisie [inert] { opacity: 0.4; }
-.pc.is-saisie :is(.pc-crayon, .pc-plus, .pc-modifier) { visibility: hidden; }
-.pc-zone.is-saisie { display: block; }
-/* Menu « ⋯ » de la barre du haut (n° 108). */
+.pc.is-saisie .pc-plus { visibility: hidden; }
+/* Menus de la barre du haut : « Modifier la course » (n° 121) et « ⋯ » (n° 108). */
 .pc-plus { position: relative; }
+.pc-plus .mrt-menu-l[hidden] { display: none; }
+#pc-modifier { min-width: 12rem; } /* tient sous son bouton, même à 320 px */
 .pc-plus .mrt-menu { right: 0; top: 100%; white-space: nowrap; }
 .pc-plus .mrt-menu-l svg { flex: none; width: 1rem; height: 1rem; color: var(--muted); }
 .pc-plus [data-ob="supprimer"], .pc-plus [data-ob="supprimer"] svg { color: var(--red); } /* « Supprimer » : en Alerte, comme le bouton Danger */

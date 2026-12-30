@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.40 · 30 décembre 2026 · [Retour au sommaire](README.md) · « Supprimer mon compte » (n° 6) : la requête qui vérifie les fichiers effacés.
+Version 3.41 · 30 décembre 2026 · [Retour au sommaire](README.md) · Page d'une course, « Modifier la course » (n° 2) : à essayer.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 55). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -33,6 +33,7 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 
 **Objectif (page d'une course)**
 
+- [ ] **n° 2 · « Modifier la course »** : trouver du premier coup le parcours, la logistique et l'inscription ; importer un tracé : la page s'ouvre sur Parcours, et le volet Course le montre en petit (Objectif 1.53, § 3.4, n° 120 à 122).
 - [ ] **n° 53 · L'avis du coach** · **À toi** : évolution 080 et fonction `proposer-seances` collées le 30 décembre ; « Refaire avec l'IA » sous un bilan déjà écrit, et « Analyser avec l'IA » sur une séance ; essayer un autre ton (Objectif 1.50, § 3.8, C42 ; Préparation 3.77, § 5.5, n° 71). S'il te plaît, le même avis pourra venir dans Mes stats.
 - [ ] **n° 52 · Adapter ma semaine** : « Adapter ma semaine » (vue Semaine ou Mon plan), « Garder l'actuelle » et « Remplacer » (Préparation 3.76, § 5.6).
 - [ ] **n° 54 · Une stratégie mieux informée** · **À toi** : sur une course à venir, « Refaire avec l'IA » : le bilan compare-t-il l'objectif au temps réaliste, les barrières et tes quantités par heure sont-elles reprises, le bloc « Météo » n'est-il là que s'il sert ? À une semaine d'une course : la phrase sous le titre de la stratégie et « Adapter ma stratégie » sous la météo (Objectif 1.51, § 3.10 et 3.11, n° 118 et 119). Fonction collée le 30 décembre.

@@ -1,6 +1,6 @@
 # Vocabulaire pour les prompts
 
-Version 0.3 · 29 décembre 2026 · [Retour au sommaire](README.md) · Lexique de référence pour parler des éléments du site ; le glossaire des libellés reste le [design § 12](design.md).
+Version 0.4 · 30 décembre 2026 · [Retour au sommaire](README.md) · Lexique de référence pour parler des éléments du site ; le glossaire des libellés reste le [design § 12](design.md).
 
 Pour décrire un élément : **page › zone › élément (n° du plan de page) › ce qu'on change**, avec « téléphone » ou « ordinateur » (bascule à 600 px). Exemple : « Mon plan › carte de l'Objectif › (26) : nom en Texte discret ».
 
@@ -51,7 +51,7 @@ Un seul mot générique : **feuille**.
 | --- | --- |
 | **Feuille** | Tout ce qui s'ouvre par-dessus la page, sur un **voile** : feuille d'une course (largeur de la page), feuille de saisie rapide (à écrans), petite feuille (une question) |
 | **Page d'une course** | Nom affiché de la feuille d'une course ; « modale » reste un terme technique (`modale-course.js`), jamais à l'écran |
-| **Zone** | Partie de la page d'une course qui a son crayon et se modifie à sa place : Épreuve et date, Objectif, Inscription, À propos (courue : Résultat, Montre) |
+| **Zone** | Partie de la page d'une course qui se modifie à sa place, par sa ligne dans « Modifier la course » : Épreuve et date, Objectif, Inscription, À propos (courue : Résultat, Montre) |
 | **Fiche** | Le formulaire d'une course (« Modifier la course »), en consultation ou en édition |
 | **Fenêtre** | Seulement « Régler les phases » ; dans un texte neuf, dire feuille |
 | **Confirmation** | Question posée dans l'encadré du site (`mrtConfirmer`) ; un **avertissement** n'a qu'un bouton, « Fermer » |

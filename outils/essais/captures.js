@@ -63,7 +63,7 @@ const PAGES = {
   objectif: { url: 'objectif.html' },
   course: { url: 'course.html?id=' + id(3) },
   // Page d'une course, « À propos de la course » ouvert : le texte prend toute la largeur de la fiche.
-  'course-crayons': { url: 'course.html?id=' + id(3), action: async p => { await p.waitForSelector('.mc-panneau .pc-titre'); await p.click('[data-ob="ajuster"]'); } },
+  'course-menu': { url: 'course.html?id=' + id(3), action: async p => { await p.waitForSelector('.mc-panneau .pc-titre'); await p.click('[data-ob="ajuster"]'); } },
   candidat: { url: 'course.html?id=' + id(4) },
   fiche: { url: 'course.html?id=' + id(3), largeurs: { tel: [390, 844] }, action: async p => { await toutModifier(p); await p.waitForSelector('.fc-fiche'); } },
   modale: { url: 'objectif.html', largeurs: { tel: [390, 844] }, action: async p => { await p.locator('.ob-et:nth-child(3) .ob-nom a:not(.ob-ext)').click(); await p.waitForSelector('.mc-panneau .pc-titre'); } },

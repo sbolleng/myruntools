@@ -41,7 +41,7 @@ module.exports = {
           seul.style.pointerEvents = 'auto';
           const dessus = document.elementFromPoint((rt.left + rt.right) / 2, rt.bottom - 2);
           seul.style.pointerEvents = '';
-          return !!dessus && seul.contains(dessus);
+          return !!dessus && (seul.contains(dessus) || (dessus.matches('button, a') && dessus.contains(seul))); // dans un bouton, sa zone de toucher est au-dessus
         }, sel, { timeout: 1000 }).then(() => true, () => false);
         r = await p.evaluate(([s, z]) => {
           const t = document.querySelector(s), l = t.closest('.mrt-patience-ligne'), b = t.closest('.mrt-patience-bloc'), rt = t.getBoundingClientRect(), hote = document.querySelector(z).getBoundingClientRect();
@@ -99,8 +99,10 @@ module.exports = {
       ['import confirmé', 'stats.html', l, jeu(), '.st-import .st-msg', 'ligne', 'Import en cours…', async p => { await p.click('[data-importer]'); await p.waitForSelector('.st-import');
         await p.setInputFiles('.st-import input[type=file]', { name: 'export.zip', mimeType: 'application/zip', buffer: ZIP }); await p.waitForSelector('.mc-pied [data-importer]:not([disabled])'); }, p => p.click('.mc-pied [data-importer]')],
       ['page d\'une course', 'objectif.html', l, jeu(), '.mc-panneau', 'bloc', 'Chargement…', p => p.waitForSelector('.ob-et .ob-info'), p => p.locator('.ob-et .ob-nom a').nth(2).click()],
-      ['tracé', 'calendrier.html#annee', l, jeu(avecTrace), '#parcours .tr-zone', 'bloc', 'Chargement du tracé…', async p => { await annee(p); await course(p); }, p => volet(p)],
-      ['tracé dans la fiche', 'calendrier.html#annee', l, jeu(avecTrace), '.fc-trace', 'bloc', 'Chargement du tracé…', async p => { await annee(p); await course(p); await toutModifier(p); await p.waitForSelector('.fc-fiche'); }, p => ouvrirBloc(p, 'parcours')],
+      // Le tracé est lu à l'ouverture de la page, une fois : son attente se voit dans la case Parcours (n° 120), puis dans le volet et dans la fiche ouverts pendant cette lecture.
+      ['tracé en petit', 'calendrier.html#annee', l, jeu(avecTrace), '.pc-mini', 'seuls', 'Chargement du tracé…', annee, course],
+      ['tracé', 'calendrier.html#annee', l, jeu(avecTrace), '#parcours .tr-zone', 'bloc', 'Chargement du tracé…', annee, async p => { await course(p); await volet(p); }],
+      ['tracé dans la fiche', 'calendrier.html#annee', l, jeu(avecTrace), '.fc-trace', 'bloc', 'Chargement du tracé…', annee, async p => { await course(p); await toutModifier(p); await p.waitForSelector('.fc-fiche'); await ouvrirBloc(p, 'parcours'); }],
       ['import d\'un GPX', 'course.html?id=' + id(2), l, jeu(), '#parcours .tr-actions', 'seuls', 'Envoi du GPX…', async p => { await p.waitForSelector('.pc-titre'); await volet(p); },
         p => p.setInputFiles('.tr-fichier', { name: 'corrida.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(GPX) })],
       ['logistique', 'calendrier.html#annee', l, jeu(), '#logistique', 'bloc', 'Chargement…', annee, async p => { await course(p); await volet(p, 'logistique'); }],
