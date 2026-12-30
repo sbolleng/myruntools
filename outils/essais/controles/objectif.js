@@ -132,12 +132,12 @@ module.exports = {
     };
     let [r, err] = await pageCourse(id(3));
     const uneCase = (r, lib) => r.cases.find(x => x.startsWith(lib + ' | ')) || null;
-    pb.push(egal({ modale: true, barre: ['ajuster', 'zone', 'zone', 'zone', 'bloc', 'bloc', 'zone', 'modifier', 'plus', 'agenda', 'supprimer', 'fermer'], titre: 'Trail des Gorges', date: 'dim. 7 mars 2027 · 7 h 30', zones: ['epreuve', 'objectif', 'inscription', 'a-propos'],
+    pb.push(egal({ modale: true, barre: ['ajuster', 'zone', 'zone', 'zone', 'bloc', 'bloc', 'zone', 'modifier', 'supprimer', 'fermer'], titre: 'Trail des Gorges', date: 'dim. 7 mars 2027 · 7 h 30', zones: ['epreuve', 'objectif', 'inscription', 'a-propos'],
       compteur: '137j 22h 30min 00s', onglets: ['Course *', 'Parcours', 'Logistique'], dossards: 1 },
       { modale: r.modale, barre: r.barre, titre: r.titre, date: r.date, zones: r.zones, compteur: r.compteur, onglets: r.onglets, dossards: r.dossards },
       'page Trail des Gorges : la tête (nom, date, lieu, compteur), trois onglets, Course ouvert ; quatre zones, « Modifier la course » et ses lignes'));
     pb.push(egal(['Objectif | 06:30:00 | Sous 6 h 45 dans tous les cas.', 'Distance | 45 km | Trail long', 'Dénivelé | 2 100 m D+ | 2 100 m D−', 'Ma saison | Étape 3 sur 6 | Objectif, confirmée',
-      'Inscription | Inscrit · n° 1287 | Dossard 58 € | Site d\'inscription', 'Parcours | Importer un tracé', 'À propos | Boucle par les crêtes et les gorges. | Site officiel'], r.cases, 'page Trail des Gorges : les cases du volet Course, tout visible d\'emblée'));
+      'Inscription | Inscrit · n° 1287 | Dossard 58 € | Site d\'inscription', 'À propos | Boucle par les crêtes et les gorges. | Site officiel'], r.cases, 'page Trail des Gorges : les cases du volet Course, tout visible d\'emblée'));
     pb.push(egal([['Site officiel'], 0], [r.liens, r.prepa], 'page Trail des Gorges : le site officiel une seule fois ; pas de rubrique Préparation'));
     pb.push(egal([1, false, 0], [...r.fleches, r.titreLien], 'liens : flèche dessinée, plus de caractère ↗ (emoji sur iPhone), plus de flèche dans le titre'));
     pb.push(egal(['Mont-Clair', 'https://www.openstreetmap.org/search?query=Mont-Clair', '_blank'], r.lieu, 'lieu : lien vers OpenStreetMap, nouvel onglet'));
@@ -145,7 +145,7 @@ module.exports = {
     pb.push(egal('Trail des Gorges · MyRunTools', r.titreDoc, 'page Trail des Gorges, titre de l\'onglet'));
     pb.push(egal([], err, 'page d\'une course, erreurs JavaScript'));
     [r] = await pageCourse(id(2));
-    pb.push(egal({ onglets: ['Course *', 'Parcours', 'Logistique'], date: 'dim. 13 déc. 2026 · 18 h 30', cases: ['Objectif | Sub 45 min', 'Distance | 10 km', 'Dénivelé | 40 m D+', 'Ma saison | Étape 2 sur 6 | ' + (uneCase(r, 'Ma saison') || '').split(' | ')[2], 'Inscription | Ouvre le 1er nov. 2026 | PPS à renseigner ›', 'Parcours | Importer un tracé', 'À propos | Site officiel'] },
+    pb.push(egal({ onglets: ['Course *', 'Parcours', 'Logistique'], date: 'dim. 13 déc. 2026 · 18 h 30', cases: ['Objectif | Sub 45 min', 'Distance | 10 km', 'Dénivelé | 40 m D+', 'Ma saison | Étape 2 sur 6 | ' + (uneCase(r, 'Ma saison') || '').split(' | ')[2], 'Inscription | Ouvre le 1er nov. 2026 | PPS à renseigner ›', 'À propos | Site officiel'] },
       { onglets: r.onglets, date: r.date, cases: r.cases }, 'page Corrida de Noël : le format, « 10 km », ne répète pas la distance ; ni D−, ni prix, ni site d\'inscription ; sans description, le site officiel seul'));
     const inscription = r => uneCase(r, 'Inscription').split(' | ').slice(1);
     [r] = await pageCourse(id(5));

@@ -62,7 +62,7 @@
     function clavier(e) {
       // Un formulaire ou une fenêtre ouverts par-dessus gardent la touche Échap pour eux.
       if (e.key !== 'Escape' || document.querySelector('.cal-voile')) return;
-      if (window.mrtFermerMenuCourse()) return; // le menu « ⋯ » d'abord
+      if (window.mrtFermerMenuCourse()) return; // la liste de « Modifier la course » d'abord
       quitter();
     }
 

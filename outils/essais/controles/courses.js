@@ -180,8 +180,7 @@ module.exports = {
     await p.locator('.cs-carte').nth(0).click(); await p.waitForSelector('.mc-panneau .pc-titre');
     pb.push(egal(['Marathon de la Baie', 0], [await t(p, '.pc-titre'), await p.locator('.fc-fiche').count()], 'toucher la carte : la page de la course, pas la fiche'));
     pb.push(egal([['course'], true], await p.evaluate(() => [[...document.querySelectorAll('.pc-volet:not([hidden])')].map(v => v.id), [...document.querySelectorAll('#course .pc-ajout')].length > 0]), 'page ouverte depuis Courses : le volet Course, ce qui manque s\'y ajoute par un bouton'));
-    // « Ajouter à l'agenda », dans le menu « ⋯ » : un fichier .ics.
-    await p.click('[data-ob="plus"]');
+    // La date touchée, « Ajouter à l'agenda » : un fichier .ics.
     const [tel] = await Promise.all([p.waitForEvent('download'), p.click('[data-ob="agenda"]')]);
     const ics = require('fs').readFileSync(await tel.path(), 'utf8');
     pb.push(egal([true, true, true], [/SUMMARY:Marathon de la Baie/.test(ics), /DTSTART;VALUE=DATE:20270411/.test(ics), /DTEND;VALUE=DATE:20270412/.test(ics)], 'agenda : un événement d\'une journée à la date de la course'));

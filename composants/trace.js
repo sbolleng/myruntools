@@ -146,7 +146,7 @@
     memoire.delete(c.gpx);
     return null;
   }
-  // Lu une seule fois, même demandé par deux endroits à la fois (la miniature du volet Course, puis la carte).
+  // Lu une seule fois, même demandé par deux endroits à la fois (la carte et la météo des passages).
   const enLecture = new Map();
   function texteDe(c) {
     if (memoire.has(c.gpx)) return Promise.resolve(memoire.get(c.gpx));

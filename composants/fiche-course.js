@@ -956,7 +956,7 @@
     depart = etat();
     return { annuler };
   };
-  // Supprimer une course depuis sa page (menu « ⋯ », n° 108) : la même question que dans la fiche ; vrai si c'est fait.
+  // Supprimer une course depuis sa page (« Modifier la course », n° 121) : la même question que dans la fiche ; vrai si c'est fait.
   window.mrtSupprimerCourse = async id => {
     if (!(await window.mrtConfirmer(SUPPRIMER))) return false;
     const { error } = await window.mrtSupabase.from('courses').delete().eq('id', id);

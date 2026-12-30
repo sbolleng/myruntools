@@ -362,16 +362,17 @@
   }
   // « Modifier la course » (n° 113), dans la barre du haut, le même dans les trois volets : la liste (n° 121) de tout ce qui se modifie, dans l'ordre de
   // la page. Une zone s'ouvre à sa place (data-ob « zone ») ; Parcours et Logistique ouvrent la fiche sur leur bloc (« bloc ») ; « Tout modifier », en
-  // dernier, la fiche sur le volet regardé. Le ressenti d'une course courue : montré par bilan-course.js, une fois lu.
+  // dernier, la fiche sur le volet regardé ; puis « Supprimer la course », en rouge. Le ressenti d'une course courue : montré par bilan-course.js, une fois lu.
   const NOM_ZONE = { epreuve: 'Épreuve et date', objectif: 'Objectif', inscription: 'Inscription', resultat: 'Résultat', montre: 'Montre', 'a-propos': 'À propos' };
   const NOM_BLOC = { parcours: 'Parcours et tracé', logistique: 'Logistique' };
   const LIGNES = { a_venir: ['epreuve', 'objectif', 'inscription', 'parcours', 'logistique', 'a-propos'], courue: ['epreuve', 'resultat', 'ressenti', 'montre', 'parcours', 'logistique', 'a-propos'] };
   function menuModifier(c) {
     const ligne = (attr, t) => '<button type="button" class="mrt-menu-l" ' + attr + '>' + t + '</button>';
-    return menuHtml('pc-modifier', '<button type="button" class="mrt-btn" data-ob="ajuster" aria-expanded="false" aria-controls="pc-modifier">Modifier la course' + window.mrtIcone.chevronBas + '</button>',
+    const filet = '<div class="mrt-menu-sep" role="separator"></div>';
+    return '<div class="pc-plus"><button type="button" class="mrt-btn" data-ob="ajuster" aria-expanded="false" aria-controls="pc-modifier">Modifier la course' + window.mrtIcone.chevronBas + '</button><div class="mrt-menu" id="pc-modifier" hidden>' +
       LIGNES[c.etat === 'courue' ? 'courue' : 'a_venir'].map(k => (k === 'ressenti' ? (window.mrtBilanCourse ? ligne('data-ob="ressenti" hidden', 'Ton ressenti') : '')
         : NOM_BLOC[k] ? ligne('data-ob="bloc" data-b="' + k + '"', NOM_BLOC[k]) : ligne('data-ob="zone" data-z="' + k + '"', NOM_ZONE[k]))).join('') +
-      '<div class="mrt-menu-sep" role="separator"></div>' + ligne('data-ob="modifier"', 'Tout modifier'));
+      filet + ligne('data-ob="modifier"', 'Tout modifier') + filet + ligne('data-ob="supprimer"', window.mrtIcone.poubelle + 'Supprimer la course') + '</div></div>';
   }
   const texte = t => (t ? '<p>' + esc(t).replace(/\n/g, '<br>') + '</p>' : '');
   // Stratégie : blocs séparés par une ligne vide ; un bloc = « Stratégie » ou « Boire et manger » (titre de partie), ou « ## Titre » (titre de tronçon, en gras), puis des lignes « - » (liste) ou du texte.
@@ -454,22 +455,13 @@
   const caseZone = (z, html, large) => zone(z, html, 'pc-case' + (large ? ' ' + large : ''));
   // Objectif (n° 11) : la valeur en grand, en Accent, ses précisions dessous ; pas d'objectif : « + Objectif ».
   const zoneObjectif = (c, edition) => (c.objectif || edition ? caseZone('objectif', contenuCase('Objectif', c.objectif ? '<b class="pc-obj">' + esc(c.objectif) + '</b>' : boutonVide('objectif', 'Objectif', 'Ajouter un objectif'), esc(c.objectif_precisions)), 'is-large') : '');
-  // Parcours (n° 120) : le tracé en petit, qui mène à la carte (volet Parcours) ; sans tracé, « Importer un tracé », sauf en lecture seule.
-  const caseParcours = (c, edition) => (!window.mrtTrace ? '' : c.gpx
-    ? caseHtml('Parcours', '<button type="button" class="mrt-lien pc-mini" data-ob="carte"><span class="pc-mini-t">' + window.mrtPatience('Chargement du tracé…') + '</span><span>Voir la carte' + window.mrtIcone.droite + '</span></button>', '', 'is-double')
-    : edition ? caseHtml('Parcours', '<button type="button" class="mrt-btn pc-ajout" data-ob="importer">Importer un tracé</button>', '', 'is-double') : '');
-  // Tracé illisible ou injoignable : le lien reste, et le volet Parcours dit ce qui manque.
-  function remplirMini(el, c) {
-    const place = el.querySelector('.pc-mini-t');
-    if (place) window.mrtTrace.miniature(c).catch(() => null).then(svg => { if (svg) place.innerHTML = svg; else place.remove(); });
-  }
   // À propos (n° 18) : la description, puis le site officiel (n° 30).
   function zoneApropos(c, edition) {
     const site = lienSur(c.lien) ? lienExterne(c.lien, 'Site officiel', 'pc-officiel') : '';
     return c.description || site || edition ? caseZone('a-propos', contenuCase('À propos', c.description ? '<div class="pc-texte">' + texte(c.description) + '</div>' : site || boutonVide('a-propos', 'Description', 'Ajouter une description'), c.description ? site : ''), 'is-double') : '';
   }
   // Tête de la page, à venir comme courue : nom, date et heure, lieu ; puis ce que chaque page y ajoute.
-  // Date (n° 34) : la toucher ajoute la course à l'agenda, comme le menu « ⋯ ».
+  // Date (n° 34) : la toucher ajoute la course à l'agenda.
   function dateHtml(c) {
     const t = esc([dateLongue(c, true), heureTxt(c)].filter(Boolean).join(' · '));
     return '<p class="pc-date">' + (pourAgenda(c) ? '<button type="button" class="mrt-lien pc-ext" data-ob="agenda" aria-label="' + t + ', ajouter à l\'agenda" title="Ajouter à l\'agenda">' + t + AGENDA + '</button>' : t) + '</p>';
@@ -479,38 +471,29 @@
     (prec ? '<a class="is-precedente mrt-zone" href="' + pageCourse(prec) + '"><span>' + window.mrtIcone.gauche + 'Course précédente</span><b>' + esc(nom(prec)) + '</b></a>' : '') +
     (suiv ? '<a class="is-suivante mrt-zone" href="' + pageCourse(suiv) + '"><span>Course suivante' + window.mrtIcone.droite + '</span><b>' + esc(nom(suiv)) + '</b></a>' : '') + '</nav>';
 
-  // Barre du haut : « Modifier la course » (n° 113), « ⋯ » (n° 108 : agenda, supprimer) puis la croix ; pas de menu s'il est vide.
-  const menuHtml = (id, bouton, lignes) => '<div class="pc-plus">' + bouton + '<div class="mrt-menu" id="' + id + '" hidden>' + lignes + '</div></div>';
-  const POUBELLE = '<svg class="ob-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  function barreHaut(c, edition) {
-    const items = [c && pourAgenda(c) ? ['agenda', AGENDA, 'Ajouter à l\'agenda'] : null,
-      c && edition ? ['supprimer', POUBELLE, 'Supprimer la course'] : null].filter(Boolean);
-    return '<div class="pc-barre">' + (c && edition ? menuModifier(c) : '') + (items.length ? menuHtml('pc-menu', '<button type="button" class="mrt-rond" data-ob="plus" aria-expanded="false" aria-controls="pc-menu" aria-label="Autres actions" title="Autres actions">' + window.mrtIcone.points + '</button>',
-      items.map(([a, i, t]) => '<button type="button" class="mrt-menu-l" data-ob="' + a + '">' + i + t + '</button>').join('')) : '') +
-      '<button type="button" class="pc-fermer mrt-rond is-fermer" data-ob="fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>';
-  }
-  // Un menu se ferme au choix, en touchant ailleurs, en ouvrant l'autre et par Échap (modale-course.js) ; rend le bouton du menu qui était ouvert.
+  // Barre du haut : « Modifier la course » (n° 113) puis la croix.
+  const barreHaut = (c, edition) => '<div class="pc-barre">' + (c && edition ? menuModifier(c) : '') +
+    '<button type="button" class="pc-fermer mrt-rond is-fermer" data-ob="fermer" aria-label="Fermer" title="Fermer">' + window.mrtIcone.fermer + '</button></div>';
+  // La liste se ferme au choix, en touchant ailleurs, en retouchant son bouton et par Échap (modale-course.js) ; vrai si elle était ouverte.
   function fermerMenu(focus) {
     const b = document.querySelector('.pc-plus > [aria-expanded="true"]');
-    if (!b) return null;
+    if (!b) return false;
     b.nextElementSibling.hidden = true; b.setAttribute('aria-expanded', 'false');
     if (focus) b.focus({ preventScroll: true });
-    return b;
+    return true;
   }
   // Au clavier (e.detail nul), la main passe à la première ligne.
   function ouvrirMenu(b, e) {
-    if (fermerMenu() === b) return;
+    if (fermerMenu()) return;
     const m = b.nextElementSibling;
     m.hidden = false; b.setAttribute('aria-expanded', 'true');
     if (e.detail === 0) m.firstElementChild.focus();
   }
   window.mrtFermerMenuCourse = () => fermerMenu(true);
   document.addEventListener('click', e => { if (!e.target.closest('.pc-plus')) fermerMenu(); });
-  // Actions communes aux deux pages (à venir, courue) : les deux menus, les zones, la fiche entière sur un bloc (« Tout modifier » : celui du volet regardé),
-  // et la case Parcours (n° 120).
+  // Actions communes aux deux pages (à venir, courue) : la liste, les zones, la fiche entière sur un bloc (« Tout modifier » : celui du volet regardé).
   const actionsPage = (el, c, ctx, edition) => Object.assign({ fermer: ctx.modale.fermer,
-    plus: ouvrirMenu, carte: () => { montrerVolet(el, 'parcours'); el.querySelector('.pc-onglets').scrollIntoView({ block: 'nearest' }); el.querySelector('#pc-onglet-parcours').focus({ preventScroll: true }); },
-    agenda: () => { fermerMenu(true); ajouterAgenda(c); } }, edition && { ajuster: ouvrirMenu, zone: b => { fermerMenu(); edition.zone(b.dataset.z); },
+    agenda: () => ajouterAgenda(c) }, edition && { ajuster: ouvrirMenu, zone: b => { fermerMenu(); edition.zone(b.dataset.z); },
     bloc: b => { fermerMenu(); edition.modifier(c.id, { volet: b.dataset.b }); }, modifier: () => { fermerMenu(); edition.modifier(c.id, { volet: el.dataset.pcVolet }); },
     ressenti: () => { fermerMenu(true); el.querySelector('.bc-page').dispatchEvent(new Event('ressenti')); }, supprimer: () => { fermerMenu(true); edition.supprimer(); },
     importer: () => el.querySelector('.tr-fichier').click() });
@@ -555,8 +538,8 @@
     const crayon = zone.querySelector('[data-st="modifier"]');
     if (crayon) crayon.addEventListener('click', () => E.ouvrir(zone, { titre: 'Stratégie de course', course: c, corps: z => E.texte(z, c.strategie), fin: () => redessiner() }));
   }
-  // Tracé : dessiné la première fois que Parcours s'affiche (la carte a besoin de sa taille) ; import depuis la consultation (volet Parcours, ou case n° 120
-  // du volet Course) : un fichier choisi, la page passe sur Parcours, où se lisent l'erreur, le choix entre plusieurs tracés, puis la carte.
+  // Tracé : dessiné la première fois que Parcours s'affiche (la carte a besoin de sa taille) ; import depuis
+  // la consultation : un fichier choisi, la page reste sur Parcours, où se lisent l'erreur, le choix entre plusieurs tracés, puis la carte.
   function brancherParcours(el, c, ctx, edition) {
     const T = window.mrtTrace, parcours = el.querySelector('#parcours');
     if (!T || !parcours) return;
@@ -628,7 +611,7 @@
           (retenable ? '<button type="button" class="mrt-btn" data-ob="retenir">Retenir cette course</button>' : '') +
           (marquable ? '<button type="button" class="mrt-btn" data-ob="marquer">Marquer comme courue</button>' : '') + '</div>' : '')) +
       voletsHtml({
-        course: '<div class="pc-grille">' + zoneObjectif(c, edition) + chiffresHtml(c) + saisonHtml(c, rang, etapes.length) + zoneInscription(c, edition) + caseParcours(c, edition) +
+        course: '<div class="pc-grille">' + zoneObjectif(c, edition) + chiffresHtml(c) + saisonHtml(c, rang, etapes.length) + zoneInscription(c, edition) +
           // Météo (§ 5.4) : lue ensuite (meteo.js).
           (meteoHtml ? '<div class="pc-case is-double"><span class="pc-lib">Météo</span>' + meteoHtml + '</div>' : '') +
           zoneApropos(c, edition) + '</div>',
@@ -638,7 +621,6 @@
     brancherParcours(el, c, ctx, edition);
     if (edition && window.mrtLogistique) window.mrtLogistique.brancher(el, c);
     brancherVolets(el);
-    remplirMini(el, c);
     // Licence pas encore lue : l'Inscription est redessinée ensuite, dans sa page ou mise de côté pendant une saisie.
     const ins = el.querySelector('[data-zone="inscription"] .pc-zone-c');
     if (licenceVoulue(c, edition) && licence === undefined) lireLicence().then(() => {
@@ -702,7 +684,7 @@
           chiffresHtml(c) + (c.dossard ? caseHtml('Dossard', esc(c.dossard)) : '') +
           (edition && window.mrtBilanCourse ? window.mrtBilanCourse.html() : '') + // ton ressenti et le bilan (C37 à C41), jamais sur un site partagé
           (montre || edition ? caseZone('montre', '<h3 class="mrt-rub-titre">Montre</h3>' + (montre ? '<div class="pc-grille">' + montre + '</div>' : boutonVide('montre', 'Valeurs de la montre', 'Ajouter les valeurs de la montre')), 'is-large') : '') +
-          caseParcours(c, edition) + zoneApropos(c, edition) + '</div>',
+          zoneApropos(c, edition) + '</div>',
         parcours: parcoursHtml(c, edition), logistique: logistiqueHtml(c, edition) }) +
       voisinesHtml(prec, suiv);
     brancher(el, actionsPage(el, c, ctx, edition));
@@ -710,7 +692,6 @@
     brancherParcours(el, c, ctx, edition);
     if (edition && window.mrtLogistique) window.mrtLogistique.brancher(el, c);
     brancherVolets(el);
-    remplirMini(el, c);
     couperNoms();
     return c;
   };
