@@ -7,9 +7,9 @@ module.exports = {
     const { db, id } = jeuObjectif(db0);
     const pb = [];
     const copie = () => { const d = JSON.parse(JSON.stringify(db)); d.ecritures = []; d.persister = true; return d; };
-    const titres = p => p.evaluate(() => [...document.querySelectorAll('.fc-fiche .fc-bloc-titre')].map(b => b.textContent.trim()));
+    const titres = p => p.evaluate(() => [...document.querySelectorAll('.fc-fiche .fc-bloc-titre, .fc-volet > .fc-bloc > h3')].map(b => b.textContent.trim())); // seule : ses blocs ; « Tout modifier » : les zones de Course
     // La croix en haut, « Enregistrer » collé en bas (audit, lot 2c), puis le libellé du mode.
-    const barre = p => p.evaluate(() => [...document.querySelectorAll('.fc-barre button')].map(b => b.getAttribute('aria-label') || b.textContent.trim())
+    const barre = p => p.evaluate(() => [...document.querySelectorAll('.pc-barre button')].filter(b => b.getClientRects().length && getComputedStyle(b).visibility === 'visible').map(b => b.getAttribute('aria-label') || b.textContent.trim())
       .concat([...document.querySelectorAll('.fc-fiche .mc-pied button')].map(b => b.textContent.trim()), document.querySelector('#fc-titre').textContent.trim()));
     const consultation = p => p.waitForSelector('.mc-panneau .pc-titre');
     // Consultation, puis crayon : la même feuille passe en édition.
@@ -17,22 +17,22 @@ module.exports = {
     let { p, ctx, erreurs } = await ouvrir(nav, 'course.html?id=' + id(3), 1200, d, {}, PARIS);
     await toutModifier(p);
     await p.waitForSelector('.mc-panneau .fc-fiche');
-    pb.push(egal({ barre: ['Fermer', 'Enregistrer', 'Modifier la course'], croix: 0, couches: 0, feuilles: 1, blocs: ['Course', 'Inscription', 'Parcours', 'Logistique'], dossard: ['dossard', '1287'], direct: 'course' },
+    pb.push(egal({ barre: ['Fermer', 'Enregistrer', 'Modifier la course'], croix: 1, couches: 0, feuilles: 1, blocs: ['Épreuve et date', 'Objectif', 'Inscription', 'À propos'], dossard: ['inscription', '1287'], direct: 'a-propos' },
       { barre: await barre(p), croix: await p.locator('.pc-fermer').count(), couches: await p.locator('.cal-voile').count(), feuilles: await p.locator('.mc-voile').count(), blocs: await titres(p),
-        dossard: await p.evaluate(() => { const e = document.querySelector('#fc-dossard'); return [e.closest('.fc-grille').previousElementSibling.dataset.bloc, e.value]; }),
-        direct: await p.evaluate(() => document.querySelector('#fc-lien_resultats').closest('.fc-grille').previousElementSibling.dataset.bloc) }, 'crayon : édition dans la même feuille'));
+        dossard: await p.evaluate(() => { const e = document.querySelector('#fc-dossard'); return [e.closest('.fc-bloc').dataset.blocZone, e.value]; }),
+        direct: await p.evaluate(() => document.querySelector('#fc-lien_resultats').closest('.fc-bloc').dataset.blocZone) }, 'crayon : édition dans la même feuille'));
     // Libellé du mode, comme tous les libellés ; « Supprimer la course » : bouton danger (poubelle et texte), seul en bas de la fiche (design, § 11).
     pb.push(egal({ auxBords: true, libelle: '12px', texte: ['Supprimer la course', null], poubelle: true, rouge: true, enBas: true }, await p.evaluate(() => {
       const b = document.querySelector('[data-fc="supprimer"]'), st = getComputedStyle(b), blocs = document.querySelectorAll('.fc-fiche .fc-bloc');
-      const an = document.querySelector('.fc-barre [data-fc="annuler"]').getBoundingClientRect(), en = document.querySelector('.fc-plein').getBoundingClientRect(), br = document.querySelector('.fc-barre').getBoundingClientRect();
+      const an = document.querySelector('.pc-fermer').getBoundingClientRect(), en = document.querySelector('.fc-plein').getBoundingClientRect(), br = document.querySelector('.pc-barre').getBoundingClientRect();
       return { auxBords: br.right - an.right < 40 && !!document.querySelector('.fc-plein').closest('.mc-pied') && en.top > an.top, libelle: getComputedStyle(document.querySelector('#fc-titre')).fontSize, texte: [b.textContent.trim(), b.getAttribute('aria-label')], poubelle: !!b.querySelector('svg'),
         rouge: st.borderTopColor === st.color && st.color === getComputedStyle(document.documentElement).getPropertyValue('--red').trim().replace(/^#(..)(..)(..)$/, (m, r, g, bl) => 'rgb(' + [r, g, bl].map(x => parseInt(x, 16)).join(', ') + ')'),
-        enBas: !b.closest('.fc-barre') && b.getBoundingClientRect().top > blocs[blocs.length - 1].getBoundingClientRect().top };
+        enBas: !b.closest('.pc-barre') && b.getBoundingClientRect().top > blocs[blocs.length - 1].getBoundingClientRect().top };
     }), 'la croix en haut à droite, « Enregistrer » collé en bas ; libellé du mode ; Supprimer la course, à contour rouge, avec son texte, seul en bas'));
     // Annuler sans saisie : retour à la consultation, sans question.
     let questions = [];
     await surDialogue(p, q => { questions.push(q); return false; });
-    await p.click('.fc-barre [data-fc="annuler"]');
+    await p.click('.pc-fermer');
     await consultation(p);
     pb.push(egal([[], 0], [questions, await p.locator('.fc-fiche').count()], 'Annuler sans saisie : consultation, sans question'));
     // Après une saisie : « Tes modifications ne sont pas enregistrées. » ; refusée, l'édition reste.
@@ -109,13 +109,13 @@ module.exports = {
         actions: await p.locator('.pc-actions').count(), compteur: await p.locator('.ob-cpt').count(), plan: await p.locator('#preparation').count(), edition: await p.locator('.fc-fiche').count() }, 'Palmarès : toucher une ligne ouvre la consultation d\'une course courue'));
     pb.push(egal({ tete: ['dim. 4 oct. 2026'], resultat: ['Temps | 01:56:05', 'Place | 1 951e', 'Vitesse | 10,9 km/h', 'Allure | 5:30 /km'], epreuve: ['Distance | 21,1 km | Semi-marathon'], montre: [] }, await fiche(p),
       'consultation : date sans heure, format, distance ; Résultat (temps, place, vitesse tirée de l\'allure, allure) ; Montre vide'));
-    pb.push(egal([['Course', 'Parcours', 'Logistique'], 'Montre Valeurs de la montre', 'À propos Description', 1, 0], [await p.locator('.pc-onglet').allTextContents(), await zoneTexte(p, 'montre'), await zoneTexte(p, 'a-propos'), await p.locator('[data-ob="importer"]').count(), await p.locator('.pc-lien-res').count()],
+    pb.push(egal([['Course', 'Parcours', 'Logistique'], 'Montre Valeurs de la montre', 'À propos Description', 1, 0], [await p.locator('.pc-onglet-nom').allTextContents(), await zoneTexte(p, 'montre'), await zoneTexte(p, 'a-propos'), await p.locator('[data-ob="importer"]').count(), await p.locator('.pc-lien-res').count()],
       'consultation : sans rien de saisi, les zones restent, avec un bouton pour les remplir ; Parcours propose « Importer un tracé » ; pas de lien Résultats sans adresse'));
     // Crayon : édition dans la même feuille ; Annuler sans saisie revient à la consultation, sans question.
     await toutModifier(p);
     await p.waitForSelector('.mc-panneau .fc-fiche');
     pb.push(egal(['Fermer', 'Enregistrer', 'Modifier la course'], await barre(p), 'consultation : « Tout modifier » bascule en édition'));
-    await p.click('.fc-barre [data-fc="annuler"]');
+    await p.click('.pc-fermer');
     await consultation(p);
     pb.push(egal([1, 0], [await p.locator('.mc-voile').count(), await p.locator('.fc-fiche').count()], 'Annuler : retour à la consultation'));
     // Précédente et suivante suivent l'ordre du tableau.

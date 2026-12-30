@@ -462,7 +462,11 @@
     carte.fitBounds(trait.getBounds(), { padding: [12, 12] });
     if (tronc) surCarte(); // après le cadrage : avant, Leaflet n'a encore rien dessiné
     // La carte naît dans un texte qui se déplie : sa taille est relue une fois l'ouverture finie.
-    setTimeout(() => { carte.invalidateSize(); carte.fitBounds(trait.getBounds(), { padding: [12, 12] }); }, 300);
+    const recadrer = () => { carte.invalidateSize(); carte.fitBounds(trait.getBounds(), { padding: [12, 12] }); };
+    setTimeout(recadrer, 300);
+    // Dessinée pendant que sa place est cachée (onglet changé, saisie ouverte) : recadrée dès qu'elle retrouve sa taille.
+    const cadre = el.querySelector('.tr-carte');
+    if (!cadre.offsetWidth && window.ResizeObserver) { const vu = new ResizeObserver(() => { if (cadre.offsetWidth) { vu.disconnect(); recadrer(); } }); vu.observe(cadre); }
     // Repère de la position survolée sur le profil (n° 50).
     let rond = null;
     reperage = p => {

@@ -83,6 +83,7 @@
 .fc-champ .mrt-champ { display: block; width: 100%; }
 .fc-champ .mrt-champ[hidden] { display: none; } /* « Nouveau groupe » : seulement quand on le choisit */
 /* Carte et profil du tracé (n° 86), sous les boutons du GPX. */
+.fc-trace { margin-top: 0.6rem; }
 .fc-trace[hidden] { display: none; }
 .fc-trace .tr-zone { margin-bottom: 0.4rem; }
 .fc-erreur { min-height: 1.1em; margin: 0.15rem 0 0.2rem; font-size: var(--t-libelle); color: var(--red); }
@@ -134,11 +135,15 @@
 :is(.fc-fiche, .fc-zone) .fc-msg { margin: 0 0 0.6rem; min-height: 0; } /* dans le pied, au-dessus d'« Enregistrer » */
 :is(.fc-fiche, .fc-zone) .fc-msg:empty { display: none; }
 .fc-fiche form > .fc-bloc:first-of-type { border-top: 0; }
+/* « Tout modifier » (Objectif, § 3.8) : les zones d'un onglet à la suite, chacune sous son titre ; aucun pli. */
+.fc-volet > .fc-bloc { padding: 1.2rem 0 0.8rem; }
+.fc-volet > .fc-bloc:first-child { padding-top: 1.4rem; border-top: 0; }
+.fc-volet .fc-grille { padding-top: 0; }
 /* Résultat : temps et allure sur une demi-ligne chacun, puis les classements. */
 :is(.fc-fiche, .fc-zone) .fc-grille-3 > .fc-champ:not(.fc-moitie):not(.fc-tiers):not(.fc-large) { grid-column: span 3; }
 .fc-fiche .fc-actions { justify-content: flex-start; margin-top: 1.4rem; }
 /* « Supprimer la course » : seul en bas de la fiche (design, § 11, Danger). */
-.fc-bas-actions { margin-top: 1.2rem; }
+.fc-bas-actions { margin: 1.2rem 0; }
 .fc-ico { width: 0.9rem; height: 0.9rem; flex: none; }
 @media (max-width: 600px) {
   :is(.fc-fiche, .fc-zone) .fc-grille-3 > .fc-champ:not(.fc-moitie):not(.fc-tiers):not(.fc-large) { grid-column: auto; }
@@ -170,5 +175,10 @@
 .fc-zone .mrt-rub-titre { margin-bottom: 0.5rem; }
 .fc-zone .fc-grille { padding-top: 0; }
 .fc-zone .fc-actions { margin: 0.6rem 0 0.2rem; }
-.fc-zone .fc-gpx:not(:has(.tr-choix-zone:not([hidden]), .fc-erreur:not(:empty))) { display: none; }
+.fc-gpx.is-discret:not(:has(.tr-choix-zone:not([hidden]), .fc-erreur:not(:empty))) { display: none; }
 .fc-zone .fc-msg { width: fit-content; margin-left: auto; } /* le message, au-dessus d'« Enregistrer », à droite comme lui */
+.fc-zone .mrt-rub-titre:focus { outline: none; } /* reçoit la main, sans être un bouton */
+/* Parcours et Logistique : « Annuler · Enregistrer » collés en bas de la feuille. */
+.fc-pied.mrt-pied-panneau { flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; margin: 1.2rem -2rem 0; padding-inline: 2rem; border-radius: 0; }
+.fc-zone .fc-pied :is(.fc-msg, .fc-actions) { margin: 0; }
+@media (max-width: 600px) { .fc-pied.mrt-pied-panneau { margin-inline: -1rem; padding-inline: 1rem; } }

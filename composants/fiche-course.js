@@ -2,9 +2,9 @@
 //
 // Décrite par docs/module-objectif-specification.md (§ 3.7 et 3.8) et docs/module-palmares-specification.md (§ 10) ;
 // style : fiche-course.css et modale-course.css (la feuille).
-// Mêmes blocs, dans le même ordre, pour une course à venir et une course courue ; l'état choisit seulement les blocs
-// montrés et ceux qui sont ouverts. Barre du haut : « Annuler », titre, « Enregistrer » ; pas de croix.
-// mrtFicheCourse({ course, references, apres, mode, groupes, marquer, preparation, dans, fin })
+// Mêmes champs, dans le même ordre, pour une course à venir et une course courue. Trois présentations : une zone de la page, à sa place (zone) ;
+// « Tout modifier », tous les champs sous les onglets de la page (onglets) ; seule dans sa feuille, en blocs à déplier (ajout, « préciser la date »).
+// mrtFicheCourse({ course, references, apres, mode, groupes, marquer, preparation, dans, fin, onglets })
 //   dans  élément où dessiner la fiche (la feuille d'une course, modale-course.js) ; sans lui, la fiche ouvre
 //         sa propre feuille (Palmarès, « + Ajouter une course ») et la ferme à la fin ; le retour du navigateur y fait « Annuler »
 //   fin(r, id)  appelé à la fin : r = 'annule', 'enregistre' ou 'supprime'
@@ -169,16 +169,20 @@
     prix: 'Compté dans le total de Logistique.',
     inscription: 'La page où l\'on s\'inscrit, si ce n\'est pas le site officiel.'
   };
-  // Zones de la page d'une course (n° 107) : les champs que chaque crayon ouvre, à leur place, dans cet ordre ; « trois » : distance, D+ et D− sur une ligne.
+  // Zones de la page d'une course (n° 107) : les champs de chacune, à leur place, dans cet ordre ; « trois » : distance, D+ et D− sur une ligne.
   // Les champs qui vont ensemble (date et mois seul, ouverture et son heure, temps, DNF et allure) suivent leur premier.
   const ZONES = {
-    epreuve: { titre: 'Épreuve et date', venir: ['course', 'parcours', 'date', 'heure', 'lieu', 'type', 'format', 'trois'], courue: ['course', 'parcours', 'date', 'heure', 'lieu', 'type', 'format', 'trois', 'dossard'] },
+    epreuve: { titre: 'Épreuve et date', venir: ['course', 'parcours', 'date', 'heure', 'lieu', 'type', 'format', 'trois'], courue: ['course', 'parcours', 'date', 'heure', 'lieu', 'type', 'format', 'trois', 'dossard', 'prix'] },
     objectif: { titre: 'Objectif', venir: ['objectif', 'objectif_precisions'] },
     inscription: { titre: 'Inscription', venir: ['statut', 'groupe_options', 'inscrit', 'dossard', 'ouverture_inscriptions', 'prix', 'inscription'] },
     'a-propos': { titre: 'À propos', venir: ['description', 'lien', 'lien_resultats'], courue: ['description', 'lien'] },
     resultat: { titre: 'Résultat', courue: ['temps', 'objectif', 'objectif_precisions', 'place', 'effectif', 'categorie', 'place_categorie', 'effectif_categorie', 'place_sexe', 'effectif_sexe', 'lien_resultats'] },
-    montre: { titre: 'Montre', courue: ['montre_temps', 'montre_distance', 'montre_dplus', 'montre_dmoins', 'montre_allure', 'fc_moyenne'] }
+    montre: { titre: 'Montre', courue: ['montre_temps', 'montre_distance', 'montre_dplus', 'montre_dmoins', 'montre_allure', 'fc_moyenne'] },
+    parcours: { titre: 'Parcours et tracé', venir: ['gpx', 'ravitaillements_km', 'strategie'], courue: ['gpx', 'ravitaillements_km', 'strategie'] },
+    logistique: { titre: 'Logistique', venir: ['logistique'], courue: ['logistique'] }
   };
+  // « Tout modifier » : les zones de chaque onglet, dans l'ordre de la page ; « Marquer comme courue » commence par le résultat.
+  const ONGLETS = { course: { venir: ['epreuve', 'objectif', 'inscription', 'a-propos'], courue: ['epreuve', 'resultat', 'montre', 'a-propos'] }, parcours: ['parcours'], logistique: ['logistique'] };
   const SUITE = { date: ['date_approx'], ouverture_inscriptions: ['ouverture_heure', 'ouverture_approx'], temps: ['dnf', 'allure'], trois: ['distance', 'dplus', 'dmoins'] };
   // Textes limités, avec un compteur sous le champ.
   const RUBRIQUES = ['strategie', 'logistique']; // des textes à la suite d'autres rubriques de leur bloc : leur titre et leur filet
@@ -212,8 +216,10 @@
   //   rester   une fois ajoutée, la page de la course ne s'ouvre pas (Premiers pas)
   //   zone     une seule zone de la page (ZONES) : ses champs, un titre, « Annuler » et « Enregistrer », dans l'élément `dans` ; les autres
   //            champs sont là, cachés, pour les calculs (format, objectif, phases), et ne sont pas enregistrés
+  //   onglets  la page de la course (« Tout modifier ») : toutes ses zones, réparties dans trois volets que montrent les onglets de la page, dans
+  //            l'élément `dans` ; un seul « Enregistrer », en bas ; le titre et la croix sont ceux de la page (modale-course.js)
   //   preparation  { semaines } (mode à venir) : phases réglées à la main dans Mon plan ; elles suivent la date de la course
-  window.mrtFicheCourse = function ({ course, references, apres, mode, groupes, marquer, preparation, dans, fin, defauts, champ: champVise, zone, rester }) {
+  window.mrtFicheCourse = function ({ course, references, apres, mode, groupes, marquer, preparation, dans, fin, defauts, champ: champVise, zone, onglets, rester }) {
     const existe = !!(course && course.id);
     const c = Object.assign({}, defauts, course || {}); // defauts : valeurs d'une nouvelle course (ex. statut Repérée)
     mode = mode || 'courue';
@@ -320,9 +326,7 @@
       '<p class="fc-aide" id="fc-distance-aide">' + (c.gpx ? 'Repris du tracé GPX ; tu peux les corriger.' : 'Un tracé GPX importé dans Parcours les remplit.') + '</p></div>';
     // Blocs ouverts : les mêmes pour une course nouvelle ou existante, les titres des autres restent visibles d'un coup d'œil :
     // à venir, Course ; courue, Course et Résultat. Un champ en erreur ouvre son bloc.
-    // Bloc visé (« Modifier la course » : la ligne choisie, ou le volet regardé) : ouvert, et la fiche s'y place ; Course est déjà en tête.
-    const vise = window.mrtBlocVise || (marquer ? 'resultat' : null); window.mrtBlocVise = null; // « Marquer comme courue » : la fiche s'ouvre sur le Résultat
-    const ouvert = b => b === 'course' || (!venir && b === 'resultat') || b === vise;
+    const ouvert = b => b === 'course' || (!venir && b === 'resultat');
     // Champs d'un bloc ; à l'ajout, le bloc Course garde les essentiels et range le reste sous « Plus de détails » (replié).
     const ESSENTIELS = ['course', 'parcours', 'date', 'type', 'format', 'distance', 'dplus', 'statut', 'groupe_options'];
     const champsBloc = b => {
@@ -343,17 +347,32 @@
       voile.innerHTML = '<div class="mc-panneau" role="dialog" aria-modal="true" aria-labelledby="fc-titre" tabindex="-1"><div class="mc-corps"></div></div>';
       hote = voile.querySelector('.mc-corps');
     }
+    // « Supprimer la course » : seul en bas, loin d'« Enregistrer », comme « Supprimer la séance » (design, § 11).
+    const SUPPRIMER_BAS = '<div class="fc-bas-actions"><button type="button" class="mrt-btn is-danger" data-fc="supprimer">' + POUBELLE + 'Supprimer la course</button></div>';
+    const PIED = '<div class="mc-pied"><p class="fc-msg" aria-live="polite"></p><button type="submit" class="mrt-btn is-principal fc-plein">Enregistrer</button></div>';
+    const longue = zone === 'parcours' || zone === 'logistique';
     const racine = document.createElement('div');
     racine.className = zone ? 'fc-zone' : 'fc-fiche';
+    // Les champs d'une zone : les mêmes à leur place dans la page et sous un onglet de « Tout modifier ».
+    const parNom = k => CHAMPS.find(f => f[0] === k), temps = venir ? 'venir' : 'courue';
+    const grille = z => '<div class="fc-grille' + (z === 'resultat' ? ' fc-grille-3' : '') + '">' + (z === 'logistique' && window.mrtLogistique ? '<div class="fc-logistique fc-large"></div>' : '') +
+      ZONES[z][temps].map(k => (k === 'trois' ? trois() : champ(parNom(k)))).join('');
     if (zone) {
-      const vus = new Set(RANGES.map(f => f[0])), parNom = k => CHAMPS.find(f => f[0] === k);
+      const vus = new Set(RANGES.map(f => f[0]));
       const suites = new Set(Object.entries(SUITE).flatMap(([k, l]) => (k === 'trois' ? [] : l)));
-      racine.innerHTML = '<form novalidate role="group" aria-labelledby="fc-titre"><h3 class="mrt-rub-titre" id="fc-titre">' + ZONES[zone].titre + '</h3>' +
-        '<div class="fc-grille' + (zone === 'resultat' ? ' fc-grille-3' : '') + '">' + Z.map(k => (k === 'trois' ? trois() : champ(parNom(k)))).join('') +
+      racine.innerHTML = '<form novalidate role="group" aria-labelledby="fc-titre"><h3 class="mrt-rub-titre" id="fc-titre" tabindex="-1">' + ZONES[zone].titre + '</h3>' + grille(zone) +
           // « Proposer un objectif » sait importer un tracé : son choix de fichier, et la question d'un fichier à plusieurs tracés.
-          (zone === 'objectif' ? '<div class="fc-large fc-gpx"><input type="file" class="fc-gpx-fichier" accept=".gpx" hidden><div class="tr-choix-zone" hidden></div><p class="fc-erreur" id="fc-gpx-err" aria-live="polite"></p></div>' : '') + '</div>' +
+          (zone === 'objectif' ? '<div class="fc-large fc-gpx is-discret"><input type="file" class="fc-gpx-fichier" accept=".gpx" hidden><div class="tr-choix-zone" hidden></div><p class="fc-erreur" id="fc-gpx-err" aria-live="polite"></p></div>' : '') + '</div>' +
         '<div hidden>' + CHAMPS.filter(f => !vus.has(f[0]) && !suites.has(f[0]) && !['fichier', 'ravitaillements'].includes(f[2])).map(champ).join('') + '</div>' +
-        '<p class="fc-msg" aria-live="polite"></p><p class="fc-actions"><button type="button" class="mrt-btn" data-fc="annuler">Annuler</button><button type="submit" class="mrt-btn is-principal">Enregistrer</button></p></form>';
+        // Parcours et Logistique, longs : « Annuler · Enregistrer » restent collés en bas de la feuille.
+        (longue ? '<div class="fc-pied mrt-pied-panneau">' : '') +
+        '<p class="fc-msg" aria-live="polite"></p><p class="fc-actions"><button type="button" class="mrt-btn" data-fc="annuler">Annuler</button><button type="submit" class="mrt-btn is-principal">Enregistrer</button></p>' + (longue ? '</div>' : '') + '</form>';
+    } else if (onglets) {
+      const zones = v => { const l = v === 'course' ? ONGLETS.course[temps] : ONGLETS[v]; return marquer && v === 'course' ? ['resultat', ...l.filter(z => z !== 'resultat')] : l; };
+      racine.innerHTML = '<form novalidate role="group" aria-labelledby="fc-titre">' + Object.keys(ONGLETS).map(v =>
+        '<div class="fc-volet" id="fc-volet-' + v + '" data-volet="' + v + '" role="tabpanel" aria-labelledby="pc-onglet-' + v + '" hidden>' +
+          zones(v).map(z => '<section class="fc-bloc" data-bloc-zone="' + z + '">' + (v === 'course' ? '<h3 class="mrt-rub-titre">' + ZONES[z].titre + '</h3>' : '') + grille(z) + '</div></section>').join('') + '</div>').join('') +
+        (marquer ? '' : SUPPRIMER_BAS) + PIED + '</form>';
     } else racine.innerHTML =
       '<form novalidate>' +
         // Modèle de la fenêtre d'une séance (design, § 6) : la croix en haut (fermer sans enregistrer, avec « Fermer sans
@@ -368,10 +387,7 @@
             '<div class="fc-grille' + (b === 'resultat' ? ' fc-grille-3' : '') + '"' + (ouvert(b) ? '' : ' hidden') + '>' +
               (b === 'logistique' && window.mrtLogistique ? '<div class="fc-logistique fc-large"></div>' : '') + champsBloc(b) + '</div>' +
           '</section>').join('') +
-        // « Supprimer la course » : seul en bas, loin d'« Enregistrer », comme « Supprimer la séance » (design, § 11).
-        (existe && !marquer ? '<div class="fc-bas-actions"><button type="button" class="mrt-btn is-danger" data-fc="supprimer">' + POUBELLE + 'Supprimer la course</button></div>' : '') +
-        '<div class="mc-pied"><p class="fc-msg" aria-live="polite"></p><button type="submit" class="mrt-btn is-principal fc-plein">Enregistrer</button></div>' +
-      '</form>';
+        (existe && !marquer ? SUPPRIMER_BAS : '') + PIED + '</form>';
     hote.replaceChildren(racine);
     if (seule) {
       document.body.appendChild(voile);
@@ -381,18 +397,23 @@
     const val = k => racine.querySelector('[data-k="' + k + '"]');
     const avant = document.activeElement;
     racine.querySelectorAll('.fc-aide[id]').forEach(a => { const e = racine.querySelector('#' + a.id.slice(0, -5)); if (e && e.type !== 'hidden') e.setAttribute('aria-describedby', a.id); });
-    (zone ? $('.fc-grille :is(input:checked, input:not([type="radio"]), select, textarea)') : val('course')).focus({ preventScroll: true });
+    // « Tout modifier » : le volet regardé, puis son premier champ ; Parcours et Logistique commencent par des boutons : la main reste à l'onglet (ou au titre de la zone).
+    const montrer = v => window.mrtVoletCourse(onglets, v);
+    if (onglets) montrer(onglets.dataset.pcVolet);
+    (longue ? $('#fc-titre') : zone ? $('.fc-grille :is(input:checked, input:not([type="radio"]), select, textarea)')
+      : onglets && onglets.dataset.pcVolet !== 'course' ? onglets.querySelector('.pc-onglet[aria-selected="true"]') : val(marquer ? 'temps' : 'course')).focus({ preventScroll: true });
     // Champ visé (lien « Ouverture à renseigner ») : son bloc s'ouvre, le curseur s'y place.
     const visee = champVise && val(champVise);
     if (visee) {
       const titreBloc = racine.querySelector('[data-bloc="' + (CHAMPS.find(f => f[0] === champVise) || [])[3] + '"]');
-      if (titreBloc && !zone) { titreBloc.setAttribute('aria-expanded', 'true'); titreBloc.nextElementSibling.hidden = false; }
+      if (titreBloc) { titreBloc.setAttribute('aria-expanded', 'true'); titreBloc.nextElementSibling.hidden = false; }
       visee.focus({ preventScroll: true });
       visee.scrollIntoView({ block: 'center' });
     }
     // Logistique (spécification Logistique) : logements, transports, matos, saisis ici et enregistrés avec la course.
     const lg = $('.fc-logistique') ? window.mrtLogistique.edition($('.fc-logistique'), c) : null;
-    if (vise && vise !== 'course') { const t = racine.querySelector('.fc-bloc-titre[data-bloc="' + vise + '"]'); if (t) requestAnimationFrame(() => t.scrollIntoView({ block: 'start' })); }
+    let lgTouche = false; // une saisie dans ses cartes compte aussi pour la question avant de fermer
+    if (lg) ['input', 'change'].forEach(t => $('.fc-logistique').addEventListener(t, () => { lgTouche = true; }));
 
     // Fin : la feuille à elle seule se ferme ; la feuille d'une course reprend la main (fin).
     let finie = false;
@@ -412,9 +433,10 @@
     // « Annuler » : rien n'est rangé ; une saisie en cours demande d'abord confirmation.
     let depart = '';
     const etat = () => JSON.stringify([...racine.querySelectorAll('[data-k]')].map(e => (e.type === 'checkbox' ? e.checked : e.value))) + (ravitos ? ravitos.etat() : '') +
-      (gpx.fichier ? 'gpx:' + gpx.fichier.name : gpx.supprimer ? 'gpx:-' : '');
+      (gpx.fichier ? 'gpx:' + gpx.fichier.name : gpx.supprimer ? 'gpx:-' : '') + (lgTouche ? 'logistique' : '');
     // Confirmation du site (en-tete.js, mrtConfirmer), comme toutes les questions.
     async function annuler() {
+      if (finie) return; // rangée, la page se relit
       if (etat() !== depart && !(await window.mrtConfirmer(window.mrtAbandon))) return;
       terminer('annule');
     }
@@ -486,10 +508,9 @@
         // Plusieurs tracés dans le fichier : on garde celui de la course.
         const zone = $('.tr-choix-zone');
         if (suite && plusieurs) {
-          // Le choix se fait dans le bloc Parcours ; la fenêtre de l'objectif revient ensuite, recalculée.
+          // Le choix se fait dans Parcours ; la fenêtre de l'objectif revient ensuite, recalculée.
           suite.choix();
-          const t = $('.fc-bloc-titre[data-bloc="parcours"]');
-          if (t && t.getAttribute('aria-expanded') === 'false') t.click();
+          ouvrirPour(zone);
           requestAnimationFrame(() => zone.scrollIntoView({ block: 'center' }));
         }
         const choisi = plusieurs ? await window.mrtTrace.choisir(zone, v.pistes, parseNombre(val('distance').value)) : v.pistes[0];
@@ -623,11 +644,11 @@
       val('ouverture_approx').addEventListener('change', ouv);
       val('ouverture_heure').disabled = val('ouverture_approx').checked;
       // Le numéro de dossard ne se saisit qu'une fois inscrit.
-      // Dans la zone Inscription, seuls les champs utiles se voient : le dossard une fois inscrit, l'ouverture avant.
+      // Sur la page (zone Inscription, « Tout modifier »), seuls les champs utiles se voient : le dossard une fois inscrit, l'ouverture avant.
       const inscrit = () => {
         const oui = val('inscrit').checked;
         val('dossard').disabled = !oui;
-        if (zone) { val('dossard').closest('.fc-champ').hidden = !oui; $('.fc-ligne-ouv').hidden = oui; }
+        if (zone || onglets) { val('dossard').closest('.fc-champ').hidden = !oui; $('.fc-ligne-ouv').hidden = oui; }
       };
       val('inscrit').addEventListener('change', inscrit);
       inscrit();
@@ -658,11 +679,14 @@
       if (!p) return true; // case à cocher : jamais en erreur
       p.textContent = texte || '';
       val(k).setAttribute('aria-invalid', String(!!texte));
-      if (texte) {
-        const bloc = val(k).closest('.fc-grille');
-        if (bloc.hidden) { bloc.hidden = false; bloc.previousElementSibling.setAttribute('aria-expanded', 'true'); }
-      }
+      if (texte && !onglets) ouvrirPour(val(k)); // sous les onglets, l'enregistrement choisit lequel montrer
       return !texte;
+    }
+    // Montre ce qui contient e : son bloc replié s'ouvre, ou son onglet.
+    function ouvrirPour(e) {
+      const volet = onglets && e.closest('.fc-volet'), bloc = e.closest('.fc-grille');
+      if (volet) { if (volet.hidden) montrer(volet.dataset.volet); }
+      else if (bloc && bloc.hidden) { bloc.hidden = false; bloc.previousElementSibling.setAttribute('aria-expanded', 'true'); }
     }
 
     // Lit et contrôle le formulaire ; rend les champs à enregistrer, ou null.
@@ -673,7 +697,7 @@
       const approx = venir && val('date_approx').checked;
       const approxO = venir && val('ouverture_approx').checked;
       for (const [k, lib, genre, , oblig0] of RANGES) {
-        if (zone && /^ouverture_/.test(k) && val('inscrit').checked) continue; // champs cachés : ils gardent leur valeur
+        if ((zone || onglets) && /^ouverture_/.test(k) && val('inscrit').checked) continue; // champs cachés : ils gardent leur valeur
         if (k === 'type') { ok = erreur(k, val(k).value ? '' : 'Choisis un type.') && ok; continue; }
         if (k === 'date_approx') { out[k] = approx; continue; }
         if (k === 'ouverture_approx') { out[k] = approxO; continue; }
@@ -803,14 +827,13 @@
       e.preventDefault();
       const champs = lire();
       if (!champs) {
-        const faux = $('[aria-invalid="true"]');
-        if (faux) dire('Corrige les champs signalés.');
-        if (faux) faux.scrollIntoView({ block: 'center' });
+        const faux = $('.fc-volet:not([hidden]) [aria-invalid="true"]') || $('[aria-invalid="true"]'); // l'onglet regardé d'abord
+        if (faux) { dire('Corrige les champs signalés.'); ouvrirPour(faux); faux.scrollIntoView({ block: 'center' }); }
         return;
       }
       if (lg) {
         const manque = lg.valider();
-        if (manque) { dire(manque); return; }
+        if (manque) { ouvrirPour($('.fc-logistique')); lg.valider(); dire(manque); return; } // une fois visible, le champ reprend le curseur
       }
       if (marquer) champs.etat = 'courue';
       // Lieu changé : ses coordonnées (carte, distances, météo) seront recherchées d'après le nouveau lieu.

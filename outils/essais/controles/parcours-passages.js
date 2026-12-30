@@ -149,11 +149,12 @@ module.exports = {
       pb.push(egal(['Ravitaillement', 'mrt-btn'], lecture.slice(0, 2), 'page sans ravitaillement : le bouton de la saisie'));
       await p.click('#parcours .lp-vide .mrt-btn'); await p.waitForSelector('.lp-saisie .sp-ligne');
       pb.push(egal([['Points clés', 'Ravitaillements', 'Arrivée', 'À prévoir par heure', 'Stratégie de course'], logis.styles], await lire(p, '#parcours').then(r => [r.titres, r.styles]), 'saisie sur la page : les mêmes titres'));
-      await p.click('[data-sp="annuler"]'); await toutModifier(p); await p.waitForSelector('.fc-fiche'); await deplierFiche(p);
-      await p.evaluate(() => { const b = document.querySelector('.fc-bloc-titre[data-bloc="logistique"]'); if (b.getAttribute('aria-expanded') === 'false') b.click(); }); await p.waitForSelector('.fc-logistique .lg-ajouter');
-      const fiche = await lire(p, '.fc-fiche');
+      await p.click('[data-sp="annuler"]'); await toutModifier(p); await p.waitForSelector('.fc-fiche');
+      const boutonFiche = await place(p, '.fc-fiche [data-rv-act="ajouter"]'), fiche = await lire(p, '.fc-fiche');
+      await volet(p, 'logistique'); await p.waitForSelector('.fc-logistique .lg-ajouter');
+      const suite = await lire(p, '.fc-fiche'); fiche.titres.push(...suite.titres); fiche.styles = [...new Set(fiche.styles.concat(suite.styles))];
       pb.push(egal([['Ravitaillements', 'Arrivée', 'À prévoir par heure', 'Stratégie de course', 'Logement', 'Transport', 'Matériel', 'Notes complémentaires'], logis.styles], [fiche.titres, fiche.styles], 'fiche (' + w + ' px) : les mêmes rubriques, Notes complémentaires comprises'));
-      pb.push(egal(lecture, await place(p, '.fc-fiche [data-rv-act="ajouter"]'), 'fiche (' + w + ' px) : le même bouton, à la même place sous le titre'));
+      pb.push(egal(lecture, boutonFiche, 'fiche (' + w + ' px) : le même bouton, à la même place sous le titre'));
       pb.push(egal([], erreurs, 'rubriques (' + w + ' px), erreurs JavaScript'));
       await ctx.close();
     }));

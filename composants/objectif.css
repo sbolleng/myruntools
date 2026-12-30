@@ -138,10 +138,17 @@
 .pc-cpt .ob-cpt-case { gap: 0.2rem; padding: 0; line-height: 1.2; border: 0; }
 .pc-cpt .ob-cpt-case b { font-family: 'Space Mono', monospace; font-size: var(--t-titre); font-weight: 700; letter-spacing: -0.03em; }
 .pc-cpt .ob-cpt.is-fini { font-size: var(--t-nom); color: var(--accent); }
-/* Onglets (n° 111) : le volet ouvert en Accent, souligné, comme la page ouverte dans le menu du site. */
-.pc-onglets { display: flex; gap: 1.6rem; margin-top: 1rem; border-bottom: 1px solid var(--border); }
-.pc-onglet { min-height: 2.75rem; margin-bottom: -1px; padding: 0; font: inherit; font-weight: 600; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; }
-.pc-onglet[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+/* Onglets (n° 111) : des parts égales sur toute la largeur, le nom, puis ce que le volet contient (n° 123, pas au téléphone) ;
+   l'onglet ouvert sur un fond plus clair, en Accent, avec un trait épais. */
+.pc-onglets { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; margin-top: 1.4rem; border-bottom: 1px solid var(--border); }
+.pc-onglet { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; min-height: 2.75rem; margin-bottom: -1px; padding: 0.75rem 1rem 0.6rem; font: inherit; font-size: var(--t-nom); font-weight: 600; color: var(--text); background: none; border: 0; border-bottom: 4px solid transparent; border-radius: 0.6rem 0.6rem 0 0; cursor: pointer; }
+.pc-onglet[aria-selected="true"] { color: var(--accent); background: var(--surface2); border-bottom-color: var(--accent); }
+.pc-onglet-info { min-height: 1.5em; font-size: var(--t-texte); font-weight: 400; color: var(--muted); }
+@media (max-width: 600px) {
+  .pc-onglets { margin-top: 1rem; }
+  .pc-onglet { padding: 0.5rem 0.25rem 0.35rem; }
+  .pc-onglet-info { display: none; }
+}
 .pc-onglet:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pc-volet { padding-top: 1.4rem; }
 .pc-volet[hidden] { display: none; }
@@ -168,6 +175,15 @@
 /* Pendant la saisie d'une zone, le reste pâlit et ne répond plus (inert) ; sans « Modifier la course ». */
 .pc.is-saisie [inert] { opacity: 0.4; }
 .pc.is-saisie .pc-plus { visibility: hidden; }
+/* « Tout modifier » : les champs à la place de la lecture, sous les mêmes onglets, qui restent alors collés sous la barre du haut (sauf écran très bas). */
+.pc.is-edition > :is(.pc-volet, .pc-nav) { display: none; }
+.pc-mode { margin-right: auto; font-size: var(--t-petit); white-space: nowrap; color: var(--muted); }
+.pc.is-edition .pc-plus { width: 0; overflow: hidden; white-space: nowrap; } /* sa hauteur reste : rien ne bouge */
+@media (min-height: 480px) { .pc.is-edition .pc-onglets { position: sticky; top: var(--pc-barre, 3.2rem); z-index: 2; background: var(--surface); } }
+.pc-edition, .pc .fc-zone { animation: pc-fondu 0.2s ease-out; }
+.mc-panneau:has(> .mc-corps > .pc.is-saisie) { overflow-anchor: none; } /* la carte du tracé, dessinée après, ne fait pas défiler la feuille */
+@keyframes pc-fondu { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pc-edition, .pc .fc-zone { animation: none; } }
 /* La liste de « Modifier la course » (n° 121) ; plus haute que l'écran (téléphone couché), elle défile. */
 .pc-plus { position: relative; }
 .pc-plus .mrt-menu-l[hidden] { display: none; }
@@ -225,7 +241,7 @@
   .ob-cand:hover .ob-nom a { text-decoration: underline; }
   .pc-nav a:hover b { text-decoration: underline; }
   .pc-ext:hover, .pc-lieu:hover { color: var(--accent); }
-  .pc-onglet[aria-selected="false"]:hover { color: var(--text); }
+  .pc-onglet[aria-selected="false"]:hover { color: var(--accent); }
 }
 
 /* ----- Saisie et édition (§ 3.7) : boutons ronds du Palmarès, pastilles du formulaire ----- */

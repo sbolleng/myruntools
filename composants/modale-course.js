@@ -1,8 +1,8 @@
 // ===== Page d'une course, en modale : consultation et édition dans la même feuille =====
 //
 // Décrite par docs/module-objectif-specification.md (§ 3.4 et 3.8) ; style : composants/modale-course.css.
-// « Modifier la course » liste ce qui se modifie (Objectif, § 3.4, n° 113 et 121) : une zone ouvre ses champs à sa place (n° 107) ; Parcours, Logistique,
-// « Tout modifier » et « Marquer comme courue » font basculer la feuille entière en édition ; les deux par fiche-course.js, sans nouvelle couche.
+// « Modifier la course » liste ce qui se modifie (Objectif, § 3.4, n° 113 et 121) : une zone ouvre ses champs à sa place (n° 107) ; « Tout modifier » et
+// « Marquer comme courue », tous les champs sous les mêmes onglets. On ne quitte jamais la page : les deux par fiche-course.js, sans nouvelle couche.
 // La page d'une course s'ouvre au-dessus de la page d'origine (feuille de route, Calendrier, En un coup d'œil, Palmarès) :
 // fermer ramène exactement là où on était. Tout lien `course.html?id=…` de la page ouvre la modale ; la même
 // adresse, ouverte directement, affiche la feuille de route avec la modale par-dessus.
@@ -68,6 +68,12 @@
 
     const groupesConnus = () => [...new Set(ctx.courses.filter(x => x.statut === 'option' && x.groupe_options).map(x => x.groupe_options))];
 
+    // La page relue après un enregistrement ; réseau coupé entre-temps : la lecture revient quand même, et on le dit.
+    async function relue() {
+      try { await ctx.actualiser(); }
+      catch (e) { console.warn(e); window.mrtConfirmer({ texte: 'C\'est enregistré, mais la page n\'a pas pu se mettre à jour. Recharge-la quand tu auras du réseau.', action: 'Fermer', seul: true }); }
+    }
+
     // Une zone de la page (n° 107) : ses champs prennent sa place ; le reste pâlit et ne répond plus. Annuler remet la lecture telle quelle ;
     // Enregistrer relit la course, la page est redessinée au même endroit, et « Modifier la course » reprend la main (ou le « + … » d'une case encore vide).
     async function editerZone(z, champ) {
@@ -78,53 +84,68 @@
       if (el.querySelector('form.sp')) dessiner(false); // une autre saisie, abandonnée : la page revient à la lecture
       const page = el, hote = el.querySelector('[data-zone="' + z + '"]');
       if (!hote) return;
-      window.mrtVoletCourse(page, 'course'); // les zones sont dans la tête et dans ce volet
+      // Parcours et Logistique sont un volet entier ; les autres zones, dans la tête et dans Course.
+      const entier = hote.classList.contains('pc-volet'), repere = () => page.querySelector(entier ? '.pc-onglets' : '[data-zone="' + z + '"]');
+      window.mrtVoletCourse(page, entier ? z : 'course', entier);
       const lecture = [...hote.childNodes], autres = []; // tout ce qui n'est pas la zone, à chaque étage de la page
       for (let x = hote; x !== page; x = x.parentElement) autres.push(...[...x.parentElement.children].filter(y => y !== x && !y.classList.contains('pc-barre')));
       const pose = oui => { page.classList.toggle('is-saisie', oui); hote.classList.toggle('is-saisie', oui); autres.forEach(x => { x.inert = oui; }); };
-      const retour = () => { const b = page.querySelector('[data-zone="' + z + '"] [data-ob="zone"]') || page.querySelector('[data-ob="ajuster"]'); if (b) b.focus({ preventScroll: true }); placer(page.querySelector('[data-zone="' + z + '"]')); };
+      const retour = () => { const b = page.querySelector('[data-zone="' + z + '"] [data-ob="zone"]') || page.querySelector('[data-ob="ajuster"]'); if (b) b.focus({ preventScroll: true }); placer(repere()); };
       pose(true);
       saisie = window.mrtFicheCourse({ course: c, references, groupes: groupesConnus(), dans: hote, zone: z, champ, mode: courue ? 'courue' : 'a_venir',
         preparation: courue ? null : { semaines: ctx.semaines },
         fin: async r => {
-          if (r !== 'annule') await ctx.actualiser(); // la saisie reste affichée jusqu'à la page relue
+          if (r !== 'annule') await relue(); // la saisie reste affichée jusqu'à la page relue
           saisie = null;
           if (!ctx || page !== el) return;
           if (hote.isConnected) hote.replaceChildren(...lecture);
           pose(false);
+          if (entier && r === 'annule') window.mrtVoletCourse(page, z); // la carte de la lecture, si elle n'est pas encore dessinée
           retour();
         } });
-      placer(hote);
+      placer(repere());
     }
-    // Zone hors de vue ou tout en bas : la feuille défile juste ce qu'il faut pour la voir depuis son début.
+    // Zone hors de vue ou tout en bas : la feuille défile juste ce qu'il faut pour la voir depuis son début. Un volet entier : ses onglets restent à l'écran.
     function placer(z) {
       if (!z || !panneau) return;
       const haut = panneau.getBoundingClientRect(), r = z.getBoundingClientRect(), barre = el.querySelector('.pc-barre').offsetHeight;
       if (r.top >= haut.top + barre && r.bottom <= haut.bottom) return;
-      panneau.scrollBy({ top: r.top - haut.top - barre, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      const debut = r.top - haut.top - barre;
+      panneau.scrollBy({ top: debut < 0 ? debut : Math.min(debut, r.bottom - haut.bottom + 16), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
 
-    // Édition : la fiche remplace la consultation dans la même feuille ; à la fin, retour à la consultation, relue
-    // après un enregistrement (une course qui quitte la feuille de route ferme la feuille). extra.volet : le bloc où s'ouvre la fiche, et le volet du
-    // retour ; un tracé rangé ramène sur Parcours, où il se voit.
+    // « Tout modifier », « Marquer comme courue » : tous les champs à la place de la lecture, sous les mêmes onglets, qui passent de l'un à l'autre sans
+    // rien perdre ; la tête pâlit, la barre du haut dit ce qu'on fait. À la fin, la lecture revient sur le volet regardé, relue après un
+    // enregistrement (une course qui quitte la feuille de route ferme la feuille) ; un tracé rangé ramène sur Parcours, où il se voit.
     async function editer(extra) {
       const c = ctx.courses.find(x => x.id === id);
       if (!c || saisie || !(await libre())) return;
       const references = await window.mrtReferences();
-      if (!ctx) return;
-      const groupes = groupesConnus(), volet = extra.volet || el.dataset.pcVolet;
-      el = document.createElement('div');
-      corps.replaceChildren(el);
-      panneau.scrollTop = 0;
-      window.mrtBlocVise = extra.volet || null;
-      saisie = window.mrtFicheCourse(Object.assign({ course: c, references, groupes, dans: el,
+      if (!ctx || saisie) return;
+      if (el.querySelector('form.sp')) dessiner(false); // une autre saisie, abandonnée : la page revient à la lecture
+      const page = el, tete = page.querySelector('.pc-tete'), hote = document.createElement('div'), mode = document.createElement('p');
+      hote.className = 'pc-edition';
+      page.querySelector('.pc-onglets').after(hote);
+      mode.className = 'pc-mode'; mode.id = 'fc-titre'; mode.textContent = extra.marquer ? 'Marquer comme courue' : 'Modifier la course';
+      page.querySelector('.pc-barre').prepend(mode);
+      page.style.setProperty('--pc-barre', page.querySelector('.pc-barre').offsetHeight + 'px'); // les onglets se collent juste dessous
+      page.classList.add('is-saisie', 'is-edition');
+      tete.inert = true;
+      if (extra.marquer) page.dataset.pcVolet = 'course'; // le résultat d'abord
+      saisie = window.mrtFicheCourse(Object.assign({ course: c, references, groupes: groupesConnus(), dans: hote, onglets: page,
         preparation: extra.mode === 'a_venir' ? { semaines: ctx.semaines } : null,
         fin: async (r, _, suite) => {
-          saisie = null;
-          if (!ctx) return;
           const garde = ctx; // une course courue quitte la feuille de route et ferme la feuille : la suite garde son contexte
-          afficher(id, '', suite && suite.trace ? 'parcours' : volet);
-          if (r !== 'annule') await ctx.actualiser();
+          if (!ctx) return;
+          if (suite && suite.trace) page.dataset.pcVolet = 'parcours';
+          if (r !== 'annule') await relue(); // la saisie reste affichée jusqu'à la page relue
+          saisie = null;
+          if (ctx && page === el) {
+            if (hote.isConnected) { hote.remove(); mode.remove(); tete.inert = false; page.classList.remove('is-saisie', 'is-edition'); window.mrtVoletCourse(page, page.dataset.pcVolet); }
+            const b = page.querySelector('[data-ob="ajuster"]');
+            if (b) b.focus({ preventScroll: true });
+            placer(page.querySelector('.pc-onglets'));
+          }
           // « Marquer comme courue » : le ressenti, puis le bilan proposé (§ 3.8, C37 et C38).
           if (r === 'enregistre' && extra.marquer && window.mrtBilanCourse) window.mrtBilanCourse.apres(garde, garde.courses.find(x => x.id === c.id));
         } }, extra));
@@ -132,6 +153,7 @@
 
     // Dessine la course, ou la ferme si elle n'est plus sur la feuille de route (supprimée, courue).
     function dessiner(debut) {
+      el.classList.remove('is-saisie', 'is-edition'); // une saisie rangée : la page est redessinée en lecture
       const c = courue ? window.renderPageCourseCourue(el, ctx.courses, id, edition, ctx) : window.renderPageCourse(el, ctx.courses, id, edition, ctx);
       if (c) document.title = window.mrtNomCourse(c) + ' · MyRunTools';
       else if (!debut) fermer();
@@ -166,7 +188,7 @@
       // Course ouverte directement par son adresse : fermer ramène à la feuille de route.
       origineUrl = fichier() === 'course.html' ? 'objectif.html' : fichier() + location.search + location.hash;
       voile = document.createElement('div');
-      voile.className = 'mc-voile';
+      voile.className = 'mc-voile mc-course';
       voile.innerHTML = '<div class="mc-panneau" role="dialog" aria-modal="true" aria-label="Course" tabindex="-1"><div class="mc-corps">' + window.mrtPatience('Chargement…', 'bloc') + '</div></div>';
       panneau = voile.firstChild;
       corps = panneau.firstChild;
@@ -196,8 +218,8 @@
         opts.surMaj(ctx.courses);
         dessiner(false);
       };
-      // Retenir : celui d'Objectif (mrtEdition) ; modifier et marquer basculent la feuille en édition, une course courue
-      // dans sa fiche de résultat ; zone : une seule zone, sur la page. Rien en lecture seule.
+      // Retenir : celui d'Objectif (mrtEdition) ; modifier et marquer : tous les champs, sous les onglets de la page ; zone : une seule zone, à sa place.
+      // Rien en lecture seule.
       const saisieObjectif = window.mrtEdition(page, () => (ctx ? ctx.courses : opts.courses()), () => ctx && ctx.actualiser());
       edition = saisieObjectif && { retenir: saisieObjectif.retenir, modifier: (_, extra) => editer(Object.assign({ mode: courue ? 'courue' : 'a_venir' }, extra)), marquer: () => editer({ mode: 'courue', marquer: true }), zone: editerZone,
         // Supprimée : la page d'origine se redessine et la feuille se ferme (dessiner).

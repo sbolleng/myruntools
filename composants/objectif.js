@@ -330,19 +330,31 @@
   const contenuCase = (lib, val, detail) => '<span class="pc-lib">' + lib + '</span><div class="pc-val">' + val + '</div>' + [].concat(detail || []).filter(Boolean).map(d => '<div class="pc-det">' + d + '</div>').join('');
   const caseHtml = (lib, val, detail, classe) => '<div class="pc-case' + (classe ? ' ' + classe : '') + '">' + contenuCase(lib, val, detail) + '</div>';
   const VOLETS = { course: 'Course', parcours: 'Parcours', logistique: 'Logistique' };
-  // Un volet vide (lecture seule) n'existe pas ; un seul volet : pas d'onglets.
-  function voletsHtml(contenus) {
-    const la = Object.keys(VOLETS).filter(k => contenus[k]);
-    return (la.length > 1 ? '<div class="pc-onglets" role="tablist" aria-label="Parties de la page">' + la.map(k => '<button type="button" class="pc-onglet" role="tab" id="pc-onglet-' + k + '" aria-controls="' + k + '" data-volet="' + k + '">' + VOLETS[k] + '</button>').join('') + '</div>' : '') +
-      la.map(k => '<div class="pc-volet" id="' + k + '"' + (la.length > 1 ? ' role="tabpanel" aria-labelledby="pc-onglet-' + k + '"' : '') + ' hidden>' + contenus[k] + '</div>').join('');
+  // Sous le nom d'un onglet, ce qu'il contient (n° 123), sauf au téléphone ; Logistique le donne une fois ses données lues (logistique.js).
+  const infosVolets = c => ({ course: c.etat === 'courue' ? 'Résultat, montre' : 'Objectif, inscription', parcours: c.gpx ? 'Carte et profil' : 'Sans tracé',
+    logistique: window.mrtLogistique ? '' : c.logistique ? 'Notes' : 'À remplir' });
+  // Un volet vide (lecture seule) n'existe pas ; un seul volet : pas d'onglets. Parcours et Logistique se modifient en entier, à leur place : ce sont aussi des zones (n° 107).
+  function voletsHtml(c, contenus) {
+    const la = Object.keys(VOLETS).filter(k => contenus[k]), infos = infosVolets(c);
+    return (la.length > 1 ? '<div class="pc-onglets" role="tablist" aria-label="Parties de la page">' + la.map(k => '<button type="button" class="pc-onglet" role="tab" id="pc-onglet-' + k + '" aria-controls="' + k + '" data-volet="' + k + '">' +
+        '<span class="pc-onglet-nom">' + VOLETS[k] + '</span><span class="pc-onglet-info">' + infos[k] + '</span></button>').join('') + '</div>' : '') +
+      la.map(k => '<div class="pc-volet" id="' + k + '"' + (k === 'course' ? '' : ' data-zone="' + k + '"') + (la.length > 1 ? ' role="tabpanel" aria-labelledby="pc-onglet-' + k + '"' : '') + ' hidden>' + contenus[k] + '</div>').join('');
   }
   // Le volet montré reste tant qu'on est sur la course, même redessinée (el est neuf à chaque course). Le volet prévient (événement « volet ») : la carte du tracé a besoin de sa taille pour se dessiner.
-  function montrerVolet(el, voulu) {
-    const v = el.querySelector('.pc-volet#' + voulu) || el.querySelector('.pc-volet');
+  // Pendant « Tout modifier », les mêmes onglets montrent les champs de la fiche (fc-volet, fiche-course.js), un volet à la fois ; la lecture attend dessous.
+  // muet : le volet ne prévient pas (sa saisie va s'ouvrir, la carte de la lecture n'a pas à se dessiner).
+  function montrerVolet(el, voulu, muet) {
+    const fiche = el.querySelector('.pc-edition'), volets = [...el.querySelectorAll('.pc-volet')], v = volets.find(x => x.id === voulu) || volets[0];
     el.dataset.pcVolet = v.id;
-    el.querySelectorAll('.pc-volet').forEach(x => { x.hidden = x !== v; });
-    el.querySelectorAll('.pc-onglet').forEach(b => { const oui = b.dataset.volet === v.id; b.setAttribute('aria-selected', String(oui)); b.tabIndex = oui ? 0 : -1; });
-    v.dispatchEvent(new Event('volet'));
+    volets.forEach(x => { x.hidden = x !== v; });
+    if (fiche) fiche.querySelectorAll('.fc-volet').forEach(x => { x.hidden = x.dataset.volet !== v.id; });
+    el.querySelectorAll('.pc-onglet').forEach(b => { const oui = b.dataset.volet === v.id; b.setAttribute('aria-selected', String(oui)); b.tabIndex = oui ? 0 : -1; b.setAttribute('aria-controls', (fiche ? 'fc-volet-' : '') + b.dataset.volet); });
+    if (fiche) debutFiche(el, fiche); else if (!muet) v.dispatchEvent(new Event('volet'));
+  }
+  // Les onglets restent collés sous la barre du haut pendant « Tout modifier » : un volet ouvert plus bas que son début y revient.
+  function debutFiche(el, fiche) {
+    const cache = el.querySelector('.pc-onglets').getBoundingClientRect().bottom - fiche.getBoundingClientRect().top, pan = el.closest('.mc-panneau');
+    if (pan && cache > 0) pan.scrollBy({ top: -cache });
   }
   window.mrtVoletCourse = montrerVolet;
   function brancherVolets(el) {
@@ -361,17 +373,16 @@
     montrerVolet(el, el.dataset.pcVolet || 'course');
   }
   // « Modifier la course » (n° 113), dans la barre du haut, le même dans les trois volets : la liste (n° 121) de tout ce qui se modifie, dans l'ordre de
-  // la page. Une zone s'ouvre à sa place (data-ob « zone ») ; Parcours et Logistique ouvrent la fiche sur leur bloc (« bloc ») ; « Tout modifier », en
-  // dernier, la fiche sur le volet regardé ; puis « Supprimer la course », en rouge. Le ressenti d'une course courue : montré par bilan-course.js, une fois lu.
-  const NOM_ZONE = { epreuve: 'Épreuve et date', objectif: 'Objectif', inscription: 'Inscription', resultat: 'Résultat', montre: 'Montre', 'a-propos': 'À propos' };
-  const NOM_BLOC = { parcours: 'Parcours et tracé', logistique: 'Logistique' };
+  // la page. Une zone s'ouvre à sa place, dans son volet (data-ob « zone ») ; « Tout modifier », en dernier, ouvre tous les champs sous les mêmes onglets, sur
+  // le volet regardé ; puis « Supprimer la course », en rouge. Le ressenti d'une course courue : montré par bilan-course.js, une fois lu.
+  const NOM_ZONE = { epreuve: 'Épreuve et date', objectif: 'Objectif', inscription: 'Inscription', resultat: 'Résultat', montre: 'Montre', parcours: 'Parcours et tracé', logistique: 'Logistique', 'a-propos': 'À propos' };
   const LIGNES = { a_venir: ['epreuve', 'objectif', 'inscription', 'parcours', 'logistique', 'a-propos'], courue: ['epreuve', 'resultat', 'ressenti', 'montre', 'parcours', 'logistique', 'a-propos'] };
   function menuModifier(c) {
     const ligne = (attr, t) => '<button type="button" class="mrt-menu-l" ' + attr + '>' + t + '</button>';
     const filet = '<div class="mrt-menu-sep" role="separator"></div>';
     return '<div class="pc-plus"><button type="button" class="mrt-btn" data-ob="ajuster" aria-expanded="false" aria-controls="pc-modifier">Modifier la course' + window.mrtIcone.chevronBas + '</button><div class="mrt-menu" id="pc-modifier" hidden>' +
       LIGNES[c.etat === 'courue' ? 'courue' : 'a_venir'].map(k => (k === 'ressenti' ? (window.mrtBilanCourse ? ligne('data-ob="ressenti" hidden', 'Ton ressenti') : '')
-        : NOM_BLOC[k] ? ligne('data-ob="bloc" data-b="' + k + '"', NOM_BLOC[k]) : ligne('data-ob="zone" data-z="' + k + '"', NOM_ZONE[k]))).join('') +
+        : ligne('data-ob="zone" data-z="' + k + '"', NOM_ZONE[k]))).join('') +
       filet + ligne('data-ob="modifier"', 'Tout modifier') + filet + ligne('data-ob="supprimer"', window.mrtIcone.poubelle + 'Supprimer la course') + '</div></div>';
   }
   const texte = t => (t ? '<p>' + esc(t).replace(/\n/g, '<br>') + '</p>' : '');
@@ -491,10 +502,10 @@
   }
   window.mrtFermerMenuCourse = () => fermerMenu(true);
   document.addEventListener('click', e => { if (!e.target.closest('.pc-plus')) fermerMenu(); });
-  // Actions communes aux deux pages (à venir, courue) : la liste, les zones, la fiche entière sur un bloc (« Tout modifier » : celui du volet regardé).
+  // Actions communes aux deux pages (à venir, courue) : la liste, les zones, « Tout modifier ».
   const actionsPage = (el, c, ctx, edition) => Object.assign({ fermer: ctx.modale.fermer,
     agenda: () => ajouterAgenda(c) }, edition && { ajuster: ouvrirMenu, zone: b => { fermerMenu(); edition.zone(b.dataset.z); },
-    bloc: b => { fermerMenu(); edition.modifier(c.id, { volet: b.dataset.b }); }, modifier: () => { fermerMenu(); edition.modifier(c.id, { volet: el.dataset.pcVolet }); },
+    modifier: () => { fermerMenu(); edition.modifier(c.id); },
     ressenti: () => { fermerMenu(true); el.querySelector('.bc-page').dispatchEvent(new Event('ressenti')); }, supprimer: () => { fermerMenu(true); edition.supprimer(); },
     importer: () => el.querySelector('.tr-fichier').click() });
 
@@ -610,7 +621,7 @@
         (edition && (retenable || marquable) ? '<div class="pc-actions">' +
           (retenable ? '<button type="button" class="mrt-btn" data-ob="retenir">Retenir cette course</button>' : '') +
           (marquable ? '<button type="button" class="mrt-btn" data-ob="marquer">Marquer comme courue</button>' : '') + '</div>' : '')) +
-      voletsHtml({
+      voletsHtml(c, {
         course: '<div class="pc-grille">' + zoneObjectif(c, edition) + chiffresHtml(c) + saisonHtml(c, rang, etapes.length) + zoneInscription(c, edition) +
           // Météo (§ 5.4) : lue ensuite (meteo.js).
           (meteoHtml ? '<div class="pc-case is-double"><span class="pc-lib">Météo</span>' + meteoHtml + '</div>' : '') +
@@ -678,7 +689,7 @@
     const montre = cases([['Temps', esc(hmsFiche(c.montre_temps))], ['Distance', km(c.montre_distance)], ['Dénivelé', m(c.montre_dplus, 'D+') || m(c.montre_dmoins, 'D−'), c.montre_dplus != null ? m(c.montre_dmoins, 'D−') : ''],
       ['Allure', esc(allureTxt(c.montre_allure))], ['FC moyenne', c.fc_moyenne != null ? esc(c.fc_moyenne) + ' bpm' : '']]);
     el.innerHTML = barreHaut(c, edition) + teteHtml(c) +
-      voletsHtml({
+      voletsHtml(c, {
         course: '<div class="pc-grille">' +
           (temps || places || page || edition ? caseZone('resultat', '<div class="pc-grille">' + caseHtml('Temps', temps ? '<b class="pc-obj">' + esc(temps) + '</b>' : edition ? boutonVide('resultat', 'Résultat', 'Ajouter le résultat') : VIDE, page, 'is-large') + places + '</div>', 'is-large') : '') +
           chiffresHtml(c) + (c.dossard ? caseHtml('Dossard', esc(c.dossard)) : '') +

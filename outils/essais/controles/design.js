@@ -256,7 +256,7 @@ module.exports = {
     pb.push(egal([true, true], await o.p.evaluate(() => [!!document.querySelector('.pc-fermer svg.mrt-ico'), document.querySelector('.pc-fermer').textContent.trim() === '']), 'croix dessinée, sans caractère tapé'));
     await toutModifier(o.p); await o.p.waitForSelector('.fc-fiche');
     await o.p.fill('#fc-lieu', 'Ailleurs');
-    await o.p.click('.fc-barre [data-fc="annuler"]');
+    await o.p.click('.pc-fermer');
     pb.push(egal(['Tes modifications ne sont pas enregistrées.', []], [await repondre(o.p, false), natif], 'croix après une saisie : confirmation du site, aucune fenêtre du navigateur'));
     await o.ctx.close();
     // Espace insécable devant « ? » et « : » (posée à l'affichage), jamais dans un champ.
@@ -441,7 +441,7 @@ module.exports = {
     await toutModifier(o.p); await o.p.waitForSelector('.fc-fiche');
     await interdits(o.p, 'fiche d\'une course');
     await o.p.fill('#fc-lieu', 'Ailleurs');
-    await o.p.click('.fc-barre [data-fc="annuler"]');
+    await o.p.click('.pc-fermer');
     await o.p.waitForSelector('.mrt-dialogue');
     pb.push(egal(['Continuer la saisie', 'Fermer sans enregistrer'], await o.p.locator('.mrt-dialogue-boutons button').allTextContents(), 'abandon d\'une saisie : « Continuer la saisie » / « Fermer sans enregistrer », jamais deux « Annuler »'));
     await o.ctx.close();

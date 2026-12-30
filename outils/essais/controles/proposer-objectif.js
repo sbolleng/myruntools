@@ -1,5 +1,5 @@
 // Contrôles du banc d'essai (voir ../essais.js) : Proposer un objectif (module-objectif-specification.md, § 3.12 et § 10).
-const { ouvrirParcours, path, CAPTURES, GPX, GPX_DEUX, PARIS, jeuObjectif, repondre, sansInsecable, egal, DOSSIER, toutModifier } = require('../commun');
+const { ouvrirParcours, path, CAPTURES, GPX, GPX_DEUX, PARIS, jeuObjectif, repondre, sansInsecable, egal, DOSSIER, toutModifier, volet } = require('../commun');
 
 module.exports = {
   async 'proposer-objectif'(nav, db0) {
@@ -21,7 +21,7 @@ module.exports = {
     const editer = async (n, db, largeur = 1200, opts = PARIS) => {
       const o = await ouvrirParcours(nav, 'course.html?id=' + id(n), largeur, db, {}, opts);
       await toutModifier(o.p); await o.p.waitForSelector('.fc-fiche');
-      await o.p.evaluate(() => { const b = document.querySelector('[data-fc="objectif-proposer"]').closest('.fc-plus'); if (b) b.hidden = false; document.querySelectorAll('.fc-bloc-titre[aria-expanded="false"]').forEach(x => x.click()); });
+      await volet(o.p, 'course');
       return o;
     };
     const proposer = async p => { await p.click(B); await p.waitForSelector(F + ' .po-temps'); };
