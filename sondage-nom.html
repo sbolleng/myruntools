@@ -6,14 +6,6 @@
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="dark">
 <meta name="site-version" content="__VERSION__">
-<script>
-  // Page publique, comme les mentions légales : le thème retenu sur l'appareil si un compte y est connecté, sinon celui par défaut.
-  (function () { var t = null, connecte = false; try { t = localStorage.getItem('mrt-theme');
-    for (var i = 0; i < localStorage.length; i++) if (/^sb-.+-auth-token$/.test(localStorage.key(i))) connecte = true; } catch (e) {}
-    if (!connecte) t = null;
-    if (t === 'auto') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'noir-orange' : 'blanc-orange';
-    if (t) document.documentElement.classList.add('t-' + t); })();
-</script>
 <title>Un nouveau nom · MyRunTools</title>
 <!-- Icône du site : onglet (favicon.ico, 16 à 48 px), écran d'accueil d'Android (192 px) et de l'iPhone (180 px). -->
 <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -36,10 +28,13 @@
 <link rel="stylesheet" href="composants/en-tete.css?v=__VERSION__">
 <style>
   /* Sondage du nom : spécification générale § 11 quinquies. Page publique, sans en-tête ni menu, reliée à aucune autre. */
+  /* Les bleus de la présentation du projet (nuit, marine, trait, brume), les mêmes pour tous : le thème retenu sur l'appareil ne s'applique pas ici. */
+  html:root { color-scheme: dark; --bg: #0a1626; --surface: #122a4a; --surface2: #1d3b63; --border: #2f5a91; --accent: #ffb31a; --text: #f4f6fa; --muted: #b4c2d6; --red: #ef6b6b; }
   .sn { max-width: 44rem; }
-  .sn h1 { margin-bottom: 0.8rem; font-size: var(--t-titre); line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
-  .sn-intro { margin-bottom: 1.4rem; }
+  .sn h1 { margin-bottom: 0.8rem; font-size: var(--t-titre); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
   .sn-intro p + p { margin-top: 0.5rem; }
+  /* Le relief de la couverture : le chemin déjà couru en orange, le drapeau au sommet. */
+  .sn-relief { display: block; width: 100%; height: 7rem; margin: 0.6rem 0 1rem; }
   .sn-nom { display: flex; align-items: center; gap: 0.5rem; font-size: var(--t-nom); font-weight: 600; line-height: 1.3; }
   .sn-image { margin-top: 0.2rem; }
   .sn-avis { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem 1.4rem; margin: 0.9rem 0 1rem; }
@@ -56,7 +51,7 @@
   .sn-envoi { margin-top: 1.4rem; }
   .sn-msg { min-height: 1.6em; margin-top: 0.6rem; }
   .sn-msg.is-erreur { color: var(--red); }
-  @media (max-width: 600px) { main.sn { --marge-page: 1rem; padding: 1.2rem var(--marge-page); } }
+  @media (max-width: 600px) { main.sn { --marge-page: 1rem; padding: 1.2rem var(--marge-page); } .sn-relief { width: calc(100% + 2 * var(--marge-page)); margin-inline: calc(-1 * var(--marge-page)); } }
   @media (max-width: 440px) { .sn-avis { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -69,6 +64,12 @@
       <p>Voici cinq idées. Donne une note à chacune, choisis ton coup de cœur, laisse un mot si tu veux. Rien n'est obligatoire.</p>
       <p class="muted">C'est anonyme : ni nom, ni adresse e-mail, ni date ne sont gardés avec tes réponses. Évite juste d'écrire ton nom dans un commentaire.</p>
     </div>
+    <svg class="sn-relief" viewBox="0 0 700 112" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+      <path d="M0 88 C20 84 30 90 48 86 C70 80 76 66 98 68 C120 70 126 90 146 88 C170 86 178 60 200 54 C222 48 232 34 252 30 C262 28 268 30 276 38 C296 56 304 84 330 86 C352 88 362 72 384 74 C408 76 414 92 438 88 C462 84 470 58 494 56 C518 54 526 82 550 84 C574 86 582 64 606 62 C632 60 644 84 666 86 C682 87 690 82 700 80 V112 H0 Z" fill="var(--surface)"/>
+      <path d="M0 88 C20 84 30 90 48 86 C70 80 76 66 98 68 C120 70 126 90 146 88 C170 86 178 60 200 54 C222 48 232 34 252 30 C262 28 268 30 276 38 C296 56 304 84 330 86 C352 88 362 72 384 74 C408 76 414 92 438 88 C462 84 470 58 494 56 C518 54 526 82 550 84 C574 86 582 64 606 62 C632 60 644 84 666 86 C682 87 690 82 700 80" fill="none" stroke="var(--border)" stroke-width="1.6"/>
+      <path d="M0 88 C20 84 30 90 48 86 C70 80 76 66 98 68" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"/><circle cx="98" cy="68" r="5" fill="var(--accent)"/>
+      <path d="M256 29 V4" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/><path d="M257 4 H278 L272.5 11 L278 18 H257 Z" fill="var(--accent)"/>
+    </svg>
     <div id="noms"></div>
     <section class="card">
       <h2 class="sn-nom">Une autre idée ?</h2>
@@ -87,7 +88,7 @@
 <script src="composants/en-tete.js?v=__VERSION__"></script>
 <script>
 (function () {
-  // Les noms, tels qu'ils sont acceptés par la table avis_noms (évolution 082).
+  // Les noms soumis à l'avis : la liste ne vit qu'ici (la table avis_noms accepte tout nom de 1 à 40 caractères).
   const NOMS = [
     { nom: 'RunningCockpit', image: 'Comme dans un avion : tous tes instruments devant toi, et c\'est toi qui pilotes.',
       plus: ['On comprend tout de suite : la course, et tout au même endroit', 'Se dit pareil en français et en anglais'],
@@ -101,9 +102,9 @@
     { nom: 'MyRunSuite', image: 'Une suite d\'outils, et la suite de ton entraînement.',
       plus: ['Proche du nom actuel : on s\'y retrouve', 'Court et simple à écrire'],
       moins: ['Beaucoup d\'applis s\'appellent déjà « My\u00a0Run… »', 'Ne dit rien de l\'IA'] },
-    { nom: 'Mon Lièvre', image: 'En course, le lièvre court devant pour donner la bonne allure et t\'emmener à ton objectif.',
-      plus: ['Français, court, il se retient bien', 'Un animal : de quoi faire un beau logo'],
-      moins: ['Il faut savoir ce qu\'est un lièvre en course à pied', 'Plus route que trail, et incompris à l\'étranger'] }
+    { nom: 'TYBOAR', image: '« Turn your brain off and run » : débranche ton cerveau et cours, l\'appli s\'occupe du reste.',
+      plus: ['Drôle et court, il ne ressemble à aucun autre', 'Un sanglier s\'y cache (« boar » en anglais) : de quoi faire un beau logo'],
+      moins: ['Il faut expliquer les initiales', 'On ne devine ni la course, ni comment le prononcer'] }
   ];
   // Un ordre au hasard à chaque ouverture : le premier de la liste n'est pas avantagé.
   for (let i = NOMS.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [NOMS[i], NOMS[j]] = [NOMS[j], NOMS[i]]; }

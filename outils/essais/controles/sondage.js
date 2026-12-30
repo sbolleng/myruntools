@@ -1,7 +1,7 @@
 // Sondage « Un nouveau nom » (sondage-nom.html) : spécification générale, § 11 quinquies et § 13.
 const { fs, path, RACINE, PROJET, DOSSIER, egal } = require('../commun');
 const SITE = path.resolve(DOSSIER, '../..'), lire = f => fs.readFileSync(path.join(SITE, f), 'utf8');
-const NOMS = ['Mon Lièvre', 'MyRunSuite', 'RunnerCopilot', 'RunningCockpit', 'TempoCockpit'];
+const NOMS = ['MyRunSuite', 'RunnerCopilot', 'RunningCockpit', 'TYBOAR', 'TempoCockpit'];
 // La page, comme la voit un visiteur ; statut : la réponse de la base ; connecte : un compte est connecté sur l'appareil.
 async function visiter(nav, { largeur = 390, statut = 201, connecte = false } = {}) {
   const ctx = await nav.newContext({ viewport: { width: largeur, height: 800 }, isMobile: largeur < 600, hasTouch: largeur < 600 }), appels = [], erreurs = [], base = { statut };
@@ -35,8 +35,8 @@ module.exports = {
     await p.click('[type="submit"]');
     pb.push(egal(['Donne au moins une note, un coup de cœur ou un commentaire.', 0], [await p.textContent('.sn-msg'), o.appels.length], 'rien de rempli : aucun envoi'));
     // Un seul coup de cœur ; retoucher une note ou le coup de cœur l'enlève.
-    await noter(p, 'RunningCockpit', 5); await noter(p, 'Mon Lièvre', 2); await noter(p, 'Mon Lièvre', 3); await noter(p, 'MyRunSuite', 4); await noter(p, 'MyRunSuite', 4);
-    await aimer(p, 'Mon Lièvre'); await aimer(p, 'RunnerCopilot'); await aimer(p, 'RunningCockpit');
+    await noter(p, 'RunningCockpit', 5); await noter(p, 'TYBOAR', 2); await noter(p, 'TYBOAR', 3); await noter(p, 'MyRunSuite', 4); await noter(p, 'MyRunSuite', 4);
+    await aimer(p, 'TYBOAR'); await aimer(p, 'RunnerCopilot'); await aimer(p, 'RunningCockpit');
     pb.push(egal(['RunningCockpit'], await p.evaluate(() => [...document.querySelectorAll('[data-coeur][aria-pressed="true"]')].map(b => b.closest('[data-carte]').dataset.carte)), 'un seul coup de cœur'));
     await carte(p, 'TempoCockpit').locator('textarea').fill('  Trop musical  '); await p.fill('[data-nom="Autre idée"]', 'Le Labo');
     // La base ne répond pas : un message, les réponses restent.
@@ -44,12 +44,15 @@ module.exports = {
     pb.push(egal([true, false, '  Trop musical  '], [/n.a pas marché/.test(await p.textContent('.sn-msg')), await p.isDisabled('[type="submit"]'), await carte(p, 'TempoCockpit').locator('textarea').inputValue()], 'envoi en échec : le message, les réponses gardées'));
     o.base.statut = 201; await p.click('[type="submit"]'); await p.waitForSelector('#sondage', { state: 'detached' });
     const e = o.appels[1];
-    pb.push(egal(trier([{ nom: 'Autre idée', note: null, coup_de_coeur: false, commentaire: 'Le Labo' }, { nom: 'Mon Lièvre', note: 3, coup_de_coeur: false, commentaire: null },
+    pb.push(egal(trier([{ nom: 'Autre idée', note: null, coup_de_coeur: false, commentaire: 'Le Labo' }, { nom: 'TYBOAR', note: 3, coup_de_coeur: false, commentaire: null },
       { nom: 'RunningCockpit', note: 5, coup_de_coeur: true, commentaire: null }, { nom: 'TempoCockpit', note: null, coup_de_coeur: false, commentaire: 'Trop musical' }]), trier(e.corps), 'l\'envoi : une ligne par nom rempli, rien d\'autre'));
     // Anonyme : la clé publique seulement, jamais la session ; rien n'est relu ni retenu sur l'appareil ; aucun nombre de réponses à l'écran.
     pb.push(egal([PROJET + '/rest/v1/avis_noms', 'POST', undefined, undefined, true, 'return=minimal', 2], [e.adresse, e.methode, e.entetes.authorization, e.entetes.referer, /^sb_publishable_/.test(e.entetes.apikey), e.entetes.prefer, o.appels.length], 'anonyme : ni session ni page d\'origine, rien n\'est relu'));
     pb.push(egal([true, 'Merci !', 'Tes réponses sont bien envoyées. Tu peux fermer cette page.'], [depart === await p.evaluate(() => JSON.stringify([Object.keys(localStorage), Object.keys(sessionStorage)])), await p.textContent('h1'), await p.textContent('main .card')], 'après l\'envoi : merci, rien n\'est retenu sur l\'appareil'));
     pb.push(egal([], o.erreurs, 'erreurs JavaScript')); await o.ctx.close();
+    // Les bleus de la présentation, quel que soit le thème retenu sur l'appareil.
+    o = await visiter(nav, { connecte: true }); await o.p.evaluate(() => localStorage.setItem('mrt-theme', 'blanc-orange')); await o.p.reload(); await o.p.waitForSelector('[data-carte]');
+    pb.push(egal(['rgb(10, 22, 38)', 'rgb(18, 42, 74)', 'rgb(244, 246, 250)', 1], await o.p.evaluate(() => [getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('.card')).backgroundColor, getComputedStyle(document.body).color, document.querySelectorAll('.sn-relief').length]), 'toujours en bleu, même avec le thème blanc')); await o.ctx.close();
     // Petits écrans : rien ne déborde, tout fait 44 px à toucher ; l'ordre des noms change d'une ouverture à l'autre.
     const ordres = new Set();
     for (const w of [320, 390, 1200]) {
@@ -60,11 +63,11 @@ module.exports = {
       await o.ctx.close();
     }
     pb.push(egal(true, ordres.size > 1, 'l\'ordre des noms change'));
-    // La base : les mêmes noms, on ajoute et rien d'autre ; aucun compte ni aucune date dans la table ; les résultats ne disent pas le nombre de réponses.
-    const sql = lire('supabase/evolutions/082-avis-noms.sql').replace(/--.*$/gm, ''), schema = lire('supabase/schema.sql');
-    pb.push(egal([[...NOMS, 'Autre idée'].sort(), true, ['insert (nom, note, coup_de_coeur, commentaire)'], ['for insert'], false], [[...sql.match(/nom in \(([^)]+)\)/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), sql.includes('revoke all on avis_noms from public, anon, authenticated;'),
+    // La base : tout nom de 1 à 40 caractères (évolution 083), on ajoute et rien d'autre ; aucun compte ni aucune date dans la table ; les résultats ne disent pas le nombre de réponses.
+    const sql = ['082-avis-noms', '083-avis-noms-libres'].map(f => lire('supabase/evolutions/' + f + '.sql')).join('\n').replace(/--.*$/gm, ''), schema = lire('supabase/schema.sql');
+    pb.push(egal([true, true, ['insert (nom, note, coup_de_coeur, commentaire)'], ['for insert'], false], [/char_length\(nom\) between 1 and 40/.test(sql) && NOMS.every(n => n.length <= 40), sql.includes('revoke all on avis_noms from public, anon, authenticated;'),
       [...sql.matchAll(/grant ([^;]+?) on avis_noms/g)].map(m => m[1]), [...sql.matchAll(/on avis_noms (for \w+)/g)].map(m => m[1]), /timestamp|now\(\)|\bdate\b|utilisateur|auth\.uid/.test(sql)], 'table avis_noms : dépôt seulement, sans compte ni date'));
-    pb.push(egal(true, sql.split('\n').map(l => l.trim()).filter(Boolean).every(l => schema.includes(l)), 'schema.sql reprend l\'évolution 082'));
+    pb.push(egal(true, sql.split('\n').map(l => l.trim()).filter(l => l && !/^nom text|^alter table avis_noms (drop|add)/.test(l)).concat('nom text not null check (char_length(nom) between 1 and 40),').every(l => schema.includes(l)), 'schema.sql reprend les évolutions 082 et 083'));
     // Page isolée : aucune autre page du site n'y mène.
     pb.push(egal([], fs.readdirSync(SITE).filter(f => /\.html$/.test(f) && f !== 'sondage-nom.html' && lire(f).includes('sondage-nom')), 'aucune page du site ne mène au sondage'));
     return pb;
