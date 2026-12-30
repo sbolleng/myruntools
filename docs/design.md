@@ -1,6 +1,6 @@
 # Design
 
-Version 1.30 · 29 décembre 2026 · [Retour au sommaire](README.md) · La fréquence cardiaque dans une séance : ses mots (§ 12) ; aucun élément nouveau, ceux de la fenêtre d'une séance et, dans Mon profil, le cadre du repère du Palmarès.
+Version 1.31 · 30 décembre 2026 · [Retour au sommaire](README.md) · Page de connexion : le message d'arrivée, à la place de l'accroche, en 1 rem (§ 5).
 
 Ce document décrit l'apparence commune à toute l'application : couleurs, typographies, tailles et disposition de l'en-tête et du menu. Le contenu et les règles sont dans la [spécification générale](specification-generale.md).
 
@@ -158,6 +158,7 @@ Sobre, sans en-tête ni menu, centrée dans la page, 22 rem de large au plus.
 | --- | --- | --- | --- |
 | Logo (`composants/images/logo-myruntools.webp`, fond transparent) | Dessiné dans l'image | 13 rem de large, 11 rem sur téléphone ; 1 rem dessous | Blanc et orange du logo |
 | Accroche | Space Grotesk | 0,85 rem | Texte discret |
+| Message d'arrivée, à la place de l'accroche (« Ton compte est supprimé. ») | Space Grotesk | 1 rem | Texte ; Alerte pour une erreur |
 | « Créer un compte » | Bouton secondaire, sur toute la largeur, sous « Se connecter » | 0,85 rem | Texte |
 | Libellés « Adresse e-mail », « Mot de passe » | Space Grotesk, casse normale | 0,75 rem | Texte discret |
 | Champs e-mail et mot de passe (œil en Texte discret à droite du mot de passe, Accent quand le mot de passe est visible) | Le champ commun (§ 1) : Space Grotesk | 0,85 rem | Texte ; fond Champ, bordure fine (Bordure), Accent au focus |

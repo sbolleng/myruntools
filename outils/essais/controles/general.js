@@ -889,16 +889,16 @@ module.exports = {
     // Lien de confirmation : la session ouverte par Supabase est refermée ; adresse préremplie, message, on reste sur la connexion.
     d = neuve({ maintenant: null });
     ({ p, ctx, erreurs } = await visiteur('connexion.html?confirme=1#access_token=essai&refresh_token=essai&expires_in=3600&token_type=bearer&type=signup', d));
-    await p.waitForFunction(() => /Adresse confirmée/.test(document.getElementById('message').textContent));
+    await p.waitForFunction(() => /Adresse confirmée/.test(document.querySelector('.accroche.is-annonce')?.textContent));
     await p.waitForTimeout(300);
-    pb.push(egal(['Adresse confirmée, tu peux te connecter.', 'essai@exemple.fr', true, true], [await message(p), await p.inputValue('#email'), qui(d).includes('POST logout'), /connexion\.html$/.test(p.url())],
+    pb.push(egal(['Adresse confirmée, tu peux te connecter.', '', 'essai@exemple.fr', true, true], [await p.textContent('.accroche'), await message(p), await p.inputValue('#email'), qui(d).includes('POST logout'), /connexion\.html$/.test(p.url())],
       'lien de confirmation : déconnecté, adresse préremplie, « Adresse confirmée », on reste sur la connexion'));
     pb.push(egal([], erreurs, 'lien de confirmation, erreurs JavaScript'));
     await ctx.close();
     d = neuve({ maintenant: null });
     ({ p, ctx } = await visiteur('connexion.html?confirme=1#error=access_denied&error_code=otp_expired', d));
-    await p.waitForFunction(() => /expiré/.test(document.getElementById('message').textContent));
-    pb.push(egal('Lien expiré : crée de nouveau ton compte avec la même adresse pour en recevoir un autre.', await message(p), 'lien de confirmation périmé : message'));
+    await p.waitForFunction(() => /expiré/.test(document.querySelector('.accroche.is-annonce.erreur')?.textContent));
+    pb.push(egal('Lien expiré : crée de nouveau ton compte avec la même adresse pour en recevoir un autre.', await p.textContent('.accroche'), 'lien de confirmation périmé : message'));
     await ctx.close();
 
     // Préférences : changer le mot de passe.
