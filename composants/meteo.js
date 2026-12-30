@@ -12,6 +12,10 @@
 //                             rend pour chacun son HTML (ciel, température, pluie), '' au-delà de l'horizon de la prévision
 //   mrtMeteo.villes(q, signal)  Mes outils : cinq villes au plus d'après le début d'un nom : [{ nom: 'Lyon, Rhône, France', lat, lon }]
 //   mrtMeteo.moments(v)       Mes outils : [{ cle: 'AAAA-MM-JJTHH', h, demain, temp, rosee }], heure par heure, de l'heure en cours à demain soir, à l'heure de la ville
+//   mrtMeteo.releve(c)        la prévision en bref, de J-7 à la course : { le, depart, max, pluie, vent }, null avant, sans position ou en panne
+//   mrtMeteo.changement(a, b) ce qui a nettement changé d'un relevé à l'autre, en toutes lettres (« 14° au départ (4° avant) »), '' sinon
+//   mrtMeteo.pourIA(c)        la stratégie (§ 3.10) : { releve, contexte } ; contexte : la prévision heure par heure (à partir de J-15), sinon « D'habitude » ;
+//                             l'effet de la chaleur est calculé ici, jamais par l'IA ; ni ville, ni coordonnées ; null sans météo
 // Style : composants/meteo.css.
 (function () {
   const PREVISION = 'https://api.open-meteo.com/v1/forecast', ARCHIVES = 'https://archive-api.open-meteo.com/v1/archive', VILLES = 'https://geocoding-api.open-meteo.com/v1/search';
@@ -63,8 +67,8 @@
   function heures(c) {
     if (!c.heure) return null;
     const h = Number(String(c.heure).slice(0, 2)), m = Number(String(c.heure).slice(3, 5));
-    const o = /^(\d{1,2}):(\d{2}):(\d{2})$/.exec(String(c.objectif || '').trim());
-    const duree = o ? Number(o[1]) + Number(o[2]) / 60 + Number(o[3]) / 3600 : 0;
+    // Temps visé, lu partout de la même façon (« 02:45:00 », « Sub 02:30:00 », « Sub 2h30 ») : lecture-parcours.js.
+    const L = window.mrtLectureParcours, duree = ((L && L.tempsVise(c.objectif)) || 0) / 3600;
     const fin = h + m / 60 + duree, liste = [];
     for (let x = h; x < Math.max(fin, h + 1) && x < 24; x++) liste.push(x);
     return { depart: h, liste };
@@ -142,7 +146,7 @@
     const g = prevues.get(cle);
     if (g && Date.now() - g.quand < QUART) return g.promesse;
     const promesse = lireJson(PREVISION + '?' + lieu(point) + '&start_date=' + c.date + '&end_date=' + c.date +
-      '&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m&timezone=auto').then(r => {
+      '&hourly=temperature_2m,apparent_temperature,dew_point_2m,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m&timezone=auto').then(r => {
       const H = r.hourly || {}, idx = (H.time || []).map((t, i) => [Number(t.slice(11, 13)), i]);
       const dans = idx.filter(([x]) => !h || h.liste.includes(x)).map(([, i]) => i);
       if (!dans.length) throw new Error('Open-Meteo : prévision vide');
@@ -157,12 +161,54 @@
         vent: dep != null ? H.wind_speed_10m[dep] : vals('wind_speed_10m').reduce((s, v) => s + v, 0) / dans.length,
         rafales: Math.max(...vals('wind_gusts_10m')),
         // Heure par heure, sur la durée prévue (la journée sans heure de départ).
-        heures: dans.map(i => ({ h: Number(H.time[i].slice(11, 13)), ciel: ciel(H.weather_code[i]), temp: H.temperature_2m[i], pluie: H.precipitation_probability[i], vent: H.wind_speed_10m[i] }))
+        heures: dans.map(i => ({ h: Number(H.time[i].slice(11, 13)), ciel: ciel(H.weather_code[i]), temp: H.temperature_2m[i], pluie: H.precipitation_probability[i], vent: H.wind_speed_10m[i],
+          ressenti: H.apparent_temperature[i], rosee: (H.dew_point_2m || [])[i], rafales: H.wind_gusts_10m[i] }))
       };
     });
     prevues.set(cle, { quand: Date.now(), promesse });
     promesse.catch(() => prevues.delete(cle));
     return promesse;
+  }
+
+  // ----- Pour la stratégie (§ 3.10 et 3.11, n° 118 et 119) -----
+  const PROCHE = 7; // jours : la prévision est assez sûre pour revoir la stratégie
+  const pointDe = c => ({ lat: Number(c.latitude), lon: Number(c.longitude), alt: null });
+  const situee = async c => possible(c) || (aSituer(c) && !!(await window.mrtLogistique.situer(c)));
+  const entier = v => (v == null ? null : Math.round(v));
+  const enBref = P => ({ le: aujourdhui(), depart: entier(P.temp), max: entier(P.max), pluie: entier(P.pluie), vent: entier(P.vent) });
+  async function releve(c) {
+    if (!aVenir(c) || joursAvant(c.date) > PROCHE) return null;
+    try { return (await situee(c)) ? enBref(await prevision(c, pointDe(c))) : null; } catch (e) { console.warn(e); return null; }
+  }
+  // Nettement : 5° au départ ou au plus chaud, 40 points de pluie, 20 km/h de vent.
+  function changement(a, b) {
+    const ecart = (k, seuil) => a[k] != null && b[k] != null && Math.abs(a[k] - b[k]) >= seuil, l = [];
+    if (ecart('depart', 5)) l.push(degres(b.depart) + ' au départ (' + degres(a.depart) + ' avant)');
+    else if (ecart('max', 5)) l.push(degres(b.max) + ' au plus chaud (' + degres(a.max) + ' avant)');
+    if (ecart('pluie', 40)) l.push('pluie\u00a0' + b.pluie + '\u00a0% (' + a.pluie + '\u00a0% avant)');
+    if (ecart('vent', 20)) l.push('vent\u00a0' + kmh(b.vent) + ' (' + kmh(a.vent) + ' avant)');
+    return l.join(', ');
+  }
+  const dixieme = v => Math.round(v * 10) / 10;
+  async function pourIA(c) {
+    if (!aVenir(c) || !(await situee(c).catch(() => false))) return null;
+    const n = joursAvant(c.date), h = heures(c), haut = await sommet(c).catch(() => null), sans = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null));
+    const P = n <= HORIZON ? await prevision(c, pointDe(c)).catch(() => null) : null;
+    if (!P) {
+      const H = await habituel(c, pointDe(c)).catch(() => null), S = H && haut ? await habituel(c, haut).catch(() => null) : null;
+      const dit = r => ({ temperature_c: Math.round(r.min) + ' à ' + Math.round(r.max), vent_km_h: Math.round(r.vent) });
+      return H ? { releve: null, contexte: sans({ source: 'habitude', annees: 10, jours_de_pluie_sur_10: H.pluie, ...dit(H), au_sommet: S ? { altitude_m: haut.alt, ...dit(S) } : null }) } : null;
+    }
+    const S = haut ? await prevision(c, haut).catch(() => null) : null, l = P.heures;
+    // Chaleur : la moyenne sur la durée prévue (0,3 à 0,6 % par degré de trop), et l'heure la plus chaude ; rien sous un demi pour cent.
+    const T = window.mrtTempsEstimes, chauds = T ? l.filter(x => x.rosee != null).map(x => Object.assign({ h: x.h }, T.chaleur({ temp: x.temp, rosee: x.rosee }))) : [];
+    const moyenne = k => dixieme(chauds.reduce((s, x) => s + x[k], 0) / chauds.length * 100), pic = chauds.reduce((a, b) => (!a || b.indice > a.indice ? b : a), null);
+    return { releve: enBref(P), contexte: sans({
+      source: 'prévision', jours_avant: n, fiabilite: n > PROCHE ? 'tendance, encore incertaine' : null, periode: h ? 'la durée prévue de la course' : 'toute la journée (heure de départ inconnue)',
+      heures: l.map(x => sans({ heure: x.h + ' h', ciel: x.ciel && x.ciel[1], temperature_c: entier(x.temp), ressenti_c: entier(x.ressenti), pluie_pct: entier(x.pluie), vent_km_h: entier(x.vent), rafales_km_h: entier(x.rafales) })),
+      au_sommet: S ? { altitude_m: haut.alt, temperature_c: Math.round(S.min) + ' à ' + Math.round(S.max), ressenti_min_c: Math.round(Math.min(...S.heures.map(x => x.ressenti))), vent_max_km_h: Math.round(Math.max(...S.heures.map(x => x.vent))) } : null,
+      chaleur: chauds.length && moyenne('a') >= 0.5 ? { ralentissement_pct: { de: moyenne('de'), a: moyenne('a') }, heure_la_plus_chaude: pic.h + ' h', extreme: pic.extreme } : null
+    }) };
   }
 
   // ----- À chaque passage d'une course : plusieurs points en un appel, chacun à son heure ; gardé 15 minutes -----
@@ -294,7 +340,7 @@
   window.mrtMeteo = {
     possible,
     prevue: c => aVenir(c) && joursAvant(c.date) <= HORIZON,
-    passages, villes, moments,
+    passages, villes, moments, releve, changement, pourIA, degres,
     html: (c, opts) => (possible(c) || (opts && opts.situer && aSituer(c)) ? '<div class="mt-meteo" data-course="' + esc(c.id) + '"></div>' : ''),
     remplir
   };

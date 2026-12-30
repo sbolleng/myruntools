@@ -174,11 +174,12 @@ function simulerBase(ctx, db) {
         else if (req.method() === 'DELETE') db[tab] = db[tab].filter(x => !correspond(x));
         return route.fulfill({ contentType: 'application/json', body: '[]' });
       }
-      // Profil d'entraînement (Préparation) : une ligne par utilisateur, remplacée à chaque enregistrement (upsert).
+      // Profil d'entraînement (Préparation) : une ligne par utilisateur ; un enregistrement (upsert) n'écrit que les colonnes envoyées, comme Supabase.
       if (tab === 'profil_entrainement' && req.method() === 'POST') {
         // Évolution SQL pas encore passée (db.colonnesAbsentes) : Supabase refuse la ligne entière.
         if ((db.colonnesAbsentes || []).some(k => k in req.postDataJSON())) return route.fulfill({ status: 400, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"code":"PGRST204","message":"Could not find the column in the schema cache"}' });
-        db.profil_entrainement = (db.profil_entrainement || []).filter(x => x.utilisateur !== db.profils[0].id).concat([Object.assign({ utilisateur: db.profils[0].id }, req.postDataJSON())]);
+        const moi = (db.profil_entrainement = db.profil_entrainement || []).find(x => x.utilisateur === db.profils[0].id);
+        if (moi) Object.assign(moi, req.postDataJSON()); else db.profil_entrainement.push(Object.assign({ utilisateur: db.profils[0].id }, req.postDataJSON()));
         return route.fulfill({ contentType: 'application/json', body: '[]' });
       }
       // Profil (Nutrition) : les champs modifiés s'écrivent dans la base simulée.
@@ -213,8 +214,8 @@ function simulerBase(ctx, db) {
     const table = u.pathname.split('/').pop();
     if ((db.panne078 && ['semaines_adaptees', 'bilans_course'].includes(table)) || (db.panne079 && ['materiel_listes', 'materiel_liste_articles'].includes(table))) return route.fulfill({ status: 404, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"code":"PGRST205"}' });
     const filtres = [...u.searchParams].filter(([k]) => !['select', 'order', 'limit', 'offset'].includes(k));
-    // Filtres : eq. (et valeur nue), neq., gte., in.(…) ; avec une limite, l'ordre (première colonne) puis la limite.
-    const garde = (x, k, v) => (/^in\.\(/.test(v) ? v.slice(4, -1).split(',').includes(String(x[k])) : /^neq\./.test(v) ? String(x[k]) !== v.slice(4) : /^gte\./.test(v) ? x[k] != null && String(x[k]) >= v.slice(4) : String(x[k]) === v.replace(/^eq\./, ''));
+    // Filtres : eq. (et valeur nue), neq., gte., lte., in.(…), un nombre comparé comme un nombre ; avec une limite, l'ordre (première colonne) puis la limite.
+    const garde = (x, k, v) => (/^in\.\(/.test(v) ? v.slice(4, -1).split(',').includes(String(x[k])) : /^neq\./.test(v) ? String(x[k]) !== v.slice(4) : /^[gl]te\./.test(v) ? x[k] != null && (([a, b]) => (v[0] === 'g' ? a >= b : a <= b))(typeof x[k] === 'number' ? [x[k], Number(v.slice(4))] : [String(x[k]), v.slice(4)]) : String(x[k]) === v.replace(/^eq\./, ''));
     let lignes = (db[table] || []).filter(x => filtres.every(([k, v]) => garde(x, k, v)));
     const limite = Number(u.searchParams.get('limit')) || 0, [col, sens] = String(u.searchParams.get('order') || '').split(',')[0].split('.');
     if (limite && col) lignes = lignes.slice().sort((a, b) => (a[col] == null) - (b[col] == null) || (a[col] < b[col] ? -1 : a[col] > b[col] ? 1 : 0) * (sens === 'desc' ? -1 : 1));
@@ -243,7 +244,7 @@ function meteoSimulee(url, db) {
   if (m.erreur) return { status: 503, body: '' };
   // Mes outils : aujourd'hui et demain (20 et 21 oct. 2026, ou db.meteo.jour), température et point de rosée ; db.meteo.air = { heure: [température, rosée] } ;
   // db.meteo.decalage : l'écart de la ville à l'heure universelle, en secondes (Paris, l'été, d'office).
-  if (/dew_point_2m/.test(url)) {
+  if (/forecast_days/.test(url)) {
     const j0 = m.jour || '2026-10-20', j1 = new Date(Date.parse(j0 + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10), h = [j0, j1].flatMap(j => Array.from({ length: 24 }, (_, x) => [j, x]));
     const air = x => (m.air || {})[x] || [15, 10];
     return { status: 200, contentType: 'application/json', body: JSON.stringify({ utc_offset_seconds: m.decalage == null ? 7200 : m.decalage,
@@ -266,8 +267,10 @@ function meteoSimulee(url, db) {
       if (/archive/.test(u.host)) {
         ajout('temperature_2m', 1 + (n % 9) - (haut ? 6 : 0)); ajout('precipitation', n % 10 < 3 ? 2 : 0); ajout('wind_speed_10m', 15);
       } else {
-        ajout('temperature_2m', haut ? -3 : 4); ajout('apparent_temperature', haut ? -8 : 0); ajout('precipitation_probability', h === 10 ? 40 : h === 12 ? 90 : 10);
-        ajout('weather_code', 3); ajout('wind_speed_10m', haut ? 45 : 20); ajout('wind_gusts_10m', 45);
+        const f = m.prevu || {}; // db.meteo.prevu = { temp, ressenti, rosee, pluie, vent } : une autre prévision, la même à chaque heure
+        ajout('temperature_2m', f.temp != null ? f.temp - (haut ? 7 : 0) : haut ? -3 : 4); ajout('apparent_temperature', f.ressenti != null ? f.ressenti : haut ? -8 : 0); ajout('dew_point_2m', f.rosee != null ? f.rosee : 2);
+        ajout('precipitation_probability', f.pluie != null ? f.pluie : h === 10 ? 40 : h === 12 ? 90 : 10);
+        ajout('weather_code', 3); ajout('wind_speed_10m', f.vent != null ? f.vent : haut ? 45 : 20); ajout('wind_gusts_10m', 45);
       }
     }
   }
@@ -527,7 +530,8 @@ async function toutModifier(p) { await p.click('[data-ob="plus"]'); await p.clic
 const choisirStatut = (p, v) => p.click('.fc-pastilles label:has([value="' + v + '"])');
 // Une fonction Supabase rejouée dans Node : son code, avec une base (tables : listes de lignes) et un réseau (fetch) simulés.
 // Rend appel(corps) → [statut, réponse], pour l'utilisateur « u1 ». ia(demande) : la réponse de l'IA (messages.create) ; env : les secrets (« x » à défaut).
-function rejouer(nom, tables, reseau, ia, env) {
+// plus (facultatif) : { jeton (de la session, envoyé dans Authorization), inconnu (vrai : session refusée), admin (auth.admin), stockage (storage) }, pour « supprimer-compte ».
+function rejouer(nom, tables, reseau, ia, env, plus = {}) {
   const code = fs.readFileSync(path.resolve(DOSSIER, '../../supabase/functions/' + nom + '/index.ts'), 'utf8').replace(/^import .*$/gm, '');
   const requete = table => {
     const f = []; let maj = null, neuf = null, efface = false, tri = null, max = Infinity, une = false;
@@ -542,8 +546,8 @@ function rejouer(nom, tables, reseau, ia, env) {
   const rpc = async () => ({ data: [...new Set(tables.usage_ia.map(l => l.usage))].map(usage => { const l = tables.usage_ia.filter(x => x.usage === usage && x.compte !== false);
     return { usage, cout: String(l.reduce((t, x) => t + x.cout, 0)), appels: l.length, reprises: 0 }; }), error: null });
   let traiter = null;
-  new Function('createClient', 'Deno', 'fetch', 'Anthropic', code)(() => ({ auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) }, from: requete, rpc }), { env: { get: k => (env ? env[k] : 'x') }, serve: f => { traiter = f; } }, reseau, function () { this.beta = { messages: { create: async d => ia(d) } }; });
-  return async (corps = {}) => { const r = await traiter(new Request('https://x/', { method: 'POST', body: JSON.stringify(corps) })); return [r.status, await r.json()]; };
+  new Function('createClient', 'Deno', 'fetch', 'Anthropic', code)(() => ({ auth: { getUser: async () => ({ data: { user: plus.inconnu ? null : { id: 'u1' } } }), admin: plus.admin }, storage: plus.stockage, from: requete, rpc }), { env: { get: k => (env ? env[k] : 'x') }, serve: f => { traiter = f; } }, reseau, function () { this.beta = { messages: { create: async d => ia(d) } }; });
+  return async (corps = {}) => { const r = await traiter(new Request('https://x/', { method: 'POST', headers: plus.jeton ? { Authorization: 'Bearer ' + plus.jeton } : {}, body: JSON.stringify(corps) })); return [r.status, await r.json()]; };
 }
 
 module.exports = { demanderPlan, rejouer, toutModifier, choisirStatut, zlib, zip, TRACE, jeuParcours, modifier, ouvrirParcours, volet, ouvrirZone, casesCourse, chromium, fs, path, RACINE, PROJET, AUJOURDHUI, LIB, CAPTURES, TUILE, GPX, boucle, GPX_DEUX, GPX_SEGMENTS, SEULS, LARGEURS, reglagesSite, SANS_CAPTCHA, simulerBase, ouvrir, reglage, actionCalendrier, sansSaut, PARIS, dateTrois, jeuObjectif, ouvrirBloc, repondre, surDialogue, toucher, navigateur, pause, sansInsecable, egal, DOSSIER };

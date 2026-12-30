@@ -1,6 +1,6 @@
 # Mon profil · spécification fonctionnelle
 
-Version 0.27 · 28 décembre 2026 · [Retour au sommaire](README.md) · Mon matériel : les listes de matériel sous les équipements (§ 2, n° 9), dans l'export aussi (n° 15).
+Version 0.29 · 29 décembre 2026 · [Retour au sommaire](README.md) · FC max et FC de repos (§ 3) : une phrase d'aide sous chaque champ ; une FC max plus haute vue par Strava, proposée.
 
 ## 1. Rôle
 
@@ -124,6 +124,16 @@ Après le crayon : la question « Licence ou PPS », sous la date
 | Licence ou PPS | Valable jusqu'au | Sous le numéro, dans la même question, facultatif : le dernier jour, recopié de la carte, en trois champs (Jour, Mois, Année). Le site ne le calcule pas : seule la date imprimée sur la carte fait foi. Pour un licencié, la fin de saison (31 août à venir) est proposée ; la date d'un autre type n'est pas reprise. Refus : « Cette date de validité n'est pas possible. », « Cette date est dans plus de deux ans : vérifie l'année. » ; une date passée est acceptée (« expiré ») | — | `profil_entrainement.licence_fin` (évolution 072) ; base pas à jour : le numéro est rangé, et la fenêtre dit que la date ne l'est pas |
 | Licence ou PPS | Carte | Une image, facultative (une photo, une capture d'écran ; un PDF, par une capture d'écran), réduite par le navigateur (1 600 px au plus, JPEG, jamais agrandie). Une autre sorte de fichier : « Ce fichier ne s'ouvre pas comme une image : fais une capture d'écran de ta carte, puis choisis-la. » Numéro, date ou type changés sans nouvelle image : « Ta carte date d'avant ce changement. Retirer l'ancienne carte ? », Garder ou Retirer. « Aucun » avec une carte : « Supprimer aussi la carte ? Le numéro et la date sont effacés avec elle. » L'envoi raté ne perd ni le numéro ni la date. Jamais partagée ; l'export (15) n'a que son chemin : l'image se récupère par 28. Le site s'ouvrant avec le réseau, la carte aussi | — | Espace de stockage privé `licences`, dossier du coureur ; chemin dans `profil_entrainement.licence_carte` (évolution 073) ; base pas à jour : « Carte non enregistrée : la base n'est pas à jour… » |
 
+**FC max et FC de repos** ([Préparation](module-preparation-specification.md), § 5.7) : elles servent aux battements à viser d'une séance, aux zones de Mes stats et à Mes outils. Une phrase d'aide sous le champ, en Texte discret :
+
+- FC max : « Le plus haut chiffre vu sur ta montre lors d'un effort à fond, une course par exemple. » Jamais « 220 − âge », ni un test à faire.
+- FC de repos : « Au réveil, encore allongé : compte tes battements pendant une minute, ou regarde ta montre. »
+- Changer l'une ou l'autre ne périme pas le plan : seuls les battements affichés changent.
+- **FC max plus haute vue par Strava** : la plus haute FC max d'une activité de course, trail ou tapis des 12 derniers mois, entre 100 et 230 bpm, quand elle dépasse celle du profil. Sous la ligne FC max, dans le cadre du repère du Palmarès (Santé, sur la page ; et dans la feuille) : « Vue par Strava : **190 bpm** · Fractionné du soir, sam. 10 oct. 2026 », puis « Un pic isolé peut être une erreur de la montre. » en Texte discret, et « Reprendre ». Jamais reprise d'office. « Reprendre » ne range que la FC max.
+  - FC max vide : rien n'est proposé. Un pic d'entraînement n'est souvent pas la FC max, et des zones trop basses en sortiraient.
+  - Autres sports écartés : à vélo, le cœur monte en général moins haut qu'en courant.
+  - Lue quand Santé s'ouvre, pas à l'arrivée sur la page.
+
 Évolution `046-profil-simplifie.sql` : supprime `antecedents` et `seance_max_min`.
 
 **Une seule VMA, une seule FC max** : celles de `profil_entrainement` ; les colonnes en double de `profils` sont supprimées (évolution 033, qui reprend leurs valeurs quand elles manquent). Nutrition lit la VMA de Mon profil.
@@ -149,3 +159,5 @@ Jeu d'essai : données fictives du banc d'essai au mardi 20 octobre 2026 ; profi
 - Questions des Premiers pas : voir le jeu d'essai de la [spécification générale](specification-generale.md), § 13.
 - Mes données : le fichier `myruntools-mes-donnees-2026-10-20.json` contient les séances du coureur, pas celles d'un autre coureur, et sa connexion Strava ; toute table de la base qui porte un compte y est (contrôlé d'après `supabase/schema.sql`).
 - Menu par défaut : six onglets, Mon profil en dernier ; téléphone sans débordement ; site partagé : « Le profil n'est pas partagé. ».
+- FC max et FC de repos : chaque question montre sa phrase d'aide ; FC max passée de 186 à 190 : `profil_entrainement.maj` inchangé, Mon plan ne propose pas de mise à jour ; points fragiles changés : `maj` posé, la FC max intacte.
+- FC max vue par Strava, profil à 186 : activités à 190 (course, 10 octobre), 199 (vélo), 195 (il y a plus de 12 mois) et 240 (hors bornes) : « Vue par Strava : 190 bpm · Fractionné du soir, sam. 10 oct. 2026 » ; rien d'écrit avant « Reprendre », puis 190 seul. Profil à 190, vide, ou sans activité : rien.

@@ -5,6 +5,7 @@
 //   mrtProfil.page(el, etat)          la page Mon plan (profil.html) : la liste dans la page, une question en feuille
 //   mrtProfil.feuille({ etat, surMaj }) la feuille « Mon profil » (Mon plan, Nutrition) : la liste et ses questions
 //   mrtProfil.feuille({ etat, suite: ['poids', …], surMaj }) les questions de la suite qui manquent, l'une après l'autre, puis la feuille se ferme
+//   mrtProfil.feuille({ etat, question: 'fc_repos', dessus: true, surFermer }) par-dessus la fenêtre d'une séance (fc-seance.js)
 //                                       (Ma nutrition)
 //   mrtProfil.feuille({ etat, question: 'poids', hote: el, surMaj, surFermer }) une question dans `el`, sans feuille ni barre (Premiers pas, premiers-pas.js) ;
 //                                       etat.entrainement connu ; surFermer : la réponse est enregistrée
@@ -94,8 +95,10 @@
     poids: { table: 'mesures', unite: 'kg', min: 20, max: 300, pas: 0.1, ex: 'ex. 72', erreur: 'Le poids doit être compris entre 20 et 300 kg.' },
     taille: { table: 'mesures', unite: 'cm', min: 100, max: 250, pas: 1, ex: 'ex. 178', erreur: 'La taille doit être comprise entre 100 et 250 cm.' },
     pointure: { table: 'mesures', unite: '', min: 30, max: 55, pas: 0.5, ex: 'ex. 42,5', erreur: 'La pointure doit être comprise entre 30 et 55 (demi-pointures acceptées).' },
-    fc_max: { table: 'entrainement', unite: 'bpm', min: 100, max: 230, pas: 1, ex: 'ex. 185', erreur: 'La FC max doit être comprise entre 100 et 230.' },
-    fc_repos: { table: 'mesures', unite: 'bpm', min: 30, max: 120, pas: 1, ex: 'ex. 52', erreur: 'La FC de repos doit être comprise entre 30 et 120.' }
+    fc_max: { table: 'entrainement', unite: 'bpm', min: 100, max: 230, pas: 1, ex: 'ex. 185', erreur: 'La FC max doit être comprise entre 100 et 230.',
+      aide: 'Le plus haut chiffre vu sur ta montre lors d\'un effort à fond, une course par exemple.' },
+    fc_repos: { table: 'mesures', unite: 'bpm', min: 30, max: 120, pas: 1, ex: 'ex. 52', erreur: 'La FC de repos doit être comprise entre 30 et 120.',
+      aide: 'Au réveil, encore allongé : compte tes battements pendant une minute, ou regarde ta montre.' }
   };
   const unite = (cle, v) => (v == null ? null : virgule(v) + (NOMBRES[cle].unite ? ' ' + NOMBRES[cle].unite : ''));
   const SECTIONS = [
@@ -157,6 +160,34 @@
   }
   const suggestionHtml = sg => '<div class="mp-palmares"><span>Dans ton Palmarès : <b>' + NOM_TEMPS[sg.type] + ' en ' + enTemps(sg.s) + '</b> · ' + esc(sg.course.course) + ', ' +
     window.mrtFormat.date(sg.course.date, { semaine: true }) + '</span><button type="button" class="mrt-btn" data-reprendre>Reprendre</button></div>';
+  // FC max plus haute que celle du profil, vue par Strava depuis 12 mois en course à pied (§ 3) : proposée sous la FC max, jamais reprise d'office.
+  // La plus haute des activités est lue une fois ; elle est comparée à chaque affichage. Profil vide : rien, un pic d'entraînement n'est pas une FC max.
+  async function lireFcVue(etat) {
+    if (etat.fcVue !== undefined) return;
+    etat.fcVue = null;
+    const auj = new Date(), il12 = iso(new Date(auj.getFullYear() - 1, auj.getMonth(), auj.getDate()));
+    try {
+      const { data, error } = await window.mrtSupabase.from('activites').select('nom, date, fc_max').eq('utilisateur', etat.id).in('pratique', ['course', 'trail', 'tapis'])
+        .gte('date', il12).gte('fc_max', NOMBRES.fc_max.min).lte('fc_max', NOMBRES.fc_max.max).order('fc_max', { ascending: false }).limit(1);
+      if (error) throw error;
+      etat.fcVue = (data && data[0]) || null;
+    } catch (e) { console.warn('FC max de Strava illisible', e); }
+  }
+  const fcPlusHaute = etat => { const v = etat.fcVue, e = etat.entrainement || {}; return v && Number(e.fc_max) > 0 && Number(v.fc_max) > Number(e.fc_max) ? v : null; };
+  const fcVueHtml = v => '<div class="mp-palmares"><span>Vue par Strava : <b>' + Number(v.fc_max) + ' bpm</b> · ' + esc(v.nom || 'Course à pied') + ', ' + window.mrtFormat.date(v.date, { semaine: true }) +
+    '<small>Un pic isolé peut être une erreur de la montre.</small></span><button type="button" class="mrt-btn" data-reprendre="fc">Reprendre</button></div>';
+  // Une fois lue, elle vient sous la ligne de la FC max, si la liste est toujours là.
+  async function poserFcVue(zone, etat) {
+    if (etat.fcVue !== undefined) return;
+    await lireFcVue(etat);
+    const v = fcPlusHaute(etat), l = zone.querySelector('.ps-ligne-q[data-q="fc_max"]');
+    if (v && l && !zone.querySelector('[data-reprendre="fc"]')) l.insertAdjacentHTML('afterend', fcVueHtml(v));
+  }
+  // « Reprendre » : ce que le bouton touché range (le repère du Palmarès, ou la FC max).
+  const aReprendre = (etat, bouton) => {
+    if (bouton.dataset.reprendre === 'fc') { const v = fcPlusHaute(etat); return v && { fc_max: Number(v.fc_max) }; }
+    const sg = duPalmares(etat); return sg && repereDe(sg);
+  };
 
   // La liste : un titre de section commun par section, le compte des obligatoires à droite ; chaque ligne ouvre sa question.
   // Sur la page (ouvert : l'état de chaque section), chaque section est repliable : le titre à chevron (mrt-chev) ouvre et ferme sa liste
@@ -167,14 +198,14 @@
   // Section repliée par défaut : complète (toutes ses obligatoires remplies), ou sans obligatoire (Santé).
   const ouverteDOffice = (ls, m, e) => ls.some(l => l[3] && !l[2](m, e));
   function listeHtml(etat, ouvert) {
-    const m = etat.mesures || {}, e = etat.entrainement || {}, sg = duPalmares(etat);
+    const m = etat.mesures || {}, e = etat.entrainement || {}, sg = duPalmares(etat), fv = fcPlusHaute(etat);
     return SECTIONS.map(([id, titre, ls]) => {
       const ob = ls.filter(l => l[3]), faites = ob.filter(l => l[2](m, e)).length;
       const compte = ob.length ? '<span class="ps-compte' + (faites === ob.length ? ' is-complet' : '') + '">' + faites + ' sur ' + ob.length + '</span>' : '';
       const lignes = '<div class="ps-groupe-l">' + ls.map(l => {
         const r = l[2](m, e);
         return '<button type="button" class="ps-ligne-q" data-q="' + l[0] + '"><span>' + l[1] + '</span><span class="ps-rep' + (!r && l[3] ? ' is-a-faire' : '') + '">' + (r ? esc(r) : l[3] ? 'À renseigner' : '—') + '</span><i aria-hidden="true">' + window.mrtIcone.droite + '</i></button>' +
-          (l[0] === 'allure' && sg ? suggestionHtml(sg) : '');
+          (l[0] === 'allure' && sg ? suggestionHtml(sg) : l[0] === 'fc_max' && fv ? fcVueHtml(fv) : '');
       }).join('') + '</div>';
       if (!ouvert) return '<section class="mrt-section" id="' + id + '"><h2 class="mrt-section-titre ps-section-t">' + titre + ' ' + compte + '</h2>' + lignes + '</section>';
       const droite = compte || (id === 'sante' ? '<span class="mp-resume">' + (e.blessure ? 'Blessure en cours' : 'Aucune blessure en cours') + '</span>'
@@ -183,8 +214,8 @@
     }).join('');
   }
 
-  // Champs sans effet sur les séances (la licence) ; champs qui refont aussi la semaine en cours (Préparation, § 6).
-  const HORS_PLAN = ['licence_type', 'licence_numero', 'licence_fin', 'licence_carte'];
+  // Champs sans effet sur les séances (la licence ; la FC max : le site calcule les battements à l'affichage, Préparation, § 5.7) ; champs qui refont aussi la semaine en cours (Préparation, § 6).
+  const HORS_PLAN = ['fc_max', 'licence_type', 'licence_numero', 'licence_fin', 'licence_carte'];
   const SEMAINE = ['jours_course', 'jours_renfo', 'nb_sorties', 'nb_renfo', 'jour_long', 'blessure', 'blessure_debut'];
   // Enregistre des champs dans leur table ; rend vrai si c'est fait.
   async function ranger(etat, table, champs) {
@@ -199,7 +230,8 @@
       // les jours possibles, le nombre de séances ou la blessure posent aussi `maj_semaine` (la semaine en cours est refaite aussi).
       const avant = etat.entrainement || {}, val = v => JSON.stringify(Array.isArray(v) ? v.map(Number).sort() : v == null || v === '' ? null : v);
       const touche = Object.keys(champs).filter(k => !HORS_PLAN.includes(k) && val(champs[k]) !== val(avant[k])), t = new Date().toISOString();
-      const ligne = Object.assign({}, avant, champs, touche.length ? { maj: t } : {}, touche.some(k => SEMAINE.includes(k)) ? { maj_semaine: t } : {});
+      // Les champs changés seulement : une page ouverte avant un autre changement ne réécrit pas les autres réponses.
+      const ligne = Object.assign({}, champs, touche.length ? { maj: t } : {}, touche.some(k => SEMAINE.includes(k)) ? { maj_semaine: t } : {});
       delete ligne.utilisateur;
       let { error } = await sb.from('profil_entrainement').upsert(ligne);
       // Évolution 074 pas encore passée : rangé sans `maj_semaine` (la semaine en cours reste alors telle quelle).
@@ -212,9 +244,10 @@
         if (!error && date) await window.mrtConfirmer({ texte: 'Numéro enregistré, mais pas la date de validité : la base n\'est pas à jour (une évolution SQL reste à passer).', action: 'Fermer', seul: true });
       }
       if (error) { console.warn(error); return false; }
-      etat.entrainement = Object.assign({}, etat.entrainement, champs, { maj: ligne.maj }, ligne.maj_semaine ? { maj_semaine: ligne.maj_semaine } : {});
+      etat.entrainement = Object.assign({}, etat.entrainement, champs, ligne.maj ? { maj: ligne.maj } : {}, ligne.maj_semaine ? { maj_semaine: ligne.maj_semaine } : {});
       if ('licence_type' in champs && window.mrtOublierLicence) window.mrtOublierLicence(); // l'Inscription d'une course la relira
     }
+    if (('fc_max' in champs || 'fc_repos' in champs) && window.mrtFC) window.mrtFC.oublier(); // les battements d'une séance suivent
     return true;
   }
   async function lireEntrainement(etat) {
@@ -237,19 +270,22 @@
     const seule = opts.question || (suite ? (suite.find(k => !faiteDe(k, etat.mesures, etat.entrainement)) || suite[0]) : null);
     let courante = seule;
     const voile = document.createElement('div'), hote = opts.hote || null;
-    voile.className = hote ? 'ps-hote' : 'mc-voile';
+    voile.className = hote ? 'ps-hote' : 'mc-voile' + (opts.dessus ? ' is-dessus' : ''); // dessus : par-dessus la fenêtre d'une séance
     // Petite feuille, comme les saisies rapides de Nutrition : 30 rem de large. Une seule question (page Mon profil) : hauteur
     // selon le contenu (sur téléphone, elle monte du bas), suite de questions (Ma nutrition) comprise ; la liste : hauteur fixe, le contenu glisse.
     if (!hote) voile.innerHTML = '<div class="mc-panneau mc-etroit ' + (opts.question || suite || lecture ? 'mc-court' : 'mc-ecrans') + ' ps-profil" role="dialog" aria-modal="true" aria-labelledby="ps-titre" tabindex="-1"><div class="mc-corps"></div></div>';
     const corps = hote ? voile : voile.querySelector('.mc-corps');
     (hote || document.body).appendChild(voile);
+    const dejaOuverte = document.documentElement.classList.contains('mc-ouvert'); // une feuille dessous garde la page immobile
     if (!hote) document.documentElement.classList.add('mc-ouvert');
-    const fermer = () => { if (hote) return void (opts.surFermer && opts.surFermer(etat)); fermeeA = Date.now(); voile.remove(); retour.retirer(); document.documentElement.classList.remove('mc-ouvert'); document.removeEventListener('keydown', clavier); if (opts.surFermer) opts.surFermer(etat); };
+    const fermer = () => { if (hote) return void (opts.surFermer && opts.surFermer(etat)); fermeeA = Date.now(); voile.remove(); retour.retirer(); if (!dejaOuverte) document.documentElement.classList.remove('mc-ouvert'); ecoute[0].removeEventListener('keydown', clavier, ecoute[1]); if (opts.surFermer) opts.surFermer(etat); };
     // Retour du navigateur (B30) : d'une question, retour à la liste (comme « ‹ ») ; sinon, la feuille se ferme (comme la croix).
     const retour = hote ? null : window.mrtRetour(() => quitter(ecran === 'question' && !seule ? racine : fermer));
-    const clavier = e => { if (e.key === 'Escape' && !document.querySelector('.mrt-dialogue, .cal-voile')) quitter(fermer); };
+    // Par-dessus une séance, Échap ne ferme que cette feuille.
+    const clavier = e => { if (e.key !== 'Escape' || document.querySelector(opts.dessus ? '.mrt-dialogue' : '.mrt-dialogue, .cal-voile')) return; if (opts.dessus) e.stopImmediatePropagation(); quitter(fermer); };
+    const ecoute = opts.dessus ? [window, true] : [document, false];
     if (!hote) {
-      document.addEventListener('keydown', clavier);
+      ecoute[0].addEventListener('keydown', clavier, ecoute[1]);
       voile.addEventListener('mousedown', e => { if (e.target === voile) quitter(fermer); });
     }
     const msg = () => corps.querySelector('.ps-msg');
@@ -344,7 +380,7 @@
         : type === 'texte' ? '<textarea class="mrt-champ" name="valeur" maxlength="300" rows="3" placeholder="ex. tendon d\'Achille gauche">' + esc(src || '') + '</textarea>'
         : '<input class="mrt-champ" name="valeur" inputmode="decimal" placeholder="' + n.ex + '" value="' + esc(virgule(src)) + '">';
       corps.innerHTML = barre(titre, true) + '<form class="ps-valeur" novalidate>' + (type === 'date' ? '<div class="cal-champ">' + entree + '</div>' // date : Jour, Mois, Année, sans redire le titre
-          : '<label class="cal-champ"><span>' + titre + (n && n.unite ? ' (' + n.unite + ')' : '') + '</span>' + entree + '</label>') +
+          : '<label class="cal-champ"><span>' + titre + (n && n.unite ? ' (' + n.unite + ')' : '') + '</span>' + entree + '</label>' + (n && n.aide ? '<p class="ps-aide">' + n.aide + '</p>' : '')) +
         (suite ? '<div class="ps-pied"><button type="submit" class="mrt-btn is-principal">Continuer</button></div>' : '<button type="submit" class="mrt-btn is-principal">Enregistrer</button>') + '</form>';
       const f = corps.querySelector('form');
       f.addEventListener('submit', ev => {
@@ -547,7 +583,8 @@
     };
     corps.addEventListener('click', ev => {
       if (ev.target.closest('[data-fermer]')) return quitter(fermer);
-      if (ev.target.closest('[data-reprendre]')) { const sg = duPalmares(etat); if (sg) garder('entrainement', repereDe(sg)); return; }
+      const rep = ev.target.closest('[data-reprendre]');
+      if (rep) { const x = aReprendre(etat, rep); if (x) garder('entrainement', x); return; }
       const q = ev.target.closest('[data-q]');
       if (!q) return;
       const k = q.dataset.q;
@@ -555,6 +592,7 @@
     });
     if (hote) return void question(seule);
     lireEntrainement(etat).then(() => {
+      if (!seule && !lecture) poserFcVue(corps, etat);
       if (seule) question(seule); else racine();
       voile.querySelector('.mc-panneau').focus({ preventScroll: true });
     });
@@ -600,7 +638,9 @@
     ouvert.materiel = false; ouvert.donnees = false;
     const cible = location.hash.slice(1);
     if (cible in ouvert) ouvert[cible] = true;
-    el.addEventListener('toggle', ev => { const d = ev.target, sec = d.closest && d.closest('.mp-sec'); if (sec && d.parentElement === sec) ouvert[sec.id] = d.open; }, true);
+    el.addEventListener('toggle', ev => { const d = ev.target, sec = d.closest && d.closest('.mp-sec'); if (sec && d.parentElement === sec) { ouvert[sec.id] = d.open; if (sec.id === 'sante' && d.open) montrerFcVue(); } }, true);
+    // Santé ouverte : la FC max plus haute vue par Strava, lue à ce moment-là seulement, vient sous sa ligne.
+    const montrerFcVue = () => poserFcVue(el, etat);
     let compteMateriel = '';
     const materielHtml = () => (window.mrtLogistique ? sectionRepliable('materiel', 'Mon matériel', '<span class="mp-resume" data-mm-compte>' + compteMateriel + '</span>', ouvert.materiel, '<div class="mp-materiel"></div>') : '');
     // (10) Strava : la connexion (strava.js, docs/module-strava-specification.md, § 2) ; l'import de l'export Strava au menu « Plus »
@@ -626,9 +666,10 @@
     const annoncer = texte => { const z = el.querySelector('[data-strava]'); if (!z) return; const p = z.querySelector('.st-strava-bilan') || document.createElement('p');
       p.className = 'st-strava-bilan'; p.setAttribute('role', 'status'); p.textContent = texte; if (!p.parentNode) z.querySelector('.st-strava-actions').after(p); };
     el.addEventListener('click', async ev => {
-      if (ev.target.closest('[data-reprendre]')) {
-        const sg = duPalmares(etat);
-        if (sg && await ranger(etat, 'entrainement', repereDe(sg))) dessiner();
+      const rep = ev.target.closest('[data-reprendre]');
+      if (rep) {
+        const x = aReprendre(etat, rep);
+        if (x && await ranger(etat, 'entrainement', x)) dessiner();
         return;
       }
       const bx = ev.target.closest('[data-exporter]');
@@ -650,6 +691,7 @@
     });
     if (window.mrtImport) [dernier] = await Promise.all([window.mrtImport.dernierImport().then(d => d || null), window.mrtStrava ? window.mrtStrava.lire() : null]);
     dessiner();
+    if (ouvert.sante) montrerFcVue();
     if (window.mrtStrava && window.mrtImport) window.mrtStrava.brancher(el, stravaMaj);
     if (location.hash) { const z = el.querySelector(location.hash); if (z) z.scrollIntoView(); }
   }

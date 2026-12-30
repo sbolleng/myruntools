@@ -69,4 +69,9 @@
 .pref-mdp label:first-child { margin-top: 0; }
 .pref-mdp input { width: 100%; } /* le champ commun (mrt-champ), sur toute la largeur */
 .pref-actions { margin-top: 1rem; }
-#mdp-captcha { margin-top: 0.8rem; }
+#mdp-captcha, #suppr-captcha { margin-top: 0.8rem; }
+/* Supprimer mon compte : seul, en fin de rubrique ; déplié, ce qui part, l'export, puis le mot de passe. */
+.pref-suppr { margin-top: 1.4rem; }
+.pref-suppr .mrt-btn[hidden], .pref-suppr .mrt-lien[hidden] { display: none; }
+.pref-suppr .pref-mdp { margin-top: 0; }
+#suppr-texte { margin-bottom: 0.6rem; font-size: var(--t-texte); outline: none; }

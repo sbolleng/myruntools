@@ -1,6 +1,6 @@
 # Modèle de données
 
-Version 0.39 · 28 décembre 2026 · « L'avis du coach » (`seances.avis_ia`, `bilans_course.avis`) : évolution 080, à coller · [Retour au sommaire](README.md)
+Version 0.41 · 29 décembre 2026 · Suppression d'un compte (§ 8) : évolution 081, à coller · [Retour au sommaire](README.md)
 
 Ce document décrit les données que l'application range dans Supabase : les tables, leurs champs, leurs liens, et les règles qui protègent les données de chacun. Il couvre les modules déjà spécifiés (socle, Objectif, Palmarès) et l'équipement ; les autres modules (nutrition, séances Strava…) ajouteront leurs tables quand ils seront spécifiés.
 
@@ -97,7 +97,7 @@ Si la course du cap devient courue ou abandonnée, l'en-tête revient au cap par
 | Inscription | `inscrit`, `dossard`, `prix`, `ouverture_inscriptions`, `ouverture_heure` (heure locale, facultative), `ouverture_approx` (vrai si seul le mois est connu : date rangée au 1er du mois ; évolution 017) | Cellule Inscription |
 | Durée de prépa | `prepa_semaines` : durée de la préparation en semaines, de 1 à 52 ; vide : celle du format (§ 4.4) | Calendrier |
 | Temps visé | `temps_vise_s` : temps visé d'un Objectif sur route, en secondes (écran « Ton but » de Mon plan) ; vide : Finir (évolution 064) | Mon plan |
-| Préparation | `objectif` (normé : temps `hh:mm:ss`, « Finisher », « Sub 03:00:00 »), `objectif_precisions` (texte libre, 100 caractères au plus), `pourquoi` (plus lu ni saisi depuis le 23 déc. 2026 ; les textes restent en base), `strategie`, `ravitaillements_km` (kilomètres des ravitaillements, dans l'ordre ; évolution 044), `ravitaillements_details` (liste `{ km, nom, eau, solide, arret_min, barriere }`, seulement les ravitaillements renseignés ; évolution 070), `barriere_arrivee` (« 16:30 », « dim 16:30 »), `glucides_h` et `eau_h` (g et ml par heure ; évolution 071), `logistique` | Cellules de l'étape, indicateur Objectif de l'en-tête |
+| Préparation | `objectif` (normé : temps `hh:mm:ss`, « Finisher », « Sub 03:00:00 »), `objectif_precisions` (texte libre, 100 caractères au plus), `pourquoi` (plus lu ni saisi depuis le 23 déc. 2026 ; les textes restent en base), `strategie`, `strategie_course` (le résumé pour le mode course, `{ troncons, eau_ml_h, glucides, consigne, source }` ; `meteo`, la prévision connue de la stratégie, `{ le, depart, max, pluie, vent }` ; `main`, un texte écrit ou retouché à la main ; évolution 057), `ravitaillements_km` (kilomètres des ravitaillements, dans l'ordre ; évolution 044), `ravitaillements_details` (liste `{ km, nom, eau, solide, arret_min, barriere }`, seulement les ravitaillements renseignés ; évolution 070), `barriere_arrivee` (« 16:30 », « dim 16:30 »), `glucides_h` et `eau_h` (g et ml par heure ; évolution 071), `logistique` | Cellules de l'étape, indicateur Objectif de l'en-tête |
 | Suivi en course | `passages` : liste de points (distance depuis le départ, temps visé) ; `chronos_reference` : liste de chronos (libellé, temps) | Suivi en course (§ 4.2) |
 | Résultat officiel | `categorie` (catégorie d'âge FFA : CA, JU, ES, SE, M0 à M10 ; évolution 012), `temps`, `dnf`, `allure`, `vitesse`, `place`, `effectif`, `place_categorie`, `effectif_categorie`, `place_sexe`, `effectif_sexe` | Palmarès |
 | Données montre | `montre_distance`, `montre_dplus`, `montre_dmoins` (évolution 013), `montre_temps`, `montre_allure`, `montre_vitesse`, `fc_moyenne` | Palmarès |
@@ -292,6 +292,7 @@ Statut, rôle, état, thème, phase d'un plan (base, développement, affûtage, 
 - Exception, en lecture seulement : courses, circuits, phases modifiées, séances et préférences d'un propriétaire qui a partagé son site avec l'utilisateur connecté (`partages`).
 - Fichiers GPX (stockage `traces`, privé) : mêmes règles que les courses, par dossier d'utilisateur ; lecture aussi pour ceux avec qui le site est partagé.
 - Cartes de licence ou de PPS (stockage `licences`, privé ; évolution 073) : images JPEG de 2 Mo au plus, une par coureur, dossier `licences/<utilisateur>/` ; lues et écrites par lui seul, **sans** exception de partage.
+- **Suppression d'un compte** (fonction `supprimer-compte`, [Préférences](module-preferences-specification.md), § 6) : toutes ses lignes partent avec lui, en une fois. Toute table qui porte un compte renvoie donc à `profils` avec `on delete cascade` ; les fichiers ne suivent pas, la fonction vide chaque espace de stockage (un nouvel espace s'ajoute à sa liste). Les courses partent avec les droits du service de comptes : un déclencheur sur une table du coureur s'exécute avec ceux de son propriétaire (`security definer`, évolution 081), sinon la suppression entière est refusée.
 - Listes de référence : lecture pour tout utilisateur connecté, écriture pour l'administrateur seulement.
 - Seule la clé publique de Supabase figure dans le code ; les scripts d'import des données des anciens sites ne sont jamais versionnés.
 

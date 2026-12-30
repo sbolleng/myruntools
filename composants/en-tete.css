@@ -388,6 +388,8 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
 .connexion h1 img { display: block; width: 13rem; height: auto; margin: 0 auto; } /* le logo ; son texte de remplacement garde la taille du titre */
 @media (max-width: 600px) { .connexion h1 img { width: 11rem; } } /* « Se connecter » reste dans le premier écran, contrôle anti-robot compris */
 .connexion .accroche { font-size: var(--t-texte); color: var(--muted); margin-bottom: 1.8rem; text-wrap: balance; }
+.connexion .accroche.is-annonce { font-size: var(--t-nom); color: var(--text); } /* ce que la page dit en s'ouvrant (compte supprimé, adresse confirmée), à la place de l'accroche */
+.connexion .accroche.is-annonce.erreur { color: var(--red); }
 .connexion form { text-align: left; }
 .connexion label { display: block; margin-bottom: 0.4rem; font-size: var(--t-petit); color: var(--muted); }
 .connexion input { width: 100%; }
@@ -419,6 +421,7 @@ body.mrt-public { display: grid; place-items: center; grid-template-rows: 1fr au
   /* Principal au survol : l'Accent un peu éclairci (mêlé de Texte), sans autre couleur. */
   .mrt-btn.is-principal:hover { color: var(--bg); background: color-mix(in srgb, var(--accent) 80%, var(--text)); border-color: color-mix(in srgb, var(--accent) 80%, var(--text)); }
   .mrt-btn.is-danger:hover { color: var(--bg); background: var(--red); border-color: var(--red); }
+  .mrt-btn.is-danger:disabled:hover { color: var(--red); background: none; }
   .mrt-rond:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
   .mrt-lien:hover { color: var(--accent); }
   .mrt-pastille:hover { color: var(--text); border-color: var(--muted); }

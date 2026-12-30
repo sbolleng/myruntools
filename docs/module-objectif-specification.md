@@ -1,6 +1,6 @@
 # Objectif · spécification fonctionnelle
 
-Version 1.50 · 28 décembre 2026 · [Retour au sommaire](README.md) · Course courue : « L'avis du coach » en tête du bilan (§ 3.8, C42).
+Version 1.52 · 29 décembre 2026 · [Retour au sommaire](README.md) · Stratégie et bilan : l'IA reçoit les zones cardiaques calculées par le site, plus la FC max ni la FC de repos (§ 3.10).
 
 ## 1. Rôle
 
@@ -654,7 +654,7 @@ Téléphone : le même ordre, l'encart sur toute la largeur.
 
 ### 3.10 Proposer une stratégie
 
-**Principe** : sur la page d'une course à venir, un bouton demande à une IA une stratégie de course, en deux parties : d'abord **la stratégie à adopter** (la plus développée), puis **quoi boire et manger**. Elle s'appuie sur la course (tracé, distance, D+, heure, objectif, ravitaillements), sur Mon profil, le Palmarès, l'entraînement récent et les aliments favoris de Nutrition. Au toucher de « Remplacer », elle prend la place du texte de la stratégie (16), qui reste modifiable dans la fiche. Rien n'est inventé : sans une donnée, l'IA s'en passe et ne la suppose pas. Décidé le 21 nov. 2026.
+**Principe** : sur la page d'une course à venir, un bouton demande à une IA une stratégie de course, en deux parties : d'abord **la stratégie à adopter** (la plus développée), puis **quoi boire et manger**. Elle s'appuie sur la course (tracé, distance, D+, heure, objectif, ravitaillements), sur sa météo, sur les temps estimés de Mes stats, sur Mon profil, le Palmarès, l'entraînement récent et les aliments favoris de Nutrition. Au toucher de « Remplacer », elle prend la place du texte de la stratégie (16), qui reste modifiable dans la fiche. Rien n'est inventé : sans une donnée, l'IA s'en passe et ne la suppose pas. Décidé le 21 nov. 2026.
 
 **Où** : dans Parcours (25), sous la stratégie (16), pour une course **à venir** qui a une distance et un format. Jamais pour une course courue, ni sur un site partagé.
 
@@ -680,7 +680,7 @@ Après (53) ou (74) : la proposition, à la place du texte
 | N° | Élément | Contenu | Style |
 |---|---|---|---|
 | 53 | Proposer une stratégie avec l'IA | Sans stratégie, sous le titre (16), à gauche, suivi du bouton « Écrire moi-même » (92) ; avec une stratégie, c'est « Refaire avec l'IA » (74, § 3.11). Envoie le contexte à l'IA ; pendant l'attente, les trois traits ([design](design.md), § 1) à droite du titre (16), bouton grisé ; masqué tant que la proposition (54) est affichée | Bouton commun |
-| 54 | Proposition | La stratégie (1 600 caractères au plus) puis « Boire et manger » (900), en texte simple (paragraphes courts, tirets) ; rangée telle quelle, titres compris. Présentée **comme le texte en place (73), à sa place** : un seul des deux est affiché, jamais l'un sous l'autre | Comme 73, sans encadré |
+| 54 | Proposition | La stratégie (1 800 caractères au plus) puis « Boire et manger » (900), en texte simple (paragraphes courts, tirets) ; rangée telle quelle, titres compris. Présentée **comme le texte en place (73), à sa place** : un seul des deux est affiché, jamais l'un sous l'autre | Comme 73, sans encadré |
 | 114 | Nouvelle · Actuelle | Seulement quand une stratégie existe déjà ; « Nouvelle » choisie d'office. Passe d'un texte à l'autre sans bouger dans la page ; vers un texte plus court que l'endroit où l'on lit, le titre revient à l'écran | Pastilles de vue (`is-vue`) ; collées sous la barre du haut pendant la lecture |
 | 115 | Garder l'actuelle | Abandonne la proposition : rien n'est écrit, 73 revient avec 74 et le crayon (92). Sans stratégie en place : « Annuler » | Bouton secondaire, juste à gauche de 55 |
 | 55 | Remplacer | Range la proposition à la place de la stratégie (16), et avec elle son résumé pour le mode course (§ 3.11), aussitôt, sans confirmation ; 73 montre le nouveau texte, 74 et le crayon reviennent. Sans stratégie en place : « Enregistrer » | Bouton principal ; 115 et 55 côte à côte, à droite (toute la largeur au téléphone), dans un pied collé en bas de la feuille |
@@ -691,27 +691,41 @@ Rien n'est écrit avant « Remplacer » ; quitter la page abandonne la propositi
 
 **Arrêt et barrière (F66)** : sur la ligne d'un ravitaillement, facultatifs. **Arrêt** : des minutes, 600 au plus (« Arrêt illisible : des minutes (ex. 5). »). **Barrière** : une heure (« 14:30 », « 14 h 30 »), avec son jour s'il le faut (« dim. 16:30 ») ; sans jour, la première fois que cette heure passe après la barrière d'avant, ou après le départ (« Barrière illisible (ex. 14:30, ou dim. 14:30). »). L'arrivée a la sienne (101).
 
-**Repères par heure (F67)** : glucides (1 à 200 g) et eau (1 à 3 000 ml), choisis par le coureur pour cette course ; vides, rien n'est calculé. Arrêts, barrières et repères ne sont pas envoyés à l'IA. Tant que la base n'a pas les colonnes (évolution 071), la barrière de l'arrivée et les repères ne sont pas proposés sur une course existante ; une nouvelle course est rangée sans eux, et un message le dit.
+**Repères par heure (F67)** : glucides (1 à 200 g) et eau (1 à 3 000 ml), choisis par le coureur pour cette course ; vides, rien n'est calculé. Tant que la base n'a pas les colonnes (évolution 071), la barrière de l'arrivée et les repères ne sont pas proposés sur une course existante ; une nouvelle course est rangée sans eux, et un message le dit.
 
-**Lieu et services (F58)** : sur la ligne de leur km, ils le suivent quand il est corrigé et partent avec lui. Ils ne sont pas envoyés à l'IA. Tant que la base n'a pas la colonne (évolution 070), une course existante n'a que les km ; une nouvelle course est rangée sans eux, et un message le dit.
+**Lieu et services (F58)** : sur la ligne de leur km, ils le suivent quand il est corrigé et partent avec lui. Le lieu n'est jamais envoyé à l'IA. Tant que la base n'a pas la colonne (évolution 070), une course existante n'a que les km ; une nouvelle course est rangée sans eux, et un message le dit.
 
-**Contexte envoyé à l'IA**, jamais le nom de la course, son lieu, ni le nom ou l'adresse du coureur :
+**Contexte envoyé à l'IA**, jamais le nom de la course, son lieu, ses coordonnées, le nom d'un ravitaillement, ni le nom ou l'adresse du coureur :
 
 | Source | Données |
 |---|---|
 | Course | Date, format, route ou trail, distance, D+, D−, heure de départ, objectif et ses précisions, rôle (Objectif, Préparatoire, Plaisir), ravitaillements (F57) ; avec un GPX, l'altitude de départ et la plus haute, chaque kilomètre (D+, D−, pente moyenne, altitude lissée sur 50 m), les montées et descentes de plus de 100 m (extrêmes successifs à 30 m près) |
-| Mon profil | Sexe, âge, poids, FC de repos, niveau, ancienneté, volume par semaine, plus longue séance récente, VMA ou temps sur 10 km ou semi, FC max, terrain, points fragiles, blessure en cours |
+| Mon profil | Sexe, âge, poids, niveau, ancienneté, volume par semaine, plus longue séance récente, VMA ou temps sur 10 km ou semi, zones cardiaques (Z1 à Z5 en bpm, calculées par le site ; absentes sans FC max ou sans FC de repos ; [Préparation](module-preparation-specification.md), § 5.7), terrain, points fragiles, blessure en cours |
 | Palmarès | Les courses courues comparables (même format, ou même type et distance à ± 30 %), sans abandon, des 24 derniers mois, au plus 5 : date, format, distance, D+, temps, allure, FC moyenne |
 | Entraînement | Les séances de course faites des 12 dernières semaines (réalisé, sinon prévu) : par mois, nombre, km, D+ et durée ; la plus longue sortie |
 | Nutrition | Les aliments favoris : nom, portion, calories, glucides |
-| Mes stats | Plus tard : les valeurs de la page ([Mes stats](module-stats-specification.md), § 3), calculées dans un composant partagé avec elle, une fois construite (meilleurs temps, temps estimés, allures, zones) |
+| Ravitaillements | Services (eau, solide), arrêt prévu, barrière horaire (heure et temps de course), barrière de l'arrivée ; glucides et eau par heure choisis par le coureur (F58, F66, F67) |
+| Météo (§ 5.4) | De J-15 à la course : la prévision, heure par heure sur la durée prévue (ciel, température, ressenti, pluie, vent, rafales), et au sommet ; de J-15 à J-8, notée comme une tendance. Avant : « D'habitude », notée comme telle. En panne ou trop lente (8 s) : la stratégie se fait sans |
+| Chaleur | Le ralentissement à prévoir, moyen sur la durée prévue, et l'heure la plus chaude : le calcul de [Mes outils](module-outils-specification.md), § 3.1. Rien sous 0,5 % |
+| Mes stats | Les temps estimés ([Mes stats](module-stats-specification.md), § 3.2 : VMA, seuil, 5 km, 10 km, semi, marathon) et d'où ils viennent, sans nom de course ; pour cette course, les temps Assuré, Réaliste et Ambitieux (§ 3.12), et Réaliste ralenti par la chaleur |
 
-La météo du jour J (§ 5.4) s'y ajoutera quand elle sera construite.
+**L'arrivée visée est calculée par le site**, comme l'allure moyenne (hors arrêts prévus) : l'IA les reprend, elle ne calcule ni l'une ni l'autre.
+
+| L'objectif est un temps | Arrivée visée |
+|---|---|
+| Le temps Réaliste, chaleur comprise, est au moins 4 % plus rapide | 4 à 6 % sous l'objectif, à la minute |
+| Il est proche de l'objectif | L'objectif |
+| Il est plus lent | L'objectif ; la stratégie dit franchement qu'il est plus rapide que le temps réaliste, et à quel signe se rabattre sur ce temps |
+| Pas de temps estimé | L'objectif, sans le juger |
+
+« Finisher » : pas d'arrivée visée, les passages se calent sur le temps Réaliste.
 
 **Consignes à l'IA** (tutoiement, vocabulaire du glossaire, chiffres tirés du contexte seulement, ton choisi dans les [Préférences](module-preferences-specification.md), § 3 bis) :
 
 - **Stratégie** : l'allure ou l'effort par tronçon (allure en min:s par km sur route, effort et allure-effort en trail), les temps de passage aux ravitaillements quand ils sont connus, la gestion des montées (marche au-delà d'une pente, d'après le niveau) et des descentes, le départ, le moment de relancer ; l'objectif est jugé réaliste ou non d'après les temps estimés et le Palmarès, et dit simplement.
-- **Boire et manger** : glucides et eau par heure, puis quoi et quand. Les aliments favoris qui conviennent en course passent d'abord (portion et glucides) ; sinon des familles d'aliments, jamais une marque. Ni avis médical.
+- **Météo** : un bloc « Météo », juste après le bilan, seulement si elle change quelque chose à la course (allure, boisson, tenue) ; une habitude n'est jamais écrite comme une prévision. Chaleur extrême : courir sans chercher de temps.
+- **Ravitaillements** : un passage arrive avant la barrière, arrêt compris ; une marge faible se lit dans les points de vigilance.
+- **Boire et manger** : glucides et eau par heure (ceux du coureur, s'il les a choisis), puis quoi et quand. Les aliments favoris qui conviennent en course passent d'abord (portion et glucides) ; sinon des familles d'aliments, jamais une marque. Ni avis médical.
 
 **Repères de nutrition** donnés à l'IA (vérifiés le 21 nov. 2026 ; les mêmes serviront à Nutrition, todo n° 15) :
 
@@ -787,13 +801,27 @@ Téléphone, trop étroit : les actions passent sous le titre, à gauche
 Stratégie de course
 (74) [ ⟳ Refaire avec l'IA ]  (92) (✎)  (59) [ ⏱ Mode course ]
 (73) Le texte de la stratégie
+
+À l'approche du jour J
+Stratégie de course     (74) [ ⟳ Refaire avec l'IA ]  (92) (✎)  (59) [ ⏱ Mode course ]
+(118) Prévision du jour J : 24° au départ. Ta stratégie ne la connaît pas encore.
+(73) Le texte de la stratégie
+
+Onglet Course
+Météo
+Prévue   24°   10 %   12 km/h
+(119) Adapter ma stratégie ›
 ```
 
 | N° | Élément | Contenu | Style |
 |---|---|---|---|
 | 74 | Refaire avec l'IA | À droite du titre « Stratégie de course » (16) quand une stratégie existe : ouvre la proposition (§ 3.10, 54, 55, 114, 115), à la place du texte : là où l'on vient de toucher. Sans stratégie, c'est « Proposer une stratégie avec l'IA » (53), sous le titre | Bouton IA commun ([design](design.md), § 11) : deux flèches en cercle, « Refaire avec l'IA », « IA » en Accent ; grisé sans distance ou sans format |
 | 59 | Mode course | Après 74 et le crayon (92) : ouvre l'écran (60 à 68, 75 à 77), ou ce qui lui manque (116, 117) | Bouton commun, icône de chrono à gauche |
+| 118 | La prévision et la stratégie | Sous le titre et ses actions, de **J-7** à la course, pour une stratégie écrite par l'IA et pas retouchée. Sans prévision connue : « Prévision du jour J : 24° au départ. Ta stratégie ne la connaît pas encore. » (« au plus chaud » sans heure de départ). Nettement changée (5° au départ ou au plus chaud, 40 points de pluie, 20 km/h de vent) : « La prévision a changé : 14° au départ (4° avant). » À jour : « Écrite avec la prévision du 4 nov. 2026. » Effacée tant qu'une proposition attend. Rien ne part seul : 74 refait la stratégie | Texte secondaire ; à jour, en Texte discret |
+| 119 | Adapter ma stratégie | Sous la météo de l'onglet Course, quand 118 signale une prévision inconnue ou changée. Touché : l'onglet Parcours, la stratégie à l'écran, « Refaire avec l'IA » (74) prêt à être touché | Lien d'action, chevron |
 | 73 | Texte de la stratégie | Le texte entier, affiché dès que Parcours est ouvert | Texte, sans cadre ni titre repliable : il est déjà dans une zone repliable |
+
+La prévision connue de la stratégie (température au départ et au plus chaud, pluie, vent, date) est rangée avec son résumé (`strategie_course.meteo`), au toucher de « Remplacer ». Une stratégie écrite ou retouchée à la main n'a ni 118 ni 119, même résumée ensuite pour le mode course : le site ne pousse pas à remplacer le texte du coureur.
 
 Retirés le 12 déc. 2026 : la carte Mode course (60'), son aperçu du résumé (70 à 72) et le bouton « Ouvrir le mode course » ; leurs numéros ne servent plus.
 
@@ -1021,7 +1049,7 @@ Un seul composant, à deux places : la carte **Prochaine course** d'En un coup d
 - **Source** : Open-Meteo, gratuit, sans clé : prévision (modèle européen ECMWF quand il couvre l'échéance) et archives (réanalyse ERA5, depuis 1940).
 - **D'habitude** (23) : **soit la prévision, soit « D'habitude »** (29 nov. 2026) : affiché tant qu'il n'y a pas de prévision (avant J-15, ou si la prévision manque). Les 10 dernières années complètes, à la même date à trois jours près (70 jours), à l'heure du départ : « 1° à 9° » (températures entre le 10e et le 90e centile), pluie « 3 jours sur 10 » (jours avec au moins 1 mm sur la durée prévue), vent moyen. Ces chiffres ne changent pas : calculés une fois, gardés sur l'appareil (`mrt-meteo-hab`, par course, date et coordonnées) ; recalculés si la date ou le lieu changent.
 - **Prévue** (22) : à partir de **J-15** (horizon du service). Le ciel en icône (son nom au survol et pour les lecteurs d'écran), température et ressentie (si elle diffère) à l'heure du départ, plus forte probabilité de pluie sur la durée prévue, vent moyen, et les rafales quand elles dépassent le vent de plus de 10 km/h. Sans heure de départ : la journée (températures mini et maxi, vent moyen).
-- **Durée prévue** : l'objectif quand c'est un temps (« 02:45:00 ») ; sinon l'heure du départ seule.
+- **Durée prévue** : l'objectif quand c'est un temps (« 02:45:00 », « Sub 02:30:00 ») ; sinon l'heure du départ seule.
 - **Au sommet** (25) : pour une course avec tracé GPX dont le point le plus haut dépasse le départ de 300 m ou plus : « Au sommet (2 100 m) », température et vent prévus (ou d'habitude avant J-15) à ce point et à cette altitude, à l'heure du départ. Le point le plus haut est lu une fois dans le tracé et gardé sur l'appareil.
 - **À chaque passage** : dans le tableau des ravitaillements (n° 98), ciel, température et pluie à l'heure et à l'altitude du passage, de J-15 à la course ; le lieu vient du tracé.
 - **Fiabilité** (24), en Texte discret : de J-15 à J-8 seulement, « Tendance à 12 jours, encore incertaine » ; ensuite, rien (plus d'heure de mise à jour).
@@ -1031,6 +1059,7 @@ Un seul composant, à deux places : la carte **Prochaine course** d'En un coup d
 - **Après la course** : plus de météo, ni sur En un coup d'œil ni sur la page de la course.
 - **Attente** ([design](design.md), § 1) : à la première lecture, les trois traits à droite du libellé « Météo » (page de la course) ; dans le cadre de la tuile, « Chargement de la météo… » et les traits (En un coup d'œil). Rien si la météo est déjà gardée.
 - **Erreur** : « Météo indisponible pour l'instant » (« D'habitude » reste s'il est déjà gardé).
+- **La stratégie** en tient compte (§ 3.10), et la prévision du jour J propose de la refaire (118, 119).
 - **Site partagé** : affichée (rien de personnel).
 
 ### 5.5 Badges UTMB
@@ -1281,12 +1310,15 @@ Résultats attendus, remplir depuis la page de la course (§ 3.9) ; réponse de 
 
 - Fiche d'édition, Parcours : trois lignes sous « Ravitaillements », 12, 25 et 38 ; 25 corrigé en « 20,5 » : rangé [12, 20.5, 38], la page montre 12, 20,5, 38, puis l'arrivée à 45.
 - Page (1200 px) : le tableau des ravitaillements (12, 25, 38, puis l'arrivée à 45) au-dessus de la stratégie ; à droite du titre, sur sa ligne, « Refaire avec l'IA », le rond « Modifier la stratégie », puis « Mode course » ; dessous, le texte, affiché directement (« Partir prudemment jusqu'au premier ravitaillement. »).
-- Contexte envoyé : un appel ; format Trail long, distance 45 km, D+ 2 100 m, objectif 06:30:00, départ 07:30, ravitaillements ; profil (FC max 182, points fragiles « genou ») ; un seul aliment, le favori « Gel coco » (1 pièce, 90 kcal, 22 g de glucides) ; ni « Trail des Gorges », ni « Mont-Clair », ni le nom du coureur.
+- Contexte envoyé : un appel ; format Trail long, distance 45 km, D+ 2 100 m, objectif 06:30:00, départ 07:30, ravitaillements ; profil (cinq zones cardiaques, « Z2 Endurance fondamentale : 132 à 146 bpm », ni FC max ni FC de repos ; points fragiles « genou ») ; un seul aliment, le favori « Gel coco » (1 pièce, 90 kcal, 22 g de glucides) ; ni « Trail des Gorges », ni « Mont-Clair », ni le nom du coureur.
 - Réponse simulée (74 touché) : les trois traits à droite du titre, sur la même ligne, sans phrase affichée, avec ou sans stratégie ; retirés à la réponse, puis « Nouvelle » (choisie) et « Actuelle », le texte proposé seul, « Garder l'actuelle » et « Remplacer » côte à côte, à l'écran ; 74 et le crayon masqués. « Actuelle » : le texte en place, seul. « Garder l'actuelle » : rien d'écrit, le texte en place, 74 et le crayon revenus.
 - Proposition longue (1200 et 390 px), au milieu de la lecture : les pastilles sous la barre du haut, le pied au bas de la feuille ; « Actuelle », plus courte : son texte à l'écran.
 - Première stratégie : pas de pastilles, « Annuler » et « Enregistrer » ; « Annuler » : rien d'écrit, « Proposer une stratégie avec l'IA » revenu.
 - « Remplacer » : grisé avec « Garder l'actuelle », les trois traits de l'attente à sa gauche jusqu'à la page redessinée ; la stratégie affichée est la proposition, rangée en base ; pastilles et pied retirés, le bouton revenu.
 - Réponse 403 `reserve` : « Réservé aux comptes pilotes pour l'instant. » ; 502 : « La proposition n'a pas abouti. Réessaie dans un moment. » ; stratégie inchangée.
+- Contexte, course de 20 km le 7 mars à 7 h 30, « Sub 02:30:00 », prévision de 26° avec 16° de point de rosée, VMA 15 : trois heures de prévision (7, 8 et 9 h), ralentissement de 3,2 à 6,5 %, sommet à 940 m ; ravitaillements 5 (eau, 2 min) et 12 (eau et solide, 3 min, barrière 9 h 45, soit 02:15:00 de course), arrivée 10 h 45, 50 g et 500 ml par heure ; Ambitieux, Réaliste, Assuré, et Réaliste ralenti par la chaleur ; ni nom de ravitaillement, ni lieu, ni coordonnées. À J-12 : une tendance ; avant J-15 : « D'habitude » ; météo en panne : la stratégie se fait sans. Rien de saisi, aucun repère : les km seuls, l'objectif sans marge.
+- Arrivée visée, 20 km, objectif 2 h : Réaliste 1 h 50 : 01:53:00 à 01:55:00, 5:39 à 5:45 /km ; 1 h 56 min 40 s, ou 1 h 50 avec 6 % de chaleur : 02:00:00 ; 2 h 06 min 40 s : 02:00:00, « plus rapide que le temps réaliste » ; « Finisher » : aucune.
+- Prévision et stratégie, Trail du Lac (15 nov.) : à J-8, rien ; à J-7, la phrase (118) et le lien (119), une seule lecture de la prévision, aucun appel à l'IA ; le lien montre la stratégie, « Refaire avec l'IA » en main ; proposition en attente : la phrase s'efface, « Garder l'actuelle » la rend ; « Remplacer » : « Écrite avec la prévision du 8 nov. 2026. », plus de lien. Prévision du 4 nov. (4°, 40 %, 20 km/h) devenue 8°, 70 %, 35 km/h : à jour ; 14° : « La prévision a changé » ; −2°, 90 %, 45 km/h : les trois. Écrite ou retouchée à la main, résumée ensuite, ou absente : rien.
 - Course courue : pas de bouton. Corrida de Noël, format effacé, sans stratégie : le titre « Stratégie de course » et, à sa droite, « Proposer une stratégie avec l'IA » grisé, « Indique d'abord la distance et le format de la course. », pas de ligne Ravitaillements.
 - Tronçons d'un tracé qui monte de 500 à 700 m en 2 km puis redescend : 4 tronçons, pente du premier 9,9 % (altitude lissée), une montée de 0 à 2 km et une descente de 2 à 4 km, de 198 m chacune.
 - Téléphone (390 px) : le texte et le pied sur toute la largeur, rien ne dépasse.

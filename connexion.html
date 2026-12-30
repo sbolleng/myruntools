@@ -54,6 +54,13 @@
   mrtOeil(mdp);
   const captcha = mrtCaptcha(document.getElementById('captcha'));
   const dire = (texte, erreur) => { msg.className = 'message' + (erreur ? ' erreur' : ''); msg.textContent = texte; };
+  // Ce que la page dit en s'ouvrant (retour d'un lien, compte supprimé) : à la place de l'accroche, plus grand ; sous le formulaire, un téléphone ne le montrait pas.
+  const annoncer = (texte, erreur) => {
+    const a = document.querySelector('.accroche');
+    a.setAttribute('role', 'status');
+    a.className = 'accroche is-annonce' + (erreur ? ' erreur' : '');
+    a.textContent = texte;
+  };
   // « Créer un compte » : seulement une fois l'inscription ouverte.
   if ((window.MRT_SUPABASE || {}).inscription) document.getElementById('inscription').hidden = false;
   // Retour du lien de confirmation d'une inscription (?confirme=1) : Supabase ouvre une session, qu'on referme ;
@@ -61,17 +68,20 @@
   const confirme = new URLSearchParams(location.search).has('confirme');
   if (confirme && /error/.test(location.hash)) {
     history.replaceState(null, '', 'connexion.html');
-    dire('Lien expiré : crée de nouveau ton compte avec la même adresse pour en recevoir un autre.', true);
+    annoncer('Lien expiré : crée de nouveau ton compte avec la même adresse pour en recevoir un autre.', true);
   } else if (confirme) {
     mrtSession().then(async s => {
       if (s) { email.value = s.email || ''; await mrtDeconnecter(); }
       history.replaceState(null, '', 'connexion.html');
-      dire('Adresse confirmée, tu peux te connecter.');
+      annoncer('Adresse confirmée, tu peux te connecter.');
       mdp.focus();
     });
   } else {
+    // Retour de « Supprimer mon compte » (?supprime=1) : le compte n'existe plus, une phrase le dit.
+    const supprime = new URLSearchParams(location.search).has('supprime');
+    if (supprime) history.replaceState(null, '', 'connexion.html');
     // Déjà connecté : direction l'accueil.
-    mrtSession().then(s => { if (s) location.replace('index.html' + location.search); });
+    mrtSession().then(s => { if (s) location.replace('index.html' + location.search); else if (supprime) annoncer('Ton compte est supprimé.'); });
   }
   const limite = 'Trop de tentatives, réessaie dans quelques minutes.';
   form.addEventListener('submit', async e => {

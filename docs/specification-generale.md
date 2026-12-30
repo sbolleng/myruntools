@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.89 · 30 décembre 2026 · [Retour au sommaire](README.md) · « Créer un compte » : l'accord sur les données de santé dit aussi leur envoi à l'IA (§ 3, C10).
+Version 0.92 · 30 décembre 2026 · [Retour au sommaire](README.md) · « Créer un compte » : l'accord sur les données de santé dit aussi leur envoi à l'IA (§ 3, C10).
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -55,7 +55,7 @@ L'en-tête et le menu forment un bloc commun, écrit une seule fois et repris pa
 | L5 | « Se connecter » | Désactivé pendant l'envoi ; connecté, direction En un coup d'œil |
 | L6 | Message | Une seule erreur pour tout échec : « Adresse ou mot de passe incorrect. » (on ne dit jamais lequel) ; « Trop de tentatives, réessaie dans quelques minutes. » en cas de limitation ; « Contrôle anti-robot non validé : réessaie. » quand le contrôle est refusé (connexion comme « Mot de passe oublié ? ») |
 | L7 | « Créer un compte » | Bouton secondaire, sous « Se connecter », vers la page de création d'un compte ; absent tant que l'inscription n'est pas ouverte |
-| L8 | Accroche | « Ajoute ta course : MyRunTools construit ton plan semaine par semaine et calcule tes besoins en nutrition. » La même sur « Créer un compte » (C2) |
+| L8 | Accroche | « Ajoute ta course : MyRunTools construit ton plan semaine par semaine et calcule tes besoins en nutrition. » La même sur « Créer un compte » (C2). Quand la page a quelque chose à dire en s'ouvrant, la phrase prend sa place, plus grande, pour être vue sans défiler sur téléphone : « Ton compte est supprimé. » après « Supprimer mon compte » ([Préférences](module-preferences-specification.md), § 6), « Adresse confirmée, tu peux te connecter. » ou « Lien expiré… » au retour d'un lien de confirmation |
 | L9 | Logo | Le logo complet (coureur, nom, « Running & Training Tools »), à la place du nom écrit ; le même sur « Créer un compte » (C1) et « Nouveau mot de passe ». Un lecteur d'écran, ou une image qui ne se charge pas, donne « MyRunTools ». Sur téléphone, « Se connecter » reste visible sans défiler, contrôle anti-robot compris |
 
 **Icône du site** : la silhouette seule, blanche sur fond bleu nuit, sur toutes les pages : onglet du navigateur et écran d'accueil du téléphone, où le nom proposé est « MyRunTools » (sur iPhone).
@@ -387,6 +387,8 @@ Une visite en plein écran, par-dessus En un coup d'œil. Elle dit ce que fait M
 
 Les écrans, dans l'ordre : Bienvenue (« Toutes tes courses. Un seul endroit. »), Ma saison, Le jour J, Mes stats, Mon plan, Ma nutrition, Ta première course, Toi et ses questions, C'est prêt. Sur ordinateur : le texte à gauche, l'extrait ou le dessin à droite ; une question, seule, au centre.
 
+**Écrans figés** : Mes stats et Mon plan. Texte, extrait, lignes, boutons et disposition ne changent plus sans demande ; seules les dates suivent le jour, et les couleurs le thème. Références : [Mes stats](maquettes/premiers-pas/mes-stats-ordi.png), [Mon plan](maquettes/premiers-pas/mon-plan-ordi.png).
+
 ## 5 ter. Jour J
 
 - **Quand** : de **la veille à 12 h** jusqu'à la fin du jour de la course (prochaine course confirmée, datée au jour). Jamais sur un site partagé.
@@ -431,7 +433,7 @@ Partie **Réglages** de Mon profil (audit, lot 4c), ouverte par la pastille de l
 | Objectif principal | Course affichée dans le titre de l'en-tête, choisie parmi celles de la page Objectif (choix aussi possible depuis la page Objectif) ; par défaut la plus lointaine |
 | Compte | Nom, adresse de connexion, déconnexion |
 
-Changement de mot de passe : dans le bloc Compte (spécification des Préférences, § 6).
+Changement de mot de passe et suppression du compte : dans le bloc Compte (spécification des Préférences, § 6).
 
 ## 9. Partage en lecture seule
 
@@ -470,7 +472,7 @@ Le propriétaire du projet Supabase garde, lui, l'accès à toute la base depuis
 - **Rapidité d'un changement de page** : les données d'une page sont demandées toutes ensemble (profil, préférences, courses, et le plan pour le Calendrier), dès que l'identifiant de l'utilisateur est connu, en un seul aller-retour ; les listes de référence (types et formats), qui ne changent presque jamais, sont lues une fois par visite et gardées dans l'onglet jusqu'à la version suivante du site ; les polices sont hébergées sur le site et arrivent en même temps que les feuilles de style.
 - **Clés** : seule la clé publique de Supabase figure dans le code ; la clé de service et le secret Strava restent côté serveur (fonctions Supabase), jamais dans le dépôt.
 - **Tiers** : aucun nom complet de tiers, aucune référence de réservation.
-- **Ouverture à d'autres coureurs** : poids, repas et séances sont des données de santé au sens du RGPD ; l'ouverture suppose une politique de confidentialité, l'export et la suppression des données sur demande, et la validation de l'application par Strava.
+- **Ouverture à d'autres coureurs** : poids, repas et séances sont des données de santé au sens du RGPD ; l'ouverture suppose une politique de confidentialité, l'export et la suppression de ses données par le coureur lui-même (faits), et la validation de l'application par Strava.
 
 ## 11 bis. Mentions légales
 
@@ -522,9 +524,9 @@ Page publique `confidentialite.html` (lot RGPD, 20 nov. 2026), au gabarit des me
 | P4 | Données recueillies | Ce que l'utilisateur saisit : compte, profil, courses (logements et transports compris), séances (effort, sensations, douleur, commentaire), nutrition, préférences ; les données de santé nommées, enregistrées avec l'accord explicite donné à l'inscription ; l'image de la carte de licence ou de PPS (nom, date de naissance, QR code), facultative et jamais partagée ; les activités reçues de Strava, si le compte est relié ou un export importé : lesquelles, jamais partagées, effacées à la déconnexion |
 | P5 | Pourquoi | Faire fonctionner le site ; base : l'inscription, et l'accord explicite (retirable) pour la santé |
 | P6 | Qui y accède | L'utilisateur seul (règles par ligne) ; en lecture seule, ceux à qui il ouvre son espace : courses et calendrier (séances et retours compris), jamais le profil ni les repas ; les prestataires, pour leur service |
-| P7 | Prestataires | Tableau prestataire, rôle et **ce qu'il reçoit**, lieu ; douze lignes : Supabase (UE, Suède), GitHub Pages, Cloudflare Turnstile, Resend, Anthropic (l'IA), Strava (lecture seule, si le compte est relié), Photon (texte de l'adresse, lieu et départ de la course), Open-Meteo (date, ville et positions), OpenTopoMap et OpenStreetMap (zone affichée), Open Food Facts (mots cherchés), jsDelivr et cdnjs. Dessous : ce que reçoit l'IA, en liste (profil sportif et données de santé utiles, séances et retours, questions sur leur analyse, Strava compris, courses, texte collé ; jamais nom, prénom ni e-mail) ; les services appelés par le navigateur reçoivent aussi l'adresse IP ; un lien vers un autre site ne transmet rien avant d'être touché. Tout service appelé par le code y figure (contrôle « outilsServices ») |
-| P8 | Durée | Tant que le compte existe ; tout est effacé à sa suppression |
-| P9 | Droits | Consulter, corriger, exporter, supprimer, retirer l'accord santé : dans Mon profil et la fenêtre d'une séance, ou par e-mail au contact (réponse sous un mois) ; réclamation à la CNIL |
+| P7 | Prestataires | Tableau prestataire, rôle et **ce qu'il reçoit**, lieu ; douze lignes : Supabase (UE, Suède), GitHub Pages, Cloudflare Turnstile, Resend, Anthropic (l'IA), Strava (lecture seule, si le compte est relié), Photon (texte de l'adresse, lieu et départ de la course), Open-Meteo (date, ville et positions), OpenTopoMap et OpenStreetMap (zone affichée), Open Food Facts (mots cherchés), jsDelivr et cdnjs. Dessous : ce que reçoit l'IA, en liste (profil sportif et données de santé utiles, séances et retours, questions sur leur analyse, Strava compris, courses, leurs ravitaillements et leur météo, texte collé ; jamais nom, prénom ni e-mail) ; les services appelés par le navigateur reçoivent aussi l'adresse IP ; un lien vers un autre site ne transmet rien avant d'être touché. Tout service appelé par le code y figure (contrôle « outilsServices ») |
+| P8 | Durée | Tant que le compte existe ; à sa suppression, tout est effacé aussitôt, fichiers compris, et l'accès à Strava retiré |
+| P9 | Droits | Consulter, corriger, exporter (« Mes données »), supprimer son compte (Réglages, Compte) : depuis le site ; retirer l'accord santé en gardant son compte, ou toute question : par e-mail au contact (réponse sous un mois) ; réclamation à la CNIL |
 | P10 | Sur l'appareil | Ni cookie publicitaire ni mesure d'audience ; session, réglages d'affichage et, le temps de l'onglet, une copie des données déjà vues (§ 5 bis) |
 | P11 | Mise à jour | Date de la dernière modification |
 | P12 | Retour | Vers En un coup d'œil si connecté, sinon vers la connexion |
@@ -587,6 +589,7 @@ Résultats attendus :
 - Courses en Option (Trail des Cimes, Ultra du Plateau, Trail de la Forêt) : jamais de sommet ; une course Objectif avant le cap : anneau en Accent ; une course Plaisir (Corrida de Noël) : anneau discret.
 - Compte neuf (prénom « Essai », aucune course, profil vide), Premiers pas finis : en-tête « Bienvenue, Essai » et « Ajoute une course pour fixer ton cap. », sans indicateurs ni profil (le filet ferme l'en-tête) ; Aujourd'hui, puis Prochaine course avec « Ajoute ta prochaine course : son compte à rebours s'affichera ici. » et « + Course » en secondaire (il ouvre la fiche d'ajout) ; « + Séance » seul bouton principal ; barre fine du Palmarès : « Bienvenue, Essai ».
 - Premiers pas, parcours complet (390 px, 20 oct. 2026) : Bienvenue, Ma saison, Le jour J, puis « Ajouter » Mes stats, Mon plan, Ma nutrition : trois sommets sur le relief, trois onglets de plus à leur place. « + Course », Trail des Crêtes, 21 févr. 2027 : « Trail des Crêtes est dans ta saison », « Plus que 123 jours », 123 j sur la carte et au drapeau, la page de la course ne s'ouvre pas. Toi : Strava (« Pas maintenant »), sept questions de Mon plan (« Ton but » : « Pour Trail des Crêtes, le 21 févr. 2027. »), cinq de Ma nutrition ; volume : « Continuer » grisé jusqu'aux trois réponses ; Entrée vaut « Continuer ». C'est prêt : « Ouvrir Mon plan » mène au récapitulatif rempli, « Construire mon plan avec l'IA » ; aucun appel à l'IA ; chaque réponse à sa place dans `profils` et `profil_entrainement`.
+- Premiers pas, écrans figés (Mes stats, Mon plan) : le texte entier, les 20 semaines et les 44 briques du graphique, tels quels.
 - Premiers pas, chemins courts : « Passer » puis « Plus tard » : la fin, sans question, menu de base ; « Ouvrir MyRunTools » : la page, et la visite ne revient pas. Sexe et naissance connus, Ma nutrition choisie : « Poids · 1 sur 3 » d'abord ; page rouverte : la même question ; répondue : « Taille · 1 sur 2 ». Taille 900 : un message, la question reste ; base qui refuse : « Enregistrement impossible pour l'instant. », la réponse ou la page n'est pas prise. Retour du téléphone : l'écran précédent.
 - Premiers pas, Strava : le bouton mène à Strava, le retour (`index.html`) rouvre la question : « Strava est connecté. », « Continuer » ; annulé : « Connexion à Strava annulée. », le bouton et « Pas maintenant ».
 - Des courses, visite pas finie : elle s'ouvre, « Ta prochaine course » ; passée, ni le menu ni les courses ne changent. Finie : « Cap sur », la carte de la prochaine, même profil incomplet (chaque page demande ce qui lui manque). « Refaire les Premiers pas » (Mon profil) : la visite, « Garder » ou « Retirer » pour une page déjà au menu, « Ta prochaine course », Trail du Lac.
