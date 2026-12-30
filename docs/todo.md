@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.37 · 29 décembre 2026 · [Retour au sommaire](README.md) · Mon plan et la fréquence cardiaque (n° 22) : construit, deux fonctions à recoller, puis à essayer.
+Version 3.38 · 30 décembre 2026 · [Retour au sommaire](README.md) · Fonctions `proposer-seances` et `proposer-strategie` collées : n° 22 et 54 prêts à essayer.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 55). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -23,7 +23,7 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 
 **Mon plan**
 
-- [ ] **n° 22 · Mon plan et la fréquence cardiaque** · **À toi** : recoller `proposer-seances` et `proposer-strategie` ; ensuite ouvrir une séance facile, un Seuil et une séance faite, et regarder si les battements et la phrase te parlent ; voir si Mon profil (Santé) propose une FC max vue par Strava ([Préparation](module-preparation-specification.md), § 5.7). Les battements déjà écrits par l'IA dans une description y restent jusqu'à la prochaine mise à jour du plan.
+- [ ] **n° 22 · Mon plan et la fréquence cardiaque** · **À toi** : ouvrir une séance facile, un Seuil et une séance faite, et regarder si les battements et la phrase te parlent ; voir si Mon profil (Santé) propose une FC max vue par Strava ([Préparation](module-preparation-specification.md), § 5.7). Les battements déjà écrits par l'IA dans une description y restent jusqu'à la prochaine mise à jour du plan. Fonctions collées le 30 décembre.
 - [ ] **n° 46 · Le plan se met-il à jour ?** Les huit lots de l'[audit du plan](audit/plan-preparation.md) sont faits ; le bilan du 27 décembre a montré toutes les mises à jour refusées depuis le 25, corrigé (Préparation 3.73). Après quelques jours d'usage, relancer le bilan (`supabase/bilan-plan.sql`) et me donner les résultats.
 - [ ] **n° 50 · Mon plan propose l'IA** : l'encadré « Ton plan n'est plus à jour » après un changement de Mon profil ou d'une course, « Plus tard » puis le menu ⋯, « Réviser 4 semaines » (Préparation 3.74, § 5.1 bis, n° 43).
 - [ ] **n° 46 · Une course reçue de Strava le jour d'une séance prévue** : « Est-ce cette séance Strava ? », puis l'effort noté et « Analyser avec l'IA » au toucher (Préparation 3.71 et 3.72).
@@ -33,9 +33,9 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 
 **Objectif (page d'une course)**
 
-- [ ] **n° 53 · L'avis du coach** · **À toi** : coller l'évolution 080 (éditeur SQL), puis la fonction `proposer-seances` ; ensuite « Refaire avec l'IA » sous un bilan déjà écrit, et « Analyser avec l'IA » sur une séance ; essayer un autre ton (Objectif 1.50, § 3.8, C42 ; Préparation 3.77, § 5.5, n° 71). S'il te plaît, le même avis pourra venir dans Mes stats.
+- [ ] **n° 53 · L'avis du coach** · **À toi** : coller l'évolution 080 (éditeur SQL), si ce n'est pas fait ; la fonction `proposer-seances` est collée depuis le 30 décembre ; ensuite « Refaire avec l'IA » sous un bilan déjà écrit, et « Analyser avec l'IA » sur une séance ; essayer un autre ton (Objectif 1.50, § 3.8, C42 ; Préparation 3.77, § 5.5, n° 71). S'il te plaît, le même avis pourra venir dans Mes stats.
 - [ ] **n° 52 · Adapter ma semaine** : « Adapter ma semaine » (vue Semaine ou Mon plan), « Garder l'actuelle » et « Remplacer » (Préparation 3.76, § 5.6).
-- [ ] **n° 54 · Une stratégie mieux informée** · **À toi** : coller la fonction `proposer-strategie` ; puis, sur une course à venir, « Refaire avec l'IA » : le bilan compare-t-il l'objectif au temps réaliste, les barrières et tes quantités par heure sont-elles reprises, le bloc « Météo » n'est-il là que s'il sert ? À une semaine d'une course : la phrase sous le titre de la stratégie et « Adapter ma stratégie » sous la météo (Objectif 1.51, § 3.10 et 3.11, n° 118 et 119).
+- [ ] **n° 54 · Une stratégie mieux informée** · **À toi** : sur une course à venir, « Refaire avec l'IA » : le bilan compare-t-il l'objectif au temps réaliste, les barrières et tes quantités par heure sont-elles reprises, le bloc « Météo » n'est-il là que s'il sert ? À une semaine d'une course : la phrase sous le titre de la stratégie et « Adapter ma stratégie » sous la météo (Objectif 1.51, § 3.10 et 3.11, n° 118 et 119). Fonction collée le 30 décembre.
 - [ ] **n° 52 · Passages du mode course** : à la prochaine course, toucher chaque tronçon fini, puis vérifier que le bilan en parle (Objectif 1.49, § 3.11).
 - [ ] **n° 51 · Une stratégie et son mode course** : une stratégie proposée et « Remplacer » : le mode course doit s'ouvrir complet, sans ligne de mise à jour (Objectif 1.48, § 3.11). Fonction `proposer-strategie` collée le 28 décembre.
 - [ ] **n° 2 · Stratégie, de la génération au mode course** : la proposer avec l'IA, la garder ou la retoucher, ouvrir le mode course, puis s'en servir le jour J ([Objectif](module-objectif-specification.md), § 3.10 et 3.11).
