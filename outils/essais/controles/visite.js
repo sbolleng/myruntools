@@ -16,6 +16,16 @@ function neuf(db0) {
 const ecran = async p => { const [e, t, b] = await p.evaluate(() => [(document.querySelector('.vi-etiq') || {}).textContent, document.querySelector('.vi h2').textContent, [...document.querySelectorAll('.vi-boutons button')].map(x => (x.classList.contains('is-principal') ? '*' : '') + x.textContent + (x.disabled ? ' off' : ''))]);
   return [simple(e), simple(t), b.map(simple).join(' | ')]; };
 const titre = async p => (await ecran(p))[1];
+// Le texte entier d'un écran (tête, extrait, lignes), sans les boutons.
+const texte = async p => simple(await p.evaluate(() => { const l = []; const w = document.createTreeWalker(document.querySelector('.vi'), NodeFilter.SHOW_TEXT, n => n.parentElement.closest('button, style, title') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT); while (w.nextNode()) if (w.currentNode.data.trim()) l.push(w.currentNode.data.trim()); return l.join(' / '); }));
+// Les deux écrans figés (Spécification générale, § 5 bis) : à ne changer qu'à la demande. Le texte, puis les semaines et les briques du graphique.
+const FIGES = [
+  'Mes stats / · au choix / Tu progresses ? Réponse en une phrase / D\'abord la réponse, puis le détail si tu veux creuser. / Tu progresses : 10 km estimé en 00:50:20, 1 min 05 s de mieux qu\'au 30 sept. / Temps estimés / ' +
+    'VMA / 14,3 km/h / 4:11 /km / +0,3 km/h / Seuil / 11,7 km/h / 5:07 /km / +0,2 km/h / 5 km / 00:23:34 / 4:43 /km / −0:30 / 10 km / 00:50:20 / 5:02 /km / −1:05 / Semi / 01:53:58 / 5:24 /km / −2:27 / Marathon / 04:03:23 / 5:46 /km / −5:14 / ' +
+    'Connecte Strava, gagne en efficacité / Tes séances arrivent toutes seules.',
+  'Mon plan / · au choix / Ajoute ta course, ton plan se construit / Un seul plan pour toutes tes courses, semaine après semaine, jusqu\'à l\'affûtage. / Volume / max. 56 km-effort / 5 oct. / Jour J / ' +
+    'Semaine 3 · du 19 oct. · / Base / L\'endurance d\'abord : du volume facile et une séance courte d\'intensité modérée. / Il part de toi / Ton niveau, tes jours, le temps que tu as. / Des séances proposées par l\'IA / Tu les déplaces ou les supprimes quand tu veux.',
+  20, 44];
 const bas = (p, va) => p.click('.vi-boutons [data-vi="' + va + '"]');
 // Attend que l'écran ait changé après une action.
 async function puis(p, agir) {
@@ -45,8 +55,10 @@ module.exports = {
     pb.push(egal([true, 'hidden', 'hidden', 'Premiers pas'], await p.evaluate(() => { const r = document.querySelector('.vi').getBoundingClientRect(); return [r.top === 0 && r.left === 0 && r.width === innerWidth && r.height === innerHeight,
       getComputedStyle(document.querySelector('main')).visibility, getComputedStyle(document.querySelector('.mrt-tab')).visibility, document.querySelector('.vi').getAttribute('aria-label')]; }), 'compte neuf : la visite en plein écran, rien à atteindre derrière'));
     vus.push(await puis(p, () => bas(p, 'suite')), await puis(p, () => bas(p, 'suite')), await puis(p, () => bas(p, 'suite')));
-    const sommets = () => p.locator('.vi-relief .mrt-pf-mk').count(), s0 = await sommets();
+    const sommets = () => p.locator('.vi-relief .mrt-pf-mk').count(), s0 = await sommets(), figes = [await texte(p)];
     vus.push(await puis(p, () => bas(p, 'oui')));
+    figes.push(await texte(p), await p.locator('.ps-g-col').count(), await p.locator('.ps-g-b').count());
+    pb.push(egal(FIGES, figes, 'écrans figés (Mes stats, Mon plan) : pas un mot, pas une semaine du graphique ne change'));
     await p.clock.runFor(1000);
     const s1 = await sommets();
     vus.push(await puis(p, () => bas(p, 'oui')), await puis(p, () => bas(p, 'oui')));
