@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.90 · 30 décembre 2026 · [Retour au sommaire](README.md) · Premiers pas : les écrans Mes stats et Mon plan sont figés (§ 5 bis).
+Version 0.91 · 30 décembre 2026 · [Retour au sommaire](README.md) · Page de connexion : ce qu'elle dit en s'ouvrant prend la place de l'accroche (§ 3, L8).
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -53,9 +53,9 @@ L'en-tête et le menu forment un bloc commun, écrit une seule fois et repris pa
 | L3 | Œil | Affiche ou masque le mot de passe |
 | L4 | « Mot de passe oublié ? » | Envoie le lien de réinitialisation à l'adresse saisie en L1 (message « Saisis ton adresse e-mail » si le champ est vide) ; la réponse est toujours « Si un compte existe pour cette adresse, un e-mail vient d'être envoyé. », que l'adresse existe ou non |
 | L5 | « Se connecter » | Désactivé pendant l'envoi ; connecté, direction En un coup d'œil |
-| L6 | Message | Une seule erreur pour tout échec : « Adresse ou mot de passe incorrect. » (on ne dit jamais lequel) ; « Trop de tentatives, réessaie dans quelques minutes. » en cas de limitation ; « Contrôle anti-robot non validé : réessaie. » quand le contrôle est refusé (connexion comme « Mot de passe oublié ? ») ; « Ton compte est supprimé. » après « Supprimer mon compte » ([Préférences](module-preferences-specification.md), § 6) |
+| L6 | Message | Une seule erreur pour tout échec : « Adresse ou mot de passe incorrect. » (on ne dit jamais lequel) ; « Trop de tentatives, réessaie dans quelques minutes. » en cas de limitation ; « Contrôle anti-robot non validé : réessaie. » quand le contrôle est refusé (connexion comme « Mot de passe oublié ? ») |
 | L7 | « Créer un compte » | Bouton secondaire, sous « Se connecter », vers la page de création d'un compte ; absent tant que l'inscription n'est pas ouverte |
-| L8 | Accroche | « Ajoute ta course : MyRunTools construit ton plan semaine par semaine et calcule tes besoins en nutrition. » La même sur « Créer un compte » (C2) |
+| L8 | Accroche | « Ajoute ta course : MyRunTools construit ton plan semaine par semaine et calcule tes besoins en nutrition. » La même sur « Créer un compte » (C2). Quand la page a quelque chose à dire en s'ouvrant, la phrase prend sa place, plus grande, pour être vue sans défiler sur téléphone : « Ton compte est supprimé. » après « Supprimer mon compte » ([Préférences](module-preferences-specification.md), § 6), « Adresse confirmée, tu peux te connecter. » ou « Lien expiré… » au retour d'un lien de confirmation |
 | L9 | Logo | Le logo complet (coureur, nom, « Running & Training Tools »), à la place du nom écrit ; le même sur « Créer un compte » (C1) et « Nouveau mot de passe ». Un lecteur d'écran, ou une image qui ne se charge pas, donne « MyRunTools ». Sur téléphone, « Se connecter » reste visible sans défiler, contrôle anti-robot compris |
 
 **Icône du site** : la silhouette seule, blanche sur fond bleu nuit, sur toutes les pages : onglet du navigateur et écran d'accueil du téléphone, où le nom proposé est « MyRunTools » (sur iPhone).

@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.39 · 30 décembre 2026 · [Retour au sommaire](README.md) · Évolution 080 collée : l'avis du coach (n° 53) est prêt à essayer.
+Version 3.40 · 30 décembre 2026 · [Retour au sommaire](README.md) · « Supprimer mon compte » (n° 6) : la requête qui vérifie les fichiers effacés.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 55). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -65,7 +65,16 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 **Comptes et e-mails**
 
 - [ ] **n° 48 · E-mails au logo** : recoller dans Supabase (Authentication → Emails) les deux modèles de `supabase/emails/` (Confirm signup, Reset password), puis s'envoyer un « Mot de passe oublié ? ».
-- [ ] **n° 6 · Supprimer mon compte** · **À toi**, dans cet ordre : 1. coller l'évolution 081 (éditeur SQL) ; 2. créer la fonction `supprimer-compte` (Edge Functions, aucun nouveau secret) et y coller son code ; 3. créer un **compte jetable** (jamais le tien), y ajouter une course confirmée à venir avec un GPX et une carte de licence, puis Mon profil, Réglages, Compte, « Supprimer mon compte ». Attendu : « Ton compte est supprimé. », le compte absent d'Authentication → Users, son dossier absent des stockages `traces` et `licences`, la reconnexion refusée ([Préférences](module-preferences-specification.md), § 6).
+- [ ] **n° 6 · Supprimer mon compte** · **À toi**, dans cet ordre : 1. coller l'évolution 081 (éditeur SQL) ; 2. créer la fonction `supprimer-compte` (Edge Functions, aucun nouveau secret) et y coller son code ; 3. créer un **compte jetable** (jamais le tien), y ajouter une course confirmée à venir avec un GPX et une carte de licence, puis Mon profil, Réglages, Compte, « Supprimer mon compte ». Attendu : « Ton compte est supprimé. », le compte absent d'Authentication → Users, la reconnexion refusée, aucun fichier resté ([Préférences](module-preferences-specification.md), § 6). Pour les fichiers, dans l'éditeur SQL (lecture seule) : `fichiers_sans_compte` doit être à 0 sur les deux lignes.
+
+  ```sql
+  select b as stockage, count(o.name) as fichiers, count(o.name) filter (where u.id is null) as fichiers_sans_compte
+  from unnest(array['traces', 'licences']) as b
+  left join storage.objects o on o.bucket_id = b
+  left join auth.users u on u.id::text = split_part(o.name, '/', 1)
+  group by b;
+  ```
+
 - [ ] **n° 6 · Compte non pilote** : le message « Réservé aux comptes pilotes pour l'instant. » (Mon plan).
 - [ ] **n° 36 · Ergonomie** : les deux [audits](audit/inventaire-2.md) sont terminés, leurs lots en ligne ; me dire ce qui coince encore à l'usage.
 

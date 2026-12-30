@@ -36,9 +36,11 @@ module.exports = {
       await p.evaluate(() => { localStorage.setItem('mrt-essai', '1'); sessionStorage.setItem('mrt-essai', '1'); });
       await p.fill('#suppr-mdp', MDP); await p.click('#form-suppr button[type="submit"]');
       await p.waitForURL(/connexion\.html/);
-      await p.waitForFunction(() => document.getElementById('message').textContent);
-      pb.push(egal([['supprimer-compte'], 'Ton compte est supprimé.', true, []], [d.appelees, await p.textContent('#message'), /connexion\.html$/.test(p.url()), await p.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter(k => /^sb-|essai|vue|entete|copie/.test(k)))],
+      await p.waitForSelector('.accroche.is-annonce');
+      pb.push(egal([['supprimer-compte'], 'Ton compte est supprimé.', true, []], [d.appelees, await p.textContent('.accroche'), /connexion\.html$/.test(p.url()), await p.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter(k => /^sb-|essai|vue|entete|copie/.test(k)))],
         ou + 'supprimé, la connexion le dit, plus rien sur l\'appareil'));
+      pb.push(egal([true, true, ''], await p.evaluate(() => { const a = document.querySelector('.accroche'), t = e => parseFloat(getComputedStyle(e).fontSize); return [a.getBoundingClientRect().bottom < document.getElementById('form-connexion').getBoundingClientRect().top, t(a) > t(document.getElementById('message')), document.getElementById('message').textContent]; }),
+        ou + '« Ton compte est supprimé. » au-dessus du formulaire, plus grand qu\'un message'));
       pb.push(egal([], erreurs, ou + 'erreurs JavaScript'));
       await ctx.close();
     }
