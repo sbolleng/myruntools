@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.90 · 30 décembre 2026 · [Retour au sommaire](README.md) · Page de connexion : ce qu'elle dit en s'ouvrant prend la place de l'accroche (§ 3, L8).
+Version 0.91 · 30 décembre 2026 · [Retour au sommaire](README.md) · Page de connexion : ce qu'elle dit en s'ouvrant prend la place de l'accroche (§ 3, L8).
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -387,6 +387,8 @@ Une visite en plein écran, par-dessus En un coup d'œil. Elle dit ce que fait M
 
 Les écrans, dans l'ordre : Bienvenue (« Toutes tes courses. Un seul endroit. »), Ma saison, Le jour J, Mes stats, Mon plan, Ma nutrition, Ta première course, Toi et ses questions, C'est prêt. Sur ordinateur : le texte à gauche, l'extrait ou le dessin à droite ; une question, seule, au centre.
 
+**Écrans figés** : Mes stats et Mon plan. Texte, extrait, lignes, boutons et disposition ne changent plus sans demande ; seules les dates suivent le jour, et les couleurs le thème. Références : [Mes stats](maquettes/premiers-pas/mes-stats-ordi.png), [Mon plan](maquettes/premiers-pas/mon-plan-ordi.png).
+
 ## 5 ter. Jour J
 
 - **Quand** : de **la veille à 12 h** jusqu'à la fin du jour de la course (prochaine course confirmée, datée au jour). Jamais sur un site partagé.
@@ -587,6 +589,7 @@ Résultats attendus :
 - Courses en Option (Trail des Cimes, Ultra du Plateau, Trail de la Forêt) : jamais de sommet ; une course Objectif avant le cap : anneau en Accent ; une course Plaisir (Corrida de Noël) : anneau discret.
 - Compte neuf (prénom « Essai », aucune course, profil vide), Premiers pas finis : en-tête « Bienvenue, Essai » et « Ajoute une course pour fixer ton cap. », sans indicateurs ni profil (le filet ferme l'en-tête) ; Aujourd'hui, puis Prochaine course avec « Ajoute ta prochaine course : son compte à rebours s'affichera ici. » et « + Course » en secondaire (il ouvre la fiche d'ajout) ; « + Séance » seul bouton principal ; barre fine du Palmarès : « Bienvenue, Essai ».
 - Premiers pas, parcours complet (390 px, 20 oct. 2026) : Bienvenue, Ma saison, Le jour J, puis « Ajouter » Mes stats, Mon plan, Ma nutrition : trois sommets sur le relief, trois onglets de plus à leur place. « + Course », Trail des Crêtes, 21 févr. 2027 : « Trail des Crêtes est dans ta saison », « Plus que 123 jours », 123 j sur la carte et au drapeau, la page de la course ne s'ouvre pas. Toi : Strava (« Pas maintenant »), sept questions de Mon plan (« Ton but » : « Pour Trail des Crêtes, le 21 févr. 2027. »), cinq de Ma nutrition ; volume : « Continuer » grisé jusqu'aux trois réponses ; Entrée vaut « Continuer ». C'est prêt : « Ouvrir Mon plan » mène au récapitulatif rempli, « Construire mon plan avec l'IA » ; aucun appel à l'IA ; chaque réponse à sa place dans `profils` et `profil_entrainement`.
+- Premiers pas, écrans figés (Mes stats, Mon plan) : le texte entier, les 20 semaines et les 44 briques du graphique, tels quels.
 - Premiers pas, chemins courts : « Passer » puis « Plus tard » : la fin, sans question, menu de base ; « Ouvrir MyRunTools » : la page, et la visite ne revient pas. Sexe et naissance connus, Ma nutrition choisie : « Poids · 1 sur 3 » d'abord ; page rouverte : la même question ; répondue : « Taille · 1 sur 2 ». Taille 900 : un message, la question reste ; base qui refuse : « Enregistrement impossible pour l'instant. », la réponse ou la page n'est pas prise. Retour du téléphone : l'écran précédent.
 - Premiers pas, Strava : le bouton mène à Strava, le retour (`index.html`) rouvre la question : « Strava est connecté. », « Continuer » ; annulé : « Connexion à Strava annulée. », le bouton et « Pas maintenant ».
 - Des courses, visite pas finie : elle s'ouvre, « Ta prochaine course » ; passée, ni le menu ni les courses ne changent. Finie : « Cap sur », la carte de la prochaine, même profil incomplet (chaque page demande ce qui lui manque). « Refaire les Premiers pas » (Mon profil) : la visite, « Garder » ou « Retirer » pour une page déjà au menu, « Ta prochaine course », Trail du Lac.
