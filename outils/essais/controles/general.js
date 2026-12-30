@@ -865,6 +865,8 @@ module.exports = {
     pb.push(egal([[16, 16], [16, 16]], await p.evaluate(() => [...document.querySelectorAll('.cc-accord input')].map(i => {
       i.style.minWidth = '0'; const r = i.getBoundingClientRect(); i.style.minWidth = ''; return [Math.round(r.width), Math.round(r.height)]; })),
       'créer un compte : les deux cases à la même taille (16 px), même à côté d\'un texte long'));
+    pb.push(egal('J\'accepte que mes données de santé (poids, fréquences cardiaques, blessures, effort, repas) soient enregistrées pour calculer mon plan et ma nutrition, et envoyées à l\'IA du site (Anthropic, États-Unis) quand je l\'utilise',
+      await p.evaluate(() => document.querySelector('#accord-sante span').textContent.trim()), 'créer un compte : l\'accord santé dit l\'enregistrement et l\'envoi à l\'IA'));
     const refus = await creer(base);
     await p.check('#accepte');
     await p.click('#form-compte button[type="submit"]');
