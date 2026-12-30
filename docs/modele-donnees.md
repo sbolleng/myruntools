@@ -1,6 +1,6 @@
 # Modèle de données
 
-Version 0.43 · 30 décembre 2026 · `avis_noms` accepte tout nom de 1 à 40 caractères (§ 5) : évolution 083, à coller · [Retour au sommaire](README.md)
+Version 0.43 · 30 décembre 2026 · `avis_noms` accepte tout nom de 1 à 40 caractères (§ 5) : évolution 083, collée · [Retour au sommaire](README.md)
 
 Ce document décrit les données que l'application range dans Supabase : les tables, leurs champs, leurs liens, et les règles qui protègent les données de chacun. Il couvre les modules déjà spécifiés (socle, Objectif, Palmarès) et l'équipement ; les autres modules (nutrition, séances Strava…) ajouteront leurs tables quand ils seront spécifiés.
 
