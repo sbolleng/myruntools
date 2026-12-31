@@ -502,8 +502,10 @@ module.exports = {
       { id: 'seance-18', utilisateur: U, date: '2026-10-18', type: 'run', libelle: 'Footing de dimanche', duree_s: 2700, distance_km: null, intensite: 'facile', faite: true, etat: 'acceptee', origine: 'saisie', course: null }];
     d = base(); d.seances = SEANCES();
     ({ p, ctx } = await ouvrirN(d));
+    const part = () => p.evaluate(() => { const e = document.querySelector('.nu-sport'); return e.hidden ? null : e.textContent.replace(/\s+/g, ' '); }); // la part du sport dans le besoin (59)
     const activites = () => p.locator('.nu-activites .nu-ligne-nom').allTextContents().then(l => l.map(norm));
     pb.push(egal(['2 959 kcal', ['Footing · Course à pied · 01:00:00 · 10 km', 'Gainage · Renforcement · 00:30:00']], [await kcal(p), await activites()], 'séances du jour : comptées (ACSM : 10 km en 1 h ; renforcement 3 MET), sans la proposition de l\'IA'));
+    pb.push(egal('dont 842 kcal pour tes 2 séances', await part(), 'la part des séances prévues du jour est écrite, sans la proposition de l\'IA (737 + 105)'));
     await ouvrirActivite(p);
     // Ajouter une séance : l'écran s'ouvre d'emblée (champs de la fenêtre du Calendrier), au jour de la page ; pas de page-liste (27 nov. 2026).
     d.ecritures.length = 0;
@@ -536,6 +538,7 @@ module.exports = {
     await p.waitForFunction(() => /Fractionné/.test(document.querySelector('.nu-activites').textContent));
     pb.push(egal([['POST', 'seances', { course: null, date: '2026-10-20', type: 'run', libelle: 'Fractionné', duree_s: 2400, distance_km: 8, intensite: 'intense', faite: false, ressenti: null, sensations: null, douleur: null, douleur_ou: null, commentaire: null }], '3 539 kcal', 0],
       [[d.ecritures[0].methode, d.ecritures[0].table, d.ecritures[0].corps], await kcal(p), await p.locator('.nu-feuille').count()], 'séance ajoutée : rangée dans le Calendrier, besoin recalculé (8 km en 40 min), feuille fermée, la séance au journal'));
+    pb.push(egal('dont 1 422 kcal pour tes 3 séances', await part(), 'séance ajoutée : la part du sport suit'));
     // Toucher une séance du journal : la feuille Activité s'ouvre sur cette séance ; Supprimer avec la question du site.
     d.ecritures.length = 0;
     await p.click('.nu-activites .nu-ligne:has-text("Gainage")');
@@ -549,14 +552,16 @@ module.exports = {
     // La veille : une séance non faite ne compte pas ; cochée « faite », elle compte.
     await p.click('[data-act="veille"]');
     await p.waitForFunction(() => /lun\. 19 oct\./.test(document.querySelector('.nu-jour-t').textContent));
-    pb.push(egal(['2 117 kcal', ['Sortie oubliée · Course à pied · 01:00:00 · 10 km'], 'non faite'], [await kcal(p), await activites(), norm(await p.locator('.nu-activites .nu-ligne-k').textContent())], 'la veille : la séance non faite ne compte pas'));
+    pb.push(egal(['2 117 kcal', ['Sortie oubliée · Course à pied · 01:00:00 · 10 km'], 'non faite'], [await kcal(p), await activites(), norm(await p.locator('.nu-activites .nu-ligne-k').textContent())], 'la veille : la séance non faite ne compte pas'),
+      egal(null, await part(), 'aucune séance qui compte : pas de ligne « dont »'));
     d.ecritures.length = 0;
     await p.click('.nu-activites .nu-faite');
     await p.waitForSelector('.cal-feuille-retour'); await p.fill('.cal-feuille-retour .cal-curseur', '4'); await p.click('.cal-feuille-retour .mc-pied .is-principal');
     await p.waitForFunction(() => !document.querySelector('.cal-feuille-retour form'));
     if (await p.locator('.cal-feuille-retour').count()) { await p.click('.cal-feuille-retour [data-fermer]'); await p.waitForSelector('.cal-feuille-retour', { state: 'detached' }); }
     await p.waitForFunction(() => /2\s854/.test(document.querySelector('.nu-kcal').textContent));
-    pb.push(egal([['PATCH', 'seances', { faite: true }, '?id=eq.seance-19'], '2 854 kcal'], [[d.ecritures[0].methode, d.ecritures[0].table, d.ecritures[0].corps, d.ecritures[0].filtres], await kcal(p)], 'cochée « faite » : rangée dans le Calendrier, elle compte'));
+    pb.push(egal([['PATCH', 'seances', { faite: true }, '?id=eq.seance-19'], '2 854 kcal'], [[d.ecritures[0].methode, d.ecritures[0].table, d.ecritures[0].corps, d.ecritures[0].filtres], await kcal(p)], 'cochée « faite » : rangée dans le Calendrier, elle compte'),
+      egal('dont 737 kcal pour ta séance', await part(), 'une seule séance : « ta séance »'));
     // Sans distance : la vitesse vient de l'intensité et de la VMA ; sans VMA, 9,5 km/h.
     await p.click('[data-act="veille"]');
     await p.waitForFunction(() => /dim\. 18 oct\./.test(document.querySelector('.nu-jour-t').textContent));
@@ -597,6 +602,49 @@ module.exports = {
       pb.push(egal([1, false], [await o.p.locator('.nu-feuille').count(), /ajout=/.test(o.p.url())], '?ajout=' + q + ' : la feuille s\'ouvre aussitôt, adresse nettoyée'));
       await o.ctx.close();
     }
+    return pb;
+  },
+  // Clavier de l'iPhone encore ouvert quand une fenêtre se ferme (en-tete.js) : Safari laisse la page remontée de la hauteur du clavier.
+  // Chromium n'a pas ce défaut : il est imité, par un défilement (la page est à 380 px de sa place) ou par visualViewport (décalée sans défiler).
+  async clavierFenetres(nav, db) {
+    const pb = [];
+    const d = JSON.parse(JSON.stringify(db)); Object.assign(d.profils[0], { sexe: 'homme', naissance: '1986-03-15', poids: 70, taille: 175, activite: 'peu' });
+    Object.assign(d, { aliments: [], repas_lignes: [], seances: [], ecritures: [] });
+    const { p, ctx } = await ouvrir(nav, 'nutrition.html', 390, d, {}, { mobile: true, hauteur: 600 });
+    await p.waitForSelector('.nu-jauge');
+    const y = () => p.evaluate(() => Math.round(scrollY));
+    const saisir = async nom => {
+      await p.evaluate(() => document.querySelector('.nu-tuile[data-act="activite"]').click()); await p.waitForSelector('.nu-feuille .cal-seance');
+      await p.click('.nu-feuille [data-quand="avenir"]'); await p.selectOption('.nu-feuille [name="nom"]', nom); await p.fill('.nu-feuille [name="duree"]', '004000');
+      await p.focus('.nu-feuille [name="duree"]');
+    };
+    const ranger = async () => { await p.evaluate(() => document.querySelector('.nu-feuille .mc-pied [type="submit"]').click()); await p.waitForSelector('.nu-feuille', { state: 'detached' }); };
+    pb.push(egal(true, await p.evaluate(() => document.documentElement.scrollHeight - innerHeight > 390), 'la page est assez longue pour imiter le défaut'));
+    // Page en haut, puis page déjà défilée : elle revient où elle était. Sans l'aide de l'historique, qui remet la page en place dans Chromium.
+    await p.evaluate(() => { history.scrollRestoration = 'manual'; });
+    for (const [haut, nom] of [[0, 'Endurance'], [90, 'Fractionné']]) {
+      await p.evaluate(h => window.scrollTo(0, h), haut);
+      await saisir(nom);
+      await p.evaluate(h => window.scrollTo(0, h + 290), haut);
+      await ranger(); await p.waitForTimeout(100);
+      pb.push(egal(haut, await y(), 'clavier fermé avec la fenêtre : la page revient à ' + haut + ' px'));
+      await p.waitForTimeout(700);
+    }
+    // Décalage sans défilement : la page bouge d'un pixel et revient, ce qui la recale.
+    await saisir('Endurance');
+    await p.evaluate(() => {
+      window.__cale = 380; window.__places = [];
+      Object.defineProperty(visualViewport, 'offsetTop', { configurable: true, get: () => window.__cale });
+      const vrai = window.scrollTo.bind(window); window.scrollTo = (x, v) => { window.__places.push(v); window.__cale = 0; vrai(x, v); };
+    });
+    await ranger(); await p.waitForTimeout(700);
+    pb.push(egal([[89, 90], 0, 90], [await p.evaluate(() => window.__places), await p.evaluate(() => window.__cale), await y()], 'page décalée sans défiler : recalée une seule fois'));
+    // Rien n'a bougé : la page n'est pas touchée ; et le coureur qui défile ensuite garde la main.
+    await saisir('Endurance');
+    await p.evaluate(() => { window.__places = []; });
+    await ranger(); await p.tap('.nu-titre'); await p.evaluate(() => { document.scrollingElement.scrollTop = 200; }); await p.waitForTimeout(700);
+    pb.push(egal([[], 200], [await p.evaluate(() => window.__places), await y()], 'rien à recaler, puis un défilement au doigt : laissé tel quel'));
+    await ctx.close();
     return pb;
   },
 };

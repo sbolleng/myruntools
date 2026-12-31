@@ -1,6 +1,6 @@
 # Spécification générale
 
-Version 0.95 · 30 décembre 2026 · [Retour au sommaire](README.md) · Sondage « Un nouveau nom » : douze noms, tous sur « on s'occupe du reste, toi, cours » (§ 11 quinquies).
+Version 0.96 · 31 décembre 2026 · [Retour au sommaire](README.md) · Une fenêtre fermée avec le clavier du téléphone encore ouvert : la page revient à sa place (§ 3).
 
 Ce document décrit ce qui est commun à toute l'application : sa structure, son en-tête, son menu, ses thèmes, le catalogue des modules, les préférences de l'utilisateur et la façon dont les données sont gérées. Chaque module a ensuite sa propre spécification ; l'apparence (couleurs, typographies, tailles) est décrite dans le [document de design](design.md).
 
@@ -121,6 +121,7 @@ Règles transverses :
 - **Affichage automatique** : un bloc qui dépend de données (météo, suivi en course, graphique) apparaît de lui-même dès que ces données existent ; l'utilisateur n'a rien à activer. Chaque bloc est décrit dans la spécification de son module.
 - **Aucune donnée inventée** : un champ sans valeur n'est pas affiché, ou affiche « — ».
 - **Retour du navigateur ou du téléphone** : il ferme ce qui est ouvert par-dessus la page (page d'une course, fenêtre de saisie, feuille), comme la croix ; il ne quitte jamais la page en abandonnant une saisie sans le demander (« Tes modifications ne sont pas enregistrées. »). Un seul mécanisme pour tout le site (`mrtRetour`, `en-tete.js`) ; pas encore pour la feuille d'une course de Mon plan ni pour le mode course.
+- **Clavier du téléphone** : une fenêtre fermée pendant que le clavier est encore ouvert laisse la page exactement où elle était, ses barres fixes à leur place. Safari sur iPhone la laisse remontée de la hauteur du clavier ; un seul mécanisme la remet en place pour toutes les fenêtres du site (`en-tete.js`), sur écran tactile seulement, et sans rien reprendre au coureur qui a déjà touché l'écran.
 
 ## 4. En-tête
 
@@ -668,6 +669,7 @@ Résultats attendus :
 - Objectif en tête du menu : ouvrir le site mène à Ma saison, avec le grand en-tête ; toucher Palmarès : barre fine, l'en-tête se réduit ; toucher En un coup d'œil : cette page, en barre fine ; revenir à Objectif : l'en-tête se déplie.
 - En un coup d'œil masqué dans le menu : ouvrir le site mène au premier module du menu (ici Ma saison), avec le grand en-tête ; le nom de l'application y mène aussi.
 - D'une page à l'autre, base lente (390 et 1200 px) : une page déjà lue s'affiche avant la réponse de la base, sans « Chargement… » ; une page jamais ouverte montre l'en-tête et le menu seuls. Course renommée sur un autre appareil : la page se recharge une fois, avec le nouveau nom ; clavier touché entre-temps : pas de rechargement, le nom à la page suivante. Séance ajoutée : la copie des séances est effacée ; déconnexion : toutes. Deuxième ouverture de Mon profil : toutes ses lectures partent ensemble.
+- Clavier du téléphone (téléphone, page Ma nutrition en haut puis défilée de 90 px) : « Enregistrer » touché depuis un champ, la page décalée comme le fait Safari ; elle revient à 0, puis à 90 px ; rien n'a bougé : la page n'est pas touchée (contrôle « clavierFenetres »).
 - Polices (390 px) : aucune page ni feuille de style ne cite un serveur de polices ; à l'ouverture, chacun des trois fichiers courants est demandé une seule fois, au site ; un nom en « Łódź » fait lire les fichiers étendus.
 - Passage de l'en-tête (390 et 1200 px) : la barre, le menu et le contenu partent de la place du menu de la page quittée et se posent en 0,4 s ; au retour, l'inverse ; rien ne glisse entre deux pages à barre fine, ni si la page est quittée plus bas, ni avec « moins d'animations ».
 - Mentions légales : la page s'ouvre sans être connecté ; aucun nom de personne ; contact, hébergeurs, crédits ; « Retour » mène à la connexion sans session, à l'accueil avec.

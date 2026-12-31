@@ -1,6 +1,6 @@
 # À faire
 
-Version 3.44 · 30 décembre 2026 · [Retour au sommaire](README.md) · Page d'une course (n° 2) : onglets plus visibles, saisie sous les onglets.
+Version 3.45 · 31 décembre 2026 · [Retour au sommaire](README.md) · Ma nutrition (n° 15) : essai du clavier sur iPhone.
 
 Tout ce qui reste à faire. Une ligne finie disparaît : son histoire est dans le [journal](journal.md). Les numéros ne changent jamais (le sommaire, CLAUDE.md et le journal y renvoient) ; une nouvelle ligne prend le numéro suivant (prochain : 55). Le sommaire reprend « En ce moment » ([Prochaines étapes](README.md#prochaines-étapes)) : les tenir alignés.
 
@@ -63,6 +63,10 @@ Tout est construit et en ligne ; il manque l'usage réel. **À toi**, sauf menti
 - [ ] **n° 37 et 44 · Au prochain import d'un export** (Mes stats), sans urgence : les autres sports arrivent-ils ? Sinon, me donner l'intitulé de la colonne « type » d'une ligne qui manque. Les meilleurs temps aussi ? Sinon, l'extension des fichiers du dossier `activities/` et l'intitulé de la colonne du fichier dans `activities.csv`.
 - [ ] **n° 37 · Hybrid Racing**, sans urgence : code Strava inconnu, une telle activité est ignorée ; me le dire le jour où tu en enregistres une.
 - [ ] **n° 34 · « Déconnecter »** (Mon profil, menu « Plus » de Strava) · **En attente** qu'un coureur se déconnecte (pas de compte de test ; contrôlé au banc) : les séances reçues de Strava sont effacées, le réalisé des séances associées disparaît, les séances saisies à la main restent intactes ; puis se reconnecter.
+
+**Ma nutrition**
+
+- [ ] **n° 15 · La page après une saisie, sur iPhone** : ajouter une séance puis un aliment, toucher « Enregistrer » clavier encore ouvert ; la page doit rester en place, « + Repas » et « + Séance » en bas de l'écran. Pareil pour les autres fenêtres du site ([Spécification générale](specification-generale.md), § 3). Le banc ne fait qu'imiter ce défaut de Safari.
 
 **Comptes et e-mails**
 
