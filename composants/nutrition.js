@@ -265,7 +265,8 @@
     S.source = S.aliments.some(x => x.dernier_usage) ? 'recents' : S.aliments.some(x => x.favori) ? 'favoris' : 'libre';
 
     S.seances = (ctx.seances || []).slice();
-    const besoin = () => B.calculer(ctx.profil, { date: S.jour, sports: activiteDuJour(S.sports, S.seances, S.jour, aujourdhui, S.vma), phase: phaseDuJour(ctx, S.jour).calc });
+    const sportsDuJour = () => activiteDuJour(S.sports, S.seances, S.jour, aujourdhui, S.vma);
+    const besoin = () => B.calculer(ctx.profil, { date: S.jour, sports: sportsDuJour(), phase: phaseDuJour(ctx, S.jour).calc });
     const trouver = id => S.aliments.find(a => a.id === id);
     const choisi = () => S.choix && (S.choix.aliment || trouver(S.choix.id));
     // Séances du jour (sans les propositions de l'IA en attente) ; un jour passé, une séance non faite ne compte pas.
@@ -296,7 +297,7 @@
         (estAuj ? '<span class="nu-jour-cale" aria-hidden="true"></span>' : '<button type="button" class="mrt-rond" data-act="aujourdhui" aria-label="Aujourd\'hui" title="Aujourd\'hui">' + AUJ + '</button>');
     }
     function htmlBesoin() {
-      return '<p class="nu-kcal"><span class="nu-kcal-val"></span> kcal</p><p class="nu-phase"></p>' +
+      return '<p class="nu-kcal"><span class="nu-kcal-val"></span> kcal</p><p class="nu-phase"></p><p class="nu-sport" hidden></p>' +
         '<p class="nu-calcule"><button type="button" class="mrt-lien nu-profil-l" data-act="profil">Calculé pour ' + esc(htmlProfil()) + mrtIcone.droite + '</button></p>' +
         '<div class="nu-anneaux"></div>' +
         '<div class="nu-tuiles"><button type="button" class="nu-tuile mrt-btn is-principal" data-act="ajout-repas" title="Ajouter un repas">' + mrtIcone.plus + '<span class="nu-tuile-l">Repas</span>' + PICTO_ASSIETTE + '</button>' +
@@ -441,6 +442,10 @@
       const r = besoin();
       carte('besoin').querySelector('.nu-kcal-val').textContent = n0(r.kcal);
       carte('besoin').querySelector('.nu-phase').textContent = phaseDuJour(ctx, S.jour).libelle;
+      // La part du sport dans le besoin : une séance prévue aujourd'hui y est déjà, la cocher « faite » ne change donc pas le total.
+      const n = sportsDuJour().length, part = carte('besoin').querySelector('.nu-sport');
+      part.hidden = !(r.sport > 0);
+      part.textContent = r.sport > 0 ? 'dont ' + n0(r.sport) + ' kcal pour ' + (n > 1 ? 'tes ' + n + ' séances' : 'ta séance') : '';
       carte('besoin').querySelector('.nu-anneaux').innerHTML = htmlJauges(r);
     }
     const dessinerBesoin = () => { carte('jour').innerHTML = htmlJour(); carte('besoin').innerHTML = htmlBesoin(); chiffres(); };

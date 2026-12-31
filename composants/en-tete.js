@@ -558,6 +558,34 @@
       if (!o.sans) { retoursAvales++; history.back(); }
     } };
   };
+  // Clavier du téléphone encore ouvert quand une fenêtre se ferme (« Enregistrer » touché depuis un champ) : Safari sur iPhone laisse la
+  // page remontée de la hauteur du clavier, ses barres fixes au milieu de l'écran. Au premier champ pris dans une fenêtre (un élément
+  // posé dans <body>), la place de la page est retenue ; la fenêtre retirée, la page y revient : aussitôt, puis une fois le clavier
+  // rentré. Un seul mécanisme pour toutes les fenêtres ; écrans tactiles seulement ; rien si le coureur a déjà touché l'écran.
+  (function () {
+    const vv = window.visualViewport;
+    if (!vv || !window.matchMedia('(pointer: coarse)').matches) return;
+    const CHAMP = 'input, textarea, select', places = new WeakMap();
+    document.addEventListener('focusin', e => {
+      const bloc = e.target.matches(CHAMP) && e.target.closest('body > *');
+      if (bloc && !places.has(bloc)) places.set(bloc, Math.max(0, Math.round(vv.pageTop - vv.offsetTop)));
+    });
+    function replacer(y) {
+      const caler = () => {
+        if (vv.scale > 1.01 || (document.activeElement && document.activeElement.matches(CHAMP))) return; // page agrandie au doigt, ou clavier encore utile
+        if (vv.offsetTop <= 1 && window.scrollY <= y + 1) return;
+        window.scrollTo(0, y > 0 ? y - 1 : 1); // un vrai mouvement : demander la place où Safari se croit déjà ne ferait rien
+        window.scrollTo(0, y);
+      };
+      const finir = () => { vv.removeEventListener('resize', caler); document.removeEventListener('touchstart', finir, true); clearTimeout(minuteur); };
+      const minuteur = setTimeout(() => { caler(); finir(); }, 600);
+      vv.addEventListener('resize', caler);
+      document.addEventListener('touchstart', finir, true);
+      caler();
+    }
+    new MutationObserver(l => l.forEach(m => m.removedNodes.forEach(n => { if (places.has(n)) { const y = places.get(n); places.delete(n); replacer(y); } })))
+      .observe(document.body, { childList: true });
+  })();
   // Fermer une saisie sans l'enregistrer (croix, Échap, clic à côté, retour du navigateur) : la même question partout,
   // qui dit clairement que rien n'est rangé ; « Enregistrer » reste le seul bouton qui range (audit, lot 2c).
   // Tableau de courses sur téléphone (audit n° 2, lot 5 ; Ma saison et Mon palmarès), posé sur la table avec `mrt-tab-tel` : la date sur deux lignes,

@@ -1,6 +1,6 @@
 # Nutrition · spécification fonctionnelle
 
-Version 1.70 · 23 décembre 2026 · [Retour au sommaire](README.md) · Le besoin en calories une seule fois, en grand ; « Dans la cible » en vert ; profil incomplet : la page vide commune (§ 2, § 5).
+Version 1.71 · 31 décembre 2026 · [Retour au sommaire](README.md) · La part des séances est écrite sous le besoin du jour : « dont 405 kcal pour ta séance » (§ 4.3, n° 59).
 
 ## 1. Rôle
 
@@ -87,6 +87,7 @@ Deux cartes : le besoin du jour, le journal ; l'ajout d'un aliment et le sport d
 │ (32)        (‹)   Lundi 9 novembre   (›) (33)(»)        │  centré ; 33 sur un autre jour seulement
 │ (5)              1 701  kcal                            │  centré, Accent, 1,5 rem
 │ (22)          Jour d'entraînement                       │  discret
+│ (59)     dont 405 kcal pour ta séance                   │  discret ; seulement si une séance compte
 │ (21) Calculé pour F · 59 kg · 163 cm · sédentaire ›     │  lien d'action : la fenêtre du profil
 │ ─────────────────────────────────────────────────────── │
 │ (26–29)  quatre anneaux : nom, valeur, Reste, Besoin    │
@@ -139,6 +140,7 @@ Numéros stables : 1 à 19 ceux de la première version (6 à 13 et 2 retirés),
 | 20 | Modifier le profil (retiré le 10 nov. 2026) | « Modifier » | En haut à droite de la carte 1 | `mrt-btn` ; ouvre la fenêtre du profil (§ 4.5) |
 | 21 | Profil du calcul | « Calculé pour F · 59 kg · 163 cm · sédentaire › » (H pour un homme) | Sous la phase, centré | Lien d'action (0,8 rem) ; ouvre la fenêtre du profil (§ 4.5) |
 | 22 | Phase | « Jour d'entraînement », « Carbo-loading » (J-3, J-2), « Veille de course » (J-1), sans « Phase · » devant | Sous le 21 | Texte discret ; la phase de Nutrition, celle qui règle le calcul (pas celle du plan) |
+| 59 | Part des séances | « dont 405 kcal pour ta séance », « dont 842 kcal pour tes 2 séances » | Sous le 22 ; absente sans séance qui compte | Comme le 22 (Second, Texte discret) |
 | 23 | Titre « Sport du jour » | « Sport du jour » | Sous le 22 | Libellé |
 | 5 | Besoin du jour | « 2 817 kcal » | Sous le sélecteur de jour, comme un titre | Chiffre en Space Mono, Accent, 1,5 rem |
 | 26 | Nom de la jauge | « Protéines » | Au-dessus de l'anneau | Libellé |
@@ -171,6 +173,7 @@ Les mesures se saisissent à un seul endroit, la feuille commune de [Mon profil]
 
 - **Jour** (32, 33) : la page s'ouvre sur aujourd'hui ; (‹) et (›) changent de jour, jamais au-delà d'aujourd'hui. Le besoin (âge, phase, sport de ce jour), les jauges, le journal et le sport suivent le jour choisi ; un aliment ajouté va dans ce jour (repas oublié).
 - **Activité : le Calendrier en est la source** (10 nov. 2026). La course à pied et le renforcement sont les **séances du Calendrier** : celles du jour comptent dans le besoin, faites ou non ; un jour passé, seules les séances faites comptent ; les propositions de l'IA en attente ne comptent pas. Leur dépense suit une échelle normée, la même pour tous : course à pied, équation de course de l'ACSM, MET = (0,2 × vitesse en m/min + 3,5) ÷ 3,5, la vitesse étant celle de la séance (distance ÷ durée), sinon une part de la VMA selon l'intensité (facile 65 %, modérée 75 %, intense 85 % ; VMA du profil, sinon du profil de coureur), sinon 9,5 km/h ; renforcement, 3 MET ; **vélo** (27 nov. 2026), par palier de la vitesse de la séance (distance ÷ durée), avec les MET de la liste des sports : moins de 19 km/h 5, de 19 à 22 km/h 7, 22 km/h et plus 10, et, sans distance, selon l'intensité (facile 5, modérée 7, intense 10), sinon 7 ; **danse**, 5 MET (valeur unique, validée le 27 nov. 2026) ; **natation**, 6 MET (facile, ou sans intensité) ou 9 (modérée, intense) ; **marche**, 3 MET sous 5,5 km/h (ou sans distance), 4 au-dessus ; **crossfit**, 9 MET ; **les autres sports de Strava**, la valeur de leur type (§ 3.2) ; une séance sans durée ne compte pas. Dans la feuille Activité, « Séances » liste celles du jour et « Ajouter une séance » ouvre **l'écran de séance** dans la feuille (champs de la fenêtre du Calendrier, au jour de la page, type Course à pied ; « Enregistrer » en bas, « ‹ » pour revenir à la liste) ; toucher une séance (feuille ou journal) l'ouvre en « Modifier la séance », dans la feuille, avec « Supprimer » et la question du site : ce qui change d'un côté se voit de l'autre. Dans le journal, chaque séance a sa case « faite », rangée dans le Calendrier ; un jour passé, une séance non faite est estompée, « non faite ». Noms alignés sur le Calendrier : Course à pied, Renforcement, Intensité ; une séance s'écrit « Footing · Course à pied · 1 h · 10 km ».
+- **Part des séances** (59, 31 déc. 2026) : une séance prévue aujourd'hui est déjà dans le besoin ; la cocher « faite » ne change donc pas le total, sauf si le réalisé diffère du prévu. La ligne « dont … kcal pour ta séance » le montre : la dépense des séances qui comptent ce jour-là, avec leur nombre à partir de deux.
 - **Plus de page-liste** (27 nov. 2026). Le bouton « Séance », le « + » du journal et la saisie rapide d'En un coup d'œil ouvrent **directement la saisie d'une séance** dans la feuille (« Ajouter une séance », au jour de la page, bascule Faite / À faire) ; toucher une séance du journal l'ouvre en lecture, comme dans Mon calendrier ([Préparation](module-preparation-specification.md), § 5.5) : son nom fait le titre. Pas de « ‹ » : « Enregistrer » ou « Supprimer » ferme la feuille, la croix aussi ; la séance se voit aussitôt dans le journal.
 - **Plus d'« Autres sports »** (27 nov. 2026). Le sport se saisit à un seul endroit : la séance. Vélo, danse, natation, marche et crossfit sont des types de séance ([Calendrier](module-calendrier-specification.md), § 4.4) ; la feuille Activité ne garde que les séances du jour et « Ajouter une séance ». Les sports déjà saisis dans `sport_jour` sont devenus des séances faites (évolution 053, durée = heures × 60 ; vélo promenade facile, 19 à 22 km/h modérée, 22 à 26 km/h intense ; natation récréative facile, modérée à élevée intense) ; la table n'est plus lue.
 - **Séances du Calendrier** (34, retiré le 10 nov. 2026 : « Reprendre » n'a plus lieu d'être, les séances comptent d'elles-mêmes) ; avant : « Reprendre » en fait des lignes de sport : Renfo devient Musculation, un Run laisse l'allure à choisir ; la durée vient du libellé quand il la donne clairement (« 30 min », « 1 h 15 », « 1h »), sinon elle reste à saisir. Seules les lignes complètes comptent.
@@ -368,6 +371,7 @@ Date figée au 20 octobre 2026. Profils fictifs.
 | Bouton « Séance » (le 20 oct.) | La bascule s'ouvre sur « Faite » (aujourd'hui : règle commune selon la date) ; « À faire » donne le prévu |
 | Bouton « Séance », puis Fractionné, 40 min, 8 km | La feuille s'ouvre d'emblée sur « Ajouter une séance » (sans « ‹ »), au 20 octobre, Course à pied ; séance rangée, feuille fermée, la séance au journal ; 3 539 kcal |
 | Toucher le gainage dans le journal, Supprimer | « Modifier la séance » du Calendrier ; question du site ; séance supprimée du Calendrier |
+| Part des séances (59) : les deux séances du 20 oct. ; Fractionné ajouté ; la veille, séance non faite puis « faite » | « dont 842 kcal pour tes 2 séances » ; « dont 1 422 kcal pour tes 3 séances » ; pas de ligne, puis « dont 737 kcal pour ta séance » |
 | La veille : séance non faite ; puis cochée « faite » | 2 117 kcal, « non faite » ; cochée : rangée dans le Calendrier, 2 854 kcal |
 | Le 18 oct. : séance faite, facile, 45 min, sans distance ; sans VMA ; VMA 15 | 2 645 kcal (9,5 km/h) ; 2 657 kcal (65 % de 15 km/h) |
 | Bouton « Séance » : Natation, 1 h, facile, au 20 octobre | Plus d'« Autres sports » ; Natation, Marche, Crossfit, Vélo et Danse dans le choix de séance ; séance de type natation rangée ; 2 537 kcal (6 MET × 70 kg × 1 h) |

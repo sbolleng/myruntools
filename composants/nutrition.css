@@ -86,7 +86,7 @@
 .nu-jour-t { margin: 0; min-width: 0; font-size: var(--t-texte); font-weight: 400; color: var(--text); text-align: center; }
 .nu-jour-cale { flex: none; width: 2rem; height: 2rem; } /* place du rond « » » : le jour reste centré */
 .nu-besoin .nu-kcal { justify-content: center; margin: 0.5rem 0 0.2rem; }
-.nu-besoin .nu-phase { margin: 0; text-align: center; font-size: var(--t-second); color: var(--muted); }
+.nu-besoin .nu-phase, .nu-sport { margin: 0; text-align: center; font-size: var(--t-second); color: var(--muted); }
 .nu-calcule { margin: 0.2rem 0 0; text-align: center; }
 .nu-calcule .mrt-lien { font-size: var(--t-second); }
 .nu-anneaux { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
