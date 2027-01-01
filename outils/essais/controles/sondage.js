@@ -1,7 +1,7 @@
 // Sondage « Un nouveau nom » (sondage-nom.html) : spécification générale, § 11 quinquies et § 13.
 const { fs, path, RACINE, PROJET, DOSSIER, egal } = require('../commun');
 const SITE = path.resolve(DOSSIER, '../..'), lire = f => fs.readFileSync(path.join(SITE, f), 'utf8');
-const NOMS = ['Wonderun', 'Smilestone', 'InnerPace', 'Wonderace'].sort();
+const NOMS = ['Wonderun', 'Smilestone', 'InnerPace', 'Wonderace', 'AllInRun'].sort();
 // La page, comme la voit un visiteur ; statut : la réponse de la base ; connecte : un compte est connecté sur l'appareil.
 async function visiter(nav, { largeur = 390, statut = 201, connecte = false } = {}) {
   const ctx = await nav.newContext({ viewport: { width: largeur, height: 800 }, isMobile: largeur < 600, hasTouch: largeur < 600 }), appels = [], erreurs = [], base = { statut };
@@ -27,10 +27,10 @@ module.exports = {
     // Un compte est connecté sur l'appareil : la page ne s'en sert pas.
     let o = await visiter(nav, { connecte: true }), p = o.p;
     const depart = await p.evaluate(() => JSON.stringify([Object.keys(localStorage), Object.keys(sessionStorage)]));
-    pb.push(egal([NOMS, [2, 2], [5], 5, 'noindex', 0, 0, 'Mentions légales · Confidentialité'], await p.evaluate(() => { const c = [...document.querySelectorAll('[data-carte]')], n = s => [...new Set(c.map(x => x.querySelectorAll(s).length))];
+    pb.push(egal([NOMS, [2, 2], [5], 6, 'noindex', 0, 0, 'Mentions légales · Confidentialité'], await p.evaluate(() => { const c = [...document.querySelectorAll('[data-carte]')], n = s => [...new Set(c.map(x => x.querySelectorAll(s).length))];
       return [c.map(x => x.dataset.carte).sort(), [...c[0].querySelectorAll('ul')].map(u => u.children.length), n('input[type="radio"]'), document.querySelectorAll('textarea').length, document.querySelector('meta[name="robots"]').content,
         document.querySelectorAll('.mrt-beta, [data-avis]').length, document.querySelectorAll('.mrt-header, .mrt-nav').length, document.querySelector('.mrt-pied').textContent]; }),
-    'quatre noms, leurs plus et leurs moins, une note sur 5 et un commentaire chacun, une autre idée ; ni e-mail, ni menu'));
+    'cinq noms, leurs plus et leurs moins, une note sur 5 et un commentaire chacun, une autre idée ; ni e-mail, ni menu'));
     // Rien de rempli : un message, aucun envoi.
     await p.click('[type="submit"]');
     pb.push(egal(['Donne au moins une note, un coup de cœur ou un commentaire.', 0], [await p.textContent('.sn-msg'), o.appels.length], 'rien de rempli : aucun envoi'));

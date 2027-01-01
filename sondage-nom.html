@@ -62,7 +62,7 @@
   <form id="sondage" novalidate>
     <div class="sn-intro">
       <p>MyRunTools réunit les outils du coureur au même endroit : calendrier, plan d'entraînement, nutrition, résultats, avec une IA pour aider. Son nom ressemble trop à d'autres : il lui en faut un nouveau.</p>
-      <p>Voici quatre idées : un seul mot, en anglais, avec un double sens. Note celles que tu veux, choisis un seul coup de cœur, laisse un mot si tu en as envie. Rien n'est obligatoire.</p>
+      <p>Voici cinq idées, courtes, en anglais et avec un double sens. Note celles que tu veux, choisis un seul coup de cœur, laisse un mot si tu en as envie. Rien n'est obligatoire.</p>
       <p class="muted">C'est anonyme : ni nom, ni adresse e-mail, ni date ne sont gardés avec tes réponses. Évite juste d'écrire ton nom dans un commentaire.</p>
     </div>
     <svg class="sn-relief" viewBox="0 0 700 112" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
@@ -102,7 +102,10 @@
       moins: ['Le jeu de mots échappe si on ne connaît pas l\'expression', 'Plus calme que motivant'] },
     { nom: 'Wonderace', image: '« Wonder », la merveille, et « race », la course ; on y lit aussi « ace », l\'as.',
       plus: ['Énergique, il parle de course et de dépassement', 'Deux lectures : la course et l\'as'],
-      moins: ['Évoque la compétition plus que le plaisir', 'En français, on peut y lire « race »'] }
+      moins: ['Évoque la compétition plus que le plaisir', 'En français, on peut y lire « race »'] },
+    { nom: 'AllInRun', image: '« All in one », tout-en-un, et « all in », je donne tout, avec « run », courir.',
+      plus: ['Dit que tout est réuni au même endroit', 'Motivant : « all in », c\'est se donner à fond'],
+      moins: ['Trois mots collés, moins facile à lire sans les majuscules', '« All in » fait aussi penser au poker'] }
   ];
   // Un ordre au hasard à chaque ouverture : le premier de la liste n'est pas avantagé.
   for (let i = NOMS.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [NOMS[i], NOMS[j]] = [NOMS[j], NOMS[i]]; }
